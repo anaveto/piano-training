@@ -105,7 +105,8 @@ struct HarmonyView: View {
                     }
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 8)], spacing: 8) {
                         ForEach(all) { progression in
-                            Chip(title: progression.name ?? progression.title, on: own.progressions.contains(progression.id)) { settings.harmony.progressions.formSymmetricDifference([progression.id]) }
+                            // The numerals of a long one do not fit beside its name.
+                            Chip(title: progression.name.map { progression.title.count > 24 ? $0 : "\($0): \(progression.title)" } ?? progression.title, on: own.progressions.contains(progression.id)) { settings.harmony.progressions.formSymmetricDifference([progression.id]) }
                         }
                     }
                 }

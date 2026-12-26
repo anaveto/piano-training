@@ -904,8 +904,9 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         manual()
         shot("by hand")
+        app.buttons["Four chords: I V vi IV"].firstMatch.tap()
+        for _ in 0..<12 where !app.buttons["ii7 V7 Imaj7"].isHittable { app.swipeUp(velocity: 500) }
         app.buttons["ii7 V7 Imaj7"].firstMatch.tap()
-        app.buttons["I V vi IV"].exists ? app.buttons["I V vi IV"].firstMatch.tap() : app.buttons["Four chords"].firstMatch.tap()
         for _ in 0..<12 where !app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Rootless, left hand'")).firstMatch.isHittable { app.swipeUp(velocity: 500) }
         shot("voicings")
         app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Rootless, left hand'")).firstMatch.switches.firstMatch.tap()
@@ -1631,7 +1632,7 @@ final class UITests: XCTestCase {
         sleep(3)
         app.launch()
         see("Connected")
-        print("PRACTICE \(label("Today Ear")) | \(label("Today Chord")) | \(label("Today Sight")) | \(label("7 days Ear")) | \(label("7 days Chord")) | \(label("7 days Sight"))")
+        print("PRACTICE \(label("Today Ear")) | \(label("Today Chord")) | \(label("7 days Ear")) | \(label("7 days Chord")) | \(label("7 days Sight"))")
         XCTAssertEqual(label("Today Ear"), "Today Ear: 7 of 10 min")
         XCTAssertEqual(label("Today Chord notation"), "Today Chord notation: 6 of 5 min, reached")
         shot("a week")
