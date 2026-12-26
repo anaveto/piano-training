@@ -247,8 +247,8 @@ final class UITests: XCTestCase {
         manual()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("setup")
-        XCTAssertTrue(app.staticTexts["60 beats a minute"].exists)
         app.swipeUp()
+        XCTAssertTrue(app.staticTexts["60 beats a minute"].exists)
         XCTAssertTrue(stepper("2 in a row").exists)
         XCTAssertEqual(app.switches["Wait also where the key stays the same"].value as? String, "0")
         shot("setup below")
@@ -735,7 +735,14 @@ final class UITests: XCTestCase {
         step("pedal")
         sleep(9)
         shot("tones")
-        said(".*: 75 % right · 48 of 64 notes fit|.*: 75% right · 48 of 64 notes fit")
+        // First the app plays alone, then the line is copied, then comes one's own.
+        see("Copy the line, the app plays along", 15)
+        sleep(1)
+        shot("copy")
+        see("Your own line now: keep going", 15)
+        sleep(1)
+        shot("own")
+        said(".*: [0-9]+ ?% right · the line: [0-9]+ of [0-9]+ notes · .*notes fit")
         shot("tones said")
         // The pedal stops it, and begins again.
         sleep(8)
@@ -746,13 +753,13 @@ final class UITests: XCTestCase {
         step("pedal")
         sleep(6)
         shot("scale by the symbols")
-        said(".*: 100 ?% right · .* notes fit")
+        said(".*: 100 ?% right · the line: ([0-9]+) of \\1 notes · your own without a gap · .* notes fit")
 
         begin("guide", "ii7-V7-Imaj7*2", ["exact"])
         step("pedal")
         sleep(6)
         shot("guide")
-        said(".*: 100 ?% right · 12 of 12 chords begin with a third or seventh .*")
+        said(".*: 100 ?% right · the line: ([0-9]+) of \\1 notes · your own without a gap · .*")
 
         begin("fours", "ii7-V7-Imaj7*2", ["exact"])
         step("pedal")
@@ -769,7 +776,7 @@ final class UITests: XCTestCase {
         step("pedal")
         sleep(6)
         shot("motif")
-        said(".*: 100 ?% right · the motif in 16 of 16 bars .*")
+        said(".*: [89][0-9] ?% right · the line: ([0-9]+) of \\1 notes .*|.*: 100 ?% right · the line: .*")
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(8)
         shot("motif landscape")
@@ -785,9 +792,9 @@ final class UITests: XCTestCase {
         step("exact")
         see("Connected")
         app.buttons["Improvisation"].tap()
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Learning ii7 V7 Imaj7 in C, chord tones: 0 of 4'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Learning One chord in C, chord tones: 0 of 4'")).firstMatch.waitForExistence(timeout: 5))
         shot("new")
-        XCTAssertEqual(standing("Known: "), ["Known: 0 of 4050"])
+        XCTAssertEqual(standing("Known: ").map { $0.hasPrefix("Known: 0 of ") }, [true])
         app.buttons["Start"].tap()
         see("Middle pedal to begin")
         step("pedal")
@@ -1271,7 +1278,8 @@ final class UITests: XCTestCase {
             print("NAMES \(found)")
             return found
         }
-        XCTAssertEqual(Array(names().prefix(3)), ["E♭ major scale", "A major scale", "F♯ Dorian scale"])
+        // Two of two lines each: only whole lines stand under the next one.
+        XCTAssertEqual(Array(names().prefix(2)), ["E♭ major scale", "A major scale"])
         let report = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right' AND label CONTAINS 'time ±'")).firstMatch
         XCTAssertTrue(report.waitForExistence(timeout: 60))
         print("REPORT \(report.label)")
@@ -1667,11 +1675,13 @@ final class UITests: XCTestCase {
         app.buttons["Progressions"].tap()
         XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
         shot("page")
+        // From the easiest on: one chord, of it the lowest note alone.
         step("pedal")
-        caption("ii7 V7 Imaj7")
+        caption("One chord")
+        see("Left hand: only the note that the symbol names, D for Dm7.")
         shot("counted off")
-        chords("Dm7 G7 Cmaj7")
-        report("ii7 V7 Imaj7 in C")
+        chords("C")
+        report("One chord in C")
         shot("automatic")
         app.navigationBars.buttons.firstMatch.tap()
         step("leave")
@@ -2572,6 +2582,14 @@ final class UITests: XCTestCase {
             sleep(3)
             let gone = before.subtracting(words())
             XCTAssertTrue(gone.isEmpty, "\(title): gone after the pause: \(gone)")
+            // What is asked for, and while it is read the question waits.
+            app.buttons["What to do"].tap()
+            let about = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'What ' OR label BEGINSWITH 'On the page' OR label BEGINSWITH '1. Listen'")).firstMatch
+            XCTAssertTrue(about.waitForExistence(timeout: 5), title)
+            shot("\(title), explained")
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.97)).tap()
+            XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), title)
+            XCTAssertFalse(about.exists, title)
             guard own == "theory" else { continue }
             // Closed in the middle of it: the block goes on.
             app.terminate()

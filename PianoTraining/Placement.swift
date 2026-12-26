@@ -183,7 +183,7 @@ extension Course {
         guard let own = placement else { return nil }
         if readsLevels { return .init(share: Double(own.levels.count) / 10, text: "4 to 10 exercises, now the \(Self.ordinal(own.questions + 1))") }
         let all = subject == .technique ? probes.count : ends.count - 1, open = max(0, own.high - own.low)
-        return .init(share: 1 - Double(open) / Double(max(1, all)), text: "\(open) of \(all) steps open")
+        return .init(share: 1 - Double(open) / Double(max(1, all)), text: "\(open) of \(all) steps left")
     }
     private static func ordinal(_ number: Int) -> String { "\(number)\([11, 12, 13].contains(number) ? "th" : [1: "st", 2: "nd", 3: "rd"][number % 10] ?? "th")" }
 

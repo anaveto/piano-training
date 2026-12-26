@@ -43,7 +43,7 @@ struct Quiz: Codable, Equatable {
 
     init(isTheory: Bool = false) {
         guard isTheory else { return }
-        (self.isTheory, kinds, spacing, help, repeats) = (true, Set(Kind.theory), 1.2, 1, true)
+        (self.isTheory, kinds, spacing, help, repeats, showNew) = (true, Set(Kind.theory), 1.2, 1, true, false)
     }
 
     var all: [String] { isTheory ? Self.theory : Self.items }

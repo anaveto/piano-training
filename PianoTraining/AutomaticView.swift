@@ -70,8 +70,12 @@ private struct SessionView: View {
     private func controls(_ block: Practice.Block) -> some View {
         HStack(spacing: 16) {
             Circle().fill(block.subject.color).frame(width: 14, height: 14)
-            Text(block.title).bold().lineLimit(1)
-            Text(block.reason).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
+            Text(block.title).bold().lineLimit(1).fixedSize()
+            // It stood on the card before; here only where there is room for all of it.
+            ViewThatFits(in: .horizontal) {
+                Text(block.reason).foregroundStyle(.secondary).lineLimit(1)
+                Color.clear.frame(width: 0, height: 0)
+            }
             Spacer(minLength: 0)
             if let left = practice.left { Text(left.text).monospacedDigit().lineLimit(1).fixedSize() }
             Button("Skip") { skip() }
@@ -81,6 +85,7 @@ private struct SessionView: View {
                 skip()
             }
         }
+        .lineLimit(1)
         .font(.title3)
         .padding(.horizontal, 24).padding(.vertical, 12)
         .background(Color.card)

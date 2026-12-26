@@ -81,10 +81,10 @@ struct Progression: Identifiable {
     private static let table = """
         # first
         One chord | I:2 | 0 0
-        Two chords | I:2 V:2 | 0 0
-        Two chords | I:2 IV:2 | 0 0
+        Two chords: I V | I:2 V:2 | 0 0
+        Two chords: I IV | I:2 IV:2 | 0 0
         One minor chord | i:2 | 0 0
-        Two minor chords | i:2 iv:2 | 0 0
+        Two minor chords: i iv | i:2 iv:2 | 0 0
         # major
         | I IV V I | 134 0
         | I V IV I | 110 0
