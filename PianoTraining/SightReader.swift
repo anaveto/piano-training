@@ -62,6 +62,8 @@ final class SightReader {
     @ObservationIgnored private var beaten: [Int: (exercise: RhythmExercise, variation: String?, isPushed: Bool)] = [:]
     /// Of Progressions: the chosen ones still to come, and what each exercise is.
     @ObservationIgnored private var chords: [(progression: Progression, voicing: Voicing, key: MusicKey)] = []
+    /// Whose left hand an exercise has under its chords.
+    @ObservationIgnored private var unders: [Int: String] = [:]
     @ObservationIgnored private var voiced: [Int: (exercise: HarmonyExercise, item: String, variation: String?)] = [:]
     /// Of Lead sheets: the same, the tunes that came last, and with chosen ones which comes next.
     @ObservationIgnored private var sheets: [(way: LeadWay, sharps: Int, tune: Int?)] = []
@@ -182,7 +184,7 @@ final class SightReader {
         }
         exercises = pushesTechnique ? settings.technique.exercises.reversed() : []
         (skills, heard, beaten, sounding, struck) = ([], nil, [:], [], [:])
-        (chords, voiced) = ([], [:])
+        (chords, voiced, unders) = ([], [:], [:])
         while passages.count < ahead, append() {}
         guard !passages.isEmpty else { return }
         if waiting { phase = .ready } else { run() }
@@ -200,7 +202,7 @@ final class SightReader {
         // It changes with the row.
         _ = current
         guard phase != .stopped, passages.indices.contains(playing) else { return nil }
-        return Guide.of(course.subject, passages[playing].item ?? "", settings)
+        return Guide.of(course.subject, passages[playing].item ?? "", settings, under: unders[playing])
     }
 
     func pause() {
@@ -508,6 +510,7 @@ final class SightReader {
     private func progression() -> Passage? {
         if let next = heard {
             voiced[passages.count] = voiced[passages.count - 1]
+            unders[passages.count] = unders[passages.count - 1]
             heard = nil
             return next
         }
@@ -549,6 +552,7 @@ final class SightReader {
                                    extract: ("\(progression.id):\(voicing.rawValue):\(shown):\(under == nil ? "\(pattern)" : "own")", course.subject.title, voicing.level), tapping: tapping)
                 }
                 voiced[passages.count] = (exercise, item, variation)
+                unders[passages.count] = under?.name
                 guard listens else { return passage(tapping, nil) }
                 heard = passage(tapping, "Your turn")
                 (tapping.isHeard, tapping.secret) = (true, [])
@@ -566,6 +570,7 @@ final class SightReader {
     private func lead() -> Passage? {
         if let next = heard {
             led[passages.count] = led[passages.count - 1]
+            unders[passages.count] = unders[passages.count - 1]
             heard = nil
             return next
         }
@@ -623,6 +628,7 @@ final class SightReader {
                     return next
                 }
                 led[passages.count] = (exercise, item)
+                unders[passages.count] = under?.name
                 guard listens else { return passage(tapping, nil) }
                 heard = passage(tapping, "Your turn")
                 (tapping.isHeard, tapping.secret) = (true, [])

@@ -17,16 +17,16 @@ struct Guide: Equatable {
     private static let colours = "Green is right, yellow a little early, late, short or long, red wrong or missing."
     private static let climb = "It begins slowly. Perfect, and it comes faster, until the first mistake. Then it goes back to just before that tempo, comes perfect once or twice there, and is put away until tomorrow. The tempo grows over the days, not in one."
 
-    /// `item`: as the course names it.
-    @MainActor static func of(_ subject: Subject, _ item: String, _ settings: Settings) -> Guide? {
-        let parts = item.split(separator: ":").map(String.init)
+    /// `item`: as the course names it. `under`: the piece whose left hand goes on under these chords.
+    @MainActor static func of(_ subject: Subject, _ item: String, _ settings: Settings, under: String? = nil) -> Guide? {
+        let parts = item.split(separator: ":").map(String.init), pattern = under.map { "left hand as in \($0), on the notes of each chord." }
         switch subject {
         case .harmony:
             guard let (progression, voicing) = Harmony.split(item) else { return nil }
-            let plays = settings.harmony.bass && voicing.needsBass
-            return Guide("Progressions", voicing.task + (plays ? " The app plays the root." : ""), [
+            let plays = settings.harmony.bass && voicing.needsBass, task = pattern.map { "Right hand the chord, \($0)" } ?? voicing.task
+            return Guide("Progressions", task + (plays ? " The app plays the root." : ""), [
                 "On the page": "Chord symbols over empty bars. \(voicing == .root ? "The first note is" : "Of the chords only the first one is") written out, for the place to begin. What belonged into a bar comes up when the next one begins.",
-                "What to play": "One chord for each symbol, on the beat, held until the next one. " + voicing.task,
+                "What to play": "One chord for each symbol, on the beat, held until the next one. " + task,
                 "What the app plays": plays ? "The root of each chord, low and at the beginning of the bar, because this chord leaves it out or may have another note at the bottom. Nobody has to play it." : "Only the metronome.",
                 "Chord symbols": symbols,
                 "\(progression.title)": "The small signs under the symbols are the places of the chords in the key: \(progression.isMinor ? "i is the chord on the first note of the key, V the one on the fifth" : "I is the chord on the first note of the key, V the one on the fifth"). Small letters are minor chords. The same progression comes in every key.",
@@ -34,11 +34,11 @@ struct Guide: Equatable {
                 "From easy to hard": "One chord, two chords, then the progressions of songs, of the blues and of jazz. First only the root, then the chord from its root up, the chord nearest to the one before, and at last chords without their root."])
         case .leads:
             guard let way = LeadWay(rawValue: parts[0]) else { return nil }
-            let voicing = way.voicing
-            return Guide("Lead sheets", way.task, [
+            let voicing = way.voicing, task = pattern.map { "Right hand the tune, \($0)" } ?? way.task
+            return Guide("Lead sheets", task, [
                 "What a lead sheet is": "A tune with chord symbols over it, and no more. In sight reading every note is written; here the player makes the chords from the symbols.",
                 "On the page": (way.group == .accompany ? "The chord symbols over empty bars: the app plays the tune." : "The tune, with the chord symbols over it.") + " Of the chords only the first one is written out, for the place to begin. The others come up when the next bar begins.",
-                "What to play": way.task,
+                "What to play": task,
                 "What the app plays": way.group == .accompany ? "The tune" + (settings.leads.bass && voicing?.needsBass == true && way != .left ? ", and the bass note of each chord." : ".") : settings.leads.bass && voicing?.needsBass == true && way != .left ? "The bass note of each chord." : "Only the metronome.",
                 "Chord symbols": symbols,
                 "What counts": "The right keys, those of the chords in any octave, on the beat, and held until the next chord. " + colours,
