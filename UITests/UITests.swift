@@ -1683,6 +1683,40 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// Finger exercises of Brahms and Liszt among the studies: found by name, drawn, and played in free tempo.
+    func testStudies() throws {
+        step("add A")
+        see("Connected")
+        step("exact")
+        app.buttons["Pieces"].tap()
+        try XCTSkipUnless(app.buttons["Studies"].waitForExistence(timeout: 5), "this copy of the app has none")
+        for (name, title) in [("brahms", "51 Exercises, No. 24a"), ("liszt", "Technical Exercises S. 146, No. 1 (C major, held notes, one finger repeats)")] {
+            app.buttons["Studies"].tap()
+            app.searchFields.firstMatch.tap()
+            app.searchFields.firstMatch.typeText(title)
+            let study = app.staticTexts[title].firstMatch
+            XCTAssertTrue(study.waitForExistence(timeout: 10), title)
+            shot("\(name) found")
+            study.tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+            sleep(1)
+            study.tap()
+            XCTAssertTrue(line(1).waitForExistence(timeout: 20))
+            shot(name)
+            app.buttons["Free tempo"].tap()
+            app.buttons["Play"].tap()
+            let report = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right · '")).firstMatch
+            XCTAssertTrue(report.waitForExistence(timeout: 120), title)
+            print("REPORT \(report.label)")
+            XCTAssertTrue(report.label.hasPrefix("100% right"), report.label)
+            shot("\(name) played")
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(app.buttons["Metronome"].waitForExistence(timeout: 5))
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(app.buttons["Studies"].waitForExistence(timeout: 5))
+        }
+    }
+
     /// A picture handed over by another app: Photos, its share sheet, this app.
     func testShare() throws {
         app.terminate()

@@ -187,6 +187,8 @@ func playChord(_ id: String) {
     }
 }
 let start = Date()
+/// A long piece in free tempo comes in several lines.
+var moments: [String] = []
 func handleLine(_ line: String) {
     guard let range = line.range(of: "[PianoTraining:app] ") else { return }
     let text = String(line[range.upperBound...])
@@ -194,8 +196,11 @@ func handleLine(_ line: String) {
     if text.hasPrefix("notes start=") { read(text); return }
     // A piece in free tempo: one moment after the other, a third of a second apart, with a pause in the middle.
     if text.hasPrefix("free ") {
-        leave()
-        strike(text.split(separator: " ").dropFirst().map(String.init), every: 0.33, pause: 2)
+        if moments.isEmpty {
+            leave()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { strike(moments, every: 0.33, pause: 2); moments = [] }
+        }
+        moments += text.split(separator: " ").dropFirst().map(String.init)
         return
     }
     if text.hasPrefix("quiz "), text.contains(" asked ") { fresh = true; return }

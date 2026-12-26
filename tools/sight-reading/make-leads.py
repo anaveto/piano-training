@@ -1,12 +1,13 @@
 """Makes NAME.leads from lead sheets: tunes with chord symbols, one voice, as in OpenEWLD.
 
-    python3 -I make-leads.py LIST.json OUT.leads      LIST: [{"file", "id", "title", "by", "year", "styles", "from", "licence"}]
+    python3 -I make-leads.py LIST.json OUT.leads [OTHER.leads]      LIST: [{"file", "id", "title", "by", "year", "styles", "from", "licence"}]
 
 Each tune is cut into eight bars, or four where its part is shorter, never across a repeat or an ending. Notes stay as they are written, chords
-are stored by their place in the key, so that both can be moved into every key. A tune is left out where a bar is not full, where two notes sound
-together, or where a chord has a kind that PianoTraining/ChordTypes.swift does not know; the reasons are counted.
+are stored by their place in the key, so that both can be moved into every key. A bar is left out where it is not full, where two notes sound
+together, or where a chord has a kind that PianoTraining/ChordTypes.swift does not know; the reasons are counted. An entry may have "minor", true
+or false, and "tune": of several files with the same one the first that gives an extract is taken. The levels are those of the scale that OTHER.leads has.
 """
-import collections, json, lzma, sys, xml.etree.ElementTree as ET, zipfile
+import bisect, collections, json, lzma, sys, xml.etree.ElementTree as ET, zipfile
 
 KINDS = {"major": "", "minor": "m", "augmented": "aug", "diminished": "dim", "dominant": "7", "major-seventh": "maj7", "minor-seventh": "m7", "diminished-seventh": "dim7",
          "augmented-seventh": "7♯5", "half-diminished": "m7♭5", "major-minor": "m(maj7)", "minor-major": "m(maj7)", "major-sixth": "6", "minor-sixth": "m6", "dominant-ninth": "9",
@@ -14,7 +15,13 @@ KINDS = {"major": "", "minor": "m", "augmented": "aug", "diminished": "dim", "do
          "suspended-fourth": "sus4", "suspended-second": "sus2", "augmented-ninth": "9♯5", "maj69": "6/9"}
 DEGREES = {("7", "add-1/9"): "7♭9", ("7", "add1/9"): "7♯9", ("7", "alt-1/5"): "7♭5", ("7", "alt1/5"): "7♯5", ("7", "add1/11"): "7♯11", ("7", "add-1/9 alt1/5"): "7♭9♯5", ("sus4", "add0/7"): "7sus4",
            ("sus4", "add0/7 add0/9"): "9sus4", ("m7", "alt-1/5"): "m7♭5", ("9", "add1/11"): "9♯11", ("9", "alt1/5"): "9♯5", ("9", "alt-1/5"): "9♭5", ("13", "alt-1/9"): "13♭9",
-           ("m6", "add0/9"): "m6/9", ("m", "alt1/5"): "m(♯5)", ("m9", "alt-1/5"): "m9♭5"}
+           ("m6", "add0/9"): "m6/9", ("m", "alt1/5"): "m(♯5)", ("m9", "alt-1/5"): "m9♭5",
+           ("maj7", "add1/11"): "maj7♯11", ("maj7", "add1/4"): "maj7♯11", ("maj7", "alt1/5"): "maj7♯5", ("maj7", "alt-1/5"): "maj7♭5", ("maj7", "add0/13"): "maj13", ("maj9", "add1/11"): "maj9♯11",
+           ("6", "add0/9"): "6/9", ("", "add0/9"): "add9", ("", "add1/11"): "add♯11", ("", "alt-1/5"): "(♭5)", ("m", "add0/9"): "m(add9)", ("m", "alt-1/5"): "dim", ("m", "add-1/7"): "m7",
+           ("m7", "alt1/5"): "m7♯5", ("dim", "add0/6"): "dim7", ("7", "add0/9"): "9", ("7", "add1/4"): "7♯11", ("7", "add-1/13"): "7♭13", ("7", "add-1/13 add-1/9"): "7♭9♭13",
+           ("7", "add1/9 alt1/5"): "7♯9♯5", ("7", "add-1/9 alt-1/5"): "7♭9♭5", ("7", "add1/9 alt-1/5"): "7♯9♭5", ("7", "add-1/9 add1/11"): "7♭9♯11", ("7♯5", "add-1/9"): "7♭9♯5", ("7♯5", "add1/9"): "7♯9♯5",
+           ("7", "add-1/9 add1/5 add1/9 alt-1/5"): "7alt", ("13", "alt1/11"): "13♯11", ("13", "add1/11"): "13♯11", ("sus4", "add-1/9 add0/7"): "7♭9sus4", ("sus4", "add0/13 add0/7 add0/9"): "13sus4",
+           ("sus4", "add0/11 add0/13 add0/7 add0/9"): "13sus4"}
 TYPES = {"whole": 1, "half": 2, "quarter": 4, "eighth": 8, "16th": 16}
 SCALE = [0, 2, 4, 5, 7, 9, 11]
 
@@ -40,49 +47,53 @@ def read(path):
     divisions, time, sharps, minor, bars, before = 1, (4, 4), 0, None, [], None
     for number, measure in enumerate(parts[0].findall("measure")):
         now, notes, chords, breaks = 0, [], [], [False, False]
-        for e in measure:
-            if e.tag == "attributes":
-                divisions = int(e.findtext("divisions") or divisions)
-                if e.find("transpose") is not None: raise Unfit("written for another instrument")
-                if e.find("key/fifths") is not None: sharps, minor = int(e.findtext("key/fifths")), {"minor": True, "major": False}.get(e.findtext("key/mode"), minor)
-                if e.find("time/beats") is not None: time = (int(e.findtext("time/beats")), int(e.findtext("time/beat-type")))
-            elif e.tag == "barline":
-                if e.find("repeat") is not None: breaks[e.find("repeat").get("direction") == "backward"] = True
-                if e.find("ending") is not None: breaks[e.find("ending").get("type") != "start"] = True
-                if e.findtext("bar-style") in ("light-light", "light-heavy") and e.get("location") != "left": breaks[1] = True
-            elif e.tag == "harmony":
-                kind = e.findtext("kind") or "major"
-                if kind == "none": continue
-                own = KINDS.get(kind)
-                degrees = " ".join(sorted((d.findtext("degree-type") or "")[:3] + (d.findtext("degree-alter") or "0") + "/" + (d.findtext("degree-value") or "") for d in e.findall("degree")))
-                if degrees: own = DEGREES.get((own, degrees))
-                if own is None: raise Unfit(f"chord {kind} {degrees}")
-                def tone(word): return e.findtext(f"{word}/{word}-step"), int(float(e.findtext(f"{word}/{word}-alter") or 0))
-                chords.append([round(now * 480 / divisions), tone("root"), own, tone("bass") if e.find("bass") is not None else None])
-            elif e.tag == "backup": raise Unfit("several voices")
-            elif e.tag == "forward": raise Unfit("a gap")
-            elif e.tag == "note":
-                if e.find("grace") is not None: continue
-                if e.find("chord") is not None: raise Unfit("two notes at once")
-                length, kind = int(e.findtext("duration") or 0), TYPES.get(e.findtext("type"))
-                whole = divisions * 4 * time[0] / time[1]
-                if e.find("rest") is not None and (kind is None or length == whole): kind, pitch, dots = 0, None, 0
-                else:
-                    if kind is None: raise Unfit(f"length {e.findtext('type')}")
-                    dots = len(e.findall("dot"))
-                    pitch = None if e.find("rest") is not None else ["CDEFGAB".index(e.findtext("pitch/step")) + 7 * int(e.findtext("pitch/octave")), int(float(e.findtext("pitch/alter") or 0))]
-                many = e.find("time-modification")
-                ratio = [int(many.findtext("actual-notes")), int(many.findtext("normal-notes"))] if many is not None else [1, 1]
-                ticks = whole * 480 / divisions if kind == 0 else 1920 / kind * (2 - 0.5 ** dots) * ratio[1] / ratio[0]
-                if abs(ticks - length * 480 / divisions) > 1: raise Unfit("a length that does not fit its note")
-                tied = any(t.get("type") == "start" for t in e.findall("tie"))
-                notes.append([pitch, kind, dots, ratio, tied and pitch is not None])
-                now += length
-        whole = divisions * 4 * time[0] / time[1]
-        is_full = abs(now - whole) < 0.01
-        if not is_full and number > 0: raise Unfit("a bar that is not full")
-        bars.append(dict(notes=notes, chords=chords, time=time, sharps=sharps, minor=minor, breaks=breaks, full=is_full))
-    if not any(b["chords"] for b in bars): raise Unfit("no chords")
+        try:
+            for e in measure:
+                if e.tag == "attributes":
+                    divisions = int(e.findtext("divisions") or divisions)
+                    if e.find("transpose") is not None: raise Unfit("written for another instrument")
+                    if e.find("key/fifths") is not None: sharps, minor = int(e.findtext("key/fifths")), {"minor": True, "major": False}.get(e.findtext("key/mode"), minor)
+                    if e.find("time/beats") is not None: time = (int(e.findtext("time/beats")), int(e.findtext("time/beat-type")))
+                elif e.tag == "barline":
+                    if e.find("repeat") is not None: breaks[e.find("repeat").get("direction") == "backward"] = True
+                    if e.find("ending") is not None: breaks[e.find("ending").get("type") != "start"] = True
+                    if e.findtext("bar-style") in ("light-light", "light-heavy") and e.get("location") != "left": breaks[1] = True
+                elif e.tag == "harmony":
+                    kind = e.findtext("kind") or "major"
+                    if kind == "none": continue
+                    own = KINDS.get(kind)
+                    degrees = " ".join(sorted((d.findtext("degree-type") or "")[:3] + (d.findtext("degree-alter") or "0") + "/" + (d.findtext("degree-value") or "") for d in e.findall("degree")))
+                    if degrees: own = DEGREES.get((own, degrees))
+                    if own is None: raise Unfit(f"chord {kind} {degrees}")
+                    def tone(word): return e.findtext(f"{word}/{word}-step"), int(float(e.findtext(f"{word}/{word}-alter") or 0))
+                    chords.append([round(now * 480 / divisions), tone("root"), own, tone("bass") if e.find("bass") is not None else None])
+                elif e.tag == "backup": raise Unfit("several voices")
+                elif e.tag == "forward": raise Unfit("a gap")
+                elif e.tag == "note":
+                    if e.find("grace") is not None: continue
+                    if e.find("chord") is not None: raise Unfit("two notes at once")
+                    length, kind = int(e.findtext("duration") or 0), TYPES.get(e.findtext("type"))
+                    whole = divisions * 4 * time[0] / time[1]
+                    if e.find("rest") is not None and (kind is None or length == whole): kind, pitch, dots = 0, None, 0
+                    else:
+                        if kind is None: raise Unfit(f"length {e.findtext('type')}")
+                        dots = len(e.findall("dot"))
+                        pitch = None if e.find("rest") is not None else ["CDEFGAB".index(e.findtext("pitch/step")) + 7 * int(e.findtext("pitch/octave")), int(float(e.findtext("pitch/alter") or 0))]
+                    many = e.find("time-modification")
+                    ratio = [int(many.findtext("actual-notes")), int(many.findtext("normal-notes"))] if many is not None else [1, 1]
+                    ticks = whole * 480 / divisions if kind == 0 else 1920 / kind * (2 - 0.5 ** dots) * ratio[1] / ratio[0]
+                    if abs(ticks - length * 480 / divisions) > 1: raise Unfit("a length that does not fit its note")
+                    tied = any(t.get("type") == "start" for t in e.findall("tie"))
+                    notes.append([pitch, kind, dots, ratio, tied and pitch is not None])
+                    now += length
+            whole = divisions * 4 * time[0] / time[1]
+            is_full = abs(now - whole) < 0.01
+            if not is_full and number > 0: raise Unfit("a bar that is not full")
+            bars.append(dict(notes=notes, chords=chords, time=time, sharps=sharps, minor=minor, breaks=breaks, full=is_full))
+        except Unfit as why:
+            if str(why) == "written for another instrument": raise
+            bars.append(dict(notes=[], chords=[], time=time, sharps=sharps, minor=minor, breaks=[True, True], full=False, unfit=str(why)))
+    if not any(b["chords"] for b in bars): raise Unfit(next((b["unfit"] for b in bars if "unfit" in b), "no chords"))
     return bars
 
 
@@ -129,18 +140,20 @@ def hardness(extract, minor):
     return [len(keys) / beats, short / beats, off / beats, leaps / beats, 2 * odd / beats, 2 * len(chords) / beats, sum(c[3] not in ("", "m", "7") for c in chords) / max(1, len(chords)), len({c[3] for c in chords}) / 6]
 
 
-def main(list_path, out_path):
+def main(list_path, out_path, scale_path=None):
     left, works, count, kinds = collections.Counter(), [], collections.Counter(), collections.Counter()
-    files = set()
+    files, tunes = set(), set()
     for entry in json.load(open(list_path)):
-        if entry["file"] in files: continue
+        if entry["file"] in files or entry.get("tune") in tunes: continue
         files.add(entry["file"])
         try: bars = read(entry["file"])
         except Unfit as why: left[str(why).split(" ")[0] if str(why).startswith("chord") else str(why)] += 1; continue
-        minor, extracts, chord = is_minor(bars), [], None
+        minor, extracts = entry["minor"] if entry.get("minor") is not None else is_minor(bars), []
+        for bar in bars:
+            if "unfit" in bar: left["bar: " + bar["unfit"]] += 1
         for own in cut(bars):
             # The chord that goes on from before stands at the beginning.
-            before = next((c for b in reversed(bars[:own[0]]) for c in reversed(b["chords"])), None)
+            before = next((None if "unfit" in b else b["chords"][-1] for b in reversed(bars[:own[0]]) if "unfit" in b or b["chords"]), None)
             first, out, why = bars[own[0]], [], None
             for number, index in enumerate(own):
                 bar, whole = bars[index], 1920 * bars[index]["time"][0] // bars[index]["time"][1]
@@ -161,12 +174,19 @@ def main(list_path, out_path):
             out[-1]["n"][-1][-1] = 0
             extracts.append(dict(time=list(first["time"]), sharps=first["sharps"], bars=out))
         if extracts:
+            if "tune" in entry: tunes.add(entry["tune"])
             count[len(extracts)] += 1
             works.append({k: entry[k] for k in ("id", "title", "by", "year", "styles", "from", "licence")} | dict(minor=minor, extracts=extracts))
     # The level, 1 to 10: the place among all by the sum of what makes it hard, each measured by how far it spreads.
     every = [(e, hardness(e, w["minor"])) for w in works for e in w["extracts"]]
-    spread = [max(1e-6, (sum((h[i] - sum(g[i] for _, g in every) / len(every)) ** 2 for _, h in every) / len(every)) ** 0.5) for i in range(8)]
-    for place_, (extract, _) in enumerate(sorted(every, key=lambda own: sum(x / s for x, s in zip(own[1], spread)))): extract["level"] = round(1 + 9 * place_ / max(1, len(every) - 1), 1)
+    scale = [hardness(e, w["minor"]) for w in json.loads(lzma.open(scale_path).read()) for e in w["extracts"]] if scale_path else [h for _, h in every]
+    spread = [max(1e-6, (sum((h[i] - sum(g[i] for g in scale) / len(scale)) ** 2 for h in scale) / len(scale)) ** 0.5) for i in range(8)]
+    def hard(own): return sum(x / s for x, s in zip(own, spread))
+    if scale_path:
+        order = sorted(map(hard, scale))
+        for extract, own in every: extract["level"] = round(1 + 9 * bisect.bisect(order, hard(own)) / len(order), 1)
+    else:
+        for place_, (extract, _) in enumerate(sorted(every, key=lambda own: hard(own[1]))): extract["level"] = round(1 + 9 * place_ / max(1, len(every) - 1), 1)
     data = json.dumps(works, ensure_ascii=False, separators=(",", ":")).encode()
     open(out_path, "wb").write(lzma.compress(data, preset=9))
     print(len(works), "tunes,", sum(len(w["extracts"]) for w in works), "extracts,", len(data), "bytes; in minor:", sum(w["minor"] for w in works))
