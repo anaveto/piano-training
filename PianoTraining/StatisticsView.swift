@@ -30,7 +30,7 @@ struct ErrorsView: View {
                 .accessibilityLabel("Progress")
             }
             if ranked.isEmpty { Text("No errors yet").font(.subheadline).foregroundStyle(.secondary) }
-            ForEach(ranked, id: \.name) { TallyRow(name: $0.name, tally: $0.tally, most: ranked.map(\.tally.count).max()!) }
+            ForEach(ranked, id: \.name) { TallyRow(name: $0.name, tally: $0.tally, hasLongNames: ![.notes, .chords, .keys].contains(subject), most: ranked.map(\.tally.count).max()!) }
         }
         .frame(height: 36 + 28 * Double(rows), alignment: .top)
         .onAppear { if fallsBack { all = statistics.session(subject).isEmpty } }
@@ -41,20 +41,23 @@ struct ErrorsView: View {
 struct TallyRow: View {
     let name: String
     let tally: Tally
+    var hasLongNames = false
     let most: Int
 
     var body: some View {
         let wrong = tally.errors.formatted(.number.precision(.fractionLength(0...1)))
-        HStack(spacing: 12) {
-            Text(name).bold().lineLimit(1).minimumScaleFactor(0.6).frame(width: 72, alignment: .leading)
-            GeometryReader { area in
+        GeometryReader { area in
+            let words = hasLongNames ? max(72, area.size.width * 0.4) : 72, room = max(0, area.size.width - words - 120)
+            HStack(spacing: 12) {
+                Text(name).bold().lineLimit(1).minimumScaleFactor(0.6).frame(width: words, alignment: .leading)
                 HStack(spacing: 0) {
-                    Mark.wrong.color.frame(width: area.size.width * tally.errors / Double(most))
-                    Color(.systemGray4).frame(width: area.size.width * tally.points / Double(most))
+                    Mark.wrong.color.frame(width: room * tally.errors / Double(most))
+                    Color(.systemGray4).frame(width: room * tally.points / Double(most))
                 }
                 .clipShape(.rect(cornerRadius: 4))
+                .frame(width: room, alignment: .leading)
+                Text("\(wrong) of \(tally.count)").monospacedDigit().foregroundStyle(.secondary).frame(width: 96, alignment: .trailing)
             }
-            Text("\(wrong) of \(tally.count)").monospacedDigit().foregroundStyle(.secondary).frame(width: 96, alignment: .trailing)
         }
         .font(.subheadline)
         .frame(height: 20)
@@ -86,7 +89,7 @@ struct ProgressSheet: View {
                 Section("Most errors, all time") {
                     ForEach(ranked, id: \.name) { row in
                         Button { chosen = chosen == row.name ? nil : row.name } label: {
-                            TallyRow(name: row.name, tally: row.tally, most: ranked.map(\.tally.count).max()!).padding(.vertical, 4)
+                            TallyRow(name: row.name, tally: row.tally, hasLongNames: ![.notes, .chords, .keys].contains(subject), most: ranked.map(\.tally.count).max()!).padding(.vertical, 4)
                         }
                         .buttonStyle(.plain)
                         .listRowBackground(chosen == row.name ? Color.accentColor.opacity(0.15) : nil)

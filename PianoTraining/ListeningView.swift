@@ -111,10 +111,12 @@ struct ListeningSettings: View {
     @Binding var chooses: Bool
 
     var body: some View {
-        HStack(spacing: 32) {
-            Toggle("Automatic", isOn: $settings.autoByEar)
-            LabeledContent("Tempo") { Stepper("\(settings.byEar.tempo)", value: $settings.byEar.tempo, in: 30...240, step: 5).fixedSize() }
-            Seconds(title: "Spacing", value: $settings.byEar.spacing, least: 0)
+        HStack(spacing: 16) {
+            Toggle("Automatic", isOn: $settings.autoByEar).fixedSize()
+            Spacer(minLength: 0)
+            LabeledContent("Tempo") { Stepper("\(settings.byEar.tempo)", value: $settings.byEar.tempo, in: 30...240, step: 5).fixedSize() }.fixedSize()
+            Spacer(minLength: 0)
+            Seconds(title: "Spacing", value: $settings.byEar.spacing, least: 0).fixedSize()
         }
         if settings.autoByEar { CourseView(course: course) } else {
             HStack {
