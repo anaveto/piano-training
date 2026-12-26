@@ -873,6 +873,75 @@ final class UITests: XCTestCase {
         go("on notes", "Eighths in twos and threes, both hands", "Eighths in twos and threes, both hands")
     }
 
+    /// Lead sheets: the automatic mode plays a new way first, then the tune comes again; by hand, a chosen tune with chord symbols alone, whose chords
+    /// appear once they are played, and one that the app plays while the chords are the user's.
+    func testLeads() {
+        step("exact")
+        step("add A")
+        see("Connected")
+        func caption(_ start: String, line: UInt = #line) {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch.waitForExistence(timeout: 60), start, line: line)
+        }
+        func report(_ start: String, line: UInt = #line) {
+            let found = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS '% right'", start)).firstMatch
+            XCTAssertTrue(found.waitForExistence(timeout: 90), start, line: line)
+            print("REPORT \(found.label)")
+            XCTAssertTrue(found.label.contains("100% right"), found.label, line: line)
+        }
+        func way(_ name: String) -> XCUIElement { app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
+        func reach(_ element: XCUIElement) { for _ in 0..<14 where !element.isHittable { app.swipeUp(velocity: 500) } }
+        app.buttons["Lead sheets"].tap()
+        XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
+        shot("page")
+        step("pedal")
+        caption("Listen: ")
+        shot("listen")
+        caption("Your turn: ")
+        sleep(8)
+        shot("automatic")
+        report("")
+        app.navigationBars.buttons.firstMatch.tap()
+        step("leave")
+        manual()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tunes'")).firstMatch.tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("America the")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'America the Beautiful'")).firstMatch.tap()
+        shot("tunes")
+        app.navigationBars["Tunes"].buttons.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["1 chosen"].waitForExistence(timeout: 5))
+        reach(way("Tune and chords"))
+        way("Tune and chords").switches.firstMatch.tap()
+        way("Tune and bass notes").switches.firstMatch.tap()
+        shot("ways")
+        step("pedal")
+        caption("America the Beautiful")
+        shot("symbols")
+        sleep(9)
+        shot("symbols, some played")
+        report("America the Beautiful in C major")
+        app.navigationBars.buttons.firstMatch.tap()
+        step("leave")
+        reach(way("Accompany: root and chord"))
+        way("Accompany: root and chord").switches.firstMatch.tap()
+        for _ in 0..<14 where !way("Tune and chords").isHittable { app.swipeDown(velocity: 500) }
+        way("Tune and chords").switches.firstMatch.tap()
+        step("pedal")
+        caption("America the Beautiful")
+        sleep(9)
+        shot("accompany")
+        report("America the Beautiful in C major")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Lead sheets"].waitForExistence(timeout: 5))
+        shot("home")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("home, on its side")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
     /// The automatic mode plays a new progression first; by hand two voicings, by chord symbols, whose notes come up afterwards, and by numerals in a pattern.
     func testHarmony() {
         step("exact")

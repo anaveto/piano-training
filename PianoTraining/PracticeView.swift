@@ -3,7 +3,7 @@ import SwiftUI
 
 extension Subject {
     /// None of the colours that mean right, off or wrong.
-    var color: Color { switch self { case .notes: .blue; case .chords: .purple; case .harmony: .brown; case .keys: .orange; case .technique: .teal; case .rhythm: .pink; case .passages: .indigo } }
+    var color: Color { switch self { case .notes: .blue; case .chords: .purple; case .harmony: .brown; case .leads: Color(red: 0.55, green: 0.55, blue: 0.1); case .keys: .orange; case .technique: .teal; case .rhythm: .pink; case .passages: .indigo } }
 }
 
 /// "1 h 5 min", "12 min", "< 1 min".
@@ -126,7 +126,7 @@ struct WeekView: View {
                 }
             }
             .frame(minHeight: 120, maxHeight: .infinity)
-            if Subject.allCases.contains(where: { statistics.target($0) != nil }) {
+            if Subject.there.contains(where: { statistics.target($0) != nil }) {
                 Text("Pale: less than the target of the day").font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -170,7 +170,7 @@ struct StatisticsPage: View {
 
     var body: some View {
         let days = days, parts = parts(days), all = Set(days), practised = statistics.practised.filter(all.contains)
-        let sums = days.map { day in Subject.allCases.reduce(0) { $0 + statistics.seconds($1, on: day) } }, total = sums.reduce(0, +)
+        let sums = days.map { day in Subject.there.reduce(0) { $0 + statistics.seconds($1, on: day) } }, total = sums.reduce(0, +)
         let timed = sums.filter { $0 > 0 }.count, streak = statistics.streak()
         List {
             Section {
@@ -185,23 +185,23 @@ struct StatisticsPage: View {
                 LabeledContent("Days in a row", value: "\(streak.now) now, \(streak.longest) at most")
             }
             Section("Trainings") {
-                ForEach(Subject.allCases) { subject in training(subject, days, all) }
+                ForEach(Subject.there) { subject in training(subject, days, all) }
             }
             Section(byMonth ? "By month" : "By day") {
-                let shown = parts.reversed().filter { part in Subject.allCases.contains { seconds($0, part.days) > 0 } }
+                let shown = parts.reversed().filter { part in Subject.there.contains { seconds($0, part.days) > 0 } }
                 if shown.isEmpty { Text("No practice yet").foregroundStyle(.secondary) }
                 ForEach(shown, id: \.start) { part in
                     HStack(spacing: 0) {
                         Text(part.start.formatted(byMonth ? .dateTime.month(.wide).year() : .dateTime.weekday(.abbreviated).day().month(.abbreviated)))
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        ForEach(Subject.allCases) { subject in
+                        ForEach(Subject.there) { subject in
                             HStack(spacing: 6) {
                                 Circle().fill(subject.color).frame(width: 10, height: 10)
                                 Text(spoken(seconds(subject, part.days))).monospacedDigit()
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        Text(spoken(Subject.allCases.reduce(0) { $0 + seconds($1, part.days) })).bold().monospacedDigit()
+                        Text(spoken(Subject.there.reduce(0) { $0 + seconds($1, part.days) })).bold().monospacedDigit()
                             .frame(maxWidth: .infinity, alignment: .trailing)
                     }
                     .lineLimit(1).minimumScaleFactor(0.7)
@@ -251,15 +251,15 @@ struct StatisticsPage: View {
     }
 
     private func chart(_ parts: [(start: Date, days: [Date])]) -> some View {
-        let most = parts.map { part in Subject.allCases.reduce(0) { $0 + seconds($1, part.days) } / 60 }.max() ?? 0
+        let most = parts.map { part in Subject.there.reduce(0) { $0 + seconds($1, part.days) } / 60 }.max() ?? 0
         let step = [1.0, 5, 10, 15, 30, 60, 120, 300, 600, 1200].first { most / $0 <= 5 } ?? 3000
         return Chart(parts, id: \.start) { part in
-            ForEach(Subject.allCases) { subject in
+            ForEach(Subject.there) { subject in
                 BarMark(x: .value("Day", part.start, unit: byMonth ? .month : .day), y: .value("Minutes", seconds(subject, part.days) / 60))
                     .foregroundStyle(by: .value("Training", subject.title))
             }
         }
-        .chartForegroundStyleScale(domain: Subject.allCases.map(\.title), range: Subject.allCases.map(\.color))
+        .chartForegroundStyleScale(domain: Subject.there.map(\.title), range: Subject.there.map(\.color))
         .chartYScale(domain: 0...max(5, most))
         .chartYAxis { AxisMarks(values: .stride(by: step)) { mark in AxisGridLine(); AxisValueLabel { if let minutes = mark.as(Double.self) { Text(spoken(minutes * 60)) } } } }
         .chartXAxis {

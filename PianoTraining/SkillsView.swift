@@ -42,7 +42,7 @@ struct SkillsPage: View {
     @State private var open: Set<Subject> = []
     @State private var placing = 0
 
-    private let subjects = Subject.allCases.filter { $0 != .passages }
+    private let subjects = Subject.there.filter { $0 != .passages }
 
     var body: some View {
         let report = SkillMap.shared.report

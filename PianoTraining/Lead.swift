@@ -27,6 +27,8 @@ struct Tune: Decodable {
 /// All tunes in the app: every file NAME.leads.
 final class LeadBook {
     static let shared = LeadBook()
+    /// The public repository has none.
+    static let isThere = Bundle.main.url(forResource: nil, withExtension: "leads") != nil
     let tunes: [Tune]
     /// Each extract: which tune, which of its extracts.
     let all: [(tune: Int, extract: Int)]
@@ -143,8 +145,8 @@ struct LeadExercise {
     let tune: Tune, way: LeadWay, key: MusicKey
     let sheet: Sheet
     let symbols: [(tick: Int, name: String)]
-    /// What the app plays: the bass where the voicing has none, and the tune where the user accompanies it.
-    let played: [(key: Int, start: Int, end: Int)]
+    /// What the app plays: the tune where the user accompanies it, and the bass where the voicing has none.
+    let line: [(key: Int, start: Int, end: Int)], bass: [(key: Int, start: Int, end: Int)]
     /// The chord notes, which nobody has to read: by staff, beginning and key.
     private let chords: Set<[Int]>
 
@@ -241,8 +243,7 @@ struct LeadExercise {
             }
         }
         (self.sheet, self.symbols, self.chords) = (sheet, symbols, chords)
-        var played = way.group == .accompany ? line : []
-        if way.voicing?.needsBass == true, way != .left { for (pitch, change) in zip(bass, changes) { played.append((pitch.key, change.from, change.to)) } }
-        self.played = played
+        self.line = way.group == .accompany ? line : []
+        self.bass = way.voicing?.needsBass == true && way != .left ? zip(bass, changes).map { ($0.key, $1.from, $1.to) } : []
     }
 }

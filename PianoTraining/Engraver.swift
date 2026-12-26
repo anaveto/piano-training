@@ -372,6 +372,8 @@ private struct Reader {
             owner = index
             seen.append(index)
         }
+        // The stem and the dots of a chord belong to its highest note, as -2 less its number: they stay black.
+        if name == "chord", let top = e.children.compactMap({ $0.attributes["id"].flatMap { $0.first == "n" ? Int($0.dropFirst()) : nil } }).filter(notes.indices.contains).max() { owner = -2 - top }
         func value(_ key: String) -> Int { Int((Double(e.attributes[key] ?? "") ?? 0).rounded(.toNearestOrEven)) }
         let width = Int(Double(e.attributes["stroke-width"] ?? "") ?? 0)
         switch e.name {

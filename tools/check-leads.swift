@@ -48,10 +48,19 @@ for index in book.all.indices where index % parts == part {
 print("\(built) exercises; none for \(none.map { "\($0.key): \($0.value)" }.sorted())")
 for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(way.name): left hand on keys \(lows[way]!.0) to \(lows[way]!.1), a finger moves \(own[own.count / 2]) semitones, one of ten times more than \(own[own.count * 9 / 10])") }
 
-@MainActor func playedExactly(_ piece: Piece, _ settings: Settings) -> (Double, Int) {
-    let passage = Passage(piece, settings, tempo: 80, extract: ("check", "", 0), tapping: Passage.Tapping(share: 100, pulse: 480))
+/// `secret`: the notes of the chords are hidden, and are played an octave lower.
+@MainActor func playedExactly(_ piece: Piece, _ settings: Settings, secret: Set<Int> = []) -> (Double, Int) {
+    var tapping = Passage.Tapping(share: 100, pulse: 480)
+    (tapping.secret, tapping.isAnywhere) = (secret, !secret.isEmpty)
+    let passage = Passage(piece, settings, tempo: 80, extract: ("check", "", 0), tapping: tapping)
     passage.schedule(start: 100, tick: passage.pace)
-    perform(passage, score(passage))
+    if secret.contains(where: passage.isSeen) { fail("hidden", "a chord is seen before it is played") }
+    let chords = Set(secret.map { [piece.notes[$0].key, piece.notes[$0].start] })
+    perform(passage, score(passage).map { press in
+        let tick = Int(((press.on - passage.start) / passage.tick).rounded())
+        return chords.contains([press.key, tick]) ? Press(key: press.key - 12, on: press.on, off: press.off) : press
+    })
+    if !secret.allSatisfy(passage.isSeen) { fail("hidden", "a chord is hidden after it was played") }
     let own = passage.score
     return (own.count == 0 ? 0 : own.points / Double(own.count), passage.extras.count)
 }
@@ -68,6 +77,8 @@ MainActor.assumeIsolated {
             if chords == 0 { fail("no chord notes", "\(tune.title) \(way) \(sharps)") }
             let (share, extras) = playedExactly(piece, settings)
             if share < 1 || extras > 0 { fail("not right", "\(tune.title)/\(extract + 1) \(way) \(sharps): \(share), \(extras) wrong keys") }
+            let hidden = playedExactly(piece, settings, secret: Set(piece.notes.indices.filter { own.isChord(staff: piece.notes[$0].staff, start: piece.notes[$0].start, key: piece.notes[$0].key) }))
+            if hidden.0 < 1 || hidden.1 > 0 { fail("octave lower not right", "\(tune.title)/\(extract + 1) \(way) \(sharps): \(hidden.0), \(hidden.1) wrong keys") }
             played += 1
         } catch { fail("engraving", "\(tune.title)/\(extract + 1) \(way) \(sharps): \(error)") }
     }

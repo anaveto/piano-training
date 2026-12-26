@@ -30,14 +30,16 @@ struct PianoTrainingApp: App {
 struct Courses {
     let notes = Course(.notes, .load()), chords = Course(.chords, .load()), keys = Course(.keys, .load()), technique = Course(.technique, .load())
     let harmony = Course(.harmony, .load())
+    let leads = Course(.leads, .load())
     let rhythm = Course(.rhythm, .load())
     let passages = Course(.passages, .load())
 
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .chords: chords; case .harmony: harmony; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages } }
+    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .chords: chords; case .harmony: harmony; case .leads: leads; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages } }
 
     /// Those that automatic practice leads through. Sight reading needs its exercises, and Pieces a passage.
     func all(_ settings: Settings) -> [Subject: Course] {
         var all: [Subject: Course] = [.notes: notes, .chords: chords, .harmony: harmony, .rhythm: rhythm, .technique: technique]
+        if LeadBook.isThere { all[.leads] = leads }
         if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
         if !passages.path.isEmpty { all[.passages] = passages }
         return all.filter { !settings.practiceWithout.contains($0.key.rawValue) }
@@ -76,6 +78,7 @@ struct HomeView: View {
                         link(.notes) { EarTrainingView(player, statistics, courses.notes) }
                         link(.chords) { ChordTrainingView(player, statistics, courses.chords) }
                         link(.harmony) { HarmonyView(player, statistics, courses.harmony) }
+                        link(.leads) { LeadView(player, statistics, courses.leads) }
                         link(.keys) { SightSetupView(player, statistics, courses.keys) }
                         link(.rhythm) { RhythmView(player, statistics, courses.rhythm) }
                         link(.technique) { TechniqueView(player, statistics, courses.technique) }
@@ -139,7 +142,7 @@ struct HomeView: View {
         .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
     }
 
-    private var shown: [Subject] { Subject.allCases.filter { !settings.hidden.contains($0.rawValue) } }
+    private var shown: [Subject] { Subject.there.filter { !settings.hidden.contains($0.rawValue) } }
 
     @ViewBuilder private func link(_ subject: Subject, @ViewBuilder to view: () -> some View) -> some View {
         if shown.contains(subject) { button(subject, to: view) }
@@ -268,9 +271,9 @@ struct HomeChoice: View {
         @Bindable var statistics = statistics
         Form {
             Section {
-                ForEach(Subject.allCases) { subject in
+                ForEach(Subject.there) { subject in
                     Toggle(subject.title, isOn: Binding { !settings.hidden.contains(subject.rawValue) } set: {
-                        if $0 { settings.hidden.remove(subject.rawValue) } else if settings.hidden.count < Subject.allCases.count - 1 { settings.hidden.insert(subject.rawValue) }
+                        if $0 { settings.hidden.remove(subject.rawValue) } else if settings.hidden.count < Subject.there.count - 1 { settings.hidden.insert(subject.rawValue) }
                     })
                 }
             } header: {
@@ -279,7 +282,7 @@ struct HomeChoice: View {
                 Text("Automatic practice has its own choice of trainings.")
             }
             Section {
-                ForEach(Subject.allCases) { subject in
+                ForEach(Subject.there) { subject in
                     Number(subject.title, minutes(subject), 0...240, step: 5) { $0 == 0 ? "no target" : "\($0) minutes a day" }
                 }
                 Number("Time without a key counts up to", $statistics.idle, 5...300, step: 5) { "\($0) s" }
@@ -313,7 +316,7 @@ struct PracticeSettings: View {
                 Number("A training goes on for at least", $settings.practiceShort, 1...settings.practiceLong) { "\($0) min" }
                 Number("A training goes on for at most", $settings.practiceLong, settings.practiceShort...60) { "\($0) min" }
                 Number("A session ends after", $settings.practiceLength, 0...180, step: 5) { $0 == 0 ? "no time" : "\($0) min" }
-                ForEach(Subject.allCases) { subject in
+                ForEach(Subject.there) { subject in
                     Toggle("With \(subject.title.lowercased())", isOn: Binding { !settings.practiceWithout.contains(subject.rawValue) } set: {
                         if $0 { settings.practiceWithout.remove(subject.rawValue) } else { settings.practiceWithout.insert(subject.rawValue) }
                     })

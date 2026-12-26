@@ -37,6 +37,8 @@ final class Passage {
         var symbols: [(tick: Int, name: String, more: String)] = [], bass: [(key: Int, start: Int, end: Int)] = []
         /// A chord may lie in any octave. Hidden notes are shown up to this tick from the beginning, the others so many ticks after their time.
         var isAnywhere = false, shown = 0, delay = 0
+        /// Of a lead sheet: the notes of the chords, each hidden until it is played or was due. Only they may lie in any octave.
+        var secret: Set<Int> = []
     }
     let tapping: Tapping?
     /// Seconds of a tick by the tempo.
@@ -158,11 +160,20 @@ final class Passage {
     /// The tone that a key stands for: of the hand it lies on; in a progression of a chord that is due, in whichever octave.
     func own(_ key: Int, at time: Double) -> Int {
         if tapping?.isAnywhere == true {
-            return dues.filter { $0.state == .waiting && ($0.key - key) % 12 == 0 && $0.on - time <= $0.early && time - $0.on <= $0.late }.min { (abs($0.on - time), abs($0.key - key)) < (abs($1.on - time), abs($1.key - key)) }?.key ?? key
+            return dues.filter { isAnywhere($0) || $0.key == key }.filter { $0.state == .waiting && ($0.key - key) % 12 == 0 && $0.on - time <= $0.early && time - $0.on <= $0.late }.min { (abs($0.on - time), abs($0.key - key)) < (abs($1.on - time), abs($1.key - key)) }?.key ?? key
         }
         guard let split = tapping?.split else { return key }
         let staff = hand ?? (key >= split ? 0 : 1)
         return piece.notes.first { $0.staff == staff && $0.key > 0 }?.key ?? key
+    }
+
+    /// It may be played in another octave.
+    private func isAnywhere(_ due: Due) -> Bool { tapping?.isAnywhere == true && (tapping!.secret.isEmpty || due.notes.allSatisfy(tapping!.secret.contains)) }
+
+    /// The note is not hidden, or not any longer.
+    func isSeen(_ note: Int) -> Bool {
+        guard let tapping, tapping.secret.contains(note) else { return true }
+        return marks[note] != nil || piece.notes[note].start < tapping.shown
     }
 
     /// The note stands on a staff that is played.
@@ -411,7 +422,7 @@ final class Passage {
     func pressWrong(_ key: Int, at time: Double) {
         if tapping?.isHeard == true { return }
         // A tone of the chord once more, in another octave, is no mistake.
-        if tapping?.isAnywhere == true, dues.contains(where: { ($0.key - key) % 12 == 0 && time > $0.on - reach && time < $0.off }) { return }
+        if tapping?.isAnywhere == true, dues.contains(where: { isAnywhere($0) && ($0.key - key) % 12 == 0 && time > $0.on - reach && time < $0.off }) { return }
         if let due = dues.firstIndex(where: { $0.key == key && $0.state == .again && time < $0.off }) {
             dues[due].state = .passed
             return

@@ -5,6 +5,9 @@
 //   stdin: the app's log lines, and "add NAME ID", "remove NAME", "quit"
 import CoreMIDI
 import Foundation
+import os
+
+let log = Logger(OSLog.disabled)
 
 var client = MIDIClientRef()
 MIDIClientCreateWithBlock("fakepiano" as CFString, &client, nil)

@@ -132,7 +132,7 @@ extension Piece {
         var notes: [Note] = [], lines: [Line] = [], ticks = 0
         for part in parts {
             let first = notes.count, start = ticks
-            func moved(_ note: Int) -> Int { note < 0 ? note : note + first }
+            func moved(_ note: Int) -> Int { note < -1 ? note - first : note < 0 ? note : note + first }
             notes += part.notes.map { Note(key: $0.key, start: $0.start + start, end: $0.end + start, staff: $0.staff, voice: $0.voice, touch: $0.touch) }
             lines += part.lines.map { line in
                 let here = numbers.filter { $0.tick >= line.start + start && $0.tick < line.end + start }, step = Engraver.space * 2

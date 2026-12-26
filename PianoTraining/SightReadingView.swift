@@ -367,7 +367,8 @@ struct LineView: View {
             context.scaleBy(x: scale, y: scale)
             context.translateBy(x: Drawing.margin, y: 0)
             row.drawing.ground.forEach { context.fill($0, with: .foreground) }
-            for (note, paths) in row.drawing.notes {
+            for (note, paths) in row.drawing.around where row.passage.isSeen(note) { paths.forEach { context.fill($0, with: .foreground) } }
+            for (note, paths) in row.drawing.notes where row.passage.isSeen(note) {
                 let plain: GraphicsContext.Shading = row.passage.isPlayed(note) ? .foreground : .color(Color(.systemGray3))
                 paths.forEach { context.fill($0, with: colored ? marks[note].map { .color(settings.color($0)) } ?? plain : plain) }
             }
@@ -438,9 +439,21 @@ struct Drawing {
     /// Signs, strokes and shapes apart: in one path, crossing ones would cut holes into each other.
     let ground: [Path]
     let notes: [(note: Int, paths: [Path])]
+    /// Of notes that are hidden at first: stems, dots and ledger lines, which stay black.
+    let around: [(note: Int, paths: [Path])]
 
-    init(_ line: Piece.Line, of piece: Piece) {
+    init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []) {
         var paths: [Int: [Path]] = [:]
+        let heads = secret.isEmpty ? [] : line.glyphs.filter { $0.note >= 0 && (0xE0A0...0xE0AF).contains($0.code & 0xFFFF % 0x2000 | 0xE000) }
+        /// The one hidden note that a ledger line is there for; it stands between the staff and the note.
+        func ledger(_ stroke: Piece.Stroke) -> Int? {
+            guard stroke.note == -1, stroke.y1 == stroke.y2, abs(stroke.x2 - stroke.x1) < 3 * Int(Self.space) else { return nil }
+            let own = heads.filter { head in
+                let top = line.staves[piece.notes[head.note].staff], bottom = top + 4 * Int(Self.space), slack = Int(Self.space) / 4
+                return head.x + Int(Self.space) > min(stroke.x1, stroke.x2) && head.x < max(stroke.x1, stroke.x2) && (stroke.y1 < top ? head.y <= stroke.y1 + slack : stroke.y1 > bottom && head.y >= stroke.y1 - slack)
+            }
+            return own.allSatisfy { secret.contains($0.note) } ? own.last?.note : nil
+        }
         func add(_ path: Path, to note: Int, _ kind: Int) { paths[note, default: [Path(), Path(), Path()]][kind].addPath(path) }
         for glyph in line.glyphs { add(Self.sign(glyph.code, x: Double(glyph.x), y: Double(glyph.y)), to: glyph.note, 0) }
         for stroke in line.strokes {
@@ -451,7 +464,7 @@ struct Drawing {
             } else {
                 path.addRect(CGRect(x: Double(min(stroke.x1, stroke.x2)), y: Double(stroke.y1) - half, width: Double(abs(stroke.x2 - stroke.x1)), height: 2 * half))
             }
-            add(path, to: stroke.note, 1)
+            add(path, to: ledger(stroke).map { -2 - $0 } ?? stroke.note, 1)
         }
         for shape in line.shapes {
             var path = Path()
@@ -466,8 +479,14 @@ struct Drawing {
             path.closeSubpath()
             add(path, to: shape.note, 2)
         }
+        // What belongs to a chord, but not to one that is hidden, is drawn as all the rest.
+        for (note, own) in paths where note < -1 && !secret.contains(-2 - note) {
+            paths[note] = nil
+            paths[-1] = zip(paths[-1] ?? [Path(), Path(), Path()], own).map { ground, more in var all = ground; all.addPath(more); return all }
+        }
         ground = paths.removeValue(forKey: -1) ?? []
-        notes = paths.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
+        around = paths.filter { $0.key < -1 }.map { (-2 - $0.key, $0.value) }
+        notes = paths.filter { $0.key >= 0 }.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
     }
 
     /// A wrong key: its note head where it was pressed, with sign and ledger lines.

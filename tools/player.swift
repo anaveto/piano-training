@@ -21,10 +21,10 @@ struct Press { let key: Int, on: Double, off: Double }
             if let hold = held.removeValue(forKey: event.key) {
                 if let due = hold { passage.release(due, at: event.time) }
             }
-        } else if let match = passage.match(event.key, at: event.time) {
+        } else if let match = passage.match(passage.own(event.key, at: event.time), at: event.time) {
             passage.press(match.due, late: match.late); held[event.key] = .some(match.due)
         } else {
-            passage.pressWrong(event.key, at: event.time); held[event.key] = .some(nil)
+            passage.pressWrong(passage.own(event.key, at: event.time), at: event.time); held[event.key] = .some(nil)
         }
     }
     while clock < min(until, passage.end + 2) - 0.05 { clock += 0.05; passage.advance(to: clock) }
