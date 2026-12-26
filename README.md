@@ -50,6 +50,7 @@ Pieces can open a collection of your own scores, `PianoTraining/Own.pieces`: `to
 - Reader of pictures: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
 - Tunes of Lead sheets, in the author's own app: [OpenEWLD](https://github.com/00sapo/OpenEWLD), lead sheets in the public domain. The file is not in this repository.
+- Songs with their singer's line, in the author's own app: [OpenScore Lieder Corpus](https://github.com/OpenScore/Lieder), CC0. The file is not in this repository.
 - Voicings (`PianoTraining/Voicing.swift`): after the voicing dictionary of [tonal](https://github.com/tonaljs/tonal), MIT.
 - Frequencies of chords (`PianoTraining/ChordOrder.swift`) and progressions (`PianoTraining/Harmony.swift`), counted from:
   - [Chordonomicon](https://huggingface.co/datasets/Musictheory94/Chordonomicon) (arXiv 2410.22046), CC BY-NC 4.0
