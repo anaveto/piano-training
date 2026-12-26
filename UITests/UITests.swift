@@ -653,6 +653,78 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// Theory, chosen by hand: a key's signs, a chord wrong at first, a cadence, a scale, a figured bass, and chords for a tune.
+    func testTheory() {
+        func begin(_ kind: String, _ item: String, _ steps: [String], _ more: String = "") {
+            app.terminate()
+            let settings = "{\"autoTheory\":false,\"theory\":{\"isTheory\":true,\"kinds\":[\"\(kind)\"],\"chosen\":[\"\(item)\"]\(more)}}"
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A"] + steps { step(name) }
+            see("Connected")
+            if kind == "signature" { shot("home") }
+            app.buttons["Theory"].tap()
+        }
+        func said(_ text: String, line: UInt = #line) {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", text)).firstMatch.waitForExistence(timeout: 40), text, line: line)
+        }
+        begin("numeral", "numeral:major:V7/ii", [], ",\"spacing\":2.5")
+        said("Play V7/ii in .* major")
+        shot("numeral asked")
+        see("Incorrect")
+        XCTAssertEqual(score(), [0, 1, 0])
+        see("Correct", 20)
+        said("[A-G].?7")
+        shot("numeral right")
+        app.buttons["Choose"].tap()
+        XCTAssertTrue(app.staticTexts["What to ask"].waitForExistence(timeout: 5))
+        shot("choose")
+        app.buttons["Done"].tap()
+
+        for (kind, item, title, answer) in [
+            ("signature", "signature:tonic3", "Play the tonic of the major key", "A♭ major"),
+            ("cadence", "cadence:minor:deceptive", "Play a deceptive cadence in .* minor", ".* – .*"),
+            ("scale", "scale:dorian", "Play .* Dorian scale, up to the octave", "([A-G].? ?){8}"),
+            ("figures", "figures:4–3", "Play the figured bass in .*", ".* – .*"),
+            ("tune", "tune:3", "Find chords for the tune in .*", "“.*”: .* – .*")] {
+            begin(kind, item, ["perfect"], ",\"spacing\":2.5")
+            said(title)
+            if kind == "tune" { XCTAssertTrue(sheet.waitForExistence(timeout: 10)) }
+            shot("\(kind) asked")
+            said(answer)
+            sleep(1)
+            shot("\(kind) right")
+            XCTAssertEqual(score().last, 100, kind)
+        }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        shot("tune landscape")
+        app.navigationBars.buttons.firstMatch.tap()
+        sleep(2)
+        shot("home landscape")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// By itself: the answer to something new stands there first.
+    func testAutomaticTheory() {
+        step("add A")
+        step("perfect")
+        see("Connected")
+        app.buttons["Theory"].tap()
+        let new = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New: '")).firstMatch
+        XCTAssertTrue(new.waitForExistence(timeout: 5))
+        shot("new")
+        XCTAssertEqual(standing("Known: "), ["Known: 0 of 225"])
+        sleep(45)
+        shot("goes on")
+        XCTAssertEqual(score().last, 100)
+        XCTAssertGreaterThan(score().first ?? 0, 5)
+        app.buttons["Settings"].tap()
+        for _ in 0..<8 where !app.switches["Only chosen kinds and keys"].isHittable { app.swipeUp(velocity: 500) }
+        shot("settings")
+        app.buttons["Done"].tap()
+    }
+
     /// By itself: something new is named first; then intervals, chords and the first notes of the scale come in turns.
     func testAutomaticPlayingByEar() {
         step("add A")
@@ -1963,7 +2035,7 @@ final class UITests: XCTestCase {
         step("perfect")
         /// The training that the block at hand is.
         func current() -> String {
-            let names = ["Ear", "Playing by ear", "Chord notation", "Progressions", "Lead sheets", "Sight reading", "Rhythm", "Technique", "Passages"]
+            let names = ["Ear", "Playing by ear", "Theory", "Chord notation", "Progressions", "Lead sheets", "Sight reading", "Rhythm", "Technique", "Passages"]
             return names.first { app.staticTexts[$0].exists } ?? "none"
         }
         var seen: [String] = []
