@@ -60,6 +60,7 @@ func play(_ heard: Question, by shift: Int = 0, exact: Bool = false, change: (in
     expect("a wrong last note is wrong", odd.isEmpty, "\(odd.count), as \(odd.prefix(5))")
 
     // Theory.
+    expect("a title and a description of each kind", Set(Quiz.Kind.allCases.map { $0.title + $0.details }).count == Quiz.Kind.allCases.count, "\(Quiz.Kind.allCases.map(\.title))")
     let theory = Quiz(isTheory: true), questions = Quiz.theory
     print("     \(questions.count) questions of theory: " + Quiz.Kind.theory.map { kind in "\(kind.title) \(questions.filter { Quiz.kind($0) == kind }.count)" }.joined(separator: ", "))
     print("     first: " + questions.prefix(40).map { Quiz.name($0) ?? "-" }.joined(separator: "; "))

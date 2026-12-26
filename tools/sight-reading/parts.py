@@ -69,6 +69,39 @@ def joined(voices, name):
     return root
 
 
+def beam(root):
+    """Eighths and shorter notes joined within a beat, as for instruments: singers' parts have a flag on each syllable."""
+    count = {'eighth': 1, '16th': 2, '32nd': 3, '64th': 4}
+    for part in root.findall('part'):
+        whole = beat = quarter = None
+        for bar in part.findall('measure'):
+            head = bar.find('attributes')
+            if head is not None and head.find('divisions') is not None: quarter = int(head.findtext('divisions'))
+            if head is not None and head.findtext('time/beats'):
+                beats, unit = int(head.findtext('time/beats')), int(head.findtext('time/beat-type'))
+                whole, beat = Fraction(4 * quarter * beats, unit), Fraction(3 * quarter, 2) if unit == 8 and beats % 3 == 0 else Fraction(quarter)
+            if beat is None: whole, beat = Fraction(0), Fraction(quarter)
+            for voice in ('1', '2'):
+                own = [n for n in bar.findall('note') if n.findtext('voice') == voice]
+                # An upbeat ends with the bar.
+                now, groups = max(Fraction(0), whole - sum(int(n.findtext('duration')) for n in own)) if bar.get('implicit') == 'yes' else Fraction(0), {}
+                for n in own:
+                    if n.find('rest') is None and n.findtext('type') in count: groups.setdefault(now // beat, []).append((now, n))
+                    now += int(n.findtext('duration'))
+                for group in groups.values():
+                    # A rest or a longer note parts them.
+                    runs = [[group[0]]]
+                    for a, b in zip(group, group[1:]): (runs[-1].append(b) if a[0] + int(a[1].findtext('duration')) == b[0] else runs.append([b]))
+                    for run in (r for r in runs if len(r) > 1):
+                        depth = [count[n.findtext('type')] for _, n in run]
+                        for i, (_, n) in enumerate(run):
+                            at = next((k for k, c in enumerate(n) if c.tag == 'notations'), len(n))
+                            for level in range(depth[i], 0, -1):
+                                before, after = i > 0 and depth[i - 1] >= level, i + 1 < len(run) and depth[i + 1] >= level
+                                e = ET.Element('beam', number=str(level)); n.insert(at, e)
+                                e.text = 'continue' if before and after else 'end' if before else 'begin' if after else 'backward hook' if i else 'forward hook'
+
+
 def parts_of(root):
     """The four voices of a hymn: each its own part, or two in each of two parts."""
     out = []
@@ -140,7 +173,7 @@ if __name__ == '__main__':
             root, about = found; voices = parts_of(root)
             try:
                 if len(voices) != 4: raise Unfit(f'{len(voices)} voices')
-                made = joined(voices, about['title'])
+                made = joined(voices, about['title']); beam(made)
             except (Unfit, StopIteration) as e: why[f'{tag}: {e or "empty"}'] += 1; continue
             name = re.sub(r'\W+', '-', os.path.splitext(os.path.basename(path))[0]).strip('-'); target = f'{out}/{name}.musicxml'
             ET.ElementTree(made).write(target, encoding='utf-8', xml_declaration=True)

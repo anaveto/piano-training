@@ -11,8 +11,12 @@ struct PianoTrainingApp: App {
         let midi = Midi()
         _midi = State(initialValue: midi)
         _player = State(initialValue: Player(midi))
-        // White otherwise.
+        // White otherwise, or almost.
         UISegmentedControl.appearance().selectedSegmentTintColor = UIColor(Color.paper)
+        let bar = UINavigationBarAppearance()
+        bar.configureWithOpaqueBackground()
+        bar.backgroundColor = UIColor(Color.paper)
+        (UINavigationBar.appearance().standardAppearance, UINavigationBar.appearance().compactAppearance) = (bar, bar)
         Task.detached {
             _ = Glyph.paths
             _ = Library.shared

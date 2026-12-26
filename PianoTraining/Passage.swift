@@ -104,7 +104,7 @@ final class Passage {
     init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, tapping: Tapping? = nil, heart: Double = 0) {
         self.piece = piece
         self.tapping = tapping
-        secret = heart > 0 ? piece.secret(heart, hand) : tapping?.secret ?? []
+        secret = heart > 0 ? piece.secret(heart, hand, rests: settings.judgeRests) : tapping?.secret ?? []
         self.settings = settings
         self.grade = extract == nil ? grade ?? settings.grade : nil
         id = extract?.id ?? "\(grade ?? settings.grade)-\(piece.exercise)"

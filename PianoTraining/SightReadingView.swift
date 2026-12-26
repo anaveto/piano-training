@@ -478,7 +478,7 @@ struct Drawing {
                 path.addLines(shape.points)
             }
             path.closeSubpath()
-            add(path, to: shape.note, 2)
+            add(path, to: shape.note == -1 && !heads.isEmpty ? piece.hidden(at: shape, in: line, heads, secret).map { -2 - $0 } ?? -1 : shape.note, 2)
         }
         // What belongs to a chord, but not to one that is hidden, is drawn as all the rest.
         for (note, own) in paths where note < -1 && !secret.contains(-2 - note) {

@@ -992,7 +992,7 @@ final class UITests: XCTestCase {
             let settings = "{\"autoKeys\":false,\"levelHigh\":100,\"gap\":1,\"sightKeys\":[4,18],\"reading\":{\"marks\":[\"\(mark)\"]}}"
             app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
-            for name in ["leave", "add A", "perfect"] { step(name) }
+            for name in ["add A", "exact"] { step(name) }
             see("Connected")
             app.buttons["Sight reading"].tap()
             step("pedal")

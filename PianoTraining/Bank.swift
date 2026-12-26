@@ -247,14 +247,23 @@ extension Piece.Line {
 
 extension Piece {
     /// This share of the notes, chord by chord: always the same ones of a piece, and more of them to the end. The first chord stays the longest.
-    func secret(_ share: Double, _ hand: Int?) -> Set<Int> {
-        let own = notes.indices.filter { notes[$0].key > 0 && ![.grace, .ornament].contains(notes[$0].touch) && (hand == nil || notes[$0].staff == hand) }
+    /// Rests go with the last of them.
+    func secret(_ share: Double, _ hand: Int?, rests: Bool) -> Set<Int> {
+        let own = notes.indices.filter { (notes[$0].key > 0 || rests && share >= 1) && ![.grace, .ornament].contains(notes[$0].touch) && (hand == nil || notes[$0].staff == hand) }
         func order(_ index: Int) -> UInt64 {
             let note = notes[index], begin = note.start == 0 ? UInt64(1) << 63 : 0
             return begin | (UInt64(note.start / 10 * 2 + note.staff + 1) &* 0x9E37_79B9_7F4A_7C15) >> 1
         }
         let moments = Dictionary(grouping: own, by: order).sorted { $0.key < $1.key }
         return Set(moments.prefix(Int((share * Double(moments.count)).rounded())).flatMap(\.value))
+    }
+
+    /// The first of the notes that a beam or slur is over, if all of them are hidden: it comes up with that one.
+    func hidden(at shape: Shape, in line: Line, _ heads: [Glyph], _ secret: Set<Int>) -> Int? {
+        let xs = shape.points.map(\.x), y = shape.points.map(\.y).reduce(0, +) / Double(max(1, shape.points.count))
+        guard let low = xs.min(), let high = xs.max(), high - low < 0.9 * Double(line.columns.last!.x), let staff = line.staves.indices.min(by: { abs(Double(line.staves[$0]) + 360 - y) < abs(Double(line.staves[$1]) + 360 - y) }) else { return nil }
+        let own = heads.filter { notes[$0.note].place == staff && Double($0.x) + 240 >= low && Double($0.x) <= high }
+        return !own.isEmpty && own.allSatisfy { secret.contains($0.note) } ? own.min { $0.x < $1.x }?.note : nil
     }
 
     /// The hidden note that a ledger line is there for, if none that is seen needs it: the line stands between the staff and the note.
