@@ -357,6 +357,8 @@ struct Settings: Codable, Equatable {
     var tries = 3
     /// An exercise whose speed is pushed: after so many turns that brought nothing it rests for so many days.
     var stuckTurns = 5
+    /// After so many turns without a gain a smaller part of it comes; 0: never.
+    var partTurns = 2
     var stuckDays = 7
     /// Trainings that the home screen does not show.
     var hidden: Set<String> = []

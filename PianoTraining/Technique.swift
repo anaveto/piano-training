@@ -148,6 +148,9 @@ struct Drill: Codable, Hashable {
 
     var source: Material { Material.named[material]! }
 
+    /// Only these notes or chords of it, three times.
+    var cut: Range<Int>?
+
     /// The key signatures that it can have, major or minor ones; a mode has that of the scale it is a part of.
     var keys: [MusicKey] { (0..<15).map { MusicKey(rawValue: $0 + (source.isMinor ? 15 : 0)) } }
 
@@ -415,6 +418,31 @@ extension Drill {
         var now = 0.0
         return lengths.map { length in defer { now += length.ticks }; return Int(now.rounded()) }
     }
+}
+
+// MARK: A smaller part
+
+extension Drill {
+    /// Its notes stand one by one in time, so that some of them can be played by themselves.
+    var canBeCut: Bool { !form.isBass && form != .held && (motion.isParallel || hands < 2) }
+
+    /// The notes around one of them: two before and after it, of a scale or broken chords four, as many as lie under the hand and a turn
+    /// of it. Nothing where that is nearly all of it.
+    func around(_ place: Int, in key: MusicKey) -> Range<Int>? {
+        let count = hands(in: key).map(\.count).max() ?? 0, side = [.run, .broken, .open, .pattern, .orders, .turns].contains(form) ? 4 : 2
+        guard canBeCut, count > 3 * side else { return nil }
+        let low = max(0, min(place - side, count - 2 * side - 1))
+        return low..<low + 2 * side + 1
+    }
+
+    /// Which of its notes or chords begins at this tick or lasts there.
+    func place(at tick: Int, _ staff: Int, in key: MusicKey) -> Int? {
+        let lengths = lengths(in: key)
+        return Self.starts(lengths[staff].isEmpty ? lengths[1 - staff] : lengths[staff]).lastIndex { $0 <= tick }
+    }
+
+    /// Some of it: its notes, their lengths to the end of a bar, and how many bars that is.
+    func part(_ line: [[Tone]]) -> [[Tone]] { cut.map { Array(line[$0.clamped(to: line.indices)]) } ?? line }
 }
 
 // MARK: Fingers
@@ -802,7 +830,7 @@ extension Drill {
     var id: String {
         var extra = [hands < 2 ? "h\(hands)" : "", motion == .octave ? "" : "\(motion)", start > 0 ? "s\(start)" : "", touch == .plain ? "" : "\(touch)", accent > 0 ? "a\(accent)" : ""]
         extra += [leftTouch.map { "l\($0)" } ?? "", lengths == .even ? "" : "\(lengths)", swing == 50 ? "" : "w\(swing)", struck == 1 ? "" : "x\(repeats)"]
-        extra += [loudness == .free ? "" : "\(loudness)Louder" + (loudness != .level && (softest, loudest, changes) == (2, 5, 0) ? "" : "\(softest)\(loudest)b\(changes)"), form == .orders ? "n" + ordered.map(String.init).joined() : ""]
+        extra += [loudness == .free ? "" : "\(loudness)Louder" + (loudness != .level && (softest, loudest, changes) == (2, 5, 0) ? "" : "\(softest)\(loudest)b\(changes)"), cut.map { "c\($0.lowerBound)-\($0.upperBound)" } ?? "", form == .orders ? "n" + ordered.map(String.init).joined() : ""]
         return "\(group):\(octaves)o\(figure)" + extra.filter { !$0.isEmpty }.map { ":" + $0 }.joined()
     }
 
@@ -812,7 +840,7 @@ extension Drill {
         out += [form.isBass ? "" : range == 1 ? "1 octave" : "\(range) octaves", start > 0 ? "from note \(start + 1)" : ""]
         out.append(leftTouch.map { "right \(touch.rawValue.lowercased()), left \($0.rawValue.lowercased())" } ?? (touch == .plain ? "" : touch.rawValue.lowercased()))
         out += [accent > 0 ? "accent on every \(accent == 2 ? "2nd" : accent == 3 ? "3rd" : "\(accent)th") note" : "", lengths == .even ? "" : lengths.rawValue.lowercased(), swing == 50 ? "" : "swing \(swing) : \(100 - swing)"]
-        out += [struck == 1 ? "" : "each \(struck) times", shade?.name ?? "", given.isEmpty ? "" : "fingers " + given.map(String.init).joined(separator: " ")]
+        out += [cut == nil ? "" : "only the notes where it goes wrong, three times", struck == 1 ? "" : "each \(struck) times", shade?.name ?? "", given.isEmpty ? "" : "fingers " + given.map(String.init).joined(separator: " ")]
         return out.filter { !$0.isEmpty }
     }
 }

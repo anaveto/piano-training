@@ -455,6 +455,11 @@ final class Passage {
         return dues.filter { marks[$0.notes[0]] == .wrong }.count + rests.filter { marks[$0.note] == .wrong && !excused.contains($0.note) }.count + additional.count
     }
 
+    /// Where something was wrong, uneven or out of time, each note once.
+    var faulty: [(tick: Int, staff: Int)] {
+        dues.filter { marks[$0.notes[0]] == .wrong || marks[$0.notes[0]] == .off }.map { (begin($0), $0.staff) } + mistakes.additional.map { (Int($0.tick), $0.staff) }
+    }
+
     /// The end was not played, and up to there nothing was wrong: someone was called away.
     var isBrokenOff: Bool {
         let order = dues.sorted { $0.on < $1.on }

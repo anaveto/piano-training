@@ -90,7 +90,7 @@ extension Course {
     /// There is something to do in it today: something being learned, due, or new.
     func hasWork(_ part: String) -> Bool {
         if subject == .technique && part == Area.dynamics || subject == .keys && part == Area.free { return true }
-        if climbs { return exercises(in: part).contains(where: isOpen) }
+        if climbs { return exercises(in: part).contains { isOpen($0) || smaller($0).map(isOpen) ?? false } }
         return (members[part] ?? []).contains { !isPutAway($0) && (self[$0].stage != .known || self[$0].due <= today()) }
     }
 

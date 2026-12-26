@@ -299,7 +299,7 @@ struct HomeSettings: View {
                         (settings.practiceLow, settings.practiceHigh, settings.practiceShort) = (first.practiceLow, first.practiceHigh, first.practiceShort)
                         (settings.practiceBlock, settings.practiceLength, settings.practiceWithout) = (first.practiceBlock, first.practiceLength, first.practiceWithout)
                         (settings.practiceWithoutAreas, settings.practiceNew, settings.practiceOpen, settings.practiceBreak) = (first.practiceWithoutAreas, first.practiceNew, first.practiceOpen, first.practiceBreak)
-                        (settings.clean, settings.tries, settings.stuckTurns, settings.stuckDays) = (first.clean, first.tries, first.stuckTurns, first.stuckDays)
+                        (settings.clean, settings.tries, settings.partTurns, settings.stuckTurns, settings.stuckDays) = (first.clean, first.tries, first.partTurns, first.stuckTurns, first.stuckDays)
                         settings.hidden = []
                         (statistics.targets, statistics.idle) = ([:], 30)
                         (player.output, player.velocity, player.fading) = (.separate, 49, 20)
@@ -447,6 +447,7 @@ struct PracticeSettings: View {
                 Number("Right answers or clean exercises, at most", $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0) %" }
                 Number("An exercise is clean from", $settings.clean, 80...100) { "\($0) % right" }
                 Number("Tried on a day until it is clean, at most", $settings.tries, 1...20) { "\($0) times" }
+                Number("Technique and Pieces: only the part that goes wrong after", $settings.partTurns, 0...30) { $0 == 0 ? "never" : "\($0) days without a gain" }
                 Number("Technique and Pieces: stuck after", $settings.stuckTurns, 0...30) { $0 == 0 ? "never" : "\($0) days without a gain" }
                 Number("What is stuck rests for", $settings.stuckDays, 1...60) { "\($0) days" }
                 Number("Suggests a break after", $settings.practiceBreak, 0...120, step: 5) { $0 == 0 ? "never" : "\($0) min" }

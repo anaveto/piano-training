@@ -5,16 +5,19 @@ import Foundation
 extension Drill {
     /// The exercise in a key, on as many lines as it needs, with the fingers above and below them.
     func piece(in key: MusicKey, _ engraver: Engraver, fingers: Technique.Fingers = .none) throws -> Piece {
-        let piece = try sheet(in: key).engraved(engraver).piece, hands = hands(in: key), lengths = lengths(in: key)
+        let piece = try sheet(in: key).engraved(engraver).piece, hands = hands(in: key), lengths = hands.enumerated().map { cut == nil ? self.lengths(in: key)[$0] : $1.isEmpty ? [] : timed(part($1).count) }
         if fingers == .none { return piece }
         return Piece(lines: [piece], numbers: (0...1).flatMap { staff -> [(staff: Int, tick: Int, fingers: [Int])] in
             let starts = Self.starts(lengths[staff])
-            return numbers(staff, hands[staff], fingers).map { (staff, starts[$0.0], $0.1) }
+            // Of some of its notes the fingers are those that the whole has there, each time.
+            let all = numbers(staff, hands[staff], fingers), bars = Self.length(lengths[staff]) / time.ticks
+            guard let cut else { return all.map { (staff, starts[$0.0], $0.1) } }
+            return (0..<Self.times).flatMap { time in all.filter { cut.contains($0.0) }.map { (staff, starts[$0.0 - cut.lowerBound] + time * bars * self.time.ticks, $0.1) } }
         })
     }
 
     func sheet(in key: MusicKey) -> Sheet {
-        let hands = hands(in: key), lengths = lengths(in: key), thumbs = thumbs(in: key), bar = time.ticks
+        let hands = hands(in: key).map(part), lengths = cut == nil ? lengths(in: key) : hands.map { $0.isEmpty ? [] : timed($0.count) }, thumbs = thumbs(in: key), bar = time.ticks
         var sheet = Sheet()
         (sheet.title, sheet.isMinor) = (name, source.isMinor)
         let voices = (0...1).map { staff in hands[staff].isEmpty ? [] : bars(hands[staff], lengths[staff], staff) }, count = max(voices[0].count, voices[1].count)
@@ -35,9 +38,20 @@ extension Drill {
             }
             sheet.bars.append(own)
         }
+        if cut != nil {
+            var again = sheet.bars
+            (again[0].time, again[0].sharps) = (nil, nil)
+            for _ in 1..<Self.times { sheet.bars += again }
+            return sheet
+        }
         louder(&sheet, bar, last: lengths.enumerated().filter { !hands[$0.offset].isEmpty }.map { Self.starts($0.element)[min($0.element.count, hands[$0.offset].count) - 1] }.max() ?? 0)
         return sheet
     }
+
+    /// How often some notes of it come in a row.
+    private static let times = 3
+    /// In ticks, to the end of the last bar.
+    private static func length(_ lengths: [Sheet.Length]) -> Int { Int((lengths.reduce(0) { $0 + $1.ticks } / 1920).rounded(.up)) * 1920 }
 
     private static func pitch(_ tone: Tone) -> Sheet.Pitch { Sheet.Pitch(step: tone.step, alter: tone.alter) }
 

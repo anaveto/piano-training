@@ -58,13 +58,21 @@ extension Course {
     /// It was begun.
     private func isBegun(_ exercise: Exercise) -> Bool { Speeds.shared.records[exercise.id] != nil || exercise.keys.contains { Speeds.shared.last["\(exercise.id):\($0)"] != nil } }
 
+    /// A smaller part of it that comes in its place, because it brought nothing for some turns: where it goes wrong, up to somewhat faster than the whole was clean.
+    func smaller(_ exercise: Exercise) -> Exercise? {
+        guard exercise.variation == nil, Speeds.shared.records[exercise.id + "~part"] != nil else { return nil }
+        let own = Speeds.shared.walls[exercise.id].map { walls in exercise.keys.filter { walls[$0] != nil } } ?? [], keys = own.isEmpty ? exercise.now : own
+        let clean = keys.compactMap { Speeds.shared.last["\(exercise.id):\($0)"]?.tempo }.max() ?? exercise.goal
+        return Exercise(id: exercise.id + "~part", group: exercise.group, variation: "part", keys: keys, goal: min(exercise.goal, Int(1.17 * Double(clean))))
+    }
+
     /// It can come today.
     func isOpen(_ exercise: Exercise) -> Bool {
         let speeds = Speeds.shared
-        if speeds.restsAnywhere(exercise.id) || exercise.keys.isEmpty { return false }
+        if speeds.restsAnywhere(exercise.id) || exercise.keys.isEmpty || exercise.variation == nil && speeds.records[exercise.id + "~part"] != nil { return false }
         if exercise.isOnce { return speeds.records[exercise.id] == nil }
         if let due = speeds.records[exercise.id]?.due, due > today() { return false }
-        guard subject == .passages, let own = passage(exercise.group).first(where: { $0.variation == nil }) else { return true }
+        guard subject == .passages, exercise.variation != "part", let own = passage(exercise.group).first(where: { $0.variation == nil }) else { return true }
         // In every key once these have had their turn; the rest when it is done there.
         return exercise.variation == nil ? passage(exercise.group).allSatisfy { !$0.isOnce || isDone($0) } : isDone(own)
     }
@@ -90,9 +98,10 @@ extension Course {
     /// Of a group the exercise that is at work, else the next new one, else a done one that is due. Of a passage what comes next.
     private func next(in part: String) -> Exercise? {
         let all = exercises(in: part)
+        if let part = all.lazy.compactMap(self.smaller).first(where: isOpen) { return part }
         if subject == .passages { return all.first { !isDone($0) && isOpen($0) } ?? all.first { !$0.isOnce && isOpen($0) } }
         // One that comes in another way is an exercise of its own.
-        let others = Speeds.shared.records.keys.filter { $0.contains("~") && !Speeds.shared.records[$0]!.isDone }.sorted().compactMap { id -> Exercise? in
+        let others = Speeds.shared.records.keys.filter { $0.contains("~") && !$0.hasSuffix("~part") && !Speeds.shared.records[$0]!.isDone }.sorted().compactMap { id -> Exercise? in
             let parts = id.split(separator: "~").map(String.init)
             return parts.count == 2 && patterns[part]?.contains(parts[0]) == true ? Exercise(id: id, group: parts[0], variation: parts[1], keys: keysOf[parts[0]] ?? [], goal: goal(parts[0], parts[1])) : nil
         }
@@ -136,8 +145,10 @@ extension Course {
         func reached(_ id: String) -> Double? { Speeds.shared.last["\(id):\(exercise.keys[0])"].map { Double($0.tempo) } }
         if subject == .passages {
             if exercise.isOnce { return Double(exercise.goal * settings.playing.first) / 100 }
+            if exercise.variation == "part" { return 0.75 * Double(exercise.goal) / 1.17 }
             return 0.75 * (exercise.variation == nil ? reached(exercise.group + "~own") ?? Double(exercise.goal) : Double(exercise.goal))
         }
+        if exercise.variation == "part" { return 0.75 * Double(exercise.goal) / 1.17 }
         // Another way of playing it begins where the pattern itself stands.
         return 0.75 * (exercise.variation == nil ? speed(exercise.group) : 0.85 * max(speed(exercise.group), reached(exercise.group) ?? 0))
     }
@@ -147,7 +158,12 @@ extension Course {
         let rule = rule, speeds = Speeds.shared, hidden = exercise.variation == "heart" ? self.hidden(exercise) : 1
         // By heart it is done when all of it is hidden.
         speeds.settle(exercise.id, exercise.keys, goal: hidden < 1 ? .max : Int((0.99 * Double(exercise.goal)).rounded(.down)), gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays))
-        for key in exercise.keys where !exercise.isOnce && (exercise.variation == nil || subject == .passages) {
+        if exercise.variation == "part" {
+            // Clean up to there, and the whole of it comes back; no better either, and it rests.
+            let isStuck = speeds.records[exercise.id]!.gap == settings.stuckDays && !speeds.records[exercise.id]!.isDone
+            if speeds.records[exercise.id]!.isDone { speeds.lengthen(exercise.group) } else if isStuck { speeds.lengthen(exercise.group, after: settings.stuckDays) }
+        } else if exercise.variation == nil, speeds.isStuck(exercise.id, settings.partTurns), speeds.spot(exercise.id) != nil, canBeSmaller(exercise) { speeds.shorten(exercise.id) }
+        for key in exercise.keys where !exercise.isOnce && exercise.variation != "part" && (exercise.variation == nil || subject == .passages) {
             guard let tempo = speeds.last["\(exercise.id):\(key)"]?.tempo else { continue }
             let share = min(1, Double(tempo) / Double(exercise.goal)), isDone = speeds.records[exercise.id]!.isDone || exercise.variation == nil && share > 0.985
             keep(exercise.item(key), isKnown: isDone, steps: Int(share * Double(needed)), due: speeds.records[exercise.id]!.due)
@@ -160,6 +176,11 @@ extension Course {
         train(part(of: exercise.item(exercise.keys[0])))
         turnsDone += 1
         log.notice("put away \(exercise.id, privacy: .public): \(climb.clean ?? 0) of \(exercise.goal), walls \(climb.stand.count)")
+    }
+
+    private func canBeSmaller(_ exercise: Exercise) -> Bool {
+        if subject == .passages { return (Pieces.shared.find(exercise.group + ":heart")?.1.bars.count ?? 0) > 2 }
+        return Drill(exercise.group, speed: Double(exercise.goal), hand: nil, variation: nil).around(0, in: MusicKey(rawValue: exercise.keys[0])) != nil
     }
 
     /// The share of the notes that are hidden of a passage by heart: more with each turn.

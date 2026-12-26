@@ -211,13 +211,15 @@ final class Speeds {
     /// By the exercise: the keys that failed, and at which tempo.
     private(set) var walls: [String: [Int: Int]]
     private(set) var records: [String: Record]
+    /// By the exercise and the key: the places at which it went wrong the last times, a note of an exercise or a bar of a passage, and in which hand.
+    private(set) var spots: [String: [[Int]]]
     /// The checks set another day.
     @ObservationIgnored var today: () -> Int = { Calendar.current.dateComponents([.day], from: DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!, to: .now).day! }
     @ObservationIgnored private let isKept: Bool
 
     init(isKept: Bool = true) {
         func saved<Value: Decodable>(_ key: String) -> [String: Value] { !isKept ? [:] : UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([String: Value].self, from: $0) } ?? [:] }
-        (self.isKept, best, last, climbs, walls, records) = (isKept, saved("speeds"), saved("lastSpeeds"), saved("climbs"), saved("walls"), saved("records"))
+        (self.isKept, best, last, climbs, walls, records, spots) = (isKept, saved("speeds"), saved("lastSpeeds"), saved("climbs"), saved("walls"), saved("records"), saved("spots"))
     }
 
     /// It was put away today in this key: it comes again tomorrow.
@@ -260,6 +262,50 @@ final class Speeds {
         records[id] = record
         if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(records), forKey: "records") }
     }
+
+    // MARK: A smaller part
+
+    func note(_ places: [(place: Int, hand: Int)], of id: String, _ key: Int) {
+        guard !places.isEmpty else { return }
+        spots["\(id):\(key)"] = ((spots["\(id):\(key)"] ?? []) + places.map { [$0.place, $0.hand] }).suffix(30)
+        if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(spots), forKey: "spots") }
+    }
+
+    /// Where it goes wrong most, in this key or in all of them, with the notes beside it; and in which hand, if nearly always in the same.
+    func spot(_ id: String, _ key: Int? = nil) -> (place: Int, hand: Int)? {
+        let own = key.flatMap { spots["\(id):\($0)"] } ?? spots.filter { $0.key.hasPrefix(id + ":") }.flatMap(\.value)
+        guard !own.isEmpty else { return nil }
+        func count(_ place: Int) -> Int { own.reduce(0) { $0 + (abs($1[0] - place) < 2 ? 1 : 0) + ($1[0] == place ? 1 : 0) } }
+        let right = Double(own.filter { $0[1] == 0 }.count) / Double(own.count)
+        return (Set(own.map { $0[0] }).sorted().max { count($0) < count($1) }!, right > 0.8 ? 0 : right < 0.2 ? 1 : 2)
+    }
+
+    /// Whether the last turns of it, so many, brought nothing.
+    func isStuck(_ id: String, _ turns: Int) -> Bool {
+        guard turns > 0, let own = records[id], !own.isDone, own.turns.count > turns else { return false }
+        return Double(own.turns.last!) < 1.05 * Double(own.turns[own.turns.count - 1 - turns])
+    }
+
+    /// A smaller part of it comes in its place from tomorrow on.
+    func shorten(_ id: String) {
+        records[id + "~part"] = Record(due: today() + 1)
+        keepRecords()
+    }
+
+    /// The whole of it again: tomorrow, or after a rest.
+    func lengthen(_ id: String, after days: Int = 1) {
+        let part = id + "~part"
+        (records[part], climbs[part], walls[part]) = (nil, nil, nil)
+        last = last.filter { !$0.key.hasPrefix(part + ":") }
+        spots = spots.filter { !$0.key.hasPrefix(id + ":") }
+        records[id]?.turns = records[id]?.turns.suffix(1) ?? []
+        records[id]?.due = today() + days
+        keepRecords()
+        guard isKept else { return }
+        for (value, key) in [(try? JSONEncoder().encode(last), "lastSpeeds"), (try? JSONEncoder().encode(climbs), "climbs"), (try? JSONEncoder().encode(walls), "walls"), (try? JSONEncoder().encode(spots), "spots")] { UserDefaults.standard.set(value, forKey: key) }
+    }
+
+    private func keepRecords() { if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(records), forKey: "records") } }
 
     /// What was deleted begins from the start if it comes again. `gone`: asked of the name of the exercise, without a key.
     func forget(_ gone: (String) -> Bool) {

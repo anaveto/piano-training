@@ -1046,6 +1046,31 @@ final class UITests: XCTestCase {
         shot("after")
     }
 
+    /// The area of Sight reading in free tempo, by itself in Automatic practice. The music stands still in the middle of what the test keyboard
+    /// plays: that bar comes once more, and where it happens again it becomes an exercise.
+    func testFreeReading() {
+        app.terminate()
+        let others = ["solo", "notes", "byEar", "chords", "theory", "harmony", "leads", "rhythm", "technique", "passages"].map { "\"\($0)\"" }.joined(separator: ",")
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"practiceWithout\":[\(others)],\"practiceWithoutAreas\":[\"keys\"]}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        step("add A")
+        see("Connected")
+        app.buttons["Automatic practice"].tap()
+        XCTAssertTrue(app.buttons["Begin now"].waitForExistence(timeout: 5))
+        shot("card")
+        app.buttons["Begin now"].tap()
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'in free tempo'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' right · ' AND label CONTAINS 'once more: bar'")).firstMatch.waitForExistence(timeout: 40))
+        shot("once more")
+        let made = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'wrong again: now an exercise in Pieces, bar'")).firstMatch
+        XCTAssertTrue(made.waitForExistence(timeout: 90))
+        shot("made")
+        sleep(12)
+        step("pedal")
+        shot("a break")
+    }
+
     /// Only the right hand is played: the bars with a left hand go wrong, and in a break they become an exercise in Pieces.
     func testMakeExercise() {
         app.terminate()

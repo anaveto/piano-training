@@ -163,7 +163,7 @@ final class SightReader {
         course.begin(SkillMap.shared.gaps(course.subject))
         shelf?.favour(course.gaps)
         (isFree, again, isSecond) = (part?.isFree == true || course.subject == .keys && !course.isPlacing && (settings.readsFree || course.readsFree), nil, false)
-        if isFree, part == nil { (self.settings.options.rhythmOnly, self.settings.options.accompanied, self.settings.options.transposes, self.settings.options.hidesPlayed, self.settings.options.look) = (false, false, false, false, 0) }
+        if isFree, part == nil { (self.settings.options.rhythmOnly, self.settings.options.accompanied, self.settings.options.transposes, self.settings.options.hidesPlayed, self.settings.options.sings, self.settings.options.look) = (false, false, false, false, false, 0) }
         (answered, shown, series.left, hidden) = (0, [], 0, 0)
         (drills, played, parts, report) = ([], [:], [:], nil)
         (pace, pushed, climbing) = (nil, nil, nil)
@@ -375,7 +375,8 @@ final class SightReader {
                         switch course.nextTurn(settings.push) {
                         case .climb(let own, var climb):
                             // One shape of it on a day, that of the tempo that is expected.
-                            let drill = Drill(own.group, speed: Double(climb.before.values.min() ?? climb.tempo * 4 / 3), hand: nil, variation: own.variation)
+                            var drill = Drill(own.group, speed: Double(climb.before.values.min() ?? climb.tempo * 4 / 3), hand: nil, variation: own.variation)
+                            if own.variation == "part" { drill.hands = Speeds.shared.spot(own.group)?.hand ?? 2 }
                             climb.per = drill.figure
                             (pushed, climbing, pace) = (Technique.Exercise(drill: drill, keys: own.keys.map(MusicKey.init)), own, (climb, own.id))
                         case .loudness: variation = "loudness"
@@ -413,6 +414,7 @@ final class SightReader {
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
                 var drill = drill.fitted(in: key)
+                if variation == "part" { drill.cut = drill.around(Speeds.shared.spot(drill.group, key.rawValue)?.place ?? 0, in: key) }
                 if settings.autoTechnique ? variation == "loudness" : settings.technique.changes && (pushed?.drill.shade == nil || pace == nil) {
                     let ticks = try drill.sheet(in: key).bars.count * drill.time.ticks, hands = drill.hands == 2 ? 2 : 1
                     if let shade = Shades.shared.next({ $0.fits(ticks, notesPerBeat: Double(drill.figure), hands: hands) }) { drill.shade = shade }
@@ -686,10 +688,13 @@ final class SightReader {
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
                 let key = exercise.variation == "in" ? nil : MusicKey(rawValue: climb.key), hand = exercise.hand, hidden = exercise.variation == "heart" ? course.hidden(exercise) : 0
-                let sheet = try Pieces.shared.sheet(item, rhythm: altered), engraving = try sheet.engraved(engraver), share = Double(climb.tempo) / Double(max(1, piece.sheet.tempo))
+                var sheet = try Pieces.shared.sheet(item, rhythm: altered)
+                let some = exercise.variation == "part" ? Speeds.shared.spot(exercise.group).map { max(0, min($0.place, sheet.bars.count - 2))..<min(sheet.bars.count, $0.place + 2) } : nil
+                if let some { sheet = sheet.excerpt(some) }
+                let engraving = try sheet.engraved(engraver), share = Double(climb.tempo) / Double(max(1, piece.sheet.tempo))
                 let first = key == nil ? max(0, own.bars.lowerBound - 2) : own.bars.lowerBound
-                parts[passages.count] = (item, own.id, piece.name(own), piece.id, first, sheet.begins, altered == nil && hand == nil && (key == nil || key?.sharps == piece.sheet.sharps(at: own.bars.lowerBound)))
-                let words = [key?.name ?? "within the piece", hidden > 0 ? hidden < 1 ? "by heart, \(Int((100 * hidden).rounded())) % of the notes hidden" : "by heart" : nil, hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }, altered.map { $0.rawValue.lowercased() },
+                parts[passages.count] = (item, own.id, piece.name(own), piece.id, first, sheet.begins, altered == nil && hand == nil && some == nil && (key == nil || key?.sharps == piece.sheet.sharps(at: own.bars.lowerBound)))
+                let words = [key?.name ?? "within the piece", some.map { "only \(Work.name($0)), where it goes wrong" }, hidden > 0 ? hidden < 1 ? "by heart, \(Int((100 * hidden).rounded())) % of the notes hidden" : "by heart" : nil, hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }, altered.map { $0.rawValue.lowercased() },
                              "\(climb.tempo) quarter notes a minute" + (share < 0.995 ? ", \(Int((share * 100).rounded())) % of the piece's" : ""), pushing]
                 return Passage(engraving.piece, settings, tempo: climb.tempo, hand: hand, caption: piece.name(own) + "\n" + words.compactMap { $0 }.joined(separator: " · "), item: item, extract: (own.id, course.subject.title, 0), strict: settings.playing.isStrict ? settings.strict : nil, heart: hidden)
             } catch {
@@ -815,6 +820,7 @@ final class SightReader {
                 next.source = {
                     do {
                         var sheet = try Sheet(library.music(index).transposed(to: key.sharps).root)
+                        sheet.isMinor = key.isMinor
                         let work = library.work(index), first = library.extracts[index].bar
                         (sheet.title, sheet.composer) = ("\(work.composer): \(work.title)" + (first > 1 ? " (from bar \(first))" : ""), "")
                         return Passage.Score(sheet: sheet)
@@ -839,7 +845,7 @@ final class SightReader {
         guard let music = passage.music, let engraver = Library.shared.engraver else { return nil }
         do {
             let sheet = music.sheet.excerpt(bars), piece = try sheet.engraved(engraver, tolerant: true).piece
-            let next = Passage(piece, settings, tempo: passage.tempo, caption: sheet.title + "\n" + [piece.key.name, "once more: \(Work.name(bars))"].joined(separator: " · "), item: passage.item, extract: (passage.id, passage.style ?? "", passage.level ?? 0))
+            let next = Passage(piece, settings, tempo: passage.tempo, caption: (passage.caption?.split(separator: "\n").first.map(String.init) ?? sheet.title) + "\n" + [piece.key.name, "\(Work.name(bars)) of these, once more"].joined(separator: " · "), item: passage.item, extract: (passage.id, passage.style ?? "", passage.level ?? 0))
             next.source = { Passage.Score(sheet: sheet, whole: music.sheet, first: bars.lowerBound) }
             isSecond = true
             return next
@@ -940,6 +946,13 @@ final class SightReader {
                 turn = pace!.climb.count(passage.isClean ? .clean : passage.isDoubtful ? .doubtful : .mistake, settings.push) { exercise?.name($0) ?? "" }
                 if Speeds.shared.keep(pace!.climb, of: own.id, clean: passage.isClean ? (own.climb.key, own.climb.tempo) : nil) { turn! += ", faster than ever" }
                 if let climbing, pace!.climb.isOver { course.climbed(climbing, pace!.climb) }
+            }
+            if !passage.isClean, !passage.isBrokenOff, let climbing, climbing.variation == nil {
+                let drill = played[answered - 1]?.drill, begins = part?.bars
+                let places = passage.faulty.compactMap { fault -> (place: Int, hand: Int)? in
+                    (drill.map { $0.place(at: fault.tick, fault.staff, in: passage.piece.key) } ?? begins?.lastIndex { $0 <= fault.tick }).map { ($0, fault.staff) }
+                }
+                Speeds.shared.note(places, of: climbing.id, own.climb.key)
             }
             log.notice("push \(own.id) \(passage.isClean ? "clean" : passage.isDoubtful ? "doubtful" : "mistake"): \(turn!)\(pace!.climb.isOver ? "; put away" : "")")
         }
@@ -1082,7 +1095,7 @@ final class SightReader {
             // In reading what was played decides what comes.
             if part == nil { answer() }
             guard part != nil || again != nil || isOver?() != true, append() else { return finish() }
-            answer()
+            if part != nil { answer() }
             playing += 1
             passages[playing].free()
             report(passages[playing], from: 0)
