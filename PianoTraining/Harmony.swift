@@ -171,6 +171,9 @@ struct Harmony: Codable, Equatable {
     var order = Technique.Order.fourths
     var shown = Shown.symbols
     var pattern = Pattern.held
+    /// Accompaniments that were taken from pieces, and which of them the left hand plays instead of the bass note.
+    var own: [Accompaniment] = []
+    var chosenOwn: String?
     /// Quarter notes a minute; how often a short progression comes in each exercise.
     var tempo = 80
     var rounds = 2
@@ -189,6 +192,9 @@ struct Harmony: Codable, Equatable {
     var most = 200
     var step = 5
     var varied = 50
+
+    /// Those of a bar in 4/4.
+    var fitting: [Accompaniment] { own.filter { $0.ticks == 1920 } }
 
     /// "I-V-vi-IV:close", as they are listed.
     var groups: [String] {
@@ -256,7 +262,7 @@ struct HarmonyExercise {
     let bass: [(key: Int, start: Int, end: Int)]
 
     /// `start`: which form the first chord takes. A short one comes several times, and all ends on the tonic.
-    init?(_ progression: Progression, _ voicing: Voicing, in key: MusicKey, tempo: Int, rounds: Int = 2, pattern: Harmony.Pattern = .held, start: Int = 0) {
+    init?(_ progression: Progression, _ voicing: Voicing, in key: MusicKey, tempo: Int, rounds: Int = 2, pattern: Harmony.Pattern = .held, own accompaniment: Accompaniment? = nil, start: Int = 0) {
         var chords = Array(repeating: progression.chords, count: progression.bars <= 4 ? max(1, rounds) : 1).flatMap { $0 }
         if chords.last!.semitones != 0 {
             let home = progression.chords.first { $0.semitones == 0 && $0.beats % 4 == 0 }?.text ?? progression.chords.first { $0.semitones == 0 }?.text
@@ -283,7 +289,7 @@ struct HarmonyExercise {
                     sheet.bars.append(bar)
                 }
                 for staff in 0...1 {
-                    let events = hands[staff].isEmpty ? [Sheet.Event(length: Sheet.Length(type: ticks == 1920 ? 0 : 2))] : staff == own || voicing == .spread || voicing == .drop2
+                    let events = staff == 1 && accompaniment != nil ? accompaniment!.events(chord, in: key, ticks: ticks, under: hands[0].map(\.key).min() ?? 127) : hands[staff].isEmpty ? [Sheet.Event(length: Sheet.Length(type: ticks == 1920 ? 0 : 2))] : staff == own || voicing == .spread || voicing == .drop2
                         ? Self.events(hands[staff], ticks, pattern) : Self.events(hands[staff], ticks, .held, isTied: part + 1 < chord.beats / 4)
                     sheet.bars[sheet.bars.count - 1].voices[staff].events += events
                 }

@@ -99,6 +99,8 @@ struct Leads: Codable, Equatable {
     /// The notes of the chords stand there; else they come up after they were due.
     var showsNotes = false
     var tempo = 80
+    /// Which accompaniment that was taken from a piece the left hand plays in "Tune and chords".
+    var accompaniment: String?
     var listens = false
     /// The app plays the bass where the voicing has none; the octave of a chord has to be right, too; milliseconds that are still green.
     var bass = true
@@ -181,7 +183,7 @@ struct LeadExercise {
         return changes
     }
 
-    init?(_ tune: Tune, _ number: Int, _ way: LeadWay, sharps: Int, tempo: Int, start: Int = 0) {
+    init?(_ tune: Tune, _ number: Int, _ way: LeadWay, sharps: Int, tempo: Int, own accompaniment: Accompaniment? = nil, start: Int = 0) {
         let own = tune.extracts[number], time = Sheet.Time(beats: own.time[0], unit: own.time[1]), whole = time.ticks
         (self.tune, self.way, key) = (tune, way, MusicKey(rawValue: sharps + (tune.minor ? 22 : 7)))
         var plain = Sheet()
@@ -230,7 +232,17 @@ struct LeadExercise {
                 }
             }
         }
-        if let voicing = way.voicing {
+        if way == .left, let accompaniment, accompaniment.ticks == whole {
+            for bar in sheet.bars.indices { sheet.bars[bar].voices.append(Sheet.Voice(staff: 1)) }
+            for (index, change) in changes.enumerated() {
+                var at = change.from
+                for event in accompaniment.events(numerals[index], in: key, ticks: change.to - change.from, under: lowest[index]) {
+                    sheet.bars[change.from / whole].voices[1].events.append(event)
+                    event.pitches.forEach { chords.insert([1, at, $0.key]) }
+                    at += Int(event.length.ticks.rounded())
+                }
+            }
+        } else if let voicing = way.voicing {
             guard let hands = voicing.voiced(numerals, in: key, start: start, under: way.group == .tune ? lowest : nil, mixed: true) else { return nil }
             add(hands, to: &sheet)
         } else {

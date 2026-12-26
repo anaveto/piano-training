@@ -487,12 +487,13 @@ final class SightReader {
         }
         let own = settings.harmony
         for _ in 0..<5 {
-            let progression: Progression, voicing: Voicing, key: MusicKey, item: String, tempo: Int, variation: String?, shown: Harmony.Shown, pattern: Harmony.Pattern, listens: Bool
+            let progression: Progression, voicing: Voicing, key: MusicKey, item: String, tempo: Int, variation: String?, shown: Harmony.Shown, pattern: Harmony.Pattern, listens: Bool, under: Accompaniment?
             if settings.autoHarmony {
                 item = course.next()
                 guard let next = Harmony.split(item), let home = Harmony.key(item) else { return nil }
                 (progression, voicing, key) = (next.progression, next.voicing, home)
-                variation = course.isFirm(item) && Int.random(in: 0..<100) < own.varied ? ["numerals", "numerals", "quarters", "charleston", "broken"].randomElement() : nil
+                variation = course.isFirm(item) && Int.random(in: 0..<100) < own.varied ? (["numerals", "numerals", "quarters", "charleston", "broken"] + (voicing == .close ? own.fitting.map { _ in "own" } : [])).randomElement() : nil
+                under = variation == "own" ? own.fitting.randomElement() : nil
                 tempo = Int(course.tempo(harmony: Harmony.group(item), variation).rounded())
                 // The notes stand there until it was right once.
                 (shown, pattern) = (variation == "numerals" ? .numerals : course[item].steps == 0 && !course.isPlacing ? .notes : .symbols, Harmony.Pattern.allCases.first { "\($0)" == variation } ?? .held)
@@ -502,10 +503,11 @@ final class SightReader {
                 guard let next = chords.popLast() else { return nil }
                 (progression, voicing, key) = next
                 (item, tempo, variation, shown, pattern, listens) = ("\(progression.id):\(voicing.rawValue):\(key.rawValue)", own.tempo, nil, own.shown, own.pattern, own.listens)
+                under = voicing == .close ? own.fitting.first { $0.id == own.chosenOwn } : nil
             }
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-                guard let exercise = HarmonyExercise(progression, voicing, in: key, tempo: tempo, rounds: own.rounds, pattern: pattern, start: Int.random(in: 0..<4)) else { throw Music.Unfit("no voicing") }
+                guard let exercise = HarmonyExercise(progression, voicing, in: key, tempo: tempo, rounds: own.rounds, pattern: pattern, own: under, start: Int.random(in: 0..<4)) else { throw Music.Unfit("no voicing") }
                 let piece = try exercise.sheet.engraved(engraver, flows: true).piece, first = exercise.symbols.dropFirst().first?.tick ?? 0
                 var tapping = Passage.Tapping(share: 100, pulse: Piece.quarter, strong: Set((0...exercise.sheet.bars.count).map { $0 * 1920 }))
                 (tapping.isHidden, tapping.isAnywhere, tapping.shown, tapping.delay) = (shown != .notes, shown != .notes && !own.exact, first, Piece.quarter)
@@ -515,10 +517,10 @@ final class SightReader {
                 (judged.timing, judged.judgeTiming, judged.judgeLength, judged.judgeRests, judged.judgeWrongKeys) = (own.timing, true, own.judgeLength, false, true)
                 func passage(_ tapping: Passage.Tapping, _ word: String?) -> Passage {
                     let words = [word, [progression.name, progression.title].compactMap { $0 }.joined(separator: ": ")].compactMap { $0 }.joined(separator: ": ")
-                    let details = [key.name, voicing.name.lowercased(), pattern == .held ? nil : pattern.rawValue.lowercased(), "\(tempo) quarter notes a minute",
+                    let details = [key.name, voicing.name.lowercased(), under.map { "left hand as in \($0.name)" } ?? (pattern == .held ? nil : pattern.rawValue.lowercased()), "\(tempo) quarter notes a minute",
                                    settings.autoHarmony ? course.remark(item) : nil]
                     return Passage(piece, judged, tempo: tempo, caption: words + "\n" + details.compactMap { $0 }.joined(separator: " · "), item: item,
-                                   extract: ("\(progression.id):\(voicing.rawValue):\(shown):\(pattern)", course.subject.title, voicing.level), tapping: tapping)
+                                   extract: ("\(progression.id):\(voicing.rawValue):\(shown):\(under == nil ? "\(pattern)" : "own")", course.subject.title, voicing.level), tapping: tapping)
                 }
                 voiced[passages.count] = (exercise, item, variation)
                 guard listens else { return passage(tapping, nil) }
@@ -569,7 +571,9 @@ final class SightReader {
             let (number, extract) = book.all[index], tune = book.tunes[number]
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-                guard let exercise = LeadExercise(tune, extract, way, sharps: sharps, tempo: tempo, start: Int.random(in: 0..<4)) else { throw Music.Unfit("no voicing") }
+                let bar = Sheet.Time(beats: tune.extracts[extract].time[0], unit: tune.extracts[extract].time[1]).ticks, fits = settings.harmony.own.filter { $0.ticks == bar }
+                let under = way != .left ? nil : settings.autoLeads ? course.isFirm(item) && Int.random(in: 0..<100) < settings.harmony.varied ? fits.randomElement() : nil : fits.first { $0.id == own.accompaniment }
+                guard let exercise = LeadExercise(tune, extract, way, sharps: sharps, tempo: tempo, own: under, start: Int.random(in: 0..<4)) else { throw Music.Unfit("no voicing") }
                 let piece = try exercise.sheet.engraved(engraver, flows: true).piece, time = exercise.sheet.bars[0].time!, first = exercise.symbols.dropFirst().first?.tick ?? 0
                 var tapping = Passage.Tapping(share: 100, pulse: time.unit == 8 && time.beats % 3 == 0 ? 3 * Piece.quarter / 2 : Piece.quarter, strong: Set((0...exercise.sheet.bars.count).map { $0 * time.ticks }))
                 tapping.symbols = exercise.symbols.map { ($0.tick, $0.name, "") }
@@ -581,7 +585,7 @@ final class SightReader {
                 (judged.timing, judged.judgeTiming, judged.judgeLength, judged.judgeRests, judged.judgeWrongKeys) = (own.timing, true, own.judgeLength, false, true)
                 func passage(_ tapping: Passage.Tapping, _ word: String?) -> Passage {
                     let words = [word, tune.title + (tune.by.isEmpty ? "" : ", \(tune.by)")].compactMap { $0 }.joined(separator: ": ")
-                    let details = [exercise.key.name, way.name.prefix(1).lowercased() + way.name.dropFirst(), "\(tempo) quarter notes a minute", "difficulty \(Int(book.level(index).rounded()))",
+                    let details = [exercise.key.name, way.name.prefix(1).lowercased() + way.name.dropFirst(), under.map { "left hand as in \($0.name)" }, "\(tempo) quarter notes a minute", "difficulty \(Int(book.level(index).rounded()))",
                                    settings.autoLeads ? course.remark(item) : nil]
                     let next = Passage(piece, judged, tempo: tempo, caption: words + "\n" + details.compactMap { $0 }.joined(separator: " · "), item: item,
                                        extract: ("\(way.rawValue):\(showsNotes ? "notes" : "symbols"):\(book.id(index))", course.subject.title, book.level(index)), tapping: tapping)

@@ -10,6 +10,8 @@ struct Excerpt: Codable, Equatable, Identifiable {
     var isOn = true
     /// The theme in both hands, so many octaves apart; as written without it.
     var apart: Int?
+    /// Where the bars have a name of their own.
+    var name: String?
 }
 
 /// A piece, or a passage by itself: read from a file or a picture, or written by hand.
@@ -35,7 +37,8 @@ struct Work: Codable, Equatable, Identifiable {
 
     static func name(_ bars: Range<Int>) -> String { bars.count == 1 ? "bar \(bars.lowerBound + 1)" : "bars \(bars.lowerBound + 1) to \(bars.upperBound)" }
     func name(_ excerpt: Excerpt) -> String {
-        (excerpt.bars == 0..<sheet.bars.count ? title : "\(title), \(Self.name(excerpt.bars))") + (excerpt.apart.map { ", both hands \($0 == 1 ? "one octave" : "two octaves") apart" } ?? "")
+        if let name = excerpt.name { return "\(title), \(name)" }
+        return (excerpt.bars == 0..<sheet.bars.count ? title : "\(title), \(Self.name(excerpt.bars))") + (excerpt.apart.map { ", both hands \($0 == 1 ? "one octave" : "two octaves") apart" } ?? "")
     }
 
     /// Where it goes wrong again and again: in two of the last three times a tenth or more of the bar, or hesitation.
