@@ -61,7 +61,7 @@ struct SightSetupView: View {
                 if !settings.autoKeys { Section("Keys") { SightKeyPicker(keys: $settings.sightKeys) } }
                 if !statistics.allTime(.keys).isEmpty {
                     Section("Errors by key") {
-                        ErrorsView(subject: .keys, rows: settings.keyErrors, showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
+                        ErrorsView(subject: .keys, rows: settings.keyErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
                     }
                 }
                 Section("Beat") {
@@ -438,11 +438,6 @@ struct LineView: View {
     }
 
     private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.marks[$0.note] == mark }.count }
-}
-
-extension Mark {
-    /// As it is at first; `Settings.color` is the one that the user chose.
-    var color: Color { Settings().color(self) }
 }
 
 /// The signs of a line as paths, in the units of the engraving: what stays black, and what belongs to each note.

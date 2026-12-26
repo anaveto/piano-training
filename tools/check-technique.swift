@@ -123,6 +123,18 @@ let log = Logger(OSLog.disabled)
         }
     } } }
     say(bad.isEmpty, "left-hand patterns \(bad.count) \(bad.prefix(6))")
+    // However many notes to a beat are set: under each chord the left hand's notes last as long as the chord.
+    var apart: [String] = [], count = 0
+    for material in Material.all where material.group == .changes { for form in Drill.forms(material) { for figure in 1...9 {
+        var drill = Drill("\(material.id):\(form.short)")!; drill.figure = figure
+        let both = drill.bass(in: drill.keys[7]), length = { (hand: [Drill.Strike]) in hand.map { $0.length.ticks }.reduce(0, +) }
+        var starts: [[Double]] = both.map { hand in hand.reduce(into: [0]) { $0.append($0.last! + $1.length.ticks) } }
+        starts[1] = starts[1].map { $0.rounded() }
+        count += 1
+        if abs(length(both[0]) - length(both[1])) > 1 { apart.append("\(material.id) \(form.rawValue) \(figure): \(length(both[0])) and \(length(both[1]))") }
+        if let lost = starts[0].first(where: { !starts[1].contains($0.rounded()) }) { apart.append("\(material.id) \(form.rawValue) \(figure): no left hand at \(lost)") }
+    } } }
+    say(apart.isEmpty, "left-hand patterns with 1 to 9 notes to a beat, both hands of one length: \(count), apart \(apart.count) \(apart.prefix(4))")
 }
 
 /// Played unevenly by known amounts, the numbers under the sheet music come out.

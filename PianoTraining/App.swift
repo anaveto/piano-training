@@ -138,7 +138,7 @@ struct HomeView: View {
 
     /// One tap, and the app leads through everything; below it what it begins with, and why.
     private var practice: some View {
-        let chosen = courses.all(settings), first = Practice.needs(chosen, statistics, SkillMap.shared.report.gaps).first
+        let chosen = courses.all(settings), first = Practice.needed(chosen, statistics)
         return NavigationLink { AutomaticView(player: player, courses: courses) } label: {
             VStack(spacing: 4) {
                 Text("Automatic practice").font(.title.bold())
@@ -562,7 +562,7 @@ struct TrainingView<Question: View, Controls: View>: View {
             VStack(spacing: 24) {
                 layout {
                     question.frame(maxWidth: .infinity, maxHeight: .infinity)
-                    ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors, showsProgress: $showsProgress)
+                    ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors, color: settings.color(.wrong), showsProgress: $showsProgress)
                         .padding(16)
                         .background(Color.card, in: .rect(cornerRadius: 16))
                         .frame(width: wide ? 400 : nil)

@@ -127,7 +127,7 @@ struct SheetEditor: View {
     private func engrave() async {
         guard !sheet.bars.isEmpty else { return }
         let own = sheet.fitted
-        let made = await Task.detached(priority: .userInitiated) { try? Plate(own) }.value
+        let made = await Task.detached(priority: .userInitiated) { try? Plate(own, empty: true) }.value
         if !Task.isCancelled, let made { plate = made }
     }
 

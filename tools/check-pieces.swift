@@ -176,6 +176,13 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     let band = shares.dropFirst(20).filter { (0.75...0.95).contains($0) }.count
     print("     right on average \(Int(100 * shares.reduce(0, +) / Double(shares.count))) %, \(100 * band / max(1, shares.count - 20)) % of the exercises between 75 and 95 %")
 
+    // Switched off, and chosen again; deleted, and another one made.
+    var own = Pieces.shared[id]!; own.excerpts[0].isOn = false; Pieces.shared.save(own)
+    check(Pieces.shared.items.isEmpty && Pieces.shared.add(0..<2, of: id)?.id == excerpt.id && Pieces.shared.items.count == 16, "a passage that was off is on when it is chosen again")
+    own = Pieces.shared[id]!; own.excerpts = []; Pieces.shared.save(own); course.forget(passages: [excerpt.id + ":"])
+    let other = Pieces.shared.add(1..<3, of: id)!; course.adopt(Settings())
+    check(other.id == excerpt.id && course.items(.known).isEmpty && course.pace(of: other.id) < 1, "a new passage does not take the progress of a deleted one: known \(course.items(.known).count)")
+
     // What makes passages hard, by the files' names.
     for file in files where !file.lastPathComponent.hasPrefix("read-") {
         guard let own = try? Sheet(file: Data(contentsOf: file)) else { continue }

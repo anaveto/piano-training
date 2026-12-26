@@ -49,7 +49,7 @@ struct RhythmView: View {
                 }
                 if !statistics.allTime(.rhythm).isEmpty {
                     Section("Errors by rhythm") {
-                        ErrorsView(subject: .rhythm, rows: settings.rhythmErrors, showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
+                        ErrorsView(subject: .rhythm, rows: settings.rhythmErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
                     }
                 }
                 Section("Beat") {

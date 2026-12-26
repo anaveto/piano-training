@@ -40,7 +40,7 @@ struct TechniqueView: View {
                 if !settings.autoTechnique { how }
                 if !statistics.allTime(.technique).isEmpty {
                     Section("Errors by exercise") {
-                        ErrorsView(subject: .technique, rows: settings.techniqueErrors, showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
+                        ErrorsView(subject: .technique, rows: settings.techniqueErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
                     }
                 }
                 Section("Beat") {

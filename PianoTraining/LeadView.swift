@@ -38,7 +38,7 @@ struct LeadView: View {
                 if !settings.autoLeads { how }
                 if !statistics.allTime(.leads).isEmpty {
                     Section("Errors by way of playing") {
-                        ErrorsView(subject: .leads, rows: settings.leadsErrors, showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
+                        ErrorsView(subject: .leads, rows: settings.leadsErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
                     }
                 }
                 Section {

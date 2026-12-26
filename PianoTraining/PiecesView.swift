@@ -60,7 +60,7 @@ struct PiecesView: View {
                     } footer: { Text("Bars that disappear, the other hand by the app, swing, another key, dynamics, melody and pedal.") }
                 }
                 if !statistics.allTime(.passages).isEmpty {
-                    Section("Errors by passage") { ErrorsView(subject: .passages, rows: settings.passageErrors, showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6) }
+                    Section("Errors by passage") { ErrorsView(subject: .passages, rows: settings.passageErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6) }
                 }
             }
             .font(.title3)
@@ -89,7 +89,10 @@ struct PiecesView: View {
         .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
         .confirmationDialog("Delete “\(leaving?.title ?? "")”?", isPresented: Binding { leaving != nil } set: { if !$0 { leaving = nil } }, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
-                if let leaving { pieces.delete(leaving.id) }
+                if let leaving {
+                    pieces.delete(leaving.id)
+                    course.forget(passages: [leaving.id + "/"])
+                }
                 course.adopt(settings)
             }
         } message: { Text("Its passages and their progress go with it.") }
@@ -180,6 +183,7 @@ struct PiecesView: View {
                 var piece = piece
                 piece.excerpts.removeAll { $0.id == excerpt.id }
                 pieces.save(piece)
+                course.forget(passages: [excerpt.id + ":"])
                 course.adopt(settings)
             }
         }

@@ -36,7 +36,7 @@ struct HarmonyView: View {
                 if !settings.autoHarmony { how }
                 if !statistics.allTime(.harmony).isEmpty {
                     Section("Errors by progression") {
-                        ErrorsView(subject: .harmony, rows: settings.harmonyErrors, showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
+                        ErrorsView(subject: .harmony, rows: settings.harmonyErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
                     }
                 }
                 Section {

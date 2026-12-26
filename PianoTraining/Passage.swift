@@ -312,8 +312,8 @@ final class Passage {
     // MARK: Expression, and to hear it again
 
     /// A key as it was played, from tick to tick.
-    struct Question { let key: Int, velocity: Int, on: Double; var off: Double? }
-    @ObservationIgnored private(set) var heard: [Question] = []
+    struct Heard { let key: Int, velocity: Int, on: Double; var off: Double? }
+    @ObservationIgnored private(set) var heard: [Heard] = []
     /// The right pedal, in ticks.
     @ObservationIgnored private(set) var pedals: [(tick: Double, down: Bool)] = []
     /// What counts of the loudness and the pedal.
@@ -322,7 +322,7 @@ final class Passage {
     /// Keeps a key or the pedal as it was moved.
     func keep(_ key: Int, _ down: Bool, _ velocity: Int, at time: Double) {
         let now = (time - start) / tick
-        if down { heard.append(Question(key: key, velocity: velocity, on: now)) } else if let index = heard.lastIndex(where: { $0.key == key && $0.off == nil }) { heard[index].off = now }
+        if down { heard.append(Heard(key: key, velocity: velocity, on: now)) } else if let index = heard.lastIndex(where: { $0.key == key && $0.off == nil }) { heard[index].off = now }
     }
     /// The keys that are down sound no longer.
     func letGo(at time: Double) { for index in heard.indices where heard[index].off == nil { heard[index].off = max(heard[index].on, (time - start) / tick) } }

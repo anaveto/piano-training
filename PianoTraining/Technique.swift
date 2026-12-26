@@ -351,24 +351,26 @@ extension Drill {
     /// The metre: 3/4 for a waltz.
     var time: Sheet.Time { Sheet.Time(beats: form == .waltz ? 3 : 4) }
 
+    /// So many equal notes in a beat.
+    static func even(_ figure: Int) -> [Sheet.Length] {
+        let written = [1: (4, 1), 2: (8, 1), 3: (8, 2), 4: (16, 1), 5: (16, 4), 6: (16, 4), 7: (16, 4), 8: (32, 1), 9: (32, 8)][figure] ?? (8, 1)
+        return Array(repeating: Sheet.Length(type: written.0, actual: written.1 == 1 ? 1 : figure, normal: written.1), count: figure)
+    }
+
     /// The lengths of the notes of one beat, in this bar.
     private func beat(_ bar: Int) -> [Sheet.Length] {
         if form == .held { return Array(repeating: Sheet.Length(type: 8), count: 2) }
-        func even(_ figure: Int) -> [Sheet.Length] {
-            let written = [1: (4, 1), 2: (8, 1), 3: (8, 2), 4: (16, 1), 5: (16, 4), 6: (16, 4), 7: (16, 4), 8: (32, 1), 9: (32, 8)][figure] ?? (8, 1)
-            return Array(repeating: Sheet.Length(type: written.0, actual: written.1 == 1 ? 1 : figure, normal: written.1), count: figure)
-        }
         let long: [Sheet.Length] = switch figure {
         case 1, 2: [Sheet.Length(type: 8, dots: 1), Sheet.Length(type: 16)]
         case 3: [Sheet.Length(type: 4, actual: 3, normal: 2), Sheet.Length(type: 8, actual: 3, normal: 2)]
         case 4: [Sheet.Length(type: 16, dots: 1), Sheet.Length(type: 32), Sheet.Length(type: 16, dots: 1), Sheet.Length(type: 32)]
-        default: even(figure)
+        default: Self.even(figure)
         }
         return switch lengths {
-        case .even: even(figure)
+        case .even: Self.even(figure)
         case .dotted: long
         case .snap: Array(long.reversed())
-        case .ladder: even([2, 3, 4][bar % 3])
+        case .ladder: Self.even([2, 3, 4][bar % 3])
         }
     }
 

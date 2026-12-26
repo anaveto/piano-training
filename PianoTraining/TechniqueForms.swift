@@ -111,7 +111,7 @@ extension Drill {
             case .alberti:
                 let own = close(three, 45, inner)
                 inner = own.map(\.key)
-                left += (0..<4 * figure).map { ([own[[0, 2, 1, 2][$0 % 4]]], Sheet.Length(type: figure == 4 ? 16 : 8)) }
+                left += (0..<4 * figure).map { ([own[[0, 2, 1, 2][$0 % 4]]], Self.even(figure)[0]) }
             case .waltz, .stride:
                 let own = close(three, 48, inner)
                 inner = own.map(\.key)

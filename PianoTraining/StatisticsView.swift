@@ -6,6 +6,8 @@ struct ErrorsView: View {
     @Environment(Statistics.self) private var statistics
     let subject: Subject
     let rows: Int
+    /// Of the bars: the one that is set for wrong notes.
+    let color: Color
     @Binding var showsProgress: Bool
     /// Begin with all time when there is no session yet.
     var fallsBack = false
@@ -51,7 +53,7 @@ struct TallyRow: View {
             HStack(spacing: 12) {
                 Text(name).bold().lineLimit(1).minimumScaleFactor(0.6).frame(width: words, alignment: .leading)
                 HStack(spacing: 0) {
-                    Mark.wrong.color.frame(width: room * tally.errors / Double(most))
+                    color.frame(width: room * tally.errors / Double(most))
                     Color.track.frame(width: room * tally.points / Double(most))
                 }
                 .clipShape(.rect(cornerRadius: 4))

@@ -9,9 +9,9 @@ struct Plate {
     /// Where the bar lines of each line stand, without the first one.
     let edges: [[Double]]
 
-    init(_ sheet: Sheet, tolerant: Bool = true) throws {
+    init(_ sheet: Sheet, tolerant: Bool = true, empty: Bool = false) throws {
         guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-        let own = try sheet.engraved(engraver, tolerant: tolerant)
+        let own = try sheet.engraved(engraver, tolerant: tolerant, empty: empty)
         (engraving, begins, drawings) = (own, sheet.begins, own.piece.lines.map { Drawing($0, of: own.piece) })
         edges = own.piece.lines.map { line in
             // Of no note, over the whole upper staff; two close together are one double bar line.

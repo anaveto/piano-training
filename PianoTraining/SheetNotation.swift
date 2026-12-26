@@ -17,11 +17,12 @@ struct Engraving {
 extension Sheet {
     /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line. `tolerant`: a bar that
     /// cannot be drawn stays empty, in place of an error. `flows`: the metre may change within a line.
-    func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false, flows: Bool = false) throws -> Engraving {
+    /// `empty`: also the rests of a voice that has nothing else, beside another one.
+    func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false, flows: Bool = false, empty: Bool = false) throws -> Engraving {
         var sheet = self, missing: Set<Int> = []
         while true {
             do {
-                var out = try sheet.engrave(engraver, most, exercise, flows)
+                var out = try sheet.engrave(engraver, most, exercise, flows, empty)
                 out.missing = missing
                 return out
             } catch let error as Broken where tolerant {
@@ -50,7 +51,7 @@ extension Sheet {
     /// A line that cannot be drawn.
     private struct Broken: Error { let bars: Range<Int>, reason: Error }
 
-    private func engrave(_ engraver: Engraver, _ most: Int, _ exercise: Int, _ flows: Bool) throws -> Engraving {
+    private func engrave(_ engraver: Engraver, _ most: Int, _ exercise: Int, _ flows: Bool, _ empty: Bool) throws -> Engraving {
         var pieces: [Piece] = [], spots: [Engraving.Spot] = [], lines: [Range<Int>] = [], broken: [(line: Int, spot: Engraving.Spot, next: Engraving.Spot)] = []
         var first = 0
         let held = self.ties()
@@ -61,7 +62,7 @@ extension Sheet {
             var number = end - first
             while true {
                 do {
-                    let (music, own) = try music(first..<first + number, ties: held)
+                    let (music, own) = try music(first..<first + number, ties: held, empty: empty)
                     pieces.append(try engraver.engrave(music, exercise: exercise, key: key(at: first)))
                     spots += own
                     break
@@ -119,7 +120,7 @@ extension Sheet {
     }
 
     /// Bars as MusicXML for one line, and what each of its notes is here.
-    private func music(_ range: Range<Int>, ties: [Engraving.Spot: Engraving.Spot]) throws -> (Music, [Engraving.Spot]) {
+    private func music(_ range: Range<Int>, ties: [Engraving.Spot: Engraving.Spot], empty: Bool = false) throws -> (Music, [Engraving.Spot]) {
         let part = Node("part", ["id": "P1"]), root = Node("score-partwise", ["version": "4.0"], [Node("part-list", [:], [Node("score-part", ["id": "P1"], [Node("part-name")])]), part])
         var spots: [Engraving.Spot] = [], octaves: [Int] = [], begun = 0, slurs: [Int: [Int]] = [:], open: Set<Int> = []
         // Slurs and hairpins that the line before left open go on from its first note.
@@ -181,7 +182,7 @@ extension Sheet {
             for (v, voice) in bar.voices.enumerated() {
                 let starts = Self.starts(voice.events, bar: whole), tuplets = Tuplets(voice.events), beams = beams(voice.events, starts, number, tuplets)
                 if voice.events.allSatisfy({ $0.gap != nil }) { continue }
-                if voice.events.allSatisfy(\.pitches.isEmpty), bar.voices.contains(where: { $0.staff == voice.staff && $0 != voice && $0.events.contains { !$0.pitches.isEmpty } && $0.events[0].gap == nil }) { continue }
+                if !empty, voice.events.allSatisfy(\.pitches.isEmpty), bar.voices.contains(where: { $0.staff == voice.staff && $0 != voice && $0.events.contains { !$0.pitches.isEmpty } && $0.events[0].gap == nil }) { continue }
                 let name = "\(voice.staff * 4 + bar.voices[..<v].filter { $0.staff == voice.staff }.count + 1)"
                 for (e, written) in voice.events.enumerated() where written.gap == nil {
                     var event = written
