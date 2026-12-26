@@ -1,9 +1,11 @@
 // Runs the automatic mode (Course.swift) with made-up answers and checks its rules; no app needed.
-//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Library,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique}.swift; check-course EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Library,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique}.swift; check-course EMPTY_FOLDER
 import Foundation
 import os
 
 let log = Logger(OSLog.disabled)
+// Without check-ups (tools/check-skills.swift has them).
+UserDefaults.standard.register(defaults: ["checkUp": false])
 var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 @MainActor func go() {

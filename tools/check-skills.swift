@@ -91,6 +91,13 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
     expect("sixteenth, accidental: \(marks[4].sorted())", marks[4].isSuperset(of: ["r.sixteenths", "r.accidentals", "r.leap"]))
     expect("triplet, two notes, off the beat", marks[5].isSuperset(of: ["r.triplets", "r.two", "r.offbeat"]) && marks[6].contains("r.two"))
     expect("four sharps", Ability.reading([(0, 61, 0)], in: e)[0] == ["r", "r.sharps.4", "r.right"])
+    // As many hits as the share says, evenly, so that chance plays no part.
+    var sums: [String: Double] = [:]
+    func hit(_ name: String, _ share: Double) -> Bool {
+        let sum = sums[name, default: 0.5] + share
+        sums[name] = sum >= 1 ? sum - 1 : sum
+        return sum >= 1
+    }
     // Days of practice: the left hand below its staff is bad, tritones are, and minor seventh chords; hemiolas are not, nor is anything else.
     func write(_ day: Int, low: Double, tritone: Double, seventh: Double) throws {
         var lines: [Data] = []
@@ -102,20 +109,20 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
                 for staff in 0...1 {
                     let base = staff == 0 ? 60 + scale[beat % 7] : beat % 4 == 0 ? 36 : 48 + scale[beat % 5]
                     let share = staff == 1 && beat % 4 == 0 ? low : 0.9
-                    out.append([beat * 480, base, staff, Double.random(in: 0..<1) < share ? 2 : 0, 10, 400, 60])
+                    out.append([beat * 480, base, staff, hit("\(share)", share) ? 2 : 0, 10, 400, 60])
                 }
             }
             lines.append(try encoder.encode(NoteLog.Exercise(at: at.timeIntervalSince1970, kind: "reading", exercise: "2-\(number)", key: key.rawValue, tempo: 60, beat: 60, hand: nil, share: 0.9, notes: out, wrong: [], automatic: true)))
         }
         for number in 0..<60 {
-            let first = 60 + number % 12, step = [1, 2, 3, 4, 5, 6, 7][number % 7], right = Double.random(in: 0..<1) < (step == 6 ? tritone : 0.92)
+            let first = 60 + number % 12, step = [1, 2, 3, 4, 5, 6, 7][number % 7], right = hit("\(step)", step == 6 ? tritone : 0.92)
             lines.append(try encoder.encode(NoteLog.Answer(at: at.timeIntervalSince1970, kind: "ear", notes: [first, first + step], played: [first, first + step + (right ? 0 : 1)], velocities: [], right: right, seconds: 1, automatic: true)))
-            let type = [ChordType.major, .minor, ChordType(rawValue: "m7") ?? .minor, ChordType(rawValue: "7") ?? .major][(number + number / 12) % 4], own = Double.random(in: 0..<1) < (type.rawValue == "m7" ? seventh : 0.9)
+            let type = [ChordType.major, .minor, ChordType(rawValue: "m7") ?? .minor, ChordType(rawValue: "7") ?? .major][(number + number / 12) % 4], own = hit("c\(type)", type.rawValue == "m7" ? seventh : 0.9)
             let chord = Chord(root: number % 12, type: type)
             lines.append(try encoder.encode(NoteLog.Answer(at: at.timeIntervalSince1970, kind: "chord", chord: chord.id, symbol: chord.symbol, played: [], velocities: [], right: own, seconds: 1, automatic: true)))
         }
         for number in 0..<10 {
-            let hits = (0..<32).map { [$0 * 240, 60, $0 % 2, Double.random(in: 0..<1) < 0.88 ? 2 : 0, 5, 100, 60] }
+            let hits = (0..<32).map { [$0 * 240, 60, $0 % 2, hit("h", 0.88) ? 2 : 0, 5, 100, 60] }
             lines.append(try encoder.encode(NoteLog.Exercise(at: at.timeIntervalSince1970, kind: "rhythm", exercise: number % 2 == 0 ? "3v2:0" : "eighths:1", key: 7, tempo: 60, beat: 60, hand: nil, share: 0.9, notes: hits, wrong: [], automatic: true)))
             lines.append(try encoder.encode(NoteLog.Exercise(at: at.timeIntervalSince1970, kind: "technique", exercise: number % 2 == 0 ? "major:run:2" : "major:octaves:2", key: 7 + number % 8, tempo: 60, beat: 60, hand: nil, share: 0.9, notes: hits, wrong: [], automatic: true)))
         }

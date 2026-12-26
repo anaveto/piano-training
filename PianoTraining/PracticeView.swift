@@ -13,7 +13,7 @@ func spoken(_ seconds: Double) -> String {
     return minutes < 60 ? "\(minutes) min" : minutes % 60 == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(minutes % 60) min"
 }
 
-private struct Card: ViewModifier {
+struct Card: ViewModifier {
     func body(content: Content) -> some View {
         content.padding(20).frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
@@ -81,6 +81,7 @@ struct WeekView: View {
             HStack {
                 Text("Past 7 days").font(.title2.bold())
                 Spacer()
+                NavigationLink { SkillsPage(courses: courses) } label: { Label("Skills", systemImage: "list.bullet").font(.title3) }.padding(.trailing, 20)
                 NavigationLink { StatisticsPage(courses: courses) } label: { Label("Statistics", systemImage: "chart.bar.xaxis").font(.title3) }
             }
             // In one row, or in as many as the names need.

@@ -119,6 +119,8 @@ extension Course {
         log.notice("check-up of \(self.subject.rawValue, privacy: .public) over after \(own.questions): \(passed) of \(self.path.count)")
     }
 
+    func leaveCheckUp() { if isPlacing { finishPlacing() } else { settled([]) } }
+
     /// Where the training begins after a check-up.
     var begins: String {
         if readsLevels, let level = levels.values.max() { return "sight reading begins at level \(level.formatted(.number.precision(.fractionLength(1))))" }

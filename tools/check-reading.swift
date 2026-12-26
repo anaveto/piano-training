@@ -5,6 +5,8 @@ import Foundation
 import os
 
 let log = Logger(OSLog.disabled)
+// Without check-ups (tools/check-skills.swift has them).
+UserDefaults.standard.register(defaults: ["checkUp": false])
 /// Legato, staccato and plain notes held for each part of their length, at 60 beats a minute.
 @MainActor func marks(_ piece: Piece, _ settings: Settings, _ meant: String) {
     var green: [String: [Double]] = [:]

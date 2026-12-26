@@ -11,6 +11,8 @@ An iPad app for practice at a MIDI keyboard, over Bluetooth or USB. It has six t
 
 **Automatic practice** leads through all of them after one tap. It takes the training that needs work most, stays with it for some minutes until its aim is reached, and goes on to the next one by itself. New and harder things come while more than 90 % of the answers are right, easier ones below 80 %. The middle pedal pauses.
 
+**Skills** shows what the notes and answers say about you: ledger lines, leaps, accidentals, each interval and kind of chord, each hand, each note value and more, with a share of right ones and its margin. The home screen names what needs attention: what is clearly weaker than the rest, what fell in the past week, and what does not move. The automatic modes then ask more of it. A **check-up** at the very start of a training finds in a few minutes where to begin, and can be done again at any time.
+
 In the automatic mode of a single training the app chooses what comes next: new items one by one, the most frequent or easiest first, each asked again at growing distances until it is known. The home screen shows the time spent on each training today, against a daily target, and over the past 7 days. Nearly every number can be changed in the app. Every answer and every note played is written to a file on the iPad, one for each day (`PianoTraining/NoteLog.swift`).
 
 ## Build

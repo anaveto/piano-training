@@ -65,6 +65,7 @@ struct HomeView: View {
                             state
                             practice
                             TodayView()
+                            AttentionView(courses: courses, settings: settings)
                         }
                         WeekView(courses: courses).frame(maxHeight: wide ? .infinity : 480)
                     }
@@ -88,6 +89,7 @@ struct HomeView: View {
             .onAppear {
                 midi.scan(true)
                 midi.onPedal = nil
+                SkillMap.shared.refresh()
                 Inbox.shared.isOpen = false
             }
             .onDisappear { midi.scan(false) }
@@ -102,7 +104,7 @@ struct HomeView: View {
 
     /// One tap, and the app leads through everything; below it what it begins with, and why.
     private var practice: some View {
-        let chosen = courses.all(settings), first = Practice.needs(chosen, statistics).first
+        let chosen = courses.all(settings), first = Practice.needs(chosen, statistics, SkillMap.shared.report.gaps).first
         return NavigationLink { AutomaticView(player: player, courses: courses) } label: {
             VStack(spacing: 4) {
                 Text("Automatic practice").font(.title.bold())
@@ -262,6 +264,7 @@ struct HomeSettings: View {
 
 struct PracticeSettings: View {
     @Binding var settings: Settings
+    @AppStorage("checkUp") private var checksUp = true
 
     var body: some View {
         Form {
@@ -278,6 +281,11 @@ struct PracticeSettings: View {
                 }
             } footer: {
                 Text("It gets harder above the one share and easier below the other. The daily targets play no part in it.")
+            }
+            Section {
+                Toggle("Check-up at the very start of a training", isOn: $checksUp)
+            } footer: {
+                Text("In 3 to 10 minutes it finds where to begin: from the middle up or down by your answers. What it passes comes back once on another day before it counts as known.")
             }
         }
         .font(.title3)
@@ -530,6 +538,7 @@ struct CourseView: View {
 
     var body: some View {
         let most = min(course.learning.count, max(2, min(3, course.drilled.count)))
+        if course.awaitsPlacement { checkUp } else {
         VStack(alignment: .leading, spacing: 14) {
             // As many as have room with their names.
             ViewThatFits(in: .horizontal) {
@@ -545,6 +554,19 @@ struct CourseView: View {
             }
         }
         .lineLimit(1).minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var checkUp: some View {
+        HStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(course.isPlacing ? course.placingText : "Begins with a check-up").bold()
+                Text("Finds in a few minutes where to begin: from the middle, up or down by your answers.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            Button("Leave it out") { course.leaveCheckUp() }.buttonStyle(.bordered)
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

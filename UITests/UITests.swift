@@ -7,6 +7,8 @@ final class UITests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
+        // Every training would begin with one (testSkills).
+        if !name.contains("testSkills") { app.launchArguments = ["-checkUp", "NO"] }
         app.launch()
         XCTAssertTrue(training.waitForExistence(timeout: 20))
     }
@@ -743,7 +745,7 @@ final class UITests: XCTestCase {
     func testAutomaticExtracts() {
         app.terminate()
         let settings = #"{"hidesPlayed":true,"look":5,"gap":0,"silentBars":1,"clickBars":1}"#
-        app.launchArguments = ["-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
         step("add A")
         see("Connected")
@@ -869,6 +871,64 @@ final class UITests: XCTestCase {
         app.buttons["Both"].firstMatch.tap()
         shot("how")
         go("on notes", "Eighths in twos and threes, both hands", "Eighths in twos and threes, both hands")
+    }
+
+    /// The first question is a check-up: all right leads to the top; then the map has numbers. Another check-up is asked for there.
+    func testSkills() {
+        step("perfect")
+        step("add A")
+        see("Connected")
+        XCTAssertFalse(app.descendants(matching: .any)["Needs attention"].exists)
+        app.buttons["Skills"].tap()
+        see("Nothing was played yet. What you play in any training fills this page.")
+        shot("nothing yet")
+        app.navigationBars.buttons.firstMatch.tap()
+        training.tap()
+        let question = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Check-up, question'")).firstMatch
+        XCTAssertTrue(question.waitForExistence(timeout: 10))
+        shot("check-up")
+        XCTAssertTrue(app.staticTexts["Known"].waitForExistence(timeout: 60) || !standing("Known: ").isEmpty)
+        shot("after it")
+        print("STANDING \(standing("Known: ")) \(standing("Learning "))")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'and [0-9]{2,} more'")).firstMatch.exists)
+        sleep(15)
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Rhythm"].tap()
+        see("Begins with a check-up")
+        shot("rhythm")
+        app.buttons["Leave it out"].tap()
+        XCTAssertTrue(app.staticTexts["Known"].waitForExistence(timeout: 5) || !standing("Known: ").isEmpty)
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Skills"].tap()
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'today'")).firstMatch.waitForExistence(timeout: 10))
+        shot("skills")
+        app.buttons["Check up"].firstMatch.tap()
+        see("The check-up comes first the next time")
+        shot("asked again")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'check-up: finds where to begin'")).firstMatch.waitForExistence(timeout: 5))
+        // Automatic practice takes it first.
+        app.buttons["Automatic practice"].tap()
+        XCTAssertTrue(question.waitForExistence(timeout: 15))
+        shot("in automatic practice")
+        // Two weeks of practice with gaps, made by tools/test.sh.
+        app.terminate()
+        step("gaps")
+        sleep(3)
+        app.launch()
+        see("Connected")
+        XCTAssertTrue(app.buttons["Needs attention"].waitForExistence(timeout: 10))
+        shot("needs attention")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("needs attention on its side")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(1)
+        app.buttons["Needs attention"].tap()
+        XCTAssertTrue(app.staticTexts["Left hand below the staff"].firstMatch.waitForExistence(timeout: 10))
+        shot("gaps")
+        app.swipeUp()
+        shot("gaps below")
     }
 
     /// Written by hand with the keys, confirmed, practised in every key, and played in free tempo.
@@ -1092,7 +1152,7 @@ final class UITests: XCTestCase {
     func testChordSymbols() {
         func start(_ settings: String) {
             app.terminate()
-            app.launchArguments = ["-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
             see("Connected")
             app.buttons["Chord notation"].tap()

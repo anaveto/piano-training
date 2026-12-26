@@ -4,6 +4,8 @@ import Foundation
 import os
 
 let log = Logger(subsystem: "check", category: "check")
+// Without check-ups (tools/check-skills.swift has them).
+UserDefaults.standard.register(defaults: ["checkUp": false])
 var failed = 0
 func check(_ right: Bool, _ what: String) {
     if !right { failed += 1 }

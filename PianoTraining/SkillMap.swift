@@ -232,7 +232,7 @@ struct SkillReport: Sendable {
         var isSure: Bool { count >= ability.least }
     }
 
-    /// Something that goes clearly worse than the rest of its training, in the past 4 weeks.
+    /// Something that goes clearly worse than the rest of its training, in the past 4 weeks, and is not mostly right.
     struct Gap: Identifiable, Equatable, Sendable {
         let ability: Ability, share: Double, rest: Double, count: Int
         var id: String { ability.id }
@@ -290,19 +290,19 @@ struct SkillReport: Sendable {
             gaps += each(letter, [rows(letter, 28)]) { ability, own, rest in
                 guard own[0].count >= ability.least, rest[0].count >= ability.least else { return nil }
                 let gap = Gap(ability: ability, share: share(own[0]), rest: share(rest[0]), count: own[0].count)
-                return gap.rest - gap.share >= 0.07 && apart(own[0], rest[0]) > 3 ? (gap, gap.weight) : nil
+                return gap.share < 0.85 && gap.rest - gap.share >= 0.07 && apart(own[0], rest[0]) > 3 ? (gap, gap.weight) : nil
             }
             // From the three weeks before to the past 7 days.
             moved += each(letter, [rows(letter, 28, 7), rows(letter, 7)]) { ability, own, _ in
                 guard own.allSatisfy({ $0.count >= ability.least }) else { return nil }
                 let change = Change(ability: ability, before: share(own[0]), now: share(own[1]), count: own[1].count), size = abs(change.now - change.before)
-                return size >= 0.07 && abs(apart(own[0], own[1])) > 3 ? (change, size * Double(own[1].count).squareRoot()) : nil
+                return size >= 0.07 && abs(apart(own[0], own[1])) > 3.5 ? (change, size * Double(own[1].count).squareRoot()) : nil
             }
             // Practised for two weeks and more, below 75 %, and neither better nor worse than before.
             stuck += each(letter, [rows(letter, 42, 14), rows(letter, 14)]) { ability, own, rest in
                 guard own.allSatisfy({ $0.count >= ability.least }) else { return nil }
                 let change = Change(ability: ability, before: share(own[0]), now: share(own[1]), count: own[1].count)
-                return change.now < 0.75 && abs(change.now - change.before) < 0.05 ? (change, (share(rest[1]) - change.now + 0.1) * Double(own[1].count).squareRoot()) : nil
+                return change.now < 0.75 && abs(apart(own[0], own[1])) < 2 ? (change, (share(rest[1]) - change.now + 0.1) * Double(own[1].count).squareRoot()) : nil
             }
             var sums: [Substring: (tally: Tally, away: Int)] = [:]
             for (away, name) in names.reversed().enumerated() {
