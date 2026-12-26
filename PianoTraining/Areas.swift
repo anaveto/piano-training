@@ -61,7 +61,9 @@ extension Course {
         if subject == .keys { return levels.isEmpty ? Self.weighed(path.map(share)) : (levels.values.reduce(0, +) / Double(levels.count) - 1) / 9 }
         if subject == .technique, part == Area.dynamics { return Self.weighed(Shades.all.map { min(1, Double(Shades.shared.marks[$0.id]?.streak ?? 0) / 3) }) }
         let share = climbs ? Self.weighed(exercises(in: part).filter { !$0.isOnce }.map(strength)) : Self.weighed((members[part] ?? []).map(share))
-        let own = share * pow(0.98, Double(max(0, today() - (trained[part] ?? today()) - 1)))
+        var own = share * pow(0.98, Double(max(0, today() - (trained[part] ?? today()) - 1)))
+        // What goes wrong in music is weak, however firm it is by itself.
+        if call(part) != nil { own = min(own, Self.weak - 0.01) }
         // A ratio such as 3 against 2 that the check-up took as learned and that was never played is no firmer than the weakest one that was.
         guard subject == .rhythm, isRatio(part), !isPlayed(part) else { return own }
         return min(own, parts.filter { isRatio($0) && isPlayed($0) }.map(strength).min() ?? own)
@@ -91,8 +93,8 @@ extension Course {
     /// than `most` of those at work are still weak: it comes as early as the whole training is weak.
     func areas(new: Int, most: Int) -> [(area: Area, strength: Double, isNew: Bool)] {
         let wanted = parts.filter { !settings.practiceWithoutAreas.contains(Area(subject: subject, part: $0).id) }, open = wanted.filter { !isTrained($0) && hasWork($0) }
-        let work = open.filter(isAtWork).map { (Area(subject: subject, part: $0), strength($0), false) }
-        guard begunToday < new, let next = open.first(where: { !isAtWork($0) }), wanted.filter({ isAtWork($0) && strength($0) < Self.weak }).count < most else { return work }
+        let work = open.filter { isAtWork($0) || call($0) != nil }.map { (Area(subject: subject, part: $0), strength($0), false) }
+        guard begunToday < new, let next = open.first(where: { !isAtWork($0) && call($0) == nil }), wanted.filter({ isAtWork($0) && strength($0) < Self.weak }).count < most else { return work }
         return work + [(Area(subject: subject, part: next), parts.count == 1 ? strength(next) : strength, true)]
     }
 

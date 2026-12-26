@@ -2,12 +2,12 @@ import Foundation
 import Observation
 
 /// Something that notes and answers tell about: "r.ledger.1.down" are the left hand's notes below the staff. The first letter is
-/// the training: r reading, e ear, b playing by ear, y theory, c chords, h rhythm, p progressions, i improvisation, l lead sheets, t technique; the letter alone
+/// the training: r reading, f what stands in music, e ear, b playing by ear, y theory, c chords, h rhythm, p progressions, i improvisation, l lead sheets, t technique; the letter alone
 /// is all of it.
 struct Ability: Identifiable, Hashable {
     let id: String
 
-    static let trainings: [Character: Subject] = ["r": .keys, "e": .notes, "b": .byEar, "y": .theory, "c": .chords, "h": .rhythm, "p": .harmony, "i": .solo, "l": .leads, "t": .technique]
+    static let trainings: [Character: Subject] = ["r": .keys, "f": .keys, "e": .notes, "b": .byEar, "y": .theory, "c": .chords, "h": .rhythm, "p": .harmony, "i": .solo, "l": .leads, "t": .technique]
     var subject: Subject { Self.trainings[id.first!]! }
     private var parts: [String] { id.split(separator: ".", omittingEmptySubsequences: false).map(String.init) }
 
@@ -26,6 +26,9 @@ struct Ability: Identifiable, Hashable {
         guard parts.count > 1 else { return subject.title }
         switch parts[0] {
         case "r": return Self.reading[rest] ?? rest
+        case "f":
+            let own = parts[2], name = parts[1] == "t" ? Drill(own)?.name : parts[1] == "h" ? Ratio(own)?.name : ChordType(rawValue: own).map { "Chords like \(Chord(root: 0, type: $0).symbol)" }
+            return "In music: " + (name.map { $0.prefix(1).lowercased() + $0.dropFirst() } ?? own)
         case "e":
             let number = Int(parts[2]) ?? 0
             return parts[1] == "note" ? keyNames[number] : parts[1] == "row" ? "\(number) notes in a row" : (number > 12 ? "More than an octave" : Self.intervals[number].prefix(1).uppercased() + Self.intervals[number].dropFirst()) + " \(parts[1])"
@@ -65,6 +68,7 @@ struct Ability: Identifiable, Hashable {
             guard let chord = Chord(id: item) else { return false }
             return kind == "root" ? chord.root == Int(parts[2]) : kind == "kind" ? chord.type.rawValue == parts[2] : kind == "bass" && chord.bass != nil
         case ("h", "ratio"): return item == "\(parts[2]):0"
+        case ("f", "c"): return Chord(id: item)?.type.rawValue == parts[2]
         case ("h", let skill): return item.hasPrefix(skill + ":")
         case ("p", let what):
             guard let (_, voicing) = Harmony.split(item), let key = Harmony.key(item) else { return false }
@@ -193,7 +197,7 @@ final class SkillMap {
 
     private struct Kind: Decodable { let kind: String }
     private struct Answer: Decodable { let notes: [Int]?, chord: String?, symbol: String?, played: [Int], right: Bool }
-    private struct Exercise: Decodable { let exercise: String, key: Int, hand: Int?, notes: [[Int]]; let share: Double?, shade: String?, shaded: Double?, even: Double? }
+    private struct Exercise: Decodable { let exercise: String, key: Int, hand: Int?, notes: [[Int]]; let share: Double?, shade: String?, shaded: Double?, even: Double?, figures: [String: [Double]]? }
 
     /// Counts a line of the record.
     nonisolated static func count(_ line: Data, in rows: inout Rows) {
@@ -224,6 +228,7 @@ final class SkillMap {
             func weigh(_ id: String, _ share: Double, _ count: Int) { rows[id, default: Tally()] = rows[id, default: Tally()] + Tally(points: share * Double(count), count: count) }
             if let shade = exercise.shade, let share = exercise.shaded { weigh("t.loud.\(shade.prefix { $0 != ":" })", share, 10) }
             if let even = exercise.even { weigh("t.even", even, notes.count) }
+            for (id, own) in exercise.figures ?? [:] where own.count == 2 { weigh(id.isEmpty ? "f" : "f f.\(id)", own[0], Int(own[1])) }
             var ids: [String] = []
             switch kind {
             case "reading", "passage", "piece":
@@ -274,7 +279,7 @@ final class SkillMap {
     }
 
     /// The abilities that need work most, for the questions to come.
-    func gaps(_ subject: Subject) -> [Ability] { report.gaps.filter { $0.ability.subject == subject }.prefix(3).map(\.ability) }
+    func gaps(_ subject: Subject) -> [Ability] { report.gaps.filter { $0.ability.subject == subject && $0.id.first != "f" }.prefix(3).map(\.ability) + called(subject).values.map(\.ability).filter { $0.id.first == "f" } }
 }
 
 /// What the record says: each ability of the past 12 weeks, the gaps, what moved and what is stuck.

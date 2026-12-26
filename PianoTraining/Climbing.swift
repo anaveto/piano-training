@@ -96,6 +96,9 @@ extension Course {
             let parts = id.split(separator: "~").map(String.init)
             return parts.count == 2 && patterns[part]?.contains(parts[0]) == true ? Exercise(id: id, group: parts[0], variation: parts[1], keys: keysOf[parts[0]] ?? [], goal: goal(parts[0], parts[1])) : nil
         }
+        // What goes wrong in music goes before what is at work.
+        let called = SkillMap.shared.called(.technique)
+        if !called.isEmpty, let own = all.first(where: { called[$0.group] != nil && !isDone($0) && isOpen($0) }) { return own }
         if let own = (all + others).first(where: { isBegun($0) && !isDone($0) && isOpen($0) }) { return own }
         let new = all.first { !isBegun($0) && isOpen($0) }
         guard let due = all.filter({ isDone($0) && isOpen($0) }).min(by: { Speeds.shared.records[$0.id]!.due < Speeds.shared.records[$1.id]!.due }) else { return new }

@@ -353,6 +353,11 @@ struct SightReadingView: View {
                 if canHear {
                     hear("As you played it", passage, false)
                     hear("As written", passage, true)
+                    if let made = passage.made {
+                        Label("In Pieces: \(made)", systemImage: "checkmark").font(.title3).foregroundStyle(.secondary).fixedSize()
+                    } else if passage.music.flatMap({ passage.stumbled(in: $0.sheet) }) != nil {
+                        Button("Make an exercise", systemImage: "plus") { passage.makeExercise() }.font(.title3).fixedSize()
+                    }
                 }
             }
         }

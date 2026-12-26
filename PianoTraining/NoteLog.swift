@@ -36,6 +36,8 @@ final class NoteLog {
         var uneven: [String]?
         /// The part of its notes that stood even beside their neighbours.
         var even: Double?
+        /// What stood in the bars of an extract or a lead sheet, with the share that was right and the number of notes (Stumbles.swift).
+        var figures: [String: [Double]]?
         /// The loudness that was asked for, and which part of it was right.
         var shade: String?
         var shaded: Double?

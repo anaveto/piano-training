@@ -573,8 +573,14 @@ final class SightReader {
                     let words = [word, tune.title + (tune.by.isEmpty ? "" : ", \(tune.by)")].compactMap { $0 }.joined(separator: ": ")
                     let details = [exercise.key.name, way.name.prefix(1).lowercased() + way.name.dropFirst(), "\(tempo) quarter notes a minute", "difficulty \(Int(book.level(index).rounded()))",
                                    settings.autoLeads ? course.remark(item) : nil]
-                    return Passage(piece, judged, tempo: tempo, caption: words + "\n" + details.compactMap { $0 }.joined(separator: " · "), item: item,
-                                   extract: ("\(way.rawValue):\(showsNotes ? "notes" : "symbols"):\(book.id(index))", course.subject.title, book.level(index)), tapping: tapping)
+                    let next = Passage(piece, judged, tempo: tempo, caption: words + "\n" + details.compactMap { $0 }.joined(separator: " · "), item: item,
+                                       extract: ("\(way.rawValue):\(showsNotes ? "notes" : "symbols"):\(book.id(index))", course.subject.title, book.level(index)), tapping: tapping)
+                    next.source = {
+                        var sheet = exercise.sheet
+                        (sheet.title, sheet.composer) = (tune.title, tune.by)
+                        return Passage.Score(sheet: sheet, chords: tune.extracts[extract].bars.map { $0.c.map(\.type) })
+                    }
+                    return next
                 }
                 led[passages.count] = (exercise, item)
                 guard listens else { return passage(tapping, nil) }
@@ -797,6 +803,17 @@ final class SightReader {
                 let next = Passage(piece, settings, tempo: settings.tempo, hand: hand, caption: shelf.library.title(index) + "\n" + parts.compactMap { $0 }.joined(separator: " · "), item: item,
                                extract: (shelf.library.id(index), style, own), shade: shade)
                 next.difficulties = shelf.library.extracts[index].marks
+                let library = shelf.library
+                next.source = {
+                    do {
+                        var sheet = try Sheet(library.music(index).transposed(to: key.sharps).root)
+                        (sheet.title, sheet.composer) = (library.title(index), "")
+                        return Passage.Score(sheet: sheet)
+                    } catch {
+                        log.error("bars of \(library.id(index), privacy: .public) not read: \(error, privacy: .public)")
+                        return nil
+                    }
+                }
                 return next
             } catch {
                 let id = shelf.library.id(index)
@@ -877,7 +894,7 @@ final class SightReader {
         }
         statistics.notes.add(NoteLog.Exercise(kind: beat != nil ? "rhythm" : chords != nil ? "progression" : sheet != nil ? "lead" : own != nil ? "technique" : part == nil ? "reading" : part!.item == nil ? "piece" : "passage", exercise: passage.id, key: passage.piece.key.rawValue, tempo: passage.tempo,
                                               beat: Int((1 / passage.pace * 60 / Double(passage.tempo)).rounded()), hand: passage.hand, share: share(score), notes: passage.played,
-                                              wrong: passage.extras.map { [Int($0.tick), $0.key, $0.staff] }, uneven: passage.evenly?.problems, even: passage.evenShare, shade: passage.shade?.id ?? (loud == nil ? nil : "signs"), shaded: loud, automatic: isAutomatic))
+                                              wrong: passage.extras.map { [Int($0.tick), $0.key, $0.staff] }, uneven: passage.evenly?.problems, even: passage.evenShare, figures: passage.figures(), shade: passage.shade?.id ?? (loud == nil ? nil : "signs"), shaded: loud, automatic: isAutomatic))
         if let part {
             let shares = passage.shares(part.bars), slow = self.part?.isFree == true ? passage.hesitations(part.bars) : shares.map { _ in false }
             // In its own key each bar's result is kept with the piece; bars that were not reached say nothing.

@@ -260,7 +260,11 @@ final class Course {
     var drilled: [String] { items(.learning).filter { isDrilled($0) && isInTurn($0) }.sorted { self[$0].since < self[$1].since } }
     private func isDrilled(_ item: String) -> Bool { self[item].steps < min(rule.firm, rule.known) }
     var due: [String] { items(.known).filter { self[$0].due <= today() && isInTurn($0) } }
-    var upcoming: String? { path.first { self[$0].stage == .waiting && isOpen($0) } }
+    var upcoming: String? {
+        // A kind of chord that goes wrong in lead sheets comes before the more frequent ones.
+        let called = subject == .chords ? SkillMap.shared.called(.chords) : [:]
+        return (called.isEmpty ? nil : path.first { self[$0].stage == .waiting && isOpen($0) && called[Chord(id: $0)?.type.rawValue ?? ""] != nil }) ?? path.first { self[$0].stage == .waiting && isOpen($0) }
+    }
 
     /// A passage is learnt by heart once it is known in its own key, which stands before it in the list of its piece.
     private func isOpen(_ item: String) -> Bool {

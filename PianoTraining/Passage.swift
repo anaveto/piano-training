@@ -22,6 +22,11 @@ final class Passage {
     let item: String?
     /// The exercise in the record, the same in every version of the app.
     let id: String
+    /// Reads its bars, once it is needed.
+    @ObservationIgnored var source: (() -> Score?)?
+    @ObservationIgnored private(set) lazy var music = source?()
+    /// The bars of it that became an exercise in Pieces.
+    var made: String?
     /// Beats a minute; of an extract, quarter notes.
     let tempo: Int
     /// What the metronome counts: in an extract quarters, or eighths where the metre does.
@@ -499,12 +504,15 @@ final class Passage {
     private func begin(_ due: Due) -> Int { piece.notes[due.notes[0]].start }
 
     /// The share of each bar that was right; nothing where nothing was due. `bars`: the tick at which each begins, and the last one's end.
-    func shares(_ bars: [Int]) -> [Double?] {
+    func shares(_ bars: [Int]) -> [Double?] { tallies(bars).map { $0.map { $0.points / Double($0.count) } } }
+
+    /// The same as points, of so many notes.
+    func tallies(_ bars: [Int]) -> [Tally?] {
         let additional = mistakes.additional
         return zip(bars, bars.dropFirst()).map { from, to in
             let own = dues.filter { begin($0) >= from && begin($0) < to }.compactMap { marks[$0.notes[0]] }
             let count = own.count + additional.filter { $0.tick >= Double(from) && $0.tick < Double(to) }.count
-            return own.isEmpty ? nil : own.reduce(0) { $0 + ($1 == .right ? 1 : $1 == .off ? 0.5 : 0) } / Double(count)
+            return own.isEmpty ? nil : Tally(points: own.reduce(0) { $0 + ($1 == .right ? 1 : $1 == .off ? 0.5 : 0) }, count: count)
         }
     }
 
