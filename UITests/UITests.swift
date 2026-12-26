@@ -1009,10 +1009,10 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
-    /// A passage that is known in its key comes from memory: half of its notes hidden, then all; each appears when it is played.
+    /// A passage that is done in all keys comes from memory: half of its notes hidden in its first turn; each appears when it is played.
     func testByHeart() {
         app.terminate()
-        let settings = #"{"gap":1,"passageRule":{"known":2,"nextDay":false,"few":1,"start":1,"firm":2,"distance":0},"playing":{"first":100,"apart":false,"varied":0}}"#
+        let settings = #"{"gap":1,"passageRule":{"known":2,"nextDay":false,"few":1,"start":1,"firm":2,"distance":0},"playing":{"first":100,"apart":false,"varied":0,"within":false}}"#
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
         for name in ["add A", "exact"] { step(name) }
@@ -1026,7 +1026,14 @@ final class UITests: XCTestCase {
         step("keys 67 65 64 62 60 62 64 65")
         XCTAssertTrue(app.staticTexts["Bar 3, press the next notes"].waitForExistence(timeout: 10))
         app.buttons["Confirm"].tap()
-        XCTAssertTrue(app.staticTexts["0 of 16 known · 100 % of the tempo"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["0 of 16 known · not clean yet"].waitForExistence(timeout: 5))
+        app.terminate()
+        step("every key")
+        sleep(3)
+        app.launch()
+        see("Connected")
+        app.buttons["Pieces"].tap()
+        XCTAssertTrue(app.staticTexts["0 of 16 known · not clean yet"].waitForExistence(timeout: 5))
         shot("in the list")
         step("pedal")
         let hidden = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'by heart'")).firstMatch
@@ -1637,7 +1644,7 @@ final class UITests: XCTestCase {
         see("The check-up comes first the next time")
         shot("asked again")
         app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'check-up: finds where to begin'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Check-up: finds where to begin'")).firstMatch.waitForExistence(timeout: 5))
         // Automatic practice takes it first.
         app.buttons["Automatic practice"].tap()
         XCTAssertTrue(question.waitForExistence(timeout: 15))
@@ -1708,7 +1715,7 @@ final class UITests: XCTestCase {
         app.buttons["Done"].tap()
         app.buttons["Confirm"].tap()
         XCTAssertTrue(app.staticTexts["Little tune"].firstMatch.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["0 of 16 known · 60 % of the tempo"].exists)
+        XCTAssertTrue(app.staticTexts["0 of 16 known · not clean yet"].exists)
         shot("in the list")
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
@@ -1798,7 +1805,7 @@ final class UITests: XCTestCase {
         shot("practised")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["0 of 17 known · 60 % of the tempo"].exists)
+        XCTAssertTrue(app.staticTexts["0 of 17 known · not clean yet"].exists)
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
         shot("list landscape")

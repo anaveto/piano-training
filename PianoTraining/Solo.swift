@@ -7,7 +7,7 @@ enum SoloWay: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var name: String { ["tones": "Chord tones", "scale": "Scale of each chord", "guide": "Guide tones", "fours": "Trading fours", "motif": "A motif"][rawValue]! }
     var details: String {
-        ["tones": "only notes of the chord that sounds", "scale": "all notes of the scale that goes with each chord; a half step on the way counts, too", "guide": "each new chord begins with its third or seventh; then any notes of its scale",
+        ["tones": "only notes of the chord that sounds", "scale": "all notes of the scale that goes with each chord; a half step on the way counts, too", "guide": "each new chord begins with its third or seventh on top; then any notes of its scale",
          "fours": "the app plays four bars, then you do", "motif": "a short motif in every bar, moved so that it fits the chord"][rawValue]!
     }
     var level: Double { [.tones: 0, .scale: 1, .guide: 1.8, .fours: 2.4, .motif: 3][self]! }
@@ -243,6 +243,15 @@ struct SoloExercise {
         if way != .tones {
             for index in fits.indices.dropLast() where fits[index] == 0 && fits[index + 1] == 1 && abs(hits[index].key - hits[index + 1].key) == 1 && hits[index + 1].beat - hits[index].beat <= 1.05 { fits[index] = 1 }
         }
+        /// The line between two beats: with both hands that of the right one, and of notes struck together the highest.
+        func line(_ from: Double, _ to: Double) -> [(hit: Hit, fit: Double)] {
+            let own = zip(hits, fits).filter { $0.0.beat >= from && $0.0.beat < to }, upper = own.filter { $0.0.key >= 60 }
+            var line: [(hit: Hit, fit: Double)] = []
+            for (hit, fit) in upper.isEmpty ? own : upper {
+                if let last = line.last, hit.beat - last.hit.beat < 0.12 { if hit.key > last.hit.key { line[line.count - 1] = (hit, fit) } } else { line.append((hit, fit)) }
+            }
+            return line
+        }
         var result = Result(fits: fits, right: fits.reduce(0, +), count: fits.count)
         let share = result.count == 0 ? "no notes" : "\(Int(result.right)) of \(result.count) notes fit"
         switch way {
@@ -252,7 +261,7 @@ struct SoloExercise {
             var met = 0
             for (index, own) in moments.enumerated() {
                 let begin = index == 0 ? -0.55 : own.from - 0.55
-                if let first = hits.first(where: { $0.beat >= begin && $0.beat < min(own.to, own.from + 1.5) && (own.guide.contains($0.key % 12) || $0.beat >= own.from - 0.15) }), own.guide.contains(first.key % 12) { met += 1 }
+                if let first = line(begin, min(own.to, own.from + 1.5)).first(where: { own.guide.contains($0.hit.key % 12) || $0.hit.beat >= own.from - 0.15 }), own.guide.contains(first.hit.key % 12) { met += 1 }
             }
             let wrong = fits.filter { $0 == 0 }.count
             (result.right, result.count) = (Double(met), moments.count + wrong)
@@ -261,10 +270,7 @@ struct SoloExercise {
             guard let motif else { break }
             var points = 0.0, there = 0
             for bar in 0..<bars {
-                let from = Double(4 * bar), own = zip(hits, fits).filter { $0.0.beat >= from - 0.3 && $0.0.beat < from + 3.7 }
-                // Notes struck together are one: the highest.
-                var line: [(hit: Hit, fit: Double)] = []
-                for (hit, fit) in own { if let last = line.last, hit.beat - last.hit.beat < 0.12 { if hit.key > last.hit.key { line[line.count - 1] = (hit, fit) } } else { line.append((hit, fit)) } }
+                let from = Double(4 * bar), line = line(from - 0.3, from + 3.7)
                 guard line.count == motif.beats.count else { continue }
                 let isOnTime = zip(line, motif.beats).allSatisfy { abs($0.0.hit.beat - from - $0.1) <= 0.3 }
                 let turns = zip(line, line.dropFirst()).map { ($1.hit.key - $0.hit.key).signum() }, wanted = zip(motif.steps, motif.steps.dropFirst()).map { ($1 - $0).signum() }

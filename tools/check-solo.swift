@@ -98,6 +98,13 @@ expect("the next chord half a beat early", share(.tones, [Hit(key: 71, beat: 3.5
 expect("the next chord a beat early", share(.tones, [Hit(key: 71, beat: 3)]), 0)
 expect("the scale with chord tones", share(.tones, [Hit(key: 60, beat: 0), Hit(key: 62, beat: 1)]), 0.5)
 expect("nothing", share(.tones, []), -1)
+// With both hands: the bass sounds a moment earlier, and goes on in quarters.
+let thirds = turnaround.moments.flatMap { m in let third = (72...83).first { m.guide.contains($0 % 12) }!, bass = (36...47).first { m.tones.contains($0 % 12) }!
+    return [Hit(key: bass, beat: m.from - 0.02), Hit(key: third, beat: m.from)] + [1.0, 2, 3].map { Hit(key: bass, beat: m.from + $0) } }
+expect("a third over a bass", share(.guide, thirds), 1)
+expect("a triad with another note on top", share(.guide, turnaround.moments.flatMap { m in let third = (60...71).first { m.guide.contains($0 % 12) }!; return [Hit(key: third, beat: m.from), Hit(key: (72...83).first { m.tones.contains($0 % 12) && !m.guide.contains($0 % 12) }!, beat: m.from + 0.01)] }), 0)
+let moving = SoloExercise(turnaround.progression, .motif, in: turnaround.key), played = exact(moving)
+expect("a motif over a bass", { let own = moving.judged((played + stride(from: 0.0, to: moving.beats, by: 1).map { beat in Hit(key: (36...47).first { moving.moments[moving.moment(at: beat)].tones.contains($0 % 12) }!, beat: beat - 0.02) }).sorted { $0.beat < $1.beat }); return own.right / Double(own.count) }(), 1)
 
 for (id, sharps) in [("I-V-vi-IV", 0), ("ii7-V7-Imaj7*2", 0), ("ii7-V7-Imaj7*2", -3)] { show(id, sharps, false) }
 for own in Progression.all where own.group == .blues || own.group == .jazzMinor || own.chords.contains(where: { $0.type.intervals.map(\.semitones).contains(6) }) { show(own.id, 0, own.isMinor) }

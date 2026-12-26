@@ -166,7 +166,7 @@ struct PiecesView: View {
     }
 
     private func row(_ excerpt: Excerpt, of piece: Work) -> some View {
-        let items = pieces.items(of: excerpt, piece).filter(settings.playing.takes), known = items.filter { course[$0].stage == .known }.count
+        let items = pieces.items(of: excerpt, piece).filter(settings.playing.takes), known = items.filter { course[$0].stage == .known }.count, clean = course.pace(of: excerpt.id)
         return Toggle(isOn: Binding { excerpt.isOn } set: { on in
             var piece = piece
             if let index = piece.excerpts.firstIndex(where: { $0.id == excerpt.id }) { piece.excerpts[index].isOn = on }
@@ -175,7 +175,7 @@ struct PiecesView: View {
         }) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(piece.name(excerpt))
-                Text("\(known) of \(items.count) known · \(Int((course.pace(of: excerpt.id) * 100).rounded())) % of the tempo").font(.body).foregroundStyle(.secondary)
+                Text("\(known) of \(items.count) known · \(clean == 0 ? "not clean yet" : "clean at \(Int((clean * 100).rounded())) % of the tempo")").font(.body).foregroundStyle(.secondary)
             }
         }
         .swipeActions {

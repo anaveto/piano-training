@@ -118,6 +118,19 @@ for number in range(200):
 json.dump(saved, open(name, "w")); print("levels of", len(saved["curve"]), "days")
 PY
       ;;
+      # The passages were put away yesterday, clean in every key at the tempo of the piece.
+      "STEP every key"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" "$sim" "$bundle" <<'PY' >> "$out/$test.log" 2>&1
+import datetime, glob, json, subprocess, sys
+today = (datetime.date.today() - datetime.date(2026, 1, 1)).days; records = {}; last = {}
+for name in glob.glob(sys.argv[1] + "/Library/Application Support/pieces/*.json"):
+    piece = json.load(open(name))
+    for own in piece["excerpts"]:
+        for id in (own["id"], own["id"] + "~own"): records[id] = {"turns": [], "isDone": True, "due": today + 3, "gap": 3}
+        for key in range(15): last[f"{own['id']}:{key}"] = {"tempo": 400, "day": today - 1, "isOver": True}
+for key, value in ("records", records), ("lastSpeeds", last): subprocess.run(["xcrun", "simctl", "spawn", sys.argv[2], "defaults", "write", sys.argv[3], key, "-data", json.dumps(value).encode().hex()], check=True)
+print("clean in every key:", list(records))
+PY
+      ;;
       # A day goes by for what the app saved: all that is due comes a day nearer.
       "STEP tomorrow"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import glob, json, sys
