@@ -64,6 +64,24 @@ struct Rule: Codable, Equatable {
     func questions(after steps: Int) -> Double { min(1e6, Double(distance) * pow(growth, Double(max(0, steps - 1)))) }
 }
 
+/// What sight reading takes its exercises from ("What to read").
+struct Reading: Codable, Equatable {
+    /// Places as "Style/Composer/Collection"; nil for everything, also what a later version brings.
+    var chosen: Set<String>?
+    /// Only these; all where none is chosen.
+    var kinds: Set<String> = [], metres: Set<String> = []
+    /// Only extracts with one of these difficulties; all where none is chosen.
+    var marks: Set<String> = []
+    /// As many of each style as it has, in place of equal shares.
+    var byAmount = false
+
+    /// The exercises of the book, which are no extracts.
+    static let book = "Exercises/BachScholar/Sight-Reading & Harmony"
+
+    func takes(_ place: String) -> Bool { chosen?.contains(place) ?? true }
+    var hasBook: Bool { takes(Self.book) && kinds.isEmpty && metres.isEmpty && marks.isEmpty }
+}
+
 /// The pedals by their controller numbers.
 let pedalNames = [66: "middle", 67: "left", 64: "right"]
 
@@ -177,6 +195,22 @@ struct Settings: Codable, Equatable {
     var gradeSigns = 3
     /// Only the chosen keys come in the automatic mode.
     var autoKeysChosen = false
+    /// What sight reading takes its exercises from, and the selections that the user saved by name.
+    var reading = Reading()
+    var readings: [String: Reading] = [:]
+    /// Without the automatic mode: the levels that extracts come from, in tenths.
+    var levelLow = 10
+    var levelHigh = 20
+    /// While reading: each bar disappears as it begins, or so many beats before; seconds to look at an exercise before it
+    /// begins; bars with the metronome and then without it (0: always with it); one hand alone (0 right, 1 left, 2 both);
+    /// any key counts, only the time is judged.
+    var hidesPlayed = false
+    var hideBeats = 0
+    var look = 0
+    var clickBars = 2
+    var silentBars = 0
+    var hands = 2
+    var rhythmOnly = false
 
     /// Automatic practice: per cent right at least and at most, minutes of a block at least and at most, minutes of a
     /// session (0: no end), and the trainings that it leaves out.

@@ -1,5 +1,8 @@
 # The exercises come from a book that is under copyright (README.md, "Exercises").
 *.bank
+*.scores
+# Made by tools/verovio/make.sh.
+Verovio/
 build/
 xcuserdata/
 __pycache__/

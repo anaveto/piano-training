@@ -27,7 +27,7 @@ struct Courses {
     /// Those that automatic practice leads through. Sight reading needs its exercises.
     func all(_ settings: Settings) -> [Subject: Course] {
         var all: [Subject: Course] = [.notes: notes, .chords: chords]
-        if Course.grades.allSatisfy({ Bank.file($0) != nil }) { all[.keys] = keys }
+        if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
         return all.filter { !settings.practiceWithout.contains($0.key.rawValue) }
     }
 }
@@ -45,12 +45,17 @@ struct HomeView: View {
         NavigationStack {
             GeometryReader { area in
                 let wide = area.size.width > area.size.height
+                let columns = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 20)) : AnyLayout(VStackLayout(spacing: 20))
                 let layout = wide ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 16))
                 VStack(spacing: 20) {
-                    state
-                    practice
-                    TodayView()
-                    WeekView(courses: courses).frame(maxHeight: wide ? .infinity : 480)
+                    columns {
+                        VStack(spacing: 20) {
+                            state
+                            practice
+                            TodayView()
+                        }
+                        WeekView(courses: courses).frame(maxHeight: wide ? .infinity : 480)
+                    }
                     if !wide { Spacer(minLength: 0) }
                     layout {
                         link(.notes) { EarTrainingView(player, statistics, courses.notes) }

@@ -151,18 +151,26 @@ enum Glyph: UInt16, CaseIterable {
     var width: Double { path.boundingRect.maxX }
 
     /// Read once, at the start of the app: reading the font takes too long between two quick notes.
-    /// Besides the signs above, those of the engraved exercises: figures, note heads, flags, rests, dots, staccato and the like.
+    /// Besides the signs above, those of the engraved exercises: clefs, figures, note heads, flags, articulation, rests, octaves,
+    /// dynamics, ornaments, pedal, numbers of triplets, rolled chords.
     static let paths: [UInt16: Path] = {
         let url = Bundle.main.url(forResource: "Bravura", withExtension: "otf")!
         let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as! [CTFontDescriptor]
         // An em of a music font is four staff spaces.
         let font = CTFontCreateWithFontDescriptor(descriptors[0], 4, nil)
-        let engraved = [0xE080...0xE08B, 0xE0A0...0xE0A4, 0xE1E7...0xE1E7, 0xE240...0xE243, 0xE4A0...0xE4BF, 0xE4E1...0xE4E7].joined().map(UInt16.init)
-        return Dictionary(uniqueKeysWithValues: Set(allCases.map(\.rawValue) + engraved).map { sign in
+        let engraved = [0xE000...0xE001, 0xE050...0xE07F, 0xE080...0xE08B, 0xE0A0...0xE0A4, 0xE1E7...0xE1E7, 0xE220...0xE222, 0xE240...0xE24F, 0xE260...0xE264, 0xE4A0...0xE4CF, 0xE4E1...0xE4EA,
+                        0xE510...0xE51F, 0xE520...0xE54F, 0xE560...0xE59F, 0xE650...0xE65F, 0xE880...0xE88A, 0xEAA0...0xEAAF].joined().map(UInt16.init)
+        return Dictionary(uniqueKeysWithValues: Set(allCases.map(\.rawValue) + engraved).compactMap { sign in
             var character = sign, glyph = CGGlyph()
-            CTFontGetGlyphsForCharacters(font, &character, &glyph, 1)
+            guard CTFontGetGlyphsForCharacters(font, &character, &glyph, 1) else { return nil }
             var flip = CGAffineTransform(scaleX: 1, y: -1)
-            return (sign, Path(CTFontCreatePathForGlyph(font, glyph, &flip)!))
+            return CTFontCreatePathForGlyph(font, glyph, &flip).map { (sign, Path($0)) }
         })
     }()
+
+    static func path(_ code: UInt16) -> Path {
+        if let path = paths[code] { return path }
+        log.error("no sign \(String(code, radix: 16), privacy: .public)")
+        return Path()
+    }
 }

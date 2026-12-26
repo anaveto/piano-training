@@ -1,7 +1,8 @@
 import CoreGraphics
 import Foundation
 
-/// The exercises of one book and grade in every key, engraved in advance (tools/sight-reading/make-bank.py).
+/// The exercises of one book and grade in every key, engraved in advance (tools/sight-reading/make-bank.py), with 48 ticks
+/// to a quarter.
 struct Bank {
     struct Entry { let exercise: Int, key: MusicKey, offset: Int }
 
@@ -31,7 +32,7 @@ struct Bank {
     func density(_ entry: Entry) -> Double {
         data.withUnsafeBytes { bytes in
             func number(_ index: Int) -> Int { Int(Int16(littleEndian: bytes.loadUnaligned(fromByteOffset: entry.offset + 2 * index, as: Int16.self))) }
-            return Double((0..<number(5)).filter { number(6 + 6 * $0) > 0 }.count * Piece.quarter) / Double(number(3))
+            return Double((0..<number(5)).filter { number(6 + 6 * $0) > 0 }.count * 48) / Double(number(3))
         }
     }
 
@@ -42,16 +43,17 @@ struct Bank {
                 defer { at += 2 }
                 return Int(Int16(littleEndian: bytes.loadUnaligned(fromByteOffset: at, as: Int16.self)))
             }
-            let beats = next(), unit = next(), upbeat = next(), ticks = next(), lines = next(), notes = next()
+            func time() -> Int { next() * Piece.quarter / 48 }
+            let beats = next(), unit = next(), upbeat = time(), ticks = time(), lines = next(), notes = next()
             return Piece(exercise: entry.exercise, key: entry.key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks,
                          notes: (0..<notes).map { _ in
-                             Piece.Note(key: next(), start: next(), end: next(), staff: next(), voice: next(), touch: Piece.Touch(rawValue: next())!)
+                             Piece.Note(key: next(), start: time(), end: time(), staff: next(), voice: next(), touch: Piece.Touch(rawValue: next())!)
                          },
                          lines: (0..<lines).map { _ in
-                             let start = next(), end = next(), height = next(), staves = [next(), next()]
+                             let start = time(), end = time(), height = next(), staves = [next(), next()]
                              let counts = (0..<4).map { _ in next() }
                              return Piece.Line(start: start, end: end, height: height, staves: staves,
-                                               columns: (0..<counts[0]).map { _ in .init(tick: next(), x: next()) },
+                                               columns: (0..<counts[0]).map { _ in .init(tick: time(), x: next()) },
                                                glyphs: (0..<counts[1]).map { _ in .init(note: next(), code: 0xE000 + next(), x: next(), y: next()) },
                                                strokes: (0..<counts[2]).map { _ in .init(note: next(), x1: next(), y1: next(), x2: next(), y2: next(), width: next()) },
                                                shapes: (0..<counts[3]).map { _ in
@@ -115,6 +117,14 @@ struct Stack {
         return entry
     }
 
+    /// The next exercise in this key.
+    mutating func pop(in key: MusicKey) -> Bank.Entry? {
+        guard let kind = kinds.firstIndex(where: { $0.keys.contains(key) }) else { return nil }
+        let entry = kinds[kind].pop(key, after: last)
+        last = entry.exercise
+        return entry
+    }
+
     /// Another key, of a kind that still has exercises; the same key only where no other is left.
     private mutating func change() -> (kind: Int, key: MusicKey) {
         if kinds.allSatisfy(\.stack.isEmpty) { for index in kinds.indices { kinds[index].stack = kinds[index].entries.keys.shuffled() } }
@@ -127,12 +137,13 @@ struct Stack {
     }
 }
 
-/// An exercise in one key. Times are ticks, 48 to a quarter note.
+/// An exercise in one key. Times are ticks, 480 to a quarter note.
 struct Piece {
-    static let quarter = 48
+    static let quarter = 480
 
-    /// Legato: under a slur, with a note of the slur after it.
-    enum Touch: Int { case plain, legato, staccato }
+    /// Legato: under a slur, with a note of the slur after it. A grace note is shown and not judged; of an ornament and of a
+    /// rolled chord only the beginning is.
+    enum Touch: Int { case plain, legato, staccato, grace, ornament, rolled }
     /// `key` is 0 for a rest. A note tied to the one before has no length of its own.
     struct Note { let key: Int, start: Int, end: Int, staff: Int, voice: Int, touch: Touch }
     struct Column { let tick: Int, x: Int }
@@ -167,7 +178,9 @@ struct Piece {
     let notes: [Note]
     let lines: [Line]
 
+    /// What the metronome counts, and a bar.
     var beat: Int { 4 * Self.quarter / unit }
+    var bar: Int { beats * beat }
 }
 
 /// A major or minor key by its signature, from seven flats to seven sharps.
@@ -181,6 +194,8 @@ struct MusicKey: Hashable, Codable, RawRepresentable {
     var isMinor: Bool { rawValue >= 15 }
     /// Negative for flats.
     var sharps: Int { rawValue % 15 - 7 }
+    /// Of the other mode with the same signature.
+    var relative: MusicKey { MusicKey(rawValue: (rawValue + 15) % 30) }
 
     var name: String {
         let place = sharps + (isMinor ? 4 : 1)

@@ -241,6 +241,7 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
         app.buttons["Sight reading"].tap()
+        book()
         manual()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("setup")
@@ -325,10 +326,11 @@ final class UITests: XCTestCase {
         step("add A")
         see("Connected")
         app.buttons["Sight reading"].tap()
+        book()
         manual()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("setup")
-        app.swipeUp()
+        scroll("Wrong keys")
         shot("strictness")
         see("up to 100 ms early or late")
         see("75 to 125 %")
@@ -351,7 +353,7 @@ final class UITests: XCTestCase {
         see("Connected")
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
-        app.swipeUp()
+        scroll("Note colors")
         see("70 to 130 %")
         XCTAssertEqual(["Timing", "Note length", "Rests", "Wrong keys", "Note colors"].map { app.switches[$0].value as? String }, ["0", "1", "1", "0", "1"])
         flip("Note colors")
@@ -368,6 +370,7 @@ final class UITests: XCTestCase {
         see("Connected")
         play("Everything on the keyboard")
         app.buttons["Sight reading"].tap()
+        book()
         manual()
         app.buttons["Grade 10"].tap()
         app.buttons["None"].tap()
@@ -649,6 +652,121 @@ final class UITests: XCTestCase {
         shot("off")
     }
 
+    /// Down the page until this switch is there.
+    func scroll(_ name: String) { for _ in 0..<8 where !app.switches[name].isHittable { app.swipeUp(velocity: 400) } }
+
+    /// "What to read" on the page before sight reading; back again after it.
+    func reading(_ change: () -> Void) {
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'What to read'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(app.switches["Everything"].waitForExistence(timeout: 10))
+        change()
+        app.navigationBars["What to read"].buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+    }
+
+    /// Only the exercises of the book.
+    func book() {
+        reading { app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Only Bach: BachScholar'")).firstMatch.tap() }
+        XCTAssertTrue(app.buttons["What to read, Bach exercises"].exists)
+    }
+
+    /// What stands above the extracts: what each is from, and its key.
+    func captions() -> [(title: String, key: String)] {
+        let all = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'quarter notes a minute'")).allElementsBoundByIndex.map(\.label)
+        print("CAPTIONS \(all)")
+        return all.map { text in
+            let lines = text.components(separatedBy: "\n")
+            return (lines[0], lines.count > 1 ? lines[1].components(separatedBy: " · ")[0] : "")
+        }
+    }
+
+    /// Extracts of one style in two chosen keys, two in a row in each; the selection is saved under a name. The keyboard
+    /// plays the first one right with one wrong key and leaves the second out.
+    func testExtracts() {
+        step("add A")
+        see("Connected")
+        app.buttons["Sight reading"].tap()
+        manual()
+        reading {
+            shot("what to read")
+            app.buttons["Only Ragtime"].tap()
+            app.buttons["Open Ragtime"].tap()
+            XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Joplin'")).firstMatch.waitForExistence(timeout: 3))
+            shot("one style")
+            for _ in 0..<8 where !app.buttons["Save this selection"].isHittable { app.swipeUp() }
+            shot("filters")
+            app.buttons["Save this selection"].tap()
+            app.textFields["Name"].typeText("Rags")
+            app.alerts.buttons["Save"].tap()
+            XCTAssertTrue(app.buttons["Rags"].waitForExistence(timeout: 3))
+            shot("saved")
+        }
+        XCTAssertTrue(app.buttons["What to read, Rags"].exists)
+        for _ in 0..<12 { app.steppers.matching(NSPredicate(format: "label BEGINSWITH 'to '")).firstMatch.buttons.element(boundBy: 1).tap() }
+        app.buttons["None"].tap()
+        for key in ["E♭", "F♯m"] { app.buttons[key].tap() }
+        shot("setup")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        shot("count")
+        let first = captions()
+        XCTAssertFalse(first.isEmpty)
+        for (title, key) in first {
+            XCTAssertTrue(title.hasPrefix("Joplin: "), title)
+            XCTAssertTrue(["E♭", "F♯m"].contains(key), key)
+        }
+        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 5))
+        for _ in 0..<200 where !line(2).exists || colours(1)[0] < 8 { usleep(300_000) }
+        shot("first extract")
+        XCTAssertGreaterThan(accuracy(), 70)
+        sleep(20)
+        shot("goes on")
+        let more = captions()
+        XCTAssertTrue(more.allSatisfy { ["E♭", "F♯m"].contains($0.key) })
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        shot("landscape")
+        XCUIDevice.shared.orientation = .portrait
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        app.terminate()
+        app.launch()
+        see("Connected")
+        app.buttons["Sight reading"].tap()
+        XCTAssertTrue(app.buttons["What to read, Rags"].waitForExistence(timeout: 10))
+    }
+
+    /// The automatic mode with everything: extracts of several styles near the first level, each in the key of the course.
+    /// The bars disappear, five seconds to look at each exercise first.
+    func testAutomaticExtracts() {
+        app.terminate()
+        let settings = #"{"hidesPlayed":true,"look":5,"gap":0,"silentBars":1,"clickBars":1}"#
+        app.launchArguments = ["-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        step("add A")
+        see("Connected")
+        step("upper")
+        app.buttons["Sight reading"].tap()
+        XCTAssertTrue(app.buttons["What to read, Everything"].waitForExistence(timeout: 10))
+        shot("setup")
+        app.swipeUp()
+        shot("while reading")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Count '")).firstMatch.waitForExistence(timeout: 15))
+        var titles: Set<String> = [], keys: Set<String> = []
+        for part in 0..<8 {
+            for (title, key) in captions() { titles.insert(title); keys.insert(key) }
+            shot("part \(part)")
+            sleep(9)
+        }
+        print("TITLES \(titles.sorted()) KEYS \(keys.sorted())")
+        XCTAssertGreaterThan(titles.count, 1)
+        XCTAssertTrue(keys.isSubset(of: ["C", "Am"]), "\(keys)")
+        XCTAssertGreaterThan(accuracy(), 20)
+    }
+
     /// Another way of writing, with the usual one at the answer; an inversion with a wrong lowest note; a way that the
     /// automatic mode has not shown yet; a chord looked up in the order. The settings are given at the start.
     func testChordSymbols() {
@@ -867,6 +985,7 @@ final class UITests: XCTestCase {
         step("add A")
         see("Connected")
         app.buttons["Sight reading"].tap()
+        book()
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
         sleep(1)
@@ -1160,6 +1279,7 @@ final class UITests: XCTestCase {
         see("Connected")
         step("upper")
         app.buttons["Sight reading"].tap()
+        book()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Grade 10"].exists || app.buttons["Major"].exists)
         XCTAssertEqual(standing("Learning "), ["Learning C, grade 2: 0 of 4", "Learning Am, grade 2: 0 of 4"])

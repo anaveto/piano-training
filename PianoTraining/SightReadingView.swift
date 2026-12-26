@@ -16,9 +16,10 @@ struct SightSetupView: View {
     }
 
     private var hasKeys: Bool { settings.autoKeys || !settings.sightKeys.isEmpty }
+    private var hasExercises: Bool { settings.reading.chosen?.isEmpty != true && (settings.reading.hasBook && Bank.isThere || !settings.reading.extracts(of: .shared).isEmpty) }
 
     var body: some View {
-        if Course.grades.allSatisfy({ Bank.file($0) != nil }) { setup } else {
+        if Bank.isThere || !Library.shared.extracts.isEmpty { setup } else {
             ContentUnavailableView("No exercises", systemImage: "music.note.list", description: Text("This copy of the app was built without them: see “Exercises” in README.md."))
         }
     }
@@ -26,13 +27,28 @@ struct SightSetupView: View {
     private var setup: some View {
         VStack(spacing: 24) {
             List {
-                Section("Bach: BachScholar’s “Sight-Reading & Harmony”") {
+                Section {
                     Toggle("Automatic", isOn: $settings.autoKeys).padding(.vertical, 6)
+                    NavigationLink { ReadingView(settings: $settings, course: course) } label: {
+                        LabeledContent("What to read", value: settings.reading.name(settings.readings)).padding(.vertical, 6)
+                    }
                     if settings.autoKeys {
                         CourseView(course: course).padding(.vertical, 6)
+                        if !course.levels.isEmpty {
+                            LabeledContent("Your level", value: course.levels.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value.formatted(.number.precision(.fractionLength(1))))" }.joined(separator: " · ")).padding(.vertical, 6)
+                        }
                         Number("Target", $settings.target, 10...100) { "\($0) % right" }.padding(.vertical, 6)
                     } else {
-                        LabeledContent("Difficulty") {
+                        if !Library.shared.extracts.isEmpty {
+                            LabeledContent("Level of the extracts") {
+                                HStack(spacing: 20) {
+                                    Stepper("from \((Double(settings.levelLow) / 10).formatted(.number.precision(.fractionLength(1))))", value: $settings.levelLow, in: 10...100, step: 5).fixedSize()
+                                    Stepper("to \((Double(settings.levelHigh) / 10).formatted(.number.precision(.fractionLength(1))))", value: $settings.levelHigh, in: 10...100, step: 5).fixedSize()
+                                }
+                            }
+                            .padding(.vertical, 6)
+                        }
+                        LabeledContent("Difficulty of the Bach exercises") {
                             Picker("Difficulty", selection: $settings.grade) {
                                 ForEach(Course.grades, id: \.self) { Text("Grade \($0)") }
                             }
@@ -68,6 +84,26 @@ struct SightSetupView: View {
                     Toggle("Wait also where the key stays the same", isOn: $settings.gapInKey).padding(.vertical, 6)
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 }
+                Section("While reading") {
+                    Toggle("Bars disappear as they begin", isOn: $settings.hidesPlayed).padding(.vertical, 6)
+                    if settings.hidesPlayed { Number("Earlier by", $settings.hideBeats, 0...16) { $0 == 1 ? "1 beat" : "\($0) beats" }.padding(.vertical, 6) }
+                    Number("Look at each exercise before it begins", $settings.look, 0...60, step: 5) { "\($0) s" }.padding(.vertical, 6)
+                    if settings.metronome {
+                        Number("Bars without the metronome", $settings.silentBars, 0...16) { $0 == 0 ? "none" : "\($0)" }.padding(.vertical, 6)
+                        if settings.silentBars > 0 { Number("Bars with it before those", $settings.clickBars, 1...16) { "\($0)" }.padding(.vertical, 6) }
+                    }
+                    LabeledContent("Hands") {
+                        Picker("Hands", selection: $settings.hands) {
+                            Text("Both").tag(2)
+                            Text("Right").tag(0)
+                            Text("Left").tag(1)
+                        }
+                        .pickerStyle(.segmented)
+                        .fixedSize()
+                    }
+                    .padding(.vertical, 6)
+                    Toggle("Rhythm only: any key counts", isOn: $settings.rhythmOnly).padding(.vertical, 6)
+                }
                 Section("Strictness") {
                     Limit(title: "Timing", on: $settings.judgeTiming, value: $settings.timing, range: 25...300, step: 25) {
                         "up to \($0) ms early or late"
@@ -90,7 +126,7 @@ struct SightSetupView: View {
                 Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
             }
             .buttonStyle(.borderedProminent)
-            .disabled(!hasKeys)
+            .disabled(!hasKeys || !hasExercises)
             .padding(.bottom, 48)
         }
         .background(Color(.systemGroupedBackground))
@@ -110,7 +146,7 @@ struct SightSetupView: View {
             settings = .load()
             midi.pedal = settings.pedal
             midi.onPedal = {
-                guard hasKeys, !showsProgress, !showsSettings else { return }
+                guard hasKeys, hasExercises, !showsProgress, !showsSettings else { return }
                 byPedal = true
                 started = true
             }
@@ -218,7 +254,7 @@ struct SightReadingView: View {
             }
         }
         .background(Color(.systemBackground))
-        .navigationTitle(practice != nil ? "Automatic practice" : settings.autoKeys ? "Automatic" : "Grade \(settings.grade)")
+        .navigationTitle(practice != nil ? "Automatic practice" : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? "Grade \(settings.grade)" : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let accuracy = reader.accuracy {
@@ -288,6 +324,14 @@ struct LineView: View {
             }
             for extra in colored ? row.passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) {
                 row.drawing.paths(of: extra, in: row).forEach { context.fill($0, with: .color(settings.color(.wrong))) }
+            }
+            // The bars that have disappeared: the empty staves stay, with clef and key.
+            if row.id == reader.current, reader.hidden > row.line.start {
+                let left = Double(row.line.columns[0].x) - 1.2 * Drawing.space, right = row.line.x(Double(reader.hidden)) - (reader.hidden < row.line.end ? 0.4 * Drawing.space : 0)
+                context.fill(Path(CGRect(x: left, y: -2 * Drawing.space, width: right - left, height: Double(row.line.height) + 4 * Drawing.space)), with: .color(Color(.systemBackground)))
+                for top in row.line.staves {
+                    for index in 0..<5 { context.fill(Path(CGRect(x: left, y: Double(top) + Double(index) * Drawing.space - 10, width: right - left, height: 20)), with: .foreground) }
+                }
             }
         }
         .overlay {
@@ -379,6 +423,8 @@ struct Drawing {
     }
 
     private static func sign(_ code: Int, x: Double, y: Double) -> Path {
-        Glyph.paths[UInt16(code)]!.applying(CGAffineTransform(translationX: x, y: y).scaledBy(x: space, y: space))
+        // Small signs, as of grace notes: Engraver.swift.
+        let (base, size) = code >= 0x12000 ? (code - 0x4000, 0.5) : code >= 0x10000 ? (code - 0x2000, 0.75) : (code, 1)
+        return Glyph.path(UInt16(base)).applying(CGAffineTransform(translationX: x, y: y).scaledBy(x: size * space, y: size * space))
     }
 }

@@ -57,6 +57,9 @@ final class Course {
         /// Sight reading: beats a minute, and the exercises played.
         var tempo: Int?
         var seen: Set<String> = []
+        /// The level at which extracts of each style are read, and how many were.
+        var levels: [String: Double]?
+        var read: [String: Int]?
     }
 
     let subject: Subject
@@ -148,6 +151,13 @@ final class Course {
     private func isDrilled(_ item: String) -> Bool { self[item].steps < min(rule.firm, rule.known) }
     var due: [String] { items(.known).filter { self[$0].due <= today() } }
     var upcoming: String? { path.first { self[$0].stage == .waiting } }
+    /// For someone to whom the next ones are too easy: the first chord of a kind that was not met yet, on whatever root.
+    private var further: String? {
+        guard subject == .chords else { return upcoming }
+        func kind(_ item: String) -> Substring { item.drop { $0 != ":" } }
+        let met = Set(saved.items.filter { $0.value.stage != .waiting }.keys.map(kind))
+        return path.first { self[$0].stage == .waiting && !met.contains(kind($0)) } ?? upcoming
+    }
 
     /// The drill of it is over, or it is known.
     func isFirm(_ item: String) -> Bool { self[item].stage == .known || self[item].stage == .learning && !isDrilled(item) }
@@ -217,7 +227,7 @@ final class Course {
         setPace()
         let known = free(items(.known)), due = free(due), overdue = band == nil ? due.randomElement() : due.min { self[$0].due < self[$1].due }
         // Too easy: what is new comes at once, more of it than otherwise. Too hard: nothing new, mostly what is firm.
-        if pace == .harder, drilled.count < 2 * rule.most, !learning.contains(where: isNew), let item = upcoming, item != other { bring(item) }
+        if pace == .harder, drilled.count < 2 * rule.most, !learning.contains(where: isNew), let item = further, item != other { bring(item) }
         if pace == .easier, Int.random(in: 0..<100) < 75 {
             let firm = free(due.isEmpty ? items(.learning).filter { !isDrilled($0) } + known : due)
             if let item = firm.randomElement() ?? free(drilled).filter({ self[$0].steps > 0 }).max(by: { self[$0].steps < self[$1].steps }) {
@@ -432,6 +442,8 @@ extension Course {
 
 extension Course {
     static let grades = [2, 4, 6, 8, 10]
+    /// The mean level of the book's exercises of each grade, by the measure of the extracts.
+    static let bookLevels = [2: 1.7, 4: 2.3, 6: 3.5, 8: 4.7, 10: 5.4]
     /// Under the one share an exercise was too hard, over the other too easy, as is one without a mistake in any case.
     private var hard: Double { Double(max(0, settings.target - settings.margin)) / 100 }
     private var easy: Double { min(0.999, Double(settings.target + settings.margin) / 100) }
@@ -468,6 +480,47 @@ extension Course {
     }
 
     func isSeen(_ exercise: String) -> Bool { saved.seen.contains(exercise) }
+    var seen: Set<String> { saved.seen }
+    func see(_ exercise: String) {
+        saved.seen.insert(exercise)
+        save()
+    }
+
+    /// The level that extracts of a style come at, 1 to 10: at first that of the styles read before, or of the book's grade that
+    /// is being learned.
+    func level(_ style: String) -> Double {
+        if let level = saved.levels?[style] { return level }
+        if let levels = saved.levels?.values, !levels.isEmpty { return max(1, levels.reduce(0, +) / Double(levels.count) - 0.5) }
+        let grades = path.filter { self[$0].stage == .known || self[$0].steps > 0 }.compactMap { Self.key($0)?.grade }
+        return Self.bookLevels[grades.max() ?? 2] ?? 1.7
+    }
+    var levels: [String: Double] { saved.levels ?? [:] }
+    /// The book's exercises of this grade are about as hard as the extracts that are read now.
+    func isNear(grade: Int) -> Bool {
+        guard let levels = saved.levels?.values, !levels.isEmpty else { return true }
+        return abs(Self.bookLevels[grade]! - levels.reduce(0, +) / Double(levels.count)) <= 1
+    }
+
+    /// Counts an extract. How much of it was right tells the reader's level, in tenths: ten per cent less is about one level
+    /// more. It is also a step for its key, if it was no easier than the key's grade, or a miss, if it was no harder.
+    func played(extract id: String, style: String, level: Double, _ item: String, share: Double, staves: [Double], alone: Bool) {
+        saved.seen.insert(id)
+        if alone { return save() }
+        let weak = staves.firstIndex { $0 < hard }
+        saved.items[item, default: Item()].hand = settings.weakHand ? weak.flatMap { staves[1 - $0] >= easy ? $0 : nil } : nil
+        let old = self.level(style), count = saved.read?[style] ?? 0
+        // Automatic practice keeps to the middle of its band.
+        let aim = band.map { ($0.lowerBound + $0.upperBound) / 2 } ?? Double(settings.target) / 100
+        let seems = level + max(-3, min(3, (share - aim) / 0.1))
+        saved.levels = (saved.levels ?? [:]).merging([style: min(10, max(1, old + (seems - old) * (count < 10 ? 0.3 : 0.15)))]) { $1 }
+        saved.read = (saved.read ?? [:]).merging([style: count + 1]) { $1 }
+        log.notice("level \(style, privacy: .public) \(old) to \(self.level(style)): \(share) at \(level)")
+        let grade = Self.key(item).flatMap { Self.bookLevels[$0.grade] } ?? 1.7
+        self.count()
+        if share >= hard ? level >= grade - 0.5 : level <= grade + 0.5 {
+            answer(item, right: share >= hard, quick: true, steps: share > easy || level > grade + 1 ? settings.easySteps : 1)
+        } else { save() }
+    }
 
     /// All of a grade were played: they may come again.
     func forget(grade: Int) { saved.seen = saved.seen.filter { !$0.hasPrefix("\(grade)-") } }

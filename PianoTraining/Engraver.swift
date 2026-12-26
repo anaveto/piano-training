@@ -1,0 +1,502 @@
+import CoreGraphics
+import Foundation
+import Verovio
+
+/// An element of an XML text: MusicXML on the way in, a drawing on the way out.
+final class Node {
+    let name: String
+    var attributes: [String: String]
+    var text = ""
+    var children: [Node] = []
+
+    init(_ name: String, _ attributes: [String: String] = [:], text: String = "", _ children: [Node] = []) {
+        self.name = name
+        self.attributes = attributes
+        self.text = text
+        self.children = children
+    }
+
+    static func read(_ data: Data) -> Node? {
+        final class Builder: NSObject, XMLParserDelegate {
+            var open: [Node] = [], root: Node?
+            func parser(_: XMLParser, didStartElement name: String, namespaceURI: String?, qualifiedName: String?, attributes: [String: String]) {
+                let node = Node(name, attributes)
+                open.last?.children.append(node)
+                open.append(node)
+            }
+            func parser(_: XMLParser, didEndElement: String, namespaceURI: String?, qualifiedName: String?) { root = open.popLast() }
+            func parser(_: XMLParser, foundCharacters text: String) { open.last?.text += text }
+        }
+        let parser = XMLParser(data: data), reader = Builder()
+        parser.delegate = reader
+        return parser.parse() ? reader.root : nil
+    }
+
+    func copy() -> Node { Node(name, attributes, text: text, children.map { $0.copy() }) }
+
+    /// The elements at a path of names below this one.
+    func all(_ path: String) -> [Node] {
+        path.split(separator: "/").reduce([self]) { nodes, name in nodes.flatMap { $0.children.filter { $0.name == name } } }
+    }
+    func first(_ path: String) -> Node? {
+        var node = self
+        for name in path.split(separator: "/") {
+            guard let next = node.children.first(where: { $0.name == name }) else { return nil }
+            node = next
+        }
+        return node
+    }
+    func text(_ path: String) -> String? { first(path)?.text }
+    func number(_ path: String) -> Int? { text(path).flatMap { Double($0.trimmingCharacters(in: .whitespacesAndNewlines)) }.map { Int($0.rounded()) } }
+    /// This element and everything below with the name.
+    func every(_ name: String) -> [Node] { (self.name == name ? [self] : []) + children.flatMap { $0.every(name) } }
+
+    var xml: String {
+        var out = ""
+        write(to: &out)
+        return out
+    }
+    private func write(to out: inout String) {
+        func escaped(_ text: String) -> String {
+            text.contains { "&<>\"".contains($0) } ? text.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
+                .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;") : text
+        }
+        out += "<" + name
+        for (key, value) in attributes.sorted(by: { $0.key < $1.key }) { out += " \(key)=\"\(escaped(value))\"" }
+        if children.isEmpty && text.isEmpty { return out += "/>" }
+        out += ">" + escaped(text)
+        for child in children { child.write(to: &out) }
+        out += "</" + name + ">"
+    }
+}
+
+/// A piece of music as MusicXML on two staves, 480 divisions to a quarter; every note has its MIDI key in the attribute
+/// `key`. An octave line stands in the attribute `octaves` of the root: begin, end, staff, octaves up, for each.
+struct Music {
+    let root: Node
+
+    struct Unfit: Error, CustomStringConvertible {
+        let description: String
+        init(_ description: String) { self.description = description }
+    }
+
+    static let letters = Array("CDEFGAB").map(String.init), fifths = Array("FCGDAEB").map(String.init)
+    private static let semitones = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11]
+    private static let signs = [0: "natural", 1: "sharp", -1: "flat", 2: "double-sharp", -2: "flat-flat"]
+    private static let marks = ["sharp": 1, "flat": -1, "natural": 0, "double-sharp": 2, "flat-flat": -2]
+
+    var sharps: Int { root.every("key").first?.number("fifths") ?? 0 }
+
+    private static func pitch(_ note: Node) -> (step: String, alter: Int, octave: Int) {
+        (note.text("pitch/step")!, note.number("pitch/alter") ?? 0, note.number("pitch/octave")!)
+    }
+
+    /// A note moved along the line of fifths, which keeps letter and sign right; with three signs it takes the next letter.
+    private static func along(_ step: String, _ alter: Int, _ steps: Int) -> (step: String, alter: Int) {
+        var place = fifths.firstIndex(of: step)! + 7 * alter + steps
+        while place >= 21 { place -= 12 }
+        while place < -14 { place += 12 }
+        return (fifths[(place + 14) % 7], (place + 14) / 7 - 2)
+    }
+
+    /// The same music in the key with this signature, at most 7 semitones up or down: of two ways the one closer to the staves.
+    func transposed(to sharps: Int) throws -> Music {
+        let steps = sharps - self.sharps
+        if Set(root.every("fifths").map(\.text)).count > 1 { throw Unfit("change of key") }
+        if steps == 0 { return self }
+        let root = root.copy(), notes = root.every("note")
+        // Letters above the lowest line of the staff, of each note under the clef that holds there.
+        var places: [Int] = [], clefs: [String: Int] = [:]
+        for bar in root.every("measure") {
+            for e in bar.children {
+                if e.name == "attributes" {
+                    for clef in e.all("clef") {
+                        clefs[clef.attributes["number"] ?? "1"] = (["G": 32, "F": 24, "C": 28][clef.text("sign") ?? "G"] ?? 32) + 7 * (clef.number("clef-octave-change") ?? 0) - 2 * ((clef.number("line") ?? 0) - 1)
+                    }
+                } else if e.name == "note", e.first("pitch") != nil {
+                    let (step, _, octave) = Self.pitch(e)
+                    places.append(Self.letters.firstIndex(of: step)! + 7 * octave - clefs[e.text("staff") ?? "1"]!)
+                }
+            }
+        }
+        let keys = notes.compactMap { $0.attributes["key"].flatMap(Int.init) }
+        func outside(_ shift: Int) -> Int {
+            let far = Int((Double(shift * 7) / 12).rounded(.toNearestOrEven))
+            return places.map { max(0, $0 + far - 9, -1 - $0 - far) }.reduce(0, +) + (keys.max()! + shift > 108 || keys.min()! + shift < 21 ? 1_000_000 : 0)
+        }
+        let up = ((7 * steps) % 12 + 12) % 12
+        let shift = [up, up - 12].filter { abs($0) <= 7 }.min { (outside($0), abs($0)) < (outside($1), abs($1)) }!
+        if outside(shift) >= 1_000_000 { throw Unfit("off the keyboard") }
+        for note in notes {
+            note.children.removeAll { $0.name == "accidental" }
+            guard let pitch = note.first("pitch") else { continue }
+            let (step, alter, octave) = Self.pitch(note), new = Self.along(step, alter, steps)
+            let sounding = Self.semitones[step]! + alter + 12 * (octave + 1) + shift
+            for mark in note.every("accidental-mark") {      // the neighbour that an ornament goes to
+                guard let sign = Self.marks[mark.text] else { continue }
+                let near = Self.letters[(Self.letters.firstIndex(of: step)! + (mark.attributes["placement"] == "below" ? 6 : 1)) % 7]
+                mark.text = Self.signs[Self.along(near, sign, steps).alter]!
+            }
+            pitch.children = [Node("step", text: new.step), Node("alter", text: "\(new.alter)"),
+                              Node("octave", text: "\((sounding - new.alter - Self.semitones[new.step]!) / 12 - 1)")]
+            note.attributes["key"] = "\(Int(note.attributes["key"]!)! + shift)"
+        }
+        for e in root.every("fifths") { e.text = "\(sharps)" }
+        for e in root.every("key") { e.children.removeAll { $0.name == "mode" } }
+        try Self.writeSigns(root.first("part")!, sharps)
+        return Music(root: root)
+    }
+
+    /// Accidentals by the usual rule: where the note last stood otherwise in the bar, or, as a reminder, in the bar before.
+    static func writeSigns(_ part: Node, _ sharps: Int) throws {
+        struct Place: Hashable { let staff: String, step: String, octave: Int }
+        var signature = Dictionary(uniqueKeysWithValues: fifths.map { ($0, 0) })
+        for i in 0..<abs(sharps) { signature[sharps > 0 ? fifths[i] : fifths[6 - i]] = sharps.signum() }
+        let head: Set = ["grace", "chord", "pitch", "duration", "tie", "voice", "type", "dot"]
+        var before: [Place: Int] = [:]
+        for bar in part.all("measure") {
+            var now: [Place: Int] = [:], time = 0, last = 0, row: [(begin: Int, main: Int, index: Int, note: Node)] = []
+            for e in bar.children {
+                switch e.name {
+                case "note":
+                    let length = e.number("duration") ?? 0, chord = e.first("chord") != nil, begin = chord ? last : time
+                    if !chord { (last, time) = (time, time + length) }
+                    if e.first("pitch") != nil { row.append((begin, e.first("grace") == nil ? 1 : 0, row.count, e)) }
+                case "backup": time -= e.number("duration")!
+                case "forward": time += e.number("duration")!
+                default: break
+                }
+            }
+            for (_, _, _, note) in row.sorted(by: { ($0.begin, $0.main, $0.index) < ($1.begin, $1.main, $1.index) }) {
+                let (step, alter, octave) = pitch(note), place = Place(staff: note.text("staff") ?? "", step: step, octave: octave)
+                guard let sign = signs[alter] else { throw Unfit("sign") }
+                // A tie carries its sign over the bar line, for itself only.
+                if note.all("tie").contains(where: { $0.attributes["type"] == "stop" }) { continue }
+                let usual = now[place] ?? signature[step]!, reminder = now[place] == nil && before[place] ?? alter != alter
+                if alter != usual || reminder { note.children.insert(Node("accidental", text: sign), at: note.children.lastIndex { head.contains($0.name) }! + 1) }
+                now[place] = alter
+            }
+            before = Dictionary(row.map { let p = pitch($0.note); return (Place(staff: $0.note.text("staff") ?? "", step: p.step, octave: p.octave), p.alter) }) { $1 }
+                .merging(now) { $1 }
+        }
+    }
+}
+
+/// Engraves music on one line, for the app to draw and to judge. Verovio makes the drawing; `readBack` reads every note from
+/// it as a player does and compares it with the key that the app waits for.
+final class Engraver {
+    static let space = 180, width = 130
+    private static let margin = 500
+    struct Wide: Error {}
+
+    private let toolkit: UnsafeMutableRawPointer
+
+    /// `fonts`: the folder with Verovio's data.
+    init?(fonts: URL) {
+        guard let toolkit = vrvToolkit_constructorResourcePath(fonts.path) else { return nil }
+        self.toolkit = toolkit
+        enableLog(false)
+        let options = """
+            {"pageWidth": \((Self.width * Self.space + 2 * Self.margin) / 10), "pageHeight": 6000, "scale": 40, "adjustPageHeight": true, "breaks": "auto", "header": "none", \
+            "footer": "none", "svgViewBox": true, "font": "Bravura", "minLastJustification": 0.0, "mnumInterval": 0, "staffLineWidth": 0.22}
+            """
+        guard vrvToolkit_setOptions(toolkit, options) else { return nil }
+    }
+    deinit { vrvToolkit_destructor(toolkit) }
+
+    /// Throws `Wide` for what does not fit on the line, and `Music.Unfit` for what the app cannot show or judge.
+    func engrave(_ music: Music, exercise: Int, key: MusicKey) throws -> Piece {
+        let root = music.root.copy(), score = Timed(root)
+        if score.total > 32767 { throw Music.Unfit("too long") }
+        if root.every("key").count > 1 { throw Music.Unfit("change of key") }
+        for (index, entry) in score.order.enumerated() { entry.note.attributes["id"] = "n\(index)" }
+        let octaves = (root.attributes.removeValue(forKey: "octaves") ?? "").split(separator: " ").map { Int($0)! }
+        let notes = score.judged(), time = root.every("time").first!
+        let beats = time.number("beats")!, unit = time.number("beat-type")!, full = beats * 4 * Piece.quarter / unit
+        guard vrvToolkit_loadData(toolkit, root.xml) else { throw Music.Unfit("not read by Verovio") }
+        if vrvToolkit_getPageCount(toolkit) != 1 { throw Wide() }
+        guard let text = vrvToolkit_renderToSVG(toolkit, 1, false), let svg = Node.read(Data(bytes: text, count: strlen(text))) else { throw Music.Unfit("no drawing") }
+        var drawing = Reader(notes: notes, starts: score.order.map(\.start), tied: score.order.map { Timed.tie($0.note, "stop") }, sharps: music.sharps)
+        let line = try drawing.read(svg, total: score.total, octaveLines: stride(from: 0, to: octaves.count, by: 4).map { Array(octaves[$0..<$0 + 4]) }, margin: Self.margin)
+        return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: score.bars[0].length == full ? 0 : score.bars[0].length,
+                     ticks: score.total, notes: notes, lines: [line])
+    }
+}
+
+/// The notes of the music in the order of the text, with their times.
+private struct Timed {
+    private(set) var order: [(start: Int, length: Int, note: Node)] = [], bars: [(start: Int, length: Int)] = [], total = 0
+
+    init(_ root: Node) {
+        for bar in root.all("part/measure") {
+            var now = 0, longest = 0, last = 0
+            for e in bar.children {
+                switch e.name {
+                case "note":
+                    let length = e.number("duration") ?? 0, chord = e.first("chord") != nil
+                    order.append((total + (chord ? last : now), length, e))
+                    if !chord { (last, now) = (now, now + length) }
+                case "backup": now -= e.number("duration")!
+                case "forward": now += e.number("duration")!
+                default: break
+                }
+                longest = max(longest, now)
+            }
+            bars.append((total, longest))
+            total += longest
+        }
+    }
+
+    static func tie(_ note: Node, _ kind: String) -> Bool { note.all("tie").contains { $0.attributes["type"] == kind } }
+
+    /// What the app waits for. A tied note is one key held: the first note gets the whole time, the others none.
+    func judged() -> [Piece.Note] {
+        struct Place: Hashable { let staff: Int, voice: Int }
+        struct Spot: Hashable { let place: Place, start: Int }
+        struct Key: Hashable { let key: Int, start: Int }
+        func has(_ note: Node, _ path: String) -> Bool { note.all("notations").contains { $0.first(path) != nil } }
+        func place(_ note: Node) -> Place { Place(staff: (note.number("staff") ?? 1) - 1, voice: note.number("voice") ?? 1) }
+        let keys = order.map { $0.note.first("pitch") == nil ? 0 : Int($0.note.attributes["key"]!)! }, places = order.map { place($0.note) }
+        var slurs: [(voice: Int, start: Int, end: Int)] = [], open: [String: (voice: Int, start: Int)] = [:]
+        for (index, entry) in order.enumerated() {
+            for kind in ["stop", "start"] {
+                for slur in entry.note.all("notations/slur") where slur.attributes["type"] == kind {
+                    let number = slur.attributes["number"] ?? "1"
+                    if kind == "start" { open[number] = (places[index].voice, entry.start) }
+                    else if let begun = open.removeValue(forKey: number) { slurs.append((begun.voice, begun.start, entry.start)) }
+                }
+            }
+        }
+        var dots: Set<Spot> = [], rolled: Set<Key> = [], tied: [Key: [Int]] = [:]
+        for (index, entry) in order.enumerated() {
+            if ["staccato", "staccatissimo", "spiccato"].contains(where: { has(entry.note, "articulations/" + $0) }) { dots.insert(Spot(place: places[index], start: entry.start)) }
+            if has(entry.note, "arpeggiate") { rolled.insert(Key(key: places[index].staff, start: entry.start)) }
+            if Self.tie(entry.note, "stop") { tied[Key(key: keys[index], start: entry.start), default: []].append(index) }
+        }
+        var notes = [Piece.Note?](repeating: nil, count: order.count)
+        for (index, entry) in order.enumerated() where notes[index] == nil {
+            let start = entry.start, place = places[index]
+            var end = start + entry.length
+            func set(_ i: Int, _ start: Int, _ end: Int, _ touch: Piece.Touch) {
+                notes[i] = Piece.Note(key: keys[i], start: start, end: end, staff: places[i].staff, voice: places[i].voice, touch: touch)
+            }
+            if entry.note.first("grace") != nil { set(index, start, start, .grace); continue }
+            if keys[index] == 0 { set(index, start, end, .plain); continue }
+            var chain: [Int] = [], at = index
+            while Self.tie(order[at].note, "start") {
+                let after = (tied[Key(key: keys[index], start: order[at].start + order[at].length)] ?? []).filter { notes[$0] == nil && !chain.contains($0) }
+                // Two voices may be tied to one note: the other one holds it.
+                guard let next = after.first(where: { places[$0].voice == place.voice }) ?? after.first else { break }
+                chain.append(next)
+                at = next
+                end = order[at].start + order[at].length
+            }
+            for i in chain { set(i, start, start, .plain) }
+            let slurred = slurs.contains { $0.voice == place.voice && $0.start <= start && start < $0.end && end <= $0.end }
+            let last = slurs.contains { $0.voice == place.voice && start == $0.end && dots.contains(Spot(place: place, start: $0.start)) }
+            let dotted = dots.contains(Spot(place: place, start: start))
+            set(index, start, end, has(entry.note, "ornaments") ? .ornament : rolled.contains(Key(key: place.staff, start: start)) ? .rolled
+                : dotted && (slurred || last) ? .plain : slurred ? .legato : dotted ? .staccato : .plain)
+        }
+        return notes.map { $0! }
+    }
+}
+
+/// Reads Verovio's drawing.
+private struct Reader {
+    let notes: [Piece.Note], starts: [Int], tied: [Bool]
+    private let signature: [Int: Int]
+
+    private var glyphs: [Piece.Glyph] = [], strokes: [Piece.Stroke] = [], shapes: [Piece.Shape] = []
+    private var staves: [(y: Int, left: Int, right: Int, width: Int)] = [], columns: [Int: Int] = [:], seen: [Int] = [], bars: [Int] = []
+    private var heads: [(note: Int, x: Int, y: Int)] = [], signs: [Int: Int] = [:], clefs: [(x: Int, y: Int, code: Int)] = []
+    private var octaves: [(left: Int, right: Int, y: Int, code: Int)] = []
+
+    private static let space = Engraver.space
+    private static let alter = [0xE260: -1, 0xE261: 0, 0xE262: 1, 0xE263: 2, 0xE264: -2]
+    /// The step (from C0) of the line that the clef names.
+    private static let clefSteps = [0xE050: 32, 0xE07A: 32, 0xE062: 24, 0xE07C: 24, 0xE05C: 28, 0xE07B: 28]
+    private static let left: Set = ["sb", "pb", "mNum", "section", "scoreDef", "tempo"]
+
+    init(notes: [Piece.Note], starts: [Int], tied: [Bool], sharps: Int) {
+        (self.notes, self.starts, self.tied) = (notes, starts, tied)
+        // C is 0: F C G D A E B is 3 0 4 1 5 2 6.
+        let order = [3, 0, 4, 1, 5, 2, 6]
+        signature = Dictionary(uniqueKeysWithValues: (sharps > 0 ? order.prefix(sharps) : order.suffix(-sharps)).map { ($0, sharps.signum()) })
+    }
+
+    private static func numbers(_ text: String) -> [Int] {
+        var out: [Int] = [], number = ""
+        func whole(_ text: String) -> Int { Int(text) ?? Int(Double(text)!.rounded(.toNearestOrEven)) }
+        for c in text.utf8 {
+            switch c {
+            case 48...57, 46: number.unicodeScalars.append(Unicode.Scalar(c))
+            case 45:
+                if number.contains(where: \.isNumber) { out.append(whole(number)) }
+                number = "-"
+            default:
+                if number.contains(where: \.isNumber) { out.append(whole(number)) }
+                number = ""
+            }
+        }
+        if number.contains(where: \.isNumber) { out.append(whole(number)) }
+        return out
+    }
+
+    private mutating func line(_ owner: Int, _ p: ArraySlice<Int>, _ width: Int) {
+        let i = p.startIndex, (x1, y1, x2, y2) = (p[i], p[i + 1], p[i + 2], p[i + 3])
+        if x1 == x2 || y1 == y2 { strokes.append(.init(note: owner, x1: x1, y1: y1, x2: x2, y2: y2, width: width)) }
+        else {
+            shapes.append(.init(note: owner, curved: false, points: [CGPoint(x: x1, y: y1 - width / 2), CGPoint(x: x2, y: y2 - width / 2),
+                                                                    CGPoint(x: x2, y: y2 + width / 2), CGPoint(x: x1, y: y1 + width / 2)]))
+        }
+    }
+
+    /// A dashed line as short ones.
+    private static func dashes(_ p: ArraySlice<Int>, _ array: [Int]) -> [[Int]] {
+        let i = p.startIndex, (x1, y1, x2, y2) = (Double(p[i]), Double(p[i + 1]), Double(p[i + 2]), Double(p[i + 3]))
+        let on = Double(array[0]), off = Double(array.last!), length = max(abs(x2 - x1), abs(y2 - y1), 1)
+        func round(_ x: Double) -> Int { Int(x.rounded(.toNearestOrEven)) }
+        return stride(from: 0, to: length, by: on + off).map { at in
+            let a = at / length, b = min(1, (at + on) / length)
+            return [round(x1 + a * (x2 - x1)), round(y1 + a * (y2 - y1)), round(x1 + b * (x2 - x1)), round(y1 + b * (y2 - y1))]
+        }
+    }
+
+    private mutating func walk(_ e: Node, _ above: Int, _ kind: String) throws {
+        let classes = e.attributes["class"] ?? "", name = String(classes.prefix { $0 != " " }), before = strokes.count
+        if Self.left.contains(name) || classes.contains("placeholder") { return }
+        var owner = above
+        if ["note", "rest", "mRest"].contains(name), let id = e.attributes["id"], id.first == "n", let index = Int(id.dropFirst()), notes.indices.contains(index) {
+            owner = index
+            seen.append(index)
+        }
+        func value(_ key: String) -> Int { Int((Double(e.attributes[key] ?? "") ?? 0).rounded(.toNearestOrEven)) }
+        let width = Int(Double(e.attributes["stroke-width"] ?? "") ?? 0)
+        switch e.name {
+        case "use":
+            let code = Int(e.attributes["xlink:href"]!.dropFirst().prefix(4), radix: 16)!, transform = e.attributes["transform"]!
+            let parts = transform.components(separatedBy: "scale("), at = Self.numbers(parts[0])
+            let scale = parts[1].dropLast().components(separatedBy: ", ")
+            guard scale[0] == scale[1], let size = ["0.72": 0, "0.54": 0x2000, "0.36": 0x4000][scale[0]] else { throw Music.Unfit("sign of size \(scale) in \(kind)") }
+            glyphs.append(.init(note: owner, code: code + size, x: at[0], y: at[1]))
+            if kind == "notehead" { heads.append((owner, at[0], at[1])) }
+            else if kind == "accid", owner >= 0, let alter = Self.alter[code] { signs[owner] = alter }
+            else if kind == "clef" || (0xE050...0xE07F).contains(code) { clefs.append((at[0], at[1], code)) }
+            else if kind == "octave" { octaves.append((at[0], at[0], at[1], code)) }
+            if owner >= 0, kind == "notehead" || name == "rest" || kind == "rest", notes[owner].touch != .grace {
+                columns[starts[owner]] = min(columns[starts[owner]] ?? at[0], at[0])
+            }
+        case "path":
+            let d = e.attributes["d"]!, points = Self.numbers(d)
+            if d.contains(where: { $0 == "C" || $0 == "c" }) {
+                shapes.append(.init(note: owner, curved: true, points: stride(from: 0, to: points.count, by: 2).map { CGPoint(x: points[$0], y: points[$0 + 1]) }))
+            } else if points.count != 4 { throw Music.Unfit("path of \(points.count) numbers") }
+            else if kind == "staff" { staves.append((points[1], points[0], points[2], width)) }
+            else if let array = e.attributes["stroke-dasharray"] { for part in Self.dashes(points[...], Self.numbers(array)) { line(owner, part[...], width) } }
+            else { line(owner, points[...], width) }
+        case "polyline":
+            let points = Self.numbers(e.attributes["points"]!)
+            for i in stride(from: 0, to: points.count - 2, by: 2) {
+                if let array = e.attributes["stroke-dasharray"] { for part in Self.dashes(points[i..<i + 4], Self.numbers(array)) { line(owner, part[...], width) } }
+                else { line(owner, points[i..<i + 4], width) }
+            }
+        case "polygon":
+            let points = Self.numbers(e.attributes["points"]!)
+            shapes.append(.init(note: owner, curved: false, points: stride(from: 0, to: points.count, by: 2).map { CGPoint(x: points[$0], y: points[$0 + 1]) }))
+        case "rect":
+            let (x, y, w, h) = (value("x"), value("y"), value("width"), value("height"))
+            strokes.append(.init(note: owner, x1: x + w / 2, y1: y, x2: x + w / 2, y2: y + h, width: w))
+        case "ellipse":
+            if name != "dots" && kind != "dots" { throw Music.Unfit("ellipse in \(kind)") }
+            let r = value("rx")
+            glyphs.append(.init(note: owner, code: 0xE1E7 + (r < 30 ? 0x2000 : 0), x: value("cx") - r, y: value("cy")))      // an augmentation dot
+        case "text", "tspan": throw Music.Unfit("text in \(kind)")
+        default: break
+        }
+        for child in e.children { try walk(child, owner, name.isEmpty ? kind : name) }
+        if name == "octave", let last = octaves.indices.last { octaves[last].right = max(octaves[last].right, strokes[before...].map { max($0.x1, $0.x2) }.max() ?? 0) }
+        if name == "barLine" { bars.append(strokes[before...].map(\.x1).min() ?? 1_000_000) }
+    }
+
+    mutating func read(_ svg: Node, total: Int, octaveLines: [[Int]], margin: Int) throws -> Piece.Line {
+        guard let definition = svg.first("svg"), let box = definition.attributes["viewBox"] else { throw Music.Unfit("no drawing") }
+        let systems = svg.every("g").filter { ($0.attributes["class"] ?? "").prefix { $0 != " " } == "system" }
+        if systems.count != 1 { throw Engraver.Wide() }
+        for child in systems[0].children { try walk(child, -1, "") }
+        let space = Self.space, rows = Set(staves.map(\.y)).sorted()
+        guard rows.count == 10, (0..<9).allSatisfy({ $0 == 4 || rows[$0 + 1] - rows[$0] == space }) else { throw Music.Unfit("staves \(rows)") }
+        for row in rows {
+            let mine = staves.filter { $0.y == row }
+            strokes.append(.init(note: -1, x1: mine.map(\.left).min()!, y1: row, x2: mine.map(\.right).max()!, y2: row, width: mine[0].width))
+        }
+        guard Set(seen).count == notes.count, seen.count == notes.count else { throw Music.Unfit(Set(seen).count < notes.count ? "note not drawn" : "note drawn twice") }
+        var height = Self.numbers(box)[3] - 2 * margin, tops = [rows[0], rows[5]]
+        for octaveLine in octaveLines { try draw(octaveLine, &height, &tops) }
+        try readBack(tops)
+        let right = staves.map(\.right).max()!
+        // A note of a second voice may stand a little to the left of the one before it in time: the bar does not go back.
+        var kept: [Piece.Column] = []
+        for (tick, x) in columns.sorted(by: { $0.key < $1.key }) where x > kept.last?.x ?? .min { kept.append(.init(tick: tick, x: x)) }
+        if kept.first?.tick != 0 { throw Music.Unfit("nothing at the beginning") }
+        if columns.count - kept.count > 1 { throw Music.Unfit("times out of order") }
+        return Piece.Line(start: 0, end: total, height: height, staves: tops, columns: kept + [.init(tick: total, x: right)], glyphs: glyphs, strokes: strokes, shapes: shapes)
+    }
+
+    /// An octave line: from its first note to its last, clear of everything there.
+    private mutating func draw(_ octaveLine: [Int], _ height: inout Int, _ tops: inout [Int]) throws {
+        let space = Self.space, (start, stop, staff, up) = (octaveLine[0], octaveLine[1], octaveLine[2], octaveLine[3])
+        let under = heads.filter { start <= starts[$0.note] && starts[$0.note] < stop && notes[$0.note].staff == staff }.map(\.x)
+        if under.isEmpty { return }
+        if abs(up) > 2 || (up > 0) != (staff == 0) { throw Music.Unfit("octave line between the staves") }
+        let a = under.min()! - space / 2, b = under.max()! + space * 3 / 2, one = up.signum()
+        var near = [up > 0 ? tops[0] : tops[1] + 4 * space]
+        near += glyphs.filter { a - space < $0.x && $0.x < b }.map { $0.y - one * space }
+        near += strokes.filter { $0.x1 < b && $0.x2 > a && $0.x2 - $0.x1 < 20 * space }.flatMap { [$0.y1, $0.y2] }
+        near += shapes.filter { $0.points.map(\.x).min()! < CGFloat(b) && $0.points.map(\.x).max()! > CGFloat(a) }.flatMap { $0.points.map { Int($0.y) } }
+        var y = up > 0 ? near.min()! - space : near.max()! + 2 * space
+        if up > 0, y < 2 * space {       // room above
+            let down = 2 * space - y
+            y += down
+            height += down
+            tops = tops.map { $0 + down }
+            glyphs = glyphs.map { .init(note: $0.note, code: $0.code, x: $0.x, y: $0.y + down) }
+            strokes = strokes.map { .init(note: $0.note, x1: $0.x1, y1: $0.y1 + down, x2: $0.x2, y2: $0.y2 + down, width: $0.width) }
+            shapes = shapes.map { .init(note: $0.note, curved: $0.curved, points: $0.points.map { CGPoint(x: $0.x, y: $0.y + CGFloat(down)) }) }
+            heads = heads.map { ($0.note, $0.x, $0.y + down) }
+            clefs = clefs.map { ($0.x, $0.y + down, $0.code) }
+            octaves = octaves.map { ($0.left, $0.right, $0.y + down, $0.code) }
+        }
+        height = max(height, y + space)
+        let code = abs(up) == 1 ? 0xE510 : 0xE514, level = y - (up > 0 ? space * 5 / 4 : 0)
+        glyphs.append(.init(note: -1, code: code, x: a, y: y))
+        octaves.append((a, b, y, code))
+        for part in Self.dashes([a + space * (abs(up) == 1 ? 2 : 3), level, b, level], [90, 90]) {
+            strokes.append(.init(note: -1, x1: part[0], y1: part[1], x2: part[2], y2: part[3], width: 20))
+        }
+        strokes.append(.init(note: -1, x1: b, y1: level, x2: b, y2: level + one * space, width: 20))
+    }
+
+    private func readBack(_ tops: [Int]) throws {
+        struct Place: Hashable { let staff: Int, step: Int, bar: Int }
+        let space = Self.space, middle = (tops[0] + 4 * space + tops[1]) / 2
+        let table = [clefs.filter { $0.y <= middle }, clefs.filter { $0.y > middle }].map { $0.sorted { $0.x < $1.x } }
+        var raised: [Place: Int] = [:]
+        for (_, head) in heads.enumerated().sorted(by: { ($0.element.x, $0.offset) < ($1.element.x, $1.offset) }) {
+            let note = notes[head.note]
+            guard let clef = table[note.staff].last(where: { $0.x < head.x }), let named = Self.clefSteps[clef.code] else { throw Music.Unfit("clef") }
+            if (clef.y - head.y) % (space / 2) != 0 { throw Music.Unfit("note between the lines") }
+            let step = named + (clef.y - head.y) / (space / 2), place = Place(staff: note.staff, step: step, bar: bars.filter { $0 < head.x }.count)
+            if let sign = signs[head.note] { raised[place] = sign }
+            let usual = signature[step % 7] ?? 0, alter = raised[place] ?? usual, natural = 12 * (step / 7 + 1) + [0, 2, 4, 5, 7, 9, 11][step % 7]
+            var shift = 0
+            for line in octaves where line.left <= head.x && head.x < line.right && (note.staff == 0 ? line.y < middle : line.y > tops[0] + 4 * space) {
+                shift = (line.code < 0xE514 ? 12 : 24) * (line.y < tops[note.staff] + 2 * space ? 1 : -1)
+            }
+            let read = natural + alter + shift
+            if read != note.key, natural + shift + usual != note.key, !tied[head.note] {
+                throw Music.Unfit("read back: " + ((read - note.key) % 12 == 0 ? "octave" : abs(read - note.key) < 3 ? "sign" : "pitch"))
+            }
+        }
+    }
+}

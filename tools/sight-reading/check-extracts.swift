@@ -1,0 +1,20 @@
+// Engraves music in all 15 keys as the app does and reads it back (Engraver.swift). One line of MusicXML in, one line out: "ok", "wide", or
+// what is wrong with it. make-extracts.py runs it for every extract.
+//   swiftc -O -swift-version 5 -I ../../Verovio/include -L ../../Verovio/macosx -o check-extracts check-extracts.swift(as main.swift) ../../PianoTraining/{Engraver,Bank,Music,ChordTypes,ChordOrder}.swift; check-extracts ../../Verovio/data
+import Foundation
+
+setvbuf(stdout, nil, _IOLBF, 0)
+let engraver = Engraver(fonts: URL(fileURLWithPath: CommandLine.arguments[1]))!
+while let line = readLine() {
+    var answer = "ok"
+    autoreleasepool {
+        guard let root = Node.read(Data(line.utf8)) else { return answer = "not read" }
+        do {
+            // The widest signatures first.
+            for sharps in [-7, 7, -6, 6, -5, 5, -4, 4, -3, 3, -2, 2, -1, 1, 0] {
+                _ = try engraver.engrave(Music(root: root).transposed(to: sharps), exercise: 0, key: MusicKey(rawValue: sharps + 7))
+            }
+        } catch is Engraver.Wide { answer = "wide" } catch { answer = "\(error)" }
+    }
+    print(answer)
+}

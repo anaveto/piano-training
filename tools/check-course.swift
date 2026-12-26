@@ -161,6 +161,36 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("97 % keeps it, 100 % is over it", kept == 45 && aim.tempo(60) == 55)
     exercise(1, 60)
     expect("one over the target is enough", aim["2:7"].stage == .known)
+    // Extracts: the level of each style goes to where the target is met, wherever it begins, and stays there.
+    for (reader, target, band) in [(1.5, 80, nil), (6, 80, nil), (9, 70, nil), (4, 80, 0.8...0.9)] as [(Double, Int, ClosedRange<Double>?)] {
+        let it = course(.keys, set { $0.target = target }); it.steer(band)
+        var shares: [Double] = [], needed = 0
+        for number in 0..<120 {
+            let item = it.next(), style = ["Baroque", "Folk"][number % 2], level = min(10, max(1, it.level(style) + .random(in: -0.5...0.5)))
+            // A level more is ten per cent less; the reader's own is where 80 % is right.
+            let share = min(1, max(0, 0.8 - 0.1 * (level - reader) + .random(in: -0.08...0.08)))
+            it.played(extract: "\(number)", style: style, level: level, item, share: share, staves: [share, share], alone: false)
+            shares.append(share)
+            if needed == 0, abs(it.level(style) - reader - Double(80 - (band == nil ? target : 85)) / 10) < 0.7 { needed = number + 1 }
+        }
+        let mean = shares.suffix(80).reduce(0, +) / 80, aim = band == nil ? Double(target) / 100 : 0.85
+        expect("reader at level \(reader), \(Int(100 * aim)) % wanted: there after \(needed) extracts, then \(Int(100 * mean)) % right", needed > 0 && needed <= 30 && abs(mean - aim) < 0.03)
+    }
+    let hands = course(.keys), left = hands.next()
+    hands.played(extract: "a", style: "Folk", level: 1.7, left, share: 0.6, staves: [0.95, 0.4], alone: false)
+    let weak = hands[left].hand, stood = hands.level("Folk")
+    hands.played(extract: "b", style: "Folk", level: 1.7, left, share: 0.1, staves: [0, 0.1], alone: true)
+    expect("the weak hand is asked alone next, which does not move the level", weak == 1 && hands.level("Folk") == stood && hands.isSeen("a") && hands.isSeen("b"))
+    let far = course(.keys); far.played(extract: "c", style: "Folk", level: 6, far.next(), share: 1, staves: [1, 1], alone: false)
+    for number in 0..<20 { far.played(extract: "\(number)", style: "Folk", level: 7, far.next(), share: 0.8, staves: [0.8, 0.8], alone: false) }
+    expect("the book's grade 2 is too easy for a reader of level 7", !far.isNear(grade: 2) && course(.keys).isNear(grade: 2))
+    // Too easy: kinds of chords that were not met yet, on whatever root; not so in a training by itself.
+    for band in [nil, 0.8...0.9] as [ClosedRange<Double>?] {
+        let it = course(.chords); it.steer(band)
+        for _ in 0..<80 { it.answer(chord: it.next(), right: true, seconds: 1) }
+        let met = it.path.filter { it[$0].stage != .waiting }, kinds = Set(met.map { $0.drop { $0 != ":" } }).count
+        expect("80 right answers, \(band == nil ? "by itself" : "in the band"): \(met.count) chords of \(kinds) kinds", band == nil ? met.count < 20 : kinds > 25)
+    }
     let changing = course(.chords)
     for _ in 0..<30 { changing.answer(chord: changing.next(), right: true, seconds: 1) }
     let kept2 = changing[g]; changing.adopt(set { $0.chordRule.known = 2; $0.chordRule.nextDay = false; $0.autoFrequent = 1 })

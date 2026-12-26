@@ -12,11 +12,17 @@ In the automatic mode of a single training the app chooses what comes next: new 
 
 ## Build
 
-Needs Xcode 27 and an iPad with iPadOS 18 or later. Open `PianoTraining.xcodeproj`, choose your team and a bundle identifier of your own, and run.
+Needs Xcode 27 and an iPad with iPadOS 18 or later.
+
+1. Run `tools/verovio/make.sh`. It builds [Verovio](https://www.verovio.org), which engraves the sheet music, into `Verovio/`. This takes about 2 minutes.
+2. Open `PianoTraining.xcodeproj`, choose your team and a bundle identifier of your own, and run.
 
 ## Exercises
 
-Sight reading uses files that are not in this repository, because they were made from a book under copyright (BachScholar, "Sight-Reading & Harmony"). Without them the app runs, and sight reading says "No exercises". `tools/sight-reading/make-bank.py` makes the files `Bach-2.bank` to `Bach-10.bank` from MusicXML; they belong in `PianoTraining/`.
+Sight reading uses files that are not in this repository. Without them the app runs, and sight reading says "No exercises". It takes two kinds, each by itself or both together, in `PianoTraining/`:
+
+- `NAME.scores`: extracts of at most four bars from real pieces. A file holds each extract once, as MusicXML, with its level (1 to 10) in every key. The app moves it to the key that is asked for and engraves it. `tools/sight-reading/make-extracts.py` makes the file from your own MusicXML files. It leaves out every extract that does not read back note for note in all 15 keys of its mode.
+- `Bach-2.bank` to `Bach-10.bank`: exercises of a book under copyright (BachScholar, "Sight-Reading & Harmony"), one file for each grade. `tools/sight-reading/make-bank.py` makes them from your own MusicXML files, one for each exercise, engraved in every key.
 
 ## Tests
 
@@ -27,6 +33,7 @@ Sight reading uses files that are not in this repository, because they were made
 
 - Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); one velocity layer, cut and levelled.
 - Metronome (`Tick.wav`, `Tock.wav`): cut from [Sound Classic Metronome 96](https://commons.wikimedia.org/wiki/File:Sound_Classic_Metronome_96.ogg) by Olga Ernst, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the two files are under the same license.
+- Sheet music: [Verovio](https://github.com/rism-digital/verovio) by RISM Digital Center, LGPL-3.0. The app links it as a static library; with this repository and `tools/verovio/make.sh` you can build the app with another version of it.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
 - Chord frequencies (`PianoTraining/ChordOrder.swift`), counted from:
   - [Chordonomicon](https://huggingface.co/datasets/Musictheory94/Chordonomicon) (arXiv 2410.22046), CC BY-NC 4.0

@@ -13,11 +13,13 @@ struct Player {
     let name: String
     /// Right answers to something new, how fast that rises, and how much a day takes away.
     let first: [Subject: Double], gain: [Subject: Double], loss: Double
+    /// The level of the extracts that are read with 85 % right at the beginning, and how much every exercise adds.
+    let reads: Double, rises: Double
     /// Seconds a day; 0 for a day left out.
     let minutes: (Int) -> Int
 }
 
-@MainActor func run(_ player: Player, _ days: Int = 56) -> (inBand: [Subject: Double], share: [Subject: Double], time: [Subject: Double], known: [Subject: Int], late: [Subject: Int], longest: Int, atEnd: Bool) {
+@MainActor func run(_ player: Player, _ days: Int = 56) -> (inBand: [Subject: Double], share: [Subject: Double], time: [Subject: Double], known: [Subject: Int], late: [Subject: Int], longest: Int, atEnd: Set<Subject>) {
     let root = URL(fileURLWithPath: "/dev/null/none"), statistics = Statistics(root.appending(path: "statistics")); statistics.idle = 300
     var settings = Settings()
     var day = 200, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!
@@ -25,6 +27,10 @@ struct Player {
     for subject in Subject.allCases { courses[subject] = Course(subject, settings, root.appending(path: "course")); courses[subject]!.today = { day } }
     /// Rows of the greatest length: right ones, all.
     var rows = (0.0, 0)
+    /// The last answers to chords with long symbols.
+    var hard: [Double] = []
+    let styles = ["Baroque", "Classical", "Romantic", "Early modern", "Ragtime", "Hymns", "Folk", "book"]
+    var ability = player.reads, turn = 0
     var skill: [String: (level: Double, day: Int)] = [:]
     var shares: [Subject: [Double]] = [:], inside: [Subject: (hit: Int, all: Int)] = [:], all: [Subject: (Double, Int)] = [:]
     for number in 0..<days {
@@ -42,10 +48,11 @@ struct Player {
                 while practice.stage == .training {
                     if practice.isOver() { statistics.rest(now: clock); practice.finish(share: nil); break }
                     /// The share of right answers to an item now, and it is learned a bit further.
-                    func meet(_ item: String, _ subject: Subject) -> Double {
+                    func meet(_ item: String, _ subject: Subject, ease: Double = 1) -> Double {
                         let old = skill[item] ?? (0, day), kept = old.level * pow(1 - player.loss, Double(day - old.day))
                         skill[item] = (kept + (1 - kept) * player.gain[subject]!, day)
-                        return player.first[subject]! + (0.99 - player.first[subject]!) * kept
+                        let first = ease * player.first[subject]!
+                        return first + (0.99 - first) * kept
                     }
                     var result = 0.0, new = false
                     switch block.subject {
@@ -61,12 +68,23 @@ struct Player {
                         }
                     case .chords:
                         let item = course.next(); clock += 4
-                        let right = Double.random(in: 0..<1) < meet("c" + item, .chords)
+                        // The longer the symbol, the harder: G, Am7, B♭7♯9, F♯m7♭5/E.
+                        let signs = min(1, Double(course.name(item).count - 1) / 8), right = Double.random(in: 0..<1) < meet("c" + item, .chords, ease: 1 - 0.6 * signs)
+                        if signs >= 0.5 { hard = (hard + [right ? 1 : 0]).suffix(200) }
                         course.answer(chord: item, right: right, seconds: right ? 1.5 : 4); result = right ? 1 : 0
                     case .keys:
-                        let item = course.next(), tempo = course.tempo(60), place = Double(course.path.firstIndex(of: item)!); clock += 20
-                        let ease = meet("k", .keys)
-                        result = min(1, max(0.1, player.first[.keys]! + 0.6 * ease - 0.006 * place + 0.007 * Double(60 - tempo) + .random(in: -0.06...0.06)))
+                        // As SightReader chooses: each style in turn, the book among them where it is about as hard.
+                        let item = course.next(), tempo = course.tempo(60), (grade, key) = Course.key(item)!; clock += 20
+                        ability = min(10, ability + player.rises)
+                        func share(_ level: Double) -> Double { min(1, max(0.1, 0.85 - 0.1 * (level - ability) + .random(in: -0.06...0.06))) }
+                        let style = styles[turn % 8]; turn += 1
+                        if style != "book" || !course.isNear(grade: grade) {
+                            let own = style == "book" ? styles[turn % 8] : style, level = min(10, max(1, course.level(own) + .random(in: -0.5...0.5)))
+                            result = share(level)
+                            course.played(extract: "\(turn)", style: own, level: level, item, share: result, staves: [result, result], alone: false)
+                            break
+                        }
+                        result = min(1, share(Course.bookLevels[grade]! + 0.15 * Double(abs(key.sharps))) + 0.007 * Double(60 - tempo))
                         course.played(item, "2-\(Int.random(in: 1...150))", share: result, staves: [result, result], alone: false, tempo: tempo, goal: 60, automatic: true)
                     }
                     statistics.practise(block.subject, now: clock); practice.practise()
@@ -88,17 +106,17 @@ struct Player {
     let time = Dictionary(uniqueKeysWithValues: Subject.allCases.map { subject in (subject, statistics.times.values.reduce(0) { $0 + ($1[subject.rawValue] ?? 0) }) })
     let late = courses.mapValues { course in course.due.map { max(0, day - 1 - course[$0].due) }.max() ?? 0 }
     return (inside.mapValues { Double($0.hit) / Double($0.all) }, all.mapValues { $0.0 / Double($0.1) }, time, courses.mapValues { $0.items(.known).count }, late, courses[.notes]!.longest,
-            // Even the longest rows are over the band: nothing harder is left in ear training.
-            rows.1 > 200 && rows.0 / Double(rows.1) > 0.9)
+            // Even the hardest is over the band, the longest rows, the longest symbols, level 10: nothing harder is left.
+            Set([(Subject.notes, rows.1 > 200 && rows.0 / Double(rows.1) > 0.9), (.chords, hard.count == 200 && hard.reduce(0, +) / 200 > 0.9), (.keys, ability >= 9.5)].filter(\.1).map(\.0)))
 }
 
 @MainActor func go() {
     let players = [
-        Player(name: "even", first: [.notes: 0.5, .chords: 0.45, .keys: 0.7], gain: [.notes: 0.18, .chords: 0.18, .keys: 0.004], loss: 0.04, minutes: { _ in 45 }),
-        Player(name: "weak ear", first: [.notes: 0.25, .chords: 0.7, .keys: 0.85], gain: [.notes: 0.06, .chords: 0.35, .keys: 0.006], loss: 0.05, minutes: { _ in 30 }),
-        Player(name: "weak at chords", first: [.notes: 0.85, .chords: 0.2, .keys: 0.8], gain: [.notes: 0.4, .chords: 0.08, .keys: 0.005], loss: 0.05, minutes: { _ in 60 }),
-        Player(name: "strong in all", first: [.notes: 0.93, .chords: 0.9, .keys: 0.98], gain: [.notes: 0.5, .chords: 0.5, .keys: 0.01], loss: 0.02, minutes: { _ in 45 }),
-        Player(name: "every third day", first: [.notes: 0.5, .chords: 0.4, .keys: 0.6], gain: [.notes: 0.15, .chords: 0.15, .keys: 0.004], loss: 0.08, minutes: { $0 % 3 == 0 ? 40 : 0 }),
+        Player(name: "even", first: [.notes: 0.5, .chords: 0.45], gain: [.notes: 0.18, .chords: 0.18], loss: 0.04, reads: 2, rises: 0.002, minutes: { _ in 45 }),
+        Player(name: "weak ear", first: [.notes: 0.25, .chords: 0.7], gain: [.notes: 0.06, .chords: 0.35], loss: 0.05, reads: 3.5, rises: 0.002, minutes: { _ in 30 }),
+        Player(name: "weak at chords", first: [.notes: 0.85, .chords: 0.2], gain: [.notes: 0.4, .chords: 0.08], loss: 0.05, reads: 3, rises: 0.003, minutes: { _ in 60 }),
+        Player(name: "strong in all", first: [.notes: 0.93, .chords: 0.9], gain: [.notes: 0.5, .chords: 0.5], loss: 0.02, reads: 7, rises: 0.001, minutes: { _ in 45 }),
+        Player(name: "every third day", first: [.notes: 0.5, .chords: 0.4], gain: [.notes: 0.15, .chords: 0.15], loss: 0.08, reads: 1.5, rises: 0.002, minutes: { $0 % 3 == 0 ? 40 : 0 }),
     ]
     func per(_ value: Double) -> String { "\(Int((100 * value).rounded())) %" }
     guard CommandLine.arguments.count > 1 else {
@@ -123,9 +141,9 @@ struct Player {
         for subject in Subject.allCases {
             print("   \(subject.title): right \(per(it.share[subject] ?? 0)), of the last 20 answers 75 to 95 % right \(per(it.inBand[subject] ?? 0)) of the time, \(per(it.time[subject]! / sum)) of the time, \(it.known[subject]!) known, longest overdue \(it.late[subject]!) days")
         }
-        print("   \(it.longest) notes in a row known\(it.atEnd ? ", the longest rows over 90 % right" : "")")
+        print("   \(it.longest) notes in a row known\(it.atEnd.isEmpty ? "" : "; even the hardest over 90 % right: " + it.atEnd.map(\.title).sorted().joined(separator: ", "))")
         expect("no training has less than half or more than one and a half times an even share", it.time.values.allSatisfy { $0 / sum > 1.0 / 6 && $0 / sum < 0.5 })
-        expect("right answers between 78 and 92 % in each", it.share.allSatisfy { (0.78...0.92).contains($0.value) || $0.key == .notes && it.atEnd && $0.value > 0.9 } || player.name.hasPrefix("strong"))
+        expect("right answers between 78 and 92 % in each", it.share.allSatisfy { (0.78...0.92).contains($0.value) || it.atEnd.contains($0.key) && $0.value > 0.9 })
     }
 }
 MainActor.assumeIsolated { go() }

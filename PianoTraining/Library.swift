@@ -1,0 +1,188 @@
+import Foundation
+
+/// Extracts from real pieces, four bars or fewer each, for both hands. The files are made by tools/sight-reading/make-extracts.py;
+/// they hold each extract once, as MusicXML, and the app engraves it in the key that is asked for.
+final class Library {
+    struct Work: Decodable {
+        let id: String, title: String, composer: String, style: String, collection: String, kind: String, source: String, licence: String
+        let offset: Int, length: Int
+        /// Where it stands under "What to read".
+        var place: String { "\(style)/\(composer)/\(collection)" }
+    }
+
+    struct Extract {
+        /// The file and the piece in it, and the extract's line in the piece's text.
+        let file: Int, work: Int, line: Int
+        let bar: Int, bars: Int
+        let isMinor: Bool
+        let metre: String
+        /// Bits, see `difficulties`.
+        let marks: Int
+        fileprivate let levels: Int
+    }
+
+    static let difficulties = ["ledger lines", "leaps", "chords", "triplets", "accidentals", "notes off the beat", "ornaments", "octaves", "two parts in one hand", "changes of clef"]
+    static let shared = Library()
+
+    private(set) var works: [Work] = []
+    private(set) var extracts: [Extract] = []
+    /// The extracts of each style, by their number.
+    private(set) var styles: [String: [Int]] = [:]
+    private var files: [Data] = [], levels: [UInt8] = []
+    private var texts: [Int: [Substring]] = [:]
+    private lazy var engraver = Bundle.main.url(forResource: "data", withExtension: nil).flatMap(Engraver.init)
+
+    /// `folder`: the app's own files.
+    init(_ files: [URL] = (Bundle.main.urls(forResourcesWithExtension: "scores", subdirectory: nil) ?? []).sorted { $0.lastPathComponent < $1.lastPathComponent }) {
+        let began = ProcessInfo.processInfo.systemUptime
+        for url in files {
+            do { try read(url) } catch { log.error("extracts not read: \(url.lastPathComponent, privacy: .public) \(error, privacy: .public)") }
+        }
+        styles = Dictionary(grouping: extracts.indices) { works[extracts[$0].work].style }
+        log.notice("\(self.extracts.count) extracts of \(self.works.count) pieces in \(Int(1000 * (ProcessInfo.processInfo.systemUptime - began))) ms")
+    }
+
+    private func read(_ url: URL) throws {
+        let data = try Data(contentsOf: url, options: .mappedIfSafe)
+        guard data.prefix(4) == Data("SRB3".utf8) else { throw CocoaError(.fileReadCorruptFile) }
+        func long(_ offset: Int) -> Int { Int(UInt32(littleEndian: data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: UInt32.self) })) }
+        let count = long(4), end = long(8), first = works.count, file = files.count
+        works += try JSONDecoder().decode([Work].self, from: Self.unpacked(data[end..<end + long(12)]))
+        files.append(data)
+        extracts.reserveCapacity(extracts.count + count)
+        data.withUnsafeBytes { bytes in
+            for index in 0..<count {
+                let at = 16 + 28 * index
+                func short(_ offset: Int) -> Int { Int(UInt16(littleEndian: bytes.loadUnaligned(fromByteOffset: at + offset, as: UInt16.self))) }
+                extracts.append(Extract(file: file, work: first + short(0), line: short(6), bar: short(2), bars: Int(bytes[at + 8]), isMinor: bytes[at + 9] == 1,
+                                        metre: "\(bytes[at + 11])/\(bytes[at + 12])", marks: short(4), levels: levels.count))
+                levels += bytes[at + 13..<at + 28]
+            }
+        }
+    }
+
+    private static func unpacked(_ data: Data) throws -> Data { try (Data(data) as NSData).decompressed(using: .lzma) as Data }
+
+    /// 1 to 10; it is another one in each key.
+    func level(_ index: Int, sharps: Int) -> Double { max(1, Double(levels[extracts[index].levels + sharps + 7]) / 25) }
+
+    func work(_ index: Int) -> Work { works[extracts[index].work] }
+
+    /// The same in every version of the app, for the record.
+    func id(_ index: Int) -> String {
+        let extract = extracts[index]
+        return "\(works[extract.work].id):\(extract.bar)-\(extract.bars)"
+    }
+
+    /// What it is from, to be found again.
+    func title(_ index: Int) -> String {
+        let extract = extracts[index], work = works[extract.work]
+        return "\(work.composer): \(work.title), " + (extract.bars == 1 ? "bar \(extract.bar)" : "bars \(extract.bar) to \(extract.bar + extract.bars - 1)")
+    }
+
+    func music(_ index: Int) throws -> Music {
+        let extract = extracts[index], work = works[extract.work]
+        if texts[extract.work] == nil {
+            // Exercises of one piece seldom follow each other.
+            if texts.count > 8 { texts = [:] }
+            texts[extract.work] = String(decoding: try Self.unpacked(files[extract.file][work.offset..<work.offset + work.length]), as: UTF8.self).split(separator: "\n")
+        }
+        guard let root = Node.read(Data(texts[extract.work]![extract.line].utf8)) else { throw Music.Unfit("not read") }
+        return Music(root: root)
+    }
+
+    func piece(_ index: Int, in key: MusicKey) throws -> Piece {
+        guard let engraver else { throw Music.Unfit("no engraver") }
+        return try engraver.engrave(try music(index).transposed(to: key.sharps), exercise: index, key: key)
+    }
+}
+
+extension Bank {
+    @MainActor static var isThere: Bool { Course.grades.allSatisfy { file($0) != nil } }
+}
+
+extension Reading {
+    /// In a few words, or by the name that it was saved under.
+    func name(_ saved: [String: Reading]) -> String {
+        if let name = saved.first(where: { $0.value == self })?.key { return name }
+        let filters = (kinds.sorted() + metres.sorted() + marks.sorted()).joined(separator: ", ")
+        guard let chosen else { return filters.isEmpty ? "Everything" : "Everything with \(filters)" }
+        let styles = Dictionary(grouping: Library.shared.works.map(\.place) + [Self.book]) { String($0.prefix { $0 != "/" }) }.mapValues(Set.init)
+        var names: [String] = []
+        for (style, places) in styles.sorted(by: { $0.key < $1.key }) where !places.isDisjoint(with: chosen) {
+            names += style == "Exercises" ? ["Bach exercises"] : places.isSubset(of: chosen) ? [style] : Set(places.intersection(chosen).map { String($0.split(separator: "/")[1]) }).sorted()
+        }
+        let all = (names.isEmpty ? "Nothing" : names.count > 4 ? names.prefix(3).joined(separator: ", ") + " and \(names.count - 3) more" : names.joined(separator: ", "))
+        return all + (filters.isEmpty ? "" : " with \(filters)")
+    }
+    @MainActor var isBookAlone: Bool { chosen == [Self.book] && hasBook || Library.shared.extracts.isEmpty }
+
+    func takes(_ index: Int, of library: Library, places: Set<Int>, bits: Int) -> Bool {
+        let extract = library.extracts[index]
+        return places.contains(extract.work) && (metres.isEmpty || metres.contains(extract.metre)) && (bits == 0 || extract.marks & bits != 0)
+    }
+
+    /// The extracts chosen, by style.
+    func extracts(of library: Library) -> [String: [Int]] {
+        let places = Set(library.works.indices.filter { takes(library.works[$0].place) && (kinds.isEmpty || kinds.contains(library.works[$0].kind)) })
+        let bits = Library.difficulties.enumerated().reduce(0) { marks.contains($1.element) ? $0 | 1 << $1.offset : $0 }
+        return library.styles.mapValues { $0.filter { takes($0, of: library, places: places, bits: bits) } }.filter { !$0.value.isEmpty }
+    }
+}
+
+/// Takes the exercises of a session out of what was chosen: each style as often as the others, no extract twice before all
+/// that fit were read, and none of the same piece after another.
+struct Shelf {
+    /// The book's exercises, which come from the course or the stack (Bank.swift).
+    static let book = Reading.book
+    let library: Library
+    private let extracts: [String: [Int]]
+    private let shares: [String: Int]
+    private var turn: [String] = []
+    /// Read in the sessions before, and taken in this one.
+    private let seen: Set<String>
+    private var popped: Set<Int> = []
+    private var last: Int?
+
+    init(_ reading: Reading, _ library: Library, hasBook: Bool, seen: Set<String>) {
+        self.library = library
+        self.seen = seen
+        extracts = reading.extracts(of: library)
+        var shares = extracts.mapValues { reading.byAmount ? max(1, $0.count / 50) : 1 }
+        // The book has 150 exercises of each grade.
+        if hasBook, reading.hasBook { shares[Self.book] = reading.byAmount ? 15 : 1 }
+        self.shares = shares
+    }
+
+    var isEmpty: Bool { shares.isEmpty }
+    var hasOnlyBook: Bool { extracts.isEmpty }
+    var styles: [String] { Array(shares.keys) }
+
+    /// The style of the next exercise.
+    mutating func style() -> String {
+        if turn.isEmpty { turn = shares.flatMap { Array(repeating: $0.key, count: $0.value) }.shuffled() }
+        return turn.removeLast()
+    }
+
+    /// How far to look, one after the other: not read yet and at the level; read in another session; also far from the
+    /// level, the nearest first; whatever there is.
+    enum Search: CaseIterable { case new, old, far, any }
+
+    /// An extract in this key, at the level or up to `slack` beside it.
+    mutating func pop(_ style: String, key: MusicKey, level: ClosedRange<Double>, slack: Double, _ search: Search) -> Int? {
+        guard let all = extracts[style]?.filter({ library.extracts[$0].isMinor == key.isMinor }), !all.isEmpty else { return nil }
+        for wider in stride(from: 0, through: search == .new || search == .old ? slack : 10, by: 0.25) {
+            let near = all.filter {
+                let own = library.level($0, sharps: key.sharps)
+                guard own >= level.lowerBound - wider, own <= level.upperBound + wider else { return false }
+                return search == .any || library.extracts[$0].work != last && !popped.contains($0) && (search != .new || !seen.contains(library.id($0)))
+            }
+            if let index = near.randomElement() {
+                last = library.extracts[index].work
+                popped.insert(index)
+                return index
+            }
+        }
+        return nil
+    }
+}

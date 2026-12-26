@@ -1,0 +1,67 @@
+// Loads every extract, each in one key after another, and plays it to the judge: played exactly, it has to be right all over.
+//   check-library FILE.scores... PART PARTS; beside it a folder `data`, see Engraver.swift.
+import Foundation
+import os
+
+let log = Logger(OSLog.disabled)
+
+@MainActor func check(_ files: [URL], _ part: Int, _ parts: Int) {
+    let library = Library(files), keys = (0..<30).map { MusicKey(rawValue: $0) }
+    var bad: [String: [String]] = [:], count = 0, wide = 0, slowest = 0.0, total = 0.0, touches: [String: Int] = [:]
+    func expect(_ name: String, _ ok: Bool, _ what: String) { if !ok { bad[name, default: []].append(what) } }
+    for index in library.extracts.indices where index % parts == part {
+        let mine = keys.filter { $0.isMinor == library.extracts[index].isMinor }, key = mine[index / parts % mine.count]
+        let name = "\(library.id(index)) in \(key.name)"
+        let piece: Piece, began = ProcessInfo.processInfo.systemUptime
+        do { piece = try library.piece(index, in: key) } catch is Engraver.Wide { wide += 1; continue } catch { expect("engraved", false, "\(name) \(error)"); continue }
+        let took = ProcessInfo.processInfo.systemUptime - began
+        (slowest, total, count) = (max(slowest, took), total + took, count + 1)
+        for note in piece.notes { touches["\(note.touch)", default: 0] += 1 }
+        let level = library.level(index, sharps: key.sharps)
+        expect("level 1 to 10", (1...10.2).contains(level), "\(name) \(level)")
+        for hand in [nil, 0, 1] as [Int?] {
+            let passage = Passage(piece, Settings(), tempo: 60, hand: hand, extract: (library.id(index), "", level))
+            func play(_ presses: ([Press]) -> [Press]) -> [Int] {
+                passage.schedule(start: 1000, tick: passage.pace)
+                // Staccato is played short, unless another voice holds the key.
+                let mine = piece.notes.indices.filter { passage.isPlayed($0) }.map { piece.notes[$0] }
+                let short = Set(mine.filter { note in
+                    note.touch == .staccato && !mine.contains { $0.key == note.key && $0.start == note.start && $0.touch != .staccato && $0.end >= note.end }
+                }.map { [$0.key, $0.start] })
+                return perform(passage, presses(score(passage).map { press in
+                    let start = Int(((press.on - 1000) / passage.tick).rounded())
+                    return short.contains([press.key, start]) ? Press(key: press.key, on: press.on, off: (press.on + press.off) / 2) : press
+                }))
+            }
+            let judged = piece.notes.indices.filter { passage.isPlayed($0) && piece.notes[$0].touch != .grace }.count
+            if judged == 0 { expect("something to play", false, name); continue }
+            let marks = play { $0 }
+            let off = piece.notes.indices.filter { passage.marks[$0] == .off || passage.marks[$0] == .wrong }.prefix(3).map { "\(piece.notes[$0])" }
+            expect("played exactly: all right", marks[0] == judged && marks[1...2] == [0, 0] && marks[4] == 0, "\(name) hand \(hand ?? 2) \(marks) of \(judged) \(off)")
+            expect("played exactly: 100 %", passage.score.points == Double(passage.score.count) && passage.score.count > 0, "\(name) \(passage.score)")
+            let none = play { _ in [] }
+            expect("nothing played: nothing right but rests", none[0] == piece.notes.indices.filter { passage.isPlayed($0) && piece.notes[$0].key == 0 }.count, "\(name) \(none)")
+            guard hand == nil else { continue }
+            // The grace notes and one key beside each ornament as well: no mistake.
+            let more = play { keys in
+                var all = keys
+                for note in piece.notes {
+                    let on = 1000 + Double(note.start) * passage.tick
+                    if note.touch == .grace, !all.contains(where: { $0.key == note.key && $0.on == on - 0.06 }) { all.append(Press(key: note.key, on: on - 0.06, off: on - 0.03)) }
+                    // Not where that key is due itself.
+                    let isDue = keys.contains { $0.key == note.key + 1 && abs($0.on - on - 0.05) < 0.2 || $0.key == note.key + 1 && $0.on < on && $0.off > on }
+                    if note.touch == .ornament, !isDue { all.append(Press(key: note.key + 1, on: on + 0.05, off: on + 0.09)) }
+                }
+                return all
+            }
+            let red = piece.notes.indices.filter { passage.marks[$0] == .wrong }.prefix(3).map { "\(piece.notes[$0])" }
+            expect("with grace notes and ornaments: no wrong key", more[4] == 0 && more[2] == 0, "\(name) \(more) of \(judged) \(red) graces \(piece.notes.filter { $0.touch == .grace }.map { "\($0.key):\($0.start)" })")
+        }
+    }
+    print("part \(part): \(count) extracts, \(wide) too wide in their key, \(Int(1000 * total / Double(max(1, count)))) ms each, slowest \(Int(1000 * slowest)) ms, \(touches.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))")
+    for (name, what) in bad.sorted(by: { $0.key < $1.key }) { say(false, "\(name): \(what.count), as \(what.prefix(4))") }
+    if bad.isEmpty { say(true, "part \(part)") }
+}
+
+let words = CommandLine.arguments.dropFirst()
+MainActor.assumeIsolated { check(words.dropLast(2).map { URL(fileURLWithPath: $0) }, Int(words[words.endIndex - 2])!, Int(words.last!)!) }
