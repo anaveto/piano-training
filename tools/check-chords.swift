@@ -1,6 +1,9 @@
 // Checks the chord symbols (ChordTypes.swift): spelling, what counts as right, the frequencies, the saved ids.
-//   swiftc -swift-version 5 -o check-chords check-chords.swift(as main.swift) ../PianoTraining/{Music,ChordTypes,ChordOrder,Bank,Technique,Rhythm,Harmony,Voicing,Sheet,Engraver}.swift; check-chords
+//   swiftc -swift-version 5 -o check-chords check-chords.swift(as main.swift) ../PianoTraining/{Music,ChordTypes,ChordOrder,Bank,Technique,Rhythm,Harmony,Voicing,Sheet,Engraver,Lead}.swift; check-chords
 import Foundation
+import os
+
+let log = Logger(OSLog.disabled)
 
 var bad = 0
 func expect(_ name: String, _ ok: Bool) { if !ok { bad += 1 }; print(ok ? "ok  " : "BAD ", name) }

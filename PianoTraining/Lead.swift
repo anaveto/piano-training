@@ -43,7 +43,7 @@ final class LeadBook {
         }
         self.tunes = tunes
         all = tunes.indices.flatMap { tune in tunes[tune].extracts.indices.map { (tune, $0) } }
-        styles = Dictionary(grouping: tunes.flatMap(\.styles)) { $0 }.sorted { ($1.value.count, $0.key) < ($0.value.count, $1.key) }.map(\.key)
+        styles = Dictionary(grouping: tunes.flatMap(\.styles).filter { $0 != "Non-Music" }) { $0 }.sorted { ($1.value.count, $0.key) < ($0.value.count, $1.key) }.map(\.key)
     }
 
     func id(_ index: Int) -> String { "\(tunes[all[index].tune].id)/\(all[index].extract + 1)" }

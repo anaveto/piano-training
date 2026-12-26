@@ -882,11 +882,10 @@ final class UITests: XCTestCase {
         func caption(_ start: String, line: UInt = #line) {
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch.waitForExistence(timeout: 60), start, line: line)
         }
-        func report(_ start: String, line: UInt = #line) {
-            let found = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS '% right'", start)).firstMatch
-            XCTAssertTrue(found.waitForExistence(timeout: 90), start, line: line)
+        func report(_ part: String, line: UInt = #line) {
+            let found = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part + ": 100% right")).firstMatch
+            XCTAssertTrue(found.waitForExistence(timeout: 90), part, line: line)
             print("REPORT \(found.label)")
-            XCTAssertTrue(found.label.contains("100% right"), found.label, line: line)
         }
         func way(_ name: String) -> XCUIElement { app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
         func reach(_ element: XCUIElement) { for _ in 0..<14 where !element.isHittable { app.swipeUp(velocity: 500) } }
@@ -909,6 +908,7 @@ final class UITests: XCTestCase {
         app.searchFields.firstMatch.typeText("America the")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'America the Beautiful'")).firstMatch.tap()
         shot("tunes")
+        app.buttons["Cancel"].firstMatch.tap()
         app.navigationBars["Tunes"].buttons.firstMatch.tap()
         XCTAssertTrue(app.staticTexts["1 chosen"].waitForExistence(timeout: 5))
         reach(way("Tune and chords"))

@@ -170,7 +170,7 @@ struct TunesPage: View {
                         HStack {
                             VStack(alignment: .leading) {
                                 Text(tune.title).foregroundStyle(Color.primary)
-                                Text([tune.by, tune.year ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.callout).foregroundStyle(.secondary)
+                                Text([tune.by, tune.year ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.callout).foregroundStyle(Color.secondary)
                             }
                             Spacer()
                             if own.tunes.contains(tune.id) { Image(systemName: "checkmark").bold() }
@@ -178,7 +178,7 @@ struct TunesPage: View {
                     }
                     .accessibilityAddTraits(own.tunes.contains(tune.id) ? .isSelected : [])
                 }
-            } header: { Text("\(found.count) tunes") } footer: { Text("From OpenEWLD, a collection of lead sheets.") }
+            } header: { Text("\(found.count) tune\(found.count == 1 ? "" : "s")") } footer: { Text("From OpenEWLD, a collection of lead sheets.") }
         }
         .font(.title3)
         .navigationTitle("Tunes")

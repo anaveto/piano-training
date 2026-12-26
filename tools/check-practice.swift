@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over eight weeks and checks where it keeps them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Library,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique,Harmony,Voicing}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Library,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique,Harmony,Voicing,Lead}.swift; check-practice
 // Each player runs in a process of their own. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -115,6 +115,12 @@ struct Player {
                         let skill = min(2, (plays[group] ?? player.speed / 250) * 1.02); plays[group] = skill
                         result = min(1, max(0.1, 0.85 - 0.6 * (tempo / (60 * Harmony.pace(group) * skill * (course[item].shown ? 1 : 0.9)) - 1) + .random(in: -0.06...0.06)))
                         course.played(harmony: item, share: result)
+                    case .leads:
+                        // Each way of playing gets easier with every time, in all keys and with harder tunes; a key not met yet takes a tenth, a level of the tune a twentieth.
+                        let item = course.next(), group = Leads.group(item), tempo = course.tempo(harmony: group); clock += 34
+                        let skill = min(2.5, (plays[group] ?? player.speed / 250) * 1.02); plays[group] = skill
+                        result = min(1, max(0.1, 0.85 - 0.6 * (tempo / (60 * Leads.pace(group) * skill * (course[item].shown ? 1 : 0.9) * pow(0.95, course.tuneLevel - 1)) - 1) + .random(in: -0.06...0.06)))
+                        course.played(harmony: item, share: result)
                     case .passages:
                         // At half the tempo at first; each time adds a two-hundredth, a key not met yet takes a tenth.
                         let item = course.next(), own = Pieces.shared.find(item)!, hand = own.key == nil ? nil : course.hand(passage: item, of: own.excerpt.id); clock += 22
@@ -142,8 +148,8 @@ struct Player {
     let time = Dictionary(uniqueKeysWithValues: Subject.allCases.map { subject in (subject, statistics.times.values.reduce(0) { $0 + ($1[subject.rawValue] ?? 0) }) })
     let late = courses.mapValues { course in course.due.map { max(0, day - 1 - course[$0].due) }.max() ?? 0 }
     return (inside.mapValues { Double($0.hit) / Double($0.all) }, all.mapValues { $0.0 / Double($0.1) }, time, courses.mapValues { $0.items(.known).count }, late, courses[.notes]!.longest,
-            // Even the hardest is over the band (200 answers are 2 % off by chance), the longest rows, the longest symbols, level 10: nothing harder is left.
-            Set([(Subject.notes, rows.1 > 200 && rows.0 / Double(rows.1) > 0.9), (.chords, hard.count == 200 && hard.reduce(0, +) / 200 > 0.88), (.keys, ability >= 9.5), (.technique, courses[.technique]!.speed("major:run") >= 719), (.passages, plays.filter { $0.key.hasPrefix("piece/") }.values.reduce(0, +) > 4), (.rhythm, courses[.rhythm]!.tempo(rhythm: "eighths:1") >= 159)].filter(\.1).map(\.0)))
+            // Even the hardest is over the band (100 answers are 3 % off by chance), the longest rows, the longest symbols, level 10: nothing harder is left.
+            Set([(Subject.notes, rows.1 > 100 && rows.0 / Double(rows.1) > 0.9), (.chords, hard.count == 200 && hard.reduce(0, +) / 200 > 0.88), (.keys, ability >= 9.5), (.technique, courses[.technique]!.speed("major:run") >= 719), (.passages, plays.filter { $0.key.hasPrefix("piece/") }.values.reduce(0, +) > 4), (.rhythm, courses[.rhythm]!.tempo(rhythm: "eighths:1") >= 159)].filter(\.1).map(\.0)))
 }
 
 @MainActor func go() {
