@@ -717,7 +717,7 @@ final class UITests: XCTestCase {
             see("Connected")
             if way == "tones" { shot("home") }
             app.buttons["Improvisation"].tap()
-            XCTAssertTrue(app.staticTexts["What to play"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] 'What to play'")).firstMatch.waitForExistence(timeout: 5))
             if way == "tones" { shot("choose") }
             app.buttons["Start"].tap()
             see("Middle pedal to begin")
@@ -780,7 +780,7 @@ final class UITests: XCTestCase {
         step("exact")
         see("Connected")
         app.buttons["Improvisation"].tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New: '")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Learning ii7 V7 Imaj7 in C, chord tones: 0 of 4'")).firstMatch.waitForExistence(timeout: 5))
         shot("new")
         XCTAssertEqual(standing("Known: "), ["Known: 0 of 4050"])
         app.buttons["Start"].tap()
@@ -789,7 +789,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '.*: 100 ?% right .*'")).firstMatch.waitForExistence(timeout: 120))
         shot("said")
         app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Errors by progression"].waitForExistence(timeout: 5) || app.buttons["Start"].exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Errors by progression'")).firstMatch.waitForExistence(timeout: 5) || app.buttons["Start"].exists)
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.staticTexts["Tempo at the very start"].waitForExistence(timeout: 5))
         shot("settings")
