@@ -1459,6 +1459,13 @@ final class UITests: XCTestCase {
         shot("needs attention on its side")
         XCUIDevice.shared.orientation = .portrait
         sleep(1)
+        // On its side all of the page stands on the screen, also with this card.
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("home on its side")
+        XCTAssertLessThan(app.buttons["Improvisation"].frame.maxY, app.frame.maxY - 15)
+        XCUIDevice.shared.orientation = .portrait
+        sleep(1)
         app.buttons["Needs attention"].tap()
         XCTAssertTrue(app.staticTexts["Left hand below the staff"].firstMatch.waitForExistence(timeout: 10))
         shot("gaps")
