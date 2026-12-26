@@ -786,7 +786,7 @@ final class SightReader {
             return
         }
         if let own {
-            report = reported(passage, own.drill, share(score))
+            report = reported(passage, own.drill, share(score)) + (own.drill.loudness == .free ? "" : expression.text.map { " · \($0)" } ?? "")
             log.notice("report \(self.report!, privacy: .public)")
             if settings.autoTechnique { course.played(drill: own.item, own.variation, share: share(score), staves: staves, alone: passage.hand != nil) }
             return

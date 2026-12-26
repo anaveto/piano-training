@@ -70,13 +70,18 @@ struct Expression {
         return out
     }
 
-    /// The first level by itself, each change from one level to the next, and each hairpin. `touch`: how much harder than usual this
+    /// The first level by itself, or of two hands with different ones the one against the other; each change from one level to the next, and each hairpin. `touch`: how much harder than usual this
     /// player strikes this keyboard on the whole.
     static func dynamics(_ signs: [Piece.Sign], _ strokes: [Stroke], ticks: Int, touch: Double) -> Result {
         var result = Result(), wrong: [String] = []
         func judge(_ right: Bool, _ text: String) {
             result.count += 1
             if right { result.right += 1 } else { wrong.append(text) }
+        }
+        var firsts: [(level: Double, mean: Double)] = []
+        func first(_ level: Double, _ mean: Double) {
+            let off = Self.level(mean - touch) - level
+            judge(abs(off) <= 1.25, "\(names[Int(level.rounded())]) too \(off > 0 ? "loud" : "soft")")
         }
         let levels = signs.filter { ![.down, .up].contains($0.kind) }, staves = Set(levels.map(\.staff))
         // Between the staves they hold for both hands, unless each hand has its own.
@@ -96,8 +101,7 @@ struct Expression {
                         let up = stretch.from > last.level
                         judge(up ? mean - last.mean >= 3 : last.mean - mean >= 3, "\(name) no \(up ? "louder" : "softer") than before")
                     } else if last == nil {
-                        let off = level(mean - touch) - stretch.from
-                        judge(abs(off) <= 1.25, "\(name) too \(off > 0 ? "loud" : "soft")")
+                        if staff == nil { first(stretch.from, mean) } else { firsts.append((stretch.from, mean)) }
                     }
                     last = (stretch.from, mean)
                 } else {
@@ -112,6 +116,10 @@ struct Expression {
                 }
             }
         }
+        if firsts.count == 2, firsts[0].level != firsts[1].level {
+            let right = firsts[0].level > firsts[1].level, more = firsts[0].mean - firsts[1].mean
+            judge((right ? more : -more) >= 5, "the \(right ? "right" : "left") hand no louder than the other")
+        } else { firsts.forEach { first($0.level, $0.mean) } }
         result.text = result.count == 0 ? "no dynamics" : "dynamics \(result.right) of \(result.count)" + (wrong.isEmpty ? "" : " (\(wrong.prefix(2).joined(separator: ", ")))")
         return result
     }

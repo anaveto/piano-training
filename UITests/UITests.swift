@@ -952,7 +952,7 @@ final class UITests: XCTestCase {
             see("Connected")
         }
         func report(_ start: String, _ parts: [String], line: UInt = #line) {
-            let found = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS ' right'", start)).firstMatch
+            let found = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS '% right'", start)).firstMatch
             XCTAssertTrue(found.waitForExistence(timeout: 90), start, line: line)
             print("REPORT \(found.label)")
             for part in parts { XCTAssertTrue(found.label.contains(part), found.label, line: line) }
