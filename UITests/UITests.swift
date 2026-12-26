@@ -1046,6 +1046,40 @@ final class UITests: XCTestCase {
         shot("after")
     }
 
+    /// Only the right hand is played: the bars with a left hand go wrong, and in a break they become an exercise in Pieces.
+    func testMakeExercise() {
+        app.terminate()
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(#"{"gap":4}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        step("add A")
+        see("Connected")
+        step("upper")
+        app.buttons["Sight reading"].tap()
+        XCTAssertTrue(app.buttons["What to read, Everything"].waitForExistence(timeout: 10))
+        step("pedal")
+        let make = app.buttons["Make an exercise"].firstMatch
+        for _ in 0..<4 where !make.exists {
+            sleep(25)
+            step("pedal")
+            if !make.waitForExistence(timeout: 4) { step("pedal") }
+        }
+        XCTAssertTrue(make.exists)
+        shot("a break")
+        make.tap()
+        let made = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'In Pieces: bar'")).firstMatch
+        XCTAssertTrue(made.waitForExistence(timeout: 5))
+        shot("made")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Pieces"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'not clean yet'")).firstMatch.waitForExistence(timeout: 5))
+        shot("in Pieces")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Automatic practice"].tap()
+        XCTAssertTrue(app.buttons["Begin now"].waitForExistence(timeout: 10))
+        shot("in Automatic practice")
+    }
+
     /// The automatic mode with everything: extracts of several styles near the first level, each in the key of the course.
     /// The bars disappear, five seconds to look at each exercise first.
     func testAutomaticExtracts() {

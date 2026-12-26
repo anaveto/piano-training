@@ -150,6 +150,8 @@ final class Practice {
     /// On to the next block, or to the end.
     private func go() {
         let over = settings.practiceLength > 0 && total >= Double(settings.practiceLength) * 60
+        // Bars that went wrong a moment ago may have become an exercise.
+        courses[.passages]?.adopt(settings)
         guard !over, let next = choose() else { return end() }
         blocks.append(Block(id: blocks.count, subject: next.subject, part: next.part, kind: next.kind, reason: next.reason))
         stage = .card

@@ -207,6 +207,43 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
     again.refreshNow()
     print("    read again in \(Int(1000 * Date.now.timeIntervalSince(start))) ms")
 }
-MainActor.assumeIsolated { leftCheckUps(); checkUps(); try! gaps() }
+/// What goes wrong in music, a figure, a ratio and a kind of chord, comes first in the training that helps.
+@MainActor func stumbles() throws {
+    let folder = root.appending(path: "stumbles"), before = SkillMap.shared
+    func course(_ subject: Subject) -> Course {
+        let own = Course(subject, Settings(), root.appending(path: "stumbles/course"))
+        own.today = { 100 }
+        own.leaveCheckUp()
+        return own
+    }
+    func first(_ courses: [Course]) -> [String] { Practice.needs(Dictionary(uniqueKeysWithValues: courses.map { ($0.subject, $0) })).prefix(4).map { "\($0.title): \($0.reason)" } }
+    SkillMap.shared = SkillMap(folder)
+    print("    before: \(first([course(.technique), course(.rhythm), course(.chords)]))")
+    try FileManager.default.createDirectory(at: folder.appending(path: "notes"), withIntermediateDirectories: true)
+    for day in 1...4 {
+        let at = Date.now.addingTimeInterval(Double(-day) * 86400).timeIntervalSince1970
+        let lines = try (0..<10).flatMap { number -> [Data] in
+            func line(_ kind: String, _ name: String, _ figures: [String: [Double]]) throws -> Data {
+                try JSONEncoder().encode(NoteLog.Exercise(at: at, kind: kind, exercise: name, key: 7, tempo: 60, beat: 60, hand: nil, share: 0.9, notes: [[0, 60, 0, 2, 10, 400, 60]], wrong: [], figures: figures, automatic: true))
+            }
+            return [try line("reading", "x-\(number)", ["": [0.93, 60], "t.major:run": [0.9, 30], "t.major:octaves": [0.55, 14], "h.3v2": [0.5, 12]]), try line("lead", "left:notes:x-\(number)", ["c.m7": [0.92, 30], "c.m7♭5": [0.5, 12]])]
+        }
+        try Data(lines.joined(separator: Data("\n".utf8))).write(to: folder.appending(path: "notes/\(Statistics.name(Date(timeIntervalSince1970: at))).jsonl"))
+    }
+    SkillMap.shared.refreshNow()
+    let found = SkillMap.shared.report.gaps
+    for gap in found { print("    \(gap.text)") }
+    expect("what goes wrong in music is found", Set(found.map(\.id)) == ["f.t.major:octaves", "f.h.3v2", "f.c.m7♭5"])
+    let technique = course(.technique), rhythm = course(.rhythm), chords = course(.chords)
+    let list = first([technique, rhythm, chords])
+    print("    after: \(list)")
+    expect("and named as the reason, before the others", list.filter { $0.contains("Goes wrong in music") }.count == 3)
+    technique.focus(on: Drill("major:octaves")!.family.rawValue)
+    if case .climb(let own, _)? = technique.nextTurn(Push()) { expect("the figure is what is played: \(own.group)", own.group == "major:octaves") } else { expect("the figure is what is played", false) }
+    expect("the kind of chord is the next new one: \(chords.upcoming ?? "none")", chords.upcoming?.hasSuffix(":m7♭5") == true)
+    SkillMap.shared = before
+}
+
+MainActor.assumeIsolated { leftCheckUps(); checkUps(); try! gaps(); try! stumbles() }
 print(bad == 0 ? "all checks passed" : "\(bad) checks failed")
 exit(bad == 0 ? 0 : 1)

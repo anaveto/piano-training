@@ -28,7 +28,7 @@ struct Ability: Identifiable, Hashable {
         case "r": return Self.reading[rest] ?? rest
         case "f":
             let own = parts[2], name = parts[1] == "t" ? Drill(own)?.name : parts[1] == "h" ? Ratio(own)?.name : ChordType(rawValue: own).map { "Chords like \(Chord(root: 0, type: $0).symbol)" }
-            return "In music: " + (name.map { $0.prefix(1).lowercased() + $0.dropFirst() } ?? own)
+            return "In music: " + (name ?? own)
         case "e":
             let number = Int(parts[2]) ?? 0
             return parts[1] == "note" ? keyNames[number] : parts[1] == "row" ? "\(number) notes in a row" : (number > 12 ? "More than an octave" : Self.intervals[number].prefix(1).uppercased() + Self.intervals[number].dropFirst()) + " \(parts[1])"
@@ -153,7 +153,8 @@ final class SkillMap {
     typealias Rows = [String: Tally]
     private struct Saved: Codable, Sendable { var version = 2, sizes: [String: Int] = [:], days: [String: Rows] = [:] }
 
-    static let shared = SkillMap()
+    /// The checks set another record.
+    static var shared = SkillMap()
 
     private var saved = Saved()
     private(set) var report = SkillReport()
