@@ -368,9 +368,9 @@ final class SightReader {
         guard let key = (own.on == .tap ? [MusicKey(rawValue: 7)] : own.keys).randomElement() else { return nil }
         if own.kind == .against {
             // The app plays the other hand, so both are written.
-            var next = Rhythm.exercise(own.ratio, own.switches ? Ratio(right: own.other.right, left: own.other.left, beats: own.ratio.beats) : nil, bars: own.bars, alone: own.accompanied ? nil : own.hands.alone,
+            var next = Rhythm.exercise(own.ratio, own.switches ? Ratio(right: own.other.right, left: own.other.left, beats: own.ratio.beats) : nil, bars: own.bars, alone: own.accompanied ? nil : own.pair.alone,
                                        on: own.on, key: key, tempo: tempo)
-            if own.accompanied, let alone = own.hands.alone { (next.hand, next.isAccompanied) = (alone, true) }
+            if own.accompanied, let alone = own.pair.alone { (next.hand, next.isAccompanied) = (alone, true) }
             return (next, nil, own.listens)
         }
         if skills.isEmpty { skills = chosen.shuffled() }
