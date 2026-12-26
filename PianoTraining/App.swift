@@ -546,7 +546,8 @@ struct EarQuestion: View {
             return trainer.isNew ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : count == 1 ? "Play the note"
                 : "Play the \(count) notes: \(trainer.played.count) of \(count)"
         case .shown: return " "
-        default: return "Listen"
+        case .stopped: return trainer.question.isEmpty ? " " : "Paused"
+        case .playing: return "Listen"
         }
     }
 }
