@@ -716,6 +716,8 @@ final class UITests: XCTestCase {
             for name in ["leave", "add A"] + steps { step(name) }
             see("Connected")
             if way == "tones" { shot("home") }
+            // With minutes of today the last row of the buttons stands below the screen.
+            if !app.buttons["Improvisation"].isHittable { app.swipeUp() }
             app.buttons["Improvisation"].tap()
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] 'What to play'")).firstMatch.waitForExistence(timeout: 5))
             if way == "tones" { shot("choose") }
