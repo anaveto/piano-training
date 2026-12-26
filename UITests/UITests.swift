@@ -863,6 +863,75 @@ final class UITests: XCTestCase {
         shot("errors")
     }
 
+    /// The other forms: chosen by hand with a finger pattern of one's own; then double notes, trills, a left-hand pattern and swing, the right hand louder;
+    /// and a study from the ready ones in Pieces.
+    func testTechniqueForms() throws {
+        func begin(_ settings: String, _ steps: [String]) {
+            app.terminate()
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A"] + steps { step(name) }
+            see("Connected")
+        }
+        func report(_ start: String, _ parts: [String], line: UInt = #line) {
+            let found = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS ' right'", start)).firstMatch
+            XCTAssertTrue(found.waitForExistence(timeout: 90), start, line: line)
+            print("REPORT \(found.label)")
+            for part in parts { XCTAssertTrue(found.label.contains(part), found.label, line: line) }
+        }
+        func reach(_ element: XCUIElement) { for _ in 0..<12 where !element.isHittable { app.swipeUp(velocity: 400) } }
+        let common = #""autoTechnique":false,"gap":2,"waitForPedal":true"#
+        begin("{\(common),\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Finger patterns\"],\"patterns\":[],\"tempo\":90}}", ["exact"])
+        app.buttons["Technique"].tap()
+        reach(app.buttons["Hanon 1"])
+        shot("patterns")
+        let field = app.textFields.firstMatch
+        field.tap()
+        field.typeText("1 3 2 5")
+        app.buttons["Add"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["1 3 2 5"].waitForExistence(timeout: 5))
+        shot("own pattern")
+        app.typeText("\n")
+        reach(app.staticTexts["Only these fingers"])
+        shot("how")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'C major, 1 3 2 5'")).firstMatch.waitForExistence(timeout: 15))
+        shot("pattern")
+        report("C major, 1 3 2 5", ["100% right"])
+
+        for (name, material, form, more, title, parts) in [
+            ("thirds", "major", "Thirds", #""figure":1,"loudness":"Right hand louder""#, "C major scale in thirds", ["100% right"]),
+            ("trills", "major", "Trills", #""figure":4,"hands":0"#, "C major, trills", ["100% right"]),
+            ("held", "major", "One note held", #""figure":2,"motion":"Contrary""#, "C major, one note held", ["100% right"]),
+            ("swing", "major", "Scale or arpeggio", #""figure":2,"swing":67,"motion":"Left hand plays ii–V–I""#, "C major scale", ["100% right"]),
+            ("alberti", "cadence", "Alberti bass", #""figure":4"#, "C major: I–IV–V7–I, alberti bass", ["100% right"]),
+            ("walking", "blues", "Walking bass", #""figure":2"#, "C major: 12-bar blues, walking bass", [])] {
+            begin("{\(common),\"technique\":{\"materials\":[\"\(material)\"],\"forms\":[\"\(form)\"],\"tempo\":120,\"drill\":{\(more),\"octaves\":1}}}", ["exact", "sings"])
+            app.buttons["Technique"].tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+            step("pedal")
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch.waitForExistence(timeout: 15), title)
+            shot(name)
+            if !parts.isEmpty { report(title, parts) }
+        }
+
+        begin("{}", ["exact"])
+        app.buttons["Pieces"].tap()
+        try XCTSkipUnless(app.buttons["Studies"].waitForExistence(timeout: 5), "this copy of the app has none")
+        app.buttons["Studies"].tap()
+        XCTAssertTrue(app.staticTexts["Carl Czerny"].waitForExistence(timeout: 5))
+        shot("studies")
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("arabesque")
+        let study = app.staticTexts["L'arabesque, Op. 100 No. 2, 25 Easy Studies"].firstMatch
+        study.tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        sleep(1)
+        study.tap()
+        XCTAssertTrue(line(1).waitForExistence(timeout: 20))
+        shot("study")
+    }
+
     /// By itself: a new rhythm is played first, then it is the user's turn. By hand: an echo, two rhythms against each other, and a metre of one's own on notes.
     func testRhythm() {
         step("exact")
