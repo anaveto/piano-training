@@ -111,7 +111,7 @@ struct AskedView: View {
         if trainer.isTurned { return "The notes are right, the lowest one is not" }
         let check = settings[autoQuiz: trainer.course.subject] && trainer.course.isPlacing ? "\(trainer.course.placingText): " : ""
         switch trainer.phase {
-        case .shown: return question.says.isEmpty ? " " : question.says
+        case .shown: return question.says.isEmpty || question.names == [question.says] ? " " : question.says
         case .answering where question.tune != nil: return check + "Play any chord that fits: \(trainer.done) of \(question.answer.count)"
         case .answering:
             let count = question.answer.count
