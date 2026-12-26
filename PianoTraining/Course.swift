@@ -203,7 +203,7 @@ final class Course {
         guard isDaily, !isPlacing else { return false }
         // A rhythm that is stuck rests for some days.
         if subject == .rhythm, let due = Speeds.shared.records[Self.id(rhythm: item)]?.due, due > today() { return true }
-        return day.done.contains(item) || subject != .rhythm && day.tries[item] ?? 0 >= settings.tries
+        return day.done.contains(item) || day.tries[item] ?? 0 >= settings.tries
     }
 
     /// Nothing that could still come today.

@@ -174,12 +174,12 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             let share = min(1, max(0, 0.8 - 0.1 * (level - reader) + .random(in: -0.08...0.08)))
             it.played(extract: "\(number)", style: style, level: level, item, share: share, staves: [share, share], alone: false)
             shares.append(share)
-            // Clean from 95 % on: for 85 % of the exercises to be clean the level is two under the reader's own.
-            if needed == 0, abs(it.level(style) - reader - (band == nil ? Double(80 - target) / 10 : -2)) < 0.7 { needed = number + 1 }
+            let wanted = band.map { 50 * ($0.lowerBound + $0.upperBound) } ?? Double(target)
+            if needed == 0, abs(it.level(style) - reader - (80 - wanted) / 10) < 0.7 { needed = number + 1 }
         }
-        let mean = shares.suffix(80).reduce(0, +) / 80, clean = Double(shares.suffix(80).filter { $0 >= 0.95 }.count) / 80
-        expect("reader at level \(reader), \(band == nil ? "\(target) % of the notes" : "80 to 90 % of the exercises clean") wanted: there after \(needed) extracts, then \(Int(100 * mean)) % right, \(Int(100 * clean)) % clean",
-               needed > 0 && needed <= 30 && (band.map { ($0.lowerBound - 0.07...$0.upperBound + 0.07).contains(clean) } ?? (abs(mean - Double(target) / 100) < 0.03)))
+        let mean = shares.suffix(80).reduce(0, +) / 80
+        expect("reader at level \(reader), \(band == nil ? "\(target) %" : "80 to 90 %") of the notes wanted: there after \(needed) extracts, then \(Int(100 * mean)) % right",
+               needed > 0 && needed <= 30 && (band?.contains(mean) ?? (abs(mean - Double(target) / 100) < 0.03)))
     }
     // Someone to whom leaps are harder than their level says, and ledger lines easier: learned from the results.
     var spreads: [Double] = []
@@ -269,6 +269,27 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         beats.played(rhythm: item, share: item == beats.path[0] ? 0.6 : 1, staves: [1, 1], alone: false)
     }
     expect("a rhythm once a day when it is clean, three times at most: \(often.values.sorted())", often[beats.path[0]] == settings.tries && often.filter { $0.key != beats.path[0] }.values.allSatisfy { $0 == 1 } && strange == 0 && beats.isSpent)
+    // As a rule it is pushed: perfect at 30, and at 36 a mistake; put away for the day, and the next day faster.
+    let pushed = course(.rhythm), figure = pushed.path[0], own = day
+    func push(to limit: Int) -> [Int] {
+        guard var climb = pushed.climb(rhythm: figure) else { return [] }
+        var tempos: [Int] = []
+        while !climb.isOver, tempos.count < 100 {
+            tempos.append(climb.tempo)
+            let isClean = climb.tempo <= limit
+            _ = climb.count(isClean ? .clean : .mistake, settings.push)
+            _ = Speeds.shared.keep(climb, of: Course.id(rhythm: figure), clean: isClean ? (0, tempos.last!) : nil)
+            pushed.played(rhythm: figure, share: isClean ? 1 : 0.9, staves: [1, 1], alone: false, climb: climb)
+        }
+        return tempos
+    }
+    let slow = push(to: 60), again = push(to: 60), rests = pushed.isPutAway(figure)
+    day += 1
+    let fast = push(to: 70)
+    print("       a rhythm pushed: \(slow), the next day \(fast)")
+    expect("a rhythm: faster until its first mistake, back to before it, away until the next day",
+           slow.filter { $0 > 60 }.count == 1 && slow.last! <= 60 && again.isEmpty && rests && fast.max()! > slow.max()! && fast.last! <= 70)
+    day = own
     beats.train(beats.parts[0]); beats.focus(on: nil)
     let now = beats.areas(new: 1, most: 2), later = { day += 1; return beats.areas(new: 1, most: 2) }()
     expect("trained today: only new ones, and not a second one; tomorrow it comes again: \(later.map(\.area.name))", now.isEmpty && later.contains { $0.area.part == beats.parts[0] && !$0.isNew } && later.filter(\.isNew).count == 1)

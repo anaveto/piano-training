@@ -137,10 +137,10 @@ extension Course {
         var state = own.rungs[rung] ?? Placement.Rung()
         (state.asked, state.right) = (state.asked + 1, state.right + (subject.isPlayed ? share : share >= 1 ? 1 : 0))
         own.rungs[rung] = state
-        // Two right answers in a row, so that what is known takes no time; else of five four. One exercise that was clear, else the mean of two.
+        // Three right answers in a row, so that what is known takes little time; else of five four. One exercise that was clear, else the mean of two.
         let wrong = Double(state.asked) - state.right, size = min(5, ends[rung + 1] - ends[rung]), verdict: Bool? = if subject.isPlayed {
             state.right / Double(state.asked) >= 0.8 ? true : state.asked > 1 || share < 0.65 ? false : nil
-        } else { wrong >= 2 ? false : state.right >= Double(wrong == 0 ? min(2, size) : max(2, size - 1)) ? true : nil }
+        } else { wrong >= 2 ? false : state.right >= Double(wrong == 0 ? min(3, size) : max(2, size - 1)) ? true : nil }
         if verdict == true { own.low = max(own.low, rung + 1) } else if verdict == false { own.high = min(own.high, rung) }
         placement = own
         log.notice("check-up \(self.name(item), privacy: .public) \(share): steps \(own.low) to \(own.high)")
