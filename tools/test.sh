@@ -136,14 +136,14 @@ PY
       ;;
       # Scales and the passages brought nothing for days: from today on only the part that goes wrong comes, there the ninth note, here the second bar.
       "STEP one place"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" "$sim" "$bundle" <<'PY' >> "$out/$test.log" 2>&1
-import datetime, glob, json, subprocess, sys
+import datetime, glob, json, os, subprocess, sys
 today = (datetime.date.today() - datetime.date(2026, 1, 1)).days; records = {}; last = {}; spots = {}
 def stuck(id, key, tempo, place):
     records[id] = {"turns": [tempo], "isDone": False, "due": today, "gap": 1}; records[id + "~part"] = {"turns": [], "isDone": False, "due": today, "gap": 0}
     last[f"{id}:{key}"] = {"tempo": tempo, "day": today - 1, "isOver": True}; spots[f"{id}:{key}"] = [[place, 0], [place, 1], [place, 0]]
 stuck("major:run", 7, 200, 8)
 # The loudness had its turn today.
-name = sys.argv[1] + "/Library/Application Support/course/technique.json"; saved = json.load(open(name)); saved["trained"] = {"Dynamics": today}; json.dump(saved, open(name, "w"))
+name = sys.argv[1] + "/Library/Application Support/course/technique.json"; saved = {"version": 2, "items": {}, "asked": 0, "times": [], "seen": [], "trained": {"Dynamics": today}}; os.makedirs(os.path.dirname(name), exist_ok=True); json.dump(saved, open(name, "w"))
 for name in glob.glob(sys.argv[1] + "/Library/Application Support/pieces/*.json"):
     for own in json.load(open(name))["excerpts"]:
         stuck(own["id"], 7, 60, 1)
