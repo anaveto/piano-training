@@ -126,7 +126,8 @@ final class SightReader {
         accuracy = nil
         tallies = [:]
         statistics.begin(course.subject)
-        course.begin()
+        course.begin(SkillMap.shared.gaps(course.subject))
+        shelf?.favour(course.gaps)
         (answered, shown, series.left, hidden) = (0, [], 0, 0)
         (drills, played, parts, report) = ([], [:], [:], nil)
         (skills, heard, beaten, sounding, struck, covered) = ([], nil, [:], [], [:], 0)
@@ -287,7 +288,7 @@ final class SightReader {
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
                 let piece = try drill.piece(in: key, engraver, fingers: settings.technique.fingers)
-                let parts = drill.details + ["\(tempo) quarter notes a minute", settings.autoTechnique && course.isNew(item) ? "new" : ""].filter { !$0.isEmpty }
+                let parts = drill.details + ["\(tempo) quarter notes a minute", settings.autoTechnique ? course.remark(item) ?? "" : ""].filter { !$0.isEmpty }
                 played[passages.count] = (drill, item, variation)
                 return Passage(piece, settings, tempo: tempo, hand: drill.hands < 2 ? drill.hands : nil, caption: "\(drill.title(in: key))\n" + parts.joined(separator: " · "), item: item,
                                extract: (drill.id, course.subject.title, drill.source.level))
@@ -312,7 +313,7 @@ final class SightReader {
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
                 let own = settings.rhythm, piece = try exercise.sheet.engraved(engraver, flows: true).piece
-                let isEcho = !settings.autoRhythm && own.kind == .echo, isNew = settings.autoRhythm && course.isNew(exercise.item)
+                let isEcho = !settings.autoRhythm && own.kind == .echo, remark = settings.autoRhythm ? course.remark(exercise.item) : nil
                 var tapping = Passage.Tapping(split: exercise.on == .tap ? own.split : nil, share: own.share, pulse: exercise.pulse, strong: exercise.strong)
                 (tapping.isAccompanied, tapping.isHidden) = (exercise.isAccompanied, isEcho)
                 var judged = settings
@@ -321,7 +322,7 @@ final class SightReader {
                 func passage(_ tapping: Passage.Tapping, _ first: String?) -> Passage {
                     let words = [first, isEcho ? nil : exercise.title].compactMap { $0 }.joined(separator: ": ")
                     let hands = exercise.hand.map { ["right hand", "left hand"][$0] + (exercise.isAccompanied ? ", the app plays the other one" : "") }
-                    let details = [exercise.on == .tap ? "any key" : piece.key.name, hands] + exercise.details + [isNew ? "new" : nil]
+                    let details = [exercise.on == .tap ? "any key" : piece.key.name, hands] + exercise.details + [remark]
                     return Passage(piece, judged, tempo: exercise.sheet.tempo, hand: exercise.hand, caption: words + "\n" + details.compactMap { $0 }.joined(separator: " · "), item: exercise.item,
                                    extract: (exercise.item, course.subject.title, exercise.level), tapping: tapping)
                 }
@@ -503,7 +504,7 @@ final class SightReader {
             do {
                 let piece = try shelf.library.piece(index, in: key), own = shelf.library.level(index, sharps: key.sharps)
                 let parts = [key.name, "level \(own.formatted(.number.precision(.fractionLength(1))))", "\(settings.tempo) quarter notes a minute",
-                             hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }]
+                             hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }, settings.autoKeys && course.isPlacing ? "check-up" : nil]
                 return Passage(piece, settings, tempo: settings.tempo, hand: hand, caption: shelf.library.title(index) + "\n" + parts.compactMap { $0 }.joined(separator: " · "), item: item,
                                extract: (shelf.library.id(index), style, own))
             } catch {
@@ -545,7 +546,7 @@ final class SightReader {
         let entry = settings.easyFirst ? entries.min { (bank.density($0), $0.exercise) < (bank.density($1), $1.exercise) }! : entries.randomElement()!
         shown.insert("\(grade)-\(entry.exercise)")
         let parts = [key.name, "grade \(grade)", "\(tempo) beats a minute", hand.map { $0 == 0 ? "right hand alone" : "left hand alone" },
-                     course.isNew(item) ? "new" : nil]
+                     course.remark(item)]
         return Passage(bank.piece(entry), settings, grade: grade, tempo: tempo, hand: hand, caption: parts.compactMap { $0 }.joined(separator: " · "))
     }
 

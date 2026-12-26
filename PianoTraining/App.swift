@@ -337,7 +337,9 @@ struct EarQuestion: View {
         return .init(steps: (steps.min() ?? 28)...(steps.max() ?? 34), count: count)
     }
 
-    private var prompt: String {
+    private var prompt: String { settings.autoNotes && trainer.course.isPlacing && midi.connected != nil ? "\(trainer.course.placingText): \(state)" : state }
+
+    private var state: String {
         if midi.connected == nil { return "Keyboard disconnected" }
         if !settings.autoNotes, settings.notes.isEmpty { return "No selected key in this range" }
         switch trainer.phase {
@@ -414,7 +416,7 @@ struct ChordQuestion: View {
         if midi.connected == nil { return "Keyboard disconnected" }
         if trainer.chord == nil { return "No chord selected" }
         if trainer.isTurned { return "The notes are right, the lowest one is not" }
-        return !trainer.answer.isEmpty ? " " : !trainer.help.isEmpty ? "Play these notes" : trainer.isNew ? "New chord"
+        return !trainer.answer.isEmpty ? " " : !trainer.help.isEmpty ? "Play these notes" : settings.autoChords && trainer.course.isPlacing ? "\(trainer.course.placingText): Play the chord" : trainer.isNew ? "New chord"
             : trainer.newWriting != nil ? "New way of writing" : "Play the chord"
     }
 

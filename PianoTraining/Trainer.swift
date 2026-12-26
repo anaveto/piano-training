@@ -44,7 +44,7 @@ final class Trainer {
     func enter() {
         score = Score()
         statistics.begin(.notes)
-        course.begin()
+        course.begin(SkillMap.shared.gaps(course.subject))
     }
 
     /// Starts with a new question.
@@ -208,7 +208,7 @@ final class ChordTrainer {
     func enter() {
         score = Score()
         statistics.begin(.chords)
-        course.begin()
+        course.begin(SkillMap.shared.gaps(course.subject))
     }
 
     func start(_ settings: Settings) {
@@ -344,7 +344,8 @@ final class ChordTrainer {
         if settings.autoChords {
             let next = course.next(not: item)
             chord = Chord(id: next)
-            isNew = course.isNew(next)
+            // In a check-up nobody has to guess: after the same wait the notes are shown.
+            isNew = course.isNew(next) || course.isPlacing
             // Another way of writing it only when the chord itself is no trouble any more.
             write(other: course.isFirm(next))
         } else {

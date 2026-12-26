@@ -34,6 +34,8 @@ final class Practice {
     @ObservationIgnored private var firm: Set<String> = []
     @ObservationIgnored private var gain = (steps: 0, at: 0.0)
     @ObservationIgnored private var active: Date?
+    /// The block is a check-up: it lasts until that is over.
+    @ObservationIgnored private var isPlacing = false
     @ObservationIgnored var now: () -> Date = { .now }
 
     /// `subjects`: the trainings that can be had.
@@ -64,7 +66,7 @@ final class Practice {
 
     /// The trainings by need: how much of the basics is missing, what is due and what is not firm yet; the time each had in the past 7 days against the
     /// others, so that none gets too much or too little; and the days since it was practised.
-    static func needs(_ courses: [Subject: Course], _ statistics: Statistics, now: Date = .now) -> [Need] {
+    static func needs(_ courses: [Subject: Course], _ statistics: Statistics, _ gaps: [SkillReport.Gap] = [], now: Date = .now) -> [Need] {
         let days = Statistics.last(7, now: now)
         let times = courses.mapValues { course in days.reduce(0) { $0 + statistics.seconds(course.subject, on: $1) } }
         // A few passages do not fill as much time as a whole training.
@@ -78,18 +80,20 @@ final class Practice {
             let (firm, all) = course.basics
             let parts = [(0.5 * weight * Double(all - firm) / Double(max(1, all)), "\(firm) of the first \(all) \(names.1) are firm"),
                          (0.25 * min(1, Double(due) / 12), count(due, "due today")), (0.25 * min(1, Double(weak) / 4), count(weak, "not firm yet")),
+                         (0.25 * weight * min(1, gaps.filter { $0.ability.subject == subject }.reduce(0) { $0 + 4 * ($1.rest - $1.share) }), gaps.first { $0.ability.subject == subject }?.text ?? ""),
                          (max(-1, min(1, (mean * weight - time) / max(mean, 600))), "The least time in the past 7 days"),
                          (0.25 * weight * Double(min(4, away ?? 4)) / 4, away.map { "Not practised for \($0) days" } ?? "Not practised in the past 7 days")]
             let best = parts.max { $0.0 < $1.0 }!
+            if course.awaitsPlacement { return Need(subject: subject, value: parts.reduce(course.isPlacing ? 1 : 0) { $0 + $1.0 }, reason: "Check-up: finds where to begin") }
             return Need(subject: subject, value: parts.reduce(0) { $0 + $1.0 }, reason: best.0 > 0 ? best.1 : "To keep it in practice")
         }.sorted { $0.value > $1.value }
     }
 
     /// What a session would begin with now.
-    var needed: Need? { Self.needs(courses, statistics, now: now()).first }
+    var needed: Need? { Self.needs(courses, statistics, SkillMap.shared.report.gaps, now: now()).first }
 
     private func choose() -> Need? {
-        let all = Self.needs(courses, statistics, now: now()).filter { !without.contains($0.subject) }
+        let all = Self.needs(courses, statistics, SkillMap.shared.report.gaps, now: now()).filter { !without.contains($0.subject) }
         return all.first { $0.subject != block?.subject } ?? all.first
     }
 
@@ -113,7 +117,7 @@ final class Practice {
         course.steer(Double(settings.practiceLow) / 100...Double(settings.practiceHigh) / 100, gently: blocks.count == 1)
         aims = Set(course.drilled + course.due.prefix(20))
         firm = Set(course.path.filter(course.isFirm))
-        (gain, more, active) = ((steps(course), 0), 0, now())
+        (gain, more, active, isPlacing) = ((steps(course), 0), 0, now(), course.awaitsPlacement)
         stage = .training
     }
 
@@ -133,6 +137,7 @@ final class Practice {
     /// Asked between two questions or exercises: the block is over.
     func isOver() -> Bool {
         guard stage == .training, let block, let course = courses[block.subject] else { return true }
+        if isPlacing { return !course.awaitsPlacement || block.seconds >= 900 }
         let steps = steps(course)
         if steps > gain.steps { gain = (steps, block.seconds) }
         let long = Double(settings.practiceLong) * 60 + more, short = min(long, Double(settings.practiceShort) * 60 + more)
@@ -146,7 +151,9 @@ final class Practice {
     func finish(share: Double?) {
         guard stage == .training, let block, let course = courses[block.subject] else { return }
         blocks[blocks.count - 1].share = share
-        blocks[blocks.count - 1].learned = course.path.filter { course.isFirm($0) && !firm.contains($0) }.map(course.name)
+        // Broken off: what was passed until then counts.
+        course.finishPlacing()
+        blocks[blocks.count - 1].learned = isPlacing ? [course.begins] : course.path.filter { course.isFirm($0) && !firm.contains($0) }.map(course.name)
         course.steer(nil)
         log.notice("practice \(block.subject.rawValue, privacy: .public) over after \(Int(block.seconds)) s, right \(share ?? -1)")
         go()

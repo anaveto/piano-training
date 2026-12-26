@@ -143,6 +143,8 @@ struct Shelf {
     private let seen: Set<String>
     private var popped: Set<Int> = []
     private var last: Int?
+    /// Half of the extracts have one of these difficulties, where there are such.
+    private var favoured = 0
 
     init(_ reading: Reading, _ library: Library, hasBook: Bool, seen: Set<String>) {
         self.library = library
@@ -155,6 +157,13 @@ struct Shelf {
     }
 
     var isEmpty: Bool { shares.isEmpty }
+
+    mutating func favour(_ gaps: [Ability]) {
+        let names = ["ledger": "ledger lines", "leap": "leaps", "chords": "chords", "triplets": "triplets", "accidentals": "accidentals", "offbeat": "notes off the beat", "syncopes": "notes off the beat"]
+        let wanted = Set(gaps.compactMap { names[String($0.id.split(separator: ".").dropFirst().first ?? "")] })
+        favoured = Library.difficulties.enumerated().reduce(0) { wanted.contains($1.element) ? $0 | 1 << $1.offset : $0 }
+    }
+
     var hasOnlyBook: Bool { extracts.isEmpty }
     var styles: [String] { Array(shares.keys) }
 
@@ -177,7 +186,8 @@ struct Shelf {
                 guard own >= level.lowerBound - wider, own <= level.upperBound + wider else { return false }
                 return search == .any || library.extracts[$0].work != last && !popped.contains($0) && (search != .new || !seen.contains(library.id($0)))
             }
-            if let index = near.randomElement() {
+            let own = favoured == 0 || Bool.random() ? [] : near.filter { library.extracts[$0].marks & favoured != 0 }
+            if let index = own.randomElement() ?? near.randomElement() {
                 last = library.extracts[index].work
                 popped.insert(index)
                 return index

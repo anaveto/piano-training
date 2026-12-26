@@ -1,0 +1,133 @@
+import Foundation
+
+/// A check-up: it finds in a few minutes where someone stands. It begins in the middle, goes up or down by the answers, and ends when
+/// that is clear. What lies below comes back once on another day, a few items a day, and is known when it is right then too; the
+/// training goes on with what comes after it.
+struct Placement: Codable, Equatable {
+    struct Rung: Codable, Equatable { var asked = 0, right = 0.0 }
+
+    /// All rungs below `low` are passed, `high` and those above it are not.
+    var low = 0, high: Int
+    var rungs: [Int: Rung] = [:]
+    var questions = 0
+    /// What was asked, so that nothing comes twice, and what was not right.
+    var asked: Set<String> = [], missed: Set<String> = []
+    /// Sight reading of extracts: the level that each exercise showed.
+    var levels: [Double] = []
+    /// The items in the path when it began.
+    let size: Int
+
+    init(rungs: Int, size: Int) { (high, self.size) = (rungs, size) }
+}
+
+extension Course {
+    /// One at the very start of each training.
+    static var checksUp: Bool { UserDefaults.standard.object(forKey: "checkUp") as? Bool ?? true }
+
+    var isPlacing: Bool { placement != nil }
+    /// What the line above an exercise says of it.
+    func remark(_ item: String) -> String? { isPlacing ? "check-up" : isNew(item) ? "new" : nil }
+    /// One comes the next time that the training begins.
+    var awaitsPlacement: Bool { isPlacing || isUntouched && Self.checksUp && subject != .passages }
+    private var readsLevels: Bool { subject == .keys && !settings.reading.isBookAlone }
+
+    /// The path in parts, the first ones small. Where a part begins; the last number is the end.
+    private var ends: [Int] {
+        var ends = [0]
+        if subject == .notes {
+            for (index, item) in path.enumerated().dropFirst() {
+                let (old, new) = (Int(path[index - 1]), Int(item))
+                if old == nil || new == nil || old! / 12 != new! / 12 || blackKeys.contains(old! % 12) != blackKeys.contains(new! % 12) && old! / 12 == 5 { ends.append(index) }
+            }
+        } else {
+            var size = subject == .chords ? 8.0 : Double(path.count) / 24
+            while ends.last! + max(1, Int(size)) < path.count {
+                ends.append(ends.last! + max(1, Int(size)))
+                if subject == .chords { size *= 1.25 }
+            }
+        }
+        return ends + [path.count]
+    }
+
+    func startCheckUp() {
+        guard subject != .passages, !path.isEmpty else { return }
+        placement = Placement(rungs: ends.count - 1, size: path.count)
+        log.notice("check-up of \(self.subject.rawValue, privacy: .public) begins, \(self.ends.count - 1) steps")
+    }
+
+    /// The next question of the check-up, from the middle of what is still open. `Course.next` asks for it.
+    func nextPlaced(_ last: String?) -> String? {
+        guard var own = placement else { return nil }
+        guard own.size == path.count else {
+            startCheckUp()
+            return nextPlaced(last)
+        }
+        let ends = ends, rung = (own.low + own.high) / 2
+        let part = Array(readsLevels ? path[...] : path[ends[rung]..<ends[rung + 1]])
+        let item = part.filter { !own.asked.contains($0) && $0 != last }.randomElement() ?? part.filter { $0 != last }.randomElement() ?? part.randomElement()!
+        own.asked.insert(item)
+        placement = own
+        return item
+    }
+
+    /// The level at which extracts come in the check-up, the middle one first.
+    var placedLevel: Double? {
+        guard let own = placement, readsLevels else { return nil }
+        let last = own.levels.suffix(2)
+        return last.isEmpty ? 4.5 : last.reduce(0, +) / Double(last.count)
+    }
+
+    /// Counts an answer of the check-up: right or not, or the share of an exercise. `level`: of an extract.
+    func placed(_ item: String, _ share: Double, level: Double? = nil) {
+        guard var own = placement, let place = path.firstIndex(of: item) else { return }
+        own.questions += 1
+        if share < 0.8 { own.missed.insert(item) }
+        if let level, readsLevels {
+            // Ten per cent less are about one level more.
+            own.levels.append(min(10, max(1, level + (share >= 0.97 ? 2.5 : max(-3, min(1.5, (share - 0.85) / 0.1))))))
+            let last = own.levels.suffix(2)
+            placement = own
+            if own.levels.count >= 10 || own.levels.count >= 4 && abs(last.first! - last.last!) <= 1 { finishPlacing() }
+            return
+        }
+        let ends = ends, rung = ends.lastIndex { $0 <= place }!
+        var state = own.rungs[rung] ?? Placement.Rung()
+        (state.asked, state.right) = (state.asked + 1, state.right + (subject.isPlayed ? share : share >= 1 ? 1 : 0))
+        own.rungs[rung] = state
+        // Of five answers four, or one exercise that was clear, else the mean of two.
+        let wrong = Double(state.asked) - state.right, size = min(5, ends[rung + 1] - ends[rung]), verdict: Bool? = if subject.isPlayed {
+            state.right / Double(state.asked) >= 0.8 ? true : state.asked > 1 || share < 0.65 ? false : nil
+        } else { wrong >= 2 ? false : state.right >= Double(max(2, size - 1)) ? true : nil }
+        if verdict == true { own.low = max(own.low, rung + 1) } else if verdict == false { own.high = min(own.high, rung) }
+        placement = own
+        log.notice("check-up \(self.name(item), privacy: .public) \(share): steps \(own.low) to \(own.high)")
+        if own.low >= own.high { finishPlacing() }
+    }
+
+    /// The check-up is over, or was broken off: then what was passed counts.
+    func finishPlacing() {
+        guard let own = placement else { return }
+        placement = nil
+        var passed = ends[min(own.low, ends.count - 1)]
+        if readsLevels {
+            guard !own.levels.isEmpty else { return settled([]) }
+            let last = own.levels.suffix(3), level = last.reduce(0, +) / Double(last.count)
+            reach(level: level)
+            passed = path.firstIndex { Self.key($0).map { Self.bookLevels[$0.grade]! > level - 0.5 } ?? true } ?? path.count
+        }
+        settled(path[..<passed].filter { !own.missed.contains($0) })
+        log.notice("check-up of \(self.subject.rawValue, privacy: .public) over after \(own.questions): \(passed) of \(self.path.count)")
+    }
+
+    /// Where the training begins after a check-up.
+    var begins: String {
+        if readsLevels, let level = levels.values.max() { return "sight reading begins at level \(level.formatted(.number.precision(.fractionLength(1))))" }
+        let firm = path.filter(isFirm).count
+        return "\(firm) of \(path.count) taken as learned, each comes back once" + (upcoming.map { "; next: \(name($0))" } ?? "")
+    }
+
+    var placingText: String {
+        guard let own = placement else { return "" }
+        return "Check-up, \(subject.isPlayed ? "exercise" : "question") \(own.questions + 1)"
+    }
+}

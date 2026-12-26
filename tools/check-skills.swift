@@ -1,0 +1,168 @@
+// Check-ups with simulated players whose level is given, and a record of notes with gaps put into it, which must be found again.
+//   swiftc -swift-version 5 -o check-skills check-skills.swift(as main.swift) ../PianoTraining/{SkillMap,Placement,Course,Statistics,NoteLog,Rhythm,RhythmWriter,Technique,…}.swift; check-skills EMPTY_FOLDER
+import Foundation
+import os
+
+let log = Logger(OSLog.disabled)
+var bad = 0
+func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
+let root = URL(fileURLWithPath: CommandLine.arguments[1])
+
+@MainActor func checkUps() {
+    var day = 100
+    /// `skill`: the share of the path that this player knows.
+    func run(_ subject: Subject, _ skill: Double, _ folder: String) -> (questions: Int, firm: Double, course: Course) {
+        let course = Course(subject, Settings(), root.appending(path: folder)), known = Int(skill * Double(course.path.count))
+        course.today = { day }
+        course.begin()
+        var questions = 0, previous: [Int] = []
+        while course.isPlacing, questions < 200 {
+            questions += 1
+            if subject == .notes {
+                let (question, _) = course.question(after: previous)
+                let item = question.count > 1 ? "x\(question.count)" : "\(question[0])", knows = course.path.firstIndex(of: item)! < known
+                let right = Double.random(in: 0..<1) < (knows ? 0.96 : 0.25)
+                course.answer(question, right ? question : question.map { $0 + 1 }, seconds: 1)
+                previous = question
+                continue
+            }
+            let item = course.next(), knows = course.path.firstIndex(of: item)! < known
+            switch subject {
+            case .chords: course.answer(chord: item, right: Double.random(in: 0..<1) < (knows ? 0.95 : 0.15), seconds: 2)
+            case .technique, .rhythm:
+                let share = min(1, max(0, (knows ? 0.93 : 0.55) + .random(in: -0.1...0.1)))
+                if subject == .rhythm { course.played(rhythm: item, share: share, staves: [share, share], alone: false) } else { course.played(drill: item, share: share, staves: [share, share], alone: false) }
+            default: break
+            }
+        }
+        return (questions, Double(course.path.filter { course.isFirm($0) || course[$0].stage == .known }.count) / Double(course.path.count), course)
+    }
+    for subject in [Subject.notes, .chords, .rhythm, .technique] {
+        for skill in [0.0, 0.1, 0.4, 0.8, 1] {
+            let all = (0..<40).map { run(subject, skill, "\(subject)-\(skill)-\($0)") }
+            let questions = all.map(\.questions).sorted(), firm = all.map(\.firm).sorted()
+            print("    \(subject) knows \(Int(100 * skill)) %: \(questions[20]) questions (\(questions[0]) to \(questions[39])), found \(firm.map { Int(100 * $0) }[20]) % (\(Int(100 * firm[4])) to \(Int(100 * firm[35])))")
+            expect("\(subject) \(skill): found, in few questions", abs(firm[20] - skill) <= 0.13 && questions[39] <= (subject.isPlayed ? 14 : 45))
+        }
+    }
+    // What was passed comes back on other days, a few at a time, and is known only then.
+    let course = run(.chords, 0.4, "after").course, firm = course.path.filter(course.isFirm)
+    expect("nothing is known yet", course.items(.known).isEmpty && !firm.isEmpty)
+    let first = firm.filter { course[$0].due == day + 1 }.count
+    expect("at most 20 a day come back", first == min(20, firm.count))
+    day += 1
+    var asked = 0, back = 0
+    for _ in 0..<200 {
+        let item = course.next()
+        asked += 1
+        if firm.contains(item) { back += 1 }
+        course.answer(chord: item, right: true, seconds: 2)
+    }
+    expect("the next day they are known: \(course.items(.known).count) after \(asked) questions, \(back) of them such", course.items(.known).count >= 15)
+    // Sight reading by level: ten per cent less right for each level above one's own.
+    for own in [1.5, 3, 5, 8] {
+        var found: [Double] = [], count: [Int] = []
+        for turn in 0..<40 {
+            let course = Course(.keys, Settings(), root.appending(path: "keys-\(own)-\(turn)"))
+            course.begin()
+            var played = 0
+            while course.isPlacing, played < 50 {
+                played += 1
+                let item = course.next(), level = min(10, max(1, course.level("Classical") + .random(in: -0.5...0.5))), share = min(1, max(0.1, 0.85 - 0.1 * (level - own) + .random(in: -0.06...0.06)))
+                course.played(extract: "\(played)", style: "Classical", level: level, item, share: share, staves: [share, share], alone: false)
+            }
+            found.append(course.level("Classical")); count.append(played)
+        }
+        found.sort(); count.sort()
+        print("    reads level \(own): \(count[20]) exercises (\(count[0]) to \(count[39])), found \(found[4]) to \(found[35])")
+        expect("level \(own)", abs(found[20] - own) <= 0.5 && count[39] <= 10)
+    }
+}
+
+@MainActor func gaps() throws {
+    let folder = root.appending(path: "map"), notes = NoteLog(folder.appending(path: "notes")), now = Date.now
+    _ = now
+    // Two exercises by hand: what makes each note hard.
+    let c = MusicKey(rawValue: 7), e = MusicKey(rawValue: 7 + 4)
+    let marks = Ability.reading([(0, 60, 0), (0, 36, 1), (240, 64, 0), (480, 84, 0), (600, 61, 0), (1120, 72, 0), (1120, 76, 0)], in: c)
+    expect("middle C", marks[0] == ["r", "r.signs.0", "r.right"])
+    expect("below the left staff", marks[1] == ["r", "r.signs.0", "r.left", "r.ledger.1.down"])
+    expect("above the staff, a leap", marks[3].isSuperset(of: ["r.ledger.0.up", "r.leap"]))
+    expect("sixteenth, accidental: \(marks[4].sorted())", marks[4].isSuperset(of: ["r.sixteenths", "r.accidentals", "r.leap"]))
+    expect("triplet, two notes, off the beat", marks[5].isSuperset(of: ["r.triplets", "r.two", "r.offbeat"]) && marks[6].contains("r.two"))
+    expect("four sharps", Ability.reading([(0, 61, 0)], in: e)[0] == ["r", "r.sharps.4", "r.right"])
+    // Days of practice: the left hand below its staff is bad, tritones are, and minor seventh chords; hemiolas are not, nor is anything else.
+    func write(_ day: Int, low: Double, tritone: Double, seventh: Double) throws {
+        var lines: [Data] = []
+        let encoder = JSONEncoder(), at = now.addingTimeInterval(Double(-day) * 86400)
+        for number in 0..<12 {
+            let key = MusicKey(rawValue: [7, 9, 4, 11, 22][number % 5]), scale = [0, 2, 4, 5, 7, 9, 11, 12, 14].map { ($0 + 0) }
+            var out: [[Int]] = []
+            for beat in 0..<16 {
+                for staff in 0...1 {
+                    let base = staff == 0 ? 60 + scale[beat % 7] : beat % 4 == 0 ? 36 : 48 + scale[beat % 5]
+                    let share = staff == 1 && beat % 4 == 0 ? low : 0.9
+                    out.append([beat * 480, base, staff, Double.random(in: 0..<1) < share ? 2 : 0, 10, 400, 60])
+                }
+            }
+            lines.append(try encoder.encode(NoteLog.Exercise(at: at.timeIntervalSince1970, kind: "reading", exercise: "2-\(number)", key: key.rawValue, tempo: 60, beat: 60, hand: nil, share: 0.9, notes: out, wrong: [], automatic: true)))
+        }
+        for number in 0..<60 {
+            let first = 60 + number % 12, step = [1, 2, 3, 4, 5, 6, 7][number % 7], right = Double.random(in: 0..<1) < (step == 6 ? tritone : 0.92)
+            lines.append(try encoder.encode(NoteLog.Answer(at: at.timeIntervalSince1970, kind: "ear", notes: [first, first + step], played: [first, first + step + (right ? 0 : 1)], velocities: [], right: right, seconds: 1, automatic: true)))
+            let type = [ChordType.major, .minor, ChordType(rawValue: "m7") ?? .minor, ChordType(rawValue: "7") ?? .major][(number + number / 12) % 4], own = Double.random(in: 0..<1) < (type.rawValue == "m7" ? seventh : 0.9)
+            let chord = Chord(root: number % 12, type: type)
+            lines.append(try encoder.encode(NoteLog.Answer(at: at.timeIntervalSince1970, kind: "chord", chord: chord.id, symbol: chord.symbol, played: [], velocities: [], right: own, seconds: 1, automatic: true)))
+        }
+        for number in 0..<10 {
+            let hits = (0..<32).map { [$0 * 240, 60, $0 % 2, Double.random(in: 0..<1) < 0.88 ? 2 : 0, 5, 100, 60] }
+            lines.append(try encoder.encode(NoteLog.Exercise(at: at.timeIntervalSince1970, kind: "rhythm", exercise: number % 2 == 0 ? "3v2:0" : "eighths:1", key: 7, tempo: 60, beat: 60, hand: nil, share: 0.9, notes: hits, wrong: [], automatic: true)))
+            lines.append(try encoder.encode(NoteLog.Exercise(at: at.timeIntervalSince1970, kind: "technique", exercise: number % 2 == 0 ? "major:run:2" : "major:octaves:2", key: 7 + number % 8, tempo: 60, beat: 60, hand: nil, share: 0.9, notes: hits, wrong: [], automatic: true)))
+        }
+        let file = folder.appending(path: "notes/\(Statistics.name(at)).jsonl")
+        try FileManager.default.createDirectory(at: folder.appending(path: "notes"), withIntermediateDirectories: true)
+        try Data(lines.joined(separator: Data("\n".utf8))).write(to: file)
+    }
+    for day in 1...10 { try write(day, low: 0.6, tritone: 0.55, seventh: 0.55) }
+    let map = SkillMap(folder), began = Date.now
+    map.refreshNow()
+    print("    10 days read in \(Int(1000 * Date.now.timeIntervalSince(began))) ms")
+    let found = map.report.gaps
+    for gap in found { print("    \(gap.text)") }
+    expect("the three gaps are found", Set(found.map(\.id)).isSuperset(of: ["r.ledger.1.down", "e.up.6", "c.kind.m7"]))
+    // They are also leaps, left-hand notes, and on some roots: that is not named beside them.
+    expect("and at most one other", found.count <= 4)
+    expect("all have names", map.report.lines.allSatisfy { !$0.ability.name.contains(".") && !$0.ability.name.isEmpty })
+    for line in map.report.lines.prefix(4) { print("    \(line.ability.name): \(SkillReport.percent(line.share)) ± \(Int(100 * line.margin)), \(line.count), \(line.away) days ago") }
+    expect("lines: \(map.report.lines.count)", map.report.lines.count > 40 && map.report.lines.allSatisfy { $0.away == 1 })
+    expect("items that train them", Ability(id: "c.kind.m7").trains("2:m7") && !Ability(id: "c.kind.m7").trains("2:7") && Ability(id: "h.ratio.3v2").trains("3v2:0") && Ability(id: "t.form.octaves").trains("major:octaves:7") && Ability(id: "r.sharps.4").trains("2:11"))
+    // Older weeks were good, the last one is bad: it is said that it fell.
+    for day in 11...27 { try write(day, low: 0.9, tritone: 0.55, seventh: 0.9) }
+    map.refreshNow()
+    let fallen = map.report.moved.map(\.ability.id)
+    expect("what fell: \(fallen)", fallen.contains("r.ledger.1.down") && fallen.contains("c.kind.m7") && !fallen.contains("e.up.6"))
+    for day in 28...41 { try write(day, low: 0.9, tritone: 0.55, seventh: 0.9) }
+    map.refreshNow()
+    expect("what is stuck: \(map.report.stuck.map(\.ability.id))", map.report.stuck.map(\.ability.id) == ["e.up.6"])
+    let statistics = Statistics(folder.appending(path: "statistics"))
+    for (subject, day) in [(Subject.keys, 1), (.notes, 2), (.technique, 9)] {
+        statistics.begin(subject, now: now.addingTimeInterval(Double(-day) * 86400))
+        for second in 0..<20 { statistics.practise(subject, now: now.addingTimeInterval(Double(-day) * 86400 + Double(second * 5))) }
+        statistics.rest(now: now.addingTimeInterval(Double(-day) * 86400 + 100))
+    }
+    let notices = map.notices(statistics, Set(Subject.allCases))
+    for notice in notices { print("    \(notice.subject.title): \(notice.text)") }
+    expect("three notices", notices.count == 3)
+    let quiet = SkillMap(root.appending(path: "nothing"))
+    quiet.refreshNow()
+    let away = quiet.notices(statistics, Set(Subject.allCases))
+    expect("not played for long: \(away.map(\.text))", away.map(\.subject) == [.technique])
+    expect("no record, no gaps", quiet.report.gaps.isEmpty && quiet.report.lines.isEmpty)
+    // Read again only what grew.
+    let again = SkillMap(folder), start = Date.now
+    again.refreshNow()
+    print("    read again in \(Int(1000 * Date.now.timeIntervalSince(start))) ms")
+}
+MainActor.assumeIsolated { checkUps(); try! gaps() }
+print(bad == 0 ? "all checks passed" : "\(bad) checks failed")
+exit(bad == 0 ? 0 : 1)

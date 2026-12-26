@@ -60,6 +60,9 @@ final class Course {
         /// The level at which extracts of each style are read, and how many were.
         var levels: [String: Double]?
         var read: [String: Int]?
+        /// The check-up that runs (Placement.swift), and whether there was one.
+        var placement: Placement?
+        var isPlaced: Bool?
     }
 
     let subject: Subject
@@ -67,7 +70,7 @@ final class Course {
     private(set) var path: [String] = []
     /// Where each item stands in it.
     @ObservationIgnored private var place: [String: Int] = [:]
-    private var settings = Settings()
+    private(set) var settings = Settings()
     private var saved = Saved()
     /// Notes that were played for others, with the question at which they come back.
     @ObservationIgnored private var back: [String: Int] = [:]
@@ -190,7 +193,7 @@ final class Course {
         save()
     }
 
-    func isNew(_ item: String) -> Bool { self[item].stage == .learning && !self[item].shown }
+    func isNew(_ item: String) -> Bool { self[item].stage == .learning && !self[item].shown && !isPlacing }
 
     /// Longer than this is no quick answer.
     var limit: Double? {
@@ -224,8 +227,47 @@ final class Course {
 
     // MARK: Questions and answers
 
+    /// What goes clearly worse than the rest: known things that train it are asked more often.
+    @ObservationIgnored private(set) var gaps: [Ability] = []
+
     /// A new session.
-    func begin() { back = [:] }
+    func begin(_ gaps: [Ability] = []) {
+        (back, self.gaps) = ([:], gaps)
+        if isUntouched, awaitsPlacement { startCheckUp() }
+    }
+
+    // MARK: The check-up
+
+    var isUntouched: Bool { saved.asked == 0 && saved.levels == nil && saved.isPlaced == nil }
+
+    var placement: Placement? {
+        get { saved.placement }
+        set {
+            saved.placement = newValue
+            save()
+        }
+    }
+
+    /// What it passed comes back on another day, the hardest first, and is known when it is right then. What is known already stays so.
+    func settled(_ passed: [String]) {
+        let few = subject.isPlayed ? 6 : 20
+        for (index, item) in passed.reversed().filter({ self[$0].stage != .known }).enumerated() {
+            var state = self[item]
+            // How many come in a row is no knowledge of its own.
+            let isKnown = !rule.nextDay || subject == .notes && item.hasPrefix("x")
+            (state.stage, state.shown, state.steps) = (isKnown ? .known : .learning, true, isKnown ? needed : max(state.steps, needed - 1))
+            (state.gap, state.due, state.since) = (1, today() + 1 + index / few, saved.asked)
+            saved.items[item] = state
+        }
+        saved.isPlaced = true
+        fill()
+        save()
+    }
+
+    /// Extracts of every style come at this level.
+    func reach(level: Double) {
+        saved.levels = (saved.levels ?? [:]).merging(Library.shared.styles.keys.map { ($0, level) }) { $1 }
+    }
 
     /// The item to ask next, never the last one again, nor the one that `other` names. Most questions go to what is being
     /// learned: to an item whose time has come, else to a new one. The others go to a known one, first to those that are
@@ -237,6 +279,10 @@ final class Course {
             Double(saved.asked - self[item].when + 1) / max(1, rule.questions(after: self[item].steps))
         }
         func longest(_ items: [String]) -> String? { items.max { urgency($0) < urgency($1) } }
+        if let item = nextPlaced(last) {
+            last = item
+            return item
+        }
         setPace()
         let known = free(items(.known)), due = free(due), overdue = band == nil ? due.randomElement() : due.min { self[$0].due < self[$1].due }
         // Too easy: what is new comes at once, more of it than otherwise. Too hard: nothing new, mostly what is firm.
@@ -251,7 +297,8 @@ final class Course {
         let learning = free(Array(drilled.prefix(pace == .harder ? 2 * rule.most : rule.most)) + items(.learning).filter { !isDrilled($0) }).filter { pace != .easier || !isNew($0) }
         let old = learning.filter { !isNew($0) }, ready = old.filter { isStep(self[$0], after: saved.asked) }
         let taken = free(inPath(back.filter { $0.value <= saved.asked && self[$0.key].stage != .waiting }.keys))
-        let mixed = Int.random(in: 0..<100) < rule.fresh ? overdue ?? (pace == .harder ? nil : known.randomElement() ?? old.randomElement()) : nil
+        let weak = gaps.isEmpty || Bool.random() ? [] : (known + old).filter { item in gaps.contains { $0.trains(item) } }
+        let mixed = Int.random(in: 0..<100) < rule.fresh ? overdue ?? (pace == .harder ? nil : weak.randomElement() ?? known.randomElement() ?? old.randomElement()) : nil
         let item = taken.first ?? mixed ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
             ?? longest(old) ?? drilled.first ?? last ?? path[0]
         back[item] = nil
@@ -326,6 +373,7 @@ final class Course {
 
     /// Counts the first answer to a chord; nothing for one that did not come.
     func answer(chord: String, right: Bool, seconds: Double?) {
+        if isPlacing { return placed(chord, right && (seconds ?? 0) <= 10 ? 1 : 0) }
         count()
         note(right)
         answer(chord, right: right, seconds: seconds ?? .infinity, usual: true)
@@ -406,6 +454,7 @@ extension Course {
     func question(after previous: [Int]) -> (notes: [Int], new: Bool) {
         let item = next(not: previous.last.map { "\($0)" }), state = self[item]
         guard let note = Int(item) else { return (sequence(Int(item.dropFirst())!, with: [], after: previous), false) }
+        if isPlacing { return ([note], false) }
         if isNew(item), settings.showNew { return ([note], true) }
         // Too easy: the longest row that was begun, as soon as the note was right once.
         let row = pace == .harder ? stretch() : pace == .easier ? 1 : longest
@@ -428,6 +477,7 @@ extension Course {
     /// takes less time than alone, so that only single notes tell the usual time.
     func answer(_ question: [Int], _ played: [Int], seconds: Double) {
         let count = question.count, each = seconds / Double(count)
+        if isPlacing { return placed(count > 1 ? "x\(count)" : "\(question[0])", question == played && each <= 5 ? 1 : 0) }
         self.count()
         self.note(question == played)
         for (note, key) in zip(question, played) {
@@ -513,6 +563,7 @@ extension Course {
     /// The level that extracts of a style come at, 1 to 10: at first that of the styles read before, or of the book's grade that
     /// is being learned.
     func level(_ style: String) -> Double {
+        if let placedLevel { return placedLevel }
         if let level = saved.levels?[style] { return level }
         if let levels = saved.levels?.values, !levels.isEmpty { return max(1, levels.reduce(0, +) / Double(levels.count) - 0.5) }
         let grades = path.filter { self[$0].stage == .known || self[$0].steps > 0 }.compactMap { Self.key($0)?.grade }
@@ -530,6 +581,7 @@ extension Course {
     func played(extract id: String, style: String, level: Double, _ item: String, share: Double, staves: [Double], alone: Bool) {
         saved.seen.insert(id)
         if alone { return save() }
+        if isPlacing { return placed(item, share, level: level) }
         let weak = staves.firstIndex { $0 < hard }
         saved.items[item, default: Item()].hand = settings.weakHand ? weak.flatMap { staves[1 - $0] >= easy ? $0 : nil } : nil
         let old = self.level(style), count = saved.read?[style] ?? 0
@@ -563,10 +615,11 @@ extension Course {
         guard let (group, _) = Drill.split(item), !alone else { return }
         let weak = staves.firstIndex { $0 < hard }, old = speed(group, variation), step = Double(settings.technique.step) / 100
         saved.items[item, default: Item()].hand = settings.weakHand ? weak.flatMap { staves[1 - $0] >= easy ? $0 : nil } : nil
-        let change = pow(1 + step, off(share))
+        let change = pow(1 + step, (isPlacing ? 2 : 1) * off(share))
         let new = variation.map { ("~" + $0, min(1.2, old * change / speed(group))) } ?? (group, old * change)
         saved.levels = (saved.levels ?? [:]).merging([new.0: new.1]) { $1 }
         log.notice("speed \(group, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.speed(group, variation)): \(share)")
+        if isPlacing { return placed(item, share) }
         count()
         answer(item, right: share >= hard, quick: true, steps: share > easy ? settings.easySteps : 1)
     }
@@ -586,12 +639,13 @@ extension Course {
     /// Counts an exercise of Rhythm, whose tempo changes as the speed in Technique does. The last steps to being known need the tempo that is set for the start.
     func played(rhythm item: String, _ variation: String? = nil, share: Double, staves: [Double], alone: Bool) {
         guard let (_, _, way) = Rhythm.split(item), place[item] != nil, way == 1 || !alone else { return }
-        let old = tempo(rhythm: item, variation), new = old * pow(1 + Double(settings.rhythm.step) / 100, off(share)), weak = staves.firstIndex { $0 < hard }
+        let old = tempo(rhythm: item, variation), new = old * pow(1 + Double(settings.rhythm.step) / 100, (isPlacing ? 2 : 1) * off(share)), weak = staves.firstIndex { $0 < hard }
         saved.items[item, default: Item()].hand = settings.weakHand && way != 1 ? weak.flatMap { staves[1 - $0] >= easy ? $0 : nil } : nil
         let level = variation.map { ("~" + $0, min(1.2, new / tempo(rhythm: item))) } ?? (item, new)
         saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }
         log.notice("tempo of \(item, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.tempo(rhythm: item, variation)): \(share)")
         let steps = share > easy ? settings.easySteps : 1
+        if isPlacing { return placed(item, share) }
         count()
         answer(item, right: share >= hard, quick: old >= 0.95 * Rhythm.pace(item) * Double(settings.rhythm.first) || self[item].steps + steps < needed - 1, steps: steps)
     }
@@ -641,6 +695,7 @@ extension Course {
             let far = band == nil ? 1 : max(1, min(3, Int((max(hard - share, share - easy) / 0.05).rounded(.up))))
             saved.tempo = share < hard ? max(min(settings.slowest, goal), tempo - far * settings.tempoStep) : share > easy ? min(goal, tempo + far * settings.tempoStep) : tempo
         }
+        if isPlacing { return placed(item, share, level: Self.key(item).flatMap { Self.bookLevels[$0.grade] }) }
         count()
         answer(item, right: share >= hard, quick: tempo >= goal, steps: share > easy ? band != nil && share > (1 + easy) / 2 ? needed : settings.easySteps : 1)
     }
