@@ -11,6 +11,8 @@ struct TechniqueView: View {
     @State private var started = false
     @State private var byPedal = false
     @State private var settings = Settings.load()
+    /// A finger pattern of one's own, as it is typed.
+    @State private var typed = ""
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (self.player, self.statistics, self.course) = (player, statistics, course)
@@ -119,18 +121,70 @@ struct TechniqueView: View {
             Text("Notes")
         }
         Section {
-            HStack(spacing: 8) {
-                ForEach(Drill.Form.allCases, id: \.self) { form in
-                    Chip(title: form.rawValue, on: own.forms.contains(form)) { settings.technique.forms.formSymmetricDifference([form]) }
+            ForEach(Drill.Form.Group.allCases, id: \.self) { group in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(group.rawValue).foregroundStyle(.secondary)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 8)], spacing: 8) {
+                        ForEach(Drill.Form.allCases.filter { $0.group == group }, id: \.self) { form in
+                            Chip(title: form.rawValue, on: own.forms.contains(form)) { settings.technique.forms.formSymmetricDifference([form]) }
+                                .opacity(possible.contains(form) ? 1 : 0.35)
+                        }
+                    }
                 }
+                .padding(.vertical, 6)
             }
-            .padding(.vertical, 6)
         } header: {
             Text("Played as")
         } footer: {
-            Text("Chords: of a triad or seventh chord its inversions, of a scale with seven notes the seventh chord on every step.")
+            Text("Chords: of a triad or seventh chord its inversions, of a scale with seven notes the seventh chord on every step. What is pale does not go with the notes chosen above; the left hand's patterns go with \u{201C}\(Material.Group.changes.rawValue)\u{201D} there.")
+        }
+        if own.forms.contains(.pattern) { patterns }
+        if own.forms.contains(.orders) {
+            Section("Four notes in every order") {
+                HStack(spacing: 8) {
+                    ForEach(1...8, id: \.self) { note in
+                        Chip(title: "\(note)", on: own.drill.four.contains(note)) {
+                            // Always four: the one that was chosen first makes room.
+                            guard !own.drill.four.contains(note) else { return }
+                            settings.technique.drill.four = Array((own.drill.four + [note]).suffix(4))
+                        }
+                    }
+                }
+                .padding(.vertical, 6)
+            }
         }
         Section("Keys") { SightKeyPicker(keys: $settings.technique.keys) }
+    }
+
+    /// Forms that go with at least one of the chosen materials.
+    private var possible: Set<Drill.Form> { Set(Material.all.filter { own.materials.contains($0.id) }.flatMap(Drill.forms)) }
+
+    private var patterns: some View {
+        Section {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], spacing: 8) {
+                ForEach(Pattern.short + own.patterns.sorted().compactMap { id in Pattern.ready.contains { $0.id == id } ? nil : Pattern.named(id) } + Pattern.hanon) { pattern in
+                    Chip(title: pattern.name, on: own.patterns.contains(pattern.id)) { settings.technique.patterns.formSymmetricDifference([pattern.id]) }
+                }
+            }
+            .padding(.vertical, 6)
+            HStack {
+                TextField("Your own, such as 1 3 2 4", text: $typed).keyboardType(.numbersAndPunctuation).autocorrectionDisabled()
+                Button("Add") {
+                    if let entered { settings.technique.patterns.insert(entered.id) }
+                    typed = ""
+                }
+                .disabled(entered == nil)
+            }
+            .padding(.vertical, 6)
+        } header: {
+            Text("Finger patterns")
+        } footer: {
+            Text("The notes of one place, counted from its lowest one, 1 to 9; then the same one step higher, and back down turned over. Hanon: \u{201C}The Virtuoso Pianist\u{201D}, numbers 1 to 30.")
+        }
+    }
+    private var entered: Pattern? {
+        let digits = typed.filter { !" ,-".contains($0) }
+        return Pattern.named("p" + digits)
     }
 
     @ViewBuilder private var how: some View {
@@ -140,15 +194,36 @@ struct TechniqueView: View {
         }
         Section("How") {
             Choice("Hands", [2, 0, 1], $settings.technique.drill.hands) { ["Right", "Left", "Both"][$0] }
-            if own.drill.hands == 2 { Choice("Together", Drill.Motion.allCases, $settings.technique.drill.motion, \.rawValue) }
+            if own.drill.hands == 2 { Menued("Together", Drill.Motion.allCases, $settings.technique.drill.motion, \.rawValue) }
             Choice("Octaves", [1, 2, 3, 4], $settings.technique.drill.octaves) { "\($0)" }
             LabeledContent("Begin and turn on") {
                 Stepper(own.drill.start == 0 ? "the first note" : "note \(own.drill.start + 1)", value: $settings.technique.drill.start, in: 0...7).fixedSize()
             }
             .padding(.vertical, 6)
-            Choice("Notes to a beat", [1, 2, 3, 4, 6, 8], $settings.technique.drill.figure) { "\($0)" }
-            Choice("Touch", Drill.Touch.allCases, $settings.technique.drill.touch, \.rawValue)
+            Choice("Notes to a beat", Array(1...9), $settings.technique.drill.figure) { "\($0)" }
+            Menued("Lengths", Drill.Lengths.allCases, $settings.technique.drill.lengths, \.rawValue)
+            Swing(swing: $settings.technique.drill.swing)
+            Choice("Each note or chord", [1, 2, 3, 4], $settings.technique.drill.repeats) { ["Once", "2 times", "3 times", "4 times"][$0 - 1] }
+            Choice(own.drill.leftTouch == nil ? "Touch" : "Right hand's touch", Drill.Touch.allCases, $settings.technique.drill.touch, \.rawValue)
+            if own.drill.hands == 2 {
+                Menued("Left hand's touch", [nil] + Drill.Touch.allCases.map(Optional.some), $settings.technique.drill.leftTouch) { $0?.rawValue ?? "The same" }
+            }
             Choice("Accent on every", [0, 2, 3, 4, 5], $settings.technique.drill.accent) { $0 == 0 ? "None" : $0 == 2 ? "2nd" : $0 == 3 ? "3rd" : "\($0)th" }
+            Menued("Loudness", Drill.Loudness.allCases, $settings.technique.drill.loudness, \.rawValue)
+            Menued("Only these fingers", ["", "12", "23", "34", "45", "123", "345", "2345"], $settings.technique.drill.given) { $0.isEmpty ? "All" : $0.map(String.init).joined(separator: " ") }
         }
+    }
+}
+
+/// One of several, in a menu, where they are too long for a row.
+private struct Menued<Value: Hashable>: View {
+    let title: String, values: [Value]
+    @Binding var chosen: Value
+    let name: (Value) -> String
+
+    init(_ title: String, _ values: [Value], _ chosen: Binding<Value>, _ name: @escaping (Value) -> String) { (self.title, self.values, _chosen, self.name) = (title, values, chosen, name) }
+
+    var body: some View {
+        Picker(title, selection: $chosen) { ForEach(values, id: \.self) { Text(name($0)) } }.pickerStyle(.menu).padding(.vertical, 6)
     }
 }

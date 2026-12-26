@@ -5,6 +5,8 @@ struct Find: Hashable, Identifiable {
     let name: String
     /// Nothing where Technique has none.
     var material: String?, form: Drill.Form?
+    /// How often each note is struck there.
+    var repeats = 1
     var id: String { name }
 }
 
@@ -45,10 +47,42 @@ extension Sheet {
             let single = moments.map { $0.keys.count == 1 ? $0.keys[0] : nil }
             func step(_ i: Int) -> Int? { i > 0 ? single[i].flatMap { a in single[i - 1].map { a - $0 } } : nil }
 
-            if !rows(4, { abs(step($0) ?? 0) == 12 && ($0 < 2 || step($0 - 1) == nil || abs(step($0 - 1)!) < 12 || step($0)! * step($0 - 1)! < 0) }).isEmpty { add(Find(name: "Broken octaves", material: minor ? "harmonic" : "major", form: .brokenOctaves)) }
+/// Two keys an octave apart, then the next two; not one octave after the other in one direction.
+            func isBroken(_ i: Int) -> Bool {
+                guard let now = step(i) else { return false }
+                let before = i > 1 ? step(i - 1) ?? 0 : 0
+                if abs(now) == 12 { return before != now }
+                return abs(before) == 12 && now * before < 0 && i + 1 < moments.count && abs(step(i + 1) ?? 0) == 12
+            }
+            let brokenOctaves = !rows(6, isBroken).isEmpty
+            if brokenOctaves { add(Find(name: "Broken octaves", material: minor ? "harmonic" : "major", form: .brokenOctaves)) }
             func isOctave(_ i: Int) -> Bool { moments[i].keys.count == 2 && moments[i].keys[1] - moments[i].keys[0] == 12 }
             if !rows(3, { isOctave($0) && isOctave($0 - 1) && moments[$0].keys != moments[$0 - 1].keys }).isEmpty { add(Find(name: "Octaves", material: minor ? "harmonic" : "major", form: .octaves)) }
             if !rows(3, { moments[$0].keys.count > 2 && moments[$0 - 1].keys.count > 2 }).isEmpty { add(Find(name: "Block chords", material: minor ? "m" : "M", form: .solid)) }
+
+            /// Two keys at once, so many letters apart, that move.
+            func isDouble(_ i: Int, _ apart: Int) -> Bool { [i - 1, i].allSatisfy { moments[$0].steps.count == 2 && moments[$0].steps[1] - moments[$0].steps[0] == apart } && moments[i].keys != moments[i - 1].keys }
+            /// The same again after two moments, and something else between.
+            func isBack(_ i: Int) -> Bool { i < 2 || moments[i].keys == moments[i - 2].keys && moments[i].keys != moments[i - 1].keys }
+            for row in rows(6, isBack) {
+                let two = [moments[row.lowerBound], moments[row.lowerBound + 1]].sorted { $0.keys[0] < $1.keys[0] }, apart = two[1].keys[0] - two[0].keys[0]
+                guard moments[row.lowerBound].keys != moments[row.lowerBound + 1].keys, moments[row.lowerBound + 1].tick - moments[row.lowerBound].tick <= 240 else { continue }
+                if two.allSatisfy({ $0.keys.count == 1 }), apart < 3 { add(Find(name: "Trill", material: "major", form: .trills)) } else if two.allSatisfy({ $0.steps.count == 2 && $0.steps[1] - $0.steps[0] == 2 }), apart < 3 {
+                    add(Find(name: "Trill in thirds", material: minor ? "harmonic" : "major", form: .doubleTrills))
+                } else if apart > 2, two[0].keys.last! <= two[1].keys[0] { add(Find(name: "Tremolo", material: minor ? "m" : "M", form: .tremolo)) }
+            }
+            if !rows(3, { isDouble($0, 2) }).isEmpty { add(Find(name: "Thirds in one hand", material: minor ? "harmonic" : "major", form: .thirds)) }
+            if !rows(3, { isDouble($0, 5) }).isEmpty { add(Find(name: "Sixths in one hand", material: minor ? "harmonic" : "major", form: .sixths)) }
+            if !rows(4, { step($0) == 0 && moments[$0].tick - moments[$0 - 1].tick <= 240 }).isEmpty { add(Find(name: "Repeated notes", material: minor ? "harmonic" : "major", form: .run, repeats: 4)) }
+            if staff == 1, moments.count > 7 {
+                // Low, high, middle, high; and root, fifth, tenth.
+                let four = stride(from: 0, to: moments.count - 3, by: 1).compactMap { first -> [Int]? in
+                    let own = (first..<first + 4).compactMap { single[$0] }
+                    return own.count == 4 && moments[first].tick % 480 == 0 && moments[first + 3].tick - moments[first].tick <= 720 ? own : nil
+                }
+                if four.filter({ $0[1] == $0[3] && $0[0] < $0[2] && $0[2] < $0[1] && $0[1] - $0[0] <= 12 }).count > 1 { add(Find(name: "Alberti bass", material: minor ? "cadenceMinor" : "cadence", form: .alberti)) }
+                if four.filter({ $0[1] - $0[0] == 7 && (15...16).contains($0[2] - $0[0]) }).count > 1 { add(Find(name: "Broken tenths", material: minor ? "cadenceMinor" : "cadence", form: .tenths)) }
+            }
 
             // Stepwise in one direction.
             func isScale(_ i: Int) -> Bool {
@@ -74,11 +108,11 @@ extension Sheet {
                     guard let chord = Self.chord(Array(keys[first..<end])) else { continue }
                     while end < keys.count, chord.tones.contains(keys[end] % 12) { end += 1 }
                     let own = keys[first..<end], turns = zip(zip(own, own.dropFirst()), own.dropFirst(2)).filter { ($0.0.1 - $0.0.0) * ($0.1 - $0.0.1) < 0 }.count
-                    if turns == 0 { add(Find(name: "Arpeggio", material: chord.material, form: .run)) } else if turns * 3 >= own.count { add(Find(name: "Broken chords", material: chord.material, form: .broken)) }
+                    add(turns * 3 >= own.count ? Find(name: "Broken chords", material: chord.material, form: .broken) : Find(name: "Arpeggio", material: chord.material, form: .run))
                     break
                 }
             }
-            if zip(moments, moments.dropFirst()).contains(where: { a, b in b.tick - a.tick <= 960 && min(abs(b.keys.first! - a.keys.first!), abs(b.keys.last! - a.keys.last!)) > 12 }) { add(Find(name: "Leaps")) }
+            if !brokenOctaves, zip(moments, moments.dropFirst()).contains(where: { a, b in b.tick - a.tick <= 960 && min(abs(b.keys.first! - a.keys.first!), abs(b.keys.last! - a.keys.last!)) > 12 }) { add(Find(name: "Leaps", material: "major", form: .leaps)) }
         }
         // Two hands, or voices, that divide a beat differently.
         for bar in range {

@@ -54,14 +54,25 @@ final class Pieces {
     @ObservationIgnored private let folder: URL
     @ObservationIgnored private let queue = DispatchQueue(label: "pieces")
 
-    /// The user's own scores in the app's private files: each with its title, unpacked when it is opened.
-    struct Entry: Decodable, Identifiable { let id: String, title: String, composer: String, offset: Int, length: Int }
-    @ObservationIgnored private(set) lazy var own: [Entry] = {
-        guard let data = ownFile, data.prefix(4) == Data("PCS1".utf8) else { return [] }
-        let length = Int(UInt32(littleEndian: data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }))
-        return (try? JSONDecoder().decode([Entry].self, from: data[8..<8 + length])) ?? []
-    }()
-    @ObservationIgnored private lazy var ownFile = Bundle.main.url(forResource: "Own", withExtension: "pieces").flatMap { try? Data(contentsOf: $0, options: .mappedIfSafe) }
+    /// Ready scores in the app's private files: each with its title, unpacked when it is opened.
+    struct Shelf: Identifiable {
+        struct Entry: Decodable, Identifiable { let id: String, title: String, composer: String, offset: Int, length: Int }
+        /// The file's name.
+        let id: String
+        let title: String, entries: [Entry]
+        fileprivate let file: Data
+
+        fileprivate init?(_ id: String, _ title: String) {
+            guard let file = Bundle.main.url(forResource: id, withExtension: "pieces").flatMap({ try? Data(contentsOf: $0, options: .mappedIfSafe) }), file.prefix(4) == Data("PCS1".utf8) else { return nil }
+            let length = Int(UInt32(littleEndian: file.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }))
+            guard let entries = try? JSONDecoder().decode([Entry].self, from: file[8..<8 + length]) else { return nil }
+            (self.id, self.title, self.entries, self.file) = (id, title, entries, file)
+        }
+
+        /// The composers as they stand in the file, each once.
+        var composers: [String] { entries.reduce(into: []) { if $0.last != $1.composer, !$0.contains($1.composer) { $0.append($1.composer) } } }
+    }
+    @ObservationIgnored private(set) lazy var shelves = [Shelf("Own", "My scores"), Shelf("Studies", "Studies")].compactMap { $0 }
 
     init(_ folder: URL = .applicationSupportDirectory.appending(path: "pieces")) {
         self.folder = folder
@@ -108,14 +119,14 @@ final class Pieces {
         }
     }
 
-    /// One of the user's own scores as a piece; the same one again if it was opened before.
-    func open(_ entry: Entry) throws -> Work {
-        if let piece = self["own-" + entry.id] { return piece }
-        guard let data = ownFile else { throw CocoaError(.fileNoSuchFile) }
-        let text = try (Data(data[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data
+    /// A ready score as a piece; the same one again if it was opened before.
+    func open(_ entry: Shelf.Entry, of shelf: Shelf) throws -> Work {
+        let id = shelf.id.lowercased() + "-" + entry.id
+        if let piece = self[id] { return piece }
+        let text = try (Data(shelf.file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data
         var sheet = try Sheet(file: text)
         (sheet.title, sheet.composer) = (entry.title, entry.composer)
-        let piece = Work(id: "own-" + entry.id, sheet: sheet, source: .own)
+        let piece = Work(id: id, sheet: sheet, source: .own)
         save(piece)
         return piece
     }

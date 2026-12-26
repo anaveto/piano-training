@@ -25,9 +25,26 @@ struct Expression {
     /// A stretch of music at one level, or from one to another.
     struct Stretch: Equatable { let start: Int, end: Int, from: Double, to: Double; var isEven: Bool { from == to } }
 
+    private static func joined(_ signs: [Piece.Sign]) -> [Piece.Sign] {
+        var out: [Piece.Sign] = [], open: [Int: Int] = [:]
+        for sign in signs {
+            if case .level = sign.kind { open[sign.staff] = nil }
+            guard sign.kind == .louder || sign.kind == .softer else { out.append(sign); continue }
+            if let last = open[sign.staff], out[last].kind == sign.kind, abs(out[last].end - sign.start) <= 10 {
+                out[last] = Piece.Sign(kind: sign.kind, staff: sign.staff, start: out[last].start, end: sign.end)
+            } else {
+                open[sign.staff] = out.count
+                out.append(sign)
+            }
+        }
+        return out
+    }
+
     /// What the signs mean from beginning to end. A hairpin leads to the level after it, or else one level further.
     static func stretches(_ signs: [Piece.Sign], _ ticks: Int) -> [Stretch] {
         var out: [Stretch] = [], now: Double?, at = 0
+        // A hairpin that goes on in the next line stands there as another one.
+        let signs = joined(signs)
         func close(_ end: Int) { if let now, end > at { out.append(Stretch(start: at, end: end, from: now, to: now)) } }
         for (index, sign) in signs.enumerated() {
             switch sign.kind {

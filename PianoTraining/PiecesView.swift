@@ -15,7 +15,7 @@ struct PiecesView: View {
     @State private var showsSettings = false
     @State private var showsProgress = false
     @State private var showsFiles = false
-    @State private var showsOwn = false
+    @State private var shelf: Pieces.Shelf?
     @State private var showsCamera = false
     @State private var photo: PhotosPickerItem?
     @State private var draft: Draft?
@@ -80,7 +80,7 @@ struct PiecesView: View {
         .toolbar { SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .passages) }
-        .sheet(isPresented: $showsOwn) { OwnView { open($0) } }
+        .sheet(item: $shelf) { shelf in ShelfView(shelf: shelf) { open($0, of: shelf) } }
         .fullScreenCover(isPresented: $showsCamera) { Scanner { picture in read(picture) }.ignoresSafeArea() }
         .fullScreenCover(item: $draft, onDismiss: { ready() }) { SheetEditor(player: player, draft: $0) }
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
@@ -126,7 +126,7 @@ struct PiecesView: View {
         course.adopt(settings)
         midi.pedal = settings.pedal
         midi.onPedal = {
-            guard !course.path.isEmpty, midi.connected != nil, draft == nil, !showsSettings, !showsProgress, !showsOwn, !showsFiles, !showsCamera else { return }
+            guard !course.path.isEmpty, midi.connected != nil, draft == nil, !showsSettings, !showsProgress, shelf == nil, !showsFiles, !showsCamera else { return }
             byPedal = true
             started = true
         }
@@ -147,7 +147,7 @@ struct PiecesView: View {
                 sheet.bars = [Sheet.Bar(clefs: [.treble, .bass], time: Sheet.Time(), sharps: 0)]
                 draft = Draft(Work(id: Pieces.newID(), sheet: sheet, source: .hand), isNew: true)
             }
-            if !pieces.own.isEmpty { way("My scores", "books.vertical") { showsOwn = true } }
+            ForEach(pieces.shelves) { shelf in way(shelf.title, shelf.id == "Own" ? "books.vertical" : "book.closed") { self.shelf = shelf } }
         }
         .padding(.vertical, 6)
     }
@@ -185,8 +185,8 @@ struct PiecesView: View {
         }
     }
 
-    private func open(_ entry: Pieces.Entry) {
-        do { _ = try pieces.open(entry) } catch { problem = "\(entry.title): \(error)" }
+    private func open(_ entry: Pieces.Shelf.Entry, of shelf: Pieces.Shelf) {
+        do { _ = try pieces.open(entry, of: shelf) } catch { problem = "\(entry.title): \(error)" }
     }
 
     /// A file from Files or from another app: a score or a picture.
@@ -233,36 +233,45 @@ private struct Pasted: Transferable {
     }
 }
 
-/// The user's own scores, by title.
-private struct OwnView: View {
+/// Ready scores, by title, or by composer where they stand in that order.
+private struct ShelfView: View {
     @Environment(\.dismiss) private var dismiss
-    let open: (Pieces.Entry) -> Void
+    let shelf: Pieces.Shelf
+    let open: (Pieces.Shelf.Entry) -> Void
     @State private var search = ""
 
     var body: some View {
-        let all = Pieces.shared.own, found = search.isEmpty ? all : all.filter { ($0.title + " " + $0.composer).localizedStandardContains(search) }
+        let found = search.isEmpty ? shelf.entries : shelf.entries.filter { ($0.title + " " + $0.composer).localizedStandardContains(search) }
         NavigationStack {
-            List(found) { entry in
-                Button {
-                    open(entry)
-                    dismiss()
-                } label: {
-                    HStack {
-                        Text(entry.title).foregroundStyle(.primary)
-                        Spacer()
-                        Text(entry.composer).foregroundStyle(.secondary)
+            List {
+                if shelf.id == "Own" { ForEach(found) { row($0, $0.composer) } } else {
+                    ForEach(shelf.composers.filter { name in found.contains { $0.composer == name } }, id: \.self) { name in
+                        Section(name) { ForEach(found.filter { $0.composer == name }) { row($0, "") } }
                     }
-                    .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
             }
             .font(.title3)
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or composer")
-            .navigationTitle("My scores")
+            .navigationTitle(shelf.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
         }
         .presentationSizing(.page)
+    }
+
+    private func row(_ entry: Pieces.Shelf.Entry, _ composer: String) -> some View {
+        Button {
+            open(entry)
+            dismiss()
+        } label: {
+            HStack {
+                Text(entry.title).foregroundStyle(.primary)
+                Spacer()
+                Text(composer).foregroundStyle(.secondary)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -412,7 +421,7 @@ struct PieceView: View {
                     Button("All bars") { (chosen, first) = (nil, nil) }.buttonStyle(.bordered)
                     if first == nil {
                         ForEach(piece.sheet.finds(bars).prefix(3)) { find in
-                            if let material = find.material, let form = find.form { Button(find.name, systemImage: "figure.strengthtraining.traditional") { train(material, form) }.buttonStyle(.bordered) } else { Text(find.name).foregroundStyle(.secondary) }
+                            if let material = find.material, let form = find.form { Button(find.name, systemImage: "figure.strengthtraining.traditional") { train(material, form, find.repeats) }.buttonStyle(.bordered) } else { Text(find.name).foregroundStyle(.secondary) }
                         }
                     }
                 }
@@ -460,11 +469,11 @@ struct PieceView: View {
         part = SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats)
     }
 
-    private func train(_ material: String, _ form: Drill.Form) {
+    private func train(_ material: String, _ form: Drill.Form, _ repeats: Int) {
         hush()
         var own = settings
         own.autoTechnique = false
-        (own.technique.materials, own.technique.forms) = ([material], [form])
+        (own.technique.materials, own.technique.forms, own.technique.drill.repeats) = ([material], [form], repeats)
         drill = Exercise(settings: own)
     }
 

@@ -40,6 +40,13 @@ extension Sheet {
         }
     }
 
+    /// How many slurs of each voice are open where this bar begins.
+    private func openSlurs(before bar: Int) -> [Int: Int] {
+        var open: [Int: Int] = [:]
+        for bar in bars[..<bar] { for (v, voice) in bar.voices.enumerated() { for event in voice.events { open[v] = max(0, open[v, default: 0] - event.slurEnds) + event.slurBegins } } }
+        return open
+    }
+
     /// A line that cannot be drawn.
     private struct Broken: Error { let bars: Range<Int>, reason: Error }
 
@@ -67,7 +74,18 @@ extension Sheet {
         // A bar shorter than its metre at the beginning is an upbeat.
         let time = time(at: 0), upbeat = ticks(of: 0) < time.ticks ? ticks(of: 0) : 0
         var piece = Piece(lines: pieces)
-        piece = Piece(exercise: exercise, key: key(at: 0), beats: time.beats, unit: time.unit, upbeat: upbeat, ticks: piece.ticks, notes: piece.notes, lines: piece.lines, signs: piece.signs)
+        // Under a slur that goes on in the next line, a line's last note is no end.
+        var notes = piece.notes
+        for line in lines.dropLast() {
+            for (voice, open) in openSlurs(before: line.upperBound) where open > 0 {
+                guard let last = spots.last(where: { $0.bar == line.upperBound - 1 && $0.voice == voice && $0.pitch != nil }) else { continue }
+                for index in spots.indices where spots[index].bar == last.bar && spots[index].voice == voice && spots[index].event == last.event && notes[index].touch == .plain && notes[index].end > notes[index].start {
+                    let own = notes[index]
+                    notes[index] = Piece.Note(key: own.key, start: own.start, end: own.end, staff: own.staff, voice: own.voice, touch: .legato)
+                }
+            }
+        }
+        piece = Piece(exercise: exercise, key: key(at: 0), beats: time.beats, unit: time.unit, upbeat: upbeat, ticks: piece.ticks, notes: notes, lines: piece.lines, signs: piece.signs)
         return Engraving(piece: piece.tied(broken.compactMap { tie in
             guard let a = spots.firstIndex(of: tie.spot), let b = spots.firstIndex(of: tie.next) else { return nil }
             return (tie.line, a, b)
@@ -104,6 +122,11 @@ extension Sheet {
     private func music(_ range: Range<Int>, ties: [Engraving.Spot: Engraving.Spot]) throws -> (Music, [Engraving.Spot]) {
         let part = Node("part", ["id": "P1"]), root = Node("score-partwise", ["version": "4.0"], [Node("part-list", [:], [Node("score-part", ["id": "P1"], [Node("part-name")])]), part])
         var spots: [Engraving.Spot] = [], octaves: [Int] = [], begun = 0, slurs: [Int: [Int]] = [:], open: Set<Int> = []
+        // Slurs and hairpins that the line before left open go on from its first note.
+        var carried = openSlurs(before: range.lowerBound), hairpins: [Int: String] = [:]
+        for bar in bars[..<range.lowerBound] {
+            for sign in bar.signs ?? [] where sign.isHairpin { hairpins[sign.number] = sign.name == "stop" ? nil : sign.name }
+        }
         let stops = Set(ties.filter { range.contains($0.key.bar) && range.contains($0.value.bar) }.map(\.value)), sharps = sharps(at: range.lowerBound)
         for number in range {
             let bar = bars[number], whole = ticks(of: number), measure = Node("measure", ["number": "\(number + 1)"])
@@ -137,6 +160,12 @@ extension Sheet {
                 if staff == 1, let bottom = steps.min(), bottom < -11, steps.max()! < 4 { lift[1] = -1 }
                 if lift[staff] != 0 { octaves += [begun, begun + whole, staff, lift[staff]] }
             }
+            if number == range.lowerBound {
+                for (own, name) in hairpins.sorted(by: { $0.key < $1.key }) where !(bar.signs ?? []).contains(where: { $0.tick == 0 && $0.number == own && $0.isHairpin }) {
+                    measure.children.append(Sign(name: name, number: own, staff: 0, tick: 0).node)
+                    open.insert(own)
+                }
+            }
             // A hairpin that goes on in the next line ends with this one.
             for sign in bar.signs ?? [] where sign.tick <= whole {
                 let isStop = sign.name == "stop"
@@ -154,7 +183,12 @@ extension Sheet {
                 if voice.events.allSatisfy({ $0.gap != nil }) { continue }
                 if voice.events.allSatisfy(\.pitches.isEmpty), bar.voices.contains(where: { $0.staff == voice.staff && $0 != voice && $0.events.contains { !$0.pitches.isEmpty } && $0.events[0].gap == nil }) { continue }
                 let name = "\(voice.staff * 4 + bar.voices[..<v].filter { $0.staff == voice.staff }.count + 1)"
-                for (e, event) in voice.events.enumerated() where event.gap == nil {
+                for (e, written) in voice.events.enumerated() where written.gap == nil {
+                    var event = written
+                    if let left = carried[v], left > 0, !event.pitches.isEmpty, !event.isGrace {
+                        let ends = min(left, event.slurEnds)
+                        (event.slurEnds, event.slurBegins, carried[v]) = (event.slurEnds - ends, event.slurBegins + left - ends, nil)
+                    }
                     let start = starts[e], ticks = event.isGrace ? 0 : min(starts[e + 1], max(whole, start + 1)) - start
                     if start >= whole, !event.isGrace { throw Unfit("bar \(number + 1) is too long") }
                     go(to: start)

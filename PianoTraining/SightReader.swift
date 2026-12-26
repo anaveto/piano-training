@@ -337,13 +337,17 @@ final class SightReader {
                 if drills.isEmpty { drills = settings.technique.list.reversed() }
                 guard let next = drills.popLast() else { return nil }
                 (drill, key, tempo, variation) = (next.drill, next.key, settings.technique.tempo, nil)
-                item = "\(drill.material):\(drill.form.short):\(key.rawValue)"
+                item = "\(drill.group):\(key.rawValue)"
             }
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-                let piece = try drill.piece(in: key, engraver, fingers: settings.technique.fingers)
+                let drill = drill.fitted(in: key), piece = try drill.piece(in: key, engraver, fingers: settings.technique.fingers)
                 let parts = drill.details + ["\(tempo) quarter notes a minute", settings.autoTechnique ? course.remark(item) ?? "" : ""].filter { !$0.isEmpty }
                 played[passages.count] = (drill, item, variation)
+                // Swing and the signs for the loudness are the exercise's own.
+                var settings = settings
+                (settings.options.swing, settings.options.swingsAll) = (drill.swing, true)
+                if drill.loudness != .free { settings.options.dynamics = .counted }
                 return Passage(piece, settings, tempo: tempo, hand: drill.hands < 2 ? drill.hands : nil, caption: "\(drill.title(in: key))\n" + parts.joined(separator: " · "), item: item,
                                extract: (drill.id, course.subject.title, drill.source.level))
             } catch {
