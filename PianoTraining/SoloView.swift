@@ -19,7 +19,7 @@ struct SoloView: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            List {
+            PaperList {
                 Section {
                     Toggle("Automatic", isOn: $settings.autoSolo).padding(.vertical, 6)
                     if settings.autoSolo {
@@ -46,7 +46,7 @@ struct SoloView: View {
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 } header: { Text("How") } footer: { Text("Swing holds for jazz and blues; there the metronome sounds on two and four.") }
                 if !statistics.allTime(.solo).isEmpty {
-                    Section("Errors by progression") { ErrorsView(subject: .solo, rows: settings.soloErrors, showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6) }
+                    Section("Errors by progression") { ErrorsView(subject: .solo, rows: settings.soloErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6) }
                 }
             }
             .font(.title3)
@@ -56,11 +56,11 @@ struct SoloView: View {
             } label: {
                 Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.main)
             .disabled(!hasExercises)
             .padding(.bottom, 48)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color.paper)
         .navigationTitle("Improvisation")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {
@@ -70,7 +70,7 @@ struct SoloView: View {
         }
         .toolbar { SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .solo) }
+        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .solo, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SoloPage(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
         .onAppear {
             settings = .load()
@@ -115,9 +115,9 @@ struct SoloPage: View {
     private var ready: Bool { midi.connected != nil && scenePhase == .active }
 
     var body: some View {
-        SoloStage(trainer: trainer, pedal: settings.pedal)
+        SoloStage(trainer: trainer, settings: settings)
             .padding(24)
-            .background(Color(.systemBackground))
+            .background(Color.paper)
             .navigationTitle("Improvisation")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -165,7 +165,7 @@ struct SoloAccuracy: View {
 /// The chords, the one that sounds marked, and a keyboard with the notes that fit.
 struct SoloStage: View {
     let trainer: Soloist
-    let pedal: Int
+    let settings: Settings
     @State private var plate: Plate?
 
     var body: some View {
@@ -185,7 +185,7 @@ struct SoloStage: View {
                 Text(line(exercise)).font(.title2.bold()).foregroundStyle(isOn && trainer.beat >= 0 && !exercise.isUsers(trainer.beat) ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary)).lineLimit(1).minimumScaleFactor(0.5)
                 Spacer(minLength: 0)
                 KeysPicture(strong: trainer.shows ? exercise.way == .guide ? own.guide : own.tones : [], light: trainer.shows ? exercise.way == .tones ? [] : exercise.way == .guide ? own.scale : own.scale.subtracting(own.tones) : [],
-                            pressed: trainer.pressed, sounding: trainer.sounding)
+                            pressed: trainer.pressed.mapValues { settings.color($0 ? .right : .wrong) }, sounding: trainer.sounding)
                     .frame(maxHeight: 220)
             }
             .font(.title3)
@@ -200,7 +200,7 @@ struct SoloStage: View {
     private func line(_ exercise: SoloExercise) -> String {
         switch trainer.phase {
         case .stopped: return " "
-        case .ready: return "\((pedalNames[pedal] ?? "middle").capitalized) pedal to begin"
+        case .ready: return "\((pedalNames[settings.pedal] ?? "middle").capitalized) pedal to begin"
         case .said: return trainer.report ?? " "
         case .playing:
             if trainer.beat < 0 { return "\(Int((trainer.beat + 5).rounded(.down)))" }
@@ -220,7 +220,7 @@ struct SoloStage: View {
                         let isNow = now.map { $0 % count == index } == true && Int(max(0, trainer.beat) / 4) % bars == bar
                         Text(own.from >= from ? own.symbol : "–").font(.title.weight(isNow ? .bold : .regular)).lineLimit(1).minimumScaleFactor(0.4)
                             .frame(maxWidth: .infinity, minHeight: 52)
-                            .background(isNow ? Color.accentColor.opacity(0.22) : Color(.secondarySystemBackground), in: .rect(cornerRadius: 8))
+                            .background(isNow ? Color.button : Color.card, in: .rect(cornerRadius: 8))
                     }
                 }
             }
@@ -234,17 +234,18 @@ struct SoloStage: View {
 /// Four octaves of a keyboard from C3 on.
 struct KeysPicture: View {
     let strong: Set<Int>, light: Set<Int>
-    let pressed: [Int: Bool]
+    /// The keys that are down, in the colour of right or wrong.
+    let pressed: [Int: Color]
     let sounding: Set<Int>
     private static let whites = (48...96).filter { [0, 2, 4, 5, 7, 9, 11].contains($0 % 12) }
 
     private func color(_ key: Int, isBlack: Bool) -> Color {
-        if let fits = pressed[key] { return fits ? .green : .red }
-        if sounding.contains(key) { return .orange }
-        if strong.contains(key % 12) { return .accentColor }
+        if let own = pressed[key] { return own }
+        if sounding.contains(key) { return Color(hex: 0xEBC38A) }
+        if strong.contains(key % 12) { return Color(hex: 0x7FA9BE) }
         // Paler on a white key, darker on a black one, but the same colour.
-        if light.contains(key % 12) { return isBlack ? Color(red: 0.42, green: 0.58, blue: 0.8) : Color(red: 0.74, green: 0.86, blue: 1) }
-        return isBlack ? Color(white: 0.2) : .white
+        if light.contains(key % 12) { return Color(hex: isBlack ? 0x55707E : 0xD3E3EA) }
+        return Color(hex: isBlack ? 0x4A4640 : 0xFFFDF9)
     }
 
     var body: some View {

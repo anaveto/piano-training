@@ -198,7 +198,7 @@ func handleLine(_ line: String) {
         strike(text.split(separator: " ").dropFirst().map(String.init), every: 0.33, pause: 2)
         return
     }
-    if text.hasPrefix("byear "), text.contains(" asked ") { fresh = true; return }
+    if text.hasPrefix("quiz "), text.contains(" asked ") { fresh = true; return }
     if text.hasPrefix("heard ") {
         let words = text.split(separator: " ").dropFirst().map(String.init)
         answer(words.dropLast().map { $0.split(separator: "+").compactMap { Int($0) } }, after: Double(words.last!.dropFirst(5)) ?? 0)

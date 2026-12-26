@@ -10,7 +10,7 @@ struct AutomaticView: View {
     var body: some View {
         ZStack { if let practice { SessionView(practice: practice, player: player, courses: courses) } }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(.systemGroupedBackground))
+            .background(Color.paper)
             .navigationTitle("Automatic practice")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
@@ -70,7 +70,7 @@ private struct SessionView: View {
         }
         .font(.title3)
         .padding(.horizontal, 24).padding(.vertical, 12)
-        .background(Color(.secondarySystemGroupedBackground))
+        .background(Color.card)
     }
 
     private func skip() {
@@ -80,7 +80,7 @@ private struct SessionView: View {
     }
 
     private var summary: some View {
-        List {
+        PaperList {
             Section {
                 if practice.blocks.isEmpty { Text("Nothing left for today: every training was left out.") }
                 ForEach(practice.blocks) { block in
@@ -104,7 +104,7 @@ private struct SessionView: View {
         .font(.title3)
         .safeAreaInset(edge: .bottom) {
             Button { dismiss() } label: { Text("Done").font(.title).frame(maxWidth: 400).padding(.vertical, 8) }
-                .buttonStyle(.borderedProminent).padding(.bottom, 32)
+                .buttonStyle(.main).padding(.bottom, 32)
         }
     }
 
@@ -121,7 +121,7 @@ private struct SessionView: View {
                 Text(block.subject.title).font(.system(size: 64, weight: .bold)).foregroundStyle(block.subject.color)
                 Text(midi.connected == nil ? "Keyboard disconnected" : block.reason).font(.title2)
                 HStack(spacing: 24) {
-                    Button("Begin now") { practice.begin() }.buttonStyle(.borderedProminent).disabled(midi.connected == nil)
+                    Button("Begin now") { practice.begin() }.buttonStyle(.main).disabled(midi.connected == nil)
                     Button("End") { practice.end() }
                 }
                 .font(.title3).padding(.top, 16)
@@ -259,7 +259,7 @@ private struct SoloBlock: View {
 
     var body: some View {
         BlockView(practice: practice, subject: .solo, start: { trainer.start(practice.settings, waiting: false) }, stop: trainer.stop, key: { trainer.key($0, $1, at: now) }) {
-            SoloStage(trainer: trainer, pedal: practice.settings.pedal)
+            SoloStage(trainer: trainer, settings: practice.settings)
         }
         .onAppear {
             trainer.enter()

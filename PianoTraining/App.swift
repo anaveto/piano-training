@@ -11,6 +11,8 @@ struct PianoTrainingApp: App {
         let midi = Midi()
         _midi = State(initialValue: midi)
         _player = State(initialValue: Player(midi))
+        // White otherwise.
+        UISegmentedControl.appearance().selectedSegmentTintColor = UIColor(Color.paper)
         Task.detached {
             _ = Glyph.paths
             _ = Library.shared
@@ -20,6 +22,7 @@ struct PianoTrainingApp: App {
     var body: some Scene {
         WindowGroup {
             HomeView(courses: courses).environment(midi).environment(player).environment(statistics)
+                .toggleStyle(SwitchToggleStyle(tint: .on))
                 .onOpenURL { Inbox.shared.file = $0 }
         }
     }
@@ -97,7 +100,7 @@ struct HomeView: View {
                             TodayView(subjects: shown)
                             AttentionView(courses: courses, settings: settings)
                         }
-                        WeekView(courses: courses, subjects: shown).frame(maxHeight: wide ? .infinity : 480)
+                        WeekView(wrong: settings.color(.wrong), courses: courses, subjects: shown).frame(maxHeight: wide ? .infinity : 480)
                     }
                     if !wide { Spacer(minLength: 0) }
                     // As many beside each other as a row of areas has trainings.
@@ -116,7 +119,7 @@ struct HomeView: View {
                 }
                 .padding(24)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Color.paper)
             .toolbar { SettingsButton(shows: $showsSettings) }
             .sheet(isPresented: $showsSettings, onDismiss: { settings = .load() }) { HomeSettings() }
             .onAppear {
@@ -137,7 +140,7 @@ struct HomeView: View {
 
     /// One tap, and the app leads through everything; below it what it begins with, and why.
     private var practice: some View {
-        let chosen = courses.all(settings), first = Practice.needs(chosen, statistics, SkillMap.shared.report.gaps).first
+        let chosen = courses.all(settings), first = Practice.needed(chosen, statistics)
         return NavigationLink { AutomaticView(player: player, courses: courses) } label: {
             VStack(spacing: 4) {
                 Text("Automatic practice").font(.title.bold())
@@ -145,7 +148,7 @@ struct HomeView: View {
             }
             .frame(maxWidth: .infinity).padding(.vertical, 8)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.main)
         .disabled(midi.connected == nil || chosen.isEmpty)
         .accessibilityLabel("Automatic practice")
     }
@@ -167,7 +170,7 @@ struct HomeView: View {
         }
         .font(.title3)
         .padding(.horizontal, 20).padding(.vertical, 12)
-        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
+        .background(Color.card, in: .rect(cornerRadius: 16))
     }
 
     private var shown: [Subject] { Subject.there.filter { !settings.hidden.contains($0.rawValue) } }
@@ -191,7 +194,7 @@ struct HomeView: View {
         NavigationLink { training(subject) } label: {
             Text(subject.title).font(.title).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity).padding(.vertical, 8)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.main)
         // A piece can be photographed, changed and listened to without a keyboard.
         .disabled(midi.connected == nil && subject != .passages)
     }
@@ -205,7 +208,7 @@ struct KeyboardRow: View {
         let selected = keyboard.id == midi.selectedID
         HStack(spacing: 12) {
             Image(systemName: selected && keyboard.online ? "checkmark.circle.fill" : "circle")
-                .foregroundStyle(selected && keyboard.online ? Color.green : Color.secondary)
+                .foregroundStyle(selected && keyboard.online ? Color.good : Color.secondary)
             Text(keyboard.name).foregroundStyle(Color.primary)
             Spacer()
             if selected {
@@ -236,7 +239,7 @@ struct HomeSettings: View {
     var body: some View {
         @Bindable var player = player
         NavigationStack {
-            Form {
+            PaperForm {
                 Section {
                     NavigationLink {
                         PracticeSettings(settings: $settings)
@@ -315,7 +318,7 @@ struct HomeChoice: View {
 
     var body: some View {
         @Bindable var statistics = statistics
-        Form {
+        PaperForm {
             Section {
                 ForEach(Subject.there) { subject in
                     Toggle(subject.title, isOn: Binding { !settings.hidden.contains(subject.rawValue) } set: {
@@ -355,7 +358,7 @@ struct PracticeSettings: View {
     @AppStorage("checkUp") private var checksUp = true
 
     var body: some View {
-        Form {
+        PaperForm {
             Section {
                 ForEach(Subject.there) { subject in
                     let isOn = !settings.practiceWithout.contains(subject.rawValue)
@@ -562,20 +565,20 @@ struct TrainingView<Question: View, Controls: View>: View {
             VStack(spacing: 24) {
                 layout {
                     question.frame(maxWidth: .infinity, maxHeight: .infinity)
-                    ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors, showsProgress: $showsProgress)
+                    ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors, color: settings.color(.wrong), showsProgress: $showsProgress)
                         .padding(16)
-                        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
+                        .background(Color.card, in: .rect(cornerRadius: 16))
                         .frame(width: wide ? 400 : nil)
                 }
                 VStack(spacing: 16) { controls }
                     .font(.title3)
                     .padding(24)
-                    .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
+                    .background(Color.card, in: .rect(cornerRadius: 16))
             }
             .padding(24)
         }
-        .background(Color(.systemGroupedBackground))
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject) }
+        .background(Color.paper)
+        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong)) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .toolbar { SettingsButton(shows: $showsSettings) }
         .navigationTitle(title)
@@ -627,7 +630,7 @@ struct Verdict: View {
     var body: some View {
         Text(correct.map { $0 ? "Correct" : "Incorrect" } ?? " ")
             .font(.largeTitle.bold())
-            .foregroundStyle(correct == true ? .green : .red)
+            .foregroundStyle(correct == true ? .good : .bad)
     }
 }
 
@@ -682,7 +685,7 @@ struct CourseView: View {
                     } else {
                         HStack(spacing: 5) {
                             ForEach(0..<course.needed, id: \.self) {
-                                Circle().fill($0 < right ? Color.accentColor : Color(.systemGray4)).frame(width: 11, height: 11)
+                                Circle().fill($0 < right ? Color.accentColor : Color.track).frame(width: 11, height: 11)
                             }
                         }
                     }
@@ -796,7 +799,7 @@ struct ChordPicker: View {
     @Binding var settings: Settings
 
     var body: some View {
-        Form {
+        PaperForm {
             Section("Roots") { VStack(spacing: 16) { KeyPicker(title: "Root notes", keys: $settings.roots) } }
             Section {
                 LabeledContent("Chords") {
@@ -878,8 +881,8 @@ struct Chip: View {
             Text(title)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(on ? Color.accentColor : Color(.tertiarySystemFill), in: .rect(cornerRadius: 8))
-                .foregroundStyle(on ? .white : .secondary)
+                .background(on ? Color.button : Color.track.opacity(0.5), in: .rect(cornerRadius: 8))
+                .foregroundStyle(on ? .primary : .secondary)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])

@@ -23,7 +23,7 @@ struct TechniqueView: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            List {
+            PaperList {
                 Section {
                     Toggle("Automatic", isOn: $settings.autoTechnique).padding(.vertical, 6)
                     if settings.autoTechnique {
@@ -40,7 +40,7 @@ struct TechniqueView: View {
                 if !settings.autoTechnique { how }
                 if !statistics.allTime(.technique).isEmpty {
                     Section("Errors by exercise") {
-                        ErrorsView(subject: .technique, rows: settings.techniqueErrors, showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
+                        ErrorsView(subject: .technique, rows: settings.techniqueErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
                     }
                 }
                 Section("Beat") {
@@ -71,11 +71,11 @@ struct TechniqueView: View {
             } label: {
                 Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.main)
             .disabled(!hasExercises)
             .padding(.bottom, 48)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color.paper)
         .navigationTitle("Technique")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {
@@ -85,7 +85,7 @@ struct TechniqueView: View {
         }
         .toolbar { SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .technique) }
+        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .technique, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
         .onAppear {
             // Another training may have changed them since this page was made.

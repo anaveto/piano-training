@@ -75,6 +75,12 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     sheet.insertBar(after: 0); sheet.setSharps(-3, at: 1); sheet.setTime(.init(beats: 3, unit: 4), at: 1); sheet.insertBar(after: 1); sheet.deleteBar(1)
     check(sheet.sharps(at: 1) == -3 && sheet.time(at: 1).beats == 3, "key and metre stay when their bar is deleted")
 
+    // Another voice, which has only a rest at first: the editor shows it, all other pages leave it out.
+    var two = empty(); two.bars[0].voices[0].events = (0..<4).map { .init(pitches: [.init(step: 35 + $0, alter: 0)], length: .init(type: 4)) }
+    two.bars[0].voices.append(.init(staff: 0, events: [.init(length: .init(type: 0))]))
+    let shown = try two.engraved(engraver, empty: true), plain = try two.engraved(engraver)
+    check(shown.spots.contains { $0.voice == two.bars[0].voices.count - 1 } && !plain.spots.contains { $0.voice == two.bars[0].voices.count - 1 }, "a new voice shows its rest in the editor: \(shown.spots.count) signs, elsewhere \(plain.spots.count)")
+
     // Playing in time: what is written down is what was meant.
     for file in files where !file.lastPathComponent.hasPrefix("read-") {
         guard var own = try? Sheet(file: Data(contentsOf: file)) else { continue }
@@ -175,6 +181,13 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     check(course.items(.known).count == 16, "all keys known in the end: \(course.items(.known).count)")
     let band = shares.dropFirst(20).filter { (0.75...0.95).contains($0) }.count
     print("     right on average \(Int(100 * shares.reduce(0, +) / Double(shares.count))) %, \(100 * band / max(1, shares.count - 20)) % of the exercises between 75 and 95 %")
+
+    // Switched off, and chosen again; deleted, and another one made.
+    var own = Pieces.shared[id]!; own.excerpts[0].isOn = false; Pieces.shared.save(own)
+    check(Pieces.shared.items.isEmpty && Pieces.shared.add(0..<2, of: id)?.id == excerpt.id && Pieces.shared.items.count == 16, "a passage that was off is on when it is chosen again")
+    own = Pieces.shared[id]!; own.excerpts = []; Pieces.shared.save(own); course.forget(passages: [excerpt.id + ":"])
+    let other = Pieces.shared.add(1..<3, of: id)!; course.adopt(Settings())
+    check(other.id == excerpt.id && course.items(.known).isEmpty && course.pace(of: other.id) < 1, "a new passage does not take the progress of a deleted one: known \(course.items(.known).count)")
 
     // What makes passages hard, by the files' names.
     for file in files where !file.lastPathComponent.hasPrefix("read-") {

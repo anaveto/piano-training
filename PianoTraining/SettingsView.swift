@@ -106,7 +106,7 @@ struct SettingsSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            PaperForm {
                 switch subject {
                 case .notes:
                     rule($settings.noteRule, of: "notes")
@@ -181,7 +181,8 @@ struct SettingsSheet: View {
             Number("By chance, up to", rule.chance, 0...100, step: 5) { "\($0) % more" }
             Number(isKeys ? "An exercise under the target takes back" : "A miss takes back", rule.loss, 0...20) { $0 == 0 ? "all of them" : "\($0) of them" }
             Number("A known \(items.dropLast()) is learned again after", rule.slips, 1...10) { $0 == 1 ? "1 miss" : "\($0) misses in a row" }
-            if !isKeys {
+            // The times of answers are kept for these two alone.
+            if [.notes, .chords].contains(subject) {
                 Toggle("Slow answers do not count", isOn: rule.judgeSlow)
                 if value.judgeSlow {
                     Factor("Slow: longer than", rule.slow, 1...10) { "\($0) times your usual time" }
@@ -509,7 +510,7 @@ struct OrderView: View {
     @State private var search = ""
 
     var body: some View {
-        List {
+        PaperList {
             Section {
                 ForEach(found, id: \.self) { item in
                     HStack(spacing: 16) {

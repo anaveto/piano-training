@@ -173,7 +173,11 @@ final class Pieces {
 
     @discardableResult func add(_ bars: Range<Int>, of id: String) -> Excerpt? {
         guard var piece = self[id] else { return nil }
-        if let same = piece.excerpts.first(where: { $0.bars == bars }) { return same }
+        if let same = piece.excerpts.firstIndex(where: { $0.bars == bars }) {
+            piece.excerpts[same].isOn = true
+            save(piece)
+            return piece.excerpts[same]
+        }
         let number = (piece.excerpts.compactMap { Int($0.id.split(separator: "/").last ?? "") }.max() ?? 0) + 1
         let excerpt = Excerpt(id: "\(id)/\(number)", bars: bars)
         piece.excerpts.append(excerpt)

@@ -26,7 +26,7 @@ struct SightSetupView: View {
 
     private var setup: some View {
         VStack(spacing: 24) {
-            List {
+            PaperList {
                 Section {
                     Toggle("Automatic", isOn: $settings.autoKeys).padding(.vertical, 6)
                     NavigationLink { ReadingView(settings: $settings, course: course) } label: {
@@ -61,7 +61,7 @@ struct SightSetupView: View {
                 if !settings.autoKeys { Section("Keys") { SightKeyPicker(keys: $settings.sightKeys) } }
                 if !statistics.allTime(.keys).isEmpty {
                     Section("Errors by key") {
-                        ErrorsView(subject: .keys, rows: settings.keyErrors, showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
+                        ErrorsView(subject: .keys, rows: settings.keyErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
                     }
                 }
                 Section("Beat") {
@@ -97,11 +97,11 @@ struct SightSetupView: View {
             } label: {
                 Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.main)
             .disabled(!hasKeys || !hasExercises)
             .padding(.bottom, 48)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color.paper)
         .navigationTitle("Sight reading practice")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {
@@ -111,7 +111,7 @@ struct SightSetupView: View {
         }
         .toolbar { SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .keys) }
+        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .keys, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
         .onAppear {
             // Another training may have changed them since this page was made.
@@ -252,7 +252,7 @@ struct SightReadingView: View {
                     .padding(.horizontal, 24).padding(.vertical, 12).frame(maxWidth: .infinity).background(.bar)
             }
         }
-        .background(Color(.systemBackground))
+        .background(Color.paper)
         .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? "Grade \(settings.grade)" : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -384,7 +384,7 @@ struct LineView: View {
             row.drawing.ground.forEach { context.fill($0, with: .foreground) }
             for (note, paths) in row.drawing.around where row.passage.isSeen(note) { paths.forEach { context.fill($0, with: .foreground) } }
             for (note, paths) in row.drawing.notes where row.passage.isSeen(note) {
-                let plain: GraphicsContext.Shading = row.passage.isPlayed(note) ? .foreground : .color(Color(.systemGray3))
+                let plain: GraphicsContext.Shading = row.passage.isPlayed(note) ? .foreground : .color(Color.track)
                 paths.forEach { context.fill($0, with: colored ? marks[note].map { .color(settings.color($0)) } ?? plain : plain) }
             }
             for extra in colored ? row.passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) {
@@ -393,7 +393,7 @@ struct LineView: View {
             // The bars that have disappeared: the empty staves stay, with clef and key.
             if row.id == reader.current, reader.hidden > row.line.start {
                 let left = Double(row.line.columns[0].x) - 1.2 * Drawing.space, right = row.line.x(Double(reader.hidden)) - (reader.hidden < row.line.end ? 0.4 * Drawing.space : 0)
-                context.fill(Path(CGRect(x: left, y: -2 * Drawing.space, width: right - left, height: Double(row.line.height) + 4 * Drawing.space)), with: .color(Color(.systemBackground)))
+                context.fill(Path(CGRect(x: left, y: -2 * Drawing.space, width: right - left, height: Double(row.line.height) + 4 * Drawing.space)), with: .color(Color.paper))
                 for top in row.line.staves {
                     for index in 0..<5 { context.fill(Path(CGRect(x: left, y: Double(top) + Double(index) * Drawing.space - 10, width: right - left, height: 20)), with: .foreground) }
                 }
@@ -408,7 +408,7 @@ struct LineView: View {
                     context.translateBy(x: Drawing.margin, y: 0)
                     let left = tick <= row.line.start ? Double(row.line.columns[0].x) - 1.2 * Drawing.space : row.line.x(Double(tick)) - 0.4 * Drawing.space
                     guard tick < row.line.end else { return }
-                    context.fill(Path(CGRect(x: left, y: -2 * Drawing.space, width: reader.width - left, height: Double(row.line.height) + 4 * Drawing.space)), with: .color(Color(.systemBackground)))
+                    context.fill(Path(CGRect(x: left, y: -2 * Drawing.space, width: reader.width - left, height: Double(row.line.height) + 4 * Drawing.space)), with: .color(Color.paper))
                     for top in row.line.staves {
                         for index in 0..<5 { context.fill(Path(CGRect(x: left, y: Double(top) + Double(index) * Drawing.space - 10, width: reader.width - left, height: 20)), with: .foreground) }
                     }
@@ -438,11 +438,6 @@ struct LineView: View {
     }
 
     private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.marks[$0.note] == mark }.count }
-}
-
-extension Mark {
-    /// As it is at first; `Settings.color` is the one that the user chose.
-    var color: Color { Settings().color(self) }
 }
 
 /// The signs of a line as paths, in the units of the engraving: what stays black, and what belongs to each note.

@@ -23,7 +23,7 @@ struct RhythmView: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            List {
+            PaperList {
                 Section {
                     Toggle("Automatic", isOn: $settings.autoRhythm).padding(.vertical, 6)
                     if settings.autoRhythm {
@@ -49,7 +49,7 @@ struct RhythmView: View {
                 }
                 if !statistics.allTime(.rhythm).isEmpty {
                     Section("Errors by rhythm") {
-                        ErrorsView(subject: .rhythm, rows: settings.rhythmErrors, showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
+                        ErrorsView(subject: .rhythm, rows: settings.rhythmErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
                     }
                 }
                 Section("Beat") {
@@ -73,11 +73,11 @@ struct RhythmView: View {
             } label: {
                 Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.main)
             .disabled(!hasExercises)
             .padding(.bottom, 48)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color.paper)
         .navigationTitle("Rhythm")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {
@@ -87,7 +87,7 @@ struct RhythmView: View {
         }
         .toolbar { SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .rhythm) }
+        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .rhythm, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
         .onAppear {
             // Another training may have changed them since this page was made.

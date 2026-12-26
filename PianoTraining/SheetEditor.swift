@@ -62,7 +62,7 @@ struct SheetEditor: View {
                     }
                 }
             }
-            .background(Color(.systemBackground))
+            .background(Color.paper)
             .navigationTitle(sheet.title.isEmpty ? "New piece" : sheet.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -75,7 +75,7 @@ struct SheetEditor: View {
                     if progress == nil {
                         Button("Title, key, metre") { showsFacts = true }
                         Button(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill") { listening == nil ? listen() : hush() }
-                        Button("Confirm") { confirm() }.buttonStyle(.borderedProminent).disabled(!hasNotes || recorder != nil)
+                        Button("Confirm") { confirm() }.buttonStyle(.main).disabled(!hasNotes || recorder != nil)
                     }
                 }
             }
@@ -127,7 +127,7 @@ struct SheetEditor: View {
     private func engrave() async {
         guard !sheet.bars.isEmpty else { return }
         let own = sheet.fitted
-        let made = await Task.detached(priority: .userInitiated) { try? Plate(own) }.value
+        let made = await Task.detached(priority: .userInitiated) { try? Plate(own, empty: true) }.value
         if !Task.isCancelled, let made { plate = made }
     }
 
@@ -248,7 +248,7 @@ struct SheetEditor: View {
 
     private func tint(_ bar: Int) -> Color? {
         guard sheet.bars.indices.contains(bar) else { return nil }
-        return sheet.excess(bar) != 0 && sheet.bars[bar].ticks == nil || plate?.engraving.missing.contains(bar) == true ? .red.opacity(0.14) : sheet.bars[bar].isRepaired ? .yellow.opacity(0.22) : bar == chosen?.bar ? Color(.systemGray6) : nil
+        return sheet.excess(bar) != 0 && sheet.bars[bar].ticks == nil || plate?.engraving.missing.contains(bar) == true ? .bad.opacity(0.22) : sheet.bars[bar].isRepaired ? .fair.opacity(0.22) : bar == chosen?.bar ? Color.track.opacity(0.4) : nil
     }
 
     @State private var dragged: (spot: Spot, sheet: Sheet)?
@@ -312,7 +312,7 @@ struct SheetEditor: View {
         }
         .font(.title3)
         .padding(.horizontal, 16).padding(.vertical, 12)
-        .background(Color(.secondarySystemBackground))
+        .background(Color.card)
     }
 
     private var bars: some View {
@@ -328,7 +328,7 @@ struct SheetEditor: View {
                 }
             }
             Button("Delete the bar", role: .destructive) { edit { $0.deleteBar(bar) } }.disabled(sheet.bars.count < 2)
-        } label: { Text("Bar").frame(maxWidth: .infinity, minHeight: 48).background(Color(.systemBackground), in: .rect(cornerRadius: 8)) }
+        } label: { Text("Bar").frame(maxWidth: .infinity, minHeight: 48).background(Color.paper, in: .rect(cornerRadius: 8)) }
     }
 
     private func tool(_ name: String, sign: UInt16? = nil, text: String? = nil, image: String? = nil, on: Bool = false, _ go: @escaping () -> Void) -> some View {
@@ -344,8 +344,8 @@ struct SheetEditor: View {
                 } else if let image { Image(systemName: image) } else { Text(text ?? name).lineLimit(1).minimumScaleFactor(0.6) }
             }
             .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 48)
-            .background(on ? Color.accentColor : Color(.systemBackground), in: .rect(cornerRadius: 8))
-            .foregroundStyle(on ? Color.white : Color.primary)
+            .background(on ? Color.button : Color.paper, in: .rect(cornerRadius: 8))
+            .foregroundStyle(Color.primary)
         }
         .buttonStyle(.plain)
         .disabled(chosen == nil && keys == .change)
@@ -499,7 +499,7 @@ private struct Facts: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            PaperForm {
                 Section {
                     TextField("Title", text: $sheet.title)
                     TextField("Composer", text: $sheet.composer)

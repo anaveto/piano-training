@@ -21,7 +21,7 @@ struct HarmonyView: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            List {
+            PaperList {
                 Section {
                     Toggle("Automatic", isOn: $settings.autoHarmony).padding(.vertical, 6)
                     if settings.autoHarmony {
@@ -36,7 +36,7 @@ struct HarmonyView: View {
                 if !settings.autoHarmony { how }
                 if !statistics.allTime(.harmony).isEmpty {
                     Section("Errors by progression") {
-                        ErrorsView(subject: .harmony, rows: settings.harmonyErrors, showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
+                        ErrorsView(subject: .harmony, rows: settings.harmonyErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
                     }
                 }
                 Section {
@@ -61,11 +61,11 @@ struct HarmonyView: View {
             } label: {
                 Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.main)
             .disabled(!hasExercises)
             .padding(.bottom, 48)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color.paper)
         .navigationTitle("Progressions")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {
@@ -75,7 +75,7 @@ struct HarmonyView: View {
         }
         .toolbar { SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .harmony) }
+        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .harmony, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
         .onAppear {
             // Another training may have changed them since this page was made.

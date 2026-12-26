@@ -361,9 +361,9 @@ struct Settings: Codable, Equatable {
     /// Beats after a missed note in which a wrong key is the same mistake.
     var mistakeBeats = 1.0
     /// Red, green and blue of the notes, 0 to 1.
-    var rightColor = [0.45, 0.78, 0.53]
-    var offColor = [0.96, 0.79, 0.40]
-    var wrongColor = [0.95, 0.52, 0.52]
+    var rightColor = [0.50, 0.73, 0.56]
+    var offColor = [0.90, 0.74, 0.44]
+    var wrongColor = [0.88, 0.55, 0.51]
 
     static let allChords = 100_000
 
@@ -385,6 +385,11 @@ struct Settings: Codable, Equatable {
             if autoFrequent == 192 { autoFrequent = Self.allChords }
             if (old["chords"] as? [String])?.count == 16 { chords = Set(ChordType.allCases) }
         }
+        // The first colours of the notes, brighter than those of now.
+        let first = Settings()
+        if rightColor == [0.45, 0.78, 0.53] { rightColor = first.rightColor }
+        if offColor == [0.96, 0.79, 0.40] { offColor = first.offColor }
+        if wrongColor == [0.95, 0.52, 0.52] { wrongColor = first.wrongColor }
         // The options of reading stood by themselves before version 10.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["options"] == nil, let standard = standard as? [String: Any], let options = standard["options"] as? [String: Any] {
             self.options = try JSONDecoder().decode(Options.self, from: JSONSerialization.data(withJSONObject: options.merging(old.filter { options[$0.key] != nil }) { $1 }))

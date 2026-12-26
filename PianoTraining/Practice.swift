@@ -93,7 +93,13 @@ final class Practice {
     }
 
     /// What a session would begin with now.
-    var needed: Need? { Self.needs(courses, statistics, SkillMap.shared.report.gaps, now: now()).first }
+    var needed: Need? { Self.needed(courses, statistics, now: now()) }
+
+    /// Without what was put off for today.
+    static func needed(_ courses: [Subject: Course], _ statistics: Statistics, now: Date = .now) -> Need? {
+        let without = notToday
+        return needs(courses, statistics, SkillMap.shared.report.gaps, now: now).first { !without.contains($0.subject) }
+    }
 
     private func choose() -> Need? {
         let all = Self.needs(courses, statistics, SkillMap.shared.report.gaps, now: now()).filter { !without.contains($0.subject) }

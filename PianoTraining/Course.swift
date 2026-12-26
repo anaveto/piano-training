@@ -243,7 +243,7 @@ final class Course {
     /// A new session.
     func begin(_ gaps: [Ability] = []) {
         (back, self.gaps) = ([:], gaps)
-        if isUntouched, awaitsPlacement { startCheckUp() }
+        if isUntouched, awaitsPlacement, placement == nil { startCheckUp() }
     }
 
     // MARK: The check-up
@@ -744,6 +744,16 @@ extension Course {
         saved.items[item, default: Item()].hand = settings.weakHand ? weak.flatMap { staves[1 - $0] >= easy ? $0 : nil } : nil
         count()
         answer(item, right: share >= hard, quick: old > 0.99 || self[item].steps + steps < needed - 1, steps: steps)
+    }
+
+    /// The passages with these beginnings of their names are deleted: a new one of the same name begins from the start.
+    func forget(passages: [String]) {
+        func stays(_ name: String) -> Bool { !passages.contains { name.hasPrefix($0) } }
+        saved.items = saved.items.filter { stays($0.key) }
+        // The tempo and the times played are kept by the passage, without a key.
+        saved.levels = saved.levels?.filter { stays($0.key + ":") }
+        saved.read = saved.read?.filter { stays($0.key + ":") }
+        save()
     }
 
     /// All of a grade were played: they may come again.

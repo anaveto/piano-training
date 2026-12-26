@@ -184,7 +184,7 @@ struct QuizPicker: View {
     private var kinds: [Quiz.Kind] { own.isTheory ? Quiz.Kind.theory : Quiz.Kind.ear }
 
     var body: some View {
-        Form {
+        PaperForm {
             Section {
                 ForEach(kinds) { kind in
                     Toggle(isOn: Binding { own.kinds.contains(kind) } set: { _ in own.kinds.formSymmetricDifference([kind]) }) {

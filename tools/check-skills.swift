@@ -8,6 +8,29 @@ var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 let root = URL(fileURLWithPath: CommandLine.arguments[1])
 
+/// Left in the middle, the very first check-up goes on where it was.
+@MainActor func leftCheckUps() {
+    for subject in [Subject.chords, .byEar, .theory, .keys] {
+        let folder = root.appending(path: "left-\(subject.rawValue)")
+        var course = Course(subject, Settings(), folder), last: Placement?
+        course.begin()
+        for _ in 0..<3 {
+            let item = course.next()
+            switch subject {
+            case .chords: course.answer(chord: item, right: true, seconds: 2)
+            case .byEar, .theory: course.answer(heard: item, right: true, seconds: 2)
+            default: course.played(item, "2-\(item)", share: 1, staves: [1, 1], alone: false, tempo: 60, goal: 60, automatic: true)
+            }
+        }
+        last = course.placement
+        course.flush()
+        course = Course(subject, Settings(), folder)
+        course.begin()
+        expect("the check-up of \(subject.title) goes on after it was left", course.isPlacing && last != nil && course.placement == last)
+        if course.placement != last { print("     \(subject.rawValue) before: \(last.map { "\($0)" } ?? "none")\n     after: \(course.placement.map { "\($0)" } ?? "none")") }
+    }
+}
+
 @MainActor func checkUps() {
     var day = 100
     /// `skill`: the share of the path that this player knows.
@@ -170,6 +193,6 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
     again.refreshNow()
     print("    read again in \(Int(1000 * Date.now.timeIntervalSince(start))) ms")
 }
-MainActor.assumeIsolated { checkUps(); try! gaps() }
+MainActor.assumeIsolated { leftCheckUps(); checkUps(); try! gaps() }
 print(bad == 0 ? "all checks passed" : "\(bad) checks failed")
 exit(bad == 0 ? 0 : 1)

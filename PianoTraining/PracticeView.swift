@@ -1,11 +1,6 @@
 import Charts
 import SwiftUI
 
-extension Subject {
-    /// None of the colours that mean right, off or wrong.
-    var color: Color { switch self { case .notes: .blue; case .byEar: Color(red: 0.55, green: 0.15, blue: 0.35); case .theory: Color(red: 0.4, green: 0.45, blue: 0.6); case .chords: .purple; case .harmony: .brown; case .leads: Color(red: 0.55, green: 0.55, blue: 0.1); case .keys: .orange; case .technique: .teal; case .rhythm: .pink; case .passages: .indigo; case .solo: Color(white: 0.35) } }
-}
-
 /// "1 h 5 min", "12 min", "< 1 min".
 func spoken(_ seconds: Double) -> String {
     let minutes = Int((seconds / 60).rounded())
@@ -16,7 +11,7 @@ func spoken(_ seconds: Double) -> String {
 struct Card: ViewModifier {
     func body(content: Content) -> some View {
         content.padding(20).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
+            .background(Color.card, in: .rect(cornerRadius: 16))
     }
 }
 
@@ -36,7 +31,7 @@ struct TodayView: View {
                     Text(subject.title).frame(width: 150, alignment: .leading)
                     if let target {
                         GeometryReader { area in
-                            Capsule().fill(Color(.systemGray5))
+                            Capsule().fill(Color.track.opacity(0.6))
                                 .overlay(alignment: .leading) {
                                     Capsule().fill(subject.color).frame(width: seconds > 0 ? max(area.size.height, area.size.width * min(1, seconds / target)) : 0)
                                 }
@@ -48,7 +43,7 @@ struct TodayView: View {
                     HStack(spacing: 8) {
                         // Whole minutes that are full: the target is not reached before it is.
                         Text(target.map { "\(Int(seconds / 60)) of \(Int($0 / 60)) min" } ?? spoken(seconds)).monospacedDigit()
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).opacity(reached ? 1 : 0)
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.good).opacity(reached ? 1 : 0)
                     }
                     .frame(width: 170, alignment: .trailing)
                 }
@@ -63,6 +58,8 @@ struct TodayView: View {
 
 /// The time spent on each training on each of the last seven days.
 struct WeekView: View {
+    /// Of what was wrong.
+    let wrong: Color
     @Environment(Statistics.self) private var statistics
     let courses: Courses
     let subjects: [Subject]
@@ -88,7 +85,7 @@ struct WeekView: View {
                 Text("Past 7 days").font(.title2.bold())
                 Spacer()
                 NavigationLink { SkillsPage(courses: courses) } label: { Label("Skills", systemImage: "list.bullet").font(.title3) }.padding(.trailing, 20)
-                NavigationLink { StatisticsPage(courses: courses) } label: { Label("Statistics", systemImage: "chart.bar.xaxis").font(.title3) }
+                NavigationLink { StatisticsPage(wrong: wrong, courses: courses) } label: { Label("Statistics", systemImage: "chart.bar.xaxis").font(.title3) }
             }
             // In one row, or in as many as the names need.
             ViewThatFits(in: .horizontal) {
@@ -108,7 +105,7 @@ struct WeekView: View {
                             .foregroundStyle(subject.color.opacity(isFull ? 1 : 0.45))
                             .annotation(position: .overlay) {
                                 // Where the part is high enough for it.
-                                if seconds > 0.15 * max(600, most) { Text("\(Int((seconds / 60).rounded()))").font(.caption).monospacedDigit().foregroundStyle(isFull ? .white : .primary) }
+                                if seconds > 0.15 * max(600, most) { Text("\(Int((seconds / 60).rounded()))").font(.caption).monospacedDigit() }
                             }
                     } else {
                         BarMark(x: .value("Day", Statistics.name(day)), y: .value("Minutes", seconds / 60))
@@ -149,6 +146,8 @@ struct WeekView: View {
 
 /// Everything about the practice: the time, by day or month, and for each training the answers and what is known.
 struct StatisticsPage: View {
+    /// Of what was wrong.
+    let wrong: Color
     enum Span: String, CaseIterable { case week = "7 days", month = "30 days", year = "12 months", all = "All time" }
 
     @Environment(Statistics.self) private var statistics
@@ -185,7 +184,7 @@ struct StatisticsPage: View {
         let days = days, parts = parts(days), all = Set(days), practised = statistics.practised.filter(all.contains)
         let sums = days.map { day in Subject.there.reduce(0) { $0 + statistics.seconds($1, on: day) } }, total = sums.reduce(0, +)
         let timed = sums.filter { $0 > 0 }.count, streak = statistics.streak()
-        List {
+        PaperList {
             Section {
                 Picker("Time", selection: $span) { ForEach(Span.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented)
                 chart(parts).frame(height: 260).padding(.vertical, 8)
@@ -224,7 +223,7 @@ struct StatisticsPage: View {
         .font(.title3)
         .navigationTitle("Statistics")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $detail) { ProgressSheet(subject: $0) }
+        .sheet(item: $detail) { ProgressSheet(subject: $0, color: wrong) }
     }
 
     private func training(_ subject: Subject, _ days: [Date], _ all: Set<Date>) -> some View {

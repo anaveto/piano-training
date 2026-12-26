@@ -121,6 +121,12 @@ struct Player {
                         let skill = min(2, (plays[group] ?? player.speed / 250) * 1.02); plays[group] = skill
                         result = min(1, max(0.1, 0.85 - 0.6 * (tempo / (60 * Harmony.pace(group) * skill * (course[item].shown ? 1 : 0.9)) - 1) + .random(in: -0.06...0.06)))
                         course.played(harmony: item, share: result)
+                    case .solo:
+                        // As the progressions: each way over each progression gets easier with every time and in every key.
+                        let item = course.next(), group = Harmony.group(item), tempo = course.tempo(harmony: group); clock += 40
+                        let skill = min(2, (plays[group] ?? player.speed / 250) * 1.02); plays[group] = skill
+                        result = min(1, max(0.1, 0.85 - 0.6 * (tempo / (60 * Solo.pace(group) * skill * (course[item].shown ? 1 : 0.9)) - 1) + .random(in: -0.06...0.06)))
+                        course.played(harmony: item, share: result)
                     case .leads:
                         // Each way of playing gets easier with every time, in all keys and with harder tunes; a key not met yet takes a tenth, a level of the tune a twentieth.
                         let item = course.next(), group = Leads.group(item), tempo = course.tempo(harmony: group); clock += 34

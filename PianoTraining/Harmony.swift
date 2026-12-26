@@ -242,8 +242,8 @@ struct Harmony: Codable, Equatable {
 }
 
 extension Technique.Order {
-    /// By the tonics, from C on, or from A on in minor.
-    func sorted(_ keys: [MusicKey], minor: Bool) -> [MusicKey] { sorted(keys, Material.named[minor ? "natural" : "major"]!) }
+    /// By the tonics, from C on.
+    func sorted(_ keys: [MusicKey], minor: Bool) -> [MusicKey] { sorted(keys, Material.named[minor ? "minor" : "major"]!) }
 }
 
 /// A progression as an exercise: the notes, and what is written above them.
