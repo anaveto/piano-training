@@ -615,7 +615,7 @@ final class UITests: XCTestCase {
         func said(_ text: String, _ seconds: Double = 40, line: UInt = #line) {
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", text)).firstMatch.waitForExistence(timeout: seconds), text, line: line)
         }
-        begin(#""kinds":["chord"],"chosen":["chord:m7:1"]"#, [])
+        begin(#""kinds":["chord"],"chosen":["chord:m7:1"],"spacing":2.5"#, [])
         see("Chord")
         see("Play the chord")
         shot("chord asked")
