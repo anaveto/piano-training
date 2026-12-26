@@ -50,8 +50,8 @@ struct Material: Identifiable {
         Material("majorBlues", "Major blues", .pentatonic, "1 2 #2 3 5 6", down: "1 2 b3 3 5 6", fifths: 0, 4),
         Material("bebop", "Bebop dominant", .pentatonic, "1 2 3 4 5 6 b7 7", fifths: 0, 6),
         Material("wholeTone", "Whole tone", .symmetric, "1 2 3 #4 #5 b7", fifths: 0, 5),
-        Material("wholeHalf", "Diminished, whole step first", .symmetric, "1 2 b3 4 b5 b6 6 7", fifths: 3, 7),
-        Material("halfWhole", "Diminished, half step first", .symmetric, "1 b2 b3 3 #4 5 6 b7", fifths: 0, 7),
+        Material("wholeHalf", "Whole-half diminished", .symmetric, "1 2 b3 4 b5 b6 6 7", fifths: 3, 7),
+        Material("halfWhole", "Half-whole diminished", .symmetric, "1 b2 b3 3 #4 5 6 b7", fifths: 0, 7),
         Material("augmentedScale", "Augmented", .symmetric, "1 #2 3 5 #5 7", fifths: 0, 7),
         Material("M", "Major triad", .triads, "1 3 5", fifths: 0, 1.5),
         Material("m", "Minor triad", .triads, "1 b3 5", fifths: 3, 1.5),
@@ -361,8 +361,14 @@ extension Drill {
         return ("\(parts[0]):\(parts[1])", MusicKey(rawValue: key))
     }
 
-    /// The exercise of the automatic mode: rhythm and octaves by the notes a minute; `varied`: something else about it.
-    init(_ group: String, speed: Double, hand: Int?, varied: Bool) {
+    /// What can be different about an exercise of the automatic mode once it is firm.
+    static func variation(_ group: String) -> String {
+        let run = ["triplets", "contrary", "tenths", "sixths"], any = ["staccato", "legato", "pairs", "start", "accents"]
+        return (Drill(group)!.form == .run ? any + run : any).randomElement()!
+    }
+
+    /// The exercise of the automatic mode: rhythm and octaves by the notes a minute.
+    init(_ group: String, speed: Double, hand: Int?, variation: String?) {
         self.init(group)!
         hands = hand ?? 2
         figure = speed < 110 ? 1 : speed < 260 ? 2 : 4
@@ -372,17 +378,17 @@ extension Drill {
         case .broken: speed < 150 ? 1 : 2
         case .octaves, .brokenOctaves: speed < 100 ? 1 : 2
         }
-        guard varied else { return }
-        switch Int.random(in: 0..<(form == .run && hands == 2 ? 9 : 6)) {
-        case 0: touch = .staccato
-        case 1: touch = .legato
-        case 2: if figure > 1, form == .run || form == .broken { touch = .pairs } else { touch = .staccato }
-        case 3: start = Int.random(in: 1..<source.steps.count)
-        case 4: accent = figure > 1 ? 3 : 2
-        case 5: if speed >= 150, speed < 400 { figure = 3 } else { touch = .legato }
-        case 6: motion = .contrary
-        case 7: motion = .third
-        default: motion = .sixth
+        switch variation {
+        case "staccato": touch = .staccato
+        case "legato": touch = .legato
+        case "pairs": touch = .pairs
+        case "start": start = Int.random(in: 1..<source.steps.count)
+        case "accents": accent = figure > 1 ? 3 : 2
+        case "triplets": figure = speed < 400 ? 3 : 6
+        case "contrary": motion = .contrary
+        case "tenths": motion = .third
+        case "sixths": motion = .sixth
+        default: break
         }
     }
 

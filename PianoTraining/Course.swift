@@ -527,24 +527,27 @@ extension Course {
     }
 
     /// Notes or chords a minute at which an exercise of Technique comes, "major:run": at first somewhat slower than those played before.
-    func speed(_ group: String) -> Double {
+    /// A variation, such as staccato, has a share of that speed, the same for all exercises.
+    func speed(_ group: String, _ variation: String? = nil) -> Double {
+        if let variation { return max(20, speed(group) * (saved.levels?["~" + variation] ?? 0.85)) }
         let own = settings.technique
         func pace(_ group: String) -> Double { Drill(group).map { $0.form.pace * pow(0.97, $0.source.level - 1) } ?? 1 }
-        let others = (saved.levels ?? [:]).map { $1 / pace($0) }.sorted()
+        let others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / pace($0) }.sorted()
         let speed = saved.levels?[group] ?? pace(group) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
         return min(Double(max(own.first, own.most)), max(20, speed))
     }
 
     /// Counts an exercise of Technique. It comes faster the next time, in whichever key, if more than the target was right, and
     /// slower if less was, the farther off the more; so everything is right at the speed that it has got to.
-    func played(drill item: String, share: Double, staves: [Double], alone: Bool) {
+    func played(drill item: String, _ variation: String? = nil, share: Double, staves: [Double], alone: Bool) {
         guard let (group, _) = Drill.split(item), !alone else { return }
-        let weak = staves.firstIndex { $0 < hard }, old = speed(group), step = Double(settings.technique.step) / 100
+        let weak = staves.firstIndex { $0 < hard }, old = speed(group, variation), step = Double(settings.technique.step) / 100
         saved.items[item, default: Item()].hand = settings.weakHand ? weak.flatMap { staves[1 - $0] >= easy ? $0 : nil } : nil
         // The whole step at the end of the tolerance, three times as much at the most.
         let off = max(-3, min(3, (share - Double(goal.target) / 100) / max(0.01, Double(goal.margin) / 100))), change = pow(1 + step, off)
-        saved.levels = (saved.levels ?? [:]).merging([group: old * change]) { $1 }
-        log.notice("speed \(group, privacy: .public) \(old) to \(self.speed(group)): \(share)")
+        let new = variation.map { ("~" + $0, min(1.2, old * change / speed(group))) } ?? (group, old * change)
+        saved.levels = (saved.levels ?? [:]).merging([new.0: new.1]) { $1 }
+        log.notice("speed \(group, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.speed(group, variation)): \(share)")
         count()
         answer(item, right: share >= hard, quick: true, steps: share > easy ? settings.easySteps : 1)
     }

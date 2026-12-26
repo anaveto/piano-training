@@ -35,7 +35,7 @@ final class SightReader {
     @ObservationIgnored private var shelf: Shelf?
     /// Technique without the automatic mode: what is still to come before all begins again. What each passage is of it.
     @ObservationIgnored private var drills: [(drill: Drill, key: MusicKey)] = []
-    @ObservationIgnored private var played: [Int: (drill: Drill, item: String)] = [:]
+    @ObservationIgnored private var played: [Int: (drill: Drill, item: String, variation: String?)] = [:]
     /// Technique: how the last exercise went.
     private(set) var report: String?
     /// Up to this tick of the row `current` the bars have disappeared.
@@ -218,23 +218,25 @@ final class SightReader {
     /// The next exercise of Technique. One that cannot be engraved is left out.
     private func exercise() -> Passage? {
         for _ in 0..<5 {
-            let drill: Drill, key: MusicKey, item: String, tempo: Int
+            let drill: Drill, key: MusicKey, item: String, tempo: Int, variation: String?
             if settings.autoTechnique {
                 item = course.next()
-                let (group, own) = Drill.split(item)!, speed = course.speed(group), hand = course.takeHand(item)
-                drill = Drill(group, speed: speed, hand: hand, varied: hand == nil && course.isFirm(item) && Int.random(in: 0..<100) < settings.technique.varied)
+                let (group, own) = Drill.split(item)!, hand = course.takeHand(item)
+                variation = hand == nil && course.isFirm(item) && Int.random(in: 0..<100) < settings.technique.varied ? Drill.variation(group) : nil
+                let speed = course.speed(group, variation)
+                drill = Drill(group, speed: speed, hand: hand, variation: variation)
                 (key, tempo) = (own, max(1, Int((speed / Double(drill.figure)).rounded())))
             } else {
                 if drills.isEmpty { drills = settings.technique.list.reversed() }
                 guard let next = drills.popLast() else { return nil }
-                (drill, key, tempo) = (next.drill, next.key, settings.technique.tempo)
+                (drill, key, tempo, variation) = (next.drill, next.key, settings.technique.tempo, nil)
                 item = "\(drill.material):\(drill.form.short):\(key.rawValue)"
             }
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
                 let piece = try drill.piece(in: key, engraver, fingers: settings.technique.fingers)
                 let parts = drill.details + ["\(tempo) quarter notes a minute", settings.autoTechnique && course.isNew(item) ? "new" : ""].filter { !$0.isEmpty }
-                played[passages.count] = (drill, item)
+                played[passages.count] = (drill, item, variation)
                 return Passage(piece, settings, tempo: tempo, hand: drill.hands < 2 ? drill.hands : nil, caption: "\(drill.name) in \(key.name)\n" + parts.joined(separator: " · "), item: item,
                                extract: (drill.id, course.subject.title, drill.source.level))
             } catch {
@@ -352,7 +354,7 @@ final class SightReader {
         if let own {
             report = reported(passage, own.drill, share(score))
             log.notice("report \(self.report!, privacy: .public)")
-            if settings.autoTechnique { course.played(drill: own.item, share: share(score), staves: staves, alone: passage.hand != nil) }
+            if settings.autoTechnique { course.played(drill: own.item, own.variation, share: share(score), staves: staves, alone: passage.hand != nil) }
             return
         }
         if let style = passage.style, let level = passage.level {

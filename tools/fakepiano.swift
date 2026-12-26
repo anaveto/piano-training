@@ -61,8 +61,9 @@ func read(_ line: String) {
         starts.append(start)
     }
     let part = starts.firstIndex(of: start)!
-    if part == 1, staff == nil { return }
-    let shift = part == 2 && staff == nil ? 0.2 : 0
+    let slips = staff == nil && !exact
+    if part == 1, slips { return }
+    let shift = part == 2 && slips ? 0.2 : 0
     let notes = line.split(separator: " ").filter { $0.filter { $0 == ":" }.count == 3 }.map { $0.split(separator: ":").map { Int($0)! } }
         .filter { $0[0] > 0 && $0[2] > $0[1] && (staff == nil || $0[3] == staff) }
     func at(_ time: Double, up: Bool = false, _ work: @escaping () -> Void) { planned.append((time, start, up, work)) }
@@ -75,7 +76,7 @@ func read(_ line: String) {
         at(start + shift + Double(place[1]) * tick) { strikes[place[0], default: 0] += 1; strike = strikes[place[0]]!; send([0x20900050 | key], source) }
         at(start + shift + Double(end) * tick - 0.05, up: true) { if strike == strikes[place[0]] { send([0x20900000 | key], source) } }
     }
-    if part == 0, isNew, staff == nil, let first = notes.first {
+    if part == 0, isNew, slips, let first = notes.first {
         let used = Set(notes.map { $0[0] }), key = UInt32((first[0]...).first { !used.contains($0) }!) << 8
         at(start + 3.3) { send([0x20900050 | key], source) }
         at(start + 3.5, up: true) { send([0x20900000 | key], source) }
@@ -91,8 +92,9 @@ var perfect = false
 /// After a wrong answer plays the right one 0.1 s later, before the replay.
 var eager = false
 var lastQuestion: [Int] = []
-/// Sight reading: plays only this staff, all of it right.
+/// Sight reading: plays only this staff, all of it right, or both without a mistake.
 var staff: Int?
+var exact = false
 /// Answers no chord.
 var silent = false
 
@@ -187,6 +189,7 @@ func command(_ line: String) {
     case "perfect": perfect = true
     case "eager": eager = true
     case "upper": staff = 0
+    case "exact": exact = true
     case "turned": turned = true
     case "silent": silent = true
     case "loud": silent = false

@@ -27,7 +27,7 @@ struct TechniqueView: View {
                     if settings.autoTechnique {
                         CourseView(course: course).padding(.vertical, 6)
                         if !course.levels.isEmpty {
-                            LabeledContent("Your speed", value: course.levels.sorted { $0.value > $1.value }.prefix(4).compactMap { group, speed in Drill(group).map { "\($0.name) \(Int(speed))" } }.joined(separator: " · ") + " notes a minute")
+                            LabeledContent("Your speed", value: course.levels.sorted { $0.value > $1.value }.compactMap { group, speed in Drill(group).map { "\($0.name) \(Int(speed))" } }.prefix(4).joined(separator: " · ") + " notes a minute")
                                 .padding(.vertical, 6)
                         }
                         Number("Target", $settings.techniqueTarget, 10...100) { "\($0) % right" }.padding(.vertical, 6)

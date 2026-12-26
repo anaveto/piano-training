@@ -163,7 +163,9 @@ enum Glyph: UInt16, CaseIterable {
         return Dictionary(uniqueKeysWithValues: Set(allCases.map(\.rawValue) + engraved).compactMap { sign in
             var character = sign, glyph = CGGlyph()
             guard CTFontGetGlyphsForCharacters(font, &character, &glyph, 1) else { return nil }
-            var flip = CGAffineTransform(scaleX: 1, y: -1)
+            // The font's fingers are as small as in print, which is read from nearer.
+            let scale = 0xED10...0xED15 ~= sign ? 1.5 : 1
+            var flip = CGAffineTransform(scaleX: scale, y: -scale)
             return CTFontCreatePathForGlyph(font, glyph, &flip).map { (sign, Path($0)) }
         })
     }()

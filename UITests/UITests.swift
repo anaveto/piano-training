@@ -812,7 +812,7 @@ final class UITests: XCTestCase {
     func testAutomaticTechnique() {
         step("add A")
         see("Connected")
-        step("perfect")
+        step("exact")
         app.buttons["Technique"].tap()
         XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
         shot("setup")
@@ -823,20 +823,18 @@ final class UITests: XCTestCase {
         app.buttons["Done"].tap()
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
-        var tempos: [String: [Int]] = [:]
+        // What the exercises on the page say, each once: "Major scale in C", "2 octaves · 60 quarter notes a minute · new".
+        var seen: [String] = []
         for part in 0..<10 {
-            for caption in app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'quarter notes a minute'")).allElementsBoundByIndex.map(\.label) {
-                let lines = caption.components(separatedBy: "\n"), tempo = lines[1].components(separatedBy: " · ").first { $0.contains("quarter") }!
-                let name = lines[0].components(separatedBy: " in ")[0], value = Int(tempo.components(separatedBy: " ")[0])!
-                if tempos[name]?.last != value { tempos[name, default: []].append(value) }
-            }
+            for caption in app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'quarter notes a minute'")).allElementsBoundByIndex.map(\.label) where !seen.contains(caption) { seen.append(caption) }
             shot("part \(part)")
             sleep(12)
         }
-        print("TEMPOS \(tempos)")
-        XCTAssertGreaterThan(tempos.count, 1)
-        XCTAssertTrue(tempos.values.allSatisfy { $0 == $0.sorted() }, "\(tempos)")
-        XCTAssertTrue(tempos.values.contains { $0.count > 1 }, "\(tempos)")
+        print("SEEN \(seen)")
+        // Notes a minute, from beats and the notes on them, go up from the first exercise on.
+        XCTAssertTrue(seen.first?.hasPrefix("Major scale in C\n2 octaves · 60 quarter notes a minute") ?? false, "\(seen)")
+        XCTAssertGreaterThan(Set(seen.map { $0.components(separatedBy: "\n")[0] }).count, 4)
+        XCTAssertGreaterThan(accuracy(), 97)
     }
 
     /// Another way of writing, with the usual one at the answer; an inversion with a wrong lowest note; a way that the

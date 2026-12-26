@@ -11,7 +11,10 @@ struct PianoTrainingApp: App {
         let midi = Midi()
         _midi = State(initialValue: midi)
         _player = State(initialValue: Player(midi))
-        Task.detached { _ = Glyph.paths }
+        Task.detached {
+            _ = Glyph.paths
+            _ = Library.shared
+        }
     }
 
     var body: some Scene {

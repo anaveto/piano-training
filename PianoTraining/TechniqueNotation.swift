@@ -33,9 +33,10 @@ extension Drill {
             var changed: [Node] = []
             for staff in 0...1 {
                 let steps = here[staff].flatMap { $0.element.map(\.step) }
-                // The clef that needs fewer ledger lines in this bar; the hand's own one where both do.
-                func beyond(_ low: Int) -> Int { steps.reduce(0) { $0 + max(0, low - 1 - $1, $1 - low - 9) } }
-                let treble = beyond(30), bass = beyond(18), sign = steps.isEmpty ? (clefs[staff].isEmpty ? ["G", "F"][staff] : clefs[staff]) : treble == bass ? ["G", "F"][staff] : treble < bass ? "G" : "F"
+                // Another clef only where the notes of a bar lie well outside the staff, more than two ledger lines, and less so with it.
+                func beyond(_ clef: String) -> [Int] { let low = clef == "G" ? 30 : 18; return steps.map { max(0, low - 1 - $0, $0 - low - 9) } }
+                let now = clefs[staff].isEmpty ? ["G", "F"][staff] : clefs[staff], other = now == "G" ? "F" : "G"
+                let here = beyond(now), there = beyond(other), sign = here.max() ?? 0 > 4 && here.reduce(0, +) > there.reduce(0, +) + steps.count ? other : now
                 if sign != clefs[staff] {
                     changed.append(Node("clef", ["number": "\(staff + 1)"], [Node("sign", text: sign), Node("line", text: sign == "G" ? "2" : "4")]))
                     clefs[staff] = sign
@@ -134,7 +135,7 @@ extension Piece {
             func moved(_ note: Int) -> Int { note < 0 ? note : note + first }
             notes += part.notes.map { Note(key: $0.key, start: $0.start + start, end: $0.end + start, staff: $0.staff, voice: $0.voice, touch: $0.touch) }
             lines += part.lines.map { line in
-                let here = numbers.filter { $0.tick >= line.start + start && $0.tick < line.end + start }, step = Engraver.space * 3 / 2
+                let here = numbers.filter { $0.tick >= line.start + start && $0.tick < line.end + start }, step = Engraver.space * 2
                 // The rows' room, for as many as stand above each other.
                 let room = (0...1).map { staff in (here.filter { $0.staff == staff }.map(\.fingers.count).max() ?? 0) * step }, down = room[0]
                 let signs = here.flatMap { staff, tick, fingers in

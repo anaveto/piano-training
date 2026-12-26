@@ -48,6 +48,7 @@ run() {
       "STEP pedal left"*) print "pedal 67" >&3;;
       "STEP pedal"*) print "pedal" >&3;;
       "STEP upper"*) print "upper" >&3;;
+      "STEP exact"*) print "exact" >&3;;
       "STEP silent"*) print "silent" >&3;;
       "STEP loud"*) print "loud" >&3;;
       "STEP turned"*) print "turned" >&3;;
