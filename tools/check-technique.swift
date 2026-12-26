@@ -236,6 +236,33 @@ let log = Logger(OSLog.disabled)
     }
 }
 
+/// The notes around one of an exercise, three times, with the fingers that they have in the whole.
+@MainActor func cuts() throws {
+    let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
+    var count = 0, wrong: [String] = [], without: Set<String> = []
+    for group in ["major:run", "harmonic:run", "M:run", "7:run", "M:solid", "m:broken", "major:octaves", "major:brokenOctaves", "major:thirds", "major:sixths", "major:leaps", "major:h1", "M:tremolo", "major:trills", "major:held", "cadence:alberti"] {
+        for (key, speed) in [(0, 60.0), (3, 120), (7, 200), (12, 330), (14, 600)] {
+            var drill = Drill(group, speed: speed, hand: key == 3 ? 0 : nil, variation: nil)
+            let own = drill.keys[key], whole = drill.hands(in: own), lengths = drill.lengths(in: own)
+            guard let cut = drill.around(whole.map(\.count).max()! / 2, in: own) else { without.insert(group); continue }
+            let numbers = (0...1).map { staff in Dictionary(uniqueKeysWithValues: drill.numbers(staff, whole[staff], .all)) }
+            drill.cut = cut
+            let piece = try drill.piece(in: own, engraver, fingers: .all)
+            for staff in 0...1 where !whole[staff].isEmpty {
+                let starts = Dictionary(grouping: piece.notes.filter { $0.staff == staff && $0.key > 0 && $0.end > $0.start }, by: \.start).sorted { $0.key < $1.key }.map { $0.value.map(\.key).sorted() }
+                let wanted = whole[staff][cut].map { $0.map(\.key).sorted() }
+                if starts != wanted + wanted + wanted { wrong.append("\(group) in \(own.name) staff \(staff): \(starts.count) of \(3 * wanted.count)") }
+                let shown = piece.lines.flatMap(\.glyphs).filter { (0xED11...0xED15).contains($0.code) }.count, due = 3 * (0...1).flatMap { staff in cut.flatMap { numbers[staff][$0] ?? [] } }.count
+                if shown != due { wrong.append("\(group) in \(own.name): \(shown) fingers of \(due)") }
+            }
+            let middle = drill.place(at: Drill.starts(lengths.max { $0.count < $1.count }!)[cut.lowerBound], whole[0].isEmpty ? 1 : 0, in: own)
+            if middle != cut.lowerBound { wrong.append("\(group): place \(middle ?? -1) for \(cut.lowerBound)") }
+            count += 1
+        }
+    }
+    say(wrong.isEmpty && count > 40, "\(count) parts of exercises, three times each, with their fingers; none of \(without.sorted())\(wrong.isEmpty ? "" : ": \(wrong.prefix(6))")")
+}
+
 @MainActor func orders() {
     var own = Technique()
     own.materials = ["major", "dorian"]; own.forms = [.run, .solid]; own.times = 2
@@ -252,6 +279,6 @@ let log = Logger(OSLog.disabled)
 
 MainActor.assumeIsolated {
     let part = Int(CommandLine.arguments[1])!, parts = Int(CommandLine.arguments[2])!
-    if part == 0 { fingers(); evenness(); orders(); basses(); loudness(); found() }
+    if part == 0 { fingers(); evenness(); orders(); basses(); loudness(); found(); try! cuts() }
     check(part, parts)
 }

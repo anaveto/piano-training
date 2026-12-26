@@ -211,6 +211,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     let drills = course(.technique), push = Push()
     drills.reach("major:run", 300)
     /// Plays one until it is put away; `able`: notes a minute that are clean.
+    var marks = false
     func climb(_ able: (Course.Exercise, Int) -> Int) -> Course.Exercise? {
         for _ in 0..<20 {
             guard let turn = drills.nextTurn(push) else { return nil }
@@ -218,6 +219,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             while !climb.isOver {
                 let key = climb.key, tempo = climb.tempo, turn: Climb.Turn = tempo <= able(own, key) ? .clean : .mistake
                 _ = climb.count(turn, push); _ = Speeds.shared.keep(climb, of: own.id, clean: turn == .clean ? (key, tempo) : nil)
+                if marks, turn == .mistake, own.variation == nil { Speeds.shared.note([(7, 0), (8, 0), (8, 0)], of: own.id, key) }
             }
             drills.climbed(own, climb)
             return own
@@ -242,6 +244,19 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     var stuck = 0
     for _ in 0..<30 where Speeds.shared.records[next!.id]!.gap < settings.stuckDays { if climb({ own, _ in own.id == next!.id ? 60 : own.goal })?.id == next!.id { stuck += 1 }; day += 1 }
     expect("an exercise that gets no faster rests for a week after \(stuck) days", stuck <= settings.stuckTurns + 2 && Speeds.shared.records[next!.id]!.gap >= settings.stuckDays || Speeds.shared.records[next!.id]!.isDone)
+    // One that goes wrong at the same place until that place was practised by itself.
+    marks = true
+    var turns: [String] = [], reached: [Int] = [], slip: Course.Exercise?
+    for _ in 0..<16 {
+        let own = climb { own, _ in
+            if slip == nil, own.variation == nil { slip = own }
+            return own.group != slip?.group || turns.contains("part") || own.variation == "part" ? own.goal : 100
+        }
+        if let own, own.group == slip?.group { turns.append(own.variation ?? "whole"); reached.append(own.keys.compactMap { Speeds.shared.last["\(own.id):\($0)"]?.tempo }.min() ?? 0) }
+        day += 1
+    }
+    expect("the place where it goes wrong by itself after \(turns.firstIndex(of: "part") ?? -1) days, then the whole again: \(zip(turns, reached).map { "\($0) \($1)" })",
+           turns.firstIndex(of: "part") == settings.partTurns + 1 && turns.drop { $0 == "whole" }.drop { $0 == "part" }.first == "whole" && !Speeds.shared.records.keys.contains { $0.hasSuffix("~part") } && Speeds.shared.records[slip!.id]!.isDone)
     day = start
     // Rhythm: clean once, or tried three times, and it rests until the next day. One area at a time.
     let beats = course(.rhythm)
@@ -363,7 +378,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
 
     // Ear training: new notes, sequences, the note that was heard instead.
     let ear = course(.notes); var previous: [Int] = [], news: [Int] = [], sizes: [Int: Int] = [:], follows = 0, unknown = 0
-    for _ in 0..<12 {
+    for _ in 0..<16 {
         ear.begin()
         for _ in 0..<300 {
             let (question, new) = ear.question(after: previous)

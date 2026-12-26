@@ -298,8 +298,9 @@ final class Speeds {
         (records[part], climbs[part], walls[part]) = (nil, nil, nil)
         last = last.filter { !$0.key.hasPrefix(part + ":") }
         spots = spots.filter { !$0.key.hasPrefix(id + ":") }
-        records[id]?.turns = records[id]?.turns.suffix(1) ?? []
-        records[id]?.due = today() + days
+        var own = records[id] ?? Record()
+        (own.turns, own.due) = (own.turns.suffix(1), today() + days)
+        records[id] = own
         keepRecords()
         guard isKept else { return }
         for (value, key) in [(try? JSONEncoder().encode(last), "lastSpeeds"), (try? JSONEncoder().encode(climbs), "climbs"), (try? JSONEncoder().encode(walls), "walls"), (try? JSONEncoder().encode(spots), "spots")] { UserDefaults.standard.set(value, forKey: key) }

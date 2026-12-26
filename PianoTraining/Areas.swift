@@ -10,7 +10,7 @@ struct Area: Hashable, Identifiable {
 
     @MainActor var name: String {
         switch subject {
-        case .keys where part == Area.free: "In free tempo"
+        case .keys where part == Area.free: "Free tempo"
         case .notes, .chords, .keys: subject.title
         case .byEar, .theory: Quiz.Kind(rawValue: part)?.title ?? part
         case .rhythm: Skill.named[part]?.name ?? Ratio(part)?.name ?? part

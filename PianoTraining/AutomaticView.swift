@@ -118,7 +118,7 @@ private struct SessionView: View {
         var body: some View {
             VStack(spacing: 20) {
                 Text(block.id == 0 ? "First" : "Next").font(.title2).foregroundStyle(.secondary)
-                Text(block.title).font(.system(size: 64, weight: .bold)).foregroundStyle(block.subject.color).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5)
+                Text(block.title).font(.system(size: 64, weight: .bold)).foregroundStyle(block.subject.color).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5).padding(.horizontal, 32)
                 Text(midi.connected == nil ? "Keyboard disconnected" : block.reason).font(.title2)
                 if practice.wantsBreak { Text("\(spoken(practice.total)) so far: time for a short break. Any key goes on.").font(.title2).foregroundStyle(.secondary) }
                 HStack(spacing: 24) {
