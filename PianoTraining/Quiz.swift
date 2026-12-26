@@ -4,18 +4,18 @@ import Foundation
 struct Quiz: Codable, Equatable {
     enum Kind: String, Codable, CaseIterable, Identifiable {
         case interval, degree, chord, melody, bass, progression
-        case signature, above, place, numeral, scale, cadence, tones, figures
+        case signature, above, place, numeral, scale, cadence, tones, figures, tune
         static let ear = Array(allCases.prefix(6)), theory = Array(allCases.dropFirst(6))
         var id: String { rawValue }
         var isTheory: Bool { Self.theory.contains(self) }
         var title: String { ["interval": "Intervals", "degree": "Scale degrees", "chord": "Chords", "melody": "Melodies", "bass": "Bass lines", "progression": "Progressions",
                                     "signature": "Key signatures", "above": "Intervals above and below a note", "place": "Scale degrees", "numeral": "Roman numerals", "scale": "Scales and modes", "cadence": "Cadences",
-                                    "tones": "Guide tones, relatives, substitutes", "figures": "Figured bass"][rawValue]! }
+                                    "tones": "Guide tones, relatives, substitutes", "figures": "Figured bass", "tune": "Harmonising tunes"][rawValue]! }
         var details: String {
             ["interval": "two notes, up, down or together", "degree": "one note after a cadence that gives the key", "chord": "the kind and which note is the lowest",
              "melody": "a phrase of a tune, longer and harder step by step", "bass": "the lowest notes of a progression", "progression": "its chords, in any position",
              "signature": "the tonic of a signature, and the signs of a key in their order", "above": "as a minor sixth below D♭", "place": "as ♭6 in E♭ major", "numeral": "as V7/ii in A♭ major, in any position",
-             "scale": "from the tonic up to the octave", "cadence": "two or three chords, in any position", "tones": "third and seventh, the relative key, the tritone substitute", "figures": "the chord over a bass note"][rawValue]!
+             "scale": "from the tonic up to the octave", "cadence": "two or three chords, in any position", "tones": "third and seventh, the relative key, the tritone substitute", "figures": "the chord over a bass note", "tune": "chords that fit the notes of a tune"][rawValue]!
         }
     }
 
@@ -153,6 +153,8 @@ struct Question {
     /// What is asked in words, the signs of a key at the clef, and the figures under the bass; notes that may be there, too.
     var asks: String?, signature = 0, figures: String?
     var may: [Set<Int>] = []
+    /// A tune whose chords are looked for: any that fit are right.
+    var tune: Harmonising?
     /// What stands below each moment once it is right, and what is said at the end.
     var names: [String] = [], says = ""
     /// Seconds from the beginning of all, and when the last sound begins.
@@ -338,10 +340,19 @@ struct Attempt {
     private var shift: Int?
     /// The most notes of the chord that sounded together.
     private var fullest = 0
+    /// The chords that were found for a tune, and the one that stands there now.
+    private(set) var found: [Harmonising.Found] = []
+    private var match: Harmonising.Found?
 
     init(_ question: Question, exact: Bool) { (self.question, self.exact) = (question, exact) }
 
     private var want: [Written] { question.answer[done] }
+
+    /// The key belongs to the chord that is judged, and is not left over from the one before.
+    func isNew(_ note: Int) -> Bool { !left.contains(note) }
+
+    /// After a wrong chord for a tune the ones before it stay.
+    mutating func again() { (held, left, fullest, match) = ([], [], 0, nil) }
 
     mutating func key(_ note: Int, _ down: Bool) -> Verdict {
         guard down else {
@@ -355,6 +366,16 @@ struct Attempt {
         guard done < question.answer.count else { return .open }
         played.append(note)
         held.insert(note)
+        if let tune = question.tune {
+            // Keys of the chord before may stay down as notes of this one.
+            let new = Set(held.subtracting(left).map { $0 % 12 }), all = Set(held.map { $0 % 12 }), fits = tune.fits[done]
+            if let fit = fits.first(where: { new.isSubset(of: $0.classes) && $0.classes.isSubset(of: all) }) {
+                match = tune.found(fit, held)
+                return .complete
+            }
+            fullest = max(fullest, held.count)
+            return fits.contains { new.isSubset(of: $0.classes) } ? .open : .wrong
+        }
         if want.count == 1 {
             let off = note - want[0].key
             guard exact ? off == 0 : question.isLine && shift != nil ? off == shift : off % 12 == 0 else { return .wrong }
@@ -373,7 +394,13 @@ struct Attempt {
     /// The moment is right: on to the next one.
     mutating func advance() -> Verdict {
         (done, fullest) = (done + 1, 0)
+        if let match { found.append(match) }
+        match = nil
         guard done < question.answer.count else { return .right }
+        if question.tune != nil {
+            left = held
+            return .moment
+        }
         let next = Set(want.map { $0.key % 12 })
         left = held.filter { !next.contains($0 % 12) }
         return .moment

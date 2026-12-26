@@ -42,11 +42,15 @@ struct AskedView: View {
     var body: some View {
         VStack(spacing: 14) {
             Text(title).font(.title.bold()).lineLimit(1).minimumScaleFactor(0.6)
-            NotationView(moments: shown, room: room, signature: trainer.question?.signature ?? 0, size: Double(settings.staffSize) / 100).frame(maxHeight: .infinity)
+            if let tune = trainer.question?.tune {
+                TuneView(tune: tune, found: trainer.found, now: trainer.phase == .shown ? nil : trainer.done).frame(maxHeight: .infinity)
+            } else {
+                NotationView(moments: shown, room: room, signature: trainer.question?.signature ?? 0, size: Double(settings.staffSize) / 100).frame(maxHeight: .infinity)
+            }
             if let figures = trainer.question?.figures { Text(figures).font(.system(size: 44, weight: .medium, design: .serif)) }
             // The chords by their places in the key, as far as they are found.
             Text(names).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.4)
-            if trainer.course.subject == .byEar {
+            if trainer.course.subject == .byEar || trainer.question?.tune != nil {
                 Button(action: trainer.replay) {
                     Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
                         .frame(width: 88, height: 48).contentShape(.rect)
@@ -91,6 +95,11 @@ struct AskedView: View {
 
     private var names: String {
         guard let question = trainer.question, !question.names.isEmpty else { return " " }
+        // For a tune the user's own chords; after wrong ones the next of the tune's.
+        if question.tune != nil {
+            let found = trainer.found.map(\.name)
+            return question.names.indices.map { $0 < found.count ? found[$0] : $0 == found.count && trainer.helps ? "(\(question.names[$0]))" : "·" }.joined(separator: "   ")
+        }
         return question.names.enumerated().map { isOpen || $0.offset < trainer.done ? $0.element : question.names.count > 1 ? "·" : " " }.joined(separator: "   ")
     }
 
@@ -101,11 +110,38 @@ struct AskedView: View {
         let check = settings[autoQuiz: trainer.course.subject] && trainer.course.isPlacing ? "\(trainer.course.placingText): " : ""
         switch trainer.phase {
         case .shown: return question.says.isEmpty ? " " : question.says
+        case .answering where question.tune != nil: return check + "Play any chord that fits: \(trainer.done) of \(question.answer.count)"
         case .answering:
             let count = question.answer.count
             return check + (count == 1 ? question.answer[0].count == 1 ? "Play the note" : question.kind == .interval ? "Play both notes" : "Play the chord"
                 : "Play the \(count) \(question.kind == .progression ? "chords" : "notes"): \(trainer.done) of \(count)")
         default: return check + "Listen"
+        }
+    }
+}
+
+/// A tune with the chords that were found for it. The bar stands where the next one belongs.
+struct TuneView: View {
+    let tune: Harmonising
+    let found: [Harmonising.Found]
+    let now: Int?
+    @State private var plate: Plate?
+
+    var body: some View {
+        VStack(spacing: 8) {
+            if let plate {
+                ForEach(plate.engraving.lines.indices, id: \.self) { number in
+                    SheetLine(plate: plate, number: number, position: now.map { now in { _ in tune.places.indices.contains(now) ? Double(tune.places[now].from) : nil } })
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement()
+        .accessibilityLabel("Sheet music")
+        .task(id: "\(tune.title) \(tune.key.rawValue) \(tune.line.map(\.key)) \(found)") {
+            let sheet = tune.sheet(found.map(\.notes))
+            let made = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value
+            if !Task.isCancelled { plate = made }
         }
     }
 }
@@ -119,10 +155,12 @@ struct QuizSettings: View {
     private var kinds: [Quiz.Kind] { course.subject == .theory ? Quiz.Kind.theory : Quiz.Kind.ear }
 
     var body: some View {
-        HStack(spacing: 32) {
-            Toggle("Automatic", isOn: automatic)
-            LabeledContent("Tempo") { Stepper("\(own.wrappedValue.tempo)", value: own.tempo, in: 30...240, step: 5).fixedSize() }
-            Seconds(title: "Spacing", value: own.spacing, least: 0)
+        HStack(spacing: 16) {
+            Toggle("Automatic", isOn: automatic).fixedSize()
+            Spacer(minLength: 0)
+            LabeledContent("Tempo") { Stepper("\(own.wrappedValue.tempo)", value: own.tempo, in: 30...240, step: 5).fixedSize() }.fixedSize()
+            Spacer(minLength: 0)
+            Seconds(title: "Spacing", value: own.spacing, least: 0).fixedSize()
         }
         if automatic.wrappedValue { CourseView(course: course) } else {
             HStack {

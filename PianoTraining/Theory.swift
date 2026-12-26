@@ -46,6 +46,7 @@ extension Quiz {
         }
         all += tones.map { ($0.level, "tones:\($0.type)") } + [(3.8, "tones:relative:minor"), (4.2, "tones:relative:major"), (6.8, "tones:tritone")]
         all += figures.map { ($0.level, "figures:\($0.id)") }
+        if LeadBook.isThere { all += (1...Harmonising.levels).map { (3.4 + 1.1 * Double($0), "tune:\($0)") } }
         return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)
     }()
 
@@ -58,7 +59,7 @@ extension Quiz {
         case .place, .numeral, .cadence: return rest.hasPrefix("minor") ? minor : major
         case .scale: return Material.named[rest].map { $0.isMinor ? minor : major }
         case .tones: return rest == "relative:major" || rest.hasPrefix("m") && !rest.hasPrefix("maj") ? minor : major
-        case .figures: return major + minor
+        case .figures, .tune: return major + minor
         default: return nil
         }
     }
@@ -74,6 +75,7 @@ extension Quiz {
         case .cadence: return parts.count == 2 ? cadences.first { $0.id == parts[1] }.map { "\($0.name) in \(parts[0])" } : nil
         case .tones: return rest == "tritone" ? "Tritone substitute" : parts.count == 2 ? "Relative \(parts[1])" : "Third and seventh of \(rest)"
         case .figures: return "Figured bass \(rest)"
+        case .tune: return "Harmonising tunes, level \(rest)"
         default: return nil
         }
     }
@@ -182,6 +184,13 @@ extension Question {
             out.may = own.chords.map { _ in [] }
             (out.given, out.turned, out.signature, out.figures) = ([[note(low)]], true, key.sharps, rest)
             (out.asks, out.says) = ("Play the figured bass in \(key.full)", out.answer.map { $0.map(Chord.name).joined(separator: " ") }.joined(separator: " – "))
+        case .tune:
+            guard let level = Int(rest), let tune = Harmonising(level, in: key) else { return nil }
+            out.answer = tune.own.map(chord)
+            (out.tune, out.names, out.asks) = (tune, tune.own.map(symbol), "Find chords for the tune in \(key.full)")
+            out.says = "\(tune.title): \(out.names.joined(separator: " – "))"
+            out.sounds = tune.sounds([], tempo: tempo)
+            return out
         default: return nil
         }
         let beat = 60 / Double(tempo)

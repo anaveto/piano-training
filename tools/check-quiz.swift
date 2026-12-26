@@ -1,5 +1,5 @@
 // Playing by ear and Theory: every item in every key can be asked, what sounds is what is asked, and the answers are judged as a player means them.
-//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Expression,Library,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique,Harmony,Voicing,Lead}.swift; check-quiz FOLDER_FOR_FILES
+//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,Harmonising,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Expression,Library,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique,Harmony,Voicing,Lead}.swift; check-quiz FOLDER_FOR_FILES
 import Foundation
 import os
 
@@ -65,7 +65,7 @@ func play(_ heard: Question, by shift: Int = 0, exact: Bool = false, change: (in
     print("     first: " + questions.prefix(40).map { Quiz.name($0) ?? "-" }.joined(separator: "; "))
     expect("each has a name of its own", Set(questions.compactMap(Quiz.name)).count == questions.count, "\(Dictionary(grouping: questions) { Quiz.name($0) ?? "-" }.filter { $0.value.count > 1 }) \(questions.filter { Quiz.name($0) == nil })")
     (none, wrong, odd) = ([], [], [])
-    for item in questions {
+    for item in questions where !item.hasPrefix("tune") {
         for key in theory.keys(for: item, all: true) {
             for _ in 0..<(item.hasPrefix("figures") ? 12 : 1) {
                 guard let own = Question.theory(item, in: key, tempo: 90) else { none.append("\(item) in \(key.name)"); continue }
@@ -87,6 +87,52 @@ func play(_ heard: Question, by shift: Int = 0, exact: Bool = false, change: (in
                               ("tones:relative:major", 22, "Play the tonic chord of the relative major of A minor: C major"), ("tones:m7♭5", 24, "Play the third and the seventh of Bm7♭5: D A")] {
         expect(text, says(item, key) == text, says(item, key))
     }
+    // Tunes: their own chords are right in every key and position, so is each chord that fits; one of only wrong notes is not.
+    print("     four bars of a tune: " + (1...Harmonising.levels).map { "\(Harmonising.count($0))" }.joined(separator: " "))
+    var tunes = 0, places = 0, choices = 0, bad: [String] = [], sheets: [String] = []
+    for level in 1...Harmonising.levels {
+        for key in theory.keys(for: "tune:\(level)", all: true) {
+            for number in 0..<12 {
+                guard let own = Harmonising(level, in: key, number: number) else { bad.append("level \(level) in \(key.name): none"); continue }
+                tunes += 1
+                (places, choices) = (places + own.places.count, choices + own.fits.map { Set($0.map(\.classes)).count }.reduce(0, +))
+                var question = Question(item: "tune:\(level)", kind: .tune, key: key)
+                (question.tune, question.answer) = (own, own.own.map { numeral in let root = numeral.root(in: key); return numeral.type.intervals.map { Question.above(Written(step: root.letter + 28, alter: root.alter), $0.letters, $0.semitones) } })
+                for picks in 0..<3 {
+                    var attempt = Attempt(question, exact: false), verdicts: [Attempt.Verdict] = [], keys: [Int] = []
+                    for (place, fits) in own.fits.enumerated() {
+                        // Its own chord; any that fits; and the own one with the keys of the last still down.
+                        let classes = picks == 1 ? fits.randomElement()!.classes : Set(question.answer[place].map { $0.key % 12 })
+                        let next = classes.map { 48 + $0 }.sorted()
+                        if picks == 2 { keys.filter { !next.contains($0) }.forEach { _ = attempt.key($0, false) } } else { keys.forEach { _ = attempt.key($0, false) } }
+                        for note in next where picks != 2 || !keys.contains(note) { verdicts.append(attempt.key(note, true)) }
+                        // The same chord again, with all its keys down, has to be struck again.
+                        if picks == 2, Set(next) == Set(keys) { next.forEach { _ = attempt.key($0, false) }; next.forEach { verdicts.append(attempt.key($0, true)) } }
+                        keys = next
+                        if verdicts.last != .complete { bad.append("\(own.title) level \(level) in \(key.name), place \(place), way \(picks): \(verdicts.last!) \(next)"); break }
+                        verdicts.append(attempt.advance())
+                    }
+                    if verdicts.last == .right {
+                        let sheet = own.sheet(attempt.found.map(\.notes)), whole = sheet.begins
+                        if attempt.found.count != own.places.count || sheet.bars.contains(where: { $0.voices.count != 2 }) || whole.count != 5 { sheets.append(own.title) }
+                        for (index, bar) in sheet.bars.enumerated() where bar.voices.contains(where: { Sheet.starts($0.events, bar: whole[index + 1] - whole[index]).last != whole[index + 1] - whole[index] }) { sheets.append("\(own.title) bar \(index + 1)") }
+                        if attempt.found.flatMap(\.notes).contains(where: { !(28...64).contains($0.key) }) { sheets.append("\(own.title): \(attempt.found.flatMap(\.notes).map(\.key))") }
+                    }
+                }
+                // Keys that no fitting chord has.
+                for (place, fits) in own.fits.enumerated() {
+                    guard let odd = (0..<12).first(where: { note in !fits.contains { $0.classes.contains(note) } }), place == 0 else { continue }
+                    var attempt = Attempt(question, exact: false)
+                    if attempt.key(60 + odd, true) != .wrong { bad.append("\(own.title): \(odd) is not wrong") }
+                }
+            }
+        }
+    }
+    expect("tunes: chords that fit are right", bad.isEmpty, "\(bad.count), as \(bad.prefix(5))")
+    expect("tunes: the chords stand under them", sheets.isEmpty, "\(sheets.count), as \(sheets.prefix(5))")
+    print("     \(tunes) tunes tried, \(places) places, \(choices / max(1, places)) chords fit at each")
+    for level in 1...Harmonising.levels { if let own = Harmonising(level, in: MusicKey(rawValue: 7), number: 3) { print("     level \(level): \(own.title): \(own.own.map { $0.symbol(in: own.key) }), fit at the first: \(Array(NSOrderedSet(array: own.fits[0].map { $0.numeral.symbol(in: own.key) })))") } }
+
     let figured = (0..<60).compactMap { _ in Question.theory("figures:6/5", in: MusicKey(rawValue: 8), tempo: 90)?.says }
     expect("6/5 on F♯ in G major", figured.contains("F♯ A C D"), "\(Set(figured))")
     print("     " + ["scale:lydianDominant", "scale:wholeHalf", "cadence:major:full", "cadence:major:half", "tones:7"].map { says($0, $0.hasPrefix("scale:w") ? 22 : 5) }.joined(separator: "\n     "))

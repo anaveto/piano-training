@@ -154,6 +154,33 @@ struct LeadExercise {
 
     func isChord(staff: Int, start: Int, key: Int) -> Bool { chords.contains([staff, start, key]) }
 
+    /// The tune by the time of each note, the tied ones in one.
+    static func line(_ sheet: Sheet, _ whole: Int) -> [(key: Int, start: Int, end: Int)] {
+        var line: [(key: Int, start: Int, end: Int)] = [], isHeld = false
+        for (index, bar) in sheet.bars.enumerated() {
+            let begins = Sheet.starts(bar.voices[0].events, bar: whole)
+            for (event, note) in bar.voices[0].events.enumerated() {
+                let from = index * whole + begins[event], to = index * whole + begins[event + 1]
+                if let pitch = note.pitches.first {
+                    if isHeld, line.last?.key == pitch.key { line[line.count - 1].end = to } else { line.append((pitch.key, from, to)) }
+                    isHeld = pitch.isTied
+                } else { isHeld = false }
+            }
+        }
+        return line
+    }
+
+    /// The chords, each until the next one or the end of its bar.
+    static func changes(_ own: Tune.Extract, _ whole: Int) -> [(from: Int, to: Int, chord: Tune.Change)] {
+        var changes: [(from: Int, to: Int, chord: Tune.Change)] = []
+        for (index, bar) in own.bars.enumerated() {
+            var here = bar.c.map { ($0.tick, $0) }
+            if here.first?.0 != 0, let last = changes.last { here.insert((0, last.chord), at: 0) }
+            for (place, (tick, chord)) in here.enumerated() { changes.append((index * whole + tick, index * whole + (place + 1 < here.count ? here[place + 1].0 : whole), chord)) }
+        }
+        return changes
+    }
+
     init?(_ tune: Tune, _ number: Int, _ way: LeadWay, sharps: Int, tempo: Int, start: Int = 0) {
         let own = tune.extracts[number], time = Sheet.Time(beats: own.time[0], unit: own.time[1]), whole = time.ticks
         (self.tune, self.way, key) = (tune, way, MusicKey(rawValue: sharps + (tune.minor ? 22 : 7)))
@@ -166,26 +193,8 @@ struct LeadExercise {
             return Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: events)], time: index == 0 ? time : nil, sharps: index == 0 ? own.sharps : nil)
         }
         guard var sheet = try? plain.transposed(to: sharps) else { return nil }
-        // The tune by the time of each note, the tied ones in one.
-        var line: [(key: Int, start: Int, end: Int)] = [], isHeld = false
-        for (index, bar) in sheet.bars.enumerated() {
-            let begins = Sheet.starts(bar.voices[0].events, bar: whole)
-            for (event, note) in bar.voices[0].events.enumerated() {
-                let from = index * whole + begins[event], to = index * whole + begins[event + 1]
-                if let pitch = note.pitches.first {
-                    if isHeld, line.last?.key == pitch.key { line[line.count - 1].end = to } else { line.append((pitch.key, from, to)) }
-                    isHeld = pitch.isTied
-                } else { isHeld = false }
-            }
-        }
-        // The chords, each until the next one or the end of its bar.
-        var changes: [(from: Int, to: Int, chord: Tune.Change)] = [], symbols: [(Int, String)] = []
-        for (index, bar) in own.bars.enumerated() {
-            var here = bar.c.map { ($0.tick, $0) }
-            if here.first?.0 != 0, let last = changes.last { here.insert((0, last.chord), at: 0) }
-            for (place, (tick, chord)) in here.enumerated() { changes.append((index * whole + tick, index * whole + (place + 1 < here.count ? here[place + 1].0 : whole), chord)) }
-            symbols += bar.c.map { (index * whole + $0.tick, "") }
-        }
+        let line = Self.line(sheet, whole), changes = Self.changes(own, whole)
+        var symbols: [(Int, String)] = []
         guard !changes.isEmpty, changes[0].from == 0 else { return nil }
         let numerals = changes.map { Numeral(letter: $0.chord.letter, semitones: $0.chord.semitones, type: $0.chord.type) }, key = key
         func name(_ change: Tune.Change) -> String {

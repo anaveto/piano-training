@@ -18,7 +18,7 @@ final class Asker {
     /// The automatic mode brings it in: its name and its notes stand there, and playing it is no answer yet.
     private(set) var isNew = false
     private(set) var score = Score()
-    @ObservationIgnored private var attempt: Attempt?
+    private var attempt: Attempt?
     @ObservationIgnored private var misses = 0
     /// When the keyboard's turn began; nothing once the first answer was given. And when a key came down last.
     @ObservationIgnored private var asked: Double?
@@ -67,9 +67,9 @@ final class Asker {
 
     /// Plays the question again; it is then answered from its beginning.
     func replay() {
-        guard phase == .answering, course.subject != .theory else { return }
+        guard phase == .answering, course.subject != .theory || question?.tune != nil else { return }
         task?.cancel()
-        begin()
+        if question?.tune == nil { begin() }
         sound()
     }
 
@@ -77,7 +77,7 @@ final class Asker {
         if down { struck = now }
         guard phase == .answering, question != nil, attempt != nil else { return }
         // A key goes up: the chord was meant as it stood.
-        if !down, let pending, pending.verdict == .complete { goOn() }
+        if !down, let pending, pending.verdict == .complete, attempt?.isNew(note) != false { goOn() }
         guard phase == .answering, attempt != nil else { return }
         if down, attempt!.played.isEmpty {
             // An answer need not wait for the end of what was heard before.
@@ -94,7 +94,7 @@ final class Asker {
         case .wrong: wrong()
         case .complete, .turned:
             pending = (verdict, Task {
-                guard (try? await pause(verdict == .complete ? 0.06 : 0.3)) != nil, !Task.isCancelled else { return }
+                guard (try? await pause(verdict != .complete ? 0.3 : self.question?.tune == nil ? 0.06 : 0.15)) != nil, !Task.isCancelled else { return }
                 verdict == .complete ? goOn() : wrong(turned: true)
             })
         }
@@ -116,11 +116,16 @@ final class Asker {
     private var own: Quiz { settings[quiz: course.subject] }
     private var isAutomatic: Bool { settings[autoQuiz: course.subject] }
 
+    /// The chords that were found for a tune, as far as the user is.
+    var found: [Harmonising.Found] { attempt?.found ?? [] }
+
     private func right() {
         drop()
         guard let question else { return }
         log.notice("quiz \(question.item, privacy: .public) correct")
         if isNew { course.shown(question.item) } else { count(true) }
+        // The tune is heard with the chords that were found.
+        if let tune = question.tune { self.question?.sounds = tune.sounds(found.map(\.notes), tempo: own.tempo) }
         (phase, incorrect, isTurned, done) = (.shown, false, false, question.answer.count)
         next(playing: own.repeats && !isNew)
     }
@@ -140,7 +145,7 @@ final class Asker {
         phase = .playing
         run {
             repeat { try await pause(max(0.05, self.struck + self.own.spacing - now)) } while now < self.struck + self.own.spacing
-            self.begin()
+            if self.question?.tune == nil { self.begin() } else { self.attempt?.again() }
             if self.course.subject == .theory { self.question.map { self.say($0, 0) } } else { self.sound() }
             self.phase = .answering
         }
@@ -198,7 +203,7 @@ final class Asker {
             if kind != .melody || question.map({ isFresh($0) }) ?? false { break }
         }
         guard let question else { return log.error("quiz \(item, privacy: .public) cannot be asked in \(key.name, privacy: .public)") }
-        isNew = automatic && own.showNew && kind != .melody && course.isNew(item)
+        isNew = automatic && own.showNew && kind != .melody && kind != .tune && course.isNew(item)
         log.notice("quiz \(item, privacy: .public) asked in \(key.name, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
         begin()
         if isTheory { say(question, 0) } else {
