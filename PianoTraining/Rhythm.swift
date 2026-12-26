@@ -167,6 +167,8 @@ struct Rhythm: Codable, Equatable {
     /// Put together by the user.
     var own: [Metre] = []
     var hands = Hands.right
+    /// Of two rhythms against each other: both, or each alone at first.
+    var pair = Hands.both
     var on = On.tap
     var bars = 4
     var ratio = Ratio()
@@ -196,6 +198,9 @@ struct Rhythm: Codable, Equatable {
     var most = 160
     var step = 6
     var varied = 50
+
+    /// The hands of the kind that is chosen.
+    var chosenHands: Hands { kind == .against ? pair : hands }
 
     /// "eighths:1": 1 one hand, 2 with the beat in the other one, 3 both hands; "3v2:0". The easy ones first.
     var items: [String] {

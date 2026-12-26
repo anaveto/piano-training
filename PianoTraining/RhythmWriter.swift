@@ -81,7 +81,7 @@ extension Rhythm {
         sheet.tempo = max(10, Int(tempo.rounded()))
         put(&sheet, on, key)
         let bar = time.ticks, item = "\(ratio.id):0"
-        let details = [beats == 1 ? "" : "over \(beats) beats", "\(Int(tempo.rounded())) quarter notes a minute", other == nil ? ratio.grid ?? "" : ""]
+        let details = [beats == 1 ? "" : "over \(beats) beats", "\(Int(tempo.rounded())) quarter notes a minute", other == nil && alone == nil ? ratio.grid ?? "" : ""]
         return RhythmExercise(item: item, title: Ratio(right: ratio.right, left: ratio.left).name + (other.map { ", then \($0.right) against \($0.left)" } ?? ""), details: details.filter { !$0.isEmpty },
                               sheet: sheet, hand: alone, on: on, level: ratio.level, pulse: 480, strong: Set((0...count).map { $0 * bar }))
     }

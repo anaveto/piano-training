@@ -815,7 +815,7 @@ final class UITests: XCTestCase {
         see("Connected")
         shot("home")
         func report(_ start: String, _ seconds: Double = 60, line: UInt = #line) {
-            let found = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS '% right'", start)).firstMatch
+            let found = app.staticTexts.matching(start.isEmpty ? NSPredicate(format: "label CONTAINS '% right'") : NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS '% right'", start)).firstMatch
             XCTAssertTrue(found.waitForExistence(timeout: seconds), start, line: line)
             print("REPORT \(found.label)")
             XCTAssertTrue(found.label.contains("100% right"), found.label, line: line)
@@ -854,7 +854,9 @@ final class UITests: XCTestCase {
         go("echo", "Listen", "")
         app.swipeDown(velocity: 3000)
         app.segmentedControls.buttons["Read"].tap()
+        XCTAssertTrue(app.buttons["Quarters and halves"].waitForExistence(timeout: 5))
         for name in ["Quarters and halves", "Eighths"] { app.buttons[name].firstMatch.tap() }
+        for _ in 0..<8 where !app.buttons["Eighths in twos and threes"].isHittable { app.swipeUp(velocity: 400) }
         app.buttons["Eighths in twos and threes"].firstMatch.tap()
         for _ in 0..<8 where !app.buttons["Another metre"].isHittable { app.swipeUp(velocity: 400) }
         app.buttons["Another metre"].tap()
