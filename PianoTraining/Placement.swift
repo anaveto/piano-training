@@ -12,6 +12,8 @@ struct Placement: Codable, Equatable {
     var questions = 0
     /// What was asked, so that nothing comes twice, and what was not right.
     var asked: Set<String> = [], missed: Set<String> = []
+    /// What went well; nothing in a check-up of an older version.
+    var good: Set<String>?
     /// Sight reading of extracts: the level that each exercise showed.
     var levels: [Double] = []
     /// The items in the path when it began.
@@ -116,7 +118,7 @@ extension Course {
     func placed(_ item: String, _ share: Double, level: Double? = nil) {
         guard var own = placement, let place = path.firstIndex(of: item) else { return }
         own.questions += 1
-        if share < 0.8 { own.missed.insert(item) }
+        if share < 0.8 { own.missed.insert(item) } else { own.good = (own.good ?? []).union([item]) }
         if let level, readsLevels {
             // Ten per cent less are about one level more.
             own.levels.append(min(10, max(1, level + (share >= 0.97 ? 2.5 : max(-3, min(1.5, (share - 0.85) / 0.1))))))
@@ -155,7 +157,8 @@ extension Course {
             reach(level: level)
             passed = path.firstIndex { Self.key($0).map { Self.bookLevels[$0.grade]! > level - 0.5 } ?? true } ?? path.count
         }
-        settled(path[..<passed].filter { !own.missed.contains($0) })
+        // What went well above that level counts, too.
+        settled(path.enumerated().filter { ($0.offset < passed || !readsLevels && own.good?.contains($0.element) == true) && !own.missed.contains($0.element) }.map(\.element))
         log.notice("check-up of \(self.subject.rawValue, privacy: .public) over after \(own.questions): \(passed) of \(self.path.count)")
     }
 

@@ -61,8 +61,14 @@ extension Course {
         if subject == .keys { return levels.isEmpty ? Self.weighed(path.map(share)) : (levels.values.reduce(0, +) / Double(levels.count) - 1) / 9 }
         if subject == .technique, part == Area.dynamics { return Self.weighed(Shades.all.map { min(1, Double(Shades.shared.marks[$0.id]?.streak ?? 0) / 3) }) }
         let share = climbs ? Self.weighed(exercises(in: part).filter { !$0.isOnce }.map(strength)) : Self.weighed((members[part] ?? []).map(share))
-        return share * pow(0.98, Double(max(0, today() - (trained[part] ?? today()) - 1)))
+        let own = share * pow(0.98, Double(max(0, today() - (trained[part] ?? today()) - 1)))
+        // A ratio such as 3 against 2 that the check-up took as learned and that was never played is no firmer than the weakest one that was.
+        guard subject == .rhythm, isRatio(part), !isPlayed(part) else { return own }
+        return min(own, parts.filter { isRatio($0) && isPlayed($0) }.map(strength).min() ?? own)
     }
+
+    private func isRatio(_ part: String) -> Bool { members[part]?.first.flatMap(Rhythm.split)?.ratio != nil }
+    private func isPlayed(_ part: String) -> Bool { members[part]?.contains(where: wasPlayed) ?? false }
 
     /// The same of the whole training.
     var strength: Double { parts.count == 1 ? strength(parts[0]) : Self.weighed(parts.map(strength)) }

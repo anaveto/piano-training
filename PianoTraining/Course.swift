@@ -784,6 +784,9 @@ extension Course {
     }
 
     /// Of Lead sheets: how hard the tunes are, 1 to 10. It goes up and down with what is right, as the tempo does.
+    /// A rhythm has a tempo of its own once it was played.
+    func wasPlayed(rhythm item: String) -> Bool { saved.levels?[item] != nil }
+
     var tuneLevel: Double { saved.levels?["~tune"] ?? 1 }
 
     /// Quarter notes a minute at which a progression comes, "I-V-vi-IV:close", or a way of playing a lead sheet, in all keys the same: at first
