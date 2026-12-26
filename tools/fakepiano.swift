@@ -168,7 +168,7 @@ var uneven = false
 var flat = false
 /// Sight reading: the right hand louder than the left, and the right pedal down for each exercise.
 var sings = false
-/// Answers no chord.
+/// Plays nothing by itself.
 var silent = false
 
 /// First the chord with its highest note too high, then right: rolled, in an inversion, over both hands.
@@ -201,7 +201,7 @@ func handleLine(_ line: String) {
     guard let range = line.range(of: "[PianoTraining:app] ") else { return }
     let text = String(line[range.upperBound...])
     say(String(format: "%6.2f  ", Date().timeIntervalSince(start)) + text)
-    if text.hasPrefix("notes start=") { read(text); return }
+    if text.hasPrefix("notes start=") { if !silent { read(text) }; return }
     // A piece in free tempo: one moment after the other, a third of a second apart, with a pause in the middle.
     if text.hasPrefix("free ") {
         if moments.isEmpty {
@@ -244,6 +244,7 @@ func handleLine(_ line: String) {
     let notes = text[text.index(after: open)..<close].split(separator: ",").map { Int($0.trimmingCharacters(in: .whitespaces))! }
     let duration = Double(text.components(separatedBy: "duration=").last!.split(separator: " ")[0]) ?? 0.2
     lastQuestion = notes
+    if silent { return }
     var answer = notes
     if fresh { fresh = false; repeated = true; answer[answer.count - 1] += 1 } else if repeated { repeated = false } else { return }
     let spacing = Double(text.components(separatedBy: "spacing=").last!) ?? 0.2

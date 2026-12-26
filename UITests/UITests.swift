@@ -1271,7 +1271,8 @@ final class UITests: XCTestCase {
             print("NAMES \(found)")
             return found
         }
-        XCTAssertEqual(Array(names().prefix(3)), ["E♭ major scale", "A major scale", "F♯ Dorian scale"])
+        // Two of two lines each: only whole lines stand under the next one.
+        XCTAssertEqual(Array(names().prefix(2)), ["E♭ major scale", "A major scale"])
         let report = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right' AND label CONTAINS 'time ±'")).firstMatch
         XCTAssertTrue(report.waitForExistence(timeout: 60))
         print("REPORT \(report.label)")

@@ -373,7 +373,7 @@ struct SettingsSheet: View {
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("A new progression is played to you first and shows its notes. Once it was right, only the chord symbols are there, and later the numerals.")
+            Text("A new progression shows its notes. Once it was right, only the chord symbols are there, and later the numerals.")
         }
         Section {
             Number("Right up to", $settings.harmony.timing, 10...300, step: 10) { "\($0) ms early or late" }
@@ -421,7 +421,7 @@ struct SettingsSheet: View {
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("A new rhythm is played to you first. Figures with many notes begin slower. The last steps to being known need the tempo of the very start.")
+            Text("Figures with many notes begin slower. The last steps to being known need the tempo of the very start.")
         }
         Section {
             Number("Right up to", $settings.rhythm.timing, 10...200, step: 5) { "\($0) ms early or late" }
