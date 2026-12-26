@@ -1218,6 +1218,25 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// A progression in minor, chosen by hand.
+    func testHarmonyMinor() {
+        let settings = "{\"autoHarmony\":false,\"harmony\":{\"progressions\":[\"ii7-V7-Imaj7*2\"]}}"
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        for name in ["exact", "add A"] { step(name) }
+        see("Connected")
+        app.buttons["Progressions"].tap()
+        let minor = app.buttons["iiø7 V7♭9 i7"].firstMatch
+        for _ in 0..<12 where !minor.isHittable { app.swipeUp(velocity: 500) }
+        minor.tap()
+        app.buttons["ii7 V7 Imaj7"].firstMatch.tap()
+        shot("chosen")
+        step("pedal")
+        let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'iiø7 V7♭9 i7 in C' AND label CONTAINS '100% right'")).firstMatch
+        XCTAssertTrue(report.waitForExistence(timeout: 60))
+        shot("played")
+    }
+
     /// The automatic mode plays a new progression first; by hand two voicings, by chord symbols, whose notes come up afterwards, and by numerals in a pattern.
     func testHarmony() {
         step("exact")
