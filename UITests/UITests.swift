@@ -769,6 +769,58 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(accuracy(), 20)
     }
 
+    /// Songs in another key than written, with swing and with the singer from the app; what is said of dynamics, melody and pedal; to hear an
+    /// exercise again. Then one hand with the app at the other one.
+    func testReadingOptions() {
+        func begin(_ settings: String, _ steps: [String]) {
+            app.terminate()
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A"] + steps { step(name) }
+            see("Connected")
+            app.buttons["Sight reading"].tap()
+        }
+        func text(_ part: String, _ seconds: Double = 60, line: UInt = #line) {
+            let found = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+            XCTAssertTrue(found.waitForExistence(timeout: seconds), part, line: line)
+            print("TEXT \(found.label)")
+        }
+        begin(#"{"reading":{"kinds":["Accompaniment"]},"options":{"swing":67,"swingsAll":true,"transposes":true,"shift":2,"dynamics":"Shown","melody":"Counts","pedal":"Shown"}}"#, ["exact", "sings"])
+        XCTAssertTrue(app.buttons["What to read, Everything with Accompaniment"].waitForExistence(timeout: 10))
+        for name in ["Swing", "Melody louder"] {
+            for _ in 0..<12 where !app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.isHittable { app.swipeUp(velocity: 400) }
+            shot(name)
+        }
+        step("pedal")
+        text(", a whole step up", 20)
+        text("swing · the app plays the singer")
+        shot("song")
+        text("melody")
+        shot("said")
+        sleep(12)
+        let right = accuracy()
+        XCTAssertGreaterThan(right, 85)
+        step("pedal")
+        let again = app.buttons["As you played it"].firstMatch
+        XCTAssertTrue(again.waitForExistence(timeout: 10))
+        again.tap()
+        sleep(1)
+        shot("heard again")
+        app.buttons["As written"].firstMatch.tap()
+        sleep(2)
+        app.buttons["As written"].firstMatch.tap()
+        step("pedal")
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 10))
+        XCTAssertFalse(again.exists)
+
+        begin(#"{"options":{"hands":0,"accompanied":true}}"#, ["upper"])
+        step("pedal")
+        text("the app plays the other hand", 20)
+        sleep(25)
+        shot("one hand")
+        XCTAssertGreaterThan(accuracy(), 90)
+    }
+
     /// Technique by hand: what is chosen comes in the chosen keys and the order that is set, over several lines, and is judged.
     func testTechnique() {
         step("add A")

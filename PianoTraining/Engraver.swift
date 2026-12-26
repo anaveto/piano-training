@@ -100,6 +100,14 @@ struct Music {
         return (fifths[(place + 14) % 7], (place + 14) / 7 - 2)
     }
 
+    /// What a singer has above the piano, which is not printed.
+    static func sung(_ root: Node) -> [(key: Int, start: Int, end: Int)] {
+        (root.attributes["sung"] ?? "").split(separator: " ").compactMap { word in
+            let own = word.split(separator: ":").compactMap { Int($0) }
+            return own.count == 3 ? (own[0], own[1], own[2]) : nil
+        }
+    }
+
     /// The same music in the key with this signature, at most 7 semitones up or down: of two ways the one closer to the staves.
     func transposed(to sharps: Int) throws -> Music {
         let steps = sharps - self.sharps
@@ -142,6 +150,7 @@ struct Music {
                               Node("octave", text: "\((sounding - new.alter - Self.semitones[new.step]!) / 12 - 1)")]
             note.attributes["key"] = "\(Int(note.attributes["key"]!)! + shift)"
         }
+        root.attributes["sung"] = root.attributes["sung"].map { _ in Self.sung(root).map { "\($0.key + shift):\($0.start):\($0.end)" }.joined(separator: " ") }
         for e in root.every("fifths") { e.text = "\(sharps)" }
         for e in root.every("key") { e.children.removeAll { $0.name == "mode" } }
         try Self.writeSigns(root.first("part")!, sharps)
@@ -211,6 +220,8 @@ final class Engraver {
         if score.total > 32767 { throw Music.Unfit("too long") }
         if root.every("key").count > 1 { throw Music.Unfit("change of key") }
         for (index, entry) in score.order.enumerated() { entry.note.attributes["id"] = "n\(index)" }
+        let sung = Music.sung(root)
+        root.attributes["sung"] = nil
         let octaves = (root.attributes.removeValue(forKey: "octaves") ?? "").split(separator: " ").map { Int($0)! }
         let notes = score.judged(), time = root.every("time").first!
         let beats = time.number("beats")!, unit = time.number("beat-type")!, full = beats * 4 * Piece.quarter / unit
@@ -220,7 +231,7 @@ final class Engraver {
         var drawing = Reader(notes: notes, starts: score.order.map(\.start), tied: score.order.map { Timed.tie($0.note, "stop") }, sharps: music.sharps)
         let line = try drawing.read(svg, total: score.total, octaveLines: stride(from: 0, to: octaves.count, by: 4).map { Array(octaves[$0..<$0 + 4]) }, margin: Self.margin)
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: score.bars[0].length == full ? 0 : score.bars[0].length,
-                     ticks: score.total, notes: notes, lines: [line], signs: score.signs.sorted { $0.start < $1.start })
+                     ticks: score.total, notes: notes, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung)
     }
 }
 

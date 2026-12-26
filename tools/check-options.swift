@@ -1,6 +1,7 @@
 // Plays extracts to the judge with each of the reading options: swing, another key than written, the other hand by the app; and what is said
 // of the dynamics, the melody and the pedal, of music that is played as it is written and of music that is not.
-//   check-options FILE.scores... PART PARTS; beside it a folder `data`, see Engraver.swift.
+//   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-options check-options.swift(as main.swift) player.swift
+//     ../PianoTraining/{Bank,Library,Music,ChordTypes,ChordOrder,Technique,TechniqueNotation,Rhythm,Harmony,Voicing,Sheet,SheetNotation,SheetEdit,SheetRepair,Engraver,Lead,Passage,Expression,RhythmWriter,Course,Placement,SkillMap,Statistics,NoteLog,Pieces}.swift; check-options FILE.scores... PART PARTS; beside it a folder `data`, see Engraver.swift
 import Foundation
 import os
 
@@ -16,11 +17,11 @@ let log = Logger(OSLog.disabled)
     func strokes(_ velocity: (Int) -> Double) -> [Expression.Stroke] { (0..<24).map { .init(tick: $0 * 240, key: 60 + $0 % 5, staff: 0, velocity: Int(velocity($0 * 240))) } }
     let right = strokes { $0 < bar ? 44 : $0 < 2 * bar ? 44 + 38 * Double($0 - bar) / Double(bar) : 82 }
     var result = Expression.dynamics(music, right, ticks: 3 * bar, touch: 0)
-    say(result.right == 3 && result.count == 3, "p < f as written: \(result.text)")
+    say(result.right == 2 && result.count == 2, "p < f as written: \(result.text)")
     result = Expression.dynamics(music, strokes { _ in 60 }, ticks: 3 * bar, touch: 0)
-    say(result.count == 3 && result.right <= 1, "all the same: \(result.text)")
+    say(result.count == 2 && result.right <= 1, "all the same: \(result.text)")
     result = Expression.dynamics(music, right.map { .init(tick: $0.tick, key: $0.key, staff: 0, velocity: $0.velocity + 25) }, ticks: 3 * bar, touch: 25)
-    say(result.right == 3, "all harder, on a keyboard where that is usual: \(result.text)")
+    say(result.right == 2, "all harder, on a keyboard where that is usual: \(result.text)")
     let touch = Expression.touch(music, right.map { .init(tick: $0.tick, key: $0.key, staff: 0, velocity: $0.velocity + 25) }, ticks: 3 * bar) ?? 0
     say(abs(touch - 25) < 1, "how much harder: \(touch)")
     for value in stride(from: 0.0, through: 7, by: 0.5) { if abs(Expression.level(Expression.velocity(value)) - value) > 0.001 { say(false, "level \(value) and back") } }
@@ -41,7 +42,7 @@ let log = Logger(OSLog.disabled)
 
 @MainActor func extracts(_ files: [URL], _ part: Int, _ parts: Int) {
     let library = Library(files), keys = (0..<30).map { MusicKey(rawValue: $0) }
-    var bad: [String: [String]] = [:], count = 0, swung = 0, signed = 0, moved: [Int: Int] = [:]
+    var bad: [String: [String]] = [:], count = 0, swung = 0, signed = 0, sung = 0, moved: [Int: Int] = [:]
     func expect(_ name: String, _ ok: Bool, _ what: @autoclosure () -> String) { if !ok { bad[name, default: []].append(what()) } }
     for index in library.extracts.indices where index % parts == part {
         let mine = keys.filter { $0.isMinor == library.extracts[index].isMinor }, key = mine[index / parts % mine.count], name = "\(library.id(index)) in \(key.name)"
@@ -94,6 +95,19 @@ let log = Logger(OSLog.disabled)
         expect("the app plays the other hand", passage.isPerformed, name)
         settings.options.accompanied = false
 
+        // The singer, in the key of the extract and in another one.
+        if !piece.sung.isEmpty {
+            settings.options.transposes = true
+            passage = Passage(piece, settings, tempo: 60)
+            let steps = Int(piece.sung[0].key) - Music.sung(try! library.music(index).root)[0].key
+            let first = piece.notes.filter { $0.key > 0 }.map(\.key), written = try! library.music(index).root.every("note").compactMap { $0.attributes["key"].flatMap(Int.init) }
+            expect("the singer moves with the piano", first.min()! - written.min()! == steps && passage.sung.map(\.key) == piece.sung.map { $0.key + passage.shift }, "\(name) \(steps)")
+            expect("the singer ends with the piano", piece.sung.allSatisfy { $0.start >= 0 && $0.start < $0.end && $0.end <= piece.ticks }, name)
+            expect("the app plays the singer", passage.isPerformed, name)
+            settings.options.transposes = false
+            sung += 1
+        }
+
         // Its own dynamics and pedal, played as they are written.
         guard !piece.signs.isEmpty else { continue }
         (settings.options.dynamics, settings.options.pedal) = (.counted, .shown)
@@ -124,7 +138,7 @@ let log = Logger(OSLog.disabled)
         expect("nothing said, nothing counted", passage.score == before, name)
     }
     for (name, all) in bad.sorted(by: { $0.key < $1.key }) { say(false, "\(name): \(all.count), as \(all.prefix(3))") }
-    say(bad.isEmpty, "part \(part): \(count) extracts, \(swung) with swing eighths, \(signed) with signs, moved by \(moved.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" })")
+    say(bad.isEmpty, "part \(part): \(count) extracts, \(swung) with swing eighths, \(signed) with signs, \(sung) with a singer, moved by \(moved.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" })")
 }
 
 let arguments = CommandLine.arguments, part = Int(arguments[arguments.count - 2])!, parts = Int(arguments.last!)!

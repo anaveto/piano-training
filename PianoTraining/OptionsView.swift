@@ -29,6 +29,7 @@ struct OptionsSection: View {
                 .padding(.vertical, 6)
             }
             Toggle("The app plays the other hand when one is alone", isOn: $options.accompanied).padding(.vertical, 6)
+            if hasHands { Toggle("Songs: the app plays the singer's line", isOn: $options.sings).padding(.vertical, 6) }
             Toggle("Rhythm only: any key counts", isOn: $options.rhythmOnly).padding(.vertical, 6)
         }
         Section {

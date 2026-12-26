@@ -55,7 +55,7 @@ final class Passage {
     let hand: Int?
     /// What stands above it.
     let caption: String?
-    private let settings: Settings
+    let settings: Settings
     /// A press counts for a note up to so many seconds before or after its time.
     /// In Rhythm twice as far off as is green, at the most.
     var reach: Double { Double(tapping == nil ? settings.reach : min(settings.reach, 2 * settings.timing)) / 1000 }
@@ -113,7 +113,8 @@ final class Passage {
         swing = !isBeaten ? 0.5 : tapping?.swing ?? (options.swing > 50 && (options.swingsAll || extract?.style == "Jazz and blues") ? Double(options.swing) / 100 : 0.5)
         let times = swing == 0.5 ? [] : piece.notes.flatMap { [$0.start, $0.end] } + (tapping?.bass.flatMap { [$0.start, $0.end] } ?? [])
         even = Set(times.filter { ($0 - piece.upbeat) % (Piece.quarter / 2) != 0 }.map { Int((Double($0 - piece.upbeat) / Double(Piece.quarter)).rounded(.down)) })
-        let words = [caption, swing > 0.5 ? "swing" : nil, options.accompanied && self.hand != nil && tapping == nil ? "the app plays the other hand" : nil].compactMap { $0 }
+        let words = [caption, swing > 0.5 ? "swing" : nil, options.accompanied && self.hand != nil && tapping == nil ? "the app plays the other hand" : nil,
+                     options.sings && tapping == nil && !piece.sung.isEmpty ? "the app plays the singer" : nil].compactMap { $0 }
         self.caption = words.isEmpty ? nil : words.joined(separator: " · ")
         marks = Array(repeating: nil, count: piece.notes.count)
         let means = (0..<2).map { staff in
@@ -176,7 +177,9 @@ final class Passage {
     }
 
     /// The app plays something: all of it, the other hand, or notes of its own.
-    var isPerformed: Bool { tapping.map { $0.isHeard || $0.isAccompanied || !$0.bass.isEmpty } ?? (settings.options.accompanied && hand != nil) }
+    var isPerformed: Bool { tapping.map { $0.isHeard || $0.isAccompanied || !$0.bass.isEmpty } ?? (settings.options.accompanied && hand != nil || !sung.isEmpty) }
+    /// The singer's notes, as they are to sound.
+    var sung: [(key: Int, start: Int, end: Int)] { settings.options.sings && tapping == nil ? piece.sung.map { ($0.key + shift, $0.start, $0.end) } : [] }
 
     /// The key that it has to be played in, where that is another one than the written one.
     var target: MusicKey? {

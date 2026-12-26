@@ -184,6 +184,8 @@ struct Piece {
         static let levels = ["pppp": 0.0, "ppp": 0, "pp": 1, "p": 2, "mp": 3, "mf": 4, "f": 5, "ff": 6, "fff": 7, "ffff": 7, "fp": 2]
     }
     var signs: [Sign] = []
+    /// What a singer has above it: played by the app, not printed.
+    var sung: [(key: Int, start: Int, end: Int)] = []
 
     /// What the metronome counts, and a bar.
     var beat: Int { 4 * Self.quarter / unit }

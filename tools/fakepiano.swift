@@ -76,8 +76,13 @@ func read(_ line: String) {
         let end = min(group.map { $0[2] }.max()!, next), key = UInt32(place[0]) << 8
         // A key that was struck again since stays down: the exercise played late may reach into the next one.
         var strike = 0
-        at(start + shift + Double(place[1]) * tick) { strikes[place[0], default: 0] += 1; strike = strikes[place[0]]!; send([0x20900050 | key], source) }
+        let force: UInt32 = sings ? group[0][3] == 0 ? 0x60 : 0x40 : 0x50
+        at(start + shift + Double(place[1]) * tick) { strikes[place[0], default: 0] += 1; strike = strikes[place[0]]!; send([0x20900000 | force | key], source) }
         at(start + shift + Double(end) * tick - 0.05, up: true) { if strike == strikes[place[0]] { send([0x20900000 | key], source) } }
+    }
+    if sings, isNew, let end = notes.map({ $0[2] }).max() {
+        at(start + 0.1) { send([0x20B0407F], source) }
+        at(start + Double(end) * tick - 0.1, up: true) { send([0x20B04000], source) }
     }
     if part == 0, isNew, slips, let first = notes.first {
         let used = Set(notes.map { $0[0] }), key = UInt32((first[0]...).first { !used.contains($0) }!) << 8
@@ -104,6 +109,8 @@ var lastQuestion: [Int] = []
 /// Sight reading: plays only this staff, all of it right, or both without a mistake.
 var staff: Int?
 var exact = false
+/// Sight reading: the right hand louder than the left, and the right pedal down for each exercise.
+var sings = false
 /// Answers no chord.
 var silent = false
 
@@ -214,6 +221,7 @@ func command(_ line: String) {
     case "eager": eager = true
     case "upper": staff = 0
     case "exact": exact = true
+    case "sings": sings = true
     case "turned": turned = true
     case "silent": silent = true
     case "loud": silent = false

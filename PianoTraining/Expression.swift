@@ -87,7 +87,9 @@ struct Expression {
                     let third = max(1, (stretch.end - stretch.start) / 3), up = stretch.to > stretch.from
                     // The note at its end still belongs to it, unless another level begins there.
                     let leads = index + 1 == all.count || all[index + 1].from == stretch.to
-                    guard let begins = mean(stretch.start, stretch.start + third) ?? last?.mean, let ends = mean(stretch.end - third, stretch.end + (leads ? 1 : 0)) else { continue }
+                    let before = last?.level == stretch.from ? last?.mean : nil
+                    last = nil
+                    guard let begins = mean(stretch.start, stretch.start + third) ?? before, let ends = mean(stretch.end - third, stretch.end + (leads ? 1 : 0)) else { continue }
                     judge(up ? ends - begins >= 3 : begins - ends >= 3, "not \(up ? "louder" : "softer") at the \(up ? "crescendo" : "diminuendo")")
                     last = (stretch.to, ends)
                 }

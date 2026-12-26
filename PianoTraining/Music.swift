@@ -112,6 +112,8 @@ struct Options: Codable, Equatable {
     /// One hand alone (0 right, 1 left, 2 both), and whether the app plays the other one.
     var hands = 2
     var accompanied = false
+    /// Songs: the app plays what the singer has.
+    var sings = true
     /// Any key counts, only the time is judged.
     var rhythmOnly = false
     /// Per cent of a beat that the first of two eighths has: 50 where they are even, 67 for triplets. In every style, or only in jazz.

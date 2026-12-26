@@ -37,18 +37,48 @@ class Item:
 
 
 class Score:
-    def __init__(self, path):
+    def __init__(self, path, sings=False):
+        """`sings`: a song; the parts above the piano are not printed, but their notes go along for the app to play."""
         if path.endswith('.mxl'):
             z = zipfile.ZipFile(path)
             root = ET.fromstring(z.read(next(n for n in z.namelist() if n.endswith(('.xml', '.musicxml')) and 'META' not in n)))
         else: root = ET.parse(path).getroot()
         parts = [p for p in root.findall('part') if p.find('.//note/pitch') is not None]
         staves = [max([int(e.text) for e in p.iter('staves')] or [1]) for p in parts]
+        self.sung = []
+        if sings:
+            if len(parts) < 2 or staves[-1] != 2 or set(staves[:-1]) != {1}: raise Unfit(f'staves {staves}')
+            for part in parts[:-1]: self.sung += self.voice(part)
+            parts, staves = parts[-1:], staves[-1:]
         if staves not in ([2], [1, 1]): raise Unfit(f'staves {staves}')
         self.bars, self.items, self.marks, self.clefs, self.keys = [], [], [], [], []
         for number, part in enumerate(parts): self.read(part, number if len(parts) == 2 else None)
         self.items.sort(key=lambda i: i.start)
         self.starting = [i.start for i in self.items]
+
+    def voice(self, part):
+        """(key, start, end) of each note of a singer, those tied together as one."""
+        division, start, move, out, open_ = 1, Fraction(0), 0, [], {}
+        for bar in part.findall('measure'):
+            now = longest = last = Fraction(0)
+            for e in bar:
+                if e.tag == 'attributes':
+                    if e.find('divisions') is not None: division = int(e.findtext('divisions'))
+                    if e.find('transpose') is not None: move = int(e.findtext('transpose/chromatic') or 0) + 12 * int(e.findtext('transpose/octave-change') or 0)
+                elif e.tag in ('backup', 'forward'): now += Fraction(int(e.findtext('duration')) * (-1 if e.tag == 'backup' else 1), division)
+                elif e.tag == 'note' and e.find('grace') is None:
+                    length = Fraction(int(e.findtext('duration') or 0), division); begin = last if e.find('chord') is not None else now
+                    if e.find('chord') is None: last, now = now, now + length
+                    # Small notes are another version, for other words.
+                    if e.find('pitch') is not None and e.find('cue') is None and not (e.find('type') is not None and e.find('type').get('size') in ('cue', 'grace-cue')):
+                        key, a, b = midi(e) + move, round((start + begin) * QUARTER), round((start + begin + length) * QUARTER); kinds = {t.get('type') for t in e.findall('tie')}
+                        if 'stop' in kinds and key in open_ and abs(out[open_[key]][2] - a) < 3: out[open_[key]][2] = b
+                        else: open_[key] = len(out); out.append([key, a, b])
+                        if 'start' not in kinds: open_.pop(key, None)
+                longest = max(longest, now)
+            start += longest
+        self.sings_until = round(start * QUARTER)
+        return out
 
     def read(self, part, staff):
         """`staff`: the only one of this part, or nothing when the part has both."""
@@ -105,6 +135,7 @@ class Score:
                 if index >= len(self.bars) or abs(self.bars[index]['length'] - tick(longest)) > 2: raise Unfit('parts of different length')
             start += longest
         self.end = round(start * QUARTER)
+        if self.sung and abs(self.sings_until - self.end) > 2: raise Unfit('parts of different length')
 
     # Where to cut
 
@@ -283,6 +314,8 @@ class Score:
                 start, first = begun.pop((staff, kind.get('number', '1')))
                 octaves.append((ticks(start), ticks(time), staff - 1, {'8': 1, '15': 2}.get(first.get('size', '8'), 3) * (1 if first.get('type') == 'down' else -1)))
         marks = [m for m in marks if m[2].tag != 'octave-shift']
+        sung = [(key, max(a, x), min(b, y)) for key, x, y in self.sung if x < b and y > a]
+        if sung: root.set('sung', ' '.join(f'{key}:{ticks(x)}:{ticks(y)}' for key, x, y in sorted(sung, key=lambda n: n[1])))
         if octaves: root.set('octaves', ' '.join(str(x) for line in octaves for x in line))
         for item in items:
             for note in item.notes:

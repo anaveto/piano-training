@@ -1,7 +1,7 @@
 """make-extracts.py SOURCES.json LEVELS.pkl CHECK DATA OUT.scores: extracts of real pieces, as one file for the app, which engraves them in any key.
 
 Needs scikit-learn and pandas (pip). SOURCES.json: a list of pieces, {path, id, title, composer, style, collection, kind,
-source, licence}, and `most` where harder extracts are not wanted. LEVELS.pkl: the model for the level of an extract (levels.py). CHECK: check-extracts.swift, built; DATA: Verovio's
+source, licence}, `most` where harder extracts are not wanted, and `sings` for a song: only extracts with singing, whose notes go along. LEVELS.pkl: the model for the level of an extract (levels.py). CHECK: check-extracts.swift, built; DATA: Verovio's
 data. An extract goes in when it can be engraved on one line and read back note by note in all 15 keys; what is too wide in
 one of them gets three or two bars.
 
@@ -76,14 +76,16 @@ def difficulties(root, notes):
 def one(job):
     """All extracts of one piece."""
     index, piece = job; out, why = [], collections.Counter()
-    try: score = extracts.Score(piece['path']); windows = score.windows()
+    try: score = extracts.Score(piece['path'], piece.get('sings', False)); windows = score.windows()
     except extracts.Unfit as e: return index, out, collections.Counter({'piece left out: ' + str(e): 1})
     except Exception as e: return index, out, collections.Counter({f'piece not read: {type(e).__name__} {str(e)[:40]}': 1})
     stack = [(a, b, 4) for a, b in reversed(windows)]
     while stack:
         a, b, bars = stack.pop()
         try:
-            root = score.cut(a, b); keys = [extracts.in_key(root, sharps) for sharps in range(-7, 8)]
+            root = score.cut(a, b)
+            if piece.get('sings') and len((root.get('sung') or '').split()) < 3: raise extracts.Unfit('no singing')
+            keys = [extracts.in_key(root, sharps) for sharps in range(-7, 8)]
             written = [features.feats(features.bars(k)) for k in keys]
             if None in written: raise extracts.Unfit('few notes')
         except extracts.Unfit as e: why[str(e)[:60]] += 1; continue
@@ -131,7 +133,7 @@ if __name__ == '__main__':
     names, body, used = [], [], {}; offset = 16 + 28 * len(kept)
     for index in sorted(texts):
         block = lzma.compress('\n'.join(texts[index]).encode(), preset=6); used[index] = len(names)
-        names.append({**{k: v for k, v in pieces[index].items() if k not in ('path', 'most')}, 'offset': offset, 'length': len(block)}); body.append(block); offset += len(block)
+        names.append({**{k: v for k, v in pieces[index].items() if k not in ('path', 'most', 'sings')}, 'offset': offset, 'length': len(block)}); body.append(block); offset += len(block)
     end = lzma.compress(json.dumps(names, ensure_ascii=False).encode(), preset=6)
     with open(target, 'wb') as f:
         f.write(b'SRB3' + struct.pack('<III', len(kept), offset, len(end)))

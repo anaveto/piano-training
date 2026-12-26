@@ -562,8 +562,9 @@ final class SightReader {
     /// Plays what the app has to play in an exercise from a tick on: all of it, or the other hand's part.
     private func perform(_ number: Int, from tick: Int) {
         let passage = passages[number], notes = passage.piece.notes
-        let own = notes.indices.filter { notes[$0].key > 0 && notes[$0].end > notes[$0].start && notes[$0].start >= tick && (passage.tapping?.isHeard == true ? passage.isPlayed($0) : !passage.isPlayed($0)) }
-        let bass = passage.tapping?.bass.filter { $0.start >= tick } ?? []
+        let isOther = passage.tapping != nil || passage.settings.options.accompanied
+        let own = notes.indices.filter { isOther && notes[$0].key > 0 && notes[$0].end > notes[$0].start && notes[$0].start >= tick && (passage.tapping?.isHeard == true ? passage.isPlayed($0) : !passage.isPlayed($0)) }
+        let bass = (passage.tapping?.bass ?? passage.sung).filter { $0.start >= tick }
         sounding.insert(number)
         log.notice("the app plays \(own.count + bass.count) notes of \(passage.id, privacy: .public) at \(passage.start)")
         do {
