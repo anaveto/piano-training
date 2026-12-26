@@ -1938,6 +1938,17 @@ final class UITests: XCTestCase {
         app.swipeUp()
         sleep(1)
         shot("statistics, below")
+        app.terminate()
+        step("all history")
+        sleep(3)
+        app.launch()
+        see("Connected")
+        XCTAssertEqual(label("7 days Technique"), "7 days Technique: 48 min")
+        shot("a week of all trainings")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("a week of all trainings, landscape")
+        XCUIDevice.shared.orientation = .portrait
     }
 
     /// Automatic practice: goes from training to training by itself, pauses by the pedal, leaves out, and tells at the end.
@@ -2002,6 +2013,8 @@ final class UITests: XCTestCase {
         XCTAssertTrue(begin.waitForExistence(timeout: 5))
         shot("home after")
         XCUIDevice.shared.orientation = .landscapeLeft
+        // A tap while the screen turns is lost.
+        sleep(2)
         begin.tap()
         XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 20))
         XCTAssertNotEqual(current(), seen[2])
