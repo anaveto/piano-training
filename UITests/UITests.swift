@@ -1812,7 +1812,7 @@ final class UITests: XCTestCase {
         step("perfect")
         /// The training that the block at hand is.
         func current() -> String {
-            let names = ["Ear", "Chord notation", "Sight reading"]
+            let names = ["Ear", "Chord notation", "Progressions", "Lead sheets", "Sight reading", "Rhythm", "Technique", "Passages"]
             return names.first { app.staticTexts[$0].exists } ?? "none"
         }
         var seen: [String] = []
