@@ -93,6 +93,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("known with the first right answer of the next day", sameDay == .learning && soon[g].stage == .known)
 
     // The user's own rule, each number of it.
+    let settings = Settings()
     func set(_ change: (inout Settings) -> Void) -> Settings { var settings = Settings(); change(&settings); return settings }
     /// Right answers, each at its time, until it is known; the other questions between them.
     func climb(_ course: Course) -> [Int] {
@@ -199,23 +200,59 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         expect("a curve by day, \(it.curve.count) of them, the last at \((it.curve.last!.levels["Folk"]! * 10).rounded() / 10)", it.curve.last!.levels["Folk"] == it.level("Folk") && it.extractsRead == 300)
     }
     expect("nearer to 85 % by it: \(Int((1000 * spreads[0]).rounded()) ) against \(Int((1000 * spreads[1]).rounded())) per mille off", spreads[1] < spreads[0])
-    // Technique: two groups a day, those that rested longest; all of them in four days.
-    let start = day, drills = course(.technique)
-    var groups: [[String]] = [], strays = 0
-    for _ in 0..<12 {
-        drills.adopt(set { _ in }); drills.begin()
-        groups.append(drills.turn.sorted())
-        for _ in 0..<15 {
-            let item = drills.next()
-            if !drills.turn.contains(Drill(item)!.family.rawValue) { strays += 1 }
-            drills.played(drill: item, share: 0.88, staves: [0.88, 0.88], alone: false)
+    // Technique, the automatic mode: one exercise through its keys, then it is put away; another group next; what is at work before what is new.
+    let start = day
+    (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
+    Speeds.shared.today = { day }; Shades.shared.today = { day }
+    let drills = course(.technique), push = Push()
+    drills.reach("major:run", 300)
+    /// Plays one until it is put away; `able`: notes a minute that are clean.
+    func climb(_ able: (Course.Exercise, Int) -> Int) -> Course.Exercise? {
+        for _ in 0..<20 {
+            guard let turn = drills.nextTurn(push) else { return nil }
+            guard case .climb(let own, var climb) = turn else { Shades.shared.played(Shades.shared.next { _ in true }!, right: 8, of: 8); continue }
+            while !climb.isOver {
+                let key = climb.key, tempo = climb.tempo, turn: Climb.Turn = tempo <= able(own, key) ? .clean : .mistake
+                _ = climb.count(turn, push); _ = Speeds.shared.keep(climb, of: own.id, clean: turn == .clean ? (key, tempo) : nil)
+            }
+            drills.climbed(own, climb)
+            return own
         }
+        return nil
+    }
+    var days: [[Course.Exercise]] = []
+    for _ in 0..<3 {
+        days.append([])
+        for _ in 0..<7 { if let own = climb({ own, key in Int(0.7 * Double(own.goal)) - 2 * abs(MusicKey(rawValue: key).sharps) }) { days[days.count - 1].append(own) } }
         day += 1
     }
-    expect("two groups a day: \(groups.prefix(4).map { $0.joined(separator: " and ") }.joined(separator: "; "))", strays == 0 && groups.allSatisfy { $0.count == 2 } && Set(groups.prefix(4).joined()).count == 7 && Set(groups.dropFirst(5).prefix(4).joined()).count == 7)
-    let every = course(.technique, set { $0.technique.groupsADay = 0 })
-    every.begin()
-    expect("all groups, if so set", every.turn.isEmpty)
+    let families = days.map { $0.map { Drill($0.group)!.family.rawValue } }
+    expect("each group of Technique once before any comes again: \(families[0].joined(separator: ", "))", families.allSatisfy { Set($0).count == 7 })
+    expect("the next day the same exercises, not new ones: \(days[0].map(\.id).sorted())", Set(days[0].map(\.id)) == Set(days[1].map(\.id)) && Set(days[1].map(\.id)) == Set(days[2].map(\.id)))
+    let again = days[0][0]
+    drills.focus(on: Drill(again.group)!.family.rawValue)
+    expect("in one group: this one again, clean at the tempo that is wanted, and done", climb({ own, _ in own.goal + 9 })?.id == one.id && { day += 1; return climb({ own, _ in own.goal + 9 })?.id == one.id }() && Speeds.shared.records[one.id]!.isDone)
+    let next = climb { own, _ in own.goal }
+    expect("then the next one on the same day, \(next?.id ?? "none")", next != nil && next!.id != one.id)
+    expect("what is done is known in all its keys, for \(Speeds.shared.records[one.id]!.gap) days", one.keys.allSatisfy { drills[one.item($0)].stage == .known })
+    var stuck = 0
+    for _ in 0..<12 { if climb({ own, _ in own.id == next!.id ? 60 : own.goal })?.id == next!.id { stuck += 1 }; day += 1 }
+    expect("an exercise that gets no faster rests for a week after \(stuck) days", stuck <= settings.stuckTurns + 2 && Speeds.shared.records[next!.id]!.gap >= settings.stuckDays || Speeds.shared.records[next!.id]!.isDone)
+    day = start
+    // Rhythm: clean once, or tried three times, and it rests until the next day. One area at a time.
+    let beats = course(.rhythm)
+    beats.steer(0.8...0.9); beats.focus(on: beats.parts[0])
+    var often: [String: Int] = [:], strange = 0
+    for _ in 0..<60 where !beats.isSpent {
+        let item = beats.next()
+        often[item, default: 0] += 1
+        if beats.part(of: item) != beats.parts[0] { strange += 1 }
+        beats.played(rhythm: item, share: item == beats.path[0] ? 0.6 : 1, staves: [1, 1], alone: false)
+    }
+    expect("a rhythm once a day when it is clean, three times at most: \(often.values.sorted())", often[beats.path[0]] == settings.tries && often.filter { $0.key != beats.path[0] }.values.allSatisfy { $0 == 1 } && strange == 0 && beats.isSpent)
+    beats.train(beats.parts[0]); beats.focus(on: nil)
+    let now = beats.areas(new: 1, most: 2), later = { day += 1; return beats.areas(new: 1, most: 2) }()
+    expect("trained today: only new ones, and not a second one; tomorrow it comes again: \(later.map(\.area.name))", now.isEmpty && later.contains { $0.area.part == beats.parts[0] && !$0.isNew } && later.filter(\.isNew).count == 1)
     day = start
     let hands = course(.keys), left = hands.next()
     hands.played(extract: "a", style: "Folk", level: 1.7, left, share: 0.6, staves: [0.95, 0.4], alone: false)

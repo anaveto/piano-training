@@ -601,13 +601,8 @@ struct Technique: Codable, Equatable {
     /// which that changes, and of the exercises that come with something else about them once they are firm.
     var chosen = false
     var first = 120
-    var most = 720
-    var step = 5
+    var most = 480
     var varied = 50
-    /// Per cent of the exercises that ask for a loudness, once the notes were right in their key.
-    var shaded = 70
-    /// So many groups of exercises a day, in turn; 0 for all.
-    var groupsADay = 2
 
     /// "major:run", in the order in which they are listed.
     var groups: [String] {

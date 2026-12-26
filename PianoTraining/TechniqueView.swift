@@ -48,8 +48,6 @@ struct TechniqueView: View {
                             LabeledContent("Your speed", value: course.levels.sorted { $0.value > $1.value }.compactMap { group, speed in Drill(group).map { "\($0.name) \(Int(speed))" } }.prefix(4).joined(separator: " · ") + " notes a minute")
                                 .padding(.vertical, 6)
                         }
-                        Number("Target", $settings.techniqueTarget, 10...100) { "\($0) % right" }.padding(.vertical, 6)
-                        Number("With a loudness asked for, once the notes are right", $settings.technique.shaded, 0...100, step: 10) { "\($0) %" }.padding(.vertical, 6)
                         Toggle("Only what is chosen", isOn: $settings.technique.chosen).padding(.vertical, 6)
                     }
                 }

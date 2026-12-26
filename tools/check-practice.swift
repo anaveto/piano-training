@@ -1,5 +1,5 @@
-// Runs automatic practice (Practice.swift) with made-up players over eight weeks and checks where it keeps them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Shade,Bank,ChordTypes,ChordOrder,Technique,TechniqueForms,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-practice
+// Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Shade,Bank,ChordTypes,ChordOrder,Technique,TechniqueForms,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-practice
 // Each player runs in a process of their own. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -15,54 +15,97 @@ struct Player {
     let name: String
     /// Right answers to something new, how fast that rises, and how much a day takes away.
     let first: [Subject: Double], gain: [Subject: Double], loss: Double
-    /// The level of the extracts that are read with 85 % right at the beginning, and how much every exercise adds.
+    /// The level of the extracts that are read cleanly at the beginning, and how much every exercise adds.
     let reads: Double, rises: Double
-    /// The notes a minute of a scale that are 85 % right at the beginning; each exercise adds a thousandth.
+    /// The notes a minute of a scale that are clean at the beginning; a day of work on an exercise adds two per cent in each key played.
     let speed: Double
-    /// Seconds a day; 0 for a day left out.
+    /// Minutes a day; 0 for a day left out.
     let minutes: (Int) -> Int
 }
 
-@MainActor func run(_ player: Player, _ days: Int = 56) -> (inBand: [Subject: Double], share: [Subject: Double], time: [Subject: Double], known: [Subject: Int], late: [Subject: Int], longest: Int, atEnd: Set<Subject>) {
+struct Report {
+    var clean: [Subject: (Double, Int)] = [:], time: [Subject: Double] = [:], free = 0.0, checked = 0.0
+    /// Days on which something was wrong: an area twice, not the weakest first, an exercise more often than it should.
+    var twice: [String] = [], unordered: [String] = [], often: [String] = []
+    /// Areas trained and waiting on each day.
+    var days: [(trained: Int, open: Int, free: Double)] = []
+    /// The strength of each training at some days.
+    var stages: [(day: Int, strengths: [Subject: Double])] = []
+    /// Seconds that went to areas by where they stood that day among all at work: the weakest quarter first.
+    var quarters = [0.0, 0, 0, 0]
+    /// The seconds of each block of Technique and Pieces.
+    var climbs: [Double] = []
+    var firsts: [String] = [], blocks = 0
+}
+
+@MainActor func run(_ player: Player, _ days: Int) -> Report {
+    var report = Report()
     let root = URL(fileURLWithPath: "/dev/null/none"), statistics = Statistics(root.appending(path: "statistics")); statistics.idle = 300
     var settings = Settings()
     var day = 200, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!
-    // Four passages of four bars in the middle of a piece.
+    (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
+    Speeds.shared.today = { day }; Shades.shared.today = { day }
+    // Two passages of four bars in the middle of a piece.
     var piece = Work(id: "piece", sheet: Sheet(), source: .hand)
     piece.sheet.bars = (0..<32).map { _ in Sheet.Bar() }
-    piece.excerpts = (0..<4).map { Excerpt(id: "piece/\($0 + 1)", bars: 8 * $0..<8 * $0 + 4) }
+    piece.excerpts = (0..<2).map { Excerpt(id: "piece/\($0 + 1)", bars: 8 * $0..<8 * $0 + 4) }
     Pieces.shared = Pieces(root.appending(path: "pieces")); Pieces.shared.save(piece)
-    var plays: [String: Double] = [:]
-    var courses: [Subject: Course] = [:]
+    var plays: [String: Double] = [:], courses: [Subject: Course] = [:]
     for subject in Subject.allCases { courses[subject] = Course(subject, settings, root.appending(path: "course")); courses[subject]!.today = { day } }
-    /// Rows of the greatest length: right ones, all.
-    var rows = (0.0, 0)
-    /// The last answers to chords with long symbols.
-    var hard: [Double] = []
+    // The check-up of Technique has found the speed.
+    courses[.technique]!.reach("major:run", player.speed)
     let styles = ["Baroque", "Classical", "Romantic", "Early modern", "Ragtime", "Hymns", "Folk", "book"]
-    var ability = player.reads, turn = 0, fast = player.speed
-    var skill: [String: (level: Double, day: Int)] = [:]
-    var shares: [Subject: [Double]] = [:], inside: [Subject: (hit: Int, all: Int)] = [:], all: [Subject: (Double, Int)] = [:]
+    var ability = player.reads, turn = 0, skill: [String: (level: Double, day: Int)] = [:]
+    /// What is clean in each key, of what is wanted.
+    var hands: [String: Double] = [:]
+    func strengths() -> [Subject: Double] { courses.mapValues(\.strength) }
     for number in 0..<days {
+        if number % 28 == 0 { report.stages.append((number, strengths())) }
         let minutes = player.minutes(number)
         if minutes > 0 {
             let begin = clock
             settings.practiceLength = minutes
             let practice = Practice(courses, statistics, settings)
             practice.now = { clock }; practice.start()
-            for subject in Subject.allCases { shares[subject] = [] }
-            while practice.stage != .done, clock.timeIntervalSince(begin) < Double(minutes) * 60 + 900 {
+            var trained: Set<String> = [], played: Set<String> = [], tries: [String: Int] = [:], before: Subject?, free = 0.0
+            // Where each area stood in the morning.
+            let ranks = Dictionary(Practice.needs(courses).filter { $0.kind == .area }.enumerated().map { ("\($1.subject.rawValue).\($1.part!)", $0) }) { a, _ in a }
+            while practice.stage != .done, clock.timeIntervalSince(begin) < Double(minutes) * 60 + 3600 {
                 guard let block = practice.block, let course = courses[block.subject] else { break }
+                let own = "\(block.subject.rawValue).\(block.part ?? "")"
+                if block.kind == .area {
+                    if !trained.insert(own).inserted { report.twice.append("day \(number) \(own)") }
+                    let all = Practice.needs(courses), least = all.first { $0.subject != before } ?? all.first
+                    if least?.subject != block.subject || least?.part != block.part { report.unordered.append("day \(number) \(own)") }
+                    if number < 3 { report.firsts.append("\(number + 1) \(block.title)") }
+                } else if block.kind == .free, !Practice.needs(courses).isEmpty { report.unordered.append("day \(number) free") }
+                before = block.subject
                 clock += 4; practice.begin(); statistics.begin(block.subject, now: clock); statistics.practise(block.subject, now: clock); course.begin()
-                var previous: [Int] = []
+                var previous: [Int] = [], rounds = 0
                 while practice.stage == .training {
-                    if practice.isOver() { statistics.rest(now: clock); practice.finish(share: nil); break }
+                    rounds += 1
+                    if practice.isOver() || rounds > 3000 {
+                        if rounds > 3000 { report.often.append("day \(number) \(own) does not end") }
+                        let seconds = practice.block!.seconds
+                        report.time[block.subject, default: 0] += seconds
+                        if block.kind == .free { free += seconds } else if let rank = ranks[own] { report.quarters[min(3, 4 * rank / max(1, ranks.count))] += seconds }
+                        if course.climbs, block.part != Area.dynamics { report.climbs.append(seconds) }
+                        report.blocks += 1
+                        statistics.rest(now: clock); practice.finish(share: nil); break
+                    }
                     /// The share of right answers to an item now, and it is learned a bit further.
                     func meet(_ item: String, _ subject: Subject, ease: Double = 1) -> Double {
                         let old = skill[item] ?? (0, day), kept = old.level * pow(1 - player.loss, Double(day - old.day))
                         skill[item] = (kept + (1 - kept) * (player.gain[subject] ?? player.gain[subject == .theory ? .chords : .notes]!), day)
                         let first = ease * (player.first[subject] ?? player.first[subject == .theory ? .chords : .notes]!)
                         return first + (0.99 - first) * kept
+                    }
+                    /// An exercise at a tempo against what can be played: most mistakes come beyond that.
+                    func attempt(_ tempo: Double, _ able: Double) -> Double { min(1, max(0.1, 1 - 0.5 * max(0, tempo / (able * .random(in: 0.92...1.08)) - 1) - (.random(in: 0..<1) < 0.06 ? 0.08 : 0))) }
+                    func tried(_ item: String, _ share: Double) {
+                        let item = "\(block.subject.rawValue) \(item)"
+                        tries[item, default: 0] += 1
+                        if tries[item]! > settings.tries { report.often.append("day \(number) \(item) \(tries[item]!) times") }
                     }
                     var result = 0.0, new = false
                     switch block.subject {
@@ -74,10 +117,10 @@ struct Player {
                             let hold = question.count > 1 ? 0.93 + 0.07 * meet("x\(question.count)", .notes) : 1
                             let played = question.map { note in Double.random(in: 0..<1) < hold * meet("n\(note)", .notes) ? note : note + 1 }
                             course.answer(question, played, seconds: 1); result = played == question ? 1 : 0
-                            if question.count == settings.autoCount { rows = (rows.0 + result, rows.1 + 1) }
                         }
                     case .byEar, .theory:
                         let item = course.next(), subject = block.subject; clock += 7
+                        if let part = block.part, block.kind == .area, course.part(of: item) != part { report.often.append("day \(number) \(item) in \(part)") }
                         if course.isNew(item) { _ = meet("b" + item, subject); course.shown(item); new = true; break }
                         // The later in the path, the harder: from an octave to chords in every inversion and phrases over two octaves.
                         let right = Double.random(in: 0..<1) < meet("b" + item, subject, ease: 1 - 0.6 * Double(course.path.firstIndex(of: item)!) / Double(course.path.count))
@@ -86,13 +129,12 @@ struct Player {
                         let item = course.next(); clock += 4
                         // The longer the symbol, the harder: G, Am7, B♭7♯9, F♯m7♭5/E.
                         let signs = min(1, Double(course.name(item).count - 1) / 8), right = Double.random(in: 0..<1) < meet("c" + item, .chords, ease: 1 - 0.6 * signs)
-                        if signs >= 0.5 { hard = (hard + [right ? 1 : 0]).suffix(200) }
                         course.answer(chord: item, right: right, seconds: right ? 1.5 : 4); result = right ? 1 : 0
                     case .keys:
                         // As SightReader chooses: each style in turn, the book among them where it is about as hard.
                         let item = course.next(), tempo = course.tempo(60), (grade, key) = Course.key(item)!; clock += 20
                         ability = min(10, ability + player.rises)
-                        func share(_ level: Double) -> Double { min(1, max(0.1, 0.85 - 0.1 * (level - ability) + .random(in: -0.06...0.06))) }
+                        func share(_ level: Double) -> Double { min(1, max(0.1, 1 - 0.1 * max(0, level - ability + .random(in: -0.7...0.7)))) }
                         let style = styles[turn % 8]; turn += 1
                         if style != "book" || !course.isNear(grade: grade) {
                             let own = style == "book" ? styles[turn % 8] : style, level = min(10, max(1, course.level(own) + .random(in: -0.5...0.5)))
@@ -102,75 +144,91 @@ struct Player {
                         }
                         result = min(1, share(Course.bookLevels[grade]! + 0.15 * Double(abs(key.sharps))) + 0.007 * Double(60 - tempo))
                         course.played(item, "2-\(Int.random(in: 1...150))", share: result, staves: [result, result], alone: false, tempo: tempo, goal: 60, automatic: true)
-                    case .technique:
-                        // Every material is somewhat harder than the scale, and a tenth too fast costs a twentieth of the notes.
-                        let item = course.next(), (group, key) = Drill.split(item)!, drill = Drill(group)!, speed = course.speed(group); clock += 25
-                        fast = min(900, fast * 1.001)
-                        let own = fast * drill.form.pace * pow(0.96, drill.source.level - 1) * (1 - 0.01 * Double(abs(key.sharps)))
-                        result = min(1, max(0.1, 0.85 - 0.5 * (speed / own - 1) + .random(in: -0.05...0.05)))
-                        course.played(drill: item, share: result, staves: [result, result], alone: false)
+                    case .technique, .passages:
+                        guard let next = course.nextTurn(settings.push) else { report.often.append("day \(number) nothing in \(own)"); rounds = 3000; continue }
+                        guard case .climb(let exercise, var climb) = next else {
+                            // For the loudness: a chance that rises with each time.
+                            let (group, key) = course.simple(), shade = Shades.shared.next { _ in true }!, right = Double.random(in: 0..<1) < 0.4 + 0.6 * meet("l" + shade.id, .notes)
+                            Shades.shared.played(shade, right: right ? 8 : 6, of: 8); course.played(loudness: "\(group):\(key)")
+                            clock += 14; result = right ? 1 : 0.8
+                            break
+                        }
+                        if !played.insert("\(exercise.id)").inserted { report.often.append("day \(number) \(exercise.id) again") }
+                        // Every pattern is somewhat harder than the scale, and one with many signs somewhat more; a passage begins at half its tempo.
+                        func able(_ key: Int) -> Double {
+                            let ease = block.subject == .passages ? 0.55 * (exercise.hand == nil ? 1 : 1.3) : player.speed / Double(settings.technique.most) * (exercise.variation == nil ? 1 : 1.05)
+                            return Double(exercise.goal) * min(1.3, hands["\(exercise.id):\(key)"] ?? ease * (1 - 0.02 * Double(abs(MusicKey(rawValue: min(29, key)).sharps))))
+                        }
+                        var keys: Set<Int> = [], count = 0
+                        let started = clock
+                        while !climb.isOver {
+                            let key = climb.key, tempo = Double(climb.tempo), off = tempo / (able(key) * .random(in: 0.98...1.02))
+                            // Two octaves up and down, or four bars, and the time to the next one.
+                            clock += block.subject == .passages ? 960 / tempo + 3 : 1800 / tempo + 2
+                            practice.practise(); keys.insert(key); count += 1
+                            let turn: Climb.Turn = off <= 1 ? .random(in: 0..<1) < 0.03 ? .mistake : .random(in: 0..<1) < 0.05 ? .doubtful : .clean : off < 1.03 && Bool.random() ? .doubtful : .mistake
+                            _ = climb.count(turn, settings.push)
+                            _ = Speeds.shared.keep(climb, of: exercise.id, clean: turn == .clean ? (key, Int(tempo)) : nil)
+                        }
+                        if ProcessInfo.processInfo.environment["CLIMBS"] != nil {
+                            print("CLIMB \(number) \(exercise.id) keys \(climb.keys.count) \(climb.walls.isEmpty ? climb.before.isEmpty ? "first" : "all" : "walls") s \(Int(clock.timeIntervalSince(started))) plays \(count) clean \(climb.clean ?? 0) limit \(climb.limit ?? 0) alone \(climb.stand.count) goal \(exercise.goal) before \(climb.before.values.min() ?? 0)")
+                        }
+                        for key in keys { hands["\(exercise.id):\(key)"] = 1.02 * able(key) / Double(exercise.goal) }
+                        course.climbed(exercise, climb); new = true
                     case .rhythm:
                         // Each rhythm gets easier with every time, up to twice the tempo that it begins at.
                         let item = course.next(), tempo = course.tempo(rhythm: item), hand = Rhythm.split(item)!.way == 1 ? nil : course.takeHand(item); clock += course.isNew(item) ? 40 : 24
                         let skill = min(2, (plays[item] ?? player.speed / 250) * 1.02); plays[item] = skill
-                        result = min(1, max(0.1, 0.85 - 0.6 * (tempo / (60 * Rhythm.pace(item) * skill) - 1) + .random(in: -0.06...0.06)))
-                        course.played(rhythm: item, share: result, staves: [result, result], alone: hand != nil)
+                        result = attempt(tempo, 60 * Rhythm.pace(item) * skill)
+                        course.played(rhythm: item, share: result, staves: [result, result], alone: hand != nil); if hand == nil { tried(item, result) }
                     case .harmony:
                         // Each progression gets easier with every time and in every key, up to twice the tempo that it begins at; a key not met yet takes a tenth.
                         let item = course.next(), group = Harmony.group(item), tempo = course.tempo(harmony: group); clock += course.isNew(item) ? 50 : 28
                         let skill = min(2, (plays[group] ?? player.speed / 250) * 1.02); plays[group] = skill
-                        result = min(1, max(0.1, 0.85 - 0.6 * (tempo / (60 * Harmony.pace(group) * skill * (course[item].shown ? 1 : 0.9)) - 1) + .random(in: -0.06...0.06)))
-                        course.played(harmony: item, share: result)
+                        result = attempt(tempo, 60 * Harmony.pace(group) * skill * (course[item].shown ? 1 : 0.9))
+                        course.played(harmony: item, share: result); tried(item, result)
                     case .solo:
                         // As the progressions: each way over each progression gets easier with every time and in every key.
                         let item = course.next(), group = Harmony.group(item), tempo = course.tempo(harmony: group); clock += 40
                         let skill = min(2, (plays[group] ?? player.speed / 250) * 1.02); plays[group] = skill
-                        result = min(1, max(0.1, 0.85 - 0.6 * (tempo / (60 * Solo.pace(group) * skill * (course[item].shown ? 1 : 0.9)) - 1) + .random(in: -0.06...0.06)))
-                        course.played(harmony: item, share: result)
+                        result = attempt(tempo, 60 * Solo.pace(group) * skill * (course[item].shown ? 1 : 0.9))
+                        course.played(harmony: item, share: result); tried(item, result)
                     case .leads:
                         // Each way of playing gets easier with every time, in all keys and with harder tunes; a key not met yet takes a tenth, a level of the tune a twentieth.
                         let item = course.next(), group = Leads.group(item), tempo = course.tempo(harmony: group); clock += 34
                         let skill = min(2.5, (plays[group] ?? player.speed / 250) * 1.02); plays[group] = skill
-                        result = min(1, max(0.1, 0.85 - 0.6 * (tempo / (60 * Leads.pace(group) * skill * (course[item].shown ? 1 : 0.9) * pow(0.95, course.tuneLevel - 1)) - 1) + .random(in: -0.06...0.06)))
+                        result = attempt(tempo, 60 * Leads.pace(group) * skill * (course[item].shown ? 1 : 0.9) * pow(0.95, course.tuneLevel - 1))
                         course.played(harmony: item, share: result)
-                    case .passages:
-                        // At half the tempo at first; each time adds a two-hundredth, a key not met yet takes a tenth.
-                        let item = course.next(), own = Pieces.shared.find(item)!, hand = own.key == nil ? nil : course.hand(passage: item, of: own.excerpt.id); clock += 22
-                        let skill = min(1.15, (plays[own.excerpt.id] ?? 0.5) * 1.005); plays[own.excerpt.id] = skill
-                        result = min(1, max(0.1, 0.85 - 1.2 * (course.pace(of: own.excerpt.id) / (skill * (course[item].shown ? 1 : 0.9) * (hand == nil ? 1 : 1.2)) - 1) + .random(in: -0.05...0.05)))
-                        course.played(passage: item, of: own.excerpt.id, share: result, staves: [result, result], hand: hand)
-                        if hand != nil { new = true }
                     }
                     statistics.practise(block.subject, now: clock); practice.practise()
                     if new { continue }
-                    let window = block.subject.isPlayed ? 4 : 20
-                    shares[block.subject] = (shares[block.subject]! + [result]).suffix(window)
-                    all[block.subject] = ((all[block.subject]?.0 ?? 0) + result, (all[block.subject]?.1 ?? 0) + 1)
-                    if shares[block.subject]!.count == window {
-                        let share = shares[block.subject]!.reduce(0, +) / Double(window)
-                        inside[block.subject] = ((inside[block.subject]?.hit ?? 0) + (share >= 0.7499 && share <= 0.9501 ? 1 : 0), (inside[block.subject]?.all ?? 0) + 1)
-                    }
+                    let right = block.subject.isPlayed ? result >= course.clean : result == 1
+                    report.clean[block.subject] = ((report.clean[block.subject]?.0 ?? 0) + (right ? 1 : 0), (report.clean[block.subject]?.1 ?? 0) + 1)
                 }
             }
+            report.free += free
+            report.days.append((trained.count, Practice.needs(courses).count, free))
         }
         day += 1
         clock = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: clock))! + 18 * 3600
     }
-    statistics.flush(); courses.values.forEach { $0.flush() }
-    let time = Dictionary(uniqueKeysWithValues: Subject.allCases.map { subject in (subject, statistics.times.values.reduce(0) { $0 + ($1[subject.rawValue] ?? 0) }) })
-    let late = courses.mapValues { course in course.due.map { max(0, day - 1 - course[$0].due) }.max() ?? 0 }
-    return (inside.mapValues { Double($0.hit) / Double($0.all) }, all.mapValues { $0.0 / Double($0.1) }, time, courses.mapValues { $0.items(.known).count }, late, courses[.notes]!.longest,
-            // Even the hardest is over the band (100 answers are 3 % off by chance), the longest rows, the longest symbols, level 10: nothing harder is left.
-            Set([(Subject.notes, rows.1 > 100 && rows.0 / Double(rows.1) > 0.9), (.chords, hard.count == 200 && hard.reduce(0, +) / 200 > 0.88), (.keys, ability >= 9.5), (.technique, courses[.technique]!.speed("major:run") >= 719), (.byEar, courses[.byEar]!.items(.known).count > 180), (.theory, courses[.theory]!.items(.known).count > 180), (.passages, plays.filter { $0.key.hasPrefix("piece/") }.values.reduce(0, +) > 4), (.rhythm, courses[.rhythm]!.tempo(rhythm: "eighths:1") >= 159)].filter(\.1).map(\.0)))
+    report.stages.append((days, strengths()))
+    let watch = ContinuousClock().measure { for _ in 0..<10 { _ = Practice.needs(courses) } }
+    print("   to find what is weakest: \((watch / 10).formatted(.units(allowed: [.milliseconds], fractionalPart: .show(length: 1))))")
+    return report
 }
 
 @MainActor func go() {
+    let ear: [Subject: Double] = [.notes: 0.5, .chords: 0.45], slow: [Subject: Double] = [.notes: 0.18, .chords: 0.18]
     let players = [
-        Player(name: "even", first: [.notes: 0.5, .chords: 0.45], gain: [.notes: 0.18, .chords: 0.18], loss: 0.04, reads: 2, rises: 0.002, speed: 200, minutes: { _ in 45 }),
-        Player(name: "weak ear", first: [.notes: 0.25, .chords: 0.7], gain: [.notes: 0.06, .chords: 0.35], loss: 0.05, reads: 3.5, rises: 0.002, speed: 320, minutes: { _ in 30 }),
-        Player(name: "weak at chords", first: [.notes: 0.85, .chords: 0.2], gain: [.notes: 0.4, .chords: 0.08], loss: 0.05, reads: 3, rises: 0.003, speed: 250, minutes: { _ in 60 }),
-        Player(name: "strong in all", first: [.notes: 0.93, .chords: 0.9], gain: [.notes: 0.5, .chords: 0.5], loss: 0.02, reads: 7, rises: 0.001, speed: 500, minutes: { _ in 45 }),
-        Player(name: "every third day", first: [.notes: 0.5, .chords: 0.4], gain: [.notes: 0.15, .chords: 0.15], loss: 0.08, reads: 1.5, rises: 0.002, speed: 90, minutes: { $0 % 3 == 0 ? 40 : 0 }),
+        Player(name: "even, 30 minutes a day", first: ear, gain: slow, loss: 0.04, reads: 2, rises: 0.002, speed: 200, minutes: { _ in 30 }),
+        Player(name: "even, 60 minutes a day", first: ear, gain: slow, loss: 0.04, reads: 2, rises: 0.002, speed: 200, minutes: { _ in 60 }),
+        Player(name: "even, 120 minutes a day", first: ear, gain: slow, loss: 0.04, reads: 2, rises: 0.002, speed: 200, minutes: { _ in 120 }),
+        Player(name: "weak ear, 30 minutes a day", first: [.notes: 0.25, .chords: 0.7], gain: [.notes: 0.06, .chords: 0.35], loss: 0.05, reads: 3.5, rises: 0.002, speed: 320, minutes: { _ in 30 }),
+        Player(name: "strong in all, 45 minutes a day", first: [.notes: 0.93, .chords: 0.9], gain: [.notes: 0.5, .chords: 0.5], loss: 0.02, reads: 7, rises: 0.001, speed: 400, minutes: { _ in 45 }),
+        Player(name: "weak ear, theory and chords, plays well, 30 minutes", first: [.notes: 0.3, .chords: 0.35], gain: [.notes: 0.12, .chords: 0.15], loss: 0.04, reads: 5, rises: 0.001, speed: 450, minutes: { _ in 30 }),
+        Player(name: "the same, 120 minutes", first: [.notes: 0.3, .chords: 0.35], gain: [.notes: 0.12, .chords: 0.15], loss: 0.04, reads: 5, rises: 0.001, speed: 450, minutes: { _ in 120 }),
+        Player(name: "every third day, 40 minutes", first: [.notes: 0.5, .chords: 0.4], gain: [.notes: 0.15, .chords: 0.15], loss: 0.08, reads: 1.5, rises: 0.002, speed: 90, minutes: { $0 % 3 == 0 ? 40 : 0 }),
     ]
     func per(_ value: Double) -> String { "\(Int((100 * value).rounded())) %" }
     guard CommandLine.arguments.count > 1 else {
@@ -189,17 +247,22 @@ struct Player {
         return print(bad == 0 ? "all checks passed" : "\(bad) BAD")
     }
     for (index, player) in players.enumerated() where index == Int(CommandLine.arguments[1]) {
-        let it = run(player)
-        let sum = it.time.values.reduce(0, +), all = Double(Subject.allCases.count - 1)
+        let days = CommandLine.arguments.count > 2 ? Int(CommandLine.arguments[2])! : 168, it = run(player, days), sum = it.time.values.reduce(0, +), last = it.days.suffix(28)
+        func mean(_ values: some Collection<Double>) -> Double { values.reduce(0, +) / Double(max(1, values.count)) }
         print("--", player.name)
         for subject in Subject.allCases {
-            print("   \(subject.title): right \(per(it.share[subject] ?? 0)), of the last 20 answers 75 to 95 % right \(per(it.inBand[subject] ?? 0)) of the time, \(per(it.time[subject]! / sum)) of the time, \(it.known[subject]!) known, longest overdue \(it.late[subject]!) days")
+            print("   \(subject.title): \(per(it.time[subject, default: 0] / sum)) of the time, right or clean \(it.clean[subject].map { per($0.0 / Double($0.1)) } ?? "-"), firm by four weeks each: \(it.stages.map { per($0.strengths[subject]!) }.joined(separator: " "))")
         }
-        print("   \(it.longest) notes in a row known\(it.atEnd.isEmpty ? "" : "; even the hardest over 90 % right: " + it.atEnd.map(\.title).sorted().joined(separator: ", "))")
-        expect("no training has less than half or more than one and a half times an even share", it.time.filter { $0.key != .passages }.values.allSatisfy { $0 / sum > 0.5 / all && $0 / sum < 1.5 / (all - 1) } && it.time[.passages]! / sum < 1.5 / all)
-        // Who learns next to nothing from an answer and gets 28 of them a day stays under the band in what is new to them.
-        let least = [Subject.byEar: player.gain[.notes]! < 0.1 ? 0.72 : 0.76, .theory: player.gain[.chords]! < 0.1 ? 0.72 : 0.76]
-        expect("right answers between 78 and 92 % in each", it.share.allSatisfy { ((least[$0.key] ?? 0.78)...0.92).contains($0.value) || it.atEnd.contains($0.key) && $0.value > 0.88 })
+        print("   areas trained a day \(mean(last.map { Double($0.trained) }).formatted(.number.precision(.fractionLength(1)))), left over \(mean(last.map { Double($0.open) }).formatted(.number.precision(.fractionLength(1)))); time without end \(per(it.free / sum)); by quarters of the areas, weakest first: \(it.quarters.map { per($0 / sum) }.joined(separator: " "))")
+        print("   a block of Technique or Pieces: \(Int(mean(it.climbs))) s, at most \(Int(it.climbs.max() ?? 0)); blocks \(it.blocks)")
+        print("   the first days: \(it.firsts.joined(separator: ", "))")
+        expect("no area has two turns on a day \(it.twice.prefix(3))", it.twice.isEmpty)
+        expect("the weakest first, what never ends only when all had their turn \(it.unordered.prefix(3))", it.unordered.isEmpty)
+        expect("nothing is played more often on a day than it should \(it.often.count) \(it.often.prefix(3))", it.often.isEmpty)
+        expect("right or clean between 72 and 95 % in each", it.clean.filter { $0.key != .technique && $0.value.1 > 100 }.allSatisfy { (0.72...0.95).contains($0.value.0 / Double($0.value.1)) })
+        // Weak ones catch up: at the end the trainings lie nearer to each other than what they gained.
+        let end = it.stages.last!.strengths, start = it.stages.first!.strengths
+        expect("the weakest training gained \(per(end.values.min()! - start.values.min()!))", end.values.min()! > start.values.min()! + 0.02)
     }
 }
 MainActor.assumeIsolated { go() }

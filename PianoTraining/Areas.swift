@@ -1,0 +1,95 @@
+import Foundation
+
+/// A part of the practice that is worked on by itself, a little every day: Ear, one kind of question, one rhythm, a way of playing
+/// progressions, a group of Technique, a passage.
+struct Area: Hashable, Identifiable {
+    let subject: Subject
+    /// Empty for a training that is not divided.
+    let part: String
+    var id: String { part.isEmpty ? subject.rawValue : "\(subject.rawValue).\(part)" }
+
+    @MainActor var name: String {
+        switch subject {
+        case .notes, .chords, .keys: subject.title
+        case .byEar, .theory: Quiz.Kind(rawValue: part)?.title ?? part
+        case .rhythm: Skill.named[part]?.name ?? Ratio(part)?.name ?? part
+        case .harmony: Voicing(rawValue: part)?.name ?? part
+        case .solo: SoloWay(rawValue: part)?.name ?? part
+        case .leads: LeadWay(rawValue: part)?.name ?? part
+        case .technique: part
+        case .passages: Pieces.shared.find(part + ":heart").map { $0.piece.name($0.excerpt) } ?? part
+        }
+    }
+
+    /// The area of Technique whose exercises ask for a loudness, at an easy tempo.
+    static let dynamics = "Dynamics"
+}
+
+extension Course {
+    /// The part of the training to which an item belongs.
+    func part(of item: String) -> String {
+        switch subject {
+        case .notes, .chords, .keys: ""
+        case .byEar, .theory, .rhythm, .leads, .passages: String(item.prefix { $0 != ":" })
+        case .harmony, .solo: item.split(separator: ":").dropFirst().first.map(String.init) ?? ""
+        case .technique: Drill.split(item).flatMap { Drill($0.group)?.family.rawValue } ?? ""
+        }
+    }
+
+    /// How firm what stands at each place of a list is, with its beginning, which comes most often in music, weighing most.
+    static func weighed(_ shares: some Sequence<Double>) -> Double {
+        var sum = 0.0, all = 0.0
+        for (place, share) in shares.enumerated() {
+            let weight = 1 / Double(place + 10)
+            (sum, all) = (sum + weight * share, all + weight)
+        }
+        return all == 0 ? 0 : sum / all
+    }
+
+    /// How much of an item is there: the steps done, and all once it is known. While it is overdue it fades, by half in twice its distance.
+    private func share(_ item: String) -> Double {
+        let state = self[item]
+        switch state.stage {
+        case .waiting: return 0
+        case .learning: return min(1, Double(state.steps) / Double(max(1, needed)))
+        case .known: return pow(2, -Double(max(0, today() - state.due)) / Double(2 * max(1, state.gap)))
+        }
+    }
+
+    /// How firm a part is, 0 to 1: this is by what the areas are compared. What was not trained for long fades by two per cent a day.
+    func strength(_ part: String) -> Double {
+        if subject == .keys { return levels.isEmpty ? Self.weighed(path.map(share)) : (levels.values.reduce(0, +) / Double(levels.count) - 1) / 9 }
+        if subject == .technique, part == Area.dynamics { return Self.weighed(Shades.all.map { min(1, Double(Shades.shared.marks[$0.id]?.streak ?? 0) / 3) }) }
+        let share = climbs ? Self.weighed(exercises(in: part).filter { !$0.isOnce }.map(strength)) : Self.weighed((members[part] ?? []).map(share))
+        return share * pow(0.98, Double(max(0, today() - (trained[part] ?? today()) - 1)))
+    }
+
+    /// The same of the whole training.
+    var strength: Double { parts.count == 1 ? strength(parts[0]) : Self.weighed(parts.map(strength)) }
+
+    /// Something of it was begun, and it is not all firm.
+    func isAtWork(_ part: String) -> Bool {
+        if subject == .technique && part == Area.dynamics { return !Shades.shared.marks.isEmpty || !trained.isEmpty }
+        if climbs { return subject == .passages || trained[part] != nil }
+        return trained[part] != nil || (members[part] ?? []).contains { self[$0].shown }
+    }
+
+    /// There is something to do in it today: something being learned, due, or new.
+    func hasWork(_ part: String) -> Bool {
+        if subject == .technique && part == Area.dynamics { return true }
+        if climbs { return exercises(in: part).contains(where: isOpen) }
+        return (members[part] ?? []).contains { !isPutAway($0) && (self[$0].stage != .known || self[$0].due <= today()) }
+    }
+
+    /// The areas that can come now. Those at work that were not trained today, each by itself; and the next new one, `new` a day, while fewer
+    /// than `most` of those at work are still weak: it comes as early as the whole training is weak.
+    func areas(new: Int, most: Int) -> [(area: Area, strength: Double, isNew: Bool)] {
+        let wanted = parts.filter { !settings.practiceWithoutAreas.contains(Area(subject: subject, part: $0).id) }, open = wanted.filter { !isTrained($0) && hasWork($0) }
+        let work = open.filter(isAtWork).map { (Area(subject: subject, part: $0), strength($0), false) }
+        guard begunToday < new, let next = open.first(where: { !isAtWork($0) }), wanted.filter({ isAtWork($0) && strength($0) < Self.weak }).count < most else { return work }
+        return work + [(Area(subject: subject, part: next), parts.count == 1 ? strength(next) : strength, true)]
+    }
+
+    /// Below this an area at work is weak.
+    private static let weak = 0.25
+}

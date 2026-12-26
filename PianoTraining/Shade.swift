@@ -121,7 +121,8 @@ extension Drill {
 final class Shades {
     struct Mark: Codable, Equatable { var streak = 0, tries = 0, right = 0.0, last = 0 }
 
-    static let shared = Shades()
+    /// The checks set one that is not kept.
+    static var shared = Shades()
     static let all: [Shade] = [
         Shade(low: 2), Shade(low: 5), Shade(shape: .growing), Shade(shape: .fading), Shade(low: 4), Shade(shape: .arch), Shade(low: 3), Shade(shape: .echo),
         Shade(shape: .bowl), Shade(low: 1), Shade(low: 6), Shade(shape: .right), Shade(shape: .left), Shade(shape: .growing, low: 1, high: 6), Shade(shape: .fading, low: 1, high: 6),

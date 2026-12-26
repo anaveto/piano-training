@@ -52,21 +52,35 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             let item = course.next(), knows = course.path.firstIndex(of: item)! < known
             switch subject {
             case .chords: course.answer(chord: item, right: Double.random(in: 0..<1) < (knows ? 0.95 : 0.15), seconds: 2)
-            case .technique, .rhythm:
+            case .rhythm:
                 let share = min(1, max(0, (knows ? 0.93 : 0.55) + .random(in: -0.1...0.1)))
-                if subject == .rhythm { course.played(rhythm: item, share: share, staves: [share, share], alone: false) } else { course.played(drill: item, share: share, staves: [share, share], alone: false) }
+                course.played(rhythm: item, share: share, staves: [share, share], alone: false)
             default: break
             }
         }
         return (questions, Double(course.path.filter { course.isFirm($0) || course[$0].stage == .known }.count) / Double(course.path.count), course)
     }
-    for subject in [Subject.notes, .chords, .rhythm, .technique] {
+    for subject in [Subject.notes, .chords, .rhythm] {
         for skill in [0.0, 0.1, 0.4, 0.8, 1] {
             let all = (0..<40).map { run(subject, skill, "\(subject)-\(skill)-\($0)") }
             let questions = all.map(\.questions).sorted(), firm = all.map(\.firm).sorted()
             print("    \(subject) knows \(Int(100 * skill)) %: \(questions[20]) questions (\(questions[0]) to \(questions[39])), found \(firm.map { Int(100 * $0) }[20]) % (\(Int(100 * firm[4])) to \(Int(100 * firm[35])))")
             expect("\(subject) \(skill): found, in few questions", abs(firm[20] - skill) <= 0.13 && questions[39] <= (subject.isPlayed ? 14 : 45))
+            if skill == 0 { expect("\(subject): who begins is not asked much that is too hard", questions[35] <= 6) }
         }
+    }
+    // Technique: how fast a scale, an arpeggio, chords and octaves go.
+    for able in [60.0, 120, 240, 480] {
+        let course = Course(.technique, Settings(), root.appending(path: "speed-\(able)"))
+        var plays = 0
+        course.begin()
+        while course.isPlacing, plays < 60 {
+            let (group, _) = Drill.split(course.next())!
+            plays += 1
+            course.placed(drill: group, course.speed(group) <= able * Course.ease(group) * .random(in: 0.95...1.05) ? 0.98 : 0.8)
+        }
+        let found = course.speed("major:run")
+        expect("a player of \(Int(able)) notes a minute: \(Int(found)) found in \(plays) exercises", found >= 0.68 * able && found <= 1.06 * able && plays <= 30 && !course.awaitsPlacement)
     }
     // What was passed comes back on other days, a few at a time, and is known only then.
     let course = run(.chords, 0.4, "after").course, firm = course.path.filter(course.isFirm)

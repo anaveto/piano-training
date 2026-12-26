@@ -1,7 +1,7 @@
 import Foundation
 
-/// A check-up: it finds in a few minutes where someone stands. It begins in the middle, goes up or down by the answers, and ends when
-/// that is clear. What lies below comes back once on another day, a few items a day, and is known when it is right then too; the
+/// A check-up: it finds in a few minutes where someone stands. It begins with the easiest, goes up in growing steps until something is
+/// not right, then looks between, and ends when that is clear. What lies below comes back once on another day, a few items a day, and is known when it is right then too; the
 /// training goes on with what comes after it.
 struct Placement: Codable, Equatable {
     struct Rung: Codable, Equatable { var asked = 0, right = 0.0 }
@@ -49,20 +49,54 @@ extension Course {
         return ends + [path.count]
     }
 
+    /// Technique: how fast each of these goes, a scale, an arpeggio, chords, octaves; all else begins from there.
+    private var probes: [String] {
+        let some = ["major:run", "M:run", "M:solid", "major:octaves"].filter { keysOf[$0] != nil }
+        return some.isEmpty ? Array(parts.compactMap { patterns[$0]?.first }.prefix(4)) : some
+    }
+
+    /// Counts an exercise of the check-up of Technique: each comes faster until it is not clean any more. What was clean last is its speed.
+    func placed(drill group: String, _ share: Double) {
+        guard var own = placement else { return }
+        let speed = speed(group), goal = Double(goal(group))
+        own.questions += 1
+        if share >= clean {
+            if speed < 0.99 * goal {
+                own.levels = [speed]
+                reach(group, min(goal, 1.4 * speed))
+            } else { (own.low, own.levels) = (own.low + 1, []) }
+        } else if let last = own.levels.last {
+            reach(group, last)
+            (own.low, own.levels) = (own.low + 1, [])
+        } else {
+            reach(group, max(20, 0.7 * speed))
+            // Not even slowly: the next one.
+            if speed < 45 { own.low += 1 }
+        }
+        placement = own
+        if own.low >= own.high { finishPlacing() }
+    }
+
     func startCheckUp() {
         guard subject != .passages, !path.isEmpty else { return }
-        placement = Placement(rungs: ends.count - 1, size: path.count)
+        placement = Placement(rungs: subject == .technique ? probes.count : ends.count - 1, size: path.count)
         log.notice("check-up of \(self.subject.rawValue, privacy: .public) begins, \(self.ends.count - 1) steps")
     }
 
-    /// The next question of the check-up, from the middle of what is still open. `Course.next` asks for it.
+    /// The next question of the check-up. `Course.next` asks for it.
     func nextPlaced(_ last: String?) -> String? {
         guard var own = placement else { return nil }
         guard own.size == path.count else {
             startCheckUp()
             return nextPlaced(last)
         }
-        let ends = ends, rung = (own.low + own.high) / 2
+        if subject == .technique {
+            guard own.low < probes.count else { return nil }
+            // In the keys with few signs, one after the other.
+            let all = keysOf[probes[own.low]] ?? []
+            return "\(probes[own.low]):\(all[own.questions % min(5, all.count)])"
+        }
+        let ends = ends, rung = min(2 * own.low, (own.low + own.high) / 2)
         let part = Array(readsLevels ? path[...] : path[ends[rung]..<ends[rung + 1]])
         let item = part.filter { !own.asked.contains($0) && $0 != last }.randomElement() ?? part.filter { $0 != last }.randomElement() ?? part.randomElement()!
         own.asked.insert(item)
@@ -70,11 +104,11 @@ extension Course {
         return item
     }
 
-    /// The level at which extracts come in the check-up, the middle one first.
+    /// The level at which extracts come in the check-up, an easy one first.
     var placedLevel: Double? {
         guard let own = placement, readsLevels else { return nil }
         let last = own.levels.suffix(2)
-        return last.isEmpty ? 4.5 : last.reduce(0, +) / Double(last.count)
+        return last.isEmpty ? 2 : last.reduce(0, +) / Double(last.count)
     }
 
     /// Counts an answer of the check-up: right or not, or the share of an exercise. `level`: of an extract.
@@ -108,6 +142,11 @@ extension Course {
     func finishPlacing() {
         guard let own = placement else { return }
         placement = nil
+        if subject == .technique {
+            if let last = own.levels.last { reach(probes[min(own.low, probes.count - 1)], last) }
+            log.notice("check-up of Technique over after \(own.questions): \(self.speed("major:run")) notes a minute")
+            return settled([])
+        }
         var passed = ends[min(own.low, ends.count - 1)]
         if readsLevels {
             guard !own.levels.isEmpty else { return settled([]) }
@@ -124,6 +163,7 @@ extension Course {
     /// Where the training begins after a check-up.
     var begins: String {
         if readsLevels, let level = levels.values.max() { return "sight reading begins at level \(level.formatted(.number.precision(.fractionLength(1))))" }
+        if subject == .technique { return "scales begin at \(Int(0.75 * speed("major:run"))) notes a minute" }
         let firm = path.filter(isFirm).count
         return "\(firm) of \(path.count) taken as learned, each comes back once" + (upcoming.map { "; next: \(name($0))" } ?? "")
     }

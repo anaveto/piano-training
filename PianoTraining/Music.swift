@@ -84,9 +84,9 @@ struct Reading: Codable, Equatable {
 
 /// How passages of the user's pieces are practised, and how a piece is played by itself.
 struct Playing: Codable, Equatable {
-    /// Per cent of the piece's tempo at which a passage begins, and the change after an exercise.
+    /// Per cent of the piece's tempo at which a passage begins, and the new keys that it goes on to a day.
     var first = 60
-    var step = 5
+    var newKeys = 3
     /// Per cent of the firm passages that come in another rhythm.
     var varied = 10
     /// Each hand alone at first; at the end within the piece; from memory once it is known in its key.
@@ -288,8 +288,6 @@ struct Settings: Codable, Equatable {
     var target = 80
     var margin = 5
     /// The same for Technique, where the speed changes.
-    var techniqueTarget = 85
-    var techniqueMargin = 5
     var technique = Technique()
     /// How even an exercise is played, in Technique and Pieces, and how a session pushes the speed.
     var strict = Strict()
@@ -310,8 +308,6 @@ struct Settings: Codable, Equatable {
     var rhythmMargin = 5
     var rhythm = Rhythm()
     /// And for passages.
-    var passageTarget = 85
-    var passageMargin = 5
     var playing = Playing()
     var tempoStep = 5
     var slowest = 20
@@ -343,9 +339,21 @@ struct Settings: Codable, Equatable {
     var practiceLow = 80
     var practiceHigh = 90
     var practiceShort = 3
-    var practiceLong = 8
+    var practiceBlock = 5
     var practiceLength = 0
     var practiceWithout: Set<String> = []
+    /// Single areas that it leaves out, "rhythm.3:2"; new ones a day in each training; minutes until it suggests a break, 0 for never.
+    var practiceWithoutAreas: Set<String> = []
+    var practiceNew = 1
+    /// So many areas of one training are weak and at work at a time.
+    var practiceOpen = 2
+    var practiceBreak = 30
+    /// Per cent right from which on an exercise is clean, and how often one is tried on a day until it is.
+    var clean = 95
+    var tries = 3
+    /// An exercise whose speed is pushed: after so many turns that brought nothing it rests for so many days.
+    var stuckTurns = 5
+    var stuckDays = 7
     /// Trainings that the home screen does not show.
     var hidden: Set<String> = []
 
@@ -401,6 +409,9 @@ struct Settings: Codable, Equatable {
             if autoFrequent == 192 { autoFrequent = Self.allChords }
             if (old["chords"] as? [String])?.count == 16 { chords = Set(ChordType.allCases) }
         }
+        // Sixteenths at 180 were wanted before; beyond 120 speed gains little.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["practiceBlock"] == nil, technique.most == 720 { technique.most = Technique().most }
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["practiceBlock"] == nil, push.first == 75 { push.first = Push().first }
         // Before version 18 the loudness was not judged unless the user chose it.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["levels"] == nil { (self.options.dynamics, playing.options.dynamics) = (.counted, .counted) }
         // The first colours of the notes, brighter than those of now.

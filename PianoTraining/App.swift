@@ -57,7 +57,7 @@ struct Courses {
 }
 
 /// The trainings that belong together, as the home screen shows them.
-enum Area: String {
+enum HomeGroup: String {
     case reading = "Reading", ear = "Ear", harmony = "Harmony", technique = "Technique", pieces = "Pieces", improvisation = "Improvisation"
 
     var subjects: [Subject] {
@@ -74,8 +74,8 @@ enum Area: String {
     func trainings(_ shown: [Subject]) -> [Subject] { subjects.filter(shown.contains) }
 
     /// Without those that have nothing to show.
-    static func rows(_ wide: Bool, _ shown: [Subject]) -> [[Area]] {
-        let rows: [[Area]] = wide ? [[.reading, .ear, .technique], [.harmony, .pieces, .improvisation]] : [[.reading, .ear], [.harmony], [.technique, .pieces, .improvisation]]
+    static func rows(_ wide: Bool, _ shown: [Subject]) -> [[HomeGroup]] {
+        let rows: [[HomeGroup]] = wide ? [[.reading, .ear, .technique], [.harmony, .pieces, .improvisation]] : [[.reading, .ear], [.harmony], [.technique, .pieces, .improvisation]]
         return rows.map { $0.filter { !$0.trainings(shown).isEmpty } }.filter { !$0.isEmpty }
     }
 }
@@ -110,7 +110,7 @@ struct HomeView: View {
                         }
                         if !wide { Spacer(minLength: 0) }
                         // As many beside each other as a row of areas has trainings.
-                        ForEach(Area.rows(wide, shown), id: \.self) { row in
+                        ForEach(HomeGroup.rows(wide, shown), id: \.self) { row in
                             let count = CGFloat(row.map { $0.trainings(shown).count }.reduce(0, +)), width = (area.size.width - 48 - 16 * (count - 1)) / count
                             HStack(alignment: .bottom, spacing: 16) {
                                 ForEach(row, id: \.self) { own in
@@ -149,11 +149,11 @@ struct HomeView: View {
 
     /// One tap, and the app leads through everything; below it what it begins with, and why.
     private var practice: some View {
-        let chosen = courses.all(settings), first = Practice.needed(chosen, statistics)
+        let chosen = courses.all(settings), first = Practice.needed(chosen)
         return NavigationLink { AutomaticView(player: player, courses: courses) } label: {
             VStack(spacing: 4) {
                 Text("Automatic practice").font(.title.bold())
-                if let first { Text("\(first.subject.title): \(first.reason.prefix(1).lowercased())\(first.reason.dropFirst())").font(.title3) }
+                if let first { Text("\(first.title). \(first.reason)").font(.title3).lineLimit(2).minimumScaleFactor(0.7) }
             }
             .frame(maxWidth: .infinity).padding(.vertical, 8)
         }
@@ -295,7 +295,9 @@ struct HomeSettings: View {
                     ResetButton(title: "Default values", loss: "The trainings on the home screen, the daily targets, the pause, automatic practice, the sound and its loudness go back to their first values.") {
                         let first = Settings()
                         (settings.practiceLow, settings.practiceHigh, settings.practiceShort) = (first.practiceLow, first.practiceHigh, first.practiceShort)
-                        (settings.practiceLong, settings.practiceLength, settings.practiceWithout) = (first.practiceLong, first.practiceLength, first.practiceWithout)
+                        (settings.practiceBlock, settings.practiceLength, settings.practiceWithout) = (first.practiceBlock, first.practiceLength, first.practiceWithout)
+                        (settings.practiceWithoutAreas, settings.practiceNew, settings.practiceOpen, settings.practiceBreak) = (first.practiceWithoutAreas, first.practiceNew, first.practiceOpen, first.practiceBreak)
+                        (settings.clean, settings.tries, settings.stuckTurns, settings.stuckDays) = (first.clean, first.tries, first.stuckTurns, first.stuckDays)
                         settings.hidden = []
                         (statistics.targets, statistics.idle) = ([:], 30)
                         (player.output, player.velocity, player.fading) = (.separate, 49, 20)
@@ -383,15 +385,22 @@ struct PracticeSettings: View {
                 Text("One that is off never comes in automatic practice. Its own button on the home screen stays.")
             }
             Section {
-                Number("Right answers, at least", $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0) %" }
-                Number("Right answers, at most", $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0) %" }
-                Number("A training goes on for at least", $settings.practiceShort, 1...settings.practiceLong) { "\($0) min" }
-                Number("A training goes on for at most", $settings.practiceLong, settings.practiceShort...60) { "\($0) min" }
+                Number("An area has its turn for at least", $settings.practiceShort, 1...settings.practiceBlock) { "\($0) min" }
+                Number("An area has its turn for at most", $settings.practiceBlock, settings.practiceShort...60) { "\($0) min" }
+                Number("New areas a day in each training", $settings.practiceNew, 0...10) { "\($0)" }
+                Number("Weak areas of one training at work at a time", $settings.practiceOpen, 1...20) { "\($0)" }
+                Number("Right answers or clean exercises, at least", $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0) %" }
+                Number("Right answers or clean exercises, at most", $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0) %" }
+                Number("An exercise is clean from", $settings.clean, 80...100) { "\($0) % right" }
+                Number("Tried on a day until it is clean, at most", $settings.tries, 1...20) { "\($0) times" }
+                Number("Technique and Pieces: stuck after", $settings.stuckTurns, 0...30) { $0 == 0 ? "never" : "\($0) days without a gain" }
+                Number("What is stuck rests for", $settings.stuckDays, 1...60) { "\($0) days" }
+                Number("Suggests a break after", $settings.practiceBreak, 0...120, step: 5) { $0 == 0 ? "never" : "\($0) min" }
                 Number("A session ends after", $settings.practiceLength, 0...180, step: 5) { $0 == 0 ? "no time" : "\($0) min" }
             } header: {
                 Text("How")
             } footer: {
-                Text("It gets harder above the one share and easier below the other. The daily targets play no part in it.")
+                Text("What is weakest comes first, for one short turn a day; then the next weakest, until everything was trained. After that comes what never runs out: sight reading, lead sheets, improvisation. An exercise of Technique or Pieces takes as long as it takes.")
             }
             Section {
                 Toggle("Check-up at the very start of a training", isOn: $checksUp)
@@ -660,7 +669,6 @@ struct CourseView: View {
             HStack(spacing: 28) {
                 fact("Known", course.standing)
                 fact("Due today", "\(course.due.count)")
-                if !course.turn.isEmpty { fact("Today", course.turn.sorted().joined(separator: ", ")) }
                 if let next = course.upcoming { fact("Next", course.name(next)) }
                 Spacer(minLength: 0)
             }

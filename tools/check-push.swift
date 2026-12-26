@@ -38,7 +38,7 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
     now = 1
     let second = play(one, push) { _ in 126 }!
     print("     ", second.plays.map(\.tempo), second.texts.last!)
-    say(second.plays[0].tempo < Int(0.8 * Double(tempos.last!)) && second.climb.reached[7]! >= tempos.last!, "the next day it comes again, slowly, and beyond where it was")
+    say(second.plays[0].tempo < Int(0.9 * Double(tempos.last!)) && second.climb.reached[7]! >= tempos.last!, "the next day it comes again, slowly, and beyond where it was")
     now = 2
     let slip = play(one, push, can: { _ in 126 }) { _, climb in climb.isAlone && climb.left == 1 && climb.tempo > 110 ? .mistake : nil }!
     print("     ", slip.plays.map(\.tempo), slip.texts.suffix(4))
@@ -47,16 +47,16 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
     let twice = play(one, push, can: { _ in 100 }) { place, _ in place == 0 ? .doubtful : nil }!
     say(twice.plays[1].tempo == twice.plays[0].tempo && twice.plays[2].tempo > twice.plays[1].tempo, "not certain, then clean: goes on")
     now = 4
-    let both = play(one, push, can: { _ in 100 }) { place, _ in place == 3 || place == 4 ? .doubtful : nil }!
-    say(both.plays[4].tempo == both.plays[3].tempo && both.climb.limit == both.plays[3].tempo, "not certain twice: that is the limit")
+    let both = play(one, push, can: { _ in 100 }) { place, _ in place == 1 || place == 2 ? .doubtful : nil }!
+    say(both.plays[2].tempo == both.plays[1].tempo && both.climb.limit == both.plays[1].tempo, "not certain twice: that is the limit")
     now = 5
     let slow = play(one, push) { _ in 40 }!
     print("     ", slow.plays.map(\.tempo), slow.texts)
     let highest = slow.plays.map(\.tempo).max()!
     say(slow.plays.last!.tempo <= 40 && highest == slow.plays[0].tempo, "not clean at the start: that was too fast, so it is lowered until it can be practised")
     now = 6
-    var own = one.climb("a", [7], start: 60, push)!, text = ""
-    for _ in 0..<50 where !own.isOver { text = own.count(.clean, push, most: 120) }
+    var own = one.climb("a", [7], start: 60, most: 120, push)!, text = ""
+    for _ in 0..<50 where !own.isOver { text = own.count(.clean, push) }
     say(own.clean == 120 && own.limit == nil, "never a mistake up to the fastest that is wanted: \(text)")
 
     // The user's example: broken octaves through all keys; A♭ and B fail.

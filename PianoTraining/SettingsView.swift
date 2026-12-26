@@ -30,9 +30,9 @@ extension Settings {
             (theoryRule, theoryOrder, theoryErrors, staffSize, firstWait) = (first.theoryRule, first.theoryOrder, first.theoryErrors, first.staffSize, first.firstWait)
             (theory.exact, theory.help, theory.showNew, theory.limited) = (first.theory.exact, first.theory.help, first.theory.showNew, first.theory.limited)
         case .technique:
-            (techniqueRule, techniqueTarget, techniqueMargin, techniqueOrder) = (first.techniqueRule, first.techniqueTarget, first.techniqueMargin, first.techniqueOrder)
-            (technique.first, technique.most, technique.step, technique.varied, technique.groupsADay) = (first.technique.first, first.technique.most, first.technique.step, first.technique.varied, first.technique.groupsADay)
-            (techniqueErrors, weakHand, easySteps, leastPlayed) = (first.techniqueErrors, first.weakHand, first.easySteps, first.leastPlayed)
+            (techniqueRule, techniqueOrder) = (first.techniqueRule, first.techniqueOrder)
+            (technique.first, technique.most, technique.varied, push) = (first.technique.first, first.technique.most, first.technique.varied, first.push)
+            (techniqueErrors, leastPlayed) = (first.techniqueErrors, first.leastPlayed)
             resetJudging()
         case .harmony:
             (harmonyRule, harmonyTarget, harmonyMargin, harmonyOrder) = (first.harmonyRule, first.harmonyTarget, first.harmonyMargin, first.harmonyOrder)
@@ -57,9 +57,9 @@ extension Settings {
             (rhythmErrors, weakHand, easySteps, leastPlayed) = (first.rhythmErrors, first.weakHand, first.easySteps, first.leastPlayed)
             resetJudging()
         case .passages:
-            (passageRule, passageTarget, passageMargin, passageOrder) = (first.passageRule, first.passageTarget, first.passageMargin, first.passageOrder)
-            (playing.first, playing.step, playing.varied, playing.apart, playing.within, playing.heart) = (first.playing.first, first.playing.step, first.playing.varied, first.playing.apart, first.playing.within, first.playing.heart)
-            (passageErrors, weakHand, easySteps, leastPlayed) = (first.passageErrors, first.weakHand, first.easySteps, first.leastPlayed)
+            (passageRule, passageOrder, push) = (first.passageRule, first.passageOrder, first.push)
+            (playing.first, playing.newKeys, playing.varied, playing.apart, playing.within, playing.heart) = (first.playing.first, first.playing.newKeys, first.playing.varied, first.playing.apart, first.playing.within, first.playing.heart)
+            (passageErrors, leastPlayed) = (first.passageErrors, first.leastPlayed)
             (metronome, noteColors) = (first.metronome, first.noteColors)
             resetJudging()
         case .keys:
@@ -331,19 +331,17 @@ struct SettingsSheet: View {
 
     @ViewBuilder private var passages: some View {
         Section {
-            Number("Target", $settings.passageTarget, 10...100, step: 1) { "\($0) % right" }
-            Number("Tolerance", $settings.passageMargin, 0...50) { "\($0) % more or less" }
             Toggle("Hands apart at first", isOn: $settings.playing.apart)
             Number("A new passage begins at", $settings.playing.first, 20...100, step: 5) { "\($0) % of the piece's tempo" }
-            Number("Tempo change", $settings.playing.step, 1...20) { "\($0) %, up to three times as much" }
-            Number("Firm passages in another rhythm", $settings.playing.varied, 0...100, step: 5) { "\($0) %" }
+            Number("New keys a day", $settings.playing.newKeys, 1...15) { "\($0)" }
+            Pushing(push: $settings.push)
+            Number("Done passages in another rhythm", $settings.playing.varied, 0...100, step: 5) { "\($0) %" }
             Toggle("By heart, once it is known in its key", isOn: $settings.playing.heart)
             Toggle("At the end within the piece", isOn: $settings.playing.within)
-            Toggle("Weaker hand alone", isOn: $settings.weakHand)
             Number("A passage counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its keys" }
             Toggle("Metronome", isOn: $settings.metronome)
             Toggle("Note colors", isOn: $settings.noteColors)
-        } header: { Text("Passages") } footer: { Text("Another rhythm: long and short notes in turn, short and long, or staccato. By heart: more of the notes are hidden each time, until all are; each appears when it is played. The last steps to being known need the piece's tempo.") }
+        } header: { Text("Passages") } footer: { Text("Each day a passage goes once through the keys it has reached, faster until the first mistake; the keys that had one are then played alone, and are all that comes until they are past that tempo. By heart: more of the notes are hidden each day, until all are; each appears when it is played. Another rhythm: long and short notes in turn, short and long, or staccato.") }
     }
 
     @ViewBuilder private var solo: some View {
@@ -437,19 +435,15 @@ struct SettingsSheet: View {
     @ViewBuilder private var technique: some View {
         let own = settings.technique
         Section {
-            Number("Target", $settings.techniqueTarget, 10...100, step: 1) { "\($0) % right" }
-            Number("Tolerance", $settings.techniqueMargin, 0...50) { "\($0) % more or less" }
-            Number("Speed at the very start", $settings.technique.first, 20...own.most, step: 10) { "\($0) notes a minute" }
-            Number("Fastest", $settings.technique.most, own.first...1200, step: 20) { "\($0) notes a minute" }
-            Number("Speed change", $settings.technique.step, 1...20) { "\($0) %, up to three times as much" }
-            Number("Firm exercises with something else about them", $settings.technique.varied, 0...100, step: 5) { "\($0) %" }
-            Number("Groups a day, in turn", $settings.technique.groupsADay, 0...Drill.Family.allCases.count - 1) { $0 == 0 ? "all" : "\($0) of \(Drill.Family.allCases.count)" }
-            Toggle("Weaker hand alone", isOn: $settings.weakHand)
+            Number("The check-up begins at", $settings.technique.first, 20...own.most, step: 10) { "\($0) notes a minute" }
+            Number("A scale is done at", $settings.technique.most, own.first...1200, step: 20) { "\($0) notes a minute, sixteenths at \($0 / 4)" }
+            Pushing(push: $settings.push)
+            Number("Done ones that come back in another way", $settings.technique.varied, 0...100, step: 5) { "\($0) %" }
             Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its keys" }
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("The farther an exercise is from the target, the more the speed changes: by the whole step where the tolerance ends. Something else: another touch, accents, triplets, another first note, contrary motion, tenths or sixths. Groups: scales, arpeggios, chords, octaves, double notes, fingers, the left hand; each day those that rested longest.")
+            Text("One exercise of a group at a time goes through all its keys at one tempo, faster until the first mistake. The keys that had one are then played alone, and are all that comes on the next days until they are past that tempo. Chords, octaves and the like are done at less than a scale. Another way: another touch, accents, triplets, another first note, contrary motion, tenths or sixths.")
         }
     }
 

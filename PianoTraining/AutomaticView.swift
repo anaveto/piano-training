@@ -58,7 +58,7 @@ private struct SessionView: View {
     private func header(_ block: Practice.Block) -> some View {
         HStack(spacing: 16) {
             Circle().fill(block.subject.color).frame(width: 14, height: 14)
-            Text(block.subject.title).bold()
+            Text(block.title).bold().lineLimit(1)
             Text(block.reason).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 0)
             Button("Skip") { skip() }
@@ -87,7 +87,7 @@ private struct SessionView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 10) {
                             Circle().fill(block.subject.color).frame(width: 12, height: 12)
-                            Text(block.subject.title).bold()
+                            Text(block.title).bold()
                             Spacer()
                             if let share = block.share { Text("\(share.formatted(.percent.precision(.fractionLength(0)))) right").foregroundStyle(.secondary) }
                             Text(spoken(block.seconds)).monospacedDigit()
@@ -98,7 +98,7 @@ private struct SessionView: View {
                 }
             } header: { Text("This session: \(spoken(practice.total))") }
             if let next = practice.needed {
-                Section("Next time") { LabeledContent(next.subject.title) { Text(next.reason) } }
+                Section("Next time") { LabeledContent(next.title) { Text(next.reason) } }
             }
         }
         .font(.title3)
@@ -118,8 +118,9 @@ private struct SessionView: View {
         var body: some View {
             VStack(spacing: 20) {
                 Text(block.id == 0 ? "First" : "Next").font(.title2).foregroundStyle(.secondary)
-                Text(block.subject.title).font(.system(size: 64, weight: .bold)).foregroundStyle(block.subject.color)
+                Text(block.title).font(.system(size: 64, weight: .bold)).foregroundStyle(block.subject.color).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5)
                 Text(midi.connected == nil ? "Keyboard disconnected" : block.reason).font(.title2)
+                if practice.wantsBreak { Text("\(spoken(practice.total)) so far: time for a short break. Any key goes on.").font(.title2).foregroundStyle(.secondary) }
                 HStack(spacing: 24) {
                     Button("Begin now") { practice.begin() }.buttonStyle(.main).disabled(midi.connected == nil)
                     Button("End") { practice.end() }
@@ -127,8 +128,9 @@ private struct SessionView: View {
                 .font(.title3).padding(.top, 16)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onAppear { if practice.wantsBreak { midi.onKey = { _, down, _, _ in if down { practice.begin() } } } }
             .task(id: midi.connected != nil && scenePhase == .active) {
-                guard midi.connected != nil, scenePhase == .active, (try? await Task.sleep(for: .seconds(4))) != nil else { return }
+                guard !practice.wantsBreak, midi.connected != nil, scenePhase == .active, (try? await Task.sleep(for: .seconds(4))) != nil else { return }
                 practice.begin()
             }
         }

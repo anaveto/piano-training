@@ -153,6 +153,13 @@ final class Pieces {
         return out.enumerated().sorted { ($0.element.place, $0.offset) < ($1.element.place, $1.offset) }.map(\.element.item)
     }
 
+    /// The exercises of Technique for what is hard in the passages that are practised and not done yet.
+    var wanted: [String] {
+        all.flatMap { piece in
+            piece.excerpts.filter { $0.isOn && Speeds.shared.records[$0.id]?.isDone != true }.flatMap { piece.sheet.finds($0.bars) }.compactMap { find in find.form.flatMap { form in find.material.map { "\($0):\(form.short)" } } }
+        }
+    }
+
     /// The same of one passage.
     func items(of excerpt: Excerpt, _ piece: Work) -> [String] {
         let own = piece.sheet.sharps(at: excerpt.bars.lowerBound), mode = piece.sheet.isMinor ? 22 : 7
