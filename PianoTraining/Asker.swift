@@ -234,3 +234,15 @@ final class Asker {
         task = Task { try? await work() }
     }
 }
+
+extension Settings {
+    /// Of Playing by ear, or of Theory.
+    subscript(quiz subject: Subject) -> Quiz {
+        get { subject == .theory ? theory : byEar }
+        set { if subject == .theory { theory = newValue } else { byEar = newValue } }
+    }
+    subscript(autoQuiz subject: Subject) -> Bool {
+        get { subject == .theory ? autoTheory : autoByEar }
+        set { if subject == .theory { autoTheory = newValue } else { autoByEar = newValue } }
+    }
+}
