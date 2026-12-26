@@ -154,7 +154,7 @@ struct Expression {
         }
         for tick in Set(own.map(\.start)).sorted() {
             let here = own.filter { $0.start == tick }.map(\.kind), now = Double(tick)
-            let up = moves.first { !$0.down && abs($0.tick - now) <= 0.35 * second }, down = moves.first { $0.down && $0.tick >= (up?.tick ?? now - 0.2 * second) && $0.tick <= now + 0.7 * second }
+            let up = moves.filter { !$0.down && abs($0.tick - now) <= 0.35 * second }.min { abs($0.tick - now) < abs($1.tick - now) }, down = moves.first { $0.down && $0.tick >= (up?.tick ?? now - 0.2 * second) && $0.tick <= now + 0.7 * second }
             result.count += 1
             if (!here.contains(.up) || up != nil) && (!here.contains(.down) || down != nil) { result.right += 1 }
         }
