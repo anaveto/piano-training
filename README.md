@@ -1,8 +1,9 @@
 # Piano Training
 
-An iPad app for practice at a MIDI keyboard, over Bluetooth or USB. It has eight trainings:
+An iPad app for practice at a MIDI keyboard, over Bluetooth or USB. It has nine trainings:
 
 - **Ear**: the app plays a note or a sequence, and you play it back.
+- **Playing by ear**: the app plays something, and you play it back, in every key: intervals up, down and together; degrees of the scale after a cadence; 26 kinds of chords with their inversions; bass lines; progressions; and phrases of tunes in 12 levels. The first note stands on the staff, the others appear as you find them. The middle pedal plays it again.
 - **Chord notation**: the app shows a chord symbol, and you play the chord. It knows 80 kinds of chords on 12 roots, with inversions, other bass notes and other ways of writing: 2,508 chords in order of how often they are written.
 - **Progressions**: the 54 most frequent chord progressions of songs, blues and jazz, in every key and in time, with nine voicings: close, open, shell, guide tones, rootless, fourths, drop 2 and others. You read them from notes, from chord symbols or from numerals; without notes, each chord appears on the staff after its beat, and any octave is right. The app can play the bass and can play each one to you first.
 - **Lead sheets**: eight bars of a tune with chord symbols, in every key and in time. You play the tune with bass notes, chords, shells or rootless chords in the left hand, or with chords under it in the right hand, or you accompany the tune that the app plays. The notes of the chords appear when you play them. Tempo and difficulty follow what is right.
@@ -33,7 +34,7 @@ Sight reading uses files that are not in this repository. Without them the app r
 - `NAME.scores`: extracts of at most four bars from real pieces. A file holds each extract once, as MusicXML, with its level (1 to 10) in every key. The app moves it to the key that is asked for and engraves it. `tools/sight-reading/make-extracts.py` makes the file from your own MusicXML files. It leaves out every extract that does not read back note for note in all 15 keys of its mode. Songs keep the singer's notes for the app to play.
 - `Bach-2.bank` to `Bach-10.bank`: exercises of a book under copyright (BachScholar, "Sight-Reading & Harmony"), one file for each grade. `tools/sight-reading/make-bank.py` makes them from your own MusicXML files, one for each exercise, engraved in every key.
 
-Lead sheets needs a file `NAME.leads`, also in `PianoTraining/`: eight or four bars of tunes with their chord symbols, each chord by its place in the key. `tools/sight-reading/make-leads.py` makes it from MusicXML files. Without one the home screen has no Lead sheets.
+Lead sheets needs a file `NAME.leads`, also in `PianoTraining/`: eight or four bars of tunes with their chord symbols, each chord by its place in the key. `tools/sight-reading/make-leads.py` makes it from MusicXML files. Without one the home screen has no Lead sheets, and the melodies of Playing by ear are made up instead of cut from the tunes.
 
 Pieces can open two collections of ready scores, `PianoTraining/Own.pieces` ("My scores") and `PianoTraining/Studies.pieces` ("Studies", by composer): `tools/make-pieces.py` makes them from MusicXML files.
 
