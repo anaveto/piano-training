@@ -73,6 +73,17 @@ for back, notes, chords, keys in [(0, 400, 370, 0), (1, 620, 0, 900), (2, 130, 4
 json.dump(saved, open(name, "w"))
 PY
       ;;
+      # Practice in nearly every training on the days before, as automatic practice leads through them.
+      "STEP all history"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
+import datetime, json, sys
+name = sys.argv[1] + "/Library/Application Support/times.json"; saved = json.load(open(name)); today = datetime.date.today()
+for back in range(7):
+    day = saved.setdefault(str(today - datetime.timedelta(back)), {})
+    for place, subject in enumerate(["byEar", "harmony", "leads", "theory", "rhythm", "technique", "passages", "solo"]):
+        if (back + place) % 4: day[subject] = day.get(subject, 0) + 60 * (4 + (3 * back + 5 * place) % 9)
+json.dump(saved, open(name, "w"))
+PY
+      ;;
       # Two weeks of sight reading and of intervals, weak below the left staff and at tritones.
       "STEP gaps"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import datetime, json, os, sys

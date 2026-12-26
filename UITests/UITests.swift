@@ -2010,6 +2010,17 @@ final class UITests: XCTestCase {
         app.swipeUp()
         sleep(1)
         shot("statistics, below")
+        app.terminate()
+        step("all history")
+        sleep(3)
+        app.launch()
+        see("Connected")
+        XCTAssertEqual(label("7 days Technique"), "7 days Technique: 48 min")
+        shot("a week of all trainings")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("a week of all trainings, landscape")
+        XCUIDevice.shared.orientation = .portrait
     }
 
     /// Automatic practice: goes from training to training by itself, pauses by the pedal, leaves out, and tells at the end.
@@ -2022,6 +2033,13 @@ final class UITests: XCTestCase {
             // Blocks of one minute.
             shot("home settings")
             app.collectionViews.buttons["Automatic practice"].tap()
+            // Without one training: automatic practice never takes it.
+            XCTAssertTrue(app.staticTexts["Trainings it goes through"].waitForExistence(timeout: 3) || app.staticTexts["TRAININGS IT GOES THROUGH"].exists)
+            for subject in ["Ear", "Chord notation", "Playing by ear"] { XCTAssertEqual(app.switches[subject].value as? String, "1", subject) }
+            app.switches["Playing by ear"].switches.firstMatch.tap()
+            XCTAssertEqual(app.switches["Playing by ear"].value as? String, "0")
+            shot("trainings")
+            app.swipeUp()
             for (minutes, bound) in [3, 2].map({ ($0, "least") }) + [8, 7, 6, 5, 4, 3, 2].map({ ($0, "most") }) {
                 let it = stepper("\(minutes) min, A training goes on for at \(bound)")
                 XCTAssertTrue(it.waitForExistence(timeout: 3), "\(minutes) \(bound)")
@@ -2060,6 +2078,7 @@ final class UITests: XCTestCase {
         }
         print("BLOCKS \(seen)")
         XCTAssertEqual(Set(seen).count, 3)
+        XCTAssertFalse(seen.contains("Playing by ear"))
         app.buttons["Not today"].tap()
         see("Next", 5)
         XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 20))
@@ -2074,6 +2093,8 @@ final class UITests: XCTestCase {
         XCTAssertTrue(begin.waitForExistence(timeout: 5))
         shot("home after")
         XCUIDevice.shared.orientation = .landscapeLeft
+        // A tap while the screen turns is lost.
+        sleep(2)
         begin.tap()
         XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 20))
         XCTAssertNotEqual(current(), seen[2])
