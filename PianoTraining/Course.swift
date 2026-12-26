@@ -271,7 +271,7 @@ final class Course {
 
     /// The item to ask next, never the last one again, nor the one that `other` names. Most questions go to what is being
     /// learned: to an item whose time has come, else to a new one. The others go to a known one, first to those that are
-    /// due, so that nobody can tell what comes.
+    /// due, so that nobody can tell what comes. While none is known they go to old ones; an exercise takes too long for that, and a new one goes first.
     func next(not other: String? = nil) -> String {
         func free(_ items: [String]) -> [String] { items.filter { $0 != last && $0 != other } }
         // The most overdue for its distance: a missed one after three questions goes before one that is to rest for thirty.
@@ -298,7 +298,7 @@ final class Course {
         let old = learning.filter { !isNew($0) }, ready = old.filter { isStep(self[$0], after: saved.asked) }
         let taken = free(inPath(back.filter { $0.value <= saved.asked && self[$0.key].stage != .waiting }.keys))
         let weak = gaps.isEmpty || Bool.random() ? [] : (known + old).filter { item in gaps.contains { $0.trains(item) } }
-        let mixed = Int.random(in: 0..<100) < rule.fresh ? overdue ?? (pace == .harder ? nil : weak.randomElement() ?? known.randomElement() ?? old.randomElement()) : nil
+        let mixed = Int.random(in: 0..<100) < rule.fresh ? overdue ?? (pace == .harder ? nil : weak.randomElement() ?? known.randomElement() ?? (subject.isPlayed && learning.contains(where: isNew) ? nil : old.randomElement())) : nil
         let item = taken.first ?? mixed ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
             ?? longest(old) ?? drilled.first ?? last ?? path[0]
         back[item] = nil
