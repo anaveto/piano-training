@@ -5,10 +5,10 @@ struct Press { let key: Int, on: Double, off: Double }
 
 /// Plays keys as SightReader does, and returns the marks: green, yellow, red, none, wrong keys.
 @MainActor @discardableResult func perform(_ passage: Passage, _ presses: [Press], until: Double = .infinity) -> [Int] {
-    // A key has to come up before it goes down again.
+    // A key has to come up before it goes down again, 30 ms if there is time for that.
     let presses = presses.map { press in
         let next = presses.filter { $0.key == press.key && $0.on > press.on }.map(\.on).min() ?? .infinity
-        return Press(key: press.key, on: press.on, off: min(press.off, next - 0.03))
+        return Press(key: press.key, on: press.on, off: min(press.off, max(next - 0.03, (press.on + next) / 2)))
     }
     var events = presses.flatMap { [(time: $0.on, key: $0.key, down: true), (time: $0.off, key: $0.key, down: false)] }
     events.sort { ($0.time, $0.down ? 1 : 0) < ($1.time, $1.down ? 1 : 0) }
