@@ -86,7 +86,7 @@ struct ListeningQuestion: View {
 
     private var names: String {
         guard let heard = trainer.heard, !heard.names.isEmpty else { return " " }
-        return heard.names.enumerated().map { isOpen || $0.offset < trainer.done ? $0.element : "·" }.joined(separator: "   ")
+        return heard.names.enumerated().map { isOpen || $0.offset < trainer.done ? $0.element : heard.names.count > 1 ? "·" : " " }.joined(separator: "   ")
     }
 
     private var prompt: String {
@@ -113,6 +113,7 @@ struct ListeningSettings: View {
     var body: some View {
         HStack(spacing: 32) {
             Toggle("Automatic", isOn: $settings.autoByEar)
+            LabeledContent("Tempo") { Stepper("\(settings.byEar.tempo)", value: $settings.byEar.tempo, in: 30...240, step: 5).fixedSize() }
             Seconds(title: "Spacing", value: $settings.byEar.spacing, least: 0)
         }
         if settings.autoByEar { CourseView(course: course) } else {
@@ -123,7 +124,6 @@ struct ListeningSettings: View {
             }
         }
         HStack(spacing: 32) {
-            LabeledContent("Tempo") { Stepper("\(settings.byEar.tempo)", value: $settings.byEar.tempo, in: 30...240, step: 5).fixedSize() }
             Toggle("Repeat right ones", isOn: $settings.byEar.repeats)
             Toggle("Show answer when incorrect", isOn: $settings.byEar.shows)
         }
