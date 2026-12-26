@@ -1,7 +1,7 @@
 // Checks Technique: the fingers against the usual tables, then exercises of every kind, each in one key after another:
 // engraved with the keys that belong there, and played exactly, right all over.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-technique check-technique.swift(as main.swift) player.swift
-//   ../PianoTraining/{Technique,TechniqueForms,TechniqueNotation,SheetNotation,SheetEdit,SheetRepair,Engraver,Passage,Expression,Bank,Music,Evenness,Push,ChordTypes,ChordOrder,Rhythm,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,Lead,Finds}.swift; check-technique PART PARTS
+//   ../PianoTraining/{Technique,TechniqueForms,TechniqueNotation,SheetNotation,SheetEdit,SheetRepair,Engraver,Passage,Expression,Bank,Music,Evenness,Push,Shade,ChordTypes,ChordOrder,Rhythm,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,Lead,Finds}.swift; check-technique PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os
@@ -76,7 +76,7 @@ let log = Logger(OSLog.disabled)
             var drill = Drill(material: material.id, form: form, hands: hands, motion: motion, octaves: octaves, start: form.isBass ? 0 : number / 5 % 3, figure: figure, touch: Drill.Touch.allCases[number % 5], accent: number % 5 == 0 ? 3 : 0)
             // The rest of the settings goes round at its own pace.
             let round = number / parts
-            (drill.lengths, drill.repeats, drill.loudness) = (Drill.Lengths.allCases[round / 2 % 4], [1, 1, 2, 1, 3, 4][round % 6], Drill.Loudness.allCases[round / 3 % 5])
+            (drill.lengths, drill.repeats, drill.loudness) = (Drill.Lengths.allCases[round / 2 % 4], [1, 1, 2, 1, 3, 4][round % 6], Drill.Loudness.allCases[round / 3 % Drill.Loudness.allCases.count])
             (drill.leftTouch, drill.order, drill.pattern) = (round % 7 == 0 ? .staccato : nil, round % 24, Pattern.ready[round % Pattern.ready.count].id)
             let key = drill.keys[number / parts % 15]
             drill = drill.fitted(in: key)
@@ -165,29 +165,59 @@ let log = Logger(OSLog.disabled)
     say(abs(even.time! - 21) < 2 && abs(even.hands! - 20) < 2 && abs(even.loudness! - 7) < 1, "15 ms to and fro, the hands 20 ms apart, 10 louder and softer: \(even)")
 }
 
-/// The signs for the loudness are heard as they are meant, and what is played evenly is not taken for it.
+/// Every loudness that the app asks for: its signs are read back as they are meant; who plays it so is right and clean, who plays all the
+/// same or changes too little is not.
 @MainActor func loudness() {
     let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
-    for loudness in Drill.Loudness.allCases where loudness != .free { for group in ["major:run", "M:solid", "major:h1", "chromatic:thirds"] {
-        var drill = Drill(group)!; (drill.loudness, drill.figure) = (loudness, 2)
-        var settings = Settings(); settings.options.dynamics = .counted
-        func share(_ how: (Double, Int) -> Double) -> (Int, Int) {
-            let passage = Passage(try! drill.piece(in: MusicKey(rawValue: 7), engraver), settings, tempo: 60, extract: ("", "", 1)), whole = Double(passage.piece.ticks)
+    var bad: [String] = [], count = 0, even = 0
+    for shade in Shades.all { for (group, figure, octaves) in [("major:run", 4, 2), ("major:run", 2, 2), ("M:solid", 1, 2), ("major:h1", 4, 1), ("chromatic:thirds", 2, 1)] {
+        var drill = Drill(group)!; (drill.figure, drill.octaves, drill.shade) = (figure, octaves, shade)
+        let piece = try! drill.piece(in: MusicKey(rawValue: 7), engraver), last = piece.notes.filter { $0.key > 0 }.map(\.start).max()!
+        guard shade.fits(piece.ticks, notesPerBeat: Double(figure), hands: 2) else { continue }
+        count += 1
+        if ![.right, .left].contains(shade.shape) {
+            let read = Expression.stretches(piece.signs, piece.ticks), meant = shade.stretches(piece.ticks, last: last, bar: piece.bar)
+            if read != meant { bad.append("\(drill.name) \(shade.name): read as \(read.map { "\($0.start)-\($0.end) \($0.from)>\($0.to)" }), meant \(meant.map { "\($0.start)-\($0.end) \($0.from)>\($0.to)" })") }
+        }
+        let asked = Expression.asked(piece.signs, ticks: piece.ticks)
+        func play(_ part: Double) -> (Passage, Expression.Result) {
+            let passage = Passage(piece, Settings(), tempo: 100, extract: ("", "", 1), strict: Strict(), shade: shade)
             passage.schedule(start: 1000, tick: passage.pace)
+            let levels = piece.notes.filter { $0.key > 0 }.compactMap { asked($0.staff, $0.start) }, middle = (levels.min()! + levels.max()!) / 2
             for press in score(passage) {
                 passage.advance(to: press.on)
-                let staff = passage.piece.notes.first { $0.key == press.key && abs(Double($0.start) * passage.pace + 1000 - press.on) < 0.01 }?.staff ?? 0
-                if let match = passage.match(press.key, at: press.on) { passage.press(match.due, late: match.late, velocity: Int(how((press.on - 1000) / passage.pace / whole, staff))) }
+                let note = piece.notes.first { $0.key == press.key && abs(Double($0.start) * passage.pace + 1000 - press.on) < 0.01 }!
+                let level = middle + part * (asked(note.staff, note.start)! - middle)
+                if let match = passage.match(press.key, at: press.on) { passage.press(match.due, late: match.late, velocity: Int(level.rounded()) + (part == 1 ? Int.random(in: -3...3) : 0)); passage.release(match.due, at: press.off) }
             }
+            passage.advance(to: passage.end + 1)
+            passage.judge()
             _ = passage.express(touch: 0)
-            return (passage.expressed.right, passage.expressed.count)
+            return (passage, passage.loudness)
         }
-        let meant = share { place, staff in
-            let middle = 1 - abs(2 * place - 1)
-            return switch loudness { case .arch: 44 + 38 * middle; case .bowl: 82 - 38 * middle; case .right: staff == 0 ? 82 : 44; default: staff == 0 ? 44 : 82 }
-        }, even = share { _, _ in 60 }
-        say(meant.0 == meant.1 && meant.1 > 0 && even.0 < even.1, "\(drill.name), \(loudness.rawValue): \(meant.0) of \(meant.1), played evenly \(even.0) of \(even.1)")
+        let (right, result) = play(1), flat = play(0).1, small = play(0.3).1
+        if result.right != result.count || result.count == 0 { bad.append("\(drill.name) \(shade.name): as asked \(result.text)") }
+        if !right.isClean { bad.append("\(drill.name) \(shade.name): as asked, not clean: \(right.score) \(right.evenly?.problems ?? [])") }
+        guard shade.shape != .level else { continue }
+        even += 1
+        if flat.right == flat.count { bad.append("\(drill.name) \(shade.name): all the same passes") }
+        // A change of one level is hardly smaller than the least that is heard.
+        if shade.high - shade.low > 1, ![.right, .left].contains(shade.shape), small.right == small.count { bad.append("\(drill.name) \(shade.name): a third of the change passes") }
     } }
+    bad.prefix(12).forEach { print("     ", $0) }
+    say(bad.isEmpty, "\(Shades.all.count) ways of shading in \(count) exercises, \(even) of them also played all the same: \(bad.count) wrong")
+    // The next one: in order, a few at a time, what went wrong first, what went well after some days.
+    let shades = Shades(isKept: false)
+    var day = 0, seen: [String] = [], wrong = 0
+    shades.today = { day }
+    for _ in 0..<120 { for _ in 0..<8 {
+        let next = shades.next { _ in true }!
+        if seen.last == next.id { wrong += 1 }
+        seen.append(next.id)
+        shades.played(next, right: Double.random(in: 0..<1) < 0.85 ? 1 : 0, of: 1)
+    }; day += 1 }
+    let counts = Dictionary(grouping: seen) { $0 }.mapValues(\.count)
+    say(wrong == 0 && Set(seen).count == Shades.all.count && Set(seen.prefix(8)).count >= 3, "eight a day for 120 days: all \(Set(seen).count) come, \(counts.values.min()!) to \(counts.values.max()!) times, none twice in a row; on the first day \(Set(seen.prefix(8)).count)")
 }
 
 /// What an exercise trains is found in it, so a passage like it leads there.

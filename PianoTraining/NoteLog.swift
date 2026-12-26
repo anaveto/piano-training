@@ -34,6 +34,11 @@ final class NoteLog {
         let wrong: [[Int]]
         /// What was uneven, in words; nothing where that is not judged.
         var uneven: [String]?
+        /// The part of its notes that stood even beside their neighbours.
+        var even: Double?
+        /// The loudness that was asked for, and which part of it was right.
+        var shade: String?
+        var shaded: Double?
         let automatic: Bool
     }
 

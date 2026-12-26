@@ -21,10 +21,12 @@ struct TechniqueView: View {
     private var own: Technique { settings.technique }
     /// Of what is chosen, at which tempo it was clean.
     private var fastest: String {
-        let best = own.list.compactMap { drill, key in Speeds.shared.best["\(drill.id):\(key.rawValue)"].map { (name: drill.title(in: key), tempo: $0.tempo) } }.sorted { $0.tempo > $1.tempo }
+        let best = own.list.compactMap { drill, key in Speeds.shared.best[Technique.id(drill, key)].map { (name: drill.title(in: key), tempo: $0.tempo) } }.sorted { $0.tempo > $1.tempo }
         return best.prefix(3).map { "\($0.name) \($0.tempo)" }.joined(separator: " · ") + (best.count > 3 ? " · and \(best.count - 3) more" : "")
     }
-    private var hasExercises: Bool { settings.autoTechnique || !own.list.isEmpty }
+    private var hasExercises: Bool { settings.autoTechnique || !(own.pushes ? Technique.open(own.list) : own.list).isEmpty }
+    /// How many of what is chosen are put away until tomorrow.
+    private var resting: Int { settings.autoTechnique || !own.pushes ? 0 : Set(own.list.map { Technique.id($0.drill, $0.key) }.filter(Speeds.shared.rests)).count }
 
     var body: some View {
         VStack(spacing: 24) {
@@ -38,6 +40,7 @@ struct TechniqueView: View {
                                 .padding(.vertical, 6)
                         }
                         Number("Target", $settings.techniqueTarget, 10...100) { "\($0) % right" }.padding(.vertical, 6)
+                        Number("With a loudness asked for, once the notes are right", $settings.technique.shaded, 0...100, step: 10) { "\($0) %" }.padding(.vertical, 6)
                         Toggle("Only what is chosen", isOn: $settings.technique.chosen).padding(.vertical, 6)
                     }
                 }
@@ -74,6 +77,7 @@ struct TechniqueView: View {
                 }
             }
             .font(.title3)
+            if resting > 0 { Text(hasExercises ? "\(resting) put away until tomorrow" : "All of it is put away until tomorrow.").font(.title3).foregroundStyle(.secondary) }
             Button {
                 byPedal = false
                 started = true
@@ -218,14 +222,35 @@ struct TechniqueView: View {
                 Menued("Left hand's touch", [nil] + Drill.Touch.allCases.map(Optional.some), $settings.technique.drill.leftTouch) { $0?.rawValue ?? "The same" }
             }
             Choice("Accent on every", [0, 2, 3, 4, 5], $settings.technique.drill.accent) { $0 == 0 ? "None" : $0 == 2 ? "2nd" : $0 == 3 ? "3rd" : "\($0)th" }
-            Menued("Loudness", Drill.Loudness.allCases, $settings.technique.drill.loudness, \.rawValue)
+            Toggle("Another loudness each time", isOn: $settings.technique.changes).padding(.vertical, 6)
+            if !own.changes { Shading(shade: $settings.technique.drill.shade) }
             Menued("Only these fingers", ["", "12", "23", "34", "45", "123", "345", "2345"], $settings.technique.drill.given) { $0.isEmpty ? "All" : $0.map(String.init).joined(separator: " ") }
         }
     }
 }
 
+/// The loudness that is asked for, from pp to ff, and how long each change takes.
+struct Shading: View {
+    @Binding var shade: Shade?
+
+    private var own: Binding<Shade> { Binding { shade ?? Shade() } set: { shade = $0 } }
+
+    var body: some View {
+        Menued("Loudness", Drill.Loudness.allCases, Binding { shade?.shape ?? .free } set: { shape in
+            if shape == .free { shade = nil } else { own.wrappedValue.shape = shape }
+        }, \.rawValue)
+        if let shade {
+            Menued(shade.shape == .level ? "Level" : "Softest", Array(1...(shade.shape == .level ? 6 : 5)), own.low) { Shade.names[$0] ?? "" }
+            if shade.shape != .level {
+                Menued("Loudest", Array(2...6), own.high) { Shade.names[$0] ?? "" }
+                if ![.right, .left].contains(shade.shape) { Menued(shade.shape == .echo ? "Each lasts" : "Each change lasts", Shade.lengths, own.beats) { $0 == 0 ? shade.shape == .echo ? "A bar" : "The whole exercise" : $0 == 1 ? "1 beat" : "\($0) beats" } }
+            }
+        }
+    }
+}
+
 /// One of several, in a menu, where they are too long for a row.
-private struct Menued<Value: Hashable>: View {
+struct Menued<Value: Hashable>: View {
     let title: String, values: [Value]
     @Binding var chosen: Value
     let name: (Value) -> String

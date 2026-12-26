@@ -423,6 +423,9 @@ struct PieceView: View {
         SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats, pushes: settings.playing.pushes)
     }
 
+    /// It was pushed to its limit today.
+    private var rests: Bool { settings.playing.pushes && !settings.playing.isFree && Speeds.shared.rests(part(at: tempo).speed) }
+
     private func actions(_ piece: Work) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             if chosen == nil, first == nil {
@@ -450,7 +453,7 @@ struct PieceView: View {
             if let best = Speeds.shared.best[part(at: tempo).speed] { Text("Fastest clean: \(best.tempo) quarter notes a minute, \(best.at.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.secondary) }
             HStack(spacing: 16) {
                 Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
-                Button { play() } label: { Label("Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main)
+                Button { play() } label: { Label(rests ? "Put away until tomorrow" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests)
                 Button { practise(piece) } label: { Label(isPractised(piece) ? "Practised in every key" : "Practise in every key", systemImage: isPractised(piece) ? "checkmark" : "plus").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).disabled(isPractised(piece))
                 Menu {
@@ -492,6 +495,7 @@ struct PieceView: View {
     }
 
     private func play() {
+        if rests { return }
         hush()
         guard midi.connected != nil, first == nil, !bars.isEmpty else { return }
         part = part(at: tempo)

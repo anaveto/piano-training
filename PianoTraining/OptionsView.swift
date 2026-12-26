@@ -40,6 +40,7 @@ struct OptionsSection: View {
         }
         Section {
             choice("Dynamics", $options.dynamics)
+            if options.dynamics != .no { Number("Signs where the music has none", $options.shaded, 0...100, step: 10) { $0 == 0 ? "never" : "in \($0) % of the exercises" }.padding(.vertical, 6) }
             choice("Melody louder", $options.melody)
             if options.melody != .no { Number("Louder by at least", $options.melodyLeast, 1...40) { "\($0) of 127" }.padding(.vertical, 6) }
             choice("Pedal", $options.pedal)
@@ -63,6 +64,7 @@ struct OptionsPage: View {
     var body: some View {
         PaperList {
             OptionsSection(options: $settings.playing.options, metronome: settings.metronome, hasHands: false)
+            Section { Shading(shade: $settings.playing.shade) } header: { Text("A passage by itself") } footer: { Text("Free: the signs of the piece itself.") }
             Section("With the metronome") { Toggle("Judge how even it is", isOn: $settings.playing.isStrict).padding(.vertical, 6) }
             if settings.playing.isStrict || settings.playing.pushes { Evenly(strict: $settings.strict) }
             Section("Push the speed") { Pushing(push: $settings.push) }

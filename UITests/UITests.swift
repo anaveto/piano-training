@@ -1177,16 +1177,21 @@ final class UITests: XCTestCase {
         shot("errors")
     }
 
-    /// Sixteenths at 140, pushed: uneven ones are named and marked, and the tempo goes down; even ones are clean, and it goes up.
+    /// Sixteenths at 140, pushed: uneven ones are named and marked, and are the limit of the day; before it two even ones, and the exercise is put away
+    /// until tomorrow. Another one goes faster until the first mistake.
     func testEvenness() {
-        let settings = #"{"autoTechnique":false,"gap":4,"waitForPedal":true,"push":{"clean":2,"failed":1,"step":8},"technique":{"materials":["major"],"forms":["Scale or arpeggio"],"tempo":140,"pushes":true,"keys":[7],"drill":{"figure":4,"octaves":2}}}"#
-        app.terminate()
-        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
-        app.launch()
-        for name in ["leave", "add A", "exact", "uneven"] { step(name) }
-        see("Connected")
-        app.buttons["Technique"].tap()
-        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        func begin(_ push: String, _ more: [String] = [], _ how: String) {
+            func hex(_ text: String) -> String { "<" + Data(text.utf8).map { String(format: "%02x", $0) }.joined() + ">" }
+            let settings = "{\"autoTechnique\":false,\"gap\":4,\"waitForPedal\":true,\"push\":\(push)," + #""technique":{"materials":["major"],"forms":["Scale or arpeggio"],"tempo":140,"pushes":true,"keys":[7],"drill":{"figure":4,"octaves":2}}}"#
+            app.terminate()
+            app.launchArguments = ["-checkUp", "NO", "-settings", hex(settings)] + (more.isEmpty ? [] : [more[0], hex(more[1])])
+            app.launch()
+            for name in ["leave", "add A", "exact", how] { step(name) }
+            see("Connected")
+            app.buttons["Technique"].tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        }
+        begin("{}", [], "uneven")
         step("pedal")
         func report(_ part: String) -> String {
             let found = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right' AND label CONTAINS %@", part)).firstMatch
@@ -1194,22 +1199,77 @@ final class UITests: XCTestCase {
             print("REPORT \(found.label)")
             return found.label
         }
-        let first = report("not clean at 140, now 132")
+        let first = report("140 is the limit today, back to 130")
         shot("uneven")
         for part in ["2nd of 4 late", "3rd of 4 early", "beats uneven", "too loud"] { XCTAssertTrue(first.contains(part), first) }
         step("even")
         // The one that has begun is still uneven.
-        _ = report("clean at 124, 1 more for 132, faster than ever")
+        _ = report("clean at 120, 1 more, faster than ever")
         shot("even")
-        _ = report("clean at 124, now 132")
-        shot("faster")
+        _ = report("clean at 120, before the limit of 140: put away until tomorrow")
+        shot("away")
         app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
-        for _ in 0..<12 where !app.staticTexts["Push the speed"].isHittable { app.swipeUp(velocity: 400) }
+        XCTAssertTrue(app.staticTexts["All of it is put away until tomorrow."].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Start"].isEnabled)
+        shot("tomorrow")
+        for _ in 0..<14 where !app.staticTexts["Fastest clean"].isHittable { app.swipeUp(velocity: 400) }
         XCTAssertTrue(app.staticTexts["Fastest clean"].waitForExistence(timeout: 5))
         shot("pushed")
         for _ in 0..<8 where !app.staticTexts["Hands and chords together"].isHittable { app.swipeUp(velocity: 400) }
         shot("strict")
+        // The day after, from 70 % of 120, in larger steps than usual.
+        let today = Calendar.current.dateComponents([.day], from: DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!, to: .now).day!
+        begin("{\"faster\":20}", ["-climbs", "{\"major:run:2o4:7\":{\"tempo\":120,\"clean\":120,\"limit\":140,\"left\":0,\"isDoubtful\":false,\"isOver\":true,\"day\":\(today - 1)}}"], "even")
+        XCTAssertTrue(app.buttons["Start"].isEnabled)
+        step("pedal")
+        _ = report("clean at 84, now 101")
+        _ = report("clean at 101, now 120")
+        step("uneven")
+        _ = report("is the limit today, back to")
+        shot("climbed")
+    }
+
+    /// Dynamics: in Technique one that is chosen, played as asked and then all the same; another one each time; and signs in Sight reading.
+    func testShading() {
+        func begin(_ settings: String, _ steps: [String]) {
+            app.terminate()
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A", "exact"] + steps { step(name) }
+            see("Connected")
+        }
+        func report(_ parts: [String], in training: String = "% right", line: UInt = #line) {
+            let all = NSCompoundPredicate(andPredicateWithSubpredicates: ([training] + parts).map { NSPredicate(format: "label CONTAINS %@", $0) })
+            let found = app.staticTexts.matching(all).firstMatch
+            XCTAssertTrue(found.waitForExistence(timeout: 60), "\(parts)", line: line)
+            print("REPORT \(found.label)")
+        }
+        let common = #""autoTechnique":false,"gap":4,"waitForPedal":true,"levels":[22,32,44,56,68,82,96,110]"#
+        begin("{\(common),\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Scale or arpeggio\"],\"tempo\":120,\"keys\":[7],\"times\":9,\"drill\":{\"figure\":4,\"octaves\":2,\"loudness\":\"Growing, then fading\",\"softest\":1,\"loudest\":6}}}", ["shaded"])
+        app.buttons["Technique"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        for _ in 0..<12 where !app.staticTexts["Each change lasts"].isHittable { app.swipeUp(velocity: 400) }
+        shot("chosen")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'from pp to ff and back'")).firstMatch.waitForExistence(timeout: 20))
+        shot("wave")
+        report(["dynamics 2 of 2"])
+        step("flat")
+        report(["not louder at the crescendo"])
+        shot("flat")
+        begin("{\(common),\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Scale or arpeggio\"],\"tempo\":120,\"times\":1,\"changes\":true,\"drill\":{\"figure\":4,\"octaves\":2}}}", ["shaded"])
+        app.buttons["Technique"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        step("pedal")
+        for name in ["first", "second", "third"] { report(["dynamics "]); shot(name); sleep(4) }
+        begin("{\(common),\"autoKeys\":false,\"options\":{\"dynamics\":\"Counts\",\"shaded\":100}}", ["shaded"])
+        app.buttons["Sight reading"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        step("pedal")
+        report([], in: "dynamics ")
+        shot("reading")
+        sleep(12)
+        shot("reading2")
     }
 
     /// The other forms: chosen by hand with a finger pattern of one's own; then double notes, trills, a left-hand pattern and swing, the right hand louder;
@@ -1649,11 +1709,11 @@ final class UITests: XCTestCase {
         shot("with the metronome")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Listen"].waitForExistence(timeout: 5))
-        // Pushed: two clean ones, then faster.
+        // Pushed: faster after a clean one.
         app.buttons["Once"].tap()
         app.buttons["Push the speed"].tap()
         app.buttons["Play"].tap()
-        let pushed = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'clean at 80, now 84'")).firstMatch
+        let pushed = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'clean at 80, now 86'")).firstMatch
         XCTAssertTrue(pushed.waitForExistence(timeout: 60))
         print("REPORT \(pushed.label)")
         shot("pushed")

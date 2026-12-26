@@ -35,7 +35,7 @@ extension Drill {
             }
             sheet.bars.append(own)
         }
-        louder(&sheet, bar)
+        louder(&sheet, bar, last: lengths.enumerated().filter { !hands[$0.offset].isEmpty }.map { Self.starts($0.element)[min($0.element.count, hands[$0.offset].count) - 1] }.max() ?? 0)
         return sheet
     }
 
@@ -74,28 +74,20 @@ extension Drill {
         return out
     }
 
-    /// The signs for the loudness: from p to f where the hands turn and back, or one hand f and the other one p.
-    private func louder(_ sheet: inout Sheet, _ bar: Int) {
+    /// The signs for the loudness. `last`: where the last note begins.
+    private func louder(_ sheet: inout Sheet, _ bar: Int, last: Int) {
         func add(_ name: String, _ staff: Int, _ tick: Int) {
             let number = min(sheet.bars.count - 1, tick / bar)
             sheet.bars[number].signs = (sheet.bars[number].signs ?? []) + [Sheet.Sign(name: name, staff: staff, tick: tick - number * bar)]
         }
-        switch loudness {
-        case .free: break
-        case .right, .left:
-            guard hands == 2 else { return }
-            add(loudness == .right ? "f" : "p", 0, 0)
-            add(loudness == .right ? "p" : "f", 1, 0)
-        case .arch, .bowl:
-            let whole = sheet.bars.count * bar, turn = whole > 2 * bar ? whole / 2 / bar * bar : whole / 2 / 480 * 480, last = (whole - 1) / bar * bar, isArch = loudness == .arch
-            add(isArch ? "p" : "f", 0, 0)
-            add(isArch ? "crescendo" : "diminuendo", 0, 0)
-            add("stop", 0, turn)
-            add(isArch ? "f" : "p", 0, turn)
-            if last > turn {
-                add(isArch ? "diminuendo" : "crescendo", 0, turn)
-                add("stop", 0, last)
-                add(isArch ? "p" : "f", 0, last)
+        guard let shade, hands == 2 || ![.right, .left].contains(loudness) else { return }
+        for sign in shade.signs(sheet.bars.count * bar, last: last, bar: bar) {
+            switch sign.kind {
+            case .level(let level): add(Shade.names[Int(level)]!, sign.staff, sign.start)
+            case .louder, .softer:
+                add(sign.kind == .louder ? "crescendo" : "diminuendo", 0, sign.start)
+                add("stop", 0, sign.end)
+            case .down, .up: break
             }
         }
     }

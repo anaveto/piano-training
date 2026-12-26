@@ -68,7 +68,7 @@ func read(_ line: String) {
     let slips = staff == nil && !exact
     if part == 1, slips { return }
     let shift = part == 2 && slips ? 0.2 : 0
-    let notes = line.split(separator: " ").filter { $0.filter { $0 == ":" }.count == 3 }.map { $0.split(separator: ":").map { Int($0)! } }
+    let notes = line.split(separator: " ").filter { [3, 4].contains($0.filter { $0 == ":" }.count) }.map { $0.split(separator: ":").map { Int($0)! } }
         .filter { $0[0] > 0 && $0[2] > $0[1] && (staff == nil || $0[3] == staff) }
     func at(_ time: Double, up: Bool = false, _ work: @escaping () -> Void) { planned.append((time, start, up, work)) }
     let source = sources.first { $0.name == selected }!.ref
@@ -79,7 +79,7 @@ func read(_ line: String) {
         // A key that was struck again since stays down: the exercise played late may reach into the next one.
         var strike = 0
         let number = moments.firstIndex(of: place[1])!, off = uneven ? [0, 0.016, -0.014, 0][number % 4] : 0
-        let force: UInt32 = uneven && number == 9 ? 0x7A : sings ? group[0][3] == 0 ? 0x60 : 0x40 : 0x50
+        let force: UInt32 = uneven && number == 9 ? 0x7A : sings ? group[0][3] == 0 ? 0x60 : 0x40 : group[0].count > 4 && !flat ? UInt32(group[0][4]) : 0x50
         let time = start + shift + Double(place[1]) * tick + off
         at(time) { strikes[place[0], default: 0] += 1; strike = strikes[place[0]]!; send([0x20900000 | force | key], source, at: time) }
         at(start + shift + Double(end) * tick - 0.05, up: true) { if strike == strikes[place[0]] { send([0x20900000 | key], source) } }
@@ -164,6 +164,8 @@ var staff: Int?
 var exact = false
 /// Of four notes the second one late and the third one early, and the tenth note far too loud.
 var uneven = false
+/// All as loud as each other, whatever the signs ask for.
+var flat = false
 /// Sight reading: the right hand louder than the left, and the right pedal down for each exercise.
 var sings = false
 /// Answers no chord.
@@ -302,6 +304,8 @@ func command(_ line: String) {
     case "exact": exact = true
     case "sings": sings = true
     case "uneven": uneven = true
+    case "flat": flat = true
+    case "shaded": flat = false
     case "even": uneven = false
     case "turned": turned = true
     case "silent": silent = true

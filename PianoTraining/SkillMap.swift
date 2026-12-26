@@ -45,6 +45,8 @@ struct Ability: Identifiable, Hashable {
         case "p", "l", "i":
             return parts[1] == "hand" ? (parts[2] == "0" ? "Right hand" : "Left hand") : parts[1] == "keys" ? (parts[2] == "few" ? "Keys with up to 3 signs" : "Keys with 4 signs and more")
                 : parts[1] == "shown" ? (parts[2] == "notes" ? "With the notes" : parts[2] == "symbols" ? "By the chord symbols" : "By the numerals") : Voicing(rawValue: parts[2])?.name ?? rest
+        case "t" where parts[1] == "loud": return parts[2] == "signs" ? "Dynamics of the music" : "Loudness: " + (Drill.Loudness.allCases.first { "\($0)" == parts[2] }?.rawValue.lowercased() ?? rest)
+        case "t" where parts[1] == "even": return "Evenness"
         default: return parts[1] == "hand" ? (parts[2] == "0" ? "Right hand" : "Left hand") : parts[1] == "keys" ? (parts[2] == "few" ? "Keys with up to 3 signs" : "Keys with 4 signs and more")
             : parts[1] == "form" ? Drill.Form.allCases.first { $0.short == parts[2] }?.rawValue ?? rest : Material.Group.allCases.first { "\($0)" == parts[2] }?.rawValue ?? rest
         }
@@ -191,7 +193,7 @@ final class SkillMap {
 
     private struct Kind: Decodable { let kind: String }
     private struct Answer: Decodable { let notes: [Int]?, chord: String?, symbol: String?, played: [Int], right: Bool }
-    private struct Exercise: Decodable { let exercise: String, key: Int, hand: Int?, notes: [[Int]]; let share: Double? }
+    private struct Exercise: Decodable { let exercise: String, key: Int, hand: Int?, notes: [[Int]]; let share: Double?, shade: String?, shaded: Double?, even: Double? }
 
     /// Counts a line of the record.
     nonisolated static func count(_ line: Data, in rows: inout Rows) {
@@ -218,6 +220,10 @@ final class SkillMap {
             let notes = exercise.notes.filter { $0.count > 3 && $0[3] >= 0 }
             guard !notes.isEmpty else { return }
             let parts = exercise.exercise.split(separator: ":").map(String.init)
+            // What Technique, Pieces and Sight reading have in common; a loudness weighs as much as ten notes.
+            func weigh(_ id: String, _ share: Double, _ count: Int) { rows[id, default: Tally()] = rows[id, default: Tally()] + Tally(points: share * Double(count), count: count) }
+            if let shade = exercise.shade, let share = exercise.shaded { weigh("t.loud.\(shade.prefix { $0 != ":" })", share, 10) }
+            if let even = exercise.even { weigh("t.even", even, notes.count) }
             var ids: [String] = []
             switch kind {
             case "reading", "passage", "piece":

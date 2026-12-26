@@ -101,6 +101,8 @@ struct Playing: Codable, Equatable {
     /// It comes again and again, faster when it is clean; and with a beat each note is judged against its neighbours.
     var pushes = false
     var isStrict = true
+    /// A loudness that is asked for in a passage that is played by itself.
+    var shade: Shade?
     var options = Options()
 }
 
@@ -130,7 +132,9 @@ struct Options: Codable, Equatable {
 
     enum Judged: String, Codable, CaseIterable { case no = "Off", shown = "Shown", counted = "Counts" }
     /// The loudness that the signs ask for, the melody louder than the rest, and the right pedal.
-    var dynamics = Judged.no, melody = Judged.no, pedal = Judged.no
+    var dynamics = Judged.counted, melody = Judged.no, pedal = Judged.no
+    /// Per cent of the exercises without signs for the loudness that get some: those that went worst.
+    var shaded = 50
     /// Steps of loudness (of 127) that the melody is louder at least.
     var melodyLeast = 5
 
@@ -290,6 +294,8 @@ struct Settings: Codable, Equatable {
     /// How even an exercise is played, in Technique and Pieces, and how a session pushes the speed.
     var strict = Strict()
     var push = Push()
+    /// How hard the keys are struck from ppp to fff.
+    var levels = [22, 32, 44, 56, 68, 82, 96, 110]
     /// For Progressions, Lead sheets and Rhythm, the tempo.
     var harmonyTarget = 85
     var harmonyMargin = 5
@@ -395,6 +401,8 @@ struct Settings: Codable, Equatable {
             if autoFrequent == 192 { autoFrequent = Self.allChords }
             if (old["chords"] as? [String])?.count == 16 { chords = Set(ChordType.allCases) }
         }
+        // Before version 18 the loudness was not judged unless the user chose it.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["levels"] == nil { (self.options.dynamics, playing.options.dynamics) = (.counted, .counted) }
         // The first colours of the notes, brighter than those of now.
         let first = Settings()
         if rightColor == [0.45, 0.78, 0.53] { rightColor = first.rightColor }

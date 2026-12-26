@@ -19,8 +19,12 @@ struct Strict: Codable, Equatable {
     var judgesHands = true
     var hands = 25
 
-    /// Per cent of the notes that are right in a clean exercise.
-    static let clean = 0.95
+    /// Tenths of a level that the loudness may be off the one asked for (from mf to f is one), and per cent of a crescendo or diminuendo that are enough.
+    var level = 10
+    var change = 50
+
+    /// The part of the notes that may be held too long or too short, or come late to the beat, in a clean exercise.
+    static let offs = 0.1
 }
 
 struct Evenness {
@@ -40,11 +44,15 @@ struct Evenness {
     /// What keeps it from being clean, the most important first. A single note a little off is no such thing.
     private(set) var problems: [String] = []
     var isClean: Bool { problems.isEmpty }
+    /// Nothing but one beat that is so little uneven that a trained pianist has it too, once in a while.
+    private(set) var isDoubtful = false
 
     /// Notes on either side that a note is compared with.
     static let around = 4
     /// Slower than that a note is judged by the beat alone.
     static let slowest = 0.8
+    /// How uneven a beat is, in limits: from here on it is named, and from there on it is certain.
+    static let uneven = 1.6, certain = 2.0
 
     /// What one hand strikes at one moment.
     private struct Onset {
@@ -74,7 +82,7 @@ struct Evenness {
         var words: [(weight: Double, text: String)] = []
 
         if limits.judgesTime {
-            var single = 0, stumbles: Set<Int> = [], places: [String: Set<Int>] = [:], order: [(key: String, weight: Double)] = []
+            var single = 0, most = 0.0, stumbles: Set<Int> = [], places: [String: Set<Int>] = [:], order: [(key: String, weight: Double)] = []
             for (staff, onsets) in hands.enumerated() {
                 for onset in onsets {
                     guard let off = onset.off, abs(off) > limit(onset) else { continue }
@@ -101,15 +109,17 @@ struct Evenness {
                 for (beat, own) in beats where own.count > 2 {
                     let row = own.sorted { $0.at < $1.at } + (beats[beat + 1]?.min { $0.at < $1.at }.map { [$0] } ?? [])
                     let steps = zip(row, row.dropFirst()).map { $1.off! - $0.off! }, uneven = (steps.reduce(0) { $0 + $1 * $1 } / Double(steps.count)).squareRoot()
-                    guard uneven > 1.4 * limit(own[0]) else { continue }
+                    guard uneven > Self.uneven * limit(own[0]) else { continue }
                     stumbles.insert(beat)
+                    most = max(most, uneven / limit(own[0]))
                     for onset in own where abs(onset.off!) > limit(onset) / 2 { blame(onset, onset.off! > 0 ? .late : .early) }
                 }
             }
             for (key, weight) in order.sorted(by: { $0.weight > $1.weight }).prefix(3) {
                 words.append((3 + weight, "\(places[key]!.count == 2 || hands.contains { $0.isEmpty } ? "" : places[key]! == [0] ? "right hand " : "left hand ")\(key) by \(Int((weight * 1000).rounded())) ms"))
             }
-            if stumbles.count > single { words.append((2, stumbles.count == 1 ? "1 beat uneven" : "\(stumbles.count) beats uneven")) } else if single > 0 { words.append((2, single == 1 ? "1 note out of time" : "\(single) notes out of time")) }
+            isDoubtful = words.isEmpty && single == 0 && stumbles.count == 1 && most < Self.certain
+            if stumbles.count > single { words.append((2, stumbles.count == 1 ? isDoubtful ? "1 beat slightly uneven" : "1 beat uneven" : "\(stumbles.count) beats uneven")) } else if single > 0 { words.append((2, single == 1 ? "1 note out of time" : "\(single) notes out of time")) }
         }
         if limits.judgesBeat {
             var ahead: [Double] = []
@@ -151,6 +161,7 @@ struct Evenness {
             for (count, name) in [(loud, "too loud"), (soft, "too soft")] where count > 0 { words.append((1.8, "\(count) note\(count == 1 ? "" : "s") \(name)")) }
             if weak > 1 { words.append((1, "\(weak) accents too weak")) }
         }
+        isDoubtful = isDoubtful && words.count == 1
         problems = words.sorted { $0.weight > $1.weight }.map(\.text)
     }
 

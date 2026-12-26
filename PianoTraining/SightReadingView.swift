@@ -181,6 +181,8 @@ struct Evenly: View {
             Limit(title: "Off the metronome on the whole", on: $strict.judgesBeat, value: $strict.beatShare, range: 5...100, step: 5) { "up to \($0) % of a note" }
             if strict.judgesBeat { Number("In any case on the beat up to", $strict.beatLeast, 5...100, step: 5) { "\($0) ms" }.padding(.vertical, 6) }
             Limit(title: "Single notes too loud or too soft", on: $strict.judgesLoudness, value: $strict.loudness, range: 4...60, step: 1) { "up to \($0) of 127 steps" }
+            Number("Loudness asked for: up to", $strict.level, 5...30) { "\((Double($0) / 10).formatted()) level\($0 == 10 ? "" : "s") off" }.padding(.vertical, 6)
+            Number("A crescendo or diminuendo: at least", $strict.change, 10...100, step: 5) { "\($0) % of what is asked for" }.padding(.vertical, 6)
             Limit(title: "Hands and chords together", on: $strict.judgesHands, value: $strict.hands, range: 5...100, step: 5) { "up to \($0) ms apart" }
         } header: {
             Text("Evenness")
@@ -195,9 +197,11 @@ struct Pushing: View {
     @Binding var push: Push
 
     var body: some View {
-        Number("Faster after", $push.clean, 1...10) { "\($0) clean in a row" }.padding(.vertical, 6)
-        Number("Slower after", $push.failed, 1...10) { "\($0) not clean in a row" }.padding(.vertical, 6)
-        Number("By", $push.step, 1...40) { "\($0) beats a minute" }.padding(.vertical, 6)
+        Number("Begins at", $push.first, 30...100, step: 5) { "\($0) % of the last clean tempo" }.padding(.vertical, 6)
+        Number("After a clean one", $push.faster, 1...30) { "\($0) % faster" }.padding(.vertical, 6)
+        Number("After the first mistake", $push.again, 1...10) { "\($0) clean before the limit" }.padding(.vertical, 6)
+        Toggle("One beat only slightly uneven: the same tempo once more", isOn: $push.confirms).padding(.vertical, 6)
+        Text("An exercise begins slowly and comes faster until the first mistake: that is the limit of the day. Then it goes back before it, is played cleanly, and is put away until tomorrow. The first time it begins at the tempo that is set.").font(.callout).foregroundStyle(.secondary).padding(.vertical, 6)
     }
 }
 

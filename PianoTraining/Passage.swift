@@ -105,9 +105,9 @@ final class Passage {
 
     var end: Double { start + Double(piece.ticks) * tick }
 
-    init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, strict: Strict? = nil, accent: Int = 0, tapping: Tapping? = nil, heart: Double = 0) {
+    init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, strict: Strict? = nil, accent: Int = 0, shade: Shade? = nil, tapping: Tapping? = nil, heart: Double = 0) {
         self.piece = piece
-        (self.tapping, self.strict, self.accent) = (tapping, strict, accent)
+        (self.tapping, self.strict, self.accent, self.shade) = (tapping, strict, accent, shade)
         secret = heart > 0 ? piece.secret(heart, hand, rests: settings.judgeRests) : tapping?.secret ?? []
         self.settings = settings
         self.grade = extract == nil ? grade ?? settings.grade : nil
@@ -366,10 +366,14 @@ final class Passage {
             words.append(result.text)
             if judged == .counted { (expressed.right, expressed.count) = (expressed.right + result.right, expressed.count + result.count) }
         }
-        say(options.dynamics, Expression.dynamics(piece.signs, strokes, ticks: piece.ticks, touch: touch))
+        // Where the piece says nothing of it, nothing is said here.
+        if piece.hasLevels {
+            loudness = Expression.dynamics(piece.signs, strokes, ticks: piece.ticks, touch: touch, strict.map { Expression.Fine(level: Double($0.level) / 10, change: Double($0.change) / 100) } ?? Expression.Fine())
+            say(options.dynamics, loudness)
+        }
         say(options.melody, Expression.melody(strokes, bar: piece.bar, upbeat: piece.upbeat, least: options.melodyLeast))
         say(options.pedal, Expression.pedal(piece.signs, pedals, notes: piece.notes, second: 1 / tick))
-        return (words.joined(separator: " · "), options.dynamics == .no ? nil : Expression.touch(piece.signs, strokes, ticks: piece.ticks))
+        return (words.isEmpty ? nil : words.joined(separator: " · "), options.dynamics == .no ? nil : Expression.touch(piece.signs, strokes, ticks: piece.ticks))
     }
 
     // MARK: Evenness
@@ -377,6 +381,9 @@ final class Passage {
     /// What is judged of each note against its neighbours, and on which notes the accents are; nothing in reading.
     let strict: Strict?
     let accent: Int
+    /// The loudness that the app asks for, and how that went.
+    let shade: Shade?
+    @ObservationIgnored private(set) var loudness = Expression.Result()
     /// What was uneven, by note.
     private(set) var faults: [Int: [Evenness.Fault]] = [:]
     /// The whole of it, when it is over.
@@ -419,10 +426,35 @@ final class Passage {
         evenly = even
     }
 
+    /// The part of the notes that were compared and even.
+    var evenShare: Double? {
+        guard evenly != nil else { return nil }
+        let all = strokes.count
+        return all < 8 ? nil : Double(all - (evenly?.faults.count ?? 0)) / Double(all)
+    }
+
     /// Nothing wrong, nothing uneven, and the loudness as it is asked for.
-    var isClean: Bool {
-        let score = score
-        return next == nil && score.count > 0 && score.points >= Strict.clean * Double(score.count) && evenly?.isClean != false && expressed.right == expressed.count
+    var isClean: Bool { hasAll && evenly?.isClean != false }
+    /// The same but for one beat that is only slightly uneven.
+    var isDoubtful: Bool { hasAll && evenly?.isDoubtful == true }
+
+    private var hasAll: Bool {
+        // What is yellow for its unevenness is judged there.
+        let offs = dues.filter { marks[$0.notes[0]] == .off && faults[$0.notes[0]] == nil }.count
+        return next == nil && !dues.isEmpty && wrong == 0 && Double(offs) <= Strict.offs * Double(dues.count) && expressed.right == expressed.count
+    }
+
+    /// Notes missed or played wrong, and other keys pressed.
+    var wrong: Int {
+        let (additional, excused) = mistakes
+        return dues.filter { marks[$0.notes[0]] == .wrong }.count + rests.filter { marks[$0.note] == .wrong && !excused.contains($0.note) }.count + additional.count
+    }
+
+    /// The end was not played, and up to there nothing was wrong: someone was called away.
+    var isBrokenOff: Bool {
+        let order = dues.sorted { $0.on < $1.on }
+        guard extras.isEmpty, let last = order.lastIndex(where: { marks[$0.notes[0]] != .wrong }) else { return extras.isEmpty }
+        return 5 * (order.count - 1 - last) > order.count && !order[...last].contains { marks[$0.notes[0]] == .wrong }
     }
 
     /// Someone played, right or wrong: as many keys, at least, as the share that is set.

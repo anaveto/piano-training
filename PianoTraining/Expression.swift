@@ -7,8 +7,11 @@ struct Expression {
     /// What was asked for, how much of it was right, and what is said of it.
     struct Result: Equatable { var right = 0, count = 0, text = "" }
 
-    /// How hard the keys are usually struck from ppp to fff.
-    static let usual = [22.0, 32, 44, 56, 68, 82, 96, 110]
+    /// How near a loudness has to come: levels that it may be off, and the least part of a change. In reading only that there is one.
+    struct Fine { var level = 1.25, change = 0.0 }
+
+    /// How hard the keys are usually struck from ppp to fff; what the settings say.
+    static var usual = [22.0, 32, 44, 56, 68, 82, 96, 110]
     static let names = ["ppp", "pp", "p", "mp", "mf", "f", "ff", "fff"]
 
     static func velocity(_ level: Double) -> Double {
@@ -82,7 +85,7 @@ struct Expression {
 
     /// The first level by itself, or of two hands with different ones the one against the other; each change from one level to the next, and each hairpin. `touch`: how much harder than usual this
     /// player strikes this keyboard on the whole.
-    static func dynamics(_ signs: [Piece.Sign], _ strokes: [Stroke], ticks: Int, touch: Double) -> Result {
+    static func dynamics(_ signs: [Piece.Sign], _ strokes: [Stroke], ticks: Int, touch: Double, _ fine: Fine = Fine()) -> Result {
         var result = Result(), wrong: [String] = []
         func judge(_ right: Bool, _ text: String) {
             result.count += 1
@@ -91,7 +94,7 @@ struct Expression {
         var firsts: [(level: Double, mean: Double)] = []
         func first(_ level: Double, _ mean: Double) {
             let off = Self.level(mean - touch) - level
-            judge(abs(off) <= 1.25, "\(names[Int(level.rounded())]) too \(off > 0 ? "loud" : "soft")")
+            judge(abs(off) <= fine.level, "\(names[Int(level.rounded())]) too \(off > 0 ? "loud" : "soft")")
         }
         let levels = signs.filter { ![.down, .up].contains($0.kind) }, staves = Set(levels.map(\.staff))
         // Between the staves they hold for both hands, unless each hand has its own.
@@ -108,8 +111,8 @@ struct Expression {
                     guard let mean = mean(stretch.start, stretch.end) else { continue }
                     let name = names[Int(stretch.from.rounded())]
                     if let last, last.level != stretch.from {
-                        let up = stretch.from > last.level
-                        judge(up ? mean - last.mean >= 3 : last.mean - mean >= 3, "\(name) no \(up ? "louder" : "softer") than before")
+                        let up = stretch.from > last.level, least = max(3, fine.change * abs(velocity(stretch.from) - velocity(last.level))), change = up ? mean - last.mean : last.mean - mean
+                        judge(change >= least, "\(name) \(change < 3 ? "no" : "too little") \(up ? "louder" : "softer") than before")
                     } else if last == nil {
                         if staff == nil { first(stretch.from, mean) } else { firsts.append((stretch.from, mean)) }
                     }
@@ -121,7 +124,9 @@ struct Expression {
                     let before = last?.level == stretch.from ? last?.mean : nil
                     last = nil
                     guard let begins = mean(stretch.start, stretch.start + third) ?? before, let ends = mean(stretch.end - third, stretch.end + (leads ? 1 : 0)) else { continue }
-                    judge(up ? ends - begins >= 3 : begins - ends >= 3, "not \(up ? "louder" : "softer") at the \(up ? "crescendo" : "diminuendo")")
+                    // Between the middles of its first and its last third lies two thirds of the way.
+                    let least = max(3, fine.change * 2 / 3 * abs(velocity(stretch.to) - velocity(stretch.from))), change = up ? ends - begins : begins - ends
+                    judge(change >= least, change < 3 ? "not \(up ? "louder" : "softer") at the \(up ? "crescendo" : "diminuendo")" : "too small a \(up ? "crescendo" : "diminuendo")")
                     last = (stretch.to, ends)
                 }
             }

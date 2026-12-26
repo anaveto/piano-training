@@ -111,7 +111,10 @@ struct Drill: Codable, Hashable {
     }
     enum Touch: String, Codable, CaseIterable { case plain = "As written", legato = "Legato", staccato = "Staccato", pairs = "Two-note slurs", rolled = "Rolled chords" }
     enum Lengths: String, Codable, CaseIterable { case even = "Even", dotted = "Long, short", snap = "Short, long", ladder = "2, 3 and 4 to a beat in turn" }
-    enum Loudness: String, Codable, CaseIterable { case free = "Free", arch = "Growing, then fading", bowl = "Fading, then growing", right = "Right hand louder", left = "Left hand louder" }
+    enum Loudness: String, Codable, CaseIterable {
+        case free = "Free", level = "One level", growing = "Growing", fading = "Fading", arch = "Growing, then fading", bowl = "Fading, then growing", echo = "Loud and soft in turn"
+        case right = "Right hand louder", left = "Left hand louder"
+    }
 
     var material = "major"
     var form = Form.run
@@ -136,6 +139,8 @@ struct Drill: Codable, Hashable {
     /// The left hand's own.
     var leftTouch: Touch?
     var loudness = Loudness.free
+    /// From which level to which one, as in Shade, and how many quarters each change takes; 0: the whole exercise.
+    var softest = 2, loudest = 5, changes = 0
     /// Only these fingers, in turn.
     var given = ""
     /// An accent on every so many notes; 0 for none.
@@ -589,6 +594,8 @@ struct Technique: Codable, Equatable {
     var times = 1
     /// Faster when it is clean.
     var pushes = false
+    /// Another loudness each time: those that went worst.
+    var changes = false
     var fingers = Fingers.turns
     /// The automatic mode: only the chosen materials, forms and keys; notes a minute at the very start and at the most; per cent by
     /// which that changes, and of the exercises that come with something else about them once they are firm.
@@ -597,6 +604,8 @@ struct Technique: Codable, Equatable {
     var most = 720
     var step = 5
     var varied = 50
+    /// Per cent of the exercises that ask for a loudness, once the notes were right in their key.
+    var shaded = 70
     /// So many groups of exercises a day, in turn; 0 for all.
     var groupsADay = 2
 
@@ -623,6 +632,22 @@ struct Technique: Codable, Equatable {
                     return (own, key)
                 }
             }
+        }
+    }
+
+    /// An exercise in the record of its speeds; with another loudness it is the same one.
+    static func id(_ drill: Drill, _ key: MusicKey) -> String {
+        var own = drill
+        own.shade = nil
+        return "\(own.id):\(key.rawValue)"
+    }
+
+    /// Each one once, without those that are put away until tomorrow.
+    @MainActor static func open(_ list: [(drill: Drill, key: MusicKey)]) -> [(drill: Drill, key: MusicKey)] {
+        var seen: Set<String> = []
+        return list.filter { drill, key in
+            let id = id(drill, key)
+            return seen.insert(id).inserted && !Speeds.shared.rests(id)
         }
     }
 
@@ -712,8 +737,8 @@ extension Drill {
     /// What can be different about an exercise of the automatic mode once it is firm.
     static func variation(_ group: String) -> String {
         let own = Drill(group)!
-        if own.form.isBass { return ["swing", "legato", "left", "right"].randomElement()! }
-        var all = ["staccato", "legato", "pairs", "accents", "arch", "bowl", "right", "left"]
+        if own.form.isBass { return ["swing", "legato"].randomElement()! }
+        var all = ["staccato", "legato", "pairs", "accents"]
         if own.form != .held { all += ["dotted", "snap", "swing"] }
         if own.form == .locked { all += ["start", "touches"] } else if ![.held, .trills, .doubleTrills].contains(own.form) { all += ["start", "contrary", "touches"] }
         if own.form == .run { all += ["triplets", "fives", "sevens", "ladder", "tenths", "sixths", "crossed", "repeats", "chord"] + (own.hasCadence ? ["cadence"] : []) }
@@ -774,7 +799,7 @@ extension Drill {
     var id: String {
         var extra = [hands < 2 ? "h\(hands)" : "", motion == .octave ? "" : "\(motion)", start > 0 ? "s\(start)" : "", touch == .plain ? "" : "\(touch)", accent > 0 ? "a\(accent)" : ""]
         extra += [leftTouch.map { "l\($0)" } ?? "", lengths == .even ? "" : "\(lengths)", swing == 50 ? "" : "w\(swing)", struck == 1 ? "" : "x\(repeats)"]
-        extra += [loudness == .free ? "" : "\(loudness)Louder", form == .orders ? "n" + ordered.map(String.init).joined() : ""]
+        extra += [loudness == .free ? "" : "\(loudness)Louder" + (loudness != .level && (softest, loudest, changes) == (2, 5, 0) ? "" : "\(softest)\(loudest)b\(changes)"), form == .orders ? "n" + ordered.map(String.init).joined() : ""]
         return "\(group):\(octaves)o\(figure)" + extra.filter { !$0.isEmpty }.map { ":" + $0 }.joined()
     }
 
@@ -784,7 +809,7 @@ extension Drill {
         out += [form.isBass ? "" : range == 1 ? "1 octave" : "\(range) octaves", start > 0 ? "from note \(start + 1)" : ""]
         out.append(leftTouch.map { "right \(touch.rawValue.lowercased()), left \($0.rawValue.lowercased())" } ?? (touch == .plain ? "" : touch.rawValue.lowercased()))
         out += [accent > 0 ? "accent on every \(accent == 2 ? "2nd" : accent == 3 ? "3rd" : "\(accent)th") note" : "", lengths == .even ? "" : lengths.rawValue.lowercased(), swing == 50 ? "" : "swing \(swing) : \(100 - swing)"]
-        out += [struck == 1 ? "" : "each \(struck) times", loudness == .free ? "" : loudness.rawValue.lowercased(), given.isEmpty ? "" : "fingers " + given.map(String.init).joined(separator: " ")]
+        out += [struck == 1 ? "" : "each \(struck) times", shade?.name ?? "", given.isEmpty ? "" : "fingers " + given.map(String.init).joined(separator: " ")]
         return out.filter { !$0.isEmpty }
     }
 }
