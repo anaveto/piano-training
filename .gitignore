@@ -2,7 +2,7 @@
 *.bank
 *.scores
 # Made by tools/verovio/make.sh.
-Verovio/
+/Verovio/
 build/
 xcuserdata/
 __pycache__/
