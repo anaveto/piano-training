@@ -17,6 +17,7 @@ struct PiecesView: View {
     @State private var showsFiles = false
     @State private var shelf: Pieces.Shelf?
     @State private var showsCamera = false
+    @State private var showsChords = false
     @State private var photo: PhotosPickerItem?
     @State private var draft: Draft?
     @State private var problem: String?
@@ -83,6 +84,7 @@ struct PiecesView: View {
         .sheet(item: $shelf) { shelf in ShelfView(shelf: shelf) { open($0, of: shelf) } }
         .fullScreenCover(isPresented: $showsCamera) { Scanner { picture in read(picture) }.ignoresSafeArea() }
         .fullScreenCover(item: $draft, onDismiss: { ready() }) { SheetEditor(player: player, draft: $0) }
+        .fullScreenCover(isPresented: $showsChords, onDismiss: { ready() }) { ChordsView(player: player) }
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
             do { take(try result.get()) } catch { problem = "The file was not opened: \(error.localizedDescription)" }
         }
@@ -129,7 +131,7 @@ struct PiecesView: View {
         course.adopt(settings)
         midi.pedal = settings.pedal
         midi.onPedal = {
-            guard !course.path.isEmpty, midi.connected != nil, draft == nil, !showsSettings, !showsProgress, shelf == nil, !showsFiles, !showsCamera else { return }
+            guard !course.path.isEmpty, midi.connected != nil, draft == nil, !showsSettings, !showsProgress, shelf == nil, !showsFiles, !showsCamera, !showsChords else { return }
             byPedal = true
             started = true
         }
@@ -150,6 +152,7 @@ struct PiecesView: View {
                 sheet.bars = [Sheet.Bar(clefs: [.treble, .bass], time: Sheet.Time(), sharps: 0)]
                 draft = Draft(Work(id: Pieces.newID(), sheet: sheet, source: .hand), isNew: true)
             }
+            way("Play chords", "pianokeys") { showsChords = true }
             ForEach(pieces.shelves) { shelf in way(shelf.title, shelf.id == "Own" ? "books.vertical" : "book.closed") { self.shelf = shelf } }
         }
         .padding(.vertical, 6)
@@ -449,6 +452,9 @@ struct PieceView: View {
                 }
                 .lineLimit(1).minimumScaleFactor(0.7)
             }
+            if chosen?.count == 1, let bar = chosen?.lowerBound, let own = Accompaniment(piece.sheet, bar: bar, id: "\(id)/\(bar)"), !settings.harmony.own.contains(where: { $0.id == own.id }) {
+                Button("Use the left hand under other chords", systemImage: "pianokeys") { use(own) }.buttonStyle(.bordered)
+            }
             if let message { Text(message).foregroundStyle(.secondary) }
             if let best = Speeds.shared.best[part(at: tempo).speed + ":0"] { Text("Fastest clean: \(best.tempo) quarter notes a minute, \(best.at.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.secondary) }
             HStack(spacing: 16) {
@@ -492,6 +498,12 @@ struct PieceView: View {
         pieces.add(bars, of: id, apart: apart)
         course.adopt(settings)
         message = "\(Work.name(bars).capitalizedFirst)\(apart == nil ? "" : ", its theme in both hands"): in every key from now on, under “Pieces” and in Automatic practice."
+    }
+
+    /// Its left hand goes under progressions, and under tunes in the same metre.
+    private func use(_ own: Accompaniment) {
+        settings.harmony.own.append(own)
+        message = own.ticks == 1920 ? "The left hand of bar \(chosen!.lowerBound + 1) now comes in Progressions and Lead sheets, with the notes of each chord." : "The left hand of bar \(chosen!.lowerBound + 1) now comes in Lead sheets in the same metre, with the notes of each chord."
     }
 
     private func play() {

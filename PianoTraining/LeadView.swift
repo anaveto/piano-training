@@ -141,6 +141,7 @@ struct LeadView: View {
     @ViewBuilder private var how: some View {
         Section("How") {
             Toggle("Show the notes of the chords", isOn: $settings.leads.showsNotes).padding(.vertical, 6)
+            OwnAccompaniments(own: $settings.harmony.own, chosen: $settings.leads.accompaniment, all: settings.harmony.own, way: LeadWay.left.name)
             Choice("From key to key", Technique.Order.allCases, $settings.leads.order, \.rawValue)
             Toggle("Listen to each exercise first", isOn: $settings.leads.listens).padding(.vertical, 6)
         }

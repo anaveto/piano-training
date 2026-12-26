@@ -107,9 +107,40 @@ struct HarmonyView: View {
         Section {
             Choice("Shown", Harmony.Shown.allCases, $settings.harmony.shown, \.rawValue)
             Choice("Played", Harmony.Pattern.allCases, $settings.harmony.pattern, \.rawValue)
+            OwnAccompaniments(own: $settings.harmony.own, chosen: $settings.harmony.chosenOwn, all: own.fitting, way: Voicing.close.name)
             Choice("From key to key", Technique.Order.allCases, $settings.harmony.order, \.rawValue)
             Toggle("Listen to each exercise first", isOn: $settings.harmony.listens).padding(.vertical, 6)
         } header: { Text("How") } footer: { Text("Without the notes only the first chord is written out. The others appear after they were due.") }
+    }
+}
+
+/// What the left hand plays under the chords: what the voicing says, or an accompaniment that was taken from a piece.
+struct OwnAccompaniments: View {
+    @Binding var own: [Accompaniment]
+    @Binding var chosen: String?
+    /// Those that fit here.
+    let all: [Accompaniment]
+    /// Where it can come.
+    let way: String
+
+    var body: some View {
+        if !all.isEmpty {
+            Picker("Left hand in “\(way)”", selection: $chosen) {
+                Text("The usual one").tag(String?.none)
+                ForEach(all) { Text("As in \($0.name)").tag(Optional($0.id)) }
+            }
+            .padding(.vertical, 6)
+            ForEach(all) { one in
+                LabeledContent("From \(one.name)") {
+                    Button("Remove", role: .destructive) {
+                        own.removeAll { $0.id == one.id }
+                        if chosen == one.id { chosen = nil }
+                    }
+                    .buttonStyle(.borderless)
+                }
+                .padding(.vertical, 6)
+            }
+        }
     }
 }
 
