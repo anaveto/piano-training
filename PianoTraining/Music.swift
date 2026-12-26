@@ -204,7 +204,7 @@ struct Settings: Codable, Equatable {
 
     var noteRule = Rule(known: 7, firm: 3, most: 4, start: 3, days: 2)
     var chordRule = Rule(known: 7, firm: 3, most: 4, start: 2, days: 2)
-    var byEarRule = Rule(known: 5, loss: 2, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
+    var byEarRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
     var keyRule = Rule(known: 4, distance: 0, nextDay: false, slips: 2, firm: 4, most: 4, start: 2, days: 1)
     var techniqueRule = Rule(known: 4, slips: 2, firm: 2, most: 6, start: 4, days: 2)
     var harmonyRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
