@@ -111,9 +111,15 @@ final class Practice {
     /// The trainings in the order in which they have their check-up.
     private static let order: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .keys, .technique, .harmony, .leads, .solo, .passages]
 
+    /// Nobody plays from chord symbols who cannot read them: these trainings come after the first chords of Chord notation.
+    static func waits(_ subject: Subject, _ courses: [Subject: Course]) -> Bool {
+        guard [.harmony, .leads, .solo].contains(subject), let chords = courses[.chords] else { return false }
+        return chords.awaitsPlacement || !chords.readsChords
+    }
+
     /// All that waits for its turn today: first the check-ups, without which nobody knows what is weak, then the areas, the weakest first.
     static func needs(_ courses: [Subject: Course]) -> [Need] {
-        let open = order.compactMap { courses[$0] }
+        let open = order.filter { !waits($0, courses) }.compactMap { courses[$0] }
         return open.filter(\.awaitsPlacement).map { Need(subject: $0.subject, part: nil, kind: .checkUp, strength: 0, reason: "Check-up: finds where to begin") }
             + open.filter { !$0.awaitsPlacement }.flatMap { course in
                 course.areas(new: course.settings.practiceNew, most: course.settings.practiceOpen).map { area, strength, isNew in
@@ -136,7 +142,7 @@ final class Practice {
     }
 
     private static func free(_ courses: [Subject: Course], _ turn: Int) -> Need? {
-        let all = endless.filter { own in courses[own.subject].map { !$0.isSpent && (own.part == nil || $0.parts.contains(own.part!)) } ?? false }
+        let all = endless.filter { own in !waits(own.subject, courses) && courses[own.subject].map { !$0.isSpent && (own.part == nil || $0.parts.contains(own.part!)) } ?? false }
         guard !all.isEmpty else { return nil }
         let (subject, part) = all[turn % all.count]
         return Need(subject: subject, part: part, kind: .free, strength: courses[subject]!.strength, reason: "All areas had their turn today; this can go on without end")
@@ -231,6 +237,7 @@ final class Practice {
             guard course.turnsDone > turns, block.seconds >= more else { return false }
             return over(block.subject == .technique, "put away until another day") || over(!course.hasWork(block.part ?? ""), "nothing is left of it today")
         }
+        if course.isPushing { return false }
         if over(course.isSpent, "nothing is left of it today") { return true }
         let steps = steps(course)
         if steps > gain.steps { gain = (steps, block.seconds) }
@@ -247,6 +254,7 @@ final class Practice {
         guard stage == .training, let block, let course = courses[block.subject] else { return nil }
         if block.kind == .checkUp { return course.placingLeft }
         if course.climbs, block.part != Area.dynamics { return climb }
+        if course.isPushing, block.seconds >= longest(block) { return climb ?? Left(share: 1, text: "until this one is put away") }
         let long = longest(block), minutes = Int(((long - block.seconds) / 60).rounded(.up))
         // It may end before, when all is firm.
         return Left(share: min(1, block.seconds / long), text: minutes > 1 ? "\(block.kind == .free ? "" : "at most ")\(minutes) min left" : "last minute")

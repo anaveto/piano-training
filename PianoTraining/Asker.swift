@@ -61,6 +61,9 @@ final class Asker {
         }
     }
 
+    /// What is asked for in the question at hand.
+    func guide(_ settings: Settings) -> Guide? { question.flatMap { Guide.of(course.subject, $0.item, settings) } }
+
     func stop() {
         if phase != .stopped { log.notice("\(course.subject.rawValue) stops") }
         task?.cancel()

@@ -30,7 +30,12 @@ extension Course {
     /// What the line above an exercise says of it.
     func remark(_ item: String) -> String? { isPlacing ? "check-up" : isNew(item) ? "new" : nil }
     /// One comes the next time that the training begins.
-    var awaitsPlacement: Bool { isPlacing || isUntouched && Self.checksUp && subject != .passages }
+    var awaitsPlacement: Bool { isPlacing || (isUntouched || isOutdated) && Self.checksUp && subject != .passages }
+    /// Chord notation: major and minor chords can be read, from which playing by chord symbols begins.
+    var readsChords: Bool {
+        let first = path.filter { ["", "m"].contains(Chord(id: $0)?.type.rawValue) }
+        return first.filter(isFirm).count >= min(8, first.count)
+    }
     private var readsLevels: Bool { subject == .keys && !settings.reading.isBookAlone }
 
     /// The path in parts, the first ones small. Where a part begins; the last number is the end.
@@ -42,10 +47,11 @@ extension Course {
                 if old == nil || new == nil || old! / 12 != new! / 12 || blackKeys.contains(old! % 12) != blackKeys.contains(new! % 12) && old! / 12 == 5 { ends.append(index) }
             }
         } else {
-            var size = subject == .chords ? 8.0 : Double(path.count) / 24
-            while ends.last! + max(1, Int(size)) < path.count {
-                ends.append(ends.last! + max(1, Int(size)))
-                if subject == .chords { size *= 1.25 }
+            // The first parts have few items, each part more than the one before: so the first steps up are small ones.
+            var size = subject.isPlayed ? 4.0 : 6.0
+            while ends.last! + Int(size) < path.count {
+                ends.append(ends.last! + Int(size))
+                size *= 1.25
             }
         }
         return ends + [path.count]
@@ -111,7 +117,7 @@ extension Course {
     var placedLevel: Double? {
         guard let own = placement, readsLevels else { return nil }
         let last = own.levels.suffix(2)
-        return last.isEmpty ? 2 : last.reduce(0, +) / Double(last.count)
+        return last.isEmpty ? 1 : last.reduce(0, +) / Double(last.count)
     }
 
     /// Counts an answer of the check-up: right or not, or the share of an exercise. `level`: of an extract.
@@ -131,10 +137,10 @@ extension Course {
         var state = own.rungs[rung] ?? Placement.Rung()
         (state.asked, state.right) = (state.asked + 1, state.right + (subject.isPlayed ? share : share >= 1 ? 1 : 0))
         own.rungs[rung] = state
-        // Of five answers four, or one exercise that was clear, else the mean of two.
+        // Two right answers in a row, so that what is known takes no time; else of five four. One exercise that was clear, else the mean of two.
         let wrong = Double(state.asked) - state.right, size = min(5, ends[rung + 1] - ends[rung]), verdict: Bool? = if subject.isPlayed {
             state.right / Double(state.asked) >= 0.8 ? true : state.asked > 1 || share < 0.65 ? false : nil
-        } else { wrong >= 2 ? false : state.right >= Double(max(2, size - 1)) ? true : nil }
+        } else { wrong >= 2 ? false : state.right >= Double(wrong == 0 ? min(2, size) : max(2, size - 1)) ? true : nil }
         if verdict == true { own.low = max(own.low, rung + 1) } else if verdict == false { own.high = min(own.high, rung) }
         placement = own
         log.notice("check-up \(self.name(item), privacy: .public) \(share): steps \(own.low) to \(own.high)")

@@ -4,20 +4,20 @@ import Foundation
 /// from books on jazz piano: degrees of the chord from the bottom, a stroke between the hands. A plain number is the chord's own degree,
 /// the 7 of a sixth chord its sixth.
 enum Voicing: String, Codable, CaseIterable {
-    case close, left, open, shell, guide, rootless, fourths, spread, drop2
+    case root, position, close, left, open, shell, guide, rootless, fourths, spread, drop2
 
     var name: String {
-        ["close": "Root and close chord", "left": "Close chord, left hand", "open": "Open chord", "shell": "Shell", "guide": "Root, third and seventh", "rootless": "Rootless, left hand",
+        ["root": "Bass note, left hand", "position": "Chord on its root, left hand", "close": "Root and close chord", "left": "Close chord, left hand", "open": "Open chord", "shell": "Shell", "guide": "Root, third and seventh", "rootless": "Rootless, left hand",
          "fourths": "Fourths, left hand", "spread": "Rootless, two hands", "drop2": "Drop 2"][rawValue]!
     }
     var details: String {
-        ["close": "left hand the root, right hand the chord with the smallest movement", "left": "the left hand moves as little as it can", "open": "left hand root and fifth, right hand third and root",
+        ["root": "only the note that the symbol names", "position": "each chord from its root up, 1 3 5 or 1 3 5 7", "close": "left hand the root, right hand the chord with the smallest movement", "left": "the left hand moves as little as it can", "open": "left hand root and fifth, right hand third and root",
          "shell": "root and seventh, or root and third", "guide": "left hand the root, right hand third and seventh", "rootless": "3 5 7 9, or 7 9 3 5; on dominant chords 13 for 5",
          "fourths": "stacked fourths", "spread": "third and seventh in the left hand, 9 and 5 or 13 in the right hand", "drop2": "a close chord whose second note from the top goes down an octave"][rawValue]!
     }
     /// How much harder than the first one, in steps of the path, and how fast against it.
-    var level: Double { [.close: 0, .left: 0.5, .open: 1, .shell: 1, .guide: 1.5, .rootless: 3, .fourths: 4, .spread: 4, .drop2: 5][self]! }
-    var pace: Double { [.close: 1, .left: 1, .open: 1, .shell: 1.1, .guide: 1, .rootless: 0.85, .fourths: 0.85, .spread: 0.75, .drop2: 0.7][self]! }
+    var level: Double { [.root: -2, .position: -1, .close: 0, .left: 0.5, .open: 1, .shell: 1, .guide: 1.5, .rootless: 3, .fourths: 4, .spread: 4, .drop2: 5][self]! }
+    var pace: Double { [.root: 1, .position: 1, .close: 1, .left: 1, .open: 1, .shell: 1.1, .guide: 1, .rootless: 0.85, .fourths: 0.85, .spread: 0.75, .drop2: 0.7][self]! }
     /// The app may play the root, which is not in it.
     var needsBass: Bool { [.left, .rootless, .fourths, .spread, .drop2].contains(self) }
 
@@ -37,6 +37,8 @@ enum Voicing: String, Codable, CaseIterable {
         let family = Self.family(type), isTriad = type.intervals.count < 4, isFlat = type.rawValue == "7♭9"
         let chord = isTriad ? ["1-3-5", "3-5-1", "5-1-3"] : ["1-3-5-7", "3-5-7-1", "5-7-1-3", "7-1-3-5"]
         switch self {
+        case .root: return ["1"]
+        case .position: return [chord[0]]
         case .close: return chord.map { "1 | " + $0 }
         case .left: return chord
         case .open: return isTriad ? ["1-5 | 3-1", "1-5 | 1-3"] : []
@@ -64,6 +66,8 @@ enum Voicing: String, Codable, CaseIterable {
         case .close, .guide: return [(57, 81, 67), bass]
         case .open: return [(55, 84, 67), (36, 64, 50)]
         case .left, .rootless, .fourths: return [(0, 0, 0), (47, 70, 57)]
+        case .root: return [(0, 0, 0), bass]
+        case .position: return [(0, 0, 0), (43, 69, 53)]
         case .shell: return [(0, 0, 0), (38, 64, 50)]
         case .spread: return [(59, 84, 70), (47, 68, 56)]
         case .drop2: return [(55, 84, 68), (43, 67, 55)]

@@ -28,7 +28,7 @@ struct SoloView: View {
                         Toggle("Only what is chosen", isOn: $settings.solo.chosen).padding(.vertical, 6)
                     }
                 } footer: {
-                    Text("The app plays bass and chords, and you play over them. It says how many notes fit; it gives no marks for taste." + (settings.autoSolo ? " The most frequent progressions first, each in all keys, from the notes of the chord to a motif that you carry through." : ""))
+                    Text("The app plays bass and chords, and you play over them: first a short line together with the app, then your own. It says how much of the line was right, whether you kept going, and how many notes fit; it gives no marks for taste." + (settings.autoSolo ? " The most frequent progressions first, each in all keys, from the notes of the chord to a motif that you carry through." : ""))
                 }
                 if !settings.autoSolo || own.chosen { material }
                 Section {
@@ -36,7 +36,13 @@ struct SoloView: View {
                         Choice("From key to key", Technique.Order.allCases, $settings.solo.order, \.rawValue)
                         Number("Tempo", $settings.solo.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
                     }
-                    Number("In each key", $settings.solo.bars, 4...64, step: 4) { "at least \($0) bars" }.padding(.vertical, 6)
+                    Toggle("First the app plays a line alone", isOn: $settings.solo.listens).padding(.vertical, 6)
+                    Number("Copy that line", $settings.solo.matches, 0...4) { $0 == 0 ? "not" : $0 == 1 ? "once" : "\($0) times" }.padding(.vertical, 6)
+                    Toggle("The app plays it along", isOn: $settings.solo.along).disabled(own.matches == 0).padding(.vertical, 6)
+                    Toggle("The line stands on a staff", isOn: $settings.solo.writes).padding(.vertical, 6)
+                    Number("Then your own line", $settings.solo.frees, own.matches == 0 ? 1...8 : 0...8) { $0 == 0 ? "not" : $0 == 1 ? "once round" : "\($0) times round" }.padding(.vertical, 6)
+                    Number("A silence is a gap from", $settings.solo.rest, 1...16) { "\($0) beats on" }.padding(.vertical, 6)
+                    if own.ways.contains(.fours) || settings.autoSolo { Number("Trading fours in each key", $settings.solo.bars, 8...64, step: 8) { "at least \($0) bars" }.padding(.vertical, 6) }
                     Toggle("Show the notes that fit", isOn: $settings.solo.shows).padding(.vertical, 6)
                     Toggle("The app plays the chords", isOn: $settings.solo.chords).padding(.vertical, 6)
                     Toggle("The app plays the bass", isOn: $settings.solo.bass).padding(.vertical, 6)
@@ -106,6 +112,8 @@ struct SoloPage: View {
     @State private var trainer: Soloist
     private let settings: Settings
     private let waiting: Bool
+    /// It was playing when the info button was touched.
+    @State private var played = false
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool) {
         _trainer = State(initialValue: Soloist(player, statistics, course))
@@ -122,6 +130,9 @@ struct SoloPage: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 SoloAccuracy(trainer: trainer)
+                GuideButton(guide: trainer.guide) { opened in
+                    if opened { (played, _) = (trainer.phase == .playing || trainer.phase == .said, trainer.phase == .ready ? () : trainer.toggle()) } else if played, trainer.phase == .ready { trainer.toggle() }
+                }
                 Button(trainer.phase == .ready ? "Begin" : "Pause", systemImage: trainer.phase == .ready ? "play.fill" : "pause.fill") { trainer.toggle() }.disabled(!ready)
             }
             .onAppear {
@@ -170,16 +181,20 @@ struct SoloStage: View {
 
     var body: some View {
         if let exercise = trainer.exercise {
-            let now = exercise.moment(at: max(0, trainer.beat)), own = exercise.moments[now], isOn = trainer.phase == .playing
+            let now = exercise.moment(at: place(exercise)), own = exercise.moments[now], isOn = trainer.phase == .playing
             VStack(spacing: 18) {
                 VStack(spacing: 4) {
                     Text("\(exercise.way.name) in \(exercise.key.full)").font(.title.bold())
                     Text("\(exercise.progression.name.map { "\($0): " } ?? "")\(exercise.progression.title) · \(trainer.tempo) quarter notes a minute").foregroundStyle(.secondary)
-                    Text(exercise.way.details.prefix(1).uppercased() + exercise.way.details.dropFirst()).foregroundStyle(.secondary)
+                    if settings.showsTask { Text(exercise.way.task).foregroundStyle(.secondary) }
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
-                if let plate, exercise.motif != nil {
-                    SheetLine(plate: plate, number: 0).frame(maxWidth: 760, maxHeight: 240).clipped().accessibilityElement().accessibilityLabel("Motif")
+                if let plate, exercise.motif != nil || !exercise.line.isEmpty && settings.solo.writes {
+                    // Four bars or so at a time; pale while the user plays a line of their own.
+                    let bar = exercise.round > 0 ? Int(place(exercise) / 4) : 0, number = plate.engraving.lines.firstIndex { $0.contains(bar) } ?? 0
+                    SheetLine(plate: plate, number: number).frame(maxWidth: 760, maxHeight: 240).clipped()
+                        .opacity(isOn && exercise.round > 0 && exercise.stage(at: trainer.beat) == .own ? 0.3 : 1)
+                        .accessibilityElement().accessibilityLabel(exercise.line.isEmpty ? "Motif" : "Line")
                 }
                 chart(exercise, isOn ? now : nil)
                 Text(line(exercise)).font(.title2.bold()).foregroundStyle(isOn && trainer.beat >= 0 && !exercise.isUsers(trainer.beat) ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary)).lineLimit(1).minimumScaleFactor(0.5)
@@ -190,11 +205,16 @@ struct SoloStage: View {
             }
             .font(.title3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .task(id: "\(exercise.key.rawValue) \(exercise.motif?.steps ?? []) \(exercise.motif?.beats ?? [])") {
+            .task(id: "\(exercise.key.rawValue) \(exercise.motif?.steps ?? []) \(exercise.motif?.beats ?? []) \(exercise.line.map(\.key)) \(exercise.line.map(\.on))") {
                 guard let sheet = exercise.written else { return plate = nil }
                 plate = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value
             }
         }
+    }
+
+    /// The beat of the progression, also while the app plays it before the first bar.
+    private func place(_ exercise: SoloExercise) -> Double {
+        trainer.beat >= 0 ? trainer.beat : exercise.round > 0 && exercise.lead > 4 ? max(0, trainer.beat + exercise.lead) : 0
     }
 
     private func line(_ exercise: SoloExercise) -> String {
@@ -203,9 +223,16 @@ struct SoloStage: View {
         case .ready: return "\((pedalNames[settings.pedal] ?? "middle").capitalized) pedal to begin"
         case .said: return trainer.report ?? " "
         case .playing:
-            if trainer.beat < 0 { return "\(Int((trainer.beat + 5).rounded(.down)))" }
-            guard exercise.way == .fours else { return trainer.report ?? " " }
-            return exercise.isUsers(trainer.beat) ? "You play" : "The app plays"
+            // Counted down in the last bar before.
+            let left = Int((-trainer.beat).rounded(.up)), count = trainer.beat < 0 && left <= 4 ? "\(left)" : nil
+            switch exercise.stage(at: trainer.beat) {
+            case .count: return count ?? " "
+            case .listen: return "Listen" + (count.map { " · \($0)" } ?? "")
+            case .copy: return "Copy the line" + (settings.solo.along ? ", the app plays along" : "")
+            case .own where exercise.round > 0: return "Your own line now: keep going"
+            case .own: return exercise.way == .fours ? "You play" : trainer.report ?? " "
+            case .app: return "The app plays"
+            }
         }
     }
 

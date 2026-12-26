@@ -60,7 +60,10 @@ struct Quiz: Codable, Equatable {
         for (rank, degree) in [11, 9, 4, 6, 1].enumerated() { all.append((7 + 0.4 * Double(rank), "degree:minor\(degree)")) }
         for (type, level) in chords { all += turns(type).map { (level + 1.2 * Double($0), "chord:\(type):\($0)") } }
         for level in 1...Phrase.levels { all.append((1.5 + 0.9 * Double(level), "melody:\(level)")) }
-        for (rank, own) in Progression.order(.both).enumerated() where own.chords.count <= 8 {
+        for (own, _) in Progression.ladder(.both).filter({ $0.progression.group == .first && $0.progression.chords.count > 1 }) {
+            all += [(2 + 0.4 * Double(own.chords[1].letter == 4 ? 0 : 1) + (own.isMinor ? 1 : 0), "bass:\(own.id)"), (3 + 0.4 * Double(own.chords[1].letter == 4 ? 0 : 1) + (own.isMinor ? 1 : 0), "progression:\(own.id)")]
+        }
+        for (rank, own) in Progression.order(.both).filter({ $0.group != .first }).enumerated() where own.chords.count <= 8 {
             // The same chords in another time are nothing new to the ear.
             guard met.insert(own.chords.map(\.text)).inserted else { continue }
             let level = 0.12 * Double(rank) + 0.4 * Double(own.chords.count)

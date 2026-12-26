@@ -63,6 +63,8 @@ final class Soloist {
         phase = .ready
     }
 
+    var guide: Guide? { exercise.flatMap { Guide.of(.solo, "\($0.progression.id):\($0.way.rawValue)", settings) } }
+
     func stop() {
         if phase != .stopped { log.notice("improvisation stops") }
         halt()
@@ -84,7 +86,7 @@ final class Soloist {
             return
         }
         let at = place(time)
-        pressed[note] = exercise.fits(note, at: max(0, at))
+        pressed[note] = exercise.isRight(note, at: max(0, at))
         guard at > -0.55 else { return }
         hits.append(.init(key: note, beat: at))
         struck.append((time, note, velocity, 0))
@@ -113,7 +115,8 @@ final class Soloist {
             chosen = deck.popLast()
             (item, tempo, shows) = (nil, own.tempo, own.shows)
         }
-        exercise = chosen.map { SoloExercise($0.progression, $0.way, in: $0.key, bars: own.bars, turn: turn, chords: own.chords, bass: own.bass) }
+        exercise = chosen.map { SoloExercise($0.progression, $0.way, in: $0.key, bars: own.bars, turn: turn, chords: own.chords, bass: own.bass,
+                                               plan: .init(listens: own.listens, matches: own.matches, frees: own.frees, along: own.along, rest: own.rest)) }
     }
 
     private func play() {
@@ -121,21 +124,23 @@ final class Soloist {
         halt()
         (phase, hits, struck) = (.playing, [], [])
         player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100)
+        // The app's part may begin long before the first bar.
+        let lead = -seconds(-exercise.lead)
         let sounds = (exercise.backing + exercise.phrases).map { note in
-            Sheet.Sounding(key: note.key, on: seconds(note.on), off: seconds(note.off), velocity: Int(Double(player.velocity) * note.force))
+            Sheet.Sounding(key: note.key, on: lead + seconds(note.on), off: lead + seconds(note.off), velocity: Int(Double(player.velocity) * note.force))
         }
-        begin = now + 0.4 + seconds(4)
+        begin = now + 0.4 + lead
         log.notice("solo \(exercise.progression.id, privacy: .public):\(exercise.way.rawValue, privacy: .public) in \(exercise.key.name, privacy: .public) bars=\(exercise.bars) tempo=\(self.tempo) swing=\(exercise.isSwung ? self.settings.solo.swing : 50)")
         func list(_ notes: Set<Int>) -> String { notes.sorted().map { "\($0)" }.joined(separator: ",") }
         for own in exercise.moments { log.debug("over \(own.symbol, privacy: .public) from=\(own.from) to=\(own.to) tones=\(list(own.tones), privacy: .public) scale=\(list(own.scale), privacy: .public) guide=\(list(own.guide), privacy: .public)") }
-        do { if !sounds.isEmpty { begin = try player.perform(sounds, at: begin) } } catch { log.error("sound failed: \(error, privacy: .public)") }
+        do { if !sounds.isEmpty { begin = try player.perform(sounds, at: begin - lead) + lead } } catch { log.error("sound failed: \(error, privacy: .public)") }
         func row<Value>(_ values: [Value]) -> String { values.map { "\($0)" }.joined(separator: ",") }
         log.debug("improvise begin=\(self.begin) motif=\(row(exercise.motif?.beats ?? []), privacy: .public) steps=\(row(exercise.motif?.steps ?? []), privacy: .public)")
         task = Task { try? await run(exercise) }
     }
 
     private func run(_ exercise: SoloExercise) async throws {
-        for half in -8..<Int(2 * exercise.beats) {
+        for half in -Int(2 * exercise.lead)..<Int(2 * exercise.beats) {
             let own = Double(half) / 2, at = begin + seconds(own)
             if half % 2 == 0 {
                 try await pause(at - 0.1 - now)
@@ -159,6 +164,8 @@ final class Soloist {
 
     private func finish(_ exercise: SoloExercise) {
         guard exercise.isPlayed(hits) else { return report = "Nothing was played" }
+        // A key that is still down sounds to the end.
+        let hits = zip(hits, struck).map { SoloExercise.Hit(key: $0.key, beat: $0.beat, end: $1.lasted > 0 ? place($1.time + $1.lasted) : exercise.beats) }
         let result = exercise.judged(hits), share = result.count == 0 ? 1 : result.right / Double(result.count), group = "\(exercise.progression.id):\(exercise.way.rawValue)"
         (points, count) = (points + result.right, count + result.count)
         tallies[group] = tallies[group, default: Tally()] + Tally(points: result.right, count: result.count)

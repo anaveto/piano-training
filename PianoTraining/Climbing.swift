@@ -140,6 +140,32 @@ extension Course {
         return nil
     }
 
+    // MARK: Rhythm
+
+    /// Beats a minute at which a rhythm is done.
+    func goal(rhythm item: String) -> Int { max(Climb.slowest + 1, Int((Double(settings.rhythm.most) * Rhythm.ease(item)).rounded())) }
+    static func id(rhythm item: String) -> String { "rhythm/" + item }
+
+    /// A rhythm comes, each time in other bars, faster while it is perfect, until its first mistake; then once more from before it, and it is
+    /// put away until the next day. Nothing if it was today.
+    func climb(rhythm item: String) -> Climb? {
+        Speeds.shared.climb(Self.id(rhythm: item), [0], start: Int(tempo(rhythm: item).rounded()), most: goal(rhythm: item), settings.push)
+    }
+
+    /// One was begun and is not put away: it takes as long as it takes.
+    var isPushing: Bool { subject == .rhythm && !isPlacing && Speeds.shared.climbs.contains { $0.key.hasPrefix("rhythm/") && $0.value.day == today() && !$0.value.isOver } }
+
+    /// It was put away for today.
+    func climbed(rhythm item: String, _ climb: Climb) {
+        let rule = rule, speeds = Speeds.shared, id = Self.id(rhythm: item), goal = goal(rhythm: item)
+        speeds.settle(id, [0], goal: Int((0.99 * Double(goal)).rounded(.down)), gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays))
+        let tempo = speeds.last["\(id):0"]?.tempo ?? Climb.slowest, record = speeds.records[id]!
+        reach(item, Double(tempo))
+        keep(item, isKnown: record.isDone, steps: Int(Double(tempo) / Double(goal) * Double(needed)), due: record.due)
+        turnsDone += 1
+        log.notice("put away \(id, privacy: .public): \(tempo) of \(goal)")
+    }
+
     /// The tempo of the very first time: three quarters of what is expected.
     private func start(_ exercise: Exercise) -> Double {
         func reached(_ id: String) -> Double? { Speeds.shared.last["\(id):\(exercise.keys[0])"].map { Double($0.tempo) } }

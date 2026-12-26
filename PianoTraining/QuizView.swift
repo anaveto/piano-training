@@ -12,7 +12,7 @@ struct QuizView: View {
     }
 
     var body: some View {
-        TrainingView(title: trainer.course.subject.title, course: trainer.course, settings: $settings, isCovered: chooses,
+        TrainingView(title: trainer.course.subject.title, course: trainer.course, settings: $settings, isCovered: chooses, guide: { trainer.guide(settings) },
                      start: { trainer.start(settings) }, stop: trainer.stop, key: trainer.key) {
             AskedView(trainer: trainer, settings: settings)
         } controls: {

@@ -375,6 +375,8 @@ struct Settings: Codable, Equatable {
     /// The bar that moves with the beat, and how it moves.
     var showsBar = true
     var cursor = Cursor.notes
+    /// Above an exercise stands in a line what is to be played.
+    var showsTask = true
     /// The colours come for a whole bar, when the next one begins; otherwise note by note.
     var scoresBars = true
     /// The controller number of the pedal that starts and pauses: 66 the middle one, 67 the left, 64 the right.
@@ -429,6 +431,8 @@ struct Settings: Codable, Equatable {
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["levels"] == nil { (self.options.dynamics, playing.options.dynamics) = (.counted, .counted) }
         // Before version 22 the length was not judged in these unless the user chose it, and new questions of Theory came with their answer.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["cursor"] == nil { (harmony.judgeLength, leads.judgeLength, rhythm.judgeLength, theory.showNew) = (true, true, true, false) }
+        // Before version 23 a rhythm was known at the tempo of its start, and could go on up to 160.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["harmony"] as? [String: Any])?["showsNew"] == nil, rhythm.most == 160 { rhythm.most = Rhythm().most }
         // The first colours of the notes, brighter than those of now.
         let first = Settings()
         if rightColor == [0.45, 0.78, 0.53] { rightColor = first.rightColor }

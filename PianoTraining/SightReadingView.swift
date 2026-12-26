@@ -243,6 +243,8 @@ struct SightReadingView: View {
     private let practice: Practice?
     /// A piece by itself.
     private let part: SightReader.Part?
+    /// It was playing when the info button was touched.
+    @State private var played = false
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil) {
         _reader = State(initialValue: SightReader(player, statistics, course))
@@ -284,6 +286,9 @@ struct SightReadingView: View {
                     .background(.regularMaterial, in: .capsule).padding(.bottom, 32)
             }
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if settings.showsTask, part == nil, reader.phase != .stopped { TaskLine(guide: reader.guide).padding(.horizontal, 20).frame(height: 40) }
+        }
         .safeAreaInset(edge: .bottom) {
             // Always as high, so that the music does not move; the count stands beside what was said last, and not over the music.
             HStack(spacing: 20) {
@@ -306,6 +311,12 @@ struct SightReadingView: View {
                 Text(accuracy, format: .percent.precision(.fractionLength(0)))
                     .font(.title2.bold()).monospacedDigit()
                     .accessibilityLabel("Accuracy \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
+            }
+            if reader.phase != .stopped {
+                // While it is read the music waits, and is counted off again after it.
+                GuideButton(guide: reader.guide) { opened in
+                    if opened { (played, _) = (reader.phase == .playing, reader.pause()) } else if played, ready { reader.resume() }
+                }
             }
             if reader.phase == .playing {
                 Button("Pause", systemImage: "pause.fill") { reader.pause() }

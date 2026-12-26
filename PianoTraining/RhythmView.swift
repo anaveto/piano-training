@@ -32,13 +32,13 @@ struct RhythmView: View {
                             LabeledContent("Your tempo", value: course.levels.sorted { $0.value > $1.value }.compactMap { item, tempo in Rhythm.name(item).map { "\($0) \(Int(tempo))" } }.prefix(4).joined(separator: " · "))
                                 .padding(.vertical, 6)
                         }
-                        Number("Target", $settings.rhythmTarget, 10...100) { "\($0) % right" }.padding(.vertical, 6)
+                        LabeledContent("Target", value: "perfect, up to \(own.most) beats a minute").padding(.vertical, 6)
                         Toggle("Only what is chosen", isOn: $settings.rhythm.chosen).padding(.vertical, 6)
                     } else {
                         Choice("Exercise", Rhythm.Kind.allCases, $settings.rhythm.kind, \.rawValue)
                     }
                 } footer: {
-                    Text(settings.autoRhythm ? "New rhythms are played to you first. Any key counts: the right hand's keys begin at middle C."
+                    Text(settings.autoRhythm ? "Play what is written. Any key counts: the right hand's keys begin at middle C."
                         : own.kind == .read ? "Play what is written." : own.kind == .echo ? "Listen, then play the same. The notes appear as you play." : "Two rhythms at once, one in each hand.")
                 }
                 if settings.autoRhythm ? own.chosen : own.kind != .against { skills }
