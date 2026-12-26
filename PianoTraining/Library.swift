@@ -62,7 +62,7 @@ final class Library {
             }
         }
         // The same extracts of voices as scores with more staves, which are harder to read.
-        for index in extracts.count - count..<extracts.count where Self.voices.contains(works[extracts[index].work].kind) {
+        for index in extracts.count - count..<extracts.count where works[extracts[index].work].style == Self.voices {
             for layout in Music.Layout.allCases.dropFirst() {
                 let own = extracts[index]
                 extracts.append(Extract(file: own.file, work: own.work, line: own.line, bar: own.bar, bars: own.bars, isMinor: own.isMinor, metre: own.metre,
@@ -71,8 +71,8 @@ final class Library {
         }
     }
 
-    /// Kinds of pieces in the style "Four parts" (tools/sight-reading/parts.py).
-    private static let voices: Set = ["Hymn", "Chorale"]
+    /// Music for four voices (tools/sight-reading/parts.py); hymns of other collections have no voices of their own.
+    private static let voices = "Four parts"
     static let fourParts = "Four parts"
 
     private static func unpacked(_ data: Data) throws -> Data { try (Data(data) as NSData).decompressed(using: .lzma) as Data }

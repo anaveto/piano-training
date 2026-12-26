@@ -594,10 +594,10 @@ private struct Reader {
         struct Place: Hashable { let staff: Int, step: Int, bar: Int }
         let space = Self.space, middle = (tops[0] + 4 * space + tops[1]) / 2
         let table = Dictionary(grouping: clefs) { clef in tops.indices.min { abs(clef.y - tops[$0] - 2 * space) < abs(clef.y - tops[$1] - 2 * space) }! }.mapValues { $0.sorted { $0.x < $1.x } }
-        struct Moment: Hashable { let staff: Int, step: Int, start: Int }
+        struct Moment: Hashable { let staff: Int, step: Int, start: Int, key: Int }
         // The sign of one of two equal notes that stand side by side holds for both.
         var together: [Moment: Int] = [:]
-        for head in heads { if let sign = signs[head.note] { together[Moment(staff: notes[head.note].staff, step: head.y, start: notes[head.note].start)] = sign } }
+        for head in heads { if let sign = signs[head.note] { together[Moment(staff: notes[head.note].staff, step: head.y, start: notes[head.note].start, key: notes[head.note].key)] = sign } }
         var raised: [Place: Int] = [:]
         for (_, head) in heads.enumerated().sorted(by: { ($0.element.x, $0.offset) < ($1.element.x, $1.offset) }) {
             let note = notes[head.note]
@@ -606,7 +606,7 @@ private struct Reader {
             let step = named + (clef.y - head.y) / (space / 2)
             guard step >= 0 else { throw Music.Unfit("below the piano") }
             let place = Place(staff: note.staff, step: step, bar: bars.filter { $0 < head.x }.count)
-            if let sign = signs[head.note] ?? together[Moment(staff: note.staff, step: head.y, start: note.start)] { raised[place] = sign }
+            if let sign = signs[head.note] ?? together[Moment(staff: note.staff, step: head.y, start: note.start, key: note.key)] { raised[place] = sign }
             let usual = signature[step % 7] ?? 0, alter = raised[place] ?? usual, natural = 12 * (step / 7 + 1) + [0, 2, 4, 5, 7, 9, 11][step % 7]
             var shift = 0
             for line in octaves where line.left <= head.x && head.x < line.right && (note.staff == 0 ? line.y < middle : line.y > tops[0] + 4 * space) {

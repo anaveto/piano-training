@@ -62,7 +62,7 @@ struct PaperForm<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        Form { Group { content }.listRowBackground(Color.card) }.scrollContentBackground(.hidden).background(Color.paper)
+        Form { Group { content }.listRowBackground(Color.card) }.scrollContentBackground(.hidden).background { Color.paper.ignoresSafeArea() }
             .toolbarBackground(Color.paper, for: .navigationBar)
     }
 }
@@ -71,7 +71,7 @@ struct PaperList<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        List { Group { content }.listRowBackground(Color.card) }.scrollContentBackground(.hidden).background(Color.paper)
+        List { Group { content }.listRowBackground(Color.card) }.scrollContentBackground(.hidden).background { Color.paper.ignoresSafeArea() }
             .toolbarBackground(Color.paper, for: .navigationBar)
     }
 }

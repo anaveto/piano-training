@@ -52,7 +52,7 @@ Pieces can open two collections of ready scores, `PianoTraining/Own.pieces` ("My
 - Sheet music: [Verovio](https://github.com/rism-digital/verovio) by RISM Digital Center, LGPL-3.0. The app links it as a static library; with this repository and `tools/verovio/make.sh` you can build the app with another version of it.
 - Reader of pictures: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
-- Tunes of Lead sheets, in the author's own app: [OpenEWLD](https://github.com/00sapo/OpenEWLD), lead sheets in the public domain. The file is not in this repository.
+- Tunes of Lead sheets, in the author's own app: [OpenEWLD](https://github.com/00sapo/OpenEWLD), lead sheets in the public domain; and jazz standards typed by users of [MuseScore](https://musescore.com), taken where their chords are those of the iRealPro Corpus (above). The files are not in this repository.
 - Songs with their singer's line, in the author's own app: [OpenScore Lieder Corpus](https://github.com/OpenScore/Lieder), CC0. The file is not in this repository.
 - Hymns and chorales, in the author's own app: [Open Hymnal Project](http://openhymnal.org), public domain; [Bach_chorale_FB](https://github.com/juyaolongpaul/Bach_chorale_FB) by Yaolong Ju and others, CC BY 4.0. The file is not in this repository.
 - Voicings (`PianoTraining/Voicing.swift`): after the voicing dictionary of [tonal](https://github.com/tonaljs/tonal), MIT.

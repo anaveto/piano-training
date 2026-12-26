@@ -15,7 +15,7 @@ import collections, json, lzma, os, pickle, struct, subprocess, sys, time
 import xml.etree.ElementTree as ET
 from multiprocessing import Pool
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
-import extracts, features
+import extracts, features, titles
 
 DIFFICULTIES = ['ledger lines', 'leaps', 'chords', 'triplets', 'accidentals', 'off the beat', 'ornaments', 'octaves', 'two parts in one hand', 'change of clef']
 MAJOR = (6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88)     # Krumhansl and Kessler
@@ -133,7 +133,7 @@ if __name__ == '__main__':
     names, body, used = [], [], {}; offset = 16 + 28 * len(kept)
     for index in sorted(texts):
         block = lzma.compress('\n'.join(texts[index]).encode(), preset=6); used[index] = len(names)
-        names.append({**{k: v for k, v in pieces[index].items() if k not in ('path', 'most', 'sings')}, 'offset': offset, 'length': len(block)}); body.append(block); offset += len(block)
+        names.append({**{k: v for k, v in pieces[index].items() if k not in ('path', 'most', 'sings')}, 'title': titles.clean(pieces[index]['title'], pieces[index]['composer']), 'offset': offset, 'length': len(block)}); body.append(block); offset += len(block)
     end = lzma.compress(json.dumps(names, ensure_ascii=False).encode(), preset=6)
     with open(target, 'wb') as f:
         f.write(b'SRB3' + struct.pack('<III', len(kept), offset, len(end)))

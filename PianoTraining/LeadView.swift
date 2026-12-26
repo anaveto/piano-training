@@ -179,7 +179,7 @@ struct TunesPage: View {
                     }
                     .accessibilityAddTraits(own.tunes.contains(tune.id) ? .isSelected : [])
                 }
-            } header: { Text("\(found.count) tune\(found.count == 1 ? "" : "s")") } footer: { Text("From OpenEWLD, a collection of lead sheets.") }
+            } header: { Text("\(found.count) tune\(found.count == 1 ? "" : "s")") } footer: { Text("Jazz standards from MuseScore, their chords compared with those of the collection iRb; the other tunes from OpenEWLD.") }
         }
         .font(.title3)
         .navigationTitle("Tunes")

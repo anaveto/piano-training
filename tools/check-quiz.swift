@@ -116,8 +116,8 @@ func play(_ heard: Question, by shift: Int = 0, exact: Bool = false, change: (in
                         let next = classes.map { 48 + $0 }.sorted()
                         if picks == 2 { keys.filter { !next.contains($0) }.forEach { _ = attempt.key($0, false) } } else { keys.forEach { _ = attempt.key($0, false) } }
                         for note in next where picks != 2 || !keys.contains(note) { verdicts.append(attempt.key(note, true)) }
-                        // The same chord again, with all its keys down, has to be struck again.
-                        if picks == 2, Set(next) == Set(keys) { next.forEach { _ = attempt.key($0, false) }; next.forEach { verdicts.append(attempt.key($0, true)) } }
+                        // The same chord again, or one that lies in the last, with all its keys down, has to be struck again.
+                        if picks == 2, Set(next).isSubset(of: keys) { next.forEach { _ = attempt.key($0, false) }; next.forEach { verdicts.append(attempt.key($0, true)) } }
                         keys = next
                         if verdicts.last != .complete { bad.append("\(own.title) level \(level) in \(key.name), place \(place), way \(picks): \(verdicts.last!) \(next)"); break }
                         verdicts.append(attempt.advance())
