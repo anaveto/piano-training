@@ -49,14 +49,14 @@ struct Numeral: Hashable {
 
 /// A progression that is common in songs or in jazz.
 struct Progression: Identifiable {
-    enum Group: String, CaseIterable { case major = "Songs in major", minor = "Songs in minor", blues = "Blues", jazz = "Jazz in major", jazzMinor = "Jazz in minor" }
+    enum Group: String, CaseIterable { case first = "First steps", major = "Songs in major", minor = "Songs in minor", blues = "Blues", jazz = "Jazz in major", jazzMinor = "Jazz in minor" }
 
     let id: String, name: String?, group: Group
     let chords: [Numeral]
     /// Of a thousand songs, and of a thousand jazz standards, so many have it (tools/count-progressions.py).
     let songs: Int, jazz: Int
 
-    var isMinor: Bool { group == .minor || group == .jazzMinor || chords[0].text.hasPrefix("i") && group == .blues }
+    var isMinor: Bool { group == .minor || group == .jazzMinor || chords[0].text.hasPrefix("i") && (group == .blues || group == .first) }
     var bars: Int { chords.map(\.beats).reduce(0, +) / 4 }
     /// Chords that share a bar are joined.
     var title: String {
@@ -79,6 +79,12 @@ struct Progression: Identifiable {
 
     /// Name, if it has one, and chords; in songs of a thousand, in jazz standards of a thousand.
     private static let table = """
+        # first
+        One chord | I:2 | 0 0
+        Two chords: I V | I:2 V:2 | 0 0
+        Two chords: I IV | I:2 IV:2 | 0 0
+        One minor chord | i:2 | 0 0
+        Two minor chords: i iv | i:2 iv:2 | 0 0
         # major
         | I IV V I | 134 0
         | I V IV I | 110 0
@@ -142,7 +148,7 @@ struct Progression: Identifiable {
 
     static let all: [Progression] = {
         var group = Group.major, out: [Progression] = []
-        let groups: [String: Group] = ["major": .major, "minor": .minor, "blues": .blues, "jazz": .jazz, "jazzMinor": .jazzMinor]
+        let groups: [String: Group] = ["first": .first, "major": .major, "minor": .minor, "blues": .blues, "jazz": .jazz, "jazzMinor": .jazzMinor]
         for line in table.split(separator: "\n") {
             let parts = line.split(separator: "|", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
             guard parts.count > 1 else { group = groups[String(parts[0].dropFirst(2))]!; continue }
@@ -156,6 +162,12 @@ struct Progression: Identifiable {
     /// The most frequent ones first; those of one group that nothing counted as they are listed.
     static func order(_ source: ChordSource) -> [Progression] {
         all.enumerated().sorted { ($1.element.share(source), $0.offset) < ($0.element.share(source), $1.offset) }.map(\.element)
+    }
+    /// How hard each is in the automatic mode: one chord and two, then the frequent ones; chords of three notes before those of four.
+    static func ladder(_ source: ChordSource) -> [(progression: Progression, level: Double)] {
+        let first = all.filter { $0.group == .first }, others = order(source).filter { $0.group != .first }
+        return first.enumerated().map { ($0.element, 0.4 * Double($0.offset) - 2.5) }
+            + others.enumerated().map { ($0.element, 0.3 * Double($0.offset) + 0.1 * Double($0.element.chords.count) + ($0.element.isTriads ? 0 : $0.element.isMinor ? 2.5 : 2)) }
     }
 }
 
@@ -183,7 +195,7 @@ struct Harmony: Codable, Equatable {
     var bass = true
     var exact = false
     var timing = 120
-    var judgeLength = false
+    var judgeLength = true
     /// The automatic mode: the frequencies that it goes by, only what is chosen; quarter notes a minute at the very start and at the most;
     /// per cent by which that changes, and of the firm exercises that come with only the numerals or in another pattern.
     var source = ChordSource.both
@@ -192,6 +204,8 @@ struct Harmony: Codable, Equatable {
     var most = 200
     var step = 5
     var varied = 50
+    /// What is new comes with all its notes written down, until it was right once.
+    var showsNew = false
 
     /// Those of a bar in 4/4.
     var fitting: [Accompaniment] { own.filter { $0.ticks == 1920 } }
@@ -215,12 +229,12 @@ struct Harmony: Codable, Equatable {
     var items: [String] {
         let every = chosen && !groups.isEmpty ? Set(groups) : nil
         var all: [(level: Double, item: String)] = []
-        for (rank, own) in Progression.order(source).enumerated() {
+        for (own, level) in Progression.ladder(source) {
             for voicing in Voicing.allCases where voicing.suits(own) {
                 let group = "\(own.id):\(voicing.rawValue)"
                 if let every, !every.contains(group) { continue }
                 let open = own.keys.filter { !chosen || keys.contains($0) || keys.contains($0.relative) && keys.isDisjoint(with: own.keys) }
-                for key in open.isEmpty ? own.keys : open { all.append((0.4 * Double(rank) + 0.1 * Double(own.chords.count) + voicing.level + 0.35 * Double(abs(key.sharps)), "\(group):\(key.rawValue)")) }
+                for key in open.isEmpty ? own.keys : open { all.append((level + voicing.level + 0.35 * Double(abs(key.sharps)), "\(group):\(key.rawValue)")) }
             }
         }
         return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)

@@ -149,6 +149,8 @@ struct Piece {
     struct Note {
         let key: Int, start: Int, end: Int, staff: Int, voice: Int, touch: Touch
         var row: Int?
+        /// Where the last of the notes begins that are tied to it.
+        var last: Int?
         var place: Int { row ?? staff }
     }
     struct Column { let tick: Int, x: Int }
@@ -170,6 +172,34 @@ struct Piece {
             guard next > 0 else { return Double(columns[0].x) }
             let a = columns[next - 1], b = columns[next]
             return Double(a.x) + Double(b.x - a.x) * (tick - Double(a.tick)) / Double(b.tick - a.tick)
+        }
+
+        /// The bar lines without the first one: they belong to no note and cross the whole upper staff; two close together are one.
+        var edges: [Double] {
+            let through = strokes.filter { $0.note < 0 && $0.x1 == $0.x2 && min($0.y1, $0.y2) <= staves[0] && max($0.y1, $0.y2) >= staves[0] + 4 * Engraver.space }.map { Double($0.x1) }.sorted()
+            return through.dropFirst().reduce(into: []) { out, x in if x - (out.last ?? through[0]) > Double(Engraver.space) { out.append(x) } else if !out.isEmpty { out[out.count - 1] = x } }
+        }
+
+        /// Where the cursor stands at a moment, from the left end: on the note, the beat or the bar that has begun, or between them, but never
+        /// beyond the bar line before the next bar begins. `bars`: where they begin.
+        func cursor(_ now: Double, _ kind: Cursor, beat: Int, bars: [Int], edges: [Double]) -> Double {
+            let begun = columns.dropLast().last { Double($0.tick) <= now } ?? columns[0]
+            guard kind != .notes, let bar = bars.last(where: { Double($0) <= now }) else { return Double(begun.x) }
+            let end = bars.first { $0 > bar } ?? self.end
+            func place(_ tick: Double) -> Double {
+                guard let last = columns.last(where: { Double($0.tick) <= tick }), let next = columns.first(where: { Double($0.tick) > tick }) else { return x(tick) }
+                guard next.tick >= end, let edge = edges.first(where: { $0 > Double(last.x) }) else { return x(tick) }
+                let room = max(0, min(Double(next.x), edge - 1.7 * Double(Engraver.space)) - Double(last.x))
+                return Double(last.x) + room * (tick - Double(last.tick)) / Double(next.tick - last.tick)
+            }
+            switch kind {
+            case .notes, .bars: return place(Double(max(start, bar)))
+            // An upbeat may begin within a beat.
+            case .beats:
+                let first = bar == 0 ? end % beat : 0, into = Int(now) - bar - first
+                return place(Double(max(start, into < 0 ? bar : bar + first + into / beat * beat)))
+            case .smooth: return place(now)
+            }
         }
     }
 
@@ -262,8 +292,9 @@ extension Piece {
     func hidden(at shape: Shape, in line: Line, _ heads: [Glyph], _ secret: Set<Int>) -> Int? {
         let xs = shape.points.map(\.x), y = shape.points.map(\.y).reduce(0, +) / Double(max(1, shape.points.count))
         guard let low = xs.min(), let high = xs.max(), high - low < 0.9 * Double(line.columns.last!.x), let staff = line.staves.indices.min(by: { abs(Double(line.staves[$0]) + 360 - y) < abs(Double(line.staves[$1]) + 360 - y) }) else { return nil }
-        let own = heads.filter { notes[$0.note].place == staff && Double($0.x) + 240 >= low && Double($0.x) <= high }
-        return !own.isEmpty && own.allSatisfy { secret.contains($0.note) } ? own.min { $0.x < $1.x }?.note : nil
+        // The curve begins behind the head, and that of a whole note is wide.
+        let own = heads.filter { notes[$0.note].place == staff && Double($0.x) + 420 >= low && Double($0.x) <= high }
+        return !own.isEmpty && own.allSatisfy { secret.contains($0.note) } ? own.min { abs(Double($0.x) + 180 - low) < abs(Double($1.x) + 180 - low) }?.note : nil
     }
 
     /// The hidden note that a ledger line is there for, if none that is seen needs it: the line stands between the staff and the note.

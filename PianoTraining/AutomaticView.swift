@@ -56,11 +56,28 @@ private struct SessionView: View {
     }
 
     private func header(_ block: Practice.Block) -> some View {
+        VStack(spacing: 0) {
+            controls(block)
+            // How much of it is done.
+            GeometryReader { area in
+                block.subject.color.frame(width: area.size.width * (practice.left?.share ?? 0))
+            }
+            .frame(height: 5).background(Color.track)
+            .accessibilityElement().accessibilityLabel("Progress of this block").accessibilityValue(practice.left?.share.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "")
+        }
+    }
+
+    private func controls(_ block: Practice.Block) -> some View {
         HStack(spacing: 16) {
             Circle().fill(block.subject.color).frame(width: 14, height: 14)
-            Text(block.title).bold().lineLimit(1)
-            Text(block.reason).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
+            Text(block.title).bold().lineLimit(1).fixedSize()
+            // It stood on the card before; here only where there is room for all of it.
+            ViewThatFits(in: .horizontal) {
+                Text(block.reason).foregroundStyle(.secondary).lineLimit(1)
+                Color.clear.frame(width: 0, height: 0)
+            }
             Spacer(minLength: 0)
+            if let left = practice.left { Text(left.text).monospacedDigit().lineLimit(1).fixedSize() }
             Button("Skip") { skip() }
             Button(practice.more == 0 ? "More of this" : "+ \(Int(practice.more / 60)) min") { practice.addMore() }
             Button("Not today") {
@@ -68,6 +85,7 @@ private struct SessionView: View {
                 skip()
             }
         }
+        .lineLimit(1)
         .font(.title3)
         .padding(.horizontal, 24).padding(.vertical, 12)
         .background(Color.card)
@@ -144,12 +162,15 @@ private struct BlockView<Question: View>: View {
     @Environment(\.scenePhase) private var scenePhase
     let practice: Practice
     let subject: Subject
+    let guide: () -> Guide?
     let start: () -> Void
     let stop: () -> Void
     let key: (Int, Bool) -> Void
     @ViewBuilder let question: Question
     /// The middle pedal pauses here, too.
     @State private var paused = false
+    /// It was paused before the info button was touched.
+    @State private var waited = false
 
     private var ready: Bool { midi.connected != nil && scenePhase == .active && !paused }
 
@@ -160,6 +181,8 @@ private struct BlockView<Question: View>: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay { if paused { Text("Paused").font(.title).padding(24).background(.regularMaterial, in: .capsule) } }
             .toolbar {
+                // While it is read the question waits.
+                GuideButton(guide: guide()) { if $0 { (waited, paused) = (paused, true) } else { paused = waited } }
                 Button(paused ? "Continue" : "Pause", systemImage: paused ? "play.fill" : "pause.fill") { paused.toggle() }
                 Button("End") { practice.end() }
             }
@@ -198,7 +221,7 @@ private struct EarBlock: View {
     }
 
     var body: some View {
-        BlockView(practice: practice, subject: .notes, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
+        BlockView(practice: practice, subject: .notes, guide: { .of(.notes, "", practice.settings) }, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
             EarQuestion(trainer: trainer, settings: practice.settings)
         }
         .onAppear {
@@ -219,7 +242,7 @@ private struct ChordBlock: View {
     }
 
     var body: some View {
-        BlockView(practice: practice, subject: .chords, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
+        BlockView(practice: practice, subject: .chords, guide: { .of(.chords, "", practice.settings) }, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
             ChordQuestion(trainer: trainer, settings: practice.settings)
         }
         .onAppear {
@@ -240,7 +263,7 @@ private struct QuizBlock: View {
     }
 
     var body: some View {
-        BlockView(practice: practice, subject: trainer.course.subject, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
+        BlockView(practice: practice, subject: trainer.course.subject, guide: { trainer.guide(practice.settings) }, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
             AskedView(trainer: trainer, settings: practice.settings)
         }
         .onAppear {
@@ -261,7 +284,7 @@ private struct SoloBlock: View {
     }
 
     var body: some View {
-        BlockView(practice: practice, subject: .solo, start: { trainer.start(practice.settings, waiting: false) }, stop: trainer.stop, key: { trainer.key($0, $1, at: now) }) {
+        BlockView(practice: practice, subject: .solo, guide: { trainer.guide }, start: { trainer.start(practice.settings, waiting: false) }, stop: trainer.stop, key: { trainer.key($0, $1, at: now) }) {
             SoloStage(trainer: trainer, settings: practice.settings)
         }
         .onAppear {

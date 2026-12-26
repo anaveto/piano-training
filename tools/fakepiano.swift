@@ -117,8 +117,23 @@ func answer(_ moments: [[Int]], after last: Double) {
 /// Improvisation: what the app says about the exercise, then what is played over it. Each fourth note does not fit, unless all is to be right.
 var solo: (way: String, tempo: Double, swing: Double) = ("", 60, 50)
 var changes: [(from: Double, to: Double, tones: [Int], scale: [Int], guide: [Int])] = []
-func improvise(_ begin: Double, _ motif: [Double], _ steps: [Int]) {
+func improvise(_ begin: Double, _ motif: [Double], _ steps: [Int], copied: Double, line: [(key: Int, on: Double, off: Double)]) {
     if silent { return }
+    if copied > 0 {
+        // The line as the app played it, and the same once more as one's own.
+        starts.append(begin)
+        let source = sources.first { $0.name == selected }!.ref
+        func time(_ beat: Double) -> Double {
+            let whole = beat.rounded(.down), part = beat - whole, share = solo.swing / 100, late = part < 0.5 ? part * 2 * share : share + (part - 0.5) * 2 * (1 - share)
+            return begin + (whole + late) * 60 / solo.tempo
+        }
+        for (index, own) in (line + line.map { ($0.key, $0.on + copied, $0.off + copied) }).enumerated() {
+            let struck = UInt32(!exact && !perfect && index % 4 == 3 ? own.key + 1 : own.key) << 8
+            planned.append((time(own.on), begin, false, { send([0x20900050 | struck], source) }))
+            planned.append((max(time(own.on) + 0.05, time(own.off) - 0.05), begin, true, { send([0x20900000 | struck], source) }))
+        }
+        return
+    }
     var beats: [(at: Double, allowed: [Int], step: Int?)] = []
     func over(_ beat: Double) -> (from: Double, to: Double, tones: [Int], scale: [Int], guide: [Int]) { changes.last { $0.from <= beat }! }
     let end = changes.last!.to
@@ -168,7 +183,7 @@ var uneven = false
 var flat = false
 /// Sight reading: the right hand louder than the left, and the right pedal down for each exercise.
 var sings = false
-/// Answers no chord.
+/// Plays nothing by itself.
 var silent = false
 
 /// First the chord with its highest note too high, then right: rolled, in an inversion, over both hands.
@@ -201,7 +216,7 @@ func handleLine(_ line: String) {
     guard let range = line.range(of: "[PianoTraining:app] ") else { return }
     let text = String(line[range.upperBound...])
     say(String(format: "%6.2f  ", Date().timeIntervalSince(start)) + text)
-    if text.hasPrefix("notes start=") { read(text); return }
+    if text.hasPrefix("notes start=") { if !silent { read(text) }; return }
     // A piece in free tempo: one moment after the other, a third of a second apart, with a pause in the middle.
     if text.hasPrefix("free ") {
         if moments.isEmpty {
@@ -226,7 +241,8 @@ func handleLine(_ line: String) {
         } else if text.hasPrefix("over ") {
             changes.append((Double(value("from"))!, Double(value("to"))!, list("tones").map { Int($0) }, list("scale").map { Int($0) }, list("guide").map { Int($0) }))
         } else {
-            improvise(Double(value("begin"))!, list("motif"), list("steps").map { Int($0) })
+            let line = value("line").split(separator: ",").map { $0.split(whereSeparator: { "@:".contains($0) }).map { Double($0)! } }
+            improvise(Double(value("begin"))!, list("motif"), list("steps").map { Int($0) }, copied: Double(value("copied"))!, line: line.map { (Int($0[0]), $0[1], $0[2]) })
         }
         return
     }
@@ -244,6 +260,7 @@ func handleLine(_ line: String) {
     let notes = text[text.index(after: open)..<close].split(separator: ",").map { Int($0.trimmingCharacters(in: .whitespaces))! }
     let duration = Double(text.components(separatedBy: "duration=").last!.split(separator: " ")[0]) ?? 0.2
     lastQuestion = notes
+    if silent { return }
     var answer = notes
     if fresh { fresh = false; repeated = true; answer[answer.count - 1] += 1 } else if repeated { repeated = false } else { return }
     let spacing = Double(text.components(separatedBy: "spacing=").last!) ?? 0.2

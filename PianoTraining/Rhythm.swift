@@ -191,7 +191,7 @@ struct Rhythm: Codable, Equatable {
     var timing = 70
     var share = 35
     /// How long the keys are held counts too.
-    var judgeLength = false
+    var judgeLength = true
     /// From this key on it is the right hand.
     var split = 60
     /// Per cent of a beat that the first of two swing eighths has.
@@ -202,7 +202,7 @@ struct Rhythm: Codable, Equatable {
     var chosen = false
     var against: Set<String> = []
     var first = 60
-    var most = 160
+    var most = 120
     var step = 6
     var varied = 50
 
@@ -231,6 +231,8 @@ struct Rhythm: Codable, Equatable {
     }
 
     /// The share of the tempo at which it begins: what has more notes comes slower.
+    /// The tempo at which a rhythm is done, against that of plain ones: sixteenths as fast as quarters, more notes in a beat slower.
+    static func ease(_ item: String) -> Double { min(1, 1.25 * pace(item)) }
     static func pace(_ item: String) -> Double {
         guard let (skill, ratio, way) = split(item) else { return 1 }
         if let ratio { return min(1, 160 / Double(ratio.moments) / 60) }

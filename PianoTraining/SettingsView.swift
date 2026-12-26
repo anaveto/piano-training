@@ -74,7 +74,8 @@ extension Settings {
     /// What sight reading, Technique and passages share.
     private mutating func resetJudging() {
         let first = Settings()
-        (lineSize, showsBar, pedal) = (first.lineSize, first.showsBar, first.pedal)
+        (lineSize, showsBar, showsTask, pedal) = (first.lineSize, first.showsBar, first.showsTask, first.pedal)
+        (cursor, scoresBars, longest) = (first.cursor, first.scoresBars, first.longest)
         (countWait, autoAhead, weakBeat) = (first.countWait, first.autoAhead, first.weakBeat)
         (countdown, ahead, clickLevel, reach, shortest) = (first.countdown, first.ahead, first.clickLevel, first.reach, first.shortest)
         (legato, staccato, staccatoLeast) = (first.legato, first.staccato, first.staccatoLeast)
@@ -367,12 +368,13 @@ struct SettingsSheet: View {
             Number("Tempo at the very start", $settings.harmony.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
             Number("Fastest", $settings.harmony.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
             Number("Tempo change", $settings.harmony.step, 1...20) { "\($0) %, up to three times as much" }
+            Toggle("What is new with all its notes", isOn: $settings.harmony.showsNew)
             Number("Firm ones by the numerals alone, or in another pattern", $settings.harmony.varied, 0...100, step: 5) { "\($0) %" }
             Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its notes" }
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("A new progression is played to you first and shows its notes. Once it was right, only the chord symbols are there, and later the numerals.")
+            Text("Only the first chord is written out, for the position to begin in. A firm progression comes with the numerals alone, too.")
         }
         Section {
             Number("Right up to", $settings.harmony.timing, 10...300, step: 10) { "\($0) ms early or late" }
@@ -391,11 +393,12 @@ struct SettingsSheet: View {
             Number("Tempo at the very start", $settings.leads.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
             Number("Fastest", $settings.leads.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
             Number("Tempo change", $settings.leads.step, 1...20) { "\($0) %, up to three times as much" }
+            Toggle("What is new with all its notes", isOn: $settings.leads.showsNew)
             Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its notes" }
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("In a new key the notes of the chords stand there until it was right once. The tempo and the difficulty of the tunes follow what is right.")
+            Text("Of the chords only the first one is written out. The tempo and the difficulty of the tunes follow what is right.")
         }
         Section {
             Number("Right up to", $settings.leads.timing, 10...300, step: 10) { "\($0) ms early or late" }
@@ -409,18 +412,15 @@ struct SettingsSheet: View {
     @ViewBuilder private var rhythm: some View {
         let own = settings.rhythm
         Section {
-            Number("Target", $settings.rhythmTarget, 10...100, step: 1) { "\($0) % right" }
-            Number("Tolerance", $settings.rhythmMargin, 0...50) { "\($0) % more or less" }
             Number("Tempo at the very start", $settings.rhythm.first, 20...own.most, step: 5) { "\($0) beats a minute" }
             Number("Fastest", $settings.rhythm.most, own.first...300, step: 5) { "\($0) beats a minute" }
-            Number("Tempo change", $settings.rhythm.step, 1...20) { "\($0) %, up to three times as much" }
+            Number("Tempo change in the check-up", $settings.rhythm.step, 1...20) { "\($0) %, up to three times as much" }
             Number("Firm rhythms on notes, or two ratios in turns", $settings.rhythm.varied, 0...100, step: 5) { "\($0) %" }
-            Toggle("Weaker hand alone, the app plays the other", isOn: $settings.weakHand)
             Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its notes" }
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("A new rhythm is played to you first. Figures with many notes begin slower. The last steps to being known need the tempo of the very start.")
+            Text("A rhythm comes, each time in other bars, faster while it is perfect, until its first mistake; then it goes back to before that tempo and is put away until the next day. It is known when it is perfect at the fastest tempo; figures with more than four notes to a beat are known earlier. How large the steps are stands in the settings of Technique.")
         }
         Section {
             Number("Right up to", $settings.rhythm.timing, 10...200, step: 5) { "\($0) ms early or late" }
@@ -456,6 +456,7 @@ struct SettingsSheet: View {
             Number("Yellow counts", $settings.yellow, 0...100, step: 5) { "\($0) %" }
             Factor("A wrong key is one with a missed note for", $settings.mistakeBeats, 0...8) { $0 == "1" ? "1 beat" : "\($0) beats" }
             Number("Short notes are judged as if they lasted", $settings.shortest, 0...3000, step: 50) { "\($0) ms" }
+            Number("Long notes may be off by no more than", $settings.longest, 100...3000, step: 50) { "\($0) ms" }
             Number("Legato: share of the tolerance", $settings.legato, 0...200, step: 5) { "\($0) %" }
             Number("Staccato: length", $settings.staccato, 5...100, step: 5) { "\($0) % of the note" }
             Number("Staccato: always right up to", $settings.staccatoLeast, 0...1000, step: 10) { "\($0) ms" }
@@ -481,7 +482,14 @@ struct SettingsSheet: View {
             ColorPicker("Right", selection: color($settings.rightColor), supportsOpacity: false)
             ColorPicker("Off the beat or the length", selection: color($settings.offColor), supportsOpacity: false)
             ColorPicker("Wrong", selection: color($settings.wrongColor), supportsOpacity: false)
-            Toggle("Bar that moves with the beat", isOn: $settings.showsBar)
+            Toggle("Cursor that moves with the music", isOn: $settings.showsBar)
+            if settings.showsBar {
+                LabeledContent("It moves") {
+                    Picker("It moves", selection: $settings.cursor) { ForEach(Cursor.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
+                }
+            }
+            Toggle("Colours for a whole bar, when the next one begins", isOn: $settings.scoresBars)
+            Toggle("What to play, in a line above the music", isOn: $settings.showsTask)
             // The lines are engraved for the whole width: larger ones would not fit on the page.
             Number("Size", $settings.lineSize, 40...100, step: 5) { "\($0) % of the width" }
             Number("Exercises ready, automatic mode", $settings.autoAhead, 2...8) { "\($0)" }

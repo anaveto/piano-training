@@ -329,7 +329,7 @@ struct PieceView: View {
                             }
                             LazyVStack(spacing: 16) {
                                 ForEach(plate.engraving.lines.indices, id: \.self) { number in
-                                    SheetLine(plate: plate, number: number, tint: { tint($0, piece) }, position: listening == nil ? nil : position, tap: { _, bar in tap(bar) })
+                                    SheetLine(plate: plate, number: number, tint: { tint($0, piece) }, position: listening == nil ? nil : position, cursor: settings.cursor, tap: { _, bar in tap(bar) })
                                 }
                             }
                         } else if let problem { Text(problem) } else { ProgressView().frame(maxWidth: .infinity).padding(60) }

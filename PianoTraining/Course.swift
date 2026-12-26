@@ -70,6 +70,8 @@ final class Course {
         /// The check-up that runs (Placement.swift), and whether there was one.
         var placement: Placement?
         var isPlaced: Bool?
+        /// Which of the check-ups it was: those of Progressions, Lead sheets and Improvisation have easier steps since the second one.
+        var ladder: Int?
     }
 
     /// What was played today: how often each part and each exercise, and the exercises that are put away until tomorrow.
@@ -104,8 +106,6 @@ final class Course {
     @ObservationIgnored private var band: ClosedRange<Double>?
     /// The last answers since then, 1 for a right one.
     @ObservationIgnored private var recent: [Double] = []
-    /// Right ones, or clean exercises, in a row.
-    @ObservationIgnored private var run = 0
     @ObservationIgnored private var fitted: Fit?
     /// Questions that still go to what is firm, at the beginning of a session.
     @ObservationIgnored private var gentle = 0
@@ -199,7 +199,12 @@ final class Course {
 
     /// Progressions, improvisations and rhythms: clean once, or tried so many times, and it rests until tomorrow.
     private var isDaily: Bool { [.harmony, .solo, .rhythm].contains(subject) }
-    func isPutAway(_ item: String) -> Bool { isDaily && !isPlacing && (day.done.contains(item) || day.tries[item] ?? 0 >= settings.tries) }
+    func isPutAway(_ item: String) -> Bool {
+        guard isDaily, !isPlacing else { return false }
+        // A rhythm that is stuck rests for some days.
+        if subject == .rhythm, let due = Speeds.shared.records[Self.id(rhythm: item)]?.due, due > today() { return true }
+        return day.done.contains(item) || day.tries[item] ?? 0 >= settings.tries
+    }
 
     /// Nothing that could still come today.
     var isSpent: Bool { isDaily && !isPlacing && !path.contains { isInTurn($0) && (self[$0].stage != .known || self[$0].due <= today()) } }
@@ -328,7 +333,6 @@ final class Course {
 
     private func note(_ right: Bool) {
         gentle = max(0, gentle - 1)
-        run = right ? run + 1 : 0
         if band != nil { recent = (recent + [right ? 1 : 0]).suffix(16) }
     }
 
@@ -340,12 +344,18 @@ final class Course {
     /// A new session.
     func begin(_ gaps: [Ability] = []) {
         (back, self.gaps) = ([:], gaps)
-        if isUntouched, awaitsPlacement, placement == nil { startCheckUp() }
+        if isUntouched || isOutdated, awaitsPlacement, placement == nil {
+            // The tempo is found anew, too.
+            if isOutdated { saved.levels = nil }
+            startCheckUp()
+        }
     }
 
     // MARK: The check-up
 
     var isUntouched: Bool { saved.asked == 0 && saved.levels == nil && saved.isPlaced == nil }
+    /// Its check-up began too high, or never began: it comes once more.
+    var isOutdated: Bool { [.harmony, .leads, .solo].contains(subject) && !isUntouched && saved.ladder == nil }
 
     var placement: Placement? {
         get { saved.placement }
@@ -357,6 +367,7 @@ final class Course {
 
     /// What it passed comes back on another day, the hardest first, and is known when it is right then. What is known already stays so.
     func settled(_ passed: [String]) {
+        saved.ladder = 2
         if climbs {
             saved.isPlaced = true
             return save()
@@ -645,9 +656,9 @@ extension Course {
     /// The mean level of the book's exercises of each grade, by the measure of the extracts.
     static let bookLevels = [2: 1.7, 4: 2.3, 6: 3.5, 8: 4.7, 10: 5.4]
     /// Under the one share an exercise was too hard, over the other too easy, as is one without a mistake in any case.
-    private var hard: Double { band == nil ? Double(max(0, goal.target - goal.margin)) / 100 : clean }
-    private var easy: Double { band == nil ? min(0.999, Double(goal.target + goal.margin) / 100) : clean - 0.0001 }
-    /// Automatic practice counts whole exercises: from this share on one is clean.
+    private var hard: Double { band?.lowerBound ?? Double(max(0, goal.target - goal.margin)) / 100 }
+    private var easy: Double { band?.upperBound ?? min(0.999, Double(goal.target + goal.margin) / 100) }
+    /// The check-up of Technique: from this share on an exercise is clean.
     var clean: Double { Double(settings.clean) / 100 }
     private func steps(_ share: Double) -> Int { share > (band == nil ? easy : 0.998) ? settings.easySteps : 1 }
     /// The hand to play alone the next time: where one was too hard and the other was not.
@@ -770,8 +781,8 @@ extension Course {
         let more = max(-3, min(3, (share - aim) / 0.1)), seems = level + more
         saved.results = ((saved.results ?? []) + [Fit.Result(id: id, marks: marks, sharps: sharps, off: old - given - more)]).suffix(Fit.kept)
         fitted = nil
-        note(share >= clean)
-        let change = band == nil ? (seems - old) * (count < 10 ? 0.3 : 0.15) : (count < 10 ? 0.6 : 0.25) * off(share)
+        note(share >= hard)
+        let change = (seems - old) * (count < 10 ? 0.3 : 0.15)
         saved.levels = (saved.levels ?? [:]).merging([style: min(10, max(1, old + change))]) { $1 }
         saved.read = (saved.read ?? [:]).merging([style: count + 1]) { $1 }
         saved.curve = (saved.curve ?? []).filter { $0.day != today() } + [Reached(day: today(), levels: levels)]
@@ -840,17 +851,15 @@ extension Course {
         log.notice("tempo of \(item, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.tempo(harmony: group, variation)): \(share)")
         let steps = steps(share)
         if isPlacing { return placed(item, share) }
-        note(share >= clean)
-        count(of: item, isClean: share >= clean)
+        note(share >= hard)
+        count(of: item, isClean: share >= hard)
         answer(item, right: share >= hard, quick: old >= 0.95 * beat.pace(group) * Double(beat.first) || self[item].steps + steps < needed - 1, steps: steps)
     }
 
-    /// How far a share is off the target: 1 where the tolerance ends, 3 at the most. In automatic practice a clean exercise makes the next one a little
-    /// harder and one that is not a good deal easier, so that as many come out clean as its band says; after ten clean ones in a row it goes faster.
+    /// How far a share is off the target: 1 where the tolerance ends, 3 at the most.
     private func off(_ share: Double) -> Double {
-        guard let band, !isPlacing else { return max(-3, min(3, (share - Double(goal.target) / 100) / max(0.01, Double(goal.margin) / 100))) }
-        let wanted = min(0.95, (band.lowerBound + band.upperBound) / 2), up = 2 * (1 - wanted) / wanted
-        return share >= clean ? run > 9 ? 3 * up : up : -max(1, min(3, 1 + (clean - share) / 0.08))
+        let (middle, half) = band.map { (($0.lowerBound + $0.upperBound) / 2, ($0.upperBound - $0.lowerBound) / 2) } ?? (Double(goal.target) / 100, Double(goal.margin) / 100)
+        return max(-3, min(3, (share - middle) / max(0.01, half)))
     }
 
     /// Beats a minute at which a rhythm comes: at first somewhat slower than those played before. On notes, or with another ratio in turns,
@@ -862,18 +871,24 @@ extension Course {
         return min(Double(max(own.first, own.most)), max(20, tempo))
     }
 
-    /// Counts an exercise of Rhythm, whose tempo changes as the speed in Technique does. The last steps to being known need the tempo that is set for the start.
-    func played(rhythm item: String, _ variation: String? = nil, share: Double, staves: [Double], alone: Bool) {
+    /// Counts an exercise of Rhythm. In the check-up, on notes and in turns with another one its tempo follows the result; else it is pushed (Climbing.swift),
+    /// `climb`: how far that is.
+    func played(rhythm item: String, _ variation: String? = nil, share: Double, staves: [Double], alone: Bool, climb: Climb? = nil) {
         guard let (_, _, way) = Rhythm.split(item), place[item] != nil, way == 1 || !alone else { return }
+        if let climb {
+            count(of: item, isClean: climb.isOver ? true : nil)
+            if climb.isOver { climbed(rhythm: item, climb) }
+            fill()
+            return save()
+        }
         let old = tempo(rhythm: item, variation), new = old * pow(1 + Double(settings.rhythm.step) / 100, (isPlacing ? 2 : 1) * off(share))
-        saved.items[item, default: Item()].hand = way != 1 ? weakHand(staves) : nil
         let level = variation.map { ("~" + $0, min(1.2, new / tempo(rhythm: item))) } ?? (item, new)
         saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }
         log.notice("tempo of \(item, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.tempo(rhythm: item, variation)): \(share)")
         let steps = steps(share)
         if isPlacing { return placed(item, share) }
-        note(share >= clean)
-        count(of: item, isClean: share >= clean)
+        note(share >= hard)
+        count(of: item, isClean: share >= easy)
         answer(item, right: share >= hard, quick: old >= 0.95 * Rhythm.pace(item) * Double(settings.rhythm.first) || self[item].steps + steps < needed - 1, steps: steps)
     }
 
@@ -908,12 +923,11 @@ extension Course {
         if alone { return save() }
         if automatic {
             saved.items[item, default: Item()].hand = weakHand(staves)
-            // Automatic practice goes slower in larger steps than faster.
-            let far = band == nil ? 1 : abs(off(share)), step = max(1, Int((far * Double(settings.tempoStep)).rounded()))
+            let far = band == nil ? 1 : max(1, abs(off(share))), step = max(1, Int((far * Double(settings.tempoStep)).rounded()))
             saved.tempo = share < hard ? max(min(settings.slowest, goal), tempo - step) : share > easy ? min(goal, tempo + step) : tempo
         }
         if isPlacing { return placed(item, share, level: Self.key(item).flatMap { Self.bookLevels[$0.grade] }) }
-        note(share >= clean)
+        note(share >= hard)
         count(of: item)
         answer(item, right: share >= hard, quick: tempo >= goal, steps: steps(share))
     }

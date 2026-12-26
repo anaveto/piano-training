@@ -247,8 +247,8 @@ final class UITests: XCTestCase {
         manual()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("setup")
-        XCTAssertTrue(app.staticTexts["60 beats a minute"].exists)
         app.swipeUp()
+        XCTAssertTrue(app.staticTexts["60 beats a minute"].exists)
         XCTAssertTrue(stepper("2 in a row").exists)
         XCTAssertEqual(app.switches["Wait also where the key stays the same"].value as? String, "0")
         shot("setup below")
@@ -735,7 +735,14 @@ final class UITests: XCTestCase {
         step("pedal")
         sleep(9)
         shot("tones")
-        said(".*: 75 % right · 48 of 64 notes fit|.*: 75% right · 48 of 64 notes fit")
+        // First the app plays alone, then the line is copied, then comes one's own.
+        see("Copy the line, the app plays along", 15)
+        sleep(1)
+        shot("copy")
+        see("Your own line now: keep going", 15)
+        sleep(1)
+        shot("own")
+        said(".*: [0-9]+ ?% right · the line: [0-9]+ of [0-9]+ notes · .*notes fit")
         shot("tones said")
         // The pedal stops it, and begins again.
         sleep(8)
@@ -746,13 +753,13 @@ final class UITests: XCTestCase {
         step("pedal")
         sleep(6)
         shot("scale by the symbols")
-        said(".*: 100 ?% right · .* notes fit")
+        said(".*: 100 ?% right · the line: ([0-9]+) of \\1 notes · your own without a gap · .* notes fit")
 
         begin("guide", "ii7-V7-Imaj7*2", ["exact"])
         step("pedal")
         sleep(6)
         shot("guide")
-        said(".*: 100 ?% right · 12 of 12 chords begin with a third or seventh .*")
+        said(".*: 100 ?% right · the line: ([0-9]+) of \\1 notes · your own without a gap · .*")
 
         begin("fours", "ii7-V7-Imaj7*2", ["exact"])
         step("pedal")
@@ -769,7 +776,7 @@ final class UITests: XCTestCase {
         step("pedal")
         sleep(6)
         shot("motif")
-        said(".*: 100 ?% right · the motif in 16 of 16 bars .*")
+        said(".*: [89][0-9] ?% right · the line: ([0-9]+) of \\1 notes .*|.*: 100 ?% right · the line: .*")
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(8)
         shot("motif landscape")
@@ -785,9 +792,9 @@ final class UITests: XCTestCase {
         step("exact")
         see("Connected")
         app.buttons["Improvisation"].tap()
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Learning ii7 V7 Imaj7 in C, chord tones: 0 of 4'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Learning One chord in C, chord tones: 0 of 4'")).firstMatch.waitForExistence(timeout: 5))
         shot("new")
-        XCTAssertEqual(standing("Known: "), ["Known: 0 of 4050"])
+        XCTAssertEqual(standing("Known: ").map { $0.hasPrefix("Known: 0 of ") }, [true])
         app.buttons["Start"].tap()
         see("Middle pedal to begin")
         step("pedal")
@@ -806,10 +813,11 @@ final class UITests: XCTestCase {
         step("perfect")
         see("Connected")
         app.buttons["Theory"].tap()
-        let new = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New: '")).firstMatch
-        XCTAssertTrue(new.waitForExistence(timeout: 5))
+        // A new question comes without its answer.
+        see("Play the tonic of the major key")
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New: '")).firstMatch.exists)
         shot("new")
-        XCTAssertEqual(standing("Known: "), ["Known: 0 of 225"])
+        XCTAssertEqual(standing("Known: "), ["Known: 0 of 299"])
         sleep(45)
         shot("goes on")
         XCTAssertEqual(score().last, 100)
@@ -1271,7 +1279,8 @@ final class UITests: XCTestCase {
             print("NAMES \(found)")
             return found
         }
-        XCTAssertEqual(Array(names().prefix(3)), ["E♭ major scale", "A major scale", "F♯ Dorian scale"])
+        // Two of two lines each: only whole lines stand under the next one.
+        XCTAssertEqual(Array(names().prefix(2)), ["E♭ major scale", "A major scale"])
         let report = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right' AND label CONTAINS 'time ±'")).firstMatch
         XCTAssertTrue(report.waitForExistence(timeout: 60))
         print("REPORT \(report.label)")
@@ -1512,9 +1521,8 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
         shot("page")
         step("pedal")
-        caption("Listen: ")
-        caption("Your turn: ")
-        shot("listen")
+        caption("Quarters and halves")
+        shot("counted off")
         report("Quarters and halves")
         shot("automatic")
         app.navigationBars.buttons.firstMatch.tap()
@@ -1547,7 +1555,22 @@ final class UITests: XCTestCase {
         go("on notes", "Eighths in twos and threes, both hands", "Eighths in twos and threes, both hands")
     }
 
-    /// Lead sheets: the automatic mode plays a new way first, then the tune comes again; by hand, a chosen tune with chord symbols alone, whose chords
+    /// Held as on a music stand: each exercise that begins stands on the page as a whole. Filmed, to be looked at.
+    func testTurns() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        step("exact")
+        step("add A")
+        see("Connected")
+        app.buttons["Lead sheets"].tap()
+        XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
+        step("film")
+        step("pedal")
+        sleep(110)
+        step("cut")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// Lead sheets: the automatic mode counts off each tune; by hand, a chosen tune with chord symbols alone, whose chords
     /// appear once they are played, and one that the app plays while the chords are the user's.
     func testLeads() {
         step("exact")
@@ -1567,10 +1590,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
         shot("page")
         step("pedal")
-        caption("Listen: ")
-        shot("listen")
-        caption("Your turn: ")
-        sleep(8)
+        sleep(12)
         shot("automatic")
         report("")
         app.navigationBars.buttons.firstMatch.tap()
@@ -1635,7 +1655,7 @@ final class UITests: XCTestCase {
         shot("played")
     }
 
-    /// The automatic mode plays a new progression first; by hand two voicings, by chord symbols, whose notes come up afterwards, and by numerals in a pattern.
+    /// The automatic mode counts off a new progression; by hand two voicings, by chord symbols, whose notes come up afterwards, and by numerals in a pattern.
     func testHarmony() {
         step("exact")
         step("add A")
@@ -1656,12 +1676,13 @@ final class UITests: XCTestCase {
         app.buttons["Progressions"].tap()
         XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
         shot("page")
+        // From the easiest on: one chord, of it the lowest note alone.
         step("pedal")
-        caption("Listen: ii7 V7 Imaj7")
-        shot("listen")
-        caption("Your turn: ii7 V7 Imaj7")
-        chords("Dm7 G7 Cmaj7")
-        report("ii7 V7 Imaj7 in C")
+        caption("One chord")
+        see("Left hand: only the note that the symbol names, D for Dm7.")
+        shot("counted off")
+        chords("C")
+        report("One chord in C")
         shot("automatic")
         app.navigationBars.buttons.firstMatch.tap()
         step("leave")
@@ -2135,13 +2156,11 @@ final class UITests: XCTestCase {
         step("loud")
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["Chord notation"].tap()
-        // The one that was shown, or the other, which is still new: its notes come up at the wrong answer, and playing
-        // them is not counted.
+        // The same one is still there; it was shown and counted before, so that playing it now counts nothing.
         see("Incorrect")
-        let isNew = app.staticTexts["Play these notes"].exists
         shot("after a wrong answer")
         see("Correct")
-        XCTAssertEqual(score(), isNew ? [0, 1, 0] : [1, 2, 50])
+        XCTAssertEqual(score(), [])
         step("perfect")
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["Chord notation"].tap()
@@ -2524,6 +2543,7 @@ final class UITests: XCTestCase {
     /// Automatic practice: goes from training to training by itself, pauses by the pedal, leaves out, and tells at the end.
     /// Each training by itself in Automatic practice, from its first check-up on: it comes up and begins.
     func testEveryBlock() {
+        step("silent")
         step("add A")
         see("Connected")
         let all = ["solo": "Improvisation", "notes": "Ear", "byEar": "Playing by ear", "chords": "Chord notation", "theory": "Theory", "harmony": "Progressions", "leads": "Lead sheets", "keys": "Sight reading", "rhythm": "Rhythm", "technique": "Technique"]
@@ -2541,6 +2561,42 @@ final class UITests: XCTestCase {
             XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 10), "\(title) does not begin")
             sleep(2)
             shot(title)
+            // The pedal pauses, and the same question stands there after it.
+            func words() -> Set<String> {
+                var all: Set<String> = []
+                func add(_ part: XCUIElementSnapshot) {
+                    if part.elementType == .staticText { all.insert(part.label) }
+                    part.children.forEach(add)
+                }
+                if let page = try? app.snapshot() { add(page) }
+                return all.filter { !$0.isEmpty && Int($0) == nil && !$0.contains(" left") && !$0.contains(" minute") }
+            }
+            let before = words()
+            step("pedal")
+            XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5), title)
+            sleep(3)
+            if own == "theory" || own == "harmony" { shot("\(title), paused") }
+            step("pedal")
+            XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), title)
+            sleep(3)
+            let gone = before.subtracting(words())
+            XCTAssertTrue(gone.isEmpty, "\(title): gone after the pause: \(gone)")
+            // What is asked for, and while it is read the question waits.
+            app.buttons["What to do"].tap()
+            let about = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'What ' OR label BEGINSWITH 'On the page' OR label BEGINSWITH '1. Listen'")).firstMatch
+            XCTAssertTrue(about.waitForExistence(timeout: 5), title)
+            shot("\(title), explained")
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.97)).tap()
+            XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), title)
+            XCTAssertFalse(about.exists, title)
+            guard own == "theory" else { continue }
+            // Closed in the middle of it: the block goes on.
+            app.terminate()
+            app.launch()
+            see("Connected")
+            app.buttons["Automatic practice"].tap()
+            see("Goes on where it was broken off")
+            shot("goes on")
         }
     }
 

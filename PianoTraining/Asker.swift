@@ -20,6 +20,8 @@ final class Asker {
     private(set) var score = Score()
     private var attempt: Attempt?
     @ObservationIgnored private var misses = 0
+    /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
+    @ObservationIgnored private var kept: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)?
     /// When the keyboard's turn began; nothing once the first answer was given. And when a key came down last.
     @ObservationIgnored private var asked: Double?
     @ObservationIgnored private var struck = 0.0
@@ -47,24 +49,28 @@ final class Asker {
     }
 
     func start(_ settings: Settings) {
-        let before = own.list
-        self.settings = settings
+        let before = own.list, again = settings == self.settings ? kept : nil
+        (self.settings, kept) = (settings, nil)
         log.notice("\(course.subject.rawValue) starts")
         if own.list != before { deck = [] }
-        (phase, incorrect, isTurned, isNew, helps, question, attempt, done) = (.playing, false, false, false, false, nil, nil, 0)
+        (phase, incorrect, isTurned, isNew, helps, question, attempt, done) = (.playing, false, false, false, false, again?.question, nil, 0)
         // The settings may still be changing.
         run {
             try await pause(self.settings.firstWait)
-            try await self.ask()
+            try await self.ask(again)
         }
     }
+
+    /// What is asked for in the question at hand.
+    func guide(_ settings: Settings) -> Guide? { question.flatMap { Guide.of(course.subject, $0.item, settings) } }
 
     func stop() {
         if phase != .stopped { log.notice("\(course.subject.rawValue) stops") }
         task?.cancel()
         drop()
         player.stop()
-        (phase, question, attempt, incorrect, isNew) = (.stopped, nil, nil, false, false)
+        if phase == .playing || phase == .answering, let question { kept = (question, isNew, helps, misses, misses > 0 || phase == .answering && asked == nil) }
+        (phase, question, attempt, done, incorrect) = (.stopped, kept?.question, nil, 0, false)
     }
 
     /// Plays the question again; it is then answered from its beginning.
@@ -183,8 +189,16 @@ final class Asker {
         (attempt, done) = (Attempt(question, exact: own.exact), 0)
     }
 
-    private func ask() async throws {
-        if isOver?() == true { return stop() }
+    private func ask(_ again: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)? = nil) async throws {
+        if let again {
+            log.notice("the open question once more")
+            (question, isNew, helps, misses, asked) = (again.question, again.isNew, again.helps, again.misses, nil)
+            return try await put(again.question, isCounted: again.isCounted)
+        }
+        if isOver?() == true {
+            question = nil
+            return stop()
+        }
         let own = own, automatic = isAutomatic, isTheory = course.subject == .theory
         (phase, incorrect, isTurned, isNew, helps, misses, asked) = (.playing, false, false, false, false, 0, nil)
         var item = ""
@@ -207,13 +221,17 @@ final class Asker {
         }
         guard let question else { return log.error("quiz \(item, privacy: .public) cannot be asked in \(key.name, privacy: .public)") }
         isNew = automatic && own.showNew && kind != .melody && kind != .tune && course.isNew(item)
-        log.notice("quiz \(item, privacy: .public) asked in \(key.name, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
+        try await put(question, isCounted: false)
+    }
+
+    private func put(_ question: Question, isCounted: Bool) async throws {
+        log.notice("quiz \(question.item, privacy: .public) asked in \(question.key.name, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
         begin()
-        if isTheory { say(question, 0) } else {
+        if course.subject == .theory { say(question, 0) } else {
             sound()
             try await pause(question.last + 0.15)
         }
-        asked = now
+        asked = isCounted ? nil : now
         phase = .answering
     }
 

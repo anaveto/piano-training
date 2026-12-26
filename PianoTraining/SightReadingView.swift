@@ -243,6 +243,8 @@ struct SightReadingView: View {
     private let practice: Practice?
     /// A piece by itself.
     private let part: SightReader.Part?
+    /// It was playing when the info button was touched.
+    @State private var played = false
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil) {
         _reader = State(initialValue: SightReader(player, statistics, course))
@@ -252,33 +254,29 @@ struct SightReadingView: View {
     private var ready: Bool { midi.connected != nil && scenePhase == .active }
 
     var body: some View {
-        ScrollViewReader { scroll in
-            ScrollView {
-                LazyVStack(spacing: 0) {
-                    ForEach(reader.rows) { row in
-                        VStack(alignment: .leading, spacing: 4) {
-                            if row.line.start == 0 { heading(row.passage) }
-                            if let own = row.passage.tapping?.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
-                            LineView(row: row, reader: reader, settings: settings)
-                        }
-                        .containerRelativeFrame(.horizontal) { width, _ in (width - 40) * Double(settings.lineSize) / 100 }
-                        .padding(.vertical, 10)
-                    }
+        GeometryReader { page in
+            let width = max(1, (page.size.width - 40) * Double(settings.lineSize) / 100)
+            if reader.phase == .playing {
+                // Laid out from its first row on: a page that scrolls goes no further than there is music below, and what comes next may not be there yet.
+                let rows = open(page.size.height, width)
+                VStack(spacing: 0) {
+                    ForEach(rows) { line($0, width).transition(.asymmetric(insertion: .identity, removal: .move(edge: .top))) }
                 }
-                .padding(.horizontal, 20)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: page.size.width, height: page.size.height, alignment: .top)
+                .clipped()
+                .animation(.easeInOut(duration: 0.35), value: rows.first?.id)
+            } else {
+                ScrollViewReader { scroll in
+                    ScrollView {
+                        LazyVStack(spacing: 0) { ForEach(reader.rows) { line($0, width) } }.frame(maxWidth: .infinity).padding(.bottom, max(0, page.size.height - 200))
+                    }
+                    .onAppear { scroll.scrollTo(reader.current, anchor: .top) }
+                }
             }
-            .scrollDisabled(reader.phase == .playing)
-            .onChange(of: reader.current) { withAnimation(.easeInOut(duration: 0.35)) { scroll.scrollTo(reader.current, anchor: .top) } }
-            .onChange(of: reader.phase) { if reader.phase == .playing { scroll.scrollTo(reader.current, anchor: .top) } }
         }
         .overlay {
-            if let count = reader.count {
-                Text("\(count)")
-                    .font(.system(size: 120, weight: .bold)).monospacedDigit()
-                    .frame(width: 200, height: 200)
-                    .background(.regularMaterial, in: .circle)
-                    .accessibilityLabel("Count \(count)")
-            } else if midi.connected == nil {
+            if midi.connected == nil {
                 Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule)
             }
         }
@@ -288,11 +286,22 @@ struct SightReadingView: View {
                     .background(.regularMaterial, in: .capsule).padding(.bottom, 32)
             }
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if settings.showsTask, part == nil, reader.phase != .stopped { TaskLine(guide: reader.guide).padding(.horizontal, 20).frame(height: 40) }
+        }
         .safeAreaInset(edge: .bottom) {
-            if let report = reader.report {
-                Text(report).font(.title3).monospacedDigit().lineLimit(2).minimumScaleFactor(0.6)
-                    .padding(.horizontal, 24).padding(.vertical, 12).frame(maxWidth: .infinity).background(.bar)
+            // Always as high, so that the music does not move; the count stands beside what was said last, and not over the music.
+            HStack(spacing: 20) {
+                ZStack {
+                    if let count = reader.count {
+                        Text("\(count)").font(.system(size: 44, weight: .bold)).monospacedDigit().frame(width: 64, height: 64).background(Color.accentColor.opacity(0.22), in: .circle)
+                            .accessibilityLabel("Count \(count)")
+                    }
+                }
+                .frame(width: 64)
+                Text(reader.report ?? "").font(.title3).monospacedDigit().lineLimit(2).minimumScaleFactor(0.6).frame(maxWidth: .infinity, alignment: .leading)
             }
+            .padding(.horizontal, 20).frame(height: 72).background(Color.card)
         }
         .background(Color.paper)
         .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? "Grade \(settings.grade)" : "Sight reading")
@@ -302,6 +311,12 @@ struct SightReadingView: View {
                 Text(accuracy, format: .percent.precision(.fractionLength(0)))
                     .font(.title2.bold()).monospacedDigit()
                     .accessibilityLabel("Accuracy \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
+            }
+            if reader.phase != .stopped {
+                // While it is read the music waits, and is counted off again after it.
+                GuideButton(guide: reader.guide) { opened in
+                    if opened { (played, _) = (reader.phase == .playing, reader.pause()) } else if played, ready { reader.resume() }
+                }
             }
             if reader.phase == .playing {
                 Button("Pause", systemImage: "pause.fill") { reader.pause() }
@@ -326,6 +341,7 @@ struct SightReadingView: View {
                 practised()
             }
             reader.isOver = practice.map { practice in { practice.isOver() } }
+            reader.onClimb = { practice?.climb = $0 }
             reader.onEnd = { practice?.finish(share: reader.accuracy) }
             UIApplication.shared.isIdleTimerDisabled = true
         }
@@ -345,6 +361,33 @@ struct SightReadingView: View {
     }
 
     private var subject: Subject { reader.course.subject }
+
+    private func line(_ row: SightReader.Row, _ width: Double) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if row.line.start == 0 { heading(row.passage) }
+            if let own = row.passage.tapping?.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
+            LineView(row: row, reader: reader, settings: settings)
+        }
+        .frame(width: width)
+        .padding(.vertical, 10)
+    }
+
+    /// The rows that the page has room for, from the top one on.
+    private func open(_ height: Double, _ width: Double) -> ArraySlice<SightReader.Row> {
+        let rows = reader.rows
+        func high(_ row: SightReader.Row) -> Double {
+            let words = row.line.start > 0 ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32), symbols = row.passage.tapping?.symbols ?? []
+            return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
+        }
+        guard rows.indices.contains(reader.current) else { return rows[...] }
+        func fits(_ range: ClosedRange<Int>) -> Bool { rows[range].reduce(0) { $0 + high($1) } <= height }
+        // Where there is room, the line before always stays, above the present one and the next.
+        let now = reader.current, first = now > 0 && (fits(now - 1...min(now + 1, rows.count - 1)) || reader.top < now && fits(now - 1...now)) ? now - 1 : now
+        var last = first, room = height
+        // The line after the present one in any case, to read ahead; what follows only as a whole.
+        while last < rows.count, last <= now + 1 || room >= high(rows[last]) { (room, last) = (room - high(rows[last]), last + 1) }
+        return rows[first..<last]
+    }
 
     /// What an exercise is; in a break also what plays it again.
     @ViewBuilder private func heading(_ passage: Passage) -> some View {
@@ -437,19 +480,19 @@ struct LineView: View {
     let settings: Settings
 
     var body: some View {
-        let marks = row.passage.marks, colored = settings.noteColors
+        let passage = row.passage, colored = settings.noteColors
         Canvas { context, size in
             let scale = size.width / (Drawing.margin + reader.width)
             context.scaleBy(x: scale, y: scale)
             context.translateBy(x: Drawing.margin, y: 0)
             row.drawing.ground.forEach { context.fill($0, with: .foreground) }
-            for (note, paths) in row.drawing.around where row.passage.isSeen(note) { paths.forEach { context.fill($0, with: .foreground) } }
-            for (note, paths) in row.drawing.notes where row.passage.isSeen(note) {
-                let plain: GraphicsContext.Shading = row.passage.isPlayed(note) ? .foreground : .color(Color.track)
-                paths.forEach { context.fill($0, with: colored ? marks[note].map { .color(settings.color($0)) } ?? plain : plain) }
+            for (note, paths) in row.drawing.around where passage.isSeen(note) { paths.forEach { context.fill($0, with: .foreground) } }
+            for (note, paths) in row.drawing.notes where passage.isSeen(note) {
+                let plain: GraphicsContext.Shading = passage.isPlayed(note) ? .foreground : .color(Color.track)
+                paths.forEach { context.fill($0, with: colored ? passage.shown(note).map { .color(settings.color($0)) } ?? plain : plain) }
             }
-            for (path, note) in colored ? row.drawing.arrows(row.passage.faults) : [] where row.passage.isSeen(note) { context.fill(path, with: .color(settings.color(.off))) }
-            for extra in colored ? row.passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) {
+            for (path, note) in colored ? row.drawing.arrows(passage.faults) : [] where passage.shown(note) != nil { context.fill(path, with: .color(settings.color(.off))) }
+            for extra in colored ? passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
                 row.drawing.paths(of: extra, in: row).forEach { context.fill($0, with: .color(settings.color(.wrong))) }
             }
             // The bars that have disappeared: the empty staves stay, with clef and key.
@@ -458,22 +501,6 @@ struct LineView: View {
                 context.fill(Path(CGRect(x: left, y: -2 * Drawing.space, width: right - left, height: Double(row.line.height) + 4 * Drawing.space)), with: .color(Color.paper))
                 for top in row.line.staves {
                     for index in 0..<5 { context.fill(Path(CGRect(x: left, y: Double(top) + Double(index) * Drawing.space - 10, width: right - left, height: 20)), with: .foreground) }
-                }
-            }
-        }
-        .overlay {
-            // An echo is seen once it was played.
-            if let tick = reader.cover(of: row) {
-                Canvas { context, size in
-                    let scale = size.width / (Drawing.margin + reader.width)
-                    context.scaleBy(x: scale, y: scale)
-                    context.translateBy(x: Drawing.margin, y: 0)
-                    let left = tick <= row.line.start ? Double(row.line.columns[0].x) - 1.2 * Drawing.space : row.line.x(Double(tick)) - 0.4 * Drawing.space
-                    guard tick < row.line.end else { return }
-                    context.fill(Path(CGRect(x: left, y: -2 * Drawing.space, width: reader.width - left, height: Double(row.line.height) + 4 * Drawing.space)), with: .color(Color.paper))
-                    for top in row.line.staves {
-                        for index in 0..<5 { context.fill(Path(CGRect(x: left, y: Double(top) + Double(index) * Drawing.space - 10, width: reader.width - left, height: 20)), with: .foreground) }
-                    }
                 }
             }
         }
@@ -499,7 +526,7 @@ struct LineView: View {
         .accessibilityValue("green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.extras.count)")
     }
 
-    private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.marks[$0.note] == mark }.count }
+    private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.shown($0.note) == mark }.count }
 }
 
 /// The signs of a line as paths, in the units of the engraving: what stays black, and what belongs to each note.

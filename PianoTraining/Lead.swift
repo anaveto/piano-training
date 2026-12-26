@@ -61,28 +61,29 @@ final class LeadBook {
 
 /// How a lead sheet is played.
 enum LeadWay: String, Codable, CaseIterable, Identifiable {
-    case roots, left, shell, rootless, under, block, guide, spread
+    case bass, position, roots, left, shell, rootless, under, block, guide, spread
     /// The user plays the tune with chords, or puts the chords under the tune in one hand, or accompanies the tune that the app plays.
     enum Group: String, CaseIterable { case tune = "Tune and chords", under = "Chords under the tune", accompany = "Accompany the tune" }
 
     var id: String { rawValue }
     var group: Group { switch self { case .roots, .left, .shell, .rootless: .tune; case .under: .under; default: .accompany } }
     /// How the chords lie, but for the roots alone and the chords under the tune.
-    var voicing: Voicing? { [.left: .left, .shell: .shell, .rootless: .rootless, .block: .close, .guide: .guide, .spread: .spread][self] }
+    var voicing: Voicing? { [.position: .position, .left: .left, .shell: .shell, .rootless: .rootless, .block: .close, .guide: .guide, .spread: .spread][self] }
 
     var name: String {
-        ["roots": "Tune and bass notes", "left": "Tune and chords", "shell": "Tune and shells", "rootless": "Tune and rootless chords", "under": "Chords under the tune",
+        ["bass": "Accompany: bass notes", "position": "Accompany: chords on their root", "roots": "Tune and bass notes", "left": "Tune and chords", "shell": "Tune and shells", "rootless": "Tune and rootless chords", "under": "Chords under the tune",
          "block": "Accompany: root and chord", "guide": "Accompany: root, third and seventh", "spread": "Accompany: rootless, two hands"][rawValue]!
     }
     var details: String {
-        ["roots": "the left hand plays the bass note of each chord", "left": "the left hand plays each chord in the nearest position", "shell": "root and seventh, or root and third",
+        ["bass": "the app plays the tune; the left hand the note that each symbol names", "position": "the app plays the tune; the left hand each chord from its root up, 1 3 5 or 1 3 5 7",
+         "roots": "the left hand plays the note that each symbol names", "left": "the left hand plays each chord in the nearest position", "shell": "root and seventh, or root and third",
          "rootless": "third, fifth, seventh and ninth; the app plays the bass", "under": "the right hand has two notes of the chord under the tune at each new chord, the left hand the bass",
          "block": "the app plays the tune; left hand the root, right hand the chord", "guide": "the app plays the tune; left hand the root, right hand third and seventh",
          "spread": "the app plays the tune and the bass; third and seventh left, ninth and fifth right"][rawValue]!
     }
     /// How much harder than the first one, in steps of the path, and how fast against it.
-    var level: Double { [.roots: 0, .left: 1, .block: 1.5, .shell: 2, .guide: 2.5, .under: 3.5, .rootless: 4.5, .spread: 5.5][self]! }
-    var pace: Double { [.roots: 1, .left: 0.85, .block: 1, .shell: 0.9, .guide: 1, .under: 0.7, .rootless: 0.75, .spread: 0.8][self]! }
+    var level: Double { [.bass: -2, .position: -1, .roots: 0, .left: 1, .block: 1.5, .shell: 2, .guide: 2.5, .under: 3.5, .rootless: 4.5, .spread: 5.5][self]! }
+    var pace: Double { [.bass: 1, .position: 1, .roots: 1, .left: 0.85, .block: 1, .shell: 0.9, .guide: 1, .under: 0.7, .rootless: 0.75, .spread: 0.8][self]! }
 }
 
 /// The settings of Lead sheets.
@@ -106,7 +107,7 @@ struct Leads: Codable, Equatable {
     var bass = true
     var exact = false
     var timing = 120
-    var judgeLength = false
+    var judgeLength = true
     /// Per cent of a beat that the first of two eighths has.
     var swing = 50
     /// The automatic mode: only the chosen ways and keys; quarter notes a minute at the very start and at the most, and per cent by which that changes.
@@ -114,6 +115,8 @@ struct Leads: Codable, Equatable {
     var first = 60
     var most = 160
     var step = 5
+    /// What is new comes with all its notes written down, until it was right once.
+    var showsNew = false
 
     /// "left:3": a way and a signature. The easy ways and few signs first.
     var items: [String] {

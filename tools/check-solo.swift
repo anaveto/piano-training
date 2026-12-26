@@ -85,6 +85,38 @@ for way in SoloWay.allCases { let all = random[way]!.sorted(); print("\(way.name
 if Set(Solo().items).count != Solo().items.count { fail("items twice") }
 for item in Solo().items where Solo.split(item) == nil || Harmony.key(item) == nil || Solo.name(item) == nil { fail(item) }
 
+// A line to copy, then one's own: written, within reach, of notes that fit; exact all is right, and each part counts by itself.
+var lines = 0
+for (progression, _) in Progression.ladder(.both) {
+    for way in SoloWay.allCases where way != .fours {
+        for key in progression.keys where abs(key.sharps) < 5 {
+            for turn in 0..<(way == .motif ? SoloExercise.motifs.count : 4) {
+                let own = SoloExercise(progression, way, in: key, turn: turn, plan: .init()), name = "line \(progression.title) \(way) \(key.name) \(turn)"
+                lines += 1
+                if own.round < 16 || own.beats != 2 * own.round || own.copied != own.round || own.lead != own.round || own.moments.last!.to != own.beats { fail("\(name): \(own.round) \(own.copied) \(own.beats)") }
+                if own.line.isEmpty || own.line.contains(where: { !(55...88).contains($0.key) || $0.off <= $0.on || $0.off > own.round }) { fail("\(name): \(own.line)") }
+                for note in own.line where !own.fits(note.key, at: note.on) { fail("\(name): \(note.key) at \(note.on) does not fit") }
+                if way == .motif, own.judged(own.line.map { Hit(key: $0.key, beat: $0.on + own.copied) } + own.line.map { Hit(key: $0.key, beat: $0.on) }).right < 0 { fail(name) }
+                if let first = own.backing.map(\.on).min(), first != -own.lead { fail("\(name): the app begins at \(first)") }
+                guard let sheet = own.written else { fail("\(name): not written"); continue }
+                for bar in sheet.bars.indices where sheet.excess(bar) != 0 { fail("\(name): bar \(bar + 1) \(sheet.excess(bar))") }
+                let copy = own.line.map { Hit(key: $0.key, beat: $0.on, end: $0.off) }, free = copy.map { Hit(key: $0.key, beat: $0.beat + own.copied, end: $0.end! + own.copied) }
+                func share(_ hits: [Hit]) -> Double { let own = own.judged(hits); return own.right / Double(own.count) }
+                // A motif with other steps over some chord is not the whole of it.
+                let all = share(copy + free)
+                if way == .motif ? all < 0.7 : abs(all - 1) > 0.001 { fail("\(name): exact \(all), \(own.judged(copy + free).text)") }
+                if own.judged(copy + free).fits.count != copy.count + free.count { fail("\(name): \(own.judged(copy + free).fits.count) notes") }
+                let silent = share(copy)
+                if silent > 0.51 { fail("\(name): nothing of one's own is \(silent)") }
+                if share([]) != 0 { fail("\(name): nothing is \(share([]))") }
+            }
+        }
+    }
+}
+print("\(lines) lines to copy")
+let short = SoloExercise(Progression.named["I*2"]!, .tones, in: MusicKey(rawValue: 7), plan: .init())
+print(short.line.map { "\($0.key) at \($0.on)" }.joined(separator: ", "), short.judged(short.line.map { Hit(key: $0.key, beat: $0.on) } + [Hit(key: 60, beat: 16), Hit(key: 64, beat: 17), Hit(key: 61, beat: 26), Hit(key: 67, beat: 30)]))
+
 // Swing there and back.
 for swing in [50, 62, 67, 75] { for step in 0..<80 { let beat = Double(step) / 10; if abs(SoloExercise.straight(SoloExercise.swung(beat, swing), swing) - beat) > 1e-9 { fail("swing \(swing) \(beat)") } } }
 

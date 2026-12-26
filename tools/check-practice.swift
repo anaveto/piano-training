@@ -25,6 +25,7 @@ struct Player {
 }
 
 struct Report {
+    /// What was right, and of how many.
     var clean: [Subject: (Double, Int)] = [:], time: [Subject: Double] = [:], free = 0.0, checked = 0.0
     /// Days on which something was wrong: an area twice, not the weakest first, an exercise more often than it should.
     var twice: [String] = [], unordered: [String] = [], often: [String] = []
@@ -177,11 +178,20 @@ struct Report {
                         for key in keys { hands["\(exercise.id):\(key)"] = 1.02 * able(key) / Double(exercise.goal) }
                         course.climbed(exercise, climb); new = true
                     case .rhythm:
-                        // Each rhythm gets easier with every time, up to twice the tempo that it begins at.
-                        let item = course.next(), tempo = course.tempo(rhythm: item), hand = Rhythm.split(item)!.way == 1 ? nil : course.takeHand(item); clock += course.isNew(item) ? 40 : 24
-                        let skill = min(2, (plays[item] ?? player.speed / 250) * 1.02); plays[item] = skill
-                        result = attempt(tempo, 60 * Rhythm.pace(item) * skill)
-                        course.played(rhythm: item, share: result, staves: [result, result], alone: hand != nil); if hand == nil { tried(item, result) }
+                        // Pushed until its first mistake, as an exercise of Technique; each day of work adds three per cent.
+                        let item = course.next(), id = Course.id(rhythm: item)
+                        guard var climb = course.climb(rhythm: item) else { report.often.append("day \(number) \(item) again"); rounds = 3000; continue }
+                        let able = min(1.3 * Double(course.goal(rhythm: item)), plays[item] ?? player.speed / 250 * 60 * Rhythm.pace(item))
+                        if !played.insert(id).inserted { report.often.append("day \(number) \(id) again") }
+                        while !climb.isOver {
+                            let tempo = Double(climb.tempo), off = tempo / (able * .random(in: 0.98...1.02))
+                            clock += 16 * 60 / tempo + 3; practice.practise()
+                            let turn: Climb.Turn = off <= 1 ? .random(in: 0..<1) < 0.03 ? .mistake : .clean : .mistake
+                            _ = climb.count(turn, settings.push)
+                            _ = Speeds.shared.keep(climb, of: id, clean: turn == .clean ? (0, Int(tempo)) : nil)
+                            course.played(rhythm: item, share: turn == .clean ? 1 : 0.9, staves: [1, 1], alone: false, climb: climb)
+                        }
+                        plays[item] = 1.03 * able; new = true
                     case .harmony:
                         // Each progression gets easier with every time and in every key, up to twice the tempo that it begins at; a key not met yet takes a tenth.
                         let item = course.next(), group = Harmony.group(item), tempo = course.tempo(harmony: group); clock += course.isNew(item) ? 50 : 28
@@ -203,8 +213,8 @@ struct Report {
                     }
                     statistics.practise(block.subject, now: clock); practice.practise()
                     if new { continue }
-                    let right = block.subject.isPlayed ? result >= course.clean : result == 1
-                    report.clean[block.subject] = ((report.clean[block.subject]?.0 ?? 0) + (right ? 1 : 0), (report.clean[block.subject]?.1 ?? 0) + 1)
+                    // The notes that are right, in what is played; the right answers in what is asked.
+                    report.clean[block.subject] = ((report.clean[block.subject]?.0 ?? 0) + result, (report.clean[block.subject]?.1 ?? 0) + 1)
                 }
             }
             report.free += free
@@ -252,7 +262,7 @@ struct Report {
         func mean(_ values: some Collection<Double>) -> Double { values.reduce(0, +) / Double(max(1, values.count)) }
         print("--", player.name)
         for subject in Subject.allCases {
-            print("   \(subject.title): \(per(it.time[subject, default: 0] / sum)) of the time, right or clean \(it.clean[subject].map { per($0.0 / Double($0.1)) } ?? "-"), firm by four weeks each: \(it.stages.map { per($0.strengths[subject]!) }.joined(separator: " "))")
+            print("   \(subject.title): \(per(it.time[subject, default: 0] / sum)) of the time, right \(it.clean[subject].map { per($0.0 / Double($0.1)) } ?? "-"), firm by four weeks each: \(it.stages.map { per($0.strengths[subject]!) }.joined(separator: " "))")
         }
         print("   areas trained a day \(mean(last.map { Double($0.trained) }).formatted(.number.precision(.fractionLength(1)))), left over \(mean(last.map { Double($0.open) }).formatted(.number.precision(.fractionLength(1)))); time without end \(per(it.free / sum)); by quarters of the areas, weakest first: \(it.quarters.map { per($0 / sum) }.joined(separator: " "))")
         print("   a block of Technique or Pieces: \(Int(mean(it.climbs))) s, at most \(Int(it.climbs.max() ?? 0)); blocks \(it.blocks)")
@@ -260,7 +270,7 @@ struct Report {
         expect("no area has two turns on a day \(it.twice.prefix(3))", it.twice.isEmpty)
         expect("the weakest first, what never ends only when all had their turn \(it.unordered.prefix(3))", it.unordered.isEmpty)
         expect("nothing is played more often on a day than it should \(it.often.count) \(it.often.prefix(3))", it.often.isEmpty)
-        expect("right or clean between 72 and 95 % in each", it.clean.filter { $0.key != .technique && $0.value.1 > 100 }.allSatisfy { (0.72...0.95).contains($0.value.0 / Double($0.value.1)) })
+        expect("right between 72 and 95 % in each", it.clean.filter { ![.technique, .passages, .rhythm].contains($0.key) && $0.value.1 > 100 }.allSatisfy { (0.72...0.95).contains($0.value.0 / Double($0.value.1)) })
         // Weak ones catch up: at the end the trainings lie nearer to each other than what they gained.
         let end = it.stages.last!.strengths, start = it.stages.first!.strengths
         expect("the weakest training gained \(per(end.values.min()! - start.values.min()!))", end.values.min()! > start.values.min()! + 0.02)

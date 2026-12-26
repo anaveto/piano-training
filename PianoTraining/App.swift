@@ -404,6 +404,7 @@ private struct AreasPage: View {
     }
 
     private func state(_ course: Course, _ part: String) -> String {
+        if Practice.waits(course.subject, courses.all(settings)) { return "after Chord notation" }
         if course.awaitsPlacement { return "check-up first" }
         guard course.isAtWork(part) else { return "not begun" }
         return SkillReport.percent(course.strength(part)) + (course.isTrained(part) ? ", trained today" : "")
@@ -439,28 +440,42 @@ struct PracticeSettings: View {
                 Text("One that is off never comes in automatic practice. Its own button on the home screen stays.")
             }
             Section {
+                Number("Right, at least", $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0) %" }
+                Number("Right, at most", $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0) %" }
+                Number("Progressions and Improvisation: one exercise on a day, at most", $settings.tries, 1...20) { "\($0) times" }
+            } header: {
+                Text("Target for reading, ear, theory and chords")
+            } footer: {
+                Text("Of the answers in Ear, Playing by ear, Chord notation and Theory, and of the notes in Sight reading, Progressions, Lead sheets and Improvisation. Below it gets easier, above it harder: other questions, easier music, another tempo.")
+            }
+            Section {
+                Number("Technique: fastest sixteenths", Binding { settings.technique.most / 4 } set: { settings.technique.most = 4 * $0 }, 30...300, step: 5) { "at \($0)" }
+                Number("Rhythm: fastest sixteenths", $settings.rhythm.most, max(30, settings.rhythm.first)...300, step: 5) { "at \($0)" }
+                Number("Only the part that goes wrong after", $settings.partTurns, 0...30) { $0 == 0 ? "never" : "\($0) days without a gain" }
+                Number("Stuck after", $settings.stuckTurns, 0...30) { $0 == 0 ? "never" : "\($0) days without a gain" }
+                Number("What is stuck rests for", $settings.stuckDays, 1...60) { "\($0) days" }
+            } header: {
+                Text("Target for Technique, Rhythm and Pieces: perfect")
+            } footer: {
+                Text("Every note right, on the beat and even. An exercise begins slowly and gets faster after each perfect time, until the first mistake; then it goes back to before that tempo and is put away until the next day. So it comes up over the days to the tempo that is set here. Faster than that only by hand, in the training itself. How large the steps are stands in the settings of Technique.")
+            }
+            Section {
                 Number("An area has its turn for at least", $settings.practiceShort, 1...settings.practiceBlock) { "\($0) min" }
                 Number("An area has its turn for at most", $settings.practiceBlock, settings.practiceShort...60) { "\($0) min" }
                 Number("New areas a day in each training", $settings.practiceNew, 0...10) { "\($0)" }
                 Number("Weak areas of one training at work at a time", $settings.practiceOpen, 1...20) { "\($0)" }
-                Number("Right answers or clean exercises, at least", $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0) %" }
-                Number("Right answers or clean exercises, at most", $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0) %" }
-                Number("An exercise is clean from", $settings.clean, 80...100) { "\($0) % right" }
-                Number("Tried on a day until it is clean, at most", $settings.tries, 1...20) { "\($0) times" }
-                Number("Technique and Pieces: only the part that goes wrong after", $settings.partTurns, 0...30) { $0 == 0 ? "never" : "\($0) days without a gain" }
-                Number("Technique and Pieces: stuck after", $settings.stuckTurns, 0...30) { $0 == 0 ? "never" : "\($0) days without a gain" }
-                Number("What is stuck rests for", $settings.stuckDays, 1...60) { "\($0) days" }
                 Number("Suggests a break after", $settings.practiceBreak, 0...120, step: 5) { $0 == 0 ? "never" : "\($0) min" }
                 Number("A session ends after", $settings.practiceLength, 0...180, step: 5) { $0 == 0 ? "no time" : "\($0) min" }
             } header: {
-                Text("How")
+                Text("Turns")
             } footer: {
-                Text("What is weakest comes first, for one short turn a day; then the next weakest, until everything was trained. After that comes what never runs out: sight reading, lead sheets, improvisation. An exercise of Technique or Pieces takes as long as it takes.")
+                Text("What is weakest comes first, for one short turn a day; then the next weakest, until everything was trained. After that comes what never runs out: sight reading, lead sheets, improvisation. Progressions, Lead sheets and Improvisation wait until the first major and minor chords can be read. An exercise of Technique, Rhythm or Pieces takes as long as it takes.")
             }
             Section {
                 Toggle("Check-up at the very start of a training", isOn: $checksUp)
+                Number("Technique in the check-up: clean from", $settings.clean, 80...100) { "\($0) % right" }
             } footer: {
-                Text("In 3 to 10 minutes it finds where to begin: from the easiest up, in growing steps. What it passes comes back once on another day before it counts as known.")
+                Text("In 3 to 10 minutes it finds where to begin: from the easiest up, in growing steps, until something goes wrong; what is known takes no time. What it passes comes back once on another day before it counts as known.")
             }
         }
         .font(.title3)
@@ -479,7 +494,7 @@ struct EarTrainingView: View {
     }
 
     var body: some View {
-        TrainingView(title: "Ear training", course: trainer.course, settings: $settings,
+        TrainingView(title: "Ear training", course: trainer.course, settings: $settings, guide: { .of(.notes, "", settings) },
                      start: { trainer.start(settings) }, stop: trainer.stop, key: trainer.key) {
             EarQuestion(trainer: trainer, settings: settings)
         } controls: {
@@ -547,7 +562,7 @@ struct ChordTrainingView: View {
     }
 
     var body: some View {
-        TrainingView(title: "Chord notation training", course: trainer.course, settings: $settings, isCovered: chooses,
+        TrainingView(title: "Chord notation training", course: trainer.course, settings: $settings, isCovered: chooses, guide: { .of(.chords, "", settings) },
                      start: { trainer.start(settings) }, stop: trainer.stop, key: trainer.key) {
             ChordQuestion(trainer: trainer, settings: settings)
         } controls: {
@@ -620,6 +635,7 @@ struct TrainingView<Question: View, Controls: View>: View {
     @Binding var settings: Settings
     /// Another page stands above this one.
     var isCovered = false
+    let guide: () -> Guide?
     let start: () -> Void
     let stop: () -> Void
     let key: (Int, Bool) -> Void
@@ -627,9 +643,10 @@ struct TrainingView<Question: View, Controls: View>: View {
     @ViewBuilder let controls: Controls
     @State private var showsProgress = false
     @State private var showsSettings = false
+    @State private var showsGuide = false
 
     private var subject: Subject { course.subject }
-    private var ready: Bool { midi.connected != nil && scenePhase == .active && !showsProgress && !showsSettings && !isCovered }
+    private var ready: Bool { midi.connected != nil && scenePhase == .active && !showsProgress && !showsSettings && !showsGuide && !isCovered }
 
     var body: some View {
         GeometryReader { area in
@@ -653,7 +670,10 @@ struct TrainingView<Question: View, Controls: View>: View {
         .background(Color.paper)
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong)) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .toolbar { SettingsButton(shows: $showsSettings) }
+        .toolbar {
+            GuideButton(guide: guide()) { showsGuide = $0 }
+            SettingsButton(shows: $showsSettings)
+        }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

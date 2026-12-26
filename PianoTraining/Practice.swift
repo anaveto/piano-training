@@ -26,6 +26,14 @@ final class Practice {
 
     enum Stage: Equatable { case card, training, done }
 
+    /// How far a block is: the part of it that is done, where that can be said, and in words how much is left.
+    struct Left: Equatable {
+        var share: Double?
+        var text: String
+    }
+    /// Of an exercise that is pushed; it takes as long as it takes.
+    var climb: Left?
+
     private(set) var stage = Stage.card
     private(set) var blocks: [Block] = []
     var block: Block? { blocks.last }
@@ -59,7 +67,23 @@ final class Practice {
     func start() {
         guard blocks.isEmpty else { return }
         write("start", strengths: strengths)
+        // The app was closed by the system or replaced in the middle of a block: it goes on.
+        if let open = Self.open(), let subject = Subject(rawValue: open.subject), courses[subject] != nil, !without.contains(subject) {
+            blocks = [Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it was broken off", seconds: open.seconds)]
+            return write("choice", reason: "broken off before")
+        }
         go()
+    }
+
+    /// The block at hand, kept until it ends.
+    private struct Open: Codable { let day: String, subject: String, part: String?, isFree: Bool, isCheckUp: Bool, seconds: Double }
+    private static func open() -> Open? {
+        UserDefaults.standard.data(forKey: "openBlock").flatMap { try? JSONDecoder().decode(Open.self, from: $0) }.flatMap { $0.day == Statistics.name(.now) ? $0 : nil }
+    }
+    private func keep() {
+        guard stage == .training, let block else { return UserDefaults.standard.removeObject(forKey: "openBlock") }
+        let open = Open(day: Statistics.name(.now), subject: block.subject.rawValue, part: block.part, isFree: block.kind == .free, isCheckUp: block.kind == .checkUp, seconds: block.seconds)
+        UserDefaults.standard.set(try? JSONEncoder().encode(open), forKey: "openBlock")
     }
 
     /// The settings of a session: every training by itself, and the band in place of the target of sight reading.
@@ -87,9 +111,15 @@ final class Practice {
     /// The trainings in the order in which they have their check-up.
     private static let order: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .keys, .technique, .harmony, .leads, .solo, .passages]
 
+    /// Nobody plays from chord symbols who cannot read them: these trainings come after the first chords of Chord notation.
+    static func waits(_ subject: Subject, _ courses: [Subject: Course]) -> Bool {
+        guard [.harmony, .leads, .solo].contains(subject), let chords = courses[.chords] else { return false }
+        return chords.awaitsPlacement || !chords.readsChords
+    }
+
     /// All that waits for its turn today: first the check-ups, without which nobody knows what is weak, then the areas, the weakest first.
     static func needs(_ courses: [Subject: Course]) -> [Need] {
-        let open = order.compactMap { courses[$0] }
+        let open = order.filter { !waits($0, courses) }.compactMap { courses[$0] }
         return open.filter(\.awaitsPlacement).map { Need(subject: $0.subject, part: nil, kind: .checkUp, strength: 0, reason: "Check-up: finds where to begin") }
             + open.filter { !$0.awaitsPlacement }.flatMap { course in
                 course.areas(new: course.settings.practiceNew, most: course.settings.practiceOpen).map { area, strength, isNew in
@@ -112,7 +142,7 @@ final class Practice {
     }
 
     private static func free(_ courses: [Subject: Course], _ turn: Int) -> Need? {
-        let all = endless.filter { own in courses[own.subject].map { !$0.isSpent && (own.part == nil || $0.parts.contains(own.part!)) } ?? false }
+        let all = endless.filter { own in !waits(own.subject, courses) && courses[own.subject].map { !$0.isSpent && (own.part == nil || $0.parts.contains(own.part!)) } ?? false }
         guard !all.isEmpty else { return nil }
         let (subject, part) = all[turn % all.count]
         return Need(subject: subject, part: part, kind: .free, strength: courses[subject]!.strength, reason: "All areas had their turn today; this can go on without end")
@@ -156,6 +186,7 @@ final class Practice {
         guard !over, let next = choose() else { return end() }
         blocks.append(Block(id: blocks.count, subject: next.subject, part: next.part, kind: next.kind, reason: next.reason))
         stage = .card
+        keep()
         let all = Self.needs(courses.filter { !without.contains($0.key) }).map { (Area(subject: $0.subject, part: $0.part ?? "").id, $0.strength) }
         write("choice", reason: next.reason, needs: Dictionary(all) { first, _ in first })
     }
@@ -174,8 +205,9 @@ final class Practice {
         course.steer(Double(settings.practiceLow) / 100...Double(settings.practiceHigh) / 100, gently: blocks.count == 1)
         aims = course.readsFree ? [] : Set(course.drilled + course.due.prefix(20))
         firm = Set(course.path.filter(course.isFirm))
-        (gain, more, active, turns, ending) = ((steps(course), 0), 0, now(), course.turnsDone, nil)
+        (gain, more, active, turns, ending, climb) = ((steps(course), 0), 0, now(), course.turnsDone, nil, nil)
         stage = .training
+        keep()
         write("begin")
     }
 
@@ -190,18 +222,22 @@ final class Practice {
     }
 
     /// A pause began.
-    func rest() { active = nil }
+    func rest() {
+        active = nil
+        if stage == .training { keep() }
+    }
 
     /// Asked between two questions or exercises: the block is over.
     func isOver() -> Bool {
         guard stage == .training, let block, let course = courses[block.subject] else { return true }
         if block.kind == .checkUp { return over(!course.awaitsPlacement, "the check-up is done") || over(block.seconds >= 900, "15 minutes of check-up") }
-        let long = Double(settings.practiceBlock * (block.kind == .free ? 2 : 1)) * 60 + more, short = min(long, Double(settings.practiceShort) * 60 + more)
+        let long = longest(block), short = min(long, Double(settings.practiceShort) * 60 + more)
         if course.climbs, block.part != Area.dynamics {
             // It takes as long as it takes: until the exercise is put away, or all that a passage has for today.
             guard course.turnsDone > turns, block.seconds >= more else { return false }
             return over(block.subject == .technique, "put away until another day") || over(!course.hasWork(block.part ?? ""), "nothing is left of it today")
         }
+        if course.isPushing { return false }
         if over(course.isSpent, "nothing is left of it today") { return true }
         let steps = steps(course)
         if steps > gain.steps { gain = (steps, block.seconds) }
@@ -209,6 +245,19 @@ final class Practice {
         guard block.kind == .area else { return false }
         if !aims.isEmpty, block.seconds >= short, aims.allSatisfy({ course.isFirm($0) && !course.due.contains($0) }) { return over(true, "all is firm") }
         return over(block.seconds >= short && block.seconds - gain.at >= 120, "nothing gained for 2 minutes")
+    }
+
+    private func longest(_ block: Block) -> Double { Double(settings.practiceBlock * (block.kind == .free ? 2 : 1)) * 60 + more }
+
+    /// How much of the block is left.
+    var left: Left? {
+        guard stage == .training, let block, let course = courses[block.subject] else { return nil }
+        if block.kind == .checkUp { return course.placingLeft }
+        if course.climbs, block.part != Area.dynamics { return climb }
+        if course.isPushing, block.seconds >= longest(block) { return climb ?? Left(share: 1, text: "until this one is put away") }
+        let long = longest(block), minutes = Int(((long - block.seconds) / 60).rounded(.up))
+        // It may end before, when all is firm.
+        return Left(share: min(1, block.seconds / long), text: minutes > 1 ? "\(block.kind == .free ? "" : "at most ")\(minutes) min left" : "last minute")
     }
 
     /// Why the block ends by itself.
@@ -258,6 +307,7 @@ final class Practice {
         }
         if stage != .done { write("over", seconds: total, strengths: strengths) }
         stage = .done
+        keep()
     }
 
     /// The trainings go by their own settings again.
