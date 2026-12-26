@@ -11,8 +11,12 @@ struct OwnChords: Equatable {
 
     mutating func key(_ key: Int, _ isDown: Bool, _ time: Double) {
         guard isDown else {
+            // Played legato, keys of the last chord go up while this one stands already; one of them that stays belongs to both.
+            if !isLeft, chords.last?.keys.contains(key) == true {
+                chords[chords.count - 1].keys = down.union(chords.last!.keys).sorted()
+                isLeft = true
+            }
             down.remove(key)
-            isLeft = true
             // One key alone is no chord.
             if down.isEmpty, chords.last?.keys.count == 1 { chords.removeLast() }
             return
@@ -70,13 +74,15 @@ struct OwnChords: Equatable {
         for root in [low] + notes.subtracting([low]).sorted() {
             if let type = simple.first(where: { type in Set(type.intervals.map { ($0.semitones + root) % 12 }) == notes }) { return (root, type) }
         }
-        // Without the fifth.
-        for root in [low] + notes.subtracting([low]).sorted() {
-            if let type = simple.first(where: { type in type.intervals.count > 3 && Set(type.intervals.filter { $0.semitones != 7 }.map { ($0.semitones + root) % 12 }) == notes }) { return (root, type) }
+        // Without the fifth; of a thirteenth chord also without the ninth, or both.
+        for left in [[7], [14], [7, 14]] {
+            for root in [low] + notes.subtracting([low]).sorted() {
+                if let type = simple.first(where: { type in type.intervals.count > (left.contains(14) ? 5 : 3) && Set(type.intervals.filter { !left.contains($0.semitones) }.map { ($0.semitones + root) % 12 }) == notes }) { return (root, type) }
+            }
         }
         return nil
     }
-    private static let simple: [ChordType] = ["", "m", "7", "m7", "maj7", "6", "m6", "dim", "aug", "sus4", "sus2", "m7♭5", "dim7", "m(maj7)", "9", "m9", "maj9", "7sus4", "7♭9", "7♯9", "13"].compactMap { ChordType(rawValue: $0) }
+    private static let simple: [ChordType] = ["", "m", "7", "m7", "maj7", "6", "m6", "dim", "aug", "sus4", "sus2", "m7♭5", "dim7", "m(maj7)", "9", "m9", "maj9", "7sus4", "7♭9", "7♯9", "6/9", "7♯11", "7♭13", "maj7♯11", "m11", "13"].compactMap { ChordType(rawValue: $0) }
 
     /// Their names in the key, as far as they have some.
     var names: [String] {
