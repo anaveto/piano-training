@@ -1117,6 +1117,7 @@ final class SightReader {
         // A block of Automatic practice is over: what stands next but has not begun is not asked for any more.
         if answered > before, answered == playing, heard == nil, time < passages[playing].start, isOver?() == true {
             record()
+            log.notice("\(course.subject.rawValue) stops after \(answered) exercises: the block is over")
             phase = .stopped
             end()
             onEnd?()
@@ -1150,6 +1151,7 @@ final class SightReader {
     private func finish() {
         record()
         answer()
+        log.notice("\(course.subject.rawValue) stops after \(answered) exercises: the last one is over")
         phase = .stopped
         end()
         onEnd?()

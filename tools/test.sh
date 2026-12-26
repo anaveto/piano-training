@@ -139,6 +139,8 @@ def stuck(id, key, tempo, place):
     records[id] = {"turns": [tempo], "isDone": False, "due": today, "gap": 1}; records[id + "~part"] = {"turns": [], "isDone": False, "due": today, "gap": 0}
     last[f"{id}:{key}"] = {"tempo": tempo, "day": today - 1, "isOver": True}; spots[f"{id}:{key}"] = [[place, 0], [place, 1], [place, 0]]
 stuck("major:run", 7, 200, 8)
+# The loudness had its turn today.
+name = sys.argv[1] + "/Library/Application Support/course/technique.json"; saved = json.load(open(name)); saved["trained"] = {"Dynamics": today}; json.dump(saved, open(name, "w"))
 for name in glob.glob(sys.argv[1] + "/Library/Application Support/pieces/*.json"):
     for own in json.load(open(name))["excerpts"]:
         stuck(own["id"], 7, 60, 1)
