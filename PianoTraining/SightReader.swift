@@ -1028,7 +1028,16 @@ final class SightReader {
             if passages[number].isPerformed, time > passages[number].start + Double(start) * passages[number].tick - 0.4 { perform(number, from: start) }
         }
         near.forEach { $0.advance(to: time) }
+        let before = answered
         while answered < playing, time > passages[answered].end + Self.settling { answer() }
+        // A block of Automatic practice is over: what stands next but has not begun is not asked for any more.
+        if answered > before, answered == playing, heard == nil, time < passages[playing].start, isOver?() == true {
+            record()
+            phase = .stopped
+            end()
+            onEnd?()
+            return
+        }
         if pace != nil, playing == passages.count - 1, answered == playing, time > passages[playing].end + Self.judging {
             answer()
             guard append() else {

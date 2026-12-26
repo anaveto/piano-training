@@ -49,7 +49,7 @@ final class Soloist {
 
     func start(_ settings: Settings, waiting: Bool) {
         self.settings = settings
-        log.notice("solo starts\(waiting ? ", waits for the pedal" : "")")
+        log.notice("improvisation starts\(waiting ? ", waits for the pedal" : "")")
         if exercise == nil { choose() }
         waiting ? phase = .ready : play()
     }
@@ -58,13 +58,13 @@ final class Soloist {
     func toggle() {
         guard phase != .stopped else { return }
         if phase == .ready { return play() }
-        log.notice("solo stopped by the pedal")
+        log.notice("improvisation stopped by the pedal")
         halt()
         phase = .ready
     }
 
     func stop() {
-        if phase != .stopped { log.notice("solo stops") }
+        if phase != .stopped { log.notice("improvisation stops") }
         halt()
         phase = .stopped
     }

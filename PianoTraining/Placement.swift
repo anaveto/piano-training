@@ -98,7 +98,8 @@ extension Course {
         }
         let ends = ends, rung = min(2 * own.low, (own.low + own.high) / 2)
         let part = Array(readsLevels ? path[...] : path[ends[rung]..<ends[rung + 1]])
-        let item = part.filter { !own.asked.contains($0) && $0 != last }.randomElement() ?? part.filter { $0 != last }.randomElement() ?? part.randomElement()!
+        // An exercise takes long: the very first one is the easiest of all, as the training would begin.
+        let item = own.asked.isEmpty && subject.isPlayed && !readsLevels ? path[0] : part.filter { !own.asked.contains($0) && $0 != last }.randomElement() ?? part.filter { $0 != last }.randomElement() ?? part.randomElement()!
         own.asked.insert(item)
         placement = own
         return item
