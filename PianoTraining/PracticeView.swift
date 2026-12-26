@@ -3,7 +3,7 @@ import SwiftUI
 
 extension Subject {
     /// None of the colours that mean right, off or wrong.
-    var color: Color { switch self { case .notes: .blue; case .byEar: .cyan; case .chords: .purple; case .harmony: .brown; case .leads: Color(red: 0.55, green: 0.55, blue: 0.1); case .keys: .orange; case .technique: .teal; case .rhythm: .pink; case .passages: .indigo } }
+    var color: Color { switch self { case .notes: .blue; case .byEar: Color(red: 0.55, green: 0.15, blue: 0.35); case .chords: .purple; case .harmony: .brown; case .leads: Color(red: 0.55, green: 0.55, blue: 0.1); case .keys: .orange; case .technique: .teal; case .rhythm: .pink; case .passages: .indigo } }
 }
 
 /// "1 h 5 min", "12 min", "< 1 min".
@@ -108,7 +108,7 @@ struct WeekView: View {
                             .foregroundStyle(subject.color.opacity(isFull ? 1 : 0.45))
                             .annotation(position: .overlay) {
                                 // Where the part is high enough for it.
-                                if seconds > 0.1 * max(600, most) { Text("\(Int((seconds / 60).rounded()))").font(.caption).monospacedDigit().foregroundStyle(isFull ? .white : .primary) }
+                                if seconds > 0.15 * max(600, most) { Text("\(Int((seconds / 60).rounded()))").font(.caption).monospacedDigit().foregroundStyle(isFull ? .white : .primary) }
                             }
                     } else {
                         BarMark(x: .value("Day", Statistics.name(day)), y: .value("Minutes", seconds / 60))

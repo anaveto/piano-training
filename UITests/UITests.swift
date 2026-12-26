@@ -1961,6 +1961,13 @@ final class UITests: XCTestCase {
             // Blocks of one minute.
             shot("home settings")
             app.collectionViews.buttons["Automatic practice"].tap()
+            // Without one training: automatic practice never takes it.
+            XCTAssertTrue(app.staticTexts["Trainings it goes through"].waitForExistence(timeout: 3) || app.staticTexts["TRAININGS IT GOES THROUGH"].exists)
+            for subject in ["Ear", "Chord notation", "Playing by ear"] { XCTAssertEqual(app.switches[subject].value as? String, "1", subject) }
+            app.switches["Playing by ear"].switches.firstMatch.tap()
+            XCTAssertEqual(app.switches["Playing by ear"].value as? String, "0")
+            shot("trainings")
+            app.swipeUp()
             for (minutes, bound) in [3, 2].map({ ($0, "least") }) + [8, 7, 6, 5, 4, 3, 2].map({ ($0, "most") }) {
                 let it = stepper("\(minutes) min, A training goes on for at \(bound)")
                 XCTAssertTrue(it.waitForExistence(timeout: 3), "\(minutes) \(bound)")
@@ -1999,6 +2006,7 @@ final class UITests: XCTestCase {
         }
         print("BLOCKS \(seen)")
         XCTAssertEqual(Set(seen).count, 3)
+        XCTAssertFalse(seen.contains("Playing by ear"))
         app.buttons["Not today"].tap()
         see("Next", 5)
         XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 20))
