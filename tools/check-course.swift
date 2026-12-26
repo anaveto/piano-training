@@ -174,10 +174,12 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             let share = min(1, max(0, 0.8 - 0.1 * (level - reader) + .random(in: -0.08...0.08)))
             it.played(extract: "\(number)", style: style, level: level, item, share: share, staves: [share, share], alone: false)
             shares.append(share)
-            if needed == 0, abs(it.level(style) - reader - Double(80 - (band == nil ? target : 85)) / 10) < 0.7 { needed = number + 1 }
+            // Clean from 95 % on: for 85 % of the exercises to be clean the level is two under the reader's own.
+            if needed == 0, abs(it.level(style) - reader - (band == nil ? Double(80 - target) / 10 : -2)) < 0.7 { needed = number + 1 }
         }
-        let mean = shares.suffix(80).reduce(0, +) / 80, aim = band == nil ? Double(target) / 100 : 0.85
-        expect("reader at level \(reader), \(Int(100 * aim)) % wanted: there after \(needed) extracts, then \(Int(100 * mean)) % right", needed > 0 && needed <= 30 && abs(mean - aim) < 0.03)
+        let mean = shares.suffix(80).reduce(0, +) / 80, clean = Double(shares.suffix(80).filter { $0 >= 0.95 }.count) / 80
+        expect("reader at level \(reader), \(band == nil ? "\(target) % of the notes" : "80 to 90 % of the exercises clean") wanted: there after \(needed) extracts, then \(Int(100 * mean)) % right, \(Int(100 * clean)) % clean",
+               needed > 0 && needed <= 30 && (band.map { ($0.lowerBound - 0.04...$0.upperBound + 0.04).contains(clean) } ?? (abs(mean - Double(target) / 100) < 0.03)))
     }
     // Someone to whom leaps are harder than their level says, and ledger lines easier: learned from the results.
     var spreads: [Double] = []
@@ -196,7 +198,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         spreads.append(off.reduce(0, +) / Double(off.count))
         guard fits else { continue }
         let found = it.fit!, a = found.weights[1], b = found.weights[0], rest = found.weights.enumerated().filter { $0.offset > 1 }.map { abs($0.element) }.max()!
-        expect("leaps 1.4 levels harder, ledger lines 0.8 easier, nothing else: found \((a * 10).rounded() / 10), \((b * 10).rounded() / 10), the rest at most \((rest * 10).rounded() / 10)", abs(a - 1.4) < 0.4 && abs(b + 0.8) < 0.4 && rest < 0.45)
+        // What is clean says less of how hard it was: about two thirds are found.
+        expect("leaps 1.4 levels harder, ledger lines 0.8 easier, nothing else: found \((a * 10).rounded() / 10), \((b * 10).rounded() / 10), the rest at most \((rest * 10).rounded() / 10)", a > 0.7 && a < 1.8 && b < -0.3 && b > -1.2 && rest < 0.45)
         expect("a curve by day, \(it.curve.count) of them, the last at \((it.curve.last!.levels["Folk"]! * 10).rounded() / 10)", it.curve.last!.levels["Folk"] == it.level("Folk") && it.extractsRead == 300)
     }
     expect("nearer to 85 % by it: \(Int((1000 * spreads[0]).rounded()) ) against \(Int((1000 * spreads[1]).rounded())) per mille off", spreads[1] < spreads[0])
@@ -236,7 +239,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("then the next one on the same day, \(next?.id ?? "none")", next != nil && next!.id != again.id)
     expect("what is done is known in all its keys, for \(Speeds.shared.records[again.id]!.gap) days", again.keys.allSatisfy { drills[again.item($0)].stage == .known })
     var stuck = 0
-    for _ in 0..<12 { if climb({ own, _ in own.id == next!.id ? 60 : own.goal })?.id == next!.id { stuck += 1 }; day += 1 }
+    for _ in 0..<30 where Speeds.shared.records[next!.id]!.gap < settings.stuckDays { if climb({ own, _ in own.id == next!.id ? 60 : own.goal })?.id == next!.id { stuck += 1 }; day += 1 }
     expect("an exercise that gets no faster rests for a week after \(stuck) days", stuck <= settings.stuckTurns + 2 && Speeds.shared.records[next!.id]!.gap >= settings.stuckDays || Speeds.shared.records[next!.id]!.isDone)
     day = start
     // Rhythm: clean once, or tried three times, and it rests until the next day. One area at a time.

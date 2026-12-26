@@ -131,7 +131,7 @@ struct HomeView: View {
             }
             .background(Color.paper)
             .toolbar { SettingsButton(shows: $showsSettings) }
-            .sheet(isPresented: $showsSettings, onDismiss: { settings = .load() }) { HomeSettings() }
+            .sheet(isPresented: $showsSettings, onDismiss: { settings = .load() }) { HomeSettings(courses: courses) }
             .onAppear {
                 midi.scan(true)
                 midi.onPedal = nil
@@ -240,6 +240,7 @@ extension Midi {
 
 /// What applies to all trainings: the daily targets, the sound, the keyboard.
 struct HomeSettings: View {
+    let courses: Courses
     @Environment(Midi.self) private var midi
     @Environment(Player.self) private var player
     @Environment(Statistics.self) private var statistics
@@ -252,7 +253,7 @@ struct HomeSettings: View {
             PaperForm {
                 Section {
                     NavigationLink {
-                        PracticeSettings(settings: $settings)
+                        PracticeSettings(settings: $settings, courses: courses)
                     } label: {
                         let off = Subject.there.filter { settings.practiceWithout.contains($0.rawValue) }
                         Text("Automatic practice")
@@ -365,8 +366,53 @@ extension HomeChoice {
     }
 }
 
+/// Every area that automatic practice goes through, with how firm it is; each can be left out.
+private struct AreasPage: View {
+    @Binding var settings: Settings
+    let courses: Courses
+
+    var body: some View {
+        PaperForm {
+            ForEach(Subject.there.filter { !settings.practiceWithout.contains($0.rawValue) }) { subject in
+                let course = courses[subject], areas = course.parts.map { Area(subject: subject, part: $0) }
+                if !areas.isEmpty {
+                    Section {
+                        ForEach(areas) { area in
+                            Toggle(isOn: Binding { !settings.practiceWithoutAreas.contains(area.id) } set: {
+                                if $0 { settings.practiceWithoutAreas.remove(area.id) } else { settings.practiceWithoutAreas.insert(area.id) }
+                            }) {
+                                HStack {
+                                    Text(area.name)
+                                    Spacer()
+                                    Text(state(course, area.part)).foregroundStyle(.secondary).monospacedDigit()
+                                }
+                            }
+                        }
+                    } header: {
+                        HStack(spacing: 8) {
+                            Circle().fill(subject.color).frame(width: 12, height: 12)
+                            Text(subject.title)
+                        }
+                    }
+                }
+            }
+            Section {} footer: { Text("How firm an area is, 0 to 100 %: what is known of it, with what comes most often in music counting most. The lowest number comes first.") }
+        }
+        .font(.title3)
+        .navigationTitle("Areas")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func state(_ course: Course, _ part: String) -> String {
+        if course.awaitsPlacement { return "check-up first" }
+        guard course.isAtWork(part) else { return "not begun" }
+        return SkillReport.percent(course.strength(part)) + (course.isTrained(part) ? ", trained today" : "")
+    }
+}
+
 struct PracticeSettings: View {
     @Binding var settings: Settings
+    let courses: Courses
     @AppStorage("checkUp") private var checksUp = true
 
     var body: some View {
@@ -380,6 +426,13 @@ struct PracticeSettings: View {
                     // One is needed.
                     .disabled(isOn && Subject.there.allSatisfy { $0 == subject || settings.practiceWithout.contains($0.rawValue) })
                 }
+                NavigationLink {
+                    AreasPage(settings: $settings, courses: courses)
+                } label: {
+                    Text("Areas")
+                    Text(settings.practiceWithoutAreas.isEmpty ? "How firm each is" : "\(settings.practiceWithoutAreas.count) left out").font(.callout).foregroundStyle(.secondary)
+                }
+                .accessibilityLabel("Areas")
             } header: {
                 Text("Trainings it goes through")
             } footer: {
@@ -406,7 +459,7 @@ struct PracticeSettings: View {
             Section {
                 Toggle("Check-up at the very start of a training", isOn: $checksUp)
             } footer: {
-                Text("In 3 to 10 minutes it finds where to begin: from the middle up or down by your answers. What it passes comes back once on another day before it counts as known.")
+                Text("In 3 to 10 minutes it finds where to begin: from the easiest up, in growing steps. What it passes comes back once on another day before it counts as known.")
             }
         }
         .font(.title3)

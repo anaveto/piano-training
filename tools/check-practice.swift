@@ -10,7 +10,8 @@ UserDefaults.standard.register(defaults: ["checkUp": false])
 var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 
-/// Learns an item with every time it is asked, and forgets a part of it from day to day.
+/// Learns an item with every time it is asked, and forgets a part of it from day to day, less of it with each day on which it was asked:
+/// what is met again at growing distances stays (the spacing effect, on which the app's own distances rest).
 struct Player {
     let name: String
     /// Right answers to something new, how fast that rises, and how much a day takes away.
@@ -55,7 +56,7 @@ struct Report {
     // The check-up of Technique has found the speed.
     courses[.technique]!.reach("major:run", player.speed)
     let styles = ["Baroque", "Classical", "Romantic", "Early modern", "Ragtime", "Hymns", "Folk", "book"]
-    var ability = player.reads, turn = 0, skill: [String: (level: Double, day: Int)] = [:]
+    var ability = player.reads, turn = 0, skill: [String: (level: Double, day: Int, hold: Double)] = [:]
     /// What is clean in each key, of what is wanted.
     var hands: [String: Double] = [:]
     func strengths() -> [Subject: Double] { courses.mapValues(\.strength) }
@@ -95,8 +96,8 @@ struct Report {
                     }
                     /// The share of right answers to an item now, and it is learned a bit further.
                     func meet(_ item: String, _ subject: Subject, ease: Double = 1) -> Double {
-                        let old = skill[item] ?? (0, day), kept = old.level * pow(1 - player.loss, Double(day - old.day))
-                        skill[item] = (kept + (1 - kept) * (player.gain[subject] ?? player.gain[subject == .theory ? .chords : .notes]!), day)
+                        let old = skill[item] ?? (0, day, 1), kept = old.level * pow(1 - player.loss, Double(day - old.day) / old.hold)
+                        skill[item] = (kept + (1 - kept) * (player.gain[subject] ?? player.gain[subject == .theory ? .chords : .notes]!), day, old.hold * (day > old.day ? 1.7 : 1))
                         let first = ease * (player.first[subject] ?? player.first[subject == .theory ? .chords : .notes]!)
                         return first + (0.99 - first) * kept
                     }
