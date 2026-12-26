@@ -939,7 +939,10 @@ final class UITests: XCTestCase {
         sleep(2)
         shot("landscape")
         home {
-            app.switches["Show Rhythm"].switches.firstMatch.tap()
+            app.buttons["Home screen"].firstMatch.tap()
+            XCTAssertTrue(app.switches["Rhythm"].waitForExistence(timeout: 5))
+            app.switches["Rhythm"].switches.firstMatch.tap()
+            app.navigationBars["Home screen"].buttons.firstMatch.tap()
         }
         XCTAssertFalse(app.buttons["Rhythm"].exists)
         XCTAssertTrue(app.buttons["Progressions"].exists)

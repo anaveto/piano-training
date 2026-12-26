@@ -196,18 +196,9 @@ struct HomeSettings: View {
         @Bindable var statistics = statistics
         NavigationStack {
             Form {
-                Section { NavigationLink("Automatic practice") { PracticeSettings(settings: $settings) } }
                 Section {
-                    ForEach(Subject.allCases) { subject in
-                        Toggle(subject.title, isOn: Binding { !settings.hidden.contains(subject.rawValue) } set: {
-                            if $0 { settings.hidden.remove(subject.rawValue) } else if settings.hidden.count < Subject.allCases.count - 1 { settings.hidden.insert(subject.rawValue) }
-                        })
-                        .accessibilityLabel("Show \(subject.title)")
-                    }
-                } header: {
-                    Text("On the home screen")
-                } footer: {
-                    Text("Automatic practice has its own choice of trainings.")
+                    NavigationLink("Automatic practice") { PracticeSettings(settings: $settings) }
+                    NavigationLink("Home screen") { HomeChoice(settings: $settings) }
                 }
                 Section {
                     ForEach(Subject.allCases) { subject in
@@ -280,6 +271,28 @@ struct HomeSettings: View {
     private func loudness(_ velocity: Int) -> String {
         [(24, "very, very soft"), (41, "very soft"), (56, "soft"), (72, "medium soft"), (88, "medium loud"), (104, "loud"), (127, "very loud")]
             .first { velocity <= $0.0 }!.1
+    }
+}
+
+/// Which trainings the home screen shows.
+struct HomeChoice: View {
+    @Binding var settings: Settings
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(Subject.allCases) { subject in
+                    Toggle(subject.title, isOn: Binding { !settings.hidden.contains(subject.rawValue) } set: {
+                        if $0 { settings.hidden.remove(subject.rawValue) } else if settings.hidden.count < Subject.allCases.count - 1 { settings.hidden.insert(subject.rawValue) }
+                    })
+                }
+            } footer: {
+                Text("Automatic practice has its own choice of trainings.")
+            }
+        }
+        .font(.title3)
+        .navigationTitle("Home screen")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
