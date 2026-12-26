@@ -45,7 +45,7 @@ struct AskedView: View {
             if let tune = trainer.question?.tune {
                 TuneView(tune: tune, found: trainer.found, now: trainer.phase == .shown ? nil : trainer.done).frame(maxHeight: .infinity)
             } else {
-                NotationView(moments: shown, room: room, signature: trainer.question?.signature ?? 0, size: Double(settings.staffSize) / 100).frame(maxHeight: .infinity)
+                NotationView(moments: shown, room: room, signature: trainer.question?.signature ?? 0, clef: trainer.question?.clef, size: Double(settings.staffSize) / 100).frame(maxHeight: .infinity)
             }
             if let figures = trainer.question?.figures { Text(figures).font(.system(size: 44, weight: .medium, design: .serif)) }
             // The chords by their places in the key, as far as they are found.
@@ -89,6 +89,8 @@ struct AskedView: View {
 
     /// The staves for the whole answer, so that they stay while it grows.
     private var room: StaffLayout.Room {
+        // On one staff the room is that of the staff and of the ledger lines next to it.
+        if let clef = trainer.question?.clef, let step = trainer.question?.answer[0][0].step { return .init(steps: min(clef.bottom - 4, step)...max(clef.bottom + 12, step), count: 1) }
         let steps = trainer.question?.answer.joined().map(\.step) ?? [], count = trainer.question?.answer.count ?? 1
         return .init(steps: min(28, steps.min() ?? 28)...max(38, steps.max() ?? 38), count: count, chords: trainer.question?.answer.contains { $0.count > 1 } == true)
     }

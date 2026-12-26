@@ -146,7 +146,7 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     Pieces.shared.flush()
     check(Pieces(folder.appending(path: "pieces")).all == Pieces.shared.all, "a piece is read back as it was saved")
     let items = Pieces.shared.items
-    check(items.count == 16 && Set(items.compactMap { Pieces.shared.find($0)?.key?.sharps }) == Set(-7...7) && items.first == "\(excerpt.id):7", "all 15 keys, its own first, then within the piece: \(items.compactMap { Pieces.shared.find($0)?.key?.name })")
+    check(items.count == 17 && Set(items.compactMap { Pieces.shared.find($0)?.key?.sharps }) == Set(-7...7) && Array(items.prefix(2)) == ["\(excerpt.id):7", "\(excerpt.id):heart"], "all 15 keys, its own first, then by heart, at last within the piece: \(items.compactMap { Pieces.shared.find($0)?.key?.name })")
     for item in items {
         let own = try Pieces.shared.sheet(item), high = keys(own).map { $0[1] }
         check((try? own.engraved(engraver)) != nil && (item.hasSuffix("in") || abs(high[0] - 60) <= 7), "\(Pieces.shared.name(item)!), \(own.bars.count) bars")
@@ -161,12 +161,21 @@ func keys(_ sheet: Sheet) -> [[Int]] {
 
     // Weeks of practice: the tempo and the keys.
     let course = Course(.passages, Settings(), folder.appending(path: "course"))
-    var day = 0, skill = 0.45, shares: [Double] = [], hands: [Int?] = []
+    var day = 0, skill = 0.45, hearts: [Double] = [], early = false, shares: [Double] = [], hands: [Int?] = []
     course.today = { day }
     course.steer(0.8...0.9)
     for _ in 0..<40 {
         for _ in 0..<14 {
             let item = course.next(), own = Pieces.shared.find(item)!, hand = own.key == nil ? nil : course.hand(passage: item, of: excerpt.id)
+            if item.hasSuffix(":heart") {
+                // It begins when the passage is known, and hides more from step to step.
+                if hearts.isEmpty { early = course["\(excerpt.id):7"].stage != .known }
+                hearts.append(course.hidden(item))
+                let before = course.pace(of: excerpt.id)
+                course.played(passage: item, of: excerpt.id, share: 0.86, staves: [0.86, 0.86], hand: nil)
+                if course.pace(of: excerpt.id) != before { early = true }
+                continue
+            }
             // Half as good in a key not met yet, and better with each time.
             let tempo = course.pace(of: excerpt.id), new = course[item].shown ? 1 : 0.92
             let share = min(1, max(0.2, 0.85 - 1.2 * (tempo / (skill * new * (hand == nil ? 1 : 1.2)) - 1) + .random(in: -0.04...0.04)))
@@ -178,13 +187,14 @@ func keys(_ sheet: Sheet) -> [[Int]] {
         day += 1
     }
     check(hands.prefix(2) == [0, 1] || hands.prefix(6).contains(0) && hands.prefix(9).contains(1), "each hand alone first: \(hands.prefix(6).map { $0 ?? 2 })")
-    check(course.items(.known).count == 16, "all keys known in the end: \(course.items(.known).count)")
+    check(!early && hearts.first! < 0.5 && hearts.last == 1 && hearts == hearts.sorted(), "by heart after its own key, with a tempo of its own, hidden: \(hearts.prefix(8).map { Int($0 * 100) }) %")
+    check(course.items(.known).count == 17, "all keys known in the end: \(course.items(.known).count)")
     let band = shares.dropFirst(20).filter { (0.75...0.95).contains($0) }.count
     print("     right on average \(Int(100 * shares.reduce(0, +) / Double(shares.count))) %, \(100 * band / max(1, shares.count - 20)) % of the exercises between 75 and 95 %")
 
     // Switched off, and chosen again; deleted, and another one made.
     var own = Pieces.shared[id]!; own.excerpts[0].isOn = false; Pieces.shared.save(own)
-    check(Pieces.shared.items.isEmpty && Pieces.shared.add(0..<2, of: id)?.id == excerpt.id && Pieces.shared.items.count == 16, "a passage that was off is on when it is chosen again")
+    check(Pieces.shared.items.isEmpty && Pieces.shared.add(0..<2, of: id)?.id == excerpt.id && Pieces.shared.items.count == 17, "a passage that was off is on when it is chosen again")
     own = Pieces.shared[id]!; own.excerpts = []; Pieces.shared.save(own); course.forget(passages: [excerpt.id + ":"])
     let other = Pieces.shared.add(1..<3, of: id)!; course.adopt(Settings())
     check(other.id == excerpt.id && course.items(.known).isEmpty && course.pace(of: other.id) < 1, "a new passage does not take the progress of a deleted one: known \(course.items(.known).count)")

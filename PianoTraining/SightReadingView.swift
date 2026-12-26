@@ -425,7 +425,7 @@ struct LineView: View {
                         let scale = size.width / (Drawing.margin + reader.width), space = Drawing.space * scale
                         let top = Double(row.line.staves[0]) * scale - 3 * space
                         let bar = CGRect(x: (Drawing.margin + x) * scale - 0.4 * space, y: top, width: 2 * space,
-                                         height: Double(row.line.staves[1]) * scale + 7 * space - top)
+                                         height: Double(row.line.staves.last!) * scale + 7 * space - top)
                         context.fill(Path(roundedRect: bar, cornerRadius: space / 2), with: .color(.accentColor.opacity(0.22)))
                     }
                 }
@@ -493,7 +493,7 @@ struct Drawing {
     /// A wrong key: its note head where it was pressed, with sign and ledger lines.
     func paths(of extra: Passage.Extra, in row: SightReader.Row) -> [Path] {
         let (note, sign) = row.passage.piece.key.written(extra.key)
-        let topStep = extra.staff == 0 ? 38 : 26, top = Double(row.line.staves[extra.staff])
+        let topStep = extra.staff == 0 ? 38 : 26, top = Double(extra.staff == 0 ? row.line.staves[0] : row.line.staves.last!)
         func y(_ step: Int) -> Double { top + Double(topStep - step) * Self.space / 2 }
         let x = row.line.x(extra.tick)
         var path = Self.sign(0xE0A4, x: x, y: y(note.step)), lines = Path()

@@ -84,8 +84,17 @@ func play(_ heard: Question, by shift: Int = 0, exact: Bool = false, change: (in
                               ("place:major8", 4, "Play ♭6 in E♭ major: C♭"), ("numeral:major:V7/ii", 3, "Play V7/ii in A♭ major: F7"), ("numeral:major:Ger+6", 7, "Play Ger+6 in C major: A♭ C E♭ F♯"), ("numeral:minor:vii°7", 22, "Play vii°7 in A minor: G♯dim7"),
                               ("numeral:major:vii°7/V", 7, "Play vii°7/V in C major: F♯dim7"), ("scale:dorian", 22, "Play D Dorian scale, up to the octave: D E F G A B C D"), ("scale:altered", 18, "Play G altered scale, up to the octave: G A♭ B♭ C♭ D♭ E♭ F G"),
                               ("cadence:minor:perfect", 22, "Play a perfect cadence in A minor: E – Am"), ("cadence:major:two", 5, "Play ii–V–I in B♭ major: Cm7 – F7 – B♭maj7"), ("tones:tritone", 8, "Play the tritone substitute of G7: D♭7"),
-                              ("tones:relative:major", 22, "Play the tonic chord of the relative major of A minor: C major"), ("tones:m7♭5", 24, "Play the third and the seventh of Bm7♭5: D A")] {
+                              ("far:treble:19", 3, "Play the note, treble clef: C7"), ("far:bass:-11", 11, "Play the note, bass clef: C♯1"), ("clef:alto:4", 7, "Play the note, alto clef: C4"), ("clef:tenor:6", 5, "Play the note, tenor clef: C4"),
+                              ("clef:soprano:0", 7, "Play the note, soprano clef: C4"), ("clef:alto:3", 4, "Play the note, alto clef: B♭3"), ("tones:relative:major", 22, "Play the tonic chord of the relative major of A minor: C major"), ("tones:m7♭5", 24, "Play the third and the seventh of Bm7♭5: D A")] {
         expect(text, says(item, key) == text, says(item, key))
+    }
+    // Notes far from the staff and other clefs: only the octave that is written is right.
+    let read = questions.filter { ["far", "clef"].contains(Quiz.kind($0)?.rawValue) }.compactMap { Question.theory($0, in: MusicKey(rawValue: 7), tempo: 90) }
+    expect("\(read.count) places on five clefs: an octave higher is wrong", read.count == 72 && read.allSatisfy { play($0, by: 12).last == .wrong && play($0, exact: false).last == .right }, "\(read.count)")
+    for clef in Clef.allCases {
+        // Every sharp and flat stands on its own letter, no further than one place outside the staff.
+        let letters = [clef.signs(7).map { (clef.bottom + $0) % 7 }, clef.signs(-7).map { (clef.bottom + $0) % 7 }]
+        expect("signs in the \(clef) clef", letters == [[3, 0, 4, 1, 5, 2, 6], [6, 2, 5, 1, 4, 0, 3]] && (clef.signs(7) + clef.signs(-7)).allSatisfy { (-1...9).contains($0) }, "\(clef.signs(7)) \(clef.signs(-7))")
     }
     // Tunes: their own chords are right in every key and position, so is each chord that fits; one of only wrong notes is not.
     print("     four bars of a tune: " + (1...Harmonising.levels).map { "\(Harmonising.count($0))" }.joined(separator: " "))

@@ -89,9 +89,11 @@ struct Playing: Codable, Equatable {
     var step = 5
     /// Per cent of the firm passages that come in another rhythm.
     var varied = 10
-    /// Each hand alone at first; at the end within the piece.
+    /// Each hand alone at first; at the end within the piece; from memory once it is known in its key.
     var apart = true
     var within = true
+    var heart = true
+    func takes(_ item: String) -> Bool { (within || !item.hasSuffix(":in")) && (heart || !item.hasSuffix(":heart")) }
     /// A piece by itself: per cent of its tempo; no beat, the music waits for the notes; again and again.
     var tempo = 100
     var isFree = false

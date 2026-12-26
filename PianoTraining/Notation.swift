@@ -8,12 +8,14 @@ struct NotationView: View {
     var room: StaffLayout.Room?
     /// Sharps at the clef, or flats below 0.
     var signature = 0
+    /// One staff with this clef; else those that the notes need.
+    var clef: Clef?
     /// 1 for as large as it is by itself.
     var size = 1.0
 
     var body: some View {
         Canvas { context, area in
-            let layout = StaffLayout(moments: moments, room: room, signature: signature), fits = min(area.width / layout.width, area.height / layout.height)
+            let layout = StaffLayout(moments: moments, room: room, signature: signature, clef: clef), fits = min(area.width / layout.width, area.height / layout.height)
             let scale = min(fits, min(fits, StaffLayout.largest) * size)
             context.translateBy(x: (area.width - layout.width * scale) / 2, y: (area.height - layout.height * scale) / 2)
             context.scaleBy(x: scale, y: scale)
@@ -23,6 +25,12 @@ struct NotationView: View {
         .accessibilityElement()
         .accessibilityLabel(moments.isEmpty ? "Empty staff" : "Sheet music")
     }
+}
+
+private extension Clef {
+    var sign: Glyph { self == .treble ? .gClef : self == .bass ? .fClef : .cClef }
+    /// The note that it names.
+    var step: Int { self == .treble ? 32 : self == .bass ? 24 : 28 }
 }
 
 /// The drawing, in staff spaces (the distance between two staff lines); y grows downwards.
@@ -43,19 +51,10 @@ struct StaffLayout {
     /// In a `Room` each note has the space for a sign before it.
     private static let sign = [-1, 0, 1].map { Glyph.accidental($0).width + 0.2 }.max()!
 
-    private struct Staff {
-        let clef: Glyph
-        let clefStep: Int
-        let bottom: Int
-        var top: Int { bottom + 8 }
-        static let treble = Staff(clef: .gClef, clefStep: 32, bottom: 30)
-        static let bass = Staff(clef: .fClef, clefStep: 24, bottom: 18)
-    }
-
-    init(moments: [[Written]], room: Room? = nil, signature: Int = 0) {
+    init(moments: [[Written]], room: Room? = nil, signature: Int = 0, clef: Clef? = nil) {
         let steps = moments.joined().map(\.step)
         guard let lowest = room?.steps.lowerBound ?? steps.min(), let highest = room?.steps.upperBound ?? steps.max() else { return }
-        let staves: [Staff] = lowest >= 26 ? [.treble] : highest <= 30 ? [.bass] : [.treble, .bass]
+        let staves: [Clef] = clef.map { [$0] } ?? (lowest >= 26 ? [.treble] : highest <= 30 ? [.bass] : [.treble, .bass])
         let count = room?.count ?? moments.count
         for start in stride(from: 0, to: count, by: Self.perRow) {
             if start > 0 { height += 2 }
@@ -64,11 +63,11 @@ struct StaffLayout {
         }
     }
 
-    private mutating func addRow(_ moments: [[Written]], _ staves: [Staff], _ lowest: Int, _ highest: Int, places: Int?, isWide: Bool, _ signature: Int) {
+    private mutating func addRow(_ moments: [[Written]], _ staves: [Clef], _ lowest: Int, _ highest: Int, places: Int?, isWide: Bool, _ signature: Int) {
         // Where each staff's bottom line is. Room: the clefs reach 1.5 spaces past the staff, ledger
         // notes further, and a sign up to 1.8 spaces past its note.
         var bottoms: [Double] = []
-        let above = max(1.5, Double(highest - staves[0].top) / 2 + 1.8)
+        let above = max(1.5, Double(highest - staves[0].bottom - 8) / 2 + 1.8)
         bottoms.append(height + above + 4)
         if staves.count == 2 { bottoms.append(bottoms[0] + 10) }
         let below = max(1.7, Double(staves.last!.bottom - lowest) / 2 + 1.8)
@@ -76,16 +75,14 @@ struct StaffLayout {
 
         let left = staves.count == 2 ? 0.8 : 0
         for (staff, bottom) in zip(staves, bottoms) {
-            add(staff.clef, x: left + 0.6, y: bottom - Double(staff.clefStep - staff.bottom) / 2)
+            add(staff.sign, x: left + 0.6, y: bottom - Double(staff.step - staff.bottom) / 2)
         }
-        // F C G D A E B, and backwards, where they stand in the upper staff; two steps lower in the lower one.
-        let signs = signature > 0 ? [38, 35, 39, 36, 33, 37, 34].prefix(signature) : [34, 37, 33, 36, 32, 35, 31].prefix(-signature)
         var begin = left + 4.6
-        for step in signs {
-            for (staff, bottom) in zip(staves, bottoms) { add(.accidental(signature.signum()), x: begin - 0.6, y: bottom - Double(step - (staff.clef == .fClef ? 2 : 0) - 30) / 2) }
+        for index in 0..<abs(signature) {
+            for (staff, bottom) in zip(staves, bottoms) { add(.accidental(signature.signum()), x: begin - 0.6, y: bottom - Double(staff.signs(signature)[index]) / 2) }
             begin += 1.05
         }
-        let usual = Dictionary(uniqueKeysWithValues: signs.map { ($0 % 7, signature.signum()) })
+        let usual = Dictionary(uniqueKeysWithValues: staves[0].signs(signature).map { ((staves[0].bottom + $0) % 7, signature.signum()) })
         var x = begin
         let before = Self.sign * (isWide ? 2.5 : 1), slot = before + Self.head * (isWide ? 2 : 1) + 2, last = places.map { x + Double($0) * slot }
         var altered: [Int: Int] = [:]
@@ -102,7 +99,7 @@ struct StaffLayout {
             // Each column of accidentals is as wide as its widest sign; the first column stands next to the notes.
             let widths = columns.indices.map { column in signs.filter { $0.column == column }.map { $0.glyph.width + 0.2 }.max()! }
             x = places == nil ? x + widths.reduce(0, +) : begin + Double(index) * slot + before
-            func place(_ step: Int) -> (staff: Staff, y: Double) {
+            func place(_ step: Int) -> (staff: Clef, y: Double) {
                 let index = staves.count == 2 && step < 28 ? 1 : 0
                 return (staves[index], bottoms[index] - Double(step - staves[index].bottom) / 2)
             }
@@ -119,7 +116,7 @@ struct StaffLayout {
                 let headX = x + (shift ? Self.head : 0)
                 let (staff, y) = place(note.step)
                 add(.wholeNote, x: headX, y: y)
-                for line in stride(from: staff.top + 2, through: max(note.step, staff.top + 1), by: 2) {
+                for line in stride(from: staff.bottom + 10, through: max(note.step, staff.bottom + 9), by: 2) {
                     addLine(x: headX - 0.4, width: Self.head + 0.8, y: place(note.step).y + Double(note.step - line) / 2)
                 }
                 for line in stride(from: staff.bottom - 2, through: min(note.step, staff.bottom - 1), by: -2) {
@@ -150,7 +147,7 @@ struct StaffLayout {
 }
 
 enum Glyph: UInt16, CaseIterable {
-    case gClef = 0xE050, fClef = 0xE062, wholeNote = 0xE0A2
+    case gClef = 0xE050, fClef = 0xE062, cClef = 0xE05C, wholeNote = 0xE0A2
     case flat = 0xE260, natural = 0xE261, sharp = 0xE262, doubleSharp = 0xE263, doubleFlat = 0xE264
 
     static func accidental(_ alter: Int) -> Glyph {

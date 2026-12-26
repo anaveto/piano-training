@@ -192,6 +192,78 @@ struct Music {
     }
 }
 
+extension Music {
+    /// How music in four voices stands on the page, from the easiest to the hardest.
+    enum Layout: Int, CaseIterable {
+        case two, three, four, clefs
+        /// The hand that plays each staff.
+        var hands: [Int] { switch self { case .two: [0, 1]; case .three: [0, 0, 1]; case .four, .clefs: [0, 0, 1, 1] } }
+        /// The clef of each staff: its sign, its line, and the octaves that it adds.
+        fileprivate var clefs: [(String, Int, Int)] {
+            switch self {
+            case .two: [("G", 2, 0), ("F", 4, 0)]
+            case .three: [("G", 2, 0), ("G", 2, 0), ("F", 4, 0)]
+            case .four: [("G", 2, 0), ("G", 2, 0), ("G", 2, -1), ("F", 4, 0)]
+            case .clefs: [("G", 2, 0), ("C", 3, 0), ("C", 4, 0), ("F", 4, 0)]
+            }
+        }
+    }
+
+    /// Soprano, alto, tenor and bass, two on each staff, as a score with more staves.
+    func opened(_ layout: Layout) throws -> Music {
+        if layout == .two { return self }
+        let root = root.copy(), part = root.first("part")!, count = layout.hands.count
+        var voices: [Set<Int>] = [[], []]
+        for note in part.every("note") { voices[(note.number("staff") ?? 1) - 1].insert(note.number("voice") ?? 1) }
+        guard voices.allSatisfy({ $0.count == 2 }) else { throw Unfit("not four voices") }
+        let order = voices.flatMap { $0.sorted() }
+        for bar in part.all("measure") {
+            var rows = [[(begin: Int, length: Int, note: Node)]](repeating: [], count: 4), kept: [Node] = [], now = 0, longest = 0
+            for e in bar.children {
+                switch e.name {
+                case "note":
+                    let length = e.number("duration") ?? 0, staff = (e.number("staff") ?? 1) - 1
+                    guard e.first("chord") == nil, let own = order[(2 * staff)...].firstIndex(of: e.number("voice") ?? 1) else { throw Unfit("chord in a voice") }
+                    rows[own].append((now, length, e))
+                    now += length
+                case "backup": now -= e.number("duration")!
+                case "forward": now += e.number("duration")!
+                case "direction": break
+                default: kept.append(e)
+                }
+                longest = max(longest, now)
+            }
+            for e in kept where e.name == "attributes" {
+                if e.first("clef") == nil { continue }
+                e.children.removeAll { ["clef", "staves"].contains($0.name) }
+                let place = (e.children.lastIndex { ["divisions", "key", "time"].contains($0.name) } ?? -1) + 1
+                e.children.insert(contentsOf: [Node("staves", text: "\(count)")] + layout.clefs.enumerated().map { number, clef in
+                    Node("clef", ["number": "\(number + 1)"], [Node("sign", text: clef.0), Node("line", text: "\(clef.1)")] + (clef.2 == 0 ? [] : [Node("clef-octave-change", text: "\(clef.2)")]))
+                }, at: place)
+            }
+            var written: [Node] = []
+            for (voice, row) in rows.enumerated() {
+                let staff = min(voice, count - 1)
+                var at = 0
+                if voice > 0 { written.append(Node("backup", [:], [Node("duration", text: "\(longest)")])) }
+                for (begin, length, note) in row {
+                    if begin > at { written.append(Node("forward", [:], [Node("duration", text: "\(begin - at)")])) }
+                    note.children.removeAll { ["stem", "accidental"].contains($0.name) }
+                    note.first("staff")?.text = "\(staff + 1)"
+                    note.first("voice")?.text = "\(4 * staff + voice - staff + 1)"
+                    written.append(note)
+                    at = begin + length
+                }
+                if at < longest { written.append(Node("forward", [:], [Node("duration", text: "\(longest - at)")])) }
+            }
+            bar.children = kept.filter { $0.name != "barline" } + written + kept.filter { $0.name == "barline" }
+        }
+        try Self.writeSigns(part, sharps)
+        root.attributes["hands"] = layout.hands.map(String.init).joined(separator: " ")
+        return Music(root: root)
+    }
+}
+
 /// Engraves music on one line, for the app to draw and to judge. Verovio makes the drawing; `readBack` reads every note from
 /// it as a player does and compares it with the key that the app waits for.
 final class Engraver {
@@ -223,15 +295,16 @@ final class Engraver {
         let sung = Music.sung(root)
         root.attributes["sung"] = nil
         let octaves = (root.attributes.removeValue(forKey: "octaves") ?? "").split(separator: " ").map { Int($0)! }
+        let hands = (root.attributes.removeValue(forKey: "hands") ?? "0 1").split(separator: " ").map { Int($0)! }
         let notes = score.judged(), time = root.every("time").first!
         let beats = time.number("beats")!, unit = time.number("beat-type")!, full = beats * 4 * Piece.quarter / unit
         guard vrvToolkit_loadData(toolkit, root.xml) else { throw Music.Unfit("not read by Verovio") }
         if vrvToolkit_getPageCount(toolkit) != 1 { throw Wide() }
         guard let text = vrvToolkit_renderToSVG(toolkit, 1, false), let svg = Node.read(Data(bytes: text, count: strlen(text))) else { throw Music.Unfit("no drawing") }
-        var drawing = Reader(notes: notes, starts: score.order.map(\.start), tied: score.order.map { Timed.tie($0.note, "stop") }, sharps: music.sharps)
+        var drawing = Reader(notes: notes, starts: score.order.map(\.start), tied: score.order.map { Timed.tie($0.note, "stop") }, sharps: music.sharps, rows: hands.count)
         let line = try drawing.read(svg, total: score.total, octaveLines: stride(from: 0, to: octaves.count, by: 4).map { Array(octaves[$0..<$0 + 4]) }, margin: Self.margin)
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: score.bars[0].length == full ? 0 : score.bars[0].length,
-                     ticks: score.total, notes: notes, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung)
+                     ticks: score.total, notes: hands.count == 2 ? notes : notes.map { .init(key: $0.key, start: $0.start, end: $0.end, staff: hands[$0.staff], voice: $0.voice, touch: $0.touch, row: $0.staff) }, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung)
     }
 }
 
@@ -337,7 +410,7 @@ private struct Timed {
 /// Reads Verovio's drawing.
 private struct Reader {
     let notes: [Piece.Note], starts: [Int], tied: [Bool]
-    private let signature: [Int: Int]
+    private let signature: [Int: Int], rows: Int
 
     private var glyphs: [Piece.Glyph] = [], strokes: [Piece.Stroke] = [], shapes: [Piece.Shape] = []
     private var staves: [(y: Int, left: Int, right: Int, width: Int)] = [], columns: [Int: Int] = [:], seen: [Int] = [], bars: [Int] = []
@@ -347,11 +420,11 @@ private struct Reader {
     private static let space = Engraver.space
     private static let alter = [0xE260: -1, 0xE261: 0, 0xE262: 1, 0xE263: 2, 0xE264: -2]
     /// The step (from C0) of the line that the clef names.
-    private static let clefSteps = [0xE050: 32, 0xE07A: 32, 0xE062: 24, 0xE07C: 24, 0xE05C: 28, 0xE07B: 28]
+    private static let clefSteps = [0xE050: 32, 0xE07A: 32, 0xE062: 24, 0xE07C: 24, 0xE05C: 28, 0xE07B: 28, 0xE052: 25]
     private static let left: Set = ["sb", "pb", "mNum", "section", "scoreDef", "tempo"]
 
-    init(notes: [Piece.Note], starts: [Int], tied: [Bool], sharps: Int) {
-        (self.notes, self.starts, self.tied) = (notes, starts, tied)
+    init(notes: [Piece.Note], starts: [Int], tied: [Bool], sharps: Int, rows: Int) {
+        (self.notes, self.starts, self.tied, self.rows) = (notes, starts, tied, rows)
         // C is 0: F C G D A E B is 3 0 4 1 5 2 6.
         let order = [3, 0, 4, 1, 5, 2, 6]
         signature = Dictionary(uniqueKeysWithValues: (sharps > 0 ? order.prefix(sharps) : order.suffix(-sharps)).map { ($0, sharps.signum()) })
@@ -458,14 +531,14 @@ private struct Reader {
         let systems = svg.every("g").filter { ($0.attributes["class"] ?? "").prefix { $0 != " " } == "system" }
         if systems.count != 1 { throw Engraver.Wide() }
         for child in systems[0].children { try walk(child, -1, "") }
-        let space = Self.space, rows = Set(staves.map(\.y)).sorted()
-        guard rows.count == 10, (0..<9).allSatisfy({ $0 == 4 || rows[$0 + 1] - rows[$0] == space }) else { throw Music.Unfit("staves \(rows)") }
-        for row in rows {
+        let space = Self.space, all = Set(staves.map(\.y)).sorted()
+        guard all.count == 5 * rows, (0..<all.count - 1).allSatisfy({ $0 % 5 == 4 || all[$0 + 1] - all[$0] == space }) else { throw Music.Unfit("staves \(all)") }
+        for row in all {
             let mine = staves.filter { $0.y == row }
             strokes.append(.init(note: -1, x1: mine.map(\.left).min()!, y1: row, x2: mine.map(\.right).max()!, y2: row, width: mine[0].width))
         }
         guard Set(seen).count == notes.count, seen.count == notes.count else { throw Music.Unfit(Set(seen).count < notes.count ? "note not drawn" : "note drawn twice") }
-        var height = Self.numbers(box)[3] - 2 * margin, tops = [rows[0], rows[5]]
+        var height = Self.numbers(box)[3] - 2 * margin, tops = (0..<rows).map { all[5 * $0] }
         for octaveLine in octaveLines { try draw(octaveLine, &height, &tops) }
         try readBack(tops)
         let right = staves.map(\.right).max()!
@@ -518,11 +591,11 @@ private struct Reader {
     private func readBack(_ tops: [Int]) throws {
         struct Place: Hashable { let staff: Int, step: Int, bar: Int }
         let space = Self.space, middle = (tops[0] + 4 * space + tops[1]) / 2
-        let table = [clefs.filter { $0.y <= middle }, clefs.filter { $0.y > middle }].map { $0.sorted { $0.x < $1.x } }
+        let table = Dictionary(grouping: clefs) { clef in tops.indices.min { abs(clef.y - tops[$0] - 2 * space) < abs(clef.y - tops[$1] - 2 * space) }! }.mapValues { $0.sorted { $0.x < $1.x } }
         var raised: [Place: Int] = [:]
         for (_, head) in heads.enumerated().sorted(by: { ($0.element.x, $0.offset) < ($1.element.x, $1.offset) }) {
             let note = notes[head.note]
-            guard let clef = table[note.staff].last(where: { $0.x < head.x }), let named = Self.clefSteps[clef.code] else { throw Music.Unfit("clef") }
+            guard let clef = table[note.staff]?.last(where: { $0.x < head.x }), let named = Self.clefSteps[clef.code] else { throw Music.Unfit("clef") }
             if (clef.y - head.y) % (space / 2) != 0 { throw Music.Unfit("note between the lines") }
             let step = named + (clef.y - head.y) / (space / 2)
             guard step >= 0 else { throw Music.Unfit("below the piano") }

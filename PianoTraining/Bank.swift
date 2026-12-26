@@ -145,7 +145,12 @@ struct Piece {
     /// rolled chord only the beginning is.
     enum Touch: Int { case plain, legato, staccato, grace, ornament, rolled }
     /// `key` is 0 for a rest. A note tied to the one before has no length of its own.
-    struct Note { let key: Int, start: Int, end: Int, staff: Int, voice: Int, touch: Touch }
+    /// `staff`: 0 for the right hand, 1 for the left one. `row`: the staff on which it stands, where there are more than two.
+    struct Note {
+        let key: Int, start: Int, end: Int, staff: Int, voice: Int, touch: Touch
+        var row: Int?
+        var place: Int { row ?? staff }
+    }
     struct Column { let tick: Int, x: Int }
     struct Glyph { let note: Int, code: Int, x: Int, y: Int }
     struct Stroke { let note: Int, x1: Int, y1: Int, x2: Int, y2: Int, width: Int }
@@ -241,11 +246,22 @@ extension Piece.Line {
 }
 
 extension Piece {
+    /// This share of the notes, chord by chord: always the same ones of a piece, and more of them to the end. The first chord stays the longest.
+    func secret(_ share: Double, _ hand: Int?) -> Set<Int> {
+        let own = notes.indices.filter { notes[$0].key > 0 && ![.grace, .ornament].contains(notes[$0].touch) && (hand == nil || notes[$0].staff == hand) }
+        func order(_ index: Int) -> UInt64 {
+            let note = notes[index], begin = note.start == 0 ? UInt64(1) << 63 : 0
+            return begin | (UInt64(note.start / 10 * 2 + note.staff + 1) &* 0x9E37_79B9_7F4A_7C15) >> 1
+        }
+        let moments = Dictionary(grouping: own, by: order).sorted { $0.key < $1.key }
+        return Set(moments.prefix(Int((share * Double(moments.count)).rounded())).flatMap(\.value))
+    }
+
     /// The hidden note that a ledger line is there for, if none that is seen needs it: the line stands between the staff and the note.
     func hidden(under stroke: Stroke, in line: Line, _ heads: [Glyph], _ secret: Set<Int>) -> Int? {
         guard line.isLedger(stroke) else { return nil }
         let own = heads.filter { head in
-            let top = line.staves[notes[head.note].staff], bottom = top + 4 * 180, slack = 45
+            let top = line.staves[notes[head.note].place], bottom = top + 4 * 180, slack = 45
             return head.x + 180 > min(stroke.x1, stroke.x2) && head.x < max(stroke.x1, stroke.x2) && (stroke.y1 < top ? head.y <= stroke.y1 + slack : stroke.y1 > bottom && head.y >= stroke.y1 - slack)
         }
         return own.allSatisfy { secret.contains($0.note) } ? own.last?.note : nil

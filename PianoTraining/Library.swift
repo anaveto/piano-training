@@ -19,9 +19,11 @@ final class Library {
         /// Bits, see `difficulties`.
         let marks: Int
         fileprivate let levels: Int
+        /// Music for four voices comes on two staves, then on three and four.
+        var layout = Music.Layout.two
     }
 
-    static let difficulties = ["ledger lines", "leaps", "chords", "triplets", "accidentals", "notes off the beat", "ornaments", "octaves", "two parts in one hand", "changes of clef"]
+    static let difficulties = ["ledger lines", "leaps", "chords", "triplets", "accidentals", "notes off the beat", "ornaments", "octaves", "two parts in one hand", "changes of clef", "three staves", "four staves", "alto and tenor clefs"]
     static let shared = Library()
 
     private(set) var works: [Work] = []
@@ -59,25 +61,41 @@ final class Library {
                 levels += bytes[at + 13..<at + 28]
             }
         }
+        // The same extracts of voices as scores with more staves, which are harder to read.
+        for index in extracts.count - count..<extracts.count where Self.voices.contains(works[extracts[index].work].kind) {
+            for layout in Music.Layout.allCases.dropFirst() {
+                let own = extracts[index]
+                extracts.append(Extract(file: own.file, work: own.work, line: own.line, bar: own.bar, bars: own.bars, isMinor: own.isMinor, metre: own.metre,
+                                        marks: own.marks | 1 << (9 + layout.rawValue), levels: own.levels, layout: layout))
+            }
+        }
     }
+
+    /// Kinds of pieces in the style "Four parts" (tools/sight-reading/parts.py).
+    private static let voices: Set = ["Hymn", "Chorale"]
+    static let fourParts = "Four parts"
 
     private static func unpacked(_ data: Data) throws -> Data { try (Data(data) as NSData).decompressed(using: .lzma) as Data }
 
     /// 1 to 10; it is another one in each key.
-    func level(_ index: Int, sharps: Int) -> Double { max(1, Double(levels[extracts[index].levels + sharps + 7]) / 25) }
+    func level(_ index: Int, sharps: Int) -> Double {
+        let extract = extracts[index]
+        return min(10, max(1, Double(levels[extract.levels + sharps + 7]) / 25) + Double(extract.layout.rawValue))
+    }
 
     func work(_ index: Int) -> Work { works[extracts[index].work] }
 
     /// The same in every version of the app, for the record.
     func id(_ index: Int) -> String {
         let extract = extracts[index]
-        return "\(works[extract.work].id):\(extract.bar)-\(extract.bars)"
+        return "\(works[extract.work].id):\(extract.bar)-\(extract.bars)" + ["", "/3", "/4", "/c"][extract.layout.rawValue]
     }
 
     /// What it is from, to be found again.
     func title(_ index: Int) -> String {
         let extract = extracts[index], work = works[extract.work]
         return "\(work.composer): \(work.title), " + (extract.bars == 1 ? "bar \(extract.bar)" : "bars \(extract.bar) to \(extract.bar + extract.bars - 1)")
+            + ["", ", on three staves", ", on four staves", ", on four staves with alto and tenor clefs"][extract.layout.rawValue]
     }
 
     func music(_ index: Int) throws -> Music {
@@ -93,7 +111,7 @@ final class Library {
 
     func piece(_ index: Int, in key: MusicKey) throws -> Piece {
         guard let engraver else { throw Music.Unfit("no engraver") }
-        return try engraver.engrave(try music(index).transposed(to: key.sharps), exercise: index, key: key)
+        return try engraver.engrave(try music(index).transposed(to: key.sharps).opened(extracts[index].layout), exercise: index, key: key)
     }
 }
 
@@ -159,7 +177,7 @@ struct Shelf {
     var isEmpty: Bool { shares.isEmpty }
 
     mutating func favour(_ gaps: [Ability]) {
-        let names = ["ledger": "ledger lines", "leap": "leaps", "chords": "chords", "triplets": "triplets", "accidentals": "accidentals", "offbeat": "notes off the beat", "syncopes": "notes off the beat"]
+        let names = ["score": "four staves", "ledger": "ledger lines", "leap": "leaps", "chords": "chords", "triplets": "triplets", "accidentals": "accidentals", "offbeat": "notes off the beat", "syncopes": "notes off the beat"]
         let wanted = Set(gaps.compactMap { names[String($0.id.split(separator: ".").dropFirst().first ?? "")] })
         favoured = Library.difficulties.enumerated().reduce(0) { wanted.contains($1.element) ? $0 | 1 << $1.offset : $0 }
     }

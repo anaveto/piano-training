@@ -313,7 +313,7 @@ final class SightReader {
         if phase == .playing, let last = passages.last { schedule(passage, at: beginning(of: passage, after: last)) }
         passages.append(passage)
         for line in piece.lines {
-            rows.append(Row(id: rows.count, passage: passage, line: line, drawing: Drawing(line, of: piece, secret: passage.tapping?.secret ?? [])))
+            rows.append(Row(id: rows.count, passage: passage, line: line, drawing: Drawing(line, of: piece, secret: passage.secret)))
         }
         log.notice("line \(self.rows.count) ready in \((Self.now - began) * 1000) ms")
         return true
@@ -597,14 +597,15 @@ final class SightReader {
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
                 let staves = piece.staves(own.bars), hand = key == nil || staves.count < 2 ? nil : course.hand(passage: item, of: own.id)
-                let rhythm = hand == nil && key != nil && course.isFirm(item) && Int.random(in: 0..<100) < settings.playing.varied ? Sheet.Rhythm.allCases.randomElement() : nil
+                let isHeart = item.hasSuffix(":heart"), hidden = isHeart ? course.hidden(item) : 0
+                let rhythm = hand == nil && key != nil && !isHeart && course.isFirm(item) && Int.random(in: 0..<100) < settings.playing.varied ? Sheet.Rhythm.allCases.randomElement() : nil
                 let sheet = try Pieces.shared.sheet(item, rhythm: rhythm), engraving = try sheet.engraved(engraver)
-                let share = course.pace(of: own.id), tempo = max(20, Int((share * Double(piece.sheet.tempo)).rounded()))
+                let share = course.pace(of: isHeart ? item : own.id), tempo = max(20, Int((share * Double(piece.sheet.tempo)).rounded()))
                 let first = key == nil ? max(0, own.bars.lowerBound - 2) : own.bars.lowerBound
                 parts[passages.count] = (item, own.id, piece.name(own), piece.id, first, sheet.begins, rhythm == nil && hand == nil && (key == nil || key?.sharps == piece.sheet.sharps(at: own.bars.lowerBound)))
-                let words = [key?.name ?? "within the piece", hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }, rhythm.map { $0.rawValue.lowercased() },
+                let words = [key?.name ?? "within the piece", hidden > 0 ? hidden < 1 ? "by heart, \(Int((100 * hidden).rounded())) % of the notes hidden" : "by heart" : nil, hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }, rhythm.map { $0.rawValue.lowercased() },
                              "\(tempo) quarter notes a minute" + (share < 0.995 ? ", \(Int((share * 100).rounded())) % of the piece's" : ""), course.isNew(item) ? "new" : nil]
-                return Passage(engraving.piece, settings, tempo: tempo, hand: hand, caption: piece.name(own) + "\n" + words.compactMap { $0 }.joined(separator: " · "), item: item, extract: (own.id, course.subject.title, 0))
+                return Passage(engraving.piece, settings, tempo: tempo, hand: hand, caption: piece.name(own) + "\n" + words.compactMap { $0 }.joined(separator: " · "), item: item, extract: (own.id, course.subject.title, 0), heart: hidden)
             } catch {
                 log.error("passage \(item, privacy: .public): \(error, privacy: .public)")
             }

@@ -683,6 +683,9 @@ final class UITests: XCTestCase {
 
         for (kind, item, title, answer) in [
             ("signature", "signature:tonic3", "Play the tonic of the major key", "A♭ major"),
+            ("far", "far:treble:17", "Play the note, treble clef", "A.?6"),
+            ("far", "far:bass:-11", "Play the note, bass clef", "C.?1"),
+            ("clef", "clef:tenor:8", "Play the note, tenor clef", "E.?4"),
             ("cadence", "cadence:minor:deceptive", "Play a deceptive cadence in .* minor", ".* – .*"),
             ("scale", "scale:dorian", "Play .* Dorian scale, up to the octave", "([A-G].? ?){8}"),
             ("figures", "figures:4–3", "Play the figured bass in .*", ".* – .*"),
@@ -690,10 +693,10 @@ final class UITests: XCTestCase {
             begin(kind, item, ["perfect"], ",\"spacing\":2.5")
             said(title)
             if kind == "tune" { XCTAssertTrue(sheet.waitForExistence(timeout: 10)) }
-            shot("\(kind) asked")
+            shot("\(item) asked")
             said(answer)
             sleep(1)
-            shot("\(kind) right")
+            shot("\(item) right")
             XCTAssertEqual(score().last, 100, kind)
         }
         XCUIDevice.shared.orientation = .landscapeLeft
@@ -978,6 +981,60 @@ final class UITests: XCTestCase {
         see("Connected")
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["What to read, Rags"].waitForExistence(timeout: 10))
+    }
+
+    /// Hymns and chorales on two, three and four staves, played as written.
+    func testFourParts() {
+        for (mark, words) in [("three staves", "on three staves"), ("four staves", "on four staves"), ("alto and tenor clefs", "alto and tenor clefs")] {
+            app.terminate()
+            let settings = "{\"autoKeys\":false,\"levelHigh\":100,\"gap\":1,\"sightKeys\":[4,18],\"reading\":{\"marks\":[\"\(mark)\"]}}"
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A", "perfect"] { step(name) }
+            see("Connected")
+            app.buttons["Sight reading"].tap()
+            step("pedal")
+            let title = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+            XCTAssertTrue(title.waitForExistence(timeout: 15), mark)
+            shot("\(mark), count")
+            for _ in 0..<200 where !line(1).exists || colours(1)[0] < 8 { usleep(300_000) }
+            shot(mark)
+            XCTAssertGreaterThan(accuracy(), 90, mark)
+        }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        shot("landscape")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// A passage that is known in its key comes from memory: half of its notes hidden, then all; each appears when it is played.
+    func testByHeart() {
+        app.terminate()
+        let settings = #"{"gap":1,"passageRule":{"known":2,"nextDay":false,"few":1,"start":1,"firm":2,"distance":0},"playing":{"first":100,"apart":false,"varied":0}}"#
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        for name in ["add A", "exact"] { step(name) }
+        see("Connected")
+        app.buttons["Pieces"].tap()
+        app.buttons["Write by hand"].tap()
+        XCTAssertTrue(app.staticTexts["Bar 1, press the next notes"].waitForExistence(timeout: 10))
+        step("keys 60 62 64 65+69")
+        XCTAssertTrue(app.staticTexts["Bar 2, press the next notes"].waitForExistence(timeout: 10))
+        app.buttons["Eighth"].tap()
+        step("keys 67 65 64 62 60 62 64 65")
+        XCTAssertTrue(app.staticTexts["Bar 3, press the next notes"].waitForExistence(timeout: 10))
+        app.buttons["Confirm"].tap()
+        XCTAssertTrue(app.staticTexts["0 of 16 known · 100 % of the tempo"].waitForExistence(timeout: 5))
+        shot("in the list")
+        step("pedal")
+        let hidden = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'by heart'")).firstMatch
+        XCTAssertTrue(hidden.waitForExistence(timeout: 90))
+        shot("by heart")
+        for number in 1...6 { sleep(4); shot("by heart, \(number)") }
+        XCTAssertGreaterThan(accuracy(), 90)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        shot("after")
     }
 
     /// The automatic mode with everything: extracts of several styles near the first level, each in the key of the course.
@@ -1503,7 +1560,7 @@ final class UITests: XCTestCase {
         app.buttons["Done"].tap()
         app.buttons["Confirm"].tap()
         XCTAssertTrue(app.staticTexts["Little tune"].firstMatch.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["0 of 15 known · 60 % of the tempo"].exists)
+        XCTAssertTrue(app.staticTexts["0 of 16 known · 60 % of the tempo"].exists)
         shot("in the list")
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
@@ -1566,7 +1623,7 @@ final class UITests: XCTestCase {
         shot("practised")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["0 of 16 known · 60 % of the tempo"].exists)
+        XCTAssertTrue(app.staticTexts["0 of 17 known · 60 % of the tempo"].exists)
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
         shot("list landscape")

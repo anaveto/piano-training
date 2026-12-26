@@ -116,7 +116,7 @@ final class Course {
         case .solo: (settings.solo.items, settings.soloOrder)
         case .leads: (settings.leads.items, settings.leadsOrder)
         case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
-        case .passages: (Pieces.shared.items.filter { settings.playing.within || !$0.hasSuffix(":in") }, settings.passageOrder)
+        case .passages: (Pieces.shared.items.filter(settings.playing.takes), settings.passageOrder)
         }
         // What the user's order does not name comes after it.
         let places = Dictionary(order.enumerated().map { ($1, $0) }) { first, _ in first }
@@ -169,7 +169,16 @@ final class Course {
     var drilled: [String] { items(.learning).filter(isDrilled).sorted { self[$0].since < self[$1].since } }
     private func isDrilled(_ item: String) -> Bool { self[item].steps < min(rule.firm, rule.known) }
     var due: [String] { items(.known).filter { self[$0].due <= today() } }
-    var upcoming: String? { path.first { self[$0].stage == .waiting } }
+    var upcoming: String? { path.first { self[$0].stage == .waiting && isOpen($0) } }
+
+    /// A passage is learnt by heart once it is known in its own key, which stands before it in the list of its piece.
+    private func isOpen(_ item: String) -> Bool {
+        guard item.hasSuffix(":heart"), let (piece, excerpt, _) = Pieces.shared.find(item) else { return true }
+        return self[Pieces.shared.items(of: excerpt, piece)[0]].stage == .known
+    }
+
+    /// The share of the notes that are hidden of a passage by heart: more with each step, all at the last one.
+    func hidden(_ item: String) -> Double { self[item].stage == .known ? 1 : min(1, Double(self[item].steps + 1) / Double(max(1, needed))) }
     /// For someone to whom the next ones are too easy: the first chord of a kind that was not met yet, on whatever root.
     private var further: String? {
         guard subject == .chords else { return upcoming }
@@ -717,8 +726,11 @@ extension Course {
         answer(item, right: share >= hard, quick: old >= 0.95 * Rhythm.pace(item) * Double(settings.rhythm.first) || self[item].steps + steps < needed - 1, steps: steps)
     }
 
-    /// The share of the piece's tempo at which a passage comes, in all keys the same.
-    func pace(of excerpt: String) -> Double { min(1, max(0.2, saved.levels?[excerpt] ?? Double(settings.playing.first) / 100)) }
+    /// The share of the piece's tempo at which a passage comes, in all keys the same; by heart ("3f2a91bc/1:heart") it has its own.
+    func pace(of excerpt: String) -> Double {
+        if let own = saved.levels?[excerpt] { return min(1, max(0.2, own)) }
+        return excerpt.hasSuffix(":heart") ? 0.9 * pace(of: String(excerpt.dropLast(6))) : min(1, max(0.2, Double(settings.playing.first) / 100))
+    }
 
     /// The hand that plays a passage alone: at first the right one until it is right, then the left one; later the one that was weaker.
     func hand(passage item: String, of excerpt: String) -> Int? {
@@ -730,10 +742,10 @@ extension Course {
     /// Only at the piece's tempo does it come to be known.
     func played(passage item: String, of excerpt: String, share: Double, staves: [Double], hand: Int?) {
         guard place[item] != nil else { return }
-        let old = pace(of: excerpt), step = Double(settings.playing.step) / 100
+        let tempo = item.hasSuffix(":heart") ? item : excerpt, old = pace(of: tempo), step = Double(settings.playing.step) / 100
         let off = off(share)
-        saved.levels = (saved.levels ?? [:]).merging([excerpt: min(1, max(0.2, old * pow(1 + step, hand == nil ? off : min(0, off))))]) { $1 }
-        log.notice("tempo of \(excerpt, privacy: .public) \(old) to \(self.pace(of: excerpt)): \(share)")
+        saved.levels = (saved.levels ?? [:]).merging([tempo: min(1, max(0.2, old * pow(1 + step, hand == nil ? off : min(0, off))))]) { $1 }
+        log.notice("tempo of \(tempo, privacy: .public) \(old) to \(self.pace(of: tempo)): \(share)")
         if hand != nil {
             let done = saved.read?[excerpt] ?? 0
             if done < 2, share >= hard { saved.read = (saved.read ?? [:]).merging([excerpt: done + 1]) { $1 } }

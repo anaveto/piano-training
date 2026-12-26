@@ -43,6 +43,8 @@ final class Passage {
         var swing = 0.5
     }
     let tapping: Tapping?
+    /// Notes that are played from memory: each is hidden until it is played or was due.
+    let secret: Set<Int>
     /// Half steps that it is played above what is written.
     let shift: Int
     /// The part of a beat that the first of two eighths has: a half where they are even.
@@ -99,9 +101,10 @@ final class Passage {
 
     var end: Double { start + Double(piece.ticks) * tick }
 
-    init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, tapping: Tapping? = nil) {
+    init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, tapping: Tapping? = nil, heart: Double = 0) {
         self.piece = piece
         self.tapping = tapping
+        secret = heart > 0 ? piece.secret(heart, hand) : tapping?.secret ?? []
         self.settings = settings
         self.grade = extract == nil ? grade ?? settings.grade : nil
         id = extract?.id ?? "\(grade ?? settings.grade)-\(piece.exercise)"
@@ -212,8 +215,8 @@ final class Passage {
 
     /// The note is not hidden, or not any longer.
     func isSeen(_ note: Int) -> Bool {
-        guard let tapping, tapping.secret.contains(note) else { return true }
-        return marks[note] != nil || piece.notes[note].start < tapping.shown
+        guard secret.contains(note) else { return true }
+        return marks[note] != nil || piece.notes[note].start < (tapping?.shown ?? 0)
     }
 
     /// The note stands on a staff that is played.

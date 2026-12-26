@@ -37,8 +37,10 @@ class Item:
 
 
 class Score:
-    def __init__(self, path, sings=False):
-        """`sings`: a song; the parts above the piano are not printed, but their notes go along for the app to play."""
+    def __init__(self, path, sings=False, voices=False):
+        """`sings`: a song; the parts above the piano are not printed, but their notes go along for the app to play.
+        `voices`: four of them, which the hands share as they can."""
+        self.shared = voices
         if path.endswith('.mxl'):
             z = zipfile.ZipFile(path)
             root = ET.fromstring(z.read(next(n for n in z.namelist() if n.endswith(('.xml', '.musicxml')) and 'META' not in n)))
@@ -247,7 +249,12 @@ class Score:
                 for n in i.notes:
                     if int(n.findtext('staff') or 1) == staff: chords.setdefault(i.start, []).append((midi(n), n.find('notations/arpeggiate') is not None))
             for keys in chords.values():
-                if max(k for k, _ in keys) - min(k for k, _ in keys) > SPAN and not any(r for _, r in keys): raise Unfit('span')
+                if not self.shared and max(k for k, _ in keys) - min(k for k, _ in keys) > SPAN and not any(r for _, r in keys): raise Unfit('span')
+        if self.shared:
+            # What sounds together lies under two hands, whichever voices each of them takes.
+            for t in {i.start for i in sound}:
+                keys = sorted(midi(n) for i in sound if i.start <= t < i.end for n in i.notes)
+                if min(max(keys[at - 1] - keys[0], keys[-1] - keys[at]) for at in range(1, len(keys))) > SPAN if len(keys) > 1 else False: raise Unfit('span')
         # Copies, without what does not belong here.
         copies = {}
         for item in items:

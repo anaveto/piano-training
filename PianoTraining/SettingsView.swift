@@ -58,7 +58,7 @@ extension Settings {
             resetJudging()
         case .passages:
             (passageRule, passageTarget, passageMargin, passageOrder) = (first.passageRule, first.passageTarget, first.passageMargin, first.passageOrder)
-            (playing.first, playing.step, playing.varied, playing.apart, playing.within) = (first.playing.first, first.playing.step, first.playing.varied, first.playing.apart, first.playing.within)
+            (playing.first, playing.step, playing.varied, playing.apart, playing.within, playing.heart) = (first.playing.first, first.playing.step, first.playing.varied, first.playing.apart, first.playing.within, first.playing.heart)
             (passageErrors, weakHand, easySteps, leastPlayed) = (first.passageErrors, first.weakHand, first.easySteps, first.leastPlayed)
             (metronome, noteColors) = (first.metronome, first.noteColors)
             resetJudging()
@@ -336,12 +336,13 @@ struct SettingsSheet: View {
             Number("A new passage begins at", $settings.playing.first, 20...100, step: 5) { "\($0) % of the piece's tempo" }
             Number("Tempo change", $settings.playing.step, 1...20) { "\($0) %, up to three times as much" }
             Number("Firm passages in another rhythm", $settings.playing.varied, 0...100, step: 5) { "\($0) %" }
+            Toggle("By heart, once it is known in its key", isOn: $settings.playing.heart)
             Toggle("At the end within the piece", isOn: $settings.playing.within)
             Toggle("Weaker hand alone", isOn: $settings.weakHand)
             Number("A passage counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its keys" }
             Toggle("Metronome", isOn: $settings.metronome)
             Toggle("Note colors", isOn: $settings.noteColors)
-        } header: { Text("Passages") } footer: { Text("Another rhythm: long and short notes in turn, short and long, or staccato. The last steps to being known need the piece's tempo.") }
+        } header: { Text("Passages") } footer: { Text("Another rhythm: long and short notes in turn, short and long, or staccato. By heart: more of the notes are hidden each time, until all are; each appears when it is played. The last steps to being known need the piece's tempo.") }
     }
 
     @ViewBuilder private var solo: some View {

@@ -4,13 +4,14 @@ import Foundation
 struct Quiz: Codable, Equatable {
     enum Kind: String, Codable, CaseIterable, Identifiable {
         case interval, degree, chord, melody, bass, progression
-        case signature, above, place, numeral, scale, cadence, tones, figures, tune
+        case signature, above, place, numeral, scale, cadence, tones, figures, tune, far, clef
         static let ear = Array(allCases.prefix(6)), theory = Array(allCases.dropFirst(6))
         var id: String { rawValue }
         var isTheory: Bool { Self.theory.contains(self) }
         var title: String { ["interval": "Intervals", "degree": "Scale degrees", "chord": "Chords", "melody": "Melodies", "bass": "Bass lines", "progression": "Progressions",
                                     "signature": "Key signatures", "above": "Intervals above and below a note", "place": "Scale degrees", "numeral": "Roman numerals", "scale": "Scales and modes", "cadence": "Cadences",
-                                    "tones": "Guide tones, relatives, substitutes", "figures": "Figured bass", "tune": "Harmonising tunes"][rawValue]! }
+                                    "tones": "Guide tones, relatives, substitutes", "figures": "Figured bass", "tune": "Harmonising tunes",
+                                    "far": "Notes far from the staff", "clef": "Other clefs"][rawValue]! }
         var details: String {
             ["interval": "two notes, up, down or together", "degree": "one note after a cadence that gives the key", "chord": "the kind and which note is the lowest",
              "melody": "a phrase of a tune, longer and harder step by step", "bass": "the lowest notes of a progression", "progression": "its chords, in any position",
@@ -129,6 +130,27 @@ struct Quiz: Codable, Equatable {
     }
 }
 
+/// Where the notes stand on a staff.
+enum Clef: String, CaseIterable {
+    case treble, bass, alto, tenor, soprano
+
+    /// The note on the lowest line; middle C is 28.
+    var bottom: Int { [.treble: 30, .bass: 18, .alto: 24, .tenor: 22, .soprano: 28][self]! }
+
+    /// The places of the signs of a key, counted from the lowest line: F C G D A E B, and backwards.
+    func signs(_ sharps: Int) -> [Int] {
+        let usual = sharps > 0 ? [8, 5, 9, 6, 3, 7, 4] : [4, 7, 3, 6, 2, 5, 1]
+        let own: [Int] = switch self {
+        case .treble: usual
+        case .bass: usual.map { $0 - 2 }
+        case .alto: usual.map { $0 - 1 }
+        case .tenor: sharps > 0 ? [2, 6, 3, 7, 4, 8, 5] : usual.map { $0 + 1 }
+        case .soprano: sharps > 0 ? [3, 7, 4, 8, 5, 9, 6] : usual.map { $0 + 2 }
+        }
+        return Array(own.prefix(abs(sharps)))
+    }
+}
+
 /// A question: what sounds, and what has to be played.
 struct Question {
     let item: String, kind: Quiz.Kind, key: MusicKey
@@ -138,6 +160,8 @@ struct Question {
     var given: [[Written]] = []
     /// The lowest note has to be right; the notes are one line, all in the same octave as they sounded, or all in another one.
     var turned = false, isLine = false
+    /// One staff with this clef, on which the notes have to be read: only the octave that is written is right.
+    var clef: Clef?
     /// What is asked in words, the signs of a key at the clef, and the figures under the bass; notes that may be there, too.
     var asks: String?, signature = 0, figures: String?
     var may: [Set<Int>] = []
@@ -332,7 +356,7 @@ struct Attempt {
     private(set) var found: [Harmonising.Found] = []
     private var match: Harmonising.Found?
 
-    init(_ question: Question, exact: Bool) { (self.question, self.exact) = (question, exact) }
+    init(_ question: Question, exact: Bool) { (self.question, self.exact) = (question, exact || question.clef != nil) }
 
     private var want: [Written] { question.answer[done] }
 

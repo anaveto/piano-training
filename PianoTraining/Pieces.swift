@@ -133,16 +133,16 @@ final class Pieces {
 
     // MARK: What is practised
 
-    /// A passage in a key, or in its piece ("in"), as the course names it: "3f2a91bc/1:7".
+    /// A passage in a key, in its own one from memory ("heart"), or in its piece ("in"), as the course names it: "3f2a91bc/1:7".
     func find(_ item: String) -> (piece: Work, excerpt: Excerpt, key: MusicKey?)? {
         let parts = item.split(separator: ":")
         guard parts.count == 2, let slash = parts[0].lastIndex(of: "/"), let piece = self[String(parts[0][..<slash])],
               let excerpt = piece.excerpts.first(where: { $0.id == parts[0] }) else { return nil }
-        return (piece, excerpt, Int(parts[1]).map(MusicKey.init))
+        return (piece, excerpt, parts[1] == "heart" ? piece.sheet.key(at: excerpt.bars.lowerBound) : Int(parts[1]).map(MusicKey.init))
     }
 
     /// The passages in the order in which they come in: each in its own key, then in its neighbours by the circle of fifths, all 15
-    /// signatures; at last within its piece.
+    /// signatures; at last within its piece. From memory it comes once it is known in its own key (Course.swift).
     var items: [String] {
         var out: [(place: Int, item: String)] = []
         for piece in all.reversed() { for excerpt in piece.excerpts where excerpt.isOn { out += items(of: excerpt, piece).enumerated().map { ($0.offset, $0.element) } } }
@@ -153,7 +153,8 @@ final class Pieces {
     func items(of excerpt: Excerpt, _ piece: Work) -> [String] {
         let own = piece.sheet.sharps(at: excerpt.bars.lowerBound), mode = piece.sheet.isMinor ? 22 : 7
         let keys = (-7...7).sorted { (abs($0 - own), -$0) < (abs($1 - own), -$1) }
-        return keys.map { "\(excerpt.id):\(mode + $0)" } + (excerpt.bars.count < piece.sheet.bars.count ? ["\(excerpt.id):in"] : [])
+        let all = keys.map { "\(excerpt.id):\(mode + $0)" }
+        return [all[0], "\(excerpt.id):heart"] + all.dropFirst() + (excerpt.bars.count < piece.sheet.bars.count ? ["\(excerpt.id):in"] : [])
     }
 
     /// The passage ready to be engraved: in its key, or with two bars before and after it.
@@ -168,7 +169,7 @@ final class Pieces {
     }
 
     func name(_ item: String) -> String? {
-        find(item).map { piece, excerpt, key in piece.name(excerpt) + (key.map { " in \($0.name)" } ?? " within the piece") }
+        find(item).map { piece, excerpt, key in piece.name(excerpt) + (item.hasSuffix(":heart") ? " by heart" : key.map { " in \($0.name)" } ?? " within the piece") }
     }
 
     @discardableResult func add(_ bars: Range<Int>, of id: String) -> Excerpt? {

@@ -11,7 +11,7 @@
 #                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPieces,
 #                                        testMyScores, testPicture, testShare, testRhythm, testSkills, testHarmony, testLeads,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
-#                                        testTheory, testAutomaticTheory, testImprovisation, testAutomaticImprovisation
+#                                        testTheory, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"

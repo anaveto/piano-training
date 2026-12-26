@@ -18,7 +18,7 @@ struct Ability: Identifiable, Hashable {
     private static let reading = ["right": "Right hand", "left": "Left hand", "signs.0": "Keys without signs", "sharps.1": "1 to 3 sharps", "sharps.4": "4 to 7 sharps", "flats.1": "1 to 3 flats", "flats.4": "4 to 7 flats",
                                   "accidentals": "Accidentals", "ledger.0.up": "Right hand above the staff", "ledger.0.down": "Right hand below the staff", "ledger.1.up": "Left hand above the staff",
                                   "ledger.1.down": "Left hand below the staff", "leap": "Leaps of a sixth and more", "two": "Two notes in one hand", "chords": "Chords of three and more in one hand",
-                                  "offbeat": "Entries off the beat", "syncopes": "Syncopation", "triplets": "Triplets", "sixteenths": "Sixteenths", "against": "Different rhythms in the hands"]
+                                  "offbeat": "Entries off the beat", "syncopes": "Syncopation", "triplets": "Triplets", "sixteenths": "Sixteenths", "against": "Different rhythms in the hands", "score": "Three and four staves"]
     private static let intervals = ["", "half step", "whole step", "minor third", "major third", "fourth", "tritone", "fifth", "minor sixth", "major sixth", "minor seventh", "major seventh", "octave"]
 
     var name: String {
@@ -100,13 +100,14 @@ struct Ability: Identifiable, Hashable {
     static func signature(_ sharps: Int) -> String { sharps == 0 ? "r.signs.0" : "r.\(sharps > 0 ? "sharps" : "flats").\(abs(sharps) > 3 ? 4 : 1)" }
 
     /// What makes each note of a line of music hard to read. A quarter has 480 ticks.
-    static func reading(_ notes: [(tick: Int, key: Int, staff: Int)], in key: MusicKey) -> [Set<String>] {
+    /// `isScore`: on more than two staves, where nothing stands far from them.
+    static func reading(_ notes: [(tick: Int, key: Int, staff: Int)], in key: MusicKey, isScore: Bool = false) -> [Set<String>] {
         var out = notes.map { note -> Set<String> in
             var own: Set = ["r", signature(key.sharps), note.staff == 0 ? "r.right" : "r.left"]
             let (written, sign) = key.written(note.key), low = note.staff == 0 ? 30 : 18
             if sign { own.insert("r.accidentals") }
             // Middle C, written the same in both staves, is no trouble.
-            if written.step == 28 {} else if written.step > low + 9 { own.insert("r.ledger.\(note.staff).up") } else if written.step < low - 1 { own.insert("r.ledger.\(note.staff).down") }
+            if isScore { own.insert("r.score") } else if written.step == 28 {} else if written.step > low + 9 { own.insert("r.ledger.\(note.staff).up") } else if written.step < low - 1 { own.insert("r.ledger.\(note.staff).down") }
             if [160, 320].contains(note.tick % 480) || [80, 160].contains(note.tick % 240) { own.insert("r.triplets") } else if note.tick % 240 == 120 { own.insert("r.sixteenths") }
             return own
         }
@@ -220,7 +221,7 @@ final class SkillMap {
             var ids: [String] = []
             switch kind {
             case "reading", "passage", "piece":
-                for (own, note) in zip(Ability.reading(notes.map { ($0[0], $0[1], $0[2]) }, in: MusicKey(rawValue: exercise.key)), notes) { add(own, Double(note[3]) / 2) }
+                for (own, note) in zip(Ability.reading(notes.map { ($0[0], $0[1], $0[2]) }, in: MusicKey(rawValue: exercise.key), isScore: kind == "reading" && parts.last?.contains("/") == true), notes) { add(own, Double(note[3]) / 2) }
                 return
             case "rhythm":
                 ids = ["h"] + (parts.first.map { [Ratio($0) != nil ? "h.ratio.\($0)" : "h.\($0)"] } ?? [])

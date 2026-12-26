@@ -1,9 +1,9 @@
-"""make-extracts.py SOURCES.json LEVELS.pkl CHECK DATA OUT.scores: extracts of real pieces, as one file for the app, which engraves them in any key.
+"""make-extracts.py SOURCES.json LEVELS.pkl CHECK DATA OUT.scores [parts]: extracts of real pieces, as one file for the app, which engraves them in any key.
 
 Needs scikit-learn and pandas (pip). SOURCES.json: a list of pieces, {path, id, title, composer, style, collection, kind,
 source, licence}, `most` where harder extracts are not wanted, and `sings` for a song: only extracts with singing, whose notes go along. LEVELS.pkl: the model for the level of an extract (levels.py). CHECK: check-extracts.swift, built; DATA: Verovio's
 data. An extract goes in when it can be engraved on one line and read back note by note in all 15 keys; what is too wide in
-one of them gets three or two bars.
+one of them gets three or two bars. With `parts` (music for four voices, parts.py) also on three and on four staves.
 
 The file, little-endian: "SRB3", UInt32 number of extracts, UInt32 offset of the names, UInt32 their length;
 per extract 28 bytes: UInt16 piece, first bar, difficulties (bits, see DIFFICULTIES), place in the text of its piece;
@@ -27,7 +27,7 @@ def check(text):
     """What the app's engraver says to it in all keys."""
     global checker
     if checker is None or checker.poll() is not None:
-        checker = subprocess.Popen(sys.argv[3:5], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
+        checker = subprocess.Popen(sys.argv[3:5] + sys.argv[6:], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
     checker.stdin.write(text + '\n'); checker.stdin.flush()
     return checker.stdout.readline().strip() or 'the check broke off'
 
@@ -76,7 +76,7 @@ def difficulties(root, notes):
 def one(job):
     """All extracts of one piece."""
     index, piece = job; out, why = [], collections.Counter()
-    try: score = extracts.Score(piece['path'], piece.get('sings', False)); windows = score.windows()
+    try: score = extracts.Score(piece['path'], piece.get('sings', False), 'parts' in sys.argv); windows = score.windows()
     except extracts.Unfit as e: return index, out, collections.Counter({'piece left out: ' + str(e): 1})
     except Exception as e: return index, out, collections.Counter({f'piece not read: {type(e).__name__} {str(e)[:40]}': 1})
     stack = [(a, b, 4) for a, b in reversed(windows)]
