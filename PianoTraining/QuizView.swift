@@ -91,7 +91,7 @@ struct AskedView: View {
 
     private var names: String {
         guard let question = trainer.question, !question.names.isEmpty else { return " " }
-        return question.names.enumerated().map { isOpen || $0.offset < trainer.done ? $0.element : "·" }.joined(separator: "   ")
+        return question.names.enumerated().map { isOpen || $0.offset < trainer.done ? $0.element : question.names.count > 1 ? "·" : " " }.joined(separator: "   ")
     }
 
     private var prompt: String {
@@ -121,6 +121,7 @@ struct QuizSettings: View {
     var body: some View {
         HStack(spacing: 32) {
             Toggle("Automatic", isOn: automatic)
+            LabeledContent("Tempo") { Stepper("\(own.wrappedValue.tempo)", value: own.tempo, in: 30...240, step: 5).fixedSize() }
             Seconds(title: "Spacing", value: own.spacing, least: 0)
         }
         if automatic.wrappedValue { CourseView(course: course) } else {
@@ -131,7 +132,6 @@ struct QuizSettings: View {
             }
         }
         HStack(spacing: 32) {
-            LabeledContent("Tempo") { Stepper("\(own.wrappedValue.tempo)", value: own.tempo, in: 30...240, step: 5).fixedSize() }
             Toggle(course.subject == .theory ? "Play the answer" : "Repeat right ones", isOn: own.repeats)
             Toggle("Show answer when incorrect", isOn: own.shows)
         }

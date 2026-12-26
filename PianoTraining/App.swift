@@ -48,6 +48,29 @@ struct Courses {
     }
 }
 
+/// The trainings that belong together, as the home screen shows them.
+enum Area: String {
+    case reading = "Reading", ear = "Ear", harmony = "Harmony", technique = "Technique", pieces = "Pieces"
+
+    var subjects: [Subject] {
+        switch self {
+        case .reading: [.keys, .rhythm]
+        case .ear: [.notes, .byEar]
+        case .harmony: [.chords, .harmony, .leads, .theory]
+        case .technique: [.technique]
+        case .pieces: [.passages]
+        }
+    }
+
+    func trainings(_ shown: [Subject]) -> [Subject] { subjects.filter(shown.contains) }
+
+    /// Without those that have nothing to show.
+    static func rows(_ wide: Bool, _ shown: [Subject]) -> [[Area]] {
+        let rows: [[Area]] = wide ? [[.reading, .ear, .technique], [.harmony, .pieces]] : [[.reading, .ear], [.harmony], [.technique, .pieces]]
+        return rows.map { $0.filter { !$0.trainings(shown).isEmpty } }.filter { !$0.isEmpty }
+    }
+}
+
 struct HomeView: View {
     let courses: Courses
     @Environment(Midi.self) private var midi
@@ -75,18 +98,17 @@ struct HomeView: View {
                         WeekView(courses: courses, subjects: shown).frame(maxHeight: wide ? .infinity : 480)
                     }
                     if !wide { Spacer(minLength: 0) }
-                    // All in a row, or in two; upright three or four in each.
-                    LazyVGrid(columns: Array(repeating: GridItem(spacing: 16), count: wide ? shown.count > 6 ? (shown.count + 1) / 2 : max(1, shown.count) : shown.count > 6 && shown.count < 9 ? 4 : 3), spacing: 16) {
-                        link(.notes) { EarTrainingView(player, statistics, courses.notes) }
-                        link(.byEar) { QuizView(player, statistics, courses.byEar) }
-                        link(.chords) { ChordTrainingView(player, statistics, courses.chords) }
-                        link(.harmony) { HarmonyView(player, statistics, courses.harmony) }
-                        link(.leads) { LeadView(player, statistics, courses.leads) }
-                        link(.theory) { QuizView(player, statistics, courses.theory) }
-                        link(.keys) { SightSetupView(player, statistics, courses.keys) }
-                        link(.rhythm) { RhythmView(player, statistics, courses.rhythm) }
-                        link(.technique) { TechniqueView(player, statistics, courses.technique) }
-                        link(.passages) { PiecesView(player, statistics, courses.passages) }
+                    // As many beside each other as a row of areas has trainings.
+                    ForEach(Area.rows(wide, shown), id: \.self) { row in
+                        let count = CGFloat(row.map { $0.trainings(shown).count }.reduce(0, +)), width = (area.size.width - 48 - 16 * (count - 1)) / count
+                        HStack(alignment: .bottom, spacing: 16) {
+                            ForEach(row, id: \.self) { own in
+                                VStack(alignment: .leading, spacing: 8) {
+                                    if own.subjects.count > 1 { Text(own.rawValue).font(.headline).foregroundStyle(.secondary).padding(.leading, 6) }
+                                    HStack(spacing: 16) { ForEach(own.trainings(shown)) { button($0).frame(width: max(0, width)) } }
+                                }
+                            }
+                        }
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -148,13 +170,23 @@ struct HomeView: View {
 
     private var shown: [Subject] { Subject.there.filter { !settings.hidden.contains($0.rawValue) } }
 
-    @ViewBuilder private func link(_ subject: Subject, @ViewBuilder to view: () -> some View) -> some View {
-        if shown.contains(subject) { button(subject, to: view) }
+    @ViewBuilder private func training(_ subject: Subject) -> some View {
+        switch subject {
+        case .notes: EarTrainingView(player, statistics, courses.notes)
+        case .byEar, .theory: QuizView(player, statistics, courses[subject])
+        case .chords: ChordTrainingView(player, statistics, courses.chords)
+        case .harmony: HarmonyView(player, statistics, courses.harmony)
+        case .leads: LeadView(player, statistics, courses.leads)
+        case .keys: SightSetupView(player, statistics, courses.keys)
+        case .rhythm: RhythmView(player, statistics, courses.rhythm)
+        case .technique: TechniqueView(player, statistics, courses.technique)
+        case .passages: PiecesView(player, statistics, courses.passages)
+        }
     }
 
-    private func button(_ subject: Subject, @ViewBuilder to view: () -> some View) -> some View {
-        NavigationLink(destination: view) {
-            Text(subject.title).font(.title).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity).padding(.vertical, 8)
+    private func button(_ subject: Subject) -> some View {
+        NavigationLink { training(subject) } label: {
+            Text(subject.title).font(.title).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity).padding(.vertical, 8)
         }
         .buttonStyle(.borderedProminent)
         // A piece can be photographed, changed and listened to without a keyboard.
