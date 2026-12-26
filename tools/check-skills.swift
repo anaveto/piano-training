@@ -66,6 +66,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             let questions = all.map(\.questions).sorted(), firm = all.map(\.firm).sorted()
             print("    \(subject) knows \(Int(100 * skill)) %: \(questions[20]) questions (\(questions[0]) to \(questions[39])), found \(firm.map { Int(100 * $0) }[20]) % (\(Int(100 * firm[4])) to \(Int(100 * firm[35])))")
             expect("\(subject) \(skill): found, in few questions", abs(firm[20] - skill) <= 0.13 && questions[39] <= (subject.isPlayed ? 14 : 45))
+            if skill == 0 { expect("\(subject): who begins is not asked much that is too hard", questions[35] <= 6) }
         }
     }
     // What was passed comes back on other days, a few at a time, and is known only then.

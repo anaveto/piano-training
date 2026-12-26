@@ -1,7 +1,7 @@
 import Foundation
 
-/// A check-up: it finds in a few minutes where someone stands. It begins in the middle, goes up or down by the answers, and ends when
-/// that is clear. What lies below comes back once on another day, a few items a day, and is known when it is right then too; the
+/// A check-up: it finds in a few minutes where someone stands. It begins with the easiest, goes up in growing steps until something is
+/// not right, then looks between, and ends when that is clear. What lies below comes back once on another day, a few items a day, and is known when it is right then too; the
 /// training goes on with what comes after it.
 struct Placement: Codable, Equatable {
     struct Rung: Codable, Equatable { var asked = 0, right = 0.0 }
@@ -55,14 +55,14 @@ extension Course {
         log.notice("check-up of \(self.subject.rawValue, privacy: .public) begins, \(self.ends.count - 1) steps")
     }
 
-    /// The next question of the check-up, from the middle of what is still open. `Course.next` asks for it.
+    /// The next question of the check-up. `Course.next` asks for it.
     func nextPlaced(_ last: String?) -> String? {
         guard var own = placement else { return nil }
         guard own.size == path.count else {
             startCheckUp()
             return nextPlaced(last)
         }
-        let ends = ends, rung = (own.low + own.high) / 2
+        let ends = ends, rung = min(2 * own.low, (own.low + own.high) / 2)
         let part = Array(readsLevels ? path[...] : path[ends[rung]..<ends[rung + 1]])
         let item = part.filter { !own.asked.contains($0) && $0 != last }.randomElement() ?? part.filter { $0 != last }.randomElement() ?? part.randomElement()!
         own.asked.insert(item)
@@ -70,11 +70,11 @@ extension Course {
         return item
     }
 
-    /// The level at which extracts come in the check-up, the middle one first.
+    /// The level at which extracts come in the check-up, an easy one first.
     var placedLevel: Double? {
         guard let own = placement, readsLevels else { return nil }
         let last = own.levels.suffix(2)
-        return last.isEmpty ? 4.5 : last.reduce(0, +) / Double(last.count)
+        return last.isEmpty ? 2 : last.reduce(0, +) / Double(last.count)
     }
 
     /// Counts an answer of the check-up: right or not, or the share of an exercise. `level`: of an extract.
