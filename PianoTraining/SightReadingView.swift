@@ -327,29 +327,38 @@ struct SightReadingView: View {
     }
 }
 
-/// Chord symbols above a line of music, each over its first note.
+/// Chord symbols above a line of music, each over its first note, in one size for the whole exercise.
 struct SymbolsView: View {
     let row: SightReader.Row
     let symbols: [(tick: Int, name: String, more: String)]
     let width: Double
 
+    /// The symbols of a line, where each begins and how much room it has before the next one.
+    private func places(_ line: Piece.Line, _ whole: Double) -> [(name: String, more: String, x: Double, room: Double)] {
+        let own = symbols.filter { $0.tick >= line.start && $0.tick < line.end }, scale = whole / (Drawing.margin + width)
+        let left = own.map { (Drawing.margin + line.x(Double($0.tick))) * scale }
+        return own.indices.map { (own[$0].name, own[$0].more, left[$0], max(20, ($0 + 1 < own.count ? left[$0 + 1] : whole) - left[$0] - 6)) }
+    }
+
     var body: some View {
-        let own = symbols.filter { $0.tick >= row.line.start && $0.tick < row.line.end }
         Canvas { context, size in
-            let scale = size.width / (Drawing.margin + width)
-            for (index, symbol) in own.enumerated() {
-                let x = (Drawing.margin + row.line.x(Double(symbol.tick))) * scale, end = index + 1 < own.count ? (Drawing.margin + row.line.x(Double(own[index + 1].tick))) * scale : size.width
-                // A long one gets smaller before it runs into the next one.
-                var name = context.resolve(Text(symbol.name).font(.system(size: 30, weight: .semibold)))
-                let wide = name.measure(in: size).width, room = max(20, end - x - 8)
-                if wide > room { name = context.resolve(Text(symbol.name).font(.system(size: 30 * room / wide, weight: .semibold))) }
-                context.draw(name, at: CGPoint(x: x, y: 20), anchor: .leading)
-                if !symbol.more.isEmpty { context.draw(Text(symbol.more).font(.system(size: 17)).foregroundStyle(.secondary), at: CGPoint(x: x, y: 50), anchor: .leading) }
+            func text(_ name: String, _ size: Double, _ width: Font.Width = .standard) -> GraphicsContext.ResolvedText {
+                context.resolve(Text(name).font(.system(size: size, weight: .semibold).width(width)))
+            }
+            func wide(_ text: GraphicsContext.ResolvedText) -> Double { text.measure(in: CGSize(width: 1000, height: 100)).width }
+            let one = min(30, max(21, row.passage.piece.lines.flatMap { places($0, size.width) }.map { 30 * $0.room / wide(text($0.name, 30)) }.min() ?? 30))
+            for symbol in places(row.line, size.width) {
+                // One that is still too long takes the narrow letters, then the narrowest.
+                var name = text(symbol.name, one)
+                for width in [Font.Width.condensed, .compressed] where wide(name) > symbol.room { name = text(symbol.name, one, width) }
+                if wide(name) > symbol.room { name = text(symbol.name, one * symbol.room / wide(name), .compressed) }
+                context.draw(name, at: CGPoint(x: symbol.x, y: 20), anchor: .leading)
+                if !symbol.more.isEmpty { context.draw(Text(symbol.more).font(.system(size: 17)).foregroundStyle(.secondary), at: CGPoint(x: symbol.x, y: 50), anchor: .leading) }
             }
         }
         .frame(height: symbols.contains { !$0.more.isEmpty } ? 62 : 42)
         .accessibilityElement()
-        .accessibilityLabel("Chords " + own.map(\.name).joined(separator: " "))
+        .accessibilityLabel("Chords " + places(row.line, 1).map(\.name).joined(separator: " "))
     }
 }
 
@@ -444,16 +453,7 @@ struct Drawing {
 
     init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []) {
         var paths: [Int: [Path]] = [:]
-        let heads = secret.isEmpty ? [] : line.glyphs.filter { $0.note >= 0 && (0xE0A0...0xE0AF).contains($0.code & 0xFFFF % 0x2000 | 0xE000) }
-        /// The one hidden note that a ledger line is there for; it stands between the staff and the note.
-        func ledger(_ stroke: Piece.Stroke) -> Int? {
-            guard stroke.note == -1, stroke.y1 == stroke.y2, abs(stroke.x2 - stroke.x1) < 3 * Int(Self.space) else { return nil }
-            let own = heads.filter { head in
-                let top = line.staves[piece.notes[head.note].staff], bottom = top + 4 * Int(Self.space), slack = Int(Self.space) / 4
-                return head.x + Int(Self.space) > min(stroke.x1, stroke.x2) && head.x < max(stroke.x1, stroke.x2) && (stroke.y1 < top ? head.y <= stroke.y1 + slack : stroke.y1 > bottom && head.y >= stroke.y1 - slack)
-            }
-            return own.allSatisfy { secret.contains($0.note) } ? own.last?.note : nil
-        }
+        let heads = secret.isEmpty ? [] : line.heads
         func add(_ path: Path, to note: Int, _ kind: Int) { paths[note, default: [Path(), Path(), Path()]][kind].addPath(path) }
         for glyph in line.glyphs { add(Self.sign(glyph.code, x: Double(glyph.x), y: Double(glyph.y)), to: glyph.note, 0) }
         for stroke in line.strokes {
@@ -464,7 +464,7 @@ struct Drawing {
             } else {
                 path.addRect(CGRect(x: Double(min(stroke.x1, stroke.x2)), y: Double(stroke.y1) - half, width: Double(abs(stroke.x2 - stroke.x1)), height: 2 * half))
             }
-            add(path, to: ledger(stroke).map { -2 - $0 } ?? stroke.note, 1)
+            add(path, to: heads.isEmpty ? stroke.note : piece.hidden(under: stroke, in: line, heads, secret).map { -2 - $0 } ?? stroke.note, 1)
         }
         for shape in line.shapes {
             var path = Path()

@@ -217,3 +217,28 @@ struct MusicKey: Hashable, Codable, RawRepresentable {
         return (sharps < 0 ? Written(step: natural.step + 1, alter: -1) : natural, true)
     }
 }
+
+extension Piece.Line {
+    /// The strokes that are ledger lines: at whole spaces from a staff, at most eight, and short. The widest is 3.8 spaces, under two notes side by side.
+    func isLedger(_ stroke: Piece.Stroke) -> Bool {
+        stroke.note == -1 && stroke.y1 == stroke.y2 && abs(stroke.x2 - stroke.x1) < 4 * 180 && staves.contains { top in
+            let below = stroke.y1 - top
+            return below % 180 == 0 && (-8 * 180..<0 ~= below || 5 * 180...12 * 180 ~= below)
+        }
+    }
+
+    /// The heads of its notes.
+    var heads: [Piece.Glyph] { glyphs.filter { $0.note >= 0 && (0xE0A0...0xE0AF).contains($0.code & 0xFFFF % 0x2000 | 0xE000) } }
+}
+
+extension Piece {
+    /// The hidden note that a ledger line is there for, if none that is seen needs it: the line stands between the staff and the note.
+    func hidden(under stroke: Stroke, in line: Line, _ heads: [Glyph], _ secret: Set<Int>) -> Int? {
+        guard line.isLedger(stroke) else { return nil }
+        let own = heads.filter { head in
+            let top = line.staves[notes[head.note].staff], bottom = top + 4 * 180, slack = 45
+            return head.x + 180 > min(stroke.x1, stroke.x2) && head.x < max(stroke.x1, stroke.x2) && (stroke.y1 < top ? head.y <= stroke.y1 + slack : stroke.y1 > bottom && head.y >= stroke.y1 - slack)
+        }
+        return own.allSatisfy { secret.contains($0.note) } ? own.last?.note : nil
+    }
+}

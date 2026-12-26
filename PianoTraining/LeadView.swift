@@ -91,7 +91,7 @@ struct LeadView: View {
     }
 
     @ViewBuilder private var tunes: some View {
-        let count = LeadBook.shared.takes(own).count
+        let takes = LeadBook.shared.takes(own), count = takes.count, tunes = Set(takes.map { LeadBook.shared.all[$0].tune }).count
         Section {
             NavigationLink {
                 TunesPage(settings: $settings)
@@ -105,7 +105,7 @@ struct LeadView: View {
                     Number("To", $settings.leads.highest, own.lowest...10) { "\($0)" }.padding(.vertical, 6)
                 }
             }
-        } footer: { Text("\(count) exercise\(count == 1 ? "" : "s") from \(LeadBook.shared.tunes.count) tunes to choose from") }
+        } footer: { Text("\(count) exercise\(count == 1 ? "" : "s") from \(tunes) tune\(tunes == 1 ? "" : "s") to choose from") }
     }
 
     @ViewBuilder private var ways: some View {

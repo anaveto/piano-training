@@ -67,7 +67,7 @@ for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(w
 
 MainActor.assumeIsolated {
     let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
-    var settings = Settings(), played = 0
+    var settings = Settings(), played = 0, widest = 0, ledgers = 0
     settings.judgeRests = false
     for (tune, extract, way, sharps) in some {
         do {
@@ -77,12 +77,23 @@ MainActor.assumeIsolated {
             if chords == 0 { fail("no chord notes", "\(tune.title) \(way) \(sharps)") }
             let (share, extras) = playedExactly(piece, settings)
             if share < 1 || extras > 0 { fail("not right", "\(tune.title)/\(extract + 1) \(way) \(sharps): \(share), \(extras) wrong keys") }
-            let hidden = playedExactly(piece, settings, secret: Set(piece.notes.indices.filter { own.isChord(staff: piece.notes[$0].staff, start: piece.notes[$0].start, key: piece.notes[$0].key) }))
+            let secret = Set(piece.notes.indices.filter { own.isChord(staff: piece.notes[$0].staff, start: piece.notes[$0].start, key: piece.notes[$0].key) })
+            // No ledger line stays where only hidden notes stand.
+            for line in piece.lines {
+                let heads = line.heads, seen = heads.filter { !secret.contains($0.note) }, seenBy = { (stroke: Piece.Stroke) in seen.contains { $0.x + 180 > min(stroke.x1, stroke.x2) && $0.x < max(stroke.x1, stroke.x2) } }
+                for stroke in line.strokes where line.isLedger(stroke) {
+                    widest = max(widest, abs(stroke.x2 - stroke.x1)); ledgers += 1
+                    if piece.hidden(under: stroke, in: line, heads, secret) == nil, !seenBy(stroke) {
+                        fail("ledger line of a hidden note", "\(tune.title)/\(extract + 1) \(way) \(sharps): \(stroke), staves \(line.staves)")
+                    }
+                }
+            }
+            let hidden = playedExactly(piece, settings, secret: secret)
             if hidden.0 < 1 || hidden.1 > 0 { fail("octave lower not right", "\(tune.title)/\(extract + 1) \(way) \(sharps): \(hidden.0), \(hidden.1) wrong keys") }
             played += 1
         } catch { fail("engraving", "\(tune.title)/\(extract + 1) \(way) \(sharps): \(error)") }
     }
-    print("\(played) of \(some.count) engraved and played")
+    print("\(played) of \(some.count) engraved and played; \(ledgers) ledger lines, the widest \(widest) of 180 a space")
 }
 print(bad.isEmpty ? "all checks passed" : "bad: \(bad)")
 exit(bad.isEmpty ? 0 : 1)
