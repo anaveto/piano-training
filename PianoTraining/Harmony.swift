@@ -1,0 +1,307 @@
+import Foundation
+
+/// A chord of a progression by its place in the key: "ii7", "♭VImaj7". Small letters are minor chords. Places are counted in the
+/// major scale on the tonic, also in minor.
+struct Numeral: Hashable {
+    let text: String
+    /// Letters and semitones above the tonic.
+    let letter: Int, semitones: Int
+    let type: ChordType
+    /// Beats that it lasts.
+    let beats: Int
+
+    private static let romans = ["i", "ii", "iii", "iv", "v", "vi", "vii"], scale = [0, 2, 4, 5, 7, 9, 11]
+    private static let small = ["": "m", "7": "m7", "6": "m6", "9": "m9", "ø7": "m7♭5", "°": "dim", "°7": "dim7", "(maj7)": "m(maj7)"]
+
+    /// "V7", "V7:½" for half a bar, "Imaj7:2" for two.
+    init(_ word: String) {
+        let parts = word.split(separator: ":").map(String.init), sign = parts[0].first == "♭" ? -1 : parts[0].first == "♯" ? 1 : 0
+        text = parts[0]
+        beats = parts.count < 2 ? 4 : parts[1] == "½" ? 2 : 4 * Int(parts[1])!
+        let name = text.drop { "♭♯".contains($0) }, roman = String(name.prefix { "ivIV".contains($0) }), rest = String(name.dropFirst(roman.count))
+        letter = Self.romans.firstIndex(of: roman.lowercased())!
+        semitones = (Self.scale[letter] + sign + 12) % 12
+        type = ChordType(rawValue: roman == roman.lowercased() ? Self.small[rest]! : rest)!
+    }
+
+    /// Its root in a key; no root has two signs.
+    func root(in key: MusicKey) -> (letter: Int, alter: Int) {
+        let tonic = ((key.sharps * 4) % 7 + 7 + (key.isMinor ? 5 : 0)) % 7, home = ((key.sharps * 7) % 12 + 12 + (key.isMinor ? 9 : 0)) % 12
+        return Self.spelled((tonic + letter) % 7, (home + semitones) % 12, most: 1)
+    }
+
+    /// A key of the octave on this letter, or on the next one where that would take more signs than `most`.
+    static func spelled(_ letter: Int, _ key: Int, most: Int) -> (letter: Int, alter: Int) {
+        func alter(_ letter: Int) -> Int { (key - scale[letter] + 18) % 12 - 6 }
+        let own = alter(letter)
+        if abs(own) <= most { return (letter, own) }
+        let next = (letter + own.signum() + 7) % 7
+        return (next, alter(next))
+    }
+
+    func symbol(in key: MusicKey) -> String {
+        let (letter, alter) = root(in: key)
+        return Music.letters[letter] + ["♭", "", "♯"][alter + 1] + type.rawValue
+    }
+}
+
+/// A progression that is common in songs or in jazz.
+struct Progression: Identifiable {
+    enum Group: String, CaseIterable { case major = "Songs in major", minor = "Songs in minor", blues = "Blues", jazz = "Jazz in major", jazzMinor = "Jazz in minor" }
+
+    let id: String, name: String?, group: Group
+    let chords: [Numeral]
+    /// Of a thousand songs, and of a thousand jazz standards, so many have it (tools/count-progressions.py).
+    let songs: Int, jazz: Int
+
+    var isMinor: Bool { group == .minor || group == .jazzMinor || chords[0].text.hasPrefix("i") && group == .blues }
+    var bars: Int { chords.map(\.beats).reduce(0, +) / 4 }
+    /// Chords that share a bar are joined.
+    var title: String {
+        var out = "", beats = 0
+        for chord in chords {
+            out += (out.isEmpty ? "" : beats % 4 == 0 ? " " : "–") + chord.text
+            beats += chord.beats
+        }
+        return out
+    }
+    var isTriads: Bool { chords.allSatisfy { ["", "m", "dim"].contains($0.type.rawValue) } }
+    var keys: [MusicKey] { (0..<15).map { MusicKey(rawValue: $0 + (isMinor ? 15 : 0)) } }
+
+    /// How often it comes, against the most frequent one; half for one with two chords in a bar.
+    func share(_ source: ChordSource) -> Double {
+        let most = Self.most, own = (Double(songs) / Double(most.songs), Double(jazz) / Double(most.jazz))
+        return (source == .songs ? own.0 : source == .jazz ? own.1 : own.0 + own.1) * (chords.contains { $0.beats < 4 } ? 0.5 : 1)
+    }
+    private static let most = (songs: all.map(\.songs).max()!, jazz: all.map(\.jazz).max()!)
+
+    /// Name, if it has one, and chords; in songs of a thousand, in jazz standards of a thousand.
+    private static let table = """
+        # major
+        | I IV V I | 134 0
+        | I V IV I | 110 0
+        | I IV I V | 131 0
+        Four chords | I V vi IV | 78 0
+        | vi IV I V | 74 0
+        | IV I V vi | 77 0
+        | vi IV V I | 80 0
+        Fifties | I vi IV V | 55 0
+        | I IV vi V | 33 0
+        | I iii IV V | 15 0
+        | I vi ii V | 25 0
+        | IV V iii vi | 11 0
+        | I ♭VII IV I | 26 0
+        | I V ii IV | 18 0
+        Pachelbel's canon | I V vi iii IV I IV V | 1 0
+        | IV iv I:2 | 26 0
+        # minor
+        | i ♭VI ♭VII i | 35 0
+        | i ♭VI ♭III ♭VII | 34 0
+        | i ♭VII ♭VI ♭VII | 22 0
+        | i ♭III ♭VII ♭VI | 12 0
+        Andalusian cadence | i ♭VII ♭VI V | 10 0
+        | i iv V i | 14 0
+        | i iv ♭VII ♭III | 14 0
+        | i ♭VI iv V | 5 0
+        Circle of fifths | i iv ♭VII ♭III ♭VI ii° V i | 0 0
+        # blues
+        Twelve bars | I7:4 IV7:2 I7:2 V7 IV7 I7 V7 | 35 4
+        Quick change | I7 IV7 I7:2 IV7:2 I7:2 V7 IV7 I7 V7 | 10 3
+        Jazz blues | I7 IV7 I7:2 IV7:2 I7 VI7 ii7 V7 I7:½ VI7:½ ii7:½ V7:½ | 1 1
+        Minor blues | i7:4 iv7:2 i7:2 ♭VI7 V7 i7 V7 | 1 2
+        # jazz
+        | ii7 V7 Imaj7:2 | 41 743
+        | ii7:½ V7:½ Imaj7 | 41 743
+        | iii7 VI7 ii7 V7 | 2 234
+        Turnaround | Imaj7 vi7 ii7 V7 | 6 132
+        | Imaj7 VI7 ii7 V7 | 3 115
+        | v7 I7 IVmaj7:2 | 4 249
+        | II7:2 ii7 V7 Imaj7:2 | 1 213
+        | vi7 II7 ii7 V7 | 1 142
+        Rhythm changes, middle | III7:2 VI7:2 II7:2 V7:2 | 0 53
+        Rhythm changes, beginning | I6:½ VI7:½ ii7:½ V7:½ iii7:½ VI7:½ ii7:½ V7:½ | 0 13
+        Backdoor | iv7 ♭VII7 Imaj7:2 | 1 57
+        | viiø7 III7 vi7:2 | 0 137
+        | ♯ivø7 VII7 iii7 VI7 ii7 V7 Imaj7:2 | 0 26
+        | Imaj7 ♭iii°7 ii7 V7 | 0 49
+        | Imaj7 ♯i°7 ii7 V7 | 0 45
+        Tritone substitution | ii7 ♭II7 Imaj7:2 | 0 33
+        Coltrane changes | Imaj7:½ ♭III7:½ ♭VImaj7:½ VII7:½ IIImaj7:½ V7:½ Imaj7 | 0 1
+        # jazzMinor
+        | iiø7 V7♭9 i7:2 | 0 376
+        | iiø7:½ V7♭9:½ i7 | 0 376
+        | iv7 ♭VII7 ♭IIImaj7:2 | 5 42
+        | iv7 ♭VII7 ♭IIImaj7 ♭VImaj7 iiø7 V7♭9 i7:2 | 0 10
+        | ♭VI7 V7♭9 i7:2 | 2 105
+        | i7 viø7 iiø7 V7♭9 | 0 5
+        Falling inner line | i i(maj7) i7 i6 | 1 36
+        Dorian | i7 IV7 | 6 41
+        """
+
+    static let all: [Progression] = {
+        var group = Group.major, out: [Progression] = []
+        let groups: [String: Group] = ["major": .major, "minor": .minor, "blues": .blues, "jazz": .jazz, "jazzMinor": .jazzMinor]
+        for line in table.split(separator: "\n") {
+            let parts = line.split(separator: "|", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
+            guard parts.count > 1 else { group = groups[String(parts[0].dropFirst(2))]!; continue }
+            let numbers = parts.count > 2 ? parts[2].split(separator: " ").compactMap { Int($0) } : []
+            out.append(Progression(id: parts[1].replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: ":", with: "*"), name: parts[0].isEmpty ? nil : parts[0], group: group,
+                                   chords: parts[1].split(separator: " ").map { Numeral(String($0)) }, songs: numbers.first ?? 0, jazz: numbers.last ?? 0))
+        }
+        return out
+    }()
+    static let named = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
+    /// The most frequent ones first; those of one group that nothing counted as they are listed.
+    static func order(_ source: ChordSource) -> [Progression] {
+        all.enumerated().sorted { ($1.element.share(source), $0.offset) < ($0.element.share(source), $1.offset) }.map(\.element)
+    }
+}
+
+/// The settings of Progressions.
+struct Harmony: Codable, Equatable {
+    /// What is seen while it is played. The notes come up after each chord.
+    enum Shown: String, Codable, CaseIterable { case notes = "Notes", symbols = "Chord symbols", numerals = "Numerals" }
+    enum Pattern: String, Codable, CaseIterable { case held = "Held", quarters = "Quarter notes", charleston = "Charleston", broken = "Broken" }
+
+    var progressions: Set = ["I-V-vi-IV"]
+    var voicings: Set = [Voicing.close]
+    var keys = MusicKey.major.union(MusicKey.minor)
+    var order = Technique.Order.fourths
+    var shown = Shown.symbols
+    var pattern = Pattern.held
+    /// Quarter notes a minute; how often a short progression comes in each exercise.
+    var tempo = 80
+    var rounds = 2
+    /// The app plays the exercise first; the root, where the voicing has none. The octave has to be right, too; milliseconds that are still
+    /// green, and whether the length counts.
+    var listens = false
+    var bass = true
+    var exact = false
+    var timing = 120
+    var judgeLength = false
+    /// The automatic mode: the frequencies that it goes by, only what is chosen; quarter notes a minute at the very start and at the most;
+    /// per cent by which that changes, and of the firm exercises that come with only the numerals or in another pattern.
+    var source = ChordSource.both
+    var chosen = false
+    var first = 60
+    var most = 200
+    var step = 5
+    var varied = 50
+
+    /// "I-V-vi-IV:close", as they are listed.
+    var groups: [String] {
+        Progression.all.filter { progressions.contains($0.id) }.flatMap { own in Voicing.allCases.filter { voicings.contains($0) && $0.suits(own) }.map { "\(own.id):\($0.rawValue)" } }
+    }
+
+    /// Everything once.
+    var list: [(progression: Progression, voicing: Voicing, key: MusicKey)] {
+        groups.flatMap { group in
+            let (progression, voicing) = Self.split(group)!, open = Set(progression.keys)
+            // The keys of a progression in minor are those in minor, if there are any among the chosen ones, else those with the same signature.
+            let own = keys.intersection(open), all = own.isEmpty ? Set(keys.map(\.relative)) : own
+            return order.sorted(Array(all), minor: progression.isMinor).map { (progression, voicing, $0) }
+        }
+    }
+
+    /// All items of the automatic mode, "I-V-vi-IV:close:7", the last number the key: the frequent ones and the easy voicings first, and few signs before many.
+    var items: [String] {
+        let every = chosen && !groups.isEmpty ? Set(groups) : nil
+        var all: [(level: Double, item: String)] = []
+        for (rank, own) in Progression.order(source).enumerated() {
+            for voicing in Voicing.allCases where voicing.suits(own) {
+                let group = "\(own.id):\(voicing.rawValue)"
+                if let every, !every.contains(group) { continue }
+                let open = own.keys.filter { !chosen || keys.contains($0) || keys.contains($0.relative) && keys.isDisjoint(with: own.keys) }
+                for key in open.isEmpty ? own.keys : open { all.append((0.4 * Double(rank) + 0.1 * Double(own.chords.count) + voicing.level + 0.35 * Double(abs(key.sharps)), "\(group):\(key.rawValue)")) }
+            }
+        }
+        return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)
+    }
+
+    /// Of "I-V-vi-IV:close", also with a key behind it.
+    static func split(_ item: String) -> (progression: Progression, voicing: Voicing)? {
+        let parts = item.split(separator: ":").map(String.init)
+        guard parts.count > 1, let progression = Progression.named[parts[0]], let voicing = Voicing(rawValue: parts[1]) else { return nil }
+        return (progression, voicing)
+    }
+    static func key(_ item: String) -> MusicKey? { item.split(separator: ":").dropFirst(2).first.flatMap { Int($0) }.map(MusicKey.init) }
+    static func group(_ item: String) -> String { item.split(separator: ":").prefix(2).joined(separator: ":") }
+
+    static func name(_ item: String) -> String? {
+        guard let (progression, voicing) = split(item) else { return nil }
+        return "\(progression.name ?? progression.title)\(key(item).map { " in \($0.name)" } ?? ""), \(voicing.name.prefix(1).lowercased())\(voicing.name.dropFirst())"
+    }
+
+    /// How fast it is against the first ones.
+    static func pace(_ group: String) -> Double {
+        guard let (progression, voicing) = split(group) else { return 1 }
+        return voicing.pace * (progression.chords.contains { $0.beats < 4 } ? 0.7 : 1)
+    }
+}
+
+extension Technique.Order {
+    /// By the tonics, from C on, or from A on in minor.
+    func sorted(_ keys: [MusicKey], minor: Bool) -> [MusicKey] { sorted(keys, Material.named[minor ? "natural" : "major"]!) }
+}
+
+/// A progression as an exercise: the notes, and what is written above them.
+struct HarmonyExercise {
+    let progression: Progression, voicing: Voicing, key: MusicKey
+    let sheet: Sheet
+    /// Where each chord begins, in ticks, its symbol and its numeral.
+    let symbols: [(tick: Int, name: String, numeral: String)]
+    /// The roots, for the app to play: key, beginning and end.
+    let bass: [(key: Int, start: Int, end: Int)]
+
+    /// `start`: which form the first chord takes. A short one comes several times, and all ends on the tonic.
+    init?(_ progression: Progression, _ voicing: Voicing, in key: MusicKey, tempo: Int, rounds: Int = 2, pattern: Harmony.Pattern = .held, start: Int = 0) {
+        var chords = Array(repeating: progression.chords, count: progression.bars <= 4 ? max(1, rounds) : 1).flatMap { $0 }
+        if chords.last!.semitones != 0 {
+            let home = progression.chords.first { $0.semitones == 0 && $0.beats % 4 == 0 }?.text ?? progression.chords.first { $0.semitones == 0 }?.text
+                ?? (progression.isTriads ? progression.isMinor ? "i" : "I" : progression.isMinor ? "i7" : "Imaj7")
+            chords.append(Numeral(home))
+        }
+        guard let first = voicing.voiced(progression.chords + [chords.last!], in: key, start: start) else { return nil }
+        // Each round has the same notes.
+        let voiced = chords.indices.map { index in index == chords.count - 1 && chords.last!.text != progression.chords.last!.text ? first.last! : first[index % progression.chords.count] }
+        (self.progression, self.voicing, self.key) = (progression, voicing, key)
+        var sheet = Sheet(), symbols: [(Int, String, String)] = [], bass: [(Int, Int, Int)] = [], tick = 0
+        (sheet.tempo, sheet.isMinor) = (tempo, key.isMinor)
+        for (chord, hands) in zip(chords, voiced) {
+            symbols.append((tick, chord.symbol(in: key), chord.text))
+            let root = chord.root(in: key), low = 36 + (Sheet.Pitch(step: root.letter, alter: root.alter).key + 8) % 12 - 8
+            bass.append((low < 33 ? low + 12 : low, tick, tick + 480 * chord.beats))
+            // The hand that has the chord; roots are held.
+            let own = hands[0].isEmpty ? 1 : 0
+            for part in 0..<max(1, chord.beats / 4) {
+                let ticks = min(1920, 480 * chord.beats)
+                if tick % 1920 == 0 {
+                    var bar = Sheet.Bar(voices: [Sheet.Voice(staff: 0), Sheet.Voice(staff: 1)])
+                    if sheet.bars.isEmpty { (bar.sharps, bar.time) = (key.sharps, Sheet.Time()) }
+                    sheet.bars.append(bar)
+                }
+                for staff in 0...1 {
+                    let events = hands[staff].isEmpty ? [Sheet.Event(length: Sheet.Length(type: ticks == 1920 ? 0 : 2))] : staff == own || voicing == .spread || voicing == .drop2
+                        ? Self.events(hands[staff], ticks, pattern) : Self.events(hands[staff], ticks, .held, isTied: part + 1 < chord.beats / 4)
+                    sheet.bars[sheet.bars.count - 1].voices[staff].events += events
+                }
+                tick += ticks
+            }
+        }
+        (self.sheet, self.symbols, self.bass) = (sheet, symbols, bass)
+    }
+
+    private static func events(_ pitches: [Sheet.Pitch], _ ticks: Int, _ pattern: Harmony.Pattern, isTied: Bool = false) -> [Sheet.Event] {
+        func event(_ own: [Sheet.Pitch], _ type: Int, _ dots: Int = 0) -> Sheet.Event { Sheet.Event(pitches: own, length: Sheet.Length(type: type, dots: dots)) }
+        let whole = ticks == 1920
+        switch pattern {
+        case .held: return [event(isTied ? pitches.map { var own = $0; own.isTied = true; return own } : pitches, whole ? 1 : 2)]
+        case .quarters: return (0..<ticks / 480).map { _ in event(pitches, 4) }
+        case .charleston: return [event(pitches, 4, 1), event(pitches, 8)] + (whole ? [event([], 2)] : [])
+        case .broken:
+            guard pitches.count > 1 else { return [event(pitches, whole ? 1 : 2)] }
+            let way = pitches.count == 2 ? [0, 1] : pitches.count == 3 ? [0, 2, 1, 2] : [0, 1, 2, 3, 2, 1, 2, 3]
+            return (0..<ticks / 240).map { event([pitches[way[$0 % way.count]]], 8) }
+        }
+    }
+}

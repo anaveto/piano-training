@@ -3,7 +3,7 @@ import SwiftUI
 
 extension Subject {
     /// None of the colours that mean right, off or wrong.
-    var color: Color { switch self { case .notes: .blue; case .chords: .purple; case .keys: .orange; case .technique: .teal; case .rhythm: .pink; case .passages: .indigo } }
+    var color: Color { switch self { case .notes: .blue; case .chords: .purple; case .harmony: .brown; case .keys: .orange; case .technique: .teal; case .rhythm: .pink; case .passages: .indigo } }
 }
 
 /// "1 h 5 min", "12 min", "< 1 min".
@@ -23,11 +23,13 @@ struct Card: ViewModifier {
 /// How far each training is on the way to today's target.
 struct TodayView: View {
     @Environment(Statistics.self) private var statistics
+    let subjects: [Subject]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Today").font(.title2.bold())
-            ForEach(Subject.allCases) { subject in
+            // One without a target stands here once it was practised.
+            ForEach(subjects.filter { statistics.target($0) != nil || statistics.seconds($0, on: .now) > 0 }) { subject in
                 let seconds = statistics.seconds(subject, on: .now), target = statistics.target(subject)
                 let reached = target.map { seconds >= $0 } ?? false
                 HStack(spacing: 16) {
@@ -63,6 +65,7 @@ struct TodayView: View {
 struct WeekView: View {
     @Environment(Statistics.self) private var statistics
     let courses: Courses
+    let subjects: [Subject]
 
     private func sum(_ subject: Subject, _ days: [Date]) -> some View {
         let sum = days.reduce(0) { $0 + statistics.seconds(subject, on: $1) }
@@ -76,7 +79,7 @@ struct WeekView: View {
     }
 
     var body: some View {
-        let days = Statistics.last(7), most = days.flatMap { day in Subject.allCases.map { statistics.seconds($0, on: day) } }.max()!
+        let days = Statistics.last(7), most = days.flatMap { day in subjects.map { statistics.seconds($0, on: day) } }.max()!
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text("Past 7 days").font(.title2.bold())
@@ -86,16 +89,16 @@ struct WeekView: View {
             }
             // In one row, or in as many as the names need.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 24) { ForEach(Subject.allCases) { sum($0, days) } }
+                HStack(spacing: 24) { ForEach(subjects) { sum($0, days) } }
                 Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
-                    ForEach(Array(stride(from: 0, to: Subject.allCases.count, by: 3)), id: \.self) { first in
-                        GridRow { ForEach(Subject.allCases[first..<min(first + 3, Subject.allCases.count)]) { sum($0, days) } }
+                    ForEach(Array(stride(from: 0, to: subjects.count, by: 3)), id: \.self) { first in
+                        GridRow { ForEach(subjects[first..<min(first + 3, subjects.count)]) { sum($0, days) } }
                     }
                 }
             }
             .font(.body).lineLimit(1).minimumScaleFactor(0.7)
             Chart(days, id: \.self) { day in
-                ForEach(Subject.allCases) { subject in
+                ForEach(subjects) { subject in
                     let seconds = statistics.seconds(subject, on: day)
                     BarMark(x: .value("Day", Statistics.name(day)), y: .value("Minutes", seconds / 60))
                         .position(by: .value("Training", subject.title))
@@ -112,7 +115,7 @@ struct WeekView: View {
                 AxisMarks { mark in
                     AxisValueLabel(centered: true) {
                         if let day = mark.as(String.self).flatMap(Statistics.date) {
-                            let sum = Subject.allCases.reduce(0) { $0 + statistics.seconds($1, on: day) }
+                            let sum = subjects.reduce(0) { $0 + statistics.seconds($1, on: day) }
                             VStack(spacing: 2) {
                                 Text(day == days.last ? "Today" : day.formatted(.dateTime.weekday(.abbreviated))).bold()
                                 Text(sum > 0 ? spoken(sum) : "–").foregroundStyle(.secondary)

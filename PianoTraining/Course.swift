@@ -110,6 +110,7 @@ final class Course {
         case .chords: (Self.chords(settings), settings.chordOrder)
         case .keys: (Self.keys(settings), settings.keyOrder)
         case .technique: (settings.technique.items, settings.techniqueOrder)
+        case .harmony: (settings.harmony.items, settings.harmonyOrder)
         case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
         case .passages: (Pieces.shared.items.filter { settings.playing.within || !$0.hasSuffix(":in") }, settings.passageOrder)
         }
@@ -126,6 +127,7 @@ final class Course {
         case .chords: settings.chordRule
         case .keys: settings.keyRule
         case .technique: settings.techniqueRule
+        case .harmony: settings.harmonyRule
         case .rhythm: settings.rhythmRule
         case .passages: settings.passageRule
         }
@@ -408,6 +410,7 @@ final class Course {
         case .notes: return Int(item).map { "\(keyNames[$0 % 12])\($0 / 12 - 1)" } ?? "\(item.dropFirst()) notes in a row"
         case .chords: return subject.name(item) ?? item
         case .keys: return Self.key(item).map { "\($0.key.name), grade \($0.grade)" } ?? item
+        case .harmony: return Harmony.name(item) ?? item
         case .rhythm: return Rhythm.name(item) ?? item
         case .technique: return Drill.split(item).flatMap { group, key in Drill(group)?.title(in: key) } ?? item
         case .passages: return Pieces.shared.name(item) ?? item
@@ -516,6 +519,7 @@ extension Course {
     private var goal: (target: Int, margin: Int) {
         switch subject {
         case .technique: (settings.techniqueTarget, settings.techniqueMargin)
+        case .harmony: (settings.harmonyTarget, settings.harmonyMargin)
         case .rhythm: (settings.rhythmTarget, settings.rhythmMargin)
         case .passages: (settings.passageTarget, settings.passageMargin)
         default: (settings.target, settings.margin)
@@ -622,6 +626,28 @@ extension Course {
         if isPlacing { return placed(item, share) }
         count()
         answer(item, right: share >= hard, quick: true, steps: share > easy ? settings.easySteps : 1)
+    }
+
+    /// Quarter notes a minute at which a progression comes, "I-V-vi-IV:close", in all keys the same: at first somewhat slower than those played before.
+    /// With only the numerals, or in another pattern, a share of that, the same for all.
+    func tempo(harmony group: String, _ variation: String? = nil) -> Double {
+        if let variation { return max(20, tempo(harmony: group) * (saved.levels?["~" + variation] ?? 0.85)) }
+        let own = settings.harmony, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / Harmony.pace($0) }.sorted()
+        let tempo = saved.levels?[group] ?? Harmony.pace(group) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
+        return min(Double(max(own.first, own.most)), max(20, tempo))
+    }
+
+    /// Counts a progression, whose tempo changes as the speed in Technique does. The last steps to being known need the tempo of the very start.
+    func played(harmony item: String, _ variation: String? = nil, share: Double) {
+        guard place[item] != nil else { return }
+        let group = Harmony.group(item), old = tempo(harmony: group, variation), new = old * pow(1 + Double(settings.harmony.step) / 100, (isPlacing ? 2 : 1) * off(share))
+        let level = variation.map { ("~" + $0, min(1.2, new / tempo(harmony: group))) } ?? (group, new)
+        saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }
+        log.notice("tempo of \(item, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.tempo(harmony: group, variation)): \(share)")
+        let steps = share > easy ? settings.easySteps : 1
+        if isPlacing { return placed(item, share) }
+        count()
+        answer(item, right: share >= hard, quick: old >= 0.95 * Harmony.pace(group) * Double(settings.harmony.first) || self[item].steps + steps < needed - 1, steps: steps)
     }
 
     /// How far a share is off the target: 1 where the tolerance ends, 3 at the most.

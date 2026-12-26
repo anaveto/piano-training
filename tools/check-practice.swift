@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over eight weeks and checks where it keeps them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Library,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Library,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique,Harmony,Voicing}.swift; check-practice
 // Each player runs in a process of their own. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -109,6 +109,12 @@ struct Player {
                         let skill = min(2, (plays[item] ?? player.speed / 250) * 1.02); plays[item] = skill
                         result = min(1, max(0.1, 0.85 - 0.6 * (tempo / (60 * Rhythm.pace(item) * skill) - 1) + .random(in: -0.06...0.06)))
                         course.played(rhythm: item, share: result, staves: [result, result], alone: hand != nil)
+                    case .harmony:
+                        // Each progression gets easier with every time and in every key, up to twice the tempo that it begins at; a key not met yet takes a tenth.
+                        let item = course.next(), group = Harmony.group(item), tempo = course.tempo(harmony: group); clock += course.isNew(item) ? 50 : 28
+                        let skill = min(2, (plays[group] ?? player.speed / 250) * 1.02); plays[group] = skill
+                        result = min(1, max(0.1, 0.85 - 0.6 * (tempo / (60 * Harmony.pace(group) * skill * (course[item].shown ? 1 : 0.9)) - 1) + .random(in: -0.06...0.06)))
+                        course.played(harmony: item, share: result)
                     case .passages:
                         // At half the tempo at first; each time adds a two-hundredth, a key not met yet takes a tenth.
                         let item = course.next(), own = Pieces.shared.find(item)!, hand = own.key == nil ? nil : course.hand(passage: item, of: own.excerpt.id); clock += 22
@@ -172,7 +178,7 @@ struct Player {
             print("   \(subject.title): right \(per(it.share[subject] ?? 0)), of the last 20 answers 75 to 95 % right \(per(it.inBand[subject] ?? 0)) of the time, \(per(it.time[subject]! / sum)) of the time, \(it.known[subject]!) known, longest overdue \(it.late[subject]!) days")
         }
         print("   \(it.longest) notes in a row known\(it.atEnd.isEmpty ? "" : "; even the hardest over 90 % right: " + it.atEnd.map(\.title).sorted().joined(separator: ", "))")
-        expect("no training has less than half or more than one and a half times an even share", it.time.filter { $0.key != .passages }.values.allSatisfy { $0 / sum > 0.5 / 6 && $0 / sum < 1.5 / 5 } && it.time[.passages]! / sum < 1.5 / 6)
+        expect("no training has less than half or more than one and a half times an even share", it.time.filter { $0.key != .passages }.values.allSatisfy { $0 / sum > 0.5 / 7 && $0 / sum < 1.5 / 6 } && it.time[.passages]! / sum < 1.5 / 7)
         expect("right answers between 78 and 92 % in each", it.share.allSatisfy { (0.78...0.92).contains($0.value) || it.atEnd.contains($0.key) && $0.value > 0.9 })
     }
 }

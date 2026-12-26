@@ -1,0 +1,143 @@
+import Foundation
+
+/// How the notes of a chord are laid out. The forms follow the catalogue of tonal (github.com/tonaljs/tonal, MIT), which takes them
+/// from books on jazz piano: degrees of the chord from the bottom, a stroke between the hands. A plain number is the chord's own degree,
+/// the 7 of a sixth chord its sixth.
+enum Voicing: String, Codable, CaseIterable {
+    case close, left, open, shell, guide, rootless, fourths, spread, drop2
+
+    var name: String {
+        ["close": "Root and close chord", "left": "Close chord, left hand", "open": "Open chord", "shell": "Shell", "guide": "Root, third and seventh", "rootless": "Rootless, left hand",
+         "fourths": "Fourths, left hand", "spread": "Rootless, two hands", "drop2": "Drop 2"][rawValue]!
+    }
+    var details: String {
+        ["close": "left hand the root, right hand the chord with the smallest movement", "left": "the left hand moves as little as it can", "open": "left hand root and fifth, right hand third and root",
+         "shell": "root and seventh, or root and third", "guide": "left hand the root, right hand third and seventh", "rootless": "3 5 7 9, or 7 9 3 5; on dominant chords 13 for 5",
+         "fourths": "stacked fourths", "spread": "third and seventh in the left hand, 9 and 5 or 13 in the right hand", "drop2": "a close chord whose second note from the top goes down an octave"][rawValue]!
+    }
+    /// How much harder than the first one, in steps of the path, and how fast against it.
+    var level: Double { [.close: 0, .left: 0.5, .open: 1, .shell: 1, .guide: 1.5, .rootless: 3, .fourths: 4, .spread: 4, .drop2: 5][self]! }
+    var pace: Double { [.close: 1, .left: 1, .open: 1, .shell: 1.1, .guide: 1, .rootless: 0.85, .fourths: 0.85, .spread: 0.75, .drop2: 0.7][self]! }
+    /// The app may play the root, which is not in it.
+    var needsBass: Bool { [.left, .rootless, .fourths, .spread, .drop2].contains(self) }
+
+    private enum Family { case major, minor, dominant, half, diminished }
+    private static func family(_ type: ChordType) -> Family {
+        switch type.rawValue {
+        case "m", "m7", "m6", "m9", "m(maj7)": .minor
+        case "m7♭5": .half
+        case "dim", "dim7": .diminished
+        case "7", "9", "13", "7♭9": .dominant
+        default: .major
+        }
+    }
+
+    /// None where it does not suit the chord.
+    func forms(_ type: ChordType) -> [String] {
+        let family = Self.family(type), isTriad = ["", "m", "dim"].contains(type.rawValue), isFlat = type.rawValue == "7♭9"
+        let chord = isTriad ? ["1-3-5", "3-5-1", "5-1-3"] : ["1-3-5-7", "3-5-7-1", "5-7-1-3", "7-1-3-5"]
+        switch self {
+        case .close: return chord.map { "1 | " + $0 }
+        case .left: return chord
+        case .open: return isTriad ? ["1-5 | 3-1", "1-5 | 1-3"] : []
+        case .shell: return isTriad ? [] : ["1-7", "1-3"]
+        case .guide: return isTriad ? [] : ["1 | 3-7", "1 | 7-3"]
+        case .rootless:
+            if isTriad { return [] }
+            return family == .half || family == .diminished ? ["3-5-7-1", "7-1-3-5"] : isFlat ? ["3-5-7-♭9", "7-♭9-3-5"] : family == .dominant ? ["3-13-7-9", "7-9-3-13"] : ["3-5-7-9", "7-9-3-5"]
+        case .fourths:
+            if isTriad { return [] }
+            return switch family { case .major: ["3-13-9", "13-9-5"]; case .minor: ["1-11-7", "5-1-11"]; case .dominant where !isFlat: ["7-3-13"]; default: [] }
+        case .spread:
+            if isTriad { return [] }
+            return family == .half || family == .diminished ? ["3-7 | 1-5", "7-3 | 5-1"] : isFlat ? ["3-7 | ♭9-5", "7-3 | 5-♭9"] : family == .dominant ? ["3-7 | 9-13", "7-3 | 13-9"] : ["3-7 | 9-5", "7-3 | 5-9"]
+        case .drop2: return isTriad ? [] : ["5 | 1-3-7", "7 | 3-5-1", "1 | 5-7-3", "3 | 7-1-5"]
+        }
+    }
+
+    func suits(_ progression: Progression) -> Bool { progression.chords.allSatisfy { !forms($0.type).isEmpty } }
+
+    /// The keys between which each hand stays, and the one that its notes lie around.
+    private var ranges: [(low: Int, high: Int, middle: Double)] {
+        let bass = (36, 53, 45.0)
+        switch self {
+        case .close, .guide: return [(57, 81, 67), bass]
+        case .open: return [(55, 84, 67), (36, 64, 50)]
+        case .left, .rootless, .fourths: return [(0, 0, 0), (47, 70, 57)]
+        case .shell: return [(0, 0, 0), (38, 64, 50)]
+        case .spread: return [(59, 84, 70), (47, 68, 56)]
+        case .drop2: return [(55, 84, 68), (43, 67, 55)]
+        }
+    }
+
+    /// The keys of one hand on each octave that it may have, from the bottom, with their letters.
+    private func places(_ hand: String, _ chord: Numeral, _ key: MusicKey, staff: Int) -> [[Sheet.Pitch]] {
+        let (letter, alter) = chord.root(in: key), root = Sheet.Pitch(step: letter, alter: alter).key, own = chord.type.intervals
+        let tones = hand.split(separator: "-").map { word -> (step: Int, key: Int) in
+            let degree = word.trimmingCharacters(in: .whitespaces), number = Int(degree.drop { "♭♯".contains($0) })!
+            if number == 1 { return (letter, root) }
+            // The seventh of a sixth chord is its sixth.
+            let found = degree.first == "♭" ? nil : own.first { $0.letters + 1 == number } ?? (number == 7 ? own.first { $0.letters == 5 } : nil)
+            let above = found.map { ($0.letters, $0.semitones) } ?? (number - 1, [2: 2, 6: 9, 9: 14, 11: 17, 13: 21][number]! - (degree.first == "♭" ? 1 : 0))
+            return (letter + above.0, root + above.1)
+        }
+        let range = ranges[staff]
+        return (0...8).compactMap { octave in
+            var out: [Sheet.Pitch] = []
+            for tone in tones {
+                let (name, sign) = Numeral.spelled(tone.step % 7, tone.key % 12, most: 2)
+                var pitch = Sheet.Pitch(step: name, alter: sign)
+                while pitch.key < out.last.map({ $0.key + 1 }) ?? 12 * octave { pitch.step += 7 }
+                out.append(pitch)
+            }
+            return out[0].key >= range.low && out.last!.key <= range.high ? out : nil
+        }
+    }
+
+    /// Each chord's notes, right hand and left hand, each as near to those before as can be. `start`: which form the first chord takes.
+    func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0) -> [[[Sheet.Pitch]]]? {
+        var out: [[[Sheet.Pitch]]] = []
+        for chord in chords {
+            let forms = forms(chord.type)
+            guard !forms.isEmpty else { return nil }
+            var best: (cost: Double, hands: [[Sheet.Pitch]])?
+            for (index, form) in forms.enumerated() where !out.isEmpty || index == start % forms.count {
+                let parts = form.split(separator: "|").map(String.init), left = places(parts[0], chord, key, staff: 1), right = parts.count > 1 ? places(parts[1], chord, key, staff: 0) : [[]]
+                for low in left {
+                    for high in right where high.isEmpty || low.last!.key < high[0].key && isTogether(low, high) {
+                        let hands = [high, low]
+                        let cost = (0...1).reduce(0.0) { sum, staff in
+                            let own = hands[staff]
+                            guard !own.isEmpty else { return sum }
+                            let off = abs(Double(own.map(\.key).reduce(0, +)) / Double(own.count) - ranges[staff].middle)
+                            guard let before = out.last?[staff], !before.isEmpty else { return sum + off }
+                            // The bass goes where it has to.
+                            let isBass = staff == 1 && own.count == 1 && self != .drop2
+                            return sum + Double(Self.movement(before, own)) * (isBass ? 0.2 : 1) + 0.25 * max(0, off - 3)
+                        }
+                        if best == nil || cost < best!.cost { best = (cost, hands) }
+                    }
+                }
+            }
+            guard let best else { return nil }
+            out.append(best.hands)
+        }
+        return out
+    }
+
+    /// The hands belong to one chord: no wider gap than an octave between them, and in Drop 2 the low note is the one that was taken out.
+    private func isTogether(_ low: [Sheet.Pitch], _ high: [Sheet.Pitch]) -> Bool {
+        switch self {
+        case .drop2: low[0].key + 12 > high[1].key && low[0].key + 12 < high[2].key
+        case .spread: high[0].key - low.last!.key <= 12
+        case .open: high[0].key - low.last!.key <= 14
+        default: true
+        }
+    }
+
+    /// Semitones that the fingers move in all.
+    static func movement(_ a: [Sheet.Pitch], _ b: [Sheet.Pitch]) -> Int {
+        if a.count == b.count { return zip(a, b).map { abs($0.key - $1.key) }.reduce(0, +) }
+        return b.map { new in a.map { abs($0.key - new.key) }.min()! }.reduce(0, +)
+    }
+}

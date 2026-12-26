@@ -24,7 +24,7 @@ final class Passage {
     let tempo: Int
     /// What the metronome counts: in an extract quarters, or eighths where the metre does.
     var beat: Int { tapping?.pulse ?? (grade == nil ? min(Piece.quarter, piece.beat) : piece.beat) }
-    /// Of Rhythm: how it is played, and what is right.
+    /// Of Rhythm and Progressions: how it is played, and what is right.
     struct Tapping {
         /// Any key counts, from this one on for the right hand.
         var split: Int?
@@ -33,6 +33,10 @@ final class Passage {
         var pulse = Piece.quarter, strong: Set<Int> = []
         /// The app plays it, or the other hand; and it is shown only when it is over.
         var isHeard = false, isAccompanied = false, isHidden = false
+        /// Of a progression: what stands above the staves, from which tick on, a second line under it; the notes that the app plays with it.
+        var symbols: [(tick: Int, name: String, more: String)] = [], bass: [(key: Int, start: Int, end: Int)] = []
+        /// A chord may lie in any octave. Hidden notes are shown up to this tick from the beginning, the others so many ticks after their time.
+        var isAnywhere = false, shown = 0, delay = 0
     }
     let tapping: Tapping?
     /// Seconds of a tick by the tempo.
@@ -151,8 +155,11 @@ final class Passage {
         return max(0.02, min(most, own * Double(tapping.share) / 100, next * 0.6))
     }
 
-    /// The tone that a key stands for: of the hand it lies on.
-    func own(_ key: Int) -> Int {
+    /// The tone that a key stands for: of the hand it lies on; in a progression of a chord that is due, in whichever octave.
+    func own(_ key: Int, at time: Double) -> Int {
+        if tapping?.isAnywhere == true {
+            return dues.filter { $0.state == .waiting && ($0.key - key) % 12 == 0 && $0.on - time <= $0.early && time - $0.on <= $0.late }.min { (abs($0.on - time), abs($0.key - key)) < (abs($1.on - time), abs($1.key - key)) }?.key ?? key
+        }
         guard let split = tapping?.split else { return key }
         let staff = hand ?? (key >= split ? 0 : 1)
         return piece.notes.first { $0.staff == staff && $0.key > 0 }?.key ?? key
@@ -403,6 +410,8 @@ final class Passage {
     /// Nor is a key from before a break that is played once more.
     func pressWrong(_ key: Int, at time: Double) {
         if tapping?.isHeard == true { return }
+        // A tone of the chord once more, in another octave, is no mistake.
+        if tapping?.isAnywhere == true, dues.contains(where: { ($0.key - key) % 12 == 0 && time > $0.on - reach && time < $0.off }) { return }
         if let due = dues.firstIndex(where: { $0.key == key && $0.state == .again && time < $0.off }) {
             dues[due].state = .passed
             return

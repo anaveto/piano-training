@@ -2,11 +2,11 @@ import Foundation
 import Observation
 
 /// Something that notes and answers tell about: "r.ledger.1.down" are the left hand's notes below the staff. The first letter is
-/// the training: r reading, e ear, c chords, h rhythm, t technique; the letter alone is all of it.
+/// the training: r reading, e ear, c chords, h rhythm, p progressions, t technique; the letter alone is all of it.
 struct Ability: Identifiable, Hashable {
     let id: String
 
-    static let trainings: [Character: Subject] = ["r": .keys, "e": .notes, "c": .chords, "h": .rhythm, "t": .technique]
+    static let trainings: [Character: Subject] = ["r": .keys, "e": .notes, "c": .chords, "h": .rhythm, "p": .harmony, "t": .technique]
     var subject: Subject { Self.trainings[id.first!]! }
     private var parts: [String] { id.split(separator: ".", omittingEmptySubsequences: false).map(String.init) }
 
@@ -32,6 +32,9 @@ struct Ability: Identifiable, Hashable {
             if parts[1] == "root" { return "On \(Chord(root: Int(parts[2]) ?? 0, type: .major).symbol)" }
             return parts[1] == "kind" ? Chord(root: 0, type: ChordType(rawValue: parts[2]) ?? .major).symbol + " and the like" : parts[1] == "bass" ? "With a bass note" : "Other ways of writing"
         case "h": return parts[1] == "hand" ? (parts[2] == "0" ? "Right hand" : "Left hand") : parts[1] == "ratio" ? Ratio(parts[2])?.name ?? rest : Skill.named[parts[1]]?.name ?? rest
+        case "p":
+            return parts[1] == "hand" ? (parts[2] == "0" ? "Right hand" : "Left hand") : parts[1] == "keys" ? (parts[2] == "few" ? "Keys with up to 3 signs" : "Keys with 4 signs and more")
+                : parts[1] == "shown" ? (parts[2] == "notes" ? "With the notes" : parts[2] == "symbols" ? "By the chord symbols" : "By the numerals") : Voicing(rawValue: parts[2])?.name ?? rest
         default: return parts[1] == "hand" ? (parts[2] == "0" ? "Right hand" : "Left hand") : parts[1] == "keys" ? (parts[2] == "few" ? "Keys with up to 3 signs" : "Keys with 4 signs and more")
             : parts[1] == "form" ? Drill.Form.allCases.first { $0.short == parts[2] }?.rawValue ?? rest : Material.Group.allCases.first { "\($0)" == parts[2] }?.rawValue ?? rest
         }
@@ -49,6 +52,9 @@ struct Ability: Identifiable, Hashable {
             return kind == "root" ? chord.root == Int(parts[2]) : kind == "kind" ? chord.type.rawValue == parts[2] : kind == "bass" && chord.bass != nil
         case ("h", "ratio"): return item == "\(parts[2]):0"
         case ("h", let skill): return item.hasPrefix(skill + ":")
+        case ("p", let what):
+            guard let (_, voicing) = Harmony.split(item), let key = Harmony.key(item) else { return false }
+            return what == "voicing" ? voicing.rawValue == parts[2] : what == "keys" && (abs(key.sharps) > 3) == (parts[2] == "many")
         case ("t", let what):
             guard let (group, key) = Drill.split(item), let drill = Drill(group) else { return false }
             return what == "form" ? drill.form.short == parts[2] : what == "group" ? "\(drill.source.group)" == parts[2] : what == "keys" && (abs(key.sharps) > 3) == (parts[2] == "many")
@@ -183,6 +189,9 @@ final class SkillMap {
                 return
             case "rhythm":
                 ids = ["h"] + (parts.first.map { [Ratio($0) != nil ? "h.ratio.\($0)" : "h.\($0)"] } ?? [])
+            case "progression":
+                guard parts.count > 2 else { return }
+                ids = ["p", "p.voicing.\(parts[1])", "p.shown.\(parts[2])", "p.keys.\(abs(MusicKey(rawValue: exercise.key).sharps) > 3 ? "many" : "few")"]
             case "technique":
                 ids = ["t", "t.keys.\(abs(MusicKey(rawValue: exercise.key).sharps) > 3 ? "many" : "few")"]
                 if parts.count > 1, let drill = Drill("\(parts[0]):\(parts[1])") { ids += ["t.form.\(drill.form.short)", "t.group.\(drill.source.group)"] }

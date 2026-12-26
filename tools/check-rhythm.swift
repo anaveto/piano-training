@@ -1,5 +1,5 @@
 // Rhythm's exercises: every bar is full, all can be engraved, and played exactly each one is right.
-//   swiftc -swift-version 5 -o check-rhythm check-rhythm.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Library,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique}.swift; beside it a folder `data`, see Engraver.swift.
+//   swiftc -swift-version 5 -o check-rhythm check-rhythm.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Library,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique,Harmony,Voicing}.swift; beside it a folder `data`, see Engraver.swift.
 import Foundation
 import os
 
@@ -48,7 +48,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
                     let time = 10 + Double(moment.key) * passage.pace + late
                     passage.advance(to: time)
                     for note in moment.value {
-                        let key = passage.own(exercise.on == .tap ? note.staff == 0 ? 77 : 41 : note.key)
+                        let key = passage.own(exercise.on == .tap ? note.staff == 0 ? 77 : 41 : note.key, at: time)
                         if let match = passage.match(key, at: time) { passage.press(match.due, late: match.late) } else { passage.pressWrong(key, at: time) }
                     }
                 }
@@ -106,7 +106,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         let notes = piece.notes.filter { $0.key > 0 && $0.end > $0.start }
         for (key, time) in notes.flatMap({ change($0.staff, Double($0.start) * passage.pace) }).sorted(by: { $0.time < $1.time }) {
             passage.advance(to: time)
-            if let match = passage.match(passage.own(key), at: time) { passage.press(match.due, late: match.late) } else { passage.pressWrong(passage.own(key), at: time) }
+            if let match = passage.match(passage.own(key, at: time), at: time) { passage.press(match.due, late: match.late) } else { passage.pressWrong(passage.own(key, at: time), at: time) }
         }
         passage.advance(to: 100)
         return passage.score.points / Double(passage.score.count)

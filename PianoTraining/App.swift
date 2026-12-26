@@ -29,14 +29,15 @@ struct PianoTrainingApp: App {
 @MainActor
 struct Courses {
     let notes = Course(.notes, .load()), chords = Course(.chords, .load()), keys = Course(.keys, .load()), technique = Course(.technique, .load())
+    let harmony = Course(.harmony, .load())
     let rhythm = Course(.rhythm, .load())
     let passages = Course(.passages, .load())
 
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .chords: chords; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages } }
+    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .chords: chords; case .harmony: harmony; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages } }
 
     /// Those that automatic practice leads through. Sight reading needs its exercises, and Pieces a passage.
     func all(_ settings: Settings) -> [Subject: Course] {
-        var all: [Subject: Course] = [.notes: notes, .chords: chords, .rhythm: rhythm, .technique: technique]
+        var all: [Subject: Course] = [.notes: notes, .chords: chords, .harmony: harmony, .rhythm: rhythm, .technique: technique]
         if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
         if !passages.path.isEmpty { all[.passages] = passages }
         return all.filter { !settings.practiceWithout.contains($0.key.rawValue) }
@@ -64,16 +65,17 @@ struct HomeView: View {
                         VStack(spacing: 20) {
                             state
                             practice
-                            TodayView()
+                            TodayView(subjects: shown)
                             AttentionView(courses: courses, settings: settings)
                         }
-                        WeekView(courses: courses).frame(maxHeight: wide ? .infinity : 480)
+                        WeekView(courses: courses, subjects: shown).frame(maxHeight: wide ? .infinity : 480)
                     }
                     if !wide { Spacer(minLength: 0) }
-                    // All in a row, or three and three.
-                    LazyVGrid(columns: Array(repeating: GridItem(spacing: 16), count: wide ? 6 : 3), spacing: 16) {
+                    // All in a row, or in two, or three and three.
+                    LazyVGrid(columns: Array(repeating: GridItem(spacing: 16), count: wide ? shown.count > 6 ? (shown.count + 1) / 2 : max(1, shown.count) : 3), spacing: 16) {
                         link(.notes) { EarTrainingView(player, statistics, courses.notes) }
                         link(.chords) { ChordTrainingView(player, statistics, courses.chords) }
+                        link(.harmony) { HarmonyView(player, statistics, courses.harmony) }
                         link(.keys) { SightSetupView(player, statistics, courses.keys) }
                         link(.rhythm) { RhythmView(player, statistics, courses.rhythm) }
                         link(.technique) { TechniqueView(player, statistics, courses.technique) }
@@ -137,7 +139,13 @@ struct HomeView: View {
         .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
     }
 
-    private func link(_ subject: Subject, @ViewBuilder to view: () -> some View) -> some View {
+    private var shown: [Subject] { Subject.allCases.filter { !settings.hidden.contains($0.rawValue) } }
+
+    @ViewBuilder private func link(_ subject: Subject, @ViewBuilder to view: () -> some View) -> some View {
+        if shown.contains(subject) { button(subject, to: view) }
+    }
+
+    private func button(_ subject: Subject, @ViewBuilder to view: () -> some View) -> some View {
         NavigationLink(destination: view) {
             Text(subject.title).font(.title).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity).padding(.vertical, 8)
         }
@@ -191,6 +199,18 @@ struct HomeSettings: View {
                 Section { NavigationLink("Automatic practice") { PracticeSettings(settings: $settings) } }
                 Section {
                     ForEach(Subject.allCases) { subject in
+                        Toggle(subject.title, isOn: Binding { !settings.hidden.contains(subject.rawValue) } set: {
+                            if $0 { settings.hidden.remove(subject.rawValue) } else if settings.hidden.count < Subject.allCases.count - 1 { settings.hidden.insert(subject.rawValue) }
+                        })
+                        .accessibilityLabel("Show \(subject.title)")
+                    }
+                } header: {
+                    Text("On the home screen")
+                } footer: {
+                    Text("Automatic practice has its own choice of trainings.")
+                }
+                Section {
+                    ForEach(Subject.allCases) { subject in
                         Number(subject.title, minutes(subject), 0...240, step: 5) { $0 == 0 ? "no target" : "\($0) minutes a day" }
                     }
                     Number("Time without a key counts up to", $statistics.idle, 5...300, step: 5) { "\($0) s" }
@@ -231,10 +251,11 @@ struct HomeSettings: View {
                     }
                 }
                 Section {
-                    ResetButton(title: "Default values", loss: "The daily targets, the pause, automatic practice, the sound and its loudness go back to their first values.") {
+                    ResetButton(title: "Default values", loss: "The trainings on the home screen, the daily targets, the pause, automatic practice, the sound and its loudness go back to their first values.") {
                         let first = Settings()
                         (settings.practiceLow, settings.practiceHigh, settings.practiceShort) = (first.practiceLow, first.practiceHigh, first.practiceShort)
                         (settings.practiceLong, settings.practiceLength, settings.practiceWithout) = (first.practiceLong, first.practiceLength, first.practiceWithout)
+                        settings.hidden = []
                         (statistics.targets, statistics.idle) = ([:], 30)
                         (player.output, player.velocity, player.fading) = (.separate, 49, 20)
                     }

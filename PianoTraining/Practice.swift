@@ -52,10 +52,11 @@ final class Practice {
     /// The settings of a session: every training by itself, and the band in place of the target of sight reading.
     private static func steered(_ settings: Settings) -> Settings {
         var settings = settings
-        (settings.autoNotes, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.waitForPedal) = (true, true, true, true, true, false)
+        (settings.autoNotes, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.waitForPedal) = (true, true, true, true, true, true, false)
         (settings.target, settings.margin) = ((settings.practiceLow + settings.practiceHigh) / 2, max(1, (settings.practiceHigh - settings.practiceLow) / 2))
         (settings.techniqueTarget, settings.techniqueMargin) = (settings.target, settings.margin)
         (settings.rhythmTarget, settings.rhythmMargin) = (settings.target, settings.margin)
+        (settings.harmonyTarget, settings.harmonyMargin) = (settings.target, settings.margin)
         (settings.passageTarget, settings.passageMargin) = (settings.target, settings.margin)
         return settings
     }
@@ -75,7 +76,7 @@ final class Practice {
             guard let course = courses[subject], let time = times[subject], let weight = weights[subject], weight > 0 else { return nil }
             let due = course.due.count, weak = course.drilled.filter { course[$0].shown }.count
             let away = days.reversed().firstIndex { statistics.seconds(subject, on: $0) > 0 }.map { days.count - 1 - days.distance(from: days.startIndex, to: $0) }
-            let names = [Subject.notes: ("note", "notes"), .chords: ("chord", "chords"), .keys: ("key", "keys"), .technique: ("exercise", "exercises"), .rhythm: ("rhythm", "rhythms"), .passages: ("passage", "passages")][subject]!
+            let names = [Subject.notes: ("note", "notes"), .chords: ("chord", "chords"), .harmony: ("progression", "progressions"), .keys: ("key", "keys"), .technique: ("exercise", "exercises"), .rhythm: ("rhythm", "rhythms"), .passages: ("passage", "passages")][subject]!
             func count(_ number: Int, _ text: String) -> String { "\(number) \(number == 1 ? names.0 + " is" : names.1 + " are") \(text)" }
             let (firm, all) = course.basics
             let parts = [(0.5 * weight * Double(all - firm) / Double(max(1, all)), "\(firm) of the first \(all) \(names.1) are firm"),

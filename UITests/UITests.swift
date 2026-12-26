@@ -873,6 +873,79 @@ final class UITests: XCTestCase {
         go("on notes", "Eighths in twos and threes, both hands", "Eighths in twos and threes, both hands")
     }
 
+    /// The automatic mode plays a new progression first; by hand two voicings, by chord symbols, whose notes come up afterwards, and by numerals in a pattern.
+    func testHarmony() {
+        step("exact")
+        step("add A")
+        see("Connected")
+        shot("home")
+        func caption(_ start: String, line: UInt = #line) {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch.waitForExistence(timeout: 20), start, line: line)
+        }
+        func report(_ start: String, line: UInt = #line) {
+            let found = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS '% right'", start)).firstMatch
+            XCTAssertTrue(found.waitForExistence(timeout: 90), start, line: line)
+            print("REPORT \(found.label)")
+            XCTAssertTrue(found.label.contains("100% right"), found.label, line: line)
+        }
+        func chords(_ text: String, line: UInt = #line) {
+            XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Chords " + text)).firstMatch.waitForExistence(timeout: 10), text, line: line)
+        }
+        app.buttons["Progressions"].tap()
+        XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
+        shot("page")
+        step("pedal")
+        caption("Listen: ii7 V7 Imaj7")
+        shot("listen")
+        caption("Your turn: ii7 V7 Imaj7")
+        chords("Dm7 G7 Cmaj7")
+        report("ii7 V7 Imaj7 in C")
+        shot("automatic")
+        app.navigationBars.buttons.firstMatch.tap()
+        manual()
+        shot("by hand")
+        app.buttons["ii7 V7 Imaj7"].firstMatch.tap()
+        app.buttons["I V vi IV"].exists ? app.buttons["I V vi IV"].firstMatch.tap() : app.buttons["Four chords"].firstMatch.tap()
+        for _ in 0..<12 where !app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Rootless, left hand'")).firstMatch.isHittable { app.swipeUp(velocity: 500) }
+        shot("voicings")
+        app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Rootless, left hand'")).firstMatch.switches.firstMatch.tap()
+        app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Root and close chord'")).firstMatch.switches.firstMatch.tap()
+        for _ in 0..<12 where !app.segmentedControls.buttons["Chord symbols"].isHittable { app.swipeUp(velocity: 500) }
+        shot("how")
+        step("pedal")
+        caption("ii7 V7 Imaj7")
+        chords("Dm7 G7 Cmaj7")
+        shot("symbols")
+        sleep(14)
+        shot("symbols played")
+        report("ii7 V7 Imaj7 in C")
+        sleep(3)
+        shot("next key")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        for _ in 0..<12 where !app.segmentedControls.buttons["Numerals"].isHittable { app.swipeUp(velocity: 500) }
+        app.segmentedControls.buttons["Numerals"].tap()
+        app.segmentedControls.buttons["Charleston"].tap()
+        step("pedal")
+        chords("ii7 V7 Imaj7")
+        sleep(10)
+        shot("numerals")
+        report("ii7 V7 Imaj7 in C")
+        // On its side the home screen has two rows of buttons; a training can be taken off it.
+        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("landscape")
+        home {
+            app.switches["Show Rhythm"].switches.firstMatch.tap()
+        }
+        XCTAssertFalse(app.buttons["Rhythm"].exists)
+        XCTAssertTrue(app.buttons["Progressions"].exists)
+        shot("without rhythm")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
     /// The first question is a check-up: all right leads to the top; then the map has numbers. Another check-up is asked for there.
     func testSkills() {
         step("perfect")
@@ -1542,7 +1615,8 @@ final class UITests: XCTestCase {
             shot("targets")
         }
         XCTAssertEqual(label("Today Chord notation"), "Today Chord notation: 0 of 5 min")
-        XCTAssertEqual(label("Today Sight reading"), "Today Sight reading: 0 min")
+        // Without a target and without any time it has no row.
+        XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Today Sight reading'")).firstMatch.exists)
         training.tap()
         see("Automatic")
         sleep(45)

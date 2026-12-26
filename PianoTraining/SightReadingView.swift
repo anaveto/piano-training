@@ -235,6 +235,7 @@ struct SightReadingView: View {
                     ForEach(reader.rows) { row in
                         VStack(alignment: .leading, spacing: 4) {
                             if row.line.start == 0, let caption = row.passage.caption { Text(caption).font(.title3).foregroundStyle(.secondary) }
+                            if let own = row.passage.tapping?.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
                             LineView(row: row, reader: reader, settings: settings)
                         }
                         .containerRelativeFrame(.horizontal) { width, _ in (width - 40) * Double(settings.lineSize) / 100 }
@@ -323,6 +324,32 @@ struct SightReadingView: View {
     private func practised() {
         statistics.practise(subject)
         practice?.practise()
+    }
+}
+
+/// Chord symbols above a line of music, each over its first note.
+struct SymbolsView: View {
+    let row: SightReader.Row
+    let symbols: [(tick: Int, name: String, more: String)]
+    let width: Double
+
+    var body: some View {
+        let own = symbols.filter { $0.tick >= row.line.start && $0.tick < row.line.end }
+        Canvas { context, size in
+            let scale = size.width / (Drawing.margin + width)
+            for (index, symbol) in own.enumerated() {
+                let x = (Drawing.margin + row.line.x(Double(symbol.tick))) * scale, end = index + 1 < own.count ? (Drawing.margin + row.line.x(Double(own[index + 1].tick))) * scale : size.width
+                // A long one gets smaller before it runs into the next one.
+                var name = context.resolve(Text(symbol.name).font(.system(size: 30, weight: .semibold)))
+                let wide = name.measure(in: size).width, room = max(20, end - x - 8)
+                if wide > room { name = context.resolve(Text(symbol.name).font(.system(size: 30 * room / wide, weight: .semibold))) }
+                context.draw(name, at: CGPoint(x: x, y: 20), anchor: .leading)
+                if !symbol.more.isEmpty { context.draw(Text(symbol.more).font(.system(size: 17)).foregroundStyle(.secondary), at: CGPoint(x: x, y: 50), anchor: .leading) }
+            }
+        }
+        .frame(height: symbols.contains { !$0.more.isEmpty } ? 62 : 42)
+        .accessibilityElement()
+        .accessibilityLabel("Chords " + own.map(\.name).joined(separator: " "))
     }
 }
 
