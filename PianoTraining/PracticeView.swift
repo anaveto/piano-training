@@ -23,32 +23,47 @@ struct TodayView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Today").font(.title2.bold())
-            // One without a target stands here once it was practised.
-            ForEach(subjects.filter { statistics.target($0) != nil || statistics.seconds($0, on: .now) > 0 }) { subject in
-                let seconds = statistics.seconds(subject, on: .now), target = statistics.target(subject)
-                let reached = target.map { seconds >= $0 } ?? false
+            ForEach(subjects.filter { statistics.target($0) != nil }) { subject in
+                let seconds = statistics.seconds(subject, on: .now), target = statistics.target(subject)!, reached = seconds >= target
                 HStack(spacing: 16) {
                     Text(subject.title).frame(width: 150, alignment: .leading)
-                    if let target {
-                        GeometryReader { area in
-                            Capsule().fill(Color.track.opacity(0.6))
-                                .overlay(alignment: .leading) {
-                                    Capsule().fill(subject.color).frame(width: seconds > 0 ? max(area.size.height, area.size.width * min(1, seconds / target)) : 0)
-                                }
-                        }
-                        .frame(height: 16)
-                    } else {
-                        Spacer(minLength: 0)
+                    GeometryReader { area in
+                        Capsule().fill(Color.track.opacity(0.6))
+                            .overlay(alignment: .leading) {
+                                Capsule().fill(subject.color).frame(width: seconds > 0 ? max(area.size.height, area.size.width * min(1, seconds / target)) : 0)
+                            }
                     }
+                    .frame(height: 16)
                     HStack(spacing: 8) {
                         // Whole minutes that are full: the target is not reached before it is.
-                        Text(target.map { "\(Int(seconds / 60)) of \(Int($0 / 60)) min" } ?? spoken(seconds)).monospacedDigit()
+                        Text("\(Int(seconds / 60)) of \(Int(target / 60)) min").monospacedDigit()
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(.good).opacity(reached ? 1 : 0)
                     }
                     .frame(width: 170, alignment: .trailing)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Today \(subject.title): \(target.map { "\(Int(seconds / 60)) of \(Int($0 / 60)) min" } ?? spoken(seconds))\(reached ? ", reached" : "")")
+                .accessibilityLabel("Today \(subject.title): \(Int(seconds / 60)) of \(Int(target / 60)) min\(reached ? ", reached" : "")")
+            }
+            // Those without a target stand here once they were practised, two beside each other.
+            let others = subjects.filter { statistics.target($0) == nil && statistics.seconds($0, on: .now) > 0 }
+            if !others.isEmpty {
+                Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 10) {
+                    ForEach(Array(stride(from: 0, to: others.count, by: 2)), id: \.self) { first in
+                        GridRow {
+                            ForEach(others[first..<min(first + 2, others.count)]) { subject in
+                                HStack(spacing: 8) {
+                                    Circle().fill(subject.color).frame(width: 12, height: 12)
+                                    Text(subject.title)
+                                    Spacer(minLength: 8)
+                                    Text(spoken(statistics.seconds(subject, on: .now))).monospacedDigit()
+                                }
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel("Today \(subject.title): \(spoken(statistics.seconds(subject, on: .now)))")
+                            }
+                        }
+                    }
+                }
+                .lineLimit(1).minimumScaleFactor(0.7)
             }
         }
         .font(.title3)

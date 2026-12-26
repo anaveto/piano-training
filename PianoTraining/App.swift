@@ -92,32 +92,37 @@ struct HomeView: View {
             GeometryReader { area in
                 let wide = area.size.width > area.size.height
                 let columns = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 20)) : AnyLayout(VStackLayout(spacing: 20))
-                VStack(spacing: 20) {
-                    columns {
-                        VStack(spacing: 20) {
-                            state
-                            practice
-                            TodayView(subjects: shown)
-                            AttentionView(courses: courses, settings: settings)
+                // It fills the screen; what is more than that is scrolled to.
+                ScrollView {
+                    VStack(spacing: 20) {
+                        columns {
+                            VStack(spacing: 20) {
+                                state
+                                practice
+                                TodayView(subjects: shown)
+                                AttentionView(courses: courses, settings: settings)
+                            }
+                            WeekView(wrong: settings.color(.wrong), courses: courses, subjects: shown).frame(maxHeight: wide ? .infinity : 480)
                         }
-                        WeekView(wrong: settings.color(.wrong), courses: courses, subjects: shown).frame(maxHeight: wide ? .infinity : 480)
-                    }
-                    if !wide { Spacer(minLength: 0) }
-                    // As many beside each other as a row of areas has trainings.
-                    ForEach(Area.rows(wide, shown), id: \.self) { row in
-                        let count = CGFloat(row.map { $0.trainings(shown).count }.reduce(0, +)), width = (area.size.width - 48 - 16 * (count - 1)) / count
-                        HStack(alignment: .bottom, spacing: 16) {
-                            ForEach(row, id: \.self) { own in
-                                VStack(alignment: .leading, spacing: 8) {
-                                    if own.subjects.count > 1 { Text(own.rawValue).font(.headline).foregroundStyle(.secondary).padding(.leading, 6) }
-                                    HStack(spacing: 16) { ForEach(own.trainings(shown)) { button($0).frame(width: max(0, width)) } }
+                        if !wide { Spacer(minLength: 0) }
+                        // As many beside each other as a row of areas has trainings.
+                        ForEach(Area.rows(wide, shown), id: \.self) { row in
+                            let count = CGFloat(row.map { $0.trainings(shown).count }.reduce(0, +)), width = (area.size.width - 48 - 16 * (count - 1)) / count
+                            HStack(alignment: .bottom, spacing: 16) {
+                                ForEach(row, id: \.self) { own in
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        if own.subjects.count > 1 { Text(own.rawValue).font(.headline).foregroundStyle(.secondary).padding(.leading, 6) }
+                                        HStack(spacing: 16) { ForEach(own.trainings(shown)) { button($0).frame(width: max(0, width)) } }
+                                    }
                                 }
                             }
                         }
+                        .frame(maxWidth: .infinity)
                     }
-                    .frame(maxWidth: .infinity)
+                    .padding(24)
+                    .frame(minHeight: area.size.height)
                 }
-                .padding(24)
+                .scrollBounceBehavior(.basedOnSize)
             }
             .background(Color.paper)
             .toolbar { SettingsButton(shows: $showsSettings) }

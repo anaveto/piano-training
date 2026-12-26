@@ -2127,10 +2127,23 @@ final class UITests: XCTestCase {
         app.launch()
         see("Connected")
         XCTAssertEqual(label("7 days Technique"), "7 days Technique: 48 min")
+        /// However much stands above them, each training can be tapped.
+        func reach(_ way: String) {
+            for name in ["Sight reading", "Rhythm", "Ear", "Playing by ear", "Technique", "Chord notation", "Progressions", "Lead sheets", "Theory", "Pieces", "Improvisation"] {
+                let button = app.buttons[name]
+                for _ in 0..<3 where !button.isHittable { app.swipeUp() }
+                XCTAssertTrue(button.isHittable, "\(name) cannot be reached, \(way)")
+            }
+        }
         shot("a week of all trainings")
+        reach("upright")
+        shot("scrolled")
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
+        app.swipeDown()
+        sleep(1)
         shot("a week of all trainings, landscape")
+        reach("on its side")
         XCUIDevice.shared.orientation = .portrait
     }
 
