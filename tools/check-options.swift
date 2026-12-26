@@ -26,6 +26,14 @@ let log = Logger(OSLog.disabled)
     say(abs(touch - 25) < 1, "how much harder: \(touch)")
     for value in stride(from: 0.0, through: 7, by: 0.5) { if abs(Expression.level(Expression.velocity(value)) - value) > 0.001 { say(false, "level \(value) and back") } }
 
+    // The right hand f, the left one p: what counts is the difference, whoever plays loud or soft on the whole.
+    let hands = [Sign(kind: .level(5), staff: 0, start: 0, end: 0), Sign(kind: .level(2), staff: 1, start: 0, end: 0)]
+    for (upper, lower, right) in [(96, 64, 1), (60, 45, 1), (70, 70, 0), (64, 96, 0)] {
+        let own = (0..<16).flatMap { beat in [(72, 0, upper), (48, 1, lower)].map { Expression.Stroke(tick: beat * 480, key: $0.0, staff: $0.1, velocity: $0.2) } }
+        result = Expression.dynamics(hands, own, ticks: 4 * bar, touch: 0)
+        say(result.right == right && result.count == 1, "right hand \(upper), left hand \(lower): \(result.text)")
+    }
+
     let chords = (0..<12).flatMap { beat in [(72, 0), (64, 0), (48, 1)].map { Expression.Stroke(tick: beat * 480, key: $0.0, staff: $0.1, velocity: $0.0 == 72 ? 80 : 60) } }
     say(Expression.melody(chords, bar: bar, upbeat: 0, least: 5) == .init(right: 3, count: 3, text: "melody 20 louder"), "melody above the rest")
     say(Expression.melody(chords.map { .init(tick: $0.tick, key: $0.key, staff: $0.staff, velocity: 60) }, bar: bar, upbeat: 0, least: 5).right == 0, "melody as loud as the rest")
