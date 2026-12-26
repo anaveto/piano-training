@@ -408,6 +408,7 @@ final class ChordTrainer {
 
 private var now: Double { ProcessInfo.processInfo.systemUptime }
 
+/// Without a tolerance it ends up to a twentieth later, and a key on the last note of a long row was lost.
 private func pause(_ seconds: Double) async throws {
-    try await Task.sleep(for: .seconds(seconds))
+    try await Task.sleep(for: .seconds(seconds), tolerance: .zero)
 }
