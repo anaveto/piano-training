@@ -47,6 +47,7 @@ run() {
       "STEP remove B"*) print "remove Piano-B" >&3;;
       "STEP perfect"*) print "perfect" >&3;;
       "STEP eager"*) print "eager" >&3;;
+      "STEP leave"*) print "leave" >&3;;
       "STEP pedal left"*) print "pedal 67" >&3;;
       "STEP pedal"*) print "pedal" >&3;;
       "STEP upper"*) print "upper" >&3;;
