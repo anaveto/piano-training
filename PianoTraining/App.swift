@@ -8,6 +8,7 @@ struct PianoTrainingApp: App {
     @State private var courses = Courses()
 
     init() {
+        Watch.shared.begin()
         let midi = Midi()
         _midi = State(initialValue: midi)
         _player = State(initialValue: Player(midi))

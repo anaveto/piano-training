@@ -33,6 +33,8 @@ final class Practice {
     @ObservationIgnored private var aims: Set<String> = []
     @ObservationIgnored private var firm: Set<String> = []
     @ObservationIgnored private var gain = (steps: 0, at: 0.0)
+    /// Why the block ended by itself.
+    @ObservationIgnored private var ending: String?
     @ObservationIgnored private var active: Date?
     /// The block is a check-up: it lasts until that is over.
     @ObservationIgnored private var isPlacing = false
@@ -111,10 +113,16 @@ final class Practice {
     /// On to the next block, or to the end.
     private func go() {
         let over = settings.practiceLength > 0 && total >= Double(settings.practiceLength) * 60
-        guard !over, let next = choose() else { return end() }
+        guard !over, let next = choose() else {
+            log.notice("practice ends: \(over ? "its time is over" : "nothing is left", privacy: .public)")
+            return end()
+        }
         blocks.append(Block(id: blocks.count, subject: next.subject, reason: next.reason))
         stage = .card
         log.notice("practice \(next.subject.rawValue, privacy: .public): \(next.reason, privacy: .public)")
+        let all = Self.needs(courses, statistics, SkillMap.shared.report.gaps, now: now())
+        log.debug("practice chose from \(all.map { "\($0.subject.rawValue) \((100 * $0.value).rounded() / 100) (\($0.reason))" }.joined(separator: ", "), privacy: .public)\(self.without.isEmpty ? "" : ", not today: \(self.without.map(\.rawValue).sorted())", privacy: .public)")
+        statistics.notes.add(NoteLog.Step(event: "choice", training: next.subject.rawValue, reason: next.reason, rule: "need", needs: Dictionary(uniqueKeysWithValues: all.map { ($0.subject.rawValue, $0.value) })))
     }
 
     var total: Double { blocks.reduce(0) { $0 + $1.seconds } }
@@ -126,8 +134,10 @@ final class Practice {
         course.steer(Double(settings.practiceLow) / 100...Double(settings.practiceHigh) / 100, gently: blocks.count == 1)
         aims = Set(course.drilled + course.due.prefix(20))
         firm = Set(course.path.filter(course.isFirm))
-        (gain, more, active, isPlacing) = ((steps(course), 0), 0, now(), course.awaitsPlacement)
+        (gain, more, active, isPlacing, ending) = ((steps(course), 0), 0, now(), course.awaitsPlacement, nil)
         stage = .training
+        statistics.notes.add(NoteLog.Step(event: "begin", training: block.subject.rawValue))
+        log.notice("practice \(block.subject.rawValue, privacy: .public) begins, for \(self.aims.count) items")
     }
 
     private func steps(_ course: Course) -> Int { course.items(.learning).reduce(course.items(.known).count * course.needed) { $0 + course[$1].steps } }
@@ -146,14 +156,20 @@ final class Practice {
     /// Asked between two questions or exercises: the block is over.
     func isOver() -> Bool {
         guard stage == .training, let block, let course = courses[block.subject] else { return true }
-        if isPlacing { return !course.awaitsPlacement || block.seconds >= 900 }
+        if isPlacing { return over(!course.awaitsPlacement, "the check-up is done") || over(block.seconds >= 900, "15 minutes of check-up") }
         let steps = steps(course)
         if steps > gain.steps { gain = (steps, block.seconds) }
         let long = Double(settings.practiceLong) * 60 + more, short = min(long, Double(settings.practiceShort) * 60 + more)
-        if block.seconds >= long { return true }
+        if over(block.seconds >= long, "its longest time") { return true }
         guard block.seconds >= short else { return false }
         let reached = aims.allSatisfy { course.isFirm($0) && !course.due.contains($0) }
-        return reached || block.seconds - gain.at >= 120
+        return over(reached, "all is firm") || over(block.seconds - gain.at >= 120, "nothing gained for 2 minutes")
+    }
+
+    /// Why the block ends by itself.
+    private func over(_ isOver: Bool, _ reason: String) -> Bool {
+        if isOver { ending = reason }
+        return isOver
     }
 
     /// The training has ended by itself, or was skipped.
@@ -164,16 +180,23 @@ final class Practice {
         course.finishPlacing()
         blocks[blocks.count - 1].learned = isPlacing ? [course.begins] : course.path.filter { course.isFirm($0) && !firm.contains($0) }.map(course.name)
         course.steer(nil)
-        log.notice("practice \(block.subject.rawValue, privacy: .public) over after \(Int(block.seconds)) s, right \(share ?? -1)")
+        let ending = ending ?? "skipped", learned = blocks[blocks.count - 1].learned
+        log.notice("practice \(block.subject.rawValue, privacy: .public) over after \(Int(block.seconds)) s, right \(share ?? -1): \(ending, privacy: .public); learned \(learned, privacy: .public)")
+        statistics.notes.add(NoteLog.Step(event: "end", training: block.subject.rawValue, reason: ending, seconds: block.seconds, share: share, learned: learned))
         go()
     }
 
-    func addMore() { more += Double(settings.practiceLong) * 60 }
+    func addMore() {
+        more += Double(settings.practiceLong) * 60
+        log.notice("practice: more of this")
+        statistics.notes.add(NoteLog.Step(event: "more", training: block?.subject.rawValue))
+    }
 
     /// No more of this training today.
     func leaveOut() {
         guard let block else { return }
         without.insert(block.subject)
+        statistics.notes.add(NoteLog.Step(event: "not today", training: block.subject.rawValue))
         UserDefaults.standard.set([Statistics.name(.now): without.map(\.rawValue)], forKey: "notToday")
     }
 
@@ -182,13 +205,23 @@ final class Practice {
     }
 
     func end() {
+        // Broken off in the middle of a block by "End".
+        if stage == .training, let block {
+            log.notice("practice \(block.subject.rawValue, privacy: .public) broken off after \(Int(block.seconds)) s")
+            statistics.notes.add(NoteLog.Step(event: "end", training: block.subject.rawValue, reason: "the session was ended", seconds: block.seconds))
+        }
         if stage == .card, !blocks.isEmpty { blocks.removeLast() }
+        if stage != .done {
+            log.notice("practice over after \(Int(self.total)) s in \(self.blocks.count) blocks")
+            statistics.notes.add(NoteLog.Step(event: "over", seconds: total))
+        }
         courses.values.forEach { $0.steer(nil) }
         stage = .done
     }
 
     /// The trainings go by their own settings again.
     func leave(_ settings: Settings) {
+        if stage != .done { end() }
         courses.values.forEach { course in
             course.steer(nil)
             course.adopt(settings)

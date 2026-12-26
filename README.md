@@ -45,6 +45,7 @@ Pieces can open two collections of ready scores, `PianoTraining/Own.pieces` ("My
 ## Tests
 
 - `tools/test.sh OUTPUT_DIR TEST...` runs the interface tests in the iPad simulator, with `tools/fakepiano.swift` as the keyboard. The sight reading tests need the exercise files.
+- The app writes a log for each day in its own folder (`Library/Logs`, 60 days): keys, touches, pages, questions and answers, the steps of automatic practice, changed settings, connections, faults and standstills. `notes/` in `Library/Application Support` holds every answer and exercise as JSON.
 - `tools/check-*.swift` check the rules on the Mac; the first lines of each file say how to run it.
 
 ## Credits

@@ -42,6 +42,23 @@ final class NoteLog {
         let automatic: Bool
     }
 
+    /// A step of automatic practice. `needs`: at a choice all that waited, by the training or its area, with the number it was chosen by.
+    struct Step: Encodable {
+        var at = Date.now.timeIntervalSince1970
+        var kind = "practice"
+        /// "choice", "begin", "more", "not today", "end", and "over" for the whole session.
+        let event: String
+        var training: String?
+        var area: String?
+        var reason: String?
+        var seconds: Double?
+        var share: Double?
+        var learned: [String]?
+        /// What the choice goes by: "need" up to version 19, "weakest" after it.
+        var rule: String?
+        var needs: [String: Double]?
+    }
+
     /// How hard each key was struck the last time.
     private(set) var struck: [Int: Int] = [:]
     private let folder: URL

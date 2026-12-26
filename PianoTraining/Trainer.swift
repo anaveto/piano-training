@@ -50,6 +50,7 @@ final class Trainer {
     /// Starts with a new question.
     func start(_ settings: Settings) {
         self.settings = settings
+        log.notice("notes starts")
         guard settings.autoNotes || !settings.notes.isEmpty else { return stop() }
         isNew = false
         phase = .playing
@@ -63,6 +64,7 @@ final class Trainer {
     }
 
     func stop() {
+        if phase != .stopped { log.notice("notes stops") }
         task?.cancel()
         player.stop()
         phase = .stopped
@@ -73,6 +75,7 @@ final class Trainer {
     /// Plays the question again; a sequence is then answered from its first note.
     func replay() {
         guard phase == .answering else { return }
+        log.notice("question played again")
         task?.cancel()
         played = []
         sound()
@@ -213,6 +216,7 @@ final class ChordTrainer {
 
     func start(_ settings: Settings) {
         self.settings = settings
+        log.notice("chords starts")
         task?.cancel()
         player.stop()
         held = []
@@ -220,6 +224,7 @@ final class ChordTrainer {
     }
 
     func stop() {
+        if chord != nil { log.notice("chords stops") }
         task?.cancel()
         drop()
         player.stop()

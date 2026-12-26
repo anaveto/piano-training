@@ -121,6 +121,7 @@ final class SightReader {
     /// Begins a session with the first exercises ahead.
     func start(_ settings: Settings, waiting: Bool, part: Part? = nil) {
         guard phase == .stopped else { return }
+        log.notice("\(course.subject.rawValue) starts\(waiting ? ", waits for the pedal" : "")\(part.map { ": \($0.id)" } ?? "")")
         self.settings = settings
         self.part = part
         Expression.usual = settings.levels.map(Double.init)
@@ -171,6 +172,7 @@ final class SightReader {
     /// Begins, or goes on at the next note not played.
     func resume() {
         guard phase == .ready || phase == .paused else { return }
+        log.notice("goes on")
         run()
     }
 
@@ -205,6 +207,7 @@ final class SightReader {
         while answered < playing { answer() }
         // Of a piece also the bars that were reached count.
         if part != nil, answered < passages.count { answer() }
+        log.notice("\(course.subject.rawValue) stops after \(answered) exercises")
         phase = .stopped
         end()
     }
@@ -839,6 +842,7 @@ final class SightReader {
                 turn = pace!.climb.count(passage.isClean ? .clean : passage.isDoubtful ? .doubtful : .mistake, settings.push) { exercise?.name($0) ?? "" }
                 if Speeds.shared.keep(pace!.climb, of: own.id, clean: passage.isClean ? (own.climb.key, passage.tempo) : nil) { turn! += ", faster than ever" }
             }
+            log.notice("push \(own.id) \(passage.isClean ? "clean" : passage.isDoubtful ? "doubtful" : "mistake"): \(turn!)\(pace!.climb.isOver ? "; put away" : "")")
         }
         statistics.notes.add(NoteLog.Exercise(kind: beat != nil ? "rhythm" : chords != nil ? "progression" : sheet != nil ? "lead" : own != nil ? "technique" : part == nil ? "reading" : part!.item == nil ? "piece" : "passage", exercise: passage.id, key: passage.piece.key.rawValue, tempo: passage.tempo,
                                               beat: Int((1 / passage.pace * 60 / Double(passage.tempo)).rounded()), hand: passage.hand, share: share(score), notes: passage.played,

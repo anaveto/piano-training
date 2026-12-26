@@ -108,6 +108,7 @@ final class Player {
 
     /// The notes of a moment sound together, one moment after the other.
     func play(_ moments: [[Int]], duration: Double, spacing: Double) throws {
+        log.detail("app plays \(moments) on \(onKeyboard ? "the keyboard" : playsKeys ? "the iPad, with the keys" : "the iPad")")
         let notes = moments.flatMap { $0 }
         if onKeyboard {
             endSent()

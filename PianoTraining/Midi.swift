@@ -4,8 +4,6 @@ import CoreMIDI
 import Observation
 import os
 
-let log = Logger(subsystem: "PianoTraining", category: "app")
-
 struct Keyboard: Identifiable, Equatable {
     let id: String
     let name: String
@@ -87,9 +85,9 @@ final class Midi: NSObject {
         // The right pedal of a digital piano sends each of its positions.
         guard down != pedalsDown.contains(number) else { return }
         if down { pedalsDown.insert(number) } else { pedalsDown.remove(number) }
+        log.notice("\(pedalNames[number] ?? "\(number)", privacy: .public) pedal \(down ? "down" : "up", privacy: .public)")
         if number == 64 { onSustain?(down, time) }
         guard number == pedal else { return }
-        log.notice("\(pedalNames[number] ?? "", privacy: .public) pedal \(down ? "down" : "up", privacy: .public)")
         if down { onPedal?() }
     }
 
@@ -99,6 +97,7 @@ final class Midi: NSObject {
             if let peripheral = nearby[old] { central.cancelPeripheralConnection(peripheral) }
             MIDIBluetoothDriverDisconnect(old as CFString)
         }
+        log.notice("keyboard chosen: \(keyboard.name)")
         remember(keyboard.id, keyboard.name)
         refresh()
     }
@@ -154,7 +153,10 @@ final class Midi: NSObject {
             list.append(Keyboard(id: id, name: selectedName, online: false))
         }
         list.sort { ($0.name, $0.id) < ($1.name, $1.id) }
-        if list != keyboards { keyboards = list }
+        if list != keyboards {
+            keyboards = list
+            log.notice("keyboards: \(list.map { "\($0.name) \($0.online ? "there" : "away")" })")
+        }
 
         updateBluetoothLink()
     }
