@@ -238,7 +238,14 @@ struct HomeSettings: View {
         NavigationStack {
             Form {
                 Section {
-                    NavigationLink("Automatic practice") { PracticeSettings(settings: $settings) }
+                    NavigationLink {
+                        PracticeSettings(settings: $settings)
+                    } label: {
+                        let off = Subject.there.filter { settings.practiceWithout.contains($0.rawValue) }
+                        Text("Automatic practice")
+                        Text(off.isEmpty ? "With all \(Subject.there.count) trainings" : "Without " + off.map(\.title).joined(separator: ", ")).font(.callout).foregroundStyle(.secondary)
+                    }
+                    .accessibilityLabel("Automatic practice")
                     NavigationLink("Home screen and daily targets") { HomeChoice(settings: $settings) }
                 }
                 Section {
@@ -350,16 +357,27 @@ struct PracticeSettings: View {
     var body: some View {
         Form {
             Section {
+                ForEach(Subject.there) { subject in
+                    let isOn = !settings.practiceWithout.contains(subject.rawValue)
+                    Toggle(subject.title, isOn: Binding { isOn } set: {
+                        if $0 { settings.practiceWithout.remove(subject.rawValue) } else { settings.practiceWithout.insert(subject.rawValue) }
+                    })
+                    // One is needed.
+                    .disabled(isOn && Subject.there.allSatisfy { $0 == subject || settings.practiceWithout.contains($0.rawValue) })
+                }
+            } header: {
+                Text("Trainings it goes through")
+            } footer: {
+                Text("One that is off never comes in automatic practice. Its own button on the home screen stays.")
+            }
+            Section {
                 Number("Right answers, at least", $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0) %" }
                 Number("Right answers, at most", $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0) %" }
                 Number("A training goes on for at least", $settings.practiceShort, 1...settings.practiceLong) { "\($0) min" }
                 Number("A training goes on for at most", $settings.practiceLong, settings.practiceShort...60) { "\($0) min" }
                 Number("A session ends after", $settings.practiceLength, 0...180, step: 5) { $0 == 0 ? "no time" : "\($0) min" }
-                ForEach(Subject.there) { subject in
-                    Toggle("With \(subject.title.lowercased())", isOn: Binding { !settings.practiceWithout.contains(subject.rawValue) } set: {
-                        if $0 { settings.practiceWithout.remove(subject.rawValue) } else { settings.practiceWithout.insert(subject.rawValue) }
-                    })
-                }
+            } header: {
+                Text("How")
             } footer: {
                 Text("It gets harder above the one share and easier below the other. The daily targets play no part in it.")
             }

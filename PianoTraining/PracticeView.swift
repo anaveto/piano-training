@@ -3,7 +3,7 @@ import SwiftUI
 
 extension Subject {
     /// None of the colours that mean right, off or wrong.
-    var color: Color { switch self { case .notes: .blue; case .byEar: .cyan; case .theory: Color(red: 0.4, green: 0.45, blue: 0.6); case .chords: .purple; case .harmony: .brown; case .leads: Color(red: 0.55, green: 0.55, blue: 0.1); case .keys: .orange; case .technique: .teal; case .rhythm: .pink; case .passages: .indigo; case .solo: Color(red: 0.2, green: 0.6, blue: 0.35) } }
+    var color: Color { switch self { case .notes: .blue; case .byEar: Color(red: 0.55, green: 0.15, blue: 0.35); case .theory: Color(red: 0.4, green: 0.45, blue: 0.6); case .chords: .purple; case .harmony: .brown; case .leads: Color(red: 0.55, green: 0.55, blue: 0.1); case .keys: .orange; case .technique: .teal; case .rhythm: .pink; case .passages: .indigo; case .solo: Color(white: 0.35) } }
 }
 
 /// "1 h 5 min", "12 min", "< 1 min".
@@ -79,7 +79,10 @@ struct WeekView: View {
     }
 
     var body: some View {
-        let days = Statistics.last(7), most = days.flatMap { day in subjects.map { statistics.seconds($0, on: day) } }.max()!
+        let days = Statistics.last(7), practised = subjects.filter { subject in days.contains { statistics.seconds(subject, on: $0) > 0 } }
+        // Side by side there is room for the numbers of four trainings a day; more stand on each other.
+        let isStacked = practised.count > 4
+        let most = isStacked ? days.map { day in subjects.reduce(0) { $0 + statistics.seconds($1, on: day) } }.max()! : days.flatMap { day in subjects.map { statistics.seconds($0, on: day) } }.max()!
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text("Past 7 days").font(.title2.bold())
@@ -98,14 +101,23 @@ struct WeekView: View {
             }
             .font(subjects.count > 6 ? .subheadline : .body).lineLimit(1).minimumScaleFactor(0.6)
             Chart(days, id: \.self) { day in
-                ForEach(subjects) { subject in
-                    let seconds = statistics.seconds(subject, on: day)
-                    BarMark(x: .value("Day", Statistics.name(day)), y: .value("Minutes", seconds / 60))
-                        .position(by: .value("Training", subject.title))
-                        .foregroundStyle(subject.color.opacity(statistics.target(subject) == nil || statistics.isReached(subject, on: day) ? 1 : 0.45))
-                        .annotation(position: .top, spacing: 2) {
-                            if seconds > 0 { Text(seconds < 30 ? "<1" : "\(Int((seconds / 60).rounded()))").font(.caption).monospacedDigit() }
-                        }
+                ForEach(isStacked ? practised : subjects) { subject in
+                    let seconds = statistics.seconds(subject, on: day), isFull = statistics.target(subject) == nil || statistics.isReached(subject, on: day)
+                    if isStacked {
+                        BarMark(x: .value("Day", Statistics.name(day)), y: .value("Minutes", seconds / 60), width: .ratio(0.6))
+                            .foregroundStyle(subject.color.opacity(isFull ? 1 : 0.45))
+                            .annotation(position: .overlay) {
+                                // Where the part is high enough for it.
+                                if seconds > 0.15 * max(600, most) { Text("\(Int((seconds / 60).rounded()))").font(.caption).monospacedDigit().foregroundStyle(isFull ? .white : .primary) }
+                            }
+                    } else {
+                        BarMark(x: .value("Day", Statistics.name(day)), y: .value("Minutes", seconds / 60))
+                            .position(by: .value("Training", subject.title))
+                            .foregroundStyle(subject.color.opacity(isFull ? 1 : 0.45))
+                            .annotation(position: .top, spacing: 2) {
+                                if seconds > 0 { Text(seconds < 30 ? "<1" : "\(Int((seconds / 60).rounded()))").font(.caption).monospacedDigit() }
+                            }
+                    }
                 }
             }
             .chartXScale(domain: days.map(Statistics.name))
@@ -118,7 +130,8 @@ struct WeekView: View {
                             let sum = subjects.reduce(0) { $0 + statistics.seconds($1, on: day) }
                             VStack(spacing: 2) {
                                 Text(day == days.last ? "Today" : day.formatted(.dateTime.weekday(.abbreviated))).bold()
-                                Text(sum > 0 ? spoken(sum) : "–").foregroundStyle(.secondary)
+                                // "1 h 25 min" would touch its neighbour.
+                                Text(sum > 0 ? sum < 3570 ? spoken(sum) : "\(Int((sum / 60).rounded()) / 60):\(String(format: "%02d", Int((sum / 60).rounded()) % 60)) h" : "–").foregroundStyle(.secondary)
                             }
                             .font(.subheadline)
                         }
