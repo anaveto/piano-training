@@ -185,7 +185,7 @@ struct SoloStage: View {
             VStack(spacing: 18) {
                 VStack(spacing: 4) {
                     Text("\(exercise.way.name) in \(exercise.key.full)").font(.title.bold())
-                    Text("\(exercise.progression.name.map { "\($0): " } ?? "")\(exercise.progression.title) · \(trainer.tempo) quarter notes a minute").foregroundStyle(.secondary)
+                    Text("\(exercise.progression.label) · \(trainer.tempo) quarter notes a minute").foregroundStyle(.secondary)
                     if settings.showsTask { Text(exercise.way.task).foregroundStyle(.secondary) }
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)

@@ -30,7 +30,7 @@ struct HarmonyView: View {
                         Toggle("Only what is chosen", isOn: $settings.harmony.chosen).padding(.vertical, 6)
                     }
                 } footer: {
-                    Text(settings.autoHarmony ? "The most frequent ones first, each in all keys. A new one is played to you and shows its notes; then only the chord symbols are there." : "Every chosen progression with every chosen voicing that suits it, in all chosen keys.")
+                    Text(settings.autoHarmony ? "From easy to hard, each in all keys. \(settings.harmony.listens ? "Each is played to you first. " : "")\(settings.harmony.showsNew ? "A new one shows its notes; then only the chord symbols are there." : "")" : "Every chosen progression with every chosen voicing that suits it, in all chosen keys.")
                 }
                 if !settings.autoHarmony || own.chosen { material }
                 if !settings.autoHarmony { how }
@@ -135,7 +135,7 @@ struct ProgressionPicker: View {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 8)], spacing: 8) {
                         ForEach(all) { progression in
                             // The numerals of a long one do not fit beside its name.
-                            Chip(title: progression.name.map { progression.title.count > 24 ? $0 : "\($0): \(progression.title)" } ?? progression.title, on: chosen.contains(progression.id)) { chosen.formSymmetricDifference([progression.id]) }
+                            Chip(title: progression.title.count > 24 ? progression.name ?? progression.title : progression.label, on: chosen.contains(progression.id)) { chosen.formSymmetricDifference([progression.id]) }
                         }
                     }
                 }
