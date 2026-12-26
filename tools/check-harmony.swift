@@ -50,6 +50,16 @@ if part == 0 {
         let key = MusicKey(rawValue: 7), all = voicing.voiced(Progression.named[id]!.chords, in: key)!
         print(id, voicing, all.map { $0.reversed().map { $0.map { "\(Music.letters[$0.step % 7])\($0.alter == 0 ? "" : $0.alter > 0 ? "♯" : "♭")\($0.step / 7)" }.joined(separator: " ") }.joined(separator: " | ") }.joined(separator: "   "))
     } }
+    // Chosen by hand: each progression in all its keys, in every order.
+    for order in Technique.Order.allCases {
+        for own in Progression.all {
+            var settings = Harmony()
+            (settings.progressions, settings.order) = ([own.id], order)
+            let keys = settings.list.map(\.key)
+            if Set(keys) != Set(own.keys) || keys.count != 15 { fail("\(own.title) by hand, \(order): \(keys.count) keys") }
+            if order == .fourths, keys.prefix(2).map(\.sharps) != (own.isMinor ? [-3, -4] : [0, -1]) { fail("\(own.title) by hand begins in \(keys[0].name)") }
+        }
+    }
     print(Harmony().items.prefix(40).map { Harmony.name($0)! }.joined(separator: "; "))
 }
 
