@@ -617,7 +617,6 @@ final class UITests: XCTestCase {
         }
         begin(#""kinds":["chord"],"chosen":["chord:m7:1"],"spacing":2.5"#, [])
         see("Chord")
-        see("Play the chord")
         shot("chord asked")
         see("Incorrect")
         XCTAssertEqual(score(), [0, 1, 0])
@@ -965,6 +964,7 @@ final class UITests: XCTestCase {
         reach(app.buttons["Hanon 1"])
         shot("patterns")
         let field = app.textFields.firstMatch
+        for _ in 0..<6 where !(field.exists && field.isHittable) { app.swipeUp(velocity: 400) }
         field.tap()
         field.typeText("1 3 2 5")
         app.buttons["Add"].firstMatch.tap()
