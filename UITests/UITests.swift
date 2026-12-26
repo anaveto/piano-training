@@ -2413,6 +2413,28 @@ final class UITests: XCTestCase {
     }
 
     /// Automatic practice: goes from training to training by itself, pauses by the pedal, leaves out, and tells at the end.
+    /// Each training by itself in Automatic practice, from its first check-up on: it comes up and begins.
+    func testEveryBlock() {
+        step("add A")
+        see("Connected")
+        let all = ["solo": "Improvisation", "notes": "Ear", "byEar": "Playing by ear", "chords": "Chord notation", "theory": "Theory", "harmony": "Progressions", "leads": "Lead sheets", "keys": "Sight reading", "rhythm": "Rhythm", "technique": "Technique"]
+        for (own, title) in all.sorted(by: { $0.key > $1.key }) {
+            app.terminate()
+            let others = (all.keys + ["passages"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
+            app.launchArguments = ["-checkUp", "YES", "-settings", "<" + Data("{\"practiceWithout\":[\(others)]}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            see("Connected")
+            app.buttons["Automatic practice"].tap()
+            XCTAssertTrue(app.buttons["Begin now"].waitForExistence(timeout: 5), title)
+            app.buttons["Begin now"].tap()
+            XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5), title)
+            // Its own buttons come with its page.
+            XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 10), "\(title) does not begin")
+            sleep(2)
+            shot(title)
+        }
+    }
+
     func testAutomaticPractice() {
         step("add A")
         see("Connected")

@@ -152,7 +152,8 @@ private struct BlockView<Question: View>: View {
     private var ready: Bool { midi.connected != nil && scenePhase == .active && !paused }
 
     var body: some View {
-        question
+        // Improvisation has nothing to show before its trainer starts, and what is empty never appears: then it would never start.
+        ZStack { question }
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay { if paused { Text("Paused").font(.title).padding(24).background(.regularMaterial, in: .capsule) } }
