@@ -105,12 +105,21 @@ extension Course {
             return "\(probes[own.low]):\(all[own.questions % min(5, all.count)])"
         }
         let ends = ends, rung = min(2 * own.low, (own.low + own.high) / 2)
-        let part = Array(readsLevels ? path[...] : path[ends[rung]..<ends[rung + 1]])
+        let part = readsLevels ? easiest(own) : Array(path[ends[rung]..<ends[rung + 1]])
         // An exercise takes long: the very first one is the easiest of all, as the training would begin.
         let item = own.asked.isEmpty && subject.isPlayed && !readsLevels ? path[0] : part.filter { !own.asked.contains($0) && $0 != last }.randomElement() ?? part.filter { $0 != last }.randomElement() ?? part.randomElement()!
         own.asked.insert(item)
         placement = own
         return item
+    }
+
+    /// Of reading by levels: the keys with the fewest signs first, two signs more after each exercise that went well, in the grade
+    /// of the book that is nearest to the level.
+    private func easiest(_ own: Placement) -> [String] {
+        let all = path.compactMap { item in Self.key(item).map { (item: item, grade: $0.grade, signs: abs($0.key.sharps)) } }, level = placedLevel ?? 1
+        let most = (all.map(\.signs).min() ?? 0) + 2 * (own.good?.count ?? 0), open = all.filter { $0.signs <= most }
+        let grade = open.map(\.grade).min { (abs(Self.bookLevels[$0]! - level), $0) < (abs(Self.bookLevels[$1]! - level), $1) }
+        return open.filter { $0.grade == grade }.map(\.item)
     }
 
     /// The level at which extracts come in the check-up, an easy one first.
@@ -181,11 +190,10 @@ extension Course {
     /// How far it is: the steps of the path that are settled, passed or not; of reading how many levels are found.
     var placingLeft: Practice.Left? {
         guard let own = placement else { return nil }
-        if readsLevels { return .init(share: Double(own.levels.count) / 10, text: "4 to 10 exercises, now the \(Self.ordinal(own.questions + 1))") }
+        if readsLevels { return .init(share: Double(own.levels.count) / 10, text: "exercise \(own.questions + 1) of 4 to 10") }
         let all = subject == .technique ? probes.count : ends.count - 1, open = max(0, own.high - own.low)
         return .init(share: 1 - Double(open) / Double(max(1, all)), text: "\(open) of \(all) steps left")
     }
-    private static func ordinal(_ number: Int) -> String { "\(number)\([11, 12, 13].contains(number) ? "th" : [1: "st", 2: "nd", 3: "rd"][number % 10] ?? "th")" }
 
     var placingText: String {
         guard let own = placement else { return "" }
