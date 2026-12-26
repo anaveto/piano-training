@@ -22,7 +22,7 @@ struct Placement: Codable, Equatable {
 
 extension Course {
     /// One at the very start of each training.
-    static var checksUp: Bool { UserDefaults.standard.object(forKey: "checkUp") as? Bool ?? true }
+    static var checksUp: Bool { UserDefaults.standard.object(forKey: "checkUp") == nil || UserDefaults.standard.bool(forKey: "checkUp") }
 
     var isPlacing: Bool { placement != nil }
     /// What the line above an exercise says of it.
