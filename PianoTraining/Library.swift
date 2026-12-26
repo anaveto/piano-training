@@ -161,6 +161,8 @@ struct Shelf {
     private let seen: Set<String>
     private var popped: Set<Int> = []
     private var last: Int?
+    /// Automatic: what the reader's own results add to the levels.
+    var fit: Fit?
     /// Half of the extracts have one of these difficulties, where there are such.
     private var favoured = 0
 
@@ -191,6 +193,13 @@ struct Shelf {
         return turn.removeLast()
     }
 
+    /// The level of an extract for this reader; `isKnown`: also by how it went itself, if it was read before.
+    func level(_ index: Int, sharps: Int, isKnown: Bool = false) -> Double {
+        let own = library.level(index, sharps: sharps)
+        guard let fit else { return own }
+        return min(10, max(1, own + fit.off(library.extracts[index].marks, sharps: sharps, id: isKnown ? library.id(index) : nil)))
+    }
+
     /// How far to look, one after the other: not read yet and at the level; read in another session; also far from the
     /// level, the nearest first; whatever there is.
     enum Search: CaseIterable { case new, old, far, any }
@@ -200,7 +209,7 @@ struct Shelf {
         guard let all = extracts[style]?.filter({ library.extracts[$0].isMinor == key.isMinor }), !all.isEmpty else { return nil }
         for wider in stride(from: 0, through: search == .new || search == .old ? slack : 10, by: 0.25) {
             let near = all.filter {
-                let own = library.level($0, sharps: key.sharps)
+                let own = self.level($0, sharps: key.sharps)
                 guard own >= level.lowerBound - wider, own <= level.upperBound + wider else { return false }
                 return search == .any || library.extracts[$0].work != last && !popped.contains($0) && (search != .new || !seen.contains(library.id($0)))
             }

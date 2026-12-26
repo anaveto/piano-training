@@ -151,6 +151,21 @@ func keys(_ sheet: Sheet) -> [[Int]] {
         let own = try Pieces.shared.sheet(item), high = keys(own).map { $0[1] }
         check((try? own.engraved(engraver)) != nil && (item.hasSuffix("in") || abs(high[0] - 60) <= 7), "\(Pieces.shared.name(item)!), \(own.bars.count) bars")
     }
+    // Its theme in both hands.
+    for apart in [1, 2] {
+        let both = Pieces.shared.add(0..<2, of: id, apart: apart)!, own = Pieces.shared[id]!
+        let all = Pieces.shared.items(of: both, own), theme = keys(sheet.excerpt(0..<2)).reduce(into: [Int: Int]()) { $0[$1[0]] = max($0[$1[0]] ?? 0, $1[1]) }
+        var ok = all.count == 16 && both.id != excerpt.id
+        for item in all {
+            let passage = try Pieces.shared.sheet(item), voices = (0...1).map { staff in passage.bars.flatMap { bar in bar.voices.filter { $0.staff == staff }.flatMap { $0.events.map { $0.pitches.map(\.key) } } } }
+            ok = ok && voices[1] == voices[0].map { $0.map { $0 - 12 * apart } } && voices[0].allSatisfy { $0.count < 2 } && (try? passage.engraved(engraver)) != nil
+            if item == all[0] { ok = ok && keys(passage).filter { theme[$0[0]] == $0[1] }.count >= min(4, theme.count) }
+        }
+        check(ok, Pieces.shared.name(all[0])! + ", in 15 keys")
+        var piece = own
+        piece.excerpts.removeAll { $0.id == both.id }
+        Pieces.shared.save(piece)
+    }
     for rhythm in Sheet.Rhythm.allCases {
         var runs = empty(); at = Spot(bar: 0, voice: 0, event: 0, pitch: nil); sheet = runs
         for key in [60, 62, 64, 65, 67, 69, 71, 72] { write([key], .init(type: 8)) }

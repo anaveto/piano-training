@@ -244,7 +244,7 @@ struct StatisticsPage: View {
         .font(.title3)
         .navigationTitle("Statistics")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $detail) { ProgressSheet(subject: $0, color: wrong) }
+        .sheet(item: $detail) { ProgressSheet(subject: $0, color: wrong, course: courses[$0]) }
     }
 
     private func training(_ subject: Subject, _ days: [Date], _ all: Set<Date>) -> some View {

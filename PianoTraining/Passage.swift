@@ -16,6 +16,8 @@ final class Passage {
     let grade: Int?
     let style: String?
     let level: Double?
+    /// The difficulties of an extract, see `Library.difficulties`.
+    var difficulties = 0
     /// Automatic: what the course counts it for.
     let item: String?
     /// The exercise in the record, the same in every version of the app.

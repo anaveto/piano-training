@@ -75,6 +75,8 @@ struct ProgressSheet: View {
     @Environment(\.dismiss) private var dismiss
     let subject: Subject
     let color: Color
+    /// Of Sight reading, for the levels.
+    var course: Course?
     @State private var chosen: String?
 
     var body: some View {
@@ -90,6 +92,7 @@ struct ProgressSheet: View {
                     // As written: the heading's capitals would make another chord of it.
                     Text("Right by day" + (chosen.map { ": \($0)" } ?? "")).textCase(nil)
                 }
+                if let course, subject == .keys, !course.curve.isEmpty { ReadingLevels(course: course) }
                 Section("Most errors, all time") {
                     ForEach(ranked, id: \.name) { row in
                         Button { chosen = chosen == row.name ? nil : row.name } label: {
@@ -123,5 +126,57 @@ struct ProgressSheet: View {
         .chartYScale(domain: 0...1, range: .plotDimension(padding: 12))
         .chartYAxis { AxisMarks(format: .percent.precision(.fractionLength(0)), values: [0, 0.25, 0.5, 0.75, 1]) }
         .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()) } }
+    }
+}
+
+/// Sight reading: the level that is read on each day, and what is harder for the reader than its level says.
+private struct ReadingLevels: View {
+    let course: Course
+    @State private var style: String?
+
+    private struct Point: Identifiable { let id: Date, level: Double }
+
+    private var points: [Point] {
+        let first = DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!
+        return course.curve.compactMap { own in
+            let level = style.map { own.levels[$0] } ?? (own.levels.isEmpty ? nil : own.levels.values.reduce(0, +) / Double(own.levels.count))
+            return level.map { Point(id: Calendar.current.date(byAdding: .day, value: own.day, to: first)!, level: $0) }
+        }
+    }
+
+    var body: some View {
+        let points = points, now = Calendar.current.startOfDay(for: .now), week = Calendar.current.date(byAdding: .day, value: -6, to: now)!
+        Section("Level that you read") {
+            Chart(points) { point in
+                LineMark(x: .value("Day", point.id), y: .value("Level", point.level))
+                PointMark(x: .value("Day", point.id), y: .value("Level", point.level))
+                    .annotation(position: .top) { if points.count <= 10 { Text(point.level, format: .number.precision(.fractionLength(1))).font(.caption) } }
+            }
+            .chartXScale(domain: min(points.first?.id ?? week, week)...now.addingTimeInterval(43200), range: .plotDimension(padding: 24))
+            .chartYScale(domain: 1...10, range: .plotDimension(padding: 12))
+            .chartYAxis { AxisMarks(values: [1, 4, 7, 10]) }
+            .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()) } }
+            .frame(height: 200).padding(.vertical, 8)
+            Picker("Style", selection: $style) {
+                Text("All, on average").tag(String?.none)
+                ForEach(course.levels.keys.sorted(), id: \.self) { own in Text("\(own), \(course.levels[own]!.formatted(.number.precision(.fractionLength(1))))").tag(String?.some(own)) }
+            }
+        }
+        if let fit = course.fit, !gaps(fit).isEmpty {
+            Section {
+                ForEach(gaps(fit), id: \.name) { gap in
+                    LabeledContent(gap.name.capitalizedFirst, value: "\(abs(gap.off).formatted(.number.precision(.fractionLength(1)))) \(gap.off > 0 ? "harder" : "easier"), \(gap.count) extracts")
+                }
+            } header: {
+                Text("Against the levels, by your own results")
+            } footer: {
+                Text("In levels, from the last \(course.extractsRead) extracts. The automatic mode chooses by it.")
+            }
+        }
+    }
+
+    /// What makes a difference and was met often enough.
+    private func gaps(_ fit: Fit) -> [(name: String, off: Double, count: Int)] {
+        zip(Library.difficulties + ["seven signs in the key"], zip(fit.weights, fit.counts)).map { ($0, $1.0, $1.1) }.filter { abs($0.1) >= 0.15 && $0.2 >= 10 }.sorted { $0.1 > $1.1 }
     }
 }

@@ -660,6 +660,7 @@ struct CourseView: View {
             HStack(spacing: 28) {
                 fact("Known", course.standing)
                 fact("Due today", "\(course.due.count)")
+                if !course.turn.isEmpty { fact("Today", course.turn.sorted().joined(separator: ", ")) }
                 if let next = course.upcoming { fact("Next", course.name(next)) }
                 Spacer(minLength: 0)
             }

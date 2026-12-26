@@ -1,5 +1,5 @@
 // Runs the automatic mode (Course.swift) with made-up answers and checks its rules; no app needed.
-//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique,TechniqueForms,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-course EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique,TechniqueForms,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-course EMPTY_FOLDER
 import Foundation
 import os
 
@@ -178,6 +178,45 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         let mean = shares.suffix(80).reduce(0, +) / 80, aim = band == nil ? Double(target) / 100 : 0.85
         expect("reader at level \(reader), \(Int(100 * aim)) % wanted: there after \(needed) extracts, then \(Int(100 * mean)) % right", needed > 0 && needed <= 30 && abs(mean - aim) < 0.03)
     }
+    // Someone to whom leaps are harder than their level says, and ledger lines easier: learned from the results.
+    var spreads: [Double] = []
+    for fits in [false, true] {
+        let it = course(.keys, set { $0.fitsLevels = fits }), leaps = 1 << Library.difficulties.firstIndex(of: "leaps")!, ledger = 1 << Library.difficulties.firstIndex(of: "ledger lines")!
+        var off: [Double] = []
+        it.steer(0.8...0.9)
+        for number in 0..<300 {
+            let item = it.next(), sharps = Course.key(item)!.key.sharps, wanted = it.level("Folk")
+            var level = 0.0, marks = 0
+            repeat { (level, marks) = (.random(in: 1...10), .random(in: 0..<1 << Library.difficulties.count)) } while abs(level + (it.fit?.off(marks, sharps: sharps) ?? 0) - wanted) > 0.5
+            let own = level + (marks & leaps != 0 ? 1.4 : 0) - (marks & ledger != 0 ? 0.8 : 0), share = min(1, max(0, 0.85 - 0.1 * (own - 5) + .random(in: -0.08...0.08)))
+            it.played(extract: "\(number)", style: "Folk", level: level, marks: marks, item, share: share, staves: [share, share], alone: false)
+            if number >= 100 { off.append(abs(share - 0.85)) }
+        }
+        spreads.append(off.reduce(0, +) / Double(off.count))
+        guard fits else { continue }
+        let found = it.fit!, a = found.weights[1], b = found.weights[0], rest = found.weights.enumerated().filter { $0.offset > 1 }.map { abs($0.element) }.max()!
+        expect("leaps 1.4 levels harder, ledger lines 0.8 easier, nothing else: found \((a * 10).rounded() / 10), \((b * 10).rounded() / 10), the rest at most \((rest * 10).rounded() / 10)", abs(a - 1.4) < 0.4 && abs(b + 0.8) < 0.4 && rest < 0.45)
+        expect("a curve by day, \(it.curve.count) of them, the last at \((it.curve.last!.levels["Folk"]! * 10).rounded() / 10)", it.curve.last!.levels["Folk"] == it.level("Folk") && it.extractsRead == 300)
+    }
+    expect("nearer to 85 % by it: \(Int((1000 * spreads[0]).rounded()) ) against \(Int((1000 * spreads[1]).rounded())) per mille off", spreads[1] < spreads[0])
+    // Technique: two groups a day, those that rested longest; all of them in four days.
+    let start = day, drills = course(.technique)
+    var groups: [[String]] = [], strays = 0
+    for _ in 0..<12 {
+        drills.adopt(set { _ in }); drills.begin()
+        groups.append(drills.turn.sorted())
+        for _ in 0..<15 {
+            let item = drills.next()
+            if !drills.turn.contains(Drill(item)!.family.rawValue) { strays += 1 }
+            drills.played(drill: item, share: 0.88, staves: [0.88, 0.88], alone: false)
+        }
+        day += 1
+    }
+    expect("two groups a day: \(groups.prefix(4).map { $0.joined(separator: " and ") }.joined(separator: "; "))", strays == 0 && groups.allSatisfy { $0.count == 2 } && Set(groups.prefix(4).joined()).count == 7 && Set(groups.dropFirst(5).prefix(4).joined()).count == 7)
+    let every = course(.technique, set { $0.technique.groupsADay = 0 })
+    every.begin()
+    expect("all groups, if so set", every.turn.isEmpty)
+    day = start
     let hands = course(.keys), left = hands.next()
     hands.played(extract: "a", style: "Folk", level: 1.7, left, share: 0.6, staves: [0.95, 0.4], alone: false)
     let weak = hands[left].hand, stood = hands.level("Folk")

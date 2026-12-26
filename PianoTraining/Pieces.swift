@@ -8,6 +8,8 @@ struct Excerpt: Codable, Equatable, Identifiable {
     var bars: Range<Int>, after = true
     /// It comes in the training.
     var isOn = true
+    /// The theme in both hands, so many octaves apart; as written without it.
+    var apart: Int?
 }
 
 /// A piece, or a passage by itself: read from a file or a picture, or written by hand.
@@ -32,7 +34,9 @@ struct Work: Codable, Equatable, Identifiable {
     }
 
     func name(_ bars: Range<Int>) -> String { bars.count == 1 ? "bar \(bars.lowerBound + 1)" : "bars \(bars.lowerBound + 1) to \(bars.upperBound)" }
-    func name(_ excerpt: Excerpt) -> String { excerpt.bars == 0..<sheet.bars.count ? title : "\(title), \(name(excerpt.bars))" }
+    func name(_ excerpt: Excerpt) -> String {
+        (excerpt.bars == 0..<sheet.bars.count ? title : "\(title), \(name(excerpt.bars))") + (excerpt.apart.map { ", both hands \($0 == 1 ? "one octave" : "two octaves") apart" } ?? "")
+    }
 
     /// Where it goes wrong again and again: in two of the last three times a tenth or more of the bar, or hesitation.
     func isWeak(_ bar: Int) -> Bool { (plays[bar] ?? []).suffix(3).filter { $0.share < 0.9 || $0.isSlow }.count > 1 }
@@ -154,7 +158,7 @@ final class Pieces {
         let own = piece.sheet.sharps(at: excerpt.bars.lowerBound), mode = piece.sheet.isMinor ? 22 : 7
         let keys = (-7...7).sorted { (abs($0 - own), -$0) < (abs($1 - own), -$1) }
         let all = keys.map { "\(excerpt.id):\(mode + $0)" }
-        return [all[0], "\(excerpt.id):heart"] + all.dropFirst() + (excerpt.bars.count < piece.sheet.bars.count ? ["\(excerpt.id):in"] : [])
+        return [all[0], "\(excerpt.id):heart"] + all.dropFirst() + (excerpt.bars.count < piece.sheet.bars.count && excerpt.apart == nil ? ["\(excerpt.id):in"] : [])
     }
 
     /// The passage ready to be engraved: in its key, or with two bars before and after it.
@@ -164,6 +168,7 @@ final class Pieces {
             return piece.sheet.excerpt(max(0, excerpt.bars.lowerBound - 2)..<min(piece.sheet.bars.count, excerpt.bars.upperBound + 2))
         }
         var sheet = piece.sheet.excerpt(excerpt.bars, after: excerpt.after)
+        if let apart = excerpt.apart { sheet = sheet.doubled(apart) }
         if let rhythm { sheet.play(rhythm) }
         return try sheet.transposed(to: key.sharps)
     }
@@ -172,15 +177,15 @@ final class Pieces {
         find(item).map { piece, excerpt, key in piece.name(excerpt) + (item.hasSuffix(":heart") ? " by heart" : key.map { " in \($0.name)" } ?? " within the piece") }
     }
 
-    @discardableResult func add(_ bars: Range<Int>, of id: String) -> Excerpt? {
+    @discardableResult func add(_ bars: Range<Int>, of id: String, apart: Int? = nil) -> Excerpt? {
         guard var piece = self[id] else { return nil }
-        if let same = piece.excerpts.firstIndex(where: { $0.bars == bars }) {
+        if let same = piece.excerpts.firstIndex(where: { $0.bars == bars && $0.apart == apart }) {
             piece.excerpts[same].isOn = true
             save(piece)
             return piece.excerpts[same]
         }
         let number = (piece.excerpts.compactMap { Int($0.id.split(separator: "/").last ?? "") }.max() ?? 0) + 1
-        let excerpt = Excerpt(id: "\(id)/\(number)", bars: bars)
+        let excerpt = Excerpt(id: "\(id)/\(number)", bars: bars, apart: apart)
         piece.excerpts.append(excerpt)
         save(piece)
         return excerpt
@@ -195,6 +200,49 @@ final class Pieces {
 }
 
 extension Sheet {
+    /// The theme alone, in both hands, so many octaves apart: the upper line of the right hand, of the left one in a bar where the right one rests.
+    func doubled(_ octaves: Int) -> Sheet {
+        var out = self
+        let clefs = [clef(0, at: 0), clef(1, at: 0)]
+        for index in bars.indices {
+            func line(_ staff: Int) -> Voice? { bars[index].voices.first { $0.staff == staff && $0.events.contains { !$0.pitches.isEmpty } } }
+            var right = line(0) ?? line(1) ?? Voice(staff: 0, events: [Event(length: Length(type: 0))])
+            let isLow = line(0) == nil && line(1) != nil
+            right.staff = 0
+            for event in right.events.indices {
+                right.events[event].pitches = right.events[event].pitches.max { $0.key < $1.key }.map { note in
+                    var own = note
+                    own.isAcross = false
+                    // What was the left hand's goes up to the right one's place.
+                    if isLow { own.step += 7 * octaves }
+                    return [own]
+                } ?? []
+            }
+            var left = right
+            left.staff = 1
+            for event in left.events.indices { for note in left.events[event].pitches.indices { left.events[event].pitches[note].step -= 7 * octaves } }
+            out.bars[index].voices = [right, left]
+            out.bars[index].clefs = []
+        }
+        // A tie holds only where the line goes on with the same note.
+        for staff in 0...1 {
+            let places = out.bars.indices.flatMap { bar in out.bars[bar].voices[staff].events.indices.map { (bar, $0) } }
+            for (index, (bar, event)) in places.enumerated() where out.bars[bar].voices[staff].events[event].pitches.first?.isTied == true {
+                let next = index + 1 < places.count ? out.bars[places[index + 1].0].voices[staff].events[places[index + 1].1].pitches.first : nil
+                if next?.key != out.bars[bar].voices[staff].events[event].pitches[0].key { out.bars[bar].voices[staff].events[event].pitches[0].isTied = false }
+            }
+        }
+        // One clef for each hand, by where most of its notes stand.
+        for staff in 0...1 {
+            let steps = out.bars.flatMap { $0.voices[staff].events.flatMap(\.pitches) }.map(\.step).sorted()
+            guard !steps.isEmpty else { out.bars[0].clefs.append(clefs[staff]); continue }
+            var own = steps[steps.count / 2] >= 28 ? Clef.treble : Clef.bass
+            own.staff = staff
+            out.bars[0].clefs.append(own)
+        }
+        return out
+    }
+
     /// The tick at which each bar begins, and the end of the last one.
     var begins: [Int] { bars.indices.reduce(into: [0]) { $0.append($0.last! + ticks(of: $1)) } }
 

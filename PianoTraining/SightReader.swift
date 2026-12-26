@@ -596,7 +596,7 @@ final class SightReader {
             guard let (piece, own, key) = Pieces.shared.find(item) else { continue }
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-                let staves = piece.staves(own.bars), hand = key == nil || staves.count < 2 ? nil : course.hand(passage: item, of: own.id)
+                let staves = own.apart == nil ? piece.staves(own.bars) : [0, 1], hand = key == nil || staves.count < 2 ? nil : course.hand(passage: item, of: own.id)
                 let isHeart = item.hasSuffix(":heart"), hidden = isHeart ? course.hidden(item) : 0
                 let rhythm = hand == nil && key != nil && !isHeart && course.isFirm(item) && Int.random(in: 0..<100) < settings.playing.varied ? Sheet.Rhythm.allCases.randomElement() : nil
                 let sheet = try Pieces.shared.sheet(item, rhythm: rhythm), engraving = try sheet.engraved(engraver)
@@ -688,10 +688,12 @@ final class SightReader {
             guard let index = shelf.pop(style, key: key, level: level, slack: slack, search) else { return nil }
             do {
                 let piece = try shelf.library.piece(index, in: key), own = shelf.library.level(index, sharps: key.sharps)
-                let parts = [key.name, "level \(own.formatted(.number.precision(.fractionLength(1))))", "\(settings.tempo) quarter notes a minute",
+                let parts = [key.name, "level \(shelf.level(index, sharps: key.sharps, isKnown: true).formatted(.number.precision(.fractionLength(1))))", "\(settings.tempo) quarter notes a minute",
                              hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }, settings.autoKeys && course.isPlacing ? "check-up" : nil]
-                return Passage(piece, settings, tempo: settings.tempo, hand: hand, caption: shelf.library.title(index) + "\n" + parts.compactMap { $0 }.joined(separator: " · "), item: item,
+                let next = Passage(piece, settings, tempo: settings.tempo, hand: hand, caption: shelf.library.title(index) + "\n" + parts.compactMap { $0 }.joined(separator: " · "), item: item,
                                extract: (shelf.library.id(index), style, own))
+                next.difficulties = shelf.library.extracts[index].marks
+                return next
             } catch {
                 let id = shelf.library.id(index)
                 log.error("extract \(id, privacy: .public) in \(key.name, privacy: .public): \(error, privacy: .public)")
@@ -707,6 +709,7 @@ final class SightReader {
         series.left -= 1
         let item = series.item, (grade, key) = Course.key(item)!
         if shelf!.hasOnlyBook { return fromBook(item) }
+        shelf!.fit = course.fit
         let hand = course[item].hand, isShifted = settings.options.transposes, near = !isShifted && course.isNear(grade: grade)
         guard let next = find(&shelf!, [key], slack: 0.5, { [course] in let level = isShifted ? course.shiftedLevel : course.level($0); return level - 0.5...level + 0.5 }, hand: hand, item: item, book: { $0 == key && near ? self.fromBook(item) : nil })
         else { return fromBook(item) }
@@ -793,7 +796,7 @@ final class SightReader {
             return
         }
         if let style = passage.style, let level = passage.level {
-            if settings.autoKeys { course.played(extract: passage.id, style: style, level: level, passage.item ?? "", share: share(score), staves: staves, alone: passage.hand != nil, shifted: passage.shift != 0) } else { course.see(passage.id) }
+            if settings.autoKeys { course.played(extract: passage.id, style: style, level: level, marks: passage.difficulties, passage.item ?? "", share: share(score), staves: staves, alone: passage.hand != nil, shifted: passage.shift != 0) } else { course.see(passage.id) }
             return
         }
         course.played("\(passage.grade!):\(passage.piece.key.rawValue)", passage.id, share: share(score), staves: staves,

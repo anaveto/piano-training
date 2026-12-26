@@ -31,7 +31,7 @@ extension Settings {
             (theory.exact, theory.help, theory.showNew, theory.limited) = (first.theory.exact, first.theory.help, first.theory.showNew, first.theory.limited)
         case .technique:
             (techniqueRule, techniqueTarget, techniqueMargin, techniqueOrder) = (first.techniqueRule, first.techniqueTarget, first.techniqueMargin, first.techniqueOrder)
-            (technique.first, technique.most, technique.step, technique.varied) = (first.technique.first, first.technique.most, first.technique.step, first.technique.varied)
+            (technique.first, technique.most, technique.step, technique.varied, technique.groupsADay) = (first.technique.first, first.technique.most, first.technique.step, first.technique.varied, first.technique.groupsADay)
             (techniqueErrors, weakHand, easySteps, leastPlayed) = (first.techniqueErrors, first.weakHand, first.easySteps, first.leastPlayed)
             resetJudging()
         case .harmony:
@@ -66,7 +66,7 @@ extension Settings {
             (keyRule, target, margin, tempoStep, slowest) = (first.keyRule, first.target, first.margin, first.tempoStep, first.slowest)
             (easySteps, weakHand, leastPlayed, easyFirst) = (first.easySteps, first.weakHand, first.leastPlayed, first.easyFirst)
             (autoGrades, gradeSigns, autoKeysChosen) = (first.autoGrades, first.gradeSigns, first.autoKeysChosen)
-            (keyOrder, keyErrors) = (first.keyOrder, first.keyErrors)
+            (keyOrder, keyErrors, fitsLevels) = (first.keyOrder, first.keyErrors, first.fitsLevels)
             resetJudging()
         }
     }
@@ -309,10 +309,11 @@ struct SettingsSheet: View {
             Number("Slowest tempo", $settings.slowest, 10...240) { "\($0) beats a minute" }
             Toggle("Weaker hand alone", isOn: $settings.weakHand)
             Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its keys" }
+            Toggle("Levels follow your own results", isOn: $settings.fitsLevels)
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("The tempo stays from \(max(0, settings.target - settings.margin)) to \(min(100, settings.target + settings.margin)) %.")
+            Text("The tempo stays from \(max(0, settings.target - settings.margin)) to \(min(100, settings.target + settings.margin)) %. Own results: an extract with leaps counts as harder than its level when leaps go worse than the rest, and so with every other difficulty.")
         }
         Section("Exercises") {
             HStack(spacing: 6) {
@@ -442,12 +443,13 @@ struct SettingsSheet: View {
             Number("Fastest", $settings.technique.most, own.first...1200, step: 20) { "\($0) notes a minute" }
             Number("Speed change", $settings.technique.step, 1...20) { "\($0) %, up to three times as much" }
             Number("Firm exercises with something else about them", $settings.technique.varied, 0...100, step: 5) { "\($0) %" }
+            Number("Groups a day, in turn", $settings.technique.groupsADay, 0...Drill.Family.allCases.count - 1) { $0 == 0 ? "all" : "\($0) of \(Drill.Family.allCases.count)" }
             Toggle("Weaker hand alone", isOn: $settings.weakHand)
             Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its keys" }
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("The farther an exercise is from the target, the more the speed changes: by the whole step where the tolerance ends. Something else: another touch, accents, triplets, another first note, contrary motion, tenths or sixths.")
+            Text("The farther an exercise is from the target, the more the speed changes: by the whole step where the tolerance ends. Something else: another touch, accents, triplets, another first note, contrary motion, tenths or sixths. Groups: scales, arpeggios, chords, octaves, double notes, fingers, the left hand; each day those that rested longest.")
         }
     }
 

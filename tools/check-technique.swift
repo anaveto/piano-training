@@ -41,6 +41,18 @@ let log = Logger(OSLog.disabled)
         }
         if !ok { say(false, "\(own.name), \(staff == 0 ? "right" : "left") hand: \(all.prefix(size).map { $0 ?? 0 })") }
     } }
+    // Locked hands: a sixth chord or a diminished one under each note, which the left hand has an octave lower.
+    for group in ["sixthDiminished:locked", "minorSixthDiminished:locked"] {
+        let drill = Drill(group)!
+        for key in drill.keys {
+            let hands = drill.hands(in: key), tonic = Drill.pitch(of: Drill.tonic(key.sharps, drill.source)), sixth = drill.source.isMinor ? [0, 3, 7, 9] : [0, 4, 7, 9]
+            let ok = zip(hands[0], hands[1]).allSatisfy { chord, low in
+                let keys = chord.map(\.key), own = Set(keys.map { ($0 - tonic + 120) % 12 })
+                return keys.count == 4 && keys == keys.sorted() && keys[3] - keys[0] < 12 && low.map(\.key) == [keys[3] - 12] && (own == Set(sixth) || own == [2, 5, 8, 11])
+            }
+            say(ok && hands[0].count == hands[1].count && hands[0].count == 33, "\(drill.title(in: key))\(ok ? "" : ": \(hands[0].prefix(3))")")
+        }
+    }
     // No finger twice in a row.
     for material in Material.all where material.group != .changes {
         let drill = Drill("\(material.id):run")!

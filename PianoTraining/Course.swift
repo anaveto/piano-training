@@ -60,10 +60,19 @@ final class Course {
         /// The level at which extracts of each style are read, and how many were.
         var levels: [String: Double]?
         var read: [String: Int]?
+        /// How the last extracts went against their levels, and the levels on each day of reading.
+        var results: [Fit.Result]?
+        var curve: [Reached]?
+        /// Technique: the groups that have their turn on a day, and the day on which each was played last.
+        var turn: Turn?
+        var turns: [String: Int]?
         /// The check-up that runs (Placement.swift), and whether there was one.
         var placement: Placement?
         var isPlaced: Bool?
     }
+
+    struct Turn: Codable { var day: Int, groups: Set<String> }
+    struct Reached: Codable { var day: Int, levels: [String: Double] }
 
     let subject: Subject
     /// All items in the order in which they come in.
@@ -79,6 +88,7 @@ final class Course {
     @ObservationIgnored private var band: ClosedRange<Double>?
     /// The last answers since then, 1 for a right one.
     @ObservationIgnored private var recent: [Double] = []
+    @ObservationIgnored private var fitted: Fit?
     /// Questions that still go to what is firm, at the beginning of a session.
     @ObservationIgnored private var gentle = 0
     @ObservationIgnored private let file: URL
@@ -122,8 +132,29 @@ final class Course {
         let places = Dictionary(order.enumerated().map { ($1, $0) }) { first, _ in first }
         path = all.enumerated().sorted { (places[$0.element] ?? order.count + $0.offset) < (places[$1.element] ?? order.count + $1.offset) }.map(\.element)
         place = Dictionary(uniqueKeysWithValues: path.enumerated().map { ($1, $0) })
+        family = [:]
+        takeTurn()
         fill()
     }
+
+    /// Technique: the groups of today, those that have rested longest; empty for all of them.
+    private(set) var turn: Set<String> = []
+
+    private func takeTurn() {
+        turn = []
+        guard subject == .technique, settings.technique.groupsADay > 0 else { return }
+        if family.count != path.count { family = Dictionary(uniqueKeysWithValues: path.map { ($0, Drill($0)?.family.rawValue ?? "") }) }
+        var all: [String] = []
+        for item in path { if let own = family[item], !all.contains(own) { all.append(own) } }
+        let most = min(settings.technique.groupsADay, all.count)
+        if let own = saved.turn, own.day == today(), own.groups.count == most, own.groups.isSubset(of: all) { return turn = own.groups }
+        turn = Set(all.enumerated().sorted { (saved.turns?[$0.element] ?? -1, $0.offset) < (saved.turns?[$1.element] ?? -1, $1.offset) }.prefix(most).map(\.element))
+        if turn.count == all.count { turn = [] }
+    }
+
+    /// The group of each exercise of Technique.
+    @ObservationIgnored private var family: [String: String] = [:]
+    private func isInTurn(_ item: String) -> Bool { turn.isEmpty || family[item].map(turn.contains) ?? true }
 
     private var rule: Rule {
         switch subject {
@@ -165,14 +196,21 @@ final class Course {
     var needed: Int { rule.known }
 
     /// The drilled ones first, those that have been at it longest before the others.
-    var learning: [String] { drilled + items(.learning).filter { !isDrilled($0) }.sorted { self[$0].since < self[$1].since } }
-    var drilled: [String] { items(.learning).filter(isDrilled).sorted { self[$0].since < self[$1].since } }
+    var learning: [String] { drilled + items(.learning).filter { !isDrilled($0) && isInTurn($0) }.sorted { self[$0].since < self[$1].since } }
+    var drilled: [String] { items(.learning).filter { isDrilled($0) && isInTurn($0) }.sorted { self[$0].since < self[$1].since } }
     private func isDrilled(_ item: String) -> Bool { self[item].steps < min(rule.firm, rule.known) }
-    var due: [String] { items(.known).filter { self[$0].due <= today() } }
-    var upcoming: String? { path.first { self[$0].stage == .waiting && isOpen($0) } }
+    var due: [String] { items(.known).filter { self[$0].due <= today() && isInTurn($0) } }
+    var upcoming: String? {
+        guard turn.count > 1 else { return path.first { self[$0].stage == .waiting && isOpen($0) } }
+        // The next one of the group that has the fewest at work.
+        let drilled = Dictionary(grouping: drilled) { family[$0] ?? "" }.mapValues(\.count)
+        return turn.compactMap { group in path.first { family[$0] == group && self[$0].stage == .waiting } }
+            .min { (drilled[family[$0]!] ?? 0, place[$0]!) < (drilled[family[$1]!] ?? 0, place[$1]!) }
+    }
 
     /// A passage is learnt by heart once it is known in its own key, which stands before it in the list of its piece.
     private func isOpen(_ item: String) -> Bool {
+        guard isInTurn(item) else { return false }
         guard item.hasSuffix(":heart"), let (piece, excerpt, _) = Pieces.shared.find(item) else { return true }
         return self[Pieces.shared.items(of: excerpt, piece)[0]].stage == .known
     }
@@ -252,6 +290,11 @@ final class Course {
     /// A new session.
     func begin(_ gaps: [Ability] = []) {
         (back, self.gaps) = ([:], gaps)
+        if subject == .technique {
+            takeTurn()
+            if !turn.isEmpty { saved.turn = Turn(day: today(), groups: turn) }
+            fill()
+        }
         if isUntouched, awaitsPlacement, placement == nil { startCheckUp() }
     }
 
@@ -292,7 +335,7 @@ final class Course {
     /// learned: to an item whose time has come, else to a new one. The others go to a known one, first to those that are
     /// due, so that nobody can tell what comes. While none is known they go to old ones; an exercise takes too long for that, and a new one goes first.
     func next(not other: String? = nil) -> String {
-        func free(_ items: [String]) -> [String] { items.filter { $0 != last && $0 != other } }
+        func free(_ items: [String]) -> [String] { items.filter { $0 != last && $0 != other && isInTurn($0) } }
         // The most overdue for its distance: a missed one after three questions goes before one that is to rest for thirty.
         func urgency(_ item: String) -> Double {
             Double(saved.asked - self[item].when + 1) / max(1, rule.questions(after: self[item].steps))
@@ -614,11 +657,23 @@ extension Course {
         levels.isEmpty || abs(Self.bookLevels[grade]! - levels.values.reduce(0, +) / Double(levels.count)) <= 1
     }
 
+    /// What the reader's own results say against the levels of the extracts.
+    var fit: Fit? {
+        guard settings.fitsLevels, let results = saved.results else { return nil }
+        if fitted == nil { fitted = Fit(results, size: Library.difficulties.count) }
+        return fitted
+    }
+    /// The reader's levels by day.
+    var curve: [Reached] { saved.curve ?? [] }
+    var extractsRead: Int { saved.results?.count ?? 0 }
+
     /// Counts an extract. How much of it was right tells the reader's level, in tenths: ten per cent less is about one level
     /// more. It is also a step for its key, if it was no easier than the key's grade, or a miss, if it was no harder.
-    func played(extract id: String, style: String, level: Double, _ item: String, share: Double, staves: [Double], alone: Bool, shifted: Bool = false) {
+    /// `level`: that of the library; `marks`: its difficulties.
+    func played(extract id: String, style: String, level given: Double, marks: Int = 0, _ item: String, share: Double, staves: [Double], alone: Bool, shifted: Bool = false) {
         saved.seen.insert(id)
         if alone { return save() }
+        let sharps = Self.key(item)?.key.sharps ?? 0, level = min(10, max(1, given + (fit?.off(marks, sharps: sharps, id: id) ?? 0)))
         if shifted {
             let old = shiftedLevel
             saved.levels = (saved.levels ?? [:]).merging(["~shifted": min(10, max(1, old + (level + off(share) / 2 - old) * 0.3))]) { $1 }
@@ -631,9 +686,12 @@ extension Course {
         let old = self.level(style), count = saved.read?[style] ?? 0
         // Automatic practice keeps to the middle of its band.
         let aim = band.map { ($0.lowerBound + $0.upperBound) / 2 } ?? Double(settings.target) / 100
-        let seems = level + max(-3, min(3, (share - aim) / 0.1))
+        let more = max(-3, min(3, (share - aim) / 0.1)), seems = level + more
+        saved.results = ((saved.results ?? []) + [Fit.Result(id: id, marks: marks, sharps: sharps, off: old - given - more)]).suffix(Fit.kept)
+        fitted = nil
         saved.levels = (saved.levels ?? [:]).merging([style: min(10, max(1, old + (seems - old) * (count < 10 ? 0.3 : 0.15)))]) { $1 }
         saved.read = (saved.read ?? [:]).merging([style: count + 1]) { $1 }
+        saved.curve = (saved.curve ?? []).filter { $0.day != today() } + [Reached(day: today(), levels: levels)]
         log.notice("level \(style, privacy: .public) \(old) to \(self.level(style)): \(share) at \(level)")
         let grade = Self.key(item).flatMap { Self.bookLevels[$0.grade] } ?? 1.7
         self.count()
@@ -657,6 +715,7 @@ extension Course {
     /// slower if less was, the farther off the more; so everything is right at the speed that it has got to.
     func played(drill item: String, _ variation: String? = nil, share: Double, staves: [Double], alone: Bool) {
         guard let (group, _) = Drill.split(item), !alone else { return }
+        if let own = family[item] { saved.turns = (saved.turns ?? [:]).merging([own: today()]) { $1 } }
         let weak = staves.firstIndex { $0 < hard }, old = speed(group, variation), step = Double(settings.technique.step) / 100
         saved.items[item, default: Item()].hand = settings.weakHand ? weak.flatMap { staves[1 - $0] >= easy ? $0 : nil } : nil
         let change = pow(1 + step, (isPlacing ? 2 : 1) * off(share))

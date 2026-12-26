@@ -437,7 +437,14 @@ struct PieceView: View {
                 Button { play() } label: { Label("Play", systemImage: "play.fill").frame(maxWidth: .infinity).padding(.vertical, 6) }.buttonStyle(.main)
                 Button { practise(piece) } label: { Label(isPractised(piece) ? "Practised in every key" : "Practise in every key", systemImage: isPractised(piece) ? "checkmark" : "plus").frame(maxWidth: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).disabled(isPractised(piece))
+                Menu {
+                    ForEach([1, 2], id: \.self) { octaves in
+                        Button(octaves == 1 ? "One octave apart" : "Two octaves apart", systemImage: isPractised(piece, octaves) ? "checkmark" : "plus") { practise(piece, octaves) }.disabled(isPractised(piece, octaves))
+                    }
+                } label: { Label("Theme in both hands", systemImage: "equal").frame(maxWidth: .infinity).padding(.vertical, 6) }
+                    .buttonStyle(.bordered).menuOrder(.fixed)
             }
+            .lineLimit(1).minimumScaleFactor(0.7)
             .disabled(first != nil)
         }
         .font(.title3)
@@ -458,13 +465,14 @@ struct PieceView: View {
         if let from = first { (chosen, first) = (min(from, bar)..<max(from, bar) + 1, nil) } else { (first, chosen) = (bar, nil) }
     }
 
-    private func isPractised(_ piece: Work) -> Bool { piece.excerpts.contains { $0.bars == bars && $0.isOn } }
+    private func isPractised(_ piece: Work, _ apart: Int? = nil) -> Bool { piece.excerpts.contains { $0.bars == bars && $0.isOn && $0.apart == apart } }
 
-    private func practise(_ piece: Work) {
+    /// `apart`: its theme in both hands, so many octaves apart.
+    private func practise(_ piece: Work, _ apart: Int? = nil) {
         guard !bars.isEmpty else { return }
-        pieces.add(bars, of: id)
+        pieces.add(bars, of: id, apart: apart)
         course.adopt(settings)
-        message = "\(piece.name(bars).capitalizedFirst): in every key from now on, under “Pieces” and in Automatic practice."
+        message = "\(piece.name(bars).capitalizedFirst)\(apart == nil ? "" : ", its theme in both hands"): in every key from now on, under “Pieces” and in Automatic practice."
     }
 
     private func play() {
