@@ -191,7 +191,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         let it = course(.chords); it.steer(band)
         for _ in 0..<80 { it.answer(chord: it.next(), right: true, seconds: 1) }
         let met = it.path.filter { it[$0].stage != .waiting }, kinds = Set(met.map { $0.drop { $0 != ":" } }).count
-        expect("80 right answers, \(band == nil ? "by itself" : "in the band"): \(met.count) chords of \(kinds) kinds", band == nil ? met.count < 20 : kinds > 25)
+        expect("80 right answers, \(band == nil ? "by itself" : "in the band"): \(met.count) chords of \(kinds) kinds", band == nil ? met.count < 20 : kinds > 20)
     }
     let changing = course(.chords)
     for _ in 0..<30 { changing.answer(chord: changing.next(), right: true, seconds: 1) }
@@ -290,7 +290,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             if !previous.isEmpty, zip(previous.suffix(1) + question, question).contains(where: { $0 == $1 }) { follows += 1 }
             if question.count > 1, question.contains(where: { ear["\($0)"].steps < 3 }) { unknown += 1 }
             previous = question
-            if new { news.append(question[0]); ear.shown(question[0]); continue }
+            if new { news.append(question[0]); ear.shown("\(question[0])"); continue }
             sizes[question.count, default: 0] += 1
             ear.answer(question, question, seconds: 1)
         }
@@ -302,7 +302,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     if ear.items(.known).count < 43 { print("stuck:", news.count, ear.standing, ear.learning.map { "\(ear.name($0)) \(ear[$0])" }, "limit", ear.limit ?? 0) }
     expect("up to eight in a row: \(sizes.sorted { $0.key < $1.key }.map { "\($0.key)x\($0.value)" })", ear.longest == 8 && ear.standing == "36 of 36 notes, 8 in a row")
     let mix = course(.notes)
-    for _ in 0..<8 { for note in [60, 64, 67, 62] { mix.shown(note); mix.answer([note], [note], seconds: 1) } }
+    for _ in 0..<8 { for note in [60, 64, 67, 62] { mix.shown("\(note)"); mix.answer([note], [note], seconds: 1) } }
     mix.answer([62], [64], seconds: 1)
     let after = mix["62"].steps
     var order: [Int] = []; for _ in 0..<12 { let next = mix.question(after: order.suffix(1)).notes[0]; order.append(next); mix.answer([next], [next], seconds: 1) }

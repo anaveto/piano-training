@@ -1731,7 +1731,7 @@ final class UITests: XCTestCase {
             XCTAssertTrue(stepper("soft (54 of 127)").exists)
             for _ in 0..<4 where !app.buttons["Default values"].isHittable { app.swipeUp() }
             reset("Default values")
-            app.swipeDown()
+            for _ in 0..<4 where !stepper("soft (49 of 127)").exists { app.swipeDown() }
             XCTAssertTrue(stepper("soft (49 of 127)").waitForExistence(timeout: 3))
         }
         training.tap()
