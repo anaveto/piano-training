@@ -237,7 +237,7 @@ final class SightReader {
                 let piece = try drill.piece(in: key, engraver, fingers: settings.technique.fingers)
                 let parts = drill.details + ["\(tempo) quarter notes a minute", settings.autoTechnique && course.isNew(item) ? "new" : ""].filter { !$0.isEmpty }
                 played[passages.count] = (drill, item, variation)
-                return Passage(piece, settings, tempo: tempo, hand: drill.hands < 2 ? drill.hands : nil, caption: "\(drill.name) in \(key.name)\n" + parts.joined(separator: " · "), item: item,
+                return Passage(piece, settings, tempo: tempo, hand: drill.hands < 2 ? drill.hands : nil, caption: "\(drill.title(in: key))\n" + parts.joined(separator: " · "), item: item,
                                extract: (drill.id, course.subject.title, drill.source.level))
             } catch {
                 log.error("exercise \(drill.id, privacy: .public) in \(key.name, privacy: .public): \(error, privacy: .public)")
@@ -249,7 +249,7 @@ final class SightReader {
     /// What is said of an exercise of Technique when it is over.
     private func reported(_ passage: Passage, _ drill: Drill, _ share: Double) -> String {
         let even = passage.evenness(accent: drill.accent)
-        return ["\(drill.name) in \(passage.piece.key.name): \(share.formatted(.percent.precision(.fractionLength(0)))) right", even.time.map { "time ± \(Int($0.rounded())) ms" },
+        return ["\(drill.title(in: passage.piece.key)): \(share.formatted(.percent.precision(.fractionLength(0)))) right", even.time.map { "time ± \(Int($0.rounded())) ms" },
                 even.loudness.map { "loudness ± \(Int($0.rounded()))" }, even.hands.map { "hands \(Int($0.rounded())) ms apart" }].compactMap { $0 }.joined(separator: " · ")
     }
 

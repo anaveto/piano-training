@@ -91,7 +91,7 @@ struct Drill: Codable, Hashable {
 
     var source: Material { Material.named[material]! }
 
-    /// The keys that it can be in: all signatures of its mode.
+    /// The key signatures that it can have, major or minor ones; a mode has that of the scale it is a part of.
     var keys: [MusicKey] { (0..<15).map { MusicKey(rawValue: $0 + (source.isMinor ? 15 : 0)) } }
 
     var name: String {
@@ -118,6 +118,29 @@ struct Drill: Codable, Hashable {
         let place = sharps + 1 + material.fifths       // F is 0
         let letter = [3, 0, 4, 1, 5, 2, 6][((place % 7) + 7) % 7]
         return (letter, Int((Double(place) / 7).rounded(.down)))
+    }
+
+    /// "F♯ Dorian scale": by the note that it is built on.
+    func title(in key: MusicKey) -> String {
+        let proper = ["Dorian", "Phrygian", "Lydian", "Mixolydian", "Locrian", "Hirajoshi", "Kumoi"].contains { name.hasPrefix($0) }
+        return Self.name(of: Self.tonic(key.sharps, source)) + " " + (proper ? name : name.prefix(1).lowercased() + name.dropFirst())
+    }
+
+    static func name(of tonic: (letter: Int, alter: Int)) -> String {
+        ["C", "D", "E", "F", "G", "A", "B"][tonic.letter] + String(repeating: tonic.alter < 0 ? "♭" : "♯", count: abs(tonic.alter))
+    }
+
+    static func pitch(of tonic: (letter: Int, alter: Int)) -> Int { (([0, 2, 4, 5, 7, 9, 11][tonic.letter] + tonic.alter) % 12 + 12) % 12 }
+
+    /// Its signatures for the chosen keys, each of which stands for its first note: F♯m for F♯ Dorian.
+    func keys(for chosen: Set<MusicKey>) -> [MusicKey] {
+        let plain = Material.named[source.isMinor ? "minor" : "major"]!, tonics = (0..<15).map { Self.tonic($0 - 7, plain) }
+        let open = tonics.enumerated().filter { chosen.contains(MusicKey(rawValue: $0.offset + (source.isMinor ? 15 : 0))) }.map(\.element)
+        return keys.filter { key in
+            let own = Self.tonic(key.sharps, source)
+            // One that no key is written as, such as G♯ Phrygian's in flats, goes with the one that sounds the same.
+            return tonics.contains { $0 == own } ? open.contains { $0 == own } : open.contains { Self.pitch(of: $0) == Self.pitch(of: own) }
+        }
     }
 
     /// The notes of the material upward from the tonic in this octave, `number` counting through the octaves.
@@ -284,11 +307,12 @@ struct Technique: Codable, Equatable {
     enum Order: String, Codable, CaseIterable {
         case fourths = "Fourths", half = "Half steps", whole = "Whole steps", thirds = "Minor thirds", random = "Random"
 
-        func sorted(_ keys: [MusicKey]) -> [MusicKey] {
+        /// By the first notes of the material, from C on.
+        func sorted(_ keys: [MusicKey], _ material: Material) -> [MusicKey] {
             guard self != .random else { return keys.shuffled() }
             let step = [Order.fourths: 5, .half: 1, .whole: 2, .thirds: 3][self]!, circles = 12 % step == 0 ? step : 1
             let places = (0..<circles).flatMap { first in (0..<12 / circles).map { (first + $0 * step) % 12 } }
-            func place(_ key: MusicKey) -> Int { places.firstIndex(of: ((7 * key.sharps + (key.rawValue < 15 ? 0 : 9)) % 12 + 12) % 12)! }
+            func place(_ key: MusicKey) -> Int { places.firstIndex(of: Drill.pitch(of: Drill.tonic(key.sharps, material)))! }
             return keys.sorted { (place($0), abs($0.sharps), $0.sharps) < (place($1), abs($1.sharps), $1.sharps) }
         }
     }
@@ -322,7 +346,7 @@ struct Technique: Codable, Equatable {
             var next = Drill(group)!
             (next.hands, next.motion, next.octaves, next.start) = (drill.hands, drill.motion, drill.octaves, drill.start % next.source.steps.count)
             (next.figure, next.touch, next.accent) = (drill.figure, drill.touch, drill.accent)
-            return order.sorted(next.keys.filter(keys.contains)).flatMap { key in Array(repeating: (next, key), count: times) }
+            return order.sorted(next.keys(for: keys), next.source).flatMap { key in Array(repeating: (next, key), count: times) }
         }
     }
 
@@ -331,7 +355,7 @@ struct Technique: Codable, Equatable {
         let every = chosen && !groups.isEmpty ? groups : Material.all.flatMap { own in Drill.forms(own).map { "\(own.id):\($0.short)" } }
         var all: [(level: Double, item: String)] = []
         for group in every {
-            let drill = Drill(group)!, open = drill.keys.filter { !chosen || keys.isEmpty || keys.contains($0) }
+            let drill = Drill(group)!, open = !chosen || keys.isEmpty ? drill.keys : drill.keys(for: keys)
             for key in open.sorted(by: { (abs($0.sharps), -$0.sharps) < (abs($1.sharps), -$1.sharps) }) {
                 all.append((drill.source.level + drill.form.level + 0.35 * Double(abs(key.sharps)), "\(group):\(key.rawValue)"))
             }

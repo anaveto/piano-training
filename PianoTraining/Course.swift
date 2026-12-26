@@ -349,7 +349,7 @@ final class Course {
         case .notes: return Int(item).map { "\(keyNames[$0 % 12])\($0 / 12 - 1)" } ?? "\(item.dropFirst()) notes in a row"
         case .chords: return subject.name(item) ?? item
         case .keys: return Self.key(item).map { "\($0.key.name), grade \($0.grade)" } ?? item
-        case .technique: return Drill.split(item).flatMap { group, key in Drill(group).map { "\($0.name) in \(key.name)" } } ?? item
+        case .technique: return Drill.split(item).flatMap { group, key in Drill(group)?.title(in: key) } ?? item
         }
     }
 

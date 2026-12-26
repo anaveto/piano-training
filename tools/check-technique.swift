@@ -94,9 +94,13 @@ let log = Logger(OSLog.disabled)
     own.materials = ["major", "dorian"]; own.forms = [.run, .solid]; own.times = 2
     say(own.list.count == 2 * 2 * 15 * 2, "two scales, two forms, 15 keys, twice each: \(own.list.count)")
     own.keys = [MusicKey(rawValue: 7), MusicKey(rawValue: 22)]
-    say(own.list.count == 8 && own.list.allSatisfy { $0.key.sharps == 0 }, "C and Am alone: \(own.list.map { "\($0.drill.name) \($0.key.name)" })")
+    say(own.list.count == 8 && Set(own.list.map { $0.drill.title(in: $0.key).prefix(2) }) == ["C ", "A "], "C and Am alone: \(own.list.map { $0.drill.title(in: $0.key) })")
     say(Technique().items.count == Set(Technique().items).count, "\(Technique().items.count) items of the automatic mode, none twice")
-    say(Technique.Order.allCases.allSatisfy { Set($0.sorted(Drill("major:run")!.keys)).count == 15 }, "every order has all 15 keys")
+    for material in Material.all {
+        let drill = Drill("\(material.id):run")!
+        say(Technique.Order.allCases.allSatisfy { Set($0.sorted(drill.keys, material)).count == 15 } && drill.keys(for: MusicKey.major.union(MusicKey.minor)).count == 15, "\(drill.name): every order has all 15 signatures: \(Technique.Order.fourths.sorted(drill.keys, material).map { drill.title(in: $0).components(separatedBy: " ")[0] })")
+    }
+    say(Drill("dorian:run")!.keys(for: [MusicKey(rawValue: 25)]).map { Drill("dorian:run")!.title(in: $0) + " \($0.sharps)" } == ["F♯ Dorian scale 4"], "F♯m chosen: F♯ Dorian with four sharps")
 }
 
 MainActor.assumeIsolated {

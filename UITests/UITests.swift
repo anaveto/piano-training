@@ -792,11 +792,11 @@ final class UITests: XCTestCase {
             print("NAMES \(found)")
             return found
         }
-        XCTAssertEqual(Array(names().prefix(3)), ["Major scale in E♭", "Major scale in A", "Dorian scale in F♯m"])
+        XCTAssertEqual(Array(names().prefix(3)), ["E♭ major scale", "A major scale", "F♯ Dorian scale"])
         let report = app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' right · time ±'")).firstMatch
         XCTAssertTrue(report.waitForExistence(timeout: 60))
         print("REPORT \(report.label)")
-        XCTAssertTrue(report.label.hasPrefix("Major scale in E♭"), report.label)
+        XCTAssertTrue(report.label.hasPrefix("E♭ major scale"), report.label)
         XCTAssertTrue(report.label.contains("ms apart"), report.label)
         shot("report")
         XCTAssertGreaterThan(accuracy(), 70)
@@ -816,14 +816,14 @@ final class UITests: XCTestCase {
         app.buttons["Technique"].tap()
         XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
         shot("setup")
-        XCTAssertFalse(standing("Learning Major scale in C").isEmpty)
+        XCTAssertFalse(standing("Learning C major scale").isEmpty)
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
         shot("settings")
         app.buttons["Done"].tap()
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
-        // What the exercises on the page say, each once: "Major scale in C", "2 octaves · 60 quarter notes a minute · new".
+        // What the exercises on the page say, each once: "C major scale", "2 octaves · 60 quarter notes a minute · new".
         var seen: [String] = []
         for part in 0..<10 {
             for caption in app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'quarter notes a minute'")).allElementsBoundByIndex.map(\.label) where !seen.contains(caption) { seen.append(caption) }
@@ -832,7 +832,7 @@ final class UITests: XCTestCase {
         }
         print("SEEN \(seen)")
         // Notes a minute, from beats and the notes on them, go up from the first exercise on.
-        XCTAssertTrue(seen.first?.hasPrefix("Major scale in C\n2 octaves · 60 quarter notes a minute") ?? false, "\(seen)")
+        XCTAssertTrue(seen.first?.hasPrefix("C major scale\n2 octaves · 60 quarter notes a minute") ?? false, "\(seen)")
         XCTAssertGreaterThan(Set(seen.map { $0.components(separatedBy: "\n")[0] }).count, 4)
         XCTAssertGreaterThan(accuracy(), 97)
     }
