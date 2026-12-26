@@ -91,6 +91,25 @@ func read(_ line: String) {
     }
 }
 
+/// Playing by ear: the moments that sounded, first with the last key wrong, then right; once more after each wrong answer.
+var hearings = 0
+func answer(_ moments: [[Int]], after last: Double) {
+    hearings += 1
+    if silent { return }
+    let asked = hearings, isWrong = !perfect && !exact && fresh
+    fresh = false
+    var keys = moments
+    if isWrong {
+        let classes = Set(keys[keys.count - 1].map { $0 % 12 })
+        repeat { keys[keys.count - 1][keys[keys.count - 1].count - 1] += 1 } while classes.contains(keys.last!.last! % 12)
+    }
+    for (index, moment) in keys.enumerated() {
+        for (place, key) in moment.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + last + 0.4 + Double(index) * 0.4 + Double(place) * 0.01) { if asked == hearings { press(key, held: 0.25) } }
+        }
+    }
+}
+
 /// Drops what was planned for an exercise that the user left.
 func leave() {
     planned.filter(\.up).forEach { $0.work() }
@@ -147,6 +166,12 @@ func handleLine(_ line: String) {
     if text.hasPrefix("free ") {
         leave()
         strike(text.split(separator: " ").dropFirst().map(String.init), every: 0.33, pause: 2)
+        return
+    }
+    if text.hasPrefix("byear "), text.contains(" asked ") { fresh = true; return }
+    if text.hasPrefix("heard ") {
+        let words = text.split(separator: " ").dropFirst().map(String.init)
+        answer(words.dropLast().map { $0.split(separator: "+").compactMap { Int($0) } }, after: Double(words.last!.dropFirst(5)) ?? 0)
         return
     }
     if text.hasPrefix("connected ") { selected = text.split(separator: " ").map(String.init)[1] }

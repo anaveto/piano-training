@@ -23,6 +23,9 @@ extension Settings {
             (chordHelp, chordHelpAfter, chordDuration) = (first.chordHelp, first.chordHelpAfter, first.chordDuration)
             (chordSource, inversions, otherBass, otherWritings) = (first.chordSource, first.inversions, first.otherBass, first.otherWritings)
             (omissions, rootless, rootLowest) = (first.omissions, first.rootless, first.rootLowest)
+        case .byEar:
+            (byEarRule, byEarOrder, byEarErrors, staffSize, firstWait) = (first.byEarRule, first.byEarOrder, first.byEarErrors, first.staffSize, first.firstWait)
+            (byEar.given, byEar.exact, byEar.help, byEar.showNew, byEar.limited) = (first.byEar.given, first.byEar.exact, first.byEar.help, first.byEar.showNew, first.byEar.limited)
         case .technique:
             (techniqueRule, techniqueTarget, techniqueMargin, techniqueOrder) = (first.techniqueRule, first.techniqueTarget, first.techniqueMargin, first.techniqueOrder)
             (technique.first, technique.most, technique.step, technique.varied) = (first.technique.first, first.technique.most, first.technique.step, first.technique.varied)
@@ -104,6 +107,9 @@ struct SettingsSheet: View {
                 case .chords:
                     rule($settings.chordRule, of: "chords")
                     chords
+                case .byEar:
+                    rule($settings.byEarRule, of: "items")
+                    byEar
                 case .keys:
                     reading
                     rule($settings.keyRule, of: "keys")
@@ -193,7 +199,7 @@ struct SettingsSheet: View {
     }
 
     private var order: Binding<[String]> {
-        switch subject { case .notes: $settings.noteOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .leads: $settings.leadsOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
+        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .leads: $settings.leadsOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
     }
 
     /// The rule in numbers.
@@ -258,6 +264,24 @@ struct SettingsSheet: View {
         Section("Page") {
             Number("Size of the staff", $settings.staffSize, 40...200, step: 10) { "\($0) %" }
             Number("Rows under “Most errors”", $settings.chordErrors, 1...10) { "\($0)" }
+        }
+    }
+
+    @ViewBuilder private var byEar: some View {
+        Section {
+            Toggle("Show the first note", isOn: $settings.byEar.given)
+            Toggle("Name and show something new before it is asked", isOn: $settings.byEar.showNew)
+            Number("Show the notes after", $settings.byEar.help, 1...20) { $0 == 1 ? "1 miss" : "\($0) misses" }
+            Toggle("The octave has to be right", isOn: $settings.byEar.exact)
+            Toggle("Only chosen kinds and keys", isOn: $settings.byEar.limited)
+            if settings.byEar.limited { NavigationLink("Kinds and keys") { ListeningPicker(settings: $settings, limits: true).navigationTitle("Kinds and keys") } }
+        } header: { Text("Playing by ear") } footer: {
+            Text("The first note: of a chord the lowest one, of a progression the first chord. Without the right octave a melody may be played in any one, as long as it stays in it.")
+        }
+        Section("Page") {
+            Seconds(title: "Wait before the first question", value: $settings.firstWait, least: 0)
+            Number("Size of the staff", $settings.staffSize, 40...200, step: 10) { "\($0) %" }
+            Number("Rows under “Most errors”", $settings.byEarErrors, 1...10) { "\($0)" }
         }
     }
 

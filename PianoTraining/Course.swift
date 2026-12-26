@@ -108,6 +108,7 @@ final class Course {
         let (all, order) = switch subject {
         case .notes: (Self.notes(settings), settings.noteOrder)
         case .chords: (Self.chords(settings), settings.chordOrder)
+        case .byEar: (settings.byEar.path, settings.byEarOrder)
         case .keys: (Self.keys(settings), settings.keyOrder)
         case .technique: (settings.technique.items, settings.techniqueOrder)
         case .harmony: (settings.harmony.items, settings.harmonyOrder)
@@ -126,6 +127,7 @@ final class Course {
         switch subject {
         case .notes: settings.noteRule
         case .chords: settings.chordRule
+        case .byEar: settings.byEarRule
         case .keys: settings.keyRule
         case .technique: settings.techniqueRule
         case .harmony: settings.harmonyRule
@@ -383,6 +385,17 @@ final class Course {
         answer(chord, right: right, seconds: seconds ?? .infinity, usual: true)
     }
 
+    /// Counts the first answer to something that was heard.
+    func answer(heard item: String, right: Bool, seconds: Double) {
+        if isPlacing { return placed(item, right ? 1 : 0) }
+        count()
+        note(right)
+        answer(item, right: right, seconds: seconds, usual: false)
+    }
+
+    /// The keys with few signs first: more of them with each step.
+    func signs(for item: String) -> Int { isPlacing || self[item].stage == .known ? 7 : min(7, 2 + 2 * self[item].steps) }
+
     /// Brings in new items while few are drilled.
     private func fill() {
         while drilled.count < rule.few || path.count - items(.waiting).count < rule.start, let item = upcoming { bring(item) }
@@ -412,6 +425,7 @@ final class Course {
         case .notes: return Int(item).map { "\(keyNames[$0 % 12])\($0 / 12 - 1)" } ?? "\(item.dropFirst()) notes in a row"
         case .chords: return subject.name(item) ?? item
         case .keys: return Self.key(item).map { "\($0.key.name), grade \($0.grade)" } ?? item
+        case .byEar: return Listening.name(item) ?? item
         case .harmony: return Harmony.name(item) ?? item
         case .leads: return Leads.name(item) ?? item
         case .rhythm: return Rhythm.name(item) ?? item
@@ -474,8 +488,8 @@ extension Course {
         return inRow { $0.stage != .waiting }
     }
 
-    func shown(_ note: Int) {
-        saved.items["\(note)", default: Item()].shown = true
+    func shown(_ item: String) {
+        saved.items[item, default: Item()].shown = true
         save()
     }
 

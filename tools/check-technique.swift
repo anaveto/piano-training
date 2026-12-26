@@ -1,7 +1,7 @@
 // Checks Technique: the fingers against the usual tables, then exercises of every kind, each in one key after another:
 // engraved with the keys that belong there, and played exactly, right all over.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-technique check-technique.swift(as main.swift) player.swift
-//   ../PianoTraining/{Technique,TechniqueForms,TechniqueNotation,SheetNotation,SheetEdit,SheetRepair,Engraver,Passage,Expression,Bank,Music,ChordTypes,ChordOrder,Rhythm,Harmony,Voicing,Sheet,Lead,Finds}.swift; check-technique PART PARTS
+//   ../PianoTraining/{Technique,TechniqueForms,TechniqueNotation,SheetNotation,SheetEdit,SheetRepair,Engraver,Passage,Expression,Bank,Music,ChordTypes,ChordOrder,Rhythm,Harmony,Voicing,Listening,Sheet,Lead,Finds}.swift; check-technique PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os

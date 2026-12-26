@@ -44,6 +44,7 @@ private struct SessionView: View {
                         switch block.subject {
                         case .notes: EarBlock(practice, player, statistics, courses.notes)
                         case .chords: ChordBlock(practice, player, statistics, courses.chords)
+                        case .byEar: ListeningBlock(practice, player, statistics, courses.byEar)
                         case .harmony, .leads, .keys, .rhythm, .technique, .passages: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: false, practice: practice)
                         }
                     }
@@ -216,6 +217,27 @@ private struct ChordBlock: View {
     var body: some View {
         BlockView(practice: practice, subject: .chords, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
             ChordQuestion(trainer: trainer, settings: practice.settings)
+        }
+        .onAppear {
+            trainer.enter()
+            trainer.isOver = { end(practice, trainer.score) }
+        }
+        .toolbar { ScoreText(score: trainer.score) }
+    }
+}
+
+private struct ListeningBlock: View {
+    @State private var trainer: Listener
+    private let practice: Practice
+
+    init(_ practice: Practice, _ player: Player, _ statistics: Statistics, _ course: Course) {
+        self.practice = practice
+        _trainer = State(initialValue: Listener(player, statistics, course))
+    }
+
+    var body: some View {
+        BlockView(practice: practice, subject: .byEar, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
+            ListeningQuestion(trainer: trainer, settings: practice.settings)
         }
         .onAppear {
             trainer.enter()

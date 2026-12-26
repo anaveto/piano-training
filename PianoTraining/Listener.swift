@@ -1,0 +1,221 @@
+import Foundation
+import Observation
+
+/// Playing by ear: something sounds, and the keys that answer it are judged one by one.
+@MainActor @Observable
+final class Listener {
+    /// `shown`: from the right answer, or a wrong one where the answer is shown, to the next question.
+    enum Phase { case stopped, playing, answering, shown }
+
+    private(set) var phase = Phase.stopped
+    private(set) var heard: Heard?
+    /// So many moments of the answer are right; all of its notes stand there.
+    private(set) var done = 0
+    private(set) var helps = false
+    private(set) var incorrect = false
+    /// The last wrong answer had the right notes, but another one as the lowest.
+    private(set) var isTurned = false
+    /// The automatic mode brings it in: its name and its notes stand there, and playing it is no answer yet.
+    private(set) var isNew = false
+    private(set) var score = Score()
+    @ObservationIgnored private var attempt: Attempt?
+    @ObservationIgnored private var misses = 0
+    /// When the keyboard's turn began; nothing once the first answer was given. And when a key came down last.
+    @ObservationIgnored private var asked: Double?
+    @ObservationIgnored private var struck = 0.0
+    /// A chord that is judged in a moment, when no other key comes down.
+    @ObservationIgnored private var pending: (verdict: Attempt.Verdict, task: Task<Void, Never>)?
+    @ObservationIgnored private var keys = KeyDeck()
+    /// Without the automatic mode: what has not been asked yet.
+    @ObservationIgnored private var deck: [String] = []
+    @ObservationIgnored private var phrases: Set<String> = []
+    @ObservationIgnored private var settings = Settings()
+    @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private let player: Player
+    @ObservationIgnored private let statistics: Statistics
+    let course: Course
+    /// Asked before each question: automatic practice goes on to another training.
+    @ObservationIgnored var isOver: (() -> Bool)?
+
+    init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
+
+    /// Counts anew.
+    func enter() {
+        score = Score()
+        statistics.begin(.byEar)
+        course.begin(SkillMap.shared.gaps(course.subject))
+    }
+
+    func start(_ settings: Settings) {
+        if settings.byEar.list != self.settings.byEar.list { deck = [] }
+        self.settings = settings
+        (phase, incorrect, isTurned, isNew, helps, heard, attempt, done) = (.playing, false, false, false, false, nil, nil, 0)
+        // The settings may still be changing.
+        run {
+            try await pause(self.settings.firstWait)
+            try await self.ask()
+        }
+    }
+
+    func stop() {
+        task?.cancel()
+        drop()
+        player.stop()
+        (phase, heard, attempt, incorrect, isNew) = (.stopped, nil, nil, false, false)
+    }
+
+    /// Plays the question again; it is then answered from its beginning.
+    func replay() {
+        guard phase == .answering else { return }
+        task?.cancel()
+        begin()
+        sound()
+    }
+
+    func key(_ note: Int, _ down: Bool) {
+        if down { struck = now }
+        guard phase == .answering, heard != nil, attempt != nil else { return }
+        // A key goes up: the chord was meant as it stood.
+        if !down, let pending, pending.verdict == .complete { goOn() }
+        guard phase == .answering, attempt != nil else { return }
+        if down, attempt!.played.isEmpty {
+            // An answer need not wait for the end of what was heard before.
+            task?.cancel()
+            player.stop()
+            (incorrect, isTurned) = (false, false)
+        }
+        let verdict = attempt!.key(note, down)
+        if down { drop() }
+        done = attempt!.done
+        switch verdict {
+        case .open, .moment: break
+        case .right: right()
+        case .wrong: wrong()
+        case .complete, .turned:
+            pending = (verdict, Task {
+                guard (try? await pause(verdict == .complete ? 0.06 : 0.3)) != nil, !Task.isCancelled else { return }
+                verdict == .complete ? goOn() : wrong(turned: true)
+            })
+        }
+    }
+
+    /// The chord is right.
+    private func goOn() {
+        drop()
+        let verdict = attempt?.advance()
+        done = attempt?.done ?? 0
+        if verdict == .right { right() }
+    }
+
+    private func drop() {
+        pending?.task.cancel()
+        pending = nil
+    }
+
+    private func right() {
+        drop()
+        guard let heard else { return }
+        log.notice("byear \(heard.item, privacy: .public) correct")
+        if isNew { course.shown(heard.item) } else { count(true) }
+        (phase, incorrect, isTurned, done) = (.shown, false, false, heard.answer.count)
+        next(playing: settings.byEar.repeats && !isNew)
+    }
+
+    private func wrong(turned: Bool = false) {
+        drop()
+        guard let heard, let attempt else { return }
+        log.notice("byear \(heard.item, privacy: .public) incorrect after \(attempt.done), \(attempt.played, privacy: .public)")
+        if !isNew { count(false) }
+        (incorrect, isTurned, misses) = (true, turned, misses + 1)
+        if settings.byEar.shows, !isNew {
+            (phase, done) = (.shown, heard.answer.count)
+            return next(playing: true)
+        }
+        if misses >= settings.byEar.help { helps = true }
+        // Who plays on is not interrupted.
+        phase = .playing
+        run {
+            repeat { try await pause(max(0.05, self.struck + self.settings.byEar.spacing - now)) } while now < self.struck + self.settings.byEar.spacing
+            self.begin()
+            self.sound()
+            self.phase = .answering
+        }
+    }
+
+    /// Only the first answer tells what is known: the next ones come after the question was heard again.
+    private func count(_ right: Bool) {
+        guard let heard, let attempt, let asked else { return }
+        let seconds = now - asked
+        self.asked = nil
+        score.add(right)
+        statistics.add(.byEar, [(heard.item, right)])
+        course.answer(heard: heard.item, right: right, seconds: seconds)
+        // In place of a chord the item, and the key as its symbol.
+        statistics.notes.add(NoteLog.Answer(kind: "byear", notes: heard.notes, chord: heard.item, symbol: "\(heard.key.rawValue)", played: attempt.played, velocities: statistics.notes.velocities(attempt.played),
+                                            right: right, seconds: seconds, automatic: settings.autoByEar))
+    }
+
+    private func next(playing: Bool) {
+        run {
+            try await pause(self.settings.byEar.spacing)
+            if playing, let heard = self.heard {
+                self.sound()
+                try await pause(heard.end + self.settings.byEar.spacing)
+            }
+            try await self.ask()
+        }
+    }
+
+    private func begin() {
+        guard let heard else { return }
+        (attempt, done) = (Attempt(heard, exact: settings.byEar.exact), 0)
+    }
+
+    private func ask() async throws {
+        if isOver?() == true { return stop() }
+        let own = settings.byEar, automatic = settings.autoByEar
+        (phase, incorrect, isTurned, isNew, helps, misses, asked) = (.playing, false, false, false, false, 0, nil)
+        var item = ""
+        if automatic { item = course.next(not: heard?.item) } else {
+            if deck.isEmpty { deck = own.list.shuffled() }
+            guard !deck.isEmpty else { return heard = nil }
+            item = deck.removeLast()
+        }
+        guard let kind = Listening.kind(item) else { return }
+        var keys = own.keys(for: item, all: automatic && !own.limited)
+        if automatic {
+            let few = keys.filter { abs($0.sharps) <= course.signs(for: item) }
+            if !few.isEmpty { keys = few }
+        }
+        let key = self.keys.next(kind.rawValue, from: keys)
+        // No phrase twice, as long as there are others.
+        for _ in 0..<30 {
+            heard = Heard(item, in: key, tempo: own.tempo, given: own.given)
+            if kind != .melody || heard.map({ isFresh($0) }) ?? false { break }
+        }
+        guard let heard else { return log.error("byear \(item, privacy: .public) cannot be asked in \(key.name, privacy: .public)") }
+        isNew = automatic && own.showNew && kind != .melody && course.isNew(item)
+        log.notice("byear \(item, privacy: .public) asked in \(key.name, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
+        begin()
+        sound()
+        try await pause(heard.last + 0.15)
+        asked = now
+        phase = .answering
+    }
+
+    private func isFresh(_ heard: Heard) -> Bool {
+        let keys = heard.notes
+        return phrases.insert("\(heard.says) \(keys.map { $0 - keys[0] })").inserted
+    }
+
+    private func sound() {
+        guard let heard else { return }
+        log.notice("heard \(heard.answer.map { $0.map { "\($0.key)" }.joined(separator: "+") }.joined(separator: " "), privacy: .public) last=\(heard.last)")
+        do { try player.perform(heard.sounds) } catch { log.error("sound failed: \(error, privacy: .public)") }
+    }
+
+    private func run(_ work: @escaping () async throws -> Void) {
+        task?.cancel()
+        task = Task { try? await work() }
+    }
+}

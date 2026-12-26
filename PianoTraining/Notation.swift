@@ -31,8 +31,8 @@ struct StaffLayout {
     private(set) var height = 0.0
 
     /// Staves that stay as they are, whatever stands on them: for this many moments of one note each, all between
-    /// two steps.
-    struct Room { let steps: ClosedRange<Int>, count: Int }
+    /// two steps; `chords`: with room for more signs and for neighbouring notes.
+    struct Room { let steps: ClosedRange<Int>, count: Int; var chords = false }
 
     /// Points to a staff space, at most.
     static let largest = 18.0
@@ -58,11 +58,11 @@ struct StaffLayout {
         for start in stride(from: 0, to: count, by: Self.perRow) {
             if start > 0 { height += 2 }
             addRow(Array(moments.dropFirst(start).prefix(Self.perRow)), staves, lowest, highest,
-                   places: room == nil ? nil : min(Self.perRow, count - start))
+                   places: room == nil ? nil : min(Self.perRow, count - start), isWide: room?.chords == true)
         }
     }
 
-    private mutating func addRow(_ moments: [[Written]], _ staves: [Staff], _ lowest: Int, _ highest: Int, places: Int?) {
+    private mutating func addRow(_ moments: [[Written]], _ staves: [Staff], _ lowest: Int, _ highest: Int, places: Int?, isWide: Bool) {
         // Where each staff's bottom line is. Room: the clefs reach 1.5 spaces past the staff, ledger
         // notes further, and a sign up to 1.8 spaces past its note.
         var bottoms: [Double] = []
@@ -77,7 +77,7 @@ struct StaffLayout {
             add(staff.clef, x: left + 0.6, y: bottom - Double(staff.clefStep - staff.bottom) / 2)
         }
         var x = left + 4.6
-        let slot = Self.sign + Self.head + 2, last = places.map { x + Double($0) * slot }
+        let before = Self.sign * (isWide ? 2.5 : 1), slot = before + Self.head * (isWide ? 2 : 1) + 2, last = places.map { x + Double($0) * slot }
         var altered: [Int: Int] = [:]
         for (index, moment) in moments.enumerated() {
             var columns: [[Int]] = []
@@ -91,7 +91,7 @@ struct StaffLayout {
             }
             // Each column of accidentals is as wide as its widest sign; the first column stands next to the notes.
             let widths = columns.indices.map { column in signs.filter { $0.column == column }.map { $0.glyph.width + 0.2 }.max()! }
-            x = places == nil ? x + widths.reduce(0, +) : left + 4.6 + Double(index) * slot + Self.sign
+            x = places == nil ? x + widths.reduce(0, +) : left + 4.6 + Double(index) * slot + before
             func place(_ step: Int) -> (staff: Staff, y: Double) {
                 let index = staves.count == 2 && step < 28 ? 1 : 0
                 return (staves[index], bottoms[index] - Double(step - staves[index].bottom) / 2)

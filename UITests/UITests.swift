@@ -601,6 +601,85 @@ final class UITests: XCTestCase {
     }
 
     /// Ear training by itself: C, E and G are shown, then asked until each is known; then the next notes come in.
+    /// Playing by ear, chosen by hand: a chord, wrong at first; then a progression, a bass line, a melody and a degree of the scale.
+    func testPlayingByEar() {
+        func begin(_ own: String, _ steps: [String]) {
+            app.terminate()
+            let settings = "{\"autoByEar\":false,\"byEar\":{\(own)}}"
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A"] + steps { step(name) }
+            see("Connected")
+            app.buttons["Playing by ear"].tap()
+        }
+        func said(_ text: String, _ seconds: Double = 40, line: UInt = #line) {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", text)).firstMatch.waitForExistence(timeout: seconds), text, line: line)
+        }
+        begin(#""kinds":["chord"],"chosen":["chord:m7:1"]"#, [])
+        see("Chord")
+        see("Play the chord")
+        shot("chord asked")
+        see("Incorrect")
+        XCTAssertEqual(score(), [0, 1, 0])
+        see("Correct", 20)
+        said("[A-G].?m7/[A-G].?")
+        shot("chord right")
+        XCTAssertEqual(score().last, 0)
+        XCTAssertTrue(app.staticTexts["m7 chord, first inversion"].firstMatch.waitForExistence(timeout: 5))
+        app.buttons["Choose"].tap()
+        XCTAssertTrue(app.staticTexts["What to play back"].waitForExistence(timeout: 5))
+        shot("choose")
+        app.swipeUp()
+        app.swipeUp()
+        shot("choose items")
+        app.buttons["Done"].tap()
+
+        for (name, own, title, answer) in [
+            ("progression", #""kinds":["progression"],"chosen":["progression:I-V-vi-IV"]"#, "Progression in .*", "Four chords: .* – .* – .*m – .*"),
+            ("bass", #""kinds":["bass"],"chosen":["bass:ii7-V7-Imaj7*2"]"#, "Bass line in .*", ".*m7 – .*7 – .*maj7"),
+            ("melody", #""kinds":["melody"],"chosen":["melody:6"],"tempo":120"#, "Melody in .*", "“.*”"),
+            ("degree", #""kinds":["degree"],"chosen":["degree:major4","degree:minor3"]"#, "Note in .*", ".*3 in .*: .*"),
+            ("interval", #""kinds":["interval"],"chosen":["interval:t9","interval:d3"]"#, "Interval", "M(ajor|inor) (sixth together|third down): .* – .*")] {
+            begin(own, ["perfect"])
+            said(title)
+            said("Play .*")
+            shot("\(name) asked")
+            said(answer)
+            shot("\(name) right")
+            XCTAssertEqual(score().last, 100, name)
+        }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("interval landscape")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// By itself: something new is named first; then intervals, chords and the first notes of the scale come in turns.
+    func testAutomaticPlayingByEar() {
+        step("add A")
+        step("perfect")
+        see("Connected")
+        app.buttons["Playing by ear"].tap()
+        let new = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New: '")).firstMatch
+        XCTAssertTrue(new.waitForExistence(timeout: 5))
+        XCTAssertEqual(new.label, "New: Octave up")
+        shot("new")
+        XCTAssertEqual(standing("Known: "), ["Known: 0 of 227"])
+        sleep(60)
+        shot("goes on")
+        XCTAssertEqual(score().last, 100)
+        XCTAssertGreaterThan(score().first ?? 0, 5)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(5)
+        shot("goes on landscape")
+        XCUIDevice.shared.orientation = .portrait
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.switches["Show the first note"].waitForExistence(timeout: 5) || app.staticTexts["Known"].exists)
+        for _ in 0..<8 where !app.switches["Show the first note"].isHittable { app.swipeUp(velocity: 500) }
+        shot("settings")
+        app.buttons["Done"].tap()
+    }
+
     func testAutomaticEar() {
         step("add A")
         see("Connected")
@@ -1884,7 +1963,7 @@ final class UITests: XCTestCase {
         step("perfect")
         /// The training that the block at hand is.
         func current() -> String {
-            let names = ["Ear", "Chord notation", "Progressions", "Lead sheets", "Sight reading", "Rhythm", "Technique", "Passages"]
+            let names = ["Ear", "Playing by ear", "Chord notation", "Progressions", "Lead sheets", "Sight reading", "Rhythm", "Technique", "Passages"]
             return names.first { app.staticTexts[$0].exists } ?? "none"
         }
         var seen: [String] = []

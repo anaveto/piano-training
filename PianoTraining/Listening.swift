@@ -1,0 +1,362 @@
+import Foundation
+
+/// The settings of Playing by ear: something is heard, and played back on the keys.
+struct Listening: Codable, Equatable {
+    enum Kind: String, Codable, CaseIterable, Identifiable {
+        case interval, degree, chord, melody, bass, progression
+        var id: String { rawValue }
+        var title: String { ["interval": "Intervals", "degree": "Scale degrees", "chord": "Chords", "melody": "Melodies", "bass": "Bass lines", "progression": "Progressions"][rawValue]! }
+        var details: String {
+            ["interval": "two notes, up, down or together", "degree": "one note after a cadence that gives the key", "chord": "the kind and which note is the lowest",
+             "melody": "a phrase of a tune, longer and harder step by step", "bass": "the lowest notes of a progression", "progression": "its chords, in any position"][rawValue]!
+        }
+    }
+
+    var kinds = Set(Kind.allCases)
+    /// Without the automatic mode: only these items; of a kind that none is chosen of, all.
+    var chosen: Set<String> = []
+    var keys = MusicKey.major.union(MusicKey.minor)
+    /// The first note stands on the staff, of a chord the lowest one, of a progression the first chord. The octave has to be right, too.
+    var given = true
+    var exact = false
+    /// Quarter notes a minute.
+    var tempo = 90
+    /// Seconds before the question is heard again, and before the next one. After a right answer it sounds once more; after a wrong one the
+    /// answer is shown, and the next question follows; else the notes come up after so many misses.
+    var spacing = 0.8
+    var repeats = false
+    var shows = false
+    var help = 2
+    /// The automatic mode: something new is named and shown the first time; only the chosen kinds and keys.
+    var showNew = true
+    var limited = false
+
+    /// All that can be asked, the easy things first.
+    static let items: [String] = {
+        var all: [(level: Double, item: String)] = [], met: Set<[String]> = []
+        for (rank, size) in [12, 7, 4, 5, 2, 3, 1, 9, 8, 10, 11, 6, 16, 14, 15, 13].enumerated() {
+            for (way, more) in [("u", 0.0), ("d", 1.5), ("t", 3)] { all.append((0.4 * Double(rank) + more, "interval:\(way)\(size)")) }
+        }
+        for (rank, degree) in [0, 7, 4, 2, 5, 9, 11].enumerated() { all.append((1 + 0.3 * Double(rank), "degree:major\(degree)")) }
+        for (rank, degree) in [0, 7, 3, 2, 5, 8, 10].enumerated() { all.append((2.5 + 0.3 * Double(rank), "degree:minor\(degree)")) }
+        for (rank, degree) in [10, 3, 8, 6, 1].enumerated() { all.append((6 + 0.4 * Double(rank), "degree:major\(degree)")) }
+        for (rank, degree) in [11, 9, 4, 6, 1].enumerated() { all.append((7 + 0.4 * Double(rank), "degree:minor\(degree)")) }
+        for (type, level) in chords { all += turns(type).map { (level + 1.2 * Double($0), "chord:\(type):\($0)") } }
+        for level in 1...Phrase.levels { all.append((1.5 + 0.9 * Double(level), "melody:\(level)")) }
+        for (rank, own) in Progression.order(.both).enumerated() where own.chords.count <= 8 {
+            // The same chords in another time are nothing new to the ear.
+            guard met.insert(own.chords.map(\.text)).inserted else { continue }
+            let level = 0.12 * Double(rank) + 0.4 * Double(own.chords.count)
+            all.append((3.5 + level, "progression:\(own.id)"))
+            // One that stands still is no line.
+            if zip(own.chords, own.chords.dropFirst()).allSatisfy({ $0.semitones != $1.semitones }) { all.append((2 + level, "bass:\(own.id)")) }
+        }
+        return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)
+    }()
+
+    /// The kinds of chords that can be told apart by ear, with how hard they are.
+    static let chords: [(type: String, level: Double)] = [
+        ("", 1.5), ("m", 1.5), ("dim", 3.2), ("aug", 3.5), ("7", 4), ("sus4", 4.2), ("maj7", 4.3), ("m7", 4.6), ("sus2", 5), ("dim7", 5.5), ("m7♭5", 6), ("6", 6.4), ("add9", 6.6), ("m6", 6.8),
+        ("7sus4", 7), ("9", 7.5), ("m(maj7)", 7.6), ("maj9", 7.8), ("m9", 8), ("7♯5", 8.2), ("7♭9", 8.5), ("7♯9", 8.8), ("6/9", 9), ("maj7♯11", 9.2), ("7♯11", 9.5), ("13", 9.7),
+    ]
+    /// Which notes may be the lowest. Turned round, some chords are the same as others.
+    static func turns(_ type: String) -> ClosedRange<Int> { ["", "m", "dim"].contains(type) ? 0...2 : ["7", "maj7", "m7", "m7♭5", "m(maj7)"].contains(type) ? 0...3 : 0...0 }
+
+    static func kind(_ item: String) -> Kind? { Kind(rawValue: String(item.prefix { $0 != ":" })) }
+    static func rest(_ item: String) -> String { String(item.drop { $0 != ":" }.dropFirst()) }
+    private static func has(_ item: String, _ minor: Bool) -> Bool {
+        switch kind(item) {
+        case .degree: rest(item).hasPrefix("minor") == minor
+        case .bass, .progression: Progression.named[rest(item)]?.isMinor == minor
+        case .chord: ["m", "m7", "m6", "m9", "m(maj7)", "dim", "dim7", "m7♭5"].contains(rest(item).split(separator: ":", omittingEmptySubsequences: false)[0]) == minor
+        case .melody: true
+        default: !minor
+        }
+    }
+
+    /// The items of the automatic mode.
+    var path: [String] { limited && !kinds.isEmpty ? Self.items.filter { Self.kind($0).map(kinds.contains) == true } : Self.items }
+    /// Those that are asked without it.
+    var list: [String] {
+        let own = Set(chosen.compactMap(Self.kind))
+        return Self.items.filter { item in Self.kind(item).map { kinds.contains($0) && (!own.contains($0) || chosen.contains(item)) } == true }
+    }
+
+    /// The keys that an item comes in: of its mode, or those with the same signature.
+    func keys(for item: String, all: Bool) -> [MusicKey] {
+        let open = MusicKey.major.union(MusicKey.minor).filter { Self.has(item, $0.isMinor) }
+        guard !all, !keys.isEmpty else { return open.sorted { $0.rawValue < $1.rawValue } }
+        let own = open.filter(keys.contains)
+        return (own.isEmpty ? open.filter { keys.contains($0.relative) } : own).sorted { $0.rawValue < $1.rawValue }
+    }
+
+    static let sizes = ["unison", "half step", "whole step", "minor third", "major third", "fourth", "tritone", "fifth", "minor sixth", "major sixth", "minor seventh", "major seventh", "octave",
+                        "minor ninth", "major ninth", "minor tenth", "major tenth"]
+    static let degrees = ["1", "♭2", "2", "♭3", "3", "4", "♯4", "5", "♭6", "6", "♭7", "7"]
+    static func turned(_ number: Int) -> String { ["", ", first inversion", ", second inversion", ", third inversion"][number] }
+
+    static func name(_ item: String) -> String? {
+        let rest = rest(item)
+        switch kind(item) {
+        case .interval:
+            guard let size = Int(rest.dropFirst()), sizes.indices.contains(size) else { return nil }
+            return sizes[size].prefix(1).uppercased() + sizes[size].dropFirst() + (["u": " up", "d": " down", "t": " together"][rest.prefix(1)] ?? "")
+        case .degree: return Int(rest.dropFirst(5)).map { "\(degrees[$0]) in \(rest.prefix(5))" }
+        case .chord:
+            let parts = rest.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
+            guard parts.count == 2, let turn = Int(parts[1]) else { return nil }
+            return (["": "Major chord", "m": "Minor chord", "dim": "Diminished chord", "aug": "Augmented chord"][parts[0]] ?? "\(parts[0]) chord") + turned(turn)
+        case .melody: return "Melodies, level \(rest)"
+        case .bass: return Progression.named[rest].map { "Bass line of \($0.name ?? $0.title)" }
+        case .progression: return Progression.named[rest].map { $0.name ?? $0.title }
+        case nil: return nil
+        }
+    }
+}
+
+/// A question: what sounds, and what has to be played.
+struct Heard {
+    let item: String, kind: Listening.Kind, key: MusicKey
+    /// One moment after the other: a note, or the notes of a chord.
+    var answer: [[Written]] = []
+    /// What stands on the staff from the beginning.
+    var given: [[Written]] = []
+    /// The lowest note has to be right; the notes are one line, all in the same octave as they sounded, or all in another one.
+    var turned = false, isLine = false
+    /// What stands below each moment once it is right, and what is said at the end.
+    var names: [String] = [], says = ""
+    /// Seconds from the beginning of all, and when the last sound begins.
+    var sounds: [Sheet.Sounding] = []
+    var last: Double { sounds.map(\.on).max() ?? 0 }
+    var end: Double { sounds.map(\.off).max() ?? 0 }
+    var notes: [Int] { answer.joined().map(\.key) }
+
+    /// A note so many letters and half steps above another one, without three signs.
+    static func above(_ root: Written, _ letters: Int, _ semitones: Int) -> Written {
+        let key = root.key + semitones
+        for off in [0, 1, -1] {
+            let step = root.step + letters + off, plain = Written(step: step, alter: 0).key
+            if abs(key - plain) <= 2 { return Written(step: step, alter: key - plain) }
+        }
+        return Written(key: key)
+    }
+
+    /// The tonic at or above a key of the keyboard.
+    static func tonic(_ key: MusicKey, from low: Int) -> Written {
+        let root = Numeral(letter: 0, semitones: 0, type: .major).root(in: key)
+        var note = Written(step: root.letter, alter: root.alter)
+        while note.key < low { note.step += 7 }
+        return note
+    }
+
+    init?(_ item: String, in key: MusicKey, tempo: Int, given isGiven: Bool, phrase: Int? = nil) {
+        guard let kind = Listening.kind(item) else { return nil }
+        (self.item, self.kind, self.key) = (item, kind, key)
+        let beat = 60 / Double(tempo), rest = Listening.rest(item)
+        func sound(_ keys: [Int], _ from: Double, _ length: Double, _ velocity: Int? = nil) { sounds += keys.map { Sheet.Sounding(key: $0, on: from, off: from + length, velocity: velocity) } }
+        switch kind {
+        case .interval:
+            guard let size = Int(rest.dropFirst()), Listening.sizes.indices.contains(size) else { return nil }
+            let way = rest.prefix(1), letters = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7, 8, 8, 9, 9][size]
+            let first = Self.tonic(key, from: way == "d" ? 64 : 55), second = way == "d" ? Self.above(first, -letters, -size) : Self.above(first, letters, size)
+            answer = way == "t" ? [[first, second]] : [[first], [second]]
+            (given, turned, isLine) = (isGiven ? [[first]] : [], way == "t", way != "t")
+            for (index, moment) in answer.enumerated() { sound(moment.map(\.key), Double(index) * beat, (way == "t" ? 2 : 1) * beat) }
+            says = "\(Listening.name(item)!): \(Chord.name(first)) – \(Chord.name(second))"
+        case .degree:
+            guard let degree = Int(rest.dropFirst(5)), Listening.degrees.indices.contains(degree) else { return nil }
+            let chords = (key.isMinor ? ["i", "iv", "V", "i"] : ["I", "IV", "V", "I"]).map { Numeral($0) }
+            guard let hands = Voicing.close.voiced(chords, in: key) else { return nil }
+            for (index, hands) in hands.enumerated() { sound(hands.joined().map(\.key), Double(index) * beat, 0.95 * beat) }
+            let note = Self.above(Self.tonic(key, from: [55, 60, 67].randomElement()!), [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6][degree], degree)
+            answer = [[note]]
+            sound([note.key], 5 * beat, 2 * beat)
+            names = [Listening.degrees[degree]]
+            says = "\(Listening.degrees[degree]) in \(key.name): \(Chord.name(note))"
+        case .chord:
+            let parts = rest.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
+            guard parts.count == 2, let type = ChordType(rawValue: parts[0]), let turn = Int(parts[1]), turn < type.intervals.count else { return nil }
+            let root = Self.tonic(key, from: 52), all = type.intervals.map { Self.above(root, $0.letters, $0.semitones) }
+            var own = Array(all[turn...]) + all[..<turn].map { Written(step: $0.step + 7, alter: $0.alter) }
+            if own[0].key > 62 { own = own.map { Written(step: $0.step - 7, alter: $0.alter) } }
+            (answer, given, turned) = ([own], isGiven ? [[own[0]]] : [], true)
+            sound(own.map(\.key), 0, 2.5 * beat)
+            says = Chord.name(root) + type.rawValue + (turn > 0 ? "/" + Chord.name(own[0]) : "")
+            names = [says]
+        case .bass, .progression:
+            guard let progression = Progression.named[rest], let hands = Voicing.close.voiced(progression.chords, in: key) else { return nil }
+            var at = 0.0
+            for (chord, hands) in zip(progression.chords, hands) {
+                // A bar is two beats here, and no chord longer than two bars.
+                let length = Double(min(8, chord.beats)) / 2 * beat, upper = hands[0].map { Written(step: $0.step, alter: $0.alter) }, low = Written(step: hands[1][0].step, alter: hands[1][0].alter)
+                sound(upper.map(\.key), at, 0.95 * length, kind == .bass ? 40 : nil)
+                sound([low.key], at, 0.95 * length, kind == .bass ? 72 : nil)
+                answer.append(kind == .bass ? [low] : upper)
+                at += length
+            }
+            given = isGiven ? [answer[0]] : []
+            names = progression.chords.map(\.text)
+            says = (progression.name.map { "\($0): " } ?? "") + progression.chords.map { $0.symbol(in: key) }.joined(separator: " – ")
+        case .melody:
+            guard let level = Int(rest) else { return nil }
+            let all = Phrase.all(level, minor: key.isMinor)
+            guard !all.isEmpty else { return nil }
+            let own = all[(phrase ?? Int.random(in: 0..<all.count)) % all.count]
+            // The octave in which it lies around the middle of the right hand.
+            let tonic = Self.tonic(key, from: 48), middle = own.notes.map(\.semitones).reduce(0, +) / own.notes.count
+            let octave = Int((Double(67 - tonic.key - middle) / 12).rounded()), root = Written(step: tonic.step + 7 * octave, alter: tonic.alter)
+            answer = own.notes.map { [Self.above(root, $0.letters, $0.semitones)] }
+            (given, isLine) = (isGiven ? [answer[0]] : [], true)
+            for (note, moment) in zip(own.notes, answer) { sound([moment[0].key], Double(note.start) / 480 * beat, 0.95 * Double(note.length) / 480 * beat) }
+            says = own.title
+        }
+        guard answer.joined().allSatisfy({ (21...108).contains($0.key) }), sounds.allSatisfy({ (21...108).contains($0.key) }) else { return nil }
+    }
+}
+
+/// A phrase of a tune, by its distances from the tonic.
+struct Phrase {
+    struct Note: Hashable { let letters: Int, semitones: Int, start: Int, length: Int }
+    let title: String, isMinor: Bool, notes: [Note]
+
+    static let levels = 12
+
+    /// How hard it is to keep in mind and to find: the number of notes, the leaps, the notes outside the scale, and the way it covers.
+    var level: Double {
+        let keys = notes.map(\.semitones), scale: Set = isMinor ? [0, 2, 3, 5, 7, 8, 10, 11] : [0, 2, 4, 5, 7, 9, 11]
+        let leaps = zip(keys, keys.dropFirst()).map { Double(max(0, abs($1 - $0) - 2)) }.reduce(0, +)
+        // A note that stays, or a turn that comes again, is no new one.
+        let new = zip(keys, keys.dropFirst()).filter { $0 != $1 }.count + 1
+        return Double(new) + 0.3 * Double(keys.count - new) + 0.25 * leaps + 1.5 * Double(keys.filter { !scale.contains(($0 % 12 + 12) % 12) }.count) + 0.1 * Double(keys.max()! - keys.min()!)
+    }
+
+    /// The phrases of the tunes in the app, one and two bars long, by their level.
+    private static let read: [[Phrase]] = {
+        var all: [Phrase] = [], met: Set<[Note]> = []
+        for tune in LeadBook.shared.tunes {
+            for extract in tune.extracts {
+                let own = MusicKey(rawValue: extract.sharps + (tune.minor ? 22 : 7)), tonic = Heard.tonic(own, from: 60), whole = 1920 * extract.time[0] / extract.time[1]
+                var notes: [(note: Written, start: Int, end: Int)] = [], isHeld = false
+                for (index, bar) in extract.bars.enumerated() {
+                    var at = Double(index * whole)
+                    for n in bar.n {
+                        let length = Sheet.Length(type: n[2], dots: n[3], actual: n[4], normal: n[5]), ticks = n[2] == 0 ? Double(whole) : length.ticks, from = Int(at.rounded()), to = Int((at + ticks).rounded())
+                        if n[0] >= 0 {
+                            let note = Written(step: n[0], alter: n[1])
+                            if isHeld, notes.last?.note.key == note.key { notes[notes.count - 1].end = to } else { notes.append((note, from, to)) }
+                        }
+                        (isHeld, at) = (n[0] >= 0 && n[6] == 1, at + ticks)
+                    }
+                }
+                for bars in 1...2 {
+                    for bar in stride(from: 0, through: extract.bars.count - bars, by: bars) {
+                        // It goes on to the first beat of the next bar.
+                        let part = notes.filter { (bar * whole...(bar + bars) * whole).contains($0.start) }
+                        guard (3...18).contains(part.count), let first = part.first else { continue }
+                        let phrase = Phrase(title: "“\(tune.title)”", isMinor: tune.minor, notes: part.map {
+                            Note(letters: $0.note.step - tonic.step, semitones: $0.note.key - tonic.key, start: $0.start - first.start, length: min(960, $0.end - $0.start))
+                        })
+                        let keys = phrase.notes.map(\.semitones)
+                        if Set(keys).count > 1, keys.max()! - keys.min()! <= 19, met.insert(phrase.notes).inserted { all.append(phrase) }
+                    }
+                }
+            }
+        }
+        guard all.count >= 50 * levels else { return [] }
+        let sorted = all.map { ($0.level, $0) }.sorted { $0.0 < $1.0 }.map(\.1)
+        return (0..<levels).map { Array(sorted[sorted.count * $0 / levels..<sorted.count * ($0 + 1) / levels]) }
+    }()
+
+    /// Without tunes in the app they are made up: steps along the scale, with more notes and more leaps from level to level.
+    static func all(_ level: Int, minor: Bool) -> [Phrase] {
+        guard (1...levels).contains(level) else { return [] }
+        if !read.isEmpty {
+            let own = read[level - 1].filter { $0.isMinor == minor }
+            return own.isEmpty ? read[level - 1] : own
+        }
+        let scale = minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]
+        return (0..<40).map { _ in
+            var place = [0, 2, 4, 7].randomElement()!, start = 0, notes: [Note] = []
+            for index in 0..<2 + level {
+                let length = index == 1 + level ? 960 : [240, 480, 480].randomElement()!
+                notes.append(Note(letters: place, semitones: 12 * (place / 7) + scale[place % 7], start: start, length: length))
+                start += length
+                let step = Int.random(in: 0..<12) < level ? Int.random(in: 2...4) : 1
+                place = place - step < 0 ? place + step : place + step > 9 || Bool.random() ? place - step : place + step
+            }
+            return Phrase(title: "", isMinor: minor, notes: notes)
+        }
+    }
+}
+
+/// An answer as it comes, key by key.
+struct Attempt {
+    /// `moment`: this one is right, the next one follows. `complete`: a chord is there; a further key may still come down with it. `turned`:
+    /// it is there, but another note is the lowest.
+    enum Verdict { case open, moment, complete, right, turned, wrong }
+
+    let heard: Heard, exact: Bool
+    private(set) var done = 0
+    private(set) var played: [Int] = []
+    private var held: Set<Int> = []
+    /// Keys still down from the chord before that the next one does not have.
+    private var left: Set<Int> = []
+    /// How far the line is from where it sounded.
+    private var shift: Int?
+    /// The most notes of the chord that sounded together.
+    private var fullest = 0
+
+    init(_ heard: Heard, exact: Bool) { (self.heard, self.exact) = (heard, exact) }
+
+    private var want: [Written] { heard.answer[done] }
+
+    mutating func key(_ note: Int, _ down: Bool) -> Verdict {
+        guard down else {
+            held.remove(note)
+            left.remove(note)
+            guard held.isEmpty else { return .open }
+            // Let go before it was complete; one or two notes may be a search.
+            defer { fullest = 0 }
+            return fullest > 2 ? .wrong : .open
+        }
+        guard done < heard.answer.count else { return .open }
+        played.append(note)
+        held.insert(note)
+        if want.count == 1 {
+            let off = note - want[0].key
+            guard exact ? off == 0 : heard.isLine && shift != nil ? off == shift : off % 12 == 0 else { return .wrong }
+            shift = off
+            return advance()
+        }
+        let own = held.subtracting(left), keys = Set(want.map(\.key)), classes = Set(keys.map { $0 % 12 })
+        guard own.allSatisfy({ exact ? keys.contains($0) : classes.contains($0 % 12) }) else { return .wrong }
+        guard exact ? own == keys : Set(own.map { $0 % 12 }) == classes else {
+            fullest = max(fullest, own.count)
+            return .open
+        }
+        return heard.turned && own.min()! % 12 != keys.min()! % 12 ? .turned : .complete
+    }
+
+    /// The moment is right: on to the next one.
+    mutating func advance() -> Verdict {
+        (done, fullest) = (done + 1, 0)
+        guard done < heard.answer.count else { return .right }
+        let next = Set(want.map { $0.key % 12 })
+        left = held.filter { !next.contains($0 % 12) }
+        return .moment
+    }
+}
+
+/// Every key once before one comes again.
+struct KeyDeck {
+    private var left: [String: [MusicKey]] = [:]
+    private var last: [String: MusicKey] = [:]
+
+    mutating func next(_ name: String, from keys: [MusicKey]) -> MusicKey {
+        var own = left[name] ?? []
+        if !own.contains(where: keys.contains) { own = keys.shuffled() }
+        let place = own.firstIndex { keys.contains($0) && $0 != last[name] } ?? own.firstIndex(where: keys.contains) ?? 0, key = own.remove(at: place)
+        (left[name], last[name]) = (own, key)
+        return key
+    }
+}

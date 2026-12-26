@@ -92,7 +92,7 @@ final class Trainer {
         incorrect = !right
         if isNew {
             if right {
-                course.shown(question[0])
+                course.shown("\(question[0])")
                 phase = .shown
             } else {
                 played = []
@@ -407,9 +407,9 @@ final class ChordTrainer {
     }
 }
 
-private var now: Double { ProcessInfo.processInfo.systemUptime }
+var now: Double { ProcessInfo.processInfo.systemUptime }
 
 /// Without a tolerance it ends up to a twentieth later, and a key on the last note of a long row was lost.
-private func pause(_ seconds: Double) async throws {
+func pause(_ seconds: Double) async throws {
     try await Task.sleep(for: .seconds(seconds), tolerance: .zero)
 }
