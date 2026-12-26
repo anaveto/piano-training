@@ -79,7 +79,7 @@ struct PiecesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .passages) }
+        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .passages, color: settings.color(.wrong)) }
         .sheet(item: $shelf) { shelf in ShelfView(shelf: shelf) { open($0, of: shelf) } }
         .fullScreenCover(isPresented: $showsCamera) { Scanner { picture in read(picture) }.ignoresSafeArea() }
         .fullScreenCover(item: $draft, onDismiss: { ready() }) { SheetEditor(player: player, draft: $0) }

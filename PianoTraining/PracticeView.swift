@@ -58,6 +58,8 @@ struct TodayView: View {
 
 /// The time spent on each training on each of the last seven days.
 struct WeekView: View {
+    /// Of what was wrong.
+    let wrong: Color
     @Environment(Statistics.self) private var statistics
     let courses: Courses
     let subjects: [Subject]
@@ -83,7 +85,7 @@ struct WeekView: View {
                 Text("Past 7 days").font(.title2.bold())
                 Spacer()
                 NavigationLink { SkillsPage(courses: courses) } label: { Label("Skills", systemImage: "list.bullet").font(.title3) }.padding(.trailing, 20)
-                NavigationLink { StatisticsPage(courses: courses) } label: { Label("Statistics", systemImage: "chart.bar.xaxis").font(.title3) }
+                NavigationLink { StatisticsPage(wrong: wrong, courses: courses) } label: { Label("Statistics", systemImage: "chart.bar.xaxis").font(.title3) }
             }
             // In one row, or in as many as the names need.
             ViewThatFits(in: .horizontal) {
@@ -144,6 +146,8 @@ struct WeekView: View {
 
 /// Everything about the practice: the time, by day or month, and for each training the answers and what is known.
 struct StatisticsPage: View {
+    /// Of what was wrong.
+    let wrong: Color
     enum Span: String, CaseIterable { case week = "7 days", month = "30 days", year = "12 months", all = "All time" }
 
     @Environment(Statistics.self) private var statistics
@@ -219,7 +223,7 @@ struct StatisticsPage: View {
         .font(.title3)
         .navigationTitle("Statistics")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $detail) { ProgressSheet(subject: $0) }
+        .sheet(item: $detail) { ProgressSheet(subject: $0, color: wrong) }
     }
 
     private func training(_ subject: Subject, _ days: [Date], _ all: Set<Date>) -> some View {

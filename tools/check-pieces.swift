@@ -75,6 +75,12 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     sheet.insertBar(after: 0); sheet.setSharps(-3, at: 1); sheet.setTime(.init(beats: 3, unit: 4), at: 1); sheet.insertBar(after: 1); sheet.deleteBar(1)
     check(sheet.sharps(at: 1) == -3 && sheet.time(at: 1).beats == 3, "key and metre stay when their bar is deleted")
 
+    // Another voice, which has only a rest at first: the editor shows it, all other pages leave it out.
+    var two = empty(); two.bars[0].voices[0].events = (0..<4).map { .init(pitches: [.init(step: 35 + $0, alter: 0)], length: .init(type: 4)) }
+    two.bars[0].voices.append(.init(staff: 0, events: [.init(length: .init(type: 0))]))
+    let shown = try two.engraved(engraver, empty: true), plain = try two.engraved(engraver)
+    check(shown.spots.contains { $0.voice == two.bars[0].voices.count - 1 } && !plain.spots.contains { $0.voice == two.bars[0].voices.count - 1 }, "a new voice shows its rest in the editor: \(shown.spots.count) signs, elsewhere \(plain.spots.count)")
+
     // Playing in time: what is written down is what was meant.
     for file in files where !file.lastPathComponent.hasPrefix("read-") {
         guard var own = try? Sheet(file: Data(contentsOf: file)) else { continue }

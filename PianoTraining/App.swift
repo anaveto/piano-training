@@ -98,7 +98,7 @@ struct HomeView: View {
                             TodayView(subjects: shown)
                             AttentionView(courses: courses, settings: settings)
                         }
-                        WeekView(courses: courses, subjects: shown).frame(maxHeight: wide ? .infinity : 480)
+                        WeekView(wrong: settings.color(.wrong), courses: courses, subjects: shown).frame(maxHeight: wide ? .infinity : 480)
                     }
                     if !wide { Spacer(minLength: 0) }
                     // As many beside each other as a row of areas has trainings.
@@ -575,7 +575,7 @@ struct TrainingView<Question: View, Controls: View>: View {
             .padding(24)
         }
         .background(Color.paper)
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject) }
+        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong)) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .toolbar { SettingsButton(shows: $showsSettings) }
         .navigationTitle(title)
