@@ -43,6 +43,8 @@ final class Practice {
     /// The exercises that were put away before it began.
     @ObservationIgnored private var turns = 0
     @ObservationIgnored private var active: Date?
+    /// Why the block ended by itself.
+    @ObservationIgnored private var ending: String?
     /// How long was played since the last break.
     @ObservationIgnored private var since = 0.0
     @ObservationIgnored var now: () -> Date = { .now }
@@ -55,7 +57,9 @@ final class Practice {
     }
 
     func start() {
-        if blocks.isEmpty { go() }
+        guard blocks.isEmpty else { return }
+        write("start", strengths: strengths)
+        go()
     }
 
     /// The settings of a session: every training by itself, and the band in place of the target of sight reading.
@@ -120,6 +124,27 @@ final class Practice {
         return Self.free(open, blocks.filter { $0.kind == .free }.count)
     }
 
+    // MARK: What is written down of it
+
+    private func write(_ event: String, reason: String? = nil, seconds: Double? = nil, share: Double? = nil, learned: [String]? = nil, needs: [String: Double]? = nil, strengths: [String: Double]? = nil) {
+        let block = strengths == nil ? block : nil
+        statistics.notes.add(NoteLog.Step(event: event, training: block?.subject.rawValue, area: block?.part, title: block?.title, reason: reason, seconds: seconds, share: share, learned: learned,
+                                          rule: needs == nil ? nil : "weakest", needs: needs, strengths: strengths))
+        log.notice("practice \(event, privacy: .public)\(block.map { ": " + $0.title } ?? "", privacy: .public)\(reason.map { ", " + $0 } ?? "", privacy: .public)\(seconds.map { ", \(Int($0)) s" } ?? "", privacy: .public)\(share.map { ", right \($0)" } ?? "", privacy: .public)")
+        let list = needs ?? strengths ?? [:]
+        if !list.isEmpty { log.debug("practice \(needs == nil ? "strengths" : "waiting", privacy: .public): \(list.sorted { $0.value < $1.value }.map { "\($0.key) \((1000 * $0.value).rounded() / 1000)" }.joined(separator: ", "), privacy: .public)") }
+        if let learned, !learned.isEmpty { log.notice("practice learned: \(learned.joined(separator: ", "), privacy: .public)") }
+    }
+
+    /// Of all areas at work.
+    private var strengths: [String: Double] {
+        var all: [String: Double] = [:]
+        for course in courses.values where !course.awaitsPlacement {
+            for part in course.parts where course.isAtWork(part) { all[Area(subject: course.subject, part: part).id] = course.strength(part) }
+        }
+        return all
+    }
+
     // MARK: The session
 
     /// On to the next block, or to the end.
@@ -128,7 +153,8 @@ final class Practice {
         guard !over, let next = choose() else { return end() }
         blocks.append(Block(id: blocks.count, subject: next.subject, part: next.part, kind: next.kind, reason: next.reason))
         stage = .card
-        log.notice("practice \(self.block!.title, privacy: .public): \(next.reason, privacy: .public)")
+        let all = Self.needs(courses.filter { !without.contains($0.key) }).map { (Area(subject: $0.subject, part: $0.part ?? "").id, $0.strength) }
+        write("choice", reason: next.reason, needs: Dictionary(all) { first, _ in first })
     }
 
     var total: Double { blocks.reduce(0) { $0 + $1.seconds } }
@@ -145,8 +171,9 @@ final class Practice {
         course.steer(Double(settings.practiceLow) / 100...Double(settings.practiceHigh) / 100, gently: blocks.count == 1)
         aims = Set(course.drilled + course.due.prefix(20))
         firm = Set(course.path.filter(course.isFirm))
-        (gain, more, active, turns) = ((steps(course), 0), 0, now(), course.turnsDone)
+        (gain, more, active, turns, ending) = ((steps(course), 0), 0, now(), course.turnsDone, nil)
         stage = .training
+        write("begin")
     }
 
     private func steps(_ course: Course) -> Int { course.items(.learning).reduce(course.items(.known).count * course.needed) { $0 + course[$1].steps } }
@@ -165,20 +192,26 @@ final class Practice {
     /// Asked between two questions or exercises: the block is over.
     func isOver() -> Bool {
         guard stage == .training, let block, let course = courses[block.subject] else { return true }
-        if block.kind == .checkUp { return !course.awaitsPlacement || block.seconds >= 900 }
+        if block.kind == .checkUp { return over(!course.awaitsPlacement, "the check-up is done") || over(block.seconds >= 900, "15 minutes of check-up") }
         let long = Double(settings.practiceBlock * (block.kind == .free ? 2 : 1)) * 60 + more, short = min(long, Double(settings.practiceShort) * 60 + more)
         if course.climbs, block.part != Area.dynamics {
             // It takes as long as it takes: until the exercise is put away, or all that a passage has for today.
             guard course.turnsDone > turns, block.seconds >= more else { return false }
-            return block.subject == .technique || !course.hasWork(block.part ?? "")
+            return over(block.subject == .technique, "put away until another day") || over(!course.hasWork(block.part ?? ""), "nothing is left of it today")
         }
-        if course.isSpent { return true }
+        if over(course.isSpent, "nothing is left of it today") { return true }
         let steps = steps(course)
         if steps > gain.steps { gain = (steps, block.seconds) }
-        if block.seconds >= long { return true }
+        if over(block.seconds >= long, "its time is over") { return true }
         guard block.kind == .area else { return false }
-        if !aims.isEmpty, block.seconds >= more, aims.allSatisfy({ course.isFirm($0) && !course.due.contains($0) }) { return true }
-        return block.seconds >= short && block.seconds - gain.at >= 120
+        if !aims.isEmpty, block.seconds >= more, aims.allSatisfy({ course.isFirm($0) && !course.due.contains($0) }) { return over(true, "all is firm") }
+        return over(block.seconds >= short && block.seconds - gain.at >= 120, "nothing gained for 2 minutes")
+    }
+
+    /// Why the block ends by itself.
+    private func over(_ isOver: Bool, _ reason: String) -> Bool {
+        if isOver { ending = reason }
+        return isOver
     }
 
     /// The training has ended by itself, or was skipped.
@@ -191,16 +224,20 @@ final class Practice {
         if block.kind == .area { course.train(block.part ?? "") }
         course.steer(nil)
         course.focus(on: nil)
-        log.notice("practice \(block.subject.rawValue, privacy: .public) over after \(Int(block.seconds)) s, right \(share ?? -1)")
+        write("end", reason: ending ?? "skipped", seconds: block.seconds, share: share, learned: blocks[blocks.count - 1].learned)
         go()
     }
 
-    func addMore() { more += Double(settings.practiceBlock) * 60 }
+    func addMore() {
+        more += Double(settings.practiceBlock) * 60
+        write("more")
+    }
 
     /// No more of this training today.
     func leaveOut() {
         guard let block else { return }
         without.insert(block.subject)
+        write("not today")
         UserDefaults.standard.set([Statistics.name(.now): without.map(\.rawValue)], forKey: "notToday")
     }
 
@@ -209,16 +246,20 @@ final class Practice {
     }
 
     func end() {
+        // Broken off in the middle of a block by "End".
+        if stage == .training, let block { write("end", reason: "the session was ended", seconds: block.seconds) }
         if stage == .card, !blocks.isEmpty { blocks.removeLast() }
         courses.values.forEach {
             $0.steer(nil)
             $0.focus(on: nil)
         }
+        if stage != .done { write("over", seconds: total, strengths: strengths) }
         stage = .done
     }
 
     /// The trainings go by their own settings again.
     func leave(_ settings: Settings) {
+        if stage != .done { end() }
         courses.values.forEach { course in
             course.steer(nil)
             course.focus(on: nil)

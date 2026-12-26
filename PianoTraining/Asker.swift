@@ -49,6 +49,7 @@ final class Asker {
     func start(_ settings: Settings) {
         let before = own.list
         self.settings = settings
+        log.notice("\(course.subject.rawValue) starts")
         if own.list != before { deck = [] }
         (phase, incorrect, isTurned, isNew, helps, question, attempt, done) = (.playing, false, false, false, false, nil, nil, 0)
         // The settings may still be changing.
@@ -59,6 +60,7 @@ final class Asker {
     }
 
     func stop() {
+        if phase != .stopped { log.notice("\(course.subject.rawValue) stops") }
         task?.cancel()
         drop()
         player.stop()
@@ -68,6 +70,7 @@ final class Asker {
     /// Plays the question again; it is then answered from its beginning.
     func replay() {
         guard phase == .answering, course.subject != .theory || question?.tune != nil else { return }
+        log.notice("question played again")
         task?.cancel()
         if question?.tune == nil { begin() }
         sound()

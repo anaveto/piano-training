@@ -231,10 +231,10 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("the next day the same exercises, not new ones: \(days[0].map(\.id).sorted())", Set(days[0].map(\.id)) == Set(days[1].map(\.id)) && Set(days[1].map(\.id)) == Set(days[2].map(\.id)))
     let again = days[0][0]
     drills.focus(on: Drill(again.group)!.family.rawValue)
-    expect("in one group: this one again, clean at the tempo that is wanted, and done", climb({ own, _ in own.goal + 9 })?.id == one.id && { day += 1; return climb({ own, _ in own.goal + 9 })?.id == one.id }() && Speeds.shared.records[one.id]!.isDone)
+    expect("in one group: this one again, clean at the tempo that is wanted, and done", climb({ own, _ in own.goal + 9 })?.id == again.id && { day += 1; return climb({ own, _ in own.goal + 9 })?.id == again.id }() && Speeds.shared.records[again.id]!.isDone)
     let next = climb { own, _ in own.goal }
-    expect("then the next one on the same day, \(next?.id ?? "none")", next != nil && next!.id != one.id)
-    expect("what is done is known in all its keys, for \(Speeds.shared.records[one.id]!.gap) days", one.keys.allSatisfy { drills[one.item($0)].stage == .known })
+    expect("then the next one on the same day, \(next?.id ?? "none")", next != nil && next!.id != again.id)
+    expect("what is done is known in all its keys, for \(Speeds.shared.records[again.id]!.gap) days", again.keys.allSatisfy { drills[again.item($0)].stage == .known })
     var stuck = 0
     for _ in 0..<12 { if climb({ own, _ in own.id == next!.id ? 60 : own.goal })?.id == next!.id { stuck += 1 }; day += 1 }
     expect("an exercise that gets no faster rests for a week after \(stuck) days", stuck <= settings.stuckTurns + 2 && Speeds.shared.records[next!.id]!.gap >= settings.stuckDays || Speeds.shared.records[next!.id]!.isDone)
