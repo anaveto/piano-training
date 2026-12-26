@@ -53,6 +53,7 @@ run() {
       "STEP pedal"*) print "pedal" >&3;;
       "STEP upper"*) print "upper" >&3;;
       "STEP exact"*) print "exact" >&3;;
+      "STEP sings"*) print "sings" >&3;;
       "STEP keys"*) print -r -- "${line#STEP }" >&3;;
       # A picture for the photo library: $PICTURE, or what is on the screen now.
       "STEP picture"*) [[ -n "${PICTURE:-}" ]] && cp "$PICTURE" "$out/$test.photo.png" || xcrun simctl io "$sim" screenshot "$out/$test.photo.png" 2>/dev/null
