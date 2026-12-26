@@ -269,9 +269,10 @@ final class Course {
         return self[Pieces.shared.items(of: excerpt, piece)[0]].stage == .known
     }
 
-    /// For someone to whom the next ones are too easy: the first chord of a kind that was not met yet, on whatever root.
+    /// For someone to whom the next ones are too easy: the first chord of a kind that was not met yet, on whatever root; in turns with
+    /// the next one, or the frequent chords would wait behind rare kinds.
     private var further: String? {
-        guard subject == .chords else { return upcoming }
+        guard subject == .chords, Bool.random() else { return upcoming }
         func kind(_ item: String) -> Substring { item.drop { $0 != ":" } }
         let met = Set(saved.items.filter { $0.value.stage != .waiting }.keys.map(kind))
         return path.first { self[$0].stage == .waiting && !met.contains(kind($0)) } ?? upcoming

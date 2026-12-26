@@ -204,7 +204,7 @@ final class Practice {
         if steps > gain.steps { gain = (steps, block.seconds) }
         if over(block.seconds >= long, "its time is over") { return true }
         guard block.kind == .area else { return false }
-        if !aims.isEmpty, block.seconds >= more, aims.allSatisfy({ course.isFirm($0) && !course.due.contains($0) }) { return over(true, "all is firm") }
+        if !aims.isEmpty, block.seconds >= short, aims.allSatisfy({ course.isFirm($0) && !course.due.contains($0) }) { return over(true, "all is firm") }
         return over(block.seconds >= short && block.seconds - gain.at >= 120, "nothing gained for 2 minutes")
     }
 

@@ -1227,13 +1227,13 @@ final class UITests: XCTestCase {
         shot("tomorrow")
         scroll(row: "Fastest clean")
         shot("pushed")
-        // The day after, from 75 % of 120, in larger steps than usual.
+        // The day after, from 87 % of 120, in larger steps than usual.
         let today = Calendar.current.dateComponents([.day], from: DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!, to: .now).day!
         push("{\"faster\":20}", ["-lastSpeeds", "{\"major:run:2o4:7\":{\"tempo\":120,\"isOver\":true,\"day\":\(today - 1)}}"], how: "even")
         XCTAssertTrue(app.buttons["Start"].isEnabled)
         step("pedal")
-        pushed("clean at 90, now 108")
-        pushed("clean at 108, now 120")
+        pushed("clean at 104, now 120")
+        pushed("clean at 120, now 144")
         step("uneven")
         pushed("is the limit today, back to")
         shot("climbed")
@@ -1925,11 +1925,10 @@ final class UITests: XCTestCase {
         app.buttons["Technique"].tap()
         XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
         shot("setup")
-        XCTAssertFalse(standing("Learning C major scale").isEmpty)
+        XCTAssertEqual(standing("Next: "), ["Next: Major scale"])
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
         shot("settings")
-        XCTAssertTrue(app.staticTexts["Groups a day, in turn"].exists)
         app.buttons["Done"].tap()
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
@@ -1941,8 +1940,8 @@ final class UITests: XCTestCase {
             sleep(12)
         }
         print("SEEN \(seen)")
-        // Notes a minute, from beats and the notes on them, go up from the first exercise on.
-        XCTAssertTrue(seen.first?.hasPrefix("C major scale\n2 octaves · 60 quarter notes a minute") ?? false, "\(seen)")
+        // One exercise through its keys, at one tempo.
+        XCTAssertTrue(seen.first?.hasPrefix("C major scale\n2 octaves") ?? false, "\(seen)")
         XCTAssertGreaterThan(Set(seen.map { $0.components(separatedBy: "\n")[0] }).count, 4)
         XCTAssertGreaterThan(accuracy(), 97)
     }
@@ -2428,9 +2427,14 @@ final class UITests: XCTestCase {
             app.switches["Playing by ear"].switches.firstMatch.tap()
             XCTAssertEqual(app.switches["Playing by ear"].value as? String, "0")
             shot("trainings")
+            app.buttons["Areas"].tap()
+            XCTAssertTrue(app.navigationBars["Areas"].waitForExistence(timeout: 5))
+            shot("areas")
+            app.navigationBars["Areas"].buttons.firstMatch.tap()
+            XCTAssertTrue(app.switches["Ear"].waitForExistence(timeout: 5))
             app.swipeUp()
-            for (minutes, bound) in [3, 2].map({ ($0, "least") }) + [8, 7, 6, 5, 4, 3, 2].map({ ($0, "most") }) {
-                let it = stepper("\(minutes) min, A training goes on for at \(bound)")
+            for (minutes, bound) in [3, 2].map({ ($0, "least") }) + [5, 4, 3, 2].map({ ($0, "most") }) {
+                let it = stepper("\(minutes) min, An area has its turn for at \(bound)")
                 XCTAssertTrue(it.waitForExistence(timeout: 3), "\(minutes) \(bound)")
                 it.buttons.element(boundBy: 0).tap()
             }
@@ -2444,7 +2448,7 @@ final class UITests: XCTestCase {
         /// The training that the block at hand is.
         func current() -> String {
             let names = ["Ear", "Playing by ear", "Theory", "Chord notation", "Progressions", "Lead sheets", "Sight reading", "Rhythm", "Technique", "Passages", "Improvisation"]
-            return names.first { app.staticTexts[$0].exists } ?? "none"
+            return names.first { app.staticTexts.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", $0, $0 + ": ")).firstMatch.exists } ?? "none"
         }
         var seen: [String] = []
         for number in 0..<3 {

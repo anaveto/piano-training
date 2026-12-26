@@ -715,15 +715,17 @@ struct CourseView: View {
         if course.awaitsPlacement { checkUp } else {
         VStack(alignment: .leading, spacing: 14) {
             // As many as have room with their names.
-            ViewThatFits(in: .horizontal) {
-                learning(most)
-                learning(max(0, most - 1))
-                learning(min(1, most))
+            if course.climbs { climbing } else {
+                ViewThatFits(in: .horizontal) {
+                    learning(most)
+                    learning(max(0, most - 1))
+                    learning(min(1, most))
+                }
             }
             HStack(spacing: 28) {
                 fact("Known", course.standing)
                 fact("Due today", "\(course.due.count)")
-                if let next = course.upcoming { fact("Next", course.name(next)) }
+                if let next = course.climbs ? course.newest : course.upcoming.map(course.name) { fact("Next", next) }
                 Spacer(minLength: 0)
             }
         }
@@ -736,12 +738,24 @@ struct CourseView: View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(course.isPlacing ? course.placingText : "Begins with a check-up").bold()
-                Text("Finds in a few minutes where to begin: from the middle, up or down by your answers.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text("Finds in a few minutes where to begin: from the easiest up, in growing steps.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
             Button("Leave it out") { course.leaveCheckUp() }.buttonStyle(.bordered)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Technique and Pieces: exercises on the way to their tempo.
+    private var climbing: some View {
+        let work = course.atWork
+        return HStack(spacing: 28) {
+            Text("At work")
+            ForEach(Array(work.prefix(3).enumerated()), id: \.offset) { fact($1.name, SkillReport.percent($1.share)) }
+            if work.isEmpty { Text("Nothing yet").foregroundStyle(.secondary) }
+            if work.count > 3 { Text("and \(work.count - 3) more").foregroundStyle(.secondary) }
+            Spacer(minLength: 0)
+        }
     }
 
     private func learning(_ count: Int) -> some View {

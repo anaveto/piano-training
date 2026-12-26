@@ -64,6 +64,8 @@ struct PaperForm<Content: View>: View {
     var body: some View {
         Form { Group { content }.listRowBackground(Color.card) }.scrollContentBackground(.hidden).background { Color.paper.ignoresSafeArea() }
             .toolbarBackground(Color.paper, for: .navigationBar)
+            // What the app sets for all its pages does not reach a sheet.
+            .toggleStyle(SwitchToggleStyle(tint: .on))
     }
 }
 
@@ -73,5 +75,6 @@ struct PaperList<Content: View>: View {
     var body: some View {
         List { Group { content }.listRowBackground(Color.card) }.scrollContentBackground(.hidden).background { Color.paper.ignoresSafeArea() }
             .toolbarBackground(Color.paper, for: .navigationBar)
+            .toggleStyle(SwitchToggleStyle(tint: .on))
     }
 }

@@ -73,6 +73,20 @@ extension Course {
         Speeds.shared.share(exercise.id, exercise.keys, goal: exercise.goal, expected: subject == .technique && knowsSpeed ? speed(exercise.group) : 0)
     }
 
+    /// The exercises that were begun and are not done yet, with how far each is on the way to its tempo in all keys.
+    var atWork: [(name: String, share: Double)] {
+        parts.flatMap(exercises).filter { isBegun($0) && !isDone($0) }.map { (title($0), Speeds.shared.share($0.id, $0.keys, goal: $0.goal, expected: 0)) }
+    }
+
+    /// The first one that was not begun.
+    var newest: String? { parts.lazy.flatMap(self.exercises).first { !self.isBegun($0) && self.isOpen($0) }.map(title) }
+
+    private func title(_ exercise: Exercise) -> String {
+        guard subject == .technique else { return Area(subject: subject, part: exercise.group).name }
+        let name = Drill(exercise.group)?.name ?? exercise.group
+        return name.prefix(1).uppercased() + name.dropFirst()
+    }
+
     /// Of a group the exercise that is at work, else the next new one, else a done one that is due. Of a passage what comes next.
     private func next(in part: String) -> Exercise? {
         let all = exercises(in: part)
