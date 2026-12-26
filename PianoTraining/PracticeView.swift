@@ -90,13 +90,13 @@ struct WeekView: View {
             // In one row, or in as many as the names need.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 24) { ForEach(subjects) { sum($0, days) } }
-                Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
+                Grid(alignment: .leading, horizontalSpacing: subjects.count > 6 ? 10 : 16, verticalSpacing: 6) {
                     ForEach(Array(stride(from: 0, to: subjects.count, by: 3)), id: \.self) { first in
                         GridRow { ForEach(subjects[first..<min(first + 3, subjects.count)]) { sum($0, days) } }
                     }
                 }
             }
-            .font(.body).lineLimit(1).minimumScaleFactor(0.7)
+            .font(subjects.count > 6 ? .subheadline : .body).lineLimit(1).minimumScaleFactor(0.6)
             Chart(days, id: \.self) { day in
                 ForEach(subjects) { subject in
                     let seconds = statistics.seconds(subject, on: day)
