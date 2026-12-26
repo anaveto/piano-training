@@ -1046,6 +1046,50 @@ final class UITests: XCTestCase {
         shot("after")
     }
 
+    /// What brought no gain for days comes as the part that goes wrong: some notes of a scale, some bars of a passage.
+    func testSmallerPart() {
+        app.terminate()
+        let settings = #"{"gap":1,"playing":{"first":100,"apart":false,"varied":0,"within":false},"options":{"shaded":0}}"#
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        for name in ["add A", "exact"] { step(name) }
+        see("Connected")
+        app.buttons["Pieces"].tap()
+        app.buttons["Write by hand"].tap()
+        XCTAssertTrue(app.staticTexts["Bar 1, press the next notes"].waitForExistence(timeout: 10))
+        step("keys 60 62 64 65+69")
+        XCTAssertTrue(app.staticTexts["Bar 2, press the next notes"].waitForExistence(timeout: 10))
+        app.buttons["Eighth"].tap()
+        step("keys 67 65 64 62 60 62 64 65")
+        XCTAssertTrue(app.staticTexts["Bar 3, press the next notes"].waitForExistence(timeout: 10))
+        step("keys 64 62 60 62 64 65 67 65")
+        XCTAssertTrue(app.staticTexts["Bar 4, press the next notes"].waitForExistence(timeout: 10))
+        app.buttons["Confirm"].tap()
+        XCTAssertTrue(app.staticTexts["0 of 16 known · not clean yet"].waitForExistence(timeout: 5))
+        app.terminate()
+        step("one place")
+        sleep(3)
+        app.launch()
+        see("Connected")
+        app.buttons["Pieces"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        step("pedal")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'where it goes wrong'")).firstMatch.waitForExistence(timeout: 10))
+        sleep(12)
+        shot("a passage")
+        XCTAssertGreaterThan(accuracy(), 90)
+        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Technique"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        shot("Technique")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'only the notes where it goes wrong'")).firstMatch.waitForExistence(timeout: 10))
+        sleep(14)
+        shot("a scale")
+        XCTAssertGreaterThan(accuracy(), 90)
+    }
+
     /// The area of Sight reading in free tempo, by itself in Automatic practice. The music stands still in the middle of what the test keyboard
     /// plays: that bar comes once more, and where it happens again it becomes an exercise.
     func testFreeReading() {

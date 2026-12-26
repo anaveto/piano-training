@@ -131,6 +131,22 @@ for key, value in ("records", records), ("lastSpeeds", last): subprocess.run(["x
 print("clean in every key:", list(records))
 PY
       ;;
+      # Scales and the passages brought nothing for days: from today on only the part that goes wrong comes, there the ninth note, here the second bar.
+      "STEP one place"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" "$sim" "$bundle" <<'PY' >> "$out/$test.log" 2>&1
+import datetime, glob, json, subprocess, sys
+today = (datetime.date.today() - datetime.date(2026, 1, 1)).days; records = {}; last = {}; spots = {}
+def stuck(id, key, tempo, place):
+    records[id] = {"turns": [tempo], "isDone": False, "due": today, "gap": 1}; records[id + "~part"] = {"turns": [], "isDone": False, "due": today, "gap": 0}
+    last[f"{id}:{key}"] = {"tempo": tempo, "day": today - 1, "isOver": True}; spots[f"{id}:{key}"] = [[place, 0], [place, 1], [place, 0]]
+stuck("major:run", 7, 200, 8)
+for name in glob.glob(sys.argv[1] + "/Library/Application Support/pieces/*.json"):
+    for own in json.load(open(name))["excerpts"]:
+        stuck(own["id"], 7, 60, 1)
+        records[own["id"] + "~own"] = {"turns": [], "isDone": True, "due": today + 3, "gap": 3}
+for key, value in ("records", records), ("lastSpeeds", last), ("spots", spots): subprocess.run(["xcrun", "simctl", "spawn", sys.argv[2], "defaults", "write", sys.argv[3], key, "-data", json.dumps(value).encode().hex()], check=True)
+print("goes wrong at one place:", list(records))
+PY
+      ;;
       # A day goes by for what the app saved: all that is due comes a day nearer.
       "STEP tomorrow"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import glob, json, sys
