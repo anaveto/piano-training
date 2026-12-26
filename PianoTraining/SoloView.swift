@@ -179,7 +179,7 @@ struct SoloStage: View {
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
                 if let plate, exercise.motif != nil {
-                    SheetLine(plate: plate, number: 0).frame(maxWidth: 420, maxHeight: 130).clipped().accessibilityElement().accessibilityLabel("Motif")
+                    SheetLine(plate: plate, number: 0).frame(maxWidth: 760, maxHeight: 240).clipped().accessibilityElement().accessibilityLabel("Motif")
                 }
                 chart(exercise, isOn ? now : nil)
                 Text(line(exercise)).font(.title2.bold()).foregroundStyle(isOn && trainer.beat >= 0 && !exercise.isUsers(trainer.beat) ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary)).lineLimit(1).minimumScaleFactor(0.5)

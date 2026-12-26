@@ -197,7 +197,7 @@ struct HomeView: View {
 
     private func button(_ subject: Subject) -> some View {
         NavigationLink { training(subject) } label: {
-            Text(subject.title).font(.title).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity).padding(.vertical, 8)
+            Text(subject.title).font(.title).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, minHeight: 36).padding(.vertical, 8)
         }
         .buttonStyle(.main)
         // A piece can be photographed, changed and listened to without a keyboard.
