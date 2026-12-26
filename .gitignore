@@ -1,6 +1,7 @@
 # The exercises come from a book that is under copyright (README.md, "Exercises").
 *.bank
 *.scores
+*.leads
 # Made by tools/verovio/make.sh.
 /Verovio/
 build/

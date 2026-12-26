@@ -32,24 +32,24 @@ enum Voicing: String, Codable, CaseIterable {
         }
     }
 
-    /// None where it does not suit the chord.
-    func forms(_ type: ChordType) -> [String] {
-        let family = Self.family(type), isTriad = ["", "m", "dim"].contains(type.rawValue), isFlat = type.rawValue == "7♭9"
+    /// None where it does not suit the chord; `mixed`: then the nearest thing to it, for tunes with all kinds of chords.
+    func forms(_ type: ChordType, mixed: Bool = false) -> [String] {
+        let family = Self.family(type), isTriad = type.intervals.count < 4, isFlat = type.rawValue == "7♭9"
         let chord = isTriad ? ["1-3-5", "3-5-1", "5-1-3"] : ["1-3-5-7", "3-5-7-1", "5-7-1-3", "7-1-3-5"]
         switch self {
         case .close: return chord.map { "1 | " + $0 }
         case .left: return chord
         case .open: return isTriad ? ["1-5 | 3-1", "1-5 | 1-3"] : []
-        case .shell: return isTriad ? [] : ["1-7", "1-3"]
-        case .guide: return isTriad ? [] : ["1 | 3-7", "1 | 7-3"]
+        case .shell: return isTriad ? mixed ? ["1-5", "1-3"] : [] : ["1-7", "1-3"]
+        case .guide: return isTriad ? mixed ? ["1 | 3-5", "1 | 5-3"] : [] : ["1 | 3-7", "1 | 7-3"]
         case .rootless:
-            if isTriad { return [] }
+            if isTriad { return mixed ? chord : [] }
             return family == .half || family == .diminished ? ["3-5-7-1", "7-1-3-5"] : isFlat ? ["3-5-7-♭9", "7-♭9-3-5"] : family == .dominant ? ["3-13-7-9", "7-9-3-13"] : ["3-5-7-9", "7-9-3-5"]
         case .fourths:
             if isTriad { return [] }
             return switch family { case .major: ["3-13-9", "13-9-5"]; case .minor: ["1-11-7", "5-1-11"]; case .dominant where !isFlat: ["7-3-13"]; default: [] }
         case .spread:
-            if isTriad { return [] }
+            if isTriad { return mixed ? ["1-5 | 3-1", "1-5 | 1-3"] : [] }
             return family == .half || family == .diminished ? ["3-7 | 1-5", "7-3 | 5-1"] : isFlat ? ["3-7 | ♭9-5", "7-3 | 5-♭9"] : family == .dominant ? ["3-7 | 9-13", "7-3 | 13-9"] : ["3-7 | 9-5", "7-3 | 5-9"]
         case .drop2: return isTriad ? [] : ["5 | 1-3-7", "7 | 3-5-1", "1 | 5-7-3", "3 | 7-1-5"]
         }
@@ -71,17 +71,19 @@ enum Voicing: String, Codable, CaseIterable {
     }
 
     /// The keys of one hand on each octave that it may have, from the bottom, with their letters.
-    private func places(_ hand: String, _ chord: Numeral, _ key: MusicKey, staff: Int) -> [[Sheet.Pitch]] {
+    private func places(_ hand: String, _ chord: Numeral, _ key: MusicKey, staff: Int, under: Int? = nil) -> [[Sheet.Pitch]] {
         let (letter, alter) = chord.root(in: key), root = Sheet.Pitch(step: letter, alter: alter).key, own = chord.type.intervals
         let tones = hand.split(separator: "-").map { word -> (step: Int, key: Int) in
             let degree = word.trimmingCharacters(in: .whitespaces), number = Int(degree.drop { "♭♯".contains($0) })!
             if number == 1 { return (letter, root) }
-            // The seventh of a sixth chord is its sixth.
-            let found = degree.first == "♭" ? nil : own.first { $0.letters + 1 == number } ?? (number == 7 ? own.first { $0.letters == 5 } : nil)
+            // The seventh of a sixth chord is its sixth, the third of a suspended one its fourth or second.
+            let found = degree.first == "♭" ? nil : own.first { $0.letters + 1 == number } ?? (number == 7 ? own.first { $0.letters == 5 } : number == 3 ? own.first { $0.letters == 3 } ?? own.first { $0.letters == 1 } : nil)
             let above = found.map { ($0.letters, $0.semitones) } ?? (number - 1, [2: 2, 6: 9, 9: 14, 11: 17, 13: 21][number]! - (degree.first == "♭" ? 1 : 0))
             return (letter + above.0, root + above.1)
         }
-        let range = ranges[staff]
+        var range = ranges[staff]
+        // Under a low tune the hand goes down.
+        if let under { (range.low, range.high) = (min(range.low, 38), min(range.high, under - 1)) }
         return (0...8).compactMap { octave in
             var out: [Sheet.Pitch] = []
             for tone in tones {
@@ -95,14 +97,15 @@ enum Voicing: String, Codable, CaseIterable {
     }
 
     /// Each chord's notes, right hand and left hand, each as near to those before as can be. `start`: which form the first chord takes.
-    func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0) -> [[[Sheet.Pitch]]]? {
+    /// `under`: for a tune, the keys that the left hand stays under.
+    func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0, under: [Int]? = nil, mixed: Bool = false) -> [[[Sheet.Pitch]]]? {
         var out: [[[Sheet.Pitch]]] = []
-        for chord in chords {
-            let forms = forms(chord.type)
+        for (number, chord) in chords.enumerated() {
+            let forms = forms(chord.type, mixed: mixed)
             guard !forms.isEmpty else { return nil }
             var best: (cost: Double, hands: [[Sheet.Pitch]])?
-            for (index, form) in forms.enumerated() where !out.isEmpty || index == start % forms.count {
-                let parts = form.split(separator: "|").map(String.init), left = places(parts[0], chord, key, staff: 1), right = parts.count > 1 ? places(parts[1], chord, key, staff: 0) : [[]]
+            for (index, form) in forms.enumerated() where !out.isEmpty || under != nil || index == start % forms.count {
+                let parts = form.split(separator: "|").map(String.init), left = places(parts[0], chord, key, staff: 1, under: under?[number]), right = parts.count > 1 ? places(parts[1], chord, key, staff: 0) : [[]]
                 for low in left {
                     for high in right where high.isEmpty || low.last!.key < high[0].key && isTogether(low, high) {
                         let hands = [high, low]
@@ -123,6 +126,15 @@ enum Voicing: String, Codable, CaseIterable {
             out.append(best.hands)
         }
         return out
+    }
+
+    /// The notes of a chord, each with its letter, its sign and its number in the chord, 1 for the third.
+    static func tones(_ chord: Numeral, in key: MusicKey) -> [(degree: Int, letter: Int, alter: Int)] {
+        let (letter, alter) = chord.root(in: key), root = Sheet.Pitch(step: letter, alter: alter).key
+        return chord.type.intervals.map { interval in
+            let (name, sign) = Numeral.spelled((letter + interval.letters) % 7, (root + interval.semitones) % 12, most: 2)
+            return (interval.letters, name, sign)
+        }
     }
 
     /// The hands belong to one chord: no wider gap than an octave between them, and in Drop 2 the low note is the one that was taken out.

@@ -1,0 +1,77 @@
+// Lead sheets: every tune with every way of playing in every key has chords of its symbols, under the tune and in reach of the hand; engraved,
+// and played exactly, each one is right.
+//   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-leads check-leads.swift(as main.swift) player.swift
+//   ../PianoTraining/{Lead,Harmony,Voicing,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Bank,Music,ChordTypes,ChordOrder,Technique,Rhythm}.swift; check-leads FILE.leads PART PARTS
+// beside a folder `data`, see Engraver.swift.
+import Foundation
+import os
+
+let log = Logger(subsystem: "check", category: "leads")
+setvbuf(stdout, nil, _IOLBF, 0)
+var bad: [String: Int] = [:]
+func fail(_ kind: String, _ text: String) { bad[kind, default: 0] += 1; if bad[kind]! < 6 { print("BAD ", kind, text) } }
+
+let part = Int(CommandLine.arguments[2])!, parts = Int(CommandLine.arguments[3])!
+let book = LeadBook([URL(fileURLWithPath: CommandLine.arguments[1])])
+if part == 0 { print("\(book.tunes.count) tunes, \(book.all.count) extracts, styles \(book.styles)") }
+var built = 0, none: [LeadWay: Int] = [:], moves: [LeadWay: [Int]] = [:], lows: [LeadWay: (Int, Int)] = [:], some: [(Tune, Int, LeadWay, Int)] = []
+for index in book.all.indices where index % parts == part {
+    let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract), own = tune.extracts[extract], whole = 1920 * own.time[0] / own.time[1]
+    for way in LeadWay.allCases {
+        for sharps in -7...7 {
+            guard let it = LeadExercise(tune, extract, way, sharps: sharps, tempo: 80) else { none[way, default: 0] += 1; continue }
+            built += 1
+            if it.sheet.bars.indices.contains(where: { it.sheet.excess($0) != 0 }) { fail("bars not full", "\(tune.title) \(way) \(sharps)") }
+            // Each left hand over the time that it is held against the tune, and against its chord.
+            var before: [Int] = []
+            for (number, bar) in it.sheet.bars.enumerated() {
+                let left = bar.voices.last!, begins = Sheet.starts(left.events, bar: whole)
+                for (event, begin) in zip(left.events, begins) where !event.pitches.isEmpty {
+                    let keys = event.pitches.map(\.key)
+                    if keys.last! - keys[0] > 14 { fail("span", "\(tune.title) \(way) \(sharps): \(keys)") }
+                    if event.pitches.contains(where: { abs($0.alter) > 2 }) { fail("sign", "\(tune.title) \(way) \(sharps)") }
+                    let old = lows[way] ?? (99, 0); lows[way] = (min(old.0, keys[0]), max(old.1, keys.last!))
+                    if !before.isEmpty, before.count == keys.count { moves[way, default: []].append(zip(before, keys).map { abs($0 - $1) }.reduce(0, +) / keys.count) }
+                    before = keys
+                    if way.group != .accompany {
+                        let tune = bar.voices[0], from = Sheet.starts(tune.events, bar: whole), end = begin + Int(event.length.ticks)
+                        for (other, at) in zip(tune.events, from) where at < end && at + Int(other.length.ticks) > begin {
+                            if let low = other.pitches.first?.key, low <= keys.last! { fail("hands cross", "\(it.tune.title) bar \(number + 1) \(way) \(sharps): \(keys) under \(low)") }
+                        }
+                    }
+                }
+            }
+            if (index / parts + sharps + 7 + LeadWay.allCases.firstIndex(of: way)! * 4) % 29 == 0 { some.append((tune, extract, way, sharps)) }
+        }
+    }
+}
+print("\(built) exercises; none for \(none.map { "\($0.key): \($0.value)" }.sorted())")
+for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(way.name): left hand on keys \(lows[way]!.0) to \(lows[way]!.1), a finger moves \(own[own.count / 2]) semitones, one of ten times more than \(own[own.count * 9 / 10])") }
+
+@MainActor func playedExactly(_ piece: Piece, _ settings: Settings) -> (Double, Int) {
+    let passage = Passage(piece, settings, tempo: 80, extract: ("check", "", 0), tapping: Passage.Tapping(share: 100, pulse: 480))
+    passage.schedule(start: 100, tick: passage.pace)
+    perform(passage, score(passage))
+    let own = passage.score
+    return (own.count == 0 ? 0 : own.points / Double(own.count), passage.extras.count)
+}
+
+MainActor.assumeIsolated {
+    let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
+    var settings = Settings(), played = 0
+    settings.judgeRests = false
+    for (tune, extract, way, sharps) in some {
+        do {
+            let own = LeadExercise(tune, extract, way, sharps: sharps, tempo: 80)!, piece = try own.sheet.engraved(engraver, flows: true).piece
+            if piece.key != own.key { fail("key", "\(tune.title) \(way) \(sharps): \(piece.key.name)") }
+            let chords = piece.notes.filter { own.isChord(staff: $0.staff, start: $0.start, key: $0.key) }.count
+            if chords == 0 { fail("no chord notes", "\(tune.title) \(way) \(sharps)") }
+            let (share, extras) = playedExactly(piece, settings)
+            if share < 1 || extras > 0 { fail("not right", "\(tune.title)/\(extract + 1) \(way) \(sharps): \(share), \(extras) wrong keys") }
+            played += 1
+        } catch { fail("engraving", "\(tune.title)/\(extract + 1) \(way) \(sharps): \(error)") }
+    }
+    print("\(played) of \(some.count) engraved and played")
+}
+print(bad.isEmpty ? "all checks passed" : "bad: \(bad)")
+exit(bad.isEmpty ? 0 : 1)

@@ -24,6 +24,8 @@ struct Numeral: Hashable {
         type = ChordType(rawValue: roman == roman.lowercased() ? Self.small[rest]! : rest)!
     }
 
+    init(letter: Int, semitones: Int, type: ChordType) { (text, self.letter, self.semitones, self.type, beats) = ("", letter, semitones, type, 4) }
+
     /// Its root in a key; no root has two signs.
     func root(in key: MusicKey) -> (letter: Int, alter: Int) {
         let tonic = ((key.sharps * 4) % 7 + 7 + (key.isMinor ? 5 : 0)) % 7, home = ((key.sharps * 7) % 12 + 12 + (key.isMinor ? 9 : 0)) % 12
