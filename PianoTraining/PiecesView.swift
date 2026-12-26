@@ -26,7 +26,7 @@ struct PiecesView: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            List {
+            PaperList {
                 Section("New") { new }
                 if !course.path.isEmpty {
                     Section("Practised in every key") {
@@ -47,7 +47,7 @@ struct PiecesView: View {
                                             .font(.body).foregroundStyle(.secondary)
                                     }
                                     Spacer()
-                                    if !piece.weak.isEmpty { Text("\(piece.weak.reduce(0) { $0 + $1.count }) weak").foregroundStyle(.orange) }
+                                    if !piece.weak.isEmpty { Text("\(piece.weak.reduce(0) { $0 + $1.count }) weak").foregroundStyle(.fair) }
                                 }
                             }
                             .swipeActions { Button("Delete", role: .destructive) { leaving = piece } }
@@ -70,11 +70,11 @@ struct PiecesView: View {
             } label: {
                 Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.main)
             .disabled(course.path.isEmpty || midi.connected == nil)
             .padding(.bottom, 48)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color.desk)
         .navigationTitle("Pieces")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { SettingsButton(shows: $showsSettings) }
@@ -158,7 +158,7 @@ struct PiecesView: View {
         let title: String, image: String
         var body: some View {
             Label(title, systemImage: image).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: 52)
-                .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: 10)).foregroundStyle(Color.accentColor)
+                .background(Color.track.opacity(0.5), in: .rect(cornerRadius: 10)).foregroundStyle(Color.accentColor)
         }
     }
 
@@ -243,7 +243,7 @@ private struct ShelfView: View {
     var body: some View {
         let found = search.isEmpty ? shelf.entries : shelf.entries.filter { ($0.title + " " + $0.composer).localizedStandardContains(search) }
         NavigationStack {
-            List {
+            PaperList {
                 if shelf.id == "Own" { ForEach(found) { row($0, $0.composer) } } else {
                     ForEach(shelf.composers.filter { name in found.contains { $0.composer == name } }, id: \.self) { name in
                         Section(name) { ForEach(found.filter { $0.composer == name }) { row($0, "") } }
@@ -333,7 +333,7 @@ struct PieceView: View {
                 actions(piece)
             }
         }
-        .background(Color(.systemBackground))
+        .background(Color.paper)
         .navigationTitle(piece?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -430,7 +430,7 @@ struct PieceView: View {
             if let message { Text(message).foregroundStyle(.secondary) }
             HStack(spacing: 16) {
                 Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
-                Button { play() } label: { Label("Play", systemImage: "play.fill").frame(maxWidth: .infinity).padding(.vertical, 6) }.buttonStyle(.borderedProminent)
+                Button { play() } label: { Label("Play", systemImage: "play.fill").frame(maxWidth: .infinity).padding(.vertical, 6) }.buttonStyle(.main)
                 Button { practise(piece) } label: { Label(isPractised(piece) ? "Practised in every key" : "Practise in every key", systemImage: isPractised(piece) ? "checkmark" : "plus").frame(maxWidth: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).disabled(isPractised(piece))
             }

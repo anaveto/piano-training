@@ -21,7 +21,7 @@ struct HarmonyView: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            List {
+            PaperList {
                 Section {
                     Toggle("Automatic", isOn: $settings.autoHarmony).padding(.vertical, 6)
                     if settings.autoHarmony {
@@ -61,11 +61,11 @@ struct HarmonyView: View {
             } label: {
                 Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.main)
             .disabled(!hasExercises)
             .padding(.bottom, 48)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color.desk)
         .navigationTitle("Progressions")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {

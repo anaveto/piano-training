@@ -102,7 +102,7 @@ struct SettingsSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            PaperForm {
                 switch subject {
                 case .notes:
                     rule($settings.noteRule, of: "notes")
@@ -489,7 +489,7 @@ struct OrderView: View {
     @State private var search = ""
 
     var body: some View {
-        List {
+        PaperList {
             Section {
                 ForEach(found, id: \.self) { item in
                     HStack(spacing: 16) {

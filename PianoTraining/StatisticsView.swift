@@ -52,7 +52,7 @@ struct TallyRow: View {
                 Text(name).bold().lineLimit(1).minimumScaleFactor(0.6).frame(width: words, alignment: .leading)
                 HStack(spacing: 0) {
                     Mark.wrong.color.frame(width: room * tally.errors / Double(most))
-                    Color(.systemGray4).frame(width: room * tally.points / Double(most))
+                    Color.track.frame(width: room * tally.points / Double(most))
                 }
                 .clipShape(.rect(cornerRadius: 4))
                 .frame(width: room, alignment: .leading)
@@ -77,7 +77,7 @@ struct ProgressSheet: View {
         let ranked = subject.ranked(statistics.allTime(subject))
         let total = ranked.filter { chosen == nil || $0.name == chosen }.reduce(Tally()) { $0 + $1.tally }
         NavigationStack {
-            List {
+            PaperList {
                 Section {
                     chart.frame(height: 220).padding(.vertical, 8)
                     Text(total.count == 0 ? "No answers yet"
@@ -92,7 +92,7 @@ struct ProgressSheet: View {
                             TallyRow(name: row.name, tally: row.tally, hasLongNames: ![.notes, .chords, .keys].contains(subject), most: ranked.map(\.tally.count).max()!).padding(.vertical, 4)
                         }
                         .buttonStyle(.plain)
-                        .listRowBackground(chosen == row.name ? Color.accentColor.opacity(0.15) : nil)
+                        .listRowBackground(chosen == row.name ? Color.button.opacity(0.4) : Color.paper)
                     }
                 }
             }

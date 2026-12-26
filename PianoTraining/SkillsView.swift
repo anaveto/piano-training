@@ -46,7 +46,7 @@ struct SkillsPage: View {
 
     var body: some View {
         let report = SkillMap.shared.report
-        List {
+        PaperList {
             if report.lines.isEmpty {
                 Text(SkillMap.shared.isRead ? "Nothing was played yet. What you play in any training fills this page." : "Reading…").foregroundStyle(.secondary)
             }
@@ -59,7 +59,7 @@ struct SkillsPage: View {
             }
             if !report.moved.isEmpty || !report.stuck.isEmpty {
                 Section {
-                    ForEach(report.moved) { change($0, $0.now > $0.before ? ("arrow.up.right", .green) : ("arrow.down.right", .orange)) }
+                    ForEach(report.moved) { change($0, $0.now > $0.before ? ("arrow.up.right", .good) : ("arrow.down.right", .fair)) }
                     ForEach(report.stuck) { change($0, ("arrow.right", .secondary)) }
                 } header: { Text("This week") } footer: { Text("Arrows up and down: the past 7 days against the three weeks before. Level: below 75 % and no better for two weeks.") }
             }
@@ -105,7 +105,7 @@ struct SkillsPage: View {
         HStack(spacing: 16) {
             Text(line.ability.name).frame(maxWidth: .infinity, alignment: .leading)
             if line.count > 0 {
-                Capsule().fill(Color(.systemGray5)).frame(width: 160, height: 10)
+                Capsule().fill(Color.track.opacity(0.6)).frame(width: 160, height: 10)
                     .overlay(alignment: .leading) { Capsule().fill(line.ability.subject.color.opacity(line.isSure ? 1 : 0.35)).frame(width: max(10, 160 * line.share)) }
                 Text(line.isSure ? "\(SkillReport.percent(line.share)) ± \(Int((100 * line.margin).rounded(.up)))" : "\(line.count) \(line.count == 1 ? String(line.ability.unit.dropLast()) : line.ability.unit)").frame(width: 120, alignment: .trailing).monospacedDigit()
             }

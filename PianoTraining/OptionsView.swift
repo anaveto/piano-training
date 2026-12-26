@@ -61,7 +61,7 @@ struct OptionsPage: View {
     @Binding var settings: Settings
 
     var body: some View {
-        List { OptionsSection(options: $settings.playing.options, metronome: settings.metronome, hasHands: false) }
+        PaperList { OptionsSection(options: $settings.playing.options, metronome: settings.metronome, hasHands: false) }
             .font(.title3)
             .navigationTitle("Options")
             .navigationBarTitleDisplayMode(.inline)

@@ -23,7 +23,7 @@ struct RhythmView: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            List {
+            PaperList {
                 Section {
                     Toggle("Automatic", isOn: $settings.autoRhythm).padding(.vertical, 6)
                     if settings.autoRhythm {
@@ -73,11 +73,11 @@ struct RhythmView: View {
             } label: {
                 Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.main)
             .disabled(!hasExercises)
             .padding(.bottom, 48)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color.desk)
         .navigationTitle("Rhythm")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {

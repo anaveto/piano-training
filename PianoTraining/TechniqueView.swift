@@ -23,7 +23,7 @@ struct TechniqueView: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            List {
+            PaperList {
                 Section {
                     Toggle("Automatic", isOn: $settings.autoTechnique).padding(.vertical, 6)
                     if settings.autoTechnique {
@@ -71,11 +71,11 @@ struct TechniqueView: View {
             } label: {
                 Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.main)
             .disabled(!hasExercises)
             .padding(.bottom, 48)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color.desk)
         .navigationTitle("Technique")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {

@@ -21,7 +21,7 @@ struct LeadView: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            List {
+            PaperList {
                 Section {
                     Toggle("Automatic", isOn: $settings.autoLeads).padding(.vertical, 6)
                     if settings.autoLeads {
@@ -63,11 +63,11 @@ struct LeadView: View {
             } label: {
                 Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.main)
             .disabled(!hasExercises)
             .padding(.bottom, 48)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color.desk)
         .navigationTitle("Lead sheets")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {
@@ -155,7 +155,7 @@ struct TunesPage: View {
     var body: some View {
         let book = LeadBook.shared, own = settings.leads
         let found = book.tunes.filter { (own.styles.isEmpty || !own.styles.isDisjoint(with: $0.styles)) && (search.isEmpty || $0.title.localizedStandardContains(search) || $0.by.localizedStandardContains(search)) }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
-        List {
+        PaperList {
             Section("Styles") {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 8)], spacing: 8) {
                     ForEach(book.styles, id: \.self) { style in

@@ -21,7 +21,7 @@ struct ReadingView: View {
     private var reading: Reading { settings.reading }
 
     var body: some View {
-        List {
+        PaperList {
             Section {
                 Toggle("Everything", isOn: Binding { reading.chosen == nil } set: { settings.reading.chosen = $0 ? nil : [] })
                 Toggle("Each style as often as the others", isOn: Binding { !reading.byAmount } set: { settings.reading.byAmount = !$0 })
