@@ -154,6 +154,7 @@ struct Settings: Codable, Equatable {
     var autoNotes = true
     var autoByEar = true
     var autoTheory = true
+    var autoSolo = true
     var autoChords = true
     var autoKeys = true
     var autoTechnique = true
@@ -209,6 +210,7 @@ struct Settings: Codable, Equatable {
     var byEarRule = Rule(known: 5, loss: 2, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
     var keyRule = Rule(known: 4, distance: 0, nextDay: false, slips: 2, firm: 4, most: 4, start: 2, days: 1)
     var techniqueRule = Rule(known: 4, slips: 2, firm: 2, most: 6, start: 4, days: 2)
+    var soloRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var harmonyRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var leadsRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var rhythmRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
@@ -229,6 +231,7 @@ struct Settings: Codable, Equatable {
     var keyOrder: [String] = []
     var techniqueOrder: [String] = []
     var harmonyOrder: [String] = []
+    var soloOrder: [String] = []
     var leadsOrder: [String] = []
     var rhythmOrder: [String] = []
     var passageOrder: [String] = []
@@ -245,6 +248,7 @@ struct Settings: Codable, Equatable {
     var keyErrors = 5
     var techniqueErrors = 5
     var harmonyErrors = 5
+    var soloErrors = 5
     var leadsErrors = 5
     var rhythmErrors = 5
     var passageErrors = 5
@@ -282,6 +286,9 @@ struct Settings: Codable, Equatable {
     var harmonyTarget = 85
     var harmonyMargin = 5
     var harmony = Harmony()
+    var soloTarget = 85
+    var soloMargin = 5
+    var solo = Solo()
     var leadsTarget = 85
     var leadsMargin = 5
     var leads = Leads()

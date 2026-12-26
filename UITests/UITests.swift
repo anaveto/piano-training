@@ -706,6 +706,96 @@ final class UITests: XCTestCase {
     }
 
     /// By itself: the answer to something new stands there first.
+    /// Over which chords, with which notes; the stand-in keyboard plays each fourth note wrong, or all by the rules.
+    func testImprovisation() {
+        func begin(_ way: String, _ progression: String, _ steps: [String], _ more: String = "") {
+            app.terminate()
+            let settings = "{\"autoSolo\":false,\"gap\":16,\"solo\":{\"progressions\":[\"\(progression)\"],\"ways\":[\"\(way)\"],\"tempo\":180\(more)}}"
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A"] + steps { step(name) }
+            see("Connected")
+            if way == "tones" { shot("home") }
+            app.buttons["Improvisation"].tap()
+            XCTAssertTrue(app.staticTexts["What to play"].waitForExistence(timeout: 5))
+            if way == "tones" { shot("choose") }
+            app.buttons["Start"].tap()
+            see("Middle pedal to begin")
+        }
+        func said(_ text: String, line: UInt = #line) {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", text)).firstMatch.waitForExistence(timeout: 60), text, line: line)
+        }
+        begin("tones", "I-V-vi-IV", [])
+        shot("ready")
+        step("pedal")
+        sleep(9)
+        shot("tones")
+        said(".*: 75 % right · 48 of 64 notes fit|.*: 75% right · 48 of 64 notes fit")
+        shot("tones said")
+        // The pedal stops it, and begins again.
+        sleep(8)
+        step("pedal")
+        see("Middle pedal to begin")
+
+        begin("scale", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7", ["exact"], ",\"shows\":false")
+        step("pedal")
+        sleep(6)
+        shot("scale by the symbols")
+        said(".*: 100 ?% right · .* notes fit")
+
+        begin("guide", "ii7-V7-Imaj7*2", ["exact"])
+        step("pedal")
+        sleep(6)
+        shot("guide")
+        said(".*: 100 ?% right · 12 of 12 chords begin with a third or seventh .*")
+
+        begin("fours", "ii7-V7-Imaj7*2", ["exact"])
+        step("pedal")
+        see("The app plays", 5)
+        sleep(1)
+        shot("the app plays")
+        see("You play", 10)
+        sleep(1)
+        shot("you play")
+        said(".*: 100 ?% right · .* notes fit")
+
+        begin("motif", "vi-IV-I-V", ["exact"])
+        shot("motif ready")
+        step("pedal")
+        sleep(6)
+        shot("motif")
+        said(".*: 100 ?% right · the motif in 16 of 16 bars .*")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(8)
+        shot("motif landscape")
+        app.navigationBars.buttons.firstMatch.tap()
+        sleep(1)
+        app.navigationBars.buttons.firstMatch.tap()
+        sleep(2)
+        shot("home landscape")
+        XCUIDevice.shared.orientation = .portrait
+    }
+    func testAutomaticImprovisation() {
+        step("add A")
+        step("exact")
+        see("Connected")
+        app.buttons["Improvisation"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New: '")).firstMatch.waitForExistence(timeout: 5))
+        shot("new")
+        XCTAssertEqual(standing("Known: "), ["Known: 0 of 4050"])
+        app.buttons["Start"].tap()
+        see("Middle pedal to begin")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '.*: 100 ?% right .*'")).firstMatch.waitForExistence(timeout: 120))
+        shot("said")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Errors by progression"].waitForExistence(timeout: 5) || app.buttons["Start"].exists)
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.staticTexts["Tempo at the very start"].waitForExistence(timeout: 5))
+        shot("settings")
+        app.buttons["Done"].tap()
+        shot("after")
+    }
     func testAutomaticTheory() {
         step("add A")
         step("perfect")
@@ -2035,7 +2125,7 @@ final class UITests: XCTestCase {
         step("perfect")
         /// The training that the block at hand is.
         func current() -> String {
-            let names = ["Ear", "Playing by ear", "Theory", "Chord notation", "Progressions", "Lead sheets", "Sight reading", "Rhythm", "Technique", "Passages"]
+            let names = ["Ear", "Playing by ear", "Theory", "Chord notation", "Progressions", "Lead sheets", "Sight reading", "Rhythm", "Technique", "Passages", "Improvisation"]
             return names.first { app.staticTexts[$0].exists } ?? "none"
         }
         var seen: [String] = []

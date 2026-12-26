@@ -1,0 +1,111 @@
+// Improvisation: every progression with every way of improvising in every key: the notes that fit hold the chord's own, the app plays only those,
+// at the right time and in reach of the keyboard, and what is played by the rules is 100 % right, what is not is less.
+//   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-solo check-solo.swift(as main.swift)
+//   ../PianoTraining/Solo.swift and those of check-quiz.swift
+import Foundation
+import os
+
+let log = Logger(subsystem: "check", category: "solo")
+setvbuf(stdout, nil, _IOLBF, 0)
+var bad = 0
+func fail(_ text: String) { bad += 1; if bad < 40 { print("BAD ", text) } }
+let names = ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"]
+func list(_ classes: Set<Int>) -> String { classes.sorted().map { names[$0] }.joined(separator: " ") }
+
+typealias Hit = SoloExercise.Hit
+/// The nearest key to a middle one with such a pitch class.
+func near(_ classes: Set<Int>, _ middle: Int = 72) -> Int { (48...96).filter { classes.contains($0 % 12) }.min { (abs($0 - middle), $0) < (abs($1 - middle), $1) }! }
+
+/// Played by the rules of the way.
+func exact(_ own: SoloExercise) -> [Hit] {
+    switch own.way {
+    case .tones: return own.moments.flatMap { m in stride(from: m.from, to: m.to, by: 0.5).map { Hit(key: near(m.tones, 60 + Int($0 * 2) % 24), beat: $0) } }
+    case .scale: return own.moments.flatMap { m in stride(from: m.from, to: m.to, by: 0.5).map { Hit(key: near(m.scale, 60 + Int($0 * 2) % 24), beat: $0) } }
+    case .guide: return own.moments.flatMap { m in [Hit(key: near(m.guide), beat: m.from), Hit(key: near(m.scale, 76), beat: m.from + 1)] }
+    case .fours: return stride(from: 0.0, to: own.beats, by: 1).filter(own.isUsers).map { Hit(key: near(own.moments[own.moment(at: $0)].scale), beat: $0) }
+    case .motif:
+        // As a player would: from a fitting note on, each next one fits its own chord and goes the way of the motif.
+        return (0..<own.bars).flatMap { bar -> [Hit] in
+            var out: [Hit] = []
+            for (index, beat) in own.motif!.beats.enumerated() {
+                let at = Double(4 * bar) + beat, scale = own.moments[own.moment(at: at)].scale
+                guard let last = out.last else { out.append(Hit(key: near(scale, 74), beat: at)); continue }
+                let way = own.motif!.steps[index] - own.motif!.steps[index - 1]
+                out.append(Hit(key: way > 0 ? (last.key + 1...100).first { scale.contains($0 % 12) }! : way < 0 ? (40..<last.key).last { scale.contains($0 % 12) }! : last.key, beat: at))
+            }
+            return out
+        }
+    }
+}
+
+var count = 0, sizes: [Int: Int] = [:], random: [SoloWay: [Double]] = [:], lowest = 200, highest = 0, seed = UInt64(5)
+func chance(_ count: Int) -> Int { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return Int((seed >> 33) % UInt64(count)) }
+for progression in Progression.all {
+    for way in SoloWay.allCases {
+        for key in progression.keys {
+            for turn in 0..<(way == .motif ? SoloExercise.motifs.count : way == .fours ? 3 : 1) {
+                let own = SoloExercise(progression, way, in: key, turn: turn), name = "\(progression.title) \(way) \(key.name)"
+                count += 1
+                if own.moments.last!.to != own.beats { fail("\(name): \(own.moments.last!.to) of \(own.beats) beats") }
+                if own.bars < 16 { fail("\(name): \(own.bars) bars") }
+                if turn == 0 && way == .tones {
+                    for m in own.moments {
+                        sizes[m.scale.count, default: 0] += 1
+                        if !m.tones.isSubset(of: m.scale) { fail("\(name) \(m.symbol): \(list(m.tones)) not in \(list(m.scale))") }
+                        if !m.guide.isSubset(of: m.tones) { fail("\(name) \(m.symbol): guide \(list(m.guide))") }
+                        if m.scale.count < 7 || m.scale.count > 9 { fail("\(name) \(m.symbol): \(m.scale.count) notes") }
+                    }
+                }
+                if own.backing.isEmpty { fail("\(name): silent") }
+                for note in own.backing + own.phrases {
+                    if note.on < 0 || note.off <= note.on || note.off > own.beats + 0.01 { fail("\(name): \(note)") }
+                    (lowest, highest) = (min(lowest, note.key), max(highest, note.key))
+                }
+                for note in own.phrases {
+                    if own.isUsers(note.on) { fail("\(name): the app plays at \(note.on)") }
+                    if !own.moments[own.moment(at: note.on)].scale.contains(note.key % 12) { fail("\(name): phrase \(note)") }
+                    if !(58...86).contains(note.key) { fail("\(name): phrase out of reach \(note.key)") }
+                }
+                let right = own.judged(exact(own))
+                if right.count == 0 || right.right != Double(right.count) { fail("\(name): exact \(right.right) of \(right.count), \(right.text)") }
+                if !own.isPlayed(exact(own)) { fail("\(name): exact is not played") }
+                let wild = own.judged(stride(from: 0.0, to: own.beats, by: 1).map { Hit(key: 60 + chance(24), beat: $0) })
+                random[way, default: []].append(wild.count == 0 ? 0 : wild.right / Double(wild.count))
+                if way == .motif {
+                    guard let sheet = own.written else { fail("\(name): no motif on the staff"); continue }
+                    if sheet.excess(0) != 0 { fail("\(name): bar of the motif \(sheet.excess(0))") }
+                }
+            }
+        }
+    }
+}
+let clock = Date(); _ = Solo().items; print("listing the items: \(Int(Date().timeIntervalSince(clock) * 1000)) ms")
+print("\(count) exercises, \(Solo().items.count) items, notes of a scale \(sizes.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", ")); the app's keys \(lowest) to \(highest)")
+for way in SoloWay.allCases { let all = random[way]!.sorted(); print("\(way.name): notes at random \(Int(100 * all[all.count / 2])) % right, \(Int(100 * all.first!)) to \(Int(100 * all.last!))") }
+if Set(Solo().items).count != Solo().items.count { fail("items twice") }
+for item in Solo().items where Solo.split(item) == nil || Harmony.key(item) == nil || Solo.name(item) == nil { fail(item) }
+
+// Swing there and back.
+for swing in [50, 62, 67, 75] { for step in 0..<80 { let beat = Double(step) / 10; if abs(SoloExercise.straight(SoloExercise.swung(beat, swing), swing) - beat) > 1e-9 { fail("swing \(swing) \(beat)") } } }
+
+// Single cases of the rules, in C major.
+let turnaround = SoloExercise(Progression.named["I-V-vi-IV"]!, .scale, in: MusicKey(rawValue: MusicKey.major.first { $0.sharps == 0 }!.rawValue))
+func share(_ way: SoloWay, _ hits: [Hit]) -> Double { let own = SoloExercise(turnaround.progression, way, in: turnaround.key).judged(hits); return own.count == 0 ? -1 : own.right / Double(own.count) }
+func expect(_ name: String, _ got: Double, _ want: Double) { if abs(got - want) > 0.001 { fail("\(name): \(got), not \(want)") } else { print("ok   \(name)") } }
+expect("a half step on the way to a note of the chord", share(.scale, [Hit(key: 61, beat: 1), Hit(key: 62, beat: 1.5)]), 1)
+expect("a wrong note that stays", share(.scale, [Hit(key: 61, beat: 1), Hit(key: 64, beat: 1.5)]), 0.5)
+expect("the next chord half a beat early", share(.tones, [Hit(key: 71, beat: 3.5)]), 1)
+expect("the next chord a beat early", share(.tones, [Hit(key: 71, beat: 3)]), 0)
+expect("the scale with chord tones", share(.tones, [Hit(key: 60, beat: 0), Hit(key: 62, beat: 1)]), 0.5)
+expect("nothing", share(.tones, []), -1)
+
+for (id, sharps) in [("I-V-vi-IV", 0), ("ii7-V7-Imaj7*2", 0), ("ii7-V7-Imaj7*2", -3)] { show(id, sharps, false) }
+for own in Progression.all where own.group == .blues || own.group == .jazzMinor || own.chords.contains(where: { $0.type.intervals.map(\.semitones).contains(6) }) { show(own.id, 0, own.isMinor) }
+func show(_ id: String, _ sharps: Int, _ isMinor: Bool) {
+    guard let progression = Progression.named[id], let key = progression.keys.first(where: { $0.sharps == sharps }) else { return print(id, "not there") }
+    let own = SoloExercise(progression, .scale, in: key)
+    print("\(id) in \(key.name): " + own.moments.prefix(progression.chords.count).map { "\($0.symbol) = \(list($0.scale))" }.joined(separator: " | "))
+}
+print(Solo().items.prefix(24).map { Solo.name($0)! }.joined(separator: "; "))
+print(bad == 0 ? "all passed" : "\(bad) bad")
+exit(bad == 0 ? 0 : 1)

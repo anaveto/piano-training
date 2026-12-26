@@ -33,14 +33,15 @@ struct Courses {
     let byEar = Course(.byEar, .load())
     let theory = Course(.theory, .load())
     let leads = Course(.leads, .load())
+    let solo = Course(.solo, .load())
     let rhythm = Course(.rhythm, .load())
     let passages = Course(.passages, .load())
 
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .chords: chords; case .harmony: harmony; case .leads: leads; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages } }
+    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .chords: chords; case .harmony: harmony; case .leads: leads; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo } }
 
     /// Those that automatic practice leads through. Sight reading needs its exercises, and Pieces a passage.
     func all(_ settings: Settings) -> [Subject: Course] {
-        var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique]
+        var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo]
         if LeadBook.isThere { all[.leads] = leads }
         if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
         if !passages.path.isEmpty { all[.passages] = passages }
@@ -50,7 +51,7 @@ struct Courses {
 
 /// The trainings that belong together, as the home screen shows them.
 enum Area: String {
-    case reading = "Reading", ear = "Ear", harmony = "Harmony", technique = "Technique", pieces = "Pieces"
+    case reading = "Reading", ear = "Ear", harmony = "Harmony", technique = "Technique", pieces = "Pieces", improvisation = "Improvisation"
 
     var subjects: [Subject] {
         switch self {
@@ -59,6 +60,7 @@ enum Area: String {
         case .harmony: [.chords, .harmony, .leads, .theory]
         case .technique: [.technique]
         case .pieces: [.passages]
+        case .improvisation: [.solo]
         }
     }
 
@@ -66,7 +68,7 @@ enum Area: String {
 
     /// Without those that have nothing to show.
     static func rows(_ wide: Bool, _ shown: [Subject]) -> [[Area]] {
-        let rows: [[Area]] = wide ? [[.reading, .ear, .technique], [.harmony, .pieces]] : [[.reading, .ear], [.harmony], [.technique, .pieces]]
+        let rows: [[Area]] = wide ? [[.reading, .ear, .technique], [.harmony, .pieces, .improvisation]] : [[.reading, .ear], [.harmony], [.technique, .pieces, .improvisation]]
         return rows.map { $0.filter { !$0.trainings(shown).isEmpty } }.filter { !$0.isEmpty }
     }
 }
@@ -181,6 +183,7 @@ struct HomeView: View {
         case .rhythm: RhythmView(player, statistics, courses.rhythm)
         case .technique: TechniqueView(player, statistics, courses.technique)
         case .passages: PiecesView(player, statistics, courses.passages)
+        case .solo: SoloView(player, statistics, courses.solo)
         }
     }
 

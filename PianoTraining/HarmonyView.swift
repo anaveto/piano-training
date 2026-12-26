@@ -90,29 +90,7 @@ struct HarmonyView: View {
     }
 
     @ViewBuilder private var material: some View {
-        Section {
-            ForEach(Progression.Group.allCases, id: \.self) { group in
-                let all = Progression.order(own.source).filter { $0.group == group }, chosen = all.filter { own.progressions.contains($0.id) }
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text(group.rawValue).foregroundStyle(.secondary)
-                        Spacer()
-                        Button(chosen.count == all.count ? "None" : "All") {
-                            let ids = Set(all.map(\.id))
-                            if chosen.count == all.count { settings.harmony.progressions.subtract(ids) } else { settings.harmony.progressions.formUnion(ids) }
-                        }
-                        .buttonStyle(.borderless).accessibilityLabel("\(chosen.count == all.count ? "None" : "All") of \(group.rawValue)")
-                    }
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 8)], spacing: 8) {
-                        ForEach(all) { progression in
-                            // The numerals of a long one do not fit beside its name.
-                            Chip(title: progression.name.map { progression.title.count > 24 ? $0 : "\($0): \(progression.title)" } ?? progression.title, on: own.progressions.contains(progression.id)) { settings.harmony.progressions.formSymmetricDifference([progression.id]) }
-                        }
-                    }
-                }
-                .padding(.vertical, 6)
-            }
-        } header: { Text("Progressions") } footer: { Text("In each group the most frequent ones first, counted in 136,000 songs and 1,186 jazz standards.") }
+        ProgressionPicker(chosen: $settings.harmony.progressions, source: own.source)
         Section {
             ForEach(Voicing.allCases, id: \.self) { voicing in
                 Toggle(isOn: Binding { own.voicings.contains(voicing) } set: { _ in settings.harmony.voicings.formSymmetricDifference([voicing]) }) {
@@ -132,5 +110,37 @@ struct HarmonyView: View {
             Choice("From key to key", Technique.Order.allCases, $settings.harmony.order, \.rawValue)
             Toggle("Listen to each exercise first", isOn: $settings.harmony.listens).padding(.vertical, 6)
         } header: { Text("How") } footer: { Text("Without the notes only the first chord is written out. The others appear after they were due.") }
+    }
+}
+
+/// Which progressions, by their groups.
+struct ProgressionPicker: View {
+    @Binding var chosen: Set<String>
+    let source: ChordSource
+
+    var body: some View {
+        Section {
+            ForEach(Progression.Group.allCases, id: \.self) { group in
+                let all = Progression.order(source).filter { $0.group == group }, some = all.filter { chosen.contains($0.id) }
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text(group.rawValue).foregroundStyle(.secondary)
+                        Spacer()
+                        Button(some.count == all.count ? "None" : "All") {
+                            let ids = Set(all.map(\.id))
+                            if some.count == all.count { chosen.subtract(ids) } else { chosen.formUnion(ids) }
+                        }
+                        .buttonStyle(.borderless).accessibilityLabel("\(some.count == all.count ? "None" : "All") of \(group.rawValue)")
+                    }
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 8)], spacing: 8) {
+                        ForEach(all) { progression in
+                            // The numerals of a long one do not fit beside its name.
+                            Chip(title: progression.name.map { progression.title.count > 24 ? $0 : "\($0): \(progression.title)" } ?? progression.title, on: chosen.contains(progression.id)) { chosen.formSymmetricDifference([progression.id]) }
+                        }
+                    }
+                }
+                .padding(.vertical, 6)
+            }
+        } header: { Text("Progressions") } footer: { Text("In each group the most frequent ones first, counted in 136,000 songs and 1,186 jazz standards.") }
     }
 }

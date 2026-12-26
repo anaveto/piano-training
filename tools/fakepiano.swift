@@ -110,6 +110,36 @@ func answer(_ moments: [[Int]], after last: Double) {
     }
 }
 
+/// Improvisation: what the app says about the exercise, then what is played over it. Each fourth note does not fit, unless all is to be right.
+var solo: (way: String, tempo: Double, swing: Double) = ("", 60, 50)
+var changes: [(from: Double, to: Double, tones: [Int], scale: [Int], guide: [Int])] = []
+func improvise(_ begin: Double, _ motif: [Double], _ steps: [Int]) {
+    if silent { return }
+    var beats: [(at: Double, allowed: [Int], step: Int?)] = []
+    func over(_ beat: Double) -> (from: Double, to: Double, tones: [Int], scale: [Int], guide: [Int]) { changes.last { $0.from <= beat }! }
+    let end = changes.last!.to
+    switch solo.way {
+    case "motif":
+        for bar in 0..<Int(end / 4) { for (index, beat) in motif.enumerated() { let at = Double(4 * bar) + beat; beats.append((at, over(at).scale, index == 0 ? nil : steps[index] - steps[index - 1])) } }
+    case "guide": for own in changes { beats += [(own.from, own.guide, nil), (own.from + 1, own.scale, nil)] }
+    case "tones": for beat in stride(from: 0, to: end, by: 1) { beats.append((beat, over(beat).tones, nil)) }
+    default: for beat in stride(from: 0, to: end, by: 0.5) where solo.way != "fours" || Int(beat / 16) % 2 == 1 { beats.append((beat, over(beat).scale, nil)) }
+    }
+    starts.append(begin)
+    let source = sources.first { $0.name == selected }!.ref
+    var last = 72
+    for (index, own) in beats.enumerated() {
+        let open = (55...88).filter { own.allowed.contains($0 % 12) }
+        var key = own.step.map { $0 > 0 ? open.first { $0 > last } ?? last : $0 < 0 ? open.last { $0 < last } ?? last : last } ?? open.min { (abs($0 - 72 - index % 5), $0) < (abs($1 - 72 - index % 5), $1) }!
+        last = key
+        if !exact, !perfect, index % 4 == 3 { key = (60...80).first { !over(own.at).scale.contains($0 % 12) && !own.allowed.contains($0 % 12) }! }
+        let whole = own.at.rounded(.down), part = own.at - whole, share = solo.swing / 100, late = part < 0.5 ? part * 2 * share : share + (part - 0.5) * 2 * (1 - share)
+        let time = begin + (whole + late) * 60 / solo.tempo, struck = UInt32(key) << 8
+        planned.append((time, begin, false, { send([0x20900050 | struck], source) }))
+        planned.append((time + 0.4 * 60 / solo.tempo, begin, true, { send([0x20900000 | struck], source) }))
+    }
+}
+
 /// Drops what was planned for an exercise that the user left.
 func leave() {
     planned.filter(\.up).forEach { $0.work() }
@@ -172,6 +202,19 @@ func handleLine(_ line: String) {
     if text.hasPrefix("heard ") {
         let words = text.split(separator: " ").dropFirst().map(String.init)
         answer(words.dropLast().map { $0.split(separator: "+").compactMap { Int($0) } }, after: Double(words.last!.dropFirst(5)) ?? 0)
+        return
+    }
+    if text.hasPrefix("solo ") || text.hasPrefix("over ") || text.hasPrefix("improvise ") {
+        func value(_ name: String) -> String { String(text.components(separatedBy: " " + name + "=").last!.split(separator: " ", omittingEmptySubsequences: false)[0]) }
+        func list(_ name: String) -> [Double] { value(name).split(separator: ",").map { Double($0)! } }
+        if text.hasPrefix("solo ") {
+            leave()
+            (solo, changes) = ((text.components(separatedBy: " in ")[0].components(separatedBy: ":").last!, Double(value("tempo"))!, Double(value("swing"))!), [])
+        } else if text.hasPrefix("over ") {
+            changes.append((Double(value("from"))!, Double(value("to"))!, list("tones").map { Int($0) }, list("scale").map { Int($0) }, list("guide").map { Int($0) }))
+        } else {
+            improvise(Double(value("begin"))!, list("motif"), list("steps").map { Int($0) })
+        }
         return
     }
     if text.hasPrefix("connected ") { selected = text.split(separator: " ").map(String.init)[1] }

@@ -4,14 +4,14 @@ import Observation
 /// What is counted: the notes of ear training, the chords, the keys of sight reading, the exercises of Technique, and the
 /// passages of pieces.
 enum Subject: String, CaseIterable, Identifiable {
-    case notes, byEar, chords, harmony, leads, theory, keys, rhythm, technique, passages
+    case notes, byEar, chords, harmony, leads, theory, keys, rhythm, technique, passages, solo
 
     /// Those that this app has the material for.
     static let there = allCases.filter { $0 != .leads || LeadBook.isThere }
 
     var id: Self { self }
     /// As on the button that opens it.
-    var title: String { ["notes": "Ear", "byEar": "Playing by ear", "chords": "Chord notation", "harmony": "Progressions", "leads": "Lead sheets", "theory": "Theory", "keys": "Sight reading", "rhythm": "Rhythm", "technique": "Technique", "passages": "Pieces"][rawValue]! }
+    var title: String { ["notes": "Ear", "byEar": "Playing by ear", "chords": "Chord notation", "harmony": "Progressions", "leads": "Lead sheets", "theory": "Theory", "keys": "Sight reading", "rhythm": "Rhythm", "technique": "Technique", "passages": "Pieces", "solo": "Improvisation"][rawValue]! }
     /// Played from sheet music at a beat: how much of an exercise is right counts, not whether an answer is.
     var isPlayed: Bool { ![.notes, .byEar, .chords, .theory].contains(self) }
 }
@@ -211,6 +211,7 @@ extension Subject {
             return Chord(id: item)?.symbol
         case .technique: return Drill(item)?.name
         case .harmony: return Harmony.name(item)
+        case .solo: return Solo.name(item)
         case .leads: return Leads.name(item)
         case .rhythm: return Rhythm.name(item)
         case .passages: return item

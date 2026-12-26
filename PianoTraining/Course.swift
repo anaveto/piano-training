@@ -113,6 +113,7 @@ final class Course {
         case .keys: (Self.keys(settings), settings.keyOrder)
         case .technique: (settings.technique.items, settings.techniqueOrder)
         case .harmony: (settings.harmony.items, settings.harmonyOrder)
+        case .solo: (settings.solo.items, settings.soloOrder)
         case .leads: (settings.leads.items, settings.leadsOrder)
         case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
         case .passages: (Pieces.shared.items.filter { settings.playing.within || !$0.hasSuffix(":in") }, settings.passageOrder)
@@ -133,6 +134,7 @@ final class Course {
         case .keys: settings.keyRule
         case .technique: settings.techniqueRule
         case .harmony: settings.harmonyRule
+        case .solo: settings.soloRule
         case .leads: settings.leadsRule
         case .rhythm: settings.rhythmRule
         case .passages: settings.passageRule
@@ -429,6 +431,7 @@ final class Course {
         case .keys: return Self.key(item).map { "\($0.key.name), grade \($0.grade)" } ?? item
         case .byEar, .theory: return Quiz.name(item) ?? item
         case .harmony: return Harmony.name(item) ?? item
+        case .solo: return Solo.name(item) ?? item
         case .leads: return Leads.name(item) ?? item
         case .rhythm: return Rhythm.name(item) ?? item
         case .technique: return Drill.split(item).flatMap { group, key in Drill(group)?.title(in: key) } ?? item
@@ -539,6 +542,7 @@ extension Course {
         switch subject {
         case .technique: (settings.techniqueTarget, settings.techniqueMargin)
         case .harmony: (settings.harmonyTarget, settings.harmonyMargin)
+        case .solo: (settings.soloTarget, settings.soloMargin)
         case .leads: (settings.leadsTarget, settings.leadsMargin)
         case .rhythm: (settings.rhythmTarget, settings.rhythmMargin)
         case .passages: (settings.passageTarget, settings.passageMargin)
@@ -657,7 +661,7 @@ extension Course {
 
     /// The tempo at the very start and at the most, per cent by which it changes, and how much slower a harder one begins.
     private var beat: (first: Int, most: Int, step: Int, pace: (String) -> Double) {
-        subject == .leads ? (settings.leads.first, settings.leads.most, settings.leads.step, Leads.pace) : (settings.harmony.first, settings.harmony.most, settings.harmony.step, Harmony.pace)
+        subject == .solo ? (settings.solo.first, settings.solo.most, settings.solo.step, Solo.pace) : subject == .leads ? (settings.leads.first, settings.leads.most, settings.leads.step, Leads.pace) : (settings.harmony.first, settings.harmony.most, settings.harmony.step, Harmony.pace)
     }
 
     /// Of Lead sheets: how hard the tunes are, 1 to 10. It goes up and down with what is right, as the tempo does.

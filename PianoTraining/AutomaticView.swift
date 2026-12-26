@@ -45,6 +45,7 @@ private struct SessionView: View {
                         case .notes: EarBlock(practice, player, statistics, courses.notes)
                         case .chords: ChordBlock(practice, player, statistics, courses.chords)
                         case .byEar, .theory: QuizBlock(practice, player, statistics, courses[block.subject])
+                        case .solo: SoloBlock(practice, player, statistics, courses.solo)
                         case .harmony, .leads, .keys, .rhythm, .technique, .passages: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: false, practice: practice)
                         }
                     }
@@ -244,6 +245,31 @@ private struct QuizBlock: View {
             trainer.isOver = { end(practice, trainer.score) }
         }
         .toolbar { ScoreText(score: trainer.score) }
+    }
+}
+
+private struct SoloBlock: View {
+    @State private var trainer: Soloist
+    private let practice: Practice
+
+    init(_ practice: Practice, _ player: Player, _ statistics: Statistics, _ course: Course) {
+        self.practice = practice
+        _trainer = State(initialValue: Soloist(player, statistics, course))
+    }
+
+    var body: some View {
+        BlockView(practice: practice, subject: .solo, start: { trainer.start(practice.settings, waiting: false) }, stop: trainer.stop, key: { trainer.key($0, $1, at: now) }) {
+            SoloStage(trainer: trainer, pedal: practice.settings.pedal)
+        }
+        .onAppear {
+            trainer.enter()
+            trainer.isOver = {
+                guard practice.isOver() else { return false }
+                Task { practice.finish(share: trainer.accuracy) }
+                return true
+            }
+        }
+        .toolbar { SoloAccuracy(trainer: trainer) }
     }
 }
 

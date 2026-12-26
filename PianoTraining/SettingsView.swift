@@ -40,6 +40,10 @@ extension Settings {
             (harmony.timing, harmony.judgeLength, harmony.exact) = (first.harmony.timing, first.harmony.judgeLength, first.harmony.exact)
             (harmonyErrors, easySteps, leastPlayed) = (first.harmonyErrors, first.easySteps, first.leastPlayed)
             resetJudging()
+        case .solo:
+            (soloRule, soloTarget, soloMargin, soloOrder) = (first.soloRule, first.soloTarget, first.soloMargin, first.soloOrder)
+            (solo.first, solo.most, solo.step, solo.source) = (first.solo.first, first.solo.most, first.solo.step, first.solo.source)
+            (soloErrors, easySteps) = (first.soloErrors, first.easySteps)
         case .leads:
             (leadsRule, leadsTarget, leadsMargin, leadsOrder) = (first.leadsRule, first.leadsTarget, first.leadsMargin, first.leadsOrder)
             (leads.first, leads.most, leads.step) = (first.leads.first, first.leads.most, first.leads.step)
@@ -131,6 +135,9 @@ struct SettingsSheet: View {
                     rule($settings.harmonyRule, of: "progressions")
                     judging
                     look
+                case .solo:
+                    solo
+                    rule($settings.soloRule, of: "improvisations")
                 case .leads:
                     leads
                     rule($settings.leadsRule, of: "lead sheet exercises")
@@ -205,7 +212,7 @@ struct SettingsSheet: View {
     }
 
     private var order: Binding<[String]> {
-        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .leads: $settings.leadsOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
+        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
     }
 
     /// The rule in numbers.
@@ -334,6 +341,19 @@ struct SettingsSheet: View {
             Toggle("Metronome", isOn: $settings.metronome)
             Toggle("Note colors", isOn: $settings.noteColors)
         } header: { Text("Passages") } footer: { Text("Another rhythm: long and short notes in turn, short and long, or staccato. The last steps to being known need the piece's tempo.") }
+    }
+
+    @ViewBuilder private var solo: some View {
+        let own = settings.solo
+        Section {
+            Number("Target", $settings.soloTarget, 10...100, step: 1) { "\($0) % right" }
+            Number("Tolerance", $settings.soloMargin, 0...50) { "\($0) % more or less" }
+            Choice("The most frequent ones first, in", ChordSource.allCases, $settings.solo.source, \.title)
+            Number("Tempo at the very start", $settings.solo.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
+            Number("Fastest", $settings.solo.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
+            Number("Tempo change", $settings.solo.step, 1...20) { "\($0) %, up to three times as much" }
+        } header: { Text("Automatic mode") } footer: { Text("The keyboard on the page shows what fits until a progression is firm. Then only its chord symbols are there.") }
+        Section("Page") { Number("Rows under “Most errors”", $settings.soloErrors, 1...10) { "\($0)" } }
     }
 
     @ViewBuilder private var harmony: some View {
