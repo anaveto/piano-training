@@ -1070,7 +1070,7 @@ final class UITests: XCTestCase {
         app.buttons["Pieces"].tap()
         try XCTSkipUnless(app.buttons["Studies"].waitForExistence(timeout: 5), "this copy of the app has none")
         app.buttons["Studies"].tap()
-        XCTAssertTrue(app.staticTexts["Carl Czerny"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Hermann Berens"].waitForExistence(timeout: 5))
         shot("studies")
         app.searchFields.firstMatch.tap()
         app.searchFields.firstMatch.typeText("arabesque")
