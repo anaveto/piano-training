@@ -21,12 +21,21 @@ struct TechniqueView: View {
     private var own: Technique { settings.technique }
     /// Of what is chosen, at which tempo it was clean.
     private var fastest: String {
-        let best = own.list.compactMap { drill, key in Speeds.shared.best[Technique.id(drill, key)].map { (name: drill.title(in: key), tempo: $0.tempo) } }.sorted { $0.tempo > $1.tempo }
+        let best = own.exercises.flatMap { own in own.keys.compactMap { key in Speeds.shared.best["\(own.id):\(key.rawValue)"].map { (name: own.drill.title(in: key), tempo: $0.tempo) } } }.sorted { $0.tempo > $1.tempo }
         return best.prefix(3).map { "\($0.name) \($0.tempo)" }.joined(separator: " · ") + (best.count > 3 ? " · and \(best.count - 3) more" : "")
     }
-    private var hasExercises: Bool { settings.autoTechnique || !(own.pushes ? Technique.open(own.list) : own.list).isEmpty }
+    private var pushed: [Technique.Exercise] { settings.autoTechnique || !own.pushes ? [] : own.exercises }
+    private var hasExercises: Bool { settings.autoTechnique || (own.pushes ? pushed.contains { $0.climb(own.tempo, settings.push) != nil } : !own.list.isEmpty) }
     /// How many of what is chosen are put away until tomorrow.
-    private var resting: Int { settings.autoTechnique || !own.pushes ? 0 : Set(own.list.map { Technique.id($0.drill, $0.key) }.filter(Speeds.shared.rests)).count }
+    private var resting: Int { pushed.filter { $0.climb(own.tempo, settings.push) == nil }.count }
+    /// The keys that are still at their wall.
+    private var walls: [(name: String, keys: String)] {
+        pushed.compactMap { own in
+            guard let walls = Speeds.shared.walls[own.id] else { return nil }
+            let keys = own.keys.compactMap { key in walls[key.rawValue].map { "\(own.name(key.rawValue)) \($0)" } }
+            return keys.isEmpty ? nil : (own.drill.name, keys.joined(separator: " · "))
+        }
+    }
 
     var body: some View {
         VStack(spacing: 24) {
@@ -59,6 +68,7 @@ struct TechniqueView: View {
                         .padding(.vertical, 6)
                         Toggle("Push the speed", isOn: $settings.technique.pushes).padding(.vertical, 6)
                         if own.pushes { Pushing(push: $settings.push) }
+                        ForEach(walls, id: \.name) { wall in LabeledContent("\(wall.name): only these keys until past the wall", value: wall.keys).padding(.vertical, 6) }
                         if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
                     }
                     Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)

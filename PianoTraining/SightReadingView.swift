@@ -198,10 +198,11 @@ struct Pushing: View {
 
     var body: some View {
         Number("Begins at", $push.first, 30...100, step: 5) { "\($0) % of the last clean tempo" }.padding(.vertical, 6)
-        Number("After a clean one", $push.faster, 1...30) { "\($0) % faster" }.padding(.vertical, 6)
-        Number("After the first mistake", $push.again, 1...10) { "\($0) clean before the limit" }.padding(.vertical, 6)
-        Toggle("One beat only slightly uneven: the same tempo once more", isOn: $push.confirms).padding(.vertical, 6)
-        Text("An exercise begins slowly and comes faster until the first mistake: that is the limit of the day. Then it goes back before it, is played cleanly, and is put away until tomorrow. The first time it begins at the tempo that is set.").font(.callout).foregroundStyle(.secondary).padding(.vertical, 6)
+        Number("After a clean round", $push.faster, 1...30) { "\($0) % faster" }.padding(.vertical, 6)
+        Number("A key with a mistake begins by itself at", $push.alone, 30...100, step: 5) { "\($0) % of the limit" }.padding(.vertical, 6)
+        Number("Before the limit", $push.again, 1...10) { "\($0) clean" }.padding(.vertical, 6)
+        Toggle("One beat only slightly uneven: the same once more", isOn: $push.confirms).padding(.vertical, 6)
+        Text("An exercise begins slowly, goes through all its keys and comes faster until the first mistake: that is the limit of the day. The keys with a mistake are then played alone, from slower back up to before the limit. Then it is put away until tomorrow. On the next days only these keys come, until they are clean at the limit; then all of them again. The first time it begins at the tempo that is set.").font(.callout).foregroundStyle(.secondary).padding(.vertical, 6)
     }
 }
 

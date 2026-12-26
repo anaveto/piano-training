@@ -1177,56 +1177,85 @@ final class UITests: XCTestCase {
         shot("errors")
     }
 
+    /// A session that pushes the speed of the major scale, with these settings of it.
+    private func push(_ push: String, _ more: [String] = [], keys: String = "7", tempo: Int = 140, how: String) {
+        func hex(_ text: String) -> String { "<" + Data(text.utf8).map { String(format: "%02x", $0) }.joined() + ">" }
+        let settings = "{\"autoTechnique\":false,\"gap\":4,\"waitForPedal\":true,\"push\":\(push),\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Scale or arpeggio\"],\"tempo\":\(tempo),\"pushes\":true,\"keys\":[\(keys)],\"drill\":{\"figure\":4,\"octaves\":2}}}"
+        app.terminate()
+        app.launchArguments = ["-checkUp", "NO", "-settings", hex(settings)] + (more.isEmpty ? [] : [more[0], hex(more[1])])
+        app.launch()
+        for name in ["leave", "add A", "exact", how] { step(name) }
+        see("Connected")
+        app.buttons["Technique"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+    }
+
+    /// Waits for the report on an exercise with this in it.
+    @discardableResult private func pushed(_ part: String, _ seconds: Double = 40, line: UInt = #line) -> String {
+        let found = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right' AND label CONTAINS %@", part)).firstMatch
+        XCTAssertTrue(found.waitForExistence(timeout: seconds), part, line: line)
+        print("REPORT \(found.label)")
+        return found.label
+    }
+
+    /// Scrolls the page of Technique to this row. A row with its value is one element, which nothing can tap.
+    private func scroll(row part: String, line: UInt = #line) {
+        let row = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+        func isSeen() -> Bool { row.exists && row.frame.maxY < app.buttons["Start"].frame.minY }
+        for _ in 0..<14 where !isSeen() { app.swipeUp(velocity: 400) }
+        XCTAssertTrue(isSeen(), part, line: line)
+    }
+
     /// Sixteenths at 140, pushed: uneven ones are named and marked, and are the limit of the day; before it two even ones, and the exercise is put away
-    /// until tomorrow. Another one goes faster until the first mistake.
+    /// until tomorrow. The next day it comes again, slowly.
     func testEvenness() {
-        func begin(_ push: String, _ more: [String] = [], _ how: String) {
-            func hex(_ text: String) -> String { "<" + Data(text.utf8).map { String(format: "%02x", $0) }.joined() + ">" }
-            let settings = "{\"autoTechnique\":false,\"gap\":4,\"waitForPedal\":true,\"push\":\(push)," + #""technique":{"materials":["major"],"forms":["Scale or arpeggio"],"tempo":140,"pushes":true,"keys":[7],"drill":{"figure":4,"octaves":2}}}"#
-            app.terminate()
-            app.launchArguments = ["-checkUp", "NO", "-settings", hex(settings)] + (more.isEmpty ? [] : [more[0], hex(more[1])])
-            app.launch()
-            for name in ["leave", "add A", "exact", how] { step(name) }
-            see("Connected")
-            app.buttons["Technique"].tap()
-            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
-        }
-        begin("{}", [], "uneven")
+        push("{}", how: "uneven")
         step("pedal")
-        func report(_ part: String) -> String {
-            let found = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right' AND label CONTAINS %@", part)).firstMatch
-            XCTAssertTrue(found.waitForExistence(timeout: 40), part)
-            print("REPORT \(found.label)")
-            return found.label
-        }
-        let first = report("140 is the limit today, back to 130")
+        let first = pushed("not clean at 140, too fast to begin with: now 119")
         shot("uneven")
         for part in ["2nd of 4 late", "3rd of 4 early", "beats uneven", "too loud"] { XCTAssertTrue(first.contains(part), first) }
         step("even")
         // The one that has begun is still uneven.
-        _ = report("clean at 120, 1 more, faster than ever")
+        pushed("clean at 101, now 117")
         shot("even")
-        _ = report("clean at 120, before the limit of 140: put away until tomorrow")
+        pushed("clean at 117, 1 more")
+        pushed("clean at 117, before the limit of 119: put away until tomorrow")
         shot("away")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.staticTexts["All of it is put away until tomorrow."].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Start"].isEnabled)
         shot("tomorrow")
-        for _ in 0..<14 where !app.staticTexts["Fastest clean"].isHittable { app.swipeUp(velocity: 400) }
-        XCTAssertTrue(app.staticTexts["Fastest clean"].waitForExistence(timeout: 5))
+        scroll(row: "Fastest clean")
         shot("pushed")
-        for _ in 0..<8 where !app.staticTexts["Hands and chords together"].isHittable { app.swipeUp(velocity: 400) }
-        shot("strict")
-        // The day after, from 70 % of 120, in larger steps than usual.
+        // The day after, from 75 % of 120, in larger steps than usual.
         let today = Calendar.current.dateComponents([.day], from: DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!, to: .now).day!
-        begin("{\"faster\":20}", ["-climbs", "{\"major:run:2o4:7\":{\"tempo\":120,\"clean\":120,\"limit\":140,\"left\":0,\"isDoubtful\":false,\"isOver\":true,\"day\":\(today - 1)}}"], "even")
+        push("{\"faster\":20}", ["-lastSpeeds", "{\"major:run:2o4:7\":{\"tempo\":120,\"isOver\":true,\"day\":\(today - 1)}}"], how: "even")
         XCTAssertTrue(app.buttons["Start"].isEnabled)
         step("pedal")
-        _ = report("clean at 84, now 101")
-        _ = report("clean at 101, now 120")
+        pushed("clean at 90, now 108")
+        pushed("clean at 108, now 120")
         step("uneven")
-        _ = report("is the limit today, back to")
+        pushed("is the limit today, back to")
         shot("climbed")
+    }
+
+    /// Two keys at one tempo; the one that fails at the wall comes alone, and is all that comes the next day.
+    func testWall() {
+        push("{}", keys: "8,9", tempo: 100, how: "even")
+        step("pedal")
+        pushed("clean at 100")
+        pushed("clean in both keys at 100, now 116")
+        step("uneven")
+        let wall = pushed("alone now, from")
+        XCTAssertTrue(wall.contains("116 is the wall today") || wall.contains("135 is the wall today"), wall)
+        shot("wall")
+        step("even")
+        pushed("put away until tomorrow, then ", 90)
+        shot("away")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["All of it is put away until tomorrow."].waitForExistence(timeout: 5))
+        scroll(row: "only these keys until past the wall")
+        shot("walls")
     }
 
     /// Dynamics: in Technique one that is chosen, played as asked and then all the same; another one each time; and signs in Sight reading.
@@ -1713,7 +1742,7 @@ final class UITests: XCTestCase {
         app.buttons["Once"].tap()
         app.buttons["Push the speed"].tap()
         app.buttons["Play"].tap()
-        let pushed = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'clean at 80, now 86'")).firstMatch
+        let pushed = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'clean at 80, now 93'")).firstMatch
         XCTAssertTrue(pushed.waitForExistence(timeout: 60))
         print("REPORT \(pushed.label)")
         shot("pushed")

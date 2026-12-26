@@ -635,20 +635,28 @@ struct Technique: Codable, Equatable {
         }
     }
 
-    /// An exercise in the record of its speeds; with another loudness it is the same one.
-    static func id(_ drill: Drill, _ key: MusicKey) -> String {
-        var own = drill
-        own.shade = nil
-        return "\(own.id):\(key.rawValue)"
+    /// The same exercise in every key is one, whose speed is pushed through all of them.
+    struct Exercise {
+        var drill: Drill
+        let keys: [MusicKey]
+        /// In the record of the speeds; with another loudness it is the same one.
+        var id: String {
+            var own = drill
+            own.shade = nil
+            return own.id
+        }
+        func name(_ key: Int) -> String { String(drill.title(in: MusicKey(rawValue: key)).prefix { $0 != " " }) }
+        @MainActor func climb(_ start: Int, _ push: Push) -> Climb? { Speeds.shared.climb(id, keys.map(\.rawValue), start: start, push) }
     }
 
-    /// Each one once, without those that are put away until tomorrow.
-    @MainActor static func open(_ list: [(drill: Drill, key: MusicKey)]) -> [(drill: Drill, key: MusicKey)] {
-        var seen: Set<String> = []
-        return list.filter { drill, key in
-            let id = id(drill, key)
-            return seen.insert(id).inserted && !Speeds.shared.rests(id)
+    var exercises: [Exercise] {
+        var out: [Exercise] = []
+        for (drill, key) in list {
+            if let last = out.last, last.drill.group == drill.group {
+                if !last.keys.contains(key) { out[out.count - 1] = Exercise(drill: last.drill, keys: last.keys + [key]) }
+            } else { out.append(Exercise(drill: drill, keys: [key])) }
         }
+        return out
     }
 
     /// All items of the automatic mode, the easy ones first: "major:run:7", the last number the key.

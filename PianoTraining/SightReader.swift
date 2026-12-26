@@ -70,7 +70,8 @@ final class SightReader {
     /// A session that pushes the speed: one exercise at a time, and the next one when it is judged. How far the present one is, and
     /// which one it is in the record.
     @ObservationIgnored private var pace: (climb: Climb, id: String)?
-    @ObservationIgnored private var pushed: (drill: Drill, key: MusicKey)?
+    @ObservationIgnored private var pushed: Technique.Exercise?
+    @ObservationIgnored private var exercises: [Technique.Exercise] = []
     /// Technique, and a piece by itself: how the last exercise went.
     private(set) var report: String?
     @ObservationIgnored private var turn: String?
@@ -155,8 +156,11 @@ final class SightReader {
         (answered, shown, series.left, hidden) = (0, [], 0, 0)
         (drills, played, parts, report) = ([], [:], [:], nil)
         (pace, pushed) = (nil, nil)
-        if let part, part.pushes, !part.isFree { pace = (Speeds.shared.climb(part.speed, start: part.tempo, settings.push), part.speed) }
-        if pushesTechnique { drills = Technique.open(settings.technique.list).reversed() }
+        if let part, part.pushes, !part.isFree {
+            guard let climb = Speeds.shared.climb(part.speed, [0], start: part.tempo, settings.push) else { return }
+            pace = (climb, part.speed)
+        }
+        exercises = pushesTechnique ? settings.technique.exercises.reversed() : []
         (skills, heard, beaten, sounding, struck, covered) = ([], nil, [:], [], [:], 0)
         (chords, voiced) = ([], [:])
         while passages.count < ahead, append() {}
@@ -351,15 +355,21 @@ final class SightReader {
                 drill = Drill(group, speed: speed, hand: hand, variation: variation)
                 (key, tempo) = (own, max(1, Int((speed / Double(drill.figure)).rounded())))
             } else {
-                if drills.isEmpty, !pushesTechnique { drills = settings.technique.list.reversed() }
-                // One that is pushed comes until it is put away for the day.
-                guard let next = pace?.climb.isOver == false ? pushed : drills.popLast() else { return nil }
-                if pushesTechnique, pace?.climb.isOver != false {
-                    let id = Technique.id(next.drill, next.key)
-                    (pace, pushed) = ((Speeds.shared.climb(id, start: settings.technique.tempo, settings.push), id), next)
-                    if settings.technique.changes { pushed!.drill.shade = nil }
+                if pushesTechnique {
+                    // One that is pushed comes until it is put away for the day.
+                    while pace?.climb.isOver != false {
+                        guard let next = exercises.popLast() else { return nil }
+                        guard let climb = next.climb(settings.technique.tempo, settings.push) else { continue }
+                        (pace, pushed) = ((climb, next.id), next)
+                        if settings.technique.changes { pushed!.drill.shade = nil }
+                    }
+                    (drill, key, tempo) = (pushed!.drill, MusicKey(rawValue: pace!.climb.key), pace!.climb.tempo)
+                } else {
+                    if drills.isEmpty { drills = settings.technique.list.reversed() }
+                    guard let next = drills.popLast() else { return nil }
+                    (drill, key, tempo) = (next.drill, next.key, settings.technique.tempo)
                 }
-                (drill, key, tempo, variation) = (pushed?.drill ?? next.drill, next.key, pace?.climb.tempo ?? settings.technique.tempo, nil)
+                variation = nil
                 item = "\(drill.group):\(key.rawValue)"
             }
             do {
@@ -684,7 +694,8 @@ final class SightReader {
     /// Where a session that pushes the speed stands.
     private var pushing: String? {
         guard let climb = pace?.climb else { return nil }
-        return climb.limit.map { "before the limit of \($0)" } ?? "faster until the first mistake" + (climb.before.map { ", last time clean at \($0)" } ?? "")
+        if climb.keys.count == 1, climb.walls.isEmpty { return climb.limit.map { "before the limit of \($0)" } ?? "faster until the first mistake" }
+        return climb.isAlone ? "by itself, up to \(climb.top!)" : "\(climb.keys.count) keys, faster until the first mistake"
     }
 
     /// What was not even, and in a session that pushes the speed how it goes on.
@@ -824,8 +835,9 @@ final class SightReader {
         turn = nil
         if let own = pace {
             if passage.isBrokenOff { turn = "broken off: \(passage.tempo) again" } else {
-                turn = pace!.climb.count(passage.isClean ? .clean : passage.isDoubtful ? .doubtful : .mistake, settings.push)
-                if Speeds.shared.keep(pace!.climb, of: own.id, clean: passage.isClean ? passage.tempo : nil) { turn! += ", faster than ever" }
+                let exercise = pushed
+                turn = pace!.climb.count(passage.isClean ? .clean : passage.isDoubtful ? .doubtful : .mistake, settings.push) { exercise?.name($0) ?? "" }
+                if Speeds.shared.keep(pace!.climb, of: own.id, clean: passage.isClean ? (own.climb.key, passage.tempo) : nil) { turn! += ", faster than ever" }
             }
         }
         statistics.notes.add(NoteLog.Exercise(kind: beat != nil ? "rhythm" : chords != nil ? "progression" : sheet != nil ? "lead" : own != nil ? "technique" : part == nil ? "reading" : part!.item == nil ? "piece" : "passage", exercise: passage.id, key: passage.piece.key.rawValue, tempo: passage.tempo,

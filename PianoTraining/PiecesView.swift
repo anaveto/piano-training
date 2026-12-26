@@ -424,7 +424,7 @@ struct PieceView: View {
     }
 
     /// It was pushed to its limit today.
-    private var rests: Bool { settings.playing.pushes && !settings.playing.isFree && Speeds.shared.rests(part(at: tempo).speed) }
+    private var rests: Bool { settings.playing.pushes && !settings.playing.isFree && Speeds.shared.rests(part(at: tempo).speed, 0) }
 
     private func actions(_ piece: Work) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -450,7 +450,7 @@ struct PieceView: View {
                 .lineLimit(1).minimumScaleFactor(0.7)
             }
             if let message { Text(message).foregroundStyle(.secondary) }
-            if let best = Speeds.shared.best[part(at: tempo).speed] { Text("Fastest clean: \(best.tempo) quarter notes a minute, \(best.at.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.secondary) }
+            if let best = Speeds.shared.best[part(at: tempo).speed + ":0"] { Text("Fastest clean: \(best.tempo) quarter notes a minute, \(best.at.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.secondary) }
             HStack(spacing: 16) {
                 Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
                 Button { play() } label: { Label(rests ? "Put away until tomorrow" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests)
