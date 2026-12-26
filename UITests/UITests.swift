@@ -941,7 +941,7 @@ final class UITests: XCTestCase {
         sleep(2)
         shot("landscape")
         home {
-            app.buttons["Home screen"].firstMatch.tap()
+            app.buttons["Home screen and daily targets"].firstMatch.tap()
             XCTAssertTrue(app.switches["Rhythm"].waitForExistence(timeout: 5))
             app.switches["Rhythm"].switches.firstMatch.tap()
             app.navigationBars["Home screen"].buttons.firstMatch.tap()
@@ -1612,6 +1612,8 @@ final class UITests: XCTestCase {
         XCTAssertEqual(label("7 days Chord notation"), "7 days Chord notation: 0 min")
         shot("empty")
         home {
+            app.buttons["Home screen and daily targets"].firstMatch.tap()
+            XCTAssertTrue(app.switches["Rhythm"].waitForExistence(timeout: 5))
             // One minute is no step of the target: five are, and the days before are made by "STEP history".
             stepper("10 minutes a day, Chord notation").buttons.element(boundBy: 0).tap()
             stepper("10 minutes a day, Sight reading").buttons.element(boundBy: 0).tap()
@@ -1619,6 +1621,7 @@ final class UITests: XCTestCase {
             stepper("5 minutes a day, Sight reading").buttons.element(boundBy: 0).tap()
             XCTAssertTrue(stepper("no target, Sight reading").waitForExistence(timeout: 3))
             shot("targets")
+            app.navigationBars["Home screen"].buttons.firstMatch.tap()
         }
         XCTAssertEqual(label("Today Chord notation"), "Today Chord notation: 0 of 5 min")
         // Without a target and without any time it has no row.

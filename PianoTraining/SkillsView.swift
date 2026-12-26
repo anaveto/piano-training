@@ -107,7 +107,7 @@ struct SkillsPage: View {
             if line.count > 0 {
                 Capsule().fill(Color(.systemGray5)).frame(width: 160, height: 10)
                     .overlay(alignment: .leading) { Capsule().fill(line.ability.subject.color.opacity(line.isSure ? 1 : 0.35)).frame(width: max(10, 160 * line.share)) }
-                Text(line.isSure ? "\(SkillReport.percent(line.share)) ± \(Int((100 * line.margin).rounded(.up)))" : "\(line.count) \(line.ability.unit)").frame(width: 120, alignment: .trailing).monospacedDigit()
+                Text(line.isSure ? "\(SkillReport.percent(line.share)) ± \(Int((100 * line.margin).rounded(.up)))" : "\(line.count) \(line.count == 1 ? String(line.ability.unit.dropLast()) : line.ability.unit)").frame(width: 120, alignment: .trailing).monospacedDigit()
             }
             Text(line.away == 0 ? "today" : line.away == 1 ? "yesterday" : "\(line.away) days ago").foregroundStyle(.secondary).frame(width: 120, alignment: .trailing)
         }

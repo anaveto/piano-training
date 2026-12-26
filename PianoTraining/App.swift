@@ -71,8 +71,8 @@ struct HomeView: View {
                         WeekView(courses: courses, subjects: shown).frame(maxHeight: wide ? .infinity : 480)
                     }
                     if !wide { Spacer(minLength: 0) }
-                    // All in a row, or in two, or three and three.
-                    LazyVGrid(columns: Array(repeating: GridItem(spacing: 16), count: wide ? shown.count > 6 ? (shown.count + 1) / 2 : max(1, shown.count) : 3), spacing: 16) {
+                    // All in a row, or in two, or three and three, or four and four.
+                    LazyVGrid(columns: Array(repeating: GridItem(spacing: 16), count: wide ? shown.count > 6 ? (shown.count + 1) / 2 : max(1, shown.count) : shown.count > 6 ? 4 : 3), spacing: 16) {
                         link(.notes) { EarTrainingView(player, statistics, courses.notes) }
                         link(.chords) { ChordTrainingView(player, statistics, courses.chords) }
                         link(.harmony) { HarmonyView(player, statistics, courses.harmony) }
@@ -193,22 +193,11 @@ struct HomeSettings: View {
 
     var body: some View {
         @Bindable var player = player
-        @Bindable var statistics = statistics
         NavigationStack {
             Form {
                 Section {
                     NavigationLink("Automatic practice") { PracticeSettings(settings: $settings) }
-                    NavigationLink("Home screen") { HomeChoice(settings: $settings) }
-                }
-                Section {
-                    ForEach(Subject.allCases) { subject in
-                        Number(subject.title, minutes(subject), 0...240, step: 5) { $0 == 0 ? "no target" : "\($0) minutes a day" }
-                    }
-                    Number("Time without a key counts up to", $statistics.idle, 5...300, step: 5) { "\($0) s" }
-                } header: {
-                    Text("Daily targets")
-                } footer: {
-                    Text("A longer pause does not count as practice time.")
+                    NavigationLink("Home screen and daily targets") { HomeChoice(settings: $settings) }
                 }
                 Section {
                     Picker("Sound", selection: $player.output) {
@@ -263,10 +252,6 @@ struct HomeSettings: View {
         .presentationSizing(.page)
     }
 
-    private func minutes(_ subject: Subject) -> Binding<Int> {
-        Binding { Int((statistics.target(subject) ?? 0) / 60) } set: { statistics.targets[subject.rawValue] = $0 }
-    }
-
     /// The words of sheet music for how hard a key is struck.
     private func loudness(_ velocity: Int) -> String {
         [(24, "very, very soft"), (41, "very soft"), (56, "soft"), (72, "medium soft"), (88, "medium loud"), (104, "loud"), (127, "very loud")]
@@ -274,11 +259,13 @@ struct HomeSettings: View {
     }
 }
 
-/// Which trainings the home screen shows.
+/// Which trainings the home screen shows, and how long each is to be practised every day.
 struct HomeChoice: View {
+    @Environment(Statistics.self) private var statistics
     @Binding var settings: Settings
 
     var body: some View {
+        @Bindable var statistics = statistics
         Form {
             Section {
                 ForEach(Subject.allCases) { subject in
@@ -286,13 +273,31 @@ struct HomeChoice: View {
                         if $0 { settings.hidden.remove(subject.rawValue) } else if settings.hidden.count < Subject.allCases.count - 1 { settings.hidden.insert(subject.rawValue) }
                     })
                 }
+            } header: {
+                Text("On the home screen")
             } footer: {
                 Text("Automatic practice has its own choice of trainings.")
+            }
+            Section {
+                ForEach(Subject.allCases) { subject in
+                    Number(subject.title, minutes(subject), 0...240, step: 5) { $0 == 0 ? "no target" : "\($0) minutes a day" }
+                }
+                Number("Time without a key counts up to", $statistics.idle, 5...300, step: 5) { "\($0) s" }
+            } header: {
+                Text("Daily targets")
+            } footer: {
+                Text("A longer pause does not count as practice time.")
             }
         }
         .font(.title3)
         .navigationTitle("Home screen")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+extension HomeChoice {
+    private func minutes(_ subject: Subject) -> Binding<Int> {
+        Binding { Int((statistics.target(subject) ?? 0) / 60) } set: { statistics.targets[subject.rawValue] = $0 }
     }
 }
 
