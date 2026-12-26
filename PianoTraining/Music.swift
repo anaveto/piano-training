@@ -96,6 +96,52 @@ struct Playing: Codable, Equatable {
     var tempo = 100
     var isFree = false
     var repeats = false
+    var options = Options()
+}
+
+/// How music is read or played, apart from its notes: the same choices for sight reading and for Pieces, each by itself.
+struct Options: Codable, Equatable {
+    /// Each bar disappears as it begins, or so many beats before.
+    var hidesPlayed = false
+    var hideBeats = 0
+    /// Seconds to look at an exercise before it begins.
+    var look = 0
+    /// Bars with the metronome and then without it; 0: always with it.
+    var clickBars = 2
+    var silentBars = 0
+    /// One hand alone (0 right, 1 left, 2 both), and whether the app plays the other one.
+    var hands = 2
+    var accompanied = false
+    /// Any key counts, only the time is judged.
+    var rhythmOnly = false
+    /// Per cent of a beat that the first of two eighths has: 50 where they are even, 67 for triplets. In every style, or only in jazz.
+    var swing = 50
+    var swingsAll = false
+    /// It is played so many half steps above what is written; 0: another distance each time.
+    var transposes = false
+    var shift = 0
+
+    enum Judged: String, Codable, CaseIterable { case no = "Off", shown = "Shown", counted = "Counts" }
+    /// The loudness that the signs ask for, the melody louder than the rest, and the right pedal.
+    var dynamics = Judged.no, melody = Judged.no, pedal = Judged.no
+    /// Steps of loudness (of 127) that the melody is louder at least.
+    var melodyLeast = 5
+
+    /// Whether something is said after each exercise.
+    var tells: Bool { [dynamics, melody, pedal].contains { $0 != .no } }
+
+    /// How far a piece is moved, so that it stays on the keyboard.
+    func moved(_ piece: Piece) -> Int {
+        guard transposes else { return 0 }
+        let by = shift != 0 ? shift : [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].randomElement()!, keys = piece.notes.map(\.key).filter { $0 > 0 }
+        guard let low = keys.min(), let high = keys.max() else { return by }
+        return high + by > 108 ? by - 12 : low + by < 21 ? by + 12 : by
+    }
+
+    static func steps(_ shift: Int) -> String {
+        let far = abs(shift), name = [1: "a half step", 2: "a whole step", 12: "an octave"][far] ?? "\(far) half steps"
+        return name + (shift > 0 ? " up" : " down")
+    }
 }
 
 /// The pedals by their controller numbers.
@@ -254,16 +300,8 @@ struct Settings: Codable, Equatable {
     /// Without the automatic mode: the levels that extracts come from, in tenths.
     var levelLow = 10
     var levelHigh = 20
-    /// While reading: each bar disappears as it begins, or so many beats before; seconds to look at an exercise before it
-    /// begins; bars with the metronome and then without it (0: always with it); one hand alone (0 right, 1 left, 2 both);
-    /// any key counts, only the time is judged.
-    var hidesPlayed = false
-    var hideBeats = 0
-    var look = 0
-    var clickBars = 2
-    var silentBars = 0
-    var hands = 2
-    var rhythmOnly = false
+    /// While reading.
+    var options = Options()
 
     /// Automatic practice: per cent right at least and at most, minutes of a block at least and at most, minutes of a
     /// session (0: no end), and the trainings that it leaves out.
@@ -327,6 +365,10 @@ struct Settings: Codable, Equatable {
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["chordSource"] == nil {
             if autoFrequent == 192 { autoFrequent = Self.allChords }
             if (old["chords"] as? [String])?.count == 16 { chords = Set(ChordType.allCases) }
+        }
+        // The options of reading stood by themselves before version 10.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["options"] == nil, let standard = standard as? [String: Any], let options = standard["options"] as? [String: Any] {
+            self.options = try JSONDecoder().decode(Options.self, from: JSONSerialization.data(withJSONObject: options.merging(old.filter { options[$0.key] != nil }) { $1 }))
         }
     }
 

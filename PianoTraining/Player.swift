@@ -154,11 +154,12 @@ final class Player {
         var next: [Int: Double] = [:]
         let notes = notes.sorted { $0.on > $1.on }.map { note in
             defer { next[note.key] = note.on }
-            return Sheet.Sounding(key: note.key, on: note.on, off: max(note.on + 0.03, min(note.off, (next[note.key] ?? .infinity) - 0.04)))
+            return Sheet.Sounding(key: note.key, on: note.on, off: max(note.on + 0.03, min(note.off, (next[note.key] ?? .infinity) - 0.04)), velocity: note.velocity)
         }
+        func force(_ note: Sheet.Sounding) -> UInt8 { note.velocity.map { UInt8(min(127, max(1, $0))) } ?? strength }
         if onKeyboard {
             for note in notes.reversed() {
-                midi.send([0x90, UInt8(note.key), strength], after: begin + note.on)
+                midi.send([0x90, UInt8(note.key), force(note)], after: begin + note.on)
                 midi.send([0x80, UInt8(note.key), 64], after: begin + note.off)
             }
             sent = (notes.map(\.key), Date() + begin + last)
@@ -168,16 +169,16 @@ final class Player {
         try loadPiano()
         try startEngine()
         #endif
-        var events: [(time: Double, status: UInt8, key: UInt8)] = []
-        for note in notes { events += [(note.on, 0x90, UInt8(note.key)), (note.off, 0x80, UInt8(note.key))] }
+        var events: [(time: Double, status: UInt8, key: UInt8, force: UInt8)] = []
+        for note in notes { events += [(note.on, 0x90, UInt8(note.key), force(note)), (note.off, 0x80, UInt8(note.key), 0)] }
         events.sort { ($0.time, $0.status) < ($1.time, $1.status) }
-        let strike = strike, velocity = strength, before = striking, start = ContinuousClock.now, all = events
+        let strike = strike, before = striking, start = ContinuousClock.now, all = events
         striking = Task.detached(priority: .high) {
             await before?.value
             defer { Set(all.map(\.key)).forEach { strike(0x80, $0, 0) } }
             for event in all {
                 guard (try? await Task.sleep(until: start + .seconds(begin + event.time), tolerance: .zero)) != nil else { return }
-                strike(event.status, event.key, event.status == 0x90 ? velocity : 0)
+                strike(event.status, event.key, event.force)
             }
         }
         return now + begin + late

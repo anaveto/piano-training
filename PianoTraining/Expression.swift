@@ -1,0 +1,162 @@
+import Foundation
+
+/// How an exercise was played apart from the right notes: the loudness that its signs ask for, the melody above the rest, the pedal.
+struct Expression {
+    /// A key as it was struck. Times are ticks of the music.
+    struct Stroke { let tick: Int, key: Int, staff: Int, velocity: Int }
+    /// What was asked for, how much of it was right, and what is said of it.
+    struct Result: Equatable { var right = 0, count = 0, text = "" }
+
+    /// How hard the keys are usually struck from ppp to fff.
+    static let usual = [22.0, 32, 44, 56, 68, 82, 96, 110]
+    static let names = ["ppp", "pp", "p", "mp", "mf", "f", "ff", "fff"]
+
+    static func velocity(_ level: Double) -> Double {
+        let low = min(6, max(0, Int(level)))
+        return usual[low] + (level - Double(low)) * (usual[low + 1] - usual[low])
+    }
+    static func level(_ velocity: Double) -> Double {
+        let low = (0...6).last { usual[$0] <= velocity } ?? 0
+        return Double(low) + (velocity - usual[low]) / (usual[low + 1] - usual[low])
+    }
+
+    // MARK: Dynamics
+
+    /// A stretch of music at one level, or from one to another.
+    struct Stretch: Equatable { let start: Int, end: Int, from: Double, to: Double; var isEven: Bool { from == to } }
+
+    /// What the signs mean from beginning to end. A hairpin leads to the level after it, or else one level further.
+    static func stretches(_ signs: [Piece.Sign], _ ticks: Int) -> [Stretch] {
+        var out: [Stretch] = [], now: Double?, at = 0
+        func close(_ end: Int) { if let now, end > at { out.append(Stretch(start: at, end: end, from: now, to: now)) } }
+        for (index, sign) in signs.enumerated() {
+            switch sign.kind {
+            case .level(let level):
+                // Under a hairpin, at its end: known already.
+                if sign.start < at { continue }
+                close(sign.start)
+                (now, at) = (level, sign.start)
+            case .louder, .softer:
+                guard sign.start >= at, sign.end > sign.start else { continue }
+                close(sign.start)
+                let up = sign.kind == .louder, before = now ?? (up ? 2 : 5)
+                let next = signs[(index + 1)...].compactMap { other -> Double? in
+                    if case .level(let level) = other.kind, other.start >= sign.end - 240, other.start <= sign.end + 480 { return level } else { return nil }
+                }.first
+                let to = next.map { up ? $0 > before : $0 < before } == true ? next! : min(7, max(0, before + (up ? 1 : -1)))
+                out.append(Stretch(start: sign.start, end: sign.end, from: before, to: to))
+                (now, at) = (to, sign.end)
+            case .down, .up: continue
+            }
+        }
+        close(ticks)
+        return out
+    }
+
+    /// The first level by itself, each change from one level to the next, and each hairpin. `touch`: how much harder than usual this
+    /// player strikes this keyboard on the whole.
+    static func dynamics(_ signs: [Piece.Sign], _ strokes: [Stroke], ticks: Int, touch: Double) -> Result {
+        var result = Result(), wrong: [String] = []
+        func judge(_ right: Bool, _ text: String) {
+            result.count += 1
+            if right { result.right += 1 } else { wrong.append(text) }
+        }
+        let levels = signs.filter { ![.down, .up].contains($0.kind) }, staves = Set(levels.map(\.staff))
+        // Between the staves they hold for both hands, unless each hand has its own.
+        for staff in staves.count > 1 && staves.allSatisfy({ staff in levels.contains { if case .level = $0.kind { $0.staff == staff } else { false } } }) ? staves.sorted().map(Optional.some) : [nil] {
+            let own = strokes.filter { staff == nil || $0.staff == staff }
+            func mean(_ from: Int, _ to: Int) -> Double? {
+                let here = own.filter { $0.tick >= from && $0.tick < to }
+                return here.count < 2 ? nil : Double(here.reduce(0) { $0 + $1.velocity }) / Double(here.count)
+            }
+            var last: (level: Double, mean: Double)?
+            let all = stretches(levels.filter { staff == nil || $0.staff == staff }, ticks)
+            for (index, stretch) in all.enumerated() {
+                if stretch.isEven {
+                    guard let mean = mean(stretch.start, stretch.end) else { continue }
+                    let name = names[Int(stretch.from.rounded())]
+                    if let last, last.level != stretch.from {
+                        let up = stretch.from > last.level
+                        judge(up ? mean - last.mean >= 3 : last.mean - mean >= 3, "\(name) no \(up ? "louder" : "softer") than before")
+                    } else if last == nil {
+                        let off = level(mean - touch) - stretch.from
+                        judge(abs(off) <= 1.25, "\(name) too \(off > 0 ? "loud" : "soft")")
+                    }
+                    last = (stretch.from, mean)
+                } else {
+                    let third = max(1, (stretch.end - stretch.start) / 3), up = stretch.to > stretch.from
+                    // The note at its end still belongs to it, unless another level begins there.
+                    let leads = index + 1 == all.count || all[index + 1].from == stretch.to
+                    guard let begins = mean(stretch.start, stretch.start + third) ?? last?.mean, let ends = mean(stretch.end - third, stretch.end + (leads ? 1 : 0)) else { continue }
+                    judge(up ? ends - begins >= 3 : begins - ends >= 3, "not \(up ? "louder" : "softer") at the \(up ? "crescendo" : "diminuendo")")
+                    last = (stretch.to, ends)
+                }
+            }
+        }
+        result.text = result.count == 0 ? "no dynamics" : "dynamics \(result.right) of \(result.count)" + (wrong.isEmpty ? "" : " (\(wrong.prefix(2).joined(separator: ", ")))")
+        return result
+    }
+
+    /// How much harder than usual the keys were struck under these signs; nothing without signs.
+    static func touch(_ signs: [Piece.Sign], _ strokes: [Stroke], ticks: Int) -> Double? {
+        let parts = stretches(signs, ticks).filter(\.isEven)
+        let off = strokes.compactMap { stroke in parts.first { stroke.tick >= $0.start && stroke.tick < $0.end }.map { Double(stroke.velocity) - velocity($0.from) } }
+        return off.count < 4 ? nil : off.reduce(0, +) / Double(off.count)
+    }
+
+    // MARK: Melody
+
+    /// The right hand's highest notes against all others, bar by bar.
+    static func melody(_ strokes: [Stroke], bar: Int, upbeat: Int, least: Int) -> Result {
+        var result = Result(), all: [Double] = []
+        let top = Dictionary(grouping: strokes.filter { $0.staff == 0 }, by: \.tick).mapValues { $0.max { $0.key < $1.key }!.key }
+        for (_, own) in Dictionary(grouping: strokes, by: { $0.tick < upbeat ? -1 : ($0.tick - upbeat) / max(1, bar) }).sorted(by: { $0.key < $1.key }) {
+            let high = own.filter { $0.staff == 0 && top[$0.tick] == $0.key }, rest = own.filter { !($0.staff == 0 && top[$0.tick] == $0.key) }
+            guard high.count > 1, rest.count > 1 else { continue }
+            func mean(_ strokes: [Stroke]) -> Double { Double(strokes.reduce(0) { $0 + $1.velocity }) / Double(strokes.count) }
+            let above = mean(high) - mean(rest)
+            all.append(above)
+            result.count += 1
+            if above >= Double(least) { result.right += 1 }
+        }
+        let mean = all.isEmpty ? 0 : Int((all.reduce(0, +) / Double(all.count)).rounded())
+        result.text = all.isEmpty ? "no melody over other notes" : mean > 0 ? "melody \(mean) louder" : mean < 0 ? "melody \(-mean) softer" : "melody as loud as the rest"
+        return result
+    }
+
+    // MARK: Pedal
+
+    /// `moves`: when the right pedal went down and up, in ticks. `second`: the ticks of a second. By the signs; without any the pedal may not
+    /// be held into a new bass note that did not sound before.
+    static func pedal(_ signs: [Piece.Sign], _ moves: [(tick: Double, down: Bool)], notes: [Piece.Note], second: Double) -> Result {
+        var result = Result()
+        let own = signs.filter { [.down, .up].contains($0.kind) }
+        if own.isEmpty {
+            let left = Dictionary(grouping: notes.filter { $0.key > 0 && $0.staff == 1 && $0.end > $0.start }, by: \.start).mapValues { $0.map(\.key).min()! }
+            var heard: Set<Int> = [], since = -Double.infinity
+            for tick in Set(notes.map(\.start)).sorted() {
+                let now = Double(tick), new = Set(notes.filter { $0.start == tick && $0.key > 0 }.map { $0.key % 12 })
+                if let lift = moves.last(where: { !$0.down && $0.tick <= now + 0.4 * second })?.tick, lift > since { (heard, since) = ([], lift) }
+                let isDown = moves.last { $0.tick < now - 0.05 * second }?.down ?? false
+                if let bass = left[tick], !heard.isEmpty || isDown, !heard.contains(bass % 12) {
+                    let lifted = moves.contains { !$0.down && $0.tick > now - 0.15 * second && $0.tick <= now + 0.4 * second }
+                    if isDown || lifted {
+                        result.count += 1
+                        if lifted { result.right += 1 } else { heard = [] }
+                    }
+                }
+                heard.formUnion(new)
+            }
+            result.text = !moves.contains(where: \.down) ? "no pedal" : result.count == 0 ? "pedal clean" : "pedal changed at \(result.right) of \(result.count) new basses"
+            return result
+        }
+        for tick in Set(own.map(\.start)).sorted() {
+            let here = own.filter { $0.start == tick }.map(\.kind), now = Double(tick)
+            let up = moves.first { !$0.down && abs($0.tick - now) <= 0.35 * second }, down = moves.first { $0.down && $0.tick >= (up?.tick ?? now - 0.2 * second) && $0.tick <= now + 0.7 * second }
+            result.count += 1
+            if (!here.contains(.up) || up != nil) && (!here.contains(.down) || down != nil) { result.right += 1 }
+        }
+        result.text = "pedal \(result.right) of \(result.count)"
+        return result
+    }
+}

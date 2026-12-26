@@ -44,6 +44,7 @@ struct LeadView: View {
                 Section {
                     if !settings.autoLeads { Number("Tempo", $settings.leads.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
                     Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
+                    Swing(swing: $settings.leads.swing)
                     Toggle("The app plays the bass where the chords have no root", isOn: $settings.leads.bass).padding(.vertical, 6)
                     Number("Wait between exercises", $settings.gap, 0...64) { "\($0) beats" }.padding(.vertical, 6)
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)

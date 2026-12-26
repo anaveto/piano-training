@@ -13,6 +13,7 @@ struct RhythmExercise {
     let on: Rhythm.On, level: Double
     /// What the metronome counts, in ticks, and where its strong beats are.
     let pulse: Int, strong: Set<Int>
+    var swings: Bool { Rhythm.split(item)?.skill?.swings ?? false }
 }
 
 extension Rhythm {

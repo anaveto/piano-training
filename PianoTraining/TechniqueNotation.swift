@@ -129,7 +129,7 @@ extension Piece {
     /// Lines that were engraved one by one, as one piece. `numbers`: the fingers at a tick, from the lowest note up, in a row above
     /// the upper staff or below the lower one.
     init(lines parts: [Piece], numbers: [(staff: Int, tick: Int, fingers: [Int])] = []) {
-        var notes: [Note] = [], lines: [Line] = [], ticks = 0
+        var notes: [Note] = [], lines: [Line] = [], ticks = 0, signs: [Sign] = []
         for part in parts {
             let first = notes.count, start = ticks
             func moved(_ note: Int) -> Int { note < -1 ? note - first : note < 0 ? note : note + first }
@@ -150,8 +150,9 @@ extension Piece {
                      strokes: line.strokes.map { Stroke(note: moved($0.note), x1: $0.x1, y1: $0.y1 + down, x2: $0.x2, y2: $0.y2 + down, width: $0.width) },
                      shapes: line.shapes.map { Shape(note: moved($0.note), curved: $0.curved, points: $0.points.map { CGPoint(x: $0.x, y: $0.y + CGFloat(down)) }) })
             }
+            signs += part.signs.map { Sign(kind: $0.kind, staff: $0.staff, start: $0.start + start, end: $0.end + start) }
             ticks += part.ticks
         }
-        self.init(exercise: parts[0].exercise, key: parts[0].key, beats: parts[0].beats, unit: parts[0].unit, upbeat: 0, ticks: ticks, notes: notes, lines: lines)
+        self.init(exercise: parts[0].exercise, key: parts[0].key, beats: parts[0].beats, unit: parts[0].unit, upbeat: 0, ticks: ticks, notes: notes, lines: lines, signs: signs)
     }
 }

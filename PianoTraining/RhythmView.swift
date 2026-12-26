@@ -55,6 +55,7 @@ struct RhythmView: View {
                 Section("Beat") {
                     if !settings.autoRhythm { Number("Tempo", $settings.rhythm.tempo, 20...300, step: 2) { "\($0) beats a minute" }.padding(.vertical, 6) }
                     Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
+                    Number("Swing eighths", $settings.rhythm.swing, 52...75) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
                     Number("Bars of an exercise", $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)
                     Number("Wait between exercises", $settings.gap, 0...64) { "\($0) beats" }.padding(.vertical, 6)
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)

@@ -572,23 +572,30 @@ extension Course {
     /// is being learned.
     func level(_ style: String) -> Double {
         if let placedLevel { return placedLevel }
-        if let level = saved.levels?[style] { return level }
-        if let levels = saved.levels?.values, !levels.isEmpty { return max(1, levels.reduce(0, +) / Double(levels.count) - 0.5) }
+        if let level = levels[style] { return level }
+        if !levels.isEmpty { return max(1, levels.values.reduce(0, +) / Double(levels.count) - 0.5) }
         let grades = path.filter { self[$0].stage == .known || self[$0].steps > 0 }.compactMap { Self.key($0)?.grade }
         return Self.bookLevels[grades.max() ?? 2] ?? 1.7
     }
-    var levels: [String: Double] { saved.levels ?? [:] }
+    var levels: [String: Double] { (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") } }
+    /// The level of extracts that are played in another key than written: a skill of its own, which begins at the easiest ones.
+    var shiftedLevel: Double { min(saved.levels?["~shifted"] ?? 1, levels.values.max() ?? 10) }
     /// The book's exercises of this grade are about as hard as the extracts that are read now.
     func isNear(grade: Int) -> Bool {
-        guard let levels = saved.levels?.values, !levels.isEmpty else { return true }
-        return abs(Self.bookLevels[grade]! - levels.reduce(0, +) / Double(levels.count)) <= 1
+        levels.isEmpty || abs(Self.bookLevels[grade]! - levels.values.reduce(0, +) / Double(levels.count)) <= 1
     }
 
     /// Counts an extract. How much of it was right tells the reader's level, in tenths: ten per cent less is about one level
     /// more. It is also a step for its key, if it was no easier than the key's grade, or a miss, if it was no harder.
-    func played(extract id: String, style: String, level: Double, _ item: String, share: Double, staves: [Double], alone: Bool) {
+    func played(extract id: String, style: String, level: Double, _ item: String, share: Double, staves: [Double], alone: Bool, shifted: Bool = false) {
         saved.seen.insert(id)
         if alone { return save() }
+        if shifted {
+            let old = shiftedLevel
+            saved.levels = (saved.levels ?? [:]).merging(["~shifted": min(10, max(1, old + (level + off(share) / 2 - old) * 0.3))]) { $1 }
+            log.notice("level in another key \(old) to \(self.shiftedLevel): \(share) at \(level)")
+            return save()
+        }
         if isPlacing { return placed(item, share, level: level) }
         let weak = staves.firstIndex { $0 < hard }
         saved.items[item, default: Item()].hand = settings.weakHand ? weak.flatMap { staves[1 - $0] >= easy ? $0 : nil } : nil

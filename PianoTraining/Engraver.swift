@@ -220,15 +220,34 @@ final class Engraver {
         var drawing = Reader(notes: notes, starts: score.order.map(\.start), tied: score.order.map { Timed.tie($0.note, "stop") }, sharps: music.sharps)
         let line = try drawing.read(svg, total: score.total, octaveLines: stride(from: 0, to: octaves.count, by: 4).map { Array(octaves[$0..<$0 + 4]) }, margin: Self.margin)
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: score.bars[0].length == full ? 0 : score.bars[0].length,
-                     ticks: score.total, notes: notes, lines: [line])
+                     ticks: score.total, notes: notes, lines: [line], signs: score.signs.sorted { $0.start < $1.start })
     }
 }
 
 /// The notes of the music in the order of the text, with their times.
 private struct Timed {
-    private(set) var order: [(start: Int, length: Int, note: Node)] = [], bars: [(start: Int, length: Int)] = [], total = 0
+    private(set) var order: [(start: Int, length: Int, note: Node)] = [], bars: [(start: Int, length: Int)] = [], total = 0, signs: [Piece.Sign] = []
 
     init(_ root: Node) {
+        var open: [String: (kind: Piece.Sign.Kind, staff: Int, start: Int)] = [:]
+        /// Dynamics, hairpins and pedal at a time.
+        func read(_ direction: Node, _ now: Int) {
+            let staff = (direction.number("staff") ?? 1) - 1
+            func add(_ kind: Piece.Sign.Kind) { signs.append(.init(kind: kind, staff: staff, start: now, end: now)) }
+            for sign in direction.all("direction-type").flatMap(\.children) {
+                let type = sign.attributes["type"] ?? "", number = sign.attributes["number"] ?? "1"
+                switch sign.name {
+                case "dynamics": sign.children.compactMap { Piece.Sign.levels[$0.name] }.forEach { add(.level($0)) }
+                case "wedge" where type == "stop":
+                    if let begun = open.removeValue(forKey: number), begun.start < now { signs.append(.init(kind: begun.kind, staff: begun.staff, start: begun.start, end: now)) }
+                case "wedge" where type == "crescendo" || type == "diminuendo": open[number] = (type == "crescendo" ? .louder : .softer, staff, now)
+                case "pedal":
+                    if type == "stop" || type == "change" { add(.up) }
+                    if type == "start" || type == "change" { add(.down) }
+                default: break
+                }
+            }
+        }
         for bar in root.all("part/measure") {
             var now = 0, longest = 0, last = 0
             for e in bar.children {
@@ -239,6 +258,7 @@ private struct Timed {
                     if !chord { (last, now) = (now, now + length) }
                 case "backup": now -= e.number("duration")!
                 case "forward": now += e.number("duration")!
+                case "direction": read(e, total + now)
                 default: break
                 }
                 longest = max(longest, now)

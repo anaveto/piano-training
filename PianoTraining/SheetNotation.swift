@@ -67,7 +67,7 @@ extension Sheet {
         // A bar shorter than its metre at the beginning is an upbeat.
         let time = time(at: 0), upbeat = ticks(of: 0) < time.ticks ? ticks(of: 0) : 0
         var piece = Piece(lines: pieces)
-        piece = Piece(exercise: exercise, key: key(at: 0), beats: time.beats, unit: time.unit, upbeat: upbeat, ticks: piece.ticks, notes: piece.notes, lines: piece.lines)
+        piece = Piece(exercise: exercise, key: key(at: 0), beats: time.beats, unit: time.unit, upbeat: upbeat, ticks: piece.ticks, notes: piece.notes, lines: piece.lines, signs: piece.signs)
         return Engraving(piece: piece.tied(broken.compactMap { tie in
             guard let a = spots.firstIndex(of: tie.spot), let b = spots.firstIndex(of: tie.next) else { return nil }
             return (tie.line, a, b)
@@ -103,7 +103,7 @@ extension Sheet {
     /// Bars as MusicXML for one line, and what each of its notes is here.
     private func music(_ range: Range<Int>, ties: [Engraving.Spot: Engraving.Spot]) throws -> (Music, [Engraving.Spot]) {
         let part = Node("part", ["id": "P1"]), root = Node("score-partwise", ["version": "4.0"], [Node("part-list", [:], [Node("score-part", ["id": "P1"], [Node("part-name")])]), part])
-        var spots: [Engraving.Spot] = [], octaves: [Int] = [], begun = 0, slurs: [Int: [Int]] = [:]
+        var spots: [Engraving.Spot] = [], octaves: [Int] = [], begun = 0, slurs: [Int: [Int]] = [:], open: Set<Int> = []
         let stops = Set(ties.filter { range.contains($0.key.bar) && range.contains($0.value.bar) }.map(\.value)), sharps = sharps(at: range.lowerBound)
         for number in range {
             let bar = bars[number], whole = ticks(of: number), measure = Node("measure", ["number": "\(number + 1)"])
@@ -136,6 +136,18 @@ extension Sheet {
                 if staff == 0, let top = steps.max(), top > 19, steps.min()! > 4 { lift[0] = top > 26 && steps.min()! > 11 ? 2 : 1 }
                 if staff == 1, let bottom = steps.min(), bottom < -11, steps.max()! < 4 { lift[1] = -1 }
                 if lift[staff] != 0 { octaves += [begun, begun + whole, staff, lift[staff]] }
+            }
+            // A hairpin that goes on in the next line ends with this one.
+            for sign in bar.signs ?? [] where sign.tick <= whole {
+                let isStop = sign.name == "stop"
+                if isStop, open.remove(sign.number) == nil { continue }
+                go(to: sign.tick)
+                if sign.isHairpin, !isStop { open.insert(sign.number) }
+                measure.children.append(sign.node)
+            }
+            if number == range.upperBound - 1 {
+                go(to: whole)
+                open.sorted().forEach { measure.children.append(Sign(name: "stop", number: $0, staff: 0, tick: whole).node) }
             }
             for (v, voice) in bar.voices.enumerated() {
                 let starts = Self.starts(voice.events, bar: whole), tuplets = Tuplets(voice.events), beams = beams(voice.events, starts, number, tuplets)
@@ -322,6 +334,6 @@ extension Piece {
         }
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: notes, lines: lines.enumerated().map { index, line in
             Line(start: line.start, end: line.end, height: line.height, staves: line.staves, columns: line.columns, glyphs: line.glyphs, strokes: line.strokes, shapes: line.shapes + (curves[index] ?? []))
-        })
+        }, signs: signs)
     }
 }

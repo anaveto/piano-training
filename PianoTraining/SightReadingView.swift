@@ -84,26 +84,7 @@ struct SightSetupView: View {
                     Toggle("Wait also where the key stays the same", isOn: $settings.gapInKey).padding(.vertical, 6)
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 }
-                Section("While reading") {
-                    Toggle("Bars disappear as they begin", isOn: $settings.hidesPlayed).padding(.vertical, 6)
-                    if settings.hidesPlayed { Number("Earlier by", $settings.hideBeats, 0...16) { $0 == 1 ? "1 beat" : "\($0) beats" }.padding(.vertical, 6) }
-                    Number("Look at each exercise before it begins", $settings.look, 0...60, step: 5) { "\($0) s" }.padding(.vertical, 6)
-                    if settings.metronome {
-                        Number("Bars without the metronome", $settings.silentBars, 0...16) { $0 == 0 ? "none" : "\($0)" }.padding(.vertical, 6)
-                        if settings.silentBars > 0 { Number("Bars with it before those", $settings.clickBars, 1...16) { "\($0)" }.padding(.vertical, 6) }
-                    }
-                    LabeledContent("Hands") {
-                        Picker("Hands", selection: $settings.hands) {
-                            Text("Both").tag(2)
-                            Text("Right").tag(0)
-                            Text("Left").tag(1)
-                        }
-                        .pickerStyle(.segmented)
-                        .fixedSize()
-                    }
-                    .padding(.vertical, 6)
-                    Toggle("Rhythm only: any key counts", isOn: $settings.rhythmOnly).padding(.vertical, 6)
-                }
+                OptionsSection(options: $settings.options, metronome: settings.metronome)
                 Strictness(settings: $settings)
                 Section("Sheet music") {
                     Toggle("Note colors", isOn: $settings.noteColors).padding(.vertical, 6)
@@ -234,7 +215,7 @@ struct SightReadingView: View {
                 LazyVStack(spacing: 0) {
                     ForEach(reader.rows) { row in
                         VStack(alignment: .leading, spacing: 4) {
-                            if row.line.start == 0, let caption = row.passage.caption { Text(caption).font(.title3).foregroundStyle(.secondary) }
+                            if row.line.start == 0 { heading(row.passage) }
                             if let own = row.passage.tapping?.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
                             LineView(row: row, reader: reader, settings: settings)
                         }
@@ -296,6 +277,7 @@ struct SightReadingView: View {
                 reader.key(note, down, time)
                 practised()
             }
+            midi.onSustain = { reader.pedal($0, $1) }
             midi.onPedal = {
                 // The pedal also begins a piece again that is over.
                 if part != nil, reader.phase == .stopped { reader.start(settings, waiting: false, part: part) } else { reader.toggle() }
@@ -307,6 +289,7 @@ struct SightReadingView: View {
         }
         .onDisappear {
             midi.onKey = nil
+            midi.onSustain = nil
             // The page before has its own use for the pedal, and appears before this one goes.
             if practice == nil { UIApplication.shared.isIdleTimerDisabled = false } else { midi.onPedal = nil }
             reader.stop()
@@ -320,6 +303,29 @@ struct SightReadingView: View {
     }
 
     private var subject: Subject { reader.course.subject }
+
+    /// What an exercise is; in a break also what plays it again.
+    @ViewBuilder private func heading(_ passage: Passage) -> some View {
+        let canHear = reader.phase != .playing && reader.phase != .ready && passage.heard.count > 3
+        if passage.caption != nil || passage.target != nil || canHear {
+            HStack(alignment: .firstTextBaseline, spacing: 24) {
+                VStack(alignment: .leading, spacing: 4) {
+                    if let target = passage.target { Text("Play it in \(target.name), \(Options.steps(passage.shift))").font(.title2.bold()) }
+                    if let caption = passage.caption { Text(caption).font(.title3).foregroundStyle(.secondary) }
+                }
+                Spacer(minLength: 0)
+                if canHear {
+                    hear("As you played it", passage, false)
+                    hear("As written", passage, true)
+                }
+            }
+        }
+    }
+
+    private func hear(_ title: String, _ passage: Passage, _ asWritten: Bool) -> some View {
+        let isOn = reader.hearing.map { $0.passage === passage && $0.asWritten == asWritten } ?? false
+        return Button(title, systemImage: isOn ? "stop.circle" : "play.circle") { reader.hear(passage, asWritten: asWritten) }.font(.title3).fixedSize()
+    }
 
     private func practised() {
         statistics.practise(subject)

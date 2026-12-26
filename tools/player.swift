@@ -37,8 +37,8 @@ struct Press { let key: Int, on: Double, off: Double }
     let notes = passage.piece.notes.indices.filter { passage.isPlayed($0) }.map { passage.piece.notes[$0] }.filter { $0.key > 0 && $0.end > $0.start && $0.touch != .grace }
     return Dictionary(grouping: notes) { [$0.key, $0.start] }.map { place, group in
         let next = notes.filter { $0.key == place[0] && $0.start > place[1] }.map(\.start).min() ?? .max
-        return Press(key: place[0], on: passage.start + Double(place[1]) * passage.tick,
-                     off: passage.start + Double(min(group.map(\.end).max()!, next)) * passage.tick)
+        return Press(key: place[0] + passage.shift, on: passage.start + passage.sounds(place[1]) * passage.tick,
+                     off: passage.start + passage.sounds(min(group.map(\.end).max()!, next)) * passage.tick)
     }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
 }
 

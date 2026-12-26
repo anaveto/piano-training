@@ -51,6 +51,25 @@ struct Sheet: Codable, Equatable {
         var groups: [Int]?
         var ticks: Int { beats * 1920 / unit }
     }
+    /// Dynamics by their name, a hairpin ("crescendo", "diminuendo", "stop" with its number) or the pedal ("pedal start", "pedal stop", "pedal change").
+    struct Sign: Codable, Equatable {
+        var name: String, number = 1, staff: Int, tick: Int
+        /// What a sign of MusicXML is here.
+        static func names(_ kind: Node) -> [String] {
+            let type = kind.attributes["type"] ?? ""
+            switch kind.name {
+            case "dynamics": return kind.children.map(\.name).filter { Piece.Sign.levels[$0] != nil }
+            case "wedge" where ["crescendo", "diminuendo", "stop"].contains(type): return [type]
+            case "pedal" where ["start", "stop", "change"].contains(type): return ["pedal " + type]
+            default: return []
+            }
+        }
+        var isHairpin: Bool { ["crescendo", "diminuendo", "stop"].contains(name) }
+        var node: Node {
+            let kind = isHairpin ? Node("wedge", ["type": name, "number": "\(number)"]) : name.hasPrefix("pedal ") ? Node("pedal", ["type": String(name.dropFirst(6)), "line": "no", "sign": "yes"]) : Node("dynamics", [:], [Node(name)])
+            return Node("direction", ["placement": "below"], [Node("direction-type", [:], [kind]), Node("staff", text: "\(staff + 1)")])
+        }
+    }
     struct Bar: Codable, Equatable {
         var voices: [Voice] = [Voice(staff: 0, events: [Event(length: Length(type: 0))]), Voice(staff: 1, events: [Event(length: Length(type: 0))])]
         /// What changes in it.
@@ -59,6 +78,7 @@ struct Sheet: Codable, Equatable {
         var isRepaired = false
         /// An upbeat, or a bar that is shorter or longer than its metre.
         var ticks: Int?
+        var signs: [Sign]?
     }
 
     var title = "", composer = ""
@@ -263,6 +283,9 @@ extension Sheet {
                     case "forward": now += ticks(e)
                     case "direction", "sound":
                         if !marked, let own = (e.name == "sound" ? e : e.first("sound"))?.attributes["tempo"].flatMap(Double.init), own >= 10 { (tempo, marked) = (Int(own.rounded()), true) }
+                        for kind in e.all("direction-type").flatMap(\.children) {
+                            for name in Sign.names(kind) { bars[index].signs = (bars[index].signs ?? []) + [Sign(name: name, number: Int(kind.attributes["number"] ?? "") ?? 1, staff: staff(e), tick: max(0, Int(now.rounded())))] }
+                        }
                     case "note":
                         if e.first("cue") != nil { if e.first("chord") == nil { now += ticks(e) }; continue }
                         let voice = e.text("voice") ?? "1", length = ticks(e), isGrace = e.first("grace") != nil
@@ -321,6 +344,7 @@ extension Sheet {
                 bars[index].voices[0].events[0] = Event(length: rest)
                 if gap - Int(rest.ticks) > 0 { bars[index].voices[0].events.insert(Event(gap: gap - Int(rest.ticks)), at: 1) }
             }
+            bars[index].signs?.sort { ($0.tick, $0.name == "stop" ? 0 : 1) < ($1.tick, $1.name == "stop" ? 0 : 1) }
             bars[index].voices = bars[index].voices.enumerated().sorted { ($0.element.staff, $0.offset) < ($1.element.staff, $1.offset) }.map(\.element)
         }
         while let last = bars.last, bars.count > 1, last.voices.allSatisfy({ $0.events.allSatisfy(\.pitches.isEmpty) }) { bars.removeLast() }

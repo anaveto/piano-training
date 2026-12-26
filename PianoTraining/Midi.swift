@@ -26,6 +26,8 @@ final class Midi: NSObject {
     /// The pedal with this controller number went down.
     @ObservationIgnored var onPedal: (() -> Void)?
     @ObservationIgnored var pedal = 66
+    /// The right pedal went down or up, at a time of that clock.
+    @ObservationIgnored var onSustain: ((_ down: Bool, _ time: Double) -> Void)?
     @ObservationIgnored private var pedalsDown: Set<Int> = []
     /// Gets the keys and pedals on Core MIDI's own thread, before `onKey`.
     @ObservationIgnored let listener = OSAllocatedUnfairLock<(@Sendable (UInt8, UInt8, UInt8) -> Void)?>(initialState: nil)
@@ -59,8 +61,9 @@ final class Midi: NSObject {
         MIDIInputPortCreateWithProtocol(client, "Input" as CFString, ._1_0, &port) { [weak self, listener] list, _ in
             let messages = list.unsafeSequence().flatMap { voiceMessages(Array($0.words())) }
             listener.withLock { play in messages.forEach { play?($0[0] & 0xF0, $0[1], $0[2]) } }
+            let stamp = list.pointee.packet.timeStamp, moment = mach_absolute_time()
             for message in messages where message[0] & 0xF0 == 0xB0 && (64...67).contains(message[1]) {
-                DispatchQueue.main.async { self?.movePedal(Int(message[1]), message[2] >= 64) }
+                DispatchQueue.main.async { self?.movePedal(Int(message[1]), message[2] >= 64, AVAudioTime.seconds(forHostTime: stamp == 0 || stamp > moment ? moment : stamp)) }
             }
             // A note-on with velocity 0 is a release.
             let keys = messages.filter { $0[0] < 0xA0 }.map { (note: Int($0[1]), down: $0[0] >= 0x90 && $0[2] > 0, velocity: $0[2]) }
@@ -80,10 +83,11 @@ final class Midi: NSObject {
         refresh()
     }
 
-    private func movePedal(_ number: Int, _ down: Bool) {
+    private func movePedal(_ number: Int, _ down: Bool, _ time: Double) {
         // The right pedal of a digital piano sends each of its positions.
         guard down != pedalsDown.contains(number) else { return }
         if down { pedalsDown.insert(number) } else { pedalsDown.remove(number) }
+        if number == 64 { onSustain?(down, time) }
         guard number == pedal else { return }
         log.notice("\(pedalNames[number] ?? "", privacy: .public) pedal \(down ? "down" : "up", privacy: .public)")
         if down { onPedal?() }

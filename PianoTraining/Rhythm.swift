@@ -75,6 +75,8 @@ struct Skill: Identifiable, Hashable {
         Skill("offbeats", "Eighths off the beat", .dotted, 3.5, ["8r 8", "8r 8", "8 8r"]),
         Skill("ties", "Ties over the beat", .dotted, 3.5, ["8 8", "8 8", "4"]),
         Skill("syncopes", "Syncopated eighths", .dotted, 4, ["8 4 8", "8 4 4 8", "8 4."], twos + [Metre([3], 4)]),
+        Skill("swing", "Swing eighths", .dotted, 4.2, ["8 8", "8 8", "4"], twos + [Metre([3], 4)]),
+        Skill("swingoff", "Swing eighths off the beat", .dotted, 5.5, ["8r 8", "8 4 8", "8 8", "8 8r", "4. 8"], twos),
         Skill("dotted8", "Dotted eighths", .dotted, 5, ["8. 16", "8. 16", "16 8."]),
         Skill("syncopes16", "Syncopated sixteenths", .dotted, 6, ["16 8 16", "16 8 8 8 16", "16 8."], twos),
         Skill("rests16", "Sixteenth rests", .dotted, 6, ["16r 16 16 16", "16 16r 16 16", "16 16 16r 16", "8r 16 16", "16r 16 8", "8r 16r 16"]),
@@ -114,6 +116,9 @@ struct Skill: Identifiable, Hashable {
 
     /// Whether something of it fits into the metre.
     func fits(_ metre: Metre) -> Bool { bars.isEmpty ? figures.contains { figure in metre.plain.parts.contains { $0 <= figure.ticks && (figure.ticks % $0 == 0) && ($0 == 720) == Self.isThree(figure) } } : metres.contains(metre) }
+
+    /// The second eighth of each beat comes late.
+    var swings: Bool { id.hasPrefix("swing") }
 
     /// Fills a beat of three eighths.
     static func isThree(_ figure: Figure) -> Bool { figure.ticks % 720 == 0 && figure.ticks % 480 != 0 }
@@ -189,6 +194,8 @@ struct Rhythm: Codable, Equatable {
     var judgeLength = false
     /// From this key on it is the right hand.
     var split = 60
+    /// Per cent of a beat that the first of two swing eighths has.
+    var swing = 67
 
     /// The automatic mode: only what is chosen; the tempo at the very start and at the most; per cent by which it changes, and of the firm ones that come on notes
     /// or with another ratio.

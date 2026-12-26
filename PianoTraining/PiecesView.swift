@@ -54,6 +54,11 @@ struct PiecesView: View {
                         }
                     }
                 }
+                if !pieces.all.isEmpty {
+                    Section {
+                        NavigationLink("Options while playing") { OptionsPage(settings: $settings) }.padding(.vertical, 6)
+                    } footer: { Text("Bars that disappear, the other hand by the app, swing, another key, dynamics, melody and pedal.") }
+                }
                 if !statistics.allTime(.passages).isEmpty {
                     Section("Errors by passage") { ErrorsView(subject: .passages, rows: settings.passageErrors, showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6) }
                 }
@@ -282,6 +287,7 @@ struct PieceView: View {
     @State private var draft: Draft?
     @State private var listening: (start: Double, bars: Range<Int>, tempo: Int)?
     @State private var message: String?
+    @State private var showsOptions = false
 
     /// An exercise of Technique for what a passage needs.
     private struct Exercise: Hashable {
@@ -321,7 +327,13 @@ struct PieceView: View {
         .background(Color(.systemBackground))
         .navigationTitle(piece?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button("Change notes") { if let piece { draft = Draft(piece, picture: UIImage(contentsOfFile: pieces.picture(id).path), isNew: false) } } }
+        .toolbar {
+            Button("Options") { showsOptions = true }
+            Button("Change notes") { if let piece { draft = Draft(piece, picture: UIImage(contentsOfFile: pieces.picture(id).path), isNew: false) } }
+        }
+        .sheet(isPresented: $showsOptions) {
+            NavigationStack { OptionsPage(settings: $settings).toolbar { Button("Done") { showsOptions = false } } }
+        }
         .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .task(id: piece?.sheet) { await engrave() }

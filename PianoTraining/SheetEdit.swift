@@ -267,7 +267,8 @@ extension Sheet {
 
 extension Sheet {
     /// One key, in seconds.
-    struct Sounding { let key: Int, on: Double, off: Double }
+    /// `velocity`: nothing where it is as loud as all that the app plays.
+    struct Sounding { let key: Int, on: Double, off: Double; var velocity: Int? }
 
     /// The notes by seconds at so many quarter notes a minute, those tied together as one.
     func sounding(tempo: Int, staff: Int? = nil) -> [Sounding] {

@@ -105,6 +105,8 @@ struct Leads: Codable, Equatable {
     var exact = false
     var timing = 120
     var judgeLength = false
+    /// Per cent of a beat that the first of two eighths has.
+    var swing = 50
     /// The automatic mode: only the chosen ways and keys; quarter notes a minute at the very start and at the most, and per cent by which that changes.
     var chosen = false
     var first = 60

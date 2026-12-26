@@ -177,6 +177,13 @@ struct Piece {
     let ticks: Int
     let notes: [Note]
     let lines: [Line]
+    /// Dynamics from 0 (ppp) to 7 (fff), hairpins, and the right pedal down and up, in the order of time.
+    struct Sign: Equatable {
+        enum Kind: Equatable { case level(Double), louder, softer, down, up }
+        let kind: Kind, staff: Int, start: Int, end: Int
+        static let levels = ["pppp": 0.0, "ppp": 0, "pp": 1, "p": 2, "mp": 3, "mf": 4, "f": 5, "ff": 6, "fff": 7, "ffff": 7, "fp": 2]
+    }
+    var signs: [Sign] = []
 
     /// What the metronome counts, and a bar.
     var beat: Int { 4 * Self.quarter / unit }
