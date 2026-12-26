@@ -1,10 +1,11 @@
 # Piano Training
 
-An iPad app for practice at a MIDI keyboard, over Bluetooth or USB. It has three trainings:
+An iPad app for practice at a MIDI keyboard, over Bluetooth or USB. It has four trainings:
 
 - **Ear**: the app plays a note or a sequence, and you play it back.
 - **Chord notation**: the app shows a chord symbol, and you play the chord. It knows 80 kinds of chords on 12 roots, with inversions, other bass notes and other ways of writing: 2,508 chords in order of how often they are written.
 - **Sight reading**: sheet music with a metronome: extracts from real pieces, or exercises, in every key. You choose styles, composers, collections and difficulties, or everything. Each note turns green, yellow or red by its key, its beat and its length.
+- **Technique**: scales, modes, pentatonics, arpeggios and seventh chords in every key, as runs, chords, broken chords, octaves or broken octaves, hands alone or together, with fingerings. After each exercise the app says how even it was: time, loudness and the two hands. In its automatic mode the tempo follows how well you play.
 
 **Automatic practice** leads through all of them after one tap. It takes the training that needs work most, stays with it for some minutes until its aim is reached, and goes on to the next one by itself. New and harder things come while more than 90 % of the answers are right, easier ones below 80 %. The middle pedal pauses.
 
