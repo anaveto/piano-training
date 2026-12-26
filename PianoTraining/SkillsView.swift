@@ -5,12 +5,13 @@ struct AttentionView: View {
     @Environment(Statistics.self) private var statistics
     let courses: Courses
     let settings: Settings
+    var isLow = false
 
     var body: some View {
         let notices = SkillMap.shared.notices(statistics, Set(courses.all(settings).keys))
         if !notices.isEmpty {
             NavigationLink { SkillsPage(courses: courses) } label: {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: isLow ? 6 : 10) {
                     HStack {
                         Text("Needs attention").font(.title2.bold())
                         Spacer()
@@ -25,7 +26,7 @@ struct AttentionView: View {
                     }
                 }
                 .font(.title3).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.leading)
-                .modifier(Card())
+                .modifier(Card(isLow: isLow))
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)

@@ -9,8 +9,11 @@ func spoken(_ seconds: Double) -> String {
 }
 
 struct Card: ViewModifier {
+    /// On its side the screen has little height.
+    var isLow = false
+
     func body(content: Content) -> some View {
-        content.padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        content.padding(.horizontal, 20).padding(.vertical, isLow ? 12 : 20).frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.card, in: .rect(cornerRadius: 16))
     }
 }
@@ -19,9 +22,10 @@ struct Card: ViewModifier {
 struct TodayView: View {
     @Environment(Statistics.self) private var statistics
     let subjects: [Subject]
+    var isLow = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: isLow ? 9 : 14) {
             Text("Today").font(.title2.bold())
             ForEach(subjects.filter { statistics.target($0) != nil }) { subject in
                 let seconds = statistics.seconds(subject, on: .now), target = statistics.target(subject)!, reached = seconds >= target
@@ -47,27 +51,29 @@ struct TodayView: View {
             // Those without a target stand here once they were practised, two beside each other.
             let others = subjects.filter { statistics.target($0) == nil && statistics.seconds($0, on: .now) > 0 }
             if !others.isEmpty {
-                Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 10) {
+                Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: isLow ? 6 : 10) {
                     ForEach(Array(stride(from: 0, to: others.count, by: 2)), id: \.self) { first in
                         GridRow {
                             ForEach(others[first..<min(first + 2, others.count)]) { subject in
                                 HStack(spacing: 8) {
                                     Circle().fill(subject.color).frame(width: 12, height: 12)
-                                    Text(subject.title)
+                                    Text(subject.title).minimumScaleFactor(0.7)
                                     Spacer(minLength: 8)
                                     Text(spoken(statistics.seconds(subject, on: .now))).monospacedDigit()
                                 }
+                                .frame(maxWidth: .infinity)
                                 .accessibilityElement(children: .ignore)
                                 .accessibilityLabel("Today \(subject.title): \(spoken(statistics.seconds(subject, on: .now)))")
                             }
+                            if first + 1 == others.count { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
                         }
                     }
                 }
-                .lineLimit(1).minimumScaleFactor(0.7)
+                .lineLimit(1)
             }
         }
         .font(.title3)
-        .modifier(Card())
+        .modifier(Card(isLow: isLow))
     }
 }
 

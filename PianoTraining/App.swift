@@ -90,17 +90,17 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             GeometryReader { area in
-                let wide = area.size.width > area.size.height
-                let columns = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 20)) : AnyLayout(VStackLayout(spacing: 20))
+                let wide = area.size.width > area.size.height, gap: CGFloat = wide ? 12 : 20
+                let columns = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 20)) : AnyLayout(VStackLayout(spacing: gap))
                 // It fills the screen; what is more than that is scrolled to.
                 ScrollView {
-                    VStack(spacing: 20) {
+                    VStack(spacing: gap) {
                         columns {
-                            VStack(spacing: 20) {
+                            VStack(spacing: gap) {
                                 state
                                 practice
-                                TodayView(subjects: shown)
-                                AttentionView(courses: courses, settings: settings)
+                                TodayView(subjects: shown, isLow: wide)
+                                AttentionView(courses: courses, settings: settings, isLow: wide)
                             }
                             WeekView(wrong: settings.color(.wrong), courses: courses, subjects: shown).frame(maxHeight: wide ? .infinity : 480)
                         }
@@ -110,16 +110,16 @@ struct HomeView: View {
                             let count = CGFloat(row.map { $0.trainings(shown).count }.reduce(0, +)), width = (area.size.width - 48 - 16 * (count - 1)) / count
                             HStack(alignment: .bottom, spacing: 16) {
                                 ForEach(row, id: \.self) { own in
-                                    VStack(alignment: .leading, spacing: 8) {
+                                    VStack(alignment: .leading, spacing: wide ? 4 : 8) {
                                         if own.subjects.count > 1 { Text(own.rawValue).font(.headline).foregroundStyle(.secondary).padding(.leading, 6) }
-                                        HStack(spacing: 16) { ForEach(own.trainings(shown)) { button($0).frame(width: max(0, width)) } }
+                                        HStack(spacing: 16) { ForEach(own.trainings(shown)) { button($0, wide).frame(width: max(0, width)) } }
                                     }
                                 }
                             }
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .padding(24)
+                    .padding(.horizontal, 24).padding(.vertical, wide ? 8 : 24)
                     .frame(minHeight: area.size.height)
                 }
                 .scrollBounceBehavior(.basedOnSize)
@@ -195,9 +195,9 @@ struct HomeView: View {
         }
     }
 
-    private func button(_ subject: Subject) -> some View {
+    private func button(_ subject: Subject, _ isLow: Bool) -> some View {
         NavigationLink { training(subject) } label: {
-            Text(subject.title).font(.title).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, minHeight: 36).padding(.vertical, 8)
+            Text(subject.title).font(.title).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, minHeight: 36).padding(.vertical, isLow ? 4 : 8)
         }
         .buttonStyle(.main)
         // A piece can be photographed, changed and listened to without a keyboard.
