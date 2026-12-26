@@ -1,0 +1,198 @@
+// Test stand-in for the piano: virtual MIDI keyboards inside the iPad simulator (it has its own MIDI server, so
+// virtual keyboards on the Mac do not reach it). Answers each question of the app: first wrong, then right.
+// In sight reading it plays the first exercise right, with one wrong key in it, leaves the second one out, plays the
+// third 0.2 s late, and the others right.
+//   stdin: the app's log lines, and "add NAME ID", "remove NAME", "quit"
+import CoreMIDI
+import Foundation
+
+var client = MIDIClientRef()
+MIDIClientCreateWithBlock("fakepiano" as CFString, &client, nil)
+var sources: [(name: String, ref: MIDIEndpointRef)] = []
+var inputs: [String: MIDIEndpointRef] = [:]
+
+func send(_ bytes: [UInt32], _ source: MIDIEndpointRef) {
+    var list = MIDIEventList()
+    let packet = MIDIEventListInit(&list, ._1_0)
+    _ = MIDIEventListAdd(&list, 1024, packet, 0, bytes.count, bytes)
+    MIDIReceivedEventList(source, &list)
+}
+
+func press(_ note: Int, held: Double = 0.15) {
+    // As a real keyboard: active sensing, note on, then a note on with velocity 0 as the release.
+    // The keyboards that are not selected send another note first; the app must not hear it.
+    for (name, source) in sources.sorted(by: { a, _ in a.name != selected }) {
+        let key = UInt32(name == selected ? note : note + 5)
+        send([0x10FE0000, 0x20900050 | key << 8], source)
+        DispatchQueue.main.asyncAfter(deadline: .now() + held) { send([0x20900000 | key << 8], source) }
+    }
+}
+
+/// Sight reading: the exercises by the time of their first note, in the order of the session.
+var starts: [Double] = []
+/// How often each key was struck.
+var strikes: [Int: Int] = [:]
+/// What to do at which time of the host clock, for the exercise with that start.
+var planned: [(time: Double, start: Double, up: Bool, work: () -> Void)] = []
+var timebase = mach_timebase_info()
+mach_timebase_info(&timebase)
+let player = DispatchSource.makeTimerSource(flags: .strict, queue: .main)
+player.setEventHandler {
+    let clock = Double(mach_absolute_time()) * Double(timebase.numer) / Double(timebase.denom) / 1e9
+    let due = planned.filter { $0.time <= clock }.sorted { $0.time < $1.time }
+    guard !due.isEmpty else { return }
+    planned.removeAll { $0.time <= clock }
+    due.filter { starts.contains($0.start) }.forEach { $0.work() }
+}
+player.schedule(deadline: .now(), repeating: .milliseconds(2), leeway: .nanoseconds(0))
+player.resume()
+func read(_ line: String) {
+    func value(_ name: String) -> Double { Double(line.components(separatedBy: name + "=").last!.split(separator: " ")[0])! }
+    let start = value("start"), tick = value("tick")
+    // A long exercise comes in several lines.
+    let isNew = !starts.contains(start)
+    if isNew {
+        // After a break the session goes on with new times: the old plan ends, and its keys go up.
+        if let last = starts.last, start < last {
+            planned.filter(\.up).forEach { $0.work() }
+            planned = []
+            starts.removeAll { $0 >= start }
+        }
+        starts.append(start)
+    }
+    let part = starts.firstIndex(of: start)!
+    if part == 1, staff == nil { return }
+    let shift = part == 2 && staff == nil ? 0.2 : 0
+    let notes = line.split(separator: " ").filter { $0.filter { $0 == ":" }.count == 3 }.map { $0.split(separator: ":").map { Int($0)! } }
+        .filter { $0[0] > 0 && $0[2] > $0[1] && (staff == nil || $0[3] == staff) }
+    func at(_ time: Double, up: Bool = false, _ work: @escaping () -> Void) { planned.append((time, start, up, work)) }
+    let source = sources.first { $0.name == selected }!.ref
+    for (place, group) in Dictionary(grouping: notes, by: { [$0[0], $0[1]] }) {
+        let next = notes.filter { $0[0] == place[0] && $0[1] > place[1] }.map { $0[1] }.min() ?? .max
+        let end = min(group.map { $0[2] }.max()!, next), key = UInt32(place[0]) << 8
+        // A key that was struck again since stays down: the exercise played late may reach into the next one.
+        var strike = 0
+        at(start + shift + Double(place[1]) * tick) { strikes[place[0], default: 0] += 1; strike = strikes[place[0]]!; send([0x20900050 | key], source) }
+        at(start + shift + Double(end) * tick - 0.05, up: true) { if strike == strikes[place[0]] { send([0x20900000 | key], source) } }
+    }
+    if part == 0, isNew, staff == nil, let first = notes.first {
+        let used = Set(notes.map { $0[0] }), key = UInt32((first[0]...).first { !used.contains($0) }!) << 8
+        at(start + 3.3) { send([0x20900050 | key], source) }
+        at(start + 3.5, up: true) { send([0x20900000 | key], source) }
+    }
+}
+
+func say(_ text: String) { print(text); fflush(stdout) }
+
+var selected = ""
+var fresh = false, repeated = false
+/// Answers 0.1 s after each question, without the wrong answer first.
+var perfect = false
+/// After a wrong answer plays the right one 0.1 s later, before the replay.
+var eager = false
+var lastQuestion: [Int] = []
+/// Sight reading: plays only this staff, all of it right.
+var staff: Int?
+/// Answers no chord.
+var silent = false
+
+/// First the chord with its highest note too high, then right: rolled, in an inversion, over both hands.
+/// The same for the notes of ear training.
+var notesAsked = 0
+/// Counts the chords asked; the answers to a chord that is no longer asked are dropped.
+var chordsAsked = 0
+var turned = false
+func playChord(_ id: String) {
+    chordsAsked += 1
+    if silent { return }
+    let asked = chordsAsked
+    guard let chord = Chord(id: id) else { return }
+    let keys = chord.notes.map(\.key)
+    var wrong = keys
+    repeat { wrong[wrong.count - 1] += 1 } while chord.judge(Set(wrong)) != .wrong
+    // The right notes with another one as the lowest.
+    if turned, chord.bass != nil { wrong = [keys[1] - 24] + keys }
+    let right = [keys[0] - 12] + keys.dropFirst().map { $0 > 71 ? $0 - 12 : $0 }
+    for (delay, answer) in perfect ? [(0.5, right)] : [(1.0, wrong), (3.0, right)] {
+        for (index, note) in answer.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay + Double(index) * 0.03) { if asked == chordsAsked { press(note, held: 0.8) } }
+        }
+    }
+}
+let start = Date()
+func handleLine(_ line: String) {
+    guard let range = line.range(of: "[PianoTraining:app] ") else { return }
+    let text = String(line[range.upperBound...])
+    say(String(format: "%6.2f  ", Date().timeIntervalSince(start)) + text)
+    if text.hasPrefix("notes start=") { read(text); return }
+    if text.hasPrefix("connected ") { selected = text.split(separator: " ").map(String.init)[1] }
+    if text.hasPrefix("question") { notesAsked += 1; fresh = !perfect; repeated = perfect; return }
+    if eager, text.hasPrefix("played"), text.hasSuffix("correct=false") {
+        repeated = false
+        for (index, note) in lastQuestion.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1 + Double(index) * 0.1) { press(note) }
+        }
+        return
+    }
+    if text.hasPrefix("chord "), let asked = text.range(of: " asked ") { playChord(String(text[asked.upperBound...])); return }
+    guard text.hasPrefix("sound ["), let open = text.firstIndex(of: "["), let close = text.firstIndex(of: "]") else { return }
+    let notes = text[text.index(after: open)..<close].split(separator: ",").map { Int($0.trimmingCharacters(in: .whitespaces))! }
+    let duration = Double(text.components(separatedBy: "duration=").last!.split(separator: " ")[0]) ?? 0.2
+    lastQuestion = notes
+    var answer = notes
+    if fresh { fresh = false; repeated = true; answer[answer.count - 1] += 1 } else if repeated { repeated = false } else { return }
+    let spacing = Double(text.components(separatedBy: "spacing=").last!) ?? 0.2
+    let wait = Double(notes.count - 1) * (duration + spacing) + (perfect ? 0.1 : 1.5)
+    let asked = notesAsked
+    for (index, note) in answer.enumerated() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + wait + Double(index) * (perfect ? 0.1 : 0.3)) { if asked == notesAsked { press(note) } }
+    }
+}
+
+DispatchQueue.global().async {
+    while let line = readLine() {
+        DispatchQueue.main.async { command(line) }
+    }
+    exit(0)
+}
+
+func command(_ line: String) {
+    let words = line.split(separator: " ").map(String.init)
+    switch words.first {
+    case "pedal":
+        guard let source = sources.first(where: { $0.name == selected })?.ref else { return }
+        // By its controller number, the middle one if none is named.
+        let pedal = UInt32(words.dropFirst().first ?? "66")! << 8
+        send([0x20B0007F | pedal], source)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { send([0x20B00000 | pedal], source) }
+    case "add":
+        var source = MIDIEndpointRef()
+        let status = MIDISourceCreateWithProtocol(client, words[1] as CFString, ._1_0, &source)
+        MIDIObjectSetIntegerProperty(source, kMIDIPropertyUniqueID, Int32(words[2])!)
+        sources.append((words[1], source))
+        // Its input: what the app sends is printed with the time.
+        var input = MIDIEndpointRef()
+        let name = words[1]
+        MIDIDestinationCreateWithProtocol(client, name as CFString, ._1_0, &input) { list, _ in
+            let words = list.unsafeSequence().flatMap { Array($0.words()) }.map { String(format: "%06X", $0 & 0xFFFFFF) }
+            DispatchQueue.main.async { say(String(format: "%6.2f  ", Date().timeIntervalSince(start)) + "\(name) gets \(words)") }
+        }
+        inputs[name] = input
+        say("add \(words[1]) status=\(status)")
+    case "remove":
+        sources.filter { $0.name == words[1] }.forEach { MIDIEndpointDispose($0.ref) }
+        sources.removeAll { $0.name == words[1] }
+        MIDIEndpointDispose(inputs.removeValue(forKey: words[1])!)
+        say("remove \(words[1])")
+    case "perfect": perfect = true
+    case "eager": eager = true
+    case "upper": staff = 0
+    case "turned": turned = true
+    case "silent": silent = true
+    case "loud": silent = false
+    case "quit": exit(0)
+    default: handleLine(line)
+    }
+}
+
+dispatchMain()

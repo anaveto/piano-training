@@ -1,0 +1,401 @@
+import Foundation
+import Observation
+
+/// The answers since a training was entered, and how many of them were right.
+struct Score {
+    private(set) var right = 0
+    private(set) var answers = 0
+    mutating func add(_ correct: Bool) {
+        answers += 1
+        if correct { right += 1 }
+    }
+}
+
+/// Ear training: plays a random sequence, compares it with what the keyboard sends, then goes on or repeats it.
+@MainActor @Observable
+final class Trainer {
+    /// `shown`: from a correct answer to the next question, and after a wrong one if so set; the sheet music stands then.
+    enum Phase { case stopped, playing, answering, shown }
+
+    private(set) var phase = Phase.stopped
+    /// The last answer to the current question was wrong.
+    private(set) var incorrect = false
+    private(set) var question: [Int] = []
+    private(set) var played: [Int] = []
+    private(set) var score = Score()
+    /// The question is a note that the automatic mode brings in: it stands on the staff, and playing it is no answer yet.
+    private(set) var isNew = false
+    /// When the keyboard's turn began; nothing once the first answer to the question was given.
+    @ObservationIgnored private var asked: Double?
+    @ObservationIgnored private var settings = Settings()
+    @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private let player: Player
+
+    @ObservationIgnored private let statistics: Statistics
+    let course: Course
+
+    init(_ player: Player, _ statistics: Statistics, _ course: Course) {
+        (self.player, self.statistics, self.course) = (player, statistics, course)
+    }
+
+    /// Counts anew.
+    func enter() {
+        score = Score()
+        statistics.begin(.notes)
+        course.begin()
+    }
+
+    /// Starts with a new question.
+    func start(_ settings: Settings) {
+        self.settings = settings
+        guard settings.autoNotes || !settings.notes.isEmpty else { return stop() }
+        isNew = false
+        phase = .playing
+        incorrect = false
+        played = []
+        // The settings may still be changing.
+        run {
+            try await pause(self.settings.firstWait)
+            try await self.ask()
+        }
+    }
+
+    func stop() {
+        task?.cancel()
+        player.stop()
+        phase = .stopped
+        incorrect = false
+        isNew = false
+    }
+
+    /// Plays the question again; a sequence is then answered from its first note.
+    func replay() {
+        guard phase == .answering else { return }
+        task?.cancel()
+        played = []
+        sound()
+    }
+
+    func key(_ note: Int, _ down: Bool) {
+        guard down, phase == .answering else { return }
+        if played.isEmpty {
+            // An answer need not wait for the replay of a question that was heard before.
+            task?.cancel()
+            incorrect = false
+        }
+        played.append(note)
+        guard played.count == question.count else { return }
+        let right = played == question
+        log.notice("played \(self.played, privacy: .public) correct=\(right)")
+        incorrect = !right
+        if isNew {
+            if right {
+                course.shown(question[0])
+                phase = .shown
+            } else {
+                played = []
+            }
+            return run {
+                try await pause(self.settings.spacing)
+                if right { try await self.ask() } else { self.sound() }
+            }
+        }
+        // Only the first answer tells what is known: the next ones come after the question was heard again.
+        if let asked { course.answer(question, played, seconds: now - asked) }
+        asked = nil
+        score.add(right)
+        statistics.add(.notes, zip(question, played).map { ("\($0)", $0 == $1) })
+        let show = right || settings.showAnswer
+        if show { phase = .shown } else { played = [] }
+        run {
+            try await pause(self.settings.spacing)
+            if show {
+                if !right || self.settings.repeatCorrect {
+                    self.sound()
+                    try await pause(self.times.end + self.settings.spacing)
+                }
+                try await self.ask()
+            } else {
+                self.sound()
+            }
+        }
+    }
+
+    private func ask() async throws {
+        phase = .playing
+        played = []
+        incorrect = false
+        if settings.autoNotes {
+            (question, isNew) = course.question(after: question)
+        } else {
+            question = nextQuestion(from: settings.notes, count: settings.count, after: question)
+        }
+        log.notice("question \(self.question, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
+        sound()
+        try await pause(times.lastStart)
+        asked = now
+        phase = .answering
+    }
+
+    private var times: (lastStart: Double, end: Double) {
+        player.times(question.count, duration: settings.duration, spacing: settings.spacing)
+    }
+
+    private func sound() {
+        log.notice("sound \(self.question, privacy: .public) duration=\(self.settings.duration) spacing=\(self.settings.spacing)")
+        do { try player.play(question.map { [$0] }, duration: settings.duration, spacing: settings.spacing) } catch {
+            log.error("sound failed: \(error, privacy: .public)")
+        }
+    }
+
+    private func run(_ work: @escaping () async throws -> Void) {
+        task?.cancel()
+        task = Task { try? await work() }
+    }
+}
+
+/// Chord training: shows a chord symbol until the keys held down are the notes of that chord, in any octave and order.
+@MainActor @Observable
+final class ChordTrainer {
+    private(set) var chord: Chord?
+    /// The chord as it is written this time.
+    private(set) var symbol = ""
+    private(set) var correct: Bool?
+    /// The last wrong answer had the right notes, but another one as the lowest.
+    private(set) var isTurned = false
+    /// What the sheet music shows until the next chord: the right answer as it was played, or after a wrong one, if so
+    /// set, the chord as it is written.
+    private(set) var answer: [Written] = []
+    /// The automatic mode brings this chord in. Its notes come up at a wrong answer, or when none comes for a while.
+    private(set) var isNew = false
+    /// The chord is not new, but this way of writing it is: the name of the way for the course.
+    private(set) var newWriting: String?
+    private(set) var help: [Written] = []
+    private(set) var score = Score()
+    /// When the chord was asked; nothing once the first answer to it was given.
+    @ObservationIgnored private var asked: Double?
+    /// The wrong answer is counted: once, until all keys are up.
+    @ObservationIgnored private var counted = false
+    /// Keys still down from the chord before that the new one does not have; they are no answer to it.
+    @ObservationIgnored private var left: Set<Int> = []
+    @ObservationIgnored private var held: Set<Int> = []
+    @ObservationIgnored private var pressed = false
+    /// The most notes that sounded together since all keys were up.
+    @ObservationIgnored private var fullest = 0
+    /// An answer that is judged in a moment, when no other key comes down: a chord's keys never come all at once.
+    /// `rest`: it is what is left when a key went up.
+    @ObservationIgnored private var pending: (judgement: Judgement, rest: Bool, task: Task<Void, Never>)?
+    @ObservationIgnored private var settings = Settings()
+    @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private let player: Player
+
+    @ObservationIgnored private let statistics: Statistics
+    let course: Course
+
+    init(_ player: Player, _ statistics: Statistics, _ course: Course) {
+        (self.player, self.statistics, self.course) = (player, statistics, course)
+    }
+
+    /// Counts anew.
+    func enter() {
+        score = Score()
+        statistics.begin(.chords)
+        course.begin()
+    }
+
+    func start(_ settings: Settings) {
+        self.settings = settings
+        task?.cancel()
+        player.stop()
+        held = []
+        ask()
+    }
+
+    func stop() {
+        task?.cancel()
+        drop()
+        player.stop()
+        chord = nil
+        correct = nil
+        answer = []
+        help = []
+    }
+
+    func key(_ note: Int, _ down: Bool) {
+        // A key goes up: the chord was meant as it stood.
+        if !down, let pending, pending.judgement == .right, !pending.rest { right() }
+        if down {
+            if held.isEmpty, correct == false, answer.isEmpty { (correct, isTurned) = (nil, false) }
+            held.insert(note)
+            pressed = true
+        } else {
+            held.remove(note)
+            left.remove(note)
+        }
+        let held = self.held.subtracting(left)
+        drop()
+        guard let chord, pressed else { return }
+        if self.held.isEmpty {
+            // Let go before it was complete.
+            if correct == nil, answer.isEmpty, fullest > 2 { wrong() }
+            (fullest, counted) = (0, false)
+        }
+        guard !held.isEmpty else { return }
+        fullest = max(fullest, Set(held.map { $0 % 12 }).count)
+        let judgement = chord.judge(held, omissions: settings.omissions, rootless: settings.rootless, rootLowest: settings.rootLowest)
+        if correct == true {
+            // Keys of the same chord that come down a moment later belong to the answer.
+            if down, judgement != .wrong { answer = chord.written(held) }
+        } else if answer.isEmpty {
+            switch judgement {
+            // Keys never go up all at once either: what is left counts only when it is held.
+            case .right: wait(down ? 0.06 : 0.3, for: judgement, rest: !down)
+            case .bass where down: wait(0.3, for: judgement)
+            case .wrong where down: wrong()
+            default: break
+            }
+        }
+    }
+
+    private func wait(_ seconds: Double, for judgement: Judgement, rest: Bool = false) {
+        pending = (judgement, rest, Task {
+            guard (try? await pause(seconds)) != nil, !Task.isCancelled else { return }
+            judgement == .right ? right() : wrong(turned: true)
+        })
+    }
+
+    private func drop() {
+        pending?.task.cancel()
+        pending = nil
+    }
+
+    private func right() {
+        drop()
+        guard let chord else { return }
+        log.notice("chord \(self.symbol, privacy: .public) correct")
+        (correct, isTurned) = (true, false)
+        count(true)
+        answer = chord.written(held.subtracting(left))
+        goOn(playing: settings.chordRepeat)
+    }
+
+    private func wrong(turned: Bool = false) {
+        drop()
+        guard let chord else { return }
+        log.notice("chord \(self.symbol, privacy: .public) incorrect \(self.held.subtracting(self.left).sorted(), privacy: .public)\(turned ? ", the lowest note" : "", privacy: .public)")
+        (correct, isTurned) = (false, turned)
+        if !counted { count(false) }
+        counted = true
+        if isNew || newWriting != nil, settings.chordHelp {
+            help = chord.notes
+        } else if settings.chordShowAnswer {
+            answer = chord.notes
+            goOn(playing: true)
+        }
+    }
+
+    /// Playing the notes that stand there is no answer.
+    private func count(_ right: Bool) {
+        guard let item, help.isEmpty else { return }
+        score.add(right)
+        statistics.add(.chords, [(item, right)])
+        if let asked { course.answer(chord: item, right: right, seconds: now - asked) }
+        asked = nil
+        if right, let newWriting { course.see(writing: newWriting) }
+    }
+
+    private var item: String? { chord?.id }
+
+    private func goOn(playing: Bool) {
+        task?.cancel()
+        task = Task {
+            do {
+                try await pause(settings.chordSpacing)
+                if playing {
+                    let keys = answer.map(\.key)
+                    log.notice("chord sound \(keys, privacy: .public)")
+                    do { try player.play([keys], duration: settings.chordDuration, spacing: 0) } catch {
+                        log.error("sound failed: \(error, privacy: .public)")
+                    }
+                    try await pause(player.times(1, duration: settings.chordDuration, spacing: 0).end + settings.chordSpacing)
+                }
+                ask()
+            } catch {}
+        }
+    }
+
+    private func ask() {
+        isNew = false
+        newWriting = nil
+        help = []
+        drop()
+        if settings.autoChords {
+            let next = course.next(not: item)
+            chord = Chord(id: next)
+            isNew = course.isNew(next)
+            // Another way of writing it only when the chord itself is no trouble any more.
+            write(other: course.isFirm(next))
+        } else {
+            chord = settings.byFrequency ? frequent() : chosen()
+            write(other: true)
+        }
+        (correct, isTurned) = (nil, false)
+        answer = []
+        pressed = false
+        fullest = 0
+        counted = false
+        left = held.filter { chord?.pitchClasses.contains($0 % 12) != true }
+        asked = now
+        log.notice("chord \(self.chord == nil ? "-" : self.symbol, privacy: .public) asked \(self.item ?? "", privacy: .public)")
+        guard isNew || newWriting != nil, settings.chordHelp else { return }
+        task = Task {
+            do {
+                try await pause(settings.chordHelpAfter)
+                guard let chord, let item, answer.isEmpty, help.isEmpty else { return }
+                log.notice("chord \(self.symbol, privacy: .public) shown")
+                // A new way of writing says nothing about the chord.
+                if isNew { course.answer(chord: item, right: false, seconds: nil) }
+                if let newWriting { course.see(writing: newWriting) }
+                asked = nil
+                help = chord.notes
+            } catch {}
+        }
+    }
+
+    /// One of the most frequent chords, not the last one again.
+    private func frequent() -> Chord? {
+        let choices = settings.frequent.prefix(settings.frequentCount).map(\.id)
+        return (choices.filter { $0 != item }.randomElement() ?? choices.randomElement()).flatMap(Chord.init(id:))
+    }
+
+    /// One of the chosen kinds on one of the chosen roots; one of three with a bass note where such ones are wanted.
+    private func chosen() -> Chord? {
+        let choices = settings.roots.flatMap { root in settings.chords.map { (root, $0) } }
+        let others = choices.filter { $0.0 != chord?.root || $0.1 != chord?.type }
+        guard let (root, type) = others.randomElement() ?? choices.randomElement() else { return nil }
+        let low = settings.frequent.filter { $0.root == root && $0.type == type && $0.bass != nil }.randomElement()?.bass
+        return Chord(root: root, type: type, bass: Int.random(in: 0..<3) == 0 ? low : nil)
+    }
+
+    /// Sets the symbol: in the usual way, or by chance in another one, with the other name of the root, too.
+    private func write(other: Bool) {
+        guard let usual = chord else { return symbol = "" }
+        symbol = usual.symbol
+        guard other else { return }
+        func chance(_ part: Int) -> Bool { Int.random(in: 0..<100 * part) < settings.otherWritings }
+        // C♭ and B♯ are rarer than C♯ and D♭.
+        let named = Chord(root: usual.root, type: usual.type, bass: usual.bass, otherRoot: chance(blackKeys.contains(usual.root) ? 1 : 8))
+        let kind = chance(1) ? usual.type.writings.randomElement() : nil
+        chord = named
+        symbol = named.written(as: kind ?? usual.type.rawValue)
+        guard let kind, settings.autoChords else { return }
+        let way = "\(usual.type.rawValue) \(kind)"
+        if course.isUnseen(writing: way) { newWriting = way }
+    }
+}
+
+private var now: Double { ProcessInfo.processInfo.systemUptime }
+
+private func pause(_ seconds: Double) async throws {
+    try await Task.sleep(for: .seconds(seconds))
+}

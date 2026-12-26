@@ -1,0 +1,204 @@
+import CoreGraphics
+import Foundation
+
+/// The exercises of one book and grade in every key, engraved in advance (tools/sight-reading/make-bank.py).
+struct Bank {
+    struct Entry { let exercise: Int, key: MusicKey, offset: Int }
+
+    let entries: [Entry]
+    /// Of every line, in the units of the drawing: 180 to a staff space.
+    let width: Double
+    private let data: Data
+
+    /// The file of a grade; it is not in the repository (README.md).
+    static func file(_ grade: Int) -> URL? { Bundle.main.url(forResource: "Bach-\(grade)", withExtension: "bank") }
+
+    init(_ url: URL) throws {
+        data = try Data(contentsOf: url, options: .mappedIfSafe)
+        func number<T: FixedWidthInteger>(_ type: T.Type, _ offset: Int, _ data: Data) -> Int {
+            Int(T(littleEndian: data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: T.self) }))
+        }
+        guard data.prefix(4) == Data("SRB2".utf8) else { throw CocoaError(.fileReadCorruptFile) }
+        width = Double(number(UInt32.self, 8, data))
+        entries = (0..<number(UInt32.self, 4, data)).map { [data] index in
+            let at = 12 + 8 * index
+            return Entry(exercise: number(UInt16.self, at, data), key: MusicKey(rawValue: number(UInt16.self, at + 2, data)),
+                         offset: number(UInt32.self, at + 4, data))
+        }
+    }
+
+    /// How many notes a quarter has on average.
+    func density(_ entry: Entry) -> Double {
+        data.withUnsafeBytes { bytes in
+            func number(_ index: Int) -> Int { Int(Int16(littleEndian: bytes.loadUnaligned(fromByteOffset: entry.offset + 2 * index, as: Int16.self))) }
+            return Double((0..<number(5)).filter { number(6 + 6 * $0) > 0 }.count * Piece.quarter) / Double(number(3))
+        }
+    }
+
+    func piece(_ entry: Entry) -> Piece {
+        data.withUnsafeBytes { bytes in
+            var at = entry.offset
+            func next() -> Int {
+                defer { at += 2 }
+                return Int(Int16(littleEndian: bytes.loadUnaligned(fromByteOffset: at, as: Int16.self)))
+            }
+            let beats = next(), unit = next(), upbeat = next(), ticks = next(), lines = next(), notes = next()
+            return Piece(exercise: entry.exercise, key: entry.key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks,
+                         notes: (0..<notes).map { _ in
+                             Piece.Note(key: next(), start: next(), end: next(), staff: next(), voice: next(), touch: Piece.Touch(rawValue: next())!)
+                         },
+                         lines: (0..<lines).map { _ in
+                             let start = next(), end = next(), height = next(), staves = [next(), next()]
+                             let counts = (0..<4).map { _ in next() }
+                             return Piece.Line(start: start, end: end, height: height, staves: staves,
+                                               columns: (0..<counts[0]).map { _ in .init(tick: next(), x: next()) },
+                                               glyphs: (0..<counts[1]).map { _ in .init(note: next(), code: 0xE000 + next(), x: next(), y: next()) },
+                                               strokes: (0..<counts[2]).map { _ in .init(note: next(), x1: next(), y1: next(), x2: next(), y2: next(), width: next()) },
+                                               shapes: (0..<counts[3]).map { _ in
+                                                   .init(note: next(), curved: next() == 1, points: (0..<next()).map { _ in CGPoint(x: next(), y: next()) })
+                                               })
+                         })
+        }
+    }
+}
+
+/// The exercises of a session in random order, a number of them in one key before the key changes. Each exercise comes
+/// once before any comes again, then in a key that it has not been in yet. Major and minor exercises are other ones:
+/// within a key the one kind may begin its next round while the other still has some.
+struct Stack {
+    private struct Kind {
+        let entries: [Int: [MusicKey: Bank.Entry]]
+        let keys: Set<MusicKey>
+        /// The last one comes next.
+        var stack: [Int] = []
+        var unused: [Int: Set<MusicKey>] = [:]
+
+        init(_ all: [Bank.Entry]) {
+            entries = Dictionary(grouping: all, by: \.exercise).mapValues { Dictionary(uniqueKeysWithValues: $0.map { ($0.key, $0) }) }
+            keys = Set(all.map(\.key))
+        }
+
+        /// The keys that an exercise has not been in; all of them once it was in each.
+        func fresh(_ exercise: Int) -> Set<MusicKey> { unused[exercise].flatMap { $0.isEmpty ? nil : $0 } ?? keys }
+
+        mutating func pop(_ key: MusicKey, after last: Int?) -> Bank.Entry {
+            if stack.isEmpty { stack = entries.keys.shuffled() }
+            let index = stack.lastIndex { $0 != last && fresh($0).contains(key) } ?? stack.lastIndex { $0 != last } ?? stack.count - 1
+            let exercise = stack.remove(at: index)
+            unused[exercise] = fresh(exercise).subtracting([key])
+            return entries[exercise]![key]!
+        }
+    }
+
+    private var kinds: [Kind]
+    private let perKey: Int
+    /// The kind and the key now, and how many are still to come in it.
+    private var now: (kind: Int, key: MusicKey)?
+    private var left = 0
+    private var last: Int?
+
+    init(_ bank: Bank, keys: Set<MusicKey>, perKey: Int) {
+        kinds = [false, true].map { minor in bank.entries.filter { keys.contains($0.key) && $0.key.isMinor == minor } }
+            .filter { !$0.isEmpty }.map(Kind.init)
+        self.perKey = perKey
+    }
+
+    mutating func pop() -> Bank.Entry? {
+        guard !kinds.isEmpty else { return nil }
+        if left == 0 {
+            now = change()
+            left = perKey
+        }
+        left -= 1
+        let entry = kinds[now!.kind].pop(now!.key, after: last)
+        last = entry.exercise
+        return entry
+    }
+
+    /// Another key, of a kind that still has exercises; the same key only where no other is left.
+    private mutating func change() -> (kind: Int, key: MusicKey) {
+        if kinds.allSatisfy(\.stack.isEmpty) { for index in kinds.indices { kinds[index].stack = kinds[index].entries.keys.shuffled() } }
+        let open = kinds.indices.filter { !kinds[$0].stack.isEmpty }, others = open.filter { kinds[$0].keys != now.map { [$0.key] } }
+        // As likely as the exercises that each still has.
+        let kind = (others.isEmpty ? open : others).flatMap { Array(repeating: $0, count: kinds[$0].stack.count) }.randomElement()!
+        let next = kinds[kind].stack.last { $0 != last } ?? kinds[kind].stack.last!
+        func other(_ keys: Set<MusicKey>) -> MusicKey? { keys.filter { $0 != now?.key }.randomElement() }
+        return (kind, other(kinds[kind].fresh(next)) ?? other(kinds[kind].keys) ?? kinds[kind].keys.first!)
+    }
+}
+
+/// An exercise in one key. Times are ticks, 48 to a quarter note.
+struct Piece {
+    static let quarter = 48
+
+    /// Legato: under a slur, with a note of the slur after it.
+    enum Touch: Int { case plain, legato, staccato }
+    /// `key` is 0 for a rest. A note tied to the one before has no length of its own.
+    struct Note { let key: Int, start: Int, end: Int, staff: Int, voice: Int, touch: Touch }
+    struct Column { let tick: Int, x: Int }
+    struct Glyph { let note: Int, code: Int, x: Int, y: Int }
+    struct Stroke { let note: Int, x1: Int, y1: Int, x2: Int, y2: Int, width: Int }
+    struct Shape { let note: Int, curved: Bool, points: [CGPoint] }
+    struct Line {
+        let start: Int, end: Int, height: Int
+        /// The top line of each staff.
+        let staves: [Int]
+        let columns: [Column]
+        let glyphs: [Glyph]
+        let strokes: [Stroke]
+        let shapes: [Shape]
+
+        /// Where a time stands: between the notes before and after it.
+        func x(_ tick: Double) -> Double {
+            guard let next = columns.firstIndex(where: { Double($0.tick) > tick }) else { return Double(columns.last!.x) }
+            guard next > 0 else { return Double(columns[0].x) }
+            let a = columns[next - 1], b = columns[next]
+            return Double(a.x) + Double(b.x - a.x) * (tick - Double(a.tick)) / Double(b.tick - a.tick)
+        }
+    }
+
+    let exercise: Int
+    let key: MusicKey
+    /// The metre: 4 and 4, or 3 and 2.
+    let beats: Int, unit: Int
+    /// Before the first bar line; 0 when the exercise begins with a whole bar.
+    let upbeat: Int
+    let ticks: Int
+    let notes: [Note]
+    let lines: [Line]
+
+    var beat: Int { 4 * Self.quarter / unit }
+}
+
+/// A major or minor key by its signature, from seven flats to seven sharps.
+struct MusicKey: Hashable, Codable, RawRepresentable {
+    let rawValue: Int
+    static let major = Set((0..<15).map(MusicKey.init))
+    static let minor = Set((15..<30).map(MusicKey.init))
+
+    init(rawValue: Int) { self.rawValue = rawValue }
+
+    var isMinor: Bool { rawValue >= 15 }
+    /// Negative for flats.
+    var sharps: Int { rawValue % 15 - 7 }
+
+    var name: String {
+        let place = sharps + (isMinor ? 4 : 1)
+        let letter = Array("FCGDAEB")[(place + 7) % 7]
+        return "\(letter)\(place < 0 ? "♭" : place > 6 ? "♯" : "")\(isMinor ? "m" : "")"
+    }
+
+    /// A key of the keyboard as a note: with the sign of the signature where that fits, else a sharp (a flat in flat keys).
+    func written(_ key: Int) -> (note: Written, sign: Bool) {
+        let order = [3, 0, 4, 1, 5, 2, 6]    // F C G D A E B, as letters from C
+        let changed = Set(sharps > 0 ? order.prefix(sharps) : order.suffix(-min(sharps, 0)))
+        let alter = sharps.signum()
+        for step in (key / 12 - 1) * 7 - 1...(key / 12) * 7 {
+            let note = Written(step: step, alter: changed.contains((step + 7) % 7) ? alter : 0)
+            if step >= 0, note.key == key { return (note, false) }
+        }
+        let natural = Written(key: key)
+        if natural.alter == 0 { return (natural, true) }
+        return (sharps < 0 ? Written(step: natural.step + 1, alter: -1) : natural, true)
+    }
+}

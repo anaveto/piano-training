@@ -1,0 +1,211 @@
+import Foundation
+import Observation
+
+/// What is counted: the notes of ear training, the chords, and the keys of sight reading.
+enum Subject: String, CaseIterable, Identifiable {
+    case notes, chords, keys
+
+    var id: Self { self }
+    /// As on the button that opens it.
+    var title: String { ["notes": "Ear", "chords": "Chord notation", "keys": "Sight reading"][rawValue]! }
+}
+
+struct Tally: Codable, Equatable {
+    /// 1 for a right answer; in sight reading also a half, for a yellow note.
+    var points = 0.0
+    var count = 0
+    var errors: Double { Double(count) - points }
+
+    static func + (a: Tally, b: Tally) -> Tally { Tally(points: a.points + b.points, count: a.count + b.count) }
+}
+
+/// Counts the answers for each note, chord and key: in the session and on every day. Each day is a file of its own,
+/// written at each answer, so that a long history costs nothing while playing. Also the time spent on each training.
+@MainActor @Observable
+final class Statistics {
+    /// By day ("2026-12-25"), then by subject and item: "notes 60", "chords 9:m7", "keys 22".
+    private var days: [String: [String: Tally]] = [:]
+    /// Since a training was last entered, by item.
+    private var sessions: [Subject: [String: Tally]] = [:]
+    /// The day of the running session, and what was counted on it before.
+    @ObservationIgnored private var today = (name: "", before: [String: Tally]())
+    /// Seconds spent, by day and subject; a file of its own beside the days' folder.
+    private(set) var times: [String: [String: Double]] = [:]
+    /// The last sign of practice, and the seconds that are not in `times` yet.
+    @ObservationIgnored private var active: (subject: Subject, at: Date)?
+    @ObservationIgnored private var pending = 0.0
+    /// A longer time without a key is no practice, in seconds.
+    var idle = UserDefaults.standard.object(forKey: "idle") as? Int ?? 30 {
+        didSet { UserDefaults.standard.set(idle, forKey: "idle") }
+    }
+    /// Minutes a day for each training; 0 for none.
+    var targets = UserDefaults.standard.dictionary(forKey: "targets") as? [String: Int] ?? [:] {
+        didSet { UserDefaults.standard.set(targets, forKey: "targets") }
+    }
+    @ObservationIgnored private let folder: URL
+    @ObservationIgnored private let queue = DispatchQueue(label: "statistics")
+
+    init(_ folder: URL = .applicationSupportDirectory.appending(path: "statistics")) {
+        self.folder = folder
+        if let data = try? Data(contentsOf: timesFile) {
+            do { times = try JSONDecoder().decode([String: [String: Double]].self, from: data) } catch {
+                log.error("times not read: \(error, privacy: .public)")
+            }
+        }
+        for file in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] where file.pathExtension == "json" {
+            do {
+                days[file.deletingPathExtension().lastPathComponent] = try JSONDecoder().decode([String: Tally].self, from: Data(contentsOf: file))
+            } catch {
+                log.error("statistics of \(file.lastPathComponent, privacy: .public) not read: \(error, privacy: .public)")
+            }
+        }
+    }
+
+    func begin(_ subject: Subject, now: Date = .now) {
+        sessions[subject] = [:]
+        let name = Self.name(now)
+        today = (name, days[name] ?? [:])
+    }
+
+    func add(_ subject: Subject, _ answers: [(item: String, right: Bool)]) {
+        var tallies = sessions[subject] ?? [:]
+        for answer in answers { tallies[answer.item, default: Tally()] = tallies[answer.item, default: Tally()] + Tally(points: answer.right ? 1 : 0, count: 1) }
+        set(subject, tallies)
+    }
+
+    /// Replaces what the session has counted.
+    func set(_ subject: Subject, _ tallies: [String: Tally]) {
+        guard tallies != sessions[subject] else { return }
+        sessions[subject] = tallies
+        let session = Dictionary(uniqueKeysWithValues: tallies.map { ("\(subject.rawValue) \($0)", $1) })
+        let day = today.before.merging(session, uniquingKeysWith: +), file = folder.appending(path: today.name + ".json")
+        days[today.name] = day
+        queue.async { [folder] in
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                try JSONEncoder().encode(day).write(to: file, options: .atomic)
+            } catch {
+                log.error("statistics not written: \(error, privacy: .public)")
+            }
+        }
+    }
+
+    func session(_ subject: Subject) -> [String: Tally] { sessions[subject] ?? [:] }
+
+    /// Every day with answers, the first one first.
+    func history(_ subject: Subject) -> [(day: Date, tallies: [String: Tally])] {
+        let start = subject.rawValue + " "
+        return days.sorted { $0.key < $1.key }.compactMap { name, day in
+            let mine = day.filter { $0.key.hasPrefix(start) }.map { (String($0.key.dropFirst(start.count)), $0.value) }
+            guard !mine.isEmpty, let date = Self.date(name) else { return nil }
+            return (date, Dictionary(uniqueKeysWithValues: mine))
+        }
+    }
+
+    func allTime(_ subject: Subject) -> [String: Tally] {
+        history(subject).reduce(into: [:]) { $0.merge($1.tallies, uniquingKeysWith: +) }
+    }
+
+    static func name(_ day: Date) -> String {
+        let parts = Calendar.current.dateComponents([.year, .month, .day], from: day)
+        return String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
+    }
+
+    static func date(_ name: String) -> Date? {
+        let parts = name.split(separator: "-").compactMap { Int($0) }
+        return parts.count == 3 ? Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) : nil
+    }
+
+    // MARK: Time
+
+    private var timesFile: URL { folder.deletingLastPathComponent().appending(path: "times.json") }
+
+    /// A sign of practice: the training was opened, or a key or pedal moved. The time since the last one counts unless it
+    /// was too long.
+    func practise(_ subject: Subject, now: Date = .now) {
+        if let active, active.subject == subject {
+            let gap = now.timeIntervalSince(active.at)
+            if gap > 0, gap <= Double(idle) { pending += gap }
+        }
+        active = (subject, now)
+        if pending >= 10 { keep(now) }
+    }
+
+    /// The training was left, or its page is covered.
+    func rest(now: Date = .now) {
+        guard let subject = active?.subject else { return }
+        practise(subject, now: now)
+        keep(now)
+        active = nil
+    }
+
+    private func keep(_ now: Date) {
+        guard pending > 0, let active else { return }
+        times[Self.name(now), default: [:]][active.subject.rawValue, default: 0] += pending
+        pending = 0
+        queue.async { [times, timesFile] in
+            do {
+                try FileManager.default.createDirectory(at: timesFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try JSONEncoder().encode(times).write(to: timesFile, options: .atomic)
+            } catch {
+                log.error("times not written: \(error, privacy: .public)")
+            }
+        }
+    }
+
+    func seconds(_ subject: Subject, on day: Date) -> Double { times[Self.name(day)]?[subject.rawValue] ?? 0 }
+
+    /// Seconds a day that are wanted; nothing where there is no target.
+    func target(_ subject: Subject) -> Double? {
+        let minutes = targets[subject.rawValue] ?? 10
+        return minutes > 0 ? Double(minutes) * 60 : nil
+    }
+
+    func isReached(_ subject: Subject, on day: Date) -> Bool { target(subject).map { seconds(subject, on: day) >= $0 } ?? false }
+
+    /// The last days, today at the end.
+    static func last(_ count: Int, now: Date = .now) -> [Date] {
+        let today = Calendar.current.startOfDay(for: now)
+        return (0..<count).reversed().map { Calendar.current.date(byAdding: .day, value: -$0, to: today)! }
+    }
+
+    /// The days with practice, the first one first: any time, or any answers.
+    var practised: [Date] {
+        Set(days.filter { !$0.value.isEmpty }.keys).union(times.filter { $0.value.values.contains { $0 > 0 } }.keys).compactMap(Self.date).sorted()
+    }
+
+    /// Days with practice one after the other: up to today, or yesterday while there is none today, and the most ever.
+    func streak(now: Date = .now) -> (now: Int, longest: Int) {
+        let calendar = Calendar.current, all = practised
+        var run = 0, longest = 0, last: Date?
+        for day in all {
+            run = last.map { calendar.date(byAdding: .day, value: 1, to: $0) == day } == true ? run + 1 : 1
+            (longest, last) = (max(longest, run), day)
+        }
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now))!
+        return (last.map { $0 >= yesterday } == true ? run : 0, longest)
+    }
+
+    /// Waits until all is on the disk.
+    func flush() { queue.sync {} }
+}
+
+extension Subject {
+    /// Notes count by their name, in whichever octave.
+    func name(_ item: String) -> String? {
+        switch self {
+        case .notes: return Int(item).map { keyNames[$0 % 12] }
+        case .keys: return Int(item).map { MusicKey(rawValue: $0).name }
+        case .chords:
+            return Chord(id: item)?.symbol
+        }
+    }
+
+    /// The tallies by name, the most errors first; with as many errors, the one with fewer answers.
+    func ranked(_ tallies: [String: Tally]) -> [(name: String, tally: Tally)] {
+        var named: [String: Tally] = [:]
+        for (item, tally) in tallies { if let name = name(item) { named[name, default: Tally()] = named[name, default: Tally()] + tally } }
+        return named.map { (name: $0, tally: $1) }
+            .sorted { ($1.tally.errors, $0.tally.count, $0.name) < ($0.tally.errors, $1.tally.count, $1.name) }
+    }
+}

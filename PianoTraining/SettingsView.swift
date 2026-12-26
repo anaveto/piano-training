@@ -1,0 +1,430 @@
+import SwiftUI
+
+extension Settings {
+    static func load() -> Settings {
+        guard let data = UserDefaults.standard.data(forKey: "settings") else { return Settings() }
+        do { return try Settings(saved: data) } catch {
+            log.error("settings not read: \(error, privacy: .public)")
+            return Settings()
+        }
+    }
+
+    /// The first values again for all that stands behind the gear of one training.
+    mutating func reset(_ subject: Subject) {
+        let first = Settings()
+        switch subject {
+        case .notes:
+            (noteRule, autoLow, autoHigh, autoCount) = (first.noteRule, first.autoLow, first.autoHigh, first.autoCount)
+            (showNew, askMistaken, mistakenWithin, firstWait) = (first.showNew, first.askMistaken, first.mistakenWithin, first.firstWait)
+            (noteOrder, noteErrors, staffSize) = (first.noteOrder, first.noteErrors, first.staffSize)
+        case .chords:
+            (chordRule, autoFrequent, autoChosen) = (first.chordRule, first.autoFrequent, first.autoChosen)
+            (chordOrder, chordErrors, staffSize) = (first.chordOrder, first.chordErrors, first.staffSize)
+            (chordHelp, chordHelpAfter, chordDuration) = (first.chordHelp, first.chordHelpAfter, first.chordDuration)
+            (chordSource, inversions, otherBass, otherWritings) = (first.chordSource, first.inversions, first.otherBass, first.otherWritings)
+            (omissions, rootless, rootLowest) = (first.omissions, first.rootless, first.rootLowest)
+        case .keys:
+            (keyRule, target, margin, tempoStep, slowest) = (first.keyRule, first.target, first.margin, first.tempoStep, first.slowest)
+            (easySteps, weakHand, leastPlayed, easyFirst) = (first.easySteps, first.weakHand, first.leastPlayed, first.easyFirst)
+            (autoGrades, gradeSigns, autoKeysChosen) = (first.autoGrades, first.gradeSigns, first.autoKeysChosen)
+            (keyOrder, keyErrors, lineSize, showsBar, pedal) = (first.keyOrder, first.keyErrors, first.lineSize, first.showsBar, first.pedal)
+            (countWait, autoAhead, weakBeat) = (first.countWait, first.autoAhead, first.weakBeat)
+            (countdown, ahead, clickLevel, reach, shortest) = (first.countdown, first.ahead, first.clickLevel, first.reach, first.shortest)
+            (legato, staccato, staccatoLeast) = (first.legato, first.staccato, first.staccatoLeast)
+            (repeatShare, repeatLift, yellow, mistakeBeats) = (first.repeatShare, first.repeatLift, first.yellow, first.mistakeBeats)
+            (rightColor, offColor, wrongColor) = (first.rightColor, first.offColor, first.wrongColor)
+        }
+    }
+
+    func color(_ mark: Mark) -> Color {
+        let parts = switch mark { case .right: rightColor; case .off: offColor; case .wrong: wrongColor }
+        return Color(red: parts[0], green: parts[1], blue: parts[2])
+    }
+}
+
+/// The button that opens the settings of a training which do not stand on its own page.
+struct SettingsButton: View {
+    @Binding var shows: Bool
+
+    var body: some View {
+        Button("Settings", systemImage: "gearshape") { shows = true }
+    }
+}
+
+struct SettingsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let course: Course
+    @Binding var settings: Settings
+
+    private var subject: Subject { course.subject }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                switch subject {
+                case .notes:
+                    rule($settings.noteRule, of: "notes")
+                    notes
+                case .chords:
+                    rule($settings.chordRule, of: "chords")
+                    chords
+                case .keys:
+                    reading
+                    rule($settings.keyRule, of: "keys")
+                    judging
+                    look
+                }
+                Section {
+                    ResetButton(title: "Default values", loss: "Every setting on this page goes back to its first value, your own order too. Answers and progress stay.") {
+                        settings.reset(subject)
+                    }
+                }
+            }
+            .font(.title3)
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Done") { dismiss() } }
+        }
+        .presentationSizing(.page)
+    }
+
+    // MARK: The automatic mode
+
+    @ViewBuilder private func rule(_ rule: Binding<Rule>, of items: String) -> some View {
+        let isKeys = subject == .keys, value = rule.wrappedValue
+        Section {
+            Number(isKeys ? "Exercises on target" : "Right answers in a row", rule.known, 1...20) { "\($0)" }
+            if isKeys { Number("An exercise above the target counts as", $settings.easySteps, 1...20) { "\($0)" } }
+            Toggle("The last one on another day", isOn: rule.nextDay)
+            Number(isKeys ? "Other exercises between the first two" : "Other questions between the first two", rule.distance, 0...100) { "\($0)" }
+            Factor("Then each time", rule.growth, 1...5) { "\($0) times as many" }
+            Number("By chance, up to", rule.chance, 0...100, step: 5) { "\($0) % more" }
+            Number(isKeys ? "An exercise under the target takes back" : "A miss takes back", rule.loss, 0...20) { $0 == 0 ? "all of them" : "\($0) of them" }
+            Number("A known \(items.dropLast()) is learned again after", rule.slips, 1...10) { $0 == 1 ? "1 miss" : "\($0) misses in a row" }
+            if !isKeys {
+                Toggle("Slow answers do not count", isOn: rule.judgeSlow)
+                if value.judgeSlow {
+                    Factor("Slow: longer than", rule.slow, 1...10) { "\($0) times your usual time" }
+                    Seconds(title: "Never slow up to", value: rule.quick, least: 0)
+                    Number("Your usual time: from the last", rule.times, 5...500, step: 5) { "\($0) right answers" }
+                    Number("None is slow before", rule.timesLeast, 1...100) { "\($0) right answers" }
+                }
+            }
+        } header: {
+            Text("Known")
+        } footer: {
+            Text(distances(value))
+        }
+        Section("New \(items)") {
+            Number("At the very start", rule.start, 1...20) { "\($0)" }
+            Number("Drilled until", rule.firm, 1...20) { isKeys ? "\($0) on target" : "\($0) right in a row" }
+            Number("The next one comes while fewer than", rule.few, 1...20) { "\($0) are drilled" }
+            Number("Drilled at a time, at most", rule.most, 1...20) { "\($0)" }
+            NavigationLink("Order") { OrderView(course: course, order: order) }
+        }
+        Section("Known \(items)") {
+            Number(isKeys ? "Share of the exercises" : "Share of the questions", rule.fresh, 0...100, step: 1) { "\($0) %" }
+            Number("Back after", rule.days, 1...365) { $0 == 1 ? "1 day" : "\($0) days" }
+            Factor("Then each time", rule.dayGrowth, 1...5) { "\($0) times as long" }
+            Number("At the longest", rule.mostDays, 1...365) { $0 == 1 ? "1 day" : "\($0) days" }
+            Number(isKeys ? "After a miss" : value.slips > 1 ? "After a slow answer or a miss" : "After a slow answer", rule.soonDays, 1...30) { $0 == 1 ? "1 day" : "\($0) days" }
+        }
+    }
+
+    private var order: Binding<[String]> {
+        switch subject { case .notes: $settings.noteOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder }
+    }
+
+    /// The rule in numbers.
+    private func distances(_ rule: Rule) -> String {
+        let steps = (1..<max(1, rule.known)).filter { !rule.nextDay || $0 < rule.known - 1 }.map { "\(Int(rule.questions(after: $0).rounded()))" }
+        var parts = steps.isEmpty || rule.distance == 0 ? [] : ["At least \(steps.joined(separator: ", ")) other \(subject == .keys ? "exercises" : "questions") between."]
+        if rule.nextDay, rule.known > 1 { parts.append("The last one on another day.") }
+        return parts.joined(separator: " ")
+    }
+
+    @ViewBuilder private var notes: some View {
+        Section("Ear training") {
+            LabeledContent("Range") {
+                HStack(spacing: 0) {
+                    NotePicker(title: "Lowest note", value: $settings.autoLow, range: 21...settings.autoHigh)
+                    Text("–")
+                    NotePicker(title: "Highest note", value: $settings.autoHigh, range: settings.autoLow...108)
+                }
+                .fixedSize()
+            }
+            Number("Notes in a row, at most", $settings.autoCount, 1...20) { "\($0)" }
+            Toggle("Show a new note before it is asked", isOn: $settings.showNew)
+            Toggle("After a miss, also ask the note that was played", isOn: $settings.askMistaken)
+            if settings.askMistaken { Number("It comes after", $settings.mistakenWithin, 1...20) { $0 == 1 ? "1 other question" : "1 to \($0) other questions" } }
+        }
+        Section("Page") {
+            Seconds(title: "Wait before the first question", value: $settings.firstWait, least: 0)
+            Number("Size of the staff", $settings.staffSize, 40...200, step: 10) { "\($0) %" }
+            Number("Rows under “Most errors”", $settings.noteErrors, 1...10) { "\($0)" }
+        }
+    }
+
+    @ViewBuilder private var chords: some View {
+        Section {
+            LabeledContent("Frequencies from") {
+                Picker("Frequencies from", selection: $settings.chordSource) {
+                    ForEach(ChordSource.allCases, id: \.self) { Text($0.title) }
+                }
+                .pickerStyle(.segmented).fixedSize()
+            }
+            ChordCount(title: "Most frequent chords", settings: settings, count: $settings.autoFrequent)
+            Toggle("Inversions, as C/E", isOn: $settings.inversions)
+            Toggle("Other bass notes, as C/D", isOn: $settings.otherBass)
+            Toggle("Only chosen chords", isOn: $settings.autoChosen)
+            if settings.autoChosen { NavigationLink("Chosen chords") { ChordPicker(settings: $settings).navigationTitle("Chosen chords") } }
+            Number("Other ways of writing, as CΔ for Cmaj7", $settings.otherWritings, 0...100, step: 1) { "\($0) %" }
+            Toggle("Show the notes of a new chord", isOn: $settings.chordHelp)
+            if settings.chordHelp { Seconds(title: "Without an answer, after", value: $settings.chordHelpAfter, least: 0, most: 60) }
+            Seconds(title: "Length of the chord sound", value: $settings.chordDuration, least: 0.1)
+        } header: {
+            Text("Chord notation")
+        }
+        Section {
+            Toggle("The fifth may be missing", isOn: $settings.omissions)
+            Toggle("The root may be missing", isOn: $settings.rootless)
+            Toggle("The root has to be the lowest note", isOn: $settings.rootLowest)
+        } header: {
+            Text("What is right")
+        } footer: {
+            Text("The fifth: in chords of four notes and more, unless the symbol changes it; in thirteenths also the ninth. With a bass note in the symbol, that one is always the lowest.")
+        }
+        Section("Page") {
+            Number("Size of the staff", $settings.staffSize, 40...200, step: 10) { "\($0) %" }
+            Number("Rows under “Most errors”", $settings.chordErrors, 1...10) { "\($0)" }
+        }
+    }
+
+    @ViewBuilder private var reading: some View {
+        Section {
+            Number("Target", $settings.target, 10...100, step: 1) { "\($0) % right" }
+            Number("Tolerance", $settings.margin, 0...50) { "\($0) % more or less" }
+            Number("Tempo change", $settings.tempoStep, 1...50) { "\($0) beats a minute" }
+            Number("Slowest tempo", $settings.slowest, 10...240) { "\($0) beats a minute" }
+            Toggle("Weaker hand alone", isOn: $settings.weakHand)
+            Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its keys" }
+        } header: {
+            Text("Automatic mode")
+        } footer: {
+            Text("The tempo stays from \(max(0, settings.target - settings.margin)) to \(min(100, settings.target + settings.margin)) %.")
+        }
+        Section("Exercises") {
+            HStack(spacing: 6) {
+                ForEach(Course.grades, id: \.self) { grade in
+                    Chip(title: "Grade \(grade)", on: settings.autoGrades.contains(grade)) { settings.autoGrades.formSymmetricDifference([grade]) }
+                }
+            }
+            // The user's own order names every key and grade.
+            if settings.keyOrder.isEmpty { Number("The next grade comes later by", $settings.gradeSigns, 0...7) { "\($0) signs in the key" } }
+            Toggle("Fewest notes first", isOn: $settings.easyFirst)
+            Toggle("Only chosen keys", isOn: $settings.autoKeysChosen)
+            if settings.autoKeysChosen { SightKeyPicker(keys: $settings.sightKeys) }
+        }
+    }
+
+    // MARK: Sight reading, with and without the automatic mode
+
+    @ViewBuilder private var judging: some View {
+        Section("Strictness") {
+            Number("A key belongs to a note up to", $settings.reach, 50...1000, step: 50) { "\($0) ms before or after" }
+            Number("Yellow counts", $settings.yellow, 0...100, step: 5) { "\($0) %" }
+            Factor("A wrong key is one with a missed note for", $settings.mistakeBeats, 0...8) { $0 == "1" ? "1 beat" : "\($0) beats" }
+            Number("Short notes are judged as if they lasted", $settings.shortest, 0...3000, step: 50) { "\($0) ms" }
+            Number("Legato: share of the tolerance", $settings.legato, 0...200, step: 5) { "\($0) %" }
+            Number("Staccato: length", $settings.staccato, 5...100, step: 5) { "\($0) % of the note" }
+            Number("Staccato: always right up to", $settings.staccatoLeast, 0...1000, step: 10) { "\($0) ms" }
+            Number("Same note again: right from", $settings.repeatShare, 0...100, step: 5) { "\($0) % of the length" }
+            Number("Same note again: or lifted ahead by", $settings.repeatLift, 0...2000, step: 50) { "\($0) ms" }
+        }
+        Section("Beat") {
+            Number("Count before the start", $settings.countdown, 1...16) { $0 == 1 ? "1 beat" : "\($0) beats" }
+            Seconds(title: "Wait before the count", value: $settings.countWait, least: 0)
+            Number("Metronome volume", $settings.clickLevel, 5...100, step: 5) { "\($0) %" }
+            Number("Beats after the first of a bar", $settings.weakBeat, 0...100, step: 5) { "\($0) % as loud" }
+            LabeledContent("Pedal that starts and pauses") {
+                Picker("Pedal that starts and pauses", selection: $settings.pedal) {
+                    ForEach([67, 66, 64], id: \.self) { Text(pedalNames[$0]!.capitalized) }
+                }
+                .pickerStyle(.segmented).fixedSize()
+            }
+        }
+    }
+
+    @ViewBuilder private var look: some View {
+        Section("Sheet music") {
+            ColorPicker("Right", selection: color($settings.rightColor), supportsOpacity: false)
+            ColorPicker("Off the beat or the length", selection: color($settings.offColor), supportsOpacity: false)
+            ColorPicker("Wrong", selection: color($settings.wrongColor), supportsOpacity: false)
+            Toggle("Bar that moves with the beat", isOn: $settings.showsBar)
+            // The lines are engraved for the whole width: larger ones would not fit on the page.
+            Number("Size", $settings.lineSize, 40...100, step: 5) { "\($0) % of the width" }
+            Number("Exercises ready, automatic mode", $settings.autoAhead, 2...8) { "\($0)" }
+            Number("Exercises ready, chosen keys", $settings.ahead, 2...12) { "\($0)" }
+            Number("Rows under “Most errors”", $settings.keyErrors, 1...10) { "\($0)" }
+        }
+    }
+
+    private func color(_ parts: Binding<[Double]>) -> Binding<CGColor> {
+        Binding {
+            CGColor(srgbRed: parts.wrappedValue[0], green: parts.wrappedValue[1], blue: parts.wrappedValue[2], alpha: 1)
+        } set: { chosen in
+            let space = CGColorSpace(name: CGColorSpace.sRGB)!
+            guard let found = chosen.converted(to: space, intent: .defaultIntent, options: nil)?.components, found.count >= 3 else { return }
+            parts.wrappedValue = found.prefix(3).map { min(1, max(0, Double($0))) }
+        }
+    }
+}
+
+/// The items of a training in the order in which they come in: dragged to another place, or put next.
+struct OrderView: View {
+    let course: Course
+    @Binding var order: [String]
+    @State private var search = ""
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(found, id: \.self) { item in
+                    HStack(spacing: 16) {
+                        Text(course.name(item))
+                        Spacer()
+                        switch course[item].stage {
+                        case .known: Text("known").foregroundStyle(.secondary)
+                        case .learning: Text("learning").foregroundStyle(.secondary)
+                        case .waiting:
+                            Button("Next") { put(item) }.buttonStyle(.borderless).accessibilityLabel("\(course.name(item)) next")
+                        }
+                    }
+                    // Among found ones a place says nothing.
+                    .moveDisabled(!search.isEmpty)
+                }
+                .onMove { from, to in
+                    var path = course.path
+                    path.move(fromOffsets: from, toOffset: to)
+                    order = path
+                }
+            } footer: {
+                Text("What is known or being learned stays so.")
+            }
+        }
+        .environment(\.editMode, .constant(.active))
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always))
+        .autocorrectionDisabled().textInputAutocapitalization(.never)
+        .navigationTitle("Order")
+        .toolbar {
+            ResetButton(title: "Default order", loss: "Your own order is given up. Answers and progress stay.") { order = [] }.disabled(order.isEmpty)
+        }
+    }
+
+    /// Those whose name begins with what is typed, "Bb7" and "c#m" for B♭7 and C♯m.
+    private var found: [String] {
+        func plain(_ text: String) -> String { text.replacing("♭", with: "b").replacing("♯", with: "#").replacing(" ", with: "") }
+        let typed = plain(search)
+        return typed.isEmpty ? course.path : course.path.filter { plain(course.name($0)).range(of: typed, options: [.anchored, .caseInsensitive]) != nil }
+    }
+
+    /// Before all that has not come in yet.
+    private func put(_ item: String) {
+        var path = course.path.filter { $0 != item }
+        path.insert(item, at: path.firstIndex { course[$0].stage == .waiting } ?? path.count)
+        order = path
+    }
+}
+
+/// A button that puts first values back, once that is confirmed.
+struct ResetButton: View {
+    let title: String
+    /// What goes, in a sentence.
+    let loss: String
+    let reset: () -> Void
+    @State private var asks = false
+
+    var body: some View {
+        Button(title) { asks = true }
+            .alert("\(title)?", isPresented: $asks) {
+                Button("Cancel", role: .cancel) {}
+                Button("Reset", role: .destructive, action: reset)
+            } message: {
+                Text(loss)
+            }
+    }
+}
+
+/// How many of the most frequent chords, and how much of all written chords they are. The steps grow with the number.
+struct ChordCount: View {
+    let title: String
+    let settings: Settings
+    @Binding var count: Int
+
+    var body: some View {
+        let all = settings.frequent.count, now = min(count, all)
+        LabeledContent(title) {
+            Stepper {
+                Text("\(now)\(now == all ? ", all" : ""): \(settings.coverage(now).formatted(.percent.precision(.fractionLength(now == all ? 0 : 1)))) of all written ones")
+            } onIncrement: {
+                set(now + step(now), all)
+            } onDecrement: {
+                set(now - step(now - 1), all)
+            }
+            .fixedSize()
+        }
+    }
+
+    private func step(_ number: Int) -> Int { number < 20 ? 1 : number < 100 ? 5 : number < 400 ? 20 : 100 }
+
+    /// All stays all, also when more chords are allowed later.
+    private func set(_ number: Int, _ all: Int) { count = number >= all ? Settings.allChords : max(1, number) }
+}
+
+/// A whole number with its words.
+struct Number: View {
+    let title: String
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    let step: Int
+    let text: (Int) -> String
+
+    init(_ title: String, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, text: @escaping (Int) -> String) {
+        (self.title, _value, self.range, self.step, self.text) = (title, value, range, step, text)
+    }
+
+    var body: some View {
+        LabeledContent(title) { Stepper(text(value), value: $value, in: range, step: step).fixedSize() }
+    }
+}
+
+/// A number in steps of a half.
+struct Factor: View {
+    let title: String
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    let text: (String) -> String
+
+    init(_ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>, text: @escaping (String) -> String) {
+        (self.title, _value, self.range, self.text) = (title, value, range, text)
+    }
+
+    var body: some View {
+        LabeledContent(title) {
+            Stepper(text(value.formatted(.number.precision(.fractionLength(0...1)))), value: $value, in: range, step: 0.5).fixedSize()
+        }
+    }
+}
+
+struct NotePicker: View {
+    let title: String
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+
+    var body: some View {
+        Picker(title, selection: $value) {
+            ForEach(range, id: \.self) { Text("\(keyNames[$0 % 12])\($0 / 12 - 1)").tag($0) }
+        }
+        .labelsHidden()
+    }
+}

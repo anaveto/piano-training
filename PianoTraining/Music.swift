@@ -1,0 +1,258 @@
+import Foundation
+
+let keyNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"]
+let blackKeys: Set = [1, 3, 6, 8, 10]
+
+/// A note as written: `step` counts staff positions (C4 is 28, D4 is 29), `alter` is -1 for a flat, 1 for a sharp.
+struct Written: Hashable {
+    var step: Int
+    var alter: Int
+
+    static let naturals = [0, 2, 4, 5, 7, 9, 11]
+
+    init(step: Int, alter: Int) {
+        self.step = step
+        self.alter = alter
+    }
+
+    /// A key of the keyboard, black keys as sharps.
+    init(key: Int) {
+        let letter = Self.naturals.lastIndex { $0 <= key % 12 }!
+        self.init(step: (key / 12 - 1) * 7 + letter, alter: key % 12 - Self.naturals[letter])
+    }
+
+    var key: Int { (step / 7 + 1) * 12 + Self.naturals[step % 7] + alter }
+}
+
+/// How the automatic mode of one training goes on (Course.swift).
+struct Rule: Codable, Equatable {
+    /// Steps until an item is known: right answers in a row, or exercises.
+    var known: Int
+    /// Other questions between the first two steps, and by how much that grows from step to step.
+    var distance = 2
+    var growth = 2.0
+    /// By chance up to so many per cent more, or it could be told when an item comes.
+    var chance = 50
+    /// The last step is on another day.
+    var nextDay = true
+    /// Steps that a miss takes back; 0 for all. So many misses in a row make a known item one to be learned.
+    var loss = 0
+    var slips = 1
+    /// Longer than so many times the usual, and than so many seconds, is slow: no step.
+    var judgeSlow = true
+    var slow = 2.0
+    var quick = 1.0
+    /// The usual time is the median of so many right answers, the last ones; before there are `timesLeast`, none is slow.
+    var times = 50
+    var timesLeast = 10
+    /// An item is drilled until it has so many steps. New ones come in while fewer than `few` are drilled; `most` at a time.
+    var firm: Int
+    var few = 2
+    var most: Int
+    /// How many come in at the very start.
+    var start: Int
+    /// Per cent of the questions that go to what is known.
+    var fresh = 33
+    /// Days until a known item comes back, by how much that grows each time, and the most.
+    var days: Int
+    var dayGrowth = 2.0
+    var mostDays = 32
+    /// The same after a slow answer, or a miss that does not make it one to be learned.
+    var soonDays = 1
+
+    /// Other questions, at least, between this step and the next one.
+    func questions(after steps: Int) -> Double { min(1e6, Double(distance) * pow(growth, Double(max(0, steps - 1)))) }
+}
+
+/// The pedals by their controller numbers.
+let pedalNames = [66: "middle", 67: "left", 64: "right"]
+
+struct Settings: Codable, Equatable {
+    /// The app chooses what to ask (Course.swift), in place of the range, the keys, the chords and the grade below.
+    var autoNotes = true
+    var autoChords = true
+    var autoKeys = true
+    var duration = 0.2
+    /// Time between two notes: in a sequence, from an answer to its replay, and from there to the next question.
+    var spacing = 0.2
+    var low = 60
+    var high = 71
+    var keys = Set(0..<12)
+    var count = 1
+    var repeatCorrect = true
+    /// After a wrong answer the question is shown and played, and the next one follows; otherwise it is asked again.
+    var showAnswer = false
+    var roots = Set(0..<12)
+    var chords = Set(ChordType.allCases)
+    /// Time that a correct chord's sheet music stands before the next one; where the app plays the chord, before and
+    /// after that.
+    var chordSpacing = 1.0
+    var chordRepeat = false
+    var chordShowAnswer = false
+    /// The chords asked are the most frequent ones, this many, in place of the chosen roots and chords.
+    var byFrequency = false
+    var frequentCount = 5
+    var grade = 2
+    var sightKeys = MusicKey.major.union(MusicKey.minor)
+    /// Beats a minute; in the automatic mode the most.
+    var tempo = 60
+    var metronome = true
+    /// Exercises in one key before the key changes.
+    var perKey = 2
+    /// Beats between two exercises: where the key changes, and where it stays if `gapInKey`.
+    var gap = 4
+    var gapInKey = false
+    /// The countdown begins at the pedal, not when the sheet music opens.
+    var waitForPedal = true
+    /// What sight reading judges, and what is still green: milliseconds off the beat, percent off the note's length.
+    var judgeTiming = true
+    var timing = 100
+    var judgeLength = true
+    var length = 25
+    var judgeRests = true
+    var judgeWrongKeys = true
+    var noteColors = true
+
+    // The rest stands on the page behind the gear (SettingsView.swift).
+
+    var noteRule = Rule(known: 7, firm: 3, most: 4, start: 3, days: 2)
+    var chordRule = Rule(known: 7, firm: 3, most: 4, start: 2, days: 2)
+    var keyRule = Rule(known: 4, distance: 0, nextDay: false, slips: 2, firm: 4, most: 4, start: 2, days: 1)
+    /// The notes that the automatic mode brings in, and the most in a row.
+    var autoLow = 48
+    var autoHigh = 83
+    var autoCount = 8
+    /// A new note stands on the staff before it is asked; a note that was played for another one comes back with it.
+    var showNew = true
+    var askMistaken = true
+    var mistakenWithin = 3
+    /// The order in which the items come in, where the user changed it.
+    var noteOrder: [String] = []
+    var chordOrder: [String] = []
+    var keyOrder: [String] = []
+    /// Seconds before the first question, and before the count of sight reading.
+    var firstWait = 0.5
+    var countWait = 0.5
+    /// Rows under "Most errors".
+    var noteErrors = 5
+    var chordErrors = 5
+    var keyErrors = 5
+    /// Per cent of the size that the staff has by itself, and of the page's width for sight reading.
+    var staffSize = 100
+    var lineSize = 100
+    /// The automatic mode's chords: so many of the most frequent ones, or of those only the chosen roots and chords.
+    var autoFrequent = Settings.allChords
+    var autoChosen = false
+    /// The frequencies, and whether symbols with a bass note come, too: one of the chord's own, or another one.
+    var chordSource = ChordSource.both
+    var inversions = true
+    var otherBass = true
+    /// Per cent of the questions that write the chord in another way than the usual one.
+    var otherWritings = 33
+    /// What may be missing: the fifth, and in larger chords the ninth; the root. Whether the root has to be the lowest
+    /// note where the symbol names no other.
+    var omissions = true
+    var rootless = false
+    var rootLowest = false
+    /// The notes of a new chord come up at a wrong answer, and after so many seconds.
+    var chordHelp = true
+    var chordHelpAfter = 5.0
+    /// Seconds that a chord sounds.
+    var chordDuration = 0.5
+
+    /// Per cent right that sight reading aims at, and how far off it may be before the tempo changes.
+    var target = 80
+    var margin = 5
+    var tempoStep = 5
+    var slowest = 20
+    /// Steps that an exercise above the target is worth.
+    var easySteps = 2
+    /// The weaker hand comes alone when it is under the target and the other one above it.
+    var weakHand = true
+    /// Per cent of an exercise's keys that have to be pressed for it to count.
+    var leastPlayed = 25
+    var easyFirst = true
+    var autoGrades: Set = [2, 4, 6, 8, 10]
+    /// Signs in the key by which a harder grade comes later.
+    var gradeSigns = 3
+    /// Only the chosen keys come in the automatic mode.
+    var autoKeysChosen = false
+
+    /// Beats counted down, exercises ready ahead, and how loud the metronome is, per cent.
+    var countdown = 4
+    var ahead = 4
+    var autoAhead = 2
+    var clickLevel = 100
+    /// How loud the other beats of a bar are, per cent of the first.
+    var weakBeat = 60
+    /// The bar that moves with the beat.
+    var showsBar = true
+    /// The controller number of the pedal that starts and pauses: 66 the middle one, 67 the left, 64 the right.
+    var pedal = 66
+    /// A key counts for a note up to so many milliseconds before or after it.
+    var reach = 300
+    /// Notes shorter than so many milliseconds may be off by as much as one of this length.
+    var shortest = 600
+    /// Per cent of the tolerance under a slur; per cent of a staccato note that is meant.
+    var legato = 80
+    var staccato = 50
+    /// A staccato note may last so many milliseconds in any case.
+    var staccatoLeast = 150
+    /// Before the same note again: green from so many per cent of the length, or lifted so many milliseconds ahead.
+    var repeatShare = 50
+    var repeatLift = 400
+    /// What a yellow note counts, per cent.
+    var yellow = 50
+    /// Beats after a missed note in which a wrong key is the same mistake.
+    var mistakeBeats = 1.0
+    /// Red, green and blue of the notes, 0 to 1.
+    var rightColor = [0.45, 0.78, 0.53]
+    var offColor = [0.96, 0.79, 0.40]
+    var wrongColor = [0.95, 0.52, 0.52]
+
+    static let allChords = 100_000
+
+    var notes: [Int] { (low...high).filter { keys.contains($0 % 12) } }
+
+    init() {}
+
+    /// Values that an earlier version did not save keep their defaults.
+    init(saved data: Data) throws {
+        func merge(_ saved: Any, into standard: Any) -> Any {
+            guard let saved = saved as? [String: Any], let standard = standard as? [String: Any] else { return saved }
+            return standard.merging(saved) { merge($1, into: $0) }
+        }
+        let standard = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Settings()))
+        let all = merge(try JSONSerialization.jsonObject(with: data), into: standard)
+        self = try JSONDecoder().decode(Settings.self, from: JSONSerialization.data(withJSONObject: all))
+        // The version that knew 16 kinds of chords, 192 in all: who had all of them has all now.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["chordSource"] == nil {
+            if autoFrequent == 192 { autoFrequent = Self.allChords }
+            if (old["chords"] as? [String])?.count == 16 { chords = Set(ChordType.allCases) }
+        }
+    }
+
+    func save() {
+        UserDefaults.standard.set(try? JSONEncoder().encode(self), forKey: "settings")
+    }
+}
+
+/// A random question in which no note follows itself, also not the last note of the previous question, and which is
+/// not the previous question. With too few notes to choose from, the rules give way in that order.
+func nextQuestion(from notes: [Int], count: Int, after previous: [Int]) -> [Int] {
+    func draw(after last: Int?) -> [Int] {
+        var question: [Int] = []
+        for _ in 0..<count {
+            let before = question.last ?? last
+            question.append(notes.filter { $0 != before }.randomElement() ?? notes[0])
+        }
+        return question
+    }
+    for last in [previous.last, nil] {
+        for _ in 0..<20 {
+            let question = draw(after: last)
+            if question != previous { return question }
+        }
+    }
+    return draw(after: nil)
+}

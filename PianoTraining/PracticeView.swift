@@ -1,0 +1,261 @@
+import Charts
+import SwiftUI
+
+extension Subject {
+    /// None of the colours that mean right, off or wrong.
+    var color: Color { switch self { case .notes: .blue; case .chords: .purple; case .keys: .orange } }
+}
+
+/// "1 h 5 min", "12 min", "< 1 min".
+func spoken(_ seconds: Double) -> String {
+    let minutes = Int((seconds / 60).rounded())
+    if minutes == 0 { return seconds > 0 ? "< 1 min" : "0 min" }
+    return minutes < 60 ? "\(minutes) min" : minutes % 60 == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(minutes % 60) min"
+}
+
+private struct Card: ViewModifier {
+    func body(content: Content) -> some View {
+        content.padding(20).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
+    }
+}
+
+/// How far each training is on the way to today's target.
+struct TodayView: View {
+    @Environment(Statistics.self) private var statistics
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Today").font(.title2.bold())
+            ForEach(Subject.allCases) { subject in
+                let seconds = statistics.seconds(subject, on: .now), target = statistics.target(subject)
+                let reached = target.map { seconds >= $0 } ?? false
+                HStack(spacing: 16) {
+                    Text(subject.title).frame(width: 150, alignment: .leading)
+                    if let target {
+                        GeometryReader { area in
+                            Capsule().fill(Color(.systemGray5))
+                                .overlay(alignment: .leading) {
+                                    Capsule().fill(subject.color).frame(width: seconds > 0 ? max(area.size.height, area.size.width * min(1, seconds / target)) : 0)
+                                }
+                        }
+                        .frame(height: 16)
+                    } else {
+                        Spacer(minLength: 0)
+                    }
+                    HStack(spacing: 8) {
+                        // Whole minutes that are full: the target is not reached before it is.
+                        Text(target.map { "\(Int(seconds / 60)) of \(Int($0 / 60)) min" } ?? spoken(seconds)).monospacedDigit()
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).opacity(reached ? 1 : 0)
+                    }
+                    .frame(width: 170, alignment: .trailing)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Today \(subject.title): \(target.map { "\(Int(seconds / 60)) of \(Int($0 / 60)) min" } ?? spoken(seconds))\(reached ? ", reached" : "")")
+            }
+        }
+        .font(.title3)
+        .modifier(Card())
+    }
+}
+
+/// The time spent on each training on each of the last seven days.
+struct WeekView: View {
+    @Environment(Statistics.self) private var statistics
+    let courses: Courses
+
+    var body: some View {
+        let days = Statistics.last(7), most = days.flatMap { day in Subject.allCases.map { statistics.seconds($0, on: day) } }.max()!
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text("Past 7 days").font(.title2.bold())
+                Spacer()
+                NavigationLink { StatisticsPage(courses: courses) } label: { Label("Statistics", systemImage: "chart.bar.xaxis").font(.title3) }
+            }
+            HStack(spacing: 24) {
+                ForEach(Subject.allCases) { subject in
+                    let sum = days.reduce(0) { $0 + statistics.seconds(subject, on: $1) }
+                    HStack(spacing: 8) {
+                        Circle().fill(subject.color).frame(width: 12, height: 12)
+                        Text(subject.title)
+                        Text(spoken(sum)).foregroundStyle(.secondary).monospacedDigit()
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("7 days \(subject.title): \(spoken(sum))")
+                }
+            }
+            .lineLimit(1).minimumScaleFactor(0.7)
+            Chart(days, id: \.self) { day in
+                ForEach(Subject.allCases) { subject in
+                    let seconds = statistics.seconds(subject, on: day)
+                    BarMark(x: .value("Day", Statistics.name(day)), y: .value("Minutes", seconds / 60))
+                        .position(by: .value("Training", subject.title))
+                        .foregroundStyle(subject.color.opacity(statistics.target(subject) == nil || statistics.isReached(subject, on: day) ? 1 : 0.45))
+                        .annotation(position: .top, spacing: 2) {
+                            if seconds > 0 { Text(seconds < 30 ? "<1" : "\(Int((seconds / 60).rounded()))").font(.caption).monospacedDigit() }
+                        }
+                }
+            }
+            .chartXScale(domain: days.map(Statistics.name))
+            .chartYScale(domain: 0...max(10, most / 60 * 1.12))
+            .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4)) { mark in AxisGridLine(); AxisValueLabel { if let minutes = mark.as(Int.self) { Text("\(minutes) min") } } } }
+            .chartXAxis {
+                AxisMarks { mark in
+                    AxisValueLabel(centered: true) {
+                        if let day = mark.as(String.self).flatMap(Statistics.date) {
+                            let sum = Subject.allCases.reduce(0) { $0 + statistics.seconds($1, on: day) }
+                            VStack(spacing: 2) {
+                                Text(day == days.last ? "Today" : day.formatted(.dateTime.weekday(.abbreviated))).bold()
+                                Text(sum > 0 ? spoken(sum) : "–").foregroundStyle(.secondary)
+                            }
+                            .font(.subheadline)
+                        }
+                    }
+                }
+            }
+            .frame(minHeight: 120, maxHeight: .infinity)
+            if Subject.allCases.contains(where: { statistics.target($0) != nil }) {
+                Text("Pale: less than the target of the day").font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .modifier(Card())
+    }
+}
+
+/// Everything about the practice: the time, by day or month, and for each training the answers and what is known.
+struct StatisticsPage: View {
+    enum Span: String, CaseIterable { case week = "7 days", month = "30 days", year = "12 months", all = "All time" }
+
+    @Environment(Statistics.self) private var statistics
+    let courses: Courses
+    @State private var span = Span.month
+    @State private var detail: Subject?
+
+    private var byMonth: Bool { span == .year || span == .all }
+
+    private var days: [Date] {
+        switch span {
+        case .week: return Statistics.last(7)
+        case .month: return Statistics.last(30)
+        case .year:
+            let today = Statistics.last(1)[0], month = Calendar.current.dateInterval(of: .month, for: today)!.start
+            return stretch(Calendar.current.date(byAdding: .month, value: -11, to: month)!, today)
+        case .all: return stretch(statistics.practised.first ?? Statistics.last(1)[0], Statistics.last(1)[0])
+        }
+    }
+
+    private func stretch(_ first: Date, _ last: Date) -> [Date] {
+        Statistics.last(max(1, 1 + Calendar.current.dateComponents([.day], from: first, to: last).day!), now: last)
+    }
+
+    /// The days, or their months with the days in them.
+    private func parts(_ days: [Date]) -> [(start: Date, days: [Date])] {
+        guard byMonth else { return days.map { ($0, [$0]) } }
+        return Dictionary(grouping: days) { Calendar.current.dateInterval(of: .month, for: $0)!.start }.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
+    }
+
+    private func seconds(_ subject: Subject, _ days: [Date]) -> Double { days.reduce(0) { $0 + statistics.seconds(subject, on: $1) } }
+
+    var body: some View {
+        let days = days, parts = parts(days), all = Set(days), practised = statistics.practised.filter(all.contains)
+        let sums = days.map { day in Subject.allCases.reduce(0) { $0 + statistics.seconds($1, on: day) } }, total = sums.reduce(0, +)
+        let timed = sums.filter { $0 > 0 }.count, streak = statistics.streak()
+        List {
+            Section {
+                Picker("Time", selection: $span) { ForEach(Span.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented)
+                chart(parts).frame(height: 260).padding(.vertical, 8)
+            }
+            Section("Time") {
+                LabeledContent("In all", value: spoken(total))
+                LabeledContent("Days with practice", value: "\(practised.count) of \(days.count)")
+                LabeledContent("On average, on a day with practice", value: spoken(timed == 0 ? 0 : total / Double(timed)))
+                LabeledContent("The most in one day", value: spoken(sums.max() ?? 0))
+                LabeledContent("Days in a row", value: "\(streak.now) now, \(streak.longest) at most")
+            }
+            Section("Trainings") {
+                ForEach(Subject.allCases) { subject in training(subject, days, all) }
+            }
+            Section(byMonth ? "By month" : "By day") {
+                let shown = parts.reversed().filter { part in Subject.allCases.contains { seconds($0, part.days) > 0 } }
+                if shown.isEmpty { Text("No practice yet").foregroundStyle(.secondary) }
+                ForEach(shown, id: \.start) { part in
+                    HStack(spacing: 0) {
+                        Text(part.start.formatted(byMonth ? .dateTime.month(.wide).year() : .dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        ForEach(Subject.allCases) { subject in
+                            HStack(spacing: 6) {
+                                Circle().fill(subject.color).frame(width: 10, height: 10)
+                                Text(spoken(seconds(subject, part.days))).monospacedDigit()
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        Text(spoken(Subject.allCases.reduce(0) { $0 + seconds($1, part.days) })).bold().monospacedDigit()
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
+        }
+        .font(.title3)
+        .navigationTitle("Statistics")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $detail) { ProgressSheet(subject: $0) }
+    }
+
+    private func training(_ subject: Subject, _ days: [Date], _ all: Set<Date>) -> some View {
+        let tally = statistics.history(subject).filter { all.contains($0.day) }.flatMap(\.tallies.values).reduce(Tally(), +)
+        let reached = days.filter { statistics.isReached(subject, on: $0) }.count
+        let course = switch subject { case .notes: courses.notes; case .chords: courses.chords; case .keys: courses.keys }
+        let facts = [("Time", spoken(seconds(subject, days))), ("Target reached", statistics.target(subject) == nil ? "–" : reached == 1 ? "1 day" : "\(reached) days"),
+                     (subject == .chords ? "Answers" : "Notes", "\(tally.count)"),
+                     ("Right", tally.count == 0 ? "–" : (tally.points / Double(tally.count)).formatted(.percent.precision(.fractionLength(0)))),
+                     ("Known now", course.standing)]
+        return Button { detail = subject } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Circle().fill(subject.color).frame(width: 12, height: 12)
+                    Text(subject.title).bold()
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tertiary)
+                }
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(facts, id: \.0) { name, value in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(name).font(.subheadline).foregroundStyle(.secondary)
+                            Text(value).monospacedDigit()
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .minimumScaleFactor(0.7)
+            }
+            .padding(.vertical, 6)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel("\(subject.title): " + facts.map { "\($0) \($1)" }.joined(separator: ", "))
+    }
+
+    private func chart(_ parts: [(start: Date, days: [Date])]) -> some View {
+        let most = parts.map { part in Subject.allCases.reduce(0) { $0 + seconds($1, part.days) } / 60 }.max() ?? 0
+        let step = [1.0, 5, 10, 15, 30, 60, 120, 300, 600, 1200].first { most / $0 <= 5 } ?? 3000
+        return Chart(parts, id: \.start) { part in
+            ForEach(Subject.allCases) { subject in
+                BarMark(x: .value("Day", part.start, unit: byMonth ? .month : .day), y: .value("Minutes", seconds(subject, part.days) / 60))
+                    .foregroundStyle(by: .value("Training", subject.title))
+            }
+        }
+        .chartForegroundStyleScale(domain: Subject.allCases.map(\.title), range: Subject.allCases.map(\.color))
+        .chartYScale(domain: 0...max(5, most))
+        .chartYAxis { AxisMarks(values: .stride(by: step)) { mark in AxisGridLine(); AxisValueLabel { if let minutes = mark.as(Double.self) { Text(spoken(minutes * 60)) } } } }
+        .chartXAxis {
+            AxisMarks(values: byMonth ? .stride(by: .month, count: max(1, parts.count / 12)) : .stride(by: .day, count: span == .week ? 1 : 5)) {
+                AxisGridLine()
+                AxisValueLabel(format: byMonth ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated), centered: span != .month)
+            }
+        }
+        .chartLegend(position: .top, alignment: .leading)
+    }
+}

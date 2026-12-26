@@ -1,0 +1,1134 @@
+import XCTest
+
+/// Run with tools/test.sh, which plays the part of the keyboard. The steps print "STEP name" for it.
+final class UITests: XCTestCase {
+    let app = XCUIApplication()
+    var training: XCUIElement { app.buttons["Ear"] }
+
+    override func setUp() {
+        continueAfterFailure = false
+        app.launch()
+        XCTAssertTrue(training.waitForExistence(timeout: 20))
+    }
+
+    func step(_ name: String) { print("STEP \(name)"); fflush(stdout) }
+
+    func see(_ text: String, _ seconds: Double = 15, line: UInt = #line) {
+        XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: seconds), "not seen: \(text)", line: line)
+    }
+
+    func shot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    func plus(_ stepper: Int) { app.steppers.element(boundBy: stepper).buttons.element(boundBy: 1).tap() }
+
+    func minus(_ stepper: Int) { app.steppers.element(boundBy: stepper).buttons.element(boundBy: 0).tap() }
+
+    /// The automatic mode is on from the first start; these tests are about the settings that it takes over. A training is
+    /// entered `again` after that: the keyboard may have answered before.
+    func manual(again: XCUIElement? = nil, line: UInt = #line) {
+        let toggle = app.switches["Automatic"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5), line: line)
+        XCTAssertEqual(toggle.value as? String, "1", line: line)
+        let inner = toggle.switches.firstMatch
+        (inner.exists ? inner : toggle).tap()
+        guard let again else { return }
+        app.navigationBars.buttons.firstMatch.tap()
+        again.tap()
+    }
+
+    /// The labels of what the automatic mode is at, as "Learning F♯4: 1 of 5".
+    func standing(_ start: String) -> [String] {
+        let found = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", start)).allElementsBoundByIndex.map(\.label)
+        print("STANDING \(found)")
+        return found
+    }
+
+    func stepper(_ start: String) -> XCUIElement { app.steppers.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch }
+
+    /// What stands behind the gear of the first page.
+    /// Puts first values back: nothing changes until that is confirmed.
+    func reset(_ name: String, line: UInt = #line) {
+        app.buttons[name].tap()
+        XCTAssertTrue(app.alerts["\(name)?"].waitForExistence(timeout: 5), line: line)
+        shot("\(name) asked")
+        app.alerts.buttons["Reset"].tap()
+        sleep(1)
+    }
+
+    func home(_ change: () -> Void) {
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        change()
+        app.buttons["Done"].tap()
+        sleep(1)
+    }
+
+    func play(_ output: String) { home { app.buttons[output].tap() } }
+
+    var sheet: XCUIElement { app.descendants(matching: .any)["Sheet music"].firstMatch }
+    var empty: XCUIElement { app.descendants(matching: .any)["Empty staff"].firstMatch }
+
+    /// Right answers, all answers, per cent.
+    func score() -> [Int] {
+        let text = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Score '")).firstMatch
+        let label = text.exists ? text.label : ""
+        print("SCORE \(label)")
+        return label.components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap(Int.init)
+    }
+
+    /// First start, defaults, wrong then right answer, sheet music, replay by the sound button, score.
+    func testDefaults() {
+        XCTAssertFalse(training.isEnabled)
+        XCTAssertFalse(app.buttons["Chord notation"].isEnabled)
+        shot("no keyboard")
+        step("add A")
+        see("Connected")
+        XCTAssertTrue(training.isEnabled)
+        shot("home")
+        training.tap()
+        manual(again: training)
+        see("Play the note")
+        XCTAssertEqual(app.steppers.count, 3)
+        shot("play the note")
+        XCTAssertTrue(empty.exists)
+        // Nothing yet, or the keyboard's first answer.
+        XCTAssertTrue([[], [0, 1, 0]].contains(score()))
+        app.buttons["Play again"].tap()
+        see("Incorrect")
+        // The keyboard answers each question wrong, then right.
+        func fits(_ score: [Int]) -> Bool {
+            score.count == 3 && (2 * score[0]...2 * score[0] + 1).contains(score[1]) && score[2] == Int((100 * Double(score[0]) / Double(score[1])).rounded())
+        }
+        XCTAssertTrue(fits(score()))
+        shot("incorrect")
+        XCTAssertTrue(sheet.waitForExistence(timeout: 15))
+        shot("sheet music")
+        XCTAssertTrue(fits(score()))
+        XCTAssertTrue(empty.waitForExistence(timeout: 5))
+        XCTAssertFalse(sheet.exists)
+        see("Incorrect")
+        let before = score()
+        plus(1)
+        let after = score()
+        XCTAssertTrue(fits(after) && after[1] >= before[1])
+        app.navigationBars.buttons.firstMatch.tap()
+        training.tap()
+        see("Play the note")
+        // The count begins anew; the keyboard may have answered again.
+        XCTAssertLessThan(score().dropFirst().first ?? 0, after[1])
+    }
+
+    /// Two notes, keys, no spacing, no repetition, settings kept, landscape.
+    func testSettings() {
+        step("add A")
+        see("Connected")
+        training.tap()
+        manual(again: training)
+        app.buttons["Keys, None"].tap()
+        see("No selected key in this range")
+        app.buttons["C"].tap()
+        see("Play the note")
+        app.buttons["E"].tap()
+        app.buttons["G"].tap()
+        plus(2)
+        plus(2)
+        see("Play the 3 notes: 0 of 3")
+        XCTAssertTrue(sheet.waitForExistence(timeout: 20))
+        shot("three notes")
+        app.buttons["Keys, All"].tap()
+        minus(2)
+        minus(2)
+        step("perfect")
+        minus(1)
+        minus(1)
+        app.switches["Repeat correct notes"].switches.firstMatch.tap()
+        see("0.0 s")
+        sleep(6)
+        shot("fast")
+        app.terminate()
+        app.launch()
+        see("Connected")
+        training.tap()
+        see("0.0 s")
+        XCTAssertEqual(app.switches["Repeat correct notes"].value as? String, "0")
+        XCTAssertEqual(app.switches["Automatic"].value as? String, "0")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        // Without spacing the notes never stand.
+        XCTAssertTrue(empty.waitForExistence(timeout: 5))
+        shot("landscape")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// The questions on the keyboard, everything on the iPad, and the answer shown after a wrong one.
+    /// What the keyboard gets stands in the piano log.
+    func testSound() {
+        step("add A")
+        see("Connected")
+        play("Everything on the keyboard")
+        shot("sound")
+        training.tap()
+        manual(again: training)
+        see("Play the note")
+        app.switches["Show answer when incorrect"].switches.firstMatch.tap()
+        see("Incorrect")
+        XCTAssertTrue(sheet.exists)
+        shot("answer shown")
+        XCTAssertTrue(empty.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Incorrect"].exists)
+        see("Incorrect")
+        app.navigationBars.buttons.firstMatch.tap()
+        play("Everything on the iPad")
+        sleep(1)
+        training.tap()
+        see("Incorrect")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.activate()
+        sleep(1)
+        app.terminate()
+        app.launch()
+        see("Connected")
+        sleep(1)
+        play("Questions on the iPad, your keys on the keyboard")
+        sleep(1)
+    }
+
+    /// The right answer straight after a wrong one, without waiting for the replay: one note, then two.
+    func testEager() {
+        step("add A")
+        see("Connected")
+        step("eager")
+        training.tap()
+        manual(again: training)
+        XCTAssertTrue(sheet.waitForExistence(timeout: 10))
+        plus(2)
+        see("Play the 2 notes: 0 of 2")
+        XCTAssertTrue(sheet.waitForExistence(timeout: 10))
+        sleep(4)
+    }
+
+    func line(_ number: Int) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Line \(number), ")).firstMatch
+    }
+
+    /// green, yellow, red, wrong keys
+    func colours(_ number: Int) -> [Int] {
+        let value = line(number).value as? String ?? ""
+        print("COLOURS \(number) \(line(number).label): \(value)")
+        return value.components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap(Int.init)
+    }
+
+    func accuracy() -> Int {
+        let text = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Accuracy '")).firstMatch
+        let label = text.exists ? text.label : ""
+        print("ACCURACY \(label)")
+        return Int(label.filter(\.isNumber)) ?? -1
+    }
+
+    /// Sight reading as it stands after the first start: grade 2, all keys, 60 beats a minute, begun, stopped and gone on
+    /// with by the middle pedal. The keyboard plays the first line right with one wrong key, nothing of the second, the
+    /// third late, the others right (tools/fakepiano.swift).
+    func testReading() {
+        XCTAssertFalse(app.buttons["Sight reading"].isEnabled)
+        step("add A")
+        see("Connected")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        app.buttons["Sight reading"].tap()
+        manual()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        shot("setup")
+        XCTAssertTrue(app.staticTexts["60 beats a minute"].exists)
+        app.swipeUp()
+        XCTAssertTrue(stepper("2 in a row").exists)
+        XCTAssertEqual(app.switches["Wait also where the key stays the same"].value as? String, "0")
+        shot("setup below")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 5))
+        shot("count")
+        sleep(16)
+        shot("first line")
+        // Two in one key, without a wait between them; then the wait, and another key.
+        func key(_ number: Int) -> String { line(number).label.components(separatedBy: ", ").last ?? "" }
+        XCTAssertTrue(line(2).exists)
+        XCTAssertEqual(key(1), key(2))
+        for _ in 0..<8 { shot("bar") }
+        shot("second line")
+        XCTAssertTrue(app.staticTexts["Count 2"].waitForExistence(timeout: 50))
+        shot("wait before another key")
+        XCTAssertNotEqual(key(2), key(3))
+        XCTAssertEqual(key(3), key(4))
+        sleep(14)
+        shot("third line")
+        for _ in 0..<150 where !line(4).exists || colours(4)[0] < 8 { usleep(300_000) }
+        step("pedal")
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 3))
+        shot("paused")
+        let left = colours(4), share = accuracy()
+        sleep(3)
+        XCTAssertEqual(colours(4), left)
+        XCTAssertEqual(accuracy(), share)
+        app.scrollViews.firstMatch.swipeDown(velocity: .fast)
+        app.scrollViews.firstMatch.swipeDown(velocity: .fast)
+        sleep(1)
+        shot("back at the top")
+        let first = colours(1), second = colours(2), third = colours(3)
+        XCTAssertEqual(Array(first[1...]), [0, 0, 1])
+        XCTAssertGreaterThan(first[0], 10)
+        XCTAssertEqual([second[1], second[3]], [0, 0])
+        XCTAssertGreaterThan(second[2], 10)
+        XCTAssertEqual(Array(third[2...]), [0, 0])
+        XCTAssertGreaterThan(third[1], 10)
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        shot("count again")
+        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 5))
+        sleep(6)
+        shot("goes on")
+        let more = colours(4)
+        XCTAssertGreaterThan(more[0], left[0])
+        XCTAssertEqual(Array(more[1...]), [0, 0, 0])
+        XCTAssertGreaterThan(accuracy(), share)
+        step("pedal")
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 3))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        sleep(1)
+        XCTAssertTrue(app.buttons["Start"].exists)
+        // The keys of this session: the second line was not played.
+        app.swipeDown()
+        XCTAssertTrue(app.staticTexts["Most errors"].waitForExistence(timeout: 3))
+        XCTAssertGreaterThan(wrong().count, 0)
+        shot("errors by key")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        XCTAssertEqual(accuracy(), -1)
+        for number in 1...3 { XCTAssertEqual(colours(number), [0, 0, 0, 0]) }
+        XCTAssertFalse(line(5).exists)
+        shot("new session")
+    }
+
+    /// The switches for what is judged: with timing and wrong keys off, the third line, which the keyboard plays 0.2 s
+    /// late, is green, and the wrong key in the first one is not marked.
+    func testStrictness() {
+        func flip(_ name: String) {
+            let toggle = app.switches[name], inner = toggle.switches.firstMatch
+            (inner.exists ? inner : toggle).tap()
+        }
+        step("add A")
+        see("Connected")
+        app.buttons["Sight reading"].tap()
+        manual()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        shot("setup")
+        app.swipeUp()
+        shot("strictness")
+        see("up to 100 ms early or late")
+        see("75 to 125 %")
+        for name in ["Timing", "Note length", "Rests", "Wrong keys"] { XCTAssertEqual(app.switches[name].value as? String, "1", name) }
+        app.steppers["75 to 125 %"].buttons.element(boundBy: 1).tap()
+        see("70 to 130 %")
+        flip("Timing")
+        flip("Wrong keys")
+        XCTAssertFalse(app.staticTexts["up to 100 ms early or late"].exists)
+        shot("strictness changed")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 10))
+        for _ in 0..<200 where !line(3).exists || colours(3)[0] < 12 { usleep(300_000) }
+        shot("third line without timing")
+        let third = colours(3)
+        XCTAssertGreaterThan(third[0], 10)
+        XCTAssertEqual([third[1], third[3]], [0, 0])
+        app.terminate()
+        app.launch()
+        see("Connected")
+        app.buttons["Sight reading"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        see("70 to 130 %")
+        XCTAssertEqual(["Timing", "Note length", "Rests", "Wrong keys", "Note colors"].map { app.switches[$0].value as? String }, ["0", "1", "1", "0", "1"])
+        flip("Note colors")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 10))
+        for _ in 0..<60 where !line(1).exists || colours(1)[0] < 5 { usleep(300_000) }
+        XCTAssertGreaterThan(accuracy(), 0)
+        shot("without colors")
+    }
+
+    /// Grade 10 in minor keys with the metronome on the keyboard, in portrait; the keyboard goes away and comes back.
+    func testReadingKeys() {
+        step("add A")
+        see("Connected")
+        play("Everything on the keyboard")
+        app.buttons["Sight reading"].tap()
+        manual()
+        app.buttons["Grade 10"].tap()
+        app.buttons["None"].tap()
+        XCTAssertFalse(app.buttons["Start"].isEnabled)
+        app.buttons["Minor"].tap()
+        shot("setup minor")
+        app.buttons["Start"].tap()
+        see("Press the middle pedal to start")
+        sleep(3)
+        XCTAssertFalse(app.staticTexts["Count 4"].exists || app.staticTexts["Count 1"].exists)
+        shot("waits for the pedal")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Press the middle pedal to start"].exists)
+        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 5))
+        sleep(14)
+        shot("grade 10")
+        for number in 1...4 where line(number).exists { XCTAssertTrue(line(number).label.hasSuffix("m"), line(number).label) }
+        step("remove A")
+        see("Keyboard disconnected")
+        XCTAssertFalse(app.buttons["Continue"].isEnabled)
+        step("add A")
+        sleep(2)
+        app.buttons["Continue"].tap()
+        sleep(15)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("grade 10 landscape")
+        XCUIDevice.shared.orientation = .portrait
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        app.terminate()
+        app.launch()
+        see("Connected")
+        app.buttons["Sight reading"].tap()
+        XCTAssertTrue(app.buttons["Grade 10"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Grade 10"].isSelected)
+        XCTAssertFalse(app.buttons["C"].isSelected)
+        XCTAssertTrue(app.buttons["Cm"].isSelected)
+        app.swipeUp()
+        XCTAssertTrue(stepper("4 beats").waitForExistence(timeout: 3))
+        app.switches["Wait for the middle pedal to start"].switches.firstMatch.tap()
+        app.buttons["Start"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Count '")).firstMatch.waitForExistence(timeout: 5))
+    }
+
+    /// Chords: the answer shown and played after a wrong one, then the correct one played again. What the keyboard gets
+    /// stands in the piano log.
+    func testChordAnswers() {
+        step("add A")
+        see("Connected")
+        play("Everything on the keyboard")
+        app.buttons["Chord notation"].tap()
+        manual(again: app.buttons["Chord notation"])
+        see("Play the chord")
+        XCTAssertEqual(app.switches["Repeat correct notes"].value as? String, "0")
+        XCTAssertEqual(app.switches["Show answer when incorrect"].value as? String, "0")
+        app.switches["Show answer when incorrect"].switches.firstMatch.tap()
+        see("Incorrect")
+        XCTAssertTrue(sheet.waitForExistence(timeout: 2))
+        shot("chord answer shown")
+        see("Play the chord")
+        XCTAssertFalse(sheet.exists)
+        app.switches["Show answer when incorrect"].switches.firstMatch.tap()
+        app.switches["Repeat correct notes"].switches.firstMatch.tap()
+        see("Correct")
+        shot("chord repeated")
+        sleep(4)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        see("Correct")
+        shot("chord repeated landscape")
+        XCUIDevice.shared.orientation = .portrait
+        app.terminate()
+        app.launch()
+        see("Connected")
+        app.buttons["Chord notation"].tap()
+        see("Play the chord")
+        XCTAssertEqual(app.switches["Repeat correct notes"].value as? String, "1")
+        XCTAssertEqual(app.switches["Show answer when incorrect"].value as? String, "0")
+    }
+
+    /// The bars of the errors: "E♭m: 1 of 2 wrong".
+    func wrong() -> [String] {
+        let bars = app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH ' wrong'")).allElementsBoundByIndex.map(\.label)
+        print("WRONG \(bars)")
+        return bars
+    }
+
+    /// The errors of the session and of all time, the progress page, and what is left of them after a new start.
+    func testStatistics() {
+        step("add A")
+        see("Connected")
+        app.buttons["Chord notation"].tap()
+        manual(again: app.buttons["Chord notation"])
+        see("Incorrect")
+        XCTAssertTrue(wrong().first?.hasSuffix(": 1 of 1 wrong") == true)
+        sleep(14)
+        XCTAssertGreaterThan(wrong().count, 2)
+        shot("chord errors")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(1)
+        shot("chord errors landscape")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        app.buttons["Progress"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        let still = wrong()
+        sleep(4)
+        XCTAssertEqual(wrong(), still)
+        shot("progress")
+        app.buttons.matching(NSPredicate(format: "label ENDSWITH ' wrong'")).firstMatch.tap()
+        shot("progress of one chord")
+        let answers = score()
+        app.buttons["Done"].tap()
+        see("Play the chord")
+        XCTAssertGreaterThan(score().dropFirst().first ?? 0, 3)
+        print("SCORE before \(answers)")
+        app.terminate()
+        app.launch()
+        see("Connected")
+        app.buttons["Chord notation"].tap()
+        // The session is new: one chord at most.
+        XCTAssertLessThan(wrong().count, 2)
+        app.buttons["All time"].tap()
+        XCTAssertGreaterThan(wrong().count, 2)
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Ear"].tap()
+        manual(again: app.buttons["Ear"])
+        see("Incorrect")
+        XCTAssertEqual(wrong().count, 1)
+        shot("note errors")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(1)
+        shot("note errors landscape")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// The five most frequent chords, none twice in a row; the number and the mode are kept.
+    func testFrequency() {
+        step("add A")
+        see("Connected")
+        app.buttons["Chord notation"].tap()
+        manual(again: app.buttons["Chord notation"])
+        see("Play the chord")
+        XCTAssertTrue(app.buttons["Chosen"].isSelected)
+        app.buttons["Most frequent"].tap()
+        see("G   C   D   F   A")
+        XCTAssertFalse(app.buttons["Choose chords"].exists)
+        shot("five most frequent")
+        sleep(35)
+        app.steppers.element(boundBy: 1).buttons.element(boundBy: 1).tap()
+        see("G   C   D   F   A   Am")
+        app.steppers.element(boundBy: 1).buttons.element(boundBy: 1).press(forDuration: 9)
+        shot("many")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(1)
+        shot("many landscape")
+        XCUIDevice.shared.orientation = .portrait
+        app.terminate()
+        app.launch()
+        see("Connected")
+        app.buttons["Chord notation"].tap()
+        see("Play the chord")
+        XCTAssertTrue(app.buttons["Most frequent"].isSelected)
+        app.buttons["Chosen"].tap()
+        XCTAssertTrue(app.buttons["Choose chords"].waitForExistence(timeout: 3))
+    }
+
+    /// Chords, then the keyboard away and back, then another keyboard that is still selected after a new start.
+    func testChords() {
+        step("add A")
+        see("Connected")
+        app.buttons["Chord notation"].tap()
+        manual(again: app.buttons["Chord notation"])
+        see("Play the chord")
+        shot("chord asked")
+        see("Incorrect")
+        XCTAssertEqual(score(), [0, 1, 0])
+        XCTAssertTrue(sheet.waitForExistence(timeout: 15))
+        XCTAssertEqual(score(), [1, 2, 50])
+        shot("chord correct")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Chord notation"].tap()
+        see("Play the chord")
+        XCTAssertLessThan(score().dropFirst().first ?? 0, 2)
+        XCTAssertTrue(sheet.waitForExistence(timeout: 15))
+        app.buttons["Choose chords"].tap()
+        XCTAssertTrue(app.buttons["Chords, None"].waitForExistence(timeout: 5))
+        shot("chord picker")
+        app.buttons["Chords, None"].tap()
+        app.buttons["Done"].tap()
+        see("No chord selected")
+        app.buttons["Choose chords"].tap()
+        for _ in 0..<8 where !(app.buttons["Cm9"].isHittable && app.buttons["Cm9"].frame.maxY < app.frame.height * 0.88) { app.swipeUp(velocity: 400) }
+        app.buttons["Cm9"].tap()
+        shot("chord picker, one chosen")
+        app.buttons["Done"].tap()
+        see("Play the chord")
+        XCTAssertTrue(sheet.waitForExistence(timeout: 15))
+        shot("minor ninth")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(1)
+        shot("chord landscape")
+        XCUIDevice.shared.orientation = .portrait
+        step("remove A")
+        see("Keyboard disconnected")
+        step("add A")
+        see("Play the chord")
+        step("add B")
+        app.navigationBars.buttons.firstMatch.tap()
+        home {
+            app.staticTexts["Piano-B"].tap()
+            shot("two keyboards")
+        }
+        see("Connected")
+        step("remove B")
+        see("Disconnected")
+        shot("keyboard off")
+        step("add B")
+        see("Connected")
+        app.terminate()
+        app.launch()
+        see("Connected")
+        training.tap()
+        XCTAssertTrue(sheet.waitForExistence(timeout: 20))
+    }
+
+    /// Ear training by itself: C, E and G are shown, then asked until each is known; then the next notes come in.
+    func testAutomaticEar() {
+        step("add A")
+        see("Connected")
+        training.tap()
+        let new = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New note: '")).firstMatch
+        XCTAssertTrue(new.waitForExistence(timeout: 5))
+        XCTAssertTrue(["C4", "E4", "G4"].contains { new.label.hasSuffix($0) }, new.label)
+        XCTAssertTrue(sheet.exists)
+        shot("new note")
+        XCTAssertFalse(app.buttons["Keys, None"].exists || app.staticTexts["Range"].exists)
+        XCTAssertEqual(app.steppers.count, 2)
+        XCTAssertEqual(standing("Learning ").map { String($0.prefix(11)) }, ["Learning C4", "Learning E4", "Learning G4"])
+        XCTAssertEqual(standing("Known: "), ["Known: 0 of 12 notes"])
+        see("Incorrect")
+        // Playing a new note that stands there is no answer.
+        XCTAssertEqual(score(), [])
+        step("perfect")
+        sleep(25)
+        shot("goes on")
+        let learning = standing("Learning ")
+        // Of 12 or, once the octaves come in, of 36.
+        func known() -> String { standing("Known: ")[0].components(separatedBy: " ")[1] }
+        XCTAssertEqual(known(), "0")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'and [0-9]+ more'")).firstMatch.exists)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(20)
+        shot("goes on landscape")
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertNotEqual(standing("Learning "), learning)
+        app.terminate()
+        app.launch()
+        see("Connected")
+        training.tap()
+        // Not even a hundred right answers make a note known on the first day; one more on the next day does.
+        sleep(45)
+        XCTAssertEqual(known(), "0")
+        shot("first day")
+        app.terminate()
+        step("tomorrow")
+        sleep(3)
+        app.launch()
+        see("Connected")
+        training.tap()
+        sleep(20)
+        XCTAssertGreaterThan(Int(known()) ?? 0, 0)
+        shot("next day")
+        manual()
+        XCTAssertTrue(app.buttons["Keys, None"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.steppers.count, 3)
+        XCTAssertTrue(standing("Learning ").isEmpty)
+        shot("off")
+    }
+
+    /// Another way of writing, with the usual one at the answer; an inversion with a wrong lowest note; a way that the
+    /// automatic mode has not shown yet; a chord looked up in the order. The settings are given at the start.
+    func testChordSymbols() {
+        func start(_ settings: String) {
+            app.terminate()
+            app.launchArguments = ["-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            see("Connected")
+            app.buttons["Chord notation"].tap()
+        }
+        func symbol(_ names: [String], line: UInt = #line) {
+            let shown = app.staticTexts.matching(NSPredicate(format: "label IN %@", names)).firstMatch
+            XCTAssertTrue(shown.waitForExistence(timeout: 10), "\(names)", line: line)
+        }
+        step("add A")
+        see("Connected")
+        start(#"{"chordSource":"both","autoChords":false,"byFrequency":false,"roots":[0],"chords":["maj7"],"otherWritings":100,"inversions":false,"otherBass":false,"chordSpacing":4}"#)
+        symbol(["CΔ", "CΔ7", "CM7", "Cma7"])
+        XCTAssertFalse(app.staticTexts["= Cmaj7"].exists)
+        shot("other way of writing")
+        see("= Cmaj7")
+        see("Correct")
+        shot("the usual way at the answer")
+        step("turned")
+        start(#"{"chordSource":"both","chordOrder":["0:|4","9:m|10"],"otherWritings":0,"chordHelp":false,"chordRule":{"few":4,"start":4,"most":4}}"#)
+        see("The notes are right, the lowest one is not", 40)
+        shot("wrong lowest note")
+        symbol(["C/E", "Am/G"])
+        XCTAssertTrue(sheet.waitForExistence(timeout: 10))
+        shot("inversion")
+        step("perfect")
+        start(#"{"chordSource":"both","autoFrequent":2,"otherWritings":100,"chordRule":{"firm":1}}"#)
+        see("New way of writing", 40)
+        shot("new way of writing")
+        see("Correct")
+        shot("new way of writing, answered")
+        app.buttons["Settings"].tap()
+        for _ in 0..<8 where !app.switches["The root has to be the lowest note"].exists { app.swipeUp(velocity: 400) }
+        XCTAssertTrue(app.switches["Inversions, as C/E"].exists)
+        shot("settings")
+        step("silent")
+        start(#"{"chordSource":"both"}"#)
+        app.buttons["Settings"].tap()
+        for _ in 0..<8 where !app.buttons["Order"].isHittable { app.swipeUp(velocity: 400) }
+        app.buttons["Order"].tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("Bb7#9")
+        XCTAssertTrue(app.buttons["B♭7♯9 next"].waitForExistence(timeout: 5))
+        shot("found in the order")
+        app.buttons["B♭7♯9 next"].tap()
+        app.navigationBars["Order"].buttons.firstMatch.tap()
+        sleep(1)
+        if app.navigationBars["Order"].exists { app.navigationBars["Order"].buttons.firstMatch.tap() }
+        app.buttons["Done"].tap()
+        sleep(1)
+        XCTAssertEqual(standing("Next: "), ["Next: B♭7♯9"])
+    }
+
+    /// Chords by themselves: a new one shows its notes at a wrong answer, or when none comes; played from there it is not
+    /// counted. Then right answers: more chords come in, but none is known on the first day.
+    func testAutomaticChords() {
+        step("add A")
+        see("Connected")
+        step("silent")
+        app.buttons["Chord notation"].tap()
+        see("New chord")
+        XCTAssertFalse(sheet.exists)
+        XCTAssertFalse(app.buttons["Chosen"].exists)
+        XCTAssertEqual(standing("Known: "), ["Known: 0 of 2508"])
+        XCTAssertEqual(standing("Learning ").map { String($0.prefix(10)) }, ["Learning G", "Learning C"])
+        see("Play these notes")
+        XCTAssertTrue(sheet.exists)
+        XCTAssertEqual(standing("Learning ").filter { $0.hasSuffix("0 of 7") }.count, 2)
+        XCTAssertEqual(score(), [])
+        shot("notes without an answer")
+        step("loud")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Chord notation"].tap()
+        // The one that was shown, or the other, which is still new: its notes come up at the wrong answer, and playing
+        // them is not counted.
+        see("Incorrect")
+        let isNew = app.staticTexts["Play these notes"].exists
+        shot("after a wrong answer")
+        see("Correct")
+        XCTAssertEqual(score(), isNew ? [0, 1, 0] : [1, 2, 50])
+        step("perfect")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Chord notation"].tap()
+        sleep(25)
+        shot("goes on")
+        XCTAssertEqual(standing("Known: "), ["Known: 0 of 2508"])
+        XCTAssertNotEqual(standing("Learning ").map { String($0.prefix(10)) }, ["Learning G", "Learning C"])
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        shot("goes on landscape")
+        XCUIDevice.shared.orientation = .portrait
+        manual()
+        XCTAssertTrue(app.buttons["Choose chords"].waitForExistence(timeout: 3))
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        shot("off landscape")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// The settings behind the gear: a rule that makes chords known on the first day, kept after a new start, then the
+    /// first values again; the pages of the three trainings.
+    func testOptions() {
+        func set(_ start: String, _ button: Int, _ times: Int, line: UInt = #line) {
+            // The row itself takes no touch, its buttons do.
+            for _ in 0..<8 where !stepper(start).buttons.element(boundBy: button).isHittable { app.swipeUp(velocity: 400) }
+            XCTAssertTrue(stepper(start).buttons.element(boundBy: button).isHittable, start, line: line)
+            // The label changes at each tap; the place stays.
+            let place = stepper(start).buttons.element(boundBy: button).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let point = place.screenPoint, window = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+            for _ in 0..<times { window.withOffset(CGVector(dx: point.x, dy: point.y)).tap() }
+        }
+        func flip(_ name: String) {
+            for _ in 0..<8 where !app.switches[name].isHittable { app.swipeUp(velocity: 400) }
+            app.switches[name].switches.firstMatch.tap()
+        }
+        func pages(_ name: String, _ count: Int) {
+            for page in 1...count { shot("\(name) \(page)"); app.swipeUp() }
+            // From the top again.
+            app.buttons["Done"].tap()
+            app.buttons["Settings"].tap()
+            sleep(1)
+        }
+        step("add A")
+        see("Connected")
+        home {
+            XCTAssertTrue(stepper("soft (49 of 127)").exists)
+            stepper("soft (49 of 127)").buttons.element(boundBy: 1).tap()
+            XCTAssertTrue(stepper("soft (54 of 127)").waitForExistence(timeout: 3))
+            shot("home settings")
+        }
+        play("Everything on the keyboard")
+        app.buttons["Chord notation"].tap()
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(stepper("7, Right answers in a row").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["At least 2, 4, 8, 16, 32 other questions between. The last one on another day."].exists)
+        pages("chords", 2)
+        set("7, Right answers in a row", 0, 5)
+        XCTAssertTrue(stepper("2, Right answers in a row").waitForExistence(timeout: 3))
+        flip("The last one on another day")
+        XCTAssertTrue(app.staticTexts["At least 2 other questions between."].waitForExistence(timeout: 3))
+        shot("chords, own rule")
+        step("perfect")
+        app.buttons["Done"].tap()
+        sleep(25)
+        shot("known on the first day")
+        XCTAssertTrue(standing("Learning ").allSatisfy { $0.hasSuffix(" of 2") })
+        XCTAssertGreaterThan(Int(standing("Known: ")[0].components(separatedBy: " ")[1]) ?? 0, 1)
+        app.terminate()
+        app.launch()
+        see("Connected")
+        home {
+            XCTAssertTrue(stepper("soft (54 of 127)").exists)
+            for _ in 0..<4 where !app.buttons["Default values"].isHittable { app.swipeUp() }
+            reset("Default values")
+            app.swipeDown()
+            XCTAssertTrue(stepper("soft (49 of 127)").waitForExistence(timeout: 3))
+        }
+        training.tap()
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
+        XCTAssertTrue(standing("Learning ").allSatisfy { $0.hasSuffix(" of 7") })
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(stepper("7, Right answers in a row").waitForExistence(timeout: 5))
+        pages("ear", 2)
+        app.buttons["Done"].tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Chord notation"].tap()
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(stepper("2, Right answers in a row").waitForExistence(timeout: 5))
+        for _ in 0..<8 where !app.buttons["Default values"].isHittable { app.swipeUp() }
+        app.buttons["Default values"].tap()
+        app.alerts.buttons["Cancel"].tap()
+        sleep(1)
+        app.buttons["Done"].tap()
+        sleep(1)
+        XCTAssertTrue(standing("Learning ").allSatisfy { $0.hasSuffix(" of 2") }, "kept at Cancel")
+        app.buttons["Settings"].tap()
+        for _ in 0..<8 where !app.buttons["Default values"].isHittable { app.swipeUp() }
+        reset("Default values")
+        app.buttons["Done"].tap()
+        sleep(1)
+        XCTAssertTrue(standing("Learning ").allSatisfy { $0.hasSuffix(" of 7") })
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Sight reading"].tap()
+        XCTAssertTrue(stepper("80 % right, Target").waitForExistence(timeout: 5))
+        stepper("80 % right, Target").buttons.element(boundBy: 1).tap()
+        XCTAssertTrue(stepper("81 % right, Target").waitForExistence(timeout: 3))
+        shot("sight reading")
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.staticTexts["The tempo stays from 76 to 86 %."].waitForExistence(timeout: 5))
+        pages("reading", 4)
+        set("4 beats, Count before the start", 0, 2)
+        XCTAssertTrue(stepper("2 beats, Count before the start").waitForExistence(timeout: 3))
+        app.buttons["Done"].tap()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        app.buttons["Settings"].tap()
+        sleep(1)
+        shot("reading landscape")
+        app.buttons["Done"].tap()
+        sleep(1)
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 2"].waitForExistence(timeout: 5))
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// Another colour for the right notes, picked as the user does; the pictures show it on the staff.
+    func testColor() {
+        step("add A")
+        see("Connected")
+        app.buttons["Sight reading"].tap()
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
+        app.buttons["Settings"].tap()
+        sleep(1)
+        for _ in 0..<8 where !app.buttons["Default values"].isHittable { app.swipeUp() }
+        app.colorWells.firstMatch.tap()
+        let grid = app.otherElements["Color Spectrum"].firstMatch
+        XCTAssertTrue(grid.waitForExistence(timeout: 5))
+        // A blue in the middle of the grid's second column.
+        grid.coordinate(withNormalizedOffset: CGVector(dx: 0.125, dy: 0.45)).tap()
+        shot("picker")
+        // Beside the picker, it closes.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.45)).tap()
+        sleep(1)
+        shot("beside")
+        print("PICKER still there: \(grid.exists)")
+        func right() -> String { app.colorWells.firstMatch.value as? String ?? "" }
+        XCTAssertTrue(right().contains("blue"), right())
+        app.buttons["Done"].tap()
+        sleep(1)
+        shot("after Done")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 8))
+        sleep(10)
+        shot("blue notes")
+        app.terminate()
+        app.launch()
+        see("Connected")
+        app.buttons["Sight reading"].tap()
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
+        app.buttons["Settings"].tap()
+        for _ in 0..<8 where !app.buttons["Default values"].isHittable { app.swipeUp() }
+        XCTAssertTrue(right().contains("blue"), right())
+        reset("Default values")
+        sleep(1)
+        XCTAssertTrue(right().contains("green"), right())
+    }
+
+    /// Sight reading by itself, with only the upper staff played: C and Am, one after the other, slower after the first
+    /// one, then the left hand alone.
+    /// The order in which the chords and notes come in: one put next, one dragged, the first order again.
+    func testOrder() {
+        func order() {
+            app.buttons["Settings"].tap()
+            for _ in 0..<8 where !app.buttons["Order"].isHittable { app.swipeUp(velocity: 400) }
+            app.buttons["Order"].tap()
+            XCTAssertTrue(app.buttons["Default order"].waitForExistence(timeout: 5))
+        }
+        func close() {
+            app.navigationBars["Order"].buttons.firstMatch.tap()
+            app.buttons["Done"].tap()
+            sleep(1)
+        }
+        step("add A")
+        see("Connected")
+        app.buttons["Chord notation"].tap()
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
+        XCTAssertEqual(Set(standing("Learning ")), ["Learning G: 0 of 7", "Learning C: 0 of 7"])
+        let first = standing("Next: ")
+        order()
+        shot("order")
+        XCTAssertFalse(app.buttons["Default order"].isEnabled)
+        let chosen = app.buttons.matching(NSPredicate(format: "label ENDSWITH ' next'")).element(boundBy: 6)
+        let name = String(chosen.label.dropLast(5))
+        chosen.tap()
+        XCTAssertTrue(app.buttons["Default order"].isEnabled)
+        sleep(1)
+        shot("one put next")
+        close()
+        XCTAssertEqual(standing("Next: "), ["Next: \(name)"])
+        XCTAssertNotEqual(first, ["Next: \(name)"])
+        app.terminate()
+        app.launch()
+        see("Connected")
+        app.buttons["Chord notation"].tap()
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
+        XCTAssertEqual(standing("Next: "), ["Next: \(name)"])
+        order()
+        reset("Default order")
+        close()
+        XCTAssertEqual(standing("Next: "), first)
+        app.navigationBars.buttons.firstMatch.tap()
+        training.tap()
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
+        let note = standing("Next: ")
+        order()
+        // The sixth row above the fourth, by the handles at the right edge.
+        let handles = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Reorder'"))
+        let rows = handles.count > 0 ? handles : app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Reorder'"))
+        print("HANDLES \(rows.allElementsBoundByIndex.prefix(8).map(\.label))")
+        XCTAssertGreaterThan(rows.count, 6)
+        rows.element(boundBy: 5).press(forDuration: 0.6, thenDragTo: rows.element(boundBy: 3))
+        sleep(1)
+        shot("one dragged")
+        XCTAssertTrue(app.buttons["Default order"].isEnabled)
+        close()
+        XCTAssertNotEqual(standing("Next: "), note)
+    }
+
+    /// The page itself: sizes, rows of errors, the wait before the first question, the pedal, the moving bar.
+    func testPage() {
+        func set(_ start: String, _ button: Int, _ times: Int, line: UInt = #line) {
+            // What lies below the sheet's edge counts as hittable, too.
+            func reachable() -> Bool { let it = stepper(start).buttons.element(boundBy: button); return it.isHittable && it.frame.maxY < app.frame.height * 0.88 }
+            for _ in 0..<10 where !reachable() { app.swipeUp(velocity: 400) }
+            XCTAssertTrue(reachable(), start, line: line)
+            let point = stepper(start).buttons.element(boundBy: button).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).screenPoint
+            let window = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+            for _ in 0..<times { window.withOffset(CGVector(dx: point.x, dy: point.y)).tap() }
+        }
+        step("add A")
+        see("Connected")
+        home { XCTAssertTrue(stepper("20 ms").exists) }
+        training.tap()
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
+        sleep(2)
+        shot("ear, first size")
+        app.buttons["Settings"].tap()
+        set("100 %, Size of the staff", 0, 5)
+        XCTAssertTrue(stepper("50 %, Size of the staff").waitForExistence(timeout: 3))
+        set("5, Rows", 1, 5)
+        XCTAssertTrue(stepper("10, Rows").waitForExistence(timeout: 3))
+        shot("ear settings")
+        app.buttons["Done"].tap()
+        sleep(2)
+        shot("ear, half the size, 10 rows")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("ear landscape, 10 rows")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Sight reading"].tap()
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
+        app.buttons["Settings"].tap()
+        for _ in 0..<10 where !app.buttons["Left"].isHittable { app.swipeUp(velocity: 400) }
+        app.buttons["Left"].tap()
+        shot("reading settings, beat")
+        for _ in 0..<10 where !app.switches["Bar that moves with the beat"].isHittable { app.swipeUp(velocity: 400) }
+        app.switches["Bar that moves with the beat"].switches.firstMatch.tap()
+        set("100 % of the width, Size", 0, 6)
+        XCTAssertTrue(stepper("70 % of the width, Size").waitForExistence(timeout: 3))
+        shot("reading settings, sheet music")
+        app.buttons["Done"].tap()
+        sleep(1)
+        XCTAssertTrue(app.switches["Wait for the left pedal to start"].exists)
+        step("pedal")
+        sleep(2)
+        XCTAssertTrue(app.buttons["Start"].exists, "the middle pedal does nothing now")
+        step("pedal left")
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        sleep(9)
+        shot("reading, 70 %, no bar")
+        step("pedal left")
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 3))
+    }
+
+    /// The time of each training today and in the last seven days, its target, and the page with all statistics.
+    func testPractice() {
+        func label(_ start: String) -> String {
+            app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch.label
+        }
+        step("add A")
+        see("Connected")
+        XCTAssertEqual(label("Today Ear"), "Today Ear: 0 of 10 min")
+        XCTAssertEqual(label("7 days Chord notation"), "7 days Chord notation: 0 min")
+        shot("empty")
+        home {
+            // One minute is no step of the target: five are, and the days before are made by "STEP history".
+            stepper("10 minutes a day, Chord notation").buttons.element(boundBy: 0).tap()
+            stepper("10 minutes a day, Sight reading").buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(stepper("5 minutes a day, Sight reading").waitForExistence(timeout: 3))
+            stepper("5 minutes a day, Sight reading").buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(stepper("no target, Sight reading").waitForExistence(timeout: 3))
+            shot("targets")
+        }
+        XCTAssertEqual(label("Today Chord notation"), "Today Chord notation: 0 of 5 min")
+        XCTAssertEqual(label("Today Sight reading"), "Today Sight reading: 0 min")
+        training.tap()
+        see("Automatic")
+        sleep(45)
+        app.navigationBars.buttons.firstMatch.tap()
+        sleep(1)
+        print("PRACTICE \(label("7 days Ear"))")
+        XCTAssertEqual(label("7 days Ear"), "7 days Ear: 1 min")
+        XCTAssertEqual(label("7 days Chord notation"), "7 days Chord notation: 0 min")
+        shot("after 45 seconds")
+        app.terminate()
+        step("history")
+        sleep(3)
+        app.launch()
+        see("Connected")
+        print("PRACTICE \(label("Today Ear")) | \(label("Today Chord")) | \(label("Today Sight")) | \(label("7 days Ear")) | \(label("7 days Chord")) | \(label("7 days Sight"))")
+        XCTAssertEqual(label("Today Ear"), "Today Ear: 7 of 10 min")
+        XCTAssertEqual(label("Today Chord notation"), "Today Chord notation: 6 of 5 min, reached")
+        shot("a week")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("a week, landscape")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        app.buttons["Statistics"].tap()
+        XCTAssertTrue(app.buttons["30 days"].waitForExistence(timeout: 5))
+        for span in ["30 days", "7 days", "12 months", "All time"] {
+            app.buttons[span].tap()
+            sleep(1)
+            shot("statistics, \(span)")
+        }
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ear: Time'")).firstMatch.tap()
+        sleep(2)
+        shot("one training")
+        // The heading stands in capitals.
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Most errors, all time'")).firstMatch.waitForExistence(timeout: 3))
+        app.buttons["Done"].tap()
+        app.swipeUp()
+        sleep(1)
+        shot("statistics, below")
+    }
+
+    func testAutomaticReading() {
+        step("add A")
+        see("Connected")
+        step("upper")
+        app.buttons["Sight reading"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Grade 10"].exists || app.buttons["Major"].exists)
+        XCTAssertEqual(standing("Learning "), ["Learning C, grade 2: 0 of 4", "Learning Am, grade 2: 0 of 4"])
+        XCTAssertEqual(standing("Known: "), ["Known: 0 of 150"])
+        shot("setup")
+        stepper("2 in a row").buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(stepper("1 in a row").waitForExistence(timeout: 3))
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        func captions() -> [String] {
+            app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'beats a minute'")).allElementsBoundByIndex.map(\.label)
+        }
+        let first = captions()
+        XCTAssertEqual(first.count, 2)
+        XCTAssertEqual(Set(first), ["C · grade 2 · 60 beats a minute · new", "Am · grade 2 · 60 beats a minute · new"])
+        shot("count")
+        sleep(12)
+        shot("first exercise")
+        let alone = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'left hand alone'")).firstMatch
+        XCTAssertTrue(alone.waitForExistence(timeout: 40))
+        print("CAPTIONS \(captions())")
+        XCTAssertTrue(alone.label.contains("55 beats a minute"), alone.label)
+        sleep(22)
+        shot("left hand alone")
+        step("pedal")
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 3))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        shot("after the session")
+        stepper("1 in a row").buttons.element(boundBy: 1).tap()
+        XCTAssertTrue(stepper("2 in a row").waitForExistence(timeout: 3))
+        app.swipeDown()
+        app.swipeDown()
+        XCTAssertEqual(standing("Learning ").map { String($0.suffix(6)) }, ["0 of 4", "0 of 4"])
+        shot("after the session, top")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        let pair = captions().map { $0.components(separatedBy: " · ")[0] }
+        XCTAssertEqual(pair.count, 2)
+        XCTAssertEqual(Set(pair).count, 1)
+    }
+}

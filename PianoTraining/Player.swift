@@ -1,0 +1,258 @@
+import AVFoundation
+
+/// Which device plays the questions and which the user's keys.
+enum Output: String, CaseIterable {
+    case separate = "Questions on the iPad, your keys on the keyboard"
+    case keyboard = "Everything on the keyboard"
+    case iPad = "Everything on the iPad"
+}
+
+/// Plays the questions, on the iPad or on the keyboard, and the user's keys when the iPad plays everything.
+/// The samples are the Salamander Grand Piano, one every 3 semitones from A0; when the iPad plays everything, questions
+/// and keys go through one sampler with Piano.sf2, so that they sound the same.
+@MainActor @Observable
+final class Player {
+    var output = Output(rawValue: UserDefaults.standard.string(forKey: "output") ?? "") ?? .separate {
+        didSet { UserDefaults.standard.set(output.rawValue, forKey: "output") }
+    }
+
+    @ObservationIgnored private let midi: Midi
+    @ObservationIgnored private let engine = AVAudioEngine()
+    @ObservationIgnored private let node = AVAudioPlayerNode()
+    @ObservationIgnored private let piano = AVAudioUnitSampler()
+    /// The metronome.
+    @ObservationIgnored private let clicker = AVAudioPlayerNode()
+    @ObservationIgnored private var clicks = false
+    @ObservationIgnored private var pianoLoaded = false
+    @ObservationIgnored private var playsKeys = false
+    /// The last question on the sampler.
+    @ObservationIgnored private var striking: Task<Void, Never>?
+    /// The last question sent to the keyboard, and when it ends.
+    @ObservationIgnored private var sent: (notes: [Int], end: Date) = ([], .distantPast)
+    @ObservationIgnored private let format = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)!
+    /// Milliseconds in which a note of the recordings fades out.
+    var fading = UserDefaults.standard.object(forKey: "fading") as? Int ?? 20 {
+        didSet { UserDefaults.standard.set(fading, forKey: "fading") }
+    }
+    private var fade: Double { Double(fading) / 1000 }
+    /// How hard the keyboard and the sampler strike the notes that the app plays: at first piano (mezzo-forte is 80).
+    var velocity = UserDefaults.standard.object(forKey: "velocity") as? Int ?? 49 {
+        didSet { UserDefaults.standard.set(velocity, forKey: "velocity") }
+    }
+    private var strength: UInt8 { UInt8(min(127, max(1, velocity))) }
+    /// The recordings, by themselves as loud as mezzo-forte is meant here, change by as much as the sampler.
+    private var softer: Float { pow(Float(strength) / 80, 2) }
+
+    private var onKeyboard: Bool { output == .keyboard && midi.receives }
+
+    init(_ midi: Midi) {
+        self.midi = midi
+        engine.attach(node)
+        engine.attach(piano)
+        engine.attach(clicker)
+        engine.connect(node, to: engine.mainMixerNode, format: format)
+        engine.connect(piano, to: engine.mainMixerNode, format: nil)
+        engine.connect(clicker, to: engine.mainMixerNode, format: format)
+        // Headphones plugged in or out stop the engine.
+        for name in [Notification.Name.AVAudioEngineConfigurationChange, AVAudioSession.interruptionNotification] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, self.playsKeys || self.clicks else { return }
+                    do {
+                        try self.startEngine()
+                        self.playClicker()
+                    } catch { log.error("sound failed: \(error, privacy: .public)") }
+                }
+            }
+        }
+    }
+
+    /// While on, the iPad plays the keys and pedals, and the keyboard's own sound is off.
+    func playKeys(_ on: Bool) {
+        guard on != playsKeys else { return }
+        do {
+            if on {
+                if !pianoLoaded {
+                    let start = Date()
+                    try piano.loadSoundBankInstrument(at: Bundle.main.url(forResource: "Piano", withExtension: "sf2")!, program: 0,
+                                                      bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
+                    pianoLoaded = true
+                    log.notice("piano loaded in \(Date().timeIntervalSince(start)) s")
+                }
+                try startEngine()
+            }
+        } catch {
+            log.error("sound failed: \(error, privacy: .public)")
+            return
+        }
+        playsKeys = on
+        let strike = strike
+        midi.listener.withLock { $0 = on ? strike : nil }
+        midi.silent = on
+        if !on {
+            stop()
+            piano.reset()
+        }
+    }
+
+    /// Seconds until the last note of a sequence starts and until it ends.
+    func times(_ count: Int, duration: Double, spacing: Double) -> (lastStart: Double, end: Double) {
+        let steps = Double(count - 1) * (duration + spacing)
+        if onKeyboard { return (steps, steps + duration) }
+        let lastStart = steps + AVAudioSession.sharedInstance().outputLatency
+        return (lastStart, lastStart + duration + fade)
+    }
+
+    /// The notes of a moment sound together, one moment after the other.
+    func play(_ moments: [[Int]], duration: Double, spacing: Double) throws {
+        let notes = moments.flatMap { $0 }
+        if onKeyboard {
+            endSent()
+            for (index, moment) in moments.enumerated() {
+                let start = Double(index) * (duration + spacing)
+                moment.forEach { midi.send([0x90, UInt8($0), strength], after: start) }
+                moment.forEach { midi.send([0x80, UInt8($0), 64], after: start + duration) }
+            }
+            sent = (notes, Date() + times(moments.count, duration: duration, spacing: spacing).end)
+            return
+        }
+        if playsKeys {
+            try startEngine()
+            let strike = strike, velocity = strength, before = striking, start = ContinuousClock.now
+            before?.cancel()
+            striking = Task.detached(priority: .high) {
+                await before?.value
+                defer { Set(notes).forEach { strike(0x80, UInt8($0), 0) } }
+                for (index, moment) in moments.enumerated() {
+                    let from = start + .seconds(Double(index) * (duration + spacing))
+                    guard (try? await Task.sleep(until: from, tolerance: .zero)) != nil else { return }
+                    moment.forEach { strike(0x90, UInt8($0), velocity) }
+                    guard (try? await Task.sleep(until: from + .seconds(duration), tolerance: .zero)) != nil else { return }
+                    moment.forEach { strike(0x80, UInt8($0), 0) }
+                }
+            }
+            return
+        }
+        #if !targetEnvironment(simulator)
+        try startEngine()
+        node.stop()
+        node.scheduleBuffer(try render(moments, duration: duration, spacing: spacing))
+        node.play()
+        #endif
+    }
+
+    func stop() {
+        endSent()
+        striking?.cancel()
+        node.stop()
+        if !playsKeys && !clicks { engine.stop() }
+    }
+
+    /// `level`: 1 for as loud as the recordings are. `weak`: the beats after the first of a bar, as a part of that.
+    func startClicks(_ level: Float, weak: Float) {
+        clicks = true
+        loadTicks(weak)
+        clicker.volume = level
+        do {
+            try startEngine()
+            playClicker()
+        } catch {
+            log.error("sound failed: \(error, privacy: .public)")
+        }
+    }
+
+    /// Sounds one beat at a time of the host clock, tick and tock in turn, always from the iPad: the keyboard has no such
+    /// sound. Headphones play late, Bluetooth ones by 0.1 to 0.2 s: the beat goes out that much earlier.
+    func click(at time: Double, strong: Bool) {
+        log.debug("click at \(time) strong=\(strong)")
+        beat += 1
+        #if !targetEnvironment(simulator)
+        let start = time - AVAudioSession.sharedInstance().outputLatency
+        clicker.scheduleBuffer(ticks[beat % 2][strong ? 0 : 1], at: AVAudioTime(hostTime: AVAudioTime.hostTime(forSeconds: start)))
+        #endif
+    }
+
+    func stopClicks() {
+        clicks = false
+        clicker.stop()
+        if !playsKeys { engine.stop() }
+    }
+
+    private func playClicker() {
+        #if !targetEnvironment(simulator)
+        if clicks { clicker.play() }
+        #endif
+    }
+
+    @ObservationIgnored private var beat = 0
+    /// A mechanical metronome (tools/make-ticks.py): tick and tock, each for the first beat of a bar and for the others.
+    @ObservationIgnored private var ticks: [[AVAudioPCMBuffer]] = []
+    @ObservationIgnored private var weak: Float?
+
+    private func loadTicks(_ weak: Float) {
+        guard weak != self.weak else { return }
+        self.weak = weak
+        ticks = ["Tick", "Tock"].map { name in [1, weak].map { level in
+            let file = try! AVAudioFile(forReading: Bundle.main.url(forResource: name, withExtension: "wav")!)
+            let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(file.length))!
+            try! file.read(into: buffer)
+            for frame in 0..<Int(buffer.frameLength) { buffer.floatChannelData![0][frame] *= level }
+            return buffer
+        } }
+    }
+
+    /// Plays a note or a pedal on the sampler. Audio units take MIDI on any thread.
+    private var strike: @Sendable (UInt8, UInt8, UInt8) -> Void {
+        nonisolated(unsafe) let unit = piano.audioUnit
+        return { status, first, second in MusicDeviceMIDIEvent(unit, UInt32(status), UInt32(first), UInt32(second), 0) }
+    }
+
+    private func endSent() {
+        guard sent.end > Date() else { return }
+        midi.cancel()
+        Set(sent.notes).forEach { midi.send([0x80, UInt8($0), 64]) }
+        sent = ([], .distantPast)
+    }
+
+    private func startEngine() throws {
+        #if !targetEnvironment(simulator) // The simulator plays on the Mac's speakers.
+        guard !engine.isRunning else { return }
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.playback)
+        try session.setPreferredIOBufferDuration(0.005)
+        try session.setActive(true)
+        try engine.start()
+        log.notice("engine on \(session.currentRoute.outputs.map { "\($0.portType.rawValue) \($0.portName)" }, privacy: .public) latency=\(session.outputLatency) buffer=\(session.ioBufferDuration)")
+        #endif
+    }
+
+    func render(_ moments: [[Int]], duration: Double, spacing: Double) throws -> AVAudioPCMBuffer {
+        let rate = format.sampleRate
+        let step = Int((duration + spacing) * rate), held = Int(duration * rate), tail = Int(fade * rate)
+        let length = step * (moments.count - 1) + held + tail
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(length))!
+        buffer.frameLength = buffer.frameCapacity
+        let out = buffer.floatChannelData![0]
+        out.update(repeating: 0, count: length)
+        for (index, note) in moments.enumerated().flatMap({ index, moment in moment.map { (index, $0) } }) {
+            let sampled = 21 + Int((Double(note - 21) / 3).rounded()) * 3
+            let ratio = pow(2, Double(note - sampled) / 12)
+            let file = try AVAudioFile(forReading: Bundle.main.url(forResource: "\(sampled)", withExtension: "m4a")!)
+            let sample = AVAudioPCMBuffer(pcmFormat: file.processingFormat,
+                                          frameCapacity: AVAudioFrameCount(Double(held + tail) * ratio) + 2)!
+            try file.read(into: sample, frameCount: sample.frameCapacity)
+            let data = sample.floatChannelData![0], count = Int(sample.frameLength)
+            for frame in 0..<(held + tail) {
+                let position = Double(frame) * ratio, whole = Int(position)
+                guard whole + 1 < count else { break }
+                let part = Float(position - Double(whole))
+                let gain = frame < held ? 1 : 1 - Float(frame - held) / Float(tail)
+                out[index * step + frame] += (data[whole] * (1 - part) + data[whole + 1] * part) * gain
+            }
+        }
+        // Many notes at once are no louder than one can be.
+        let peak = (0..<length).reduce(Float(0)) { max($0, abs(out[$1])) }, level = min(softer * min(1, 0.95 / peak), 0.95 / peak)
+        for frame in 0..<length { out[frame] *= level }
+        return buffer
+    }
+}

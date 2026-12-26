@@ -1,0 +1,81 @@
+#!/bin/zsh
+# Runs the app in the iPad simulator from a fresh install, with tools/fakepiano.swift as the keyboard: the tests run
+# at the same time, two at most, each in its own simulator. The simulator starts without its call and system sound
+# services: their sound stream made the Mac's speakers crackle (2026-12-25; none in the runs since). The app plays
+# nothing in the simulator.
+#   test.sh OUTPUT_DIR TEST...     TEST: testDefaults, testSettings, testChords, testChordAnswers, testSound, testEager,
+#                                        testReading, testReadingKeys, testStrictness,
+#                                        testFrequency, testStatistics,
+#                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
+#                                        testOrder, testPage, testPractice, testChordSymbols
+#                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
+set -u
+here="${0:A:h}"; out="$1"; mkdir -p "$out"
+export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
+bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj")"
+cp "$here/fakepiano.swift" "$out/main.swift"
+xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -o "$out/fakepiano" "$out/main.swift" "$here/../PianoTraining/"{Music,Bank,ChordTypes,ChordOrder}.swift \
+  -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" || exit 1
+common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
+xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||
+  { grep "error:" "$out/build.log"; exit 1; }
+
+run() {
+  local test="$1" sim fifo="$out/$1.fifo"
+  sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
+  rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log"; mkfifo "$fifo"
+  xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
+  xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
+    --disabledJob=com.apple.audio.systemsoundserver-simd 2>/dev/null
+  xcrun simctl bootstatus "$sim" >/dev/null
+  xcrun simctl ui "$sim" appearance dark   # as the user's iPad; the app stays light
+  xcrun simctl uninstall "$sim" "$bundle"
+  xcrun simctl spawn "$sim" "$out/fakepiano" < "$fifo" > "$out/$test.piano.log" 2>&1 &
+  exec 3> "$fifo"
+  xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
+  local stream=$!
+  xcodebuild $common -destination "platform=iOS Simulator,id=$sim" -only-testing:"UITests/UITests/$test" \
+    -resultBundlePath "$out/$test.xcresult" test-without-building 2>&1 | while IFS= read -r line; do
+    print -r -- "$line" >> "$out/$test.log"
+    case "$line" in
+      "STEP add A"*) print "add Piano-A 7001" >&3;;
+      "STEP add B"*) print "add Piano-B 7002" >&3;;
+      "STEP remove A"*) print "remove Piano-A" >&3;;
+      "STEP remove B"*) print "remove Piano-B" >&3;;
+      "STEP perfect"*) print "perfect" >&3;;
+      "STEP eager"*) print "eager" >&3;;
+      "STEP pedal left"*) print "pedal 67" >&3;;
+      "STEP pedal"*) print "pedal" >&3;;
+      "STEP upper"*) print "upper" >&3;;
+      "STEP silent"*) print "silent" >&3;;
+      "STEP loud"*) print "loud" >&3;;
+      "STEP turned"*) print "turned" >&3;;
+      # Practice on days before, two years back at most, and 6 minutes more today.
+      "STEP history"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
+import datetime, json, sys
+name = sys.argv[1] + "/Library/Application Support/times.json"; saved = json.load(open(name)); today = datetime.date.today()
+print("times before:", saved)
+for back, notes, chords, keys in [(0, 400, 370, 0), (1, 620, 0, 900), (2, 130, 420, 2400), (4, 700, 310, 0), (5, 20, 0, 1500), (9, 600, 600, 600), (20, 1200, 0, 300), (75, 900, 900, 5400), (200, 0, 600, 0)]:
+    day = saved.setdefault(str(today - datetime.timedelta(back)), {})
+    for subject, seconds in [("notes", notes), ("chords", chords), ("keys", keys)]: day[subject] = day.get(subject, 0) + seconds
+json.dump(saved, open(name, "w"))
+PY
+      ;;
+      # A day goes by for what the app saved: all that is due comes a day nearer.
+      "STEP tomorrow"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
+import glob, json, sys
+for name in glob.glob(sys.argv[1] + "/Library/Application Support/course/*.json"):
+    saved = json.load(open(name))
+    for item in saved["items"].values(): item["due"] -= 1
+    json.dump(saved, open(name, "w")); print("a day later:", name.rsplit("/", 1)[1])
+PY
+      ;;
+    esac
+  done
+  print quit >&3; exec 3>&-; kill $stream 2>/dev/null
+  grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"
+  xcrun simctl shutdown "$sim"
+}
+sims=("iPad (10th generation)" "iPad Air 11-inch (M2)")
+for test in ${@:2}; do run "$test" "${sims[1]}" & shift sims; done
+wait

@@ -1,0 +1,276 @@
+import Foundation
+import Observation
+
+/// How a note or a rest was played: green, yellow, red.
+enum Mark { case right, off, wrong }
+
+/// An exercise in the course of a session: when it sounds, and what the keyboard did with it. Times are seconds of the
+/// Mac or iPad's own clock, as Core MIDI gives them to each key.
+@MainActor @Observable
+final class Passage {
+    /// A key that was not asked for. `rest`: the note number of the rest that it was pressed in, which is red for it.
+    struct Extra { let key: Int, staff: Int, tick: Double, rest: Int? }
+
+    let piece: Piece
+    let grade: Int
+    /// Beats a minute.
+    let tempo: Int
+    /// The staff that is played alone; the other one is not judged.
+    let hand: Int?
+    /// What stands above it in the automatic mode.
+    let caption: String?
+    private let settings: Settings
+    /// A press counts for a note up to so many seconds before or after its time.
+    var reach: Double { Double(settings.reach) / 1000 }
+    private(set) var marks: [Mark?]
+    private(set) var extras: [Extra] = []
+    @ObservationIgnored private(set) var start = 0.0
+    @ObservationIgnored private(set) var tick = 0.0
+    @ObservationIgnored private var dues: [Due] = []
+    @ObservationIgnored private var rests: [Rest] = []
+    /// The key halfway between the notes of the two staves.
+    @ObservationIgnored private let border: Double
+
+    /// One key to press: the notes that begin on it at the same moment, in all voices.
+    private struct Due {
+        /// `again`: played before a break, and sounding still where the music goes on.
+        enum State { case waiting, held, done, missed, passed, again }
+        let key: Int, notes: [Int], staff: Int, voices: Set<Int>
+        var on: Double, off: Double
+        let early: Double, late: Double
+        /// How long the key may be down for a green note.
+        let held: ClosedRange<Double>
+        var pressed = 0.0
+        var state = State.waiting
+    }
+
+    private struct Rest {
+        let note: Int, staff: Int, voice: Int
+        var on: Double, off: Double
+        let slack: Double
+        var checked = false, done = false
+    }
+
+    var end: Double { start + Double(piece.ticks) * tick }
+
+    init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil) {
+        self.piece = piece
+        self.settings = settings
+        self.grade = grade ?? settings.grade
+        self.tempo = tempo ?? settings.tempo
+        self.hand = hand
+        self.caption = caption
+        marks = Array(repeating: nil, count: piece.notes.count)
+        let means = (0..<2).map { staff in
+            let keys = piece.notes.filter { $0.staff == staff && $0.key > 0 }.map(\.key)
+            return keys.isEmpty ? [72.0, 48.0][staff] : Double(keys.reduce(0, +)) / Double(keys.count)
+        }
+        border = (means[0] + means[1]) / 2
+    }
+
+    /// Clears the marks and sets the time of the first note and the length of a tick.
+    func schedule(start: Double, tick: Double) {
+        self.start = start
+        self.tick = tick
+        marks = Array(repeating: nil, count: piece.notes.count)
+        extras = []
+        func time(_ ticks: Int) -> Double { start + Double(ticks) * tick }
+
+        let keys = Dictionary(grouping: piece.notes.indices.filter { piece.notes[$0].key > 0 && isPlayed($0) }) { piece.notes[$0].key }
+        dues = keys.flatMap { key, notes in
+            let moments = Dictionary(grouping: notes) { piece.notes[$0].start }.sorted { $0.key < $1.key }
+            return moments.indices.map { index in
+                let (on, group) = moments[index]
+                let before = index > 0 ? Double(on - moments[index - 1].key) * tick / 2 : .infinity
+                let next = index + 1 < moments.count ? moments[index + 1].key : .max
+                let after = next < .max ? Double(next - on) * tick / 2 : .infinity
+                // Where another voice strikes the key again, the note before ends.
+                let last = group.max { piece.notes[$0].end < piece.notes[$1].end }!, off = min(piece.notes[last].end, next)
+                return Due(key: key, notes: group, staff: piece.notes[group[0]].staff, voices: Set(group.map { piece.notes[$0].voice }),
+                           on: time(on), off: time(off), early: min(reach, before), late: min(reach, after),
+                           held: held(Double(off - on) * tick, piece.notes[last].touch, again: off == next))
+            }
+        }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
+        rests = piece.notes.indices.filter { settings.judgeRests && piece.notes[$0].key == 0 && isPlayed($0) }.map {
+            let rest = piece.notes[$0]
+            // The note before may last into the rest as far as its own green reaches.
+            let before = piece.notes.filter { $0.key > 0 && $0.staff == rest.staff && $0.voice == rest.voice && $0.end == rest.start }
+            return Rest(note: $0, staff: rest.staff, voice: rest.voice, on: time(rest.start), off: time(rest.end),
+                        slack: ([rest] + before).map { spread(Double($0.end - $0.start) * tick) }.max()!)
+        }
+    }
+
+    /// The note stands on a staff that is played.
+    func isPlayed(_ note: Int) -> Bool { hand == nil || piece.notes[note].staff == hand }
+
+    /// How far a key may be off the length of its note.
+    private func spread(_ length: Double) -> Double { Double(settings.length) / 100 * max(Double(settings.shortest) / 1000, length) }
+
+    /// `again`: the key is due again at the end of the note, so that it has to come up before.
+    private func held(_ length: Double, _ touch: Piece.Touch, again: Bool) -> ClosedRange<Double> {
+        guard settings.judgeLength else { return 0...(.infinity) }
+        let spread = spread(length), tight = spread * Double(settings.legato) / 100
+        if again, touch != .staccato { return min(length - spread, length * Double(settings.repeatShare) / 100, length - Double(settings.repeatLift) / 1000)...length + spread }
+        return switch touch {
+        case .plain: length - spread...length + spread
+        case .legato: length - tight...length + tight
+        // Shorter than what is meant is right too.
+        case .staccato: 0...max(Double(settings.staccatoLeast) / 1000, length * Double(settings.staccato + settings.length) / 100)
+        }
+    }
+
+    /// Where the next note not played begins, in ticks.
+    var next: Int? { dues.first { $0.state == .waiting }.map(begin) }
+
+    /// After a break: all from the tick `next` on is played again, in the times that a new start gives; what was played
+    /// before it stays as it was judged. The music goes on at the tick `from`, the beat that `next` belongs to.
+    func resume(at next: Int, from: Int, start: Double) {
+        let shift = start - self.start
+        self.start = start
+        for index in dues.indices {
+            dues[index].on += shift
+            dues[index].off += shift
+            if begin(dues[index]) >= next {
+                dues[index].state = .waiting
+                dues[index].notes.forEach { marks[$0] = nil }
+            } else if dues[index].state != .missed {
+                dues[index].state = dues[index].off > start + Double(from) * tick ? .again : .done
+            }
+        }
+        for index in rests.indices {
+            rests[index].on += shift
+            rests[index].off += shift
+            if piece.notes[rests[index].note].start >= next {
+                rests[index].checked = false
+                rests[index].done = false
+                marks[rests[index].note] = nil
+            }
+        }
+    }
+
+    /// Judges nothing more for the keys that are down.
+    func leave() {
+        for index in dues.indices where dues[index].state == .held { dues[index].state = .done }
+    }
+
+    /// The points (green 1, yellow what is set, red 0) for all that has a colour, and how many that are: each key to press,
+    /// each rest, and each wrong key that is a mistake of its own.
+    var score: (points: Double, count: Int) { score(of: nil) }
+
+    /// The same for one staff.
+    func score(of staff: Int?) -> (points: Double, count: Int) {
+        func counts(_ other: Int) -> Bool { staff == nil || other == staff }
+        let (additional, excused) = mistakes
+        let judged = dues.filter { counts($0.staff) }.compactMap { marks[$0.notes[0]] }
+            + rests.filter { counts($0.staff) }.compactMap { excused.contains($0.note) ? .right : marks[$0.note] }
+        return (judged.reduce(0) { $0 + ($1 == .right ? 1 : $1 == .off ? Double(settings.yellow) / 100 : 0) }, judged.count + additional.filter { counts($0.staff) }.count)
+    }
+
+    /// One mistake counts once: the wrong keys that were pressed neither for a missed note nor in a rest, and the rests
+    /// that are red only for a key that was pressed for a missed note, as of the other hand. A wrong key
+    /// was pressed for the nearest note missed, from a little before it until a beat (or what is set) after it.
+    private var mistakes: (additional: [Extra], excused: Set<Int>) {
+        guard !extras.isEmpty else { return ([], []) }
+        var additional: [Extra] = [], excused: Set<Int> = []
+        var missed = dues.filter { marks[$0.notes[0]] == .wrong }
+        for extra in extras {
+            let time = start + extra.tick * tick
+            let near = missed.indices.map { (index: $0, late: time - missed[$0].on, staff: missed[$0].staff == extra.staff ? 0 : 1) }
+                .filter { $0.late >= -reach && $0.late < settings.mistakeBeats * Double(piece.beat) * tick }.min { (abs($0.late), $0.staff) < (abs($1.late), $1.staff) }
+            if let near {
+                missed.remove(at: near.index)
+                if let rest = extra.rest { excused.insert(rest) }
+            } else if extra.rest == nil {
+                additional.append(extra)
+            }
+        }
+        return (additional, excused)
+    }
+
+    /// Someone played, right or wrong: as many keys, at least, as the share that is set.
+    var isPlayed: Bool { 100 * (dues.filter { marks[$0.notes[0]] == .right || marks[$0.notes[0]] == .off }.count + extras.count) >= settings.leastPlayed * dues.count }
+
+    private func begin(_ due: Due) -> Int { piece.notes[due.notes[0]].start }
+
+    /// The due note that a press at this time is for, and how far off it is.
+    func match(_ key: Int, at time: Double) -> (due: Int, late: Double)? {
+        dues.indices.filter { dues[$0].key == key && dues[$0].state == .waiting }
+            .map { (due: $0, late: time - dues[$0].on) }
+            .filter { -$0.late <= dues[$0.due].early && $0.late <= dues[$0.due].late }
+            .min { abs($0.late) < abs($1.late) }
+    }
+
+    func press(_ due: Int, late: Double) {
+        dues[due].state = .held
+        dues[due].pressed = dues[due].on + late
+        set(due, !settings.judgeTiming || abs(late) <= Double(settings.timing) / 1000 ? .right : .off)
+        log.notice("hit \(self.dues[due].key) \(Int(late * 1000)) ms")
+    }
+
+    /// A press that no waiting note is for. The right key far too late is no further mistake: its note is red already.
+    /// Nor is a key from before a break that is played once more.
+    func pressWrong(_ key: Int, at time: Double) {
+        if let due = dues.firstIndex(where: { $0.key == key && $0.state == .again && time < $0.off }) {
+            dues[due].state = .passed
+            return
+        }
+        if let due = dues.firstIndex(where: { $0.key == key && $0.state == .missed && time - $0.on < Double(piece.beat) * tick }) {
+            dues[due].state = .passed
+            log.notice("far too late \(key) \(Int((time - self.dues[due].on) * 1000)) ms")
+            return
+        }
+        log.notice("wrong \(key)")
+        guard settings.judgeWrongKeys else { return }
+        let staff = Double(key) >= border ? 0 : 1
+        let rest = rests.indices.first {
+            rests[$0].staff == staff && !rests[$0].done && time >= rests[$0].on && time < rests[$0].off - reach
+        }
+        if let rest { fail(rest) }
+        extras.append(Extra(key: key, staff: staff, tick: (time - start) / tick, rest: rest.map { rests[$0].note }))
+    }
+
+    func release(_ due: Int, at time: Double) {
+        guard dues[due].state == .held else { return }
+        dues[due].state = .done
+        let held = time - dues[due].pressed
+        log.notice("released \(self.dues[due].key) after \(Int(held * 1000)) of \(Int((self.dues[due].off - self.dues[due].on) * 1000)) ms")
+        if held < dues[due].held.lowerBound { set(due, .off) }
+    }
+
+    /// Marks what the passing of time decides: missed notes, keys held too long, and rests.
+    func advance(to time: Double) {
+        for index in dues.indices {
+            let due = dues[index]
+            if due.state == .waiting, time > due.on + due.late {
+                dues[index].state = .missed
+                set(index, .wrong)
+                log.notice("missed \(due.key)")
+            } else if due.state == .held, time > due.pressed + due.held.upperBound, marks[due.notes[0]] == .right {
+                set(index, .off)
+                log.notice("held too long \(due.key)")
+            }
+        }
+        for index in rests.indices where !rests[index].done {
+            let rest = rests[index]
+            if !rest.checked, time > rest.on + rest.slack {
+                rests[index].checked = true
+                let held = dues.contains {
+                    $0.state == .held && $0.staff == rest.staff && $0.voices.contains(rest.voice) && $0.off <= rest.on + 0.001
+                }
+                if held { fail(index) }
+            }
+            if !rests[index].done, time > rest.off {
+                rests[index].done = true
+                marks[rest.note] = .right
+            }
+        }
+    }
+
+    private func fail(_ rest: Int) {
+        rests[rest].done = true
+        marks[rests[rest].note] = .wrong
+        log.notice("rest not kept")
+    }
+
+    private func set(_ due: Int, _ mark: Mark) { dues[due].notes.forEach { marks[$0] = mark } }
+}

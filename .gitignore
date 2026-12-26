@@ -1,0 +1,6 @@
+# The exercises come from a book that is under copyright (README.md, "Exercises").
+*.bank
+build/
+xcuserdata/
+__pycache__/
+.DS_Store

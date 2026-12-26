@@ -1,0 +1,32 @@
+# Piano Training
+
+An iPad app for practice at a MIDI keyboard, over Bluetooth or USB. It has three trainings:
+
+- **Ear**: the app plays a note or a sequence, and you play it back.
+- **Chord notation**: the app shows a chord symbol, and you play the chord. It knows 80 kinds of chords on 12 roots, with inversions, other bass notes and other ways of writing: 2,508 chords in order of how often they are written.
+- **Sight reading**: sheet music with a metronome. Each note turns green, yellow or red by its key, its beat and its length.
+
+In the automatic mode the app chooses what comes next: new items one by one, the most frequent or easiest first, each asked again at growing distances until it is known. The home screen shows the time spent on each training today, against a daily target, and over the past 7 days. Nearly every number can be changed in the app.
+
+## Build
+
+Needs Xcode 27 and an iPad with iPadOS 18 or later. Open `PianoTraining.xcodeproj`, choose your team and a bundle identifier of your own, and run.
+
+## Exercises
+
+Sight reading uses files that are not in this repository, because they were made from a book under copyright (BachScholar, "Sight-Reading & Harmony"). Without them the app runs, and sight reading says "No exercises". `tools/sight-reading/make-bank.py` makes the files `Bach-2.bank` to `Bach-10.bank` from MusicXML; they belong in `PianoTraining/`.
+
+## Tests
+
+- `tools/test.sh OUTPUT_DIR TEST...` runs the interface tests in the iPad simulator, with `tools/fakepiano.swift` as the keyboard. The sight reading tests need the exercise files.
+- `tools/check-*.swift` check the rules on the Mac; the first lines of each file say how to run it.
+
+## Credits
+
+- Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); one velocity layer, cut and levelled.
+- Metronome (`Tick.wav`, `Tock.wav`): cut from [Sound Classic Metronome 96](https://commons.wikimedia.org/wiki/File:Sound_Classic_Metronome_96.ogg) by Olga Ernst, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the two files are under the same license.
+- Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
+- Chord frequencies (`PianoTraining/ChordOrder.swift`), counted from:
+  - [Chordonomicon](https://huggingface.co/datasets/Musictheory94/Chordonomicon) (arXiv 2410.22046), CC BY-NC 4.0
+  - the Real Book statistics of [ChoCo](https://github.com/smashub/choco)
+  - the [iRealPro Corpus of Jazz Standards](https://zenodo.org/records/3546040) by Daniel Shanahan and Yuri Broze, CC BY 4.0
