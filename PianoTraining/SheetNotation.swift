@@ -306,7 +306,10 @@ extension Piece {
             let end = ends[tie.next] ?? b.end, begin = b.end > b.start || ends[tie.next] == nil ? b.start : a.end
             ends[tie.next] = end
             notes[tie.first] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch)
-            notes[tie.next] = Note(key: b.key, start: a.start, end: a.start, staff: b.staff, voice: b.voice, touch: .plain)
+            // With those that the line holds on from there: they have no time of their own.
+            for index in notes.indices where index == tie.next || notes[index].key == b.key && notes[index].start == b.start && notes[index].end == b.start && notes[index].touch != .grace {
+                notes[index] = Note(key: b.key, start: a.start, end: a.start, staff: notes[index].staff, voice: notes[index].voice, touch: .plain)
+            }
             func head(_ line: Int, _ note: Int) -> CGPoint? { lines[line].glyphs.first { $0.note == note && (0xE0A0...0xE0AF).contains($0.code & 0xFFFF % 0x2000 | 0xE000) }.map { CGPoint(x: $0.x, y: $0.y) } }
             guard let line = lines.indices.first(where: { lines[$0].start <= begin && begin < lines[$0].end }) else { continue }
             func curve(_ x1: CGFloat, _ x2: CGFloat, _ y: CGFloat, _ note: Int) -> Shape {
