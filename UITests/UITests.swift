@@ -806,8 +806,9 @@ final class UITests: XCTestCase {
         step("perfect")
         see("Connected")
         app.buttons["Theory"].tap()
-        let new = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New: '")).firstMatch
-        XCTAssertTrue(new.waitForExistence(timeout: 5))
+        // A new question comes without its answer.
+        see("Play the tonic of the major key")
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New: '")).firstMatch.exists)
         shot("new")
         XCTAssertEqual(standing("Known: "), ["Known: 0 of 225"])
         sleep(45)
@@ -2146,13 +2147,11 @@ final class UITests: XCTestCase {
         step("loud")
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["Chord notation"].tap()
-        // The one that was shown, or the other, which is still new: its notes come up at the wrong answer, and playing
-        // them is not counted.
+        // The same one is still there; it was shown and counted before, so that playing it now counts nothing.
         see("Incorrect")
-        let isNew = app.staticTexts["Play these notes"].exists
         shot("after a wrong answer")
         see("Correct")
-        XCTAssertEqual(score(), isNew ? [0, 1, 0] : [1, 2, 50])
+        XCTAssertEqual(score(), [])
         step("perfect")
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["Chord notation"].tap()
