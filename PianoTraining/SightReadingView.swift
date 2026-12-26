@@ -344,22 +344,36 @@ struct SightReadingView: View {
     @ViewBuilder private func heading(_ passage: Passage) -> some View {
         let canHear = reader.phase != .playing && reader.phase != .ready && passage.heard.count > 3
         if passage.caption != nil || passage.target != nil || canHear {
-            HStack(alignment: .firstTextBaseline, spacing: 24) {
-                VStack(alignment: .leading, spacing: 4) {
-                    if let target = passage.target { Text("Play it in \(target.name), \(Options.steps(passage.shift))").font(.title2.bold()) }
-                    if let caption = passage.caption { Text(caption).font(.title3).foregroundStyle(.secondary) }
+            // In one line where the words need no other line for it.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 24) {
+                    words(passage).fixedSize()
+                    Spacer(minLength: 0)
+                    if canHear { again(passage) }
                 }
-                Spacer(minLength: 0)
-                if canHear {
-                    hear("As you played it", passage, false)
-                    hear("As written", passage, true)
-                    if let made = passage.made {
-                        Label("In Pieces: \(made)", systemImage: "checkmark").font(.title3).foregroundStyle(.secondary).fixedSize()
-                    } else if passage.music.flatMap({ passage.stumbled(in: $0.sheet) }) != nil {
-                        Button("Make an exercise", systemImage: "plus") { passage.makeExercise() }.font(.title3).fixedSize()
-                    }
+                VStack(alignment: .leading, spacing: 8) {
+                    words(passage)
+                    if canHear { HStack(spacing: 24) { again(passage) } }
                 }
             }
+        }
+    }
+
+    private func words(_ passage: Passage) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let target = passage.target { Text("Play it in \(target.name), \(Options.steps(passage.shift))").font(.title2.bold()) }
+            if let caption = passage.caption { Text(caption).font(.title3).foregroundStyle(.secondary) }
+        }
+    }
+
+    /// What can be done with an exercise in a break.
+    @ViewBuilder private func again(_ passage: Passage) -> some View {
+        hear("As you played it", passage, false)
+        hear("As written", passage, true)
+        if let made = passage.made {
+            Label("In Pieces: \(made)", systemImage: "checkmark").font(.title3).foregroundStyle(.secondary).fixedSize()
+        } else if passage.music.flatMap({ passage.stumbled(in: $0.sheet) }) != nil {
+            Button("Make an exercise", systemImage: "plus") { passage.makeExercise() }.font(.title3).fixedSize()
         }
     }
 

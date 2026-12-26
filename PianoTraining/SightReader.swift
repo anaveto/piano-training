@@ -807,7 +807,8 @@ final class SightReader {
                 next.source = {
                     do {
                         var sheet = try Sheet(library.music(index).transposed(to: key.sharps).root)
-                        (sheet.title, sheet.composer) = (library.title(index), "")
+                        let work = library.work(index), first = library.extracts[index].bar
+                        (sheet.title, sheet.composer) = ("\(work.composer): \(work.title)" + (first > 1 ? " (from bar \(first))" : ""), "")
                         return Passage.Score(sheet: sheet)
                     } catch {
                         log.error("bars of \(library.id(index), privacy: .public) not read: \(error, privacy: .public)")
