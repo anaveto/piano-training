@@ -524,7 +524,9 @@ private struct Reader {
             let note = notes[head.note]
             guard let clef = table[note.staff].last(where: { $0.x < head.x }), let named = Self.clefSteps[clef.code] else { throw Music.Unfit("clef") }
             if (clef.y - head.y) % (space / 2) != 0 { throw Music.Unfit("note between the lines") }
-            let step = named + (clef.y - head.y) / (space / 2), place = Place(staff: note.staff, step: step, bar: bars.filter { $0 < head.x }.count)
+            let step = named + (clef.y - head.y) / (space / 2)
+            guard step >= 0 else { throw Music.Unfit("below the piano") }
+            let place = Place(staff: note.staff, step: step, bar: bars.filter { $0 < head.x }.count)
             if let sign = signs[head.note] { raised[place] = sign }
             let usual = signature[step % 7] ?? 0, alter = raised[place] ?? usual, natural = 12 * (step / 7 + 1) + [0, 2, 4, 5, 7, 9, 11][step % 7]
             var shift = 0
