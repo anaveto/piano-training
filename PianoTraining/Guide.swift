@@ -54,8 +54,11 @@ struct Guide: Equatable {
                 "From easy to hard": "Quarters and halves; eighths; dotted notes and notes off the beat; three to a beat; sixteenths; fives and sevens; other metres; two rhythms against each other."])
         case .technique:
             guard let drill = Drill.split(item).flatMap({ Drill($0.group) }) else { return nil }
+            let page: String? = settings.autoTechnique || settings.technique.page == .notes ? nil
+                : "The exercise that the line above the staves names. Its notes are hidden and come up bar by bar, once they were played" + (settings.technique.page == .nothing ? "; the next key comes by itself, in the chosen order." : ".")
             return Guide("Technique: \(drill.family.rawValue)", "Play it perfectly: every note right, even, on the beat.", [
-                "What to play": "The written notes, with the fingers that stand at them.",
+                "What to play": page ?? "The written notes, with the fingers that stand at them.",
+                "\(drill.form.rawValue)": drill.form.help,
                 "What counts": "Right notes, and even ones: each is compared with its neighbours, in time and in loudness, as an ear hears it. " + colours,
                 "How it goes on": climb + " When some keys fail, only they come until they are past that tempo.",
                 "How fast": "Done is it at sixteenths of \(settings.technique.most / 4) quarter notes a minute, less for chords, octaves and leaps. Faster than that only by hand."])

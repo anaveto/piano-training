@@ -270,8 +270,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     }
     expect("a rhythm once a day when it is clean, three times at most: \(often.values.sorted())", often[beats.path[0]] == settings.tries && often.filter { $0.key != beats.path[0] }.values.allSatisfy { $0 == 1 } && strange == 0 && beats.isSpent)
     // As a rule it is pushed: perfect at 30, and at 36 a mistake; put away for the day, and the next day faster.
-    let pushed = course(.rhythm), figure = pushed.path[0], own = day
-    func push(to limit: Int) -> [Int] {
+    let pushed = course(.rhythm), figure = pushed.path[0], rhythmDay = day
+    func climbing(to limit: Int) -> [Int] {
         guard var climb = pushed.climb(rhythm: figure) else { return [] }
         var tempos: [Int] = []
         while !climb.isOver, tempos.count < 100 {
@@ -283,13 +283,13 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         }
         return tempos
     }
-    let slow = push(to: 60), again = push(to: 60), rests = pushed.isPutAway(figure)
+    let slow = climbing(to: 60), secondTry = climbing(to: 60), rests = pushed.isPutAway(figure)
     day += 1
-    let fast = push(to: 70)
+    let fast = climbing(to: 70)
     print("       a rhythm pushed: \(slow), the next day \(fast)")
     expect("a rhythm: faster until its first mistake, back to before it, away until the next day",
-           slow.filter { $0 > 60 }.count == 1 && slow.last! <= 60 && again.isEmpty && rests && fast.max()! > slow.max()! && fast.last! <= 70)
-    day = own
+           slow.filter { $0 > 60 }.count == 1 && slow.last! <= 60 && secondTry.isEmpty && rests && fast.max()! > slow.max()! && fast.last! <= 70)
+    day = rhythmDay
     beats.train(beats.parts[0]); beats.focus(on: nil)
     let now = beats.areas(new: 1, most: 2), later = { day += 1; return beats.areas(new: 1, most: 2) }()
     expect("trained today: only new ones, and not a second one; tomorrow it comes again: \(later.map(\.area.name))", now.isEmpty && later.contains { $0.area.part == beats.parts[0] && !$0.isNew } && later.filter(\.isNew).count == 1)

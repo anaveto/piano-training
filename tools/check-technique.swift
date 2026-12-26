@@ -68,7 +68,7 @@ let log = Logger(OSLog.disabled)
     let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
     var bad: [String: [String]] = [:], count = 0, number = 0, slowest = 0.0, total = 0.0
     func expect(_ name: String, _ ok: Bool, _ what: String) { if !ok { bad[name, default: []].append(what) } }
-    let motions: [(Int, Drill.Motion)] = [(2, .octave), (0, .octave), (1, .octave), (2, .third), (2, .sixth), (2, .contrary), (2, .crossed), (2, .chord), (2, .cadence)]
+    let motions: [(Int, Drill.Motion)] = [(2, .octave), (0, .octave), (1, .octave), (2, .third), (2, .sixth), (2, .contrary), (2, .crossed), (2, .chord), (2, .cadence), (2, .behind)]
     for material in Material.all { for form in Drill.forms(material) { for (hands, motion) in form.isBass ? Array(motions.prefix(3)) : motions {
         for (octaves, figure) in form.isBass ? [(1, 2), (1, 4)] : [(1, 1), (2, 2), (2, 3), (2, 4), (4, 4), (1, 5), (3, 6), (2, 7), (4, 8), (1, 9)] {
             number += 1
@@ -76,8 +76,9 @@ let log = Logger(OSLog.disabled)
             var drill = Drill(material: material.id, form: form, hands: hands, motion: motion, octaves: octaves, start: form.isBass ? 0 : number / 5 % 3, figure: figure, touch: Drill.Touch.allCases[number % 5], accent: number % 5 == 0 ? 3 : 0)
             // The rest of the settings goes round at its own pace.
             let round = number / parts
-            (drill.lengths, drill.repeats, drill.loudness) = (Drill.Lengths.allCases[round / 2 % 4], [1, 1, 2, 1, 3, 4][round % 6], Drill.Loudness.allCases[round / 3 % Drill.Loudness.allCases.count])
+            (drill.lengths, drill.repeats, drill.loudness) = (Drill.Lengths.allCases[round / 2 % Drill.Lengths.allCases.count], [1, 1, 2, 1, 3, 4][round % 6], Drill.Loudness.allCases[round / 3 % Drill.Loudness.allCases.count])
             (drill.leftTouch, drill.order, drill.pattern) = (round % 7 == 0 ? .staccato : nil, round % 24, Pattern.ready[round % Pattern.ready.count].id)
+            drill.turned = round % 2 == 1
             let key = drill.keys[number / parts % 15]
             drill = drill.fitted(in: key)
             let name = "\(drill.id) in \(key.name)", piece: Piece, began = ProcessInfo.processInfo.systemUptime

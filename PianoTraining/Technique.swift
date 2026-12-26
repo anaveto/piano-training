@@ -107,6 +107,23 @@ struct Drill: Codable, Hashable {
         var isBass: Bool { group == .bass }
         /// Each chord in two parts, one after the other.
         var isSplit: Bool { [.splitOuter, .splitLow, .splitHigh].contains(self) }
+        /// What it is, where its name does not say it.
+        var help: String? {
+            switch self {
+            case .solid: "All notes of the chord together, then the same chord in its next position."
+            case .broken: "The notes of the chord one after the other, then the same in its next position."
+            case .falling: "Broken chords whose notes fall while the positions rise, and rise while they fall."
+            case .outer: "Only the lowest and the highest note of each position of the chord; the hand keeps its shape over the one in between."
+            case .splitOuter, .splitLow, .splitHigh: "Each position of the chord in two parts, one after the other, evenly: the hand stays where it is."
+            case .full: "The chord with its lowest note doubled at the octave, four notes in each hand."
+            case .locked: "The right hand plays chords, the left one the highest note of each an octave lower."
+            case .open: "The notes of the chord spread over more than an octave."
+            case .leaps: "From the first note to each of the others in turn, a wider leap each time."
+            case .held: "The thumb holds its key down while the other fingers play."
+            case .orders: "The same four notes in one of their 24 orders; the next key has the next order."
+            default: nil
+            }
+        }
     }
     enum Motion: String, Codable, CaseIterable {
         case octave = "An octave apart", third = "A tenth apart", sixth = "A sixth apart", contrary = "Contrary", crossed = "Hands crossed", behind = "Left hand one position behind", chord = "Left hand holds the chord", cadence = "Left hand plays ii–V–I"

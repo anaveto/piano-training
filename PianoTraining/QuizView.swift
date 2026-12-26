@@ -117,7 +117,8 @@ struct AskedView: View {
             let count = question.answer.count
             return check + (count == 1 ? question.answer[0].count == 1 ? "Play the note" : question.kind == .interval ? "Play both notes" : "Play the chord"
                 : "Play the \(count) \(question.kind == .progression ? "chords" : "notes"): \(trainer.done) of \(count)")
-        default: return check + "Listen"
+        case .stopped: return "Paused"
+        case .playing: return check + "Listen"
         }
     }
 }

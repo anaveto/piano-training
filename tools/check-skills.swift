@@ -98,20 +98,26 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
     expect("the next day they are known: \(course.items(.known).count) after \(asked) questions, \(back) of them such", course.items(.known).count >= 15)
     // Sight reading by level: ten per cent less right for each level above one's own.
     for own in [1.5, 3, 5, 8] {
-        var found: [Double] = [], count: [Int] = []
+        var found: [Double] = [], count: [Int] = [], begun: Set<Int> = [], jumps = 0, rose = 0
         for turn in 0..<40 {
             let course = Course(.keys, Settings(), root.appending(path: "keys-\(own)-\(turn)"))
             course.begin()
-            var played = 0
+            var played = 0, most = 0, well: Set<String> = []
             while course.isPlacing, played < 50 {
                 played += 1
-                let item = course.next(), level = min(10, max(1, course.level("Classical") + .random(in: -0.5...0.5))), share = min(1, max(0.1, 0.85 - 0.1 * (level - own) + .random(in: -0.06...0.06)))
+                let item = course.next(), signs = abs(Course.key(item)!.key.sharps)
+                if played == 1 { begun.insert(signs) }
+                if signs > 2 * well.count { jumps += 1 }
+                most = max(most, signs)
+                let level = min(10, max(1, course.level("Classical") + .random(in: -0.5...0.5))), share = min(1, max(0.1, 0.85 - 0.1 * (level - own) + .random(in: -0.06...0.06)))
                 course.played(extract: "\(played)", style: "Classical", level: level, item, share: share, staves: [share, share], alone: false)
+                if share >= 0.8 { well.insert(item) }
             }
-            found.append(course.level("Classical")); count.append(played)
+            found.append(course.level("Classical")); count.append(played); rose += most
         }
         found.sort(); count.sort()
         print("    reads level \(own): \(count[20]) exercises (\(count[0]) to \(count[39])), found \(found[4]) to \(found[35])")
+        expect("begins without signs, two more after each that went well; \(Double(rose) / 40) signs at the most", begun == [0] && jumps == 0)
         expect("level \(own)", abs(found[20] - own) <= 0.5 && count[39] <= 10)
     }
 }

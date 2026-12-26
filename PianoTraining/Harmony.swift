@@ -67,6 +67,8 @@ struct Progression: Identifiable {
         }
         return out
     }
+    /// Its name with its chords, once.
+    var label: String { name.map { $0.hasSuffix(title) ? $0 : "\($0): \(title)" } ?? title }
     var isTriads: Bool { chords.allSatisfy { ["", "m", "dim"].contains($0.type.rawValue) } }
     var keys: [MusicKey] { (0..<15).map { MusicKey(rawValue: $0 + (isMinor ? 15 : 0)) } }
 
