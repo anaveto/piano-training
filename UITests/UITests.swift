@@ -1066,6 +1066,20 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(titles.count, 1)
         XCTAssertTrue(keys.isSubset(of: ["C", "Am"]), "\(keys)")
         XCTAssertGreaterThan(accuracy(), 20)
+        // The levels by day, and what is harder than its level.
+        app.terminate()
+        step("levels")
+        sleep(4)
+        app.launch()
+        app.buttons["Statistics"].tap()
+        let reading = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sight reading: '")).firstMatch
+        for _ in 0..<6 where !(reading.exists && reading.isHittable) { app.swipeUp(velocity: 400) }
+        reading.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Level that you read'")).firstMatch.waitForExistence(timeout: 5))
+        shot("levels")
+        app.swipeUp(velocity: 400)
+        XCTAssertTrue(app.staticTexts["Leaps"].waitForExistence(timeout: 5))
+        shot("own results")
     }
 
     /// Songs in another key than written, with swing and with the singer from the app; what is said of dynamics, melody and pedal; to hear an
@@ -1206,7 +1220,8 @@ final class UITests: XCTestCase {
             ("held", "major", "One note held", #""figure":2,"motion":"Contrary""#, "C major, one note held", ["100% right"]),
             ("swing", "major", "Scale or arpeggio", #""figure":2,"swing":67,"motion":"Left hand plays ii–V–I""#, "C major scale", ["100% right"]),
             ("alberti", "cadence", "Alberti bass", #""figure":4"#, "C major: I–IV–V7–I, alberti bass", ["100% right"]),
-            ("walking", "blues", "Walking bass", #""figure":2"#, "C major: 12-bar blues, walking bass", [])] {
+            ("walking", "blues", "Walking bass", #""figure":2"#, "C major: 12-bar blues, walking bass", []),
+            ("locked", "sixthDiminished", "Locked hands", #""figure":1"#, "C major sixth-diminished, locked hands", ["100% right"])] {
             begin("{\(common),\"technique\":{\"materials\":[\"\(material)\"],\"forms\":[\"\(form)\"],\"tempo\":120,\"drill\":{\(more),\"octaves\":1}}}", ["exact", "sings"])
             app.buttons["Technique"].tap()
             XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
@@ -1604,6 +1619,23 @@ final class UITests: XCTestCase {
         sleep(1)
         shot("listening")
         app.buttons["Stop"].tap()
+        // The theme of two bars in both hands, a passage of its own.
+        app.buttons["Theme in both hands"].tap()
+        XCTAssertTrue(app.buttons["One octave apart"].waitForExistence(timeout: 5))
+        shot("theme in both hands")
+        app.buttons["One octave apart"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'its theme in both hands'")).firstMatch.waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        let both = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Little tune, both hands one octave apart'")).firstMatch, plain = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Little tune' AND NOT (label CONTAINS 'both hands')")).firstMatch
+        XCTAssertTrue(both.waitForExistence(timeout: 5))
+        (plain.switches.firstMatch.exists ? plain.switches.firstMatch : plain).tap()
+        shot("two passages")
+        step("pedal")
+        let caption = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Little tune, both hands one octave apart'")).firstMatch
+        XCTAssertTrue(caption.waitForExistence(timeout: 15))
+        sleep(20)
+        shot("both hands")
+        XCTAssertGreaterThan(accuracy(), 80)
     }
 
     /// One of the user's own scores: bars chosen by two taps, and practised.
@@ -1729,6 +1761,7 @@ final class UITests: XCTestCase {
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
         shot("settings")
+        XCTAssertTrue(app.staticTexts["Groups a day, in turn"].exists)
         app.buttons["Done"].tap()
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))

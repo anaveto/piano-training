@@ -433,18 +433,18 @@ struct PieceView: View {
             }
             if let message { Text(message).foregroundStyle(.secondary) }
             HStack(spacing: 16) {
-                Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
-                Button { play() } label: { Label("Play", systemImage: "play.fill").frame(maxWidth: .infinity).padding(.vertical, 6) }.buttonStyle(.main)
-                Button { practise(piece) } label: { Label(isPractised(piece) ? "Practised in every key" : "Practise in every key", systemImage: isPractised(piece) ? "checkmark" : "plus").frame(maxWidth: .infinity).padding(.vertical, 6) }
+                Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
+                Button { play() } label: { Label("Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main)
+                Button { practise(piece) } label: { Label(isPractised(piece) ? "Practised in every key" : "Practise in every key", systemImage: isPractised(piece) ? "checkmark" : "plus").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).disabled(isPractised(piece))
                 Menu {
                     ForEach([1, 2], id: \.self) { octaves in
                         Button(octaves == 1 ? "One octave apart" : "Two octaves apart", systemImage: isPractised(piece, octaves) ? "checkmark" : "plus") { practise(piece, octaves) }.disabled(isPractised(piece, octaves))
                     }
-                } label: { Label("Theme in both hands", systemImage: "equal").frame(maxWidth: .infinity).padding(.vertical, 6) }
+                } label: { Label("Theme in both hands", systemImage: "equal").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).menuOrder(.fixed)
             }
-            .lineLimit(1).minimumScaleFactor(0.7)
+            .lineLimit(2).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
             .disabled(first != nil)
         }
         .font(.title3)

@@ -103,6 +103,17 @@ for back in range(1, 15):
     open(f"{folder}/{today - datetime.timedelta(back)}.jsonl", "w").write("".join(json.dumps(line) + "\n" for line in lines))
 PY
       ;;
+      # Two weeks of extracts in Sight reading, on which leaps went worse than their levels say.
+      "STEP levels"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
+import datetime, json, random, sys
+name = sys.argv[1] + "/Library/Application Support/course/keys.json"; saved = json.load(open(name)); today = (datetime.date.today() - datetime.date(2026, 1, 1)).days
+saved["curve"] = [{"day": today - back, "levels": {"Baroque": 3 + 0.15 * (14 - back), "Classical": 2.5 + 0.1 * (14 - back)}} for back in range(14, -1, -1) if back % 5 != 3]
+saved["levels"] = dict(saved["curve"][-1]["levels"]); saved["results"] = []
+for number in range(200):
+    marks = random.randrange(256); saved["results"].append({"id": str(number), "marks": marks, "sharps": number % 8, "off": (1.2 if marks & 2 else 0) - (0.6 if marks & 1 else 0) + random.uniform(-1, 1)})
+json.dump(saved, open(name, "w")); print("levels of", len(saved["curve"]), "days")
+PY
+      ;;
       # A day goes by for what the app saved: all that is due comes a day nearer.
       "STEP tomorrow"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import glob, json, sys

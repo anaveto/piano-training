@@ -152,6 +152,16 @@ extension Sheet {
                 if !new.isEmpty || !time.isEmpty { measure.children.append(Node("attributes", [:], time + new.map(text))) }
             }
             var changes = bar.clefs.filter { $0.tick > 0 && $0.tick < whole }
+            // Verovio takes a clef right before grace notes for one after them: it stands before the rest that comes first, if there is one.
+            for (i, clef) in changes.enumerated() {
+                let near = bar.voices.filter { $0.staff == clef.staff }.map { voice in
+                    let starts = Self.starts(voice.events, bar: whole)
+                    return voice.events.indices.map { (start: starts[$0], event: voice.events[$0]) }
+                }
+                if near.contains(where: { $0.contains { $0.start == clef.tick && $0.event.isGrace } }),
+                   let rest = near.flatMap({ $0 }).last(where: { $0.start < clef.tick && $0.event.pitches.isEmpty && !$0.event.isGrace })?.start, rest > 0,
+                   !near.contains(where: { $0.contains { rest..<clef.tick ~= $0.start && !$0.event.pitches.isEmpty } }) { changes[i].tick = rest }
+            }
             // Far above the staff an octave line takes the notes down, below the lower one up.
             var lift = [0, 0]
             for staff in 0...1 where !bar.clefs.contains(where: { $0.staff == staff && $0.tick > 0 }) {
@@ -179,11 +189,36 @@ extension Sheet {
                 go(to: whole)
                 open.sorted().forEach { measure.children.append(Sign(name: "stop", number: $0, staff: 0, tick: whole).node) }
             }
+            // Verovio puts a clef after the note or rest that ends there or next, in every voice of its staff: there a voice that is
+            // silent for a while has rests that are not seen.
+            let places = changes
+            let turns = (0...1).map { staff in !changes.filter { $0.staff == staff }.isEmpty || number + 1 < range.upperBound && bars[number + 1].clefs.contains { $0.staff == staff && $0.tick == 0 } }
+            func wait(to tick: Int, _ name: String, _ staff: Int) {
+                func rest(_ type: String, _ ticks: Int, inThree: Bool = false) {
+                    let around = !inThree ? [] : [Node("time-modification", [:], [Node("actual-notes", text: "3"), Node("normal-notes", text: "2")])]
+                    let bracket = !inThree ? [] : [Node("notations", [:], ["start", "stop"].map { Node("tuplet", ["type": $0, "bracket": "no", "show-number": "none"]) })]
+                    measure.children.append(Node("note", ["print-object": "no"], [Node("rest"), Node("duration", text: "\(ticks)"), Node("voice", text: name), Node("type", text: type)] + around + [Node("staff", text: "\(staff + 1)")] + bracket))
+                    now += ticks
+                }
+                if turns[staff] {
+                    for stop in places.filter({ $0.staff == staff && $0.tick > now && $0.tick < tick }).map(\.tick).sorted() + [tick] {
+                        if (stop - now) % 15 != 0, let (type, ticks) = [("quarter", 320), ("eighth", 160), ("16th", 80), ("32nd", 40), ("64th", 20)].first(where: { $0.1 <= stop - now && (stop - now - $0.1) % 15 == 0 }) {
+                            rest(type, ticks, inThree: true)
+                        }
+                        for (type, ticks) in [("whole", 1920), ("half", 960), ("quarter", 480), ("eighth", 240), ("16th", 120), ("32nd", 60), ("64th", 30), ("128th", 15), ("256th", 8), ("512th", 4), ("1024th", 2)] {
+                            while stop - now >= ticks { rest(type, stop - now == ticks + 1 ? ticks + 1 : ticks) }
+                        }
+                        go(to: stop)
+                    }
+                }
+                go(to: tick)
+            }
             for (v, voice) in bar.voices.enumerated() {
                 let starts = Self.starts(voice.events, bar: whole), tuplets = Tuplets(voice.events), beams = beams(voice.events, starts, number, tuplets)
                 if voice.events.allSatisfy({ $0.gap != nil }) { continue }
                 if !empty, voice.events.allSatisfy(\.pitches.isEmpty), bar.voices.contains(where: { $0.staff == voice.staff && $0 != voice && $0.events.contains { !$0.pitches.isEmpty } && $0.events[0].gap == nil }) { continue }
                 let name = "\(voice.staff * 4 + bar.voices[..<v].filter { $0.staff == voice.staff }.count + 1)"
+                if turns[voice.staff] { go(to: 0) }
                 for (e, written) in voice.events.enumerated() where written.gap == nil {
                     var event = written
                     if let left = carried[v], left > 0, !event.pitches.isEmpty, !event.isGrace {
@@ -192,12 +227,12 @@ extension Sheet {
                     }
                     let start = starts[e], ticks = event.isGrace ? 0 : min(starts[e + 1], max(whole, start + 1)) - start
                     if start >= whole, !event.isGrace { throw Unfit("bar \(number + 1) is too long") }
-                    go(to: start)
-                    let clefs = changes.filter { $0.staff == voice.staff && $0.tick <= start }
-                    if !clefs.isEmpty {
-                        measure.children.append(Node("attributes", [:], clefs.map(text)))
-                        changes.removeAll { clefs.contains($0) }
+                    for clef in changes where clef.staff == voice.staff && clef.tick <= start {
+                        wait(to: clef.tick, name, voice.staff)
+                        measure.children.append(Node("attributes", [:], [text(clef)]))
+                        changes.removeAll { $0 == clef }
                     }
+                    wait(to: start, name, voice.staff)
                     // The slurs that this event begins and ends, by number.
                     var marks: [Node] = [], open = slurs[v] ?? []
                     for _ in 0..<event.slurEnds { if let last = open.popLast() { marks.append(Node("slur", ["type": "stop", "number": "\(last)"])) } }
@@ -248,6 +283,11 @@ extension Sheet {
                     }
                     if !event.isGrace { now = start + ticks }
                 }
+                if turns[voice.staff], now < whole { wait(to: whole, name, voice.staff) }
+            }
+            for clef in changes {
+                go(to: clef.tick)
+                measure.children.append(Node("attributes", [:], [text(clef)]))
             }
             go(to: whole)
             part.children.append(measure)

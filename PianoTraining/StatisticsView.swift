@@ -90,7 +90,7 @@ struct ProgressSheet: View {
                          : "All time: \((total.points / Double(total.count)).formatted(.percent.precision(.fractionLength(0)))) right of \(total.count)")
                 } header: {
                     // As written: the heading's capitals would make another chord of it.
-                    Text("Right by day" + (chosen.map { ": \($0)" } ?? "")).textCase(nil)
+                    Text("Right by day" + (chosen.map { ": \($0)" } ?? "")).textCase(chosen == nil ? .uppercase : nil)
                 }
                 if let course, subject == .keys, !course.curve.isEmpty { ReadingLevels(course: course) }
                 Section("Most errors, all time") {

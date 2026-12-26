@@ -338,7 +338,7 @@ private struct Timed {
                 switch e.name {
                 case "note":
                     let length = e.number("duration") ?? 0, chord = e.first("chord") != nil
-                    order.append((total + (chord ? last : now), length, e))
+                    if e.attributes["print-object"] != "no" { order.append((total + (chord ? last : now), length, e)) }
                     if !chord { (last, now) = (now, now + length) }
                 case "backup": now -= e.number("duration")!
                 case "forward": now += e.number("duration")!
@@ -547,10 +547,12 @@ private struct Reader {
             columns[0] = max(staves.map(\.left).min()!, 2 * rest.x + space - end)
         }
         // A note of a second voice may stand a little to the left of the one before it in time: the bar does not go back.
-        var kept: [Piece.Column] = []
-        for (tick, x) in columns.sorted(by: { $0.key < $1.key }) where x > kept.last?.x ?? .min { kept.append(.init(tick: tick, x: x)) }
+        var kept: [Piece.Column] = [], back = 0
+        for (tick, x) in columns.sorted(by: { $0.key < $1.key }) {
+            if x > kept.last?.x ?? .min { kept.append(.init(tick: tick, x: x)) } else if kept.last!.x - x > space { back += 1 }
+        }
         if kept.first?.tick != 0 { throw Music.Unfit("nothing at the beginning") }
-        if columns.count - kept.count > 1 { throw Music.Unfit("times out of order") }
+        if back > 1 { throw Music.Unfit("times out of order") }
         return Piece.Line(start: 0, end: total, height: height, staves: tops, columns: kept + [.init(tick: total, x: right)], glyphs: glyphs, strokes: strokes, shapes: shapes)
     }
 
@@ -592,6 +594,10 @@ private struct Reader {
         struct Place: Hashable { let staff: Int, step: Int, bar: Int }
         let space = Self.space, middle = (tops[0] + 4 * space + tops[1]) / 2
         let table = Dictionary(grouping: clefs) { clef in tops.indices.min { abs(clef.y - tops[$0] - 2 * space) < abs(clef.y - tops[$1] - 2 * space) }! }.mapValues { $0.sorted { $0.x < $1.x } }
+        struct Moment: Hashable { let staff: Int, step: Int, start: Int }
+        // The sign of one of two equal notes that stand side by side holds for both.
+        var together: [Moment: Int] = [:]
+        for head in heads { if let sign = signs[head.note] { together[Moment(staff: notes[head.note].staff, step: head.y, start: notes[head.note].start)] = sign } }
         var raised: [Place: Int] = [:]
         for (_, head) in heads.enumerated().sorted(by: { ($0.element.x, $0.offset) < ($1.element.x, $1.offset) }) {
             let note = notes[head.note]
@@ -600,7 +606,7 @@ private struct Reader {
             let step = named + (clef.y - head.y) / (space / 2)
             guard step >= 0 else { throw Music.Unfit("below the piano") }
             let place = Place(staff: note.staff, step: step, bar: bars.filter { $0 < head.x }.count)
-            if let sign = signs[head.note] { raised[place] = sign }
+            if let sign = signs[head.note] ?? together[Moment(staff: note.staff, step: head.y, start: note.start)] { raised[place] = sign }
             let usual = signature[step % 7] ?? 0, alter = raised[place] ?? usual, natural = 12 * (step / 7 + 1) + [0, 2, 4, 5, 7, 9, 11][step % 7]
             var shift = 0
             for line in octaves where line.left <= head.x && head.x < line.right && (note.staff == 0 ? line.y < middle : line.y > tops[0] + 4 * space) {

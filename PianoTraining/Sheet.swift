@@ -104,7 +104,7 @@ struct Sheet: Codable, Equatable {
     /// At its beginning.
     func clef(_ staff: Int, at bar: Int) -> Clef {
         if let own = bars[bar].clefs.last(where: { $0.staff == staff && $0.tick == 0 }) { return own }
-        for before in bars[..<bar].reversed() { if let last = before.clefs.last(where: { $0.staff == staff }) { return last } }
+        for before in bars[..<bar].reversed() { if var last = before.clefs.last(where: { $0.staff == staff }) { last.tick = 0; return last } }
         return staff == 0 ? .treble : .bass
     }
     func key(at bar: Int) -> MusicKey { MusicKey(rawValue: sharps(at: bar) + 7 + (isMinor ? 15 : 0)) }
@@ -309,6 +309,8 @@ extension Sheet {
                             let isWhole = e.first("rest")?.attributes["measure"] == "yes" || event.pitches.isEmpty && e.first("type") == nil
                             event.length = isWhole ? Length(type: 0) : Length(type: Self.types[e.text("type") ?? ""] ?? Length.filling(Int(length)).type, dots: e.first("type") == nil ? Length.filling(Int(length)).dots : e.all("dot").count,
                                                                              actual: e.number("time-modification/actual-notes") ?? 1, normal: e.number("time-modification/normal-notes") ?? 1)
+                            // Two chords in tremolo are each written as long as both together.
+                            if event.length.actual == 2 * event.length.normal, event.length.type > 0 { (event.length.type, event.length.actual, event.length.normal) = (2 * event.length.type, 1, 1) }
                             // The time that the file gives it counts, where the way of writing says another.
                             if !isGrace, !isWhole, abs(event.length.ticks - length) > 1.5 { event.length = Self.length(for: length, like: event.length) }
                             if e.attributes["print-object"] == "no", event.pitches.isEmpty { event = Event(gap: Int(length.rounded())) }
