@@ -1049,7 +1049,7 @@ final class UITests: XCTestCase {
     /// What brought no gain for days comes as the part that goes wrong: some notes of a scale, some bars of a passage.
     func testSmallerPart() {
         app.terminate()
-        let settings = #"{"gap":1,"playing":{"first":100,"apart":false,"varied":0,"within":false},"options":{"shaded":0}}"#
+        let settings = #"{"gap":1,"playing":{"first":100,"apart":false,"varied":0,"within":false},"options":{"shaded":0},"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"]}}"#
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
         for name in ["add A", "exact"] { step(name) }
