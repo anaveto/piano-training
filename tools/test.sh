@@ -8,14 +8,14 @@
 #                                        testFrequency, testStatistics,
 #                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
 #                                        testOrder, testPage, testPractice, testChordSymbols, testAutomaticPractice,
-#                                        testExtracts, testAutomaticExtracts
+#                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj")"
 cp "$here/fakepiano.swift" "$out/main.swift"
-xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -o "$out/fakepiano" "$out/main.swift" "$here/../PianoTraining/"{Music,Bank,ChordTypes,ChordOrder}.swift \
+xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -o "$out/fakepiano" "$out/main.swift" "$here/../PianoTraining/"{Music,Bank,ChordTypes,ChordOrder,Technique}.swift \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" || exit 1
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
 xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||

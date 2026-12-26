@@ -224,6 +224,26 @@ final class Passage {
         }
     }
 
+    /// How evenly it was played: milliseconds that a note stands off its neighbours, steps of loudness (of 127) between them, and
+    /// milliseconds between the hands. Nothing where too few notes were right. Accents, on every so many notes, are left out.
+    func evenness(accent: Int = 0) -> (time: Double?, loudness: Double?, hands: Double?) {
+        func spread(_ parts: [[Double]]) -> Double? {
+            let steps = parts.flatMap { part in zip(part, part.dropFirst()).map { $1 - $0 } }
+            // The difference of two values spreads by the root of 2 more than one of them.
+            return steps.count < 6 ? nil : (steps.reduce(0) { $0 + $1 * $1 } / Double(steps.count) / 2).squareRoot()
+        }
+        let times = Dictionary(grouping: dues.filter { $0.after != nil && marks[$0.notes[0]] != .wrong }, by: \.on)
+        // Of keys struck together in one hand the first one.
+        let hands = (0...1).map { staff in
+            times.sorted { $0.key < $1.key }.compactMap { on, dues in dues.filter { $0.staff == staff }.min { $0.after! < $1.after! }.map { (on: on, due: $0) } }
+        }
+        let every = Dictionary(uniqueKeysWithValues: Set(dues.map(\.on)).sorted().enumerated().map { ($1, $0) })
+        let loud = hands.map { hand in hand.filter { $0.due.velocity > 0 && (accent == 0 || every[$0.on]! % accent != 0) }.map { Double($0.due.velocity) } }
+        let left = Dictionary(uniqueKeysWithValues: hands[1].map { ($0.on, $0.due.after!) })
+        let apart = hands[0].compactMap { on, due in left[on].map { Double(abs($0 - due.after!)) } }
+        return (spread(hands.map { $0.map { Double($0.due.after!) } }), spread(loud), apart.count < 4 ? nil : apart.reduce(0, +) / Double(apart.count))
+    }
+
     private func begin(_ due: Due) -> Int { piece.notes[due.notes[0]].start }
 
     /// The due note that a press at this time is for, and how far off it is.

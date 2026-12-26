@@ -3,11 +3,13 @@ import Observation
 
 /// What is counted: the notes of ear training, the chords, and the keys of sight reading.
 enum Subject: String, CaseIterable, Identifiable {
-    case notes, chords, keys
+    case notes, chords, keys, technique
 
     var id: Self { self }
     /// As on the button that opens it.
-    var title: String { ["notes": "Ear", "chords": "Chord notation", "keys": "Sight reading"][rawValue]! }
+    var title: String { ["notes": "Ear", "chords": "Chord notation", "keys": "Sight reading", "technique": "Technique"][rawValue]! }
+    /// Played from sheet music at a beat: how much of an exercise is right counts, not whether an answer is.
+    var isPlayed: Bool { self == .keys || self == .technique }
 }
 
 struct Tally: Codable, Equatable {
@@ -201,6 +203,7 @@ extension Subject {
         case .keys: return Int(item).map { MusicKey(rawValue: $0).name }
         case .chords:
             return Chord(id: item)?.symbol
+        case .technique: return Drill(item)?.name
         }
     }
 

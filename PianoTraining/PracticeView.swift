@@ -3,7 +3,7 @@ import SwiftUI
 
 extension Subject {
     /// None of the colours that mean right, off or wrong.
-    var color: Color { switch self { case .notes: .blue; case .chords: .purple; case .keys: .orange } }
+    var color: Color { switch self { case .notes: .blue; case .chords: .purple; case .keys: .orange; case .technique: .teal } }
 }
 
 /// "1 h 5 min", "12 min", "< 1 min".
@@ -205,7 +205,7 @@ struct StatisticsPage: View {
     private func training(_ subject: Subject, _ days: [Date], _ all: Set<Date>) -> some View {
         let tally = statistics.history(subject).filter { all.contains($0.day) }.flatMap(\.tallies.values).reduce(Tally(), +)
         let reached = days.filter { statistics.isReached(subject, on: $0) }.count
-        let course = switch subject { case .notes: courses.notes; case .chords: courses.chords; case .keys: courses.keys }
+        let course = courses[subject]
         let facts = [("Time", spoken(seconds(subject, days))), ("Target reached", statistics.target(subject) == nil ? "–" : reached == 1 ? "1 day" : "\(reached) days"),
                      (subject == .chords ? "Answers" : "Notes", "\(tally.count)"),
                      ("Right", tally.count == 0 ? "–" : (tally.points / Double(tally.count)).formatted(.percent.precision(.fractionLength(0)))),

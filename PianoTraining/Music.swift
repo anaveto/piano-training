@@ -90,6 +90,7 @@ struct Settings: Codable, Equatable {
     var autoNotes = true
     var autoChords = true
     var autoKeys = true
+    var autoTechnique = true
     var duration = 0.2
     /// Time between two notes: in a sequence, from an answer to its replay, and from there to the next question.
     var spacing = 0.2
@@ -136,6 +137,7 @@ struct Settings: Codable, Equatable {
     var noteRule = Rule(known: 7, firm: 3, most: 4, start: 3, days: 2)
     var chordRule = Rule(known: 7, firm: 3, most: 4, start: 2, days: 2)
     var keyRule = Rule(known: 4, distance: 0, nextDay: false, slips: 2, firm: 4, most: 4, start: 2, days: 1)
+    var techniqueRule = Rule(known: 4, slips: 2, firm: 2, most: 6, start: 4, days: 2)
     /// The notes that the automatic mode brings in, and the most in a row.
     var autoLow = 48
     var autoHigh = 83
@@ -148,6 +150,7 @@ struct Settings: Codable, Equatable {
     var noteOrder: [String] = []
     var chordOrder: [String] = []
     var keyOrder: [String] = []
+    var techniqueOrder: [String] = []
     /// Seconds before the first question, and before the count of sight reading.
     var firstWait = 0.5
     var countWait = 0.5
@@ -155,6 +158,7 @@ struct Settings: Codable, Equatable {
     var noteErrors = 5
     var chordErrors = 5
     var keyErrors = 5
+    var techniqueErrors = 5
     /// Per cent of the size that the staff has by itself, and of the page's width for sight reading.
     var staffSize = 100
     var lineSize = 100
@@ -181,6 +185,10 @@ struct Settings: Codable, Equatable {
     /// Per cent right that sight reading aims at, and how far off it may be before the tempo changes.
     var target = 80
     var margin = 5
+    /// The same for Technique, where the speed changes.
+    var techniqueTarget = 85
+    var techniqueMargin = 5
+    var technique = Technique()
     var tempoStep = 5
     var slowest = 20
     /// Steps that an exercise above the target is worth.

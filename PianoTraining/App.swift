@@ -19,14 +19,16 @@ struct PianoTrainingApp: App {
     }
 }
 
-/// The three trainings' automatic modes.
+/// The trainings' automatic modes.
 @MainActor
 struct Courses {
-    let notes = Course(.notes, .load()), chords = Course(.chords, .load()), keys = Course(.keys, .load())
+    let notes = Course(.notes, .load()), chords = Course(.chords, .load()), keys = Course(.keys, .load()), technique = Course(.technique, .load())
+
+    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .chords: chords; case .keys: keys; case .technique: technique } }
 
     /// Those that automatic practice leads through. Sight reading needs its exercises.
     func all(_ settings: Settings) -> [Subject: Course] {
-        var all: [Subject: Course] = [.notes: notes, .chords: chords]
+        var all: [Subject: Course] = [.notes: notes, .chords: chords, .technique: technique]
         if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
         return all.filter { !settings.practiceWithout.contains($0.key.rawValue) }
     }
@@ -46,7 +48,6 @@ struct HomeView: View {
             GeometryReader { area in
                 let wide = area.size.width > area.size.height
                 let columns = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 20)) : AnyLayout(VStackLayout(spacing: 20))
-                let layout = wide ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 16))
                 VStack(spacing: 20) {
                     columns {
                         VStack(spacing: 20) {
@@ -57,10 +58,12 @@ struct HomeView: View {
                         WeekView(courses: courses).frame(maxHeight: wide ? .infinity : 480)
                     }
                     if !wide { Spacer(minLength: 0) }
-                    layout {
+                    // All in a row, or two and two.
+                    LazyVGrid(columns: Array(repeating: GridItem(spacing: 16), count: wide ? 4 : 2), spacing: 16) {
                         link(.notes) { EarTrainingView(player, statistics, courses.notes) }
                         link(.chords) { ChordTrainingView(player, statistics, courses.chords) }
                         link(.keys) { SightSetupView(player, statistics, courses.keys) }
+                        link(.technique) { TechniqueView(player, statistics, courses.technique) }
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -118,7 +121,7 @@ struct HomeView: View {
 
     private func link(_ subject: Subject, @ViewBuilder to view: () -> some View) -> some View {
         NavigationLink(destination: view) {
-            Text(subject.title).font(.title).frame(maxWidth: 400).padding(.vertical, 8)
+            Text(subject.title).font(.title).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity).padding(.vertical, 8)
         }
         .buttonStyle(.borderedProminent)
         .disabled(midi.connected == nil)
@@ -153,7 +156,7 @@ extension Midi {
     }
 }
 
-/// What applies to all three trainings: the daily targets, the sound, the keyboard.
+/// What applies to all trainings: the daily targets, the sound, the keyboard.
 struct HomeSettings: View {
     @Environment(Midi.self) private var midi
     @Environment(Player.self) private var player

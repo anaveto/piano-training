@@ -23,17 +23,29 @@ extension Settings {
             (chordHelp, chordHelpAfter, chordDuration) = (first.chordHelp, first.chordHelpAfter, first.chordDuration)
             (chordSource, inversions, otherBass, otherWritings) = (first.chordSource, first.inversions, first.otherBass, first.otherWritings)
             (omissions, rootless, rootLowest) = (first.omissions, first.rootless, first.rootLowest)
+        case .technique:
+            (techniqueRule, techniqueTarget, techniqueMargin, techniqueOrder) = (first.techniqueRule, first.techniqueTarget, first.techniqueMargin, first.techniqueOrder)
+            (technique.first, technique.most, technique.step, technique.varied) = (first.technique.first, first.technique.most, first.technique.step, first.technique.varied)
+            (techniqueErrors, weakHand, easySteps, leastPlayed) = (first.techniqueErrors, first.weakHand, first.easySteps, first.leastPlayed)
+            resetJudging()
         case .keys:
             (keyRule, target, margin, tempoStep, slowest) = (first.keyRule, first.target, first.margin, first.tempoStep, first.slowest)
             (easySteps, weakHand, leastPlayed, easyFirst) = (first.easySteps, first.weakHand, first.leastPlayed, first.easyFirst)
             (autoGrades, gradeSigns, autoKeysChosen) = (first.autoGrades, first.gradeSigns, first.autoKeysChosen)
-            (keyOrder, keyErrors, lineSize, showsBar, pedal) = (first.keyOrder, first.keyErrors, first.lineSize, first.showsBar, first.pedal)
-            (countWait, autoAhead, weakBeat) = (first.countWait, first.autoAhead, first.weakBeat)
-            (countdown, ahead, clickLevel, reach, shortest) = (first.countdown, first.ahead, first.clickLevel, first.reach, first.shortest)
-            (legato, staccato, staccatoLeast) = (first.legato, first.staccato, first.staccatoLeast)
-            (repeatShare, repeatLift, yellow, mistakeBeats) = (first.repeatShare, first.repeatLift, first.yellow, first.mistakeBeats)
-            (rightColor, offColor, wrongColor) = (first.rightColor, first.offColor, first.wrongColor)
+            (keyOrder, keyErrors) = (first.keyOrder, first.keyErrors)
+            resetJudging()
         }
+    }
+
+    /// What sight reading and Technique share.
+    private mutating func resetJudging() {
+        let first = Settings()
+        (lineSize, showsBar, pedal) = (first.lineSize, first.showsBar, first.pedal)
+        (countWait, autoAhead, weakBeat) = (first.countWait, first.autoAhead, first.weakBeat)
+        (countdown, ahead, clickLevel, reach, shortest) = (first.countdown, first.ahead, first.clickLevel, first.reach, first.shortest)
+        (legato, staccato, staccatoLeast) = (first.legato, first.staccato, first.staccatoLeast)
+        (repeatShare, repeatLift, yellow, mistakeBeats) = (first.repeatShare, first.repeatLift, first.yellow, first.mistakeBeats)
+        (rightColor, offColor, wrongColor) = (first.rightColor, first.offColor, first.wrongColor)
     }
 
     func color(_ mark: Mark) -> Color {
@@ -73,6 +85,11 @@ struct SettingsSheet: View {
                     rule($settings.keyRule, of: "keys")
                     judging
                     look
+                case .technique:
+                    technique
+                    rule($settings.techniqueRule, of: "exercises")
+                    judging
+                    look
                 }
                 Section {
                     ResetButton(title: "Default values", loss: "Every setting on this page goes back to its first value, your own order too. Answers and progress stay.") {
@@ -91,7 +108,7 @@ struct SettingsSheet: View {
     // MARK: The automatic mode
 
     @ViewBuilder private func rule(_ rule: Binding<Rule>, of items: String) -> some View {
-        let isKeys = subject == .keys, value = rule.wrappedValue
+        let isKeys = subject.isPlayed, value = rule.wrappedValue
         Section {
             Number(isKeys ? "Exercises on target" : "Right answers in a row", rule.known, 1...20) { "\($0)" }
             if isKeys { Number("An exercise above the target counts as", $settings.easySteps, 1...20) { "\($0)" } }
@@ -132,13 +149,13 @@ struct SettingsSheet: View {
     }
 
     private var order: Binding<[String]> {
-        switch subject { case .notes: $settings.noteOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder }
+        switch subject { case .notes: $settings.noteOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .technique: $settings.techniqueOrder }
     }
 
     /// The rule in numbers.
     private func distances(_ rule: Rule) -> String {
         let steps = (1..<max(1, rule.known)).filter { !rule.nextDay || $0 < rule.known - 1 }.map { "\(Int(rule.questions(after: $0).rounded()))" }
-        var parts = steps.isEmpty || rule.distance == 0 ? [] : ["At least \(steps.joined(separator: ", ")) other \(subject == .keys ? "exercises" : "questions") between."]
+        var parts = steps.isEmpty || rule.distance == 0 ? [] : ["At least \(steps.joined(separator: ", ")) other \(subject.isPlayed ? "exercises" : "questions") between."]
         if rule.nextDay, rule.known > 1 { parts.append("The last one on another day.") }
         return parts.joined(separator: " ")
     }
@@ -227,7 +244,25 @@ struct SettingsSheet: View {
         }
     }
 
-    // MARK: Sight reading, with and without the automatic mode
+    @ViewBuilder private var technique: some View {
+        let own = settings.technique
+        Section {
+            Number("Target", $settings.techniqueTarget, 10...100, step: 1) { "\($0) % right" }
+            Number("Tolerance", $settings.techniqueMargin, 0...50) { "\($0) % more or less" }
+            Number("Speed at the very start", $settings.technique.first, 20...own.most, step: 10) { "\($0) notes a minute" }
+            Number("Fastest", $settings.technique.most, own.first...1200, step: 20) { "\($0) notes a minute" }
+            Number("Speed change", $settings.technique.step, 1...20) { "\($0) %, up to three times as much" }
+            Number("Firm exercises with something else about them", $settings.technique.varied, 0...100, step: 5) { "\($0) %" }
+            Toggle("Weaker hand alone", isOn: $settings.weakHand)
+            Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its keys" }
+        } header: {
+            Text("Automatic mode")
+        } footer: {
+            Text("The farther an exercise is from the target, the more the speed changes: by the whole step where the tolerance ends. Something else: another touch, accents, triplets, another first note, contrary motion, tenths or sixths.")
+        }
+    }
+
+    // MARK: Sight reading and Technique, with and without the automatic mode
 
     @ViewBuilder private var judging: some View {
         Section("Strictness") {
@@ -265,7 +300,7 @@ struct SettingsSheet: View {
             Number("Size", $settings.lineSize, 40...100, step: 5) { "\($0) % of the width" }
             Number("Exercises ready, automatic mode", $settings.autoAhead, 2...8) { "\($0)" }
             Number("Exercises ready, chosen keys", $settings.ahead, 2...12) { "\($0)" }
-            Number("Rows under “Most errors”", $settings.keyErrors, 1...10) { "\($0)" }
+            Number("Rows under “Most errors”", subject == .technique ? $settings.techniqueErrors : $settings.keyErrors, 1...10) { "\($0)" }
         }
     }
 

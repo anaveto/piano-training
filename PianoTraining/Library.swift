@@ -30,7 +30,7 @@ final class Library {
     private(set) var styles: [String: [Int]] = [:]
     private var files: [Data] = [], levels: [UInt8] = []
     private var texts: [Int: [Substring]] = [:]
-    private lazy var engraver = Bundle.main.url(forResource: "data", withExtension: nil).flatMap(Engraver.init)
+    private(set) lazy var engraver = Bundle.main.url(forResource: "data", withExtension: nil).flatMap(Engraver.init)
 
     /// `folder`: the app's own files.
     init(_ files: [URL] = (Bundle.main.urls(forResourcesWithExtension: "scores", subdirectory: nil) ?? []).sorted { $0.lastPathComponent < $1.lastPathComponent }) {

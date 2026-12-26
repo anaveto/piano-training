@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over eight weeks and checks where it keeps them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Course,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Course,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique}.swift; check-practice
 // Each player runs in a process of their own. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -15,6 +15,8 @@ struct Player {
     let first: [Subject: Double], gain: [Subject: Double], loss: Double
     /// The level of the extracts that are read with 85 % right at the beginning, and how much every exercise adds.
     let reads: Double, rises: Double
+    /// The notes a minute of a scale that are 85 % right at the beginning; each exercise adds a thousandth.
+    let speed: Double
     /// Seconds a day; 0 for a day left out.
     let minutes: (Int) -> Int
 }
@@ -30,7 +32,7 @@ struct Player {
     /// The last answers to chords with long symbols.
     var hard: [Double] = []
     let styles = ["Baroque", "Classical", "Romantic", "Early modern", "Ragtime", "Hymns", "Folk", "book"]
-    var ability = player.reads, turn = 0
+    var ability = player.reads, turn = 0, fast = player.speed
     var skill: [String: (level: Double, day: Int)] = [:]
     var shares: [Subject: [Double]] = [:], inside: [Subject: (hit: Int, all: Int)] = [:], all: [Subject: (Double, Int)] = [:]
     for number in 0..<days {
@@ -86,10 +88,17 @@ struct Player {
                         }
                         result = min(1, share(Course.bookLevels[grade]! + 0.15 * Double(abs(key.sharps))) + 0.007 * Double(60 - tempo))
                         course.played(item, "2-\(Int.random(in: 1...150))", share: result, staves: [result, result], alone: false, tempo: tempo, goal: 60, automatic: true)
+                    case .technique:
+                        // Every material is somewhat harder than the scale, and a tenth too fast costs a twentieth of the notes.
+                        let item = course.next(), (group, key) = Drill.split(item)!, drill = Drill(group)!, speed = course.speed(group); clock += 25
+                        fast = min(900, fast * 1.001)
+                        let own = fast * drill.form.pace * pow(0.96, drill.source.level - 1) * (1 - 0.01 * Double(abs(key.sharps)))
+                        result = min(1, max(0.1, 0.85 - 0.5 * (speed / own - 1) + .random(in: -0.05...0.05)))
+                        course.played(drill: item, share: result, staves: [result, result], alone: false)
                     }
                     statistics.practise(block.subject, now: clock); practice.practise()
                     if new { continue }
-                    let window = block.subject == .keys ? 4 : 20
+                    let window = block.subject.isPlayed ? 4 : 20
                     shares[block.subject] = (shares[block.subject]! + [result]).suffix(window)
                     all[block.subject] = ((all[block.subject]?.0 ?? 0) + result, (all[block.subject]?.1 ?? 0) + 1)
                     if shares[block.subject]!.count == window {
@@ -107,16 +116,16 @@ struct Player {
     let late = courses.mapValues { course in course.due.map { max(0, day - 1 - course[$0].due) }.max() ?? 0 }
     return (inside.mapValues { Double($0.hit) / Double($0.all) }, all.mapValues { $0.0 / Double($0.1) }, time, courses.mapValues { $0.items(.known).count }, late, courses[.notes]!.longest,
             // Even the hardest is over the band, the longest rows, the longest symbols, level 10: nothing harder is left.
-            Set([(Subject.notes, rows.1 > 200 && rows.0 / Double(rows.1) > 0.9), (.chords, hard.count == 200 && hard.reduce(0, +) / 200 > 0.9), (.keys, ability >= 9.5)].filter(\.1).map(\.0)))
+            Set([(Subject.notes, rows.1 > 200 && rows.0 / Double(rows.1) > 0.9), (.chords, hard.count == 200 && hard.reduce(0, +) / 200 > 0.9), (.keys, ability >= 9.5), (.technique, courses[.technique]!.speed("major:run") >= 719)].filter(\.1).map(\.0)))
 }
 
 @MainActor func go() {
     let players = [
-        Player(name: "even", first: [.notes: 0.5, .chords: 0.45], gain: [.notes: 0.18, .chords: 0.18], loss: 0.04, reads: 2, rises: 0.002, minutes: { _ in 45 }),
-        Player(name: "weak ear", first: [.notes: 0.25, .chords: 0.7], gain: [.notes: 0.06, .chords: 0.35], loss: 0.05, reads: 3.5, rises: 0.002, minutes: { _ in 30 }),
-        Player(name: "weak at chords", first: [.notes: 0.85, .chords: 0.2], gain: [.notes: 0.4, .chords: 0.08], loss: 0.05, reads: 3, rises: 0.003, minutes: { _ in 60 }),
-        Player(name: "strong in all", first: [.notes: 0.93, .chords: 0.9], gain: [.notes: 0.5, .chords: 0.5], loss: 0.02, reads: 7, rises: 0.001, minutes: { _ in 45 }),
-        Player(name: "every third day", first: [.notes: 0.5, .chords: 0.4], gain: [.notes: 0.15, .chords: 0.15], loss: 0.08, reads: 1.5, rises: 0.002, minutes: { $0 % 3 == 0 ? 40 : 0 }),
+        Player(name: "even", first: [.notes: 0.5, .chords: 0.45], gain: [.notes: 0.18, .chords: 0.18], loss: 0.04, reads: 2, rises: 0.002, speed: 200, minutes: { _ in 45 }),
+        Player(name: "weak ear", first: [.notes: 0.25, .chords: 0.7], gain: [.notes: 0.06, .chords: 0.35], loss: 0.05, reads: 3.5, rises: 0.002, speed: 320, minutes: { _ in 30 }),
+        Player(name: "weak at chords", first: [.notes: 0.85, .chords: 0.2], gain: [.notes: 0.4, .chords: 0.08], loss: 0.05, reads: 3, rises: 0.003, speed: 250, minutes: { _ in 60 }),
+        Player(name: "strong in all", first: [.notes: 0.93, .chords: 0.9], gain: [.notes: 0.5, .chords: 0.5], loss: 0.02, reads: 7, rises: 0.001, speed: 500, minutes: { _ in 45 }),
+        Player(name: "every third day", first: [.notes: 0.5, .chords: 0.4], gain: [.notes: 0.15, .chords: 0.15], loss: 0.08, reads: 1.5, rises: 0.002, speed: 90, minutes: { $0 % 3 == 0 ? 40 : 0 }),
     ]
     func per(_ value: Double) -> String { "\(Int((100 * value).rounded())) %" }
     guard CommandLine.arguments.count > 1 else {
@@ -142,7 +151,7 @@ struct Player {
             print("   \(subject.title): right \(per(it.share[subject] ?? 0)), of the last 20 answers 75 to 95 % right \(per(it.inBand[subject] ?? 0)) of the time, \(per(it.time[subject]! / sum)) of the time, \(it.known[subject]!) known, longest overdue \(it.late[subject]!) days")
         }
         print("   \(it.longest) notes in a row known\(it.atEnd.isEmpty ? "" : "; even the hardest over 90 % right: " + it.atEnd.map(\.title).sorted().joined(separator: ", "))")
-        expect("no training has less than half or more than one and a half times an even share", it.time.values.allSatisfy { $0 / sum > 1.0 / 6 && $0 / sum < 0.5 })
+        expect("no training has less than half or more than one and a half times an even share", it.time.values.allSatisfy { $0 / sum > 0.5 / 4 && $0 / sum < 1.5 / 4 })
         expect("right answers between 78 and 92 % in each", it.share.allSatisfy { (0.78...0.92).contains($0.value) || it.atEnd.contains($0.key) && $0.value > 0.9 })
     }
 }

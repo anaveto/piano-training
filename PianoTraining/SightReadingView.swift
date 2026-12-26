@@ -104,16 +104,7 @@ struct SightSetupView: View {
                     .padding(.vertical, 6)
                     Toggle("Rhythm only: any key counts", isOn: $settings.rhythmOnly).padding(.vertical, 6)
                 }
-                Section("Strictness") {
-                    Limit(title: "Timing", on: $settings.judgeTiming, value: $settings.timing, range: 25...300, step: 25) {
-                        "up to \($0) ms early or late"
-                    }
-                    Limit(title: "Note length", on: $settings.judgeLength, value: $settings.length, range: 5...100, step: 5) {
-                        "\(100 - $0) to \(100 + $0) %"
-                    }
-                    Toggle("Rests", isOn: $settings.judgeRests).padding(.vertical, 6)
-                    Toggle("Wrong keys", isOn: $settings.judgeWrongKeys).padding(.vertical, 6)
-                }
+                Strictness(settings: $settings)
                 Section("Sheet music") {
                     Toggle("Note colors", isOn: $settings.noteColors).padding(.vertical, 6)
                 }
@@ -177,6 +168,24 @@ struct SightKeyPicker: View {
             }
         }
         .padding(.vertical, 6)
+    }
+}
+
+/// What is judged, the same for sight reading and Technique.
+struct Strictness: View {
+    @Binding var settings: Settings
+
+    var body: some View {
+        Section("Strictness") {
+            Limit(title: "Timing", on: $settings.judgeTiming, value: $settings.timing, range: 25...300, step: 25) {
+                "up to \($0) ms early or late"
+            }
+            Limit(title: "Note length", on: $settings.judgeLength, value: $settings.length, range: 5...100, step: 5) {
+                "\(100 - $0) to \(100 + $0) %"
+            }
+            Toggle("Rests", isOn: $settings.judgeRests).padding(.vertical, 6)
+            Toggle("Wrong keys", isOn: $settings.judgeWrongKeys).padding(.vertical, 6)
+        }
     }
 }
 
@@ -253,8 +262,14 @@ struct SightReadingView: View {
                     .background(.regularMaterial, in: .capsule).padding(.bottom, 32)
             }
         }
+        .safeAreaInset(edge: .bottom) {
+            if let report = reader.report {
+                Text(report).font(.title3).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                    .padding(.horizontal, 24).padding(.vertical, 12).frame(maxWidth: .infinity).background(.bar)
+            }
+        }
         .background(Color(.systemBackground))
-        .navigationTitle(practice != nil ? "Automatic practice" : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? "Grade \(settings.grade)" : "Sight reading")
+        .navigationTitle(practice != nil ? "Automatic practice" : subject == .technique ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? "Grade \(settings.grade)" : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let accuracy = reader.accuracy {
@@ -293,13 +308,15 @@ struct SightReadingView: View {
         }
         .onChange(of: ready, initial: true) {
             ready ? reader.start(settings, waiting: waiting) : reader.pause()
-            ready ? statistics.practise(.keys) : statistics.rest()
+            ready ? statistics.practise(subject) : statistics.rest()
             ready ? practice?.practise() : practice?.rest()
         }
     }
 
+    private var subject: Subject { reader.course.subject }
+
     private func practised() {
-        statistics.practise(.keys)
+        statistics.practise(subject)
         practice?.practise()
     }
 }

@@ -24,6 +24,7 @@ final class NoteLog {
     /// was struck (-1: not known). `wrong`: the tick, the number and the staff of each key that was not asked for.
     struct Exercise: Encodable {
         var at = Date.now.timeIntervalSince1970
+        /// Or "technique".
         var kind = "reading"
         let exercise: String
         let key: Int, tempo: Int, beat: Int

@@ -767,6 +767,78 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(accuracy(), 20)
     }
 
+    /// Technique by hand: what is chosen comes in the chosen keys and the order that is set, over several lines, and is judged.
+    func testTechnique() {
+        step("add A")
+        see("Connected")
+        shot("home")
+        app.buttons["Technique"].tap()
+        manual()
+        for name in ["Harmonic minor", "Dorian", "Major triad"] { app.buttons[name].firstMatch.tap() }
+        shot("notes")
+        for _ in 0..<8 where !app.buttons["Block chords"].isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<4 where !app.buttons["None"].firstMatch.isHittable { app.swipeUp(velocity: 400) }
+        app.buttons.matching(identifier: "None").allElementsBoundByIndex.last { $0.isHittable }!.tap()
+        for key in ["E♭", "A", "F♯m"] { app.buttons[key].tap() }
+        shot("keys")
+        for _ in 0..<8 where !app.buttons["Staccato"].isHittable { app.swipeUp(velocity: 400) }
+        app.segmentedControls.buttons["4"].firstMatch.tap()
+        shot("how")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        shot("count")
+        func names() -> [String] {
+            let found = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'quarter notes a minute'")).allElementsBoundByIndex.map { $0.label.components(separatedBy: "\n")[0] }
+            print("NAMES \(found)")
+            return found
+        }
+        XCTAssertEqual(Array(names().prefix(3)), ["Major scale in E♭", "Major scale in A", "Dorian scale in F♯m"])
+        let report = app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' right · time ±'")).firstMatch
+        XCTAssertTrue(report.waitForExistence(timeout: 60))
+        print("REPORT \(report.label)")
+        XCTAssertTrue(report.label.hasPrefix("Major scale in E♭"), report.label)
+        XCTAssertTrue(report.label.contains("ms apart"), report.label)
+        shot("report")
+        XCTAssertGreaterThan(accuracy(), 70)
+        sleep(25)
+        shot("goes on")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        for _ in 0..<8 where !app.staticTexts["Errors by exercise"].exists { app.swipeUp(velocity: 400) }
+        shot("errors")
+    }
+
+    /// Technique by itself: easy scales first, and faster after exercises without a mistake.
+    func testAutomaticTechnique() {
+        step("add A")
+        see("Connected")
+        step("perfect")
+        app.buttons["Technique"].tap()
+        XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
+        shot("setup")
+        XCTAssertFalse(standing("Learning Major scale in C").isEmpty)
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        shot("settings")
+        app.buttons["Done"].tap()
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        var tempos: [String: [Int]] = [:]
+        for part in 0..<10 {
+            for caption in app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'quarter notes a minute'")).allElementsBoundByIndex.map(\.label) {
+                let lines = caption.components(separatedBy: "\n"), tempo = lines[1].components(separatedBy: " · ").first { $0.contains("quarter") }!
+                let name = lines[0].components(separatedBy: " in ")[0], value = Int(tempo.components(separatedBy: " ")[0])!
+                if tempos[name]?.last != value { tempos[name, default: []].append(value) }
+            }
+            shot("part \(part)")
+            sleep(12)
+        }
+        print("TEMPOS \(tempos)")
+        XCTAssertGreaterThan(tempos.count, 1)
+        XCTAssertTrue(tempos.values.allSatisfy { $0 == $0.sorted() }, "\(tempos)")
+        XCTAssertTrue(tempos.values.contains { $0.count > 1 }, "\(tempos)")
+    }
+
     /// Another way of writing, with the usual one at the answer; an inversion with a wrong lowest note; a way that the
     /// automatic mode has not shown yet; a chord looked up in the order. The settings are given at the start.
     func testChordSymbols() {

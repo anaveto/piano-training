@@ -106,6 +106,7 @@ final class Course {
         case .notes: (Self.notes(settings), settings.noteOrder)
         case .chords: (Self.chords(settings), settings.chordOrder)
         case .keys: (Self.keys(settings), settings.keyOrder)
+        case .technique: (settings.technique.items, settings.techniqueOrder)
         }
         // What the user's order does not name comes after it.
         let places = Dictionary(order.enumerated().map { ($1, $0) }) { first, _ in first }
@@ -119,6 +120,7 @@ final class Course {
         case .notes: settings.noteRule
         case .chords: settings.chordRule
         case .keys: settings.keyRule
+        case .technique: settings.techniqueRule
         }
     }
 
@@ -197,7 +199,7 @@ final class Course {
     /// The farther the last answers are from the middle of the band, the more questions are harder or easier: at its ends all.
     private func setPace() {
         pace = .level
-        guard let band, subject != .keys else { return }
+        guard let band, !subject.isPlayed else { return }
         if gentle > 0 { return pace = .easier }
         guard recent.count >= 6 else { return }
         let middle = (band.lowerBound + band.upperBound) / 2, off = (recent.reduce(0, +) / Double(recent.count) - middle) / (band.upperBound - middle)
@@ -347,6 +349,7 @@ final class Course {
         case .notes: return Int(item).map { "\(keyNames[$0 % 12])\($0 / 12 - 1)" } ?? "\(item.dropFirst()) notes in a row"
         case .chords: return subject.name(item) ?? item
         case .keys: return Self.key(item).map { "\($0.key.name), grade \($0.grade)" } ?? item
+        case .technique: return Drill.split(item).flatMap { group, key in Drill(group).map { "\($0.name) in \(key.name)" } } ?? item
         }
     }
 
@@ -445,8 +448,9 @@ extension Course {
     /// The mean level of the book's exercises of each grade, by the measure of the extracts.
     static let bookLevels = [2: 1.7, 4: 2.3, 6: 3.5, 8: 4.7, 10: 5.4]
     /// Under the one share an exercise was too hard, over the other too easy, as is one without a mistake in any case.
-    private var hard: Double { Double(max(0, settings.target - settings.margin)) / 100 }
-    private var easy: Double { min(0.999, Double(settings.target + settings.margin) / 100) }
+    private var hard: Double { Double(max(0, goal.target - goal.margin)) / 100 }
+    private var easy: Double { min(0.999, Double(goal.target + goal.margin) / 100) }
+    private var goal: (target: Int, margin: Int) { subject == .technique ? (settings.techniqueTarget, settings.techniqueMargin) : (settings.target, settings.margin) }
 
     /// Few signs first; a harder grade begins in the easy keys while the one before goes on to three more signs. All keys
     /// where none was chosen.
@@ -520,6 +524,29 @@ extension Course {
         if share >= hard ? level >= grade - 0.5 : level <= grade + 0.5 {
             answer(item, right: share >= hard, quick: true, steps: share > easy || level > grade + 1 ? settings.easySteps : 1)
         } else { save() }
+    }
+
+    /// Notes or chords a minute at which an exercise of Technique comes, "major:run": at first somewhat slower than those played before.
+    func speed(_ group: String) -> Double {
+        let own = settings.technique
+        func pace(_ group: String) -> Double { Drill(group).map { $0.form.pace * pow(0.97, $0.source.level - 1) } ?? 1 }
+        let others = (saved.levels ?? [:]).map { $1 / pace($0) }.sorted()
+        let speed = saved.levels?[group] ?? pace(group) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
+        return min(Double(max(own.first, own.most)), max(20, speed))
+    }
+
+    /// Counts an exercise of Technique. It comes faster the next time, in whichever key, if more than the target was right, and
+    /// slower if less was, the farther off the more; so everything is right at the speed that it has got to.
+    func played(drill item: String, share: Double, staves: [Double], alone: Bool) {
+        guard let (group, _) = Drill.split(item), !alone else { return }
+        let weak = staves.firstIndex { $0 < hard }, old = speed(group), step = Double(settings.technique.step) / 100
+        saved.items[item, default: Item()].hand = settings.weakHand ? weak.flatMap { staves[1 - $0] >= easy ? $0 : nil } : nil
+        // The whole step at the end of the tolerance, three times as much at the most.
+        let off = max(-3, min(3, (share - Double(goal.target) / 100) / max(0.01, Double(goal.margin) / 100))), change = pow(1 + step, off)
+        saved.levels = (saved.levels ?? [:]).merging([group: old * change]) { $1 }
+        log.notice("speed \(group, privacy: .public) \(old) to \(self.speed(group)): \(share)")
+        count()
+        answer(item, right: share >= hard, quick: true, steps: share > easy ? settings.easySteps : 1)
     }
 
     /// All of a grade were played: they may come again.

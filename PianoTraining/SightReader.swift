@@ -1,7 +1,7 @@
 import AVFoundation
 import Observation
 
-/// Sight reading: exercises follow each other without end at a steady beat, and each key is judged against them.
+/// Sight reading and Technique: exercises follow each other without end at a steady beat, and each key is judged against them.
 @MainActor @Observable
 final class SightReader {
     /// One line of the sheet music.
@@ -33,6 +33,11 @@ final class SightReader {
     @ObservationIgnored private var stack: Stack?
     /// What was chosen to read, the book among it.
     @ObservationIgnored private var shelf: Shelf?
+    /// Technique without the automatic mode: what is still to come before all begins again. What each passage is of it.
+    @ObservationIgnored private var drills: [(drill: Drill, key: MusicKey)] = []
+    @ObservationIgnored private var played: [Int: (drill: Drill, item: String)] = [:]
+    /// Technique: how the last exercise went.
+    private(set) var report: String?
     /// Up to this tick of the row `current` the bars have disappeared.
     private(set) var hidden = 0
     /// What the course chose last, and how many exercises are still to come of it.
@@ -72,7 +77,12 @@ final class SightReader {
     func start(_ settings: Settings, waiting: Bool) {
         guard phase == .stopped else { return }
         self.settings = settings
-        do {
+        if course.subject == .technique {
+            // What is set for reading alone does not hold here.
+            let first = Settings()
+            (self.settings.hidesPlayed, self.settings.look, self.settings.silentBars, self.settings.hands, self.settings.rhythmOnly) = (false, 0, 0, first.hands, false)
+            width = Double(Engraver.width * Engraver.space)
+        } else { do {
             shelf = Shelf(settings.reading, .shared, hasBook: Bank.isThere, seen: course.seen)
             if settings.reading.hasBook {
                 for grade in settings.autoKeys ? Course.grades : [settings.grade] where banks[grade] == nil {
@@ -86,7 +96,7 @@ final class SightReader {
         } catch {
             log.error("no exercises: \(error, privacy: .public)")
             return
-        }
+        } }
         // SwiftUI may hand the reader of the session before to a new one.
         rows = []
         passages = []
@@ -94,9 +104,10 @@ final class SightReader {
         settled = (0, 0, 0)
         accuracy = nil
         tallies = [:]
-        statistics.begin(.keys)
+        statistics.begin(course.subject)
         course.begin()
         (answered, shown, series.left, hidden) = (0, [], 0, 0)
+        (drills, played, report) = ([], [:], nil)
         while passages.count < ahead, append() {}
         guard !passages.isEmpty else { return }
         if waiting { phase = .ready } else { run() }
@@ -182,7 +193,10 @@ final class SightReader {
     private func append() -> Bool {
         let began = Self.now
         let passage: Passage
-        if settings.autoKeys {
+        if course.subject == .technique {
+            guard let next = exercise() else { return false }
+            passage = next
+        } else if settings.autoKeys {
             passage = choose()
         } else {
             guard let next = pick() else { return false }
@@ -196,6 +210,45 @@ final class SightReader {
         }
         log.notice("line \(self.rows.count) ready in \((Self.now - began) * 1000) ms")
         return true
+    }
+
+    /// Whether what is played decides what comes.
+    private var isAutomatic: Bool { course.subject == .technique ? settings.autoTechnique : settings.autoKeys }
+
+    /// The next exercise of Technique. One that cannot be engraved is left out.
+    private func exercise() -> Passage? {
+        for _ in 0..<5 {
+            let drill: Drill, key: MusicKey, item: String, tempo: Int
+            if settings.autoTechnique {
+                item = course.next()
+                let (group, own) = Drill.split(item)!, speed = course.speed(group), hand = course.takeHand(item)
+                drill = Drill(group, speed: speed, hand: hand, varied: hand == nil && course.isFirm(item) && Int.random(in: 0..<100) < settings.technique.varied)
+                (key, tempo) = (own, max(1, Int((speed / Double(drill.figure)).rounded())))
+            } else {
+                if drills.isEmpty { drills = settings.technique.list.reversed() }
+                guard let next = drills.popLast() else { return nil }
+                (drill, key, tempo) = (next.drill, next.key, settings.technique.tempo)
+                item = "\(drill.material):\(drill.form.short):\(key.rawValue)"
+            }
+            do {
+                guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
+                let piece = try drill.piece(in: key, engraver, fingers: settings.technique.fingers)
+                let parts = drill.details + ["\(tempo) quarter notes a minute", settings.autoTechnique && course.isNew(item) ? "new" : ""].filter { !$0.isEmpty }
+                played[passages.count] = (drill, item)
+                return Passage(piece, settings, tempo: tempo, hand: drill.hands < 2 ? drill.hands : nil, caption: "\(drill.name) in \(key.name)\n" + parts.joined(separator: " · "), item: item,
+                               extract: (drill.id, course.subject.title, drill.source.level))
+            } catch {
+                log.error("exercise \(drill.id, privacy: .public) in \(key.name, privacy: .public): \(error, privacy: .public)")
+            }
+        }
+        return nil
+    }
+
+    /// What is said of an exercise of Technique when it is over.
+    private func reported(_ passage: Passage, _ drill: Drill, _ share: Double) -> String {
+        let even = passage.evenness(accent: drill.accent)
+        return ["\(drill.name) in \(passage.piece.key.name): \(share.formatted(.percent.precision(.fractionLength(0)))) right", even.time.map { "time ± \(Int($0.rounded())) ms" },
+                even.loudness.map { "loudness ± \(Int($0.rounded()))" }, even.hands.map { "hands \(Int($0.rounded())) ms apart" }].compactMap { $0 }.joined(separator: " · ")
     }
 
     /// An exercise in one of the chosen keys, some in a row in the same one: of the grade that is set, or an extract of the levels.
@@ -287,15 +340,21 @@ final class SightReader {
 
     /// Hands the next exercise that is over to the course. One that was left alone is not counted.
     private func answer() {
-        let passage = passages[answered], score = passage.score
+        let passage = passages[answered], score = passage.score, own = played[answered]
         answered += 1
         guard passage.isPlayed else { return }
         func share(_ score: (points: Double, count: Int)) -> Double { score.count == 0 ? 1 : score.points / Double(score.count) }
         let staves = (0..<2).map { share(passage.score(of: $0)) }
         log.notice("exercise \(passage.id, privacy: .public) in \(passage.piece.key.name, privacy: .public) right \(share(score)) staves \(staves, privacy: .public) tempo \(passage.tempo)")
-        statistics.notes.add(NoteLog.Exercise(exercise: passage.id, key: passage.piece.key.rawValue, tempo: passage.tempo,
+        statistics.notes.add(NoteLog.Exercise(kind: own == nil ? "reading" : "technique", exercise: passage.id, key: passage.piece.key.rawValue, tempo: passage.tempo,
                                               beat: Int((1 / passage.pace * 60 / Double(passage.tempo)).rounded()), hand: passage.hand, share: share(score), notes: passage.played,
-                                              wrong: passage.extras.map { [Int($0.tick), $0.key, $0.staff] }, automatic: settings.autoKeys))
+                                              wrong: passage.extras.map { [Int($0.tick), $0.key, $0.staff] }, automatic: isAutomatic))
+        if let own {
+            report = reported(passage, own.drill, share(score))
+            log.notice("report \(self.report!, privacy: .public)")
+            if settings.autoTechnique { course.played(drill: own.item, share: share(score), staves: staves, alone: passage.hand != nil) }
+            return
+        }
         if let style = passage.style, let level = passage.level {
             if settings.autoKeys { course.played(extract: passage.id, style: style, level: level, passage.item ?? "", share: share(score), staves: staves, alone: passage.hand != nil) } else { course.see(passage.id) }
             return
@@ -305,7 +364,7 @@ final class SightReader {
     }
 
     /// How many exercises there are from the one that is played on. In the automatic mode what is played decides soon.
-    private var ahead: Int { settings.autoKeys ? settings.autoAhead : settings.ahead }
+    private var ahead: Int { isAutomatic ? settings.autoAhead : settings.ahead }
 
     /// When an exercise begins that follows another; the beats between them are its own.
     private func beginning(of passage: Passage, after last: Passage) -> Double {
@@ -375,7 +434,7 @@ final class SightReader {
             onEnd?()
             return
         }
-        while !isLast, passages.count < playing + ahead, !settings.autoKeys || answered == playing {
+        while !isLast, passages.count < playing + ahead, !isAutomatic || answered == playing {
             if isOver?() == true { isLast = true } else if !append() { break }
         }
         let row = self.row(at: max(from, Int((time - passages[playing].start) / passages[playing].tick)))
@@ -399,7 +458,7 @@ final class SightReader {
     private func reckon() {
         while settled.passages < playing - 1 {
             let score = passages[settled.passages].score
-            count(passages[settled.passages], in: &tallies)
+            count(settled.passages, in: &tallies)
             settled = (settled.passages + 1, settled.points + score.points, settled.count + score.count)
             record()
         }
@@ -409,16 +468,17 @@ final class SightReader {
         if share != accuracy { accuracy = share }
     }
 
-    private func count(_ passage: Passage, in tallies: inout [String: Tally]) {
-        let score = passage.score, item = "\(passage.piece.key.rawValue)"
+    /// By key, in Technique by what is played.
+    private func count(_ number: Int, in tallies: inout [String: Tally]) {
+        let passage = passages[number], score = passage.score, item = played[number].map { "\($0.drill.material):\($0.drill.form.short)" } ?? "\(passage.piece.key.rawValue)"
         if score.count > 0 { tallies[item] = tallies[item, default: Tally()] + Tally(points: score.points, count: score.count) }
     }
 
     /// The statistics as they stand; what is still open replaces what it counted before.
     private func record() {
         var all = tallies
-        for passage in passages[min(settled.passages, playing)...min(playing + 1, passages.count - 1)] { count(passage, in: &all) }
-        statistics.set(.keys, all)
+        for number in min(settled.passages, playing)...min(playing + 1, passages.count - 1) { count(number, in: &all) }
+        statistics.set(course.subject, all)
     }
 
     /// Hands the beats up to a time to the player. Those before an exercise always sound.
