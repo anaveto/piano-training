@@ -130,7 +130,8 @@ struct WeekView: View {
                             let sum = subjects.reduce(0) { $0 + statistics.seconds($1, on: day) }
                             VStack(spacing: 2) {
                                 Text(day == days.last ? "Today" : day.formatted(.dateTime.weekday(.abbreviated))).bold()
-                                Text(sum > 0 ? spoken(sum) : "–").foregroundStyle(.secondary)
+                                // "1 h 25 min" would touch its neighbour.
+                                Text(sum > 0 ? sum < 3570 ? spoken(sum) : "\(Int((sum / 60).rounded()) / 60):\(String(format: "%02d", Int((sum / 60).rounded()) % 60)) h" : "–").foregroundStyle(.secondary)
                             }
                             .font(.subheadline)
                         }
