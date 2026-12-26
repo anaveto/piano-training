@@ -191,7 +191,7 @@ struct Rhythm: Codable, Equatable {
     var timing = 70
     var share = 35
     /// How long the keys are held counts too.
-    var judgeLength = false
+    var judgeLength = true
     /// From this key on it is the right hand.
     var split = 60
     /// Per cent of a beat that the first of two swing eighths has.

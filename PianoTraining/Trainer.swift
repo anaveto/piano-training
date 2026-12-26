@@ -25,8 +25,12 @@ final class Trainer {
     private(set) var score = Score()
     /// The question is a note that the automatic mode brings in: it stands on the staff, and playing it is no answer yet.
     private(set) var isNew = false
+    /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
+    @ObservationIgnored private var kept: (question: [Int], isNew: Bool, isCounted: Bool)?
     /// When the keyboard's turn began; nothing once the first answer to the question was given.
     @ObservationIgnored private var asked: Double?
+    /// A question has sounded since it was started.
+    @ObservationIgnored private var isAsked = false
     @ObservationIgnored private var settings = Settings()
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private let player: Player
@@ -49,7 +53,8 @@ final class Trainer {
 
     /// Starts with a new question.
     func start(_ settings: Settings) {
-        self.settings = settings
+        let again = settings == self.settings ? kept : nil
+        (self.settings, kept) = (settings, nil)
         log.notice("notes starts")
         guard settings.autoNotes || !settings.notes.isEmpty else { return stop() }
         isNew = false
@@ -59,7 +64,7 @@ final class Trainer {
         // The settings may still be changing.
         run {
             try await pause(self.settings.firstWait)
-            try await self.ask()
+            try await self.ask(again)
         }
     }
 
@@ -67,9 +72,8 @@ final class Trainer {
         if phase != .stopped { log.notice("notes stops") }
         task?.cancel()
         player.stop()
-        phase = .stopped
-        incorrect = false
-        isNew = false
+        if phase == .playing && isAsked || phase == .answering { kept = (question, isNew, phase == .answering && asked == nil) }
+        (phase, incorrect, isNew, isAsked) = (.stopped, false, false, false)
     }
 
     /// Plays the question again; a sequence is then answered from its first note.
@@ -129,20 +133,21 @@ final class Trainer {
         }
     }
 
-    private func ask() async throws {
-        if isOver?() == true { return stop() }
+    private func ask(_ again: (question: [Int], isNew: Bool, isCounted: Bool)? = nil) async throws {
+        if again == nil, isOver?() == true { return stop() }
         phase = .playing
         played = []
         incorrect = false
-        if settings.autoNotes {
+        if let again { (question, isNew) = (again.question, again.isNew) } else if settings.autoNotes {
             (question, isNew) = course.question(after: question)
         } else {
             question = nextQuestion(from: settings.notes, count: settings.count, after: question)
         }
         log.notice("question \(self.question, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
+        isAsked = true
         sound()
         try await pause(times.lastStart)
-        asked = now
+        asked = again?.isCounted == true ? nil : now
         phase = .answering
     }
 
@@ -185,6 +190,9 @@ final class ChordTrainer {
     @ObservationIgnored private var asked: Double?
     /// The wrong answer is counted: once, until all keys are up.
     @ObservationIgnored private var counted = false
+    /// It runs. Stopped with a chord that stands open, this one comes once more, and what was counted of it stays.
+    @ObservationIgnored private var isOn = false
+    @ObservationIgnored private var kept: (chord: Chord, symbol: String, isNew: Bool, newWriting: String?, help: [Written], isCounted: Bool)?
     /// Keys still down from the chord before that the new one does not have; they are no answer to it.
     @ObservationIgnored private var left: Set<Int> = []
     @ObservationIgnored private var held: Set<Int> = []
@@ -215,26 +223,26 @@ final class ChordTrainer {
     }
 
     func start(_ settings: Settings) {
-        self.settings = settings
+        let again = settings == self.settings ? kept : nil
+        (self.settings, kept, isOn) = (settings, nil, true)
         log.notice("chords starts")
         task?.cancel()
         player.stop()
         held = []
-        ask()
+        ask(again)
     }
 
     func stop() {
-        if chord != nil { log.notice("chords stops") }
+        if isOn { log.notice("chords stops") }
         task?.cancel()
         drop()
         player.stop()
-        chord = nil
-        correct = nil
-        answer = []
-        help = []
+        if isOn, answer.isEmpty, let chord { kept = (chord, symbol, isNew, newWriting, help, asked == nil) } else { (chord, help) = (nil, []) }
+        (isOn, correct, answer) = (false, nil, [])
     }
 
     func key(_ note: Int, _ down: Bool) {
+        guard isOn else { return }
         // A key goes up: the chord was meant as it stood.
         if !down, let pending, pending.judgement == .right, !pending.rest { right() }
         if down {
@@ -340,13 +348,16 @@ final class ChordTrainer {
         }
     }
 
-    private func ask() {
-        if isOver?() == true { return stop() }
+    private func ask(_ again: (chord: Chord, symbol: String, isNew: Bool, newWriting: String?, help: [Written], isCounted: Bool)? = nil) {
+        if again == nil, isOver?() == true {
+            chord = nil
+            return stop()
+        }
         isNew = false
         newWriting = nil
         help = []
         drop()
-        if settings.autoChords {
+        if let again { (chord, symbol, isNew, newWriting, help) = (again.chord, again.symbol, again.isNew, again.newWriting, again.help) } else if settings.autoChords {
             let next = course.next(not: item)
             chord = Chord(id: next)
             // In a check-up nobody has to guess: after the same wait the notes are shown.
@@ -363,9 +374,9 @@ final class ChordTrainer {
         fullest = 0
         counted = false
         left = held.filter { chord?.pitchClasses.contains($0 % 12) != true }
-        asked = now
+        asked = again?.isCounted == true ? nil : now
         log.notice("chord \(self.chord == nil ? "-" : self.symbol, privacy: .public) asked \(self.item ?? "", privacy: .public)")
-        guard isNew || newWriting != nil, settings.chordHelp else { return }
+        guard isNew || newWriting != nil, settings.chordHelp, help.isEmpty else { return }
         task = Task {
             do {
                 try await pause(settings.chordHelpAfter)

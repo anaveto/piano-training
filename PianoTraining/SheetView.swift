@@ -13,11 +13,7 @@ struct Plate {
         guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
         let own = try sheet.engraved(engraver, tolerant: tolerant, empty: empty)
         (engraving, begins, drawings) = (own, sheet.begins, own.piece.lines.map { Drawing($0, of: own.piece) })
-        edges = own.piece.lines.map { line in
-            // Of no note, over the whole upper staff; two close together are one double bar line.
-            let through = line.strokes.filter { $0.note < 0 && $0.x1 == $0.x2 && min($0.y1, $0.y2) <= line.staves[0] && max($0.y1, $0.y2) >= line.staves[0] + 4 * Engraver.space }.map { Double($0.x1) }.sorted()
-            return through.dropFirst().reduce(into: []) { out, x in if x - (out.last ?? through[0]) > Drawing.space { out.append(x) } else if !out.isEmpty { out[out.count - 1] = x } }
-        }
+        edges = own.piece.lines.map(\.edges)
     }
 
     /// The notes of the drawing that stand for a note, or a chord, of the sheet.
@@ -37,6 +33,7 @@ struct SheetLine: View {
     var chosen: Set<Int> = []
     /// Where the bar that moves stands, in ticks, at a time.
     var position: ((Date) -> Double?)?
+    var cursor = Cursor.notes
     var tap: ((Engraving.Spot?, Int) -> Void)?
     /// A note dragged up or down, by so many steps; true at the end.
     var drag: ((Engraving.Spot, Int, Bool) -> Void)?
@@ -90,7 +87,8 @@ struct SheetLine: View {
                         Canvas { context, _ in
                             guard let tick = position(timeline.date), tick >= Double(line.start), tick < Double(line.end) else { return }
                             let space = Drawing.space * scale, top = Double(line.staves[0]) * scale - 3 * space
-                            context.fill(Path(roundedRect: CGRect(x: (Drawing.margin + line.x(tick)) * scale - 0.4 * space, y: top, width: 2 * space, height: Double(line.staves[1]) * scale + 7 * space - top),
+                            let x = line.cursor(tick, cursor, beat: plate.engraving.piece.beat, bars: plate.begins, edges: plate.edges[number])
+                            context.fill(Path(roundedRect: CGRect(x: (Drawing.margin + x) * scale - 0.4 * space, y: top, width: 2 * space, height: Double(line.staves[1]) * scale + 7 * space - top),
                                               cornerRadius: space / 2), with: .color(.accentColor.opacity(0.22)))
                         }
                     }

@@ -7,6 +7,13 @@ import os
 let log = Logger(OSLog.disabled)
 // Without check-ups (tools/check-skills.swift has them).
 UserDefaults.standard.register(defaults: ["checkUp": false])
+/// The lengths by their percentage alone; what holds for long notes is in check-cursor.swift.
+func percent() -> Settings {
+    var settings = Settings()
+    settings.longest = 100_000
+    return settings
+}
+
 /// Legato, staccato and plain notes held for each part of their length, at 60 beats a minute.
 @MainActor func marks(_ piece: Piece, _ settings: Settings, _ meant: String) {
     var green: [String: [Double]] = [:]
@@ -38,7 +45,7 @@ UserDefaults.standard.register(defaults: ["checkUp": false])
     var bad: [String: Int] = [:], pieces = 0, marked = 0, repeats = 0, apart = 0, pressedInRests = 0, tried = 0, generator = SystemRandomNumberGenerator()
     func expect(_ name: String, _ ok: Bool) { if !ok { bad[name, default: 0] += 1 } }
     for (index, entry) in bank.entries.enumerated() where index % 4 == grade / 2 % 4 {
-        let piece = bank.piece(entry), all = piece.notes.count, passage = Passage(piece, Settings())
+        let piece = bank.piece(entry), all = piece.notes.count, passage = Passage(piece, percent())
         pieces += 1
         marked += piece.notes.filter { $0.touch != .plain }.count
         if grade == 1 { continue }
@@ -99,7 +106,7 @@ UserDefaults.standard.register(defaults: ["checkUp": false])
         // The user's own strictness: each number does what its name says.
         do {
         func with(_ change: (inout Settings) -> Void, _ press: @escaping (Press) -> [Press]) -> (marks: [Int], passage: Passage) {
-            var settings = Settings(); change(&settings)
+            var settings = percent(); change(&settings)
             let own = Passage(piece, settings); own.schedule(start: 1000, tick: passage.tick)
             return (perform(own, keys.enumerated().flatMap { $0 == at ? press($1) : [$1] }), own)
         }
@@ -112,13 +119,13 @@ UserDefaults.standard.register(defaults: ["checkUp": false])
         }
         let other = with({ $0.mistakeBeats = 0 }) { [Press(key: 21, on: $0.on + 0.05, off: $0.off)] }.passage.score, whole = with({ _ in }) { [Press(key: 21, on: $0.on + 0.05, off: $0.off)] }.passage.score
         expect("wrong key for a note: one mistake, or two with 0 beats", Double(whole.count) - whole.points == 1 && Double(other.count) - other.points == 2)
-        var most = Settings(); most.leastPlayed = 60
+        var most = percent(); most.leastPlayed = 60
         let half = Passage(piece, most); half.schedule(start: 1000, tick: passage.tick)
         perform(half, keys.enumerated().filter { $0.offset % 3 == 0 }.map(\.element))
         expect("counts from 60 %: a third is not enough", !half.isPlayed)
         if let twice = keys.indices.first(where: { i in keys[i].off - keys[i].on > 0.9 && keys.contains { $0.key == keys[i].key && abs($0.on - keys[i].off) < 0.001 } }) {
             func lifted(_ change: (inout Settings) -> Void) -> Int {
-                var settings = Settings(); change(&settings)
+                var settings = percent(); change(&settings)
                 let own = Passage(piece, settings); own.schedule(start: 1000, tick: passage.tick)
                 return perform(own, keys.enumerated().map { $0 == twice ? Press(key: $1.key, on: $1.on, off: $1.on + 0.52 * ($1.off - $1.on)) : $1 })[1]
             }
@@ -133,7 +140,7 @@ UserDefaults.standard.register(defaults: ["checkUp": false])
         expect("held 130 %: yellow", again < keys[at].on + 1.35 * (keys[at].off - keys[at].on) || fault { [Press(key: $0.key, on: $0.on, off: $0.on + 1.3 * ($0.off - $0.on))] }[1] == heads)
         // The switches: what is off is not judged, the rest still is.
         func with(_ change: (inout Settings) -> Void, _ fault: (Press) -> [Press]) -> [Int] {
-            var settings = Settings()
+            var settings = percent()
             change(&settings)
             let passage = Passage(piece, settings)
             passage.schedule(start: 1000, tick: 60 / 54 / Double(piece.beat))
@@ -177,7 +184,7 @@ UserDefaults.standard.register(defaults: ["checkUp": false])
         expect("lifted at 15 %: yellow", !repeated.contains { keys[$0].off - keys[$0].on > 0.8 } || lifted(0.15)[1] > 0)
         // One hand alone: the other staff has no colour and does not count.
         for hand in 0..<2 {
-            let one = Passage(piece, Settings(), tempo: 54, hand: hand)
+            let one = Passage(piece, percent(), tempo: 54, hand: hand)
             one.schedule(start: 1000, tick: passage.tick)
             let mine = piece.notes.filter { $0.staff == hand }.count, marks = perform(one, score(one))
             expect("one hand alone: its staff green, the other not judged", marks == [mine, 0, 0, all - mine, 0] && one.score.points == Double(one.score.count) && one.score(of: 1 - hand).count == 0)
@@ -200,7 +207,7 @@ UserDefaults.standard.register(defaults: ["checkUp": false])
             if spread < 0.75 { expect("held into a rest: note yellow, rest red", marks[2] == 1 && marks[1] >= 1 && marks[3] == 0) }
             passage.schedule(start: 1000, tick: passage.tick)
             expect("held 120 % into a rest: all green", perform(passage, keys.enumerated().map { $0 == before ? Press(key: $1.key, on: $1.on, off: $1.on + 1.2 * length) : $1 }) == [all, 0, 0, 0, 0])
-            var loose = Settings()
+            var loose = percent()
             loose.judgeRests = false
             let unjudged = Passage(piece, loose)
             unjudged.schedule(start: 1000, tick: passage.tick)
@@ -209,10 +216,10 @@ UserDefaults.standard.register(defaults: ["checkUp": false])
         }
     }
     if grade == 1 {
-        var own = Settings()
+        var own = percent()
         (own.legato, own.staccato) = (100, 100)
         return bank.entries.forEach {
-            marks(bank.piece($0), Settings(), "legato 80 to 120 %, plain 75 to 125 %, staccato 5 to 75 %")
+            marks(bank.piece($0), percent(), "legato 80 to 120 %, plain 75 to 125 %, staccato 5 to 75 %")
             marks(bank.piece($0), own, "legato 75 to 125 %, plain 75 to 125 %, staccato 5 to 125 %")
         }
     }

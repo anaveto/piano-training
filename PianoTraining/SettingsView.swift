@@ -75,6 +75,7 @@ extension Settings {
     private mutating func resetJudging() {
         let first = Settings()
         (lineSize, showsBar, pedal) = (first.lineSize, first.showsBar, first.pedal)
+        (cursor, scoresBars, longest) = (first.cursor, first.scoresBars, first.longest)
         (countWait, autoAhead, weakBeat) = (first.countWait, first.autoAhead, first.weakBeat)
         (countdown, ahead, clickLevel, reach, shortest) = (first.countdown, first.ahead, first.clickLevel, first.reach, first.shortest)
         (legato, staccato, staccatoLeast) = (first.legato, first.staccato, first.staccatoLeast)
@@ -456,6 +457,7 @@ struct SettingsSheet: View {
             Number("Yellow counts", $settings.yellow, 0...100, step: 5) { "\($0) %" }
             Factor("A wrong key is one with a missed note for", $settings.mistakeBeats, 0...8) { $0 == "1" ? "1 beat" : "\($0) beats" }
             Number("Short notes are judged as if they lasted", $settings.shortest, 0...3000, step: 50) { "\($0) ms" }
+            Number("Long notes may be off by no more than", $settings.longest, 100...3000, step: 50) { "\($0) ms" }
             Number("Legato: share of the tolerance", $settings.legato, 0...200, step: 5) { "\($0) %" }
             Number("Staccato: length", $settings.staccato, 5...100, step: 5) { "\($0) % of the note" }
             Number("Staccato: always right up to", $settings.staccatoLeast, 0...1000, step: 10) { "\($0) ms" }
@@ -481,7 +483,13 @@ struct SettingsSheet: View {
             ColorPicker("Right", selection: color($settings.rightColor), supportsOpacity: false)
             ColorPicker("Off the beat or the length", selection: color($settings.offColor), supportsOpacity: false)
             ColorPicker("Wrong", selection: color($settings.wrongColor), supportsOpacity: false)
-            Toggle("Bar that moves with the beat", isOn: $settings.showsBar)
+            Toggle("Cursor that moves with the music", isOn: $settings.showsBar)
+            if settings.showsBar {
+                LabeledContent("It moves") {
+                    Picker("It moves", selection: $settings.cursor) { ForEach(Cursor.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
+                }
+            }
+            Toggle("Colours for a whole bar, when the next one begins", isOn: $settings.scoresBars)
             // The lines are engraved for the whole width: larger ones would not fit on the page.
             Number("Size", $settings.lineSize, 40...100, step: 5) { "\($0) % of the width" }
             Number("Exercises ready, automatic mode", $settings.autoAhead, 2...8) { "\($0)" }

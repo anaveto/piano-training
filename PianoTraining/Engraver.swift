@@ -279,15 +279,21 @@ final class Engraver {
         self.toolkit = toolkit
         enableLog(false)
         let options = """
-            {"pageWidth": \((Self.width * Self.space + 2 * Self.margin) / 10), "pageHeight": 6000, "scale": 40, "adjustPageHeight": true, "breaks": "auto", "header": "none", \
+            {"pageWidth": \(Self.page(1)), "pageHeight": 6000, "scale": 40, "adjustPageHeight": true, "breaks": "auto", "header": "none", \
             "footer": "none", "svgViewBox": true, "font": "Bravura", "minLastJustification": 0.0, "mnumInterval": 0, "staffLineWidth": 0.22}
             """
         guard vrvToolkit_setOptions(toolkit, options) else { return nil }
     }
     deinit { vrvToolkit_destructor(toolkit) }
 
+    private static func page(_ share: Double) -> Int { (Int(Double(width * space) * share) + 2 * margin) / 10 }
+    /// How much of the page's width the music takes.
+    private var share = 1.0
+
     /// Throws `Wide` for what does not fit on the line, and `Music.Unfit` for what the app cannot show or judge.
-    func engrave(_ music: Music, exercise: Int, key: MusicKey) throws -> Piece {
+    /// `share`: how much of the width it takes.
+    func engrave(_ music: Music, exercise: Int, key: MusicKey, share: Double = 1) throws -> Piece {
+        if share != self.share, vrvToolkit_setOptions(toolkit, "{\"pageWidth\": \(Self.page(share))}") { self.share = share }
         let root = music.root.copy(), score = Timed(root)
         if score.total > 32767 { throw Music.Unfit("too long") }
         if root.every("key").count > 1 { throw Music.Unfit("change of key") }
@@ -304,7 +310,7 @@ final class Engraver {
         var drawing = Reader(notes: notes, starts: score.order.map(\.start), tied: score.order.map { Timed.tie($0.note, "stop") }, sharps: music.sharps, rows: hands.count)
         let line = try drawing.read(svg, total: score.total, octaveLines: stride(from: 0, to: octaves.count, by: 4).map { Array(octaves[$0..<$0 + 4]) }, margin: Self.margin)
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: score.bars[0].length == full ? 0 : score.bars[0].length,
-                     ticks: score.total, notes: hands.count == 2 ? notes : notes.map { .init(key: $0.key, start: $0.start, end: $0.end, staff: hands[$0.staff], voice: $0.voice, touch: $0.touch, row: $0.staff) }, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung)
+                     ticks: score.total, notes: hands.count == 2 ? notes : notes.map { .init(key: $0.key, start: $0.start, end: $0.end, staff: hands[$0.staff], voice: $0.voice, touch: $0.touch, row: $0.staff, last: $0.last) }, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung)
     }
 }
 
@@ -402,6 +408,7 @@ private struct Timed {
             let dotted = dots.contains(Spot(place: place, start: start))
             set(index, start, end, has(entry.note, "ornaments") ? .ornament : rolled.contains(Key(key: place.staff, start: start)) ? .rolled
                 : dotted && (slurred || last) ? .plain : slurred ? .legato : dotted ? .staccato : .plain)
+            if !chain.isEmpty { notes[index]!.last = order[at].start }
         }
         return notes.map { $0! }
     }

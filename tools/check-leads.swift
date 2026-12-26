@@ -60,6 +60,7 @@ for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(w
         let tick = Int(((press.on - passage.start) / passage.tick).rounded())
         return chords.contains([press.key, tick]) ? Press(key: press.key - 12, on: press.on, off: press.off) : press
     })
+    passage.score(at: passage.end + 1)
     if !secret.allSatisfy(passage.isSeen) { fail("hidden", "a chord is hidden after it was played") }
     let own = passage.score
     return (own.count == 0 ? 0 : own.points / Double(own.count), passage.extras.count)

@@ -160,6 +160,8 @@ struct Options: Codable, Equatable {
 /// The pedals by their controller numbers.
 let pedalNames = [66: "middle", 67: "left", 64: "right"]
 
+enum Cursor: String, Codable, CaseIterable { case notes = "Note by note", beats = "Beat by beat", bars = "Bar by bar", smooth = "Evenly" }
+
 struct Settings: Codable, Equatable {
     /// The app chooses what to ask (Course.swift), in place of the range, the keys, the chords and the grade below.
     var autoNotes = true
@@ -370,14 +372,19 @@ struct Settings: Codable, Equatable {
     var clickLevel = 100
     /// How loud the other beats of a bar are, per cent of the first.
     var weakBeat = 60
-    /// The bar that moves with the beat.
+    /// The bar that moves with the beat, and how it moves.
     var showsBar = true
+    var cursor = Cursor.notes
+    /// The colours come for a whole bar, when the next one begins; otherwise note by note.
+    var scoresBars = true
     /// The controller number of the pedal that starts and pauses: 66 the middle one, 67 the left, 64 the right.
     var pedal = 66
     /// A key counts for a note up to so many milliseconds before or after it.
     var reach = 300
     /// Notes shorter than so many milliseconds may be off by as much as one of this length.
     var shortest = 600
+    /// And no note by more than so many.
+    var longest = 500
     /// Per cent of the tolerance under a slur; per cent of a staccato note that is meant.
     var legato = 80
     var staccato = 50
@@ -420,6 +427,8 @@ struct Settings: Codable, Equatable {
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["practiceBlock"] == nil, push.first == 75 { push.first = Push().first }
         // Before version 18 the loudness was not judged unless the user chose it.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["levels"] == nil { (self.options.dynamics, playing.options.dynamics) = (.counted, .counted) }
+        // Before version 22 the length was not judged in these unless the user chose it, and new questions of Theory came with their answer.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["cursor"] == nil { (harmony.judgeLength, leads.judgeLength, rhythm.judgeLength, theory.showNew) = (true, true, true, false) }
         // The first colours of the notes, brighter than those of now.
         let first = Settings()
         if rightColor == [0.45, 0.78, 0.53] { rightColor = first.rightColor }

@@ -172,6 +172,15 @@ extension Course {
         return "\(firm) of \(path.count) taken as learned, each comes back once" + (upcoming.map { "; next: \(name($0))" } ?? "")
     }
 
+    /// How far it is: the steps of the path that are settled, passed or not; of reading how many levels are found.
+    var placingLeft: Practice.Left? {
+        guard let own = placement else { return nil }
+        if readsLevels { return .init(share: Double(own.levels.count) / 10, text: "4 to 10 exercises, now the \(Self.ordinal(own.questions + 1))") }
+        let all = subject == .technique ? probes.count : ends.count - 1, open = max(0, own.high - own.low)
+        return .init(share: 1 - Double(open) / Double(max(1, all)), text: "\(open) of \(all) steps open")
+    }
+    private static func ordinal(_ number: Int) -> String { "\(number)\([11, 12, 13].contains(number) ? "th" : [1: "st", 2: "nd", 3: "rd"][number % 10] ?? "th")" }
+
     var placingText: String {
         guard let own = placement else { return "" }
         return "Check-up, \(subject.isPlayed ? "exercise" : "question") \(own.questions + 1)"

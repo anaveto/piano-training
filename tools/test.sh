@@ -11,7 +11,8 @@
 #                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPieces,
 #                                        testMyScores, testPicture, testShare, testRhythm, testSkills, testHarmony, testLeads,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
-#                                        testTheory, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading
+#                                        testTheory, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
+#                                        testTurns
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
@@ -26,7 +27,7 @@ xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testi
   { grep "error:" "$out/build.log"; exit 1; }
 
 run() {
-  local test="$1" sim fifo="$out/$1.fifo"
+  local test="$1" sim film fifo="$out/$1.fifo"
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
   rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log"; mkfifo "$fifo"
   xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
@@ -64,6 +65,8 @@ run() {
       "STEP picture"*) [[ -n "${PICTURE:-}" ]] && cp "$PICTURE" "$out/$test.photo.png" || xcrun simctl io "$sim" screenshot "$out/$test.photo.png" 2>/dev/null
                        xcrun simctl addmedia "$sim" "$out/$test.photo.png";;
       "STEP silent"*) print "silent" >&3;;
+      "STEP film"*) xcrun simctl io "$sim" recordVideo --codec h264 --force "$out/$test.mp4" >/dev/null 2>&1 & film=$!;;
+      "STEP cut"*) kill -INT "${film:-0}" 2>/dev/null; wait "${film:-0}" 2>/dev/null;;
       "STEP loud"*) print "loud" >&3;;
       "STEP turned"*) print "turned" >&3;;
       # Practice on days before, two years back at most, and 6 minutes more today.

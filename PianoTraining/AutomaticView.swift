@@ -56,11 +56,24 @@ private struct SessionView: View {
     }
 
     private func header(_ block: Practice.Block) -> some View {
+        VStack(spacing: 0) {
+            controls(block)
+            // How much of it is done.
+            GeometryReader { area in
+                block.subject.color.frame(width: area.size.width * (practice.left?.share ?? 0))
+            }
+            .frame(height: 5).background(Color.track)
+            .accessibilityElement().accessibilityLabel("Progress of this block").accessibilityValue(practice.left?.share.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "")
+        }
+    }
+
+    private func controls(_ block: Practice.Block) -> some View {
         HStack(spacing: 16) {
             Circle().fill(block.subject.color).frame(width: 14, height: 14)
             Text(block.title).bold().lineLimit(1)
             Text(block.reason).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 0)
+            if let left = practice.left { Text(left.text).monospacedDigit().lineLimit(1).fixedSize() }
             Button("Skip") { skip() }
             Button(practice.more == 0 ? "More of this" : "+ \(Int(practice.more / 60)) min") { practice.addMore() }
             Button("Not today") {

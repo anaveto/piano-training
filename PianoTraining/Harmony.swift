@@ -180,7 +180,7 @@ struct Harmony: Codable, Equatable {
     var bass = true
     var exact = false
     var timing = 120
-    var judgeLength = false
+    var judgeLength = true
     /// The automatic mode: the frequencies that it goes by, only what is chosen; quarter notes a minute at the very start and at the most;
     /// per cent by which that changes, and of the firm exercises that come with only the numerals or in another pattern.
     var source = ChordSource.both
