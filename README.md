@@ -1,9 +1,10 @@
 # Piano Training
 
-An iPad app for practice at a MIDI keyboard, over Bluetooth or USB. It has six trainings:
+An iPad app for practice at a MIDI keyboard, over Bluetooth or USB. It has seven trainings:
 
 - **Ear**: the app plays a note or a sequence, and you play it back.
 - **Chord notation**: the app shows a chord symbol, and you play the chord. It knows 80 kinds of chords on 12 roots, with inversions, other bass notes and other ways of writing: 2,508 chords in order of how often they are written.
+- **Progressions**: the 54 most frequent chord progressions of songs, blues and jazz, in every key and in time, with nine voicings: close, open, shell, guide tones, rootless, fourths, drop 2 and others. You read them from notes, from chord symbols or from numerals; without notes, each chord appears on the staff after its beat, and any octave is right. The app can play the bass and can play each one to you first.
 - **Sight reading**: sheet music with a metronome: extracts from real pieces, or exercises, in every key. You choose styles, composers, collections and difficulties, or everything. Each note turns green, yellow or red by its key, its beat and its length.
 - **Rhythm**: rhythms to read, or to echo by ear, with one hand or two, on any key or on notes in every key. 37 kinds from quarter notes to clave patterns, uneven and changing metres, metres of your own, and any 1 to 24 notes of one hand against 1 to 24 of the other. Each stroke is judged by its exact moment, and the app says how early or late you are.
 - **Technique**: scales, modes, pentatonics, arpeggios and seventh chords in every key, as runs, chords, broken chords, octaves or broken octaves, hands alone or together, with fingerings. After each exercise the app says how even it was: time, loudness and the two hands. In its automatic mode the tempo follows how well you play.
@@ -45,7 +46,8 @@ Pieces can open a collection of your own scores, `PianoTraining/Own.pieces`: `to
 - Sheet music: [Verovio](https://github.com/rism-digital/verovio) by RISM Digital Center, LGPL-3.0. The app links it as a static library; with this repository and `tools/verovio/make.sh` you can build the app with another version of it.
 - Reader of pictures: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
-- Chord frequencies (`PianoTraining/ChordOrder.swift`), counted from:
+- Voicings (`PianoTraining/Voicing.swift`): after the voicing dictionary of [tonal](https://github.com/tonaljs/tonal), MIT.
+- Frequencies of chords (`PianoTraining/ChordOrder.swift`) and progressions (`PianoTraining/Harmony.swift`), counted from:
   - [Chordonomicon](https://huggingface.co/datasets/Musictheory94/Chordonomicon) (arXiv 2410.22046), CC BY-NC 4.0
   - the Real Book statistics of [ChoCo](https://github.com/smashub/choco)
   - the [iRealPro Corpus of Jazz Standards](https://zenodo.org/records/3546040) by Daniel Shanahan and Yuri Broze, CC BY 4.0
