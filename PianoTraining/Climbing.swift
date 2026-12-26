@@ -61,7 +61,7 @@ extension Course {
     /// A smaller part of it that comes in its place, because it brought nothing for some turns: where it goes wrong, up to somewhat faster than the whole was clean.
     func smaller(_ exercise: Exercise) -> Exercise? {
         guard exercise.variation == nil, Speeds.shared.records[exercise.id + "~part"] != nil else { return nil }
-        let own = Speeds.shared.walls[exercise.id].map { walls in exercise.keys.filter { walls[$0] != nil } } ?? [], keys = own.isEmpty ? exercise.now : own
+        let own = Speeds.shared.walls[exercise.id].map { walls in exercise.keys.filter { walls[$0] != nil } } ?? [], met = exercise.now.filter { Speeds.shared.last["\(exercise.id):\($0)"] != nil }, keys = !own.isEmpty ? own : met.isEmpty ? exercise.now : met
         let clean = keys.compactMap { Speeds.shared.last["\(exercise.id):\($0)"]?.tempo }.max() ?? exercise.goal
         return Exercise(id: exercise.id + "~part", group: exercise.group, variation: "part", keys: keys, goal: min(exercise.goal, Int(1.17 * Double(clean))))
     }
