@@ -795,7 +795,8 @@ final class UITests: XCTestCase {
         text(", a whole step up", 20)
         text("swing · the app plays the singer")
         shot("song")
-        text("melody")
+        // The keyboard plays the right hand louder.
+        text(" louder · ")
         shot("said")
         sleep(12)
         let right = accuracy()
@@ -886,6 +887,7 @@ final class UITests: XCTestCase {
             report(start)
             app.navigationBars.buttons.firstMatch.tap()
             XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+            step("leave")
         }
         app.buttons["Rhythm"].tap()
         XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
@@ -897,6 +899,7 @@ final class UITests: XCTestCase {
         report("Quarters and halves")
         shot("automatic")
         app.navigationBars.buttons.firstMatch.tap()
+        step("leave")
         manual()
         shot("by hand")
         app.segmentedControls.buttons["Polyrhythm"].tap()
