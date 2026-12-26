@@ -28,6 +28,12 @@ extension Settings {
             (technique.first, technique.most, technique.step, technique.varied) = (first.technique.first, first.technique.most, first.technique.step, first.technique.varied)
             (techniqueErrors, weakHand, easySteps, leastPlayed) = (first.techniqueErrors, first.weakHand, first.easySteps, first.leastPlayed)
             resetJudging()
+        case .rhythm:
+            (rhythmRule, rhythmTarget, rhythmMargin, rhythmOrder) = (first.rhythmRule, first.rhythmTarget, first.rhythmMargin, first.rhythmOrder)
+            (rhythm.first, rhythm.most, rhythm.step, rhythm.varied) = (first.rhythm.first, first.rhythm.most, first.rhythm.step, first.rhythm.varied)
+            (rhythm.timing, rhythm.share, rhythm.split) = (first.rhythm.timing, first.rhythm.share, first.rhythm.split)
+            (rhythmErrors, weakHand, easySteps, leastPlayed) = (first.rhythmErrors, first.weakHand, first.easySteps, first.leastPlayed)
+            resetJudging()
         case .passages:
             (passageRule, passageTarget, passageMargin, passageOrder) = (first.passageRule, first.passageTarget, first.passageMargin, first.passageOrder)
             (playing.first, playing.step, playing.varied, playing.apart, playing.within) = (first.playing.first, first.playing.step, first.playing.varied, first.playing.apart, first.playing.within)
@@ -96,6 +102,11 @@ struct SettingsSheet: View {
                     rule($settings.passageRule, of: "passages")
                     judging
                     look
+                case .rhythm:
+                    rhythm
+                    rule($settings.rhythmRule, of: "rhythms")
+                    judging
+                    look
                 case .technique:
                     technique
                     rule($settings.techniqueRule, of: "exercises")
@@ -160,7 +171,7 @@ struct SettingsSheet: View {
     }
 
     private var order: Binding<[String]> {
-        switch subject { case .notes: $settings.noteOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
+        switch subject { case .notes: $settings.noteOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
     }
 
     /// The rule in numbers.
@@ -271,6 +282,33 @@ struct SettingsSheet: View {
         } header: { Text("Passages") } footer: { Text("Another rhythm: long and short notes in turn, short and long, or staccato. The last steps to being known need the piece's tempo.") }
     }
 
+    @ViewBuilder private var rhythm: some View {
+        let own = settings.rhythm
+        Section {
+            Number("Target", $settings.rhythmTarget, 10...100, step: 1) { "\($0) % right" }
+            Number("Tolerance", $settings.rhythmMargin, 0...50) { "\($0) % more or less" }
+            Number("Tempo at the very start", $settings.rhythm.first, 20...own.most, step: 5) { "\($0) beats a minute" }
+            Number("Fastest", $settings.rhythm.most, own.first...300, step: 5) { "\($0) beats a minute" }
+            Number("Tempo change", $settings.rhythm.step, 1...20) { "\($0) %, up to three times as much" }
+            Number("Firm rhythms on notes, or two ratios in turns", $settings.rhythm.varied, 0...100, step: 5) { "\($0) %" }
+            Toggle("Weaker hand alone, the app plays the other", isOn: $settings.weakHand)
+            Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its notes" }
+        } header: {
+            Text("Automatic mode")
+        } footer: {
+            Text("A new rhythm is played to you first. Figures with many notes begin slower. The last steps to being known need the tempo of the very start.")
+        }
+        Section {
+            Number("Right up to", $settings.rhythm.timing, 10...200, step: 5) { "\($0) ms early or late" }
+            Number("At most", $settings.rhythm.share, 5...50, step: 5) { "\($0) % of the time to the next note" }
+            Number("The right hand's keys begin at", $settings.rhythm.split, 36...84) { "\(keyNames[$0 % 12])\($0 / 12 - 1)" }
+        } header: {
+            Text("Exactness")
+        } footer: {
+            Text("Beside a note of the other hand it is always nearer to its own time than to that one.")
+        }
+    }
+
     @ViewBuilder private var technique: some View {
         let own = settings.technique
         Section {
@@ -327,7 +365,7 @@ struct SettingsSheet: View {
             Number("Size", $settings.lineSize, 40...100, step: 5) { "\($0) % of the width" }
             Number("Exercises ready, automatic mode", $settings.autoAhead, 2...8) { "\($0)" }
             Number("Exercises ready, chosen keys", $settings.ahead, 2...12) { "\($0)" }
-            Number("Rows under “Most errors”", subject == .technique ? $settings.techniqueErrors : subject == .passages ? $settings.passageErrors : $settings.keyErrors, 1...10) { "\($0)" }
+            Number("Rows under “Most errors”", subject == .technique ? $settings.techniqueErrors : subject == .rhythm ? $settings.rhythmErrors : subject == .passages ? $settings.passageErrors : $settings.keyErrors, 1...10) { "\($0)" }
         }
     }
 

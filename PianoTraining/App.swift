@@ -29,13 +29,14 @@ struct PianoTrainingApp: App {
 @MainActor
 struct Courses {
     let notes = Course(.notes, .load()), chords = Course(.chords, .load()), keys = Course(.keys, .load()), technique = Course(.technique, .load())
+    let rhythm = Course(.rhythm, .load())
     let passages = Course(.passages, .load())
 
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .chords: chords; case .keys: keys; case .technique: technique; case .passages: passages } }
+    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .chords: chords; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages } }
 
     /// Those that automatic practice leads through. Sight reading needs its exercises, and Pieces a passage.
     func all(_ settings: Settings) -> [Subject: Course] {
-        var all: [Subject: Course] = [.notes: notes, .chords: chords, .technique: technique]
+        var all: [Subject: Course] = [.notes: notes, .chords: chords, .rhythm: rhythm, .technique: technique]
         if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
         if !passages.path.isEmpty { all[.passages] = passages }
         return all.filter { !settings.practiceWithout.contains($0.key.rawValue) }
@@ -68,11 +69,12 @@ struct HomeView: View {
                         WeekView(courses: courses).frame(maxHeight: wide ? .infinity : 480)
                     }
                     if !wide { Spacer(minLength: 0) }
-                    // All in a row, or three and two.
-                    LazyVGrid(columns: Array(repeating: GridItem(spacing: 16), count: wide ? 5 : 3), spacing: 16) {
+                    // All in a row, or three and three.
+                    LazyVGrid(columns: Array(repeating: GridItem(spacing: 16), count: wide ? 6 : 3), spacing: 16) {
                         link(.notes) { EarTrainingView(player, statistics, courses.notes) }
                         link(.chords) { ChordTrainingView(player, statistics, courses.chords) }
                         link(.keys) { SightSetupView(player, statistics, courses.keys) }
+                        link(.rhythm) { RhythmView(player, statistics, courses.rhythm) }
                         link(.technique) { TechniqueView(player, statistics, courses.technique) }
                         link(.passages) { PiecesView(player, statistics, courses.passages) }
                     }

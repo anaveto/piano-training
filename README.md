@@ -1,10 +1,11 @@
 # Piano Training
 
-An iPad app for practice at a MIDI keyboard, over Bluetooth or USB. It has five trainings:
+An iPad app for practice at a MIDI keyboard, over Bluetooth or USB. It has six trainings:
 
 - **Ear**: the app plays a note or a sequence, and you play it back.
 - **Chord notation**: the app shows a chord symbol, and you play the chord. It knows 80 kinds of chords on 12 roots, with inversions, other bass notes and other ways of writing: 2,508 chords in order of how often they are written.
 - **Sight reading**: sheet music with a metronome: extracts from real pieces, or exercises, in every key. You choose styles, composers, collections and difficulties, or everything. Each note turns green, yellow or red by its key, its beat and its length.
+- **Rhythm**: rhythms to read, or to echo by ear, with one hand or two, on any key or on notes in every key. 37 kinds from quarter notes to clave patterns, uneven and changing metres, metres of your own, and any 1 to 24 notes of one hand against 1 to 24 of the other. Each stroke is judged by its exact moment, and the app says how early or late you are.
 - **Technique**: scales, modes, pentatonics, arpeggios and seventh chords in every key, as runs, chords, broken chords, octaves or broken octaves, hands alone or together, with fingerings. After each exercise the app says how even it was: time, loudness and the two hands. In its automatic mode the tempo follows how well you play.
 - **Pieces**: your own music. A photo, a screenshot, a MusicXML file, or notes written by hand with the keys become a piece in the app. The app reads a picture by itself, on the iPad, and shows the picture above and its reading below: every note can be changed before you confirm. Play a piece with the metronome or in free tempo, where the music waits for you, and hear it. The app shows the bars that go wrong again and again. Choose the bars that trip you up, and they become an exercise in all 15 keys, slow at first and faster with each good round.
 

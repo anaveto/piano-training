@@ -16,12 +16,12 @@ struct Engraving {
 
 extension Sheet {
     /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line. `tolerant`: a bar that
-    /// cannot be drawn stays empty, in place of an error.
-    func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false) throws -> Engraving {
+    /// cannot be drawn stays empty, in place of an error. `flows`: the metre may change within a line.
+    func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false, flows: Bool = false) throws -> Engraving {
         var sheet = self, missing: Set<Int> = []
         while true {
             do {
-                var out = try sheet.engrave(engraver, most, exercise)
+                var out = try sheet.engrave(engraver, most, exercise, flows)
                 out.missing = missing
                 return out
             } catch let error as Broken where tolerant {
@@ -43,14 +43,14 @@ extension Sheet {
     /// A line that cannot be drawn.
     private struct Broken: Error { let bars: Range<Int>, reason: Error }
 
-    private func engrave(_ engraver: Engraver, _ most: Int, _ exercise: Int) throws -> Engraving {
+    private func engrave(_ engraver: Engraver, _ most: Int, _ exercise: Int, _ flows: Bool) throws -> Engraving {
         var pieces: [Piece] = [], spots: [Engraving.Spot] = [], lines: [Range<Int>] = [], broken: [(line: Int, spot: Engraving.Spot, next: Engraving.Spot)] = []
         var first = 0
         let held = self.ties()
         while first < bars.count {
             // The one beat after a passage stands on its last line.
             let most = first + most + 1 == bars.count && ticks(of: bars.count - 1) < time(at: bars.count - 1).ticks ? most + 1 : most
-            let end = (first + 1..<min(bars.count, first + most) + 1).first { $0 == bars.count || bars[$0].sharps.map { $0 != sharps(at: first) } ?? false || bars[$0].time.map { $0 != time(at: first) } ?? false } ?? min(bars.count, first + most)
+            let end = (first + 1..<min(bars.count, first + most) + 1).first { $0 == bars.count || bars[$0].sharps.map { $0 != sharps(at: first) } ?? false || !flows && bars[$0].time.map { $0 != time(at: first) } ?? false } ?? min(bars.count, first + most)
             var number = end - first
             while true {
                 do {
@@ -124,7 +124,8 @@ extension Sheet {
                     text(clef(0, at: number)), text(clef(1, at: number))]))
             } else {
                 let new = bar.clefs.filter { $0.tick == 0 && $0 != lastClef($0.staff, before: number) }
-                if !new.isEmpty { measure.children.append(Node("attributes", [:], new.map(text))) }
+                let time = bar.time.map { $0 == self.time(at: number - 1) ? [] : [Node("time", [:], [Node("beats", text: "\($0.beats)"), Node("beat-type", text: "\($0.unit)")])] } ?? []
+                if !new.isEmpty || !time.isEmpty { measure.children.append(Node("attributes", [:], time + new.map(text))) }
             }
             var changes = bar.clefs.filter { $0.tick > 0 && $0.tick < whole }
             // Far above the staff an octave line takes the notes down, below the lower one up.
@@ -137,7 +138,7 @@ extension Sheet {
                 if lift[staff] != 0 { octaves += [begun, begun + whole, staff, lift[staff]] }
             }
             for (v, voice) in bar.voices.enumerated() {
-                let starts = Self.starts(voice.events, bar: whole), beams = beams(voice.events, starts, number), tuplets = Self.tuplets(voice.events)
+                let starts = Self.starts(voice.events, bar: whole), tuplets = Tuplets(voice.events), beams = beams(voice.events, starts, number, tuplets)
                 if voice.events.allSatisfy({ $0.gap != nil }) { continue }
                 if voice.events.allSatisfy(\.pitches.isEmpty), bar.voices.contains(where: { $0.staff == voice.staff && $0 != voice && $0.events.contains { !$0.pitches.isEmpty } && $0.events[0].gap == nil }) { continue }
                 let name = "\(voice.staff * 4 + bar.voices[..<v].filter { $0.staff == voice.staff }.count + 1)"
@@ -165,7 +166,7 @@ extension Sheet {
                     if !articulations.isEmpty { marks.append(Node("articulations", [:], articulations.map { Node($0) })) }
                     if !ornaments.isEmpty { marks.append(Node("ornaments", [:], ornaments.map { Node($0) })) }
                     if signs.contains("fermata") { marks.append(Node("fermata")) }
-                    if let kind = tuplets[e] { marks += kind.map { Node("tuplet", ["type": $0, "bracket": "no"]) } }
+                    if let kind = tuplets.marks[e] { marks += kind.map { Node("tuplet", ["type": $0, "bracket": tuplets.isOpen(e, beams) ? "yes" : "no"]) } }
                     for p in event.pitches.isEmpty ? [nil] : event.pitches.indices.map(Optional.some) {
                         let spot = Engraving.Spot(bar: number, voice: v, event: e, pitch: p), note = Node("note")
                         spots.append(spot)
@@ -229,29 +230,45 @@ extension Sheet {
         }
     }
 
-    /// Where a triplet, or another such group, begins and ends.
-    private static func tuplets(_ events: [Event]) -> [Int: [String]] {
-        var out: [Int: [String]] = [:], first: Int?, sum = 0.0, unit = 0.0
-        for (index, event) in events.enumerated() where !event.isGrace {
-            guard event.gap == nil, event.length.isTuplet else { first = nil; continue }
-            if first == nil || events[first!].length.actual != event.length.actual { (first, sum, unit) = (index, 0, .infinity) }
-            sum += event.length.plain
-            unit = min(unit, 1920 / Double(event.length.type))
-            if (sum / unit).truncatingRemainder(dividingBy: Double(event.length.actual)) == 0, first != index {
-                out[first!, default: []].append("start")
-                out[index, default: []].append("stop")
-                first = nil
+    /// Where triplets, and other such groups, begin and end.
+    private struct Tuplets {
+        private(set) var marks: [Int: [String]] = [:], all: [ClosedRange<Int>] = []
+
+        /// Some of the group's notes have no beam: it needs a bracket.
+        func isOpen(_ event: Int, _ beams: [[String]]) -> Bool { all.first { $0.contains(event) }?.contains { beams[$0].isEmpty } ?? false }
+
+        init(_ events: [Event]) {
+            var first: Int?, sum = 0.0, unit = 0.0
+            for (index, event) in events.enumerated() where !event.isGrace {
+                guard event.gap == nil, event.length.isTuplet else { first = nil; continue }
+                if first == nil || events[first!].length.actual != event.length.actual { (first, sum, unit) = (index, 0, .infinity) }
+                sum += event.length.plain
+                unit = min(unit, 1920 / Double(event.length.type))
+                if (sum / unit).truncatingRemainder(dividingBy: Double(event.length.actual)) == 0, first != index {
+                    marks[first!, default: []].append("start")
+                    marks[index, default: []].append("stop")
+                    all.append(first!...index)
+                    first = nil
+                }
             }
         }
-        return out
     }
 
     /// The beams of each event, from the outer one: within a beat, eighths in two beats of 4/4, three in 6/8.
-    private func beams(_ events: [Event], _ starts: [Int], _ bar: Int) -> [[String]] {
+    private func beams(_ events: [Event], _ starts: [Int], _ bar: Int, _ tuplets: Tuplets) -> [[String]] {
         var out = [[String]](repeating: [], count: events.count), group: [Int] = []
         let time = time(at: bar), isCompound = time.unit >= 8 && time.beats % 3 == 0, beat = isCompound ? 3 * 1920 / time.unit : max(480, 1920 / time.unit)
         // An upbeat ends with the bar.
         let shift = max(0, time.ticks - ticks(of: bar)) % beat
+        // The groups of an uneven metre.
+        let edges = (time.unit >= 8 && shift == 0 ? time.groups ?? [] : []).reduce(into: [0]) { $0.append($0.last! + $1 * 1920 / time.unit) }
+        /// Notes of one group of five over two beats stay together, too.
+        func isApart(_ a: Int, _ b: Int, _ wide: Int) -> Bool {
+            let one = tuplets.all.firstIndex { $0.contains(a) }, other = tuplets.all.firstIndex { $0.contains(b) }
+            if let group = one ?? other, starts[tuplets.all[group].upperBound + 1] - starts[tuplets.all[group].lowerBound] > wide { return one != other }
+            if edges.count > 1 { return edges.lastIndex { $0 <= starts[a] } != edges.lastIndex { $0 <= starts[b] } }
+            return (starts[a] + shift) / wide != (starts[b] + shift) / wide
+        }
         func flags(_ event: Event) -> Int { [8: 1, 16: 2, 32: 3, 64: 4, 128: 5][event.length.type] ?? 0 }
         func close() {
             defer { group = [] }
@@ -268,7 +285,7 @@ extension Sheet {
             guard event.gap == nil, !event.pitches.isEmpty, flags(event) > 0 else { close(); continue }
             if let first = group.first {
                 let wide = !isCompound && time.unit == 4 && time.beats % 2 == 0 && shift == 0 && (group + [index]).allSatisfy { flags(events[$0]) == 1 && !events[$0].length.isTuplet } ? 2 * beat : beat
-                if (starts[first] + shift) / wide != (starts[index] + shift) / wide { close() }
+                if isApart(first, index, wide) { close() }
             }
             group.append(index)
         }

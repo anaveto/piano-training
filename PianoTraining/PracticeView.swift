@@ -3,7 +3,7 @@ import SwiftUI
 
 extension Subject {
     /// None of the colours that mean right, off or wrong.
-    var color: Color { switch self { case .notes: .blue; case .chords: .purple; case .keys: .orange; case .technique: .teal; case .passages: .indigo } }
+    var color: Color { switch self { case .notes: .blue; case .chords: .purple; case .keys: .orange; case .technique: .teal; case .rhythm: .pink; case .passages: .indigo } }
 }
 
 /// "1 h 5 min", "12 min", "< 1 min".

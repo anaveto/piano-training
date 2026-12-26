@@ -58,7 +58,7 @@ struct TechniqueView: View {
                 }
                 Strictness(settings: $settings)
                 Section("Sheet music") {
-                    choice("Fingers", Technique.Fingers.allCases, $settings.technique.fingers, \.rawValue)
+                    Choice("Fingers", Technique.Fingers.allCases, $settings.technique.fingers, \.rawValue)
                     Toggle("Note colors", isOn: $settings.noteColors).padding(.vertical, 6)
                 }
             }
@@ -135,27 +135,20 @@ struct TechniqueView: View {
 
     @ViewBuilder private var how: some View {
         Section {
-            choice("From key to key", Technique.Order.allCases, $settings.technique.order, \.rawValue)
+            Choice("From key to key", Technique.Order.allCases, $settings.technique.order, \.rawValue)
             LabeledContent("Times in each key") { Stepper("\(own.times)", value: $settings.technique.times, in: 1...20).fixedSize() }.padding(.vertical, 6)
         }
         Section("How") {
-            choice("Hands", [2, 0, 1], $settings.technique.drill.hands) { ["Right", "Left", "Both"][$0] }
-            if own.drill.hands == 2 { choice("Together", Drill.Motion.allCases, $settings.technique.drill.motion, \.rawValue) }
-            choice("Octaves", [1, 2, 3, 4], $settings.technique.drill.octaves) { "\($0)" }
+            Choice("Hands", [2, 0, 1], $settings.technique.drill.hands) { ["Right", "Left", "Both"][$0] }
+            if own.drill.hands == 2 { Choice("Together", Drill.Motion.allCases, $settings.technique.drill.motion, \.rawValue) }
+            Choice("Octaves", [1, 2, 3, 4], $settings.technique.drill.octaves) { "\($0)" }
             LabeledContent("Begin and turn on") {
                 Stepper(own.drill.start == 0 ? "the first note" : "note \(own.drill.start + 1)", value: $settings.technique.drill.start, in: 0...7).fixedSize()
             }
             .padding(.vertical, 6)
-            choice("Notes to a beat", [1, 2, 3, 4, 6, 8], $settings.technique.drill.figure) { "\($0)" }
-            choice("Touch", Drill.Touch.allCases, $settings.technique.drill.touch, \.rawValue)
-            choice("Accent on every", [0, 2, 3, 4, 5], $settings.technique.drill.accent) { $0 == 0 ? "None" : $0 == 2 ? "2nd" : $0 == 3 ? "3rd" : "\($0)th" }
+            Choice("Notes to a beat", [1, 2, 3, 4, 6, 8], $settings.technique.drill.figure) { "\($0)" }
+            Choice("Touch", Drill.Touch.allCases, $settings.technique.drill.touch, \.rawValue)
+            Choice("Accent on every", [0, 2, 3, 4, 5], $settings.technique.drill.accent) { $0 == 0 ? "None" : $0 == 2 ? "2nd" : $0 == 3 ? "3rd" : "\($0)th" }
         }
-    }
-
-    private func choice<Value: Hashable>(_ title: String, _ values: [Value], _ chosen: Binding<Value>, _ name: @escaping (Value) -> String) -> some View {
-        LabeledContent(title) {
-            Picker(title, selection: chosen) { ForEach(values, id: \.self) { Text(name($0)) } }.pickerStyle(.segmented).fixedSize()
-        }
-        .padding(.vertical, 6)
     }
 }

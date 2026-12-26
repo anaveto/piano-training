@@ -144,11 +144,12 @@ final class Player {
         #endif
     }
 
-    /// Plays a piece, its times in seconds, and says when it began by the host clock.
-    func perform(_ notes: [Sheet.Sounding]) throws -> Double {
+    /// Plays a piece, its times in seconds, and says when it began by the host clock: at once, or at a time that is given.
+    @discardableResult func perform(_ notes: [Sheet.Sounding], at time: Double? = nil) throws -> Double {
         stop()
         guard let last = notes.map(\.off).max() else { return 0 }
-        let begin = 0.15, now = AVAudioTime.seconds(forHostTime: mach_absolute_time())
+        let now = AVAudioTime.seconds(forHostTime: mach_absolute_time()), late = onKeyboard ? 0 : AVAudioSession.sharedInstance().outputLatency
+        let begin = time.map { max(0.02, $0 - now - late) } ?? 0.15
         // The same key again needs a moment between.
         var next: [Int: Double] = [:]
         let notes = notes.sorted { $0.on > $1.on }.map { note in
@@ -179,7 +180,7 @@ final class Player {
                 strike(event.status, event.key, event.status == 0x90 ? velocity : 0)
             }
         }
-        return now + begin + AVAudioSession.sharedInstance().outputLatency
+        return now + begin + late
     }
 
     func stop() {

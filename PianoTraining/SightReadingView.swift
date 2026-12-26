@@ -357,6 +357,22 @@ struct LineView: View {
             }
         }
         .overlay {
+            // An echo is seen once it was played.
+            if let tick = reader.cover(of: row) {
+                Canvas { context, size in
+                    let scale = size.width / (Drawing.margin + reader.width)
+                    context.scaleBy(x: scale, y: scale)
+                    context.translateBy(x: Drawing.margin, y: 0)
+                    let left = tick <= row.line.start ? Double(row.line.columns[0].x) - 1.2 * Drawing.space : row.line.x(Double(tick)) - 0.4 * Drawing.space
+                    guard tick < row.line.end else { return }
+                    context.fill(Path(CGRect(x: left, y: -2 * Drawing.space, width: reader.width - left, height: Double(row.line.height) + 4 * Drawing.space)), with: .color(Color(.systemBackground)))
+                    for top in row.line.staves {
+                        for index in 0..<5 { context.fill(Path(CGRect(x: left, y: Double(top) + Double(index) * Drawing.space - 10, width: reader.width - left, height: 20)), with: .foreground) }
+                    }
+                }
+            }
+        }
+        .overlay {
             if settings.showsBar, row.id == reader.current, reader.phase != .stopped {
                 TimelineView(.animation) { timeline in
                     Canvas { context, size in

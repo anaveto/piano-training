@@ -1,0 +1,191 @@
+import Foundation
+
+/// An exercise of Rhythm: its notes, and how they are played.
+struct RhythmExercise {
+    /// What it counts for: "eighths:1".
+    var item: String
+    let title: String, details: [String]
+    /// By quarter notes a minute; in it one tone for each hand where any key counts.
+    let sheet: Sheet
+    var hand: Int?
+    /// The app plays the other hand.
+    var isAccompanied = false
+    let on: Rhythm.On, level: Double
+    /// What the metronome counts, in ticks, and where its strong beats are.
+    let pulse: Int, strong: Set<Int>
+}
+
+extension Rhythm {
+    /// A rhythm of the skill, mixed with others. `tempo`: beats a minute, in 6/8 dotted quarters.
+    static func exercise(_ skill: Skill, with others: [Skill], in chosen: [Metre], bars count: Int, _ hands: Hands, on: On, key: MusicKey, tempo: Double) -> RhythmExercise {
+        let open = chosen.filter(skill.fits), metres = open.isEmpty ? skill.metres : open, first = metres.randomElement()!
+        // A pattern takes turns with itself only.
+        let size = max(1, skill.bars.count), number = skill.bars.isEmpty ? count : max(size, (count + size - 1) / size * size)
+        let own = (0..<number).map { _ in skill.id == "changing" ? metres.randomElement()! : first }
+        let figures = others.filter { $0.id != skill.id && $0.level <= max(2, skill.level) }.flatMap(\.figures)
+        let ties = skill.id == "ties" ? 0.6 : others.contains { $0.id == "ties" } && skill.bars.isEmpty ? 0.15 : 0
+
+        func voice() -> [[Sheet.Event]] {
+            var bars: [[Figure]] = []
+            for (index, metre) in own.enumerated() {
+                if !skill.bars.isEmpty { bars.append([skill.bars[index % size]]) } else if index % 4 == 2, own[index - 2] == metre { bars.append(bars[index - 2]) } else {
+                    bars.append(fill(metre, skill.figures, figures, ends: index == number - 1 && number > 1))
+                }
+            }
+            return tied(zip(bars, own).map { bar, metre in bar.map { events($0, halved: metre.unit == 16) } }, ties)
+        }
+        func beat() -> [[Sheet.Event]] {
+            own.map { metre in metre.plain.parts.flatMap { events(Figure($0 == 720 ? "4." : "4"), halved: metre.unit == 16) } }
+        }
+        let staves: [[[Sheet.Event]]?] = switch hands {
+        case .right: [voice(), nil]
+        case .left: [nil, voice()]
+        case .beatLeft: [voice(), beat()]
+        case .beatRight: [beat(), voice()]
+        case .both: skill.bars.isEmpty ? [voice(), voice()] : [voice(), beat()]
+        }
+        var sheet = Sheet(), strong: Set<Int> = [], begun = 0
+        for (index, metre) in own.enumerated() {
+            var bar = Sheet.Bar()
+            for staff in 0...1 { if let events = staves[staff]?[index] { bar.voices[staff].events = events } }
+            if index == 0 || own[index - 1] != metre { bar.time = Sheet.Time(beats: metre.beats, unit: metre.unit, groups: metre.groups) }
+            strong.formUnion(metre.strong.map { $0 + begun })
+            begun += metre.ticks
+            sheet.bars.append(bar)
+        }
+        let isThree = own.allSatisfy { $0.parts.allSatisfy { $0 % 360 == 0 && $0 % 480 != 0 } }, pulses = Set(own.map(\.pulse))
+        sheet.tempo = max(10, Int((isThree ? 1.5 * tempo : tempo).rounded()))
+        put(&sheet, on, key)
+        let way = hands.alone != nil ? 1 : hands == .both && skill.bars.isEmpty ? 3 : 2, item = "\(skill.id):\(way)"
+        return RhythmExercise(item: item, title: name(item)!, details: [skill.id == "changing" ? "" : first.name, "\(Int(tempo.rounded())) \(isThree ? "dotted quarters" : "quarter notes") a minute"].filter { !$0.isEmpty },
+                              sheet: sheet, hand: hands.alone, on: on, level: skill.level, pulse: pulses.count == 1 ? pulses.first! : 240, strong: strong)
+    }
+
+    /// Notes of the right hand against those of the left, over and over, and one stroke of both at the end. `other`: a ratio that takes turns with it.
+    static func exercise(_ ratio: Ratio, _ other: Ratio? = nil, bars count: Int, alone: Int?, on: On, key: MusicKey, tempo: Double) -> RhythmExercise {
+        let beats = min(4, max(1, ratio.beats)), time = Sheet.Time(beats: max(2, beats), unit: 4), rounds = beats == 1 ? 2 : 1
+        var sheet = Sheet()
+        for index in 0..<count {
+            var bar = Sheet.Bar()
+            let own = index % 2 == 1 ? other ?? ratio : ratio
+            for (staff, notes) in [own.right, own.left].enumerated() where alone == nil || alone == staff {
+                bar.voices[staff].events = (0..<rounds).flatMap { _ in lengths(notes, beats: beats).map { Sheet.Event(pitches: [any], length: $0) } }
+            }
+            if index == 0 { bar.time = time }
+            sheet.bars.append(bar)
+        }
+        var last = Sheet.Bar()
+        for staff in 0...1 { last.voices[staff].events = [Sheet.Event(pitches: alone == nil || alone == staff ? [any] : [], length: Sheet.Length(type: 4))] }
+        last.ticks = 480
+        sheet.bars.append(last)
+        sheet.tempo = max(10, Int(tempo.rounded()))
+        put(&sheet, on, key)
+        let bar = time.ticks, item = "\(ratio.id):0"
+        let details = [beats == 1 ? "" : "over \(beats) beats", "\(Int(tempo.rounded())) quarter notes a minute", other == nil ? ratio.grid ?? "" : ""]
+        return RhythmExercise(item: item, title: Ratio(right: ratio.right, left: ratio.left).name + (other.map { ", then \($0.right) against \($0.left)" } ?? ""), details: details.filter { !$0.isEmpty },
+                              sheet: sheet, hand: alone, on: on, level: ratio.level, pulse: 480, strong: Set((0...count).map { $0 * bar }))
+    }
+
+    /// Stands for the tone that a note gets at the end.
+    private static let any = Sheet.Pitch(step: 34, alter: 0)
+
+    private static func events(_ figure: Figure, halved: Bool) -> [Sheet.Event] {
+        figure.signs.map { sign in
+            var pitch = any, length = sign.length
+            pitch.isTied = sign.isTied
+            if halved { length.type *= 2 }
+            return Sheet.Event(pitches: sign.isRest ? [] : [pitch], length: length)
+        }
+    }
+
+    /// A bar of the skill's figures, some of the others among them. The last one ends with a long note.
+    private static func fill(_ metre: Metre, _ main: [Figure], _ others: [Figure], ends: Bool) -> [Figure] {
+        let parts = metre.plain.parts, main = Set(main).count == 1 ? [main[0]] : main
+        var best: [Figure] = []
+        for _ in 0..<60 {
+            var bar: [Figure] = [], at = 0, isGood = false
+            while at < parts.count {
+                let part = parts[at], long = Figure(part == 720 ? "4." : "4")
+                func fits(_ figure: Figure) -> Bool {
+                    let count = figure.ticks / part
+                    guard Skill.isThree(figure) == (part == 720), figure.ticks % part == 0, at + count <= parts.count, parts[at..<at + count].allSatisfy({ $0 == part }) else { return false }
+                    // What lasts two beats begins on the first or third one.
+                    return at % count == 0 || parts.count % 2 != 0
+                }
+                let own = main.filter(fits), rest = others.filter(fits)
+                let isMain = !own.isEmpty && (rest.isEmpty || Int.random(in: 0..<10) < 7)
+                let next = ends && at == parts.count - 1 && at > 0 ? long : isMain ? own.randomElement()! : rest.randomElement() ?? long
+                if isMain, next != long || main.contains(long) { isGood = true }
+                bar.append(next)
+                at += next.ticks / part
+            }
+            let signs = bar.flatMap(\.signs), silent = signs.filter(\.isRest).reduce(0) { $0 + $1.length.ticks }
+            best = bar
+            if isGood, signs.contains(where: { !$0.isRest }), silent <= 0.6 * Double(parts.reduce(0, +)) { break }
+        }
+        return best
+    }
+
+    /// Ties the last note of a beat, or of a bar, to the next one, by this chance.
+    private static func tied(_ bars: [[[Sheet.Event]]], _ chance: Double) -> [[Sheet.Event]] {
+        var figures = bars.enumerated().flatMap { bar, figures in figures.map { (bar: bar, events: $0) } }, wasTied = false
+        if chance > 0 {
+            for index in figures.indices.dropLast() {
+                let next = figures[index + 1], last = figures[index].events.last!
+                let isLong = last.length.type <= 4 && next.events[0].length.type <= 4 && figures[index].bar == next.bar
+                guard !wasTied || figures[index].events.count > 1, !last.pitches.isEmpty, !next.events[0].pitches.isEmpty, !isLong, Double.random(in: 0..<1) < chance else { wasTied = false; continue }
+                figures[index].events[figures[index].events.count - 1].pitches[0].isTied = true
+                wasTied = true
+            }
+        }
+        return bars.indices.map { bar in figures.filter { $0.bar == bar }.flatMap(\.events) }
+    }
+
+    /// So many equal notes over so many beats, as they are usually written: in beats of their own where they divide, plain or dotted where they can be, otherwise more of
+    /// them in the time of the next lower number of plain ones.
+    static func lengths(_ count: Int, beats: Int) -> [Sheet.Length] {
+        let groups = Ratio.divisor(count, beats)
+        if groups > 1 { return (0..<groups).flatMap { _ in lengths(count / groups, beats: beats / groups) } }
+        let ticks = 480 * beats
+        for type in [1, 2, 4, 8, 16, 32, 64] {
+            for dots in 0...1 where Sheet.Length(type: type, dots: dots).ticks * Double(count) == Double(ticks) { return Array(repeating: Sheet.Length(type: type, dots: dots), count: count) }
+        }
+        let type = [64, 32, 16, 8, 4, 2, 1].first { ticks * $0 % 1920 == 0 && ticks * $0 / 1920 < count } ?? 4
+        return Array(repeating: Sheet.Length(type: type, actual: count, normal: ticks * type / 1920), count: count)
+    }
+
+    /// Gives each struck note its tone; one held by a tie keeps it.
+    private static func put(_ sheet: inout Sheet, _ on: On, _ key: MusicKey) {
+        sheet.bars[0].sharps = on == .tap ? 0 : key.sharps
+        sheet.isMinor = on != .tap && key.isMinor
+        for staff in 0...1 {
+            var number = -1, holds = false
+            for bar in sheet.bars.indices {
+                for event in sheet.bars[bar].voices[staff].events.indices where !sheet.bars[bar].voices[staff].events[event].pitches.isEmpty {
+                    let isTied = sheet.bars[bar].voices[staff].events[event].pitches[0].isTied
+                    if !holds { number += 1 }
+                    var pitch = tone(number, on, key, staff)
+                    pitch.isTied = isTied
+                    sheet.bars[bar].voices[staff].events[event].pitches = [pitch]
+                    holds = isTied
+                }
+            }
+        }
+    }
+
+    /// The tone of a note by its number. For any key: the middle line.
+    static func tone(_ number: Int, _ on: On, _ key: MusicKey, _ staff: Int) -> Sheet.Pitch {
+        guard on != .tap else { return Sheet.Pitch(step: staff == 0 ? 34 : 22, alter: 0) }
+        let letter = (((key.sharps * 4) % 7 + 7) % 7 + (key.isMinor ? 5 : 0)) % 7
+        // The hands never share a key.
+        let base = staff == 0 ? 28 + letter + (on == .one && letter < 3 ? 7 : 0) : 21 + letter - (letter > 2 || on == .scale ? 7 : 0)
+        let degree = switch on {
+        case .tap, .one: 0
+        case .five: [0, 1, 2, 3, 4, 3, 2, 1][number % 8]
+        case .scale: number % 14 < 8 ? number % 14 : 14 - number % 14
+        }
+        let step = base + degree, signs = [3, 0, 4, 1, 5, 2, 6]
+        let isSigned = key.sharps > 0 ? signs.prefix(key.sharps).contains(step % 7) : signs.suffix(-key.sharps).contains(step % 7)
+        return Sheet.Pitch(step: step, alter: isSigned ? key.sharps.signum() : 0)
+    }
+}

@@ -47,6 +47,8 @@ struct Sheet: Codable, Equatable {
     }
     struct Time: Codable, Equatable {
         var beats = 4, unit = 4
+        /// How the beams group its beats: 2, 2 and 3 of 7/8.
+        var groups: [Int]?
         var ticks: Int { beats * 1920 / unit }
     }
     struct Bar: Codable, Equatable {

@@ -107,6 +107,7 @@ final class Course {
         case .chords: (Self.chords(settings), settings.chordOrder)
         case .keys: (Self.keys(settings), settings.keyOrder)
         case .technique: (settings.technique.items, settings.techniqueOrder)
+        case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
         case .passages: (Pieces.shared.items.filter { settings.playing.within || !$0.hasSuffix(":in") }, settings.passageOrder)
         }
         // What the user's order does not name comes after it.
@@ -122,6 +123,7 @@ final class Course {
         case .chords: settings.chordRule
         case .keys: settings.keyRule
         case .technique: settings.techniqueRule
+        case .rhythm: settings.rhythmRule
         case .passages: settings.passageRule
         }
     }
@@ -358,6 +360,7 @@ final class Course {
         case .notes: return Int(item).map { "\(keyNames[$0 % 12])\($0 / 12 - 1)" } ?? "\(item.dropFirst()) notes in a row"
         case .chords: return subject.name(item) ?? item
         case .keys: return Self.key(item).map { "\($0.key.name), grade \($0.grade)" } ?? item
+        case .rhythm: return Rhythm.name(item) ?? item
         case .technique: return Drill.split(item).flatMap { group, key in Drill(group)?.title(in: key) } ?? item
         case .passages: return Pieces.shared.name(item) ?? item
         }
@@ -463,6 +466,7 @@ extension Course {
     private var goal: (target: Int, margin: Int) {
         switch subject {
         case .technique: (settings.techniqueTarget, settings.techniqueMargin)
+        case .rhythm: (settings.rhythmTarget, settings.rhythmMargin)
         case .passages: (settings.passageTarget, settings.passageMargin)
         default: (settings.target, settings.margin)
         }
@@ -559,13 +563,37 @@ extension Course {
         guard let (group, _) = Drill.split(item), !alone else { return }
         let weak = staves.firstIndex { $0 < hard }, old = speed(group, variation), step = Double(settings.technique.step) / 100
         saved.items[item, default: Item()].hand = settings.weakHand ? weak.flatMap { staves[1 - $0] >= easy ? $0 : nil } : nil
-        // The whole step at the end of the tolerance, three times as much at the most.
-        let off = max(-3, min(3, (share - Double(goal.target) / 100) / max(0.01, Double(goal.margin) / 100))), change = pow(1 + step, off)
+        let change = pow(1 + step, off(share))
         let new = variation.map { ("~" + $0, min(1.2, old * change / speed(group))) } ?? (group, old * change)
         saved.levels = (saved.levels ?? [:]).merging([new.0: new.1]) { $1 }
         log.notice("speed \(group, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.speed(group, variation)): \(share)")
         count()
         answer(item, right: share >= hard, quick: true, steps: share > easy ? settings.easySteps : 1)
+    }
+
+    /// How far a share is off the target: 1 where the tolerance ends, 3 at the most.
+    private func off(_ share: Double) -> Double { max(-3, min(3, (share - Double(goal.target) / 100) / max(0.01, Double(goal.margin) / 100))) }
+
+    /// Beats a minute at which a rhythm comes: at first somewhat slower than those played before. On notes, or with another ratio in turns,
+    /// a share of that, the same for all.
+    func tempo(rhythm item: String, _ variation: String? = nil) -> Double {
+        if let variation { return max(20, tempo(rhythm: item) * (saved.levels?["~" + variation] ?? 0.85)) }
+        let own = settings.rhythm, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / Rhythm.pace($0) }.sorted()
+        let tempo = saved.levels?[item] ?? Rhythm.pace(item) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
+        return min(Double(max(own.first, own.most)), max(20, tempo))
+    }
+
+    /// Counts an exercise of Rhythm, whose tempo changes as the speed in Technique does. The last steps to being known need the tempo that is set for the start.
+    func played(rhythm item: String, _ variation: String? = nil, share: Double, staves: [Double], alone: Bool) {
+        guard let (_, _, way) = Rhythm.split(item), place[item] != nil, way == 1 || !alone else { return }
+        let old = tempo(rhythm: item, variation), new = old * pow(1 + Double(settings.rhythm.step) / 100, off(share)), weak = staves.firstIndex { $0 < hard }
+        saved.items[item, default: Item()].hand = settings.weakHand && way != 1 ? weak.flatMap { staves[1 - $0] >= easy ? $0 : nil } : nil
+        let level = variation.map { ("~" + $0, min(1.2, new / tempo(rhythm: item))) } ?? (item, new)
+        saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }
+        log.notice("tempo of \(item, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.tempo(rhythm: item, variation)): \(share)")
+        let steps = share > easy ? settings.easySteps : 1
+        count()
+        answer(item, right: share >= hard, quick: old >= 0.95 * Rhythm.pace(item) * Double(settings.rhythm.first) || self[item].steps + steps < needed - 1, steps: steps)
     }
 
     /// The share of the piece's tempo at which a passage comes, in all keys the same.
@@ -582,7 +610,7 @@ extension Course {
     func played(passage item: String, of excerpt: String, share: Double, staves: [Double], hand: Int?) {
         guard place[item] != nil else { return }
         let old = pace(of: excerpt), step = Double(settings.playing.step) / 100
-        let off = max(-3, min(3, (share - Double(goal.target) / 100) / max(0.01, Double(goal.margin) / 100)))
+        let off = off(share)
         saved.levels = (saved.levels ?? [:]).merging([excerpt: min(1, max(0.2, old * pow(1 + step, hand == nil ? off : min(0, off))))]) { $1 }
         log.notice("tempo of \(excerpt, privacy: .public) \(old) to \(self.pace(of: excerpt)): \(share)")
         if hand != nil {

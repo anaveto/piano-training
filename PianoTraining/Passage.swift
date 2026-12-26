@@ -23,7 +23,18 @@ final class Passage {
     /// Beats a minute; of an extract, quarter notes.
     let tempo: Int
     /// What the metronome counts: in an extract quarters, or eighths where the metre does.
-    var beat: Int { grade == nil ? min(Piece.quarter, piece.beat) : piece.beat }
+    var beat: Int { tapping?.pulse ?? (grade == nil ? min(Piece.quarter, piece.beat) : piece.beat) }
+    /// Of Rhythm: how it is played, and what is right.
+    struct Tapping {
+        /// Any key counts, from this one on for the right hand.
+        var split: Int?
+        /// Green is at most so many per cent of the time to the next note.
+        var share = 100
+        var pulse = Piece.quarter, strong: Set<Int> = []
+        /// The app plays it, or the other hand; and it is shown only when it is over.
+        var isHeard = false, isAccompanied = false, isHidden = false
+    }
+    let tapping: Tapping?
     /// Seconds of a tick by the tempo.
     var pace: Double { 60 / Double(tempo) / Double(grade == nil ? Piece.quarter : piece.beat) }
     /// The staff that is played alone; the other one is not judged.
@@ -32,7 +43,8 @@ final class Passage {
     let caption: String?
     private let settings: Settings
     /// A press counts for a note up to so many seconds before or after its time.
-    var reach: Double { Double(settings.reach) / 1000 }
+    /// In Rhythm twice as far off as is green, at the most.
+    var reach: Double { Double(tapping == nil ? settings.reach : min(settings.reach, 2 * settings.timing)) / 1000 }
     private(set) var marks: [Mark?]
     private(set) var extras: [Extra] = []
     @ObservationIgnored private(set) var start = 0.0
@@ -52,6 +64,8 @@ final class Passage {
         let key: Int, notes: [Int], staff: Int, voices: Set<Int>
         var on: Double, off: Double
         let early: Double, late: Double
+        /// Green up to so many seconds off.
+        let exact: Double
         /// The notes of a rolled chord follow each other: any time in reach is right.
         let rolled: Bool
         /// How long the key may be down for a green note.
@@ -71,8 +85,9 @@ final class Passage {
 
     var end: Double { start + Double(piece.ticks) * tick }
 
-    init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil) {
+    init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, tapping: Tapping? = nil) {
         self.piece = piece
+        self.tapping = tapping
         self.settings = settings
         self.grade = extract == nil ? grade ?? settings.grade : nil
         id = extract?.id ?? "\(grade ?? settings.grade)-\(piece.exercise)"
@@ -96,6 +111,9 @@ final class Passage {
         extras = []
         func time(_ ticks: Int) -> Double { start + Double(ticks) * tick }
 
+        if tapping?.isHeard == true { return }
+        // The moments at which either hand strikes: in Rhythm what is right depends on the one next to it.
+        let struck = tapping == nil ? [] : Set(piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].end > piece.notes[$0].start && isPlayed($0) }.map { piece.notes[$0].start }).sorted()
         let keys = Dictionary(grouping: piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].touch != .grace && isPlayed($0) }) { piece.notes[$0].key }
         ornaments = piece.notes.indices.filter { piece.notes[$0].touch == .ornament && isPlayed($0) }.map { (piece.notes[$0].key, time(piece.notes[$0].start), time(piece.notes[$0].end)) }
         graces = piece.notes.indices.filter { piece.notes[$0].touch == .grace && isPlayed($0) }.map { (piece.notes[$0].key, time(piece.notes[$0].start)) }
@@ -111,7 +129,8 @@ final class Passage {
                 // Voices that end together may be marked differently: as any of them is meant.
                 let ranges = group.filter { piece.notes[$0].end == end }.map { held(Double(off - on) * tick, piece.notes[$0].touch, again: off == next) }
                 return Due(key: key, notes: group, staff: piece.notes[group[0]].staff, voices: Set(group.map { piece.notes[$0].voice }),
-                           on: time(on), off: time(off), early: min(reach, before), late: min(reach, after), rolled: group.contains { piece.notes[$0].touch == .rolled },
+                           on: time(on), off: time(off), early: min(reach, before), late: min(reach, after),
+                           exact: exact(on, own: min(before, after) * 2, struck), rolled: group.contains { piece.notes[$0].touch == .rolled },
                            held: ranges.map(\.lowerBound).min()!...ranges.map(\.upperBound).max()!)
             }
         }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
@@ -122,6 +141,21 @@ final class Passage {
             return Rest(note: $0, staff: rest.staff, voice: rest.voice, on: time(rest.start), off: time(rest.end),
                         slack: ([rest] + before).map { spread(Double($0.end - $0.start) * tick) }.max()!)
         }
+    }
+
+    /// How far off is green: in Rhythm less where the hand's next note is near, and always nearer than the other hand's.
+    private func exact(_ on: Int, own: Double, _ struck: [Int]) -> Double {
+        let most = Double(settings.timing) / 1000
+        guard let tapping else { return most }
+        let next = struck.filter { $0 != on }.map { abs($0 - on) }.min().map { Double($0) * tick } ?? .infinity
+        return max(0.02, min(most, own * Double(tapping.share) / 100, next * 0.6))
+    }
+
+    /// The tone that a key stands for: of the hand it lies on.
+    func own(_ key: Int) -> Int {
+        guard let split = tapping?.split else { return key }
+        let staff = hand ?? (key >= split ? 0 : 1)
+        return piece.notes.first { $0.staff == staff && $0.key > 0 }?.key ?? key
     }
 
     /// The note stands on a staff that is played.
@@ -244,6 +278,14 @@ final class Passage {
         return (spread(hands.map { $0.map { Double($0.due.after!) } }), spread(loud), apart.count < 4 ? nil : apart.reduce(0, +) / Double(apart.count))
     }
 
+    /// Milliseconds late on average, early if negative, and how much that changes.
+    var lateness: (mean: Double, spread: Double)? {
+        let all = dues.filter { $0.after != nil && marks[$0.notes[0]] != .wrong }.map { Double($0.after!) }
+        guard all.count > 3 else { return nil }
+        let mean = all.reduce(0, +) / Double(all.count)
+        return (mean, (all.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(all.count)).squareRoot())
+    }
+
     private func begin(_ due: Due) -> Int { piece.notes[due.notes[0]].start }
 
     /// The share of each bar that was right; nothing where nothing was due. `bars`: the tick at which each begins, and the last one's end.
@@ -345,7 +387,7 @@ final class Passage {
         (dues[due].after, dues[due].velocity) = (Int(late * 1000), velocity)
         dues[due].state = .held
         dues[due].pressed = dues[due].on + late
-        let mark: Mark = !settings.judgeTiming || dues[due].rolled || abs(late) <= Double(settings.timing) / 1000 ? .right : .off
+        let mark: Mark = !settings.judgeTiming || dues[due].rolled || abs(late) <= dues[due].exact ? .right : .off
         set(due, mark)
         // By the rhythm alone one key stands for everything that begins with it.
         if settings.rhythmOnly {
@@ -360,6 +402,7 @@ final class Passage {
     /// A press that no waiting note is for. The right key far too late is no further mistake: its note is red already.
     /// Nor is a key from before a break that is played once more.
     func pressWrong(_ key: Int, at time: Double) {
+        if tapping?.isHeard == true { return }
         if let due = dues.firstIndex(where: { $0.key == key && $0.state == .again && time < $0.off }) {
             dues[due].state = .passed
             return

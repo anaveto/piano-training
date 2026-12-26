@@ -808,6 +808,67 @@ final class UITests: XCTestCase {
         shot("errors")
     }
 
+    /// By itself: a new rhythm is played first, then it is the user's turn. By hand: an echo, two rhythms against each other, and a metre of one's own on notes.
+    func testRhythm() {
+        step("exact")
+        step("add A")
+        see("Connected")
+        shot("home")
+        func report(_ start: String, _ seconds: Double = 60, line: UInt = #line) {
+            let found = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS '% right'", start)).firstMatch
+            XCTAssertTrue(found.waitForExistence(timeout: seconds), start, line: line)
+            print("REPORT \(found.label)")
+            XCTAssertTrue(found.label.contains("100% right"), found.label, line: line)
+        }
+        func caption(_ start: String, line: UInt = #line) {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch.waitForExistence(timeout: 15), start, line: line)
+        }
+        func go(_ name: String, _ begins: String, _ start: String) {
+            step("pedal")
+            caption(begins)
+            shot(name)
+            sleep(12)
+            shot("\(name) played")
+            report(start)
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        }
+        app.buttons["Rhythm"].tap()
+        XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
+        shot("page")
+        step("pedal")
+        caption("Listen: ")
+        caption("Your turn: ")
+        shot("listen")
+        report("Quarters and halves")
+        shot("automatic")
+        app.navigationBars.buttons.firstMatch.tap()
+        manual()
+        shot("by hand")
+        app.segmentedControls.buttons["Polyrhythm"].tap()
+        app.buttons["4 against 3"].firstMatch.tap()
+        shot("against")
+        go("4 against 3", "4 against 3", "4 against 3")
+        app.swipeDown(velocity: 3000)
+        app.segmentedControls.buttons["Echo"].tap()
+        go("echo", "Listen", "")
+        app.swipeDown(velocity: 3000)
+        app.segmentedControls.buttons["Read"].tap()
+        for name in ["Quarters and halves", "Eighths"] { app.buttons[name].firstMatch.tap() }
+        app.buttons["Eighths in twos and threes"].firstMatch.tap()
+        for _ in 0..<8 where !app.buttons["Another metre"].isHittable { app.swipeUp(velocity: 400) }
+        app.buttons["Another metre"].tap()
+        for name in ["+3", "+2", "+3"] { app.buttons[name].tap() }
+        shot("metre")
+        app.buttons["Add"].tap()
+        for _ in 0..<8 where !app.segmentedControls.buttons["Five fingers"].isHittable { app.swipeUp(velocity: 400) }
+        app.segmentedControls.buttons["Five fingers"].tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Hands'")).firstMatch.tap()
+        app.buttons["Both"].firstMatch.tap()
+        shot("how")
+        go("on notes", "Eighths in twos and threes, both hands", "Eighths in twos and threes, both hands")
+    }
+
     /// Written by hand with the keys, confirmed, practised in every key, and played in free tempo.
     func testPieces() {
         step("add A")

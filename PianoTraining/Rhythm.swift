@@ -1,0 +1,228 @@
+import Foundation
+
+// What Rhythm's exercises are made of, and what a session goes through. How they are written: RhythmWriter.swift.
+
+/// A metre by its groups: 7/8 as 2+2+3.
+struct Metre: Codable, Hashable {
+    var groups: [Int], unit: Int
+
+    var beats: Int { groups.reduce(0, +) }
+    var ticks: Int { beats * 1920 / unit }
+    private var isEven: Bool { Set(groups).count == 1 }
+    var name: String { "\(beats)/\(unit)" + (isEven ? "" : " (\(groups.map(String.init).joined(separator: "+")))") }
+
+    /// In sixteenths figures are those of eighths, half as long.
+    var plain: Metre { unit == 16 ? Metre(groups, 8) : self }
+    /// The beats that figures fill: quarters, or in eighths groups of two and of three.
+    var parts: [Int] {
+        guard unit >= 8 else { return Array(repeating: 480, count: ticks / 480) }
+        let eighth = 1920 / unit
+        return groups.flatMap { group -> [Int] in
+            if group % 3 == 0 { return Array(repeating: 3 * eighth, count: group / 3) }
+            return Array(repeating: 2 * eighth, count: group / 2 - group % 2) + (group % 2 == 0 ? [] : [3 * eighth])
+        }
+    }
+    /// What the metronome counts, and its strong beats.
+    var pulse: Int { unit < 8 ? 1920 / unit : isEven && groups[0] == 3 ? 3 * 1920 / unit : 1920 / unit }
+    var strong: [Int] { isEven ? [0] : groups.indices.map { groups[..<$0].reduce(0, +) * 1920 / unit } }
+
+    static let common = [Metre([4], 4), Metre([3], 4), Metre([2], 4), Metre([2], 2), Metre([3, 2], 4), Metre([2, 3], 4),
+                         Metre([3, 3], 8), Metre([3, 3, 3], 8), Metre([3, 3, 3, 3], 8), Metre([3], 8), Metre([3, 2], 8), Metre([2, 3], 8),
+                         Metre([2, 2, 3], 8), Metre([2, 3, 2], 8), Metre([3, 2, 2], 8), Metre([3, 3, 2], 8), Metre([2, 2, 2, 3], 8), Metre([3, 3, 2, 2, 2], 8)]
+
+    init(_ groups: [Int], _ unit: Int) { (self.groups, self.unit) = (groups, unit) }
+}
+
+/// A figure as it is written: "8. 16", "4r 8t 8t 8t~". r a rest, ~ tied to the next note; t a triplet's note, q of five in the time of four, x of six, s of
+/// seven, d of two in the time of three, u of four in the time of three.
+struct Figure: Hashable {
+    struct Sign: Hashable { var length: Sheet.Length, isRest = false, isTied = false }
+    let signs: [Sign], ticks: Int
+
+    init(_ text: String) {
+        signs = text.split(separator: " ").map { word in
+            let kinds: [Character: (Int, Int)] = ["t": (3, 2), "q": (5, 4), "x": (6, 4), "s": (7, 4), "d": (2, 3), "u": (4, 3)]
+            let (actual, normal) = word.compactMap { kinds[$0] }.first ?? (1, 1)
+            return Sign(length: Sheet.Length(type: Int(word.prefix { $0.isNumber })!, dots: word.contains(".") ? 1 : 0, actual: actual, normal: normal), isRest: word.contains("r"), isTied: word.contains("~"))
+        }
+        ticks = Int(signs.reduce(0) { $0 + $1.length.ticks }.rounded())
+    }
+}
+
+/// Something to learn about rhythm.
+struct Skill: Identifiable, Hashable {
+    enum Group: String, CaseIterable { case plain = "In twos", dotted = "Dotted and off the beat", threes = "In threes", groups = "Threes, fives and sevens in a beat", metres = "Metres", patterns = "Patterns" }
+
+    let id: String, name: String, group: Group, level: Double, figures: [Figure]
+    /// Where it comes in the automatic mode.
+    let metres: [Metre]
+    /// A pattern of whole bars.
+    var bars: [Figure] = []
+
+    private init(_ id: String, _ name: String, _ group: Group, _ level: Double, _ figures: [String], _ metres: [Metre] = [Metre([4], 4), Metre([3], 4), Metre([2], 4)], bars: [String] = []) {
+        (self.id, self.name, self.group, self.level, self.figures, self.metres, self.bars) = (id, name, group, level, figures.map(Figure.init), metres, bars.map(Figure.init))
+    }
+
+    static let twos = [Metre([4], 4), Metre([2], 4)], threes = [Metre([3, 3], 8), Metre([3, 3, 3], 8), Metre([3, 3, 3, 3], 8)]
+    static let all: [Skill] = [
+        Skill("quarters", "Quarters and halves", .plain, 1, ["4", "4", "2"]),
+        Skill("eighths", "Eighths", .plain, 1.5, ["8 8"]),
+        Skill("rests", "Rests on the beat", .plain, 2, ["4r", "4r", "4"]),
+        Skill("sixteenths", "Sixteenths", .plain, 4, ["16 16 16 16"]),
+        Skill("mixed", "Eighths and sixteenths", .plain, 4.5, ["8 16 16", "16 16 8"]),
+        Skill("thirtyseconds", "Thirty-seconds", .plain, 7, ["32 32 32 32 32 32 32 32", "16 16 32 32 32 32", "32 32 32 32 16 16", "8 32 32 32 32"]),
+        Skill("dotted", "Dotted quarters", .dotted, 3, ["4. 8"], twos + [Metre([3], 4)]),
+        Skill("offbeats", "Eighths off the beat", .dotted, 3.5, ["8r 8", "8r 8", "8 8r"]),
+        Skill("ties", "Ties over the beat", .dotted, 3.5, ["8 8", "8 8", "4"]),
+        Skill("syncopes", "Syncopated eighths", .dotted, 4, ["8 4 8", "8 4 4 8", "8 4."], twos + [Metre([3], 4)]),
+        Skill("dotted8", "Dotted eighths", .dotted, 5, ["8. 16", "8. 16", "16 8."]),
+        Skill("syncopes16", "Syncopated sixteenths", .dotted, 6, ["16 8 16", "16 8 8 8 16", "16 8."], twos),
+        Skill("rests16", "Sixteenth rests", .dotted, 6, ["16r 16 16 16", "16 16r 16 16", "16 16 16r 16", "8r 16 16", "16r 16 8", "8r 16r 16"]),
+        Skill("compound", "Three to a beat", .threes, 3, ["8 8 8", "4 8", "4."], threes),
+        Skill("compoundrests", "Three to a beat, with rests", .threes, 4.5, ["8 8r 8", "8r 8 8", "8 4", "4r 8", "8 8 8r"], threes),
+        Skill("siciliano", "Three to a beat, dotted", .threes, 5, ["8. 16 8", "8. 16 8", "4 16 16"], threes),
+        Skill("compound16", "Three to a beat, sixteenths", .threes, 5.5, ["16 16 16 16 16 16", "8 16 16 8", "16 16 8 8", "8 8 16 16", "4 16 16"], threes),
+        Skill("duplets", "Two and four against three eighths", .threes, 7, ["8d 8d", "8d 8d", "8u 8u 8u 8u"], threes),
+        Skill("triplets", "Triplets", .groups, 4, ["8t 8t 8t"]),
+        Skill("tripletmixed", "Triplets with long notes and rests", .groups, 5.5, ["4t 8t", "8t 4t", "8rt 8t 8t", "8t 8rt 8t", "8t 8t 8rt"]),
+        Skill("bigtriplets", "Quarter triplets", .groups, 6.5, ["4t 4t 4t"], twos),
+        Skill("sixes", "Six to a beat", .groups, 6, ["16x 16x 16x 16x 16x 16x"]),
+        Skill("fives", "Five to a beat", .groups, 7.5, ["16q 16q 16q 16q 16q"]),
+        Skill("sevens", "Seven to a beat", .groups, 8.5, ["16s 16s 16s 16s 16s 16s 16s"]),
+        Skill("five4", "Five quarters", .metres, 4, ["4", "8 8", "2"], [Metre([3, 2], 4), Metre([2, 3], 4)]),
+        Skill("uneven", "Eighths in twos and threes", .metres, 6, ["8 8", "4", "8 8 8", "4 8", "4."], Array(common(8))),
+        Skill("changing", "Changing metres", .metres, 7, ["8 8", "4", "8 8 8", "4 8", "4."], [Metre([2], 4), Metre([3], 4), Metre([4], 4), Metre([3], 8), Metre([3, 3], 8), Metre([2, 3], 8), Metre([2, 2, 3], 8)]),
+        Skill("tresillo", "Tresillo, 3+3+2", .patterns, 4.5, [], bars: ["4. 4. 4"]),
+        Skill("charleston", "Charleston", .patterns, 4.5, [], bars: ["4. 8 2r"]),
+        Skill("habanera", "Habanera", .patterns, 5, [], [Metre([2], 4)], bars: ["8. 16 8 8"]),
+        Skill("cinquillo", "Cinquillo", .patterns, 6, [], [Metre([2], 4)], bars: ["8 16 8 16 8"]),
+        Skill("hemiola", "Hemiola in 3/4", .patterns, 5, [], [Metre([3], 4)], bars: ["2 4~", "4 2"]),
+        Skill("hemiola8", "Hemiola in 6/8", .patterns, 5.5, [], [Metre([3, 3], 8)], bars: ["8 8 8 8 8 8", "4 8~ 8 4"]),
+        Skill("son32", "Son clave 3-2", .patterns, 5.5, [], bars: ["4. 4. 4", "4r 4 4 4r"]),
+        Skill("son23", "Son clave 2-3", .patterns, 5.5, [], bars: ["4r 4 4 4r", "4. 4. 4"]),
+        Skill("rumba32", "Rumba clave 3-2", .patterns, 6.5, [], bars: ["4. 8~ 4. 8", "4r 4 4 4r"]),
+        Skill("bossa", "Bossa nova clave", .patterns, 6, [], bars: ["4. 4. 4", "4r 4. 4."])
+    ].map { skill in
+        // Patterns of a bar of four quarters.
+        skill.bars.first?.ticks == 1920 ? Skill(skill, metres: [Metre([4], 4)]) : skill
+    }
+    static let named = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
+
+    private init(_ other: Skill, metres: [Metre]) { (id, name, group, level, figures, bars, self.metres) = (other.id, other.name, other.group, other.level, other.figures, other.bars, metres) }
+
+    private static func common(_ unit: Int) -> [Metre] { Metre.common.filter { $0.unit == unit && $0.beats < 10 && Set($0.groups).count > 1 } }
+
+    /// Whether something of it fits into the metre.
+    func fits(_ metre: Metre) -> Bool { bars.isEmpty ? figures.contains { figure in metre.plain.parts.contains { $0 <= figure.ticks && (figure.ticks % $0 == 0) && ($0 == 720) == Self.isThree(figure) } } : metres.contains(metre) }
+
+    /// Fills a beat of three eighths.
+    static func isThree(_ figure: Figure) -> Bool { figure.ticks % 720 == 0 && figure.ticks % 480 != 0 }
+}
+
+/// So many notes of the right hand against so many of the left, over some beats.
+struct Ratio: Codable, Hashable {
+    var right = 3, left = 2, beats = 1
+
+    var name: String { "\(right) against \(left)" + (beats == 1 ? "" : " over \(beats) beats") }
+    var common: Int { right * left / Self.divisor(right, left) }
+    /// How many different moments there are to strike.
+    var moments: Int { right + left - Self.divisor(right, left) }
+    var level: Double { 2.2 + 0.55 * Double(moments - 1) }
+    /// Where the notes fall in equal parts of the time: 3 against 2 is "B·RLR·"; B both, R right, L left.
+    var grid: String? {
+        guard common <= 24 else { return nil }
+        return (0..<common).map { part in
+            switch (part % (common / right) == 0, part % (common / left) == 0) { case (true, true): "B"; case (true, false): "R"; case (false, true): "L"; default: "·" }
+        }.joined()
+    }
+
+    static func divisor(_ a: Int, _ b: Int) -> Int { b == 0 ? a : divisor(b, a % b) }
+
+    /// Ready-made ones; each comes with either hand on top.
+    static let ready = [(3, 2), (4, 3), (5, 2), (5, 3), (5, 4), (6, 5), (7, 2), (7, 3), (7, 4), (8, 3), (8, 5), (7, 5), (7, 6), (8, 7), (9, 2), (9, 4), (9, 5), (9, 8)].flatMap { [Ratio(right: $0, left: $1), Ratio(right: $1, left: $0)] }
+
+    var id: String { "\(right)v\(left)" }
+    init(right: Int = 3, left: Int = 2, beats: Int = 1) { (self.right, self.left, self.beats) = (right, left, beats) }
+    init?(_ id: String) {
+        let parts = id.split(separator: "v").compactMap { Int($0) }
+        guard parts.count == 2, parts.allSatisfy({ (1...24).contains($0) }) else { return nil }
+        self.init(right: parts[0], left: parts[1])
+    }
+}
+
+/// Rhythm by hand, and what the automatic mode takes.
+struct Rhythm: Codable, Equatable {
+    enum Kind: String, Codable, CaseIterable { case read = "Read", echo = "Echo", against = "Polyrhythm" }
+    enum Hands: String, Codable, CaseIterable {
+        case right = "Right", left = "Left", beatLeft = "Right, beat in the left", beatRight = "Left, beat in the right", both = "Both"
+        /// The one that plays alone.
+        var alone: Int? { self == .right ? 0 : self == .left ? 1 : nil }
+    }
+    enum On: String, Codable, CaseIterable { case tap = "Any key", one = "One note", five = "Five fingers", scale = "Scales" }
+
+    var kind = Kind.read
+    var skills: Set = ["quarters", "eighths"]
+    /// None: those that go with the chosen rhythms.
+    var metres: Set<Metre> = []
+    /// Put together by the user.
+    var own: [Metre] = []
+    var hands = Hands.right
+    var on = On.tap
+    var bars = 4
+    var ratio = Ratio()
+    /// Another ratio that takes turns with it.
+    var switches = false
+    var other = Ratio(right: 4, left: 3)
+    var listens = false
+    /// One hand alone: the app plays the other one.
+    var accompanied = false
+    var keys = MusicKey.major.union(MusicKey.minor)
+    /// Quarter notes a minute; dotted quarters in 6/8 and the like.
+    var tempo = 60
+
+    /// Milliseconds off the beat that are green, and at most so many per cent of the time to the hand's next note.
+    var timing = 70
+    var share = 35
+    /// How long the keys are held counts too.
+    var judgeLength = false
+    /// From this key on it is the right hand.
+    var split = 60
+
+    /// The automatic mode: only what is chosen; the tempo at the very start and at the most; per cent by which it changes, and of the firm ones that come on notes
+    /// or with another ratio.
+    var chosen = false
+    var against: Set<String> = []
+    var first = 60
+    var most = 160
+    var step = 6
+    var varied = 50
+
+    /// "eighths:1": 1 one hand, 2 with the beat in the other one, 3 both hands; "3v2:0". The easy ones first.
+    var items: [String] {
+        let skills = chosen ? Skill.all.filter { self.skills.contains($0.id) } : Skill.all, ratios = chosen ? Ratio.ready.filter { against.contains($0.id) } : Ratio.ready
+        var all = skills.flatMap { skill in (skill.bars.isEmpty ? [1, 2, 3] : [1, 2]).map { (skill.level + [0, 0, 0.7, 2.5][$0], "\(skill.id):\($0)") } }
+        all += ratios.map { ($0.level, "\($0.id):0") }
+        if all.isEmpty { all = [(1, "quarters:1")] }
+        return all.enumerated().sorted { ($0.element.0, $0.offset) < ($1.element.0, $1.offset) }.map(\.element.1)
+    }
+
+    static func split(_ item: String) -> (skill: Skill?, ratio: Ratio?, way: Int)? {
+        let parts = item.split(separator: ":").map(String.init)
+        guard parts.count == 2, let way = Int(parts[1]) else { return nil }
+        let skill = Skill.named[parts[0]], ratio = Ratio(parts[0])
+        return skill == nil && ratio == nil ? nil : (skill, ratio, way)
+    }
+
+    static func name(_ item: String) -> String? {
+        guard let (skill, ratio, way) = split(item) else { return nil }
+        return skill.map { $0.name + ["", "", ", beat in the other hand", ", both hands"][min(3, way)] } ?? ratio?.name
+    }
+
+    /// The share of the tempo at which it begins: what has more notes comes slower.
+    static func pace(_ item: String) -> Double {
+        guard let (skill, ratio, way) = split(item) else { return 1 }
+        if let ratio { return min(1, 160 / Double(ratio.moments) / 60) }
+        let most = (skill!.figures + skill!.bars).map { Double($0.signs.count) / (Double($0.ticks) / (Skill.isThree($0) ? 720 : 480)) }.max() ?? 1
+        return min(1, 3.2 / max(3.2, most)) * (way == 3 ? 0.85 : 1)
+    }
+}

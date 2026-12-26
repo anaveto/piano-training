@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over eight weeks and checks where it keeps them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Course,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Library,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Rhythm,RhythmWriter,Course,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Library,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique}.swift; check-practice
 // Each player runs in a process of their own. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -101,6 +101,12 @@ struct Player {
                         let own = fast * drill.form.pace * pow(0.96, drill.source.level - 1) * (1 - 0.01 * Double(abs(key.sharps)))
                         result = min(1, max(0.1, 0.85 - 0.5 * (speed / own - 1) + .random(in: -0.05...0.05)))
                         course.played(drill: item, share: result, staves: [result, result], alone: false)
+                    case .rhythm:
+                        // Each rhythm gets easier with every time, up to twice the tempo that it begins at.
+                        let item = course.next(), tempo = course.tempo(rhythm: item), hand = Rhythm.split(item)!.way == 1 ? nil : course.takeHand(item); clock += course.isNew(item) ? 40 : 24
+                        let skill = min(2, (plays[item] ?? player.speed / 250) * 1.02); plays[item] = skill
+                        result = min(1, max(0.1, 0.85 - 0.6 * (tempo / (60 * Rhythm.pace(item) * skill) - 1) + .random(in: -0.06...0.06)))
+                        course.played(rhythm: item, share: result, staves: [result, result], alone: hand != nil)
                     case .passages:
                         // At half the tempo at first; each time adds a two-hundredth, a key not met yet takes a tenth.
                         let item = course.next(), own = Pieces.shared.find(item)!, hand = own.key == nil ? nil : course.hand(passage: item, of: own.excerpt.id); clock += 22
@@ -129,7 +135,7 @@ struct Player {
     let late = courses.mapValues { course in course.due.map { max(0, day - 1 - course[$0].due) }.max() ?? 0 }
     return (inside.mapValues { Double($0.hit) / Double($0.all) }, all.mapValues { $0.0 / Double($0.1) }, time, courses.mapValues { $0.items(.known).count }, late, courses[.notes]!.longest,
             // Even the hardest is over the band (200 answers are 2 % off by chance), the longest rows, the longest symbols, level 10: nothing harder is left.
-            Set([(Subject.notes, rows.1 > 200 && rows.0 / Double(rows.1) > 0.9), (.chords, hard.count == 200 && hard.reduce(0, +) / 200 > 0.88), (.keys, ability >= 9.5), (.technique, courses[.technique]!.speed("major:run") >= 719), (.passages, plays.values.reduce(0, +) > 4)].filter(\.1).map(\.0)))
+            Set([(Subject.notes, rows.1 > 200 && rows.0 / Double(rows.1) > 0.9), (.chords, hard.count == 200 && hard.reduce(0, +) / 200 > 0.88), (.keys, ability >= 9.5), (.technique, courses[.technique]!.speed("major:run") >= 719), (.passages, plays.filter { $0.key.hasPrefix("piece/") }.values.reduce(0, +) > 4), (.rhythm, courses[.rhythm]!.tempo(rhythm: "eighths:1") >= 159)].filter(\.1).map(\.0)))
 }
 
 @MainActor func go() {
@@ -164,7 +170,7 @@ struct Player {
             print("   \(subject.title): right \(per(it.share[subject] ?? 0)), of the last 20 answers 75 to 95 % right \(per(it.inBand[subject] ?? 0)) of the time, \(per(it.time[subject]! / sum)) of the time, \(it.known[subject]!) known, longest overdue \(it.late[subject]!) days")
         }
         print("   \(it.longest) notes in a row known\(it.atEnd.isEmpty ? "" : "; even the hardest over 90 % right: " + it.atEnd.map(\.title).sorted().joined(separator: ", "))")
-        expect("no training has less than half or more than one and a half times an even share", it.time.filter { $0.key != .passages }.values.allSatisfy { $0 / sum > 0.5 / 5 && $0 / sum < 1.5 / 4 } && it.time[.passages]! / sum < 1.5 / 5)
+        expect("no training has less than half or more than one and a half times an even share", it.time.filter { $0.key != .passages }.values.allSatisfy { $0 / sum > 0.5 / 6 && $0 / sum < 1.5 / 5 } && it.time[.passages]! / sum < 1.5 / 6)
         expect("right answers between 78 and 92 % in each", it.share.allSatisfy { (0.78...0.92).contains($0.value) || it.atEnd.contains($0.key) && $0.value > 0.9 })
     }
 }
