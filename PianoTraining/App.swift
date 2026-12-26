@@ -11,6 +11,8 @@ struct PianoTrainingApp: App {
         let midi = Midi()
         _midi = State(initialValue: midi)
         _player = State(initialValue: Player(midi))
+        // White otherwise.
+        UISegmentedControl.appearance().selectedSegmentTintColor = UIColor(Color.paper)
         Task.detached {
             _ = Glyph.paths
             _ = Library.shared
@@ -115,7 +117,7 @@ struct HomeView: View {
                 }
                 .padding(24)
             }
-            .background(Color.desk)
+            .background(Color.paper)
             .toolbar { SettingsButton(shows: $showsSettings) }
             .sheet(isPresented: $showsSettings, onDismiss: { settings = .load() }) { HomeSettings() }
             .onAppear {
@@ -166,7 +168,7 @@ struct HomeView: View {
         }
         .font(.title3)
         .padding(.horizontal, 20).padding(.vertical, 12)
-        .background(Color.paper, in: .rect(cornerRadius: 16))
+        .background(Color.card, in: .rect(cornerRadius: 16))
     }
 
     private var shown: [Subject] { Subject.there.filter { !settings.hidden.contains($0.rawValue) } }
@@ -562,17 +564,17 @@ struct TrainingView<Question: View, Controls: View>: View {
                     question.frame(maxWidth: .infinity, maxHeight: .infinity)
                     ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors, showsProgress: $showsProgress)
                         .padding(16)
-                        .background(Color.paper, in: .rect(cornerRadius: 16))
+                        .background(Color.card, in: .rect(cornerRadius: 16))
                         .frame(width: wide ? 400 : nil)
                 }
                 VStack(spacing: 16) { controls }
                     .font(.title3)
                     .padding(24)
-                    .background(Color.paper, in: .rect(cornerRadius: 16))
+                    .background(Color.card, in: .rect(cornerRadius: 16))
             }
             .padding(24)
         }
-        .background(Color.desk)
+        .background(Color.paper)
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .toolbar { SettingsButton(shows: $showsSettings) }

@@ -65,7 +65,7 @@ struct HarmonyView: View {
             .disabled(!hasExercises)
             .padding(.bottom, 48)
         }
-        .background(Color.desk)
+        .background(Color.paper)
         .navigationTitle("Progressions")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {

@@ -74,7 +74,7 @@ struct PiecesView: View {
             .disabled(course.path.isEmpty || midi.connected == nil)
             .padding(.bottom, 48)
         }
-        .background(Color.desk)
+        .background(Color.paper)
         .navigationTitle("Pieces")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { SettingsButton(shows: $showsSettings) }

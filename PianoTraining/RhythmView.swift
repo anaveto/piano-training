@@ -77,7 +77,7 @@ struct RhythmView: View {
             .disabled(!hasExercises)
             .padding(.bottom, 48)
         }
-        .background(Color.desk)
+        .background(Color.paper)
         .navigationTitle("Rhythm")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {

@@ -4,8 +4,8 @@ import SwiftUI
 extension ShapeStyle where Self == Color {
     /// Measured on Henle's photos of its open editions: no red or green, b* 4 to 7 (CIELAB), here at the lightness of 96.5.
     static var paper: Color { Color(hex: 0xFBF4E8) }
-    /// Around it.
-    static var desk: Color { Color(hex: 0xEFE8DB) }
+    /// What stands on it as a group.
+    static var card: Color { Color(hex: 0xF1E9DA) }
     /// Empty bars, notes not played yet.
     static var track: Color { Color(hex: 0xDDD4C5) }
     /// What can be tapped, filled; its text is black.
@@ -61,7 +61,8 @@ struct PaperForm<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        Form { Group { content }.listRowBackground(Color.paper) }.scrollContentBackground(.hidden).background(Color.desk)
+        Form { Group { content }.listRowBackground(Color.card) }.scrollContentBackground(.hidden).background(Color.paper)
+            .toolbarBackground(Color.paper, for: .navigationBar)
     }
 }
 
@@ -69,6 +70,7 @@ struct PaperList<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        List { Group { content }.listRowBackground(Color.paper) }.scrollContentBackground(.hidden).background(Color.desk)
+        List { Group { content }.listRowBackground(Color.card) }.scrollContentBackground(.hidden).background(Color.paper)
+            .toolbarBackground(Color.paper, for: .navigationBar)
     }
 }

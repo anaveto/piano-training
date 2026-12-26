@@ -312,7 +312,7 @@ struct SheetEditor: View {
         }
         .font(.title3)
         .padding(.horizontal, 16).padding(.vertical, 12)
-        .background(Color.desk)
+        .background(Color.card)
     }
 
     private var bars: some View {

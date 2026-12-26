@@ -10,7 +10,7 @@ struct AutomaticView: View {
     var body: some View {
         ZStack { if let practice { SessionView(practice: practice, player: player, courses: courses) } }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.desk)
+            .background(Color.paper)
             .navigationTitle("Automatic practice")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
@@ -69,7 +69,7 @@ private struct SessionView: View {
         }
         .font(.title3)
         .padding(.horizontal, 24).padding(.vertical, 12)
-        .background(Color.paper)
+        .background(Color.card)
     }
 
     private func skip() {

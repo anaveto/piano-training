@@ -92,7 +92,7 @@ struct ProgressSheet: View {
                             TallyRow(name: row.name, tally: row.tally, hasLongNames: ![.notes, .chords, .keys].contains(subject), most: ranked.map(\.tally.count).max()!).padding(.vertical, 4)
                         }
                         .buttonStyle(.plain)
-                        .listRowBackground(chosen == row.name ? Color.button.opacity(0.4) : Color.paper)
+                        .listRowBackground(chosen == row.name ? Color.button.opacity(0.4) : Color.card)
                     }
                 }
             }

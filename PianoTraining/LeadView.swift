@@ -67,7 +67,7 @@ struct LeadView: View {
             .disabled(!hasExercises)
             .padding(.bottom, 48)
         }
-        .background(Color.desk)
+        .background(Color.paper)
         .navigationTitle("Lead sheets")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {

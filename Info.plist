@@ -5,7 +5,7 @@
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
-		<string>Desk</string>
+		<string>Paper</string>
 	</dict>
 	<key>CFBundleDocumentTypes</key>
 	<array>

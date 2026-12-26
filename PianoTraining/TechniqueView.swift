@@ -75,7 +75,7 @@ struct TechniqueView: View {
             .disabled(!hasExercises)
             .padding(.bottom, 48)
         }
-        .background(Color.desk)
+        .background(Color.paper)
         .navigationTitle("Technique")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {

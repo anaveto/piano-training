@@ -101,7 +101,7 @@ struct SightSetupView: View {
             .disabled(!hasKeys || !hasExercises)
             .padding(.bottom, 48)
         }
-        .background(Color.desk)
+        .background(Color.paper)
         .navigationTitle("Sight reading practice")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {

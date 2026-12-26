@@ -11,7 +11,7 @@ func spoken(_ seconds: Double) -> String {
 struct Card: ViewModifier {
     func body(content: Content) -> some View {
         content.padding(20).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.paper, in: .rect(cornerRadius: 16))
+            .background(Color.card, in: .rect(cornerRadius: 16))
     }
 }
 
