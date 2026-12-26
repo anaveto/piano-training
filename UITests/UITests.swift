@@ -1083,8 +1083,7 @@ final class UITests: XCTestCase {
         print("SEEN \(seen)")
         // Notes a minute, from beats and the notes on them, go up from the first exercise on.
         XCTAssertTrue(seen.first?.hasPrefix("C major scale\n2 octaves · 60 quarter notes a minute") ?? false, "\(seen)")
-        // Four begin; whether a fifth comes in two minutes is chance.
-        XCTAssertGreaterThan(Set(seen.map { $0.components(separatedBy: "\n")[0] }).count, 3)
+        XCTAssertGreaterThan(Set(seen.map { $0.components(separatedBy: "\n")[0] }).count, 4)
         XCTAssertGreaterThan(accuracy(), 97)
     }
 
