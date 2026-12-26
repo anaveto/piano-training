@@ -388,7 +388,7 @@ extension Drill {
         let motion = hands == 2 ? motion : .octave
         let base = placed(in: key).base, count = source.steps.count, places = Array(0...count * range) + (1..<count * range).reversed()
         return (0...1).map { staff in
-            hands == 1 - staff || staff == 1 && !motion.isParallel ? [] : places.map { place in tone((staff == 1 && motion == .contrary ? -place : place) + (staff == 1 ? 4 : 0) + start + (motion == [.third, .sixth][staff] ? third : 0), key.sharps, base: staff == 0 ? base : motion == .crossed ? base + 1 : base - 1) }
+            hands == 1 - staff || staff == 1 && !motion.isParallel ? [] : places.map { place in tone((staff == 1 && motion == .contrary ? -place : place) + (staff == 1 ? 4 : 0) + start + (motion == [.third, .sixth][staff] ? third : staff == 1 && motion == .behind ? -1 : 0), key.sharps, base: staff == 0 ? base : motion == .crossed ? base + 1 : base - 1) }
         }
     }
 
@@ -443,7 +443,7 @@ extension Drill {
     /// The length of each of so many notes; the last one lasts to the end of its bar, unless it is off the beat.
     func timed(_ count: Int) -> [Sheet.Length] {
         var out: [Sheet.Length] = [], beats = 0
-        while out.count < count { out += lengths == .gallop && figure < 4 ? Self.even(2 - beats % 2) : beat(beats / 4); beats += 1 }
+        while out.count < count { out += lengths == .gallop && figure < 4 && form != .held ? Self.even(2 - beats % 2) : beat(beats / 4); beats += 1 }
         out.removeLast(out.count - count)
         let begun = out.dropLast().reduce(0) { $0 + $1.ticks }.rounded(), off = Int(begun) % 480
         if off == 0 {
