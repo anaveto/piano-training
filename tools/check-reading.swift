@@ -1,5 +1,5 @@
 // Plays every exercise in every key to the judge and compares the colours with what was played.
-//   swiftc -O -o check-reading check-reading.swift(as main.swift) player.swift ../PianoTraining/{Bank,Passage,Expression,Music,ChordTypes,ChordOrder,Technique,TechniqueForms,Rhythm,Harmony,Voicing,Quiz,Theory,Harmonising,Sheet,Engraver,Lead}.swift; check-reading BANKS GRADE...
+//   swiftc -O -o check-reading check-reading.swift(as main.swift) player.swift ../PianoTraining/{Bank,Passage,Expression,Music,ChordTypes,ChordOrder,Technique,TechniqueForms,Rhythm,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,Engraver,Lead}.swift; check-reading BANKS GRADE...
 // Grade 1 is the piece with slurs and staccato in sight-reading/marks, made into a bank by make-bank.py.
 import Foundation
 import os
