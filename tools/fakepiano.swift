@@ -83,6 +83,12 @@ func read(_ line: String) {
     }
 }
 
+/// Drops what was planned for an exercise that the user left.
+func leave() {
+    planned.filter(\.up).forEach { $0.work() }
+    (planned, starts) = ([], [])
+}
+
 func say(_ text: String) { print(text); fflush(stdout) }
 
 var selected = ""
@@ -129,9 +135,7 @@ func handleLine(_ line: String) {
     if text.hasPrefix("notes start=") { read(text); return }
     // A piece in free tempo: one moment after the other, a third of a second apart, with a pause in the middle.
     if text.hasPrefix("free ") {
-        // What was planned for an exercise that the user left.
-        planned.filter(\.up).forEach { $0.work() }
-        (planned, starts) = ([], [])
+        leave()
         strike(text.split(separator: " ").dropFirst().map(String.init), every: 0.33, pause: 2)
         return
     }
@@ -203,6 +207,7 @@ func command(_ line: String) {
         say("remove \(words[1])")
     case "keys": strike(Array(words.dropFirst()), every: 0.4)
     case "perfect": perfect = true
+    case "leave": leave()
     case "eager": eager = true
     case "upper": staff = 0
     case "exact": exact = true

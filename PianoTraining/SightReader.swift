@@ -384,7 +384,7 @@ final class SightReader {
                 (judged.timing, judged.judgeTiming, judged.judgeLength, judged.judgeRests, judged.judgeWrongKeys) = (own.timing, true, own.judgeLength, false, true)
                 func passage(_ tapping: Passage.Tapping, _ word: String?) -> Passage {
                     let words = [word, [progression.name, progression.title].compactMap { $0 }.joined(separator: ": ")].compactMap { $0 }.joined(separator: ": ")
-                    let details = [key.name, voicing.name.lowercased() + (shown == .notes ? "" : ": " + voicing.details), pattern == .held ? nil : pattern.rawValue.lowercased(), "\(tempo) quarter notes a minute",
+                    let details = [key.name, voicing.name.lowercased(), pattern == .held ? nil : pattern.rawValue.lowercased(), "\(tempo) quarter notes a minute",
                                    settings.autoHarmony ? course.remark(item) : nil]
                     return Passage(piece, judged, tempo: tempo, caption: words + "\n" + details.compactMap { $0 }.joined(separator: " · "), item: item,
                                    extract: ("\(progression.id):\(voicing.rawValue):\(shown):\(pattern)", course.subject.title, voicing.level), tapping: tapping)

@@ -902,6 +902,7 @@ final class UITests: XCTestCase {
         report("ii7 V7 Imaj7 in C")
         shot("automatic")
         app.navigationBars.buttons.firstMatch.tap()
+        step("leave")
         manual()
         shot("by hand")
         app.buttons["Four chords: I V vi IV"].firstMatch.tap()
@@ -923,6 +924,7 @@ final class UITests: XCTestCase {
         sleep(3)
         shot("next key")
         app.navigationBars.buttons.firstMatch.tap()
+        step("leave")
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         for _ in 0..<12 where !app.segmentedControls.buttons["Numerals"].isHittable { app.swipeUp(velocity: 500) }
         app.segmentedControls.buttons["Numerals"].tap()
