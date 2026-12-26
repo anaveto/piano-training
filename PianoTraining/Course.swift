@@ -88,6 +88,8 @@ final class Course {
     private(set) var keysOf: [String: [Int]] = [:]
     /// Automatic practice trains one part at a time.
     private(set) var focus: String?
+    /// Of Sight reading the area in free tempo.
+    private(set) var readsFree = false
     /// Exercises that were put away since the app began.
     @ObservationIgnored var turnsDone = 0
     /// Exercises still to come that ask for a loudness, and the keys that they have not been in.
@@ -167,12 +169,15 @@ final class Course {
                 members[part, default: []].append(item)
             }
         }
+        // Only extracts can come once more, bar by bar.
+        if subject == .keys, Library.isThere, settings.reading.chosen?.contains(where: { $0 != Reading.book }) ?? true { parts.append(Area.free) }
         if let own = focus, !parts.contains(own) { focus = nil }
     }
 
     /// Only this part from now on, or all of them.
     func focus(on part: String?) {
-        focus = part
+        readsFree = subject == .keys && part == Area.free
+        focus = readsFree ? nil : part
         fill()
     }
 
@@ -707,6 +712,28 @@ extension Course {
     var levels: [String: Double] { (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") } }
     /// The level of extracts that are played in another key than written: a skill of its own, which begins at the easiest ones.
     var shiftedLevel: Double { min(saved.levels?["~shifted"] ?? 1, levels.values.max() ?? 10) }
+    /// The level of extracts that are read in free tempo, a skill of its own: it begins one above what is read in time.
+    var freeLevel: Double { min(10, saved.levels?["~free"] ?? 1 + (levels.isEmpty ? 1.7 : levels.values.reduce(0, +) / Double(levels.count))) }
+    /// Exercises that Sight reading made today of what went wrong twice.
+    var madeToday: Int { day.tries["~made"] ?? 0 }
+    func countMade() {
+        var day = day
+        day.tries["~made", default: 0] += 1
+        saved.day = day
+        save()
+    }
+
+    /// Counts an extract that was read in free tempo, by how much of it was right; on the average the middle of the band is.
+    func played(free id: String, level given: Double, marks: Int, sharps: Int, share: Double) {
+        saved.seen.insert(id)
+        let level = min(10, max(1, given + (fit?.off(marks, sharps: sharps, id: id) ?? 0))), old = freeLevel, count = saved.read?["~free"] ?? 0
+        let aim = band.map { ($0.lowerBound + $0.upperBound) / 2 } ?? Double(settings.target) / 100, seems = level + max(-3, min(3, (share - aim) / 0.1))
+        saved.levels = (saved.levels ?? [:]).merging(["~free": min(10, max(1, old + (seems - old) * (count < 10 ? 0.3 : 0.15)))]) { $1 }
+        saved.read = (saved.read ?? [:]).merging(["~free": count + 1]) { $1 }
+        log.notice("level in free tempo \(old) to \(self.freeLevel): \(share) at \(level)")
+        save()
+    }
+
     /// The book's exercises of this grade are about as hard as the extracts that are read now.
     func isNear(grade: Int) -> Bool {
         levels.isEmpty || abs(Self.bookLevels[grade]! - levels.values.reduce(0, +) / Double(levels.count)) <= 1

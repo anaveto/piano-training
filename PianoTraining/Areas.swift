@@ -10,6 +10,7 @@ struct Area: Hashable, Identifiable {
 
     @MainActor var name: String {
         switch subject {
+        case .keys where part == Area.free: "In free tempo"
         case .notes, .chords, .keys: subject.title
         case .byEar, .theory: Quiz.Kind(rawValue: part)?.title ?? part
         case .rhythm: Skill.named[part]?.name ?? Ratio(part)?.name ?? part
@@ -23,6 +24,8 @@ struct Area: Hashable, Identifiable {
 
     /// The area of Technique whose exercises ask for a loudness, at an easy tempo.
     static let dynamics = "Dynamics"
+    /// The area of Sight reading where the music waits for the notes: harder music than in time.
+    static let free = "free"
 }
 
 extension Course {
@@ -58,6 +61,7 @@ extension Course {
 
     /// How firm a part is, 0 to 1: this is by what the areas are compared. What was not trained for long fades by two per cent a day.
     func strength(_ part: String) -> Double {
+        if subject == .keys, part == Area.free { return (freeLevel - 1) / 9 * pow(0.98, Double(max(0, today() - (trained[part] ?? today()) - 1))) }
         if subject == .keys { return levels.isEmpty ? Self.weighed(path.map(share)) : (levels.values.reduce(0, +) / Double(levels.count) - 1) / 9 }
         if subject == .technique, part == Area.dynamics { return Self.weighed(Shades.all.map { min(1, Double(Shades.shared.marks[$0.id]?.streak ?? 0) / 3) }) }
         let share = climbs ? Self.weighed(exercises(in: part).filter { !$0.isOnce }.map(strength)) : Self.weighed((members[part] ?? []).map(share))
@@ -77,6 +81,7 @@ extension Course {
 
     /// Something of it was begun, and it is not all firm.
     func isAtWork(_ part: String) -> Bool {
+        if subject == .keys && part == Area.free { return trained[part] != nil }
         if subject == .technique && part == Area.dynamics { return !Shades.shared.marks.isEmpty || !trained.isEmpty }
         if climbs { return subject == .passages || trained[part] != nil }
         return trained[part] != nil || (members[part] ?? []).contains { self[$0].shown }
@@ -84,7 +89,7 @@ extension Course {
 
     /// There is something to do in it today: something being learned, due, or new.
     func hasWork(_ part: String) -> Bool {
-        if subject == .technique && part == Area.dynamics { return true }
+        if subject == .technique && part == Area.dynamics || subject == .keys && part == Area.free { return true }
         if climbs { return exercises(in: part).contains(where: isOpen) }
         return (members[part] ?? []).contains { !isPutAway($0) && (self[$0].stage != .known || self[$0].due <= today()) }
     }

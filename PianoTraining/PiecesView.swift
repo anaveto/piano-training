@@ -433,13 +433,13 @@ struct PieceView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
                             Text("Goes wrong again and again:")
-                            ForEach(piece.weak, id: \.self) { bars in Button(piece.name(bars).capitalizedFirst) { chosen = bars }.buttonStyle(.bordered) }
+                            ForEach(piece.weak, id: \.self) { bars in Button(Work.name(bars).capitalizedFirst) { chosen = bars }.buttonStyle(.bordered) }
                         }
                     }
                 }
             } else {
                 HStack(spacing: 14) {
-                    Text(first.map { "From bar \($0 + 1): tap the last bar" } ?? piece.name(bars).capitalizedFirst).bold()
+                    Text(first.map { "From bar \($0 + 1): tap the last bar" } ?? Work.name(bars).capitalizedFirst).bold()
                     Button("All bars") { (chosen, first) = (nil, nil) }.buttonStyle(.bordered)
                     if first == nil {
                         ForEach(piece.sheet.finds(bars).prefix(3)) { find in
@@ -491,7 +491,7 @@ struct PieceView: View {
         guard !bars.isEmpty else { return }
         pieces.add(bars, of: id, apart: apart)
         course.adopt(settings)
-        message = "\(piece.name(bars).capitalizedFirst)\(apart == nil ? "" : ", its theme in both hands"): in every key from now on, under “Pieces” and in Automatic practice."
+        message = "\(Work.name(bars).capitalizedFirst)\(apart == nil ? "" : ", its theme in both hands"): in every key from now on, under “Pieces” and in Automatic practice."
     }
 
     private func play() {

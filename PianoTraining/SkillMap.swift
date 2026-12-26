@@ -232,8 +232,8 @@ final class SkillMap {
             for (id, own) in exercise.figures ?? [:] where own.count == 2 { weigh(id.isEmpty ? "f" : "f f.\(id)", own[0], Int(own[1])) }
             var ids: [String] = []
             switch kind {
-            case "reading", "passage", "piece":
-                for (own, note) in zip(Ability.reading(notes.map { ($0[0], $0[1], $0[2]) }, in: MusicKey(rawValue: exercise.key), isScore: kind == "reading" && parts.last?.contains("/") == true), notes) { add(own, Double(note[3]) / 2) }
+            case "reading", "free", "passage", "piece":
+                for (own, note) in zip(Ability.reading(notes.map { ($0[0], $0[1], $0[2]) }, in: MusicKey(rawValue: exercise.key), isScore: ["reading", "free"].contains(kind) && parts.last?.contains("/") == true), notes) { add(own, Double(note[3]) / 2) }
                 return
             case "rhythm":
                 ids = ["h"] + (parts.first.map { [Ratio($0) != nil ? "h.ratio.\($0)" : "h.\($0)"] } ?? [])

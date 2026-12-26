@@ -66,6 +66,7 @@ final class Practice {
     private static func steered(_ settings: Settings) -> Settings {
         var settings = settings
         (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads, settings.waitForPedal) = (true, true, true, true, true, true, true, true, true, true, false)
+        settings.readsFree = false
         (settings.target, settings.margin) = ((settings.practiceLow + settings.practiceHigh) / 2, max(1, (settings.practiceHigh - settings.practiceLow) / 2))
         (settings.rhythmTarget, settings.rhythmMargin) = (settings.target, settings.margin)
         (settings.harmonyTarget, settings.harmonyMargin) = (settings.target, settings.margin)
@@ -99,7 +100,7 @@ final class Practice {
     }
 
     /// Reading takes always other music, a lead sheet another tune, and what is made up is never the same.
-    private static let endless: [Subject] = [.keys, .keys, .leads, .solo]
+    private static let endless: [(subject: Subject, part: String?)] = [(.keys, nil), (.keys, Area.free), (.leads, nil), (.solo, nil)]
 
     /// What a session would begin with now.
     var needed: Need? { Self.needed(courses) }
@@ -111,10 +112,10 @@ final class Practice {
     }
 
     private static func free(_ courses: [Subject: Course], _ turn: Int) -> Need? {
-        let all = endless.filter { courses[$0] != nil && courses[$0]?.isSpent == false }
+        let all = endless.filter { own in courses[own.subject].map { !$0.isSpent && (own.part == nil || $0.parts.contains(own.part!)) } ?? false }
         guard !all.isEmpty else { return nil }
-        let subject = all[turn % all.count]
-        return Need(subject: subject, part: nil, kind: .free, strength: courses[subject]!.strength, reason: "All areas had their turn today; this can go on without end")
+        let (subject, part) = all[turn % all.count]
+        return Need(subject: subject, part: part, kind: .free, strength: courses[subject]!.strength, reason: "All areas had their turn today; this can go on without end")
     }
 
     /// The weakest, and not the same training twice in a row while another one waits.
@@ -169,9 +170,9 @@ final class Practice {
         guard stage == .card, let block, let course = courses[block.subject] else { return }
         if wantsBreak { since = total }
         course.adopt(settings)
-        course.focus(on: block.kind == .area ? block.part : nil)
+        course.focus(on: block.part)
         course.steer(Double(settings.practiceLow) / 100...Double(settings.practiceHigh) / 100, gently: blocks.count == 1)
-        aims = Set(course.drilled + course.due.prefix(20))
+        aims = course.readsFree ? [] : Set(course.drilled + course.due.prefix(20))
         firm = Set(course.path.filter(course.isFirm))
         (gain, more, active, turns, ending) = ((steps(course), 0), 0, now(), course.turnsDone, nil)
         stage = .training

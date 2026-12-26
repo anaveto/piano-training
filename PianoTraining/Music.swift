@@ -87,6 +87,8 @@ struct Playing: Codable, Equatable {
     /// Per cent of the piece's tempo at which a passage begins, and the new keys that it goes on to a day.
     var first = 60
     var newKeys = 3
+    /// Exercises that Sight reading in free tempo makes a day of bars that went wrong twice.
+    var made = 1
     /// Per cent of the firm passages that come in another rhythm.
     var varied = 10
     /// Each hand alone at first; at the end within the piece; from memory once it is known in its key.
@@ -200,6 +202,8 @@ struct Settings: Codable, Equatable {
     /// Beats between two exercises: where the key changes, and where it stays if `gapInKey`.
     var gap = 4
     var gapInKey = false
+    /// Sight reading without a beat: the music waits for the notes.
+    var readsFree = false
     /// The countdown begins at the pedal, not when the sheet music opens.
     var waitForPedal = true
     /// What sight reading judges, and what is still green: milliseconds off the beat, percent off the note's length.

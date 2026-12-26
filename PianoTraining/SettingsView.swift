@@ -58,7 +58,7 @@ extension Settings {
             resetJudging()
         case .passages:
             (passageRule, passageOrder, push) = (first.passageRule, first.passageOrder, first.push)
-            (playing.first, playing.newKeys, playing.varied, playing.apart, playing.within, playing.heart) = (first.playing.first, first.playing.newKeys, first.playing.varied, first.playing.apart, first.playing.within, first.playing.heart)
+            (playing.first, playing.newKeys, playing.made, playing.varied, playing.apart, playing.within, playing.heart) = (first.playing.first, first.playing.newKeys, first.playing.made, first.playing.varied, first.playing.apart, first.playing.within, first.playing.heart)
             (passageErrors, leastPlayed) = (first.passageErrors, first.leastPlayed)
             (metronome, noteColors) = (first.metronome, first.noteColors)
             resetJudging()
@@ -334,6 +334,7 @@ struct SettingsSheet: View {
             Toggle("Hands apart at first", isOn: $settings.playing.apart)
             Number("A new passage begins at", $settings.playing.first, 20...100, step: 5) { "\($0) % of the piece's tempo" }
             Number("New keys a day", $settings.playing.newKeys, 1...15) { "\($0)" }
+            Number("New exercises a day from Sight reading in free tempo, of bars that went wrong twice", $settings.playing.made, 0...10) { "\($0)" }
             Pushing(push: $settings.push)
             Number("Done passages in another rhythm", $settings.playing.varied, 0...100, step: 5) { "\($0) %" }
             Toggle("By heart, once it is known in its key", isOn: $settings.playing.heart)

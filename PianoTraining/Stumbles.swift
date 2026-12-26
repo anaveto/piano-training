@@ -17,15 +17,28 @@ extension Sheet {
 }
 
 extension Passage {
-    /// The bars of which a tenth and more went wrong, as in Pieces; the first run of them with the worst one, four at most.
+    /// The bars that were not read: a tenth and more went wrong, as in Pieces, or the music stood still in them.
+    func failed(in sheet: Sheet) -> [Int] {
+        let shares = shares(sheet.begins), slow = hesitations(sheet.begins)
+        return shares.indices.filter { shares[$0].map { $0 < 0.9 } ?? false || slow[$0] }
+    }
+
+    /// The run of them with the worst one, four at most.
     func stumbled(in sheet: Sheet) -> Range<Int>? {
-        let shares = shares(sheet.begins)
-        guard let worst = shares.indices.filter({ shares[$0].map { $0 < 0.9 } ?? false }).min(by: { shares[$0]! < shares[$1]! }) else { return nil }
-        func failed(_ bar: Int) -> Bool { shares.indices.contains(bar) && shares[bar].map { $0 < 0.9 } ?? false }
+        let shares = shares(sheet.begins), failed = failed(in: sheet)
+        guard let worst = failed.min(by: { shares[$0] ?? 1 < shares[$1] ?? 1 }) else { return nil }
         var out = worst..<worst + 1
-        while out.count < 4, failed(out.upperBound) { out = out.lowerBound..<out.upperBound + 1 }
-        while out.count < 4, failed(out.lowerBound - 1) { out = out.lowerBound - 1..<out.upperBound }
+        while out.count < 4, failed.contains(out.upperBound) { out = out.lowerBound..<out.upperBound + 1 }
+        while out.count < 4, failed.contains(out.lowerBound - 1) { out = out.lowerBound - 1..<out.upperBound }
         return out
+    }
+
+    /// In free tempo: how much was right, where what is in a bar in which the music stood still counts half.
+    var fluency: Double? {
+        guard let music else { return nil }
+        let all = zip(tallies(music.sheet.begins), hesitations(music.sheet.begins)).compactMap { tally, isSlow in tally.map { (points: $0.points * (isSlow ? 0.5 : 1), count: $0.count) } }
+        let count = all.reduce(0) { $0 + $1.count }
+        return count == 0 ? nil : all.reduce(0) { $0 + $1.points } / Double(count)
     }
 
     /// How each figure in it went, for the record: the share that was right of the bars with it, and how many notes were due in them.
@@ -46,16 +59,20 @@ extension Passage {
     /// Puts the bars that went wrong into Pieces, to be practised in every key; `name`: the bars, in words.
     func makeExercise() {
         guard made == nil, let music, let bars = stumbled(in: music.sheet) else { return }
-        var sheet = music.sheet
+        var sheet = music.whole ?? music.sheet
         sheet.tempo = max(sheet.tempo, tempo)
-        let id = Pieces.newID(), piece = Work(id: id, sheet: sheet, source: .own, excerpts: [Excerpt(id: id + "/1", bars: bars)])
+        let id = Pieces.newID(), own = bars.lowerBound + music.first..<bars.upperBound + music.first, piece = Work(id: id, sheet: sheet, source: .own, excerpts: [Excerpt(id: id + "/1", bars: own)])
         Pieces.shared.save(piece)
-        made = piece.name(bars)
+        made = Work.name(own)
         log.notice("exercise made of \(self.id, privacy: .public): \(self.made!, privacy: .public), \(id, privacy: .public)")
     }
 
     /// The music bar by bar, where it is there: of an extract and of a lead sheet, not of the book.
-    struct Score { var sheet: Sheet, chords: [[ChordType]] = [] }
+    struct Score {
+        var sheet: Sheet, chords: [[ChordType]] = []
+        /// It is some bars of this, the first of them this one.
+        var whole: Sheet?, first = 0
+    }
 }
 
 extension Ability {

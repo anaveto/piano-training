@@ -65,6 +65,12 @@ struct SightSetupView: View {
                     }
                 }
                 Section("Beat") {
+                    Picker("Beat", selection: $settings.readsFree) {
+                        Text("Metronome").tag(false)
+                        Text("Free tempo").tag(true)
+                    }
+                    .pickerStyle(.segmented).padding(.vertical, 6)
+                    if settings.readsFree { Text("The music waits for the notes. Bars that went wrong come once more; wrong again, and they become an exercise in Pieces.").foregroundStyle(.secondary).padding(.vertical, 6) }
                     LabeledContent("Tempo") {
                         Stepper("\(settings.tempo) beats a minute", value: $settings.tempo, in: 20...240, step: 2).fixedSize()
                     }

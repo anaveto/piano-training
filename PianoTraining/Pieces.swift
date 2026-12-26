@@ -33,9 +33,9 @@ struct Work: Codable, Equatable, Identifiable {
         Set(sheet.bars[bars].flatMap { bar in bar.voices.flatMap { voice in voice.events.flatMap { $0.pitches.map { $0.isAcross ? 1 - voice.staff : voice.staff } } } })
     }
 
-    func name(_ bars: Range<Int>) -> String { bars.count == 1 ? "bar \(bars.lowerBound + 1)" : "bars \(bars.lowerBound + 1) to \(bars.upperBound)" }
+    static func name(_ bars: Range<Int>) -> String { bars.count == 1 ? "bar \(bars.lowerBound + 1)" : "bars \(bars.lowerBound + 1) to \(bars.upperBound)" }
     func name(_ excerpt: Excerpt) -> String {
-        (excerpt.bars == 0..<sheet.bars.count ? title : "\(title), \(name(excerpt.bars))") + (excerpt.apart.map { ", both hands \($0 == 1 ? "one octave" : "two octaves") apart" } ?? "")
+        (excerpt.bars == 0..<sheet.bars.count ? title : "\(title), \(Self.name(excerpt.bars))") + (excerpt.apart.map { ", both hands \($0 == 1 ? "one octave" : "two octaves") apart" } ?? "")
     }
 
     /// Where it goes wrong again and again: in two of the last three times a tenth or more of the bar, or hesitation.

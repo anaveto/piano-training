@@ -25,6 +25,8 @@ final class Library {
 
     static let difficulties = ["ledger lines", "leaps", "chords", "triplets", "accidentals", "notes off the beat", "ornaments", "octaves", "two parts in one hand", "changes of clef", "three staves", "four staves", "alto and tenor clefs"]
     static let shared = Library()
+    /// There are extracts to read, found without reading them.
+    static let isThere = Bundle.main.urls(forResourcesWithExtension: "scores", subdirectory: nil)?.isEmpty == false
 
     private(set) var works: [Work] = []
     private(set) var extracts: [Extract] = []
