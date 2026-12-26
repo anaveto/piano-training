@@ -53,6 +53,7 @@ final class Practice {
         (settings.autoNotes, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.waitForPedal) = (true, true, true, true, false)
         (settings.target, settings.margin) = ((settings.practiceLow + settings.practiceHigh) / 2, max(1, (settings.practiceHigh - settings.practiceLow) / 2))
         (settings.techniqueTarget, settings.techniqueMargin) = (settings.target, settings.margin)
+        (settings.passageTarget, settings.passageMargin) = (settings.target, settings.margin)
         return settings
     }
 
@@ -65,18 +66,19 @@ final class Practice {
     static func needs(_ courses: [Subject: Course], _ statistics: Statistics, now: Date = .now) -> [Need] {
         let days = Statistics.last(7, now: now)
         let times = courses.mapValues { course in days.reduce(0) { $0 + statistics.seconds(course.subject, on: $1) } }
-        let mean = times.values.reduce(0, +) / Double(max(1, times.count))
+        // A few passages do not fill as much time as a whole training.
+        let weights = courses.mapValues(\.weight), mean = times.values.reduce(0, +) / max(1, weights.values.reduce(0, +))
         return Subject.allCases.compactMap { subject -> Need? in
-            guard let course = courses[subject], let time = times[subject] else { return nil }
+            guard let course = courses[subject], let time = times[subject], let weight = weights[subject], weight > 0 else { return nil }
             let due = course.due.count, weak = course.drilled.filter { course[$0].shown }.count
             let away = days.reversed().firstIndex { statistics.seconds(subject, on: $0) > 0 }.map { days.count - 1 - days.distance(from: days.startIndex, to: $0) }
-            let names = [Subject.notes: ("note", "notes"), .chords: ("chord", "chords"), .keys: ("key", "keys"), .technique: ("exercise", "exercises")][subject]!
+            let names = [Subject.notes: ("note", "notes"), .chords: ("chord", "chords"), .keys: ("key", "keys"), .technique: ("exercise", "exercises"), .passages: ("passage", "passages")][subject]!
             func count(_ number: Int, _ text: String) -> String { "\(number) \(number == 1 ? names.0 + " is" : names.1 + " are") \(text)" }
             let (firm, all) = course.basics
-            let parts = [(0.5 * Double(all - firm) / Double(max(1, all)), "\(firm) of the first \(all) \(names.1) are firm"),
+            let parts = [(0.5 * weight * Double(all - firm) / Double(max(1, all)), "\(firm) of the first \(all) \(names.1) are firm"),
                          (0.25 * min(1, Double(due) / 12), count(due, "due today")), (0.25 * min(1, Double(weak) / 4), count(weak, "not firm yet")),
-                         (max(-1, min(1, (mean - time) / max(mean, 600))), "The least time in the past 7 days"),
-                         (0.25 * Double(min(4, away ?? 4)) / 4, away.map { "Not practised for \($0) days" } ?? "Not practised in the past 7 days")]
+                         (max(-1, min(1, (mean * weight - time) / max(mean, 600))), "The least time in the past 7 days"),
+                         (0.25 * weight * Double(min(4, away ?? 4)) / 4, away.map { "Not practised for \($0) days" } ?? "Not practised in the past 7 days")]
             let best = parts.max { $0.0 < $1.0 }!
             return Need(subject: subject, value: parts.reduce(0) { $0 + $1.0 }, reason: best.0 > 0 ? best.1 : "To keep it in practice")
         }.sorted { $0.value > $1.value }

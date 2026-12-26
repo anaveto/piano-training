@@ -3,7 +3,7 @@ import SwiftUI
 
 extension Subject {
     /// None of the colours that mean right, off or wrong.
-    var color: Color { switch self { case .notes: .blue; case .chords: .purple; case .keys: .orange; case .technique: .teal } }
+    var color: Color { switch self { case .notes: .blue; case .chords: .purple; case .keys: .orange; case .technique: .teal; case .passages: .indigo } }
 }
 
 /// "1 h 5 min", "12 min", "< 1 min".
@@ -64,6 +64,17 @@ struct WeekView: View {
     @Environment(Statistics.self) private var statistics
     let courses: Courses
 
+    private func sum(_ subject: Subject, _ days: [Date]) -> some View {
+        let sum = days.reduce(0) { $0 + statistics.seconds(subject, on: $1) }
+        return HStack(spacing: 8) {
+            Circle().fill(subject.color).frame(width: 12, height: 12)
+            Text(subject.title)
+            Text(spoken(sum)).foregroundStyle(.secondary).monospacedDigit()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("7 days \(subject.title): \(spoken(sum))")
+    }
+
     var body: some View {
         let days = Statistics.last(7), most = days.flatMap { day in Subject.allCases.map { statistics.seconds($0, on: day) } }.max()!
         VStack(alignment: .leading, spacing: 14) {
@@ -72,19 +83,16 @@ struct WeekView: View {
                 Spacer()
                 NavigationLink { StatisticsPage(courses: courses) } label: { Label("Statistics", systemImage: "chart.bar.xaxis").font(.title3) }
             }
-            HStack(spacing: 24) {
-                ForEach(Subject.allCases) { subject in
-                    let sum = days.reduce(0) { $0 + statistics.seconds(subject, on: $1) }
-                    HStack(spacing: 8) {
-                        Circle().fill(subject.color).frame(width: 12, height: 12)
-                        Text(subject.title)
-                        Text(spoken(sum)).foregroundStyle(.secondary).monospacedDigit()
+            // In one row, or in as many as the names need.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 24) { ForEach(Subject.allCases) { sum($0, days) } }
+                Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 6) {
+                    ForEach(Array(stride(from: 0, to: Subject.allCases.count, by: 3)), id: \.self) { first in
+                        GridRow { ForEach(Subject.allCases[first..<min(first + 3, Subject.allCases.count)]) { sum($0, days) } }
                     }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("7 days \(subject.title): \(spoken(sum))")
                 }
             }
-            .lineLimit(1).minimumScaleFactor(0.7)
+            .lineLimit(1)
             Chart(days, id: \.self) { day in
                 ForEach(Subject.allCases) { subject in
                     let seconds = statistics.seconds(subject, on: day)

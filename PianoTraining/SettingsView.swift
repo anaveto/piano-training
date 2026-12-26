@@ -28,6 +28,12 @@ extension Settings {
             (technique.first, technique.most, technique.step, technique.varied) = (first.technique.first, first.technique.most, first.technique.step, first.technique.varied)
             (techniqueErrors, weakHand, easySteps, leastPlayed) = (first.techniqueErrors, first.weakHand, first.easySteps, first.leastPlayed)
             resetJudging()
+        case .passages:
+            (passageRule, passageTarget, passageMargin, passageOrder) = (first.passageRule, first.passageTarget, first.passageMargin, first.passageOrder)
+            (playing.first, playing.step, playing.varied, playing.apart, playing.within) = (first.playing.first, first.playing.step, first.playing.varied, first.playing.apart, first.playing.within)
+            (passageErrors, weakHand, easySteps, leastPlayed) = (first.passageErrors, first.weakHand, first.easySteps, first.leastPlayed)
+            (metronome, noteColors) = (first.metronome, first.noteColors)
+            resetJudging()
         case .keys:
             (keyRule, target, margin, tempoStep, slowest) = (first.keyRule, first.target, first.margin, first.tempoStep, first.slowest)
             (easySteps, weakHand, leastPlayed, easyFirst) = (first.easySteps, first.weakHand, first.leastPlayed, first.easyFirst)
@@ -37,7 +43,7 @@ extension Settings {
         }
     }
 
-    /// What sight reading and Technique share.
+    /// What sight reading, Technique and passages share.
     private mutating func resetJudging() {
         let first = Settings()
         (lineSize, showsBar, pedal) = (first.lineSize, first.showsBar, first.pedal)
@@ -83,6 +89,11 @@ struct SettingsSheet: View {
                 case .keys:
                     reading
                     rule($settings.keyRule, of: "keys")
+                    judging
+                    look
+                case .passages:
+                    passages
+                    rule($settings.passageRule, of: "passages")
                     judging
                     look
                 case .technique:
@@ -149,7 +160,7 @@ struct SettingsSheet: View {
     }
 
     private var order: Binding<[String]> {
-        switch subject { case .notes: $settings.noteOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .technique: $settings.techniqueOrder }
+        switch subject { case .notes: $settings.noteOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
     }
 
     /// The rule in numbers.
@@ -244,6 +255,22 @@ struct SettingsSheet: View {
         }
     }
 
+    @ViewBuilder private var passages: some View {
+        Section {
+            Number("Target", $settings.passageTarget, 10...100, step: 1) { "\($0) % right" }
+            Number("Tolerance", $settings.passageMargin, 0...50) { "\($0) % more or less" }
+            Toggle("Hands apart at first", isOn: $settings.playing.apart)
+            Number("A new passage begins at", $settings.playing.first, 20...100, step: 5) { "\($0) % of the piece's tempo" }
+            Number("Tempo change", $settings.playing.step, 1...20) { "\($0) %, up to three times as much" }
+            Number("Firm passages in another rhythm", $settings.playing.varied, 0...100, step: 5) { "\($0) %" }
+            Toggle("At the end within the piece", isOn: $settings.playing.within)
+            Toggle("Weaker hand alone", isOn: $settings.weakHand)
+            Number("A passage counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its keys" }
+            Toggle("Metronome", isOn: $settings.metronome)
+            Toggle("Note colors", isOn: $settings.noteColors)
+        } header: { Text("Passages") } footer: { Text("Another rhythm: long and short notes in turn, short and long, or staccato. The last steps to being known need the piece's tempo.") }
+    }
+
     @ViewBuilder private var technique: some View {
         let own = settings.technique
         Section {
@@ -300,7 +327,7 @@ struct SettingsSheet: View {
             Number("Size", $settings.lineSize, 40...100, step: 5) { "\($0) % of the width" }
             Number("Exercises ready, automatic mode", $settings.autoAhead, 2...8) { "\($0)" }
             Number("Exercises ready, chosen keys", $settings.ahead, 2...12) { "\($0)" }
-            Number("Rows under “Most errors”", subject == .technique ? $settings.techniqueErrors : $settings.keyErrors, 1...10) { "\($0)" }
+            Number("Rows under “Most errors”", subject == .technique ? $settings.techniqueErrors : subject == .passages ? $settings.passageErrors : $settings.keyErrors, 1...10) { "\($0)" }
         }
     }
 

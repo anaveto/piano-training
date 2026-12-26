@@ -1,0 +1,192 @@
+import Foundation
+
+/// A reader of pictures sees the notes and their keys nearly always, their lengths less often: the metre, a triplet or a
+/// silent beat of a second voice are missed, and the bar does not fit. These rules find the lengths that do.
+extension Sheet {
+    mutating func repairRhythm() {
+        for bar in bars.indices { bars[bar].ticks = nil }
+        repairMetre()
+        for bar in bars.indices where excess(bar) != 0 || tooEarly(bar) {
+            let before = bars[bar]
+            for voice in bars[bar].voices.indices where isOdd(voice, in: bar) {
+                if let new = fitting(bars[bar].voices[voice].events, bar: bar, voice: voice) { bars[bar].voices[voice].events = new }
+            }
+            bars[bar].isRepaired = bars[bar] != before && excess(bar) == 0
+        }
+    }
+
+    // MARK: The metre
+
+    /// The length on which both staves agree; none if they do not, or if there are only rests.
+    private func agreed(_ bar: Int) -> Int? {
+        let lengths = (0...1).compactMap { staff in
+            bars[bar].voices.filter { voice in voice.staff == staff && voice.events.contains { !$0.pitches.isEmpty } }.map { Self.starts($0.events, bar: 0).last! }.max()
+        }
+        guard let first = lengths.first, first >= 240, first % 120 == 0, lengths.allSatisfy({ $0 == first }) else { return nil }
+        return lengths.count == 2 ? first : nil
+    }
+
+    private static func time(of ticks: Int, like time: Time) -> Time {
+        if ticks % (1920 / time.unit) == 0 { return Time(beats: ticks / (1920 / time.unit), unit: time.unit) }
+        return ticks % 480 == 0 ? Time(beats: ticks / 480, unit: 4) : ticks % 240 == 0 ? Time(beats: ticks / 240, unit: 8) : Time(beats: ticks / 120, unit: 16)
+    }
+
+    /// Where the bars agree on another length than the metre says, that is the metre.
+    private mutating func repairMetre() {
+        var first = 0
+        while first < bars.count {
+            let end = bars.indices.first { $0 > first && bars[$0].time != nil } ?? bars.count, whole = time(at: first).ticks
+            let lengths = (first..<end).compactMap { agreed($0) }, counts = Dictionary(lengths.map { ($0, 1) }, uniquingKeysWith: +)
+            if let best = counts.max(by: { ($0.value, $0.key) < ($1.value, $1.key) }), best.key != whole, best.value > 1, best.value > counts[whole] ?? 0 {
+                // An odd metre is none that was printed.
+                bars[first].time = Self.time(of: best.key, like: time(at: first).unit > 8 || time(at: first).beats % 2 == 1 && time(at: first).unit == 8 && time(at: first).beats % 3 != 0 ? Time() : time(at: first))
+            }
+            first = end
+        }
+        // Single bars of another length: an upbeat, the end after it, or a change of metre that was not seen.
+        let metres = bars.indices.map { time(at: $0) }
+        for bar in bars.indices {
+            guard let own = agreed(bar), own != metres[bar].ticks else { continue }
+            if bar == 0 || bar == bars.count - 1, own < metres[bar].ticks { bars[bar].ticks = own } else if own % 480 == 0 || metres[bar].unit == 8 {
+                bars[bar].time = Self.time(of: own, like: metres[bar])
+                if bar + 1 < bars.count, bars[bar + 1].time == nil { bars[bar + 1].time = metres[bar + 1] }
+            }
+        }
+        // The same metre is not written twice.
+        for bar in bars.indices.dropFirst().reversed() where bars[bar].time != nil && bars[bar].time == time(at: bar - 1) { bars[bar].time = nil }
+    }
+
+    // MARK: The lengths
+
+    /// A voice goes on past the end of the bar, or is the only one of its staff and does not reach it.
+    private func isOdd(_ voice: Int, in bar: Int) -> Bool {
+        let own = bars[bar].voices[voice], whole = ticks(of: bar), end = Self.starts(own.events, bar: whole).last!
+        guard !own.events.isEmpty, own.events.contains(where: { !$0.pitches.isEmpty }) else { return false }
+        if end > whole { return true }
+        return end < whole && !bars[bar].voices.indices.contains { $0 != voice && bars[bar].voices[$0].staff == own.staff && Self.starts(bars[bar].voices[$0].events, bar: whole).last! >= whole }
+    }
+
+    private func tooEarly(_ bar: Int) -> Bool { bars[bar].voices.indices.contains { isOdd($0, in: bar) } }
+
+    /// When something at this place in the picture sounds, by the voices that fit.
+    private func times(_ bar: Int) -> (time: (CGFloat) -> Double, last: Double)? {
+        let whole = ticks(of: bar)
+        var known: [(x: CGFloat, tick: Double)] = []
+        for (index, voice) in bars[bar].voices.enumerated() where !isOdd(index, in: bar) && voice.events.allSatisfy({ $0.gap == nil }) {
+            let starts = Self.starts(voice.events, bar: whole)
+            for (place, event) in voice.events.enumerated() where !event.isGrace && !event.pitches.isEmpty { if let spot = event.spot { known.append((spot.x, Double(starts[place]))) } }
+        }
+        // One place for each time, in the middle of what was seen there.
+        let places = Dictionary(grouping: known, by: \.tick).map { (x: $0.value.map(\.x).reduce(0, +) / CGFloat($0.value.count), tick: $0.key) }.sorted { $0.tick < $1.tick }
+        guard places.count > 1, zip(places, places.dropFirst()).allSatisfy({ $0.x < $1.x }) else { return nil }
+        return ({ x in
+            let next = min(places.count - 1, max(1, places.firstIndex { $0.x > x } ?? places.count - 1)), a = places[next - 1], b = places[next]
+            return a.tick + (b.tick - a.tick) * Double((x - a.x) / (b.x - a.x))
+        }, places.last!.tick)
+    }
+
+    /// What fills a half beat, a beat or more; `gap` for a silence that is not written.
+    private struct Cell { let ticks: Int, items: [(ticks: Int, isGap: Bool)], cost: Double, onBeat: Bool }
+    private static let cells: [Cell] = {
+        func cell(_ items: [Int], _ cost: Double = 0, onBeat: Bool = false) -> Cell { Cell(ticks: items.map { abs($0) }.reduce(0, +), items: items.map { (abs($0), $0 < 0) }, cost: cost, onBeat: onBeat) }
+        return [cell([240]), cell([120, 120]), cell([60, 60, 60, 60]), cell([120, 60, 60], 0.1), cell([60, 60, 120], 0.1), cell([80, 80, 80], 0.1), cell([180, 60], 0.1),
+                cell([-240]), cell([-120, 120], 0.2), cell([120, -120], 0.2), cell([-60, 60, 60, 60], 0.2),
+                cell([480]), cell([160, 160, 160], onBeat: true), cell([360, 120], onBeat: true), cell([320, 160], 0.2, onBeat: true), cell([160, 320], 0.3, onBeat: true), cell([120, 240, 120], 0.2, onBeat: true),
+                cell([120, 360], 0.4, onBeat: true), cell([360, 60, 60], 0.1, onBeat: true), cell([-160, 160, 160], 0.2, onBeat: true), cell([160, 160, -160], 0.2, onBeat: true), cell([160, -160, 160], 0.3, onBeat: true),
+                cell([720]), cell([960]), cell([1440]), cell([1920]), cell([320, 320, 320], 0.3, onBeat: true)]
+    }()
+
+    /// How likely a length was read as another one, and by what it differs.
+    private static func misread(_ printed: Length, as ticks: Int) -> (cost: Double, factor: Double) {
+        if abs(printed.ticks - Double(ticks)) < 0.5 { return (0, 1) }
+        // The same note, the 3 not seen or seen where none is; a flag or a beam too many or too few; a dot.
+        for (factor, cost) in [(2.0 / 3, 0.25), (1.5, printed.isTuplet ? 0.25 : 0.7), (4.0 / 3, 0.5), (0.75, 0.5), (2, 0.8), (0.5, 0.8), (1.0 / 3, 1), (3, 1)] where abs(printed.ticks * factor - Double(ticks)) < 0.5 { return (cost, factor) }
+        return (1.6, 0)
+    }
+
+    /// The cells with the fewest misreadings that these notes fill the bar with, each note about where the picture shows it.
+    private func fitting(_ events: [Event], bar: Int, voice: Int) -> [Event]? {
+        // All of a staff may stand a little to the left or right of the other one, as its first note shows.
+        let own = bars[bar].voices.filter { $0.staff == bars[bar].voices[voice].staff }.compactMap { voice in voice.events.first { !$0.isGrace } }.filter { $0.gap == nil }.compactMap(\.spot?.x).min()
+        let off = own.flatMap { x in times(bar).map { $0.time(x) } } ?? 0
+        return (abs(off) < 20 || abs(off) > 200 ? [0] : [0, -off]).compactMap { fitting(events, bar: bar, voice: voice, shift: $0) }.min { $0.cost < $1.cost }?.events
+    }
+
+    private func fitting(_ events: [Event], bar: Int, voice: Int, shift: Double) -> (events: [Event], cost: Double)? {
+        let whole = ticks(of: bar), time = times(bar), sounding = events.filter { $0.gap == nil && !$0.isGrace && $0.length.type != 0 }, count = sounding.count
+        guard whole % 240 == 0, count > 0, count <= 64 else { return nil }
+        let isAlone = !bars[bar].voices.indices.contains { $0 != voice && bars[bar].voices[$0].staff == bars[bar].voices[voice].staff }
+        let places = sounding.map { event in event.spot.flatMap { spot in time.map { $0.time(spot.x) + shift } } }
+        // Where the reader had put a silence, one is likely.
+        var gaps: Set<Int> = [], number = 0
+        for event in events { if event.gap != nil { gaps.insert(number) } else if !event.isGrace, event.length.type != 0 { number += 1 } }
+        // A staff that has triplets elsewhere has more of them.
+        let staff = bars[bar].voices[voice].staff
+        let hasTriplets = bars.contains { $0.voices.contains { $0.staff == staff && $0.events.count { $0.length.isTuplet } >= 3 } }
+        /// The event of each item of the cell, none for a silence.
+        struct Step { var cost = Double.infinity, from = 0, cell = 0, taken: [Int?] = [] }
+        var table = Array(repeating: Array(repeating: Step(), count: whole / 240 + 1), count: count + 1)
+        table[0][0].cost = 0
+        for now in 0..<whole / 240 {
+            for first in 0...count where table[first][now].cost < .infinity {
+                for (index, cell) in Self.cells.enumerated() where now * 240 + cell.ticks <= whole && !(cell.onBeat && now % 2 != 0 && whole % 720 != 0) {
+                    func go(_ item: Int, _ tick: Int, _ next: Int, _ cost: Double, _ taken: [Int?], _ before: Double) {
+                        guard item < cell.items.count else {
+                            if cost < table[next][now + cell.ticks / 240].cost { table[next][now + cell.ticks / 240] = Step(cost: cost, from: first, cell: index, taken: taken) }
+                            return
+                        }
+                        let (ticks, isGap) = cell.items[item]
+                        if isGap { return go(item + 1, tick + ticks, next, cost + (gaps.contains(next) ? 0.6 : 1.2) + (isAlone ? 0.4 : 0), taken + [nil], before) }
+                        guard next < count else { return }
+                        // Past the last note of the other voices it is a guess.
+                        let far = places[next].map { min(1.2, abs($0 - Double(tick)) / 100) * (Double(tick) > time!.last ? 0.2 : 1) } ?? 0
+                        // One beam or one 3 that was misread changes all its notes.
+                        let (misread, factor) = Self.misread(sounding[next].length, as: ticks)
+                        go(item + 1, tick + ticks, next + 1, cost + (factor == before ? min(0.1, misread) : misread) + far, taken + [next], factor)
+                        // A rest that belongs to another voice is left out.
+                        if sounding[next].pitches.isEmpty { go(item, tick, next + 1, cost + (isAlone ? 0.9 : 0.4), taken, before) }
+                    }
+                    // A long note that begins off the beat is rarer.
+                    go(0, now * 240, first, table[first][now].cost + cell.cost - (hasTriplets && cell.items.contains { $0.ticks % 30 != 0 } ? 0.3 : 0) + (cell.ticks > 240 && now % 2 != 0 && whole % 720 != 0 ? 0.3 : 0), [], 1)
+                }
+            }
+        }
+        // Rests at the end may belong to another voice too.
+        var last = count, dropped = 0.0, best = (cost: table[count][whole / 240].cost, first: count)
+        while last > 0, sounding[last - 1].pitches.isEmpty {
+            (last, dropped) = (last - 1, dropped + (isAlone ? 0.9 : 0.4))
+            if table[last][whole / 240].cost + dropped < best.cost { best = (table[last][whole / 240].cost + dropped, last) }
+        }
+        guard best.cost < 1.5 + 0.9 * Double(count) else { return nil }
+        var out: [Event] = [], (first, now) = (best.first, whole / 240)
+        while now > 0 {
+            let step = table[first][now], cell = Self.cells[step.cell]
+            for (item, taken) in zip(cell.items, step.taken).reversed() {
+                guard let taken else { out.append(Event(gap: item.ticks)); continue }
+                var event = sounding[taken]
+                event.length = Self.length(item.ticks) ?? event.length
+                out.append(event)
+            }
+            (first, now) = (step.from, now - cell.ticks / 240)
+        }
+        out.reverse()
+        // Grace notes stay before their note.
+        var place = 0
+        for (index, event) in events.enumerated() where event.isGrace {
+            if let next = events[index...].first(where: { !$0.isGrace && $0.gap == nil }), let at = out[place...].firstIndex(where: { $0.spot == next.spot && $0.pitches == next.pitches }) { out.insert(event, at: at); place = at + 1 }
+        }
+        return (out, best.cost)
+    }
+
+    private static func length(_ ticks: Int) -> Length? {
+        for dots in 0...1 {
+            for type in [1, 2, 4, 8, 16, 32] {
+                for (actual, normal) in [(1, 1), (3, 2)] {
+                    let new = Length(type: type, dots: dots, actual: actual, normal: normal)
+                    if abs(new.ticks - Double(ticks)) < 0.5 { return new }
+                }
+            }
+        }
+        return nil
+    }
+}

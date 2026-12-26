@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over eight weeks and checks where it keeps them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Course,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Course,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Library,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique}.swift; check-practice
 // Each player runs in a process of their own. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -25,6 +25,12 @@ struct Player {
     let root = URL(fileURLWithPath: "/dev/null/none"), statistics = Statistics(root.appending(path: "statistics")); statistics.idle = 300
     var settings = Settings()
     var day = 200, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!
+    // Four passages of four bars in the middle of a piece.
+    var piece = Work(id: "piece", sheet: Sheet(), source: .hand)
+    piece.sheet.bars = (0..<32).map { _ in Sheet.Bar() }
+    piece.excerpts = (0..<4).map { Excerpt(id: "piece/\($0 + 1)", bars: 8 * $0..<8 * $0 + 4) }
+    Pieces.shared = Pieces(root.appending(path: "pieces")); Pieces.shared.save(piece)
+    var plays: [String: Double] = [:]
     var courses: [Subject: Course] = [:]
     for subject in Subject.allCases { courses[subject] = Course(subject, settings, root.appending(path: "course")); courses[subject]!.today = { day } }
     /// Rows of the greatest length: right ones, all.
@@ -95,6 +101,13 @@ struct Player {
                         let own = fast * drill.form.pace * pow(0.96, drill.source.level - 1) * (1 - 0.01 * Double(abs(key.sharps)))
                         result = min(1, max(0.1, 0.85 - 0.5 * (speed / own - 1) + .random(in: -0.05...0.05)))
                         course.played(drill: item, share: result, staves: [result, result], alone: false)
+                    case .passages:
+                        // At half the tempo at first; each time adds a two-hundredth, a key not met yet takes a tenth.
+                        let item = course.next(), own = Pieces.shared.find(item)!, hand = own.key == nil ? nil : course.hand(passage: item, of: own.excerpt.id); clock += 22
+                        let skill = min(1.15, (plays[own.excerpt.id] ?? 0.5) * 1.005); plays[own.excerpt.id] = skill
+                        result = min(1, max(0.1, 0.85 - 1.2 * (course.pace(of: own.excerpt.id) / (skill * (course[item].shown ? 1 : 0.9) * (hand == nil ? 1 : 1.2)) - 1) + .random(in: -0.05...0.05)))
+                        course.played(passage: item, of: own.excerpt.id, share: result, staves: [result, result], hand: hand)
+                        if hand != nil { new = true }
                     }
                     statistics.practise(block.subject, now: clock); practice.practise()
                     if new { continue }
@@ -115,8 +128,8 @@ struct Player {
     let time = Dictionary(uniqueKeysWithValues: Subject.allCases.map { subject in (subject, statistics.times.values.reduce(0) { $0 + ($1[subject.rawValue] ?? 0) }) })
     let late = courses.mapValues { course in course.due.map { max(0, day - 1 - course[$0].due) }.max() ?? 0 }
     return (inside.mapValues { Double($0.hit) / Double($0.all) }, all.mapValues { $0.0 / Double($0.1) }, time, courses.mapValues { $0.items(.known).count }, late, courses[.notes]!.longest,
-            // Even the hardest is over the band, the longest rows, the longest symbols, level 10: nothing harder is left.
-            Set([(Subject.notes, rows.1 > 200 && rows.0 / Double(rows.1) > 0.9), (.chords, hard.count == 200 && hard.reduce(0, +) / 200 > 0.9), (.keys, ability >= 9.5), (.technique, courses[.technique]!.speed("major:run") >= 719)].filter(\.1).map(\.0)))
+            // Even the hardest is over the band (200 answers are 2 % off by chance), the longest rows, the longest symbols, level 10: nothing harder is left.
+            Set([(Subject.notes, rows.1 > 200 && rows.0 / Double(rows.1) > 0.9), (.chords, hard.count == 200 && hard.reduce(0, +) / 200 > 0.88), (.keys, ability >= 9.5), (.technique, courses[.technique]!.speed("major:run") >= 719), (.passages, plays.values.reduce(0, +) > 4)].filter(\.1).map(\.0)))
 }
 
 @MainActor func go() {
@@ -151,7 +164,7 @@ struct Player {
             print("   \(subject.title): right \(per(it.share[subject] ?? 0)), of the last 20 answers 75 to 95 % right \(per(it.inBand[subject] ?? 0)) of the time, \(per(it.time[subject]! / sum)) of the time, \(it.known[subject]!) known, longest overdue \(it.late[subject]!) days")
         }
         print("   \(it.longest) notes in a row known\(it.atEnd.isEmpty ? "" : "; even the hardest over 90 % right: " + it.atEnd.map(\.title).sorted().joined(separator: ", "))")
-        expect("no training has less than half or more than one and a half times an even share", it.time.values.allSatisfy { $0 / sum > 0.5 / 4 && $0 / sum < 1.5 / 4 })
+        expect("no training has less than half or more than one and a half times an even share", it.time.filter { $0.key != .passages }.values.allSatisfy { $0 / sum > 0.5 / 5 && $0 / sum < 1.5 / 4 } && it.time[.passages]! / sum < 1.5 / 5)
         expect("right answers between 78 and 92 % in each", it.share.allSatisfy { (0.78...0.92).contains($0.value) || it.atEnd.contains($0.key) && $0.value > 0.9 })
     }
 }

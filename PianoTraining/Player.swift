@@ -67,18 +67,21 @@ final class Player {
         }
     }
 
+    private func loadPiano() throws {
+        guard !pianoLoaded else { return }
+        let start = Date()
+        try piano.loadSoundBankInstrument(at: Bundle.main.url(forResource: "Piano", withExtension: "sf2")!, program: 0,
+                                          bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
+        pianoLoaded = true
+        log.notice("piano loaded in \(Date().timeIntervalSince(start)) s")
+    }
+
     /// While on, the iPad plays the keys and pedals, and the keyboard's own sound is off.
     func playKeys(_ on: Bool) {
         guard on != playsKeys else { return }
         do {
             if on {
-                if !pianoLoaded {
-                    let start = Date()
-                    try piano.loadSoundBankInstrument(at: Bundle.main.url(forResource: "Piano", withExtension: "sf2")!, program: 0,
-                                                      bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
-                    pianoLoaded = true
-                    log.notice("piano loaded in \(Date().timeIntervalSince(start)) s")
-                }
+                try loadPiano()
                 try startEngine()
             }
         } catch {
@@ -139,6 +142,44 @@ final class Player {
         node.scheduleBuffer(try render(moments, duration: duration, spacing: spacing))
         node.play()
         #endif
+    }
+
+    /// Plays a piece, its times in seconds, and says when it began by the host clock.
+    func perform(_ notes: [Sheet.Sounding]) throws -> Double {
+        stop()
+        guard let last = notes.map(\.off).max() else { return 0 }
+        let begin = 0.15, now = AVAudioTime.seconds(forHostTime: mach_absolute_time())
+        // The same key again needs a moment between.
+        var next: [Int: Double] = [:]
+        let notes = notes.sorted { $0.on > $1.on }.map { note in
+            defer { next[note.key] = note.on }
+            return Sheet.Sounding(key: note.key, on: note.on, off: max(note.on + 0.03, min(note.off, (next[note.key] ?? .infinity) - 0.04)))
+        }
+        if onKeyboard {
+            for note in notes.reversed() {
+                midi.send([0x90, UInt8(note.key), strength], after: begin + note.on)
+                midi.send([0x80, UInt8(note.key), 64], after: begin + note.off)
+            }
+            sent = (notes.map(\.key), Date() + begin + last)
+            return now + begin
+        }
+        #if !targetEnvironment(simulator)
+        try loadPiano()
+        try startEngine()
+        #endif
+        var events: [(time: Double, status: UInt8, key: UInt8)] = []
+        for note in notes { events += [(note.on, 0x90, UInt8(note.key)), (note.off, 0x80, UInt8(note.key))] }
+        events.sort { ($0.time, $0.status) < ($1.time, $1.status) }
+        let strike = strike, velocity = strength, before = striking, start = ContinuousClock.now, all = events
+        striking = Task.detached(priority: .high) {
+            await before?.value
+            defer { Set(all.map(\.key)).forEach { strike(0x80, $0, 0) } }
+            for event in all {
+                guard (try? await Task.sleep(until: start + .seconds(begin + event.time), tolerance: .zero)) != nil else { return }
+                strike(event.status, event.key, event.status == 0x90 ? velocity : 0)
+            }
+        }
+        return now + begin + AVAudioSession.sharedInstance().outputLatency
     }
 
     func stop() {

@@ -107,6 +107,7 @@ final class Course {
         case .chords: (Self.chords(settings), settings.chordOrder)
         case .keys: (Self.keys(settings), settings.keyOrder)
         case .technique: (settings.technique.items, settings.techniqueOrder)
+        case .passages: (Pieces.shared.items.filter { settings.playing.within || !$0.hasSuffix(":in") }, settings.passageOrder)
         }
         // What the user's order does not name comes after it.
         let places = Dictionary(order.enumerated().map { ($1, $0) }) { first, _ in first }
@@ -121,6 +122,7 @@ final class Course {
         case .chords: settings.chordRule
         case .keys: settings.keyRule
         case .technique: settings.techniqueRule
+        case .passages: settings.passageRule
         }
     }
 
@@ -168,6 +170,13 @@ final class Course {
     var basics: (firm: Int, all: Int) {
         let first = path.prefix(subject == .chords ? 60 : 30)
         return (first.filter(isFirm).count, first.count)
+    }
+
+    /// How much time it needs against a whole training: a quarter for each passage that is not known in every key or is due.
+    var weight: Double {
+        guard subject == .passages else { return 1 }
+        let open = Set(path.filter { self[$0].stage != .known || self[$0].due <= today() }.map { $0.prefix { $0 != ":" } })
+        return min(1, 0.25 * Double(open.count))
     }
 
     /// Another way of writing a chord that has not been asked yet.
@@ -350,6 +359,7 @@ final class Course {
         case .chords: return subject.name(item) ?? item
         case .keys: return Self.key(item).map { "\($0.key.name), grade \($0.grade)" } ?? item
         case .technique: return Drill.split(item).flatMap { group, key in Drill(group)?.title(in: key) } ?? item
+        case .passages: return Pieces.shared.name(item) ?? item
         }
     }
 
@@ -450,7 +460,13 @@ extension Course {
     /// Under the one share an exercise was too hard, over the other too easy, as is one without a mistake in any case.
     private var hard: Double { Double(max(0, goal.target - goal.margin)) / 100 }
     private var easy: Double { min(0.999, Double(goal.target + goal.margin) / 100) }
-    private var goal: (target: Int, margin: Int) { subject == .technique ? (settings.techniqueTarget, settings.techniqueMargin) : (settings.target, settings.margin) }
+    private var goal: (target: Int, margin: Int) {
+        switch subject {
+        case .technique: (settings.techniqueTarget, settings.techniqueMargin)
+        case .passages: (settings.passageTarget, settings.passageMargin)
+        default: (settings.target, settings.margin)
+        }
+    }
 
     /// Few signs first; a harder grade begins in the easy keys while the one before goes on to three more signs. All keys
     /// where none was chosen.
@@ -550,6 +566,35 @@ extension Course {
         log.notice("speed \(group, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.speed(group, variation)): \(share)")
         count()
         answer(item, right: share >= hard, quick: true, steps: share > easy ? settings.easySteps : 1)
+    }
+
+    /// The share of the piece's tempo at which a passage comes, in all keys the same.
+    func pace(of excerpt: String) -> Double { min(1, max(0.2, saved.levels?[excerpt] ?? Double(settings.playing.first) / 100)) }
+
+    /// The hand that plays a passage alone: at first the right one until it is right, then the left one; later the one that was weaker.
+    func hand(passage item: String, of excerpt: String) -> Int? {
+        let done = saved.read?[excerpt] ?? 0
+        return settings.playing.apart && done < 2 ? done : takeHand(item)
+    }
+
+    /// Counts a passage. Its tempo changes as the speed in Technique does, up to that of the piece; one hand alone only slows it down.
+    /// Only at the piece's tempo does it come to be known.
+    func played(passage item: String, of excerpt: String, share: Double, staves: [Double], hand: Int?) {
+        guard place[item] != nil else { return }
+        let old = pace(of: excerpt), step = Double(settings.playing.step) / 100
+        let off = max(-3, min(3, (share - Double(goal.target) / 100) / max(0.01, Double(goal.margin) / 100)))
+        saved.levels = (saved.levels ?? [:]).merging([excerpt: min(1, max(0.2, old * pow(1 + step, hand == nil ? off : min(0, off))))]) { $1 }
+        log.notice("tempo of \(excerpt, privacy: .public) \(old) to \(self.pace(of: excerpt)): \(share)")
+        if hand != nil {
+            let done = saved.read?[excerpt] ?? 0
+            if done < 2, share >= hard { saved.read = (saved.read ?? [:]).merging([excerpt: done + 1]) { $1 } }
+            saved.items[item, default: Item()].shown = true
+            return save()
+        }
+        let weak = staves.firstIndex { $0 < hard }, steps = share > easy ? settings.easySteps : 1
+        saved.items[item, default: Item()].hand = settings.weakHand ? weak.flatMap { staves[1 - $0] >= easy ? $0 : nil } : nil
+        count()
+        answer(item, right: share >= hard, quick: old > 0.99 || self[item].steps + steps < needed - 1, steps: steps)
     }
 
     /// All of a grade were played: they may come again.

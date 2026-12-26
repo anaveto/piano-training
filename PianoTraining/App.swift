@@ -18,7 +18,10 @@ struct PianoTrainingApp: App {
     }
 
     var body: some Scene {
-        WindowGroup { HomeView(courses: courses).environment(midi).environment(player).environment(statistics) }
+        WindowGroup {
+            HomeView(courses: courses).environment(midi).environment(player).environment(statistics)
+                .onOpenURL { Inbox.shared.file = $0 }
+        }
     }
 }
 
@@ -26,13 +29,15 @@ struct PianoTrainingApp: App {
 @MainActor
 struct Courses {
     let notes = Course(.notes, .load()), chords = Course(.chords, .load()), keys = Course(.keys, .load()), technique = Course(.technique, .load())
+    let passages = Course(.passages, .load())
 
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .chords: chords; case .keys: keys; case .technique: technique } }
+    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .chords: chords; case .keys: keys; case .technique: technique; case .passages: passages } }
 
-    /// Those that automatic practice leads through. Sight reading needs its exercises.
+    /// Those that automatic practice leads through. Sight reading needs its exercises, and Pieces a passage.
     func all(_ settings: Settings) -> [Subject: Course] {
         var all: [Subject: Course] = [.notes: notes, .chords: chords, .technique: technique]
         if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
+        if !passages.path.isEmpty { all[.passages] = passages }
         return all.filter { !settings.practiceWithout.contains($0.key.rawValue) }
     }
 }
@@ -44,6 +49,8 @@ struct HomeView: View {
     @Environment(Statistics.self) private var statistics
     @Environment(\.scenePhase) private var scenePhase
     @State private var showsSettings = false
+    /// Pieces open by themselves for a file from another app.
+    @State private var opensPieces = false
     @State private var settings = Settings.load()
 
     var body: some View {
@@ -61,12 +68,13 @@ struct HomeView: View {
                         WeekView(courses: courses).frame(maxHeight: wide ? .infinity : 480)
                     }
                     if !wide { Spacer(minLength: 0) }
-                    // All in a row, or two and two.
-                    LazyVGrid(columns: Array(repeating: GridItem(spacing: 16), count: wide ? 4 : 2), spacing: 16) {
+                    // All in a row, or three and two.
+                    LazyVGrid(columns: Array(repeating: GridItem(spacing: 16), count: wide ? 5 : 3), spacing: 16) {
                         link(.notes) { EarTrainingView(player, statistics, courses.notes) }
                         link(.chords) { ChordTrainingView(player, statistics, courses.chords) }
                         link(.keys) { SightSetupView(player, statistics, courses.keys) }
                         link(.technique) { TechniqueView(player, statistics, courses.technique) }
+                        link(.passages) { PiecesView(player, statistics, courses.passages) }
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -78,8 +86,11 @@ struct HomeView: View {
             .onAppear {
                 midi.scan(true)
                 midi.onPedal = nil
+                Inbox.shared.isOpen = false
             }
             .onDisappear { midi.scan(false) }
+            .navigationDestination(isPresented: $opensPieces) { PiecesView(player, statistics, courses.passages) }
+            .onChange(of: Inbox.shared.file, initial: true) { if Inbox.shared.file != nil, !Inbox.shared.isOpen { opensPieces = true } }
         }
         .onChange(of: scenePhase) { if scenePhase == .active { midi.refresh() } }
         .onChange(of: scenePhase == .active && midi.connected != nil && player.output == .iPad, initial: true) {
@@ -127,7 +138,8 @@ struct HomeView: View {
             Text(subject.title).font(.title).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity).padding(.vertical, 8)
         }
         .buttonStyle(.borderedProminent)
-        .disabled(midi.connected == nil)
+        // A piece can be photographed, changed and listened to without a keyboard.
+        .disabled(midi.connected == nil && subject != .passages)
     }
 }
 

@@ -246,6 +246,89 @@ final class Passage {
 
     private func begin(_ due: Due) -> Int { piece.notes[due.notes[0]].start }
 
+    /// The share of each bar that was right; nothing where nothing was due. `bars`: the tick at which each begins, and the last one's end.
+    func shares(_ bars: [Int]) -> [Double?] {
+        let additional = mistakes.additional
+        return zip(bars, bars.dropFirst()).map { from, to in
+            let own = dues.filter { begin($0) >= from && begin($0) < to }.compactMap { marks[$0.notes[0]] }
+            let count = own.count + additional.filter { $0.tick >= Double(from) && $0.tick < Double(to) }.count
+            return own.isEmpty ? nil : own.reduce(0) { $0 + ($1 == .right ? 1 : $1 == .off ? 0.5 : 0) } / Double(count)
+        }
+    }
+
+    // MARK: In free tempo
+
+    /// What is struck together, in order; which of them is due, and when each one was played.
+    @ObservationIgnored private var steps: [[Int]] = []
+    @ObservationIgnored private var struck: [Double?] = []
+    private(set) var step = 0
+    /// The keys pressed last that belong to what comes after it: two in a row, and the music goes on from there.
+    @ObservationIgnored private var lead: [(step: Int, due: Int, time: Double)] = []
+
+    /// No beat: the music waits for the notes.
+    func free() {
+        schedule(start: 0, tick: pace)
+        steps = Dictionary(grouping: dues.indices) { begin(dues[$0]) }.sorted { $0.key < $1.key }.map(\.value)
+        (struck, step, lead) = (Array(repeating: nil, count: steps.count), 0, [])
+    }
+
+    /// Where the music waits; nothing at its end.
+    var waiting: Int? { step < steps.count ? begin(dues[steps[step][0]]) : nil }
+
+    /// A key in free tempo: right if it is one of those that are due.
+    func follow(_ key: Int, at time: Double, velocity: Int) {
+        guard step < steps.count else { return }
+        func due(in step: Int) -> Int? { step < steps.count ? steps[step].first { dues[$0].key == key && dues[$0].state == .waiting } : nil }
+        func take(_ due: Int, _ step: Int, _ time: Double) {
+            (dues[due].state, dues[due].after, dues[due].velocity) = (.done, 0, velocity)
+            set(due, .right)
+            if struck[step] == nil { struck[step] = time }
+        }
+        func goOn() { while step < steps.count, steps[step].allSatisfy({ dues[$0].state != .waiting }) { step += 1 } }
+        if let own = due(in: step) {
+            take(own, step, time)
+            lead = []
+            return goOn()
+        }
+        let now = Double(waiting!), before = step > 0 ? Double(begin(dues[steps[step - 1][0]])) : now
+        // Of a trill the keys beside the note, and grace notes.
+        if ornaments.contains(where: { abs($0.key - key) <= 2 && $0.on >= before * tick - 0.001 && $0.on <= now * tick + 0.001 }) || graces.contains(where: { $0.key == key && $0.on >= before * tick - 0.001 && $0.on <= now * tick + 0.001 }) { return }
+        let from = lead.last?.step ?? step
+        if let next = due(in: from + 1).map({ ($0, from + 1) }) ?? (lead.isEmpty ? nil : due(in: from).map { ($0, from) }) {
+            lead.append((next.1, next.0, time))
+            // Some of what is due was played, or two in a row fit what comes after it: the rest was left out.
+            if steps[step].contains(where: { dues[$0].state == .done }) || lead.count > 1 {
+                for index in step..<next.1 {
+                    for due in steps[index] where dues[due].state == .waiting && !lead.contains(where: { $0.due == due }) {
+                        dues[due].state = .missed
+                        set(due, .wrong)
+                    }
+                }
+                lead.forEach { take($0.due, $0.step, $0.time) }
+                extras.removeLast(min(extras.count, lead.count - 1))
+                lead = []
+                return goOn()
+            }
+        } else { lead = [] }
+        extras.append(Extra(key: key, staff: Double(key) >= border ? 0 : 1, tick: now, rest: nil))
+    }
+
+    /// In free tempo the bars in which the music stood still: a step took more than twice the usual time for its length.
+    func hesitations(_ bars: [Int]) -> [Bool] {
+        let played = zip(steps, struck).compactMap { step, time in time.map { (tick: begin(dues[step[0]]), time: $0) } }
+        let rates = zip(played, played.dropFirst()).map { (tick: $1.tick, rate: ($1.time - $0.time) / Double($1.tick - $0.tick), seconds: $1.time - $0.time) }
+        guard rates.count > 3 else { return bars.dropLast().map { _ in false } }
+        let usual = rates.map(\.rate).sorted()[rates.count / 2]
+        return zip(bars, bars.dropFirst()).map { from, to in rates.contains { $0.tick >= from && $0.tick < to && $0.rate > 2 * usual && $0.seconds > 0.6 } }
+    }
+
+    /// Quarter notes a minute that it was played at.
+    var ownTempo: Int? {
+        let played = zip(steps, struck).compactMap { step, time in time.map { (tick: begin(dues[step[0]]), time: $0) } }
+        guard let first = played.first, let last = played.last, last.time - first.time > 1 else { return nil }
+        return Int((Double(last.tick - first.tick) / Double(Piece.quarter) / (last.time - first.time) * 60).rounded())
+    }
+
     /// The due note that a press at this time is for, and how far off it is.
     func match(_ key: Int, at time: Double) -> (due: Int, late: Double)? {
         // The keys of an ornament and the grace notes belong there, unless one comes in time for a later note.

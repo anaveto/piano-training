@@ -1,11 +1,12 @@
 # Piano Training
 
-An iPad app for practice at a MIDI keyboard, over Bluetooth or USB. It has four trainings:
+An iPad app for practice at a MIDI keyboard, over Bluetooth or USB. It has five trainings:
 
 - **Ear**: the app plays a note or a sequence, and you play it back.
 - **Chord notation**: the app shows a chord symbol, and you play the chord. It knows 80 kinds of chords on 12 roots, with inversions, other bass notes and other ways of writing: 2,508 chords in order of how often they are written.
 - **Sight reading**: sheet music with a metronome: extracts from real pieces, or exercises, in every key. You choose styles, composers, collections and difficulties, or everything. Each note turns green, yellow or red by its key, its beat and its length.
 - **Technique**: scales, modes, pentatonics, arpeggios and seventh chords in every key, as runs, chords, broken chords, octaves or broken octaves, hands alone or together, with fingerings. After each exercise the app says how even it was: time, loudness and the two hands. In its automatic mode the tempo follows how well you play.
+- **Pieces**: your own music. A photo, a screenshot, a MusicXML file, or notes written by hand with the keys become a piece in the app. The app reads a picture by itself, on the iPad, and shows the picture above and its reading below: every note can be changed before you confirm. Play a piece with the metronome or in free tempo, where the music waits for you, and hear it. The app shows the bars that go wrong again and again. Choose the bars that trip you up, and they become an exercise in all 15 keys, slow at first and faster with each good round.
 
 **Automatic practice** leads through all of them after one tap. It takes the training that needs work most, stays with it for some minutes until its aim is reached, and goes on to the next one by itself. New and harder things come while more than 90 % of the answers are right, easier ones below 80 %. The middle pedal pauses.
 
@@ -18,12 +19,16 @@ Needs Xcode 27 and an iPad with iPadOS 18 or later.
 1. Run `tools/verovio/make.sh`. It builds [Verovio](https://www.verovio.org), which engraves the sheet music, into `Verovio/`. This takes about 2 minutes.
 2. Open `PianoTraining.xcodeproj`, choose your team and a bundle identifier of your own, and run.
 
+Pieces read pictures only with a reader that is built apart: run `tools/photo-reader/make.sh`. It needs Rust and takes some minutes the first time. It writes the library into `PhotoScore/` and the models (160 MB) into `PianoTraining/`. Without it the app runs, and Pieces have no camera and no photos.
+
 ## Exercises
 
 Sight reading uses files that are not in this repository. Without them the app runs, and sight reading says "No exercises". It takes two kinds, each by itself or both together, in `PianoTraining/`:
 
 - `NAME.scores`: extracts of at most four bars from real pieces. A file holds each extract once, as MusicXML, with its level (1 to 10) in every key. The app moves it to the key that is asked for and engraves it. `tools/sight-reading/make-extracts.py` makes the file from your own MusicXML files. It leaves out every extract that does not read back note for note in all 15 keys of its mode.
 - `Bach-2.bank` to `Bach-10.bank`: exercises of a book under copyright (BachScholar, "Sight-Reading & Harmony"), one file for each grade. `tools/sight-reading/make-bank.py` makes them from your own MusicXML files, one for each exercise, engraved in every key.
+
+Pieces can open a collection of your own scores, `PianoTraining/Own.pieces`: `tools/make-pieces.py` makes it from MusicXML files.
 
 ## Tests
 
@@ -35,6 +40,7 @@ Sight reading uses files that are not in this repository. Without them the app r
 - Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); one velocity layer, cut and levelled.
 - Metronome (`Tick.wav`, `Tock.wav`): cut from [Sound Classic Metronome 96](https://commons.wikimedia.org/wiki/File:Sound_Classic_Metronome_96.ogg) by Olga Ernst, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the two files are under the same license.
 - Sheet music: [Verovio](https://github.com/rism-digital/verovio) by RISM Digital Center, LGPL-3.0. The app links it as a static library; with this repository and `tools/verovio/make.sh` you can build the app with another version of it.
+- Reader of pictures: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
 - Chord frequencies (`PianoTraining/ChordOrder.swift`), counted from:
   - [Chordonomicon](https://huggingface.co/datasets/Musictheory94/Chordonomicon) (arXiv 2410.22046), CC BY-NC 4.0

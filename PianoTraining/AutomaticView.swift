@@ -44,7 +44,7 @@ private struct SessionView: View {
                         switch block.subject {
                         case .notes: EarBlock(practice, player, statistics, courses.notes)
                         case .chords: ChordBlock(practice, player, statistics, courses.chords)
-                        case .keys, .technique: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: false, practice: practice)
+                        case .keys, .technique, .passages: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: false, practice: practice)
                         }
                     }
                 }

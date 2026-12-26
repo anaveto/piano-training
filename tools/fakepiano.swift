@@ -127,6 +127,14 @@ func handleLine(_ line: String) {
     let text = String(line[range.upperBound...])
     say(String(format: "%6.2f  ", Date().timeIntervalSince(start)) + text)
     if text.hasPrefix("notes start=") { read(text); return }
+    // A piece in free tempo: one moment after the other, a third of a second apart, with a pause in the middle.
+    if text.hasPrefix("free ") {
+        // What was planned for an exercise that the user left.
+        planned.filter(\.up).forEach { $0.work() }
+        (planned, starts) = ([], [])
+        strike(text.split(separator: " ").dropFirst().map(String.init), every: 0.33, pause: 2)
+        return
+    }
     if text.hasPrefix("connected ") { selected = text.split(separator: " ").map(String.init)[1] }
     if text.hasPrefix("question") { notesAsked += 1; fresh = !perfect; repeated = perfect; return }
     if eager, text.hasPrefix("played"), text.hasSuffix("correct=false") {
@@ -158,6 +166,13 @@ DispatchQueue.global().async {
     exit(0)
 }
 
+/// "60 62+65": one key, then two together.
+func strike(_ moments: [String], every: Double, pause: Double = 0) {
+    for (index, moment) in moments.enumerated() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 + Double(index) * every + (index > moments.count / 2 ? pause : 0)) { moment.split(separator: "+").compactMap { Int($0) }.forEach { press($0) } }
+    }
+}
+
 func command(_ line: String) {
     let words = line.split(separator: " ").map(String.init)
     switch words.first {
@@ -186,6 +201,7 @@ func command(_ line: String) {
         sources.removeAll { $0.name == words[1] }
         MIDIEndpointDispose(inputs.removeValue(forKey: words[1])!)
         say("remove \(words[1])")
+    case "keys": strike(Array(words.dropFirst()), every: 0.4)
     case "perfect": perfect = true
     case "eager": eager = true
     case "upper": staff = 0

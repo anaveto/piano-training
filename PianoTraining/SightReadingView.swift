@@ -218,10 +218,12 @@ struct SightReadingView: View {
     private let waiting: Bool
     /// The session that this is a part of.
     private let practice: Practice?
+    /// A piece by itself.
+    private let part: SightReader.Part?
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil) {
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil) {
         _reader = State(initialValue: SightReader(player, statistics, course))
-        (self.settings, self.waiting, self.practice) = (settings, waiting, practice)
+        (self.settings, self.waiting, self.practice, self.part) = (settings, waiting, practice, part)
     }
 
     private var ready: Bool { midi.connected != nil && scenePhase == .active }
@@ -269,7 +271,7 @@ struct SightReadingView: View {
             }
         }
         .background(Color(.systemBackground))
-        .navigationTitle(practice != nil ? "Automatic practice" : subject == .technique ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? "Grade \(settings.grade)" : "Sight reading")
+        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? "Grade \(settings.grade)" : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let accuracy = reader.accuracy {
@@ -279,6 +281,8 @@ struct SightReadingView: View {
             }
             if reader.phase == .playing {
                 Button("Pause", systemImage: "pause.fill") { reader.pause() }
+            } else if part != nil, reader.phase == .stopped {
+                Button("Again", systemImage: "arrow.counterclockwise") { reader.start(settings, waiting: false, part: part) }.disabled(!ready)
             } else {
                 Button(reader.phase == .ready ? "Begin" : "Continue", systemImage: "play.fill") { reader.resume() }.disabled(!ready)
             }
@@ -292,7 +296,8 @@ struct SightReadingView: View {
                 practised()
             }
             midi.onPedal = {
-                reader.toggle()
+                // The pedal also begins a piece again that is over.
+                if part != nil, reader.phase == .stopped { reader.start(settings, waiting: false, part: part) } else { reader.toggle() }
                 practised()
             }
             reader.isOver = practice.map { practice in { practice.isOver() } }
@@ -307,7 +312,7 @@ struct SightReadingView: View {
             statistics.rest()
         }
         .onChange(of: ready, initial: true) {
-            ready ? reader.start(settings, waiting: waiting) : reader.pause()
+            ready ? reader.start(settings, waiting: waiting, part: part) : reader.pause()
             ready ? statistics.practise(subject) : statistics.rest()
             ready ? practice?.practise() : practice?.rest()
         }

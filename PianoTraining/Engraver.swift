@@ -26,6 +26,7 @@ final class Node {
             }
             func parser(_: XMLParser, didEndElement: String, namespaceURI: String?, qualifiedName: String?) { root = open.popLast() }
             func parser(_: XMLParser, foundCharacters text: String) { open.last?.text += text }
+            func parser(_: XMLParser, foundComment text: String) { open.last?.attributes["comment", default: ""] += text + ";" }
         }
         let parser = XMLParser(data: data), reader = Builder()
         parser.delegate = reader
@@ -92,7 +93,7 @@ struct Music {
     }
 
     /// A note moved along the line of fifths, which keeps letter and sign right; with three signs it takes the next letter.
-    private static func along(_ step: String, _ alter: Int, _ steps: Int) -> (step: String, alter: Int) {
+    static func along(_ step: String, _ alter: Int, _ steps: Int) -> (step: String, alter: Int) {
         var place = fifths.firstIndex(of: step)! + 7 * alter + steps
         while place >= 21 { place -= 12 }
         while place < -14 { place += 12 }
@@ -435,6 +436,10 @@ private struct Reader {
         for octaveLine in octaveLines { try draw(octaveLine, &height, &tops) }
         try readBack(tops)
         let right = staves.map(\.right).max()!
+        // A rest for the whole first bar stands in its middle: the bar begins as far to its left as it ends to its right.
+        if columns[0] == nil, let rest = glyphs.first(where: { $0.note >= 0 && notes[$0.note].key == 0 && notes[$0.note].start == 0 }), let end = bars.filter({ $0 > rest.x }).min() {
+            columns[0] = max(staves.map(\.left).min()!, 2 * rest.x + space - end)
+        }
         // A note of a second voice may stand a little to the left of the one before it in time: the bar does not go back.
         var kept: [Piece.Column] = []
         for (tick, x) in columns.sorted(by: { $0.key < $1.key }) where x > kept.last?.x ?? .min { kept.append(.init(tick: tick, x: x)) }

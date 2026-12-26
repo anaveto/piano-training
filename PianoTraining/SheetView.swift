@@ -1,0 +1,118 @@
+import SwiftUI
+
+/// An engraved sheet with its drawings, made once.
+struct Plate {
+    let engraving: Engraving
+    /// Where each bar begins, in ticks, and the end of the last one.
+    let begins: [Int]
+    let drawings: [Drawing]
+    /// Where the bar lines of each line stand, without the first one.
+    let edges: [[Double]]
+
+    init(_ sheet: Sheet, tolerant: Bool = true) throws {
+        guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
+        let own = try sheet.engraved(engraver, tolerant: tolerant)
+        (engraving, begins, drawings) = (own, sheet.begins, own.piece.lines.map { Drawing($0, of: own.piece) })
+        edges = own.piece.lines.map { line in
+            // Of no note, over the whole upper staff; two close together are one double bar line.
+            let through = line.strokes.filter { $0.note < 0 && $0.x1 == $0.x2 && min($0.y1, $0.y2) <= line.staves[0] && max($0.y1, $0.y2) >= line.staves[0] + 4 * Engraver.space }.map { Double($0.x1) }.sorted()
+            return through.dropFirst().reduce(into: []) { out, x in if x - (out.last ?? through[0]) > Drawing.space { out.append(x) } else if !out.isEmpty { out[out.count - 1] = x } }
+        }
+    }
+
+    /// The notes of the drawing that stand for a note, or a chord, of the sheet.
+    func notes(_ spot: Engraving.Spot) -> Set<Int> {
+        Set(engraving.spots.indices.filter { let own = engraving.spots[$0]; return own.bar == spot.bar && own.voice == spot.voice && own.event == spot.event && (spot.pitch == nil || own.pitch == spot.pitch) })
+    }
+}
+
+/// One line of a sheet that can be touched: which bar, and which note is nearest.
+struct SheetLine: View {
+    static let width = Drawing.margin + Double(Engraver.width * Engraver.space)
+
+    let plate: Plate
+    let number: Int
+    /// The colour behind a bar, and the notes that are chosen.
+    var tint: (Int) -> Color? = { _ in nil }
+    var chosen: Set<Int> = []
+    /// Where the bar that moves stands, in ticks, at a time.
+    var position: ((Date) -> Double?)?
+    var tap: ((Engraving.Spot?, Int) -> Void)?
+    /// A note dragged up or down, by so many steps; true at the end.
+    var drag: ((Engraving.Spot, Int, Bool) -> Void)?
+    @State private var dragged: Engraving.Spot?
+
+    private var line: Piece.Line { plate.engraving.piece.lines[number] }
+    private var bars: Range<Int> { plate.engraving.lines[number] }
+
+    /// From where to where a bar goes, in the units of the drawing.
+    private func span(_ bar: Int) -> ClosedRange<Double> {
+        let edges = plate.edges[number], place = bar - bars.lowerBound
+        if edges.count == bars.count { return (place == 0 ? line.x(Double(line.start)) - 1.2 * Drawing.space : edges[place - 1])...edges[place] }
+        let from = line.x(Double(plate.begins[bar])) - (bar == bars.lowerBound ? 1.2 : 0.8) * Drawing.space
+        return from...max(from, line.x(Double(plate.begins[bar + 1])) - (bar + 1 == bars.upperBound ? 0 : 0.8) * Drawing.space)
+    }
+
+    var body: some View {
+        let height = Double(line.height)
+        GeometryReader { area in
+            let scale = area.size.width / Self.width
+            Canvas { context, _ in
+                context.scaleBy(x: scale, y: scale)
+                context.translateBy(x: Drawing.margin, y: 0)
+                for bar in bars {
+                    guard let color = tint(bar) else { continue }
+                    let span = span(bar), top = Double(line.staves[0]) - 2 * Drawing.space, bottom = Double(line.staves[1]) + 6 * Drawing.space
+                    context.fill(Path(roundedRect: CGRect(x: span.lowerBound, y: top, width: span.upperBound - span.lowerBound, height: bottom - top), cornerRadius: Drawing.space / 2), with: .color(color))
+                }
+                plate.drawings[number].ground.forEach { context.fill($0, with: .foreground) }
+                for (note, paths) in plate.drawings[number].notes {
+                    let color: GraphicsContext.Shading = chosen.contains(note) ? .color(.accentColor) : .foreground
+                    paths.forEach { context.fill($0, with: color) }
+                }
+            }
+            .contentShape(.rect)
+            .gesture(SpatialTapGesture().onEnded { value in
+                let place = CGPoint(x: value.location.x / scale - Drawing.margin, y: value.location.y / scale)
+                tap?(note(at: place), bar(at: place.x))
+            }, isEnabled: tap != nil)
+            .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { value in
+                let from = CGPoint(x: value.startLocation.x / scale - Drawing.margin, y: value.startLocation.y / scale)
+                if dragged == nil { dragged = note(at: from, reach: 1.5) }
+                if let dragged { drag?(dragged, Int((-value.translation.height / scale / Drawing.space * 2).rounded()), false) }
+            }.onEnded { value in
+                if let dragged { drag?(dragged, Int((-value.translation.height / scale / Drawing.space * 2).rounded()), true) }
+                dragged = nil
+            }, isEnabled: drag != nil)
+            .overlay {
+                if let position {
+                    TimelineView(.animation) { timeline in
+                        Canvas { context, _ in
+                            guard let tick = position(timeline.date), tick >= Double(line.start), tick < Double(line.end) else { return }
+                            let space = Drawing.space * scale, top = Double(line.staves[0]) * scale - 3 * space
+                            context.fill(Path(roundedRect: CGRect(x: (Drawing.margin + line.x(tick)) * scale - 0.4 * space, y: top, width: 2 * space, height: Double(line.staves[1]) * scale + 7 * space - top),
+                                              cornerRadius: space / 2), with: .color(.accentColor.opacity(0.22)))
+                        }
+                    }
+                    .allowsHitTesting(false)
+                }
+            }
+        }
+        .aspectRatio(Self.width / height, contentMode: .fit)
+        .accessibilityElement()
+        .accessibilityLabel("Line \(number + 1), bars \(bars.lowerBound + 1) to \(bars.upperBound)")
+    }
+
+    private func bar(at x: Double) -> Int { bars.last { span($0).lowerBound <= x } ?? bars.lowerBound }
+
+    /// The head or rest that is nearest, in so many spaces.
+    private func note(at place: CGPoint, reach: Double = 2.5) -> Engraving.Spot? {
+        let signs = line.glyphs.filter { $0.note >= 0 && ((0xE0A0...0xE0FF).contains(Self.plain($0.code)) || (0xE4E0...0xE4FF).contains(Self.plain($0.code))) }
+        func far(_ sign: Piece.Glyph) -> Double { hypot(Double(sign.x) + 0.6 * Drawing.space - place.x, Double(sign.y) - place.y) }
+        guard let best = signs.min(by: { far($0) < far($1) }), far(best) < reach * Drawing.space else { return nil }
+        return plate.engraving.spots[best.note]
+    }
+
+    /// Without what makes a sign small.
+    private static func plain(_ code: Int) -> Int { code >= 0x12000 ? code - 0x4000 : code >= 0x10000 ? code - 0x2000 : code }
+}

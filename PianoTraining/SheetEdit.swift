@@ -1,0 +1,304 @@
+import Foundation
+
+/// Changes to a sheet, note by note: what the editor's buttons and the piano's keys do.
+extension Sheet {
+    typealias Spot = Engraving.Spot
+
+    func event(_ spot: Spot) -> Event? {
+        guard bars.indices.contains(spot.bar), bars[spot.bar].voices.indices.contains(spot.voice) else { return nil }
+        let events = bars[spot.bar].voices[spot.voice].events
+        return events.indices.contains(spot.event) ? events[spot.event] : nil
+    }
+
+    mutating func change(_ spot: Spot, _ how: (inout Event) -> Void) {
+        guard event(spot) != nil else { return }
+        how(&bars[spot.bar].voices[spot.voice].events[spot.event])
+        bars[spot.bar].isRepaired = false
+    }
+
+    /// The chosen note, or all of the chord.
+    mutating func changePitches(_ spot: Spot, _ how: (inout Pitch) -> Void) {
+        change(spot) { event in
+            for index in event.pitches.indices where spot.pitch == nil || spot.pitch == index { how(&event.pitches[index]) }
+            event.pitches = Self.sorted(event.pitches)
+        }
+    }
+
+    /// The lowest first, and none twice.
+    private static func sorted(_ pitches: [Pitch]) -> [Pitch] {
+        pitches.reduce(into: [Pitch]()) { all, pitch in if !all.contains(where: { $0.key == pitch.key }) { all.append(pitch) } }.sorted { $0.key < $1.key }
+    }
+
+    /// Up or down the scale: a letter takes the sign that the signature gives it.
+    mutating func move(_ spot: Spot, steps: Int) {
+        let key = key(at: spot.bar)
+        changePitches(spot) { pitch in
+            let step = min(max(0, pitch.step + steps), 62)
+            pitch = Pitch(step: step, alter: steps % 7 == 0 ? pitch.alter : key.sign(ofStep: step), isTied: false, isAcross: pitch.isAcross)
+        }
+    }
+
+    /// The keys in place of the chosen notes; a rest becomes a note.
+    mutating func set(_ spot: Spot, keys: [Int], length: Length? = nil) {
+        let sharps = sharps(at: spot.bar)
+        change(spot) { event in
+            let isAcross = event.pitches.first?.isAcross ?? false
+            event.pitches = keys.sorted().map { var new = Pitch(key: $0, sharps: sharps); new.isAcross = isAcross; return new }
+            event.gap = nil
+            if event.length.type == 0 { event.length = length ?? Length() }
+        }
+    }
+
+    /// The event, or one note of a chord. A voice that has none left rests.
+    mutating func delete(_ spot: Spot) {
+        guard let event = event(spot) else { return }
+        if let pitch = spot.pitch, event.pitches.count > 1 {
+            change(spot) { $0.pitches.remove(at: pitch) }
+        } else {
+            bars[spot.bar].voices[spot.voice].events.remove(at: spot.event)
+            if bars[spot.bar].voices[spot.voice].events.isEmpty { bars[spot.bar].voices[spot.voice].events = [Event(length: Length(type: 0))] }
+            bars[spot.bar].isRepaired = false
+        }
+    }
+
+    /// One more of the same length after it.
+    mutating func insert(after spot: Spot) -> Spot {
+        guard let event = event(spot) else { return spot }
+        var new = Event(pitches: event.pitches, length: event.length.type == 0 ? Length() : event.length)
+        for index in new.pitches.indices { new.pitches[index].isTied = false }
+        bars[spot.bar].voices[spot.voice].events.insert(new, at: spot.event + 1)
+        bars[spot.bar].isRepaired = false
+        return Spot(bar: spot.bar, voice: spot.voice, event: spot.event + 1, pitch: nil)
+    }
+
+    /// Three equal ones from here on in the time of two, or plain again; one alone where the next two are of other lengths.
+    mutating func triplet(_ spot: Spot) {
+        guard let event = event(spot) else { return }
+        let events = bars[spot.bar].voices[spot.voice].events, own = event.length.isTuplet
+        var places = [spot.event]
+        for next in events.indices.dropFirst(spot.event + 1) where !events[next].isGrace {
+            guard places.count < 3, events[next].length == event.length, events[next].gap == nil else { break }
+            places.append(next)
+        }
+        // Inside a triplet: all of it.
+        if own {
+            for before in stride(from: spot.event - 1, through: 0, by: -1) {
+                guard places.count < 3, events[before].length == event.length else { break }
+                places.append(before)
+            }
+        }
+        for place in places.count == 3 || own ? places : [spot.event] {
+            bars[spot.bar].voices[spot.voice].events[place].length.actual = own ? 1 : 3
+            bars[spot.bar].voices[spot.voice].events[place].length.normal = own ? 1 : 2
+        }
+        bars[spot.bar].isRepaired = false
+    }
+
+    mutating func insertBar(after bar: Int) { bars.insert(Bar(), at: min(bar + 1, bars.count)) }
+
+    /// What holds from it on stays.
+    mutating func deleteBar(_ bar: Int) {
+        guard bars.count > 1, bars.indices.contains(bar) else { return }
+        let old = self
+        bars.remove(at: bar)
+        guard bar < bars.count else { return }
+        if bars[bar].sharps == nil, old.bars[bar].sharps != nil { bars[bar].sharps = old.sharps(at: bar) }
+        if bars[bar].time == nil, old.bars[bar].time != nil { bars[bar].time = old.time(at: bar) }
+        for staff in 0...1 where !bars[bar].clefs.contains(where: { $0.staff == staff && $0.tick == 0 }) {
+            var last = old.bars[bar].clefs.last { $0.staff == staff } ?? old.clef(staff, at: bar)
+            last.tick = 0
+            if last != clef(staff, at: bar) { bars[bar].clefs.insert(last, at: 0) }
+        }
+    }
+
+    // MARK: Writing on
+
+    /// Lengths that make up so many ticks: first the rest of a beat that was divided by three, then the longest ones.
+    static func lengths(_ ticks: Int) -> [Length] {
+        var out: [Length] = [], left = ticks
+        if left % 30 != 0 {
+            var part = left % 480
+            for (type, size) in [(4, 320), (8, 160), (16, 80), (32, 40)] {
+                while part >= size {
+                    out.append(Length(type: type, actual: 3, normal: 2))
+                    (part, left) = (part - size, left - size)
+                }
+            }
+        }
+        while left >= 30 {
+            let next = Length.filling(left)
+            out.append(next)
+            left -= Int(next.plain)
+        }
+        return out
+    }
+
+    /// The last note before a place in its voice, or in that staff's first voice of the bar before.
+    func written(before spot: Spot) -> Spot? {
+        guard event(spot) != nil else { return nil }
+        if let last = bars[spot.bar].voices[spot.voice].events[..<spot.event].lastIndex(where: { !$0.pitches.isEmpty }) { return Spot(bar: spot.bar, voice: spot.voice, event: last, pitch: nil) }
+        guard spot.bar > 0, let voice = bars[spot.bar - 1].voices.firstIndex(where: { $0.staff == bars[spot.bar].voices[spot.voice].staff }),
+              let last = bars[spot.bar - 1].voices[voice].events.lastIndex(where: { !$0.pitches.isEmpty }) else { return nil }
+        return Spot(bar: spot.bar - 1, voice: voice, event: last, pitch: nil)
+    }
+
+    /// The next event of a voice, over the bar line in that staff's first voice.
+    func event(after spot: Spot) -> Spot? {
+        guard event(spot) != nil else { return nil }
+        if spot.event + 1 < bars[spot.bar].voices[spot.voice].events.count { return Spot(bar: spot.bar, voice: spot.voice, event: spot.event + 1, pitch: nil) }
+        guard spot.bar + 1 < bars.count, let voice = bars[spot.bar + 1].voices.firstIndex(where: { $0.staff == bars[spot.bar].voices[spot.voice].staff && !$0.events.isEmpty }) else { return nil }
+        return Spot(bar: spot.bar + 1, voice: voice, event: 0, pitch: nil)
+    }
+
+    /// Writes a chord, or a rest, over what stands there, tied on into the next bar where it is longer than this one, and
+    /// names the place after it. A new bar follows the last one.
+    mutating func write(_ pitches: [Pitch], _ length: Length, at spot: Spot) -> Spot {
+        guard event(spot) != nil else { return spot }
+        var spot = spot, left = Int(length.ticks.rounded())
+        let all = left
+        while left > 2 {
+            let start = Self.starts(bars[spot.bar].voices[spot.voice].events, bar: ticks(of: spot.bar))[spot.event], own = min(left, max(30, ticks(of: spot.bar) - start))
+            let parts = own == all ? [length] : Self.lengths(own)
+            for (index, part) in parts.enumerated() {
+                spot = put(pitches.map { var new = $0; new.isTied = index + 1 < parts.count || own < left; return new }, part, at: spot)
+            }
+            left -= own
+        }
+        return spot
+    }
+
+    /// The same for one event that ends in this bar.
+    private mutating func put(_ pitches: [Pitch], _ length: Length, at spot: Spot) -> Spot {
+        let whole = ticks(of: spot.bar), voice = bars[spot.bar].voices[spot.voice], starts = Self.starts(voice.events, bar: whole)
+        let end = starts[spot.event] + Int(length.ticks.rounded())
+        var new = voice.events[..<spot.event] + [Event(pitches: pitches, length: length)]
+        let after = voice.events.indices.first { $0 >= spot.event && starts[$0] >= end - 1 && !voice.events[$0].isGrace }
+        let left = (after.map { starts[$0] } ?? whole) - end
+        if left > 2 { new += Self.lengths(left).map { Event(length: $0) } }
+        if let after { new += voice.events[after...] }
+        bars[spot.bar].voices[spot.voice].events = Array(new)
+        bars[spot.bar].isRepaired = false
+        if spot.event + 1 < new.count { return Spot(bar: spot.bar, voice: spot.voice, event: spot.event + 1, pitch: nil) }
+        if spot.bar + 1 == bars.count { insertBar(after: spot.bar) }
+        return Spot(bar: spot.bar + 1, voice: bars[spot.bar + 1].voices.firstIndex { $0.staff == voice.staff } ?? 0, event: 0, pitch: nil)
+    }
+
+    // MARK: Played in time
+
+    struct Played { var key: Int, on: Double, off: Double }
+
+    /// Writes down what was played to the metronome, from a bar on: times in ticks from its beginning. Each beat is divided by two, three,
+    /// four or six, by whichever the notes fit best; a hand takes what lies together.
+    mutating func write(played: [Played], from bar: Int) {
+        guard let last = played.map(\.on).max() else { return }
+        let whole = ticks(of: bar), count = max(1, Int(((last + 60) / Double(whole)).rounded(.up)))
+        // The grid of each beat.
+        func grid(_ beat: Int) -> Double {
+            let own = played.map { $0.on - Double(beat * 480) }.filter { $0 >= -60 && $0 < 420 }
+            let grids: [(step: Double, cost: Double)] = [(480, 0), (240, 6), (160, 12), (120, 14), (80, 26)]
+            return grids.min { a, b in
+                func off(_ grid: (step: Double, cost: Double)) -> Double { own.isEmpty ? grid.cost : own.map { abs($0 - ($0 / grid.step).rounded() * grid.step) }.reduce(0, +) / Double(own.count) + grid.cost }
+                return off(a) < off(b)
+            }!.step
+        }
+        func place(_ time: Double) -> Int {
+            let beat = Int(((time + 60) / 480).rounded(.down)), step = grid(beat)
+            return max(0, beat * 480 + Int(((time - Double(beat * 480)) / step).rounded() * step))
+        }
+        var notes = played.map { (key: $0.key, on: place($0.on), off: $0.off, staff: 0) }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
+        for index in notes.indices {
+            let near = notes.filter { abs($0.on - notes[index].on) <= 480 }.map(\.key).sorted()
+            // Wider than one hand: the largest gap divides them.
+            if let low = near.first, let high = near.last, high - low > 14 {
+                let gap = zip(near, near.dropFirst()).max { $0.1 - $0.0 < $1.1 - $1.0 }!
+                notes[index].staff = notes[index].key >= gap.1 ? 0 : 1
+            } else { notes[index].staff = Double(near.reduce(0, +)) / Double(near.count) >= 59.5 ? 0 : 1 }
+        }
+        while bars.count < bar + count { insertBar(after: bars.count - 1) }
+        for index in bar..<bar + count { bars[index].voices = Bar().voices }
+        let sharps = sharps(at: bar)
+        for staff in 0...1 {
+            let moments = Dictionary(grouping: notes.filter { $0.staff == staff }, by: \.on).sorted { $0.key < $1.key }
+            var spot = Spot(bar: bar, voice: staff, event: 0, pitch: nil), now = 0
+            func go(_ ticks: Int, _ pitches: [Pitch]) {
+                var left = ticks
+                while left > 2 {
+                    let room = whole - now % whole, part = min(room, left)
+                    let lengths = Self.lengths(part)
+                    for (index, length) in lengths.enumerated() {
+                        let isLast = index + 1 == lengths.count && part == left
+                        spot = write(pitches.map { var new = $0; new.isTied = !isLast; return new }, length, at: spot)
+                    }
+                    (now, left) = (now + part, left - part)
+                }
+            }
+            for (index, moment) in moments.enumerated() {
+                if moment.key > now { go(moment.key - now, []) }
+                let next = index + 1 < moments.count ? moments[index + 1].key : count * whole
+                // A short silence before the next note is touch, not a rest.
+                let held = moment.value.map(\.off).max()! - Double(moment.key), room = next - moment.key
+                var length = room
+                if held < Double(room) - 200 {
+                    let size = [80, 120, 160, 240, 480, 720, 960, 1440, 1920].first { Double($0) >= held * 0.9 } ?? room
+                    length = min(room, moment.key % 480 % 120 != 0 ? max(160, size) : size)
+                }
+                go(length, moment.value.map { Pitch(key: $0.key, sharps: sharps) }.sorted { $0.key < $1.key })
+            }
+        }
+        // Writing on adds a bar after the last one.
+        while bars.count > bar + count, bars.last == Bar() { bars.removeLast() }
+    }
+}
+
+extension Sheet {
+    /// From a bar on, until the next one that is written.
+    mutating func setClef(_ clef: Clef, at bar: Int) {
+        bars[bar].clefs.removeAll { $0.staff == clef.staff && $0.tick == 0 }
+        if self.clef(clef.staff, at: bar) != clef { bars[bar].clefs.insert(clef, at: 0) }
+    }
+    mutating func setTime(_ time: Time, at bar: Int) {
+        guard time != self.time(at: bar) else { return }
+        bars[bar].time = time
+        bars[bar].ticks = nil
+    }
+    /// Notes stay where they are; the signs before them change.
+    mutating func setSharps(_ sharps: Int, at bar: Int) { if sharps != self.sharps(at: bar) || bar == 0 { bars[bar].sharps = sharps } }
+}
+
+extension Sheet {
+    /// One key, in seconds.
+    struct Sounding { let key: Int, on: Double, off: Double }
+
+    /// The notes by seconds at so many quarter notes a minute, those tied together as one.
+    func sounding(tempo: Int, staff: Int? = nil) -> [Sounding] {
+        var out: [Sounding] = [], open: [Int: Int] = [:], begun = 0
+        let second = 1 / (8 * Double(tempo))
+        for bar in bars.indices {
+            let whole = ticks(of: bar)
+            var all: [(tick: Int, end: Int, pitch: Pitch, short: Bool)] = []
+            for voice in bars[bar].voices {
+                let starts = Self.starts(voice.events, bar: whole)
+                for (index, event) in voice.events.enumerated() where event.gap == nil {
+                    for pitch in event.pitches where staff == nil || (pitch.isAcross ? 1 - voice.staff : voice.staff) == staff {
+                        all.append(event.isGrace ? (max(0, starts[index] - 60), starts[index], pitch, false) : (starts[index], starts[index + 1], pitch, event.marks.contains("staccato") || event.marks.contains("staccatissimo")))
+                    }
+                }
+            }
+            for note in all.sorted(by: { $0.tick < $1.tick }) {
+                let on = Double(begun + note.tick) * second, off = Double(begun + (note.short ? note.tick + (note.end - note.tick) / 2 : note.end)) * second
+                if let before = open.removeValue(forKey: note.pitch.key), abs(out[before].off - on) < 0.01 { out[before] = Sounding(key: note.pitch.key, on: out[before].on, off: off) } else { out.append(Sounding(key: note.pitch.key, on: on, off: off)) }
+                if note.pitch.isTied { open[note.pitch.key] = out.lastIndex { $0.key == note.pitch.key } }
+            }
+            begun += whole
+        }
+        return out
+    }
+}
+
+extension MusicKey {
+    /// The sign that this signature gives a letter: C0 is step 0.
+    func sign(ofStep step: Int) -> Int {
+        let place = [1, 3, 5, 0, 2, 4, 6][step % 7]      // F C G D A E B
+        return sharps > 0 ? (place < sharps ? 1 : 0) : (6 - place < -sharps ? -1 : 0)
+    }
+}

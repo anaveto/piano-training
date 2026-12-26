@@ -82,6 +82,22 @@ struct Reading: Codable, Equatable {
     var hasBook: Bool { takes(Self.book) && kinds.isEmpty && metres.isEmpty && marks.isEmpty }
 }
 
+/// How passages of the user's pieces are practised, and how a piece is played by itself.
+struct Playing: Codable, Equatable {
+    /// Per cent of the piece's tempo at which a passage begins, and the change after an exercise.
+    var first = 60
+    var step = 5
+    /// Per cent of the firm passages that come in another rhythm.
+    var varied = 10
+    /// Each hand alone at first; at the end within the piece.
+    var apart = true
+    var within = true
+    /// A piece by itself: per cent of its tempo; no beat, the music waits for the notes; again and again.
+    var tempo = 100
+    var isFree = false
+    var repeats = false
+}
+
 /// The pedals by their controller numbers.
 let pedalNames = [66: "middle", 67: "left", 64: "right"]
 
@@ -138,6 +154,7 @@ struct Settings: Codable, Equatable {
     var chordRule = Rule(known: 7, firm: 3, most: 4, start: 2, days: 2)
     var keyRule = Rule(known: 4, distance: 0, nextDay: false, slips: 2, firm: 4, most: 4, start: 2, days: 1)
     var techniqueRule = Rule(known: 4, slips: 2, firm: 2, most: 6, start: 4, days: 2)
+    var passageRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 1, days: 2)
     /// The notes that the automatic mode brings in, and the most in a row.
     var autoLow = 48
     var autoHigh = 83
@@ -151,6 +168,7 @@ struct Settings: Codable, Equatable {
     var chordOrder: [String] = []
     var keyOrder: [String] = []
     var techniqueOrder: [String] = []
+    var passageOrder: [String] = []
     /// Seconds before the first question, and before the count of sight reading.
     var firstWait = 0.5
     var countWait = 0.5
@@ -159,6 +177,7 @@ struct Settings: Codable, Equatable {
     var chordErrors = 5
     var keyErrors = 5
     var techniqueErrors = 5
+    var passageErrors = 5
     /// Per cent of the size that the staff has by itself, and of the page's width for sight reading.
     var staffSize = 100
     var lineSize = 100
@@ -189,6 +208,10 @@ struct Settings: Codable, Equatable {
     var techniqueTarget = 85
     var techniqueMargin = 5
     var technique = Technique()
+    /// And for passages.
+    var passageTarget = 85
+    var passageMargin = 5
+    var playing = Playing()
     var tempoStep = 5
     var slowest = 20
     /// Steps that an exercise above the target is worth.

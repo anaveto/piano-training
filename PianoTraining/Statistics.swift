@@ -1,15 +1,16 @@
 import Foundation
 import Observation
 
-/// What is counted: the notes of ear training, the chords, and the keys of sight reading.
+/// What is counted: the notes of ear training, the chords, the keys of sight reading, the exercises of Technique, and the
+/// passages of pieces.
 enum Subject: String, CaseIterable, Identifiable {
-    case notes, chords, keys, technique
+    case notes, chords, keys, technique, passages
 
     var id: Self { self }
     /// As on the button that opens it.
-    var title: String { ["notes": "Ear", "chords": "Chord notation", "keys": "Sight reading", "technique": "Technique"][rawValue]! }
+    var title: String { ["notes": "Ear", "chords": "Chord notation", "keys": "Sight reading", "technique": "Technique", "passages": "Pieces"][rawValue]! }
     /// Played from sheet music at a beat: how much of an exercise is right counts, not whether an answer is.
-    var isPlayed: Bool { self == .keys || self == .technique }
+    var isPlayed: Bool { self != .notes && self != .chords }
 }
 
 struct Tally: Codable, Equatable {
@@ -162,7 +163,8 @@ final class Statistics {
 
     /// Seconds a day that are wanted; nothing where there is no target.
     func target(_ subject: Subject) -> Double? {
-        let minutes = targets[subject.rawValue] ?? 10
+        // The first three trainings began with one.
+        let minutes = targets[subject.rawValue] ?? ([.notes, .chords, .keys].contains(subject) ? 10 : 0)
         return minutes > 0 ? Double(minutes) * 60 : nil
     }
 
@@ -204,6 +206,7 @@ extension Subject {
         case .chords:
             return Chord(id: item)?.symbol
         case .technique: return Drill(item)?.name
+        case .passages: return item
         }
     }
 

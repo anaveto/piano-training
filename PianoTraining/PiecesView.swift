@@ -1,0 +1,487 @@
+import PhotosUI
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// The page of the pieces: what is practised of them, and how new ones come in.
+struct PiecesView: View {
+    @Environment(Midi.self) private var midi
+    let player: Player
+    let statistics: Statistics
+    let course: Course
+    @State private var settings = Settings.load()
+    @State private var pieces = Pieces.shared
+    @State private var started = false
+    @State private var byPedal = false
+    @State private var showsSettings = false
+    @State private var showsProgress = false
+    @State private var showsFiles = false
+    @State private var showsOwn = false
+    @State private var showsCamera = false
+    @State private var photo: PhotosPickerItem?
+    @State private var draft: Draft?
+    @State private var problem: String?
+    @State private var leaving: Work?
+
+    init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
+
+    var body: some View {
+        VStack(spacing: 24) {
+            List {
+                Section("New") { new }
+                if !course.path.isEmpty {
+                    Section("Practised in every key") {
+                        CourseView(course: course).padding(.vertical, 6)
+                        ForEach(pieces.all) { piece in ForEach(piece.excerpts) { row($0, of: piece) } }
+                    }
+                } else if pieces.all.contains(where: { !$0.excerpts.isEmpty }) {
+                    Section("Practised in every key") { ForEach(pieces.all) { piece in ForEach(piece.excerpts) { row($0, of: piece) } } }
+                }
+                if !pieces.all.isEmpty {
+                    Section("Pieces") {
+                        ForEach(pieces.all) { piece in
+                            NavigationLink { PieceView(player: player, statistics: statistics, course: course, id: piece.id) } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(piece.title)
+                                        Text([piece.sheet.composer, piece.sheet.key(at: 0).name, "\(piece.sheet.bars.count) bar\(piece.sheet.bars.count == 1 ? "" : "s")"].filter { !$0.isEmpty }.joined(separator: " · "))
+                                            .font(.body).foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    if !piece.weak.isEmpty { Text("\(piece.weak.reduce(0) { $0 + $1.count }) weak").foregroundStyle(.orange) }
+                                }
+                            }
+                            .swipeActions { Button("Delete", role: .destructive) { leaving = piece } }
+                        }
+                    }
+                }
+                if !statistics.allTime(.passages).isEmpty {
+                    Section("Errors by passage") { ErrorsView(subject: .passages, rows: settings.passageErrors, showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6) }
+                }
+            }
+            .font(.title3)
+            Button {
+                byPedal = false
+                started = true
+            } label: {
+                Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(course.path.isEmpty || midi.connected == nil)
+            .padding(.bottom, 48)
+        }
+        .background(Color(.systemGroupedBackground))
+        .navigationTitle("Pieces")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { SettingsButton(shows: $showsSettings) }
+        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
+        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .passages) }
+        .sheet(isPresented: $showsOwn) { OwnView { open($0) } }
+        .fullScreenCover(isPresented: $showsCamera) { Scanner { picture in read(picture) }.ignoresSafeArea() }
+        .fullScreenCover(item: $draft, onDismiss: { ready() }) { SheetEditor(player: player, draft: $0) }
+        .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
+            do { take(try result.get()) } catch { problem = "The file was not opened: \(error.localizedDescription)" }
+        }
+        .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
+        .confirmationDialog("Delete “\(leaving?.title ?? "")”?", isPresented: Binding { leaving != nil } set: { if !$0 { leaving = nil } }, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                if let leaving { pieces.delete(leaving.id) }
+                course.adopt(settings)
+            }
+        } message: { Text("Its passages and their progress go with it.") }
+        .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
+        .onChange(of: settings) {
+            settings.save()
+            course.adopt(settings)
+            midi.pedal = settings.pedal
+        }
+        .onChange(of: photo) {
+            guard let photo else { return }
+            Task {
+                do {
+                    guard let data = try await photo.loadTransferable(type: Data.self), let picture = UIImage(data: data) else { throw CocoaError(.fileReadCorruptFile) }
+                    read(picture)
+                } catch { problem = "The picture was not opened: \(error.localizedDescription)" }
+                self.photo = nil
+            }
+        }
+        .onChange(of: Inbox.shared.file, initial: true) {
+            guard let file = Inbox.shared.file else { return }
+            Inbox.shared.file = nil
+            take(file)
+        }
+        .onAppear {
+            settings = .load()
+            ready()
+            Inbox.shared.isOpen = true
+        }
+    }
+
+    /// The pedal starts the training, also after the editor had it.
+    private func ready() {
+        course.adopt(settings)
+        midi.pedal = settings.pedal
+        midi.onPedal = {
+            guard !course.path.isEmpty, midi.connected != nil, draft == nil, !showsSettings, !showsProgress, !showsOwn, !showsFiles, !showsCamera else { return }
+            byPedal = true
+            started = true
+        }
+    }
+
+    static let types: [UTType] = [.image, .xml, .zip] + ["musicxml", "mxl"].compactMap { UTType(filenameExtension: $0) }
+
+    @ViewBuilder private var new: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(spacing: 12), count: 3), spacing: 12) {
+            if PhotoReader.isThere {
+                if Scanner.isThere { way("Camera", "camera") { showsCamera = true } }
+                PhotosPicker(selection: $photo, matching: .images) { Way(title: "Photo or screenshot", image: "photo") }.buttonStyle(.plain)
+                PasteButton(payloadType: Pasted.self) { items in if let picture = items.first?.picture { Task { @MainActor in read(picture) } } }.labelStyle(.titleAndIcon).buttonBorderShape(.roundedRectangle(radius: 10))
+            }
+            way("From Files", "folder") { showsFiles = true }
+            way("Write by hand", "square.and.pencil") {
+                var sheet = Sheet()
+                sheet.bars = [Sheet.Bar(clefs: [.treble, .bass], time: Sheet.Time(), sharps: 0)]
+                draft = Draft(Work(id: Pieces.newID(), sheet: sheet, source: .hand), isNew: true)
+            }
+            if !pieces.own.isEmpty { way("My scores", "books.vertical") { showsOwn = true } }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private func way(_ title: String, _ image: String, _ go: @escaping () -> Void) -> some View { Button(action: go) { Way(title: title, image: image) }.buttonStyle(.plain) }
+
+    private struct Way: View {
+        let title: String, image: String
+        var body: some View {
+            Label(title, systemImage: image).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: 52)
+                .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: 10)).foregroundStyle(Color.accentColor)
+        }
+    }
+
+    private func row(_ excerpt: Excerpt, of piece: Work) -> some View {
+        let items = pieces.items(of: excerpt, piece), known = items.filter { course[$0].stage == .known }.count
+        return Toggle(isOn: Binding { excerpt.isOn } set: { on in
+            var piece = piece
+            if let index = piece.excerpts.firstIndex(where: { $0.id == excerpt.id }) { piece.excerpts[index].isOn = on }
+            pieces.save(piece)
+            course.adopt(settings)
+        }) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(piece.name(excerpt))
+                Text("\(known) of \(items.count) known · \(Int((course.pace(of: excerpt.id) * 100).rounded())) % of the tempo").font(.body).foregroundStyle(.secondary)
+            }
+        }
+        .swipeActions {
+            Button("Delete", role: .destructive) {
+                var piece = piece
+                piece.excerpts.removeAll { $0.id == excerpt.id }
+                pieces.save(piece)
+                course.adopt(settings)
+            }
+        }
+    }
+
+    private func open(_ entry: Pieces.Entry) {
+        do { _ = try pieces.open(entry) } catch { problem = "\(entry.title): \(error)" }
+    }
+
+    /// A file from Files or from another app: a score or a picture.
+    private func take(_ url: URL) {
+        let secured = url.startAccessingSecurityScopedResource()
+        defer {
+            if secured { url.stopAccessingSecurityScopedResource() }
+            // The system's copy of a file that another app handed over.
+            if url.deletingLastPathComponent().lastPathComponent == "Inbox" { try? FileManager.default.removeItem(at: url) }
+        }
+        do {
+            let data = try Data(contentsOf: url)
+            if let picture = UIImage(data: data) { return read(picture) }
+            var sheet = try Sheet(file: data)
+            if sheet.title.isEmpty { sheet.title = url.deletingPathExtension().lastPathComponent }
+            pieces.save(Work(id: Pieces.newID(), sheet: sheet, source: .file))
+        } catch { problem = "\(url.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)" }
+    }
+
+    /// The picture opens the editor, where the reading appears under it.
+    private func read(_ picture: UIImage) {
+        showsCamera = false
+        guard PhotoReader.isThere else { return problem = "This copy of the app has no reader of pictures." }
+        draft = Draft(Work(id: Pieces.newID(), sheet: Sheet(), source: .picture), picture: picture, isNew: true)
+    }
+}
+
+/// A file that another app handed over.
+@MainActor @Observable
+final class Inbox {
+    static let shared = Inbox()
+    var file: URL?
+    /// The list of pieces is there and takes it.
+    @ObservationIgnored var isOpen = false
+}
+
+private struct Pasted: Transferable {
+    let picture: UIImage
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(importedContentType: .image) { data in
+            guard let picture = UIImage(data: data) else { throw CocoaError(.fileReadCorruptFile) }
+            return Pasted(picture: picture)
+        }
+    }
+}
+
+/// The user's own scores, by title.
+private struct OwnView: View {
+    @Environment(\.dismiss) private var dismiss
+    let open: (Pieces.Entry) -> Void
+    @State private var search = ""
+
+    var body: some View {
+        let all = Pieces.shared.own, found = search.isEmpty ? all : all.filter { ($0.title + " " + $0.composer).localizedStandardContains(search) }
+        NavigationStack {
+            List(found) { entry in
+                Button {
+                    open(entry)
+                    dismiss()
+                } label: {
+                    HStack {
+                        Text(entry.title).foregroundStyle(.primary)
+                        Spacer()
+                        Text(entry.composer).foregroundStyle(.secondary)
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+            .font(.title3)
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or composer")
+            .navigationTitle("My scores")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Done") { dismiss() } }
+        }
+        .presentationSizing(.page)
+    }
+}
+
+/// A piece: played, listened to, and its passages chosen by two taps.
+struct PieceView: View {
+    @Environment(Midi.self) private var midi
+    let player: Player
+    let statistics: Statistics
+    let course: Course
+    let id: String
+    @State private var pieces = Pieces.shared
+    @State private var settings = Settings.load()
+    @State private var plate: Plate?
+    @State private var problem: String?
+    @State private var chosen: Range<Int>?
+    /// The tap that begins a choice; the second one ends it.
+    @State private var first: Int?
+    @State private var hand = 2
+    @State private var sharps: Int?
+    @State private var part: SightReader.Part?
+    @State private var drill: Exercise?
+    @State private var draft: Draft?
+    @State private var listening: (start: Double, bars: Range<Int>, tempo: Int)?
+    @State private var message: String?
+
+    /// An exercise of Technique for what a passage needs.
+    private struct Exercise: Hashable {
+        let settings: Settings
+        static func == (a: Exercise, b: Exercise) -> Bool { a.settings == b.settings }
+        func hash(into hasher: inout Hasher) { hasher.combine(settings.technique.materials) }
+    }
+
+    private var piece: Work? { pieces[id] }
+    private var bars: Range<Int> { chosen ?? 0..<(piece?.sheet.bars.count ?? 0) }
+    private var tempo: Int { max(10, (piece?.sheet.tempo ?? 60) * settings.playing.tempo / 100) }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if let piece {
+                controls(piece)
+                Divider()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 20) {
+                        if let plate {
+                            if !plate.engraving.missing.isEmpty {
+                                Text("Not shown, written in a way that the app does not draw: bar\(plate.engraving.missing.count == 1 ? "" : "s") \(plate.engraving.missing.sorted().map { "\($0 + 1)" }.joined(separator: ", "))").foregroundStyle(.secondary)
+                            }
+                            LazyVStack(spacing: 16) {
+                                ForEach(plate.engraving.lines.indices, id: \.self) { number in
+                                    SheetLine(plate: plate, number: number, tint: { tint($0, piece) }, position: listening == nil ? nil : position, tap: { _, bar in tap(bar) })
+                                }
+                            }
+                        } else if let problem { Text(problem) } else { ProgressView().frame(maxWidth: .infinity).padding(60) }
+                    }
+                    .padding(20)
+                }
+                Divider()
+                actions(piece)
+            }
+        }
+        .background(Color(.systemBackground))
+        .navigationTitle(piece?.title ?? "")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { Button("Change notes") { if let piece { draft = Draft(piece, picture: UIImage(contentsOfFile: pieces.picture(id).path), isNew: false) } } }
+        .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
+        .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
+        .task(id: piece?.sheet) { await engrave() }
+        .onChange(of: settings) { settings.save() }
+        .onAppear {
+            settings = .load()
+            midi.pedal = settings.pedal
+            midi.onPedal = { if draft == nil, piece != nil { play() } }
+        }
+        .onDisappear { hush() }
+    }
+
+    private func engrave() async {
+        guard let sheet = piece?.sheet.fitted else { return }
+        let made = await Task.detached(priority: .userInitiated) { Result { try Plate(sheet) } }.value
+        switch made {
+        case .success(let new): (plate, problem) = (new, nil)
+        case .failure(let error): (plate, problem) = (nil, "Not shown: \(error)")
+        }
+        if let chosen, chosen.upperBound > sheet.bars.count { self.chosen = nil }
+    }
+
+    private func controls(_ piece: Work) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 28) { how; what(piece) }
+            VStack(spacing: 10) {
+                HStack(spacing: 28) { how }
+                HStack(spacing: 28) { what(piece) }
+            }
+        }
+        .font(.title3)
+        .padding(.horizontal, 20).padding(.vertical, 10)
+    }
+
+    @ViewBuilder private var how: some View {
+        Picker("Beat", selection: $settings.playing.isFree) {
+            Text("Metronome").tag(false)
+            Text("Free tempo").tag(true)
+        }
+        .pickerStyle(.segmented).fixedSize()
+        if !settings.playing.isFree { Stepper("\(settings.playing.tempo) % (\(tempo))", value: $settings.playing.tempo, in: 20...150, step: 5).fixedSize().accessibilityLabel("Tempo") }
+    }
+
+    @ViewBuilder private func what(_ piece: Work) -> some View {
+        Picker("Hands", selection: $hand) {
+            Text("Both").tag(2)
+            Text("Right").tag(0)
+            Text("Left").tag(1)
+        }
+        .pickerStyle(.segmented).fixedSize()
+        HStack(spacing: 4) {
+            Text("Key")
+            Picker("Key", selection: $sharps) {
+                Text("\(piece.sheet.key(at: 0).name), its own").tag(Int?.none)
+                ForEach(-7...7, id: \.self) { own in Text(MusicKey(rawValue: own + (piece.sheet.isMinor ? 22 : 7)).name).tag(Int?.some(own)) }
+            }
+        }
+        .fixedSize()
+        Toggle("Repeat", isOn: $settings.playing.repeats).fixedSize()
+    }
+
+    private func actions(_ piece: Work) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if chosen == nil, first == nil {
+                if piece.weak.isEmpty { Text("Tap the first and the last bar of a passage to choose it.").foregroundStyle(.secondary) } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 10) {
+                            Text("Goes wrong again and again:")
+                            ForEach(piece.weak, id: \.self) { bars in Button(piece.name(bars).capitalizedFirst) { chosen = bars }.buttonStyle(.bordered) }
+                        }
+                    }
+                }
+            } else {
+                HStack(spacing: 14) {
+                    Text(first.map { "From bar \($0 + 1): tap the last bar" } ?? piece.name(bars).capitalizedFirst).bold()
+                    Button("All bars") { (chosen, first) = (nil, nil) }.buttonStyle(.bordered)
+                    if first == nil {
+                        ForEach(piece.sheet.finds(bars).prefix(3)) { find in
+                            if let material = find.material, let form = find.form { Button(find.name, systemImage: "figure.strengthtraining.traditional") { train(material, form) }.buttonStyle(.bordered) } else { Text(find.name).foregroundStyle(.secondary) }
+                        }
+                    }
+                }
+                .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            if let message { Text(message).foregroundStyle(.secondary) }
+            HStack(spacing: 16) {
+                Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
+                Button { play() } label: { Label("Play", systemImage: "play.fill").frame(maxWidth: .infinity).padding(.vertical, 6) }.buttonStyle(.borderedProminent)
+                Button { practise(piece) } label: { Label(isPractised(piece) ? "Practised in every key" : "Practise in every key", systemImage: isPractised(piece) ? "checkmark" : "plus").frame(maxWidth: .infinity).padding(.vertical, 6) }
+                    .buttonStyle(.bordered).disabled(isPractised(piece))
+            }
+            .disabled(first != nil)
+        }
+        .font(.title3)
+        .padding(.horizontal, 20).padding(.vertical, 14)
+        .navigationDestination(item: $drill) { SightReadingView(player, statistics, Course(.technique, $0.settings), $0.settings, waiting: false) }
+    }
+
+    /// Chosen bars, else how the last plays of a bar went.
+    private func tint(_ bar: Int, _ piece: Work) -> Color? {
+        if first == bar || first == nil && chosen?.contains(bar) == true { return .accentColor.opacity(0.18) }
+        guard let plays = piece.plays[bar]?.suffix(3), !plays.isEmpty else { return nil }
+        let share = plays.reduce(0) { $0 + $1.share } / Double(plays.count)
+        return settings.color(piece.isWeak(bar) || share < 0.75 ? .wrong : share < 0.95 || plays.contains(where: \.isSlow) ? .off : .right).opacity(0.28)
+    }
+
+    private func tap(_ bar: Int) {
+        message = nil
+        if let from = first { (chosen, first) = (min(from, bar)..<max(from, bar) + 1, nil) } else { (first, chosen) = (bar, nil) }
+    }
+
+    private func isPractised(_ piece: Work) -> Bool { piece.excerpts.contains { $0.bars == bars && $0.isOn } }
+
+    private func practise(_ piece: Work) {
+        guard !bars.isEmpty else { return }
+        pieces.add(bars, of: id)
+        course.adopt(settings)
+        message = "\(piece.name(bars).capitalizedFirst): in every key from now on, under “Pieces” and in Automatic practice."
+    }
+
+    private func play() {
+        hush()
+        guard midi.connected != nil, first == nil, !bars.isEmpty else { return }
+        part = SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats)
+    }
+
+    private func train(_ material: String, _ form: Drill.Form) {
+        hush()
+        var own = settings
+        own.autoTechnique = false
+        (own.technique.materials, own.technique.forms) = ([material], [form])
+        drill = Exercise(settings: own)
+    }
+
+    private func listen(_ piece: Work) {
+        do {
+            var sheet = piece.sheet.fitted.excerpt(bars)
+            if let sharps { sheet = try sheet.transposed(to: sharps) }
+            let start = try player.perform(sheet.sounding(tempo: tempo, staff: hand == 2 ? nil : hand)), own = bars, now = tempo
+            listening = (start, own, now)
+            Task {
+                try? await Task.sleep(for: .seconds(start - SightReader.now + Double(sheet.begins.last!) / 8 / Double(now)))
+                if listening?.start == start { listening = nil }
+            }
+        } catch { message = "Not played: \(error)" }
+    }
+
+    private func hush() {
+        guard listening != nil else { return }
+        listening = nil
+        player.stop()
+    }
+
+    private func position(_ date: Date) -> Double? {
+        guard let listening, let plate else { return nil }
+        let tick = (SightReader.now - listening.start) * 8 * Double(listening.tempo) + Double(plate.begins[listening.bars.lowerBound])
+        return tick < Double(plate.begins[listening.bars.upperBound]) ? tick : nil
+    }
+}
+
+extension String {
+    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
+}

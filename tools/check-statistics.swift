@@ -60,7 +60,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("the same after a restart", p.times == kept && kept.count == 2)
     p.idle = 5; p.practise(.chords, now: at(2000)); p.practise(.chords, now: at(2006)); p.practise(.chords, now: at(2010)); p.rest(now: at(2010))
     expect("own limit of 5 s", abs(spent(.chords) - 4) < 0.001)
-    expect("10 minutes are the first target", Subject.allCases.allSatisfy { p.target($0) == 600 } && !p.isReached(.notes, on: day(24)))
+    expect("10 minutes are the first target of the first three, and none of the later ones", Subject.allCases.allSatisfy { p.target($0) == ([.notes, .chords, .keys].contains($0) ? 600 : nil) } && !p.isReached(.notes, on: day(24)))
     p.targets["notes"] = 1; p.targets["keys"] = 0
     expect("own target, or none", p.isReached(.notes, on: day(24)) && !p.isReached(.notes, on: day(25)) && p.target(.keys) == nil && !p.isReached(.keys, on: day(24)) && p.target(.chords) == 600)
     expect("two days in a row, also when today has none yet", p.streak(now: day(25)) == (2, 2) && p.streak(now: day(26)) == (2, 2) && p.streak(now: day(27)) == (0, 2))
