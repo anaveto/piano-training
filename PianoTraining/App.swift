@@ -23,6 +23,13 @@ struct PianoTrainingApp: App {
 @MainActor
 struct Courses {
     let notes = Course(.notes, .load()), chords = Course(.chords, .load()), keys = Course(.keys, .load())
+
+    /// Those that automatic practice leads through. Sight reading needs its exercises.
+    func all(_ settings: Settings) -> [Subject: Course] {
+        var all: [Subject: Course] = [.notes: notes, .chords: chords]
+        if Course.grades.allSatisfy({ Bank.file($0) != nil }) { all[.keys] = keys }
+        return all.filter { !settings.practiceWithout.contains($0.key.rawValue) }
+    }
 }
 
 struct HomeView: View {
@@ -32,6 +39,7 @@ struct HomeView: View {
     @Environment(Statistics.self) private var statistics
     @Environment(\.scenePhase) private var scenePhase
     @State private var showsSettings = false
+    @State private var settings = Settings.load()
 
     var body: some View {
         NavigationStack {
@@ -40,6 +48,7 @@ struct HomeView: View {
                 let layout = wide ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 16))
                 VStack(spacing: 20) {
                     state
+                    practice
                     TodayView()
                     WeekView(courses: courses).frame(maxHeight: wide ? .infinity : 480)
                     if !wide { Spacer(minLength: 0) }
@@ -54,7 +63,7 @@ struct HomeView: View {
             }
             .background(Color(.systemGroupedBackground))
             .toolbar { SettingsButton(shows: $showsSettings) }
-            .sheet(isPresented: $showsSettings) { HomeSettings() }
+            .sheet(isPresented: $showsSettings, onDismiss: { settings = .load() }) { HomeSettings() }
             .onAppear {
                 midi.scan(true)
                 midi.onPedal = nil
@@ -65,6 +74,21 @@ struct HomeView: View {
         .onChange(of: scenePhase == .active && midi.connected != nil && player.output == .iPad, initial: true) {
             player.playKeys($1)
         }
+    }
+
+    /// One tap, and the app leads through everything; below it what it begins with, and why.
+    private var practice: some View {
+        let chosen = courses.all(settings), first = Practice.needs(chosen, statistics).first
+        return NavigationLink { AutomaticView(player: player, courses: courses) } label: {
+            VStack(spacing: 4) {
+                Text("Automatic practice").font(.title.bold())
+                if let first { Text("\(first.subject.title): \(first.reason.prefix(1).lowercased())\(first.reason.dropFirst())").font(.title3) }
+            }
+            .frame(maxWidth: .infinity).padding(.vertical, 8)
+        }
+        .buttonStyle(.borderedProminent)
+        .disabled(midi.connected == nil || chosen.isEmpty)
+        .accessibilityLabel("Automatic practice")
     }
 
     /// The keyboard's state, because without one no training opens.
@@ -130,12 +154,14 @@ struct HomeSettings: View {
     @Environment(Player.self) private var player
     @Environment(Statistics.self) private var statistics
     @Environment(\.dismiss) private var dismiss
+    @State private var settings = Settings.load()
 
     var body: some View {
         @Bindable var player = player
         @Bindable var statistics = statistics
         NavigationStack {
             Form {
+                Section { NavigationLink("Automatic practice") { PracticeSettings(settings: $settings) } }
                 Section {
                     ForEach(Subject.allCases) { subject in
                         Number(subject.title, minutes(subject), 0...240, step: 5) { $0 == 0 ? "no target" : "\($0) minutes a day" }
@@ -178,7 +204,10 @@ struct HomeSettings: View {
                     }
                 }
                 Section {
-                    ResetButton(title: "Default values", loss: "The daily targets, the pause, the sound and its loudness go back to their first values.") {
+                    ResetButton(title: "Default values", loss: "The daily targets, the pause, automatic practice, the sound and its loudness go back to their first values.") {
+                        let first = Settings()
+                        (settings.practiceLow, settings.practiceHigh, settings.practiceShort) = (first.practiceLow, first.practiceHigh, first.practiceShort)
+                        (settings.practiceLong, settings.practiceLength, settings.practiceWithout) = (first.practiceLong, first.practiceLength, first.practiceWithout)
                         (statistics.targets, statistics.idle) = ([:], 30)
                         (player.output, player.velocity, player.fading) = (.separate, 49, 20)
                     }
@@ -190,6 +219,7 @@ struct HomeSettings: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
+            .onChange(of: settings) { settings.save() }
         }
         .presentationSizing(.page)
     }
@@ -205,6 +235,32 @@ struct HomeSettings: View {
     }
 }
 
+struct PracticeSettings: View {
+    @Binding var settings: Settings
+
+    var body: some View {
+        Form {
+            Section {
+                Number("Right answers, at least", $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0) %" }
+                Number("Right answers, at most", $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0) %" }
+                Number("A training goes on for at least", $settings.practiceShort, 1...settings.practiceLong) { "\($0) min" }
+                Number("A training goes on for at most", $settings.practiceLong, settings.practiceShort...60) { "\($0) min" }
+                Number("A session ends after", $settings.practiceLength, 0...180, step: 5) { $0 == 0 ? "no time" : "\($0) min" }
+                ForEach(Subject.allCases) { subject in
+                    Toggle("With \(subject.title.lowercased())", isOn: Binding { !settings.practiceWithout.contains(subject.rawValue) } set: {
+                        if $0 { settings.practiceWithout.remove(subject.rawValue) } else { settings.practiceWithout.insert(subject.rawValue) }
+                    })
+                }
+            } footer: {
+                Text("It gets harder above the one share and easier below the other. The daily targets play no part in it.")
+            }
+        }
+        .font(.title3)
+        .navigationTitle("Automatic practice")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
 struct EarTrainingView: View {
     @Environment(Midi.self) private var midi
     @State private var trainer: Trainer
@@ -217,24 +273,34 @@ struct EarTrainingView: View {
     var body: some View {
         TrainingView(title: "Ear training", course: trainer.course, settings: $settings,
                      start: { trainer.start(settings) }, stop: trainer.stop, key: trainer.key) {
-            VStack(spacing: 16) {
-                NotationView(moments: trainer.phase == .shown || trainer.isNew ? trainer.question.map { [Written(key: $0)] } : [], room: room, size: size)
-                    .frame(maxHeight: StaffLayout(moments: [], room: room).height * StaffLayout.largest * max(1, size))
-                Button(action: trainer.replay) {
-                    Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
-                        .frame(width: 88, height: 52).contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Play again")
-                Verdict(correct: trainer.incorrect ? false : trainer.phase == .shown ? true : nil)
-                Text(prompt).font(.title2).foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            EarQuestion(trainer: trainer, settings: settings)
         } controls: {
             SoundSettings(settings: $settings, course: trainer.course)
         }
         .onAppear { trainer.enter() }
         .toolbar { ScoreText(score: trainer.score) }
+    }
+}
+
+struct EarQuestion: View {
+    @Environment(Midi.self) private var midi
+    let trainer: Trainer
+    let settings: Settings
+
+    var body: some View {
+        VStack(spacing: 16) {
+            NotationView(moments: trainer.phase == .shown || trainer.isNew ? trainer.question.map { [Written(key: $0)] } : [], room: room, size: size)
+                .frame(maxHeight: StaffLayout(moments: [], room: room).height * StaffLayout.largest * max(1, size))
+            Button(action: trainer.replay) {
+                Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
+                    .frame(width: 88, height: 52).contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Play again")
+            Verdict(correct: trainer.incorrect ? false : trainer.phase == .shown ? true : nil)
+            Text(prompt).font(.title2).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var size: Double { Double(settings.staffSize) / 100 }
@@ -273,29 +339,7 @@ struct ChordTrainingView: View {
     var body: some View {
         TrainingView(title: "Chord notation training", course: trainer.course, settings: $settings, isCovered: chooses,
                      start: { trainer.start(settings) }, stop: trainer.stop, key: trainer.key) {
-            VStack(spacing: 16) {
-                GeometryReader { area in
-                    // In landscape there is no height for the notes below the symbol.
-                    let layout = area.size.width > 2 * area.size.height ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 16))
-                    layout {
-                        VStack(spacing: 4) {
-                            Text(trainer.chord == nil ? " " : trainer.symbol).font(.system(size: 96, weight: .medium))
-                                .lineLimit(1).minimumScaleFactor(0.4)
-                            // Once there is an answer, the usual way of writing it.
-                            Text(usual ?? " ").font(.title).foregroundStyle(.secondary)
-                        }
-                        .frame(maxWidth: .infinity)
-                        Group {
-                            let notes = trainer.answer.isEmpty ? trainer.help : trainer.answer
-                            if notes.isEmpty { Color.clear } else { NotationView(moments: [notes], size: Double(settings.staffSize) / 100) }
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                Verdict(correct: trainer.correct)
-                Text(prompt).font(.title2).foregroundStyle(.secondary)
-            }
+            ChordQuestion(trainer: trainer, settings: settings)
         } controls: {
             ChordSettings(settings: $settings, course: trainer.course, chooses: $chooses)
         }
@@ -307,6 +351,38 @@ struct ChordTrainingView: View {
         }
         .onAppear { trainer.enter() }
         .toolbar { ScoreText(score: trainer.score) }
+    }
+}
+
+struct ChordQuestion: View {
+    @Environment(Midi.self) private var midi
+    let trainer: ChordTrainer
+    let settings: Settings
+
+    var body: some View {
+        VStack(spacing: 16) {
+            GeometryReader { area in
+                // In landscape there is no height for the notes below the symbol.
+                let layout = area.size.width > 2 * area.size.height ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 16))
+                layout {
+                    VStack(spacing: 4) {
+                        Text(trainer.chord == nil ? " " : trainer.symbol).font(.system(size: 96, weight: .medium))
+                            .lineLimit(1).minimumScaleFactor(0.4)
+                        // Once there is an answer, the usual way of writing it.
+                        Text(usual ?? " ").font(.title).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    Group {
+                        let notes = trainer.answer.isEmpty ? trainer.help : trainer.answer
+                        if notes.isEmpty { Color.clear } else { NotationView(moments: [notes], size: Double(settings.staffSize) / 100) }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            Verdict(correct: trainer.correct)
+            Text(prompt).font(.title2).foregroundStyle(.secondary)
+        }
     }
 
     private var prompt: String {
@@ -373,7 +449,8 @@ struct TrainingView<Question: View, Controls: View>: View {
         .onAppear {
             // Another training may have changed them since this page was made.
             settings = .load()
-            midi.onKey = { note, down, _ in
+            midi.onKey = { note, down, _, velocity in
+                if down { statistics.notes.strike(note, velocity) }
                 if ready { statistics.practise(subject) }
                 key(note, down)
             }

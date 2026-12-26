@@ -41,6 +41,8 @@ final class Passage {
         /// How long the key may be down for a green note.
         let held: ClosedRange<Double>
         var pressed = 0.0
+        /// Milliseconds that it came late and was held, and how hard it was struck.
+        var after: Int?, lasted: Int?, velocity = -1
         var state = State.waiting
     }
 
@@ -190,6 +192,14 @@ final class Passage {
     /// Someone played, right or wrong: as many keys, at least, as the share that is set.
     var isPlayed: Bool { 100 * (dues.filter { marks[$0.notes[0]] == .right || marks[$0.notes[0]] == .off }.count + extras.count) >= settings.leastPlayed * dues.count }
 
+    /// How each key was played, for the record (NoteLog.swift).
+    var played: [[Int]] {
+        dues.map { due in
+            let mark = switch marks[due.notes[0]] { case .right: 2; case .off: 1; case .wrong: 0; case nil: -1 }
+            return [begin(due), due.key, due.staff, mark, due.after ?? -9999, due.lasted ?? -1, due.velocity]
+        }
+    }
+
     private func begin(_ due: Due) -> Int { piece.notes[due.notes[0]].start }
 
     /// The due note that a press at this time is for, and how far off it is.
@@ -200,7 +210,8 @@ final class Passage {
             .min { abs($0.late) < abs($1.late) }
     }
 
-    func press(_ due: Int, late: Double) {
+    func press(_ due: Int, late: Double, velocity: Int = -1) {
+        (dues[due].after, dues[due].velocity) = (Int(late * 1000), velocity)
         dues[due].state = .held
         dues[due].pressed = dues[due].on + late
         set(due, !settings.judgeTiming || abs(late) <= Double(settings.timing) / 1000 ? .right : .off)
@@ -233,6 +244,7 @@ final class Passage {
         guard dues[due].state == .held else { return }
         dues[due].state = .done
         let held = time - dues[due].pressed
+        dues[due].lasted = Int(held * 1000)
         log.notice("released \(self.dues[due].key) after \(Int(held * 1000)) of \(Int((self.dues[due].off - self.dues[due].on) * 1000)) ms")
         if held < dues[due].held.lowerBound { set(due, .off) }
     }

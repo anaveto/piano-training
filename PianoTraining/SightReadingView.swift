@@ -171,11 +171,12 @@ struct SightReadingView: View {
     @State private var reader: SightReader
     private let settings: Settings
     private let waiting: Bool
+    /// The session that this is a part of.
+    private let practice: Practice?
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool) {
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil) {
         _reader = State(initialValue: SightReader(player, statistics, course))
-        self.settings = settings
-        self.waiting = waiting
+        (self.settings, self.waiting, self.practice) = (settings, waiting, practice)
     }
 
     private var ready: Bool { midi.connected != nil && scenePhase == .active }
@@ -217,7 +218,7 @@ struct SightReadingView: View {
             }
         }
         .background(Color(.systemBackground))
-        .navigationTitle(settings.autoKeys ? "Automatic" : "Grade \(settings.grade)")
+        .navigationTitle(practice != nil ? "Automatic practice" : settings.autoKeys ? "Automatic" : "Grade \(settings.grade)")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let accuracy = reader.accuracy {
@@ -230,28 +231,40 @@ struct SightReadingView: View {
             } else {
                 Button(reader.phase == .ready ? "Begin" : "Continue", systemImage: "play.fill") { reader.resume() }.disabled(!ready)
             }
+            if let practice { Button("End") { practice.end() } }
         }
         .onAppear {
-            midi.onKey = { note, down, time in
+            midi.pedal = settings.pedal
+            midi.onKey = { note, down, time, velocity in
+                if down { statistics.notes.strike(note, velocity) }
                 reader.key(note, down, time)
-                statistics.practise(.keys)
+                practised()
             }
             midi.onPedal = {
                 reader.toggle()
-                statistics.practise(.keys)
+                practised()
             }
+            reader.isOver = practice.map { practice in { practice.isOver() } }
+            reader.onEnd = { practice?.finish(share: reader.accuracy) }
             UIApplication.shared.isIdleTimerDisabled = true
         }
         .onDisappear {
             midi.onKey = nil
-            UIApplication.shared.isIdleTimerDisabled = false
+            // The page before has its own use for the pedal, and appears before this one goes.
+            if practice == nil { UIApplication.shared.isIdleTimerDisabled = false } else { midi.onPedal = nil }
             reader.stop()
             statistics.rest()
         }
         .onChange(of: ready, initial: true) {
             ready ? reader.start(settings, waiting: waiting) : reader.pause()
             ready ? statistics.practise(.keys) : statistics.rest()
+            ready ? practice?.practise() : practice?.rest()
         }
+    }
+
+    private func practised() {
+        statistics.practise(.keys)
+        practice?.practise()
     }
 }
 

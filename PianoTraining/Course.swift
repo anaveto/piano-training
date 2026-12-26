@@ -69,6 +69,12 @@ final class Course {
     /// Notes that were played for others, with the question at which they come back.
     @ObservationIgnored private var back: [String: Int] = [:]
     @ObservationIgnored private var last: String?
+    /// Automatic practice keeps the share of right answers in here; nothing in a training by itself.
+    @ObservationIgnored private var band: ClosedRange<Double>?
+    /// The last answers since then, 1 for a right one.
+    @ObservationIgnored private var recent: [Double] = []
+    /// Questions that still go to what is firm, at the beginning of a session.
+    @ObservationIgnored private var gentle = 0
     @ObservationIgnored private let file: URL
     @ObservationIgnored private let queue = DispatchQueue(label: "course")
     /// The number of today; the checks set another.
@@ -146,6 +152,12 @@ final class Course {
     /// The drill of it is over, or it is known.
     func isFirm(_ item: String) -> Bool { self[item].stage == .known || self[item].stage == .learning && !isDrilled(item) }
 
+    /// What comes first in the path and is needed for all the rest: how much of it is firm.
+    var basics: (firm: Int, all: Int) {
+        let first = path.prefix(subject == .chords ? 60 : 30)
+        return (first.filter(isFirm).count, first.count)
+    }
+
     /// Another way of writing a chord that has not been asked yet.
     func isUnseen(writing: String) -> Bool { !(saved.writings ?? []).contains(writing) }
 
@@ -160,6 +172,31 @@ final class Course {
     /// Longer than this is no quick answer.
     var limit: Double? {
         !rule.judgeSlow || saved.times.count < rule.timesLeast ? nil : max(rule.quick, rule.slow * saved.times.sorted()[saved.times.count / 2])
+    }
+
+    // MARK: The band
+
+    enum Pace { case easier, level, harder }
+
+    /// `gently`: a session begins with a few things that are firm.
+    func steer(_ band: ClosedRange<Double>?, gently: Bool = false) { (self.band, recent, gentle) = (band, [], gently ? 5 : 0) }
+
+    /// What the question at hand is, for the last answers to stay in the band.
+    @ObservationIgnored private var pace = Pace.level
+
+    /// The farther the last answers are from the middle of the band, the more questions are harder or easier: at its ends all.
+    private func setPace() {
+        pace = .level
+        guard let band, subject != .keys else { return }
+        if gentle > 0 { return pace = .easier }
+        guard recent.count >= 6 else { return }
+        let middle = (band.lowerBound + band.upperBound) / 2, off = (recent.reduce(0, +) / Double(recent.count) - middle) / (band.upperBound - middle)
+        if Double.random(in: 0..<1) < abs(off) { pace = off > 0 ? .harder : .easier }
+    }
+
+    private func note(_ right: Bool) {
+        gentle = max(0, gentle - 1)
+        if band != nil { recent = (recent + [right ? 1 : 0]).suffix(16) }
     }
 
     // MARK: Questions and answers
@@ -177,12 +214,22 @@ final class Course {
             Double(saved.asked - self[item].when + 1) / max(1, rule.questions(after: self[item].steps))
         }
         func longest(_ items: [String]) -> String? { items.max { urgency($0) < urgency($1) } }
-        let known = free(items(.known)), due = free(due)
-        let learning = free(Array(drilled.prefix(rule.most)) + items(.learning).filter { !isDrilled($0) })
+        setPace()
+        let known = free(items(.known)), due = free(due), overdue = band == nil ? due.randomElement() : due.min { self[$0].due < self[$1].due }
+        // Too easy: what is new comes at once, more of it than otherwise. Too hard: nothing new, mostly what is firm.
+        if pace == .harder, drilled.count < 2 * rule.most, !learning.contains(where: isNew), let item = upcoming, item != other { bring(item) }
+        if pace == .easier, Int.random(in: 0..<100) < 75 {
+            let firm = free(due.isEmpty ? items(.learning).filter { !isDrilled($0) } + known : due)
+            if let item = firm.randomElement() ?? free(drilled).filter({ self[$0].steps > 0 }).max(by: { self[$0].steps < self[$1].steps }) {
+                (back[item], last) = (nil, item)
+                return item
+            }
+        }
+        let learning = free(Array(drilled.prefix(pace == .harder ? 2 * rule.most : rule.most)) + items(.learning).filter { !isDrilled($0) }).filter { pace != .easier || !isNew($0) }
         let old = learning.filter { !isNew($0) }, ready = old.filter { isStep(self[$0], after: saved.asked) }
         let taken = free(inPath(back.filter { $0.value <= saved.asked && self[$0.key].stage != .waiting }.keys))
-        let mixed = Int.random(in: 0..<100) < rule.fresh ? due.randomElement() ?? known.randomElement() ?? old.randomElement() : nil
-        let item = taken.first ?? mixed ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
+        let mixed = Int.random(in: 0..<100) < rule.fresh ? overdue ?? (pace == .harder ? nil : known.randomElement() ?? old.randomElement()) : nil
+        let item = taken.first ?? mixed ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
             ?? longest(old) ?? drilled.first ?? last ?? path[0]
         back[item] = nil
         last = item
@@ -257,15 +304,18 @@ final class Course {
     /// Counts the first answer to a chord; nothing for one that did not come.
     func answer(chord: String, right: Bool, seconds: Double?) {
         count()
+        note(right)
         answer(chord, right: right, seconds: seconds ?? .infinity, usual: true)
     }
 
     /// Brings in new items while few are drilled.
     private func fill() {
-        while drilled.count < rule.few || path.count - items(.waiting).count < rule.start, let item = upcoming {
-            saved.items[item, default: Item()].stage = .learning
-            saved.items[item]!.since = saved.asked
-        }
+        while drilled.count < rule.few || path.count - items(.waiting).count < rule.start, let item = upcoming { bring(item) }
+    }
+
+    private func bring(_ item: String) {
+        saved.items[item, default: Item()].stage = .learning
+        saved.items[item]!.since = saved.asked
     }
 
     private func save() {
@@ -331,7 +381,16 @@ extension Course {
         let item = next(not: previous.last.map { "\($0)" }), state = self[item]
         guard let note = Int(item) else { return (sequence(Int(item.dropFirst())!, with: [], after: previous), false) }
         if isNew(item), settings.showNew { return ([note], true) }
-        return (state.stage == .known && longest > 1 ? sequence(longest, with: [note], after: previous) : [note], false)
+        // Too easy: the longest row that was begun, as soon as the note was right once.
+        let row = pace == .harder ? stretch() : pace == .easier ? 1 : longest
+        return (row > 1 && (state.stage == .known || pace == .harder && state.steps > 0) ? sequence(row, with: [note], after: previous) : [note], false)
+    }
+
+    /// The longest row that was begun, and one more note once that one is firm.
+    private func stretch() -> Int {
+        let rows = path.filter { $0.hasPrefix("x") }, begun = rows.filter { self[$0].stage != .waiting }
+        if begun.allSatisfy(isFirm), let next = rows.first(where: { self[$0].stage == .waiting }), path.filter({ !$0.hasPrefix("x") && isFirm($0) }).count > 2 { bring(next) }
+        return inRow { $0.stage != .waiting }
     }
 
     func shown(_ note: Int) {
@@ -344,6 +403,7 @@ extension Course {
     func answer(_ question: [Int], _ played: [Int], seconds: Double) {
         let count = question.count, each = seconds / Double(count)
         self.count()
+        self.note(question == played)
         for (note, key) in zip(question, played) {
             answer("\(note)", right: note == key, seconds: each, usual: count == 1)
             // The note that it was taken for comes back beside it.
@@ -421,9 +481,11 @@ extension Course {
         if automatic {
             let weak = staves.firstIndex { $0 < hard }
             saved.items[item, default: Item()].hand = settings.weakHand ? weak.flatMap { staves[1 - $0] >= easy ? $0 : nil } : nil
-            saved.tempo = share < hard ? max(min(settings.slowest, goal), tempo - settings.tempoStep) : share > easy ? min(goal, tempo + settings.tempoStep) : tempo
+            // Automatic practice comes back into its band in larger steps, the farther it is out of it.
+            let far = band == nil ? 1 : max(1, min(3, Int((max(hard - share, share - easy) / 0.05).rounded(.up))))
+            saved.tempo = share < hard ? max(min(settings.slowest, goal), tempo - far * settings.tempoStep) : share > easy ? min(goal, tempo + far * settings.tempoStep) : tempo
         }
         count()
-        answer(item, right: share >= hard, quick: tempo >= goal, steps: share > easy ? settings.easySteps : 1)
+        answer(item, right: share >= hard, quick: tempo >= goal, steps: share > easy ? band != nil && share > (1 + easy) / 2 ? needed : settings.easySteps : 1)
     }
 }

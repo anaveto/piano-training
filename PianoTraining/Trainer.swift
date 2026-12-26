@@ -33,6 +33,8 @@ final class Trainer {
 
     @ObservationIgnored private let statistics: Statistics
     let course: Course
+    /// Asked before each question: automatic practice goes on to another training.
+    @ObservationIgnored var isOver: (() -> Bool)?
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (self.player, self.statistics, self.course) = (player, statistics, course)
@@ -101,8 +103,11 @@ final class Trainer {
             }
         }
         // Only the first answer tells what is known: the next ones come after the question was heard again.
-        if let asked { course.answer(question, played, seconds: now - asked) }
+        let seconds = asked.map { now - $0 }
+        if let seconds { course.answer(question, played, seconds: seconds) }
         asked = nil
+        statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, played: played, velocities: statistics.notes.velocities(played),
+                                            right: right, seconds: seconds, automatic: settings.autoNotes))
         score.add(right)
         statistics.add(.notes, zip(question, played).map { ("\($0)", $0 == $1) })
         let show = right || settings.showAnswer
@@ -122,6 +127,7 @@ final class Trainer {
     }
 
     private func ask() async throws {
+        if isOver?() == true { return stop() }
         phase = .playing
         played = []
         incorrect = false
@@ -191,6 +197,8 @@ final class ChordTrainer {
 
     @ObservationIgnored private let statistics: Statistics
     let course: Course
+    /// Asked before each question: automatic practice goes on to another training.
+    @ObservationIgnored var isOver: (() -> Bool)?
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (self.player, self.statistics, self.course) = (player, statistics, course)
@@ -299,8 +307,11 @@ final class ChordTrainer {
         guard let item, help.isEmpty else { return }
         score.add(right)
         statistics.add(.chords, [(item, right)])
-        if let asked { course.answer(chord: item, right: right, seconds: now - asked) }
+        let seconds = asked.map { now - $0 }, keys = held.subtracting(left).sorted()
+        if let seconds { course.answer(chord: item, right: right, seconds: seconds) }
         asked = nil
+        statistics.notes.add(NoteLog.Answer(kind: "chord", chord: item, symbol: symbol, played: keys, velocities: statistics.notes.velocities(keys),
+                                            right: right, seconds: seconds, automatic: settings.autoChords))
         if right, let newWriting { course.see(writing: newWriting) }
     }
 
@@ -325,6 +336,7 @@ final class ChordTrainer {
     }
 
     private func ask() {
+        if isOver?() == true { return stop() }
         isNew = false
         newWriting = nil
         help = []

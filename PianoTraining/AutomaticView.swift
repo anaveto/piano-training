@@ -1,0 +1,233 @@
+import SwiftUI
+
+/// Automatic practice. The session is made when the page opens, with the settings of that moment.
+struct AutomaticView: View {
+    @Environment(Statistics.self) private var statistics
+    let player: Player
+    let courses: Courses
+    @State private var practice: Practice?
+
+    var body: some View {
+        ZStack { if let practice { SessionView(practice: practice, player: player, courses: courses) } }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle("Automatic practice")
+            .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                UIApplication.shared.isIdleTimerDisabled = true
+                guard practice == nil else { return }
+                let settings = Settings.load()
+                practice = Practice(courses.all(settings), statistics, settings)
+                practice?.start()
+            }
+            .onDisappear {
+                UIApplication.shared.isIdleTimerDisabled = false
+                practice?.leave(.load())
+            }
+    }
+}
+
+/// One training after the other, each announced by a card that goes by itself.
+private struct SessionView: View {
+    @Environment(Statistics.self) private var statistics
+    @Environment(\.dismiss) private var dismiss
+    let practice: Practice
+    let player: Player
+    let courses: Courses
+
+    var body: some View {
+        ZStack {
+            if practice.stage == .done { summary } else if let block = practice.block {
+                VStack(spacing: 0) {
+                    if practice.stage == .card { Card(practice: practice, block: block) } else {
+                        header(block)
+                        switch block.subject {
+                        case .notes: EarBlock(practice, player, statistics, courses.notes)
+                        case .chords: ChordBlock(practice, player, statistics, courses.chords)
+                        case .keys: SightReadingView(player, statistics, courses.keys, practice.settings, waiting: false, practice: practice)
+                        }
+                    }
+                }
+                .id(block.id)
+            }
+        }
+    }
+
+    private func header(_ block: Practice.Block) -> some View {
+        HStack(spacing: 16) {
+            Circle().fill(block.subject.color).frame(width: 14, height: 14)
+            Text(block.subject.title).bold()
+            Text(block.reason).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
+            Spacer(minLength: 0)
+            Button("Skip") { skip() }
+            Button(practice.more == 0 ? "More of this" : "+ \(Int(practice.more / 60)) min") { practice.addMore() }
+            Button("Not today") {
+                practice.leaveOut()
+                skip()
+            }
+        }
+        .font(.title3)
+        .padding(.horizontal, 24).padding(.vertical, 12)
+        .background(Color(.secondarySystemGroupedBackground))
+    }
+
+    private func skip() {
+        guard let subject = practice.block?.subject else { return }
+        let tallies = statistics.session(subject).values.reduce(Tally(), +)
+        practice.finish(share: tallies.count == 0 ? nil : tallies.points / Double(tallies.count))
+    }
+
+    private var summary: some View {
+        List {
+            Section {
+                if practice.blocks.isEmpty { Text("Nothing left for today: every training was left out.") }
+                ForEach(practice.blocks) { block in
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 10) {
+                            Circle().fill(block.subject.color).frame(width: 12, height: 12)
+                            Text(block.subject.title).bold()
+                            Spacer()
+                            if let share = block.share { Text("\(share.formatted(.percent.precision(.fractionLength(0)))) right").foregroundStyle(.secondary) }
+                            Text(spoken(block.seconds)).monospacedDigit()
+                        }
+                        if !block.learned.isEmpty { Text("Learned: " + block.learned.prefix(12).joined(separator: ", ")).foregroundStyle(.secondary) }
+                    }
+                    .padding(.vertical, 4)
+                }
+            } header: { Text("This session: \(spoken(practice.total))") }
+            if let next = practice.needed {
+                Section("Next time") { LabeledContent(next.subject.title) { Text(next.reason) } }
+            }
+        }
+        .font(.title3)
+        .safeAreaInset(edge: .bottom) {
+            Button { dismiss() } label: { Text("Done").font(.title).frame(maxWidth: 400).padding(.vertical, 8) }
+                .buttonStyle(.borderedProminent).padding(.bottom, 32)
+        }
+    }
+
+    /// What comes next, and why; it goes by itself.
+    private struct Card: View {
+        @Environment(Midi.self) private var midi
+        @Environment(\.scenePhase) private var scenePhase
+        let practice: Practice
+        let block: Practice.Block
+
+        var body: some View {
+            VStack(spacing: 20) {
+                Text(block.id == 0 ? "First" : "Next").font(.title2).foregroundStyle(.secondary)
+                Text(block.subject.title).font(.system(size: 64, weight: .bold)).foregroundStyle(block.subject.color)
+                Text(midi.connected == nil ? "Keyboard disconnected" : block.reason).font(.title2)
+                HStack(spacing: 24) {
+                    Button("Begin now") { practice.begin() }.buttonStyle(.borderedProminent).disabled(midi.connected == nil)
+                    Button("End") { practice.end() }
+                }
+                .font(.title3).padding(.top, 16)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .task(id: midi.connected != nil && scenePhase == .active) {
+                guard midi.connected != nil, scenePhase == .active, (try? await Task.sleep(for: .seconds(4))) != nil else { return }
+                practice.begin()
+            }
+        }
+    }
+}
+
+/// One training inside a session: it runs while the keyboard is connected, and ends when the session says so.
+private struct BlockView<Question: View>: View {
+    @Environment(Midi.self) private var midi
+    @Environment(Statistics.self) private var statistics
+    @Environment(\.scenePhase) private var scenePhase
+    let practice: Practice
+    let subject: Subject
+    let start: () -> Void
+    let stop: () -> Void
+    let key: (Int, Bool) -> Void
+    @ViewBuilder let question: Question
+    /// The middle pedal pauses here, too.
+    @State private var paused = false
+
+    private var ready: Bool { midi.connected != nil && scenePhase == .active && !paused }
+
+    var body: some View {
+        question
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay { if paused { Text("Paused").font(.title).padding(24).background(.regularMaterial, in: .capsule) } }
+            .toolbar {
+                Button(paused ? "Continue" : "Pause", systemImage: paused ? "play.fill" : "pause.fill") { paused.toggle() }
+                Button("End") { practice.end() }
+            }
+            .onAppear {
+                midi.pedal = practice.settings.pedal
+                midi.onPedal = { paused.toggle() }
+                midi.onKey = { note, down, _, velocity in
+                    if down { statistics.notes.strike(note, velocity) }
+                    if ready {
+                        statistics.practise(subject)
+                        practice.practise()
+                    }
+                    key(note, down)
+                }
+            }
+            .onDisappear {
+                (midi.onKey, midi.onPedal) = (nil, nil)
+                stop()
+                statistics.rest()
+            }
+            .onChange(of: ready, initial: true) {
+                ready ? start() : stop()
+                ready ? statistics.practise(subject) : statistics.rest()
+                ready ? practice.practise() : practice.rest()
+            }
+    }
+}
+
+private struct EarBlock: View {
+    @State private var trainer: Trainer
+    private let practice: Practice
+
+    init(_ practice: Practice, _ player: Player, _ statistics: Statistics, _ course: Course) {
+        self.practice = practice
+        _trainer = State(initialValue: Trainer(player, statistics, course))
+    }
+
+    var body: some View {
+        BlockView(practice: practice, subject: .notes, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
+            EarQuestion(trainer: trainer, settings: practice.settings)
+        }
+        .onAppear {
+            trainer.enter()
+            trainer.isOver = { end(practice, trainer.score) }
+        }
+        .toolbar { ScoreText(score: trainer.score) }
+    }
+}
+
+private struct ChordBlock: View {
+    @State private var trainer: ChordTrainer
+    private let practice: Practice
+
+    init(_ practice: Practice, _ player: Player, _ statistics: Statistics, _ course: Course) {
+        self.practice = practice
+        _trainer = State(initialValue: ChordTrainer(player, statistics, course))
+    }
+
+    var body: some View {
+        BlockView(practice: practice, subject: .chords, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
+            ChordQuestion(trainer: trainer, settings: practice.settings)
+        }
+        .onAppear {
+            trainer.enter()
+            trainer.isOver = { end(practice, trainer.score) }
+        }
+        .toolbar { ScoreText(score: trainer.score) }
+    }
+}
+
+@MainActor private func end(_ practice: Practice, _ score: Score) -> Bool {
+    guard practice.isOver() else { return false }
+    // The page changes when the question at hand is done with.
+    Task { practice.finish(share: score.answers == 0 ? nil : Double(score.right) / Double(score.answers)) }
+    return true
+}

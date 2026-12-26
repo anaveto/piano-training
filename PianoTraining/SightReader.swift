@@ -53,6 +53,10 @@ final class SightReader {
     @ObservationIgnored private var tallies: [String: Tally] = [:]
 
     let course: Course
+    /// Asked when an exercise is over: automatic practice goes on to another training. What is on the page is still played.
+    @ObservationIgnored var isOver: (() -> Bool)?
+    @ObservationIgnored var onEnd: (() -> Void)?
+    @ObservationIgnored private var isLast = false
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (self.player, self.statistics, self.course) = (player, statistics, course)
@@ -78,7 +82,7 @@ final class SightReader {
         // SwiftUI may hand the reader of the session before to a new one.
         rows = []
         passages = []
-        (playing, from, current) = (0, 0, 0)
+        (playing, from, current, isLast) = (0, 0, 0, false)
         settled = (0, 0, 0)
         accuracy = nil
         tallies = [:]
@@ -140,7 +144,7 @@ final class SightReader {
         }
         let matches = near.compactMap { passage in passage.match(key, at: time).map { (passage: passage, due: $0.due, late: $0.late) } }
         if let best = matches.min(by: { abs($0.late) < abs($1.late) }) {
-            best.passage.press(best.due, late: best.late)
+            best.passage.press(best.due, late: best.late, velocity: statistics.notes.velocities([key])[0])
             held[key] = (best.passage, best.due)
         } else if time > begin - passages[playing].reach {
             passages[playing].pressWrong(key, at: time)
@@ -216,6 +220,9 @@ final class SightReader {
         func share(_ score: (points: Double, count: Int)) -> Double { score.count == 0 ? 1 : score.points / Double(score.count) }
         let staves = (0..<2).map { share(passage.score(of: $0)) }
         log.notice("exercise \(passage.grade)-\(passage.piece.exercise) in \(passage.piece.key.name, privacy: .public) right \(share(score)) staves \(staves, privacy: .public) tempo \(passage.tempo)")
+        statistics.notes.add(NoteLog.Exercise(exercise: "\(passage.grade)-\(passage.piece.exercise)", key: passage.piece.key.rawValue, tempo: passage.tempo,
+                                              beat: passage.piece.beat, hand: passage.hand, share: share(score), notes: passage.played,
+                                              wrong: passage.extras.map { [Int($0.tick), $0.key, $0.staff] }, automatic: settings.autoKeys))
         course.played("\(passage.grade):\(passage.piece.key.rawValue)", "\(passage.grade)-\(passage.piece.exercise)", share: share(score), staves: staves,
                       alone: passage.hand != nil, tempo: passage.tempo, goal: settings.tempo, automatic: settings.autoKeys)
     }
@@ -281,7 +288,17 @@ final class SightReader {
         }
         near.forEach { $0.advance(to: time) }
         while answered < playing, time > passages[answered].end + Self.settling { answer() }
-        while passages.count < playing + ahead, !settings.autoKeys || answered == playing, append() {}
+        if isLast, playing == passages.count - 1, time > passages[playing].end + Self.settling {
+            record()
+            answer()
+            phase = .stopped
+            end()
+            onEnd?()
+            return
+        }
+        while !isLast, passages.count < playing + ahead, !settings.autoKeys || answered == playing {
+            if isOver?() == true { isLast = true } else if !append() { break }
+        }
         let row = self.row(at: max(from, Int((time - passages[playing].start) / passages[playing].tick)))
         if row != current { current = row }
         let left = Int(((begin - time) * Double(passages[playing].tempo) / 60).rounded(.up))

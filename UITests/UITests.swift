@@ -1085,6 +1085,76 @@ final class UITests: XCTestCase {
         shot("statistics, below")
     }
 
+    /// Automatic practice: goes from training to training by itself, pauses by the pedal, leaves out, and tells at the end.
+    func testAutomaticPractice() {
+        step("add A")
+        see("Connected")
+        shot("home")
+        let begin = app.buttons["Automatic practice"]
+        home {
+            // Blocks of one minute.
+            shot("home settings")
+            app.collectionViews.buttons["Automatic practice"].tap()
+            for (minutes, bound) in [3, 2].map({ ($0, "least") }) + [8, 7, 6, 5, 4, 3, 2].map({ ($0, "most") }) {
+                let it = stepper("\(minutes) min, A training goes on for at \(bound)")
+                XCTAssertTrue(it.waitForExistence(timeout: 3), "\(minutes) \(bound)")
+                it.buttons.element(boundBy: 0).tap()
+            }
+            shot("settings")
+            app.navigationBars["Automatic practice"].buttons["Settings"].tap()
+        }
+        begin.tap()
+        see("First", 5)
+        shot("card")
+        step("perfect")
+        /// The training that the block at hand is.
+        func current() -> String {
+            let names = ["Ear", "Chord notation", "Sight reading"]
+            return names.first { app.staticTexts[$0].exists } ?? "none"
+        }
+        var seen: [String] = []
+        for number in 0..<3 {
+            XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 20), "block \(number)")
+            seen.append(current())
+            sleep(12)
+            shot("block \(number) \(seen[number])")
+            if number == 0, seen[0] != "Sight reading" {
+                step("pedal")
+                see("Paused", 5)
+                shot("paused")
+                step("pedal")
+                sleep(2)
+                XCTAssertFalse(app.staticTexts["Paused"].exists)
+            }
+            if number < 2 {
+                see("Next", 150)
+                shot("next after \(seen[number])")
+            }
+        }
+        print("BLOCKS \(seen)")
+        XCTAssertEqual(Set(seen).count, 3)
+        app.buttons["Not today"].tap()
+        see("Next", 5)
+        XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 20))
+        XCTAssertNotEqual(current(), seen[2])
+        app.buttons["Skip"].tap()
+        XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 20))
+        XCTAssertNotEqual(current(), seen[2])
+        app.buttons["End"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'This session'")).firstMatch.waitForExistence(timeout: 5))
+        shot("end")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(begin.waitForExistence(timeout: 5))
+        shot("home after")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        begin.tap()
+        XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 20))
+        XCTAssertNotEqual(current(), seen[2])
+        sleep(5)
+        shot("landscape")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
     func testAutomaticReading() {
         step("add A")
         see("Connected")

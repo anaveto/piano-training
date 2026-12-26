@@ -7,7 +7,7 @@
 #                                        testReading, testReadingKeys, testStrictness,
 #                                        testFrequency, testStatistics,
 #                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
-#                                        testOrder, testPage, testPractice, testChordSymbols
+#                                        testOrder, testPage, testPractice, testChordSymbols, testAutomaticPractice
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"

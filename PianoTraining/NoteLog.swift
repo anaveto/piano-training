@@ -1,0 +1,66 @@
+import Foundation
+
+/// Every answer and every note played, one line each, in a file for each day: what weaknesses are found in later.
+@MainActor
+final class NoteLog {
+    /// An answer of ear training or chord notation.
+    struct Answer: Encodable {
+        var at = Date.now.timeIntervalSince1970
+        let kind: String
+        /// The notes or the chord asked, and the chord as it was written.
+        var notes: [Int]?
+        var chord: String?
+        var symbol: String?
+        let played: [Int]
+        let velocities: [Int]
+        let right: Bool
+        /// Seconds; nothing where it was not the first answer.
+        let seconds: Double?
+        let automatic: Bool
+    }
+
+    /// An exercise of sight reading. `notes`: for each key that was due its beginning in ticks, its number, its staff, 2 for
+    /// right, 1 for off, 0 for wrong, the milliseconds that it came late (-9999: it did not come) and was held, and how hard it
+    /// was struck (-1: not known). `wrong`: the tick, the number and the staff of each key that was not asked for.
+    struct Exercise: Encodable {
+        var at = Date.now.timeIntervalSince1970
+        var kind = "reading"
+        let exercise: String
+        let key: Int, tempo: Int, beat: Int
+        let hand: Int?
+        let share: Double
+        let notes: [[Int]]
+        let wrong: [[Int]]
+        let automatic: Bool
+    }
+
+    /// How hard each key was struck the last time.
+    private(set) var struck: [Int: Int] = [:]
+    private let folder: URL
+    private let queue = DispatchQueue(label: "notes")
+
+    init(_ folder: URL) { self.folder = folder }
+
+    func strike(_ key: Int, _ velocity: Int) { struck[key] = velocity }
+
+    func velocities(_ keys: [Int]) -> [Int] { keys.map { struck[$0] ?? -1 } }
+
+    func add(_ entry: some Encodable & Sendable) {
+        let file = folder.appending(path: Statistics.name(.now) + ".jsonl")
+        queue.async { [folder] in
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                let line = try JSONEncoder().encode(entry) + Data("\n".utf8)
+                guard let handle = try? FileHandle(forWritingTo: file) else { return try line.write(to: file) }
+                defer { try? handle.close() }
+                try handle.seekToEnd()
+                try handle.write(contentsOf: line)
+            } catch {
+                log.error("notes not written: \(error, privacy: .public)")
+            }
+        }
+    }
+
+    /// Waits until all is on the disk.
+    func flush() { queue.sync {} }
+}

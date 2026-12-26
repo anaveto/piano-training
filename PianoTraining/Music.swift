@@ -178,6 +178,15 @@ struct Settings: Codable, Equatable {
     /// Only the chosen keys come in the automatic mode.
     var autoKeysChosen = false
 
+    /// Automatic practice: per cent right at least and at most, minutes of a block at least and at most, minutes of a
+    /// session (0: no end), and the trainings that it leaves out.
+    var practiceLow = 80
+    var practiceHigh = 90
+    var practiceShort = 3
+    var practiceLong = 8
+    var practiceLength = 0
+    var practiceWithout: Set<String> = []
+
     /// Beats counted down, exercises ready ahead, and how loud the metronome is, per cent.
     var countdown = 4
     var ahead = 4

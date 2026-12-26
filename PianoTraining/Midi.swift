@@ -22,7 +22,7 @@ final class Midi: NSObject {
     /// The keyboard whose Bluetooth link is up; Core MIDI lists it a moment later. The wait for one that is off is none.
     private(set) var linked: String?
     /// `time`: when the key moved, in seconds of the clock that Core MIDI uses.
-    @ObservationIgnored var onKey: ((_ note: Int, _ down: Bool, _ time: Double) -> Void)?
+    @ObservationIgnored var onKey: ((_ note: Int, _ down: Bool, _ time: Double, _ velocity: Int) -> Void)?
     /// The pedal with this controller number went down.
     @ObservationIgnored var onPedal: (() -> Void)?
     @ObservationIgnored var pedal = 66
@@ -72,7 +72,7 @@ final class Midi: NSObject {
             let time = AVAudioTime.seconds(forHostTime: sent == 0 || sent > now ? now : sent)
             DispatchQueue.main.async {
                 self?.channel = channel
-                keys.forEach { self?.onKey?($0.note, $0.down, time) }
+                keys.forEach { self?.onKey?($0.note, $0.down, time, Int($0.velocity)) }
             }
         }
         MIDIOutputPortCreate(client, "Output" as CFString, &output)

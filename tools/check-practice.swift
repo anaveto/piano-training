@@ -1,0 +1,132 @@
+// Runs automatic practice (Practice.swift) with made-up players over eight weeks and checks where it keeps them.
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Course,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder}.swift; check-practice
+// Each player runs in a process of their own. Nothing is saved: a file for each answer would take minutes.
+import Foundation
+import os
+
+let log = Logger(OSLog.disabled)
+var bad = 0
+func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
+
+/// Learns an item with every time it is asked, and forgets a part of it from day to day.
+struct Player {
+    let name: String
+    /// Right answers to something new, how fast that rises, and how much a day takes away.
+    let first: [Subject: Double], gain: [Subject: Double], loss: Double
+    /// Seconds a day; 0 for a day left out.
+    let minutes: (Int) -> Int
+}
+
+@MainActor func run(_ player: Player, _ days: Int = 56) -> (inBand: [Subject: Double], share: [Subject: Double], time: [Subject: Double], known: [Subject: Int], late: [Subject: Int], longest: Int, atEnd: Bool) {
+    let root = URL(fileURLWithPath: "/dev/null/none"), statistics = Statistics(root.appending(path: "statistics")); statistics.idle = 300
+    var settings = Settings()
+    var day = 200, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!
+    var courses: [Subject: Course] = [:]
+    for subject in Subject.allCases { courses[subject] = Course(subject, settings, root.appending(path: "course")); courses[subject]!.today = { day } }
+    /// Rows of the greatest length: right ones, all.
+    var rows = (0.0, 0)
+    var skill: [String: (level: Double, day: Int)] = [:]
+    var shares: [Subject: [Double]] = [:], inside: [Subject: (hit: Int, all: Int)] = [:], all: [Subject: (Double, Int)] = [:]
+    for number in 0..<days {
+        let minutes = player.minutes(number)
+        if minutes > 0 {
+            let begin = clock
+            settings.practiceLength = minutes
+            let practice = Practice(courses, statistics, settings)
+            practice.now = { clock }; practice.start()
+            for subject in Subject.allCases { shares[subject] = [] }
+            while practice.stage != .done, clock.timeIntervalSince(begin) < Double(minutes) * 60 + 900 {
+                guard let block = practice.block, let course = courses[block.subject] else { break }
+                clock += 4; practice.begin(); statistics.begin(block.subject, now: clock); statistics.practise(block.subject, now: clock); course.begin()
+                var previous: [Int] = []
+                while practice.stage == .training {
+                    if practice.isOver() { statistics.rest(now: clock); practice.finish(share: nil); break }
+                    /// The share of right answers to an item now, and it is learned a bit further.
+                    func meet(_ item: String, _ subject: Subject) -> Double {
+                        let old = skill[item] ?? (0, day), kept = old.level * pow(1 - player.loss, Double(day - old.day))
+                        skill[item] = (kept + (1 - kept) * player.gain[subject]!, day)
+                        return player.first[subject]! + (0.99 - player.first[subject]!) * kept
+                    }
+                    var result = 0.0, new = false
+                    switch block.subject {
+                    case .notes:
+                        let (question, isNew) = course.question(after: previous); previous = question; new = isNew
+                        clock += 1.5 + 0.8 * Double(question.count)
+                        if isNew { _ = meet("n\(question[0])", .notes); course.shown(question[0]) } else {
+                            // A row is harder than its notes one by one, less so with every row of that length.
+                            let hold = question.count > 1 ? 0.93 + 0.07 * meet("x\(question.count)", .notes) : 1
+                            let played = question.map { note in Double.random(in: 0..<1) < hold * meet("n\(note)", .notes) ? note : note + 1 }
+                            course.answer(question, played, seconds: 1); result = played == question ? 1 : 0
+                            if question.count == settings.autoCount { rows = (rows.0 + result, rows.1 + 1) }
+                        }
+                    case .chords:
+                        let item = course.next(); clock += 4
+                        let right = Double.random(in: 0..<1) < meet("c" + item, .chords)
+                        course.answer(chord: item, right: right, seconds: right ? 1.5 : 4); result = right ? 1 : 0
+                    case .keys:
+                        let item = course.next(), tempo = course.tempo(60), place = Double(course.path.firstIndex(of: item)!); clock += 20
+                        let ease = meet("k", .keys)
+                        result = min(1, max(0.1, player.first[.keys]! + 0.6 * ease - 0.006 * place + 0.007 * Double(60 - tempo) + .random(in: -0.06...0.06)))
+                        course.played(item, "2-\(Int.random(in: 1...150))", share: result, staves: [result, result], alone: false, tempo: tempo, goal: 60, automatic: true)
+                    }
+                    statistics.practise(block.subject, now: clock); practice.practise()
+                    if new { continue }
+                    let window = block.subject == .keys ? 4 : 20
+                    shares[block.subject] = (shares[block.subject]! + [result]).suffix(window)
+                    all[block.subject] = ((all[block.subject]?.0 ?? 0) + result, (all[block.subject]?.1 ?? 0) + 1)
+                    if shares[block.subject]!.count == window {
+                        let share = shares[block.subject]!.reduce(0, +) / Double(window)
+                        inside[block.subject] = ((inside[block.subject]?.hit ?? 0) + (share >= 0.7499 && share <= 0.9501 ? 1 : 0), (inside[block.subject]?.all ?? 0) + 1)
+                    }
+                }
+            }
+        }
+        day += 1
+        clock = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: clock))! + 18 * 3600
+    }
+    statistics.flush(); courses.values.forEach { $0.flush() }
+    let time = Dictionary(uniqueKeysWithValues: Subject.allCases.map { subject in (subject, statistics.times.values.reduce(0) { $0 + ($1[subject.rawValue] ?? 0) }) })
+    let late = courses.mapValues { course in course.due.map { max(0, day - 1 - course[$0].due) }.max() ?? 0 }
+    return (inside.mapValues { Double($0.hit) / Double($0.all) }, all.mapValues { $0.0 / Double($0.1) }, time, courses.mapValues { $0.items(.known).count }, late, courses[.notes]!.longest,
+            // Even the longest rows are over the band: nothing harder is left in ear training.
+            rows.1 > 200 && rows.0 / Double(rows.1) > 0.9)
+}
+
+@MainActor func go() {
+    let players = [
+        Player(name: "even", first: [.notes: 0.5, .chords: 0.45, .keys: 0.7], gain: [.notes: 0.18, .chords: 0.18, .keys: 0.004], loss: 0.04, minutes: { _ in 45 }),
+        Player(name: "weak ear", first: [.notes: 0.25, .chords: 0.7, .keys: 0.85], gain: [.notes: 0.06, .chords: 0.35, .keys: 0.006], loss: 0.05, minutes: { _ in 30 }),
+        Player(name: "weak at chords", first: [.notes: 0.85, .chords: 0.2, .keys: 0.8], gain: [.notes: 0.4, .chords: 0.08, .keys: 0.005], loss: 0.05, minutes: { _ in 60 }),
+        Player(name: "strong in all", first: [.notes: 0.93, .chords: 0.9, .keys: 0.98], gain: [.notes: 0.5, .chords: 0.5, .keys: 0.01], loss: 0.02, minutes: { _ in 45 }),
+        Player(name: "every third day", first: [.notes: 0.5, .chords: 0.4, .keys: 0.6], gain: [.notes: 0.15, .chords: 0.15, .keys: 0.004], loss: 0.08, minutes: { $0 % 3 == 0 ? 40 : 0 }),
+    ]
+    func per(_ value: Double) -> String { "\(Int((100 * value).rounded())) %" }
+    guard CommandLine.arguments.count > 1 else {
+        let runs = players.indices.map { index in
+            let process = Process(), pipe = Pipe()
+            process.executableURL = URL(fileURLWithPath: CommandLine.arguments[0])
+            (process.arguments, process.standardOutput) = (["\(index)"], pipe)
+            try! process.run()
+            return (process, pipe)
+        }
+        for (process, pipe) in runs {
+            print(String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self), terminator: "")
+            process.waitUntilExit()
+            bad += Int(process.terminationStatus)
+        }
+        return print(bad == 0 ? "all checks passed" : "\(bad) BAD")
+    }
+    for (index, player) in players.enumerated() where index == Int(CommandLine.arguments[1]) {
+        let it = run(player)
+        let sum = it.time.values.reduce(0, +)
+        print("--", player.name)
+        for subject in Subject.allCases {
+            print("   \(subject.title): right \(per(it.share[subject] ?? 0)), of the last 20 answers 75 to 95 % right \(per(it.inBand[subject] ?? 0)) of the time, \(per(it.time[subject]! / sum)) of the time, \(it.known[subject]!) known, longest overdue \(it.late[subject]!) days")
+        }
+        print("   \(it.longest) notes in a row known\(it.atEnd ? ", the longest rows over 90 % right" : "")")
+        expect("no training has less than half or more than one and a half times an even share", it.time.values.allSatisfy { $0 / sum > 1.0 / 6 && $0 / sum < 0.5 })
+        expect("right answers between 78 and 92 % in each", it.share.allSatisfy { (0.78...0.92).contains($0.value) || $0.key == .notes && it.atEnd && $0.value > 0.9 } || player.name.hasPrefix("strong"))
+    }
+}
+MainActor.assumeIsolated { go() }
+exit(Int32(bad))

@@ -44,9 +44,12 @@ final class Statistics {
     }
     @ObservationIgnored private let folder: URL
     @ObservationIgnored private let queue = DispatchQueue(label: "statistics")
+    /// Every answer and note, beside the days' folder.
+    @ObservationIgnored let notes: NoteLog
 
     init(_ folder: URL = .applicationSupportDirectory.appending(path: "statistics")) {
         self.folder = folder
+        notes = NoteLog(folder.deletingLastPathComponent().appending(path: "notes"))
         if let data = try? Data(contentsOf: timesFile) {
             do { times = try JSONDecoder().decode([String: [String: Double]].self, from: data) } catch {
                 log.error("times not read: \(error, privacy: .public)")

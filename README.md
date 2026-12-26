@@ -6,7 +6,9 @@ An iPad app for practice at a MIDI keyboard, over Bluetooth or USB. It has three
 - **Chord notation**: the app shows a chord symbol, and you play the chord. It knows 80 kinds of chords on 12 roots, with inversions, other bass notes and other ways of writing: 2,508 chords in order of how often they are written.
 - **Sight reading**: sheet music with a metronome. Each note turns green, yellow or red by its key, its beat and its length.
 
-In the automatic mode the app chooses what comes next: new items one by one, the most frequent or easiest first, each asked again at growing distances until it is known. The home screen shows the time spent on each training today, against a daily target, and over the past 7 days. Nearly every number can be changed in the app.
+**Automatic practice** leads through all of them after one tap. It takes the training that needs work most, stays with it for some minutes until its aim is reached, and goes on to the next one by itself. New and harder things come while more than 90 % of the answers are right, easier ones below 80 %. The middle pedal pauses.
+
+In the automatic mode of a single training the app chooses what comes next: new items one by one, the most frequent or easiest first, each asked again at growing distances until it is known. The home screen shows the time spent on each training today, against a daily target, and over the past 7 days. Nearly every number can be changed in the app. Every answer and every note played is written to a file on the iPad, one for each day (`PianoTraining/NoteLog.swift`).
 
 ## Build
 
