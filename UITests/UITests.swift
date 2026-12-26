@@ -1162,7 +1162,7 @@ final class UITests: XCTestCase {
             return found
         }
         XCTAssertEqual(Array(names().prefix(3)), ["E♭ major scale", "A major scale", "F♯ Dorian scale"])
-        let report = app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' right · time ±'")).firstMatch
+        let report = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right' AND label CONTAINS 'time ±'")).firstMatch
         XCTAssertTrue(report.waitForExistence(timeout: 60))
         print("REPORT \(report.label)")
         XCTAssertTrue(report.label.hasPrefix("E♭ major scale"), report.label)
@@ -1175,6 +1175,41 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         for _ in 0..<8 where !app.staticTexts["Errors by exercise"].exists { app.swipeUp(velocity: 400) }
         shot("errors")
+    }
+
+    /// Sixteenths at 140, pushed: uneven ones are named and marked, and the tempo goes down; even ones are clean, and it goes up.
+    func testEvenness() {
+        let settings = #"{"autoTechnique":false,"gap":4,"waitForPedal":true,"push":{"clean":2,"failed":1,"step":8},"technique":{"materials":["major"],"forms":["Scale or arpeggio"],"tempo":140,"pushes":true,"keys":[7],"drill":{"figure":4,"octaves":2}}}"#
+        app.terminate()
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        for name in ["leave", "add A", "exact", "uneven"] { step(name) }
+        see("Connected")
+        app.buttons["Technique"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        step("pedal")
+        func report(_ part: String) -> String {
+            let found = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right' AND label CONTAINS %@", part)).firstMatch
+            XCTAssertTrue(found.waitForExistence(timeout: 40), part)
+            print("REPORT \(found.label)")
+            return found.label
+        }
+        let first = report("not clean at 140, now 132")
+        shot("uneven")
+        for part in ["2nd of 4 late", "3rd of 4 early", "beats uneven", "too loud"] { XCTAssertTrue(first.contains(part), first) }
+        step("even")
+        // The one that has begun is still uneven.
+        _ = report("clean at 124, 1 more for 132, faster than ever")
+        shot("even")
+        _ = report("clean at 124, now 132")
+        shot("faster")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        for _ in 0..<12 where !app.staticTexts["Push the speed"].isHittable { app.swipeUp(velocity: 400) }
+        XCTAssertTrue(app.staticTexts["Fastest clean"].waitForExistence(timeout: 5))
+        shot("pushed")
+        for _ in 0..<8 where !app.staticTexts["Hands and chords together"].isHittable { app.swipeUp(velocity: 400) }
+        shot("strict")
     }
 
     /// The other forms: chosen by hand with a finger pattern of one's own; then double notes, trills, a left-hand pattern and swing, the right hand louder;
@@ -1614,6 +1649,16 @@ final class UITests: XCTestCase {
         shot("with the metronome")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Listen"].waitForExistence(timeout: 5))
+        // Pushed: two clean ones, then faster.
+        app.buttons["Once"].tap()
+        app.buttons["Push the speed"].tap()
+        app.buttons["Play"].tap()
+        let pushed = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'clean at 80, now 84'")).firstMatch
+        XCTAssertTrue(pushed.waitForExistence(timeout: 60))
+        print("REPORT \(pushed.label)")
+        shot("pushed")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Fastest clean: 80'")).firstMatch.waitForExistence(timeout: 5))
         shot("how it went")
         app.buttons["Listen"].tap()
         sleep(1)

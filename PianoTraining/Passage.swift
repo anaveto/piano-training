@@ -89,6 +89,8 @@ final class Passage {
         /// How long the key may be down for a green note.
         let held: ClosedRange<Double>
         var pressed = 0.0
+        /// Seconds that it came late.
+        var came = 0.0
         /// Milliseconds that it came late and was held, and how hard it was struck.
         var after: Int?, lasted: Int?, velocity = -1
         var state = State.waiting
@@ -103,9 +105,9 @@ final class Passage {
 
     var end: Double { start + Double(piece.ticks) * tick }
 
-    init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, tapping: Tapping? = nil, heart: Double = 0) {
+    init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, strict: Strict? = nil, accent: Int = 0, tapping: Tapping? = nil, heart: Double = 0) {
         self.piece = piece
-        self.tapping = tapping
+        (self.tapping, self.strict, self.accent) = (tapping, strict, accent)
         secret = heart > 0 ? piece.secret(heart, hand, rests: settings.judgeRests) : tapping?.secret ?? []
         self.settings = settings
         self.grade = extract == nil ? grade ?? settings.grade : nil
@@ -135,7 +137,7 @@ final class Passage {
         self.tick = tick
         marks = Array(repeating: nil, count: piece.notes.count)
         extras = []
-        (heard, pedals, expressed) = ([], [], Expression.Result())
+        (heard, pedals, expressed, faults, evenly) = ([], [], Expression.Result(), [:], nil)
         func time(_ ticks: Int) -> Double { start + sounds(ticks) * tick }
         /// Seconds between two moments.
         func between(_ a: Int, _ b: Int) -> Double { (sounds(b) - sounds(a)) * tick }
@@ -258,7 +260,7 @@ final class Passage {
             dues[index].off += shift
             if begin(dues[index]) >= next {
                 dues[index].state = .waiting
-                dues[index].notes.forEach { marks[$0] = nil }
+                dues[index].notes.forEach { (marks[$0], faults[$0]) = (nil, nil) }
             } else if dues[index].state != .missed {
                 dues[index].state = dues[index].off > start + Double(from) * tick ? .again : .done
             }
@@ -368,6 +370,59 @@ final class Passage {
         say(options.melody, Expression.melody(strokes, bar: piece.bar, upbeat: piece.upbeat, least: options.melodyLeast))
         say(options.pedal, Expression.pedal(piece.signs, pedals, notes: piece.notes, second: 1 / tick))
         return (words.joined(separator: " · "), options.dynamics == .no ? nil : Expression.touch(piece.signs, strokes, ticks: piece.ticks))
+    }
+
+    // MARK: Evenness
+
+    /// What is judged of each note against its neighbours, and on which notes the accents are; nothing in reading.
+    let strict: Strict?
+    let accent: Int
+    /// What was uneven, by note.
+    private(set) var faults: [Int: [Evenness.Fault]] = [:]
+    /// The whole of it, when it is over.
+    @ObservationIgnored private(set) var evenly: Evenness?
+
+    private var strokes: [Evenness.Stroke] {
+        let beat = piece.unit > 4 && piece.beats % 3 == 0 ? 3 * piece.beat : Piece.quarter
+        let asked = settings.options.dynamics == .no || piece.signs.isEmpty ? nil : Expression.asked(piece.signs, ticks: piece.ticks)
+        let every = accent == 0 ? [:] : Dictionary(uniqueKeysWithValues: Set(dues.map(begin)).sorted().enumerated().map { ($1, $0) })
+        return dues.indices.filter { dues[$0].after != nil && !dues[$0].rolled && marks[dues[$0].notes[0]] != .wrong && piece.notes[dues[$0].notes[0]].touch != .ornament }.map {
+            let due = dues[$0], at = begin(due), into = at - piece.upbeat, number = Int((Double(into) / Double(beat)).rounded(.down))
+            return Evenness.Stroke(id: $0, staff: due.staff, at: sounds(at) * tick, after: due.came, velocity: due.velocity, beat: number, place: Double(into - number * beat) / Double(beat),
+                                   asked: asked?(due.staff, at), isAccented: accent > 0 && every[at]! % accent == 0)
+        }
+    }
+
+    private func blame(_ even: Evenness, at time: Double? = nil, _ strokes: [Evenness.Stroke]) {
+        for stroke in strokes where time == nil || stroke.at == time {
+            for note in dues[stroke.id].notes {
+                faults[note] = even.faults[stroke.id]
+                if faults[note] != nil, marks[note] == .right { marks[note] = .off }
+            }
+        }
+    }
+
+    /// A note is compared once so many have followed it in its hand.
+    private func compare(_ due: Int) {
+        guard let strict else { return }
+        let own = strokes.filter { $0.staff == dues[due].staff }, moments = Set(own.map(\.at)).sorted().suffix(2 * Evenness.around + 1)
+        guard moments.count > Evenness.around else { return }
+        let recent = own.filter { $0.at >= moments.first! }
+        blame(Evenness(recent, strict, timing: Double(settings.timing) / 1000, isOver: false), at: moments[moments.endIndex - 1 - Evenness.around], recent)
+    }
+
+    /// It is over: all of it, with what shows only on the whole.
+    func judge() {
+        guard let strict else { return }
+        let own = strokes, even = Evenness(own, strict, timing: Double(settings.timing) / 1000)
+        blame(even, own)
+        evenly = even
+    }
+
+    /// Nothing wrong, nothing uneven, and the loudness as it is asked for.
+    var isClean: Bool {
+        let score = score
+        return next == nil && score.count > 0 && score.points >= Strict.clean * Double(score.count) && evenly?.isClean != false && expressed.right == expressed.count
     }
 
     /// Someone played, right or wrong: as many keys, at least, as the share that is set.
@@ -510,6 +565,7 @@ final class Passage {
         (dues[due].after, dues[due].velocity) = (Int(late * 1000), velocity)
         dues[due].state = .held
         dues[due].pressed = dues[due].on + late
+        dues[due].came = late
         let mark: Mark = !settings.judgeTiming || dues[due].rolled || abs(late) <= dues[due].exact ? .right : .off
         set(due, mark)
         // By the rhythm alone one key stands for everything that begins with it.
@@ -520,6 +576,7 @@ final class Passage {
             }
         }
         log.notice("hit \(self.dues[due].key) \(Int(late * 1000)) ms")
+        compare(due)
     }
 
     /// A press that no waiting note is for. The right key far too late is no further mistake: its note is red already.

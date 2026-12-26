@@ -19,6 +19,11 @@ struct TechniqueView: View {
     }
 
     private var own: Technique { settings.technique }
+    /// Of what is chosen, at which tempo it was clean.
+    private var fastest: String {
+        let best = own.list.compactMap { drill, key in Speeds.shared.best["\(drill.id):\(key.rawValue)"].map { (name: drill.title(in: key), tempo: $0.tempo) } }.sorted { $0.tempo > $1.tempo }
+        return best.prefix(3).map { "\($0.name) \($0.tempo)" }.joined(separator: " · ") + (best.count > 3 ? " · and \(best.count - 3) more" : "")
+    }
     private var hasExercises: Bool { settings.autoTechnique || !own.list.isEmpty }
 
     var body: some View {
@@ -49,6 +54,9 @@ struct TechniqueView: View {
                             Stepper("\(own.tempo) beats a minute", value: $settings.technique.tempo, in: 20...300, step: 2).fixedSize()
                         }
                         .padding(.vertical, 6)
+                        Toggle("Push the speed", isOn: $settings.technique.pushes).padding(.vertical, 6)
+                        if own.pushes { Pushing(push: $settings.push) }
+                        if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
                     }
                     Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
                     LabeledContent("Wait between exercises") {
@@ -59,6 +67,7 @@ struct TechniqueView: View {
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 }
                 Strictness(settings: $settings)
+                Evenly(strict: $settings.strict)
                 Section("Sheet music") {
                     Choice("Fingers", Technique.Fingers.allCases, $settings.technique.fingers, \.rawValue)
                     Toggle("Note colors", isOn: $settings.noteColors).padding(.vertical, 6)

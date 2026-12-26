@@ -70,6 +70,16 @@ struct Expression {
         return out
     }
 
+    /// How hard a key is usually struck for what the signs ask for, by its staff and its tick.
+    static func asked(_ signs: [Piece.Sign], ticks: Int) -> (_ staff: Int, _ tick: Int) -> Double? {
+        let levels = signs.filter { ![.down, .up].contains($0.kind) }, own = (0...1).map { staff in levels.filter { $0.staff == staff } }
+        let areApart = own.allSatisfy { $0.contains { if case .level = $0.kind { true } else { false } } }
+        let all = own.map { stretches(areApart ? $0 : levels, ticks) }
+        return { staff, tick in
+            all[staff].last { tick >= $0.start && tick <= $0.end }.map { velocity($0.from + ($0.to - $0.from) * Double(tick - $0.start) / Double(max(1, $0.end - $0.start))) }
+        }
+    }
+
     /// The first level by itself, or of two hands with different ones the one against the other; each change from one level to the next, and each hairpin. `touch`: how much harder than usual this
     /// player strikes this keyboard on the whole.
     static func dynamics(_ signs: [Piece.Sign], _ strokes: [Stroke], ticks: Int, touch: Double) -> Result {

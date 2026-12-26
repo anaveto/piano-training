@@ -1,7 +1,7 @@
 // Lead sheets: every tune with every way of playing in every key has chords of its symbols, under the tune and in reach of the hand; engraved,
 // and played exactly, each one is right.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-leads check-leads.swift(as main.swift) player.swift
-//   ../PianoTraining/{Lead,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Bank,Music,ChordTypes,ChordOrder,Technique,TechniqueForms,Rhythm}.swift; check-leads FILE.leads PART PARTS
+//   ../PianoTraining/{Lead,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Bank,Music,Evenness,Push,ChordTypes,ChordOrder,Technique,TechniqueForms,Rhythm}.swift; check-leads FILE.leads PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os

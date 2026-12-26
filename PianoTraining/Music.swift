@@ -98,6 +98,9 @@ struct Playing: Codable, Equatable {
     var tempo = 100
     var isFree = false
     var repeats = false
+    /// It comes again and again, faster when it is clean; and with a beat each note is judged against its neighbours.
+    var pushes = false
+    var isStrict = true
     var options = Options()
 }
 
@@ -284,6 +287,9 @@ struct Settings: Codable, Equatable {
     var techniqueTarget = 85
     var techniqueMargin = 5
     var technique = Technique()
+    /// How even an exercise is played, in Technique and Pieces, and how a session pushes the speed.
+    var strict = Strict()
+    var push = Push()
     /// For Progressions, Lead sheets and Rhythm, the tempo.
     var harmonyTarget = 85
     var harmonyMargin = 5

@@ -61,7 +61,12 @@ struct OptionsPage: View {
     @Binding var settings: Settings
 
     var body: some View {
-        PaperList { OptionsSection(options: $settings.playing.options, metronome: settings.metronome, hasHands: false) }
+        PaperList {
+            OptionsSection(options: $settings.playing.options, metronome: settings.metronome, hasHands: false)
+            Section("With the metronome") { Toggle("Judge how even it is", isOn: $settings.playing.isStrict).padding(.vertical, 6) }
+            if settings.playing.isStrict || settings.playing.pushes { Evenly(strict: $settings.strict) }
+            Section("Push the speed") { Pushing(push: $settings.push) }
+        }
             .font(.title3)
             .navigationTitle("Options")
             .navigationBarTitleDisplayMode(.inline)

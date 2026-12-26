@@ -405,7 +405,22 @@ struct PieceView: View {
             }
         }
         .fixedSize()
-        Toggle("Repeat", isOn: $settings.playing.repeats).fixedSize()
+        Menu {
+            Picker("How often", selection: times) { ForEach(Times.allCases, id: \.self) { Text($0.rawValue) } }
+        } label: { Label(times.wrappedValue.rawValue, systemImage: "repeat") }
+            .fixedSize()
+    }
+
+    private enum Times: String, CaseIterable { case once = "Once", again = "Again and again", faster = "Push the speed" }
+    /// Only with the metronome there is a speed to push.
+    private var times: Binding<Times> {
+        Binding { settings.playing.pushes && !settings.playing.isFree ? .faster : settings.playing.repeats ? .again : .once } set: {
+            (settings.playing.repeats, settings.playing.pushes) = ($0 == .again, $0 == .faster)
+            if $0 == .faster { settings.playing.isFree = false }
+        }
+    }
+    private func part(at tempo: Int) -> SightReader.Part {
+        SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats, pushes: settings.playing.pushes)
     }
 
     private func actions(_ piece: Work) -> some View {
@@ -432,6 +447,7 @@ struct PieceView: View {
                 .lineLimit(1).minimumScaleFactor(0.7)
             }
             if let message { Text(message).foregroundStyle(.secondary) }
+            if let best = Speeds.shared.best[part(at: tempo).speed] { Text("Fastest clean: \(best.tempo) quarter notes a minute, \(best.at.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.secondary) }
             HStack(spacing: 16) {
                 Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
                 Button { play() } label: { Label("Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main)
@@ -478,7 +494,7 @@ struct PieceView: View {
     private func play() {
         hush()
         guard midi.connected != nil, first == nil, !bars.isEmpty else { return }
-        part = SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats)
+        part = part(at: tempo)
     }
 
     private func train(_ material: String, _ form: Drill.Form, _ repeats: Int) {

@@ -170,6 +170,37 @@ struct Strictness: View {
     }
 }
 
+/// How even each note has to be beside its neighbours, the same for Technique and Pieces.
+struct Evenly: View {
+    @Binding var strict: Strict
+
+    var body: some View {
+        Section {
+            Limit(title: "Uneven notes", on: $strict.judgesTime, value: $strict.share, range: 3...50, step: 1) { "up to \($0) % of a note" }
+            if strict.judgesTime { Number("In any case even up to", $strict.least, 3...50) { "\($0) ms" }.padding(.vertical, 6) }
+            Limit(title: "Off the metronome on the whole", on: $strict.judgesBeat, value: $strict.beatShare, range: 5...100, step: 5) { "up to \($0) % of a note" }
+            if strict.judgesBeat { Number("In any case on the beat up to", $strict.beatLeast, 5...100, step: 5) { "\($0) ms" }.padding(.vertical, 6) }
+            Limit(title: "Single notes too loud or too soft", on: $strict.judgesLoudness, value: $strict.loudness, range: 4...60, step: 1) { "up to \($0) of 127 steps" }
+            Limit(title: "Hands and chords together", on: $strict.judgesHands, value: $strict.hands, range: 5...100, step: 5) { "up to \($0) ms apart" }
+        } header: {
+            Text("Evenness")
+        } footer: {
+            Text("Each note is compared with the four before and after it. A yellow note has a small arrow: to the left it came early, to the right late, up it was too loud, down too soft. An exercise is clean with 95 % right and no beat uneven, no place in the beat always early or late, and no note far too loud or too soft.")
+        }
+    }
+}
+
+/// How a session pushes the speed.
+struct Pushing: View {
+    @Binding var push: Push
+
+    var body: some View {
+        Number("Faster after", $push.clean, 1...10) { "\($0) clean in a row" }.padding(.vertical, 6)
+        Number("Slower after", $push.failed, 1...10) { "\($0) not clean in a row" }.padding(.vertical, 6)
+        Number("By", $push.step, 1...40) { "\($0) beats a minute" }.padding(.vertical, 6)
+    }
+}
+
 /// Something that is judged or not, and how far off is still green.
 struct Limit: View {
     let title: String
@@ -248,7 +279,7 @@ struct SightReadingView: View {
         }
         .safeAreaInset(edge: .bottom) {
             if let report = reader.report {
-                Text(report).font(.title3).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                Text(report).font(.title3).monospacedDigit().lineLimit(2).minimumScaleFactor(0.6)
                     .padding(.horizontal, 24).padding(.vertical, 12).frame(maxWidth: .infinity).background(.bar)
             }
         }
@@ -387,6 +418,7 @@ struct LineView: View {
                 let plain: GraphicsContext.Shading = row.passage.isPlayed(note) ? .foreground : .color(Color.track)
                 paths.forEach { context.fill($0, with: colored ? marks[note].map { .color(settings.color($0)) } ?? plain : plain) }
             }
+            for (path, note) in colored ? row.drawing.arrows(row.passage.faults) : [] where row.passage.isSeen(note) { context.fill(path, with: .color(settings.color(.off))) }
             for extra in colored ? row.passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) {
                 row.drawing.paths(of: extra, in: row).forEach { context.fill($0, with: .color(settings.color(.wrong))) }
             }
@@ -451,6 +483,8 @@ struct Drawing {
     let notes: [(note: Int, paths: [Path])]
     /// Of notes that are hidden at first: stems, dots and ledger lines, which stay black.
     let around: [(note: Int, paths: [Path])]
+    /// Where the head of each note is, and whether its stem goes up.
+    private let heads: [Int: (x: Double, y: Double, isUp: Bool)]
 
     init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []) {
         var paths: [Int: [Path]] = [:]
@@ -485,9 +519,31 @@ struct Drawing {
             paths[note] = nil
             paths[-1] = zip(paths[-1] ?? [Path(), Path(), Path()], own).map { ground, more in var all = ground; all.addPath(more); return all }
         }
+        var places: [Int: (x: Double, y: Double, isUp: Bool)] = [:]
+        for head in line.heads {
+            let stem = line.strokes.first { $0.note == head.note && $0.x1 == $0.x2 }
+            places[head.note] = (Double(head.x) + 0.6 * Self.space, Double(head.y), stem.map { Double(min($0.y1, $0.y2)) < Double(head.y) - Self.space } ?? true)
+        }
+        self.heads = places
         ground = paths.removeValue(forKey: -1) ?? []
         around = paths.filter { $0.key < -1 }.map { (-2 - $0.key, $0.value) }
         notes = paths.filter { $0.key >= 0 }.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
+    }
+
+    /// A small arrow at each note that was uneven, on the side without the stem: to the left early, to the right late, up too loud, down too soft.
+    func arrows(_ faults: [Int: [Evenness.Fault]]) -> [(path: Path, note: Int)] {
+        let size = 0.5 * Self.space, turns: [Evenness.Fault: Double] = [.early: 180, .ahead: 180, .late: 0, .behind: 0, .loud: 270, .soft: 90]
+        return faults.flatMap { note, own -> [(Path, Int)] in
+            guard let head = heads[note] else { return [] }
+            let angles = own.compactMap { turns[$0] }.reduce(into: [Double]()) { if !$0.contains($1) { $0.append($1) } }
+            return angles.enumerated().map { place, angle in
+                var path = Path()
+                path.addLines([CGPoint(x: size, y: 0), CGPoint(x: -0.8 * size, y: -0.9 * size), CGPoint(x: -0.8 * size, y: 0.9 * size)])
+                path.closeSubpath()
+                let away = (1.25 + 0.95 * Double(place)) * Self.space
+                return (path.applying(CGAffineTransform(translationX: head.x, y: head.y + (head.isUp ? away : -away)).rotated(by: angle * .pi / 180)), note)
+            }
+        }
     }
 
     /// A wrong key: its note head where it was pressed, with sign and ledger lines.

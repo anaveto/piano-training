@@ -587,6 +587,8 @@ struct Technique: Codable, Equatable {
     /// Quarter notes a minute, and how often an exercise comes in each key.
     var tempo = 60
     var times = 1
+    /// Faster when it is clean.
+    var pushes = false
     var fingers = Fingers.turns
     /// The automatic mode: only the chosen materials, forms and keys; notes a minute at the very start and at the most; per cent by
     /// which that changes, and of the exercises that come with something else about them once they are firm.

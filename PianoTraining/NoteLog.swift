@@ -32,6 +32,8 @@ final class NoteLog {
         let share: Double
         let notes: [[Int]]
         let wrong: [[Int]]
+        /// What was uneven, in words; nothing where that is not judged.
+        var uneven: [String]?
         let automatic: Bool
     }
 

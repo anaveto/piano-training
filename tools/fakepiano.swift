@@ -14,10 +14,11 @@ MIDIClientCreateWithBlock("fakepiano" as CFString, &client, nil)
 var sources: [(name: String, ref: MIDIEndpointRef)] = []
 var inputs: [String: MIDIEndpointRef] = [:]
 
-func send(_ bytes: [UInt32], _ source: MIDIEndpointRef) {
+/// `time`: when it was meant to be, in seconds of the host clock; the timer comes up to 2 ms later.
+func send(_ bytes: [UInt32], _ source: MIDIEndpointRef, at time: Double? = nil) {
     var list = MIDIEventList()
     let packet = MIDIEventListInit(&list, ._1_0)
-    _ = MIDIEventListAdd(&list, 1024, packet, 0, bytes.count, bytes)
+    _ = MIDIEventListAdd(&list, 1024, packet, time.map { UInt64($0 * 1e9 * Double(timebase.denom) / Double(timebase.numer)) } ?? 0, bytes.count, bytes)
     MIDIReceivedEventList(source, &list)
 }
 
@@ -71,13 +72,16 @@ func read(_ line: String) {
         .filter { $0[0] > 0 && $0[2] > $0[1] && (staff == nil || $0[3] == staff) }
     func at(_ time: Double, up: Bool = false, _ work: @escaping () -> Void) { planned.append((time, start, up, work)) }
     let source = sources.first { $0.name == selected }!.ref
+    let moments = Set(notes.map { $0[1] }).sorted()
     for (place, group) in Dictionary(grouping: notes, by: { [$0[0], $0[1]] }) {
         let next = notes.filter { $0[0] == place[0] && $0[1] > place[1] }.map { $0[1] }.min() ?? .max
         let end = min(group.map { $0[2] }.max()!, next), key = UInt32(place[0]) << 8
         // A key that was struck again since stays down: the exercise played late may reach into the next one.
         var strike = 0
-        let force: UInt32 = sings ? group[0][3] == 0 ? 0x60 : 0x40 : 0x50
-        at(start + shift + Double(place[1]) * tick) { strikes[place[0], default: 0] += 1; strike = strikes[place[0]]!; send([0x20900000 | force | key], source) }
+        let number = moments.firstIndex(of: place[1])!, off = uneven ? [0, 0.016, -0.014, 0][number % 4] : 0
+        let force: UInt32 = uneven && number == 9 ? 0x7A : sings ? group[0][3] == 0 ? 0x60 : 0x40 : 0x50
+        let time = start + shift + Double(place[1]) * tick + off
+        at(time) { strikes[place[0], default: 0] += 1; strike = strikes[place[0]]!; send([0x20900000 | force | key], source, at: time) }
         at(start + shift + Double(end) * tick - 0.05, up: true) { if strike == strikes[place[0]] { send([0x20900000 | key], source) } }
     }
     if sings, isNew, let end = notes.map({ $0[2] }).max() {
@@ -158,6 +162,8 @@ var lastQuestion: [Int] = []
 /// Sight reading: plays only this staff, all of it right, or both without a mistake.
 var staff: Int?
 var exact = false
+/// Of four notes the second one late and the third one early, and the tenth note far too loud.
+var uneven = false
 /// Sight reading: the right hand louder than the left, and the right pedal down for each exercise.
 var sings = false
 /// Answers no chord.
@@ -295,6 +301,8 @@ func command(_ line: String) {
     case "upper": staff = 0
     case "exact": exact = true
     case "sings": sings = true
+    case "uneven": uneven = true
+    case "even": uneven = false
     case "turned": turned = true
     case "silent": silent = true
     case "loud": silent = false
