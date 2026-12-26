@@ -108,7 +108,7 @@ struct HarmonyView: View {
             Choice("Shown", Harmony.Shown.allCases, $settings.harmony.shown, \.rawValue)
             Choice("Played", Harmony.Pattern.allCases, $settings.harmony.pattern, \.rawValue)
             OwnAccompaniments(own: $settings.harmony.own, chosen: $settings.harmony.chosenOwn, all: own.fitting, way: Voicing.close.name)
-            Choice("From key to key", Technique.Order.allCases, $settings.harmony.order, \.rawValue)
+            Menued("From key to key", Technique.Order.allCases, $settings.harmony.order, \.rawValue)
             Toggle("Listen to each exercise first", isOn: $settings.harmony.listens).padding(.vertical, 6)
         } header: { Text("How") } footer: { Text("Without the notes only the first chord is written out. The others appear after they were due.") }
     }

@@ -89,6 +89,8 @@ struct Drill: Codable, Hashable {
     enum Form: String, Codable, CaseIterable {
         case run = "Scale or arpeggio", solid = "Block chords", broken = "Broken chords", octaves = "Octaves", brokenOctaves = "Broken octaves"
         case full = "Chords with the octave", locked = "Locked hands", open = "Open position", tremolo = "Tremolo", leaps = "Growing leaps"
+        case outer = "Without the middle note", falling = "Broken against the direction"
+        case splitOuter = "Outer notes, then the middle", splitLow = "Lowest note, then the others", splitHigh = "Lower notes, then the highest"
         case thirds = "Thirds", fourths = "Fourths", sixths = "Sixths", doubleTrills = "Trills in thirds"
         case trills = "Trills", turns = "Turns", held = "One note held", pattern = "Finger patterns", orders = "Four notes in every order"
         case alberti = "Alberti bass", waltz = "Waltz", stride = "Stride", boogie = "Boogie", walking = "Walking bass", tenths = "Broken tenths"
@@ -96,21 +98,23 @@ struct Drill: Codable, Hashable {
         enum Group: String, CaseIterable { case plain = "Scales, chords and octaves", double = "Two notes in one hand", fingers = "Fingers", bass = "Left hand, over chord changes" }
         var group: Group {
             switch self {
-            case .run, .solid, .broken, .octaves, .brokenOctaves, .full, .locked, .open, .tremolo, .leaps: .plain
+            case .run, .solid, .broken, .octaves, .brokenOctaves, .full, .locked, .open, .tremolo, .leaps, .outer, .falling, .splitOuter, .splitLow, .splitHigh: .plain
             case .thirds, .fourths, .sixths, .doubleTrills: .double
             case .trills, .turns, .held, .pattern, .orders: .fingers
             case .alberti, .waltz, .stride, .boogie, .walking, .tenths: .bass
             }
         }
         var isBass: Bool { group == .bass }
+        /// Each chord in two parts, one after the other.
+        var isSplit: Bool { [.splitOuter, .splitLow, .splitHigh].contains(self) }
     }
     enum Motion: String, Codable, CaseIterable {
-        case octave = "An octave apart", third = "A tenth apart", sixth = "A sixth apart", contrary = "Contrary", crossed = "Hands crossed", chord = "Left hand holds the chord", cadence = "Left hand plays ii–V–I"
+        case octave = "An octave apart", third = "A tenth apart", sixth = "A sixth apart", contrary = "Contrary", crossed = "Hands crossed", behind = "Left hand one position behind", chord = "Left hand holds the chord", cadence = "Left hand plays ii–V–I"
         /// Both hands play the same.
         var isParallel: Bool { self != .chord && self != .cadence }
     }
     enum Touch: String, Codable, CaseIterable { case plain = "As written", legato = "Legato", staccato = "Staccato", pairs = "Two-note slurs", rolled = "Rolled chords" }
-    enum Lengths: String, Codable, CaseIterable { case even = "Even", dotted = "Long, short", snap = "Short, long", ladder = "2, 3 and 4 to a beat in turn" }
+    enum Lengths: String, Codable, CaseIterable { case even = "Even", dotted = "Long, short", snap = "Short, long", gallop = "Two short, one long", ladder = "2, 3 and 4 to a beat in turn" }
     enum Loudness: String, Codable, CaseIterable {
         case free = "Free", level = "One level", growing = "Growing", fading = "Fading", arch = "Growing, then fading", bowl = "Fading, then growing", echo = "Loud and soft in turn"
         case right = "Right hand louder", left = "Left hand louder"
@@ -129,6 +133,8 @@ struct Drill: Codable, Hashable {
     var lengths = Lengths.even
     /// Per cent of a beat that the first of two eighths has.
     var swing = 50
+    /// Of a chord in two parts the second one comes first.
+    var turned = false
     /// How often each note or chord is struck.
     var repeats = 1
     /// The finger pattern, see `Pattern`; of `orders` the place in the row of 24, and which four notes.
@@ -167,6 +173,11 @@ struct Drill: Codable, Hashable {
         case .open: own.name + " in open position"
         case .tremolo: own.name + ", tremolo"
         case .leaps: own.name + ", growing leaps"
+        case .outer: own.name + ", without the middle note"
+        case .falling: own.name + ", broken against the direction"
+        case .splitOuter: own.name + (turned ? ", the middle, then the outer notes" : ", outer notes, then the middle")
+        case .splitLow: own.name + (turned ? ", upper notes, then the lowest" : ", lowest note, then the others")
+        case .splitHigh: own.name + (turned ? ", highest note, then the others" : ", lower notes, then the highest")
         case .thirds, .fourths, .sixths: own.name + (own.group == .modes || own.group == .scales ? " scale" : "") + " in " + form.rawValue.lowercased()
         case .doubleTrills: own.name + ", trills in thirds"
         case .trills, .turns: own.name + ", " + form.rawValue.lowercased()
@@ -198,6 +209,13 @@ struct Drill: Codable, Hashable {
         if form.isBass { return "\(Self.name(of: Self.tonic(key.sharps, source))) \(source.isMinor ? "minor" : "major"): \(name)" }
         let proper = ["Dorian", "Phrygian", "Lydian", "Mixolydian", "Locrian", "Hirajoshi", "Kumoi"].contains { name.hasPrefix($0) }
         return Self.name(of: Self.tonic(key.sharps, source)) + " " + (proper ? name : name.prefix(1).lowercased() + name.dropFirst())
+    }
+
+    /// "Cm7, broken chords": the chord by its symbol, a scale by its name.
+    func symbol(in key: MusicKey) -> String {
+        guard source.isChord, form != .run else { return title(in: key) }
+        let sign = ["M": "", "7": "7", "m7b5": "m7♭5", "mMaj7": "m(maj7)"][source.id] ?? source.id
+        return Self.name(of: Self.tonic(key.sharps, source)) + sign + name.dropFirst(source.name.count)
     }
 
     static func name(of tonic: (letter: Int, alter: Int)) -> String {
@@ -235,11 +253,17 @@ struct Drill: Codable, Hashable {
     /// The tones of a chord from any of them on: its inversions; in a scale of seven notes the seventh chord on every step.
     private var chord: [Int] { source.isChord ? Array(source.steps.indices) : [0, 2, 4, 6] }
 
+    /// The two parts of a chord that come one after the other.
+    private var parts: [[Int]] {
+        let last = chord.count - 1, own = form == .splitOuter ? [[0, last], Array(1..<last)] : form == .splitLow ? [[0], Array(1...last)] : [Array(0..<last), [last]]
+        return turned ? own.reversed() : own
+    }
+
     /// The forms that make sense for this material.
     static func forms(_ material: Material) -> [Form] {
         if material.group == .changes { return Form.allCases.filter(\.isBass) }
         let seven = material.steps.count == 7, plain: [Form] = [.run, .solid, .broken, .octaves, .brokenOctaves]
-        if material.isChord { return plain + (material.steps.count == 3 ? [.full] : []) + (material.steps.count < 5 ? [.open] : []) + [.tremolo, .leaps, .pattern, .orders] }
+        if material.isChord { return plain + (material.steps.count == 3 ? [.full, .outer] : []) + (material.steps.count < 5 ? [.falling, .splitOuter, .splitLow, .splitHigh] : []) + (material.steps.count < 5 ? [.open] : []) + [.tremolo, .leaps, .pattern, .orders] }
         return (seven ? plain : [.run, .octaves, .brokenOctaves]) + (material.isLocked ? [.locked] : []) + (seven || material.id == "chromatic" ? [.thirds, .fourths, .sixths] : []) + (seven ? [.doubleTrills] : [])
             + [.trills, .turns, .leaps] + (seven ? [.held] : []) + (material.id == "chromatic" ? [] : [.pattern, .orders])
     }
@@ -250,6 +274,7 @@ struct Drill: Codable, Hashable {
             switch form {
             case .run, .solid, .broken, .octaves, .brokenOctaves, .full, .locked, .open, .alberti, .waltz, .stride, .boogie, .walking, .tenths: true
             case .tremolo: ["M", "m", "7", "dim7"].contains(material.id)
+            case .outer, .falling, .splitOuter, .splitLow, .splitHigh: ["M", "m", "dim", "aug", "7"].contains(material.id)
             case .thirds, .sixths: ["major", "harmonic", "chromatic"].contains(material.id)
             case .fourths, .doubleTrills, .turns, .held, .pattern: ["major", "harmonic"].contains(material.id)
             case .trills, .leaps: material.id == "major"
@@ -277,6 +302,10 @@ struct Drill: Codable, Hashable {
             let wide = count == 3 ? [0, 2, 4] : [0, 2, 3, 5]
             return there.dropLast().flatMap { place in wide.map { [at(place.0 + $0, false)] } } + there.reversed().flatMap { place in wide.reversed().map { [at(place.0 + $0, true)] } } + [[at(0, false)]]
         case .tremolo: return all.flatMap { place in (0..<8).map { beat in beat % 2 == 0 ? [at(place.0, place.1)] : chord.dropFirst().map { at(place.0 + $0, place.1) } } } + [chord.map { at($0, upward) }]
+        case .outer: return all.map { [at($0.0, $0.1), at($0.0 + count - 1, $0.1)] }
+        case .splitOuter, .splitLow, .splitHigh:
+            let parts = parts
+            return all.flatMap { place in parts.map { $0.map { at(place.0 + $0, place.1) } } } + [chord.map { at($0, upward) }]
         case .leaps: return all.dropFirst().dropLast().flatMap { [[at(0, $0.1)], [at($0.0, $0.1)]] } + [[at(0, upward)]]
         case .thirds, .fourths, .sixths: return all.map { [at($0.0, $0.1), at($0.0 + apart[form]!, $0.1)] }
         case .trills: return all.flatMap { place in (0..<8).map { [at(place.0 + $0 % 2, false)] } } + [[at(0, upward)]]
@@ -292,6 +321,8 @@ struct Drill: Codable, Hashable {
         case .octaves: return (there + back).map { [at($0.0, $0.1), at($0.0 + count, $0.1)] }
         case .brokenOctaves: return (there + back).flatMap { [[at($0.0, $0.1)], [at($0.0 + count, $0.1)]] }
         case .solid: return (there + back).map { place in chord.map { at(place.0 + $0, place.1) } }
+        case .falling:
+            return there.dropLast().flatMap { place in chord.reversed().map { [at(place.0 + $0, false)] } } + there.dropFirst().reversed().flatMap { place in chord.map { [at(place.0 + $0, true)] } } + [[at(0, false)]]
         case .broken:
             return there.dropLast().flatMap { place in chord.map { [at(place.0 + $0, false)] } } + there.dropFirst().reversed().flatMap { place in chord.reversed().map { [at(place.0 + $0, true)] } } + [[at(0, false)]]
         }
@@ -309,7 +340,7 @@ extension Drill {
         case .tremolo, .trills, .doubleTrills, .turns, .held: 1
         case .leaps, .pattern, .orders: 2
         case .open: 3
-        case .solid, .broken, .octaves, .brokenOctaves, .full, .thirds, .fourths, .sixths: 4
+        case .solid, .broken, .octaves, .brokenOctaves, .full, .thirds, .fourths, .sixths, .outer, .falling, .splitOuter, .splitLow, .splitHigh: 4
         case .locked: 2
         case .alberti, .waltz, .stride, .boogie, .walking, .tenths: 1
         }
@@ -351,7 +382,7 @@ extension Drill {
             let right = line(key.sharps, base: base, upward: true, shift: motion == .third && hands == 2 ? third : 0)
             let left = motion == .contrary && hands == 2 ? line(key.sharps, base: base - (form == .run ? 0 : 1), upward: false, left: true)
                 : hands == 2 && !motion.isParallel ? held(in: key, base: base - 1, bars: bars(of: right.count))
-                : line(key.sharps, base: motion == .crossed && hands == 2 ? base + 1 : base - 1, upward: true, shift: motion == .sixth && hands == 2 ? third : 0, left: true)
+                : line(key.sharps, base: motion == .crossed && hands == 2 ? base + 1 : base - 1, upward: true, shift: hands < 2 ? 0 : motion == .sixth ? third : motion == .behind ? -1 : 0, left: true)
             return [hands == 1 ? [] : right.flatMap { Array(repeating: $0, count: struck) }, hands == 0 ? [] : motion.isParallel || hands == 1 ? left.flatMap { Array(repeating: $0, count: struck) } : left]
         }
         while both(base).joined().joined().contains(where: { $0.key > 108 }) { base -= 1 }
@@ -362,7 +393,7 @@ extension Drill {
 
 extension Drill {
     /// How often each note is struck: what alternates by itself is not repeated.
-    var struck: Int { [.run, .solid, .octaves, .full, .locked, .thirds, .fourths, .sixths].contains(form) ? repeats : 1 }
+    var struck: Int { [.run, .solid, .octaves, .full, .locked, .thirds, .fourths, .sixths, .outer].contains(form) ? repeats : 1 }
 
     /// The metre: 3/4 for a waltz.
     var time: Sheet.Time { Sheet.Time(beats: form == .waltz ? 3 : 4) }
@@ -387,13 +418,15 @@ extension Drill {
         case .dotted: long
         case .snap: Array(long.reversed())
         case .ladder: Self.even([2, 3, 4][bar % 3])
+        // Within a beat where there are four notes to one; else over two beats, see `timed`.
+        case .gallop: [Sheet.Length(type: 16), Sheet.Length(type: 16), Sheet.Length(type: 8)]
         }
     }
 
     /// The length of each of so many notes; the last one lasts to the end of its bar, unless it is off the beat.
     func timed(_ count: Int) -> [Sheet.Length] {
         var out: [Sheet.Length] = [], beats = 0
-        while out.count < count { out += beat(beats / 4); beats += 1 }
+        while out.count < count { out += lengths == .gallop && figure < 4 ? Self.even(2 - beats % 2) : beat(beats / 4); beats += 1 }
         out.removeLast(out.count - count)
         let begun = out.dropLast().reduce(0) { $0 + $1.ticks }.rounded(), off = Int(begun) % 480
         if off == 0 {
@@ -429,7 +462,7 @@ extension Drill {
     /// The notes around one of them: two before and after it, of a scale or broken chords four, as many as lie under the hand and a turn
     /// of it. Nothing where that is nearly all of it.
     func around(_ place: Int, in key: MusicKey) -> Range<Int>? {
-        let count = hands(in: key).map(\.count).max() ?? 0, side = [.run, .broken, .open, .pattern, .orders, .turns].contains(form) ? 4 : 2
+        let count = hands(in: key).map(\.count).max() ?? 0, side = [.run, .broken, .falling, .open, .pattern, .orders, .turns].contains(form) ? 4 : 2
         guard canBeCut, count > 3 * side else { return nil }
         let low = max(0, min(place - side, count - 2 * side - 1))
         return low..<low + 2 * side + 1
@@ -513,6 +546,12 @@ extension Drill {
         case .open:
             let size = count == 3 ? 3 : 4, own = size == 3 ? left ? [5, 2, 1] : [1, 2, 5] : left ? [5, 3, 2, 1] : [1, 2, 3, 5], half = (line.count - 1 - size) / 2
             return line.indices.map { $0 == line.count - 1 ? [left ? 5 : 1] : [$0 < half ? own[$0 % size] : own.reversed()[($0 - half) % size]] }
+        case .outer: return line.map { _ in left ? [5, 1] : [1, 5] }
+        case .splitOuter, .splitLow, .splitHigh:
+            return line.indices.map { index in
+                let all = (index == line.count - 1 ? line[index] : line[index - index % 2] + line[index - index % 2 + 1]).map(\.key).sorted(), own = Self.shape(all, left: left)
+                return line[index].map { own[all.firstIndex(of: $0.key)!] }
+            }
         case .doubleTrills: return line.indices.map { ($0 % 2 == 0) ? left ? [5, 3] : [1, 3] : left ? [4, 2] : [2, 4] }
         case .trills: return line.indices.map { [($0 % 2 == 0) == left ? 3 : 2] }
         case .turns: return line.indices.map { [(left ? [2, 3, 4, 3] : [4, 3, 2, 3])[$0 % 4]] }
@@ -533,7 +572,7 @@ extension Drill {
             }
         case .tremolo, .leaps, .thirds, .fourths, .sixths, .alberti, .waltz, .stride, .boogie, .walking, .tenths: return []
         case .solid: return line.map { Self.shape($0.map(\.key), left: left) }
-        case .broken:
+        case .broken, .falling:
             let size = chord.count
             return stride(from: 0, to: line.count, by: size).flatMap { first -> [[Int]] in
                 guard first + size <= line.count else { return [[left ? 5 : 1]] }
@@ -578,10 +617,11 @@ extension Drill {
             case .full: return all[index] != all[index - 1]
             case .trills, .doubleTrills, .turns, .held, .orders, .open, .pattern: return index < size! || (form == .orders || form == .pattern) && index >= half && index < half + size!
             case .tremolo, .leaps, .thirds, .fourths, .sixths, .alberti, .waltz, .stride, .boogie, .walking, .tenths: return false
-            case .octaves, .solid: return all[index] != all[index - 1]
+            case .octaves, .solid, .outer: return all[index] != all[index - 1]
+            case .splitOuter, .splitLow, .splitHigh: return index < 2 || all[index] != all[index - 2]
             case .locked: return staff == 0 && all[index] != all[index - 1]
             case .brokenOctaves: return index == 1 || all[index] != all[index - 2]
-            case .broken:
+            case .broken, .falling:
                 let size = chord.count, group = index / size
                 return group == 0 || (group + 1) * size > all.count || all[(group - 1) * size..<group * size] != all[group * size..<(group + 1) * size]
             case .run: return keys[index] == keys.max()! || keys[index] == keys.min()! || ((keys[index] > keys[index - 1]) == (staff == 0)) != (all[index][0] > all[index - 1][0])
@@ -597,12 +637,12 @@ struct Technique: Codable, Equatable {
     enum Fingers: String, Codable, CaseIterable { case none = "None", turns = "Where the hand turns", all = "Every note" }
     /// The way from key to key.
     enum Order: String, Codable, CaseIterable {
-        case fourths = "Fourths", half = "Half steps", whole = "Whole steps", thirds = "Minor thirds", random = "Random"
+        case fourths = "Fourths", fifths = "Fifths", half = "Half steps", whole = "Whole steps", thirds = "Minor thirds", majorThirds = "Major thirds", tritones = "Tritones", random = "Random"
 
         /// By the first notes of the material, from C on.
         func sorted(_ keys: [MusicKey], _ material: Material) -> [MusicKey] {
             guard self != .random else { return keys.shuffled() }
-            let step = [Order.fourths: 5, .half: 1, .whole: 2, .thirds: 3][self]!, circles = 12 % step == 0 ? step : 1
+            let step = [Order.fourths: 5, .fifths: 7, .half: 1, .whole: 2, .thirds: 3, .majorThirds: 4, .tritones: 6][self]!, circles = 12 % step == 0 ? step : 1
             let places = (0..<circles).flatMap { first in (0..<12 / circles).map { (first + $0 * step) % 12 } }
             func place(_ key: MusicKey) -> Int { places.firstIndex(of: Drill.pitch(of: Drill.tonic(key.sharps, material)))! }
             return keys.sorted { (place($0), abs($0.sharps), $0.sharps) < (place($1), abs($1.sharps), $1.sharps) }
@@ -622,6 +662,11 @@ struct Technique: Codable, Equatable {
     var times = 1
     /// Faster when it is clean.
     var pushes = false
+    /// What stands on the page; what is hidden comes up bar by bar, once it was played.
+    enum Page: String, Codable, CaseIterable { case notes = "The notes", symbol = "The chord symbol or name", nothing = "Only what comes next" }
+    var page = Page.notes
+    /// Without a beat: the music waits until each note is right.
+    var isFree = false
     /// Another loudness each time: those that went worst.
     var changes = false
     var fingers = Fingers.turns
@@ -711,6 +756,9 @@ extension Drill.Form {
         case .open: (2, 0.8)
         case .tremolo: (2.5, 0.9)
         case .leaps: (2, 0.6)
+        case .outer: (0.8, 0.4)
+        case .falling: (1.3, 0.85)
+        case .splitOuter, .splitLow, .splitHigh: (1.4, 0.6)
         case .thirds: (4.5, 0.4)
         case .fourths, .sixths: (5, 0.35)
         case .doubleTrills: (5, 0.6)
@@ -742,8 +790,8 @@ extension Drill {
     var family: Family {
         switch form {
         case .run: source.isChord ? .arpeggios : .scales
-        case .broken, .open: .arpeggios
-        case .solid, .full, .locked, .tremolo: .chords
+        case .broken, .open, .falling: .arpeggios
+        case .solid, .full, .locked, .tremolo, .outer, .splitOuter, .splitLow, .splitHigh: .chords
         case .octaves, .brokenOctaves, .leaps: .octaves
         case .thirds, .fourths, .sixths, .doubleTrills: .double
         case .trills, .turns, .held, .pattern, .orders: .fingers
@@ -775,6 +823,9 @@ extension Drill {
         if own.form == .run { all += ["triplets", "fives", "sevens", "ladder", "tenths", "sixths", "crossed", "repeats", "chord"] + (own.hasCadence ? ["cadence"] : []) }
         if [.solid, .full].contains(own.form) { all += ["rolled", "repeats"] }
         if own.form == .octaves { all.append("repeats") }
+        if own.source.isChord, [.solid, .broken, .falling, .outer].contains(own.form) || own.form.isSplit { all += ["behind", "symbol", "symbol"] }
+        if own.source.steps.count == 3, [.broken, .falling].contains(own.form) { all.append("gallop") }
+        if own.form.isSplit { all += ["turned", "turned"] }
         return all.randomElement()!
     }
 
@@ -792,8 +843,9 @@ extension Drill {
         octaves = switch form {
         case .full, .open, .thirds, .fourths, .sixths, .leaps, .pattern, .orders, .tremolo, .trills, .doubleTrills, .turns, .held, .alberti, .waltz, .stride, .boogie, .walking, .tenths: 1
         case .run: speed < 90 ? 1 : speed < 320 ? 2 : 4
-        case .solid, .locked: speed < 60 ? 1 : 2
-        case .broken: speed < 150 ? 1 : 2
+        case .solid, .locked, .outer: speed < 60 ? 1 : 2
+        case .broken, .falling: speed < 150 ? 1 : 2
+        case .splitOuter, .splitLow, .splitHigh: speed < 100 ? 1 : 2
         case .octaves, .brokenOctaves: speed < 100 ? 1 : 2
         }
         switch variation {
@@ -807,6 +859,9 @@ extension Drill {
         case "tenths": motion = .third
         case "sixths": motion = .sixth
         case "crossed": motion = .crossed
+        case "behind": motion = .behind
+        case "turned": turned = true
+        case "gallop": (figure, lengths) = (figure == 4 ? 4 : 2, .gallop)
         case "chord": motion = .chord
         case "cadence": motion = .cadence
         case "fives": figure = 5
@@ -830,7 +885,7 @@ extension Drill {
     var id: String {
         var extra = [hands < 2 ? "h\(hands)" : "", motion == .octave ? "" : "\(motion)", start > 0 ? "s\(start)" : "", touch == .plain ? "" : "\(touch)", accent > 0 ? "a\(accent)" : ""]
         extra += [leftTouch.map { "l\($0)" } ?? "", lengths == .even ? "" : "\(lengths)", swing == 50 ? "" : "w\(swing)", struck == 1 ? "" : "x\(repeats)"]
-        extra += [loudness == .free ? "" : "\(loudness)Louder" + (loudness != .level && (softest, loudest, changes) == (2, 5, 0) ? "" : "\(softest)\(loudest)b\(changes)"), cut.map { "c\($0.lowerBound)-\($0.upperBound)" } ?? "", form == .orders ? "n" + ordered.map(String.init).joined() : ""]
+        extra += [loudness == .free ? "" : "\(loudness)Louder" + (loudness != .level && (softest, loudest, changes) == (2, 5, 0) ? "" : "\(softest)\(loudest)b\(changes)"), cut.map { "c\($0.lowerBound)-\($0.upperBound)" } ?? "", form == .orders ? "n" + ordered.map(String.init).joined() : "", form.isSplit && turned ? "turned" : ""]
         return "\(group):\(octaves)o\(figure)" + extra.filter { !$0.isEmpty }.map { ":" + $0 }.joined()
     }
 

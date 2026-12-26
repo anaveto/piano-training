@@ -33,7 +33,7 @@ struct SoloView: View {
                 if !settings.autoSolo || own.chosen { material }
                 Section {
                     if !settings.autoSolo {
-                        Choice("From key to key", Technique.Order.allCases, $settings.solo.order, \.rawValue)
+                        Menued("From key to key", Technique.Order.allCases, $settings.solo.order, \.rawValue)
                         Number("Tempo", $settings.solo.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
                     }
                     Toggle("First the app plays a line alone", isOn: $settings.solo.listens).padding(.vertical, 6)

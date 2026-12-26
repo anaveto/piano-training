@@ -171,7 +171,7 @@ final class SightReader {
         statistics.begin(course.subject)
         course.begin(SkillMap.shared.gaps(course.subject))
         shelf?.favour(course.gaps)
-        (isFree, again, isSecond) = (part?.isFree == true || course.subject == .keys && !course.isPlacing && (settings.readsFree || course.readsFree), nil, false)
+        (isFree, again, isSecond) = (part?.isFree == true || course.subject == .keys && !course.isPlacing && (settings.readsFree || course.readsFree) || course.subject == .technique && !settings.autoTechnique && settings.technique.isFree, nil, false)
         if isFree, part == nil { (self.settings.options.rhythmOnly, self.settings.options.accompanied, self.settings.options.transposes, self.settings.options.hidesPlayed, self.settings.options.sings, self.settings.options.look) = (false, false, false, false, false, 0) }
         (answered, shown, series.left, hidden) = (0, [], 0, 0)
         (drills, played, parts, report) = ([], [:], [:], nil)
@@ -374,7 +374,7 @@ final class SightReader {
         return true
     }
 
-    private var pushesTechnique: Bool { course.subject == .technique && !settings.autoTechnique && settings.technique.pushes }
+    private var pushesTechnique: Bool { course.subject == .technique && !settings.autoTechnique && settings.technique.pushes && !settings.technique.isFree }
 
     /// Whether what is played decides what comes.
     private var isAutomatic: Bool { course.subject == .rhythm ? settings.autoRhythm : course.subject == .harmony ? settings.autoHarmony : course.subject == .leads ? settings.autoLeads : course.subject == .technique ? settings.autoTechnique : course.subject == .passages ? part == nil : settings.autoKeys }
@@ -442,14 +442,17 @@ final class SightReader {
                     // While its speed is pushed it keeps the same one.
                     pushed?.drill.shade = drill.shade
                 }
-                let piece = try drill.piece(in: key, engraver, fingers: settings.technique.fingers)
-                let parts = drill.details + ["\(tempo) quarter notes a minute", course.isPlacing ? course.remark(item) ?? "" : pushing ?? ""].filter { !$0.isEmpty }
+                let page = settings.autoTechnique ? variation == "symbol" ? .symbol : .notes : settings.technique.page
+                let piece = try drill.piece(in: key, engraver, fingers: page == .notes ? settings.technique.fingers : .none)
+                let next = settings.technique.order == .random ? "the next key" : "the next key by \(settings.technique.order.rawValue.lowercased())"
+                let title = page == .notes ? drill.title(in: key) : page == .symbol ? drill.symbol(in: key) : "\(drill.name): \(next)"
+                let parts = drill.details + [isFree ? "in free tempo" : "\(tempo) quarter notes a minute", course.isPlacing ? course.remark(item) ?? "" : pushing ?? ""].filter { !$0.isEmpty }
                 played[passages.count] = (drill, item, variation)
                 // Swing is the exercise's own.
                 var settings = settings
                 (settings.options.swing, settings.options.swingsAll) = (drill.swing, true)
-                return Passage(piece, settings, tempo: tempo, hand: drill.hands < 2 ? drill.hands : nil, caption: "\(drill.title(in: key))\n" + parts.joined(separator: " · "), item: item,
-                               extract: (drill.id, course.subject.title, drill.source.level), strict: settings.strict, accent: drill.accent, shade: drill.shade)
+                return Passage(piece, settings, tempo: tempo, hand: drill.hands < 2 ? drill.hands : nil, caption: "\(title)\n" + parts.joined(separator: " · "), item: item,
+                               extract: (drill.id, course.subject.title, drill.source.level), strict: settings.strict, accent: drill.accent, shade: drill.shade, heart: page == .notes ? 0 : 1)
             } catch {
                 log.error("exercise \(drill.id, privacy: .public) in \(key.name, privacy: .public): \(error, privacy: .public)")
             }

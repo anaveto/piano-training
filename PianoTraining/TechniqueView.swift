@@ -64,8 +64,9 @@ struct TechniqueView: View {
                             Stepper("\(own.tempo) beats a minute", value: $settings.technique.tempo, in: 20...300, step: 2).fixedSize()
                         }
                         .padding(.vertical, 6)
-                        Toggle("Push the speed", isOn: $settings.technique.pushes).padding(.vertical, 6)
-                        if own.pushes { Pushing(push: $settings.push) }
+                        Toggle("Free tempo: the music waits for each note", isOn: $settings.technique.isFree).padding(.vertical, 6)
+                        Toggle("Push the speed", isOn: $settings.technique.pushes).disabled(own.isFree).padding(.vertical, 6)
+                        if own.pushes, !own.isFree { Pushing(push: $settings.push) }
                         ForEach(walls, id: \.name) { wall in LabeledContent("\(wall.name): only these keys until past the wall", value: wall.keys).padding(.vertical, 6) }
                         if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
                     }
@@ -210,12 +211,14 @@ struct TechniqueView: View {
 
     @ViewBuilder private var how: some View {
         Section {
-            Choice("From key to key", Technique.Order.allCases, $settings.technique.order, \.rawValue)
+            Menued("From key to key", Technique.Order.allCases, $settings.technique.order, \.rawValue)
+            Menued("What stands on the page", Technique.Page.allCases, $settings.technique.page, \.rawValue)
             LabeledContent("Times in each key") { Stepper("\(own.times)", value: $settings.technique.times, in: 1...20).fixedSize() }.padding(.vertical, 6)
         }
         Section("How") {
             Choice("Hands", [2, 0, 1], $settings.technique.drill.hands) { ["Right", "Left", "Both"][$0] }
             if own.drill.hands == 2 { Menued("Together", Drill.Motion.allCases, $settings.technique.drill.motion, \.rawValue) }
+            if own.forms.contains(where: \.isSplit) { Toggle("Chords in two parts: the second part first", isOn: $settings.technique.drill.turned).padding(.vertical, 6) }
             Choice("Octaves", [1, 2, 3, 4], $settings.technique.drill.octaves) { "\($0)" }
             LabeledContent("Begin and turn on") {
                 Stepper(own.drill.start == 0 ? "the first note" : "note \(own.drill.start + 1)", value: $settings.technique.drill.start, in: 0...7).fixedSize()
