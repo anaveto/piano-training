@@ -810,7 +810,7 @@ final class UITests: XCTestCase {
         see("Play the tonic of the major key")
         XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New: '")).firstMatch.exists)
         shot("new")
-        XCTAssertEqual(standing("Known: "), ["Known: 0 of 225"])
+        XCTAssertEqual(standing("Known: "), ["Known: 0 of 299"])
         sleep(45)
         shot("goes on")
         XCTAssertEqual(score().last, 100)
