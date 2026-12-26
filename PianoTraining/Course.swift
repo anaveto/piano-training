@@ -109,6 +109,7 @@ final class Course {
         case .notes: (Self.notes(settings), settings.noteOrder)
         case .chords: (Self.chords(settings), settings.chordOrder)
         case .byEar: (settings.byEar.path, settings.byEarOrder)
+        case .theory: (settings.theory.path, settings.theoryOrder)
         case .keys: (Self.keys(settings), settings.keyOrder)
         case .technique: (settings.technique.items, settings.techniqueOrder)
         case .harmony: (settings.harmony.items, settings.harmonyOrder)
@@ -128,6 +129,7 @@ final class Course {
         case .notes: settings.noteRule
         case .chords: settings.chordRule
         case .byEar: settings.byEarRule
+        case .theory: settings.theoryRule
         case .keys: settings.keyRule
         case .technique: settings.techniqueRule
         case .harmony: settings.harmonyRule
@@ -385,7 +387,7 @@ final class Course {
         answer(chord, right: right, seconds: seconds ?? .infinity, usual: true)
     }
 
-    /// Counts the first answer to something that was heard.
+    /// Counts the first answer to something that was heard, or asked in words.
     func answer(heard item: String, right: Bool, seconds: Double) {
         if isPlacing { return placed(item, right ? 1 : 0) }
         count()
@@ -425,7 +427,7 @@ final class Course {
         case .notes: return Int(item).map { "\(keyNames[$0 % 12])\($0 / 12 - 1)" } ?? "\(item.dropFirst()) notes in a row"
         case .chords: return subject.name(item) ?? item
         case .keys: return Self.key(item).map { "\($0.key.name), grade \($0.grade)" } ?? item
-        case .byEar: return Listening.name(item) ?? item
+        case .byEar, .theory: return Quiz.name(item) ?? item
         case .harmony: return Harmony.name(item) ?? item
         case .leads: return Leads.name(item) ?? item
         case .rhythm: return Rhythm.name(item) ?? item

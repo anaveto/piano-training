@@ -44,7 +44,7 @@ private struct SessionView: View {
                         switch block.subject {
                         case .notes: EarBlock(practice, player, statistics, courses.notes)
                         case .chords: ChordBlock(practice, player, statistics, courses.chords)
-                        case .byEar: ListeningBlock(practice, player, statistics, courses.byEar)
+                        case .byEar, .theory: QuizBlock(practice, player, statistics, courses[block.subject])
                         case .harmony, .leads, .keys, .rhythm, .technique, .passages: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: false, practice: practice)
                         }
                     }
@@ -226,18 +226,18 @@ private struct ChordBlock: View {
     }
 }
 
-private struct ListeningBlock: View {
-    @State private var trainer: Listener
+private struct QuizBlock: View {
+    @State private var trainer: Asker
     private let practice: Practice
 
     init(_ practice: Practice, _ player: Player, _ statistics: Statistics, _ course: Course) {
         self.practice = practice
-        _trainer = State(initialValue: Listener(player, statistics, course))
+        _trainer = State(initialValue: Asker(player, statistics, course))
     }
 
     var body: some View {
-        BlockView(practice: practice, subject: .byEar, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
-            ListeningQuestion(trainer: trainer, settings: practice.settings)
+        BlockView(practice: practice, subject: trainer.course.subject, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
+            AskedView(trainer: trainer, settings: practice.settings)
         }
         .onAppear {
             trainer.enter()

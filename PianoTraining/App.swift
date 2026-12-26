@@ -31,15 +31,16 @@ struct Courses {
     let notes = Course(.notes, .load()), chords = Course(.chords, .load()), keys = Course(.keys, .load()), technique = Course(.technique, .load())
     let harmony = Course(.harmony, .load())
     let byEar = Course(.byEar, .load())
+    let theory = Course(.theory, .load())
     let leads = Course(.leads, .load())
     let rhythm = Course(.rhythm, .load())
     let passages = Course(.passages, .load())
 
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .chords: chords; case .harmony: harmony; case .leads: leads; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages } }
+    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .chords: chords; case .harmony: harmony; case .leads: leads; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages } }
 
     /// Those that automatic practice leads through. Sight reading needs its exercises, and Pieces a passage.
     func all(_ settings: Settings) -> [Subject: Course] {
-        var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .chords: chords, .harmony: harmony, .rhythm: rhythm, .technique: technique]
+        var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique]
         if LeadBook.isThere { all[.leads] = leads }
         if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
         if !passages.path.isEmpty { all[.passages] = passages }
@@ -77,10 +78,11 @@ struct HomeView: View {
                     // All in a row, or in two; upright three or four in each.
                     LazyVGrid(columns: Array(repeating: GridItem(spacing: 16), count: wide ? shown.count > 6 ? (shown.count + 1) / 2 : max(1, shown.count) : shown.count > 6 && shown.count < 9 ? 4 : 3), spacing: 16) {
                         link(.notes) { EarTrainingView(player, statistics, courses.notes) }
-                        link(.byEar) { ListeningView(player, statistics, courses.byEar) }
+                        link(.byEar) { QuizView(player, statistics, courses.byEar) }
                         link(.chords) { ChordTrainingView(player, statistics, courses.chords) }
                         link(.harmony) { HarmonyView(player, statistics, courses.harmony) }
                         link(.leads) { LeadView(player, statistics, courses.leads) }
+                        link(.theory) { QuizView(player, statistics, courses.theory) }
                         link(.keys) { SightSetupView(player, statistics, courses.keys) }
                         link(.rhythm) { RhythmView(player, statistics, courses.rhythm) }
                         link(.technique) { TechniqueView(player, statistics, courses.technique) }
@@ -507,7 +509,7 @@ struct TrainingView<Question: View, Controls: View>: View {
             VStack(spacing: 24) {
                 layout {
                     question.frame(maxWidth: .infinity, maxHeight: .infinity)
-                    ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : settings.chordErrors, showsProgress: $showsProgress)
+                    ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors, showsProgress: $showsProgress)
                         .padding(16)
                         .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
                         .frame(width: wide ? 400 : nil)

@@ -1,0 +1,194 @@
+import Foundation
+
+extension MusicKey {
+    /// "E♭ major", "C minor".
+    var full: String { (isMinor ? String(name.dropLast()) : name) + (isMinor ? " minor" : " major") }
+}
+
+/// The questions of Theory: written ones, answered on the keys in every key.
+extension Quiz {
+    /// Chords by their place in the key, with how hard they are; of small letters are minor ones, and V7/ii is the dominant of ii.
+    static let numerals: [(text: String, minor: Bool, level: Double)] = {
+        func list(_ text: String, _ minor: Bool, _ level: Double) -> [(String, Bool, Double)] { text.split(separator: " ").enumerated().map { (String($1), minor, level + 0.25 * Double($0)) } }
+        return list("I V IV vi ii iii vii°", false, 1.5) + list("V7 ii7 Imaj7 vi7 IVmaj7 iii7 viiø7", false, 3.5) + list("iv ♭VII ♭VI ♭III ♭II", false, 6)
+            + list("V/V V7/V V7/IV V7/ii V7/vi V7/iii vii°7/V vii°7/ii vii°7/vi", false, 6.5) + list("It+6 Ger+6 Fr+6", false, 9)
+            + list("i V iv ♭VI ♭VII ♭III v ii°", true, 2.5) + list("V7 i7 iv7 iiø7 vii°7 ♭VImaj7 ♭IIImaj7 ♭VII7", true, 4.5) + list("♭II V7/iv V7/V", true, 7) + list("It+6 Ger+6 Fr+6", true, 9)
+    }()
+    static let cadences: [(id: String, name: String, major: String, minor: String, level: Double)] = [
+        ("perfect", "Perfect cadence", "V I", "V i", 2.5), ("plagal", "Plagal cadence", "IV I", "iv i", 3), ("half", "Half cadence", "I V", "i V", 3.3), ("deceptive", "Deceptive cadence", "V vi", "V ♭VI", 4),
+        ("full", "Cadence IV–V–I", "IV V I", "iv V i", 3.6), ("two", "ii–V–I", "ii7 V7 Imaj7", "iiø7 V7 i7", 5), ("neapolitan", "Neapolitan cadence", "♭II V I", "♭II V i", 7.5), ("backdoor", "Backdoor cadence", "iv7 ♭VII7 Imaj7", "", 8),
+    ]
+    /// The letters above the bass, one row for each chord; the bass on these degrees of the scale; a sharp for the raised third.
+    static let figures: [(id: String, chords: [[Int]], degrees: [Int], level: Double)] = [
+        ("5/3", [[2, 4]], [0, 1, 3, 4, 5], 3.5), ("6", [[2, 5]], [2, 6, 3, 1, 5], 4), ("6/4", [[3, 5]], [4, 0, 3], 4.6), ("7", [[2, 4, 6]], [4, 1, 0, 3, 5], 5), ("6/5", [[2, 4, 5]], [6, 3, 2, 5], 5.8),
+        ("4/3", [[2, 3, 5]], [1, 5, 4], 6.4), ("4/2", [[1, 3, 5]], [3, 0, 4], 6.8), ("4–3", [[3, 4], [2, 4]], [4, 0], 6), ("7–6", [[2, 6], [2, 5]], [2, 6, 1], 7), ("9–8", [[2, 4, 8], [2, 4, 7]], [0, 3, 4], 7.4),
+        ("6/4–5/3", [[3, 5], [2, 4]], [4], 6.6),
+    ]
+    static let tones: [(type: String, level: Double)] = [("7", 4), ("maj7", 4.3), ("m7", 4.6), ("m7♭5", 6), ("m(maj7)", 7), ("dim7", 6.5)]
+
+    static let theory: [String] = {
+        var all: [(level: Double, item: String)] = []
+        for number in 0..<30 {
+            let signs = Double(abs(number % 15 - 7)), more = number >= 15 ? 1.0 : 0
+            all.append((0.4 * signs + more, "signature:tonic\(number)"))
+            if signs > 0 { all.append((0.7 + 0.4 * signs + more, "signature:signs\(number)")) }
+        }
+        for (rank, size) in [7, 5, 4, 3, 2, 12, 1, 9, 8, 10, 11, 6].enumerated() { all += [(1.3 + 0.4 * Double(rank), "above:u\(size)"), (3 + 0.4 * Double(rank), "above:d\(size)")] }
+        for (rank, degree) in [0, 7, 4, 5, 2, 9, 11].enumerated() { all.append((0.8 + 0.25 * Double(rank), "place:major\(degree)")) }
+        for (rank, degree) in [0, 7, 3, 5, 2, 8, 10].enumerated() { all.append((2 + 0.25 * Double(rank), "place:minor\(degree)")) }
+        for (rank, degree) in [10, 3, 8, 6, 1].enumerated() { all.append((5 + 0.3 * Double(rank), "place:major\(degree)")) }
+        for (rank, degree) in [11, 9, 6, 1, 4].enumerated() { all.append((5.5 + 0.3 * Double(rank), "place:minor\(degree)")) }
+        all += numerals.map { ($0.level, "numeral:\($0.minor ? "minor" : "major"):\($0.text)") }
+        all += Material.all.filter { [.scales, .modes, .pentatonic, .symmetric].contains($0.group) }.map { (1 + 0.95 * $0.level, "scale:\($0.id)") }
+        for own in cadences {
+            all.append((own.level, "cadence:major:\(own.id)"))
+            if !own.minor.isEmpty { all.append((own.level + 0.8, "cadence:minor:\(own.id)")) }
+        }
+        all += tones.map { ($0.level, "tones:\($0.type)") } + [(3.8, "tones:relative:minor"), (4.2, "tones:relative:major"), (6.8, "tones:tritone")]
+        all += figures.map { ($0.level, "figures:\($0.id)") }
+        return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)
+    }()
+
+    /// The keys of a theory item; nothing for the others.
+    static func theoryKeys(_ item: String) -> [MusicKey]? {
+        let rest = rest(item), major = (0..<15).map(MusicKey.init), minor = (15..<30).map(MusicKey.init)
+        switch kind(item) {
+        case .signature: return Int(rest.drop { !$0.isNumber }).map { [MusicKey(rawValue: $0)] }
+        case .above: return major
+        case .place, .numeral, .cadence: return rest.hasPrefix("minor") ? minor : major
+        case .scale: return Material.named[rest].map { $0.isMinor ? minor : major }
+        case .tones: return rest == "relative:major" || rest.hasPrefix("m") && !rest.hasPrefix("maj") ? minor : major
+        case .figures: return major + minor
+        default: return nil
+        }
+    }
+
+    static func theoryName(_ item: String) -> String? {
+        let rest = rest(item), parts = rest.split(separator: ":").map(String.init)
+        switch kind(item) {
+        case .signature: return Int(rest.drop { !$0.isNumber }).map { (rest.hasPrefix("tonic") ? "Signature of " : "Signs of ") + MusicKey(rawValue: $0).full }
+        case .above: return Int(rest.dropFirst()).map { sizes[$0].prefix(1).uppercased() + sizes[$0].dropFirst() + (rest.hasPrefix("u") ? " above" : " below") }
+        case .place: return Int(rest.dropFirst(5)).map { "\(degrees[$0]) in \(rest.prefix(5))" }
+        case .numeral: return parts.count == 2 ? "\(parts[1]) in \(parts[0])" : nil
+        case .scale: return Material.named[rest].map { "\($0.name) scale" }
+        case .cadence: return parts.count == 2 ? cadences.first { $0.id == parts[1] }.map { "\($0.name) in \(parts[0])" } : nil
+        case .tones: return rest == "tritone" ? "Tritone substitute" : parts.count == 2 ? "Relative \(parts[1])" : "Third and seventh of \(rest)"
+        case .figures: return "Figured bass \(rest)"
+        default: return nil
+        }
+    }
+
+    /// The chord of a numeral: "V7/ii" by its distance from the tonic.
+    static func chord(_ text: String) -> Numeral {
+        let parts = text.split(separator: "/").map(String.init), own = Numeral(parts[0])
+        guard parts.count > 1 else { return own }
+        let home = Numeral(parts[1])
+        return Numeral(letter: (own.letter + home.letter) % 7, semitones: (own.semitones + home.semitones) % 12, type: own.type)
+    }
+}
+
+extension Question {
+    /// A written question. After the answer it can be heard.
+    static func theory(_ item: String, in key: MusicKey, tempo: Int) -> Question? {
+        guard let kind = Quiz.kind(item), kind.isTheory else { return nil }
+        var out = Question(item: item, kind: kind, key: key)
+        let rest = Quiz.rest(item), parts = rest.split(separator: ":").map(String.init), home = tonic(key, from: 57)
+        /// A chord in close position with its root from E3 to E♭4.
+        func chord(_ numeral: Numeral) -> [Written] {
+            let own = numeral.root(in: key)
+            var root = Written(step: own.letter, alter: own.alter)
+            while root.key < 52 { root.step += 7 }
+            return numeral.type.intervals.map { above(root, $0.letters, $0.semitones) }
+        }
+        func symbol(_ numeral: Numeral) -> String { numeral.symbol(in: key) }
+        switch kind {
+        case .signature:
+            if rest.hasPrefix("tonic") {
+                (out.answer, out.signature, out.asks) = ([[home]], key.sharps, "Play the tonic of the \(key.isMinor ? "minor" : "major") key")
+                out.says = key.full
+            } else {
+                // In the order in which they are written.
+                let letters = key.sharps > 0 ? [3, 0, 4, 1, 5, 2, 6].prefix(key.sharps) : [6, 2, 5, 1, 4, 0, 3].prefix(-key.sharps)
+                out.answer = letters.map { [Written(step: 28 + $0, alter: key.sharps.signum())] }
+                (out.asks, out.says) = ("Play the \(key.sharps > 0 ? "sharps" : "flats") of \(key.full), in their order", out.answer.map { Chord.name($0[0]) }.joined(separator: " "))
+            }
+        case .above:
+            guard let size = Int(rest.dropFirst()), (1...12).contains(size) else { return nil }
+            let letters = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7][size], isUp = rest.hasPrefix("u"), first = tonic(key, from: isUp ? 57 : 64)
+            let second = above(first, isUp ? letters : -letters, isUp ? size : -size)
+            (out.answer, out.given, out.asks) = ([[second]], [[first]], "Play the \(Quiz.sizes[size]) \(isUp ? "above" : "below") \(Chord.name(first))")
+            out.says = Chord.name(second)
+        case .place:
+            guard let degree = Int(rest.dropFirst(5)), Quiz.degrees.indices.contains(degree) else { return nil }
+            out.answer = [[above(home, [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6][degree], degree)]]
+            (out.asks, out.says) = ("Play \(Quiz.degrees[degree]) in \(key.full)", Chord.name(out.answer[0][0]))
+        case .numeral:
+            guard parts.count == 2 else { return nil }
+            out.asks = "Play \(parts[1]) in \(key.full)"
+            if parts[1].hasSuffix("+6") {
+                // The flat sixth below, the raised fourth above, and what lies between.
+                let more: [(Int, Int)] = parts[1].hasPrefix("Ger") ? [(9, 15)] : parts[1].hasPrefix("Fr") ? [(8, 14)] : []
+                out.answer = [([(5, 8), (7, 12)] + more + [(10, 18)]).map { above(tonic(key, from: 45), $0.0, $0.1) }]
+                out.says = out.answer[0].map(Chord.name).joined(separator: " ")
+            } else {
+                let own = Quiz.chord(parts[1])
+                (out.answer, out.says) = ([chord(own)], symbol(own))
+            }
+        case .scale:
+            guard let material = Material.named[rest] else { return nil }
+            let tonic = Drill.tonic(key.sharps, material)
+            var root = Written(step: tonic.letter, alter: tonic.alter)
+            while root.key < 57 { root.step += 7 }
+            let scale = [0, 2, 4, 5, 7, 9, 11]
+            out.answer = (material.steps.map { ($0.step, scale[$0.step % 7] + 12 * ($0.step / 7) + $0.alter) } + [(7, 12)]).map { [above(root, $0.0, $0.1)] }
+            (out.isLine, out.asks) = (true, "Play \(Drill("\(rest):run")!.title(in: key)), up to the octave")
+            out.says = out.answer.map { Chord.name($0[0]) }.joined(separator: " ")
+        case .cadence:
+            guard parts.count == 2, let own = Quiz.cadences.first(where: { $0.id == parts[1] }) else { return nil }
+            let chords = (key.isMinor ? own.minor : own.major).split(separator: " ").map { Numeral(String($0)) }
+            guard !chords.isEmpty else { return nil }
+            out.answer = chords.map(chord)
+            // A dominant may have its seventh.
+            out.may = chords.map { numeral in numeral.letter == 4 && numeral.type == .major ? [(chord(numeral)[0].key + 10) % 12] : [] }
+            (out.names, out.asks) = (chords.map(\.text), own.name.hasPrefix("ii") || own.name.contains("–") ? "Play \(own.name.replacingOccurrences(of: "Cadence ", with: "the cadence ")) in \(key.full)" : "Play a \(own.name.prefix(1).lowercased())\(own.name.dropFirst()) in \(key.full)")
+            out.says = chords.map(symbol).joined(separator: " – ")
+        case .tones:
+            if rest == "tritone" {
+                let far = Numeral.spelled((home.step + 4) % 7, (home.key + 6) % 12, most: 1)
+                var root = Written(step: far.letter, alter: far.alter)
+                while root.key < 52 { root.step += 7 }
+                out.answer = [ChordType(rawValue: "7")!.intervals.map { above(root, $0.letters, $0.semitones) }]
+                (out.asks, out.says) = ("Play the tritone substitute of \(Chord.name(home))7", Chord.name(root) + "7")
+            } else if parts.count == 2 {
+                let root = tonic(key.relative, from: 57)
+                out.answer = [(key.isMinor ? ChordType.major : .minor).intervals.map { above(root, $0.letters, $0.semitones) }]
+                (out.asks, out.says) = ("Play the tonic chord of the relative \(key.isMinor ? "major" : "minor") of \(key.full)", key.relative.full)
+            } else {
+                guard let type = ChordType(rawValue: rest), type.intervals.count > 3 else { return nil }
+                out.answer = [[type.intervals[1], type.intervals[3]].map { above(home, $0.letters, $0.semitones) }]
+                (out.asks, out.says) = ("Play the third and the seventh of \(Chord.name(home))\(rest)", out.answer[0].map(Chord.name).joined(separator: " "))
+            }
+        case .figures:
+            guard let own = Quiz.figures.first(where: { $0.id == rest }), let degree = own.degrees.randomElement() else { return nil }
+            // The notes of the signature, letter by letter.
+            func note(_ step: Int) -> Written {
+                let order = [3, 0, 4, 1, 5, 2, 6], changed = key.sharps > 0 ? order.prefix(key.sharps) : order.suffix(-key.sharps)
+                return Written(step: step, alter: changed.contains(step % 7) ? key.sharps.signum() : 0)
+            }
+            var low = home.step + degree - 7
+            if note(low).key < 41 { low += 7 }
+            out.answer = own.chords.map { [note(low)] + $0.map { note(low + $0) } }
+            // The fifth of a chord with a seventh, or with a ninth, may be missing.
+            out.may = own.chords.map { _ in [] }
+            (out.given, out.turned, out.signature, out.figures) = ([[note(low)]], true, key.sharps, rest)
+            (out.asks, out.says) = ("Play the figured bass in \(key.full)", out.answer.map { $0.map(Chord.name).joined(separator: " ") }.joined(separator: " – "))
+        default: return nil
+        }
+        let beat = 60 / Double(tempo)
+        for (index, moment) in out.answer.enumerated() {
+            let short = out.answer.count > 4 ? 0.5 : 1.0
+            out.sounds += moment.map { Sheet.Sounding(key: $0.key, on: Double(index) * short * beat, off: (Double(index) * short + (index == out.answer.count - 1 ? 1.5 : 0.95 * short)) * beat) }
+        }
+        return out.answer.joined().allSatisfy { (21...108).contains($0.key) && abs($0.alter) <= 2 } ? out : nil
+    }
+}

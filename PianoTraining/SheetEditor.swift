@@ -406,7 +406,7 @@ struct SheetEditor: View {
         }
     }
 
-    // MARK: Listening, and playing in time
+    // MARK: Quiz, and playing in time
 
     private func listen() {
         let own = sheet.fitted

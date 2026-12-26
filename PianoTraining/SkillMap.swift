@@ -2,12 +2,12 @@ import Foundation
 import Observation
 
 /// Something that notes and answers tell about: "r.ledger.1.down" are the left hand's notes below the staff. The first letter is
-/// the training: r reading, e ear, b playing by ear, c chords, h rhythm, p progressions, l lead sheets, t technique; the letter alone
+/// the training: r reading, e ear, b playing by ear, y theory, c chords, h rhythm, p progressions, l lead sheets, t technique; the letter alone
 /// is all of it.
 struct Ability: Identifiable, Hashable {
     let id: String
 
-    static let trainings: [Character: Subject] = ["r": .keys, "e": .notes, "b": .byEar, "c": .chords, "h": .rhythm, "p": .harmony, "l": .leads, "t": .technique]
+    static let trainings: [Character: Subject] = ["r": .keys, "e": .notes, "b": .byEar, "y": .theory, "c": .chords, "h": .rhythm, "p": .harmony, "l": .leads, "t": .technique]
     var subject: Subject { Self.trainings[id.first!]! }
     private var parts: [String] { id.split(separator: ".", omittingEmptySubsequences: false).map(String.init) }
 
@@ -29,12 +29,12 @@ struct Ability: Identifiable, Hashable {
         case "e":
             let number = Int(parts[2]) ?? 0
             return parts[1] == "note" ? keyNames[number] : parts[1] == "row" ? "\(number) notes in a row" : (number > 12 ? "More than an octave" : Self.intervals[number].prefix(1).uppercased() + Self.intervals[number].dropFirst()) + " \(parts[1])"
-        case "b":
+        case "b", "y":
             switch parts[1] {
-            case "kind": return Listening.Kind(rawValue: parts[2])?.title ?? rest
+            case "kind": return Quiz.Kind(rawValue: parts[2])?.title ?? rest
             case "keys": return parts[2] == "few" ? "Keys with up to 3 signs" : "Keys with 4 signs and more"
-            case "turn": return "Chords" + Listening.turned(Int(parts[2]) ?? 0)
-            default: return Listening.name(parts[1] + ":" + parts[2] + (parts[1] == "chord" ? ":0" : "")) ?? rest
+            case "turn": return "Chords" + Quiz.turned(Int(parts[2]) ?? 0)
+            default: return Quiz.name(parts[1] + ":" + parts[2] + (parts[1] == "chord" ? ":0" : "")) ?? rest
             }
         case "c":
             if parts[1] == "root" { return "On \(Chord(root: Int(parts[2]) ?? 0, type: .major).symbol)" }
@@ -56,7 +56,7 @@ struct Ability: Identifiable, Hashable {
         switch (parts[0], parts[1]) {
         case ("e", "note"): return Int(item).map { $0 % 12 == Int(parts[2]) } ?? false
         case ("e", "row"): return item == "x\(parts[2])"
-        case ("b", let what):
+        case ("b", let what), ("y", let what):
             return what != "keys" && Self.heard(item).contains(id)
         case ("c", let kind):
             guard let chord = Chord(id: item) else { return false }
@@ -82,10 +82,11 @@ struct Ability: Identifiable, Hashable {
     /// What an item of Playing by ear trains.
     static func heard(_ item: String) -> Set<String> {
         let parts = item.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
-        guard parts.count > 1 else { return [] }
-        var out: Set = ["b", "b.kind.\(parts[0])"]
+        guard parts.count > 1, let kind = Quiz.Kind(rawValue: parts[0]) else { return [] }
+        let letter = kind.isTheory ? "y" : "b"
+        var out: Set = [letter, "\(letter).kind.\(kind.rawValue)"]
         switch parts[0] {
-        case "interval", "degree": out.insert("b.\(parts[0]).\(parts[1])")
+        case "interval", "degree", "above", "place", "numeral", "scale", "cadence", "tones", "figures": out.insert("\(letter).\(kind.rawValue).\(Quiz.rest(item))")
         case "chord": out.formUnion(["b.chord.\(parts[1])", "b.turn.\(parts.last!)"])
         default: break
         }
@@ -200,9 +201,9 @@ final class SkillMap {
                 if notes.count > 1 { ids.append("e.row.\(notes.count)") }
                 add(ids, answer.played[index] == note ? 1 : 0)
             }
-        } else if kind == "byear", let answer = try? decoder.decode(Answer.self, from: line), let item = answer.chord {
+        } else if ["byear", "theory"].contains(kind), let answer = try? decoder.decode(Answer.self, from: line), let item = answer.chord {
             let sharps = answer.symbol.flatMap { Int($0) }.map { MusicKey(rawValue: $0).sharps } ?? 0
-            add(Ability.heard(item).union(["b.keys.\(abs(sharps) > 3 ? "many" : "few")"]), answer.right ? 1 : 0)
+            add(Ability.heard(item).union(["\(kind == "theory" ? "y" : "b").keys.\(abs(sharps) > 3 ? "many" : "few")"]), answer.right ? 1 : 0)
         } else if kind == "chord", let answer = try? decoder.decode(Answer.self, from: line), let id = answer.chord, let chord = Chord(id: id) {
             var ids = ["c", "c.root.\(chord.root)", "c.kind.\(chord.type.rawValue)"]
             if chord.bass != nil { ids.append("c.bass") }

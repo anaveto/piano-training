@@ -1,5 +1,5 @@
-// Playing by ear: every item in every key can be asked, what sounds is what is asked, and the answers are judged as a player means them.
-//   swiftc -swift-version 5 -o check-listening check-listening.swift(as main.swift) ../PianoTraining/{Listening,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Expression,Library,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique,Harmony,Voicing,Lead}.swift; check-listening FOLDER_FOR_FILES
+// Playing by ear and Theory: every item in every key can be asked, what sounds is what is asked, and the answers are judged as a player means them.
+//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Expression,Library,Statistics,NoteLog,Music,Bank,ChordTypes,ChordOrder,Technique,Harmony,Voicing,Lead}.swift; check-quiz FOLDER_FOR_FILES
 import Foundation
 import os
 
@@ -8,7 +8,7 @@ var bad = 0
 func expect(_ name: String, _ ok: Bool, _ more: @autoclosure () -> String = "") { print(ok ? "ok  " : "BAD ", name, ok ? "" : more()); if !ok { bad += 1 } }
 
 /// Plays the answer, moved by so many half steps; `rolled`: a chord note by note, and the next one while the last one is held. Says what came of each key.
-func play(_ heard: Heard, by shift: Int = 0, exact: Bool = false, change: (inout [[Int]]) -> Void = { _ in }) -> [Attempt.Verdict] {
+func play(_ heard: Question, by shift: Int = 0, exact: Bool = false, change: (inout [[Int]]) -> Void = { _ in }) -> [Attempt.Verdict] {
     var attempt = Attempt(heard, exact: exact), out: [Attempt.Verdict] = [], keys = heard.answer.map { $0.map { $0.key + shift } }
     change(&keys)
     for moment in keys {
@@ -24,17 +24,17 @@ func play(_ heard: Heard, by shift: Int = 0, exact: Bool = false, change: (inout
 }
 
 @MainActor func go() {
-    let settings = Listening(), items = Listening.items
-    print("     \(items.count) items: " + Listening.Kind.allCases.map { kind in "\(kind.title) \(items.filter { Listening.kind($0) == kind }.count)" }.joined(separator: ", "))
-    print("     first: " + items.prefix(40).map { Listening.name($0)! }.joined(separator: "; "))
-    expect("each item has a name of its own", Set(items.compactMap(Listening.name)).count == items.count, "\(Dictionary(grouping: items) { Listening.name($0) ?? "-" }.filter { $0.value.count > 1 })")
+    let settings = Quiz(), items = Quiz.items
+    print("     \(items.count) items: " + Quiz.Kind.allCases.map { kind in "\(kind.title) \(items.filter { Quiz.kind($0) == kind }.count)" }.joined(separator: ", "))
+    print("     first: " + items.prefix(40).map { Quiz.name($0)! }.joined(separator: "; "))
+    expect("each item has a name of its own", Set(items.compactMap(Quiz.name)).count == items.count, "\(Dictionary(grouping: items) { Quiz.name($0) ?? "-" }.filter { $0.value.count > 1 })")
     var none: [String] = [], few: [String] = [], unlike: [String] = [], wrong: [String] = [], odd: [String] = [], signs: [String] = [], longest = (0.0, ""), asked = 0
     for item in items {
-        let keys = settings.keys(for: item, all: true), kind = Listening.kind(item)!
+        let keys = settings.keys(for: item, all: true), kind = Quiz.kind(item)!
         if keys.count < 15 { few.append(item) }
         for key in keys {
             for turn in 0..<(kind == .melody ? 40 : kind == .degree ? 4 : 1) {
-                guard let heard = Heard(item, in: key, tempo: 90, given: true, phrase: turn * 7) else { none.append("\(item) in \(key.name)"); continue }
+                guard let heard = Question(item, in: key, tempo: 90, given: true, phrase: turn * 7) else { none.append("\(item) in \(key.name)"); continue }
                 asked += 1
                 if heard.end > longest.0 { longest = (heard.end, "\(item)") }
                 // What sounds last, or in all, is the answer.
@@ -59,7 +59,39 @@ func play(_ heard: Heard, by shift: Int = 0, exact: Bool = false, change: (inout
     expect("the right keys are right, also an octave higher, and a half step higher wrong", wrong.isEmpty, "\(wrong.count), as \(wrong.prefix(5))")
     expect("a wrong last note is wrong", odd.isEmpty, "\(odd.count), as \(odd.prefix(5))")
 
-    let c = MusicKey(rawValue: 7), triad = Heard("chord:m7:1", in: c, tempo: 90, given: true)!
+    // Theory.
+    let theory = Quiz(isTheory: true), questions = Quiz.theory
+    print("     \(questions.count) questions of theory: " + Quiz.Kind.theory.map { kind in "\(kind.title) \(questions.filter { Quiz.kind($0) == kind }.count)" }.joined(separator: ", "))
+    print("     first: " + questions.prefix(40).map { Quiz.name($0) ?? "-" }.joined(separator: "; "))
+    expect("each has a name of its own", Set(questions.compactMap(Quiz.name)).count == questions.count, "\(Dictionary(grouping: questions) { Quiz.name($0) ?? "-" }.filter { $0.value.count > 1 }) \(questions.filter { Quiz.name($0) == nil })")
+    (none, wrong, odd) = ([], [], [])
+    for item in questions {
+        for key in theory.keys(for: item, all: true) {
+            for _ in 0..<(item.hasPrefix("figures") ? 12 : 1) {
+                guard let own = Question.theory(item, in: key, tempo: 90) else { none.append("\(item) in \(key.name)"); continue }
+                if own.asks == nil || play(own, exact: true).last != .right || play(own, by: 1).last != .wrong { wrong.append("\(item) in \(key.name): \(own.asks ?? "-")") }
+                // The last note a half step higher, unless that one may be there.
+                let last = play(own) { $0[$0.count - 1][$0[$0.count - 1].count - 1] += 1 }
+                if last.last == .right || last.last == .complete { odd.append("\(own.asks ?? ""): \(last)") }
+            }
+        }
+    }
+    expect("every question in each of its keys", none.isEmpty, "\(none.count), as \(none.prefix(12))")
+    expect("the right keys are right, a half step higher wrong", wrong.isEmpty, "\(wrong.count), as \(wrong.prefix(5))")
+    expect("a wrong last note is wrong", odd.isEmpty, "\(odd.count), as \(odd.prefix(5))")
+    func says(_ item: String, _ key: Int) -> String { Question.theory(item, in: MusicKey(rawValue: key), tempo: 90).map { "\($0.asks ?? ""): \($0.says)" } ?? "none" }
+    for (item, key, text) in [("signature:tonic4", 4, "Play the tonic of the major key: E♭ major"), ("signature:signs26", 26, "Play the sharps of C♯ minor, in their order: F♯ C♯ G♯ D♯"), ("above:d8", 2, "Play the minor sixth below D♭: F"),
+                              ("place:major8", 4, "Play ♭6 in E♭ major: C♭"), ("numeral:major:V7/ii", 3, "Play V7/ii in A♭ major: F7"), ("numeral:major:Ger+6", 7, "Play Ger+6 in C major: A♭ C E♭ F♯"), ("numeral:minor:vii°7", 22, "Play vii°7 in A minor: G♯dim7"),
+                              ("numeral:major:vii°7/V", 7, "Play vii°7/V in C major: F♯dim7"), ("scale:dorian", 22, "Play D Dorian scale, up to the octave: D E F G A B C D"), ("scale:altered", 18, "Play G altered scale, up to the octave: G A♭ B♭ C♭ D♭ E♭ F G"),
+                              ("cadence:minor:perfect", 22, "Play a perfect cadence in A minor: E – Am"), ("cadence:major:two", 5, "Play ii–V–I in B♭ major: Cm7 – F7 – B♭maj7"), ("tones:tritone", 8, "Play the tritone substitute of G7: D♭7"),
+                              ("tones:relative:major", 22, "Play the tonic chord of the relative major of A minor: C major"), ("tones:m7♭5", 24, "Play the third and the seventh of Bm7♭5: D A")] {
+        expect(text, says(item, key) == text, says(item, key))
+    }
+    let figured = (0..<60).compactMap { _ in Question.theory("figures:6/5", in: MusicKey(rawValue: 8), tempo: 90)?.says }
+    expect("6/5 on F♯ in G major", figured.contains("F♯ A C D"), "\(Set(figured))")
+    print("     " + ["scale:lydianDominant", "scale:wholeHalf", "cadence:major:full", "cadence:major:half", "tones:7"].map { says($0, $0.hasPrefix("scale:w") ? 22 : 5) }.joined(separator: "\n     "))
+
+    let c = MusicKey(rawValue: 7), triad = Question("chord:m7:1", in: c, tempo: 90, given: true)!
     expect("Cm7/E♭", triad.says == "Cm7/E♭" && triad.answer[0].map(\.key) == [51, 55, 58, 60], "\(triad.says) \(triad.answer)")
     var attempt = Attempt(triad, exact: false)
     _ = [60, 63, 67].map { attempt.key($0, true) }
@@ -71,7 +103,7 @@ func play(_ heard: Heard, by shift: Int = 0, exact: Bool = false, change: (inout
     attempt = Attempt(triad, exact: false)
     expect("single notes are a search", [(51, true), (51, false), (55, true), (55, false)].map { attempt.key($0.0, $0.1) } == [.open, .open, .open, .open])
     // C, F with the common note held, over both hands.
-    let four = Heard("progression:I-IV-V-I", in: c, tempo: 90, given: true) ?? Heard("progression:I-IV-I-V", in: c, tempo: 90, given: true)!
+    let four = Question("progression:I-IV-V-I", in: c, tempo: 90, given: true) ?? Question("progression:I-IV-I-V", in: c, tempo: 90, given: true)!
     attempt = Attempt(four, exact: false)
     _ = [48, 60, 64].map { attempt.key($0, true) }
     expect("a chord with its bass", attempt.key(67, true) == .complete && attempt.advance() == .moment)
@@ -84,7 +116,7 @@ func play(_ heard: Heard, by shift: Int = 0, exact: Bool = false, change: (inout
         print("     level \(level): \(sizes.min()!) to \(sizes.max()!) notes, as \(own[own.count / 2].title) \(own[own.count / 2].notes.map(\.semitones))")
     }
     // The key is the tune's: a phrase of its beginning in C and in E♭ is the same three half steps higher.
-    let one = Heard("melody:5", in: c, tempo: 90, given: true, phrase: 3)!, other = Heard("melody:5", in: MusicKey(rawValue: 4), tempo: 90, given: true, phrase: 3)!
+    let one = Question("melody:5", in: c, tempo: 90, given: true, phrase: 3)!, other = Question("melody:5", in: MusicKey(rawValue: 4), tempo: 90, given: true, phrase: 3)!
     expect("a melody moves with the key", Set(zip(one.notes, other.notes).map { ($1 - $0 + 120) % 12 }) == [3] && Set(zip(one.notes, other.notes).map { $1 - $0 }).count == 1)
 
     var deck = KeyDeck()
@@ -92,15 +124,16 @@ func play(_ heard: Heard, by shift: Int = 0, exact: Bool = false, change: (inout
     expect("each key once before one comes again", (0..<3).allSatisfy { Set(drawn[15 * $0..<15 * $0 + 15]).count == 15 } && zip(drawn, drawn.dropFirst()).allSatisfy { $0 != $1 })
 
     // The automatic mode, with players of different ears: what each gets right of a kind.
+    for subject in [Subject.byEar, .theory] {
     for (name, ear) in [("a beginner", 0.0), ("someone in the middle", 5.0), ("a good ear", 8.0)] {
-        let folder = URL(fileURLWithPath: CommandLine.arguments[1]).appending(path: name)
+        let folder = URL(fileURLWithPath: CommandLine.arguments[1]).appending(path: "\(subject.rawValue) \(name)")
         try? FileManager.default.removeItem(at: folder)
         var day = 1, own = Settings()
         own.byEar.showNew = true
-        let course = Course(.byEar, own, folder)
+        let course = Course(subject, own, folder), name = "\(subject.title), \(name)"
         course.today = { day }
         let place = Dictionary(uniqueKeysWithValues: course.path.enumerated().map { ($1, Double($0) / 20) })
-        var skill = ear, right = 0, count = 0, kinds: Set<Listening.Kind> = [], shares: [Double] = []
+        var skill = ear, right = 0, count = 0, kinds: Set<Quiz.Kind> = [], shares: [Double] = []
         course.begin()
         if !course.isPlacing { course.startCheckUp() }
         var questions = 0
@@ -115,7 +148,7 @@ func play(_ heard: Heard, by shift: Int = 0, exact: Bool = false, change: (inout
             var here = 0
             for _ in 0..<60 {
                 let item = course.next()
-                kinds.insert(Listening.kind(item)!)
+                kinds.insert(Quiz.kind(item)!)
                 if course.isNew(item) { course.shown(item); continue }
                 let good = Double.random(in: 0..<1) < 0.97 / (1 + exp(1.5 * (place[item]! - skill - 0.25 * Double(course[item].steps) - 1.2)))
                 course.answer(heard: item, right: good, seconds: 3)
@@ -129,6 +162,7 @@ func play(_ heard: Heard, by shift: Int = 0, exact: Bool = false, change: (inout
         print("     \(name): after 6 weeks \(course.items(.known).count) of \(course.path.count) known, \((100 * share).rounded()) % right, kinds \(kinds.count)")
         expect("\(name): between 75 and 95 % right", (0.75...0.95).contains(share), "\(share)")
         expect("\(name): several kinds", kinds.count >= 3)
+    }
     }
 }
 MainActor.assumeIsolated { go() }

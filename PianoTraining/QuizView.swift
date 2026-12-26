@@ -1,0 +1,190 @@
+import SwiftUI
+
+/// Playing by ear and Theory: the question, and what is asked.
+struct QuizView: View {
+    @Environment(Midi.self) private var midi
+    @State private var trainer: Asker
+    @State private var settings = Settings.load()
+    @State private var chooses = false
+
+    init(_ player: Player, _ statistics: Statistics, _ course: Course) {
+        _trainer = State(initialValue: Asker(player, statistics, course))
+    }
+
+    var body: some View {
+        TrainingView(title: trainer.course.subject.title, course: trainer.course, settings: $settings, isCovered: chooses,
+                     start: { trainer.start(settings) }, stop: trainer.stop, key: trainer.key) {
+            AskedView(trainer: trainer, settings: settings)
+        } controls: {
+            QuizSettings(settings: $settings, course: trainer.course, chooses: $chooses)
+        }
+        .sheet(isPresented: $chooses) {
+            NavigationStack {
+                QuizPicker(own: $settings[dynamicMember: \.[quiz: trainer.course.subject]]).navigationTitle(trainer.course.subject == .theory ? "What to ask" : "What to play back").toolbar { Button("Done") { chooses = false } }
+            }
+            .presentationSizing(.page)
+        }
+        .onAppear {
+            trainer.enter()
+            midi.pedal = settings.pedal
+            midi.onPedal = { trainer.replay() }
+        }
+        .onDisappear { midi.onPedal = nil }
+        .toolbar { ScoreText(score: trainer.score) }
+    }
+}
+
+struct AskedView: View {
+    @Environment(Midi.self) private var midi
+    let trainer: Asker
+    let settings: Settings
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Text(title).font(.title.bold()).lineLimit(1).minimumScaleFactor(0.6)
+            NotationView(moments: shown, room: room, signature: trainer.question?.signature ?? 0, size: Double(settings.staffSize) / 100).frame(maxHeight: .infinity)
+            if let figures = trainer.question?.figures { Text(figures).font(.system(size: 44, weight: .medium, design: .serif)) }
+            // The chords by their places in the key, as far as they are found.
+            Text(names).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.4)
+            if trainer.course.subject == .byEar {
+                Button(action: trainer.replay) {
+                    Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
+                        .frame(width: 88, height: 48).contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Play again")
+            }
+            Verdict(correct: trainer.incorrect ? false : trainer.phase == .shown ? true : nil)
+            Text(prompt).font(.title2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var isOpen: Bool { trainer.phase == .shown || trainer.helps || trainer.isNew }
+
+    /// The kind, and the key where the answer goes by it.
+    private var title: String {
+        guard let question = trainer.question else { return " " }
+        // The answer stands there; a written question says what it is.
+        if trainer.isNew { return "New: \(question.asks ?? trainer.course.name(question.item))" }
+        switch question.kind {
+        case .interval: return "Interval"
+        case .chord: return "Chord"
+        case .degree: return "Note in \(question.key.name)"
+        case .melody: return "Melody in \(question.key.name)"
+        case .bass: return "Bass line in \(question.key.name)"
+        case .progression: return "Progression in \(question.key.name)"
+        default: return question.asks ?? ""
+        }
+    }
+
+    private var shown: [[Written]] {
+        guard let question = trainer.question else { return [] }
+        return isOpen ? question.answer : trainer.done >= question.given.count ? Array(question.answer.prefix(trainer.done)) : question.given
+    }
+
+    /// The staves for the whole answer, so that they stay while it grows.
+    private var room: StaffLayout.Room {
+        let steps = trainer.question?.answer.joined().map(\.step) ?? [], count = trainer.question?.answer.count ?? 1
+        return .init(steps: min(28, steps.min() ?? 28)...max(38, steps.max() ?? 38), count: count, chords: trainer.question?.answer.contains { $0.count > 1 } == true)
+    }
+
+    private var names: String {
+        guard let question = trainer.question, !question.names.isEmpty else { return " " }
+        return question.names.enumerated().map { isOpen || $0.offset < trainer.done ? $0.element : "·" }.joined(separator: "   ")
+    }
+
+    private var prompt: String {
+        if midi.connected == nil { return "Keyboard disconnected" }
+        guard let question = trainer.question else { return trainer.phase == .stopped || !settings[quiz: trainer.course.subject].list.isEmpty || settings[autoQuiz: trainer.course.subject] ? " " : "Nothing is chosen" }
+        if trainer.isTurned { return "The notes are right, the lowest one is not" }
+        let check = settings[autoQuiz: trainer.course.subject] && trainer.course.isPlacing ? "\(trainer.course.placingText): " : ""
+        switch trainer.phase {
+        case .shown: return question.says.isEmpty ? " " : question.says
+        case .answering:
+            let count = question.answer.count
+            return check + (count == 1 ? question.answer[0].count == 1 ? "Play the note" : question.kind == .interval ? "Play both notes" : "Play the chord"
+                : "Play the \(count) \(question.kind == .progression ? "chords" : "notes"): \(trainer.done) of \(count)")
+        default: return check + "Listen"
+        }
+    }
+}
+
+struct QuizSettings: View {
+    @Binding var settings: Settings
+    let course: Course
+    @Binding var chooses: Bool
+    private var own: Binding<Quiz> { $settings[dynamicMember: \.[quiz: course.subject]] }
+    private var automatic: Binding<Bool> { $settings[dynamicMember: \.[autoQuiz: course.subject]] }
+    private var kinds: [Quiz.Kind] { course.subject == .theory ? Quiz.Kind.theory : Quiz.Kind.ear }
+
+    var body: some View {
+        HStack(spacing: 32) {
+            Toggle("Automatic", isOn: automatic)
+            Seconds(title: "Spacing", value: own.spacing, least: 0)
+        }
+        if automatic.wrappedValue { CourseView(course: course) } else {
+            HStack {
+                Text(kinds.filter(own.wrappedValue.kinds.contains).map(\.title).joined(separator: ", ")).lineLimit(1).minimumScaleFactor(0.6)
+                Spacer()
+                Button("Choose") { chooses = true }
+            }
+        }
+        HStack(spacing: 32) {
+            LabeledContent("Tempo") { Stepper("\(own.wrappedValue.tempo)", value: own.tempo, in: 30...240, step: 5).fixedSize() }
+            Toggle(course.subject == .theory ? "Play the answer" : "Repeat right ones", isOn: own.repeats)
+            Toggle("Show answer when incorrect", isOn: own.shows)
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
+    }
+}
+
+/// Which kinds, in which keys; `limits`: for the automatic mode, without the single items.
+struct QuizPicker: View {
+    @Binding var own: Quiz
+    var limits = false
+    private var kinds: [Quiz.Kind] { own.isTheory ? Quiz.Kind.theory : Quiz.Kind.ear }
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(kinds) { kind in
+                    Toggle(isOn: Binding { own.kinds.contains(kind) } set: { _ in own.kinds.formSymmetricDifference([kind]) }) {
+                        Text(kind.title)
+                        Text(kind.details).foregroundStyle(.secondary)
+                    }
+                }
+            } header: { Text("Kinds") } footer: { if !limits { Text("Of each kind everything is asked, or only what is chosen below.") } }
+            Section("Keys") { SightKeyPicker(keys: $own.keys) }
+            if !limits { ForEach(kinds.filter(own.kinds.contains)) { kind in items(kind) } }
+        }
+        .font(.title3)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func items(_ kind: Quiz.Kind) -> some View {
+        let all = own.all.filter { Quiz.kind($0) == kind }, columns = [.bass, .progression, .signature, .tones, .cadence].contains(kind) ? 2 : 4
+        return Section {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: columns), spacing: 6) {
+                ForEach(all, id: \.self) { item in
+                    Chip(title: title(item, kind), on: own.chosen.contains(item)) { own.chosen.formSymmetricDifference([item]) }
+                }
+            }
+            .padding(.vertical, 4)
+        } header: {
+            HStack {
+                Text(kind.title)
+                Spacer()
+                if !own.chosen.isDisjoint(with: all) {
+                    Button("All of them") { own.chosen.subtract(all) }.textCase(nil).accessibilityLabel("\(kind.title), all of them")
+                } else { Text("All").textCase(nil) }
+            }
+        }
+        .buttonStyle(.borderless)
+    }
+
+    private func title(_ item: String, _ kind: Quiz.Kind) -> String {
+        let name = Quiz.name(item) ?? item
+        return kind == .bass ? name.replacingOccurrences(of: "Bass line of ", with: "") : kind == .melody ? name.replacingOccurrences(of: "Melodies, level", with: "Level") : name
+    }
+}

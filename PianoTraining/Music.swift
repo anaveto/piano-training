@@ -153,6 +153,7 @@ struct Settings: Codable, Equatable {
     /// The app chooses what to ask (Course.swift), in place of the range, the keys, the chords and the grade below.
     var autoNotes = true
     var autoByEar = true
+    var autoTheory = true
     var autoChords = true
     var autoKeys = true
     var autoTechnique = true
@@ -204,6 +205,7 @@ struct Settings: Codable, Equatable {
 
     var noteRule = Rule(known: 7, firm: 3, most: 4, start: 3, days: 2)
     var chordRule = Rule(known: 7, firm: 3, most: 4, start: 2, days: 2)
+    var theoryRule = Rule(known: 5, loss: 2, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
     var byEarRule = Rule(known: 5, loss: 2, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
     var keyRule = Rule(known: 4, distance: 0, nextDay: false, slips: 2, firm: 4, most: 4, start: 2, days: 1)
     var techniqueRule = Rule(known: 4, slips: 2, firm: 2, most: 6, start: 4, days: 2)
@@ -222,6 +224,7 @@ struct Settings: Codable, Equatable {
     /// The order in which the items come in, where the user changed it.
     var noteOrder: [String] = []
     var byEarOrder: [String] = []
+    var theoryOrder: [String] = []
     var chordOrder: [String] = []
     var keyOrder: [String] = []
     var techniqueOrder: [String] = []
@@ -235,7 +238,9 @@ struct Settings: Codable, Equatable {
     /// Rows under "Most errors".
     var noteErrors = 5
     var byEarErrors = 5
-    var byEar = Listening()
+    var byEar = Quiz()
+    var theoryErrors = 5
+    var theory = Quiz(isTheory: true)
     var chordErrors = 5
     var keyErrors = 5
     var techniqueErrors = 5

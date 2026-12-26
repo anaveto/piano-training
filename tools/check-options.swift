@@ -1,7 +1,7 @@
 // Plays extracts to the judge with each of the reading options: swing, another key than written, the other hand by the app; and what is said
 // of the dynamics, the melody and the pedal, of music that is played as it is written and of music that is not.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-options check-options.swift(as main.swift) player.swift
-//     ../PianoTraining/{Bank,Library,Music,ChordTypes,ChordOrder,Technique,TechniqueForms,TechniqueNotation,Rhythm,Harmony,Voicing,Listening,Sheet,SheetNotation,SheetEdit,SheetRepair,Engraver,Lead,Passage,Expression,RhythmWriter,Course,Placement,SkillMap,Statistics,NoteLog,Pieces}.swift; check-options FILE.scores... PART PARTS; beside it a folder `data`, see Engraver.swift
+//     ../PianoTraining/{Bank,Library,Music,ChordTypes,ChordOrder,Technique,TechniqueForms,TechniqueNotation,Rhythm,Harmony,Voicing,Quiz,Theory,Sheet,SheetNotation,SheetEdit,SheetRepair,Engraver,Lead,Passage,Expression,RhythmWriter,Course,Placement,SkillMap,Statistics,NoteLog,Pieces}.swift; check-options FILE.scores... PART PARTS; beside it a folder `data`, see Engraver.swift
 import Foundation
 import os
 

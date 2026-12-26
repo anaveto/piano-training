@@ -26,6 +26,9 @@ extension Settings {
         case .byEar:
             (byEarRule, byEarOrder, byEarErrors, staffSize, firstWait) = (first.byEarRule, first.byEarOrder, first.byEarErrors, first.staffSize, first.firstWait)
             (byEar.given, byEar.exact, byEar.help, byEar.showNew, byEar.limited) = (first.byEar.given, first.byEar.exact, first.byEar.help, first.byEar.showNew, first.byEar.limited)
+        case .theory:
+            (theoryRule, theoryOrder, theoryErrors, staffSize, firstWait) = (first.theoryRule, first.theoryOrder, first.theoryErrors, first.staffSize, first.firstWait)
+            (theory.exact, theory.help, theory.showNew, theory.limited) = (first.theory.exact, first.theory.help, first.theory.showNew, first.theory.limited)
         case .technique:
             (techniqueRule, techniqueTarget, techniqueMargin, techniqueOrder) = (first.techniqueRule, first.techniqueTarget, first.techniqueMargin, first.techniqueOrder)
             (technique.first, technique.most, technique.step, technique.varied) = (first.technique.first, first.technique.most, first.technique.step, first.technique.varied)
@@ -109,7 +112,10 @@ struct SettingsSheet: View {
                     chords
                 case .byEar:
                     rule($settings.byEarRule, of: "items")
-                    byEar
+                    quiz
+                case .theory:
+                    rule($settings.theoryRule, of: "questions")
+                    quiz
                 case .keys:
                     reading
                     rule($settings.keyRule, of: "keys")
@@ -199,7 +205,7 @@ struct SettingsSheet: View {
     }
 
     private var order: Binding<[String]> {
-        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .leads: $settings.leadsOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
+        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .leads: $settings.leadsOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
     }
 
     /// The rule in numbers.
@@ -267,21 +273,23 @@ struct SettingsSheet: View {
         }
     }
 
-    @ViewBuilder private var byEar: some View {
+    /// Playing by ear, and Theory.
+    @ViewBuilder private var quiz: some View {
+        let own = $settings[dynamicMember: \.[quiz: subject]]
         Section {
-            Toggle("Show the first note", isOn: $settings.byEar.given)
-            Toggle("Name and show something new before it is asked", isOn: $settings.byEar.showNew)
-            Number("Show the notes after", $settings.byEar.help, 1...20) { $0 == 1 ? "1 miss" : "\($0) misses" }
-            Toggle("The octave has to be right", isOn: $settings.byEar.exact)
-            Toggle("Only chosen kinds and keys", isOn: $settings.byEar.limited)
-            if settings.byEar.limited { NavigationLink("Kinds and keys") { ListeningPicker(settings: $settings, limits: true).navigationTitle("Kinds and keys") } }
-        } header: { Text("Playing by ear") } footer: {
-            Text("The first note: of a chord the lowest one, of a progression the first chord. Without the right octave a melody may be played in any one, as long as it stays in it.")
+            if subject == .byEar { Toggle("Show the first note", isOn: own.given) }
+            Toggle(subject == .byEar ? "Name and show something new before it is asked" : "Show the answer of something new", isOn: own.showNew)
+            Number("Show the notes after", own.help, 1...20) { $0 == 1 ? "1 miss" : "\($0) misses" }
+            Toggle("The octave has to be right", isOn: own.exact)
+            Toggle("Only chosen kinds and keys", isOn: own.limited)
+            if own.limited.wrappedValue { NavigationLink("Kinds and keys") { QuizPicker(own: own, limits: true).navigationTitle("Kinds and keys") } }
+        } header: { Text(subject.title) } footer: {
+            if subject == .byEar { Text("The first note: of a chord the lowest one, of a progression the first chord. Without the right octave a melody may be played in any one, as long as it stays in it.") }
         }
         Section("Page") {
             Seconds(title: "Wait before the first question", value: $settings.firstWait, least: 0)
             Number("Size of the staff", $settings.staffSize, 40...200, step: 10) { "\($0) %" }
-            Number("Rows under “Most errors”", $settings.byEarErrors, 1...10) { "\($0)" }
+            Number("Rows under “Most errors”", subject == .theory ? $settings.theoryErrors : $settings.byEarErrors, 1...10) { "\($0)" }
         }
     }
 
