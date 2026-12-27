@@ -360,7 +360,7 @@ final class Course {
 
     var isUntouched: Bool { saved.asked == 0 && saved.levels == nil && saved.isPlaced == nil }
     /// Its check-up began too high, or never began: it comes once more.
-    var isOutdated: Bool { hasKinds && subject != .keys && !isUntouched && saved.ladder == nil }
+    var isOutdated: Bool { hasKinds && subject != .keys && !isUntouched && (saved.ladder ?? 0) < 3 }
 
     var placement: Placement? {
         get { saved.placement }

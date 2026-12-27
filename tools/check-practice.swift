@@ -1,6 +1,6 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
 //   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Shade,Bank,ChordTypes,ChordOrder,Technique,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-practice
-// Each player runs in a process of their own. Nothing is saved: a file for each answer would take minutes.
+// Each player runs in a process of their own, one after the other: the app keeps the open session in one place. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
 
@@ -78,7 +78,7 @@ struct Report {
                 if block.kind == .area {
                     if !trained.insert(own).inserted { report.twice.append("day \(number) \(own)") }
                     let all = Practice.needs(courses), least = all.first { $0.subject != before } ?? all.first
-                    if least?.subject != block.subject || least?.part != block.part { report.unordered.append("day \(number) \(own)") }
+                    if least?.subject != block.subject || least?.part != block.part { report.unordered.append("day \(number) \(own) \(all.first { $0.subject == block.subject && $0.part == block.part }?.strength ?? -1), before \(least.map { "\($0.subject.rawValue).\($0.part ?? "") \($0.strength)" } ?? "-")") }
                     if number < 3 { report.firsts.append("\(number + 1) \(block.title)") }
                 } else if block.kind == .free, !Practice.needs(courses).isEmpty { report.unordered.append("day \(number) free") }
                 before = block.subject
@@ -147,7 +147,7 @@ struct Report {
                         result = min(1, share(Course.bookLevels[grade]! + 0.15 * Double(abs(key.sharps))) + 0.007 * Double(60 - tempo))
                         course.played(item, "2-\(Int.random(in: 1...150))", share: result, staves: [result, result], alone: false, tempo: tempo, goal: 60, automatic: true)
                     case .technique, .passages:
-                        guard let next = course.nextTurn(settings.push) else { report.often.append("day \(number) nothing in \(own)"); rounds = 3000; continue }
+                        guard let next = course.nextTurn(settings.push) else { report.often.append("day \(number) nothing in \(own), work \(course.hasWork(block.part ?? "")), \(Int(practice.block!.seconds)) s"); rounds = 3000; continue }
                         guard case .climb(let exercise, var climb) = next else {
                             // For the loudness: a chance that rises with each time.
                             let (group, key) = course.simple(), shade = Shades.shared.next { _ in true }!, right = Double.random(in: 0..<1) < 0.4 + 0.6 * meet("l" + shade.id, .notes)

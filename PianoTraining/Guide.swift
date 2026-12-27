@@ -25,7 +25,7 @@ struct Guide: Equatable {
             guard let (progression, voicing) = Harmony.split(item) else { return nil }
             let plays = settings.harmony.bass && voicing.needsBass, task = pattern.map { "Right hand the chord, \($0)" } ?? voicing.task
             return Guide("Progressions", task + (plays ? " The app plays the root." : ""), [
-                "On the page": "Chord symbols over empty bars. \(voicing == .root ? "The first note is" : "Of the chords only the first one is") written out, for the place to begin. What belonged into a bar comes up when the next one begins.",
+                "On the page": "Chord symbols over empty bars. \(voicing == .root ? "The first note is" : "Of the chords only the first one is") written out, for the place to begin. What belonged in a bar is shown when the next one begins.",
                 "What to play": "One chord for each symbol, on the beat, held until the next one. " + task,
                 "What the app plays": plays ? "The root of each chord, low and at the beginning of the bar, because this chord leaves it out or may have another note at the bottom. Nobody has to play it." : "Only the metronome.",
                 "Chord symbols": symbols,
@@ -37,7 +37,7 @@ struct Guide: Equatable {
             let voicing = way.voicing, task = pattern.map { "Right hand the tune, \($0)" } ?? way.task
             return Guide("Lead sheets", task, [
                 "What a lead sheet is": "A tune with chord symbols over it, and no more. In sight reading every note is written; here the player makes the chords from the symbols.",
-                "On the page": (way.group == .accompany ? "The chord symbols over empty bars: the app plays the tune." : "The tune, with the chord symbols over it.") + " Of the chords only the first one is written out, for the place to begin. The others come up when the next bar begins.",
+                "On the page": (way.group == .accompany ? "The chord symbols over empty bars: the app plays the tune." : "The tune, with the chord symbols over it.") + " Of the chords only the first one is written out, for the place to begin. The others are shown when the next bar begins.",
                 "What to play": task,
                 "What the app plays": way.group == .accompany ? "The tune" + (settings.leads.bass && voicing?.needsBass == true && way != .left ? ", and the bass note of each chord." : ".") : settings.leads.bass && voicing?.needsBass == true && way != .left ? "The bass note of each chord." : "Only the metronome.",
                 "Chord symbols": symbols,
@@ -55,13 +55,13 @@ struct Guide: Equatable {
         case .technique:
             guard let drill = Drill.split(item).flatMap({ Drill($0.group) }) else { return nil }
             let page: String? = settings.autoTechnique || settings.technique.page == .notes ? nil
-                : "The exercise that the line above the staves names. Its notes are hidden and come up bar by bar, once they were played" + (settings.technique.page == .nothing ? "; the next key comes by itself, in the chosen order." : ".")
+                : "The exercise that the line above the staves names. Its notes are hidden and are shown bar by bar, once they were played" + (settings.technique.page == .nothing ? "; the next key comes by itself, in the chosen order." : ".")
             return Guide("Technique: \(drill.family.rawValue)", "Play it perfectly: every note right, even, on the beat.", [
                 "What to play": page ?? "The written notes, with the fingers that stand at them.",
                 "\(drill.form.rawValue)": drill.form.help,
                 "What counts": "Right notes, and even ones: each is compared with its neighbours, in time and in loudness, as an ear hears it. " + colours,
                 "How it goes on": climb + " When some keys fail, only they come until they are past that tempo.",
-                "How fast": "Done is it at sixteenths of \(settings.technique.most / 4) quarter notes a minute, less for chords, octaves and leaps. Faster than that only by hand."])
+                "How fast": "The aim is even sixteenth notes, four to a beat, at \(settings.technique.most / 4) beats a minute; less for chords, octaves and leaps. Beyond that it goes only when you set the tempo yourself."])
         case .passages:
             return Guide("Pieces", item.hasSuffix(":heart") ? "Play it by heart: the notes disappear, more of them each time." : item.hasSuffix(":in") ? "Play the passage with the bars around it." : "Play the passage perfectly.", [
                 "What it is": "Bars from a piece that went wrong, or that were chosen: from Sight reading, from the scores, from a photo.",
@@ -76,7 +76,7 @@ struct Guide: Equatable {
         case .notes:
             return Guide("Ear", "Notes sound: play the same ones.", [
                 "What to do": "Listen, find the note on the piano, and play it. The first answer counts. The button with the loudspeaker plays the question again.",
-                "What helps": "Sing the note before you play it. New notes are told from those that are known already.",
+                "What helps": "Sing the note before you play it. New notes come one by one among those that are known already.",
                 "From easy to hard": "One note after the other, more octaves, then two and more notes in a row."])
         case .chords:
             return Guide("Chord notation", "Play the chord that the symbol names, in any octave.", [
@@ -101,6 +101,46 @@ struct Guide: Equatable {
                 "What counts": fours ? "How many notes fit." : "How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.",
                 "From easy to hard": "One chord, two chords, whole progressions; first the notes of the chord, then its scale, thirds and sevenths that lead from chord to chord, trading fours, a motif."])
         }
+    }
+}
+
+extension Guide {
+    /// The words of music, each with what the texts call it and what it means, for someone who never learned them.
+    private static let glossary: [(word: String, found: [String], meaning: String)] = [
+        ("Beat", ["beat"], "the even pulse of the music, what a foot taps to."),
+        ("Bar", ["bar", "bars"], "the stretch between two upright lines on the page, mostly four beats long."),
+        ("Metre", ["metre", "metres"], "how many beats a bar has: the two numbers at the beginning, as 3 over 4."),
+        ("Quarter, eighth, sixteenth", ["quarter", "quarters", "eighth", "eighths", "sixteenth", "sixteenths", "halves"], "how long a note is. In most music a quarter lasts one beat, an eighth half of it, a sixteenth a quarter of it, a half note two beats."),
+        ("Dotted note", ["dotted"], "a note with a dot behind it lasts half as long again."),
+        ("Half step", ["half step", "half steps", "whole step"], "from one piano key to the very next, black or white. A whole step is two of them."),
+        ("Sharp ♯ and flat ♭", ["sharp", "sharps", "flat", "flats", "♭", "signs", "sign"], "♯ makes a note a half step higher, ♭ a half step lower."),
+        ("Octave", ["octave", "octaves"], "from a note to the next one with the same name, 12 half steps away."),
+        ("Scale", ["scale"], "seven notes in a row by which a piece is made, from its first note up to the octave. C major: C D E F G A B C."),
+        ("Key, as in C major", ["of the key", "in the key", "every key", "all keys", "the key", "major key", "relative key"], "the scale that a piece uses, named after its first note, on which it comes to rest."),
+        ("Tonic", ["tonic"], "the first note of the key, its home: C in C major."),
+        ("Signature", ["signature"], "the sharps or flats at the beginning of each line. They hold for the whole line and tell the key."),
+        ("Chord", ["chord", "chords"], "three or more notes that belong together. A major chord has 4 half steps, then 3: C E G. A minor chord has 3, then 4: C E♭ G."),
+        ("Root", ["root"], "the note on which a chord is built and after which it is named: C in C, Cm and C7."),
+        ("Third, fifth, seventh, ninth", ["third", "thirds", "fifth", "seventh", "sevenths", "ninth", "thirteenth", "sixth", "fourth"], "notes counted along the scale, the first one included. From C: E is the third, G the fifth, B or B♭ the seventh, D above the octave the ninth."),
+        ("Bass note", ["bass note", "bass notes", "lowest note", "lowest notes"], "the lowest note that sounds. It need not be the root."),
+        ("Position, inversion", ["position", "inversion"], "which note of the chord lies lowest. C E G stands on its root; E G C is the first inversion, G C E the second."),
+        ("Progression", ["progression", "progressions"], "chords that follow each other, as in the verse of a song."),
+        ("Shell", ["shell", "shells"], "the smallest form of a chord: its root with its third or its seventh."),
+        ("Guide tones", ["guide tones"], "third and seventh of a chord. They tell what kind it is, and move least from chord to chord."),
+        ("Motif", ["motif"], "a few notes with a rhythm that is easy to remember, and comes again in other places."),
+        ("Trading fours", ["trading fours"], "taking turns, four bars each."),
+        ("Mode", ["mode", "dorian", "mixolydian", "lydian", "phrygian", "locrian"], "the same seven notes as a major scale, begun from another of them. Dorian: D E F G A B C D."),
+        ("Pentatonic and blues scale", ["pentatonic", "blues scale"], "five notes that fit almost everywhere, C D E G A; and the scale of the blues, C E♭ F G♭ G B♭."),
+        ("Tritone", ["tritone"], "six half steps, half an octave."),
+        ("Ledger line", ["ledger line"], "a short line for a note above or below the staff."),
+        ("Clef", ["clef", "clefs"], "the sign at the beginning of a line. It says which note stands where."),
+        ("Legato, staccato", ["legato", "staccato"], "legato: each note is held until the next one sounds. Staccato: short, with a gap after it."),
+    ]
+
+    /// The words among them that stand in this text.
+    var words: [Row] {
+        let text = " " + ([task] + rows.flatMap { [$0.head, $0.text] }).joined(separator: " ").lowercased().map { $0.isLetter || $0.isNumber || $0 == "♭" ? String($0) : " " }.joined().split(separator: " ").joined(separator: " ") + " "
+        return Self.glossary.filter { entry in entry.found.contains { text.contains(" \($0) ") } }.map { Row(head: $0.word, text: $0.meaning) }
     }
 }
 
@@ -226,6 +266,13 @@ struct GuideButton: View {
                                 Text(row.text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                             }
                             .accessibilityElement(children: .combine)
+                        }
+                        if !shown.words.isEmpty {
+                            Divider()
+                            Text("Words").font(.title3.bold())
+                            ForEach(shown.words, id: \.head) { row in
+                                (Text(row.head).foregroundStyle(.primary).bold() + Text(": " + row.text).foregroundStyle(.secondary)).fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                     }
                     .padding(24).frame(maxWidth: .infinity, alignment: .leading)

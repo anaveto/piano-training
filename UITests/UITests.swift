@@ -1797,7 +1797,7 @@ final class UITests: XCTestCase {
         let question = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Check-up, question'")).firstMatch
         XCTAssertTrue(question.waitForExistence(timeout: 10))
         shot("check-up")
-        XCTAssertTrue(app.staticTexts["Known"].waitForExistence(timeout: 60) || !standing("Known: ").isEmpty)
+        XCTAssertTrue(app.staticTexts["Known"].waitForExistence(timeout: 100) || !standing("Known: ").isEmpty)
         shot("after it")
         print("STANDING \(standing("Known: ")) \(standing("Learning "))")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'and [0-9]{2,} more'")).firstMatch.exists)

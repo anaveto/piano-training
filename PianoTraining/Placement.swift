@@ -229,7 +229,7 @@ extension Course {
         guard let own = placement else { return nil }
         if readsLevels { return .init(share: Double(own.levels.count) / 10, text: "exercise \(own.questions + 1) of 4 to 10") }
         let all = own.plan?.count ?? probes.count, open = own.plan.map { $0.filter { own.kinds?[$0]?.verdict == nil }.count } ?? max(0, own.high - own.low)
-        return .init(share: 1 - Double(open) / Double(max(1, all)), text: "\(open) of \(all) steps left")
+        return .init(share: 1 - Double(open) / Double(max(1, all)), text: own.plan == nil ? "\(open) of \(all) steps left" : "at most \(open) of \(all) kinds left")
     }
 
     var placingText: String {
