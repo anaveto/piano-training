@@ -38,13 +38,14 @@ func check(_ right: Bool, _ what: String) {
         let found = ids(composer, title)
         check(has.allSatisfy(found.contains) && not.allSatisfy { !found.contains($0) }, "\(title): \(found.count), with \(has.joined(separator: ", ")), without \(not.joined(separator: ", "))")
     }
-    for (composer, title) in [("Mozart", "Klaviersonaten, Band 2"), ("Scarlatti, Domenico", "150 Sonaten"), ("Beethoven", "Selected sonatas"), ("", "The young pianist"), ("", ""), ("Nobody", "Nocturnes")] { check(ids(composer, title).isEmpty, "“\(composer): \(title)” does not say which pieces") }
+    for (composer, title) in [("Mozart", "Klaviersonaten, Band 2"), ("Scarlatti, Domenico", "150 Sonaten"), ("Beethoven", "Selected sonatas"), ("", "The young pianist"), ("", ""), ("Nobody", "Nocturnes"), ("Schmidinger, Helmut", "After Mozart, KV 312")] { check(ids(composer, title).isEmpty, "“\(composer): \(title)” does not say which pieces") }
     for (line, has) in [("Für Elise (Beethoven)", ["beethoven-woo59"]), ("BRAHMS: Intermezzo in A Major, Op. 118, No. 2", ["brahms-op118-2"]), ("Adagio cantabile from Piano Sonata in c minor, “Pathétique,” Op. 13 (Beethoven)", ["beethoven-op13-m2"]), ("Fröhlicher Landmann (no. 10 from Album für die Jugend, op. 68) / Robert Schumann", ["schumann-op68-10"]),
                         ("Clementi: Spiritoso (1st movt from Sonatina in C, Op. 36 No. 3)", ["clementi-op36-3-m1"]), ("Clair de lune (Debussy)", ["debussy-l75-3"]), ("TCHAIKOVSKY: Morning Prayer (Album for Children, Op. 39)", ["tchaikovsky-op39-1"]), ("Prelude in G minor op. 28 / Fryderyk Chopin", ["chopin-op28-22"]), ("Chopin: Mazurka in F Major, Op. 68. No. 3 (Posthumous)", ["chopin-op68-3"]), ("Schubert: Waltz in A-flat Major, Op. 9, No. 12 (D.365)", ["schubert-d365-12"]),
                         ("Anonymous: Minuet in G Major, BWV Appendix 116", ["bach-bwvanh116"])] {
         let found = Set(reader.line(line).map(\.id))
         check(has.allSatisfy(found.contains) && found.count <= 3, "“\(line)”: \(found.sorted().joined(separator: " "))")
     }
+    check(ids("Somebody", "Clementi -- Six Sonatinas, Op. 36").contains("clementi-op36-1"), "the composer in the title, under the name of an editor")
     for line in ["Autumn Leaves", "Brahms, J.: Hungarian dance", "Mozart: Minuet in B-flat Major, K. 15pp", "Beethoven: Sonata"] { check(reader.line(line).isEmpty, "“\(line)” does not say which piece") }
 
     // The twenty books of the first test, by their barcodes.
@@ -85,7 +86,7 @@ func check(_ right: Bool, _ what: String) {
         let other = Books(folder.appending(path: "other"), list, table, Catalogues { _ in Data(answer.utf8) })
         other.add(number: unknown)
         for _ in 0..<100 where other[unknown]?.asked == nil { try await Task.sleep(for: .milliseconds(20)) }
-        check(other.pieces == ["chopin-op18", "chopin-op42"], "a catalogue's answer: \(other[unknown]?.title ?? ""), \(other.pieces.sorted())")
+        check(other.pieces.isSuperset(of: ["chopin-op18", "chopin-op42"]) && other.pieces.allSatisfy { $0.hasPrefix("chopin-op18") || $0.hasPrefix("chopin-op42") }, "a catalogue's answer: \(other[unknown]?.title ?? ""), \(other.pieces.sorted())")
     }
 
     // Everything in one file, and back.

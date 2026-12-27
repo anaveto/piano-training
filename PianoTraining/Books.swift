@@ -136,8 +136,10 @@ final class BookReader {
     }
 
     private func contents(_ book: Book) -> [Line] {
-        let composer = composer(book.composer), lines = book.lines.map { Line(text: $0, works: line($0, composer)) }, byLine = Set(lines.flatMap { $0.works.map(\.id) })
-        guard lines.isEmpty || !Self.numbers(in: book.title).isEmpty, let one = composer ?? self.composer(in: book.title) else { return lines }
+        // "Clementi -- Six Sonatinas", under the name of its editor; a composer that the list does not have stays unknown.
+        let composer = composer(book.composer) ?? (book.title.firstRange(of: " -- ").flatMap { self.composer(in: String(book.title[..<$0.lowerBound])) })
+        let lines = book.lines.map { Line(text: $0, works: line($0, composer)) }, byLine = Set(lines.flatMap { $0.works.map(\.id) })
+        guard lines.isEmpty || !Self.numbers(in: book.title).isEmpty, let one = composer ?? (book.composer.isEmpty ? self.composer(in: book.title) : nil) else { return lines }
         let works = whole(book.title, one), hasNames = book.lines.allSatisfy { Self.numbers(in: $0).isEmpty }
         // "Studies op. 100", with the names of the studies or one number wrong: the title knows more than the lines.
         return !works.isEmpty && (hasNames ? works.count * 2 >= byLine.count : byLine.count * 5 >= works.count * 4 && byLine.isSubset(of: works.map(\.id))) ? [Line(text: "", works: works)] : lines
@@ -153,7 +155,7 @@ final class BookReader {
     }
 
     private static let part: Set<String> = ["volume", "vol", "volumes", "band", "bd", "bande", "book", "books", "heft", "hefte", "teil", "livre", "cahier", "tome", "part", "album", "auswahl", "ausgewahlte", "selected", "selection", "selections", "choix", "favorite", "favourite", "easy", "easier", "easiest", "leichte", "leichtere", "leichteste", "best", "popular", "beliebte", "first", "erste", "meine", "various", "excerpts", "extraits", "schonsten", "famous", "beginners", "introduction", "ii", "iii", "iv", "vi", "vii", "viii"]
-    private static let plain: Set<String> = ["fur", "klavier", "piano", "pour", "le", "la", "les", "complete", "samtliche", "all", "urtext", "solo", "edition", "with", "of", "de", "du", "der", "die", "das", "and", "und", "et", "ou", "or", "a", "an", "to", "to", "zu", "clavier", "keyboard", "pianoforte", "fortepiano", "one", "i", "works", "werke", "klavierwerke", "oeuvres", "von", "by", "op", "na", "fortepian", "per", "pianoforte", "composer", "library", "national"]
+    private static let plain: Set<String> = ["fur", "klavier", "piano", "pour", "le", "la", "les", "complete", "samtliche", "all", "urtext", "solo", "edition", "with", "of", "de", "du", "der", "die", "das", "and", "und", "et", "ou", "or", "a", "an", "to", "to", "zu", "clavier", "keyboard", "pianoforte", "fortepiano", "one", "i", "works", "werke", "klavierwerke", "oeuvres", "von", "by", "op", "na", "fortepian", "per", "pianoforte", "composer", "library", "national", "movement", "st", "nd", "rd", "th"]
 
     /// A title alone: by its numbers, as all pieces of a kind ("Nocturnes"), or as one work and its parts.
     private func whole(_ title: String, _ composer: Int) -> [ListedPiece] {
@@ -249,7 +251,7 @@ final class BookReader {
 
     private func works(_ number: Number, _ own: [Entry]) -> [ListedPiece] {
         let same = own.compactMap { entry in entry.numbers.first { $0.kind == number.kind && $0.group == number.group && (number.low...number.high).contains($0.low) }.map { (entry.work, $0.parts.first?.lowerBound) } }
-        guard !number.parts.isEmpty else { return number.hasLetter && same.contains { $0.1 != nil } ? [] : same.map(\.0) }
+        guard !number.parts.isEmpty else { return number.hasLetter && (same.count > 10 || same.contains { $0.1 != nil }) ? [] : same.map(\.0) }
         let parts = same.filter { one in one.1.map { part in number.parts.contains { $0.contains(part) } } ?? false }.map(\.0)
         guard parts.isEmpty, number.isOpen else { return parts }
         return same.map(\.0) + number.parts.flatMap { part in works(Number(kind: number.kind, group: number.group, low: part.lowerBound, high: part.upperBound), own) }
