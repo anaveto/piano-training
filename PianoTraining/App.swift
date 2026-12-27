@@ -185,6 +185,7 @@ struct HomeView: View {
                 Text("Automatic practice").font(.title.bold())
                 if let first { Text("\(first.title). \(first.reason)").font(.title3).lineLimit(2).minimumScaleFactor(0.7) }
             }
+            .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity).padding(.vertical, 8)
         }
         .buttonStyle(.main)
