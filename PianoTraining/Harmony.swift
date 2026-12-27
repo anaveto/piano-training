@@ -242,11 +242,11 @@ struct Harmony: Codable, Equatable {
     var exact = false
     var timing = 120
     var judgeLength = true
-    /// The automatic mode: the frequencies that it goes by, only what is chosen; quarter notes a minute at the very start and at the most;
+    /// The automatic mode: the frequencies that it goes by, only what is chosen; before a new one; quarter notes a minute at the most;
     /// per cent by which that changes, and of the firm exercises that come with only the numerals or in another pattern.
     var source = ChordSource.both
     var chosen = false
-    var first = 60
+    var practice = PracticeRound.beat
     var most = 200
     var step = 5
     var varied = 50

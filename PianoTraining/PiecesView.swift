@@ -61,7 +61,7 @@ struct PiecesView: View {
                 if !pieces.all.isEmpty {
                     Section {
                         NavigationLink("Options while playing") { OptionsPage(settings: $settings) }.padding(.vertical, 6)
-                    } footer: { Text("Bars that disappear, the other hand by the app, swing, another key, dynamics, melody and pedal.") }
+                    } footer: { Text("Bars that disappear, the other hand by the app, another key, dynamics, melody and pedal.") }
                 }
                 if !statistics.allTime(.passages).isEmpty {
                     Section("Errors by passage") { ErrorsView(subject: .passages, rows: settings.passageErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6) }
@@ -290,7 +290,7 @@ struct PieceView: View {
     @State private var part: SightReader.Part?
     @State private var drill: Exercise?
     @State private var draft: Draft?
-    @State private var listening: (start: Double, bars: Range<Int>, tempo: Int)?
+    @State private var listening: (start: Double, bars: Range<Int>, tempo: Int, swung: Swung)?
     @State private var message: String?
     @State private var showsOptions = false
 
@@ -327,7 +327,10 @@ struct PieceView: View {
                             }
                             LazyVStack(spacing: 16) {
                                 ForEach(plate.engraving.lines.indices, id: \.self) { number in
-                                    SheetLine(plate: plate, number: number, tint: { tint($0, piece) }, position: listening == nil ? nil : position, cursor: settings.cursor, tap: { _, bar in tap(bar) })
+                                    VStack(spacing: 2) {
+                                        SwingMarks(plate.engraving.piece, plate.engraving.piece.lines[number], width: SheetLine.width - Drawing.margin)
+                                        SheetLine(plate: plate, number: number, tint: { tint($0, piece) }, position: listening == nil ? nil : position, cursor: settings.cursor, tap: { _, bar in tap(bar) })
+                                    }
                                 }
                             }
                         } else if let problem { Text(problem) } else { ProgressView().frame(maxWidth: .infinity).padding(60) }
@@ -526,7 +529,7 @@ struct PieceView: View {
             var sheet = piece.sheet.fitted.excerpt(bars)
             if let sharps { sheet = try sheet.transposed(to: sharps) }
             let start = try player.perform(sheet.sounding(tempo: tempo, staff: hand == 2 ? nil : hand)), own = bars, now = tempo
-            listening = (start, own, now)
+            listening = (start, own, now, sheet.swung(tempo: now))
             Task {
                 try? await Task.sleep(for: .seconds(start - SightReader.now + Double(sheet.begins.last!) / 8 / Double(now)))
                 if listening?.start == start { listening = nil }
@@ -545,7 +548,7 @@ struct PieceView: View {
 
     private func position(_ date: Date) -> Double? {
         guard let listening, let plate else { return nil }
-        let tick = (SightReader.now - listening.start) * 8 * Double(listening.tempo) + Double(plate.begins[listening.bars.lowerBound])
+        let tick = listening.swung.written((SightReader.now - listening.start) * 8 * Double(listening.tempo)) + Double(plate.begins[listening.bars.lowerBound])
         return tick < Double(plate.begins[listening.bars.upperBound]) ? tick : nil
     }
 }

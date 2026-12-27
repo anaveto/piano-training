@@ -804,9 +804,10 @@ struct Technique: Codable, Equatable {
     /// Another loudness each time: those that went worst.
     var changes = false
     var fingers = Fingers.turns
-    /// The automatic mode: only the chosen materials, forms and keys; notes a minute at the very start and at the most; per cent by
+    /// The automatic mode: only the chosen materials, forms and keys; before a new one; notes a minute at the start of the check-up and at the most; per cent by
     /// which that changes, and of the exercises that come with something else about them once they are firm.
     var chosen = false
+    var practice = PracticeRound.free
     var first = 120
     var most = 480
     var varied = 50

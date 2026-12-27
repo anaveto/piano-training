@@ -10,6 +10,8 @@ struct Way: Codable, Equatable {
     var begins: [Int]?
     /// The bars of which the whole piece was played with the metronome, and freely, at the end.
     var wholes: [Reading] = [], frees: [Reading] = []
+    /// The tempo of each bar in quarter notes a minute, the last time that it was played freely.
+    var curve: [Double?]?
 }
 
 extension Work {

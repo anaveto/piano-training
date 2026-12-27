@@ -1,13 +1,6 @@
 import Charts
 import SwiftUI
 
-/// "1 h 5 min", "12 min", "< 1 min".
-func spoken(_ seconds: Double) -> String {
-    let minutes = Int((seconds / 60).rounded())
-    if minutes == 0 { return seconds > 0 ? "< 1 min" : "0 min" }
-    return minutes < 60 ? "\(minutes) min" : minutes % 60 == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(minutes % 60) min"
-}
-
 struct Card: ViewModifier {
     /// On its side the screen has little height.
     var isLow = false
@@ -18,15 +11,53 @@ struct Card: ViewModifier {
     }
 }
 
-/// How far each training is on the way to today's target.
+/// A card of the home screen: its title and the one number that matters; a tap on them opens the rest, and closes it.
+struct HomeCard<Short: View, Content: View>: View {
+    let title: String, value: String
+    @Binding var isOpen: Bool
+    /// What stands there while it is closed.
+    @ViewBuilder let short: Short
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button { isOpen.toggle() } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(title).bold()
+                    Spacer(minLength: 0)
+                    Text(value).monospacedDigit().multilineTextAlignment(.trailing)
+                    Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.secondary).rotationEffect(.degrees(isOpen ? 90 : 0))
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel("\(title): \(value)")
+            .accessibilityValue(isOpen ? "open" : "closed")
+            if isOpen { content } else { short }
+        }
+        .font(.title3)
+        .padding(.horizontal, 20).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.card, in: .rect(cornerRadius: 16))
+        // What opens grows out of its card and does not fly over the others.
+        .clipped()
+    }
+}
+
+extension Settings {
+    /// How parts of a page open, close and move.
+    var moving: Animation? { motion > 0 ? .easeInOut(duration: motion) : nil }
+}
+
+/// The time of today; opened, how far each training is on the way to its target.
 struct TodayView: View {
     @Environment(Statistics.self) private var statistics
     let subjects: [Subject]
-    var isLow = false
+    @Binding var isOpen: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: isLow ? 9 : 14) {
-            Text("Today").font(.title2.bold())
+        HomeCard(title: "Today", value: spoken(subjects.reduce(0) { $0 + statistics.seconds($1, on: .practice) }), isOpen: $isOpen) {} content: {
             ForEach(subjects.filter { statistics.target($0) != nil }) { subject in
                 let seconds = statistics.seconds(subject, on: .practice), target = statistics.target(subject)!, reached = seconds >= target
                 HStack(spacing: 16) {
@@ -51,7 +82,7 @@ struct TodayView: View {
             // Those without a target stand here once they were practised, two beside each other.
             let others = subjects.filter { statistics.target($0) == nil && statistics.seconds($0, on: .practice) > 0 }
             if !others.isEmpty {
-                Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: isLow ? 6 : 10) {
+                Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 10) {
                     ForEach(Array(stride(from: 0, to: others.count, by: 2)), id: \.self) { first in
                         GridRow {
                             ForEach(others[first..<min(first + 2, others.count)]) { subject in
@@ -70,10 +101,10 @@ struct TodayView: View {
                     }
                 }
                 .lineLimit(1)
+            } else if !subjects.contains(where: { statistics.target($0) != nil }) {
+                Text("Nothing was played yet today.").foregroundStyle(.secondary)
             }
         }
-        .font(.title3)
-        .modifier(Card(isLow: isLow))
     }
 }
 
@@ -84,13 +115,22 @@ private struct BarPart: Identifiable {
     var id: String { "\(start.timeIntervalSince1970) \(subject.rawValue)" }
 }
 
-/// The time spent on each training on each of the last seven days.
+/// The time of each of the last seven days; opened, how much of it each training had, and the ways to all the numbers.
 struct WeekView: View {
     /// Of what was wrong.
     let wrong: Color
     @Environment(Statistics.self) private var statistics
     let courses: Courses
     let subjects: [Subject]
+    @Binding var isOpen: Bool
+
+    private func name(_ day: Date, _ days: [Date]) -> String { day == days.last ? "Today" : day.formatted(.dateTime.weekday(.abbreviated)) }
+
+    /// "1:25 h": "1 h 25 min" would touch its neighbour.
+    private func total(_ day: Date) -> String {
+        let sum = subjects.reduce(0) { $0 + statistics.seconds($1, on: day) }, minutes = Int((sum / 60).rounded())
+        return sum == 0 ? "–" : sum < 3570 ? spoken(sum) : "\(minutes / 60):\(String(format: "%02d", minutes % 60)) h"
+    }
 
     private func sum(_ subject: Subject, _ days: [Date]) -> some View {
         let sum = days.reduce(0) { $0 + statistics.seconds(subject, on: $1) }
@@ -113,13 +153,19 @@ struct WeekView: View {
                 BarPart(start: day, subject: subject, seconds: statistics.seconds(subject, on: day), isFull: statistics.target(subject) == nil || statistics.isReached(subject, on: day))
             }
         }
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("Past 7 days").font(.title2.bold())
-                Spacer()
-                NavigationLink { SkillsPage(courses: courses) } label: { Label("Skills", systemImage: "list.bullet").font(.title3) }.padding(.trailing, 20)
-                NavigationLink { StatisticsPage(wrong: wrong, courses: courses) } label: { Label("Statistics", systemImage: "chart.bar.xaxis").font(.title3) }
+        HomeCard(title: "Past 7 days", value: spoken(days.reduce(0) { all, day in subjects.reduce(all) { $0 + statistics.seconds($1, on: day) } }), isOpen: $isOpen) {
+            HStack(spacing: 4) {
+                ForEach(days, id: \.self) { day in
+                    VStack(spacing: 2) {
+                        Text(name(day, days)).font(.subheadline).foregroundStyle(.secondary)
+                        Text(total(day)).font(.body).monospacedDigit()
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(name(day, days)): \(total(day))")
+                }
             }
+        } content: {
             // In one row, or in as many as the names need.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 24) { ForEach(subjects) { sum($0, days) } }
@@ -155,23 +201,24 @@ struct WeekView: View {
                 AxisMarks { mark in
                     AxisValueLabel(centered: true) {
                         if let day = mark.as(String.self).flatMap(Statistics.date) {
-                            let sum = subjects.reduce(0) { $0 + statistics.seconds($1, on: day) }
                             VStack(spacing: 2) {
-                                Text(day == days.last ? "Today" : day.formatted(.dateTime.weekday(.abbreviated))).bold()
-                                // "1 h 25 min" would touch its neighbour.
-                                Text(sum > 0 ? sum < 3570 ? spoken(sum) : "\(Int((sum / 60).rounded()) / 60):\(String(format: "%02d", Int((sum / 60).rounded()) % 60)) h" : "–").foregroundStyle(.secondary)
+                                Text(name(day, days)).bold()
+                                Text(total(day)).foregroundStyle(.secondary)
                             }
                             .font(.subheadline)
                         }
                     }
                 }
             }
-            .frame(minHeight: 120, maxHeight: .infinity)
+            .frame(height: 260)
             if Subject.there.contains(where: { statistics.target($0) != nil }) {
                 Text("Pale: less than the target of the day").font(.footnote).foregroundStyle(.secondary)
             }
+            HStack(spacing: 28) {
+                NavigationLink { SkillsPage(courses: courses) } label: { Label("Skills", systemImage: "list.bullet") }
+                NavigationLink { StatisticsPage(wrong: wrong, courses: courses) } label: { Label("Statistics", systemImage: "chart.bar.xaxis") }
+            }
         }
-        .modifier(Card())
     }
 }
 

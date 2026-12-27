@@ -254,7 +254,7 @@ struct SightReadingView: View {
             }
         }
         .modifier(TellsWhy(reader: reader, settings: settings))
-        .background { GeometryReader { page in Color.clear.onChange(of: [page.size.width, page.size.height, Double(reader.rows.count)], initial: true) { provide(page.size.height, width(page.size)) } } }
+        .background { GeometryReader { page in Color.clear.onChange(of: [page.size.width, page.size.height, Double(reader.rows.count)], initial: true) { reader.page = page.size; provide() } } }
         .onAppear {
             reader.isOver = practice.map { practice in { practice.isOver(after: $0) } }
             reader.onClimb = { practice?.climb = $0 }
@@ -262,6 +262,8 @@ struct SightReadingView: View {
         }
         .work(reader, settings, waiting: waiting, practice: practice, repeats: part != nil) { waits in
             reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part) : reader.resume()
+            // At once, so that the page opens with all of them.
+            provide()
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             if settings.showsTask, part == nil, reader.phase != .stopped { TaskLine(guide: reader.guide).padding(.horizontal, 20).frame(height: 40).background(Color.paper) }
@@ -303,6 +305,7 @@ struct SightReadingView: View {
     private func line(_ row: SightReader.Row, _ width: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if row.line.start == 0, !row.passage.goesOn || reader.phase != .playing { heading(row.passage) }
+            SwingMarks(row.passage.piece, row.line, width: reader.width)
             if let own = row.passage.tapping?.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
             let ending = reader.ending(of: row)
             LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
@@ -315,15 +318,22 @@ struct SightReadingView: View {
 
     /// The height of a row while it is played.
     private func high(_ row: SightReader.Row, _ width: Double) -> Double {
-        let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32), symbols = row.passage.tapping?.symbols ?? []
+        let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
         return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
+            + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4)
             + (reader.ending(of: row).map { $0 == .goesOn } == false ? CountOff.height + 4 : 0)
     }
 
     /// As many exercises stand ready as the page has room for by the smallest so far, and one more: none is seen to come.
-    private func provide(_ height: Double, _ width: Double) {
-        let least = Dictionary(grouping: reader.rows) { ObjectIdentifier($0.passage) }.values.map { $0.reduce(0) { $0 + high($1, width) } }.min()
-        reader.room = least.map { Int((height / $0).rounded(.up)) + 1 } ?? 0
+    private func provide() {
+        let width = width(reader.page)
+        var count = 0
+        // Those that come may be smaller still.
+        while reader.page.height > 0, reader.rows.count > count {
+            count = reader.rows.count
+            let least = Dictionary(grouping: reader.rows) { ObjectIdentifier($0.passage) }.values.map { $0.reduce(0) { $0 + high($1, width) } }.min()!
+            reader.room = Int((reader.page.height / least).rounded(.up)) + 1
+        }
     }
 
     private func width(_ page: CGSize) -> Double { max(1, (page.width - 40) * Double(settings.lineSize) / 100) }
@@ -361,6 +371,7 @@ struct SightReadingView: View {
 
     private func words(_ passage: Passage) -> some View {
         VStack(alignment: .leading, spacing: 4) {
+            if passage.isPractice { Text("Practice round: this one is not graded").font(.title2.bold()) }
             if let target = passage.target { Text("Play it in \(target.name), \(Options.steps(passage.shift))").font(.title2.bold()) }
             if let caption = passage.caption {
                 // What the app plays is said before the rest of the last line.
@@ -476,6 +487,37 @@ struct CountOff: View {
     }
 }
 
+/// Over a line of music, where swing begins or ends.
+struct SwingMarks: View {
+    static let height = 28.0
+    let marks: [Piece.Swing]
+    let line: Piece.Line
+    let width: Double
+
+    /// Nothing where the line has no mark.
+    init?(_ piece: Piece, _ line: Piece.Line, width: Double) {
+        marks = piece.swings.filter { $0.isMark && $0.tick >= line.start && $0.tick < line.end }
+        (self.line, self.width) = (line, width)
+        if marks.isEmpty { return nil }
+    }
+
+    var body: some View {
+        Canvas { context, size in
+            let scale = size.width / (Drawing.margin + width)
+            var from = 0.0
+            for mark in marks {
+                let text = context.resolve(Text(mark.name).font(.system(size: 21, weight: .bold, design: .serif))), wide = text.measure(in: CGSize(width: 1000, height: 100)).width
+                let x = max(from, min((Drawing.margin + line.x(Double(mark.tick))) * scale, size.width - wide))
+                context.draw(text, at: CGPoint(x: x, y: Self.height / 2), anchor: .leading)
+                from = x + wide + 12
+            }
+        }
+        .frame(height: Self.height)
+        .accessibilityElement()
+        .accessibilityLabel(marks.map(\.name).joined(separator: ", "))
+    }
+}
+
 /// Chord symbols above a line of music, each over its first note, in one size for the whole exercise.
 struct SymbolsView: View {
     let row: SightReader.Row
@@ -536,7 +578,7 @@ struct LineView: View {
                 let plain: GraphicsContext.Shading = passage.isPlayed(note) ? .foreground : .color(Color.track)
                 paths.forEach { context.fill($0, with: colored ? passage.shown(note).map { .color(settings.color($0)) } ?? plain : plain) }
             }
-            for extra in colored ? passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
+            for extra in colored && !passage.isPractice ? passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
                 row.drawing.paths(of: extra, in: row).forEach { context.fill($0, with: .color(settings.color(.wrong))) }
             }
             // The bars that have disappeared: the empty staves stay, with clef and key.

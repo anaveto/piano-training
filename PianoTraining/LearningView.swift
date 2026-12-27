@@ -1,3 +1,4 @@
+import Charts
 import SwiftUI
 
 /// The way in which a piece is learned, step by step, with what each step brought. Every step can be taken at any time.
@@ -10,8 +11,8 @@ struct LearningView: View {
     @State private var pieces = Pieces.shared
     @State private var settings = Settings.load()
     @State private var part: SightReader.Part?
-    /// What is played now, and how often each bar had been played before.
-    @State private var running: (stage: Work.Stage, before: [Int: Int])?
+    /// What is played now, and each bar's results before it.
+    @State private var running: (stage: Work.Stage, before: [Int: [Work.Play]])?
     @State private var changes = false
 
     private var piece: Work? { pieces[id] }
@@ -35,11 +36,12 @@ struct LearningView: View {
                     Button("Change the sections") { changes = true }
                 } header: { Text("Section by section") } footer: { Text("With the metronome, faster when it is clean. A section is firm after three right times in a row, and done when the first try on a later day is right as well.") }
                 if !piece.weak.isEmpty {
-                    Section { ForEach(piece.weak, id: \.self) { bars in row(Work.name(bars).capitalizedFirst, "Goes wrong again and again", false) { go(.section(bars)) } } } header: { Text("Hard spots") }
+                    Section { ForEach(piece.weak, id: \.self) { bars in row(Work.name(bars).capitalizedFirst, bars.allSatisfy { (piece.plays[$0] ?? []).suffix(3).allSatisfy { $0.share >= 0.9 } } ? "The notes are right, but the music stands still there" : "Goes wrong again and again", false) { go(.section(bars)) } } } header: { Text("Hard spots") }
                 }
                 Section {
                     row("The whole piece with the metronome", way.wholes.last.map(words) ?? "When the sections are firm", next == .whole, hold: way.wholes.contains { $0.share >= 0.95 } ? .done : nil) { go(.whole) }
                     row("The whole piece, free", way.frees.last.map(words) ?? "Without a beat: the music follows you", next == .free, hold: way.frees.isEmpty ? nil : .done) { go(.free) }
+                    if let curve = way.curve, curve.compactMap(\.self).count > 2 { TempoCurve(tempos: curve) }
                 } header: { Text("All together") }
             }
         }
@@ -75,7 +77,7 @@ struct LearningView: View {
     }
 
     private func said(_ hold: Work.Hold) -> String { switch hold { case .new: "Not begun"; case .begun: "Begun"; case .firm: "Firm; play it again on another day"; case .done: "Done" } }
-    private func words(_ one: Way.Reading) -> String { "\(SkillReport.percent(one.share)) right" + (one.slow == 0 ? "" : ", stood still in \(one.slow) bar\(one.slow == 1 ? "" : "s")") }
+    private func words(_ one: Way.Reading) -> String { "\(SkillReport.percent(one.share)) of the notes right" + (one.slow == 0 ? "" : ", stood still in \(one.slow) bar\(one.slow == 1 ? "" : "s")") }
     private func compared(_ all: [Way.Reading]) -> String { words(all.last!) + "; the first time \(words(all[0]))" }
 
     private func go(_ stage: Work.Stage) {
@@ -86,7 +88,7 @@ struct LearningView: View {
         case .section(let own), .join(let own): (bars, isFree, pushes) = (own, false, true)
         case .whole: (bars, isFree, pushes) = (0..<piece.sheet.bars.count, false, false)
         }
-        running = (stage, piece.plays.mapValues(\.count))
+        running = (stage, piece.plays)
         // A section begins well below the piece's tempo.
         let tempo = max(10, piece.sheet.tempo * (pushes ? 60 : 100) / 100)
         part = SightReader.Part(id: id, bars: bars, tempo: tempo, isFree: isFree, repeats: false, pushes: pushes)
@@ -96,22 +98,60 @@ struct LearningView: View {
     private func finish() {
         guard part == nil, let running, var piece else { return }
         self.running = nil
-        // Bars that were reached now have one result more; of forty the oldest one goes.
-        let new = piece.plays.filter { $0.value.count > running.before[$0.key] ?? 0 || $0.value.count == 40 }
+        // The bars that were reached now. When it was played more than once, a first reading is the first time, everything else the last.
+        let new = piece.plays.filter { $0.value != running.before[$0.key] ?? [] }
         guard !new.isEmpty else { return }
         Repertoire.shared.worked(on: id)
         guard new.count * 2 > piece.sheet.bars.count else { return }
-        let last = new.values.compactMap(\.last), reading = Way.Reading(day: Date.days(since: 2026), share: last.reduce(0) { $0 + $1.share } / Double(last.count), slow: last.filter(\.isSlow).count)
+        let results = new.compactMap { bar, plays -> (play: Work.Play, notes: Double)? in
+            let before = running.before[bar]?.count ?? 0
+            guard let play = running.stage == .firstReading && before < plays.count ? plays[before] : plays.last else { return nil }
+            return (play, Double(max(1, piece.sheet.bars[bar].voices.reduce(0) { $0 + $1.events.reduce(0) { $0 + $1.pitches.count } })))
+        }
+        let notes = results.reduce(0) { $0 + $1.notes }
+        let reading = Way.Reading(day: Date.days(since: 2026), share: results.reduce(0) { $0 + $1.play.share * $1.notes } / notes, slow: results.filter(\.play.isSlow).count)
         var way = piece.way ?? Way()
         switch running.stage {
         case .firstReading: way.readings = way.readings.isEmpty ? [reading] : way.readings + [reading]
         case .secondReading: way.readings = way.readings.isEmpty ? [reading] : [way.readings[0], reading]
         case .whole: way.wholes = (way.wholes + [reading]).suffix(10)
-        case .free: way.frees = (way.frees + [reading]).suffix(10)
+        case .free:
+            way.frees = (way.frees + [reading]).suffix(10)
+            if let own = pieces.freely, own.id == id, own.first == 0 { way.curve = own.tempos }
         case .section, .join: return
         }
         piece.way = way
         pieces.save(piece)
+    }
+}
+
+/// Where time was given and taken: the tempo of each bar beside the usual one.
+private struct TempoCurve: View {
+    let tempos: [Double?]
+
+    var body: some View {
+        let known = tempos.enumerated().compactMap { bar, tempo in tempo.map { (bar: bar + 1, tempo: $0) } }, usual = known.map(\.tempo).sorted()[known.count / 2]
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Your tempo, bar by bar").foregroundStyle(.secondary).font(.body)
+            Chart {
+                RuleMark(y: .value("Usual", usual)).foregroundStyle(Color.track)
+                ForEach(known, id: \.bar) { LineMark(x: .value("Bar", $0.bar), y: .value("Quarter notes a minute", min(2 * usual, max(usual / 2, $0.tempo)))).interpolationMethod(.monotone).foregroundStyle(Color.accentColor) }
+            }
+            // From half to twice the usual one, as far down as up: one long wait stands at the edge and does not flatten all the rest.
+            .chartYScale(domain: usual / 2...usual * 2, type: .log)
+            .chartYAxis {
+                AxisMarks(values: [usual / 2, usual, usual * 2]) { mark in
+                    AxisGridLine()
+                    AxisValueLabel { Text("\(Int((mark.as(Double.self) ?? usual).rounded()))") }
+                }
+            }
+            .chartXScale(domain: 1...max(2, tempos.count))
+            .chartPlotStyle { $0.clipped() }
+            .frame(height: 170)
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Your tempo, bar by bar: usually \(Int(usual.rounded())) quarter notes a minute")
     }
 }
 
