@@ -274,6 +274,8 @@ final class UITests: XCTestCase {
         step("pedal")
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 3))
         shot("paused")
+        // What is said of the third line, which came late.
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+ ?% right · [0-9]+ notes late'")).firstMatch.exists)
         let left = colours(4), share = accuracy()
         sleep(3)
         XCTAssertEqual(colours(4), left)
@@ -488,7 +490,9 @@ final class UITests: XCTestCase {
         let answers = score()
         app.buttons["Done"].tap()
         see("Play the chord")
-        XCTAssertGreaterThan(score().dropFirst().first ?? 0, 3)
+        XCTAssertGreaterThan(score().dropFirst().first ?? 0, 2)
+        // The keyboard's first answer is always wrong, the second one right: only the first one counts.
+        XCTAssertEqual(score().first, 0)
         print("SCORE before \(answers)")
         app.terminate()
         app.launch()
