@@ -996,7 +996,7 @@ final class SightReader {
             if let sharps = part.sharps { sheet = try sheet.transposed(to: sharps) }
             // A loudness that is asked for takes the place of the piece's own.
             let shade = settings.playing.shade
-            if shade != nil { for bar in sheet.bars.indices { sheet.bars[bar].signs?.removeAll { !$0.name.hasPrefix("pedal") } } }
+            if shade != nil { for bar in sheet.bars.indices { sheet.bars[bar].signs?.removeAll(where: \.isLoudness) } }
             parts[passages.count]!.bars = sheet.begins
             let music = try sheet.engraved(engraver, tolerant: true).piece
             if pace != nil { pace!.climb.per = Piece.quarters(music.beats, music.unit) }

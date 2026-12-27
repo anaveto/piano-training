@@ -407,7 +407,7 @@ extension Sheet {
     // MARK: Octave lines
 
     /// How many octaves higher than it stands a note sounds.
-    private func up(_ bar: Int, _ staff: Int, _ tick: Int) -> Int { bars[bar].octaves?.first { $0.staff == staff && $0.from <= tick && tick < $0.to ?? .max }?.up ?? 0 }
+    func up(_ bar: Int, _ staff: Int, _ tick: Int) -> Int { bars[bar].octaves?.first { $0.staff == staff && $0.from <= tick && tick < $0.to ?? .max }?.up ?? 0 }
 
     private func isUnder(_ up: Int, _ own: Stretch) -> Bool {
         let begins = begins
@@ -432,18 +432,23 @@ extension Sheet {
                     bars[bar].voices[voice].events[event].pitches.sort { $0.key < $1.key }
                 }
             }
-            // What was there before and after it stays.
-            var lines = (bars[bar].octaves ?? []).flatMap { old -> [Octaves] in
-                guard old.staff == own.staff else { return [old] }
-                var before = old, after = old
-                (before.to, after.from) = (min(old.to ?? whole, from), max(old.from, to))
-                return (before.from < before.to! ? [before] : []) + (after.from < after.to ?? whole ? [after] : [])
-            }
-            if up != 0 { lines.append(Octaves(staff: own.staff, from: from, to: to < whole ? to : nil, up: up)) }
-            lines.sort { ($0.staff, $0.from) < ($1.staff, $1.from) }
-            bars[bar].octaves = lines.reduce(into: [Octaves]()) { all, line in if let last = all.last, last.staff == line.staff, last.up == line.up, last.to == line.from { all[all.count - 1].to = line.to } else { all.append(line) } }
-            bars[bar].sortSigns()
+            draw(up, staff: own.staff, in: bar, from: from, to: to)
         }
+    }
+
+    /// The line alone, without its notes. What was there before and after it stays.
+    mutating func draw(_ up: Int, staff: Int, in bar: Int, from: Int, to: Int) {
+        let whole = ticks(of: bar)
+        var lines = (bars[bar].octaves ?? []).flatMap { old -> [Octaves] in
+            guard old.staff == staff else { return [old] }
+            var before = old, after = old
+            (before.to, after.from) = (min(old.to ?? whole, from), max(old.from, to))
+            return (before.from < before.to! ? [before] : []) + (after.from < after.to ?? whole ? [after] : [])
+        }
+        if up != 0 { lines.append(Octaves(staff: staff, from: from, to: to < whole ? to : nil, up: up)) }
+        lines.sort { ($0.staff, $0.from) < ($1.staff, $1.from) }
+        bars[bar].octaves = lines.reduce(into: [Octaves]()) { all, line in if let last = all.last, last.staff == line.staff, last.up == line.up, last.to == line.from { all[all.count - 1].to = line.to } else { all.append(line) } }
+        bars[bar].sortSigns()
     }
 
     // MARK: Clefs

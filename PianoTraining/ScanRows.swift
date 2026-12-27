@@ -25,13 +25,15 @@ extension Sheet {
         }
         guard !out.isEmpty else { return [ScanRow(bars: 0..<bars.count)] }
         let heights = out.map(\.box.height).sorted(), usual = heights[heights.count / 2]
+        // From the brace of the longest line to the last bar line, without the margin of the page.
+        let left = max(0, out.map(\.box.minX).min()! - 0.11 * size.width), right = min(size.width, out.map(\.box.maxX).max()! + 0.05 * size.width)
         return out.indices.map { index in
             let box = out[index].box, first = index == 0 ? 0 : out[index].first, end = index + 1 < out.count ? out[index + 1].first : bars.count
             // A line with the notes of one hand alone has the other one's staff, too.
             let most = 0.5 * usual + max(0, usual - box.height) + 0.01 * size.height
             let above = index > 0 ? max(0, (box.minY - out[index - 1].box.maxY) / 2) : .infinity, below = index + 1 < out.count ? max(0, (out[index + 1].box.minY - box.maxY) / 2) : .infinity
             let top = max(0, box.minY - min(most, max(above, 0.15 * usual))), bottom = min(size.height, box.maxY + min(most, max(below, 0.15 * usual)))
-            return ScanRow(bars: first..<end, frame: CGRect(x: 0, y: top, width: size.width, height: max(1, bottom - top)))
+            return ScanRow(bars: first..<end, frame: CGRect(x: left, y: top, width: right - left, height: max(1, bottom - top)))
         }
     }
 

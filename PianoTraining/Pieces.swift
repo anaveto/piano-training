@@ -47,17 +47,7 @@ struct Work: Codable, Equatable, Identifiable {
     /// Another version of the same sheet. What was practised moves along with its bars: a bar that stayed as it is finds its place again, and
     /// changed ones between two such bars follow in their order.
     mutating func take(_ new: Sheet) {
-        let old = sheet.bars, change = new.bars.difference(from: old)
-        var gone: Set<Int> = [], added: Set<Int> = []
-        for step in change { switch step { case .remove(let at, _, _): gone.insert(at); case .insert(let at, _, _): added.insert(at) } }
-        var place = [Int?](repeating: nil, count: old.count), from = 0, to = 0
-        for (a, b) in zip(old.indices.filter { !gone.contains($0) }, new.bars.indices.filter { !added.contains($0) }) + [(old.count, new.bars.count)] {
-            // Where bars went, the first ones did.
-            let less = max(0, (a - from) - (b - to))
-            for (one, other) in zip(from + less..<a, to..<b) { place[one] = other }
-            if a < old.count { place[a] = b }
-            (from, to) = (a + 1, b + 1)
-        }
+        let old = sheet.bars, place = Self.places(from: old, to: new.bars)
         plays = Dictionary(uniqueKeysWithValues: plays.compactMap { bar, own in place.indices.contains(bar) ? place[bar].map { ($0, own) } : nil })
         excerpts = excerpts.compactMap { excerpt in
             let own = excerpt.bars.clamped(to: 0..<old.count).compactMap { place[$0] }
@@ -67,6 +57,21 @@ struct Work: Codable, Equatable, Identifiable {
             return excerpt
         }
         sheet = new
+    }
+
+    /// Where each bar is in another version, nothing where it is gone.
+    static func places(from old: [Sheet.Bar], to new: [Sheet.Bar]) -> [Int?] {
+        var gone: Set<Int> = [], added: Set<Int> = []
+        for step in new.difference(from: old) { switch step { case .remove(let at, _, _): gone.insert(at); case .insert(let at, _, _): added.insert(at) } }
+        var place = [Int?](repeating: nil, count: old.count), from = 0, to = 0
+        for (a, b) in zip(old.indices.filter { !gone.contains($0) }, new.indices.filter { !added.contains($0) }) + [(old.count, new.count)] {
+            // Where bars went, the first ones did.
+            let less = max(0, (a - from) - (b - to))
+            for (one, other) in zip(from + less..<a, to..<b) { place[one] = other }
+            if a < old.count { place[a] = b }
+            (from, to) = (a + 1, b + 1)
+        }
+        return place
     }
 
     /// Whether these bars, or their theme in both hands so many octaves apart, lie on the keyboard.
@@ -275,7 +280,7 @@ extension Sheet {
             left.staff = 1
             for event in left.events.indices { for note in left.events[event].pitches.indices { left.events[event].pitches[note].step -= 7 * octaves } }
             out.bars[index].voices = [right, left]
-            out.bars[index].clefs = []
+            (out.bars[index].clefs, out.bars[index].octaves) = ([], nil)
         }
         // A tie holds only where the line goes on with the same note.
         for staff in 0...1 {

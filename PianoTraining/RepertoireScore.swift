@@ -135,18 +135,19 @@ struct ScoreFinder: View {
         let numbers = Array(chosen)
         progress = (0, numbers.count, 0)
         reading = Task {
-            var whole: Sheet?, empty: [Int] = [], pictures: [UIImage] = [], top: CGFloat = 0
+            var whole: Sheet?, fixes = ScanFixes(), empty: [Int] = [], pictures: [UIImage] = [], top: CGFloat = 0
             for (place, number) in numbers.enumerated() {
                 guard !Task.isCancelled, let page = own.page(at: number) else { return }
                 progress = (place, numbers.count, 0)
                 let box = page.bounds(for: .cropBox), scale = 2600 / max(box.width, box.height), size = CGSize(width: box.width * scale, height: box.height * scale)
                 let picture = PhotoReader.upright(page.thumbnail(of: size, for: .cropBox), most: 2600)
                 do {
-                    let sheet = try await PhotoReader.read(picture) { share in
+                    let (sheet, own) = try await PhotoReader.read(picture) { share in
                         Task { @MainActor in if progress?.page == place { progress?.share = share } }
                         return !Task.isCancelled
                     }
                     // The pages stand one below the other, and each note where it is on them.
+                    fixes.add(own, bars: whole?.bars.count ?? 0, down: top)
                     whole = whole.map { own in var own = own; own.bars += sheet.moved(down: top).bars; return own } ?? sheet
                     pictures.append(picture)
                     top += picture.size.height
@@ -162,7 +163,7 @@ struct ScoreFinder: View {
             if !empty.isEmpty { log.notice("pages without notes: \(empty)") }
             let work = Work(id: Pieces.newID(), sheet: sheet, source: .picture)
             read = work.id
-            draft = Draft(work, picture: Self.joined(pictures), isNew: true)
+            draft = Draft(work, picture: Self.joined(pictures), fixes: fixes, isNew: true)
         }
     }
 

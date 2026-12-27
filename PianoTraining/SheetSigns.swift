@@ -18,6 +18,7 @@ extension Sheet.Sign {
     private static let tempi = ["allegr", "andant", "adagi", "larg", "lent", "moderato", "vivac", "vivo", "presto", "prestissimo", "grave", "tempo", "rit", "rall", "accel", "string", "più mosso", "meno mosso", "sostenuto", "slow", "fast", "swing", "lively"]
     private static let above: Set = ["tempo", "metronome", "rehearsal", "segno", "coda", "jump", "harmony"]
 
+    var isLoudness: Bool { isHairpin || Piece.Sign.levels[name] != nil || Self.accents.contains(name) }
     /// Whether it stands above its staff, unless the page says otherwise.
     var stands: Bool { isAbove ?? Self.above.contains(name) }
 

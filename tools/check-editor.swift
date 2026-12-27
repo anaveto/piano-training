@@ -308,6 +308,40 @@ func others() {
     check(piece.belongs(79, at: 100) && piece.belongs(72, at: 1700) && !piece.belongs(74, at: 100) && !piece.belongs(79, at: 2500), "keys of a tremolo: \(piece.extras)")
 }
 
+/// What the app corrects by itself: made, taken back, and beside its bars when others go.
+func fixes() {
+    var own = sheet(["C5:1", "C5:4 D5:4 E5:4 F5:4", "G5:4 F5:4 E5:4 D5:4", "C5:2 E5:2"], ["C3:1", "C3:2 E3:2", "G3:1", "C3:1"])
+    for bar in own.bars.indices { for voice in 0...1 { for event in own.bars[bar].voices[voice].events.indices { own.bars[bar].voices[voice].events[event].spot = CGPoint(x: 100 + 200 * bar + 40 * event, y: 100 + 100 * voice) } } }
+    func note(_ bar: Int, _ event: Int) -> ScanRepair.Change.Note { .init(bar: bar, voice: 0, spot: CGPoint(x: 100 + 200 * bar + 40 * event, y: 100), rank: 0, steps: 7, was: 0, now: 0) }
+    // From the third note of bar 2 to the first of bar 4.
+    let line = ScanRepair.Change(id: 0, kind: .octaveLine, bars: 1...3, staff: 0, words: "8va in bars 2 to 4, right hand.", notes: [note(1, 2), note(1, 3), note(2, 0), note(2, 1), note(2, 2), note(2, 3), note(3, 0)])
+    let doubt = ScanRepair.Change(id: 1, kind: .sign, bars: 3...3, staff: 0, words: "No flat to be seen before E in bar 4, right hand. It may be a finger number.", notes: [.init(bar: 3, voice: 0, spot: CGPoint(x: 740, y: 100), rank: 0, steps: 0, was: 0, now: -1)])
+    let first = own
+    own.apply(line, isMade: true)
+    var all = ScanFixes([line], [doubt])
+    check(keys(own, Pick(bars: 1..<4, hand: 0)) == [72, 74, 88, 89, 91, 89, 88, 86, 84, 76].enumerated().map { $0.offset >= 2 && $0.offset <= 8 ? [88, 89, 91, 89, 88, 86, 84][$0.offset - 2] : $0.element }, "8va by the app: \(keys(own, Pick(bars: 1..<4, hand: 0)))")
+    check(own.bars.map(\.octaves) == [nil, [Sheet.Octaves(staff: 0, from: 960, to: nil, up: 1)], [Sheet.Octaves(staff: 0, from: 0, to: nil, up: 1)], [Sheet.Octaves(staff: 0, from: 0, to: 960, up: 1)]], "its line on the page: \(own.bars.map(\.octaves))")
+    drawn(own, "8va by the app", NoteSign.named["8va"])
+    again(own, "8va by the app")
+    let made = own
+    all.toggle(1, in: &own)
+    check(keys(own, Pick(bars: 3..<4, hand: 0)) == [84, 75] && all.items[1].isMade, "a doubt that the user confirms")
+    all.toggle(1, in: &own)
+    all.set(false, in: &own)
+    check(own == first && !all.items[0].isMade, "the switch off: as it was read")
+    all.set(true, in: &own)
+    check(own == made && all.items[0].isMade && !all.items[1].isMade, "the switch on again, without the doubt")
+    var less = own
+    try! less.deleteBars(0..<1)
+    all.follow(from: own, to: less)
+    check(all.items.map(\.words) == ["8va in bars 1 to 3, right hand.", "No flat to be seen before E in bar 3, right hand. It may be a finger number."] && all.items[0].change.bars == 0...2, "after a bar before it is gone: \(all.items.map(\.words))")
+    all.toggle(0, in: &less)
+    check(keys(less, Pick(bars: 0..<3, hand: 0)) == keys(first, Pick(bars: 1..<4, hand: 0)) && less.bars.allSatisfy { $0.octaves == nil }, "and taken back there")
+    var pages = ScanFixes([line], [])
+    pages.add(ScanFixes([line], [doubt]), bars: 20, down: 1000)
+    check(pages.items.map(\.id) == [0, 1, 2] && pages.items[1].change.bars == 21...23 && pages.items[1].words == "8va in bars 22 to 24, right hand." && pages.items[1].change.notes[0].spot.y == 1100, "the second page: \(pages.items.map(\.words))")
+}
+
 if files.first == "-rows" {
     // The lines of a picture by the places of the notes, against the marks for new lines that the reader writes.
     var pages = 0, wrong = 0, lines = 0
@@ -338,6 +372,7 @@ if files.first == "-rows" {
 } else {
     ornaments()
     octaves()
+    fixes()
     order()
     others()
     buttons(sheet(["C5:4 E5+G5:4 C5:2", "G4:8 A4:8 B4:4 C5+E5:2", "C5:1"], ["C3:2 G3:2", "C3+E3+G3:1", "C3:1"]), "small")

@@ -32,14 +32,18 @@ struct SignPicture: View {
     var body: some View {
         Canvas { context, size in
             var all = Path(), x = 0.0
-            // The wave of a rolled chord stands upright, as on the page.
+            // The wave of a rolled chord stands upright before its chord, as on the page.
             let isWave = [0xEAA9, 0xEAAA].contains(glyphs[0]) && glyphs.count > 1
             for code in glyphs {
                 let path = Glyph.path(code)
                 all.addPath(path.offsetBy(dx: x, dy: 0))
                 x += path.boundingRect.maxX + ((0xEAA0...0xEAAF).contains(code) ? 0 : 0.1)
             }
-            if isWave { all = all.applying(CGAffineTransform(rotationAngle: -.pi / 2)) }
+            if isWave {
+                all = all.applying(CGAffineTransform(rotationAngle: -.pi / 2))
+                let wave = all.boundingRect, head = Glyph.path(0xE0A4)
+                for place in 0..<3 { all.addPath(head.offsetBy(dx: wave.maxX + 0.4, dy: wave.maxY - 0.6 - Double(place) * max(1, (wave.height - 1.2) / 2))) }
+            }
             let box = all.boundingRect, scale = min(9, 0.62 * size.height / max(box.height, 1.4), size.width / max(box.width, 0.1))
             context.translateBy(x: size.width / 2, y: size.height / 2)
             context.scaleBy(x: scale, y: scale)

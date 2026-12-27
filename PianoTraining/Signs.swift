@@ -18,7 +18,7 @@ struct NoteSign: Identifiable, Hashable {
     let meaning: String, judged: Judged
 
     /// What the switch "Correct plain cases by itself" does.
-    static let correcting = "While a page is read, notes that are plainly a rolled chord, a trill, a mordent, a turn or a grace note become that sign, and octave lines that were missed are put in. Each change is marked, and one tap takes it back. Where two readings are possible, nothing is changed: the place is marked for you."
+    static let correcting = "While a page is read, the app looks at the picture once more. Octave lines that were missed, ran on too long or were none, clefs within a bar, and double sharps and flats that were taken for naturals are put right by themselves. Each change is marked in green, and one tap takes it back. Where the app is not sure, nothing is changed: the place is marked for you."
 
     static let all: [NoteSign] = [
         // Notes.
@@ -33,7 +33,7 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "bass", name: "Bass clef", group: .notes, glyphs: [0xE062], meaning: "Its two dots stand around the line of the F below middle C.", judged: .yes),
         // Ornaments.
         .init(id: "trill-mark", name: "Trill", group: .ornaments, glyphs: [0xE566], meaning: "The note and the one above it in quick turns, as long as the note lasts.", judged: .beginning),
-        .init(id: "arpeggiate", name: "Rolled chord", group: .ornaments, glyphs: [0xEAA9, 0xEAA9], meaning: "The notes of the chord quickly one after the other, from the lowest up.", judged: .beginning),
+        .init(id: "arpeggiate", name: "Rolled chord", group: .ornaments, glyphs: [0xEAA9, 0xEAA9, 0xEAA9], meaning: "The notes of the chord quickly one after the other, from the lowest up.", judged: .beginning),
         .init(id: "grace-short", name: "Short grace note", group: .ornaments, glyphs: [0xE560], meaning: "A small note with a stroke through its stem: as short as possible, just before the note after it.", judged: .shown),
         .init(id: "mordent", name: "Mordent", group: .ornaments, glyphs: [0xE56D], meaning: "The note, the one below it, and the note again, quickly.", judged: .beginning),
         .init(id: "inverted-mordent", name: "Inverted mordent", group: .ornaments, glyphs: [0xE56C], meaning: "The note, the one above it, and the note again, quickly. Also called a short trill.", judged: .beginning),
@@ -41,7 +41,7 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "delayed-turn", name: "Turn after the note", group: .ornaments, text: "♩ ∽", meaning: "The sign stands to the right of the note: first the note, and the turn at the end of its time.", judged: .beginning),
         .init(id: "inverted-turn", name: "Inverted turn", group: .ornaments, glyphs: [0xE568], meaning: "Around the note from below: the one below, the note, the one above, the note.", judged: .beginning),
         .init(id: "grace-long", name: "Long grace note", group: .ornaments, glyphs: [0xE562], meaning: "A small note without a stroke, on the beat: it takes half of the time of the note after it.", judged: .shown),
-        .init(id: "arpeggiate-down", name: "Rolled downwards", group: .ornaments, glyphs: [0xEAAA, 0xEAAE], meaning: "The notes of the chord quickly one after the other, from the highest down.", judged: .beginning),
+        .init(id: "arpeggiate-down", name: "Rolled downwards", group: .ornaments, glyphs: [0xEAAA, 0xEAAA, 0xEAAE], meaning: "The notes of the chord quickly one after the other, from the highest down.", judged: .beginning),
         .init(id: "non-arpeggiate", name: "Not rolled", group: .ornaments, text: "[ :", meaning: "All notes of the chord together, where others around it are rolled.", judged: .shown),
         .init(id: "tremolo-3", name: "Tremolo", group: .ornaments, glyphs: [0xE222], meaning: "The note or chord again and again, as fast as thirty-seconds.", judged: .beginning),
         .init(id: "tremolo-to-3", name: "Tremolo between two", group: .ornaments, text: "≡ 2", meaning: "Two notes or chords in quick turns, for as long as both last.", judged: .beginning),

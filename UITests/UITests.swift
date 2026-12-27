@@ -2389,7 +2389,8 @@ final class UITests: XCTestCase {
 
     /// A scanned page beside its reading: notes chosen by a finger drawn over them, whole bars by their numbers, one tap for a sign, and Undo. The photo library has the page as its newest picture.
     func testScanEditor() throws {
-        XCTAssertTrue(app.buttons["Pieces"].waitForExistence(timeout: 20))
+        step("picture")
+        sleep(6)
         app.buttons["Pieces"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
@@ -2445,6 +2446,15 @@ final class UITests: XCTestCase {
             sleep(1)
             shot("fingers, \(way)")
             for _ in 0..<3 { undo.tap() }
+            // The same with the keyboard's numbers; a tap on the scan chooses the note there.
+            app.descendants(matching: .any)["Picture"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap()
+            sleep(1)
+            print("IN THE SCAN \(state.label)")
+            XCTAssertTrue(state.label.hasPrefix("Bar "), state.label)
+            app.typeText("12")
+            sleep(1)
+            shot("typed fingers, \(way)")
+            for _ in 0..<2 where undo.isEnabled { undo.tap() }
             app.buttons["Notes"].firstMatch.tap()
         }
         app.buttons["Picture above the notes"].tap()

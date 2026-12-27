@@ -4,10 +4,12 @@ import SwiftUI
 struct Draft: Identifiable {
     var work: Work
     var picture: UIImage?
+    /// What the app corrected in the reading.
+    var fixes = ScanFixes()
     let isNew: Bool
     var id: String { work.id }
 
-    init(_ work: Work, picture: UIImage? = nil, isNew: Bool) { (self.work, self.picture, self.isNew) = (work, picture, isNew) }
+    init(_ work: Work, picture: UIImage? = nil, fixes: ScanFixes = ScanFixes(), isNew: Bool) { (self.work, self.picture, self.fixes, self.isNew) = (work, picture, fixes, isNew) }
 
     // The system may end the app while it is in the background: what was not confirmed yet comes back when Pieces opens.
     private struct Unsaved: Codable { let work: Work, isNew: Bool }
@@ -78,14 +80,13 @@ struct SheetEditor: View {
     /// A bar that the page scrolls to.
     @State private var goal: Int?
     /// What the app corrected by itself, where it is not sure, and which of them is looked at.
-    @State private var fixes: [ScanRepair.Change] = []
-    @State private var doubts: [ScanRepair.Change] = []
+    @State private var fixes = ScanFixes()
     @State private var looked = 0
     @State private var correctsScans = Settings.load().correctsScans
     @AppStorage("editorPlace") private var place = Place.auto
     @FocusState private var isTyping: Bool
 
-    private struct Moment { let sheet: Sheet, pick: Pick, cursor: Spot?, fixes: [ScanRepair.Change], doubts: [ScanRepair.Change] }
+    private struct Moment { let sheet: Sheet, pick: Pick, cursor: Spot?, fixes: ScanFixes }
 
     private var odd: [Int] { sheet.bars.indices.filter { sheet.excess($0) != 0 && !(sheet.bars[$0].ticks != nil) || sheet.bars[$0].isRepaired } }
     private var isScan: Bool { picture != nil }
@@ -139,10 +140,10 @@ struct SheetEditor: View {
                 Button("Cancel", role: .cancel) { close() }
             } message: { Text(problem ?? "") }
             .alert(entry.flatMap { NoteSign.named[$0.id]?.name } ?? "", isPresented: Binding { entry != nil } set: { if !$0 { entry = nil } }) {
-                TextField(entry.flatMap { NoteSign.named[$0.id]?.text } ?? "", text: Binding { entry?.text ?? "" } set: { entry?.text = $0 })
+                TextField(entry?.id == "tuplet" ? "11 : 8" : entry.flatMap { NoteSign.named[$0.id]?.text } ?? "", text: Binding { entry?.text ?? "" } set: { entry?.text = $0 })
                 Button("Write") { write() }
                 Button("Cancel", role: .cancel) {}
-            } message: { Text(entry.flatMap { NoteSign.named[$0.id]?.meaning }.map { $0 + " Without a text it goes." } ?? "") }
+            } message: { Text(entry.flatMap { own in NoteSign.named[own.id].map { $0.meaning + (own.id == "tuplet" ? "" : " Without a text it goes.") } } ?? "") }
         }
         .interactiveDismissDisabled()
         .task { await open() }
@@ -166,7 +167,7 @@ struct SheetEditor: View {
         isReady = true
         isTyping = true
         picture = draft.picture
-        sheet = draft.work.sheet
+        (sheet, fixes) = (draft.work.sheet, draft.fixes)
         if draft.work.source == .hand, draft.isNew { (keys, cursor) = (.write, Spot(bar: 0, voice: 0, event: 0, pitch: nil)) }
         midi.onKey = { key, down, time, _ in
             if let recorder { recorder.key(key, down, time) } else if down { press(key, time) }
@@ -178,7 +179,7 @@ struct SheetEditor: View {
             let upright = PhotoReader.upright(picture)
             self.picture = upright
             do {
-                sheet = try await PhotoReader.read(upright) { share in
+                (sheet, fixes) = try await PhotoReader.read(upright) { share in
                     Task { @MainActor in if progress != nil { progress = share } }
                     return true
                 }
@@ -191,10 +192,8 @@ struct SheetEditor: View {
             progress = nil
         }
         if let picture = self.picture { Draft.keep(picture) }
-        if problem == nil {
-            if correctsScans { (sheet, fixes) = ScanRepair.plain(sheet) }
-            doubts = ScanRepair.doubts(sheet)
-        }
+        // The reading has them made; without the switch they wait.
+        if !correctsScans { fixes.set(false, in: &sheet) }
     }
 
     private func engrave() async {
@@ -243,7 +242,7 @@ struct SheetEditor: View {
         said = text
         guard new != sheet else { return }
         remember()
-        if new.bars.count != sheet.bars.count { (fixes, doubts) = (followed(fixes, new), followed(doubts, new)) }
+        fixes.follow(from: sheet, to: new)
         sheet = new
         if let chosen { pick = chosen }
         if let range = pick.bars, range.upperBound > sheet.bars.count { pick = Pick() }
@@ -251,23 +250,9 @@ struct SheetEditor: View {
         if let cursor, sheet.event(cursor) == nil { self.cursor = nil }
     }
 
-    /// Changes of the app by the places that their bars have now; those of bars that are gone go with them.
-    private func followed(_ all: [ScanRepair.Change], _ new: Sheet) -> [ScanRepair.Change] {
-        guard !all.isEmpty else { return all }
-        var gone: Set<Int> = [], added: Set<Int> = []
-        for step in new.bars.difference(from: sheet.bars) { switch step { case .remove(let at, _, _): gone.insert(at); case .insert(let at, _, _): added.insert(at) } }
-        let places = Dictionary(uniqueKeysWithValues: zip(sheet.bars.indices.filter { !gone.contains($0) }, new.bars.indices.filter { !added.contains($0) }))
-        return all.compactMap { change in
-            var own = change
-            guard let first = places[change.bars.lowerBound], let last = places[change.bars.upperBound - 1], last - first == change.bars.count - 1 else { return nil }
-            own.bars = first..<last + 1
-            return own
-        }
-    }
-
     private func remember() { (before, after) = ((before + [now]).suffix(200), []) }
-    private var now: Moment { Moment(sheet: sheet, pick: pick, cursor: cursor, fixes: fixes, doubts: doubts) }
-    private func restore(_ own: Moment) { (sheet, pick, cursor, fixes, doubts, said) = (own.sheet, own.pick, own.cursor, own.fixes, own.doubts, nil) }
+    private var now: Moment { Moment(sheet: sheet, pick: pick, cursor: cursor, fixes: fixes) }
+    private func restore(_ own: Moment) { (sheet, pick, cursor, fixes, said) = (own.sheet, own.pick, own.cursor, own.fixes, nil) }
 
     private func undo() {
         guard let last = before.popLast() else { return }
@@ -314,9 +299,16 @@ struct SheetEditor: View {
         return sheet.follower(spot).map { Spot(bar: $0.bar, voice: $0.voice, event: $0.event, pitch: 0) }
     }
 
+    private func tuplet(_ actual: Int, _ normal: Int) { if keys == .write { (length.actual, length.normal) = (actual, normal) } else { let on = pick; edit { $0.tuplet(actual, normal, on: on) } } }
+
     private func write() {
         guard let entry else { return }
         let text = entry.text.trimmingCharacters(in: .whitespaces)
+        if entry.id == "tuplet" {
+            let own = text.split { !$0.isNumber }.compactMap { Int($0) }
+            guard own.count == 2, own.allSatisfy((1...64).contains) else { return said = "Two numbers from 1 to 64, such as 11 : 8." }
+            return tuplet(own[0], own[1])
+        }
         if entry.id == "metronome" {
             let time = sheet.time(at: first?.bar ?? 0), number = Int(text.filter(\.isNumber)) ?? 0
             guard text.isEmpty || (10...400).contains(number) else { return said = "A number from 10 to 400." }
@@ -422,8 +414,8 @@ struct SheetEditor: View {
     private func tint(_ bar: Int) -> Color? {
         guard sheet.bars.indices.contains(bar) else { return nil }
         if sheet.excess(bar) != 0 && sheet.bars[bar].ticks == nil || page?.plate.engraving.missing.contains(bar) == true { return .bad.opacity(0.22) }
-        if sheet.bars[bar].isRepaired || doubts.contains(where: { $0.bars.contains(bar) }) { return .fair.opacity(0.22) }
-        if fixes.contains(where: { $0.bars.contains(bar) }) { return .good.opacity(0.2) }
+        if sheet.bars[bar].isRepaired || fixes.items.contains(where: { $0.isDoubt && !$0.isMade && $0.change.bars.contains(bar) }) { return .fair.opacity(0.22) }
+        if fixes.items.contains(where: { $0.isMade && $0.change.bars.contains(bar) }) { return .good.opacity(0.2) }
         return pick.bars?.contains(bar) == true || keys == .write && bar == cursor?.bar ? Color.track.opacity(0.4) : nil
     }
 
@@ -483,7 +475,7 @@ struct SheetEditor: View {
                     }
                     .pickerStyle(.segmented).fixedSize()
                 } else if keys == .change, !pick.isEmpty { Button("All like this") { (pick, fingered) = (sheet.alike(pick), 0) }.buttonStyle(.bordered).fixedSize() }
-                if keys == .change { Toggle("Several", isOn: $adds).toggleStyle(.button).fixedSize() }
+                if keys == .change { Toggle("Several", isOn: $adds).toggleStyle(.button).buttonStyle(.bordered).fixedSize() }
                 if !odd.isEmpty { Button { goToOdd() } label: { Label("\(odd.count) to look at", systemImage: "arrow.right").lineLimit(1) }.buttonStyle(.bordered).fixedSize().accessibilityLabel("Next bar to look at") }
                 Picker("Keys", selection: $keys) { ForEach(Keys.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
                     .onChange(of: keys) { if keys == .write { cursor = sheet.chosen(pick, rests: true).first?.spot ?? Spot(bar: sheet.bars.count - 1, voice: 0, event: 0, pitch: nil) } else { pick = Pick(Set([cursor].compactMap { $0 })) } }
@@ -546,8 +538,9 @@ struct SheetEditor: View {
         }
         Menu {
             ForEach([(2, 3), (4, 3), (5, 4), (6, 4), (7, 4), (7, 8), (9, 8), (10, 8), (11, 8), (13, 8)], id: \.0.hashValue) { actual, normal in
-                Button("\(actual) in the time of \(normal)") { if keys == .write { (length.actual, length.normal) = (actual, normal) } else { edit { $0.tuplet(actual, normal, on: on) } } }
+                Button("\(actual) in the time of \(normal)") { tuplet(actual, normal) }
             }
+            Button("Other numbers") { entry = Entry(id: "tuplet") }
         } label: { Text("5 : 4").font(.callout).frame(maxWidth: .infinity, minHeight: 44).background(Color.paper, in: .rect(cornerRadius: 8)).foregroundStyle(Color.primary) }
             .accessibilityLabel("Tuplet")
         SignButton("Rest", glyphs: [0xE4E5], isOn: keys == .change && all { $0.pitches.isEmpty }) { rest() }
@@ -586,48 +579,40 @@ struct SheetEditor: View {
 
     /// The switch, and what the app did by itself: each change by itself can be looked at and taken back.
     private var corrected: some View {
-        let all = fixes.map { ($0, true) } + doubts.map { ($0, false) }, now = all.isEmpty ? nil : all[min(looked, all.count - 1)]
+        let shown = fixes.items.indices.filter { fixes.items[$0].isDoubt || correctsScans }, now = shown.isEmpty ? nil : shown[min(looked, shown.count - 1)]
         return HStack(spacing: 10) {
             Toggle("Correct plain cases by itself", isOn: Binding { correctsScans } set: { on in
-                correctsScans = on
+                remember()
+                (correctsScans, looked) = (on, 0)
+                fixes.set(on, in: &sheet)
                 var settings = Settings.load()
                 settings.correctsScans = on
                 settings.save()
-                remember()
-                if on { (sheet, fixes) = ScanRepair.plain(sheet) } else {
-                    for change in fixes.reversed() { sheet = ScanRepair.back(change, in: sheet) }
-                    fixes = []
-                }
-                (doubts, looked) = (ScanRepair.doubts(sheet), 0)
             }).font(.callout).fixedSize()
             Explanation(text: NoteSign.correcting)
-            if let (change, isFix) = now {
-                Text(change.text).font(.callout).lineLimit(2).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading)
-                Button(isFix ? "Take back" : "Leave it") {
-                    if isFix {
-                        let new = ScanRepair.back(change, in: sheet)
-                        remember()
-                        (sheet, fixes) = (new, fixes.filter { $0.id != change.id })
-                    } else { remember(); doubts.removeAll { $0.id == change.id } }
+            if let now {
+                let item = fixes.items[now]
+                Text(item.words + (item.isMade || item.isDoubt ? "" : " Taken back.")).font(.callout).lineLimit(2).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("Change")
+                Button(item.isMade ? "Take back" : item.isDoubt ? "Correct it" : "Make it again") {
+                    remember()
+                    fixes.toggle(now, in: &sheet)
+                    look(item.change)
                 }
                 .buttonStyle(.bordered).fixedSize()
-                Button("Next change, \(fixes.count) corrected, \(doubts.count) to look at", systemImage: "chevron.right") { looked = (min(looked, all.count - 1) + 1) % all.count; look(all[looked].0) }.labelStyle(.iconOnly).buttonStyle(.bordered)
-            } else {
-                Text(correctsScans ? "Nothing was plain enough to be changed." : "").font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
-            }
+                Button { looked = (min(looked, shown.count - 1) + 1) % shown.count; look(fixes.items[shown[looked]].change) } label: { Label("\(min(looked, shown.count - 1) + 1) of \(shown.count)", systemImage: "chevron.right") }.buttonStyle(.bordered).fixedSize().accessibilityLabel("Next change")
+            } else { Text(correctsScans ? "Nothing was plain enough to be changed." : "").font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading) }
         }
     }
 
-    private func look(_ change: ScanRepair.Change) { (keys, pick, goal) = (.change, Pick(bars: change.bars, hand: change.staff), change.bars.lowerBound) }
+    private func look(_ change: ScanRepair.Change) { (keys, pick, goal, said) = (.change, Pick(bars: change.bars.lowerBound..<change.bars.upperBound + 1, hand: change.staff), change.bars.lowerBound, nil) }
 
     private var state: String {
-        let away = midi.connected == nil ? " Keyboard disconnected" : ""
         guard let first, sheet.bars.indices.contains(first.bar) else { return "Tap a note, draw over several, or tap the numbers of bars." }
         let bar = sheet.bars[first.bar], excess = bar.ticks == nil ? sheet.excess(first.bar) : 0
         let fault = excess == 0 ? (bar.isRepaired ? ": made to fit with a triplet, please compare" : "") : ": \(Self.words(abs(excess))) too \(excess > 0 ? "long" : "short")"
         if keys == .change, let range = sheet.bars(of: pick), pick.bars != nil || pick.notes.count > 1 {
             let where_ = range.count == 1 ? "ar \(range.lowerBound + 1)" : "ars \(range.lowerBound + 1) to \(range.upperBound)"
-            return (pick.bars != nil ? "B" + where_ + (range.count == 1 ? fault : "") : "\(pick.notes.count) notes in b" + where_) + (away.isEmpty ? "" : "." + away)
+            return (pick.bars != nil ? "B" + where_ + (range.count == 1 ? fault : "") : "\(pick.notes.count) notes in b" + where_) 
         }
         return "Bar \(first.bar + 1)\(fault)" + (midi.connected == nil ? ". Keyboard disconnected" : keys == .write ? ", press the next notes" : "")
     }

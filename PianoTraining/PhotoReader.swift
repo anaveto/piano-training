@@ -29,8 +29,8 @@ enum PhotoReader {
         }
     }
 
-    /// Takes some seconds. `progress`: 0 to 1; false ends it.
-    static func read(_ picture: UIImage, progress: @escaping @Sendable (Double) -> Bool) async throws -> Sheet {
+    /// Takes some seconds. `progress`: 0 to 1; false ends it. With what the app sees otherwise than the reader (ScanRepair.swift).
+    static func read(_ picture: UIImage, progress: @escaping @Sendable (Double) -> Bool) async throws -> (sheet: Sheet, fixes: ScanFixes) {
         #if canImport(PhotoScore)
         try await Task.detached(priority: .userInitiated) {
             let began = SystemClock.now()
@@ -60,7 +60,10 @@ enum PhotoReader {
             guard failed == 0 else { throw Sheet.Unfit(words) }
             var sheet = try Sheet(file: Data(words.utf8))
             sheet.repairRhythm()
-            return sheet
+            let own = ScanRepair.plain(sheet, file: Data(words.utf8), picture: image)
+            // Made one by one, so that each octave line stands on the page, too.
+            for change in own.changes { sheet.apply(change, isMade: true) }
+            return (sheet, ScanFixes(own.changes, own.doubts))
         }.value
         #else
         throw Sheet.Unfit("no reader of pictures")
