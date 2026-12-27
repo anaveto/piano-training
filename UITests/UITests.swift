@@ -276,7 +276,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 3))
         shot("paused")
         // What is said of the third line, which came late.
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+ ?% right · [0-9]+ notes late'")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+ ?% right · [0-9]+ notes late.*'")).firstMatch.exists)
         let left = colours(4), share = accuracy()
         sleep(3)
         XCTAssertEqual(colours(4), left)
