@@ -2422,6 +2422,7 @@ final class UITests: XCTestCase {
             sleep(1)
             XCTAssertFalse(app.buttons["Trill"].isSelected)
             // An octave line over bars of one hand: the first bar, the last bar, the hand, the line.
+            print("FRAMES \((1...4).map { app.descendants(matching: .any)["Bar number \($0)"].firstMatch.frame })")
             app.descendants(matching: .any)["Bar number 1"].firstMatch.tap()
             app.descendants(matching: .any)["Bar number 3"].firstMatch.tap()
             sleep(1)
@@ -2451,8 +2452,10 @@ final class UITests: XCTestCase {
             sleep(1)
             print("IN THE SCAN \(state.label)")
             XCTAssertTrue(state.label.hasPrefix("Bar "), state.label)
-            app.typeText("12")
+            for key in ["1", "2"] { app.typeKey(key, modifierFlags: []) }
             sleep(1)
+            print("TYPED \(state.label)")
+            XCTAssertEqual(state.label, "Type the fingers one after the other.")
             shot("typed fingers, \(way)")
             for _ in 0..<2 where undo.isEnabled { undo.tap() }
             app.buttons["Notes"].firstMatch.tap()

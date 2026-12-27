@@ -158,13 +158,16 @@ struct SheetLine: View {
         var body: some View {
             GeometryReader { area in
                 let scale = area.size.width / SheetLine.width
-                ForEach(line.bars, id: \.self) { bar in
-                    let span = line.span(bar), isIn = chosen?.contains(bar) == true, width = max(24, (span.upperBound - span.lowerBound) * scale - 3)
-                    Text("\(bar + 1)").font(.footnote.monospacedDigit().weight(isIn ? .bold : .regular)).foregroundStyle(isIn ? Color.primary : .secondary)
-                        .padding(.leading, 6).frame(width: width, height: area.size.height, alignment: .leading)
-                        .background(isIn ? Color.button : Color.track.opacity(0.35), in: .rect(cornerRadius: 5))
-                        .accessibilityElement().accessibilityLabel("Bar number \(bar + 1)").accessibilityAddTraits(isIn ? [.isButton, .isSelected] : .isButton)
-                        .position(x: (span.lowerBound + Drawing.margin) * scale + width / 2, y: area.size.height / 2)
+                ZStack(alignment: .topLeading) {
+                    Color.clear
+                    ForEach(line.bars, id: \.self) { bar in
+                        let span = line.span(bar), isIn = chosen?.contains(bar) == true
+                        Text("\(bar + 1)").font(.footnote.monospacedDigit().weight(isIn ? .bold : .regular)).foregroundStyle(isIn ? Color.primary : .secondary)
+                            .padding(.leading, 6).frame(width: max(24, (span.upperBound - span.lowerBound) * scale - 3), height: area.size.height, alignment: .leading)
+                            .background(isIn ? Color.button : Color.track.opacity(0.35), in: .rect(cornerRadius: 5))
+                            .accessibilityElement().accessibilityLabel("Bar number \(bar + 1)").accessibilityAddTraits(isIn ? [.isButton, .isSelected] : .isButton)
+                            .offset(x: (span.lowerBound + Drawing.margin) * scale)
+                    }
                 }
                 .contentShape(.rect)
                 .gesture(DragGesture(minimumDistance: 0).onChanged { value in choose(place(value.startLocation.x, scale), place(value.location.x, scale), false) }

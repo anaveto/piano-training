@@ -65,7 +65,7 @@ func drawn(_ sheet: Sheet, _ what: String, _ sign: NoteSign? = nil) {
         case "ending-1", "ending-2": words.contains { $0.hasPrefix(String(sign.id.last!)) }
         case "8va", "8vb": !codes.isDisjoint(with: [0xE510, 0xE511, 0xE51C])
         case "staccatissimo": !codes.isDisjoint(with: Set(0xE4A6...0xE4AB))
-        case "15ma", "15mb": !codes.isDisjoint(with: [0xE514, 0xE515, 0xE516])
+        case "15ma", "15mb": !codes.isDisjoint(with: [0xE514, 0xE515, 0xE51D])
         case "repeat-begin", "repeat-end": codes.contains(0xE044)
         case "grace-short", "grace-long": own.piece.notes.contains { $0.touch == .grace }
         case "glissando": codes.contains(0xEAAF)

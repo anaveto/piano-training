@@ -38,7 +38,7 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "mordent", name: "Mordent", group: .ornaments, glyphs: [0xE56D], meaning: "The note, the one below it, and the note again, quickly.", judged: .beginning),
         .init(id: "inverted-mordent", name: "Inverted mordent", group: .ornaments, glyphs: [0xE56C], meaning: "The note, the one above it, and the note again, quickly. Also called a short trill.", judged: .beginning),
         .init(id: "turn", name: "Turn", group: .ornaments, glyphs: [0xE567], meaning: "Around the note: the one above, the note, the one below, the note.", judged: .beginning),
-        .init(id: "delayed-turn", name: "Turn after the note", group: .ornaments, text: "♩ ∽", meaning: "The sign stands to the right of the note: first the note, and the turn at the end of its time.", judged: .beginning),
+        .init(id: "delayed-turn", name: "Turn after the note", group: .ornaments, glyphs: [0xECA5, 0xE567], meaning: "The sign stands to the right of the note: first the note, and the turn at the end of its time.", judged: .beginning),
         .init(id: "inverted-turn", name: "Inverted turn", group: .ornaments, glyphs: [0xE568], meaning: "Around the note from below: the one below, the note, the one above, the note.", judged: .beginning),
         .init(id: "grace-long", name: "Long grace note", group: .ornaments, glyphs: [0xE562], meaning: "A small note without a stroke, on the beat: it takes half of the time of the note after it.", judged: .shown),
         .init(id: "arpeggiate-down", name: "Rolled downwards", group: .ornaments, glyphs: [0xEAAA, 0xEAAA, 0xEAAE], meaning: "The notes of the chord quickly one after the other, from the highest down.", judged: .beginning),
@@ -50,7 +50,7 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "8va", name: "8va", group: .octaves, glyphs: [0xE511], meaning: "Everything under the line sounds an octave higher than it stands.", judged: .yes),
         .init(id: "8vb", name: "8vb", group: .octaves, glyphs: [0xE51C], meaning: "Everything over the line sounds an octave lower than it stands.", judged: .yes),
         .init(id: "15ma", name: "15ma", group: .octaves, glyphs: [0xE515], meaning: "Everything under the line sounds two octaves higher than it stands.", judged: .yes),
-        .init(id: "15mb", name: "15mb", group: .octaves, glyphs: [0xE516], meaning: "Everything over the line sounds two octaves lower than it stands.", judged: .yes),
+        .init(id: "15mb", name: "15mb", group: .octaves, glyphs: [0xE51D], meaning: "Everything over the line sounds two octaves lower than it stands.", judged: .yes),
         .init(id: "loco", name: "No octave line", group: .octaves, text: "loco", meaning: "The notes sound where they stand.", judged: .yes),
         // Fingers.
         .init(id: "finger-1", name: "Finger 1", group: .fingers, glyphs: [0xED11], meaning: "The thumb.", judged: .page),

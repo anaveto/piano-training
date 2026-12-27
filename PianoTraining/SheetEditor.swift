@@ -58,6 +58,7 @@ struct SheetEditor: View {
     /// A tap adds to what is chosen.
     @State private var adds = false
     @State private var framedFrom: Pick?
+    @State private var numbered: Pick?
     @State private var group: NoteSign.Group? = .notes
     @State private var said: String?
     /// So many of the chosen notes have got their finger.
@@ -396,7 +397,7 @@ struct SheetEditor: View {
     private func line(_ plate: Plate, _ number: Int) -> some View {
         let own = SheetLine(plate: plate, number: number, tint: tint, chosen: marked(plate), position: listening == nil && recorder == nil ? nil : position, tap: { spot, _ in tap(spot) }, drag: drag, frame: keys == .change ? frame : nil)
         return VStack(spacing: 0) {
-            SheetLine.Numbers(line: own, chosen: keys == .change ? pick.bars : nil) { from, to, _ in choose(min(from, to)..<max(from, to) + 1) }
+            SheetLine.Numbers(line: own, chosen: keys == .change ? pick.bars : nil) { from, to, ends in choose(min(from, to)..<max(from, to) + 1, ends) }
             own
         }
     }
@@ -437,11 +438,14 @@ struct SheetEditor: View {
         if ends { framedFrom = nil }
     }
 
-    /// Whole bars: the second tap on another number ends the choice that the first one began.
-    private func choose(_ bars: Range<Int>) {
+    /// Whole bars: a finger along their numbers, or one tap on the first and one on the last.
+    private func choose(_ bars: Range<Int>, _ ends: Bool) {
         if keys == .write { keys = .change }
+        // What was chosen when the finger came down.
+        let old = numbered ?? pick
+        numbered = ends ? nil : old
         (said, fingered) = (nil, 0)
-        if bars.count == 1, let old = pick.bars, old.count == 1, old != bars { pick = Pick(bars: min(old.lowerBound, bars.lowerBound)..<max(old.upperBound, bars.upperBound), hand: hand) } else { pick = Pick(bars: bars, hand: hand) }
+        if bars.count == 1, let own = old.bars, own.count == 1, own != bars { pick = Pick(bars: min(own.lowerBound, bars.lowerBound)..<max(own.upperBound, bars.upperBound), hand: hand) } else { pick = Pick(bars: bars, hand: hand) }
     }
 
     @State private var dragged: (spot: Spot, sheet: Sheet)?
@@ -491,7 +495,7 @@ struct SheetEditor: View {
                     .buttonStyle(.plain).accessibilityAddTraits(group == own ? .isSelected : [])
                 }
             }
-            if let group { LazyVGrid(columns: [GridItem(.adaptive(minimum: group == .order || group == .words || group == .bars ? 92 : 46), spacing: 6)], spacing: 6) { buttons(group) } }
+            if let group { LazyVGrid(columns: [GridItem(.adaptive(minimum: group == .order || group == .words || group == .bars ? 92 : 46), spacing: 6)], spacing: 6) { buttons(group) }.id(group).frame(minHeight: 94, alignment: .top) }
         }
         .font(.title3)
         .padding(.horizontal, 12).padding(.vertical, 8)
@@ -513,8 +517,8 @@ struct SheetEditor: View {
             ForEach(1...5, id: \.self) { finger in SignButton(NoteSign.named["finger-\(finger)"]!, isOn: !target.isEmpty && sheet.has("finger-\(finger)", target)) { put(finger: finger) } }
             SignButton("No finger", text: "none") { put(finger: 0) }
         case .words:
-            ForEach(rest, id: \.self) { id in SignButton(NoteSign.named[id]!) { entry = Entry(id: id, text: written(id)) }.disabled(first == nil) }
-            ForEach(["cresc.", "dim.", "rit.", "a tempo", "legato", "dolce", "espressivo", "simile", "sempre", "poco a poco"], id: \.self) { word in SignButton(word, text: word) { let on = target; edit { try $0.write("words", word, on: on) } }.disabled(first == nil) }
+            ForEach(rest, id: \.self) { id in SignButton(NoteSign.named[id]!.name, text: ["words": "Words …", "tempo": "Tempo …", "metronome": "♩ = …", "harmony": "Chord …", "rehearsal": "Letter …"][id]) { entry = Entry(id: id, text: written(id)) }.disabled(first == nil) }
+            ForEach(["cresc.", "dim.", "rit.", "a tempo", "legato", "dolce", "espressivo", "simile", "sempre"], id: \.self) { word in SignButton(word, text: word) { let on = target; edit { try $0.write("words", word, on: on) } }.disabled(first == nil) }
         case .bars: bars
         default: signs(rest)
         }

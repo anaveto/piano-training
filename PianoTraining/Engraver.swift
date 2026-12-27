@@ -648,7 +648,7 @@ private struct Reader {
         let a = under.min()! - space / 2, b = under.max()! + space * 3 / 2, one = up.signum()
         if let room {
             // There the sign says in full which way it goes.
-            glyphs.append(.init(note: -1, code: up > 0 ? up == 1 ? 0xE511 : 0xE515 : up == -1 ? 0xE51C : 0xE516, x: a, y: room + space * 3 / 5))
+            glyphs.append(.init(note: -1, code: up > 0 ? up == 1 ? 0xE511 : 0xE515 : up == -1 ? 0xE51C : 0xE51D, x: a, y: room + space * 3 / 5))
             let from = a + space * (abs(up) == 1 ? 3 : 4)
             if from < b { for part in Self.dashes([from, room, b, room], [90, 90]) { strokes.append(.init(note: -1, x1: part[0], y1: part[1], x2: part[2], y2: part[3], width: 20)) } }
             strokes.append(.init(note: -1, x1: max(from, b), y1: room, x2: max(from, b), y2: room + one * space, width: 20))
