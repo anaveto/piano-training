@@ -7,7 +7,7 @@ root=${0:A:h:h}; app=$root/PianoTraining; build=$(mktemp -d); trap 'rm -r $build
 { print 'import CoreText\nimport SwiftUI'
   sed -n '/^struct SightReadingView/,$p' $app/SightReadingView.swift |
     sed -E '/navigationBarTitleDisplayMode/d; s/UIApplication.shared.isIdleTimerDisabled = (true|false)//'
-  sed -n '/^enum Glyph/,$p' $app/Notation.swift; sed -n '/^\/\/\/ In a check-up nobody/,/^}/p' $app/SettingsView.swift; sed -n '/^func spoken/,/^}/p' $app/PracticeView.swift } > $build/Page.swift
+  sed -n '/^enum Glyph/,$p' $app/Notation.swift; sed -n '/^\/\/\/ In a check-up nobody/,/^}/p' $app/SettingsView.swift } > $build/Page.swift
 sed '/^struct Drawing/d; /^extension Color/d; s/^enum Clock .*/enum Clock { static var now: Double { ProcessInfo.processInfo.systemUptime } }/' $root/tools/session/stubs.swift > $build/stubs.swift
 # The page around the work, without the trainings that ask questions.
 sed -E '/^extension .*\{\}$/d; /^extension (Trainer|ChordTrainer|Soloist)/,/^}/d; s/UIApplication.shared.isIdleTimerDisabled = (true|false)//' $app/Work.swift > $build/Work.swift
