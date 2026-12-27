@@ -269,8 +269,8 @@ struct SightReadingView: View {
             let width = width(page.size)
             if reader.phase == .playing {
                 // Laid out from its first row on: a page that scrolls goes no further than there is music below, and what comes next may not be there yet.
-                let rows = open(page.size.height, width)
-                Lines(top: rows.startIndex, end: rows.endIndex, seconds: settings.scroll) { line(reader.rows[$0], width) }
+                let all = reader.rows, rows = open(page.size.height, width)
+                Lines(top: rows.startIndex, end: rows.endIndex, seconds: settings.scroll) { line(all[$0], width) }
                     .frame(width: page.size.width, height: page.size.height)
                     .clipped()
             } else {
