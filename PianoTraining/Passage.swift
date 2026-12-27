@@ -29,7 +29,9 @@ final class Passage {
     /// The bars of it that became an exercise in Pieces.
     var made: String?
     /// Beats a minute; of an extract, quarter notes.
-    let tempo: Int
+    private(set) var tempo: Int
+    /// Not while an exercise that comes before it decides: then the place of the number is empty.
+    private(set) var hasTempo = true
     /// What the metronome counts: in an extract quarters, or eighths where the metre does; in 6/8 and the like dotted quarters.
     var beat: Int { tapping?.pulse ?? (piece.isCompound ? 3 * piece.beat : grade == nil ? min(Piece.quarter, piece.beat) : piece.beat) }
     /// Of Rhythm and Progressions: how it is played, and what is right.
@@ -54,7 +56,7 @@ final class Passage {
         /// Where the tempo changes, in order; the metronome counts only strong beats there if `isSparse`.
         var bends: [Bend] = [], isSparse = false
     }
-    let tapping: Tapping?
+    private(set) var tapping: Tapping?
     /// Notes that are played from memory: each is hidden until it is played or was due.
     let secret: Set<Int>
     /// Each hidden note comes up when the one before it was struck, or its time is over.
@@ -72,10 +74,21 @@ final class Passage {
     /// The staff that is played alone; the other one is not judged.
     let hand: Int?
     /// What stands above it; nothing where the music goes on from the one before without a count-off.
-    let caption: String?
+    private(set) var caption: String?
+    private let words: [String]
     var goesOn = false
-    /// It was chosen by how the one before went: that one is judged in the first beats of the wait.
+    /// It was not there yet when the one before was over: that one is judged in the first beats of the wait.
     var comesLate = false
+    /// Its speed is pushed: what its heading says at a tempo, `more` with it. Where its tempo hangs on the one before, `waits`, that one is judged in the first beat of the wait.
+    @ObservationIgnored var told: ((_ tempo: Int, _ more: String?, _ isKnown: Bool) -> (tempo: Int, caption: String, symbols: [(tick: Int, name: String, more: String)]))?
+    @ObservationIgnored var waits = false
+    /// The digits leave their place empty.
+    static func blank(_ text: String, unless isKnown: Bool) -> String { isKnown ? text : String(text.map { $0.isNumber ? "\u{2007}" : $0 }) }
+    func tell(_ tempo: Int, _ more: String?, _ isKnown: Bool) {
+        guard let own = told?(tempo, isKnown ? more : nil, isKnown) else { return }
+        (self.tempo, hasTempo, caption) = (own.tempo, isKnown, ([own.caption] + words).joined(separator: " · "))
+        if !own.symbols.isEmpty { tapping?.symbols = own.symbols }
+    }
     let settings: Settings
     /// A press counts for a note up to so many seconds before or after its time.
     /// In Rhythm twice as far off as is green, at the most.
@@ -153,6 +166,7 @@ final class Passage {
         let words = [caption, swing > 0.5 ? "swing" : nil, options.accompanied && self.hand != nil && tapping == nil ? "the app plays the other hand" : nil,
                      options.sings && tapping == nil && !piece.sung.isEmpty ? "the app plays the singer" : nil].compactMap { $0 }
         self.caption = words.isEmpty ? nil : words.joined(separator: " · ")
+        self.words = Array(words.dropFirst(caption == nil ? 0 : 1))
         marks = Array(repeating: nil, count: piece.notes.count)
         let means = (0..<2).map { staff in
             let keys = piece.notes.filter { $0.staff == staff && $0.key > 0 }.map(\.key)

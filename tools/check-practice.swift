@@ -183,7 +183,7 @@ struct Report {
                     case .technique, .passages:
                         if course.isPlacing {
                             let group = Drill.split(course.next())!.group, isLeap = Drill(group)!.form == .reach; clock += 25
-                            let isClean = isLeap ? course.leaps.firstIndex(of: group)! < player.leaps : course.speed(group) <= player.speed * Course.ease(group) * worse("technique.\(Drill(group)!.family.rawValue)") * .random(in: 0.95...1.05)
+                            let isClean = isLeap ? course.leaps.firstIndex(of: group)! < player.leaps : course.placingSpeed(group) <= player.speed * Course.ease(group) * worse("technique.\(Drill(group)!.family.rawValue)") * .random(in: 0.95...1.05)
                             course.placed(drill: group, isClean ? 0.98 : 0.8); result = isClean ? 1 : 0.8
                             break
                         }

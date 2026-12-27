@@ -132,23 +132,22 @@ struct Skill: Identifiable, Hashable {
     func fits(_ metre: Metre) -> Bool { bars.isEmpty ? figures.contains { figure in metre.plain.parts.contains { $0 <= figure.ticks && (figure.ticks % $0 == 0) && ($0 == 720) == Self.isThree(figure) } } : metres.contains(metre) }
 
     /// How the tempo changes over so many bars of so many ticks, and the words for it; nothing where it stays.
-    func bends(_ bars: Int, of bar: Int, tempo: Double) -> (bends: [Bend], words: [(tick: Int, name: String)]) {
+    func bends(_ bars: Int, of bar: Int) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
         guard group == .tempo else { return ([], []) }
         let kind = id == "alone" ? ["slower", "faster", "atempo", "waves"].randomElement()! : id, half = bars / 2
         // Shorter than four beats, or a small change within a bar or two, is not heard.
         let short = max(1, half / 2), long = kind == "waves" || short * bar < 1920 ? half : kind == "atempo" ? short : [half, short].randomElement()!, isLong = long * bar >= 3840
         let slow = (isLong ? [0.5, 0.6, 0.7, 0.8] : [0.5, 0.6, 0.7]).randomElement()!, fast = (isLong ? [1.25, 1.4, 1.6, 1.8] : [1.4, 1.6, 1.8]).randomElement()!
-        func say(_ part: Double) -> String { "to \(Int((part * tempo).rounded()))" }
         switch kind {
         case "slower", "faster":
             let first = bar * (bars - long), to = kind == "slower" ? slow : fast
-            return ([.init(start: first, end: bars * bar, from: 1, to: to)], [(first, (kind == "slower" ? "rit. " : "accel. ") + say(to))])
+            return ([.init(start: first, end: bars * bar, from: 1, to: to)], [(first, kind == "slower" ? "rit." : "accel.", to)])
         case "atempo":
             let last = bar * half, first = bar * (half - long)
-            return ([.init(start: first, end: last, from: 1, to: slow)], [(first, "rit. " + say(slow)), (last, "a tempo")])
+            return ([.init(start: first, end: last, from: 1, to: slow)], [(first, "rit.", slow), (last, "a tempo", nil)])
         default:
             let turn = bar * half
-            return ([.init(start: 0, end: turn, from: 1, to: fast), .init(start: turn, end: bars * bar, from: fast, to: 1)], [(0, "accel. " + say(fast)), (turn, "rit. " + say(1))])
+            return ([.init(start: 0, end: turn, from: 1, to: fast), .init(start: turn, end: bars * bar, from: fast, to: 1)], [(0, "accel.", fast), (turn, "rit.", 1)])
         }
     }
 

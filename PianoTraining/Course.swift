@@ -428,6 +428,12 @@ final class Course {
 
     /// What stands on the page and was not played yet: it does not come a second time before that.
     @ObservationIgnored var pending: Set<String> = []
+    /// Of a check-up: the questions that stand on the page without an answer, the one that was asked last, and the one whose answer counts now.
+    @ObservationIgnored var waiting: [Placement.Question] = []
+    @ObservationIgnored var asks: Placement.Question?
+    @ObservationIgnored var answers: Placement.Question?
+    /// The exercises on the page that will be put away with it if all goes well, and the part of each: what comes after them is asked for.
+    @ObservationIgnored var leaving: [String: String] = [:]
 
     /// The item to ask next, never the last one again, nor the one that `other` names. Most questions go to what is being
     /// learned: to an item whose time has come, else to a new one. The others go to a known one, first to those that are

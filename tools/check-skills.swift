@@ -78,7 +78,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
         while course.isPlacing, plays < 60 {
             let (group, _) = Drill.split(course.next())!
             plays += 1
-            course.placed(drill: group, course.speed(group) <= able * Course.ease(group) * .random(in: 0.95...1.05) ? 0.98 : 0.8)
+            course.placed(drill: group, course.placingSpeed(group) <= able * Course.ease(group) * .random(in: 0.95...1.05) ? 0.98 : 0.8)
         }
         let found = course.speed("major:run")
         expect("a player of \(Int(able)) notes a minute: \(Int(found)) found in \(plays) exercises", found >= 0.68 * able && found <= 1.06 * able && plays <= 30 && !course.awaitsPlacement)
@@ -285,7 +285,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
         while course.isPlacing, asked.count < 80 {
             let group = Drill.split(course.next())!.group, drill = Drill(group)!
             asked.append(group)
-            let isClean = drill.form == .reach ? course.leaps.firstIndex(of: group)! < leaps : course.speed(group) <= 300 * Course.ease(group) * (drill.family == .chords ? chords : 1)
+            let isClean = drill.form == .reach ? course.leaps.firstIndex(of: group)! < leaps : course.placingSpeed(group) <= 300 * Course.ease(group) * (drill.family == .chords ? chords : 1)
             course.placed(drill: group, isClean ? 0.98 : 0.8)
         }
         return asked
