@@ -190,10 +190,11 @@ final class Passage {
         self.grade = extract == nil ? grade ?? settings.grade : nil
         id = extract?.id ?? "\(grade ?? settings.grade)-\(piece.exercise)"
         (style, level, self.item) = (extract?.style, extract?.level, item)
-        self.tempo = tempo ?? settings.tempo
+        let tempo = tempo ?? settings.tempo
+        self.tempo = tempo
         self.hand = hand ?? (settings.options.hands < 2 ? settings.options.hands : nil)
         let share = piece.unit < 8 ? max(swing, tapping?.swing ?? 0.5) : 0.5, sung = options.sings && tapping == nil ? piece.sung : []
-        swung = Swung(piece.swings, share: share, upbeat: piece.upbeat, pace: 60 / Double(self.tempo) / Double(self.grade == nil ? Piece.quarter : piece.beat),
+        swung = Swung(piece.swings, share: share, upbeat: piece.upbeat, pace: 60 / Double(tempo) / Double(self.grade == nil ? Piece.quarter : piece.beat),
                       times: piece.notes.flatMap { [$0.start, $0.end] } + ((tapping?.bass ?? []) + sung).flatMap { [$0.start, $0.end] })
         let words = [caption, share > 0.5 ? "swing" : nil].compactMap { $0 }
         self.caption = words.isEmpty ? nil : words.joined(separator: " · ")
