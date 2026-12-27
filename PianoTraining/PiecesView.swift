@@ -409,7 +409,7 @@ struct PieceView: View {
             Text("Free tempo").tag(true)
         }
         .pickerStyle(.segmented).fixedSize()
-        if !settings.playing.isFree { Stepper("\(settings.playing.tempo) % (\(tempo))", value: $settings.playing.tempo, in: 20...150, step: 5).fixedSize().accessibilityLabel("Tempo") }
+        if !settings.playing.isFree { Stepper("\(settings.playing.tempo) % (\(shown(tempo).prefix { $0 != " " }))", value: $settings.playing.tempo, in: 20...150, step: 5).fixedSize().accessibilityLabel("Tempo") }
     }
 
     @ViewBuilder private func what(_ piece: Work) -> some View {
@@ -441,6 +441,9 @@ struct PieceView: View {
             if $0 == .faster { settings.playing.isFree = false }
         }
     }
+    /// By the beats of the first bar that is played.
+    private func shown(_ tempo: Int) -> String { (piece?.sheet.time(at: bars.lowerBound)).map { Piece.tempo(tempo, $0.beats, $0.unit) } ?? "\(tempo) quarter notes a minute" }
+
     private func part(at tempo: Int) -> SightReader.Part {
         SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats, pushes: settings.playing.pushes)
     }
@@ -475,7 +478,7 @@ struct PieceView: View {
                 Button("Use the left hand under other chords", systemImage: "pianokeys") { use(own) }.buttonStyle(.bordered)
             }
             if let message { Text(message).foregroundStyle(.secondary) }
-            if let best = Speeds.shared.best[part(at: tempo).speed + ":0"] { Text("Fastest clean: \(best.tempo) quarter notes a minute, \(best.at.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.secondary) }
+            if let best = Speeds.shared.best[part(at: tempo).speed + ":0"] { Text("Fastest clean: \(shown(best.tempo)), \(best.at.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.secondary) }
             HStack(spacing: 16) {
                 Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
                 Button { play() } label: { Label(rests ? "Put away until tomorrow" : midi.connected == nil ? "Keyboard disconnected" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests)

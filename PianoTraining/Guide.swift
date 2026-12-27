@@ -91,7 +91,7 @@ struct Guide: Equatable {
                 "On the page": "The upper staff is for the right hand, the lower one for the left. " + (facts.hasKeys ? "The keys count, too." : "Which key is played does not matter: keys from \(split) up are the right hand's."),
                 "The tempo": skill?.group != .tempo ? nil : "It changes evenly from the word above the staves on. rit., ritardando: slower and slower. accel., accelerando: faster and faster. The number is the tempo that it leads to; a tempo: at once as fast as in the beginning. "
                     + (skill!.id == "alone" ? "While it changes, the metronome gives only the first beat of each bar: the others are yours." : "The metronome goes along."),
-                "The metronome": settings.divides ? "Below \(settings.divideBelow) beats a minute it also ticks between the beats, more softly, in the parts that the rhythm has." : nil,
+                "The metronome": settings.divides ? "Below \(settings.divideBelow) beats a minute it also ticks between the beats, with a smaller and higher sound, in the parts that the rhythm has." : nil,
                 "What counts": "When each key goes down, against the beat, and how long it is held. " + (settings.rhythm.judgesEvenness ? "Each stroke is compared with those around it, too. " : "") + colours,
                 "How it goes on": facts.pushes ? climb : steady,
                 "From easy to hard": "Quarters and halves; eighths; dotted notes and notes off the beat; three to a beat; sixteenths; fives and sevens; other metres; slower and faster; two rhythms against each other."])

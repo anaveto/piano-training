@@ -175,6 +175,8 @@ struct Shelf {
     private var last: Int?
     /// Automatic: what the reader's own results add to the levels.
     var fit: Fit?
+    /// Only extracts of this metre.
+    var metre: String?
     /// Half of the extracts have one of these difficulties, where there are such.
     private var favoured = 0
 
@@ -218,7 +220,7 @@ struct Shelf {
 
     /// An extract in this key, at the level or up to `slack` beside it.
     mutating func pop(_ style: String, key: MusicKey, level: ClosedRange<Double>, slack: Double, _ search: Search) -> Int? {
-        guard let all = extracts[style]?.filter({ library.extracts[$0].isMinor == key.isMinor }), !all.isEmpty else { return nil }
+        guard let all = extracts[style]?.filter({ library.extracts[$0].isMinor == key.isMinor && (metre == nil || library.extracts[$0].metre == metre) }), !all.isEmpty else { return nil }
         for wider in stride(from: 0, through: search == .new || search == .old ? slack : 10, by: 0.25) {
             let near = all.filter {
                 let own = self.level($0, sharps: key.sharps)

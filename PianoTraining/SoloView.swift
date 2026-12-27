@@ -50,7 +50,7 @@ struct SoloView: View {
                     Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
                     Waits(settings: $settings)
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
-                } header: { Text("How") } footer: { Text("Swing holds for jazz and blues; there the metronome sounds on two and four.") }
+                } header: { Text("How") } footer: { Text("Swing holds for jazz and blues; there the metronome sounds on two and four, and on every beat where these are so slow that it ticks between them.") }
                 if !statistics.allTime(.solo).isEmpty {
                     Section("Errors by progression") { ErrorsView(subject: .solo, rows: settings.soloErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6) }
                 }
@@ -123,10 +123,7 @@ struct SoloPage: View {
     private var ready: Bool { midi.connected != nil && scenePhase == .active }
 
     var body: some View {
-        VStack(spacing: 12) {
-            SoloStage(trainer: trainer, settings: settings)
-            if trainer.phase != .stopped { PassButton(course: trainer.course, action: trainer.pass) }
-        }
+        SoloStage(trainer: trainer, settings: settings)
             .padding(24)
             .background(Color.paper)
             .navigationTitle("Improvisation")
@@ -208,6 +205,7 @@ struct SoloStage: View {
                 KeysPicture(strong: trainer.shows ? exercise.way == .guide ? own.guide : own.tones : [], light: trainer.shows ? exercise.way == .tones ? [] : exercise.way == .guide ? own.scale : own.scale.subtracting(own.tones) : [],
                             pressed: trainer.pressed.mapValues { settings.color($0 ? .right : .wrong) }, sounding: trainer.sounding)
                     .frame(maxHeight: 220)
+                if trainer.phase != .stopped { PassButton(course: trainer.course, action: trainer.pass) }
             }
             .font(.title3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

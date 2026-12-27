@@ -353,7 +353,7 @@ struct SightReadingView: View {
                 if part != nil, reader.phase == .stopped { reader.start(settings, waiting: false, part: part) } else if !(settings.pedal == 64 && reader.isPedalled) { reader.toggle() }
                 practised()
             }
-            reader.isOver = practice.map { practice in { practice.isOver() } }
+            reader.isOver = practice.map { practice in { practice.isOver(after: $0) } }
             reader.onClimb = { practice?.climb = $0 }
             reader.onEnd = { practice?.finish(share: reader.accuracy) }
             UIApplication.shared.isIdleTimerDisabled = true

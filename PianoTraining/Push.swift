@@ -35,8 +35,8 @@ struct Climb: Codable, Equatable {
     let walls: [Int: Int]
     /// Faster than that it need not be.
     let most: Int
-    /// Notes to a beat where the tempo is that of the notes.
-    var per = 1
+    /// Notes to a beat where the tempo is that of the notes; quarter notes to a beat where that is a dotted one.
+    var per = 1.0
     /// Quarter notes a minute, in the automatic mode of Technique notes a minute, of the next time.
     private(set) var tempo: Int
     /// The keys still to come at this tempo, and those that had a mistake at it.
@@ -199,7 +199,7 @@ struct Climb: Codable, Equatable {
     }
 
     /// The tempo of the beat.
-    func say(_ tempo: Int) -> Int { Int((Double(tempo) / Double(max(1, per))).rounded()) }
+    func say(_ tempo: Int) -> Int { Int((Double(tempo) / max(0.5, per)).rounded()) }
 
     static func list(_ names: [String]) -> String { names.count < 2 ? names.first ?? "" : names.dropLast().joined(separator: ", ") + " and " + names.last! }
 }

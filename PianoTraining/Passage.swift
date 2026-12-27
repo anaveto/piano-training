@@ -30,8 +30,8 @@ final class Passage {
     var made: String?
     /// Beats a minute; of an extract, quarter notes.
     let tempo: Int
-    /// What the metronome counts: in an extract quarters, or eighths where the metre does.
-    var beat: Int { tapping?.pulse ?? (grade == nil ? min(Piece.quarter, piece.beat) : piece.beat) }
+    /// What the metronome counts: in an extract quarters, or eighths where the metre does; in 6/8 and the like dotted quarters.
+    var beat: Int { tapping?.pulse ?? (piece.isCompound ? 3 * piece.beat : grade == nil ? min(Piece.quarter, piece.beat) : piece.beat) }
     /// Of Rhythm and Progressions: how it is played, and what is right.
     struct Tapping {
         /// Any key counts, from this one on for the right hand.
@@ -321,7 +321,7 @@ final class Passage {
     /// How long a note has to sound, in ticks, so that it is not heard as a shorter one: longer than the next shorter length that stands in the exercise,
     /// into the last one of its beats, and into the last one of tied notes.
     private func least(_ length: Int, tied: Int?, among values: [Int]) -> Double {
-        let whole = Double(length), beat = Double(piece.unit > 4 && piece.beats % 3 == 0 ? 3 * piece.beat : Piece.quarter)
+        let whole = Double(length), beat = Double(piece.isCompound ? 3 * piece.beat : Piece.quarter)
         func past(_ shorter: Double) -> Double { shorter + Double(settings.nextShare) / 100 * (whole - shorter) }
         var least = values.last { $0 < length }.map { min(past(Double($0)), Double(settings.leastShare) / 100 * whole) } ?? Double(settings.aloneShare) / 100 * whole
         if whole > beat { least = max(least, min(past(whole - beat), 0.75 * whole)) }
@@ -515,7 +515,7 @@ final class Passage {
     @ObservationIgnored private(set) var evenly: Evenness?
 
     private var strokes: [Evenness.Stroke] {
-        let beat = piece.unit > 4 && piece.beats % 3 == 0 ? 3 * piece.beat : Piece.quarter
+        let beat = piece.isCompound ? 3 * piece.beat : Piece.quarter
         let asked = settings.options.dynamics == .no || piece.signs.isEmpty ? nil : Expression.asked(piece.signs, ticks: piece.ticks)
         let every = accent == 0 ? [:] : Dictionary(uniqueKeysWithValues: Set(dues.map(begin)).sorted().enumerated().map { ($1, $0) })
         let struck = dues.indices.filter { dues[$0].after != nil && !dues[$0].rolled && marks[dues[$0].notes[0]] != .wrong && piece.notes[dues[$0].notes[0]].touch != .ornament }

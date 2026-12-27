@@ -511,7 +511,7 @@ struct SettingsSheet: View {
                 .pickerStyle(.segmented).fixedSize()
             }
         } header: { Text("Beat") } footer: {
-            Text("A slow beat is easier to keep with ticks between. They go along with the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
+            Text("A slow beat is easier to keep with ticks between. These sound small and high, a beat full and low. They go along with the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
         }
     }
 
@@ -531,8 +531,8 @@ struct SettingsSheet: View {
             Toggle("What to play, in a line above the music", isOn: $settings.showsTask)
             // The lines are engraved for the whole width: larger ones would not fit on the page.
             Number("Size", $settings.lineSize, 40...100, step: 5) { "\($0) % of the width" }
-            Number("Exercises ready, automatic mode", $settings.autoAhead, 2...8) { "\($0)" }
-            Number("Exercises ready, chosen keys", $settings.ahead, 2...12) { "\($0)" }
+            Number("Exercises ready, automatic mode", $settings.autoAhead, 2...12) { "\($0), more where the page has room" }
+            Number("Exercises ready, chosen keys", $settings.ahead, 2...12) { "\($0), more where the page has room" }
             Number("Rows under “Most errors”", subject == .technique ? $settings.techniqueErrors : subject == .rhythm ? $settings.rhythmErrors : subject == .harmony ? $settings.harmonyErrors : subject == .leads ? $settings.leadsErrors : subject == .passages ? $settings.passageErrors : $settings.keyErrors, 1...10) { "\($0)" }
         }
     }
