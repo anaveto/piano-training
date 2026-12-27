@@ -195,8 +195,8 @@ final class Passage {
                 let end = group.map { piece.notes[$0].end }.max()!, off = min(end, next)
                 // Voices that end together may be marked differently: as any of them is meant.
                 let ranges = group.filter { piece.notes[$0].end == end }.map { note in
-                    let least = least(off - on, tied: piece.notes[note].last.flatMap { $0 < off ? off - $0 : nil }, among: values)
-                    return held(between(on, off), least: between(on, on + Int(least.rounded())), piece.notes[note].touch, again: off == next, isLast: off >= piece.ticks)
+                    let tied = piece.notes[note].last.flatMap { $0 < off ? off - $0 : nil }, least = least(off - on, among: values)
+                    return held(between(on, off), least: between(on, on + Int(least.rounded())), tied: tied.map { between(on, off - $0) + Double(settings.nextShare) / 100 * between(off - $0, off) } ?? 0, piece.notes[note].touch, again: off == next, isLast: off >= piece.ticks)
                 }
                 // A longer note of another voice on the same key goes on under it.
                 longest = max(longest, end)
@@ -325,20 +325,20 @@ final class Passage {
     }
 
     /// How long a note has to sound, in ticks, so that it is not heard as a shorter one: longer than the next shorter length that stands in the exercise,
-    /// into the last one of its beats, and into the last one of tied notes.
-    private func least(_ length: Int, tied: Int?, among values: [Int]) -> Double {
+    /// and into the last one of its beats.
+    private func least(_ length: Int, among values: [Int]) -> Double {
         let whole = Double(length), beat = Double(piece.isCompound ? 3 * piece.beat : Piece.quarter)
         func past(_ shorter: Double) -> Double { shorter + Double(settings.nextShare) / 100 * (whole - shorter) }
-        var least = values.last { $0 < length }.map { min(past(Double($0)), Double(settings.leastShare) / 100 * whole) } ?? Double(settings.aloneShare) / 100 * whole
-        if whole > beat { least = max(least, min(past(whole - beat), 0.75 * whole)) }
-        if let tied { least = max(least, past(whole - Double(tied))) }
-        return least
+        let least = values.last { $0 < length }.map { min(past(Double($0)), Double(settings.leastShare) / 100 * whole) } ?? 0
+        return whole > beat ? max(least, min(past(whole - beat), 0.75 * whole)) : least
     }
 
     /// `again`: the key is due again at the end of the note, so that it cannot be joined to it. `isLast`: nothing follows, it may be held as long as one likes.
-    private func held(_ length: Double, least: Double, _ touch: Piece.Touch, again: Bool, isLast: Bool) -> ClosedRange<Double> {
+    /// However slow, a note ends no more than so many ms early; however fast, a part of it sounds; and of tied notes the last one does (`tied`).
+    private func held(_ length: Double, least: Double, tied: Double = 0, _ touch: Piece.Touch, again: Bool, isLast: Bool) -> ClosedRange<Double> {
         guard settings.judgeLength, !settings.options.rhythmOnly else { return 0...(.infinity) }
-        let least = again ? max(0, min(least, length - Double(settings.repeatLift) / 1000)) : least, spread = spread(length), tight = spread * Double(settings.legato) / 100, most = isLast ? .infinity : length + spread
+        let slow = max(least, length - Double(settings.mostEarly) / 1000), lifted = again ? min(slow, length - Double(settings.repeatLift) / 1000) : slow
+        let least = max(lifted, tied, Double(settings.aloneShare) / 100 * length), spread = spread(length), tight = spread * Double(settings.legato) / 100, most = isLast ? .infinity : length + spread
         return switch touch {
         // At speed the tolerance is that of a longer note: there, too, the notes have to be joined.
         case .legato where !again: max(least, length - min(tight, length / 3))...(isLast ? .infinity : length + tight)

@@ -88,6 +88,7 @@ extension Settings {
         (countdown, ahead, clickLevel, reach, shortest) = (first.countdown, first.ahead, first.clickLevel, first.reach, first.shortest)
         (legato, staccato, staccatoLeast) = (first.legato, first.staccato, first.staccatoLeast)
         (nextShare, leastShare, aloneShare, repeatLift, saysWhy) = (first.nextShare, first.leastShare, first.aloneShare, first.repeatLift, first.saysWhy)
+        mostEarly = first.mostEarly
         (yellow, mistakeBeats) = (first.yellow, first.mistakeBeats)
         (rightColor, offColor, wrongColor, levels) = (first.rightColor, first.offColor, first.wrongColor, first.levels)
     }
@@ -479,7 +480,8 @@ struct SettingsSheet: View {
             Factor("A wrong key is one with a missed note for", $settings.mistakeBeats, 0...8) { $0 == "1" ? "1 beat" : "\($0) beats" }
             Number("Too short: not longer than the next shorter value in the exercise by", $settings.nextShare, 0...100, step: 5) { "\($0) % of the difference" }
             Number("Too short: this much of the note is always enough", $settings.leastShare, 5...100, step: 5) { "\($0) %" }
-            Number("Too short, where the exercise has no shorter value: under", $settings.aloneShare, 0...100, step: 5) { "\($0) %" }
+            Number("Too short: always under", $settings.aloneShare, 0...100, step: 5) { "\($0) % of the note" }
+            Number("Too short: always when let go earlier than", $settings.mostEarly, 300...5000, step: 100) { "\($0) ms before the end" }
             Number("Too short: before the same key again, never when lifted ahead by up to", $settings.repeatLift, 0...2000, step: 50) { "\($0) ms" }
             Number("Too long: short notes are judged as if they lasted", $settings.shortest, 0...3000, step: 50) { "\($0) ms" }
             Number("Too long: at the latest after", $settings.longest, 100...3000, step: 50) { "\($0) ms" }
