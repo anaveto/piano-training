@@ -235,6 +235,11 @@ final class Practice {
         if course.climbs, block.part != Area.dynamics {
             // It takes as long as it takes: until the exercise is put away, or all that a passage has for today.
             guard course.turnsDone > turns, block.seconds >= more else { return false }
+            // A few keys at their wall are soon done: then other leaps have the rest of the turn.
+            if block.part == Drill.Family.leaps.rawValue, block.seconds < short, course.hasWork(block.part!) {
+                turns = course.turnsDone
+                return false
+            }
             return over(block.subject == .technique, "put away until another day") || over(!course.hasWork(block.part ?? ""), "nothing is left of it today")
         }
         if course.isPushing { return false }

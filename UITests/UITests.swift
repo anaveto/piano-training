@@ -1737,6 +1737,85 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    private func begin(_ settings: String, _ page: String, checkUp: Bool = false) {
+        app.terminate()
+        app.launchArguments = ["-checkUp", checkUp ? "YES" : "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        for name in ["leave", "add A", "exact"] { step(name) }
+        see("Connected")
+        if !app.buttons[page].isHittable { app.swipeUp() }
+        app.buttons[page].tap()
+    }
+    private func said(_ text: String, _ seconds: Double = 60, line: UInt = #line) {
+        let found = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", text)).firstMatch
+        XCTAssertTrue(found.waitForExistence(timeout: seconds), text, line: line)
+        print("SAID \(found.label)")
+    }
+
+    /// What stands before the first and after the last things of the ear and of theory.
+    func testEndsAsked() {
+        for (name, page, settings, title, answer) in [
+            ("side", "Playing by ear", #"{"autoByEar":false,"byEar":{"kinds":["side"],"chosen":["side:4"],"spacing":2.5}}"#, "Higher, lower or the same.", "(Higher|Lower|The same): .*"),
+            ("voices", "Playing by ear", #"{"autoByEar":false,"byEar":{"kinds":["voices"],"chosen":["voices:5"],"tempo":120,"spacing":2.5}}"#, "Two voices in .*", ".*[+].*"),
+            ("moving", "Playing by ear", #"{"autoByEar":false,"byEar":{"kinds":["progression"],"chosen":["progression:MOVING"],"tempo":120,"spacing":2.5}}"#, "Progression in .*", ".* – .*"),
+            ("name", "Theory", #"{"autoTheory":false,"theory":{"isTheory":true,"kinds":["name"],"chosen":["name:F♯"],"spacing":2.5}}"#, "Play .*", "F♯"),
+            ("staff", "Theory", #"{"autoTheory":false,"theory":{"isTheory":true,"kinds":["staff"],"chosen":["staff:bass:2"],"spacing":2.5}}"#, "Play the note, bass clef", "B.?2")] {
+            begin(settings.replacingOccurrences(of: "MOVING", with: "I-IV-V-I-vi-II7-V*2"), page)
+            step("perfect")
+            said(title)
+            shot("\(name) asked")
+            said(answer)
+            sleep(1)
+            shot("\(name) right")
+            XCTAssertEqual(score().last, 100, name)
+        }
+    }
+
+    /// The same of what is played in time.
+    func testEndsPlayed() {
+        let common = #""gap":2,"waitForPedal":true"#
+        for (name, page, settings, title) in [
+            ("first", "Sight reading", "{\(common),\"autoKeys\":false,\"levelLow\":0,\"levelHigh\":5,\"tempo\":90,\"sightKeys\":[7]}", "First steps: .*"),
+            ("five", "Technique", "{\(common),\"autoTechnique\":false,\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Five fingers in one place\"],\"tempo\":100,\"drill\":{\"figure\":2}}}", "C major.*five fingers in one place.*"),
+            ("repeated", "Technique", "{\(common),\"autoTechnique\":false,\"technique\":{\"materials\":[\"major\"],\"forms\":[\"One key, other fingers\"],\"tempo\":100,\"drill\":{\"figure\":4,\"octaves\":1}}}", "C major.*each key with changing fingers.*"),
+            ("upper", "Progressions", "{\(common),\"autoHarmony\":false,\"harmony\":{\"progressions\":[\"ii7-V7-Imaj7*2\"],\"voicings\":[\"upper\"],\"tempo\":140}}", ".*upper structures.*"),
+            ("stride", "Lead sheets", "{\(common),\"autoLeads\":false,\"leads\":{\"ways\":[\"stride\"],\"keys\":[0],\"tempo\":140}}", ".*tune and stride.*"),
+            ("walking", "Lead sheets", "{\(common),\"autoLeads\":false,\"leads\":{\"ways\":[\"walking\"],\"keys\":[0],\"tempo\":140}}", ".*tune and walking bass.*"),
+            ("fills", "Lead sheets", "{\(common),\"autoLeads\":false,\"leads\":{\"ways\":[\"fills\"],\"keys\":[0],\"tempo\":140}}", ".*tune with fills.*")] {
+            begin(settings, page)
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+            step("pedal")
+            said("(?s)" + title, 20)
+            shot("\(name) begins")
+            sleep(7)
+            shot("\(name) played")
+            if name != "first" { said("(?s).*100 ?% right.*", 90) }
+        }
+        for (way, progression) in [("few", "I-V-vi-IV"), ("altered", "ii7-V7-Imaj7*2")] {
+            begin("{\"autoSolo\":false,\"gap\":16,\"solo\":{\"progressions\":[\"\(progression)\"],\"ways\":[\"\(way)\"],\"tempo\":180}}", "Improvisation")
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+            shot("\(way) chosen")
+            step("pedal")
+            sleep(8)
+            shot("\(way)")
+            said("(?s).*100 ?% right.*")
+        }
+    }
+
+    /// A check-up of Sight reading begins with one hand.
+    func testFirstSteps() {
+        begin("{\"gap\":1}", "Sight reading", checkUp: true)
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        shot("page")
+        step("pedal")
+        said("(?s)First steps: one hand, three notes.*check-up", 20)
+        sleep(5)
+        shot("first exercise")
+        // All right: the next ones are far beyond.
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'level 2' OR label CONTAINS 'level 3'")).firstMatch.waitForExistence(timeout: 60))
+        shot("then")
+    }
+
     /// A progression in minor, chosen by hand.
     func testHarmonyMinor() {
         let settings = "{\"autoHarmony\":false,\"harmony\":{\"progressions\":[\"ii7-V7-Imaj7*2\"]}}"
@@ -2216,7 +2295,7 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
-    /// Technique by itself: easy scales first, and faster after exercises without a mistake.
+    /// Technique by itself: the easiest first, and faster after exercises without a mistake.
     func testAutomaticTechnique() {
         step("add A")
         see("Connected")
@@ -2224,7 +2303,7 @@ final class UITests: XCTestCase {
         app.buttons["Technique"].tap()
         XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
         shot("setup")
-        XCTAssertEqual(standing("Next: "), ["Next: Major scale"])
+        XCTAssertEqual(standing("Next: "), ["Next: Major, five fingers in one place"])
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
         shot("settings")
@@ -2240,7 +2319,7 @@ final class UITests: XCTestCase {
         }
         print("SEEN \(seen)")
         // One exercise through its keys, at one tempo.
-        XCTAssertTrue(seen.first?.hasPrefix("C major scale\n2 octaves") ?? false, "\(seen)")
+        XCTAssertTrue(seen.first?.hasPrefix("C major, five fingers in one place\n") ?? false, "\(seen)")
         XCTAssertGreaterThan(Set(seen.map { $0.components(separatedBy: "\n")[0] }).count, 4)
         XCTAssertGreaterThan(accuracy(), 97)
     }

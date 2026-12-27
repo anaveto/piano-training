@@ -1,5 +1,5 @@
 // Runs the automatic mode (Course.swift) with made-up answers and checks its rules; no app needed.
-//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-course EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-course EMPTY_FOLDER
 import Foundation
 import os
 
@@ -235,7 +235,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     let families = days.map { $0.map { Drill($0.group)!.family.rawValue } }
     expect("each group of Technique once before any comes again: \(families[0].joined(separator: ", "))", families.allSatisfy { Set($0).count == Drill.Family.allCases.count })
     expect("the next day the same exercises, not new ones: \(days[0].map(\.id).sorted())", Set(days[0].map(\.id)) == Set(days[1].map(\.id)) && Set(days[1].map(\.id)) == Set(days[2].map(\.id)))
-    let again = days[0][0]
+    // Leaps have an order of their own, see below.
+    let again = days[0].first { Drill($0.group)!.family != .leaps }!
     drills.focus(on: Drill(again.group)!.family.rawValue)
     expect("in one group: this one again, clean at the tempo that is wanted, and done", climb({ own, _ in own.goal + 9 })?.id == again.id && { day += 1; return climb({ own, _ in own.goal + 9 })?.id == again.id }() && Speeds.shared.records[again.id]!.isDone)
     let next = climb { own, _ in own.goal }
@@ -244,6 +245,17 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     var stuck = 0
     for _ in 0..<30 where Speeds.shared.records[next!.id]!.gap < settings.stuckDays { if climb({ own, _ in own.id == next!.id ? 60 : own.goal })?.id == next!.id { stuck += 1 }; day += 1 }
     expect("an exercise that gets no faster rests for a week after \(stuck) days", stuck <= settings.stuckTurns + 2 && Speeds.shared.records[next!.id]!.gap >= settings.stuckDays || Speeds.shared.records[next!.id]!.isDone)
+    // Leaps: clean at once, the next ones come in growing steps; those that are clean enough come back in turn with the ones that go ahead, and with the same in minor.
+    drills.focus(on: Drill.Family.leaps.rawValue)
+    let ladder = drills.leaps
+    var leapt: [Int] = [], kinds: [String] = []
+    for _ in 0..<16 {
+        if let own = climb({ own, _ in own.goal + 9 }) { leapt.append(ladder.firstIndex(of: own.group) ?? -1); kinds.append(own.group.hasPrefix("harmonic") ? "minor" : leapt.last! <= leapt.dropLast().max() ?? -1 ? "back" : "ahead") }
+        day += 1
+    }
+    let ahead = zip(leapt, kinds).filter { $0.1 == "ahead" }.map(\.0)
+    expect("leaps that are clean at once go ahead in growing steps: \(ahead)", ahead.count >= 5 && zip(ahead, ahead.dropFirst()).allSatisfy { $0 < $1 } && ahead.last! - ahead.first! > 2 * ahead.count)
+    expect("in turn with them the same in minor and those that come back: \(kinds.joined(separator: ", "))", kinds.contains("minor") && zip(kinds, kinds.dropFirst()).allSatisfy { $0 != "ahead" || $1 != "ahead" })
     // One that goes wrong at the same place until that place was practised by itself.
     drills.focus(on: Drill.Family.scales.rawValue)
     // The one at work gets done first.

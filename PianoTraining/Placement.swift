@@ -15,6 +15,8 @@ struct Placement: Codable, Equatable {
     var isHard: Bool?
     /// Technique: the group that is asked now, and how many there are.
     var low = 0, high: Int
+    /// Technique, after those: of the leaps in their order, up to which one all went well, and the first that did not.
+    var passed: Int?, failed: Int?
     var questions = 0
     /// What was asked, so that nothing comes twice, and what was not right.
     var asked: Set<String> = [], missed: Set<String> = []
@@ -36,7 +38,7 @@ extension Course {
     /// What the line above an exercise says of it.
     func remark(_ item: String) -> String? { isPlacing ? "check-up" : isNew(item) ? "new" : nil }
     /// One comes the next time that the training begins.
-    var awaitsPlacement: Bool { isPlacing || (isUntouched || isOutdated) && Self.checksUp && subject != .passages }
+    var awaitsPlacement: Bool { isPlacing || (isUntouched || isOutdated || lacksLeaps) && Self.checksUp && subject != .passages }
     /// Chord notation: major and minor chords can be read, from which playing by chord symbols begins.
     var readsChords: Bool {
         let first = path.filter { ["", "m"].contains(Chord(id: $0)?.type.rawValue) }
@@ -80,11 +82,30 @@ extension Course {
         return some.isEmpty ? Array(parts.compactMap { patterns[$0]?.first }.prefix(4)) : some
     }
 
+    /// The leaps, the easy ones first.
+    var leaps: [String] { patterns[Drill.Family.leaps.rawValue] ?? [] }
+    /// Which of them is asked next, in growing steps while they go well, then between the last two; nothing when it is found.
+    private func rung(_ own: Placement) -> Int? {
+        let passed = own.passed ?? -1
+        guard let failed = own.failed else { return passed + 1 < leaps.count ? min(leaps.count - 1, 2 * passed + 2) : nil }
+        return failed - passed > 2 ? (failed + passed) / 2 : nil
+    }
+    /// How fast an exercise of the check-up comes; leaps as fast as it takes for the next ones to come in.
+    func placingSpeed(_ group: String) -> Double { Drill(group)?.form == .reach ? Double(goal(group) * settings.technique.opens) / 100 : speed(group) }
+
     /// Counts an exercise of the check-up of Technique: each comes faster until it is not clean any more. What was clean last is its speed.
     func placed(drill group: String, _ share: Double) {
         guard var own = placement else { return }
         let speed = speed(group), goal = Double(goal(group))
         own.questions += 1
+        if own.low >= own.high, let rung = rung(own) {
+            // Read at first sight: a slip or two are no failure.
+            if share >= 0.85 { own.passed = rung } else { own.failed = rung }
+            log.notice("check-up \(group, privacy: .public) \(share): leaps up to \(own.passed ?? -1), not \(own.failed ?? -1)")
+            placement = own
+            if self.rung(own) == nil { finishPlacing() }
+            return
+        }
         if share >= clean {
             if speed < 0.99 * goal {
                 own.levels = [speed]
@@ -99,13 +120,15 @@ extension Course {
             if speed < 45 { own.low += 1 }
         }
         placement = own
-        if own.low >= own.high { finishPlacing() }
+        if own.low >= own.high, rung(own) == nil { finishPlacing() }
     }
 
     func startCheckUp() {
         guard subject != .passages, !path.isEmpty else { return }
         placement = Placement(rungs: subject == .technique ? probes.count : 0, size: path.count)
         if hasKinds { (placement!.plan, placement!.kinds) = (plan, [:]) }
+        // The rest of it was before there were leaps.
+        if lacksLeaps { placement!.low = placement!.high }
         log.notice("check-up of \(self.subject.rawValue, privacy: .public) begins, kinds \((self.placement?.plan ?? []).joined(separator: " "), privacy: .public)")
     }
 
@@ -117,10 +140,10 @@ extension Course {
             return nextPlaced(last)
         }
         if subject == .technique {
-            guard own.low < probes.count else { return nil }
+            guard let group = own.low < probes.count ? probes[own.low] : rung(own).map({ leaps[$0] }) else { return nil }
             // In the keys with few signs, one after the other.
-            let all = keysOf[probes[own.low]] ?? []
-            return "\(probes[own.low]):\(all[own.questions % min(5, all.count)])"
+            let all = keysOf[group] ?? []
+            return "\(group):\(all[own.questions % min(5, all.count)])"
         }
         let part: [String]
         if readsLevels { part = easiest(own) } else {
@@ -140,7 +163,7 @@ extension Course {
     /// Of reading by levels: the keys with the fewest signs first, two signs more after each exercise that went well, in the grade
     /// of the book that is nearest to the level.
     private func easiest(_ own: Placement) -> [String] {
-        let all = path.compactMap { item in Self.key(item).map { (item: item, grade: $0.grade, signs: abs($0.key.sharps)) } }, level = placedLevel ?? 1
+        let all = path.compactMap { item in Self.key(item).map { (item: item, grade: $0.grade, signs: abs($0.key.sharps)) } }, level = placedLevel ?? lowest
         let most = (all.map(\.signs).min() ?? 0) + 2 * (own.good?.count ?? 0), open = all.filter { $0.signs <= most }
         let grade = open.map(\.grade).min { (abs(Self.bookLevels[$0]! - level), $0) < (abs(Self.bookLevels[$1]! - level), $1) }
         return open.filter { $0.grade == grade }.map(\.item)
@@ -150,7 +173,7 @@ extension Course {
     var placedLevel: Double? {
         guard let own = placement, readsLevels else { return nil }
         let last = own.levels.suffix(2)
-        return last.isEmpty ? 1 : last.reduce(0, +) / Double(last.count)
+        return last.isEmpty ? lowest : last.reduce(0, +) / Double(last.count)
     }
 
     /// Counts an answer of the check-up: right or not, or the share of an exercise. `level`: of an extract.
@@ -160,7 +183,7 @@ extension Course {
         if share < 0.8 { own.missed.insert(item) } else { own.good = (own.good ?? []).union([item]) }
         if let level, readsLevels {
             // Ten per cent less are about one level more.
-            own.levels.append(min(10, max(1, level + (share >= 0.97 ? 2.5 : max(-3, min(1.5, (share - 0.85) / 0.1))))))
+            own.levels.append(min(10, max(lowest, level + (share >= 0.97 ? 2.5 : max(-3, min(1.5, (share - 0.85) / 0.1))))))
             let last = own.levels.suffix(2)
             placement = own
             if own.levels.count >= 10 || own.levels.count >= 4 && abs(last.first! - last.last!) <= 1 { finishPlacing() }
@@ -186,7 +209,12 @@ extension Course {
         placement = nil
         if subject == .technique {
             if let last = own.levels.last { reach(probes[min(own.low, probes.count - 1)], last) }
-            log.notice("check-up of Technique over after \(own.questions): \(self.speed("major:run")) notes a minute")
+            if let passed = own.passed {
+                // The hardest of them come back first.
+                for (index, group) in leaps[...min(passed, leaps.count - 1)].reversed().enumerated() where Speeds.shared.records[group] == nil { take(group, due: today() + 2 + index) }
+                reach(leaps[min(passed, leaps.count - 1)], placingSpeed(leaps[min(passed, leaps.count - 1)]))
+            } else if own.failed == 0, let first = leaps.first { reach(first, 0.6 * placingSpeed(first)) }
+            log.notice("check-up of Technique over after \(own.questions): \(self.speed("major:run")) notes a minute, leaps up to \(own.passed ?? -1) of \(self.leaps.count)")
             return settled([])
         }
         if readsLevels {
@@ -230,7 +258,7 @@ extension Course {
     var placingLeft: Practice.Left? {
         guard let own = placement else { return nil }
         if readsLevels { return .init(share: Double(own.levels.count) / 10, text: "exercise \(own.questions + 1) of 4 to 10") }
-        let all = own.plan?.count ?? probes.count, open = own.plan.map { $0.filter { own.kinds?[$0]?.verdict == nil }.count } ?? max(0, own.high - own.low)
+        let all = own.plan?.count ?? probes.count + min(1, leaps.count), open = own.plan.map { $0.filter { own.kinds?[$0]?.verdict == nil }.count } ?? max(0, own.high - own.low) + (rung(own) == nil ? 0 : 1)
         return .init(share: 1 - Double(open) / Double(max(1, all)), text: own.plan == nil ? "\(open) of \(all) steps left" : "at most \(open) of \(all) kinds left")
     }
 

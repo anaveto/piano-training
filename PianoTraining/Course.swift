@@ -75,6 +75,10 @@ final class Course {
         var isPlaced: Bool?
         /// Which of the check-ups it was: they begin with the easiest since the second one, and go by kinds since the third.
         var ladder: Int?
+        /// Of the leaps: so many of the next ones are taken as clean enough when one was so at once.
+        var strides: Int?
+        /// The leaps that go ahead now, and whether those did that were put away last.
+        var lead: String?, wentAhead: Bool?
         /// Kinds that the check-up took as learned and that went wrong since: how often.
         var doubts: [String: Int]?
     }
@@ -349,7 +353,7 @@ final class Course {
     /// A new session.
     func begin(_ gaps: [Ability] = []) {
         (back, self.gaps) = ([:], gaps)
-        if isUntouched || isOutdated, awaitsPlacement, placement == nil {
+        if isUntouched || isOutdated || lacksLeaps, awaitsPlacement, placement == nil {
             // The tempo is found anew, too.
             if isOutdated { saved.levels = nil }
             startCheckUp()
@@ -361,6 +365,24 @@ final class Course {
     var isUntouched: Bool { saved.asked == 0 && saved.levels == nil && saved.isPlaced == nil }
     /// Its check-up began too high, or never began: it comes once more.
     var isOutdated: Bool { hasKinds && subject != .keys && !isUntouched && (saved.ladder ?? 0) < 3 }
+
+    /// The check-up of Technique was before there were leaps, and none was played: it asks these.
+    var lacksLeaps: Bool {
+        subject == .technique && saved.isPlaced == true && (saved.ladder ?? 0) < 4 && patterns[Drill.Family.leaps.rawValue]?.contains { Speeds.shared.records[$0] != nil } == false
+    }
+
+    var strides: Int {
+        get { saved.strides ?? 0 }
+        set { saved.strides = newValue }
+    }
+    var lead: String? {
+        get { saved.lead }
+        set { saved.lead = newValue }
+    }
+    var wentAhead: Bool {
+        get { saved.wentAhead ?? false }
+        set { saved.wentAhead = newValue }
+    }
 
     var placement: Placement? {
         get { saved.placement }
@@ -377,7 +399,7 @@ final class Course {
             let taken = Set(passed), isOld = isOutdated
             for item in path where !taken.contains(item) && self[item].stage == .learning && isFirm(item) && (isOld || self[item].isTaken == true) { saved.items[item] = nil }
         }
-        saved.ladder = 3
+        saved.ladder = subject == .technique ? 4 : 3
         if climbs {
             saved.isPlaced = true
             return save()
@@ -541,7 +563,11 @@ final class Course {
     }
 
     /// The keys with few signs first: more of them with each step.
-    func signs(for item: String) -> Int { isPlacing || self[item].stage == .known ? 7 : min(7, 2 + 2 * self[item].steps) }
+    func signs(for item: String) -> Int {
+        // Whoever learns to read the staff has no signs before that.
+        let isFirst = Quiz.kind(item) == .staff
+        return isPlacing && isFirst ? 0 : isPlacing || self[item].stage == .known ? 7 : min(7, (isFirst ? 0 : 2) + 2 * self[item].steps)
+    }
 
     /// Brings in new items while few are drilled.
     private func fill() {
@@ -743,9 +769,27 @@ extension Course {
     func level(_ style: String) -> Double {
         if let placedLevel { return placedLevel }
         if let level = levels[style] { return level }
-        if !levels.isEmpty { return max(1, levels.values.reduce(0, +) / Double(levels.count) - 0.5) }
+        if !levels.isEmpty { return max(lowest, levels.values.reduce(0, +) / Double(levels.count) - 0.5) }
         let grades = path.filter { self[$0].stage == .known || self[$0].steps > 0 }.compactMap { Self.key($0)?.grade }
         return Self.bookLevels[grades.max() ?? 2] ?? 1.7
+    }
+    /// Where the levels begin: with the first steps, which are easier than all extracts.
+    var lowest: Double { settings.firstSteps ? 0 : 1 }
+    /// The level of the first steps, while the reader is there.
+    var firstLevel: Double? {
+        guard settings.firstSteps, let level = placedLevel ?? (levels.isEmpty ? nil : levels.values.reduce(0, +) / Double(levels.count)), level < FirstSteps.end else { return nil }
+        return level
+    }
+    /// Counts one of them: it moves the levels of all styles, since none has begun yet.
+    func played(first level: Double, _ item: String, share: Double) {
+        if isPlacing { return placed(item, share, level: level) }
+        let aim = band.map { ($0.lowerBound + $0.upperBound) / 2 } ?? Double(settings.target) / 100, old = firstLevel ?? level, seems = level + max(-1, min(1, (share - aim) / 0.1)), change = 0.3 * (seems - old)
+        note(share >= hard)
+        saved.levels = (saved.levels ?? [:]).merging(levels.mapValues { min(10, max(lowest, $0 + change)) }) { $1 }
+        saved.curve = (saved.curve ?? []).filter { $0.day != today() } + [Reached(day: today(), levels: levels)]
+        log.notice("level of the first steps \(old) to \(old + change): \(share) at \(level)")
+        count(of: item)
+        save()
     }
     var levels: [String: Double] { (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") } }
     /// The level of extracts that are played in another key than written: a skill of its own, which begins at the easiest ones.
@@ -810,7 +854,7 @@ extension Course {
         fitted = nil
         note(share >= hard)
         let change = (seems - old) * (count < 10 ? 0.3 : 0.15)
-        saved.levels = (saved.levels ?? [:]).merging([style: min(10, max(1, old + change))]) { $1 }
+        saved.levels = (saved.levels ?? [:]).merging([style: min(10, max(lowest, old + change))]) { $1 }
         saved.read = (saved.read ?? [:]).merging([style: count + 1]) { $1 }
         saved.curve = (saved.curve ?? []).filter { $0.day != today() } + [Reached(day: today(), levels: levels)]
         log.notice("level \(style, privacy: .public) \(old) to \(self.level(style)): \(share) at \(level)")

@@ -42,8 +42,8 @@ struct SightSetupView: View {
                         if !Library.shared.extracts.isEmpty {
                             LabeledContent("Level of the extracts") {
                                 HStack(spacing: 20) {
-                                    Stepper("from \((Double(settings.levelLow) / 10).formatted(.number.precision(.fractionLength(1))))", value: $settings.levelLow, in: 10...100, step: 5).fixedSize()
-                                    Stepper("to \((Double(settings.levelHigh) / 10).formatted(.number.precision(.fractionLength(1))))", value: $settings.levelHigh, in: 10...100, step: 5).fixedSize()
+                                    Stepper("from \((Double(settings.levelLow) / 10).formatted(.number.precision(.fractionLength(1))))", value: $settings.levelLow, in: 0...100, step: 5).fixedSize()
+                                    Stepper("to \((Double(settings.levelHigh) / 10).formatted(.number.precision(.fractionLength(1))))", value: $settings.levelHigh, in: 0...100, step: 5).fixedSize()
                                 }
                             }
                             .padding(.vertical, 6)

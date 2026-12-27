@@ -24,7 +24,7 @@ for progression in Progression.all {
                     let root = chord.root(in: key), base = Sheet.Pitch(step: root.letter, alter: root.alter).key
                     let tones = Set(chord.type.intervals.map { ($0.semitones + base) % 12 }), all = hands.flatMap { $0 }
                     // Rootless and fourths have the 9, 11 or 13 as well.
-                    let more = [.rootless, .fourths, .spread].contains(voicing) ? Set([2, 5, 9, 1].map { ($0 + base) % 12 }) : []
+                    let more = [.rootless, .fourths, .spread].contains(voicing) ? Set([2, 5, 9, 1].map { ($0 + base) % 12 }) : voicing == .upper ? Set([2, 5, 6, 8, 9, 1, 3].map { ($0 + base) % 12 }) : []
                     for pitch in all where !tones.union(more).contains(pitch.key % 12) { fail("\(chord.symbol(in: key)) \(voicing): \(pitch.key)") }
                     for pitch in all where abs(pitch.alter) > 2 { fail("\(chord.symbol(in: key)) \(voicing): sign \(pitch.alter)") }
                     for hand in hands where hand.count > 1 && hand.last!.key - hand[0].key > 14 { fail("\(chord.symbol(in: key)) \(voicing): span \(hand.map(\.key))") }

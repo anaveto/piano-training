@@ -1,5 +1,5 @@
 // Check-ups with simulated players whose level is given, and a record of notes with gaps put into it, which must be found again.
-//   swiftc -swift-version 5 -o check-skills check-skills.swift(as main.swift) ../PianoTraining/{SkillMap,Placement,Course,Statistics,NoteLog,Rhythm,RhythmWriter,Technique,Leaps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead,Sheet,Engraver…}.swift; check-skills EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-skills check-skills.swift(as main.swift) ../PianoTraining/{SkillMap,Placement,Course,Statistics,NoteLog,Rhythm,RhythmWriter,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead,Sheet,Engraver…}.swift; check-skills EMPTY_FOLDER
 import Foundation
 import os
 
@@ -109,8 +109,8 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
                 if played == 1 { begun.insert(signs) }
                 if signs > 2 * well.count { jumps += 1 }
                 most = max(most, signs)
-                let level = min(10, max(1, course.level("Classical") + .random(in: -0.5...0.5))), share = min(1, max(0.1, 0.85 - 0.1 * (level - own) + .random(in: -0.06...0.06)))
-                course.played(extract: "\(played)", style: "Classical", level: level, item, share: share, staves: [share, share], alone: false)
+                let first = course.firstLevel, level = first ?? min(10, max(1, course.level("Classical") + .random(in: -0.5...0.5))), share = min(1, max(0.1, 0.85 - 0.1 * (level - own) + .random(in: -0.06...0.06)))
+                if first != nil { course.played(first: level, item, share: share) } else { course.played(extract: "\(played)", style: "Classical", level: level, item, share: share, staves: [share, share], alone: false) }
                 if share >= 0.8 { well.insert(item) }
             }
             found.append(course.level("Classical")); count.append(played); rose += most

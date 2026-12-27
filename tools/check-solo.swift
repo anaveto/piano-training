@@ -19,7 +19,8 @@ func near(_ classes: Set<Int>, _ middle: Int = 72) -> Int { (48...96).filter { c
 /// Played by the rules of the way.
 func exact(_ own: SoloExercise) -> [Hit] {
     switch own.way {
-    case .tones: return own.moments.flatMap { m in stride(from: m.from, to: m.to, by: 0.5).map { Hit(key: near(m.tones, 60 + Int($0 * 2) % 24), beat: $0) } }
+    case .few, .tones: return own.moments.flatMap { m in stride(from: m.from, to: m.to, by: 0.5).map { Hit(key: near(m.tones, 60 + Int($0 * 2) % 24), beat: $0) } }
+    case .altered: return own.moments.flatMap { m in stride(from: m.from, to: m.to, by: 0.5).map { Hit(key: near(m.altered.isEmpty ? m.scale : m.altered, 60 + Int($0 * 2) % 24), beat: $0) } }
     case .scale: return own.moments.flatMap { m in stride(from: m.from, to: m.to, by: 0.5).map { Hit(key: near(m.scale, 60 + Int($0 * 2) % 24), beat: $0) } }
     case .guide: return own.moments.flatMap { m in [Hit(key: near(m.guide), beat: m.from), Hit(key: near(m.scale, 76), beat: m.from + 1)] }
     case .fours: return stride(from: 0.0, to: own.beats, by: 1).filter(own.isUsers).map { Hit(key: near(own.moments[own.moment(at: $0)].scale), beat: $0) }
@@ -41,13 +42,15 @@ func exact(_ own: SoloExercise) -> [Hit] {
 var count = 0, sizes: [Int: Int] = [:], random: [SoloWay: [Double]] = [:], lowest = 200, highest = 0, seed = UInt64(5)
 func chance(_ count: Int) -> Int { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return Int((seed >> 33) % UInt64(count)) }
 for progression in Progression.all {
-    for way in SoloWay.allCases {
+    for way in SoloWay.allCases where way.suits(progression) {
         for key in progression.keys {
             for turn in 0..<(way == .motif ? SoloExercise.motifs.count : way == .fours ? 3 : 1) {
                 let own = SoloExercise(progression, way, in: key, turn: turn), name = "\(progression.title) \(way) \(key.name)"
                 count += 1
                 if own.moments.last!.to != own.beats { fail("\(name): \(own.moments.last!.to) of \(own.beats) beats") }
                 if own.bars < 16 { fail("\(name): \(own.bars) bars") }
+                if way == .few { for m in own.moments where m.scale.count > 2 { fail("\(name) \(m.symbol): \(list(m.scale))") } }
+                if way == .altered, !own.moments.contains(where: { !$0.altered.isEmpty }) { fail("\(name): no altered chord") }
                 if turn == 0 && way == .tones {
                     for m in own.moments {
                         sizes[m.scale.count, default: 0] += 1
@@ -88,7 +91,7 @@ for item in Solo().items where Solo.split(item) == nil || Harmony.key(item) == n
 // A line to copy, then one's own: written, within reach, of notes that fit; exact all is right, and each part counts by itself.
 var lines = 0
 for (progression, _) in Progression.ladder(.both) {
-    for way in SoloWay.allCases where way != .fours {
+    for way in SoloWay.allCases where way != .fours && way.suits(progression) {
         for key in progression.keys where abs(key.sharps) < 5 {
             for turn in 0..<(way == .motif ? SoloExercise.motifs.count : 4) {
                 let own = SoloExercise(progression, way, in: key, turn: turn, plan: .init()), name = "line \(progression.title) \(way) \(key.name) \(turn)"

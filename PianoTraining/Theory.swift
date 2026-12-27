@@ -28,6 +28,13 @@ extension Quiz {
 
     static let theory: [String] = {
         var all: [(level: Double, item: String)] = []
+        for (rank, name) in ["C", "F", "G", "D", "A", "E", "B"].enumerated() { all.append((-1 + 0.05 * Double(rank), "name:\(name)")) }
+        for (rank, name) in ["F♯", "B♭", "C♯", "E♭", "G♯", "A♭", "D♯", "D♭", "A♯", "G♭"].enumerated() { all.append((-0.3 + 0.05 * Double(rank), "name:\(name)")) }
+        for (rank, name) in ["E♯", "C♭", "B♯", "F♭"].enumerated() { all.append((4 + 0.1 * Double(rank), "name:\(name)")) }
+        // From the note that each clef points at.
+        for (clef, home) in [(Clef.treble, 2), (.bass, 6)] {
+            all += (-1...9).sorted { (abs($0 - home), $0) < (abs($1 - home), $1) }.enumerated().map { (-0.8 + (clef == .bass ? 0.4 : 0) + 0.06 * Double($0), "staff:\(clef):\($1)") }
+        }
         for number in 0..<30 {
             let signs = Double(abs(number % 15 - 7)), more = number >= 15 ? 1.0 : 0
             all.append((0.4 * signs + more, "signature:tonic\(number)"))
@@ -48,7 +55,7 @@ extension Quiz {
         all += figures.map { ($0.level, "figures:\($0.id)") }
         // The nearest notes outside the staff first, and each clef from its middle C.
         for (clef, places) in [(Clef.treble, Array(10...19)), (.treble, Array(2...7).map { -$0 }), (.bass, Array(10...16)), (.bass, Array(2...11).map { -$0 })] {
-            all += places.enumerated().map { (1 + (clef == .bass ? 0.2 : 0) + 0.35 * Double($0), "far:\(clef):\($1)") }
+            all += places.enumerated().map { (clef.bottom + $1 == 28 ? 0 : 1 + (clef == .bass ? 0.2 : 0) + 0.35 * Double($0), "far:\(clef):\($1)") }
         }
         for (clef, level) in [(Clef.alto, 4.0), (.tenor, 5), (.soprano, 7)] {
             let middle = 28 - clef.bottom
@@ -63,7 +70,8 @@ extension Quiz {
         let rest = rest(item), major = (0..<15).map(MusicKey.init), minor = (15..<30).map(MusicKey.init)
         switch kind(item) {
         case .signature: return Int(rest.drop { !$0.isNumber }).map { [MusicKey(rawValue: $0)] }
-        case .above, .far, .clef: return major
+        case .name: return [MusicKey(rawValue: 7)]
+        case .above, .far, .clef, .staff: return major
         case .place, .numeral, .cadence: return rest.hasPrefix("minor") ? minor : major
         case .scale: return Material.named[rest].map { $0.isMinor ? minor : major }
         case .tones: return rest == "relative:major" || rest.hasPrefix("m") && !rest.hasPrefix("maj") ? minor : major
@@ -83,6 +91,8 @@ extension Quiz {
         case .cadence: return parts.count == 2 ? cadences.first { $0.id == parts[1] }.map { "\($0.name) in \(parts[0])" } : nil
         case .tones: return rest == "tritone" ? "Tritone substitute" : parts.count == 2 ? "Relative \(parts[1])" : "Third and seventh of \(rest)"
         case .figures: return "Figured bass \(rest)"
+        case .name: return "The key \(rest)"
+        case .staff: return place(rest).map { clef, step in "\("CDEFGAB".map(String.init)[step % 7])\(step / 7) on the \(clef) staff" }
         case .far, .clef: return place(rest).map { clef, step in "\("CDEFGAB".map(String.init)[step % 7])\(step / 7) \(parts[0] == "far" ? "\(step > clef.bottom ? "above" : "below") the \(clef) staff" : "in the \(clef) clef")" }
         case .tune: return "Harmonising tunes, level \(rest)"
         default: return nil
@@ -200,7 +210,11 @@ extension Question {
             out.may = own.chords.map { _ in [] }
             (out.given, out.turned, out.signature, out.figures) = ([[note(low)]], true, key.sharps, rest)
             (out.asks, out.says) = ("Play the figured bass in \(key.full)", out.answer.map { $0.map(Chord.name).joined(separator: " ") }.joined(separator: " – "))
-        case .far, .clef:
+        case .name:
+            guard let letter = "CDEFGAB".firstIndex(of: rest.first ?? "-") else { return nil }
+            let own = Written(step: 28 + "CDEFGAB".distance(from: "CDEFGAB".startIndex, to: letter), alter: rest.hasSuffix("♯") ? 1 : rest.hasSuffix("♭") ? -1 : 0)
+            (out.answer, out.asks, out.says) = ([[own]], "Play \(rest)", rest)
+        case .staff, .far, .clef:
             guard let (clef, step) = Quiz.place(rest) else { return nil }
             let own = note(step), name = "\(Chord.name(own))\(step / 7)"
             (out.answer, out.given, out.clef, out.signature) = ([[own]], [[own]], clef, key.sharps)

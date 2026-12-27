@@ -246,13 +246,17 @@ final class Speeds {
     }
 
     /// An exercise of the automatic mode was put away: is it done, stuck, or on its way? `gaps`: the days until it comes back once it is done, at first,
-    /// by how much they grow, and the most. `stuck`: after so many turns that brought nothing it rests for so many days.
-    func settle(_ id: String, _ keys: [Int], goal: Int, gaps: (first: Int, growth: Double, most: Int), stuck: (turns: Int, days: Int)) {
+    /// by how much they grow, and the most. `stuck`: after so many turns that brought nothing it rests for so many days. `enough`: at this tempo already
+    /// it makes room for others and comes back after such a gap.
+    func settle(_ id: String, _ keys: [Int], goal: Int, enough: Int? = nil, gaps: (first: Int, growth: Double, most: Int), stuck: (turns: Int, days: Int)) {
         var record = records[id] ?? Record()
         let reached = keys.map { last["\(id):\($0)"]?.tempo ?? 0 }.min() ?? 0, walls = walls[id]?.count ?? 0
+        let longer = record.gap > 0 ? min(gaps.most, max(record.gap + 1, Int((Double(record.gap) * gaps.growth).rounded()))) : gaps.first
         if reached >= goal, walls == 0 {
-            record.gap = record.isDone ? min(gaps.most, max(record.gap + 1, Int((Double(record.gap) * gaps.growth).rounded()))) : gaps.first
+            record.gap = record.isDone ? longer : gaps.first
             (record.isDone, record.turns) = (true, [])
+        } else if let enough, reached >= enough {
+            (record.isDone, record.gap, record.turns) = (false, longer, [])
         } else {
             (record.isDone, record.gap) = (false, 0)
             record.turns = (record.turns + [keys.reduce(0) { $0 + (last["\(id):\($1)"]?.tempo ?? 0) } / max(1, keys.count)]).suffix(stuck.turns + 1)
@@ -261,6 +265,14 @@ final class Speeds {
         record.due = today() + max(1, record.gap)
         records[id] = record
         if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(records), forKey: "records") }
+    }
+
+    /// The check-up passed it at this tempo.
+    func take(_ id: String, _ keys: [Int], tempo: Int, due: Int) {
+        for key in keys where last["\(id):\(key)"] == nil { last["\(id):\(key)"] = Last(tempo: tempo, day: 0, isOver: false) }
+        records[id] = Record(due: due)
+        keepRecords()
+        if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(last), forKey: "lastSpeeds") }
     }
 
     // MARK: A smaller part

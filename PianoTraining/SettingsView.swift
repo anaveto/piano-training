@@ -31,7 +31,7 @@ extension Settings {
             (theory.exact, theory.help, theory.showNew, theory.limited) = (first.theory.exact, first.theory.help, first.theory.showNew, first.theory.limited)
         case .technique:
             (techniqueRule, techniqueOrder) = (first.techniqueRule, first.techniqueOrder)
-            (technique.first, technique.most, technique.varied, push) = (first.technique.first, first.technique.most, first.technique.varied, first.push)
+            (technique.first, technique.most, technique.varied, technique.opens, push) = (first.technique.first, first.technique.most, first.technique.varied, first.technique.opens, first.push)
             (techniqueErrors, leastPlayed) = (first.techniqueErrors, first.leastPlayed)
             resetJudging()
         case .harmony:
@@ -66,7 +66,7 @@ extension Settings {
             (keyRule, target, margin, tempoStep, slowest) = (first.keyRule, first.target, first.margin, first.tempoStep, first.slowest)
             (easySteps, weakHand, leastPlayed, easyFirst) = (first.easySteps, first.weakHand, first.leastPlayed, first.easyFirst)
             (autoGrades, gradeSigns, autoKeysChosen) = (first.autoGrades, first.gradeSigns, first.autoKeysChosen)
-            (keyOrder, keyErrors, fitsLevels) = (first.keyOrder, first.keyErrors, first.fitsLevels)
+            (keyOrder, keyErrors, fitsLevels, firstSteps) = (first.keyOrder, first.keyErrors, first.fitsLevels, first.firstSteps)
             resetJudging()
         }
     }
@@ -311,6 +311,7 @@ struct SettingsSheet: View {
             Toggle("Weaker hand alone", isOn: $settings.weakHand)
             Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its keys" }
             Toggle("Levels follow your own results", isOn: $settings.fitsLevels)
+            Toggle("Begin with first steps: one hand, five notes", isOn: $settings.firstSteps)
         } header: {
             Text("Automatic mode")
         } footer: {
@@ -439,6 +440,7 @@ struct SettingsSheet: View {
             Number("The check-up begins at", $settings.technique.first, 20...own.most, step: 10) { "\($0) notes a minute" }
             Number("A scale is done at", $settings.technique.most, own.first...1200, step: 20) { "\($0) notes a minute, sixteenths at \($0 / 4)" }
             Pushing(push: $settings.push)
+            Number("Wider leaps come when these are clean at", $settings.technique.opens, 20...100, step: 5) { "\($0) % of their last tempo" }
             Number("Done ones that come back in another way", $settings.technique.varied, 0...100, step: 5) { "\($0) %" }
             Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its keys" }
         } header: {

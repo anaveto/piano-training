@@ -31,18 +31,18 @@ struct Guide: Equatable {
                 "Chord symbols": symbols,
                 "\(progression.title)": "The small signs under the symbols are the places of the chords in the key: \(progression.isMinor ? "i is the chord on the first note of the key, V the one on the fifth" : "I is the chord on the first note of the key, V the one on the fifth"). Small letters are minor chords. The same progression comes in every key.",
                 "What counts": "The right keys, in any octave, on the beat, and held. " + colours,
-                "From easy to hard": "One chord, two chords, then the progressions of songs, of the blues and of jazz. First only the root, then the chord from its root up, the chord nearest to the one before, and at last chords without their root."])
+                "From easy to hard": "One chord, two chords, then the progressions of songs, of the blues and of jazz. First only the root, then the chord from its root up, the chord nearest to the one before, chords without their root, and at last a triad of another root over third and seventh."])
         case .leads:
             guard let way = LeadWay(rawValue: parts[0]) else { return nil }
             let voicing = way.voicing, task = pattern.map { "Right hand the tune, \($0)" } ?? way.task
             return Guide("Lead sheets", task, [
                 "What a lead sheet is": "A tune with chord symbols over it, and no more. In sight reading every note is written; here the player makes the chords from the symbols.",
-                "On the page": (way.group == .accompany ? "The chord symbols over empty bars: the app plays the tune." : "The tune, with the chord symbols over it.") + " Of the chords only the first one is written out, for the place to begin. The others are shown when the next bar begins.",
+                "On the page": (way.group == .accompany ? "The chord symbols over empty bars: the app plays the tune." : "The tune, with the chord symbols over it.") + " Of the chords only the first one is written out, for the place to begin. The others are shown when the next bar begins." + (way == .walking ? " The bass line is written." : way == .fills ? " What fills the gaps is written." : ""),
                 "What to play": task,
                 "What the app plays": way.group == .accompany ? "The tune" + (settings.leads.bass && voicing?.needsBass == true && way != .left ? ", and the bass note of each chord." : ".") : settings.leads.bass && voicing?.needsBass == true && way != .left ? "The bass note of each chord." : "Only the metronome.",
                 "Chord symbols": symbols,
                 "What counts": "The right keys, those of the chords in any octave, on the beat, and held until the next chord. " + colours,
-                "From easy to hard": "Bass notes under a tune that the app plays; whole chords under it; the tune with bass notes, with chords, with shells; more notes under the tune; chords without their root. The tunes get harder, too."])
+                "From easy to hard": "Bass notes under a tune that the app plays; whole chords under it; the tune with bass notes, with chords, with shells; more notes under the tune; chords without their root; at last bass and chord in turns, a walking bass, and notes that fill the gaps of the tune. The tunes get harder, too."])
         case .rhythm:
             guard let (skill, ratio, way) = Rhythm.split(item) else { return nil }
             let task = ratio.map { "Both hands at once: \($0.right) even notes in the right hand against \($0.left) in the left." }
@@ -70,7 +70,7 @@ struct Guide: Equatable {
         case .keys:
             let own = settings.options
             return Guide("Sight reading", settings.readsFree ? "No beat: the music waits until each note is right. Look ahead." : "Play what is written, in time. After a mistake go on; do not go back.", [
-                "On the page": settings.readsFree ? "Music that is harder than in time. It waits at each note. Bars that went wrong come once more." : "Music that was not seen before, about as hard as what comes out 80 to 90 % right. The bar that moves shows the note that is due.",
+                "On the page": settings.readsFree ? "Music that is harder than in time. It waits at each note. Bars that went wrong come once more." : "Music that was not seen before, about as hard as what comes out 80 to 90 % right. The easiest pieces, below level 1, are for one hand that stays in its place: a finger for each of five notes. The bar that moves shows the note that is due.",
                 "What the app plays": own.sings ? "In songs, the singer's part." : own.accompanied ? "The other hand." : "Only the metronome.",
                 "What counts": "The right keys, on the beat, held as long as they are written. " + colours,
                 "What helps": "Look at signature, metre and the hardest bar while it counts. Keep the eyes ahead of the hands."])
@@ -88,7 +88,7 @@ struct Guide: Equatable {
             guard let kind = Quiz.kind(item) else { return nil }
             return Guide(kind.title, kind.task, [
                 "What to do": kind.help,
-                "What counts": "The right notes" + ([.far, .clef].contains(kind) ? ", in the octave in which they are written." : ", in any octave.") + (subject == .byEar ? " The first try counts. The button with the loudspeaker plays the question again." : "")])
+                "What counts": kind == .side ? "Only the side: any key that is higher or lower than the first note, or the same key." : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the octave in which they are written." : ", in any octave.") + (subject == .byEar ? " The first try counts. The button with the loudspeaker plays the question again." : "")])
         case .solo:
             guard let (_, way) = Solo.split(item) else { return nil }
             let own = settings.solo, fours = way == .fours
@@ -100,7 +100,7 @@ struct Guide: Equatable {
                 "Trading fours": fours ? "The app plays four bars, then you play four, as an answer to what was heard, and so on." : nil,
                 "Which notes": way.details.prefix(1).uppercased() + way.details.dropFirst() + ". They are marked on the keyboard on the page; the dark ones belong to the chord that sounds.",
                 "What counts": fours ? "How many notes fit." : "How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.",
-                "From easy to hard": "One chord, two chords, whole progressions; first the notes of the chord, then its scale, thirds and sevenths that lead from chord to chord, trading fours, a motif."])
+                "From easy to hard": "One chord, two chords, whole progressions; first two notes and a rhythm, then the notes of the chord, its scale, thirds and sevenths that lead from chord to chord, trading fours, a motif, altered scales."])
         }
     }
 }
@@ -128,6 +128,9 @@ extension Guide {
         ("Progression", ["progression", "progressions"], "chords that follow each other, as in the verse of a song."),
         ("Shell", ["shell", "shells"], "the smallest form of a chord: its root with its third or its seventh."),
         ("Guide tones", ["guide tones"], "third and seventh of a chord. They tell what kind it is, and move least from chord to chord."),
+        ("Triad", ["triad", "triads"], "a chord of three notes: root, third and fifth."),
+        ("Walking bass", ["walking bass", "bass line"], "a line of even notes, one on each beat, that walks from the root of one chord to the root of the next."),
+        ("Altered scale", ["altered scale", "altered scales"], "a scale for a chord that leads home, as G7 before C: root, third and seventh of the chord, and between them all that rubs, ♭9, ♯9, ♯11 and ♭13. On G: G A♭ B♭ B C♯ E♭ F."),
         ("Motif", ["motif"], "a few notes with a rhythm that is easy to remember, and comes again in other places."),
         ("Trading fours", ["trading fours"], "taking turns, four bars each."),
         ("Mode", ["mode", "dorian", "mixolydian", "lydian", "phrygian", "locrian"], "the same seven notes as a major scale, begun from another of them. Dorian: D E F G A B C D."),
@@ -159,6 +162,7 @@ extension Voicing {
         case .rootless: "Left hand: third, fifth, seventh and ninth, F A C E for Dm7."
         case .fourths: "Left hand: three notes a fourth apart, without the root."
         case .spread: "Left hand third and seventh, right hand ninth and fifth or thirteenth."
+        case .upper: "Left hand third and seventh, right hand a triad of another root: over C7 a D major chord, for example."
         case .drop2: "The chord in both hands, its second note from the top an octave lower."
         }
     }
@@ -177,6 +181,9 @@ extension LeadWay {
         case .block: "Left hand the root, right hand the chord. The app plays the tune."
         case .guide: "Left hand the root, right hand third and seventh. The app plays the tune."
         case .spread: "Left hand third and seventh, right hand ninth and fifth. The app plays tune and bass."
+        case .stride: "Right hand the tune, left hand the bass note on the strong beats and the chord on the others."
+        case .walking: "Right hand the tune, left hand a bass line in even steps, as it is written."
+        case .fills: "Where the tune stands still, the right hand goes on with notes of the chord, as they are written. Left hand each chord."
         }
     }
 }
@@ -189,6 +196,8 @@ extension SoloWay {
         case .guide: "Begin each new chord with its third or seventh."
         case .fours: "The app plays four bars; answer with four of your own."
         case .motif: "Take a short motif through the chords."
+        case .few: "Only two notes: make the line interesting by its rhythm."
+        case .altered: "Over each chord that leads home, play the altered scale: ♭9, ♯9, ♯11 and ♭13."
         }
     }
 }
@@ -196,6 +205,10 @@ extension SoloWay {
 extension Quiz.Kind {
     var task: String {
         switch self {
+        case .side: "Two notes sound. Is the second one higher, lower or the same?"
+        case .voices: "Two lines sound together: play both, moment by moment."
+        case .name: "Play the key with this name, in any octave."
+        case .staff: "Play the written note, in its octave."
         case .interval: "Two notes sound: play them."
         case .degree: "Chords give the key, then one note sounds: play it."
         case .chord: "A chord sounds: play it, with the same note at the bottom."
@@ -218,6 +231,10 @@ extension Quiz.Kind {
 
     var help: String {
         switch self {
+        case .side: "The first note stands on the staff. Higher notes lie to the right on the piano, lower ones to the left. Hum both notes: does the voice go up or down?"
+        case .voices: "The first two notes stand on the staff. Follow the lower line first, then the upper one. Some notes stay while the other line goes on: they need not be struck again."
+        case .name: "The white keys are C D E F G A B, again and again. C lies just left of each group of two black keys, F just left of each group of three. A sharp ♯ is the next key to the right, a flat ♭ the next one to the left."
+        case .staff: "The treble clef curls round the line of G4, the G above middle C. The two dots of the bass clef stand around the line of F3, the F below it. From there each line and each space is one white key further."
         case .interval: "The first note stands on the staff. Listen how far the second one is from it, sing it, and play both."
         case .degree: "The chords say which note is home. Listen where the last note lies against it: 1 is home, 5 the fifth note of the scale."
         case .chord: "The lowest note stands on the staff. Find the chord over it: is it major, minor, or with a seventh?"

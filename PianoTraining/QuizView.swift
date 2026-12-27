@@ -72,6 +72,8 @@ struct AskedView: View {
         // The answer stands there; a written question says what it is.
         if trainer.isNew { return "New: \(question.asks ?? trainer.course.name(question.item))" }
         switch question.kind {
+        case .side: return "Higher, lower or the same?"
+        case .voices: return "Two voices in \(question.key.name)"
         case .interval: return "Interval"
         case .chord: return "Chord"
         case .degree: return "Note in \(question.key.name)"
@@ -84,6 +86,7 @@ struct AskedView: View {
 
     private var shown: [[Written]] {
         guard let question = trainer.question else { return [] }
+        if question.side != nil { return question.given + (isOpen ? question.answer : []) }
         return isOpen ? question.answer : trainer.done >= question.given.count ? Array(question.answer.prefix(trainer.done)) : question.given
     }
 
@@ -91,7 +94,7 @@ struct AskedView: View {
     private var room: StaffLayout.Room {
         // On one staff the room is that of the staff and of the ledger lines next to it.
         if let clef = trainer.question?.clef, let step = trainer.question?.answer[0][0].step { return .init(steps: min(clef.bottom - 4, step)...max(clef.bottom + 12, step), count: 1) }
-        let steps = trainer.question?.answer.joined().map(\.step) ?? [], count = trainer.question?.answer.count ?? 1
+        let steps = trainer.question?.answer.joined().map(\.step) ?? [], count = trainer.question.map { $0.answer.count + ($0.side == nil ? 0 : 1) } ?? 1
         return .init(steps: min(28, steps.min() ?? 28)...max(38, steps.max() ?? 38), count: count, chords: trainer.question?.answer.contains { $0.count > 1 } == true)
     }
 
@@ -115,8 +118,9 @@ struct AskedView: View {
         case .answering where question.tune != nil: return check + "Play any chord that fits: \(trainer.done) of \(question.answer.count)"
         case .answering:
             let count = question.answer.count
+            if question.side != nil { return check + "Higher: any key to the right of it. Lower: any key to the left. The same: the same key" }
             return check + (count == 1 ? question.answer[0].count == 1 ? "Play the note" : question.kind == .interval ? "Play both notes" : "Play the chord"
-                : "Play the \(count) \(question.kind == .progression ? "chords" : "notes"): \(trainer.done) of \(count)")
+                : "Play the \(count) \(question.kind == .progression ? "chords" : question.kind == .voices ? "places" : "notes"): \(trainer.done) of \(count)")
         case .stopped: return "Paused"
         case .playing: return check + "Listen"
         }

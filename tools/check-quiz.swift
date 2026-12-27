@@ -1,5 +1,5 @@
 // Playing by ear and Theory: every item in every key can be asked, what sounds is what is asked, and the answers are judged as a player means them.
-//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,Harmonising,Solo,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,OwnChords,Accompaniment,Voicing,Lead}.swift; check-quiz FOLDER_FOR_FILES
+//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,Harmonising,Solo,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,OwnChords,Accompaniment,Voicing,Lead,Leaps,FirstSteps}.swift; check-quiz FOLDER_FOR_FILES
 import Foundation
 import os
 
@@ -33,7 +33,7 @@ func play(_ heard: Question, by shift: Int = 0, exact: Bool = false, change: (in
         let keys = settings.keys(for: item, all: true), kind = Quiz.kind(item)!
         if keys.count < 15 { few.append(item) }
         for key in keys {
-            for turn in 0..<(kind == .melody ? 40 : kind == .degree ? 4 : 1) {
+            for turn in 0..<(kind == .melody ? 40 : kind == .degree || kind == .side || kind == .voices ? 4 : 1) {
                 guard let heard = Question(item, in: key, tempo: 90, given: true, phrase: turn * 7) else { none.append("\(item) in \(key.name)"); continue }
                 asked += 1
                 if heard.end > longest.0 { longest = (heard.end, "\(item)") }
@@ -42,6 +42,12 @@ func play(_ heard: Question, by shift: Int = 0, exact: Bool = false, change: (in
                 if !heard.notes.allSatisfy(sounding.contains) { unlike.append("\(item) in \(key.name)") }
                 if heard.answer.joined().contains(where: { abs($0.alter) > 2 }) { signs.append("\(item) in \(key.name)") }
                 if play(heard, exact: true).last != .right { wrong.append("\(item) in \(key.name): \(play(heard, exact: true))") }
+                if let side = heard.side {
+                    // Every key on that side of the first note is right, and none on the others.
+                    let first = heard.given[0][0].key, judged = (-14...14).map { play(heard, by: first + $0 - heard.notes[0]).last == .right }
+                    if judged != (-14...14).map({ $0.signum() == side }) || (heard.notes[0] - first).signum() != side { wrong.append("\(item) in \(key.name): side \(side)") }
+                    continue
+                }
                 // An octave higher it is right, unless the octave counts; a half step higher it is not.
                 let isHigh = heard.notes.max()! + 12 <= 108
                 if isHigh, play(heard, by: 12).last != .right || play(heard, by: 12, exact: true).last != .wrong || play(heard, by: 1).last != .wrong { wrong.append("\(item) in \(key.name), moved") }
@@ -58,6 +64,20 @@ func play(_ heard: Question, by shift: Int = 0, exact: Bool = false, change: (in
     expect("no note has three signs", signs.isEmpty, "\(signs.count), as \(signs.prefix(9))")
     expect("the right keys are right, also an octave higher, and a half step higher wrong", wrong.isEmpty, "\(wrong.count), as \(wrong.prefix(5))")
     expect("a wrong last note is wrong", odd.isEmpty, "\(odd.count), as \(odd.prefix(5))")
+
+    // Two voices: no fifths or octaves in a row, the lower one below, and at the end the tonic with its third.
+    var bare: [String] = [], samples: [String] = []
+    for level in 1...Duet.levels {
+        for number in 0..<400 {
+            let own = Duet(level, minor: number % 2 == 1), whole = own.moments.reduce(into: [(Int, Int)]()) { all, next in all.append((next[0] ?? all.last!.0, next[1] ?? all.last!.1)) }
+            let strict = own.moments.filter { $0[0] != nil && $0[1] != nil }.map { $0[1]! - $0[0]! }
+            if own.moments.isEmpty || whole.contains(where: { $0.0 >= $0.1 }) || zip(strict, strict.dropFirst()).contains(where: { $0 == $1 && [4, 7, 11].contains($0) }) || (whole.last!.0 + 7) % 7 != 0 { bare.append("level \(level): \(whole)") }
+            if level > 4, own.moments.count == strict.count { bare.append("level \(level): no voice by itself") }
+            if number == 0 { samples.append("\(level): " + own.moments.map { "\($0[0].map(String.init) ?? "-")/\($0[1].map(String.init) ?? "-")" }.joined(separator: " ")) }
+        }
+    }
+    print("     two voices, " + samples.joined(separator: "; "))
+    expect("two voices keep their rules", bare.isEmpty, "\(bare.count), as \(bare.prefix(3))")
 
     // Theory.
     expect("a title and a description of each kind", Set(Quiz.Kind.allCases.map { $0.title + $0.details }).count == Quiz.Kind.allCases.count, "\(Quiz.Kind.allCases.map(\.title))")

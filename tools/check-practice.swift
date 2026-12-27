@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-practice
 // Each player runs in a process of their own, one after the other: the app keeps the open session in one place. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -38,6 +38,8 @@ struct Report {
     /// The seconds of each block of Technique and Pieces.
     var climbs: [Double] = []
     var firsts: [String] = [], blocks = 0
+    /// The days on which each area had its turn.
+    var areas: [String: [Int]] = [:]
 }
 
 @MainActor func run(_ player: Player, _ days: Int) -> Report {
@@ -79,6 +81,7 @@ struct Report {
                     if !trained.insert(own).inserted { report.twice.append("day \(number) \(own)") }
                     let all = Practice.needs(courses), least = all.first { $0.subject != before } ?? all.first
                     if least?.subject != block.subject || least?.part != block.part { report.unordered.append("day \(number) \(own) \(all.first { $0.subject == block.subject && $0.part == block.part }?.strength ?? -1), before \(least.map { "\($0.subject.rawValue).\($0.part ?? "") \($0.strength)" } ?? "-")") }
+                    report.areas[own, default: []].append(number)
                     if number < 3 { report.firsts.append("\(number + 1) \(block.title)") }
                 } else if block.kind == .free, !Practice.needs(courses).isEmpty { report.unordered.append("day \(number) free") }
                 before = block.subject
@@ -266,6 +269,8 @@ struct Report {
         }
         print("   areas trained a day \(mean(last.map { Double($0.trained) }).formatted(.number.precision(.fractionLength(1)))), left over \(mean(last.map { Double($0.open) }).formatted(.number.precision(.fractionLength(1)))); time without end \(per(it.free / sum)); by quarters of the areas, weakest first: \(it.quarters.map { per($0 / sum) }.joined(separator: " "))")
         print("   a block of Technique or Pieces: \(Int(mean(it.climbs))) s, at most \(Int(it.climbs.max() ?? 0)); blocks \(it.blocks)")
+        let leaps = it.areas["technique.Leaps"] ?? []
+        print("   leaps had a turn on \(leaps.count) of \(days) days, the first on day \(leaps.first.map { "\($0 + 1)" } ?? "-"); each group of Technique: \(Drill.Family.allCases.map { "\($0.rawValue) \(it.areas["technique.\($0.rawValue)"]?.count ?? 0)" }.joined(separator: ", "))")
         print("   the first days: \(it.firsts.joined(separator: ", "))")
         expect("no area has two turns on a day \(it.twice.prefix(3))", it.twice.isEmpty)
         expect("the weakest first, what never ends only when all had their turn \(it.unordered.prefix(3))", it.unordered.isEmpty)

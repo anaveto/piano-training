@@ -49,14 +49,14 @@ struct Numeral: Hashable {
 
 /// A progression that is common in songs or in jazz.
 struct Progression: Identifiable {
-    enum Group: String, CaseIterable { case first = "First steps", major = "Songs in major", minor = "Songs in minor", blues = "Blues", jazz = "Jazz in major", jazzMinor = "Jazz in minor" }
+    enum Group: String, CaseIterable { case first = "First steps", major = "Songs in major", minor = "Songs in minor", blues = "Blues", jazz = "Jazz in major", jazzMinor = "Jazz in minor", moving = "Into another key" }
 
     let id: String, name: String?, group: Group
     let chords: [Numeral]
     /// Of a thousand songs, and of a thousand jazz standards, so many have it (tools/count-progressions.py).
     let songs: Int, jazz: Int
 
-    var isMinor: Bool { group == .minor || group == .jazzMinor || chords[0].text.hasPrefix("i") && (group == .blues || group == .first) }
+    var isMinor: Bool { group == .minor || group == .jazzMinor || chords[0].text.hasPrefix("i") && [.blues, .first, .moving].contains(group) }
     var bars: Int { chords.map(\.beats).reduce(0, +) / 4 }
     /// Chords that share a bar are joined.
     var title: String {
@@ -146,11 +146,21 @@ struct Progression: Identifiable {
         | i7 viø7 iiø7 V7♭9 | 0 5
         Falling inner line | i i(maj7) i7 i6 | 1 36
         Dorian | i7 IV7 | 6 41
+        # moving
+        To the fifth | I IV V I vi II7 V:2 | 0 0
+        To the fourth | I V I I7 IV:2 | 0 0
+        To the relative minor | I IV I III7 vi:2 | 0 0
+        To the relative major | i iv i ♭VII7 ♭III:2 | 0 0
+        A half step up | I IV V ♭VI7 ♭II:2 | 0 0
+        A whole step up | I IV V VI7 II:2 | 0 0
+        A whole step down | Imaj7:2 i7 IV7 ♭VIImaj7:2 | 0 0
+        A minor third up | ii7 V7 Imaj7 iv7 ♭VII7 ♭IIImaj7:2 | 0 0
+        A major third up | Imaj7:2 ♯ivø7 VII7 IIImaj7:2 | 0 0
         """
 
     static let all: [Progression] = {
         var group = Group.major, out: [Progression] = []
-        let groups: [String: Group] = ["first": .first, "major": .major, "minor": .minor, "blues": .blues, "jazz": .jazz, "jazzMinor": .jazzMinor]
+        let groups: [String: Group] = ["first": .first, "major": .major, "minor": .minor, "blues": .blues, "jazz": .jazz, "jazzMinor": .jazzMinor, "moving": .moving]
         for line in table.split(separator: "\n") {
             let parts = line.split(separator: "|", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
             guard parts.count > 1 else { group = groups[String(parts[0].dropFirst(2))]!; continue }

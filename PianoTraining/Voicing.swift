@@ -4,22 +4,22 @@ import Foundation
 /// from books on jazz piano: degrees of the chord from the bottom, a stroke between the hands. A plain number is the chord's own degree,
 /// the 7 of a sixth chord its sixth.
 enum Voicing: String, Codable, CaseIterable {
-    case root, position, close, left, open, shell, guide, rootless, fourths, spread, drop2
+    case root, position, close, left, open, shell, guide, rootless, fourths, spread, drop2, upper
 
     var name: String {
         ["root": "Bass note, left hand", "position": "Chord on its root, left hand", "close": "Root and close chord", "left": "Close chord, left hand", "open": "Open chord", "shell": "Shell", "guide": "Root, third and seventh", "rootless": "Rootless, left hand",
-         "fourths": "Fourths, left hand", "spread": "Rootless, two hands", "drop2": "Drop 2"][rawValue]!
+         "fourths": "Fourths, left hand", "spread": "Rootless, two hands", "drop2": "Drop 2", "upper": "Upper structures, two hands"][rawValue]!
     }
     var details: String {
         ["root": "only the note that the symbol names", "position": "each chord from its root up, 1 3 5 or 1 3 5 7", "close": "left hand the root, right hand the chord with the smallest movement", "left": "the left hand moves as little as it can", "open": "left hand root and fifth, right hand third and root",
          "shell": "root and seventh, or root and third", "guide": "left hand the root, right hand third and seventh", "rootless": "3 5 7 9, or 7 9 3 5; on dominant chords 13 for 5",
-         "fourths": "stacked fourths", "spread": "third and seventh in the left hand, 9 and 5 or 13 in the right hand", "drop2": "a close chord whose second note from the top goes down an octave"][rawValue]!
+         "fourths": "stacked fourths", "spread": "third and seventh in the left hand, 9 and 5 or 13 in the right hand", "drop2": "a close chord whose second note from the top goes down an octave", "upper": "third and seventh in the left hand, in the right one a triad of another root, as D over C7"][rawValue]!
     }
     /// How much harder than the first one, in steps of the path, and how fast against it.
-    var level: Double { [.root: -2, .position: -1, .close: 0, .left: 0.5, .open: 1, .shell: 1, .guide: 1.5, .rootless: 3, .fourths: 4, .spread: 4, .drop2: 5][self]! }
-    var pace: Double { [.root: 1, .position: 1, .close: 1, .left: 1, .open: 1, .shell: 1.1, .guide: 1, .rootless: 0.85, .fourths: 0.85, .spread: 0.75, .drop2: 0.7][self]! }
+    var level: Double { [.root: -2, .position: -1, .close: 0, .left: 0.5, .open: 1, .shell: 1, .guide: 1.5, .rootless: 3, .fourths: 4, .spread: 4, .drop2: 5, .upper: 6][self]! }
+    var pace: Double { [.root: 1, .position: 1, .close: 1, .left: 1, .open: 1, .shell: 1.1, .guide: 1, .rootless: 0.85, .fourths: 0.85, .spread: 0.75, .drop2: 0.7, .upper: 0.65][self]! }
     /// The app may play the root, which is not in it.
-    var needsBass: Bool { [.left, .rootless, .fourths, .spread, .drop2].contains(self) }
+    var needsBass: Bool { [.left, .rootless, .fourths, .spread, .drop2, .upper].contains(self) }
 
     private enum Family { case major, minor, dominant, half, diminished }
     private static func family(_ type: ChordType) -> Family {
@@ -53,6 +53,16 @@ enum Voicing: String, Codable, CaseIterable {
         case .spread:
             if isTriad { return mixed ? ["1-5 | 3-1", "1-5 | 1-3"] : [] }
             return family == .half || family == .diminished ? ["3-7 | 1-5", "7-3 | 5-1"] : isFlat ? ["3-7 | ♭9-5", "7-3 | 5-♭9"] : family == .dominant ? ["3-7 | 9-13", "7-3 | 13-9"] : ["3-7 | 9-5", "7-3 | 5-9"]
+        case .upper:
+            if isTriad { return mixed ? ["1-5 | 3-1", "1-5 | 1-3"] : [] }
+            // Over a dominant the triads on its second and its flat sixth step, with a flat ninth those on the sixth and the flat fifth; over the others such as lie in the key.
+            return switch family {
+            case .major: ["3-7 | 5-7-9", "7-3 | 9-♯11-13"]
+            case .minor: ["3-7 | 5-7-9", "7-3 | 7-9-11"]
+            case .dominant: isFlat ? ["3-7 | 13-♭9-3", "7-3 | ♯11-7-♭9"] : ["3-7 | 9-♯11-13", "7-3 | ♭13-1-♯9"]
+            case .half: ["3-7 | 11-♭13-1", "7-3 | 1-3-5"]
+            case .diminished: ["3-7 | 5-7-1", "7-3 | 1-3-5"]
+            }
         case .drop2: return isTriad ? [] : ["5 | 1-3-7", "7 | 3-5-1", "1 | 5-7-3", "3 | 7-1-5"]
         }
     }
@@ -71,6 +81,7 @@ enum Voicing: String, Codable, CaseIterable {
         case .shell: return [(0, 0, 0), (38, 64, 50)]
         case .spread: return [(59, 84, 70), (47, 68, 56)]
         case .drop2: return [(55, 84, 68), (43, 67, 55)]
+        case .upper: return [(60, 88, 72), (47, 68, 56)]
         }
     }
 
@@ -81,8 +92,8 @@ enum Voicing: String, Codable, CaseIterable {
             let degree = word.trimmingCharacters(in: .whitespaces), number = Int(degree.drop { "♭♯".contains($0) })!
             if number == 1 { return (letter, root) }
             // The seventh of a sixth chord is its sixth, the third of a suspended one its fourth or second.
-            let found = degree.first == "♭" ? nil : own.first { $0.letters + 1 == number } ?? (number == 7 ? own.first { $0.letters == 5 } : number == 3 ? own.first { $0.letters == 3 } ?? own.first { $0.letters == 1 } : nil)
-            let above = found.map { ($0.letters, $0.semitones) } ?? (number - 1, [2: 2, 6: 9, 9: 14, 11: 17, 13: 21][number]! - (degree.first == "♭" ? 1 : 0))
+            let sign = degree.first == "♭" ? -1 : degree.first == "♯" ? 1 : 0, found = sign != 0 ? nil : own.first { $0.letters + 1 == number } ?? (number == 7 ? own.first { $0.letters == 5 } : number == 3 ? own.first { $0.letters == 3 } ?? own.first { $0.letters == 1 } : nil)
+            let above = found.map { ($0.letters, $0.semitones) } ?? (number - 1, [2: 2, 5: 7, 6: 9, 9: 14, 11: 17, 13: 21][number]! + sign)
             return (letter + above.0, root + above.1)
         }
         var range = ranges[staff]
@@ -146,7 +157,7 @@ enum Voicing: String, Codable, CaseIterable {
         switch self {
         case .drop2: low[0].key + 12 > high[1].key && low[0].key + 12 < high[2].key
         case .spread: high[0].key - low.last!.key <= 12
-        case .open: high[0].key - low.last!.key <= 14
+        case .open, .upper: high[0].key - low.last!.key <= 14
         default: true
         }
     }

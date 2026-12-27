@@ -321,6 +321,8 @@ struct Settings: Codable, Equatable {
     var easySteps = 2
     /// Sight reading: the levels of the extracts follow the reader's own results (Fit.swift).
     var fitsLevels = true
+    /// Below level 1, where no extract is, come the pieces of FirstSteps.swift; the check-up begins with them.
+    var firstSteps = true
     /// The weaker hand comes alone when it is under the target and the other one above it.
     var weakHand = true
     /// Per cent of an exercise's keys that have to be pressed for it to count.

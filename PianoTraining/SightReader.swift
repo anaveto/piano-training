@@ -390,7 +390,7 @@ final class SightReader {
                 if course.isPlacing {
                     item = course.next()
                     let (group, own) = Drill.split(item)!
-                    (speed, key) = (course.speed(group), own)
+                    (speed, key) = (course.placingSpeed(group), own)
                     drill = Drill(group, speed: speed, hand: nil, variation: nil)
                 } else {
                     if pace?.climb.isOver != false {
@@ -824,6 +824,11 @@ final class SightReader {
             series = ("\(key.rawValue)", settings.perKey)
         }
         let key = MusicKey(rawValue: Int(series.item)!), low = Double(settings.levelLow) / 10, high = max(low, Double(settings.levelHigh) / 10)
+        // Of a range that begins below the extracts a share by its length.
+        if low < FirstSteps.end, let level = [Double.random(in: low...high)].first(where: { $0 < FirstSteps.end || high < FirstSteps.end }), let next = firstSteps(min(level, 0.99), key, item: nil) {
+            series.left -= 1
+            return next
+        }
         let next = find(&shelf, [key] + settings.sightKeys.subtracting([key]).shuffled(), slack: 0, { _ in low...high }) { [self] in
             stack?.pop(in: $0).map(fromStack)
         }
@@ -936,11 +941,27 @@ final class SightReader {
         let item = series.item, (grade, key) = Course.key(item)!
         if shelf!.hasOnlyBook { return fromBook(item) }
         shelf!.fit = course.fit
+        if !isFree, !settings.options.transposes, let level = course.firstLevel, let next = firstSteps(level, key, item: item) { return next }
         let hand = isFree ? nil : course[item].hand, isShifted = settings.options.transposes, near = !isShifted && !isFree && course.isNear(grade: grade)
-        guard let next = find(&shelf!, [key], slack: 0.5, { [course, isFree] in let level = isFree ? course.freeLevel : isShifted ? course.shiftedLevel : course.level($0); return level - 0.5...level + 0.5 }, hand: hand, item: item, book: { $0 == key && near ? self.fromBook(item) : nil })
+        guard let next = find(&shelf!, [key], slack: 0.5, { [course, isFree] in let level = isFree ? course.freeLevel : isShifted ? course.shiftedLevel : course.level($0); return max(1, level) - 0.5...max(1, level) + 0.5 }, hand: hand, item: item, book: { $0 == key && near ? self.fromBook(item) : nil })
         else { return fromBook(item) }
         if next.style != nil, !isFree { _ = course.takeHand(item) }
         return next
+    }
+
+    /// A piece that is easier than all extracts.
+    private func firstSteps(_ level: Double, _ key: MusicKey, item: String?) -> Passage? {
+        guard let engraver = Library.shared.engraver else { return nil }
+        let own = FirstSteps(level: level, key: key, seed: Int.random(in: 0..<1_000_000))
+        do {
+            let sheet = own.sheet, parts = [key.name, "level \(level.formatted(.number.precision(.fractionLength(1))))", "\(settings.tempo) quarter notes a minute", settings.autoKeys && course.isPlacing ? "check-up" : nil]
+            let next = Passage(try sheet.engraved(engraver).piece, settings, tempo: settings.tempo, caption: "\(FirstSteps.style): \(own.stage.name)\n" + parts.compactMap { $0 }.joined(separator: " · "), item: item, extract: (own.id, FirstSteps.style, level))
+            next.source = { Passage.Score(sheet: sheet) }
+            return next
+        } catch {
+            log.error("first steps \(own.id, privacy: .public) in \(key.name, privacy: .public): \(error, privacy: .public)")
+            return nil
+        }
     }
 
     /// Of the book's exercises comes one that was not played yet, in whichever key, and if so set the one with the fewest
@@ -1045,6 +1066,10 @@ final class SightReader {
             return
         }
         if isFree { return read(freely: passage, share(score)) }
+        if FirstSteps.isOne(passage.id), let level = passage.level {
+            if settings.autoKeys { course.played(first: level, passage.item ?? "", share: share(score)) }
+            return
+        }
         if let style = passage.style, let level = passage.level {
             if settings.autoKeys { course.played(extract: passage.id, style: style, level: level, marks: passage.difficulties, passage.item ?? "", share: share(score), staves: staves, alone: passage.hand != nil, shifted: passage.shift != 0) } else { course.see(passage.id) }
             return

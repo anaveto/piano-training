@@ -34,7 +34,11 @@ extension Course {
     }
 
     /// Notes a minute at which an exercise of Technique is done: what is set for a scale, less for chords, octaves and the like.
-    func goal(_ group: String, _ variation: String? = nil) -> Int { Int((Double(settings.technique.most) * Self.ease(group) * (variation == nil ? 1 : 0.85)).rounded()) }
+    func goal(_ group: String, _ variation: String? = nil) -> Int {
+        // Five fingers in one place are done at half the speed of the scale: the scale itself is what comes next.
+        let half = Drill(group)?.form == .five ? 0.5 : 1
+        return Int((Double(settings.technique.most) * Self.ease(group) * half * (variation == nil ? 1 : 0.85)).rounded())
+    }
     static func ease(_ group: String) -> Double { Drill(group).map { $0.pace * pow(0.97, $0.source.level - 1) } ?? 1 }
 
     /// Each hand by itself once and both in its own key, which finds the tempo; then in every key. When that is done, with the bars around it, and by heart.
@@ -100,6 +104,7 @@ extension Course {
         let all = exercises(in: part)
         if let part = all.lazy.compactMap(self.smaller).first(where: isOpen) { return part }
         if subject == .passages { return all.first { !isDone($0) && isOpen($0) } ?? all.first { !$0.isOnce && isOpen($0) } }
+        if part == Drill.Family.leaps.rawValue, let own = leap(all) { return own }
         // One that comes in another way is an exercise of its own.
         let others = Speeds.shared.records.keys.filter { $0.contains("~") && !$0.hasSuffix("~part") && !Speeds.shared.records[$0]!.isDone }.sorted().compactMap { id -> Exercise? in
             let parts = id.split(separator: "~").map(String.init)
@@ -109,7 +114,9 @@ extension Course {
         let called = SkillMap.shared.called(.technique)
         if !called.isEmpty, let own = all.first(where: { called[$0.group] != nil && !isDone($0) && isOpen($0) }) { return own }
         if let own = (all + others).first(where: { isBegun($0) && !isDone($0) && isOpen($0) }) { return own }
-        let new = all.first { !isBegun($0) && isOpen($0) }
+        // Five fingers in one place are the way to the scale; whoever plays that has no need of it.
+        let isBeyond = isBegun(Exercise(id: "major:run", group: "major:run", keys: keysOf["major:run"] ?? [], goal: 1)) || knowsSpeed && speed("major:run") >= 180
+        let new = all.first { !isBegun($0) && isOpen($0) && !(isBeyond && Drill($0.group)?.form == .five) }
         guard let due = all.filter({ isDone($0) && isOpen($0) }).min(by: { Speeds.shared.records[$0.id]!.due < Speeds.shared.records[$1.id]!.due }) else { return new }
         // What is done comes back when nothing new is left, or when it has waited as long again as it should.
         let record = Speeds.shared.records[due.id]!
@@ -117,6 +124,46 @@ extension Course {
         guard Int.random(in: 0..<100) < settings.technique.varied else { return due }
         let variation = Drill.variation(due.group), own = Exercise(id: "\(due.group)~\(variation)", group: due.group, variation: variation, keys: due.keys, goal: goal(due.group, variation))
         return isOpen(own) ? own : due
+    }
+
+    /// The tempo at which leaps make room for wider ones; nothing for all else.
+    func enough(_ exercise: Exercise) -> Int? {
+        exercise.variation == nil && Drill(exercise.group)?.form == .reach ? min(exercise.goal, exercise.goal * settings.technique.opens / 100) : nil
+    }
+    private func isEnough(_ exercise: Exercise) -> Bool {
+        guard let enough = enough(exercise) else { return false }
+        return 5 * exercise.keys.filter { Speeds.shared.last["\(exercise.id):\($0)"]?.tempo ?? 0 >= enough }.count >= 4 * exercise.keys.count
+    }
+
+    /// Leaps that were clean enough on their very first day: so are some of the next ones, more of them each time in a row. They come back on later days as well.
+    private func stride(from exercise: Exercise) {
+        guard isEnough(exercise) else { return strides = 0 }
+        let next = (patterns[Drill.Family.leaps.rawValue] ?? []).drop { $0 != exercise.group }.dropFirst().filter { Speeds.shared.records[$0] == nil }.prefix(strides)
+        for (index, group) in next.enumerated() { take(group, due: today() + 2 + index) }
+        if !next.isEmpty { log.notice("leaps taken as clean enough: \(next.joined(separator: " "), privacy: .public)") }
+        strides = max(1, 2 * strides)
+    }
+    /// It counts as clean at the tempo at which others come in, until it comes back.
+    func take(_ group: String, due: Int) {
+        Speeds.shared.take(group, keysOf[group] ?? [], tempo: Int(placingSpeed(group).rounded(.up)), due: due)
+    }
+
+    /// Of the leaps two take turns. One goes ahead: the first in major that are not clean enough yet, so that wider ones and whole chords come soon. The other one
+    /// comes after it: the same leaps in minor, and those that were enough, until they are done.
+    private func leap(_ all: [Exercise]) -> Exercise? {
+        let speeds = Speeds.shared, open = all.filter { !isDone($0) && isOpen($0) }
+        /// The same in major, where it comes first.
+        func first(_ exercise: Exercise) -> Exercise? {
+            let id = "major:" + exercise.group.split(separator: ":")[1]
+            return exercise.group == id ? nil : all.first { $0.group == id }
+        }
+        let ahead = open.first { !isEnough($0) && first($0) == nil }, after = open.filter { isEnough($0) || first($0).map(isEnough) == true }
+        func due(_ exercise: Exercise) -> Int { speeds.records[exercise.id]?.due ?? first(exercise).flatMap { speeds.records[$0.id]?.due } ?? 0 }
+        // One that was broken off today goes on.
+        if let own = open.first(where: { speeds.climbs[$0.id].map { $0.day == today() && !$0.isOver } == true }) { return own }
+        let back = after.min { due($0) < due($1) }, isBack = back != nil && (wentAhead || ahead == nil)
+        lead = isBack ? nil : ahead?.group
+        return isBack ? back : ahead
     }
 
     /// What comes next of the area that is trained, or of the weakest group of Technique, the weakest passage; nothing when all had their turn today.
@@ -181,9 +228,13 @@ extension Course {
 
     /// An exercise was put away for today.
     func climbed(_ exercise: Exercise, _ climb: Climb) {
-        let rule = rule, speeds = Speeds.shared, hidden = exercise.variation == "heart" ? self.hidden(exercise) : 1
+        let rule = rule, speeds = Speeds.shared, hidden = exercise.variation == "heart" ? self.hidden(exercise) : 1, isFirst = speeds.records[exercise.id] == nil
         // By heart it is done when all of it is hidden.
-        speeds.settle(exercise.id, exercise.keys, goal: hidden < 1 ? .max : Int((0.99 * Double(exercise.goal)).rounded(.down)), gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays))
+        speeds.settle(exercise.id, exercise.keys, goal: hidden < 1 ? .max : Int((0.99 * Double(exercise.goal)).rounded(.down)), enough: enough(exercise), gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays))
+        if enough(exercise) != nil {
+            wentAhead = lead == exercise.group
+            if isFirst, wentAhead { stride(from: exercise) }
+        }
         if exercise.variation == "part" {
             // Clean up to there, and the whole of it comes back; no better either, and it rests.
             let isStuck = speeds.records[exercise.id]!.gap == settings.stuckDays && !speeds.records[exercise.id]!.isDone
@@ -232,7 +283,7 @@ extension Course {
 
     /// In how many of 1,841 extracts, a tenth of the app's, each pattern stands (Finds.swift).
     private static let found: [String: Int] = [
-        "M:solid": 1611, "m:solid": 288, "major:leaps": 1365, "major:thirds": 667, "harmonic:thirds": 115, "major:sixths": 244, "harmonic:sixths": 19, "major:run": 1006, "harmonic:run": 212, "chromatic:run": 28,
+        "M:solid": 1611, "m:solid": 288, "major:five": 1500, "major:leaps": 1365, "major:thirds": 667, "harmonic:thirds": 115, "major:sixths": 244, "harmonic:sixths": 19, "major:run": 1006, "harmonic:run": 212, "chromatic:run": 28,
         "M:run": 644, "m:run": 350, "m7:run": 123, "7:run": 115, "maj7:run": 86, "dim:run": 82, "dim7:run": 33, "m7b5:run": 28, "aug:run": 11,
         "M:broken": 503, "m:broken": 258, "maj7:broken": 177, "m7:broken": 138, "7:broken": 90, "dim:broken": 75, "m7b5:broken": 26, "dim7:broken": 13, "aug:broken": 13,
         "major:octaves": 401, "harmonic:octaves": 139, "major:brokenOctaves": 107, "harmonic:brokenOctaves": 51, "M:tremolo": 169, "m:tremolo": 66, "major:trills": 51,

@@ -36,6 +36,7 @@ for index in book.all.indices where index % parts == part {
                     if way.group != .accompany {
                         let tune = bar.voices[0], from = Sheet.starts(tune.events, bar: whole), end = begin + Int(event.length.ticks)
                         for (other, at) in zip(tune.events, from) where at < end && at + Int(other.length.ticks) > begin {
+                            // A line in the bass is struck anew at each beat, and what fills a gap belongs to its own chord.
                             if let low = other.pitches.first?.key, low <= keys.last! { fail("hands cross", "\(it.tune.title) bar \(number + 1) \(way) \(sharps): \(keys) under \(low)") }
                         }
                     }
@@ -45,6 +46,30 @@ for index in book.all.indices where index % parts == part {
         }
     }
 }
+// The written lines: the walking bass has the root on each chord and comes to the next one by a step; what fills the gaps is of the chord and under the note that is held.
+func bass(of symbol: String) -> Int? {
+    let name = symbol.split(separator: "/").last.map(String.init) ?? symbol, own = name.first.map { "CDEFGAB".contains($0) } == true ? name : symbol
+    guard let letter = own.first, let base = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11][letter] else { return nil }
+    return (base + own.dropFirst().prefix { $0 == "♯" || $0 == "♭" }.map { $0 == "♯" ? 1 : -1 }.reduce(0, +) + 12) % 12
+}
+var walked = 0, roots = 0, near = 0, filled = 0
+for index in book.all.indices where index % (parts * 5) == part {
+    let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract), whole = 1920 * tune.extracts[extract].time[0] / tune.extracts[extract].time[1]
+    if let it = LeadExercise(tune, extract, .walking, sharps: 0, tempo: 80) {
+        let line = it.sheet.bars.enumerated().flatMap { number, bar in zip(bar.voices.last!.events, Sheet.starts(bar.voices.last!.events, bar: whole)).map { (at: number * whole + $1, key: $0.pitches.first?.key ?? 0) } }
+        for symbol in it.symbols {
+            guard let place = line.firstIndex(where: { $0.at == symbol.tick }) else { fail("no bass", "\(tune.title): \(symbol.name)"); continue }
+            walked += 1
+            let bass = bass(of: symbol.name)
+            if bass == nil || bass! == line[place].key % 12 { roots += 1 } else { fail("root", "\(tune.title) \(symbol.name): \(line[place].key)") }
+            if place > 0, abs(line[place].key - line[place - 1].key) <= 2 { near += 1 }
+        }
+    }
+    if let plain = LeadExercise(tune, extract, .left, sharps: 0, tempo: 80), let it = LeadExercise(tune, extract, .fills, sharps: 0, tempo: 80) {
+        filled += it.sheet.bars.map { $0.voices[0].events.filter { !$0.pitches.isEmpty }.count }.reduce(0, +) - plain.sheet.bars.map { $0.voices[0].events.filter { !$0.pitches.isEmpty }.count }.reduce(0, +)
+    }
+}
+print("walking bass: \(roots) of \(walked) chords begin on their root, \(near) come by a step; \(filled) notes fill gaps")
 print("\(built) exercises; none for \(none.map { "\($0.key): \($0.value)" }.sorted())")
 for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(way.name): left hand on keys \(lows[way]!.0) to \(lows[way]!.1), a finger moves \(own[own.count / 2]) semitones, one of ten times more than \(own[own.count * 9 / 10])") }
 
@@ -75,7 +100,7 @@ MainActor.assumeIsolated {
             let own = LeadExercise(tune, extract, way, sharps: sharps, tempo: 80)!, piece = try own.sheet.engraved(engraver, flows: true).piece
             if piece.key != own.key { fail("key", "\(tune.title) \(way) \(sharps): \(piece.key.name)") }
             let chords = piece.notes.filter { own.isChord(staff: $0.staff, start: $0.start, key: $0.key) }.count
-            if chords == 0 { fail("no chord notes", "\(tune.title) \(way) \(sharps)") }
+            if chords == 0, way != .walking { fail("no chord notes", "\(tune.title) \(way) \(sharps)") }
             let (share, extras) = playedExactly(piece, settings)
             if share < 1 || extras > 0 { fail("not right", "\(tune.title)/\(extract + 1) \(way) \(sharps): \(share), \(extras) wrong keys") }
             let secret = Set(piece.notes.indices.filter { own.isChord(staff: piece.notes[$0].staff, start: piece.notes[$0].start, key: piece.notes[$0].key) })

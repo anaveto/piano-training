@@ -220,7 +220,7 @@ final class Asker {
             if kind != .melody || question.map({ isFresh($0) }) ?? false { break }
         }
         guard let question else { return log.error("quiz \(item, privacy: .public) cannot be asked in \(key.name, privacy: .public)") }
-        isNew = automatic && own.showNew && kind != .melody && kind != .tune && course.isNew(item)
+        isNew = automatic && own.showNew && ![.melody, .voices, .side, .tune].contains(kind) && course.isNew(item)
         try await put(question, isCounted: false)
     }
 
