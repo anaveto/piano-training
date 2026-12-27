@@ -36,7 +36,7 @@ struct LearningView: View {
                     Button("Change the sections") { changes = true }
                 } header: { Text("Section by section") } footer: { Text("With the metronome, faster when it is clean. A section is firm after three right times in a row, and done when the first try on a later day is right as well.") }
                 if !piece.weak.isEmpty {
-                    Section { ForEach(piece.weak, id: \.self) { bars in row(Work.name(bars).capitalizedFirst, "Goes wrong again and again", false) { go(.section(bars)) } } } header: { Text("Hard spots") }
+                    Section { ForEach(piece.weak, id: \.self) { bars in row(Work.name(bars).capitalizedFirst, bars.allSatisfy { (piece.plays[$0] ?? []).suffix(3).allSatisfy { $0.share >= 0.9 } } ? "The notes are right, but the music stands still there" : "Goes wrong again and again", false) { go(.section(bars)) } } } header: { Text("Hard spots") }
                 }
                 Section {
                     row("The whole piece with the metronome", way.wholes.last.map(words) ?? "When the sections are firm", next == .whole, hold: way.wholes.contains { $0.share >= 0.95 } ? .done : nil) { go(.whole) }
@@ -135,10 +135,11 @@ private struct TempoCurve: View {
             Text("Your tempo, bar by bar").foregroundStyle(.secondary).font(.body)
             Chart {
                 RuleMark(y: .value("Usual", usual)).foregroundStyle(Color.track)
-                ForEach(known, id: \.bar) { LineMark(x: .value("Bar", $0.bar), y: .value("Quarter notes a minute", $0.tempo)).interpolationMethod(.monotone).foregroundStyle(Color.accentColor) }
+                ForEach(known, id: \.bar) { LineMark(x: .value("Bar", $0.bar), y: .value("Quarter notes a minute", min(2 * usual, max(usual / 2, $0.tempo)))).interpolationMethod(.monotone).foregroundStyle(Color.accentColor) }
             }
-            // One long wait does not flatten all the rest.
-            .chartYScale(domain: usual * 0.5...usual * 1.5)
+            // From half to twice the usual one, as far down as up: one long wait stands at the edge and does not flatten all the rest.
+            .chartYScale(domain: usual / 2...usual * 2, type: .log)
+            .chartYAxis { AxisMarks(values: [usual / 2, usual, usual * 2]) { AxisGridLine(); AxisValueLabel { if let tempo = $0.as(Double.self) { Text("\(Int(tempo.rounded()))") } } } }
             .chartXScale(domain: 1...max(2, tempos.count))
             .chartPlotStyle { $0.clipped() }
             .frame(height: 170)
