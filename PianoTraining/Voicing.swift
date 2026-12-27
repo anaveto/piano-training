@@ -34,8 +34,10 @@ enum Voicing: String, Codable, CaseIterable {
 
     /// None where it does not suit the chord; `mixed`: then the nearest thing to it, for tunes with all kinds of chords.
     func forms(_ type: ChordType, mixed: Bool = false) -> [String] {
-        let family = Self.family(type), isTriad = type.intervals.count < 4, isFlat = type.rawValue == "7♭9"
-        let chord = isTriad ? ["1-3-5", "3-5-1", "5-1-3"] : ["1-3-5-7", "3-5-7-1", "5-7-1-3", "7-1-3-5"]
+        // Without a sixth or seventh a chord has its own notes and no more: three, two as in C5, or four as in C(add9).
+        let family = Self.family(type), isTriad = !type.intervals.contains { $0.letters == 5 || $0.letters == 6 }, isFlat = type.rawValue == "7♭9"
+        let own = type.intervals.sorted { $0.semitones % 12 < $1.semitones % 12 }.map { "\($0.letters + 1)" }
+        let chord = isTriad ? own.indices.map { (own[$0...] + own[..<$0]).joined(separator: "-") } : ["1-3-5-7", "3-5-7-1", "5-7-1-3", "7-1-3-5"]
         switch self {
         case .root: return ["1"]
         case .position: return [chord[0]]
@@ -88,13 +90,14 @@ enum Voicing: String, Codable, CaseIterable {
     /// The keys of one hand on each octave that it may have, from the bottom, with their letters.
     private func places(_ hand: String, _ chord: Numeral, _ key: MusicKey, staff: Int, under: Int? = nil) -> [[Sheet.Pitch]] {
         let (letter, alter) = chord.root(in: key), root = Sheet.Pitch(step: letter, alter: alter).key, own = chord.type.intervals
-        let tones = hand.split(separator: "-").map { word -> (step: Int, key: Int) in
+        let tones = hand.split(separator: "-").compactMap { word -> (step: Int, key: Int)? in
             let degree = word.trimmingCharacters(in: .whitespaces), number = Int(degree.drop { "♭♯".contains($0) })!
             if number == 1 { return (letter, root) }
             // The seventh of a sixth chord is its sixth, the third of a suspended one its fourth or second.
             let sign = degree.first == "♭" ? -1 : degree.first == "♯" ? 1 : 0, found = sign != 0 ? nil : own.first { $0.letters + 1 == number } ?? (number == 7 ? own.first { $0.letters == 5 } : number == 3 ? own.first { $0.letters == 3 } ?? own.first { $0.letters == 1 } : nil)
-            let above = found.map { ($0.letters, $0.semitones) } ?? (number - 1, [2: 2, 5: 7, 6: 9, 9: 14, 11: 17, 13: 21][number]! + sign)
-            return (letter + above.0, root + above.1)
+            if let found { return (letter + found.letters, root + found.semitones) }
+            // C5 has no third.
+            return [2: 2, 5: 7, 6: 9, 9: 14, 11: 17, 13: 21][number].map { (letter + number - 1, root + $0 + sign) }
         }
         var range = ranges[staff]
         // Under a low tune the hand goes down.
@@ -107,7 +110,8 @@ enum Voicing: String, Codable, CaseIterable {
                 while pitch.key < out.last.map({ $0.key + 1 }) ?? 12 * octave { pitch.step += 7 }
                 out.append(pitch)
             }
-            return out[0].key >= range.low && out.last!.key <= range.high ? out : nil
+            guard let first = out.first, let last = out.last else { return nil }
+            return first.key >= range.low && last.key <= range.high ? out : nil
         }
     }
 

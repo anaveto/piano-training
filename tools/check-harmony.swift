@@ -12,6 +12,27 @@ var bad = 0
 func fail(_ text: String) { bad += 1; if bad < 30 { print("BAD ", text) } }
 
 let part = CommandLine.arguments.count > 2 ? Int(CommandLine.arguments[1])! : 0, parts = CommandLine.arguments.count > 2 ? Int(CommandLine.arguments[2])! : 1
+// Every chord that the app knows, alone, in every voicing: own progressions and tunes may have any of them.
+if part == 0 {
+    for type in ChordType.allCases {
+        for key in (0..<30).map({ MusicKey(rawValue: $0) }) {
+            let chord = Numeral(letter: 0, semitones: 0, type: type), root = chord.root(in: key), base = Sheet.Pitch(step: root.letter, alter: root.alter).key
+            let tones = Set(type.intervals.map { ($0.semitones + base) % 12 })
+            for voicing in Voicing.allCases {
+                for mixed in [false, true] where !voicing.forms(type, mixed: mixed).isEmpty {
+                    for under in [nil, [67]] {
+                        guard let hands = voicing.voiced([chord], in: key, under: under, mixed: mixed)?.first else { if under == nil { fail("\(chord.symbol(in: key)) \(voicing): none") }; continue }
+                        let all = hands.flatMap { $0 }
+                        if all.isEmpty { fail("\(chord.symbol(in: key)) \(voicing): no notes") }
+                        if [.root, .position, .close, .left].contains(voicing), let other = all.first(where: { !tones.contains($0.key % 12) }) { fail("\(chord.symbol(in: key)) \(voicing): \(other.key) is not of the chord") }
+                        for hand in hands where hand.count > 1 && hand.last!.key - hand[0].key > 14 { fail("\(chord.symbol(in: key)) \(voicing): span \(hand.map(\.key))") }
+                    }
+                }
+            }
+        }
+    }
+    print("\(ChordType.allCases.count) chords in every voicing and key")
+}
 var count = 0, moves: [Voicing: [Int]] = [:], widest: [Voicing: (Int, Int, Int)] = [:]
 for progression in Progression.all {
     for voicing in Voicing.allCases where voicing.suits(progression) {

@@ -107,7 +107,9 @@ MainActor.assumeIsolated {
             // No ledger line stays where only hidden notes stand.
             for line in piece.lines {
                 let heads = line.heads, seen = heads.filter { !secret.contains($0.note) }, seenBy = { (stroke: Piece.Stroke) in seen.contains { $0.x + 180 > min(stroke.x1, stroke.x2) && $0.x < max(stroke.x1, stroke.x2) } }
-                for stroke in line.strokes where line.isLedger(stroke) {
+                // Half the bracket of a triplet may stand at the height of a ledger line; its number is next to it.
+                let numbers = line.glyphs.filter { (0xE880...0xE889).contains($0.code) }
+                for stroke in line.strokes where line.isLedger(stroke) && !numbers.contains(where: { abs($0.y - stroke.y1) < 180 && ($0.x > stroke.x1 - 400 && $0.x < stroke.x2 + 400) }) {
                     widest = max(widest, abs(stroke.x2 - stroke.x1)); ledgers += 1
                     if piece.hidden(under: stroke, in: line, heads, secret) == nil, !seenBy(stroke) {
                         fail("ledger line of a hidden note", "\(tune.title)/\(extract + 1) \(way) \(sharps): \(stroke), staves \(line.staves)")

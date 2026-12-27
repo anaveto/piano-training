@@ -197,7 +197,7 @@ struct LeadExercise {
             let all = (1...5).map { Sheet.Pitch(step: 7 * $0 + letter, alter: alter) }.filter { (33...57).contains($0.key) && $0.key < top }
             return all.min { (abs($0.key - to), $0.key) < (abs($1.key - to), $1.key) } ?? root
         }
-        var out = [last.map { near(root.step % 7, root.alter, $0.key) } ?? root]
+        var out = [near(root.step % 7, root.alter, (last ?? root).key)]
         for step in 1..<max(1, count) {
             let before = out.last!
             if step == count - 1, count > 1 {

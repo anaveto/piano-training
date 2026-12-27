@@ -968,8 +968,9 @@ final class UITests: XCTestCase {
         shot("count")
         let first = captions()
         XCTAssertFalse(first.isEmpty)
+        let rags = ["Joplin", "Eubie Blake", "Homer Denney", "James Scott", "Joseph Lamb", "May Aufderheide", "Tom Turpin", "William Bolcom", "Zez Confrey"]
         for (title, key) in first {
-            XCTAssertTrue(title.hasPrefix("Joplin: "), title)
+            XCTAssertTrue(rags.contains { title.hasPrefix($0 + ": ") }, title)
             XCTAssertTrue(["E♭", "F♯m"].contains(key), key)
         }
         XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 5))

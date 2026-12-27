@@ -172,6 +172,10 @@ def main(list_path, out_path, scale_path=None):
                 out.append(dict(n=[[*(n[0] or [-1, 0]), n[1], n[2], *n[3], int(n[4])] for n in bar["notes"]], c=written))
             if why: left["extract: " + why] += 1; continue
             if sum(n[0] >= 0 for bar in out for n in bar["n"]) < 1.5 * len(own): left["extract: hardly any notes"] += 1; continue
+            # A tune lies above middle C; some are written an octave lower.
+            sung = [n for bar in out for n in bar["n"] if n[0] >= 0]
+            while sum(12 * (n[0] // 7 + 1) + SCALE[n[0] % 7] + n[1] for n in sung) < 60 * len(sung):
+                for n in sung: n[0] += 7
             # A tie into the next extract has nothing to go to.
             out[-1]["n"][-1][-1] = 0
             extracts.append(dict(time=list(first["time"]), sharps=first["sharps"], bars=out))
