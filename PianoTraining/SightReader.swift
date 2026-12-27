@@ -118,6 +118,7 @@ final class SightReader {
     @ObservationIgnored private var series = (item: "", left: 0)
     /// The metre and the seconds of a tick that the exercises in a row in one key have in common, so that they can be played through; and while such a one is looked for.
     @ObservationIgnored private var common: Common?
+    private var perKey: Int { course.subject == .transposing ? max(1, settings.transposing.perKey) : settings.perKey }
     @ObservationIgnored private var wanted: Common?
     private struct Common { let metre: String, pace: Double, isBook: Bool }
     /// How many passages the course has got its answer of, and the exercises that this session has shown.
@@ -895,12 +896,11 @@ final class SightReader {
             if series.left == 0 || isAutomatic && course.isPlacing {
                 let list = own.list
                 guard let item = isAutomatic ? course.next() : list.filter({ $0 != series.item }).randomElement() ?? list.first, let step = own.step(item), let next = own.move(step, isLimited: !isAutomatic || own.chosen) else { return nil }
-                (move, series) = ((item, step, next.sharps, next.by, !step.isMade && Int.random(in: 0..<3) == 0), (item, max(1, own.perKey)))
+                (move, series) = ((item, step, next.sharps, next.by, !step.isMade && Int.random(in: 0..<3) == 0), (item, perKey))
             }
-            series.left -= 1
             guard let (item, step, sharps, by, isMinor) = move else { return nil }
             (settings.options.shift, settings.tempo) = (by, isAutomatic ? Int(course.tempo(harmony: item).rounded()) : own.tempo)
-            if let next = step.kind == .leads ? lead((item, sharps)) : music(of: step, item, MusicKey(rawValue: sharps + (isMinor ? 22 : 7))) { return next }
+            if let next = step.kind == .leads ? lead((item, sharps)) : music(of: step, item, MusicKey(rawValue: sharps + (isMinor ? 22 : 7))) { return inRow(next) }
             series.left = 0
         }
         return nil
@@ -908,9 +908,9 @@ final class SightReader {
 
     /// An extract for a step, or a tune that the app makes. One hand alone is the right and the left one in turns.
     private func music(of step: Transposing.Step, _ item: String, _ key: MusicKey) -> Passage? {
-        let hands = settings.transposing.hands, hand = step.isAlone ? step.kind == .parts || hands == .right || hands == .both && passages.count % 2 == 0 ? 0 : 1 : hands == .both ? nil : hands == .right ? 0 : 1
+        let hands = isAutomatic ? .both : settings.transposing.hands, hand = step.isAlone ? step.kind == .parts || hands == .right || hands == .both && passages.count % 2 == 0 ? 0 : 1 : hands == .both ? nil : hands == .right ? 0 : 1
         // The first steps of reading, by their stages: one hand on three and on five notes, both hands in turns with skips, both together.
-        func made() -> Passage? { firstSteps(step.isMade ? .random(in: 0..<0.4) : step.isAlone ? .random(in: 0.6..<0.8) : .random(in: 0.8..<1), key, item: item) }
+        func made() -> Passage? { firstSteps(step.isMade ? .random(in: 0..<0.4) : hand != nil ? .random(in: 0.6..<0.8) : .random(in: 0.8..<1), key, item: item) }
         guard !step.isMade, Library.isThere else { return made() }
         if shelves[item] == nil { shelves[item] = Shelf(step, .shared, seen: course.seen) }
         guard !shelves[item]!.isEmpty else { return nil }
@@ -1157,7 +1157,7 @@ final class SightReader {
     private func find(_ shelf: inout Shelf, _ keys: [MusicKey], slack: Double, _ level: (String) -> ClosedRange<Double>, hand: Int? = nil, item: String? = nil, book: (MusicKey) -> Passage?) -> Passage? {
         let first = shelf.style(), styles = [first] + shelf.styles.filter { $0 != first }.shuffled()
         // Those in a row have the metre and the tempo of the first, where there is such a one.
-        if let common, series.left < settings.perKey, !isFree, !course.isPlacing, let key = keys.first {
+        if let common, series.left < perKey, !isFree, !course.isPlacing, let key = keys.first {
             (wanted, shelf.metre) = (common, common.metre)
             defer { (wanted, shelf.metre) = (nil, nil) }
             for search in [Shelf.Search.new, .old] {
@@ -1182,7 +1182,7 @@ final class SightReader {
     /// An extract as an exercise, with what it is from above it.
     private func extract(_ shelf: inout Shelf, _ style: String, _ key: MusicKey, _ level: ClosedRange<Double>, _ slack: Double, _ search: Shelf.Search, hand: Int?, item: String?) -> Passage? {
         // Transposed, one hand alone stands there alone.
-        let step = move?.step, isAlone = step?.isAlone == true
+        let step = move?.step, isAlone = step != nil && hand != nil
         for _ in 0..<(step?.kind == .five ? 60 : 5) {
             guard let index = shelf.pop(style, key: key, level: level, slack: slack, search) else { return nil }
             if step?.kind == .five, !shelf.library.isUnderFingers(index, hand.map { [$0] } ?? [0, 1]) { continue }
@@ -1277,7 +1277,7 @@ final class SightReader {
     private func firstSteps(_ level: Double, _ key: MusicKey, item: String?) -> Passage? {
         guard let engraver = Library.shared.engraver else { return nil }
         // In a row they have one metre.
-        let common = series.left < settings.perKey && !course.isPlacing ? common : nil
+        let common = series.left < perKey && !course.isPlacing ? common : nil
         let own = (0..<30).lazy.map { _ in FirstSteps(level: level, key: key, seed: Int.random(in: 0..<1_000_000)) }.first { own in
             common.map { let time = own.sheet.time(at: 0); return "\(time.beats)/\(time.unit)" == $0.metre } != false
         } ?? FirstSteps(level: level, key: key, seed: Int.random(in: 0..<1_000_000))
