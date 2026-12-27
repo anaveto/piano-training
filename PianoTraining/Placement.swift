@@ -207,7 +207,7 @@ extension Course {
     private func isFirst(_ own: Placement) -> Bool { own.low < probes.count && open(own).contains(probes[own.low]) }
 
     /// Technique: what is asked next, that which will most likely be needed, whatever the answers to what stands there: at first the first group and the leaps in
-    /// turns, then the other groups, too. When nothing will be, one that makes the result finer.
+    /// turns, then the other groups, too. When hardly any will be, one that makes the result finer.
     private func probed(after last: Int) -> (group: String, speed: Double)? {
         guard let own = placement, let all = expected else { return nil }
         let ways = probes.count + 1, isFirst = isFirst(own)
@@ -227,9 +227,10 @@ extension Course {
                 let speed = placingSpeed(group, outcome.own), name = "\(group) \(Int(speed))"
                 needed[name] = (group, speed, outcome.share * (isFirst && way < probes.count && way != own.low ? 0.1 : 1) + (needed[name]?.share ?? 0))
             }
-            if let next = needed.values.max(by: { ($0.share, $0.speed) < ($1.share, $1.speed) }), next.share >= 0.25 || isFirst, (next.share, -standing.count) > most { (best, most) = ((next.group, next.speed), (next.share, -standing.count)) }
+            if let next = needed.values.max(by: { ($0.share, $0.speed) < ($1.share, $1.speed) }), (next.share, -standing.count) > most { (best, most) = ((next.group, next.speed), (next.share, -standing.count)) }
         }
-        return best ?? open(all, isFine: true).first.map { ($0, placingSpeed($0, all)) }
+        if best != nil, isFirst || most.0 >= 0.25 { return best }
+        return open(all, isFine: true).first.map { ($0, placingSpeed($0, all)) } ?? best
     }
 
     /// There is another question. Until the answers tell that it is over two more stand there. What may be too hard stands there in small numbers, the one that is
@@ -237,7 +238,9 @@ extension Course {
     var asksMore: Bool {
         guard let own = placement, !isDecided(own), let next = expected else { return false }
         if subject == .technique { return waiting.count < (isFirst(own) ? 4 : max(4, open(own).count + 1)) && probed(after: 0) != nil }
-        return readsLevels ? waiting.count < (isDecided(next) ? 4 : 5) : !isDecided(next) && (own.good?.isEmpty == false || waiting.count < 4)
+        if readsLevels { return waiting.count < (isDecided(next) ? 4 : 5) }
+        guard next.questions < most, next.plan?.contains(where: { next.kinds?[$0]?.verdict == nil }) == true else { return false }
+        return waiting.count < 4 || own.good?.isEmpty == false && !isDecided(next)
     }
 
     func startCheckUp() {
