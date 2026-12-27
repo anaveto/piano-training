@@ -52,7 +52,7 @@ extension ScanRepair.Change {
             text += rest[..<found.lowerBound] + (Int(rest[found]).flatMap { bar($0 - 1) }.map { "\($0 + 1)" } ?? String(rest[found]))
             rest = rest[found.upperBound...]
         }
-        return ScanRepair.Change(id: id, kind: kind, bars: first...last, staff: staff, words: text + rest, notes: notes, clef: clef)
+        return ScanRepair.Change(id: id, kind: kind, bars: first...last, staff: staff, words: text + rest, notes: notes, clef: clef, mark: mark)
     }
 }
 
