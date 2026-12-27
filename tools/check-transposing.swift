@@ -103,7 +103,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
 @MainActor func checkups() {
     let places = Transposing().items
     for (name, can) in [("nothing", 0), ("five fingers", 3), ("one line", 7), ("a line in each hand", 10), ("up to hymns", 15), ("everything", 20)] {
-        var ends: [Int] = [], counts: [Int] = [], minutes: [Double] = [], passed = 0
+        var counts: [Int] = [], passed = 0, odd: Set<String> = [], asked: [String] = [], left: Set<Int> = []
         for _ in 0..<12 {
             let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)
             UserDefaults.standard.register(defaults: ["checkUp": true])
@@ -112,14 +112,18 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
             var number = 0
             while course.isPlacing, number < 40 {
                 let item = course.next(), place = places.firstIndex(of: item)!, isAble = place < can
-                number += 1
+                number += 1; asked.append("\(place + 1)\(isAble ? "" : "-")")
                 // "I can't play this" where it is far off.
                 if place > can + 4 { course.pass(item); passed += 1 } else { course.played(harmony: item, share: isAble ? .random(in: 0.92...1) : .random(in: 0.2...0.6)) }
             }
-            counts.append(number); minutes.append(Double(number) * 0.75)
-            ends.append(places.firstIndex(of: course.next())!)
+            counts.append(number); asked.append("|")
+            // What counts as learned has to be what this player can do, and what is worked first the first of the rest.
+            let firm = places.indices.filter { course.isFirm(places[$0]) }, open = places.indices.filter { !course.isFirm(places[$0]) }
+            left.insert(open.first ?? places.count)
+            if firm.contains(where: { $0 >= can }) { odd.insert("taken as learned: \(firm.filter { $0 >= can }.map { places[$0] })") }
         }
-        expect("\(name): begins at \(ends.sorted()) of \(places.count), after \(counts.min()!)-\(counts.max()!) exercises, passed \(passed)", counts.max()! <= 14 && ends.allSatisfy { abs($0 - min(can, places.count - 1)) <= 3 })
+        expect("\(name), \(can) steps: the first open one is \(left.sorted().map { $0 + 1 }), after \(counts.min()!)-\(counts.max()!) exercises, \(passed) passed with \"I can't play this\"; asked, - what went wrong: \(asked.prefix { $0 != "|" }.joined(separator: " "))\(odd.isEmpty ? "" : "; \(odd.prefix(3))")",
+               counts.max()! <= 14 && odd.isEmpty && left.allSatisfy { $0 <= can && $0 >= can - 3 })
     }
     UserDefaults.standard.register(defaults: ["checkUp": false])
 }

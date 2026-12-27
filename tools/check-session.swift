@@ -809,7 +809,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         hand.change = { number, tick, key, hit in
             let own = reader.passages[number], isShort = own.piece.notes.contains { $0.touch == .staccato && $0.key + own.shift == key && $0.start == tick }
             var hit = isShort ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit
-            if change == 1, tick == own.piece.notes.filter({ $0.key > 0 && $0.staff == (own.hand ?? 0) }).map(\.start).max() { hit.key += 1 }
+            if change == 1, tick == own.piece.notes.filter({ $0.key > 0 && (own.hand == nil || $0.staff == own.hand) }).map(\.start).max() { hit.key += 1 }
             if change == 2 { hit.key -= own.shift }
             return [hit]
         }

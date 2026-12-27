@@ -313,15 +313,17 @@ struct SightReadingView: View {
             let ending = reader.ending(of: row)
             LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
                 .overlay(alignment: .trailing) { if ending == .goesOn { GoesOn() } }
-            if case .counted(let beats) = ending { CountOff(row: row, reader: reader, beats: beats) }
             // In a break: while it is played, nothing comes between what stands there.
             if reader.phase != .playing, row.line.end >= row.passage.piece.ticks, let engraver = Library.shared.engraver, let own = row.passage.moved(with: engraver) {
                 Text("The same in \(own.piece.key.name), as it was to be played").font(.title3).foregroundStyle(.secondary).padding(.top, 12)
+                // Why each is wrong stands above.
+                let plain = { var own = settings; own.saysWhy = false; return own }()
                 ForEach(own.piece.lines.indices, id: \.self) { number in
                     let line = own.piece.lines[number]
-                    LineView(row: .init(id: -1 - number, passage: own, line: line, drawing: Drawing(line, of: own.piece, secret: []), edges: line.edges), reader: reader, settings: settings, isEnd: number == own.piece.lines.count - 1)
+                    LineView(row: .init(id: -1 - number, passage: own, line: line, drawing: Drawing(line, of: own.piece, secret: []), edges: line.edges), reader: reader, settings: plain, isEnd: number == own.piece.lines.count - 1)
                 }
             }
+            if case .counted(let beats) = ending { CountOff(row: row, reader: reader, beats: beats) }
         }
         .frame(width: width)
         .padding(.vertical, 10)

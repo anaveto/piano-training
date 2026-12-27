@@ -183,7 +183,7 @@ final class Passage {
         if let last = answer, last.marks == marks, last.count == extras.count { return last.passage }
         guard let sheet = music?.sheet.moved(by: target.sharps - piece.key.sharps, shift), let own = try? sheet.engraved(engraver, tolerant: true).piece else { return nil }
         var plain = settings
-        (plain.options, plain.saysWhy) = (Options(), false)
+        plain.options = Options()
         let next = Passage(own, plain, tempo: tempo, hand: hand, extract: (id, style ?? "", level ?? 1))
         func place(_ note: Piece.Note, _ shift: Int) -> [Int] { [note.staff, note.voice, note.start, note.key == 0 ? 0 : note.key + shift] }
         let marked = Dictionary(zip(piece.notes, marks).map { (place($0, shift), $1) }) { $0 ?? $1 }
