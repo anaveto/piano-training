@@ -85,10 +85,13 @@ struct Reading: Codable, Equatable {
     var hasBook: Bool { takes(Self.book) && kinds.isEmpty && metres.isEmpty && marks.isEmpty }
 }
 
+/// The first time with an exercise it is only read: with the metronome, or the music waits for the notes. That round is not graded.
+enum PracticeRound: String, Codable, CaseIterable { case off = "Off", beat = "With the metronome", free = "In free tempo" }
+
 /// How passages of the user's pieces are practised, and how a piece is played by itself.
 struct Playing: Codable, Equatable {
-    /// Per cent of the piece's tempo at which a passage begins, and the new keys that it goes on to a day.
-    var first = 60
+    /// Before a new passage; and the new keys that one goes on to a day.
+    var practice = PracticeRound.free
     var newKeys = 3
     /// Exercises that Sight reading in free tempo makes a day of bars that went wrong twice.
     var made = 1
@@ -422,9 +425,9 @@ struct Settings: Codable, Equatable {
     var shortest = 600
     /// And no note by more than so many.
     var longest = 500
-    /// Per cent of the tolerance under a slur; per cent of a staccato note that is meant.
+    /// Per cent of the tolerance under a slur; how much of a staccato note may sound at most, per cent.
     var legato = 80
-    var staccato = 50
+    var staccatoMost = 75
     /// A staccato note may last so many milliseconds in any case.
     var staccatoLeast = 150
     /// A note is too short when it sounds like the next shorter length in the exercise: it lasts longer than that by so many per cent of the
@@ -436,6 +439,8 @@ struct Settings: Codable, Equatable {
     var mostEarly = 1200
     /// Before the same key again it may be lifted so many milliseconds ahead in any case: the finger has to come up.
     var repeatLift = 400
+    /// A note is too long in any case when it lasts longer by so many per cent of itself: of a fast one the tolerance would reach to twice its length.
+    var longShare = 50
     /// The reason stands beside each yellow and red note.
     var saysWhy = true
     /// What a yellow note counts, per cent.
@@ -448,6 +453,12 @@ struct Settings: Codable, Equatable {
     var wrongColor = [0.88, 0.55, 0.51]
 
     static let allChords = 100_000
+
+    /// Before a new exercise of this training; off where reading is what is trained.
+    subscript(practice subject: Subject) -> PracticeRound {
+        get { switch subject { case .rhythm: rhythm.practice; case .technique: technique.practice; case .passages: playing.practice; case .harmony: harmony.practice; default: .off } }
+        set { switch subject { case .rhythm: rhythm.practice = newValue; case .technique: technique.practice = newValue; case .passages: playing.practice = newValue; case .harmony: harmony.practice = newValue; default: break } }
+    }
 
     var notes: [Int] { (low...high).filter { keys.contains($0 % 12) } }
 
@@ -479,6 +490,12 @@ struct Settings: Codable, Equatable {
         let first = Settings()
         // Before version 32 one wait stood for both, 4 at first, and none came where the key stayed.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["gapSame"] == nil, gap == 4 { gap = first.gap }
+        // Rhythm and Progressions had a first tempo each before; one that the user changed is now that of all.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["push"] as? [String: Any])?["firstTempo"] == nil {
+            let changed = ["rhythm", "harmony"].compactMap { (old[$0] as? [String: Any])?["first"] as? Int }.first { $0 != first.push.firstTempo }
+            // Never above the fastest of either.
+            push.firstTempo = min(max(20, changed ?? first.push.firstTempo), rhythm.most, harmony.most)
+        }
         // In songs the app played the singer before, unasked.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["saysWhy"] == nil {
             self.options.sings = false

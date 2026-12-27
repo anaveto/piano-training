@@ -2414,6 +2414,49 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(accuracy(), 97)
     }
 
+    /// A new exercise: a practice round that is not graded, then the first tempo. The settings of it stand on the page of each training; the first tempo is that of all.
+    func testPracticeRound() {
+        let sign = "Practice round: this one is not graded"
+        for (training, wait) in [("Technique", 60.0), ("Rhythm", 60), ("Progressions", 90)] {
+            app.terminate()
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(#"{"waitForPedal":false}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A", "exact"] { step(name) }
+            see("Connected")
+            app.buttons[training].tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5), training)
+            app.buttons["Start"].tap()
+            see(sign)
+            shot("\(training), practice round")
+            see("Practice round: not graded", wait)
+            shot("\(training), graded")
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '100 ?% right.*' OR label CONTAINS 'clean at '")).firstMatch.waitForExistence(timeout: wait), training)
+            shot("\(training), after it")
+        }
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Settings"].tap()
+        func find(_ element: XCUIElement) { for _ in 0..<8 where !element.isHittable { app.swipeUp(velocity: 500) } }
+        find(app.buttons["Off"])
+        for name in ["Practice round before a new exercise", "First tempo", "Tries at the first tempo"] { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.exists, name) }
+        XCTAssertTrue(app.buttons["With the metronome"].isSelected)
+        shot("settings")
+        let first = stepper("60 beats a minute")
+        find(first)
+        first.buttons.element(boundBy: 1).tap()
+        app.buttons["Off"].tap()
+        app.buttons["Done"].tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        // The first tempo is that of Technique, too; the practice round is not.
+        app.buttons["Technique"].tap()
+        app.buttons["Settings"].tap()
+        find(app.buttons["In free tempo"])
+        XCTAssertTrue(app.buttons["In free tempo"].isSelected)
+        find(stepper("65 beats a minute"))
+        XCTAssertTrue(stepper("65 beats a minute").exists)
+        shot("settings of Technique")
+        app.buttons["Done"].tap()
+    }
+
     /// Another way of writing, with the usual one at the answer; an inversion with a wrong lowest note; a way that the
     /// automatic mode has not shown yet; a chord looked up in the order. The settings are given at the start.
     func testChordSymbols() {
