@@ -83,8 +83,8 @@ struct Music {
 
     static let letters = Array("CDEFGAB").map(String.init), fifths = Array("FCGDAEB").map(String.init)
     private static let semitones = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11]
-    private static let signs = [0: "natural", 1: "sharp", -1: "flat", 2: "double-sharp", -2: "flat-flat"]
-    private static let marks = ["sharp": 1, "flat": -1, "natural": 0, "double-sharp": 2, "flat-flat": -2]
+    static let signs = [0: "natural", 1: "sharp", -1: "flat", 2: "double-sharp", -2: "flat-flat"]
+    static let marks = ["sharp": 1, "flat": -1, "natural": 0, "double-sharp": 2, "flat-flat": -2]
 
     var sharps: Int { root.every("key").first?.number("fifths") ?? 0 }
 
@@ -150,11 +150,35 @@ struct Music {
                               Node("octave", text: "\((sounding - new.alter - Self.semitones[new.step]!) / 12 - 1)")]
             note.attributes["key"] = "\(Int(note.attributes["key"]!)! + shift)"
         }
+        Self.freeStems(root)
         root.attributes["sung"] = root.attributes["sung"].map { _ in Self.sung(root).map { "\($0.key + shift):\($0.start):\($0.end)" }.joined(separator: " ") }
         for e in root.every("fifths") { e.text = "\(sharps)" }
         for e in root.every("key") { e.children.removeAll { $0.name == "mode" } }
         try Self.writeSigns(root.first("part")!, sharps)
         return Music(root: root)
+    }
+
+    /// The way of the stems, and the side and height of what goes with them, belong to the places that the notes had. Where a staff has one voice they are
+    /// left to the engraving; of two voices the upper one keeps its stems up and the lower one down. A voice that goes over both staves keeps its own.
+    static func freeStems(_ root: Node) {
+        for bar in root.every("measure") {
+            let notes = bar.all("note").filter { $0.attributes["print-object"] != "no" }
+            var voices: [String: Set<String>] = [:], staves: [String: Set<String>] = [:]
+            for note in notes {
+                let staff = note.text("staff") ?? "1", voice = note.text("voice") ?? "1"
+                voices[staff, default: []].insert(voice)
+                staves[voice, default: []].insert(staff)
+            }
+            for note in notes {
+                note.first("rest")?.children = []
+                guard note.first("grace") == nil, voices[note.text("staff") ?? "1"]!.count == 1, staves[note.text("voice") ?? "1"]!.count == 1 else { continue }
+                note.children.removeAll { $0.name == "stem" && ["up", "down"].contains($0.text) }
+                for sign in note.all("notations").flatMap({ $0.children + $0.all("articulations").flatMap(\.children) }) where sign.name != "fermata" {
+                    sign.attributes["placement"] = nil
+                    sign.attributes["orientation"] = nil
+                }
+            }
+        }
     }
 
     /// Accidentals by the usual rule: where the note last stood otherwise in the bar, or, as a reminder, in the bar before.

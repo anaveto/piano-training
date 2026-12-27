@@ -253,7 +253,10 @@ extension Sheet {
                     let signs = event.marks.sorted()
                     let articulations = signs.filter { ["staccato", "staccatissimo", "accent", "strong-accent", "tenuto"].contains($0) }, ornaments = signs.filter { ["trill-mark", "mordent", "inverted-mordent", "turn", "inverted-turn"].contains($0) }
                     if !articulations.isEmpty { marks.append(Node("articulations", [:], articulations.map { Node($0) })) }
-                    if !ornaments.isEmpty { marks.append(Node("ornaments", [:], ornaments.map { Node($0) })) }
+                    if !ornaments.isEmpty {
+                        let near = signs.map { $0.components(separatedBy: " ") }.filter { $0.count == 2 }.map { Node("accidental-mark", ["placement": $0[0]], text: $0[1]) }
+                        marks.append(Node("ornaments", [:], ornaments.map { Node($0) } + near))
+                    }
                     if signs.contains("fermata") { marks.append(Node("fermata")) }
                     if let kind = tuplets.marks[e] { marks += kind.map { Node("tuplet", ["type": $0, "bracket": tuplets.isOpen(e, beams) ? "yes" : "no"]) } }
                     for p in event.pitches.isEmpty ? [nil] : event.pitches.indices.map(Optional.some) {

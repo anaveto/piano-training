@@ -180,22 +180,32 @@ struct Sheet: Codable, Equatable {
         // Only where the keyboard ends does it go farther, the other way.
         if outside(shift) >= 1_000_000, let other = [up, up - 12].first(where: { outside($0) < 1_000_000 }) { shift = other }
         if outside(shift) >= 1_000_000 { throw Unfit("off the keyboard") }
-        var out = self
+        var out = self, far = steps
         for bar in out.bars.indices {
+            // Where the key changes, the new one may be nearer the other way round: with four flats for eight sharps its notes are written with flats, too.
             if let own = out.bars[bar].sharps {
-                var new = own + steps
-                while new > 7 { new -= 12 }
-                while new < -7 { new += 12 }
-                out.bars[bar].sharps = new
+                far = steps
+                while own + far > 7 { far -= 12 }
+                while own + far < -7 { far += 12 }
+                out.bars[bar].sharps = own + far
             }
             for voice in out.bars[bar].voices.indices {
                 for event in out.bars[bar].voices[voice].events.indices {
-                    out.bars[bar].voices[voice].events[event].pitches = out.bars[bar].voices[voice].events[event].pitches.map { $0.moved(by: steps, shift) }
+                    let own = out.bars[bar].voices[voice].events[event]
+                    if let top = own.pitches.max(by: { $0.key < $1.key }) { out.bars[bar].voices[voice].events[event].marks = Set(own.marks.map { Self.moved($0, on: top, by: far) }) }
+                    out.bars[bar].voices[voice].events[event].pitches = out.bars[bar].voices[voice].events[event].pitches.map { $0.moved(by: far, shift) }
                 }
             }
         }
         if out.bars[0].sharps == nil { out.bars[0].sharps = sharps }
         return out
+    }
+
+    /// "above sharp", the sign of an ornament's neighbour, in another key; all other marks stay.
+    private static func moved(_ mark: String, on pitch: Pitch, by steps: Int) -> String {
+        let words = mark.components(separatedBy: " ")
+        guard words.count == 2, let sign = Music.marks[words[1]] else { return mark }
+        return words[0] + " " + Music.signs[Music.along(Music.letters[(pitch.step + (words[0] == "below" ? 6 : 1)) % 7], sign, steps).alter]!
     }
 
     /// Only these bars, with what holds at their beginning. `after`: also the first beat after them, to end on.
@@ -276,6 +286,8 @@ extension Sheet {
         var mode: String?, marked = false, isBroken = false
         for (number, part) in parts.enumerated() {
             var divisions = 1.0, time = Time()
+            // For a transposing instrument: how far it sounds from what is written, along the line of fifths and in half steps.
+            var turn = 0, sounds = 0
             // One staff alone is the hand that its clef belongs to.
             let alone = all.count == 1 && piano == nil && part.every("clef").first?.text("sign") == "F" ? 1 : 0
             for (index, measure) in part.all("measure").enumerated() {
@@ -291,7 +303,15 @@ extension Sheet {
                     switch e.name {
                     case "attributes":
                         if let text = e.text("divisions"), let own = Double(text), own > 0 { divisions = own }
-                        if number == 0, let own = e.number("key/fifths") {
+                        if let own = e.first("transpose") {
+                            sounds = (own.number("chromatic") ?? 0) + 12 * (own.number("octave-change") ?? 0)
+                            turn = ((7 * sounds) % 12 + 17) % 12 - 5
+                        }
+                        if turn != 0, let own = e.number("key/fifths") {
+                            while own + turn > 7 { turn -= 12 }
+                            while own + turn < -7 { turn += 12 }
+                        }
+                        if number == 0, let own = e.number("key/fifths").map({ $0 + turn }) {
                             if index == 0 || own != sharps(at: index) { bars[index].sharps = max(-7, min(7, own)) }
                             if mode == nil { mode = e.text("key/mode") }
                         }
@@ -321,14 +341,14 @@ extension Sheet {
                             order.append(voice)
                         }
                         var own = voices[voice]!
-                        let hand = staff(e)
+                        let hand = staff(e), pitch = Self.pitch(e, hand).map { sounds == 0 ? $0 : $0.moved(by: turn, sounds) }
                         if e.first("chord") != nil, var event = own.events.popLast() {
-                            if let pitch = Self.pitch(e, hand) { event.pitches.append(pitch) }
+                            if let pitch { event.pitches.append(pitch) }
                             event.marks.formUnion(Self.marks(e))
                             own.events.append(event)
                         } else {
                             if now - own.end > 0.5 { own.events.append(Event(gap: Int((now - own.end).rounded()))) }
-                            var event = Event(pitches: Self.pitch(e, hand).map { [$0] } ?? [], isGrace: isGrace, marks: Self.marks(e))
+                            var event = Event(pitches: pitch.map { [$0] } ?? [], isGrace: isGrace, marks: Self.marks(e))
                             let isWhole = e.first("rest")?.attributes["measure"] == "yes" || event.pitches.isEmpty && e.first("type") == nil
                             event.length = isWhole ? Length(type: 0) : Length(type: Self.types[e.text("type") ?? ""] ?? Length.filling(Int(length)).type, dots: e.first("type") == nil ? Length.filling(Int(length)).dots : e.all("dot").count,
                                                                              actual: e.number("time-modification/actual-notes") ?? 1, normal: e.number("time-modification/normal-notes") ?? 1)
@@ -390,7 +410,9 @@ extension Sheet {
     }
 
     private static func marks(_ e: Node) -> Set<String> {
-        Set(e.all("notations").flatMap { [$0] + $0.all("articulations") + $0.all("ornaments") }.flatMap { $0.children.map(\.name) }).intersection(known)
+        let all = Set(e.all("notations").flatMap { [$0] + $0.all("articulations") + $0.all("ornaments") }.flatMap { $0.children.map(\.name) }).intersection(known)
+        let signs = e.all("notations/ornaments/accidental-mark").filter { Music.marks[$0.text] != nil }
+        return all.union(signs.map { sign in (sign.attributes["placement"] == "below" ? "below " : "above ") + sign.text })
     }
 
     /// The way to write a length in ticks.
