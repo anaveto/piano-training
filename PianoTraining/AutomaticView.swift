@@ -42,11 +42,11 @@ private struct SessionView: View {
                     if practice.stage == .card { Card(practice: practice, block: block) } else {
                         header(block)
                         switch block.subject {
-                        case .notes: EarBlock(practice, player, statistics, courses.notes)
-                        case .chords: ChordBlock(practice, player, statistics, courses.chords)
-                        case .byEar, .theory: QuizBlock(practice, player, statistics, courses[block.subject])
+                        case .notes: AskingBlock(trainer: Trainer(player, statistics, courses.notes), practice: practice) { EarQuestion(trainer: $0, settings: practice.settings) }
+                        case .chords: AskingBlock(trainer: ChordTrainer(player, statistics, courses.chords), practice: practice) { ChordQuestion(trainer: $0, settings: practice.settings) }
+                        case .byEar, .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
                         case .solo: SoloBlock(practice, player, statistics, courses.solo)
-                        case .harmony, .leads, .keys, .rhythm, .technique, .passages: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: false, practice: practice)
+                        case .harmony, .leads, .keys, .rhythm, .technique, .passages: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
                         }
                     }
                 }
@@ -130,12 +130,14 @@ private struct SessionView: View {
         }
     }
 
-    /// What comes next, and why; it goes by itself.
+    /// What comes next, and why. It goes by itself, and the training stands ready; the pedal starts it at once.
     private struct Card: View {
         @Environment(Midi.self) private var midi
         @Environment(\.scenePhase) private var scenePhase
         let practice: Practice
         let block: Practice.Block
+
+        private var waits: Bool { practice.settings.waitForPedal }
 
         var body: some View {
             VStack(spacing: 20) {
@@ -143,15 +145,17 @@ private struct SessionView: View {
                 Circle().fill(block.subject.color).frame(width: 36, height: 36)
                 Text(block.title).font(.system(size: 64, weight: .bold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5).padding(.horizontal, 32)
                 Text(midi.connected == nil ? "Keyboard disconnected" : block.reason).font(.title2)
-                if practice.wantsBreak { Text("\(spoken(practice.total)) so far: time for a short break. Any key goes on.").font(.title2).foregroundStyle(.secondary) }
+                if practice.wantsBreak { Text("\(spoken(practice.total)) so far: time for a short break.\(waits ? "" : " Any key goes on.")").font(.title2).foregroundStyle(.secondary) }
                 HStack(spacing: 24) {
-                    Button("Begin now") { practice.begin() }.buttonStyle(.main).disabled(midi.connected == nil)
+                    Button("Begin now") { practice.begin(started: true) }.buttonStyle(.main).disabled(midi.connected == nil)
                     Button("End") { practice.end() }
                 }
                 .font(.title3).padding(.top, 16)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .onAppear { if practice.wantsBreak { midi.onKey = { _, down, _, _ in if down { practice.begin() } } } }
+            .overlay(alignment: .bottom) { if waits, midi.connected != nil { PedalSign(settings: practice.settings).padding(.bottom, 28) } }
+            .onPedal { if midi.connected != nil { practice.begin(started: true) } }
+            .onAppear { if practice.wantsBreak, !waits { midi.onKey = { _, down, _, _ in if down { practice.begin() } } } }
             .task(id: midi.connected != nil && scenePhase == .active) {
                 guard !practice.wantsBreak, midi.connected != nil, scenePhase == .active, (try? await Task.sleep(for: .seconds(practice.settings.practiceCard))) != nil else { return }
                 practice.begin()
@@ -160,126 +164,22 @@ private struct SessionView: View {
     }
 }
 
-/// One training inside a session: it runs while the keyboard is connected, and ends when the session says so.
-private struct BlockView<Question: View>: View {
-    @Environment(Midi.self) private var midi
-    @Environment(Statistics.self) private var statistics
-    @Environment(\.scenePhase) private var scenePhase
+/// A training that asks, inside a session: it ends when the session says so.
+private struct AskingBlock<Trainer: Asking, Question: View>: View {
+    @State var trainer: Trainer
     let practice: Practice
-    let subject: Subject
-    let guide: () -> Guide?
-    let start: () -> Void
-    let stop: () -> Void
-    let key: (Int, Bool) -> Void
-    /// A question is open.
-    let isOpen: Bool
-    @ViewBuilder let question: Question
-    /// The middle pedal pauses here, too.
-    @State private var paused = false
-    /// It was paused before the info button was touched.
-    @State private var waited = false
-
-    private var ready: Bool { midi.connected != nil && scenePhase == .active && !paused }
+    @ViewBuilder let question: (Trainer) -> Question
 
     var body: some View {
-        // Improvisation has nothing to show before its trainer starts, and what is empty never appears: then it would never start.
-        ZStack { question }
+        question(trainer)
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // Those that ask say it themselves.
-            .overlay(alignment: .bottom) { if paused, ![.notes, .byEar, .theory].contains(subject) { Text("Paused").font(.title).padding(24).background(.regularMaterial, in: .capsule) } }
-            .toolbar {
-                // While it is read the question waits.
-                GuideButton(guide: guide()) { if $0 { (waited, paused) = (paused, true) } else { paused = waited } }
-                Button(paused ? "Continue" : "Pause", systemImage: paused ? "play.fill" : "pause.fill") { paused.toggle() }
-                Button("End") { practice.end() }
-            }
+            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { if !$0 { trainer.start(practice.settings) } }
             .onAppear {
-                midi.pedal = practice.settings.pedal
-                midi.onPedal = { paused.toggle() }
-                midi.onKey = { note, down, _, velocity in
-                    if down { statistics.notes.strike(note, velocity) }
-                    if ready {
-                        statistics.practise(subject)
-                        practice.practise()
-                    }
-                    key(note, down)
-                }
+                trainer.enter()
+                trainer.isOver = { end(practice, trainer.score) }
             }
-            .onDisappear {
-                (midi.onKey, midi.onPedal) = (nil, nil)
-                stop()
-                statistics.rest()
-            }
-            .onChange(of: ready, initial: true) {
-                ready ? start() : stop()
-                ready ? statistics.practise(subject) : statistics.rest()
-                ready ? practice.practise() : practice.rest()
-            }
-            .onChange(of: isOpen, initial: true) { practice.open(isOpen) }
-    }
-}
-
-private struct EarBlock: View {
-    @State private var trainer: Trainer
-    private let practice: Practice
-
-    init(_ practice: Practice, _ player: Player, _ statistics: Statistics, _ course: Course) {
-        self.practice = practice
-        _trainer = State(initialValue: Trainer(player, statistics, course))
-    }
-
-    var body: some View {
-        BlockView(practice: practice, subject: .notes, guide: { .of(.notes, "", practice.settings, .init(isCheckUp: practice.settings.autoNotes && trainer.course.isPlacing)) }, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key, isOpen: trainer.isOpen) {
-            EarQuestion(trainer: trainer, settings: practice.settings)
-        }
-        .onAppear {
-            trainer.enter()
-            trainer.isOver = { end(practice, trainer.score) }
-        }
-        .toolbar { ScoreText(score: trainer.score) }
-    }
-}
-
-private struct ChordBlock: View {
-    @State private var trainer: ChordTrainer
-    private let practice: Practice
-
-    init(_ practice: Practice, _ player: Player, _ statistics: Statistics, _ course: Course) {
-        self.practice = practice
-        _trainer = State(initialValue: ChordTrainer(player, statistics, course))
-    }
-
-    var body: some View {
-        BlockView(practice: practice, subject: .chords, guide: { .of(.chords, "", practice.settings, .init(isCheckUp: practice.settings.autoChords && trainer.course.isPlacing)) }, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key, isOpen: trainer.isOpen) {
-            ChordQuestion(trainer: trainer, settings: practice.settings)
-        }
-        .onAppear {
-            trainer.enter()
-            trainer.isOver = { end(practice, trainer.score) }
-        }
-        .toolbar { ScoreText(score: trainer.score) }
-    }
-}
-
-private struct QuizBlock: View {
-    @State private var trainer: Asker
-    private let practice: Practice
-
-    init(_ practice: Practice, _ player: Player, _ statistics: Statistics, _ course: Course) {
-        self.practice = practice
-        _trainer = State(initialValue: Asker(player, statistics, course))
-    }
-
-    var body: some View {
-        BlockView(practice: practice, subject: trainer.course.subject, guide: { trainer.guide(practice.settings) }, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key, isOpen: trainer.isOpen) {
-            AskedView(trainer: trainer, settings: practice.settings)
-        }
-        .onAppear {
-            trainer.enter()
-            trainer.isOver = { end(practice, trainer.score) }
-        }
-        .toolbar { ScoreText(score: trainer.score) }
+            .toolbar { ScoreText(score: trainer.score) }
     }
 }
 
@@ -293,18 +193,20 @@ private struct SoloBlock: View {
     }
 
     var body: some View {
-        BlockView(practice: practice, subject: .solo, guide: { trainer.guide }, start: { trainer.start(practice.settings, waiting: false) }, stop: trainer.stop, key: { trainer.key($0, $1, at: now) }, isOpen: trainer.isOpen) {
-            SoloStage(trainer: trainer, settings: practice.settings)
-        }
-        .onAppear {
-            trainer.enter()
-            trainer.isOver = {
-                guard practice.isOver() else { return false }
-                Task { practice.finish(share: trainer.accuracy) }
-                return true
+        // There is nothing to show before the trainer starts, and what is empty never appears: then it would never start.
+        ZStack { SoloStage(trainer: trainer, settings: practice.settings) }
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { trainer.start(practice.settings, waiting: $0) }
+            .onAppear {
+                trainer.enter()
+                trainer.isOver = {
+                    guard practice.isOver() else { return false }
+                    Task { practice.finish(share: trainer.accuracy) }
+                    return true
+                }
             }
-        }
-        .toolbar { SoloAccuracy(trainer: trainer) }
+            .toolbar { SoloAccuracy(trainer: trainer) }
     }
 }
 

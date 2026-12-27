@@ -126,7 +126,6 @@ struct SheetEditor: View {
         midi.onKey = { key, down, time, _ in
             if let recorder { recorder.key(key, down, time) } else if down { press(key, time) }
         }
-        midi.onPedal = { if recorder != nil { stopRecording() } }
         guard draft.isNew, let picture else { return }
         progress = 0
         let upright = PhotoReader.upright(picture)
@@ -152,11 +151,11 @@ struct SheetEditor: View {
         if !Task.isCancelled, let made { plate = made }
     }
 
-    /// The keys and the pedal are free before the page below takes them.
+    /// The keys are free before the page below takes them.
     private func close() {
         hush()
         Draft.forget()
-        (midi.onKey, midi.onPedal) = (nil, nil)
+        midi.onKey = nil
         dismiss()
     }
 

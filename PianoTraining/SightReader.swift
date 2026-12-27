@@ -208,9 +208,6 @@ final class SightReader {
         run()
     }
 
-    /// The right pedal is a part of what is played, so that it cannot stop the music.
-    var isPedalled: Bool { phase == .playing && passages[playing].strict != nil && passages[playing].piece.signs.contains { $0.kind == .down } }
-
     /// What is asked for in the exercise at hand.
     var guide: Guide? {
         // It changes with the row.
@@ -264,7 +261,7 @@ final class SightReader {
     /// "I can't play this", in a check-up: it is broken off, and the next one is counted off.
     func pass() {
         guard course.isPlacing, phase != .stopped, passages.indices.contains(playing) else { return }
-        let number = playing, own = item(of: number), waits = phase == .ready
+        let number = playing, own = item(of: number), waits = phase != .playing
         if phase == .playing { pause(judging: false) }
         while answered < number { answer() }
         // What was to be heard first goes with what was to be played then.
@@ -291,9 +288,6 @@ final class SightReader {
         (current, top) = (row(at: 0), row(at: 0))
         if !waits { run() }
     }
-
-    /// What the pedal does.
-    func toggle() { phase == .playing ? pause() : resume() }
 
     func stop() {
         guard phase != .stopped else { return }
@@ -587,7 +581,7 @@ final class SightReader {
                 if own.judgesEvenness { strict = settings.strict; strict!.judgesLoudness = false }
                 func passage(_ tapping: Passage.Tapping, _ first: String?) -> Passage {
                     let words = [first, isEcho ? nil : exercise.title].compactMap { $0 }.joined(separator: ": ")
-                    let hands = exercise.hand.map { ["right hand", "left hand"][$0] + (exercise.isAccompanied ? ", the app plays the other one" : "") }
+                    let hands = exercise.hand.map { ["right hand", "left hand"][$0] }
                     let details = [exercise.on == .tap ? "any key" : piece.key.name, hands] + exercise.details + [remark ?? pushing]
                     let next = Passage(piece, judged, tempo: exercise.sheet.tempo, hand: exercise.hand, caption: words + "\n" + details.compactMap { $0 }.joined(separator: " · "), item: exercise.item,
                                        extract: (exercise.item, course.subject.title, exercise.level), strict: strict, tapping: tapping)
@@ -644,7 +638,7 @@ final class SightReader {
                 (tapping.secret, tapping.isAnywhere, tapping.shown) = (shown == .notes ? [] : Set(piece.notes.indices), shown != .notes && !own.exact, first)
                 tapping.symbols = exercise.symbols.map { shown == .numerals ? ($0.tick, $0.numeral, $0.form) : ($0.tick, $0.name, [$0.numeral, $0.form].filter { !$0.isEmpty }.joined(separator: " · ")) }
                 tapping.tensions = exercise.tensions
-                if own.bass, voicing.needsBass { tapping.bass = exercise.bass }
+                if own.bass, voicing.needsBass { (tapping.bass, tapping.plays) = (exercise.bass, "the root") }
                 var judged = settings
                 (judged.timing, judged.judgeTiming, judged.judgeLength, judged.judgeRests, judged.judgeWrongKeys) = (own.timing, true, own.judgeLength, false, true)
                 func passage(_ tapping: Passage.Tapping, _ word: String?) -> Passage {
@@ -712,6 +706,7 @@ final class SightReader {
                 var tapping = Passage.Tapping(share: 100, pulse: time.unit == 8 && time.beats % 3 == 0 ? 3 * Piece.quarter / 2 : Piece.quarter, strong: Set((0...exercise.sheet.bars.count).map { $0 * time.ticks }))
                 (tapping.symbols, tapping.tensions) = (exercise.symbols.map { ($0.tick, $0.name, $0.form) }, exercise.tensions)
                 tapping.bass = exercise.line + (own.bass ? exercise.bass : [])
+                tapping.plays = exercise.line.isEmpty ? own.bass && !exercise.bass.isEmpty ? "the bass" : nil : own.bass && !exercise.bass.isEmpty ? "the tune and the bass" : "the tune"
                 tapping.swing = Double(own.swing) / 100
                 let chords = piece.notes.indices.filter { exercise.isChord(staff: piece.notes[$0].staff, start: piece.notes[$0].start, key: piece.notes[$0].key) }
                 if !showsNotes { (tapping.secret, tapping.shown, tapping.isAnywhere) = (Set(chords), first, !own.exact) }

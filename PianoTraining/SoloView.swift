@@ -2,7 +2,6 @@ import SwiftUI
 
 /// The page before Improvisation: over which progressions, with which notes, in which keys.
 struct SoloView: View {
-    @Environment(Midi.self) private var midi
     let player: Player
     let statistics: Statistics
     let course: Course
@@ -49,22 +48,13 @@ struct SoloView: View {
                     Swing(swing: $settings.solo.swing)
                     Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
                     Waits(settings: $settings)
-                    Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 } header: { Text("How") } footer: { Text("Swing holds for jazz and blues; there the metronome sounds on two and four, and on every beat where these are so slow that it ticks between them.") }
                 if !statistics.allTime(.solo).isEmpty {
                     Section("Errors by progression") { ErrorsView(subject: .solo, rows: settings.soloErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6) }
                 }
             }
             .font(.title3)
-            Button {
-                byPedal = false
-                started = true
-            } label: {
-                Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
-            }
-            .buttonStyle(.main)
-            .disabled(!hasExercises)
-            .padding(.bottom, 48)
+            StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
         }
         .background(Color.paper)
         .navigationTitle("Improvisation")
@@ -72,7 +62,6 @@ struct SoloView: View {
         .onChange(of: settings) {
             settings.save()
             course.adopt(settings)
-            midi.pedal = settings.pedal
         }
         .toolbar { AboutButton(.solo, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
@@ -80,12 +69,6 @@ struct SoloView: View {
         .navigationDestination(isPresented: $started) { SoloPage(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
         .onAppear {
             settings = .load()
-            midi.pedal = settings.pedal
-            midi.onPedal = {
-                guard hasExercises, !showsProgress, !showsSettings else { return }
-                byPedal = true
-                started = true
-            }
         }
     }
 
@@ -106,59 +89,25 @@ struct SoloView: View {
 
 /// One key after the other.
 struct SoloPage: View {
-    @Environment(Midi.self) private var midi
-    @Environment(Statistics.self) private var statistics
-    @Environment(\.scenePhase) private var scenePhase
     @State private var trainer: Soloist
     private let settings: Settings
     private let waiting: Bool
-    /// It was playing when the info button was touched.
-    @State private var played = false
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool) {
         _trainer = State(initialValue: Soloist(player, statistics, course))
         (self.settings, self.waiting) = (settings, waiting)
     }
 
-    private var ready: Bool { midi.connected != nil && scenePhase == .active }
-
     var body: some View {
         SoloStage(trainer: trainer, settings: settings)
             .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .work(trainer, settings, waiting: waiting) { trainer.start(settings, waiting: $0) }
             .background(Color.paper)
             .navigationTitle("Improvisation")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                SoloAccuracy(trainer: trainer)
-                GuideButton(guide: trainer.guide) { opened in
-                    if opened { (played, _) = (trainer.phase == .playing || trainer.phase == .said, trainer.phase == .ready ? () : trainer.toggle()) } else if played, trainer.phase == .ready { trainer.toggle() }
-                }
-                Button(trainer.phase == .ready ? "Begin" : "Pause", systemImage: trainer.phase == .ready ? "play.fill" : "pause.fill") { trainer.toggle() }.disabled(!ready)
-            }
-            .onAppear {
-                trainer.enter()
-                midi.pedal = settings.pedal
-                midi.onKey = { note, down, time, velocity in
-                    if down { statistics.notes.strike(note, velocity) }
-                    trainer.key(note, down, at: time, velocity: velocity)
-                    statistics.practise(.solo)
-                }
-                midi.onPedal = {
-                    trainer.toggle()
-                    statistics.practise(.solo)
-                }
-                UIApplication.shared.isIdleTimerDisabled = true
-            }
-            .onDisappear {
-                midi.onKey = nil
-                UIApplication.shared.isIdleTimerDisabled = false
-                trainer.stop()
-                statistics.rest()
-            }
-            .onChange(of: ready, initial: true) {
-                ready ? trainer.start(settings, waiting: waiting) : trainer.stop()
-                ready ? statistics.practise(.solo) : statistics.rest()
-            }
+            .toolbar { SoloAccuracy(trainer: trainer) }
+            .onAppear { trainer.enter() }
     }
 }
 
@@ -175,6 +124,7 @@ struct SoloAccuracy: View {
 
 /// The chords, the one that sounds marked, and a keyboard with the notes that fit.
 struct SoloStage: View {
+    @Environment(\.waits) private var waits
     let trainer: Soloist
     let settings: Settings
     @State private var plate: Plate?
@@ -202,7 +152,7 @@ struct SoloStage: View {
                 KeysPicture(strong: trainer.shows ? exercise.way == .guide ? own.guide : own.tones : [], light: trainer.shows ? exercise.way == .tones ? [] : exercise.way == .guide ? own.scale : own.scale.subtracting(own.tones) : [],
                             pressed: trainer.pressed.mapValues { settings.color($0 ? .right : .wrong) }, sounding: trainer.sounding)
                     .frame(maxHeight: 220)
-                if trainer.phase != .stopped { PassButton(course: trainer.course, action: trainer.pass) }
+                if trainer.phase != .stopped { PassButton(course: trainer.course, action: trainer.pass).opacity(waits ? 0 : 1) }
             }
             .font(.title3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -220,8 +170,7 @@ struct SoloStage: View {
 
     private func line(_ exercise: SoloExercise) -> String {
         switch trainer.phase {
-        case .stopped: return " "
-        case .ready: return "\((pedalNames[settings.pedal] ?? "middle").capitalized) pedal to begin"
+        case .stopped, .ready: return " "
         case .said: return trainer.report ?? " "
         case .playing:
             // Counted down in the last bar before.

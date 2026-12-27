@@ -2,7 +2,6 @@ import SwiftUI
 
 /// The page before Technique: what is practised and how. Each choice goes with every other one.
 struct TechniqueView: View {
-    @Environment(Midi.self) private var midi
     let player: Player
     let statistics: Statistics
     let course: Course
@@ -72,7 +71,6 @@ struct TechniqueView: View {
                     }
                     Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
                     Waits(settings: $settings)
-                    Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 }
                 Strictness(settings: $settings)
                 Evenly(strict: $settings.strict)
@@ -84,15 +82,7 @@ struct TechniqueView: View {
             }
             .font(.title3)
             if resting > 0 { Text(hasExercises ? "\(resting) put away until tomorrow" : "All of it is put away until tomorrow.").font(.title3).foregroundStyle(.secondary) }
-            Button {
-                byPedal = false
-                started = true
-            } label: {
-                Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
-            }
-            .buttonStyle(.main)
-            .disabled(!hasExercises)
-            .padding(.bottom, 48)
+            StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
         }
         .background(Color.paper)
         .navigationTitle("Technique")
@@ -100,7 +90,6 @@ struct TechniqueView: View {
         .onChange(of: settings) {
             settings.save()
             course.adopt(settings)
-            midi.pedal = settings.pedal
         }
         .toolbar { AboutButton(.technique, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
@@ -109,12 +98,6 @@ struct TechniqueView: View {
         .onAppear {
             // Another training may have changed them since this page was made.
             settings = .load()
-            midi.pedal = settings.pedal
-            midi.onPedal = {
-                guard hasExercises, !showsProgress, !showsSettings else { return }
-                byPedal = true
-                started = true
-            }
         }
     }
 

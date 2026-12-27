@@ -44,10 +44,8 @@ struct ChordsView: View {
         }
         .interactiveDismissDisabled(!own.chords.isEmpty)
         .task(id: Shown(chords: own.chords.map(\.keys), isEvery: isEvery)) { await engrave() }
-        .onAppear {
-            midi.onKey = { key, down, time, _ in own.key(key, down, time) }
-            midi.onPedal = { if own.chords.count > 1 { save() } }
-        }
+        .onPedal { if own.chords.count > 1 { save() } }
+        .onAppear { midi.onKey = { key, down, time, _ in own.key(key, down, time) } }
     }
 
     private struct Shown: Equatable { let chords: [[Int]], isEvery: Bool }
@@ -76,7 +74,7 @@ struct ChordsView: View {
 
     private func close() {
         player.stop()
-        (midi.onKey, midi.onPedal) = (nil, nil)
+        midi.onKey = nil
         dismiss()
     }
 }

@@ -21,8 +21,8 @@ final class Midi: NSObject {
     private(set) var linked: String?
     /// `time`: when the key moved, in seconds of the clock that Core MIDI uses.
     @ObservationIgnored var onKey: ((_ note: Int, _ down: Bool, _ time: Double, _ velocity: Int) -> Void)?
-    /// The pedal with this controller number went down.
-    @ObservationIgnored var onPedal: (() -> Void)?
+    /// What the pedal with the controller number `pedal` does on the pages that stand open; the one on top has it.
+    @ObservationIgnored var pedalActions: [(id: ObjectIdentifier, action: () -> Void)] = []
     /// The same for the record of the sound.
     @ObservationIgnored var onMoved: (() -> Void)?
     @ObservationIgnored var pedal = 66
@@ -91,7 +91,7 @@ final class Midi: NSObject {
         if number == 64 { onSustain?(down, time) }
         guard number == pedal else { return }
         if down {
-            onPedal?()
+            pedalActions.last?.action()
             onMoved?()
         }
     }

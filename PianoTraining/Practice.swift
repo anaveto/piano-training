@@ -56,6 +56,8 @@ final class Practice {
     @ObservationIgnored private var opened: Date?
     /// Why the block ended by itself.
     @ObservationIgnored private var ending: String?
+    /// The block waits for the pedal.
+    @ObservationIgnored private(set) var waits = false
     /// How long was played since the last break.
     @ObservationIgnored private var since = 0.0
     @ObservationIgnored var now: () -> Date = { .now }
@@ -92,7 +94,7 @@ final class Practice {
     /// The settings of a session: every training by itself, and the band in place of the target of sight reading.
     private static func steered(_ settings: Settings) -> Settings {
         var settings = settings
-        (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads, settings.waitForPedal) = (true, true, true, true, true, true, true, true, true, true, false)
+        (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads) = (true, true, true, true, true, true, true, true, true, true)
         (settings.readsFree, settings.leavesAreas) = (false, true)
         (settings.target, settings.margin) = ((settings.practiceLow + settings.practiceHigh) / 2, max(1, (settings.practiceHigh - settings.practiceLow) / 2))
         (settings.rhythmTarget, settings.rhythmMargin) = (settings.target, settings.margin)
@@ -206,9 +208,10 @@ final class Practice {
     /// So long was played without a break that one is due: the card waits for a key.
     var wantsBreak: Bool { settings.practiceBreak > 0 && total - since >= Double(settings.practiceBreak) * 60 }
 
-    /// The card was seen: the training begins.
-    func begin() {
+    /// The card was seen: the training stands there, and begins with the pedal unless this has `started` it on the card.
+    func begin(started: Bool = false) {
         guard stage == .card, let block, let course = courses[block.subject] else { return }
+        waits = settings.waitForPedal && !started
         if wantsBreak { since = total }
         course.adopt(settings)
         course.focus(on: block.part)
