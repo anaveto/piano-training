@@ -6,7 +6,11 @@ import Foundation
     /// passage number, tick, key, staff, on, off -> hits (nil: exact)
     var change: (Int, Int, Int, Hit) -> [Hit] = { _, _, _, h in [h] }
     var log = ""
+    /// Seconds from one look at the clock to the next.
+    var step = 0.004
     var queue: [Hit] = []
+    /// Where the music waits: seconds from one moment to the next, and when the next one is due.
+    var ease = 0.3, due = 0.0
     /// What is written, found once for each start.
     private var written: [Int: (start: Double, hits: [Hit])] = [:]
     init(_ r: SightReader, _ st: Statistics) { (self.r, self.st) = (r, st) }
@@ -14,13 +18,22 @@ import Foundation
     /// Runs until the time or until `stop` holds.
     func go(_ until: Double, stop: () -> Bool = { false }) {
         while Clock.now < until, !stop() {
-            Clock.now += 0.004
+            Clock.now += step
             if r.phase != .playing { for o in offs where o.t <= Clock.now { r.key(o.k, false, o.t) }; offs.removeAll { $0.t <= Clock.now }; continue }
             r.advance(to: Clock.now)
             guard r.phase == .playing else { continue }
+            if r.passages[r.playing].isFree, let tick = r.passages[r.playing].waiting, Clock.now >= due {
+                let p = r.passages[r.playing]
+                for k in Set(p.piece.notes.indices.filter { p.isPlayed($0) && p.piece.notes[$0].start == tick && p.piece.notes[$0].key > 0 && p.piece.notes[$0].end > tick }.map { p.piece.notes[$0].key + p.shift }) {
+                    for o in offs where o.k == k { r.key(k, false, Clock.now) }
+                    offs.removeAll { $0.k == k }
+                    strike(Hit(key: k, on: Clock.now, off: Clock.now + ease * 0.9), at: Clock.now)
+                }
+                due = Clock.now + ease
+            }
             for n in r.playing...min(r.playing + 1, r.passages.count - 1) {
                 let p = r.passages[n]
-                guard p.tick > 0, p.tapping?.isHeard != true else { continue }
+                guard p.tick > 0, !p.isFree, p.tapping?.isHeard != true else { continue }
                 if written[n]?.start != p.start { written[n] = (p.start, exact(p)) }
                 for h in written[n]!.hits {
                     let tick = Int(((h.on - p.start) / p.tick).rounded()), id = "\(n) \(tick) \(h.key)"
@@ -43,8 +56,9 @@ import Foundation
     /// After a break: what is due again from the beat on.
     func again() { queue = []; done = done.filter { let w = $0.split(separator: " "); return Int(w[0])! < r.playing || Int(w[0])! == r.playing && Int(w[1])! < r.from } }
 }
-@MainActor func session(_ subject: Subject, _ settings: Settings) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {
-    let tmp = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)
+/// `folder`: that of a session before, which it goes on from.
+@MainActor func session(_ subject: Subject, _ settings: Settings, in folder: URL? = nil) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {
+    let tmp = folder ?? URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)
     let st = Statistics(tmp.appending(path: "statistics")), player = Player(), course = Course(subject, settings, tmp.appending(path: "course"))
     let r = SightReader(player, st, course)
     return (r, player, st, Hand(r, st))

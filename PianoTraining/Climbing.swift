@@ -76,7 +76,7 @@ extension Course {
     /// It can come today.
     func isOpen(_ exercise: Exercise) -> Bool {
         let speeds = Speeds.shared
-        if speeds.restsAnywhere(exercise.id) || exercise.keys.isEmpty || exercise.variation == nil && speeds.records[exercise.id + "~part"] != nil { return false }
+        if leaving[exercise.id] != nil || speeds.restsAnywhere(exercise.id) || exercise.keys.isEmpty || exercise.variation == nil && speeds.records[exercise.id + "~part"] != nil { return false }
         if exercise.isOnce { return speeds.records[exercise.id] == nil }
         if let due = speeds.records[exercise.id]?.due, due > today() { return false }
         guard subject == .passages, exercise.variation != "part", let own = passage(exercise.group).first(where: { $0.variation == nil }) else { return true }
@@ -176,6 +176,9 @@ extension Course {
 
     /// What comes next of the area that is trained, or of the weakest group of Technique, the weakest passage; nothing when all had their turn today.
     func nextTurn(_ push: Push) -> Turn? {
+        // Which leaps come next hangs on how these went.
+        if leaving.values.contains(Drill.Family.leaps.rawValue) { return nil }
+        func isTrained(_ part: String) -> Bool { self.isTrained(part) || leaving.values.contains(part) }
         if loud > 0 {
             loud -= 1
             return .loudness
@@ -190,7 +193,7 @@ extension Course {
                 return .loudness
             }
             guard let own = next(in: part) else { continue }
-            if let climb = Speeds.shared.climb(own.id, own.now, start: Int(start(own).rounded()), most: own.goal, push) { return .climb(own, climb) }
+            if let climb = Speeds.shared.climb(own.id, own.now, start: Int(start(own).rounded()), most: own.goal, isNew: isNew(own), push) { return .climb(own, climb) }
         }
         return nil
     }
@@ -204,11 +207,12 @@ extension Course {
     /// A rhythm comes, each time in other bars, faster while it is perfect, until its first mistake; then once more from before it, and it is
     /// put away until the next day. Nothing if it was today.
     func climb(rhythm item: String) -> Climb? {
-        Speeds.shared.climb(Self.id(rhythm: item), [0], start: Int(tempo(rhythm: item).rounded()), most: goal(rhythm: item), settings.push)
+        let isNew = isUnplayed(item)
+        return Speeds.shared.climb(Self.id(rhythm: item), [0], start: isNew ? settings.push.firstTempo : Int(tempo(rhythm: item).rounded()), most: goal(rhythm: item), isNew: isNew, settings.push)
     }
 
     /// One was begun and is not put away: it takes as long as it takes.
-    var isPushing: Bool { subject == .rhythm && !isPlacing && Speeds.shared.climbs.contains { $0.key.hasPrefix("rhythm/") && $0.value.day == today() && !$0.value.isOver } }
+    var isPushing: Bool { subject == .rhythm && !isPlacing && Speeds.shared.climbs.contains { $0.key.hasPrefix("rhythm/") && $0.value.day == today() && !$0.value.isOver && leaving[$0.key] == nil } }
 
     /// It was put away for today.
     func climbed(rhythm item: String, _ climb: Climb) {
@@ -221,11 +225,23 @@ extension Course {
         log.notice("put away \(id, privacy: .public): \(tempo) of \(goal)")
     }
 
-    /// The tempo of the very first time: three quarters of what is expected.
+    /// A pattern, or a passage in one hand or both, that was never played. Another way of playing it, more keys or less notes are not new.
+    func isNew(_ exercise: Exercise) -> Bool { (exercise.isOnce || subject == .technique && exercise.variation == nil) && isUnplayed(exercise.id) }
+
+    /// A pattern in the shape in which it is played today: that of the speed that is expected.
+    func drill(_ exercise: Exercise, _ climb: Climb? = nil) -> Drill {
+        let speed = climb?.before.values.min().map(Double.init) ?? (climb?.tries != nil || isNew(exercise) ? speed(exercise.group) : Double((climb?.tempo ?? 0) * 4 / 3))
+        return Drill(exercise.group, speed: speed, hand: nil, variation: exercise.variation)
+    }
+
+    /// The tempo of the very first time: of what is new the one that is set, in beats of the metronome; else three quarters of what is expected.
     private func start(_ exercise: Exercise) -> Double {
         func reached(_ id: String) -> Double? { Speeds.shared.last["\(id):\(exercise.keys[0])"].map { Double($0.tempo) } }
+        if isNew(exercise) {
+            let time = subject == .passages ? Pieces.shared.find(exercise.group + ":heart").map { $0.0.sheet.time(at: $0.1.bars.lowerBound) } : nil
+            return Double(settings.push.firstTempo) * (time.map { Piece.quarters($0.beats, $0.unit) } ?? Double(drill(exercise).figure))
+        }
         if subject == .passages {
-            if exercise.isOnce { return Double(exercise.goal * settings.playing.first) / 100 }
             if exercise.variation == "part" { return 0.75 * Double(exercise.goal) / 1.17 }
             return 0.75 * (exercise.variation == nil ? reached(exercise.group + "~own") ?? Double(exercise.goal) : Double(exercise.goal))
         }

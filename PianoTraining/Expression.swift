@@ -195,16 +195,18 @@ struct Expression {
         var result = Result(), wrong: [(name: String, count: Int)] = [("too early", 0), ("too late", 0), ("missing", 0)]
         let own = Dictionary(grouping: signs.filter { [.down, .up].contains($0.kind) }, by: \.start).sorted { $0.key < $1.key }
         for (place, (tick, signs)) in own.enumerated() {
-            let now = struck[tick] ?? Double(tick), next = place + 1 < own.count ? Double(own[place + 1].key) : .infinity, goesDown = signs.contains { $0.kind == .down }
+            let now = struck[tick] ?? Double(tick), next = place + 1 < own.count ? Double(own[place + 1].key) : .infinity, last = place > 0 ? Double(own[place - 1].key) : -.infinity, goesDown = signs.contains { $0.kind == .down }
             result.count += 1
             guard signs.contains(where: { $0.kind == .up }) else {
                 // At the beginning it may be down already.
-                if moves.last(where: { $0.tick <= now + 0.7 * second })?.down == true { result.right += 1 } else { wrong[2].count += 1 }
+                if moves.last(where: { $0.tick <= min(now + 0.7 * second, next - earliest * second) })?.down == true { result.right += 1 } else { wrong[2].count += 1 }
                 continue
             }
-            guard let up = moves.filter({ !$0.down && abs($0.tick - now) <= 0.6 * second }).min(by: { abs($0.tick - now) < abs($1.tick - now) })?.tick,
+            // At speed what is late here would be early at the next change.
+            let after = min(latest * second, (next - Double(tick)) / 2), reach = (before: min(0.6 * second, (Double(tick) - last) / 2), after: min(0.6 * second, (next - Double(tick)) / 2))
+            guard let up = moves.filter({ !$0.down && $0.tick - now >= -reach.before && $0.tick - now <= reach.after }).min(by: { abs($0.tick - now) < abs($1.tick - now) })?.tick,
                   !goesDown || moves.contains(where: { $0.down && $0.tick > up && $0.tick < min(up + 0.6 * second, next) }) else { wrong[2].count += 1; continue }
-            if goesDown, up < now - earliest * second { wrong[0].count += 1 } else if goesDown, up > now + latest * second { wrong[1].count += 1 } else { result.right += 1 }
+            if goesDown, up < now - earliest * second { wrong[0].count += 1 } else if goesDown, up > now + after { wrong[1].count += 1 } else { result.right += 1 }
         }
         let words = wrong.filter { $0.count > 0 }.map { "\($0.name) at \($0.count)" }
         result.text = "pedal \(result.right) of \(result.count)" + (words.isEmpty ? "" : " (\(words.joined(separator: ", ")))")
@@ -219,14 +221,16 @@ struct Expression {
         var result = Result()
         let own = signs.filter { [.down, .up].contains($0.kind) }
         if own.isEmpty {
+            // At speed no longer than half a beat: after that it is the next beat's.
+            let before = min(0.15 * second, Double(Piece.quarter) / 2), after = min(0.4 * second, Double(Piece.quarter) / 2)
             let left = Dictionary(grouping: notes.filter { $0.key > 0 && $0.staff == 1 && $0.end > $0.start }, by: \.start).mapValues { $0.map(\.key).min()! }
             var heard: Set<Int> = [], since = -Double.infinity
             for tick in Set(notes.map(\.start)).sorted() {
                 let now = Double(tick), new = Set(notes.filter { $0.start == tick && $0.key > 0 }.map { $0.key % 12 })
-                if let lift = moves.last(where: { !$0.down && $0.tick <= now + 0.4 * second })?.tick, lift > since { (heard, since) = ([], lift) }
+                if let lift = moves.last(where: { !$0.down && $0.tick <= now + after })?.tick, lift > since { (heard, since) = ([], lift) }
                 let isDown = moves.last { $0.tick < now - 0.05 * second }?.down ?? false
                 if let bass = left[tick], !heard.isEmpty || isDown, !heard.contains(bass % 12) {
-                    let lifted = moves.contains { !$0.down && $0.tick > now - 0.15 * second && $0.tick <= now + 0.4 * second }
+                    let lifted = moves.contains { !$0.down && $0.tick > now - before && $0.tick <= now + after }
                     if isDown || lifted {
                         result.count += 1
                         if lifted { result.right += 1 } else { heard = [] }
@@ -237,10 +241,13 @@ struct Expression {
             result.text = !moves.contains(where: \.down) ? "no pedal" : result.count == 0 ? "pedal clean" : "pedal changed at \(result.right) of \(result.count) new basses"
             return result
         }
-        for tick in Set(own.map(\.start)).sorted() {
+        let places = Set(own.map(\.start)).sorted()
+        for (place, tick) in places.enumerated() {
             let here = own.filter { $0.start == tick }.map(\.kind), now = Double(tick)
+            // Never nearer to the sign before or after it.
+            let last = place > 0 ? Double(tick - places[place - 1]) : .infinity, next = place + 1 < places.count ? Double(places[place + 1] - tick) : .infinity
             // Down again after it came up; where it only goes down, whatever a short one does next.
-            let up = !here.contains(.up) ? nil : moves.filter { !$0.down && abs($0.tick - now) <= 0.35 * second }.min { abs($0.tick - now) < abs($1.tick - now) }, down = moves.first { $0.down && $0.tick >= (up?.tick ?? now - 0.2 * second) && $0.tick <= now + 0.7 * second }
+            let up = !here.contains(.up) ? nil : moves.filter { !$0.down && now - $0.tick <= min(0.35 * second, last / 2) && $0.tick - now <= min(0.35 * second, next / 2) }.min { abs($0.tick - now) < abs($1.tick - now) }, down = moves.first { $0.down && $0.tick >= (up?.tick ?? now - min(0.2 * second, last / 2)) && $0.tick <= now + min(0.7 * second, next) }
             result.count += 1
             if (!here.contains(.up) || up != nil) && (!here.contains(.down) || down != nil) { result.right += 1 }
         }

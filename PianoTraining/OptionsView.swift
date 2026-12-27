@@ -33,7 +33,11 @@ struct OptionsSection: View {
             Toggle("Rhythm only: any key counts", isOn: $options.rhythmOnly).padding(.vertical, 6)
         }
         Section {
-            Toggle("Play in another key than written", isOn: $options.transposes).padding(.vertical, 6)
+            Toggle(isOn: $options.transposes) {
+                Text("Transpose at sight")
+                Text("The page stays in its key; above it stands the key to play in.").font(.callout).foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 6)
             if options.transposes { Number("How far", $options.shift, -6...6) { $0 == 0 ? "changes each time" : Options.steps($0) }.padding(.vertical, 6) }
         }
         Section {

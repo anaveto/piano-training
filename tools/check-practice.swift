@@ -115,7 +115,7 @@ struct Report {
                     if number < 3 { report.firsts.append("\(number + 1) \(block.title)") }
                 } else if block.kind == .free, !Practice.needs(courses).isEmpty { report.unordered.append("day \(number) free") }
                 before = block.subject
-                clock += 4; practice.begin(); practice.open(true); statistics.begin(block.subject, now: clock); statistics.practise(block.subject, now: clock); course.begin()
+                clock += 4; practice.begin(); statistics.begin(block.subject, now: clock); practice.practise(); course.begin()
                 var previous: [Int] = [], rounds = 0
                 while practice.stage == .training {
                     rounds += 1
@@ -126,7 +126,7 @@ struct Report {
                         if block.kind == .free { free += seconds } else if let rank = ranks[own] { report.quarters[min(3, 4 * rank / max(1, ranks.count))] += seconds }
                         if course.climbs, block.part != Area.dynamics { report.climbs.append(seconds) }
                         report.blocks += 1
-                        statistics.rest(now: clock); practice.finish(share: nil); break
+                        practice.finish(share: nil); break
                     }
                     /// The share of right answers to an item now, and it is learned a bit further.
                     func meet(_ item: String, _ subject: Subject, ease: Double = 1) -> Double {
@@ -183,7 +183,7 @@ struct Report {
                     case .technique, .passages:
                         if course.isPlacing {
                             let group = Drill.split(course.next())!.group, isLeap = Drill(group)!.form == .reach; clock += 25
-                            let isClean = isLeap ? course.leaps.firstIndex(of: group)! < player.leaps : course.speed(group) <= player.speed * Course.ease(group) * worse("technique.\(Drill(group)!.family.rawValue)") * .random(in: 0.95...1.05)
+                            let isClean = isLeap ? course.leaps.firstIndex(of: group)! < player.leaps : course.placingSpeed(group) <= player.speed * Course.ease(group) * worse("technique.\(Drill(group)!.family.rawValue)") * .random(in: 0.95...1.05)
                             course.placed(drill: group, isClean ? 0.98 : 0.8); result = isClean ? 1 : 0.8
                             break
                         }
@@ -257,7 +257,7 @@ struct Report {
                         result = attempt(tempo, 60 * Leads.pace(group) * skill * (course[item].shown ? 1 : 0.9) * pow(0.95, course.tuneLevel - 1))
                         course.played(harmony: item, share: result)
                     }
-                    statistics.practise(block.subject, now: clock); practice.practise()
+                    practice.practise()
                     if new { continue }
                     // The notes that are right, in what is played; the right answers in what is asked.
                     report.clean[block.subject] = ((report.clean[block.subject]?.0 ?? 0) + result, (report.clean[block.subject]?.1 ?? 0) + 1)

@@ -243,17 +243,13 @@ struct SightReadingView: View {
 
     var body: some View {
         GeometryReader { page in
-            let width = max(1, (page.size.width - 40) * Double(settings.lineSize) / 100)
+            let width = width(page.size)
             if reader.phase == .playing {
                 // Laid out from its first row on: a page that scrolls goes no further than there is music below, and what comes next may not be there yet.
-                let rows = open(page.size.height, width)
-                VStack(spacing: 0) {
-                    ForEach(rows) { line($0, width).transition(.asymmetric(insertion: .identity, removal: .move(edge: .top))) }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(width: page.size.width, height: page.size.height, alignment: .top)
-                .clipped()
-                .animation(.easeInOut(duration: 0.35), value: rows.first?.id)
+                let all = reader.rows, rows = open(page.size.height, width)
+                Lines(top: rows.startIndex, end: rows.endIndex, seconds: settings.scroll) { line(all[$0], width) }
+                    .frame(width: page.size.width, height: page.size.height)
+                    .clipped()
             } else {
                 ScrollViewReader { scroll in
                     ScrollView {
@@ -263,6 +259,8 @@ struct SightReadingView: View {
                 }
             }
         }
+        .modifier(TellsWhy(reader: reader, settings: settings))
+        .background { GeometryReader { page in Color.clear.onChange(of: [page.size.width, page.size.height, Double(reader.rows.count)], initial: true) { reader.page = page.size; provide() } } }
         .onAppear {
             reader.isOver = practice.map { practice in { practice.isOver(after: $0) } }
             reader.onClimb = { practice?.climb = $0 }
@@ -270,6 +268,8 @@ struct SightReadingView: View {
         }
         .work(reader, settings, waiting: waiting, practice: practice, repeats: part != nil) { waits in
             reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part) : reader.resume()
+            // At once, so that the page opens with all of them.
+            provide()
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             if settings.showsTask, part == nil, reader.phase != .stopped { TaskLine(guide: reader.guide).padding(.horizontal, 20).frame(height: 40).background(Color.paper) }
@@ -322,23 +322,38 @@ struct SightReadingView: View {
         .padding(.vertical, 10)
     }
 
-    /// The rows that the page has room for, from the top one on.
+    /// The height of a row while it is played.
+    private func high(_ row: SightReader.Row, _ width: Double) -> Double {
+        let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
+        return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
+            + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4)
+            + (reader.ending(of: row).map { $0 == .goesOn } == false ? CountOff.height + 4 : 0)
+    }
+
+    /// As many exercises stand ready as the page has room for by the smallest so far, and one more: none is seen to come.
+    private func provide() {
+        let width = width(reader.page)
+        var count = 0
+        // Those that come may be smaller still.
+        while reader.page.height > 0, reader.rows.count > count {
+            count = reader.rows.count
+            let least = Dictionary(grouping: reader.rows) { ObjectIdentifier($0.passage) }.values.map { $0.reduce(0) { $0 + high($1, width) } }.min()!
+            reader.room = Int((reader.page.height / least).rounded(.up)) + 1
+        }
+    }
+
+    private func width(_ page: CGSize) -> Double { max(1, (page.width - 40) * Double(settings.lineSize) / 100) }
+
+    /// The rows on the page, from the top one on; at its lower edge the music goes on, and one more stands below it.
     private func open(_ height: Double, _ width: Double) -> ArraySlice<SightReader.Row> {
         let rows = reader.rows
-        func high(_ row: SightReader.Row) -> Double {
-            let words = row.line.start > 0 || row.passage.goesOn && reader.phase == .playing ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32), symbols = row.passage.tapping?.symbols ?? []
-            return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
-                + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4)
-                + (reader.ending(of: row).map { $0 == .goesOn } == false ? CountOff.height + 4 : 0)
-        }
         guard rows.indices.contains(reader.current) else { return rows[...] }
-        func fits(_ range: ClosedRange<Int>) -> Bool { rows[range].reduce(0) { $0 + high($1) } <= height }
+        func fits(_ range: ClosedRange<Int>) -> Bool { rows[range].reduce(0) { $0 + high($1, width) } <= height }
         // Where there is room, the line before always stays, above the present one and the next.
         let now = reader.current, first = now > 0 && (fits(now - 1...min(now + 1, rows.count - 1)) || reader.top < now && fits(now - 1...now)) ? now - 1 : now
         var last = first, room = height
-        // The line after the present one in any case, to read ahead; what follows only as a whole.
-        while last < rows.count, last <= now + 1 || room >= high(rows[last]) { (room, last) = (room - high(rows[last]), last + 1) }
-        return rows[first..<last]
+        while last < rows.count, room > 0 { (room, last) = (room - high(rows[last], width), last + 1) }
+        return rows[first..<min(last + 1, rows.count)]
     }
 
     /// What an exercise is; in a break also what plays it again.
@@ -362,6 +377,7 @@ struct SightReadingView: View {
 
     private func words(_ passage: Passage) -> some View {
         VStack(alignment: .leading, spacing: 4) {
+            if passage.isPractice { Text("Practice round: this one is not graded").font(.title2.bold()) }
             if let target = passage.target { Text("Play it in \(target.name), \(Options.steps(passage.shift))").font(.title2.bold()) }
             if let caption = passage.caption {
                 // What the app plays is said before the rest of the last line.
@@ -386,6 +402,58 @@ struct SightReadingView: View {
     private func hear(_ title: String, _ passage: Passage, _ asWritten: Bool) -> some View {
         let isOn = reader.hearing.map { $0.passage === passage && $0.asWritten == asWritten } ?? false
         return Button(title, systemImage: isOn ? "stop.circle" : "play.circle") { reader.hear(passage, asWritten: asWritten) }.font(.title3).fixedSize()
+    }
+}
+
+/// Lines of music under each other, from the one with the number `top` on. When a later one takes its place, all scroll up together, as one page.
+struct Lines<Line: View>: View {
+    let top: Int
+    let end: Int
+    /// How long it scrolls.
+    let seconds: Double
+    @ViewBuilder let line: (Int) -> Line
+    /// The last scroll: what stood at the top before it, and what stands there since.
+    @State private var turn: (from: Int, to: Int)?
+
+    var body: some View {
+        // The lines that go stay until the next scroll, to move with the others.
+        let from = turn.map { $0.to == top ? $0.from : $0.to } ?? top
+        Scrolled(top: Double(top)) {
+            ForEach(min(from, top)..<max(end, top), id: \.self) { number in
+                line(number)
+                    // Only the page moves: what changes in a line, as the cursor, does so at once.
+                    .transaction { $0.animation = nil }
+                    .accessibilityHidden(number < top)
+                    .transition(.identity)
+                    .layoutValue(key: Scrolled.Place.self, value: number)
+            }
+        }
+        // Back to the beginning goes at once.
+        .animation(seconds > 0 && top > from ? .easeInOut(duration: seconds) : nil, value: top)
+        .onChange(of: top, initial: true) { turn = ($0, $1) }
+    }
+}
+
+/// Places the lines by the heights that they have. `top` has a part while the page scrolls.
+struct Scrolled: Layout {
+    struct Place: LayoutValueKey { static let defaultValue = 0 }
+
+    var top: Double
+    var animatableData: Double {
+        get { top }
+        set { top = newValue }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { proposal.replacingUnspecifiedDimensions() }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let size = ProposedViewSize(width: bounds.width, height: nil), heights = subviews.map { $0.sizeThatFits(size).height }
+        var y = bounds.minY - zip(subviews, heights).reduce(0) { $0 + $1.1 * min(1, max(0, top - Double($1.0[Place.self]))) }
+        for (line, height) in zip(subviews, heights) {
+            // A line that has left the page takes along the words that hang over its edge.
+            line.place(at: CGPoint(x: bounds.midX, y: y + height < bounds.minY + 0.5 ? y - 10_000 : y), anchor: .top, proposal: size)
+            y += height
+        }
     }
 }
 
@@ -516,7 +584,7 @@ struct LineView: View {
                 let plain: GraphicsContext.Shading = passage.isPlayed(note) ? .foreground : .color(Color.track)
                 paths.forEach { context.fill($0, with: colored ? passage.shown(note).map { .color(settings.color($0)) } ?? plain : plain) }
             }
-            for extra in colored ? passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
+            for extra in colored && !passage.isPractice ? passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
                 row.drawing.paths(of: extra, in: row).forEach { context.fill($0, with: .color(settings.color(.wrong))) }
             }
             // The bars that have disappeared: the empty staves stay, with clef and key.
@@ -548,7 +616,7 @@ struct LineView: View {
         .aspectRatio((Drawing.margin + reader.width) / Double(row.line.height), contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel("Line \(row.id + 1), \(row.passage.piece.key.name)")
-        .accessibilityValue("green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.extras.count)" + (colored && settings.saysWhy ? row.reasons(1).map { ", \($0.words)" }.joined() : ""))
+        .accessibilityValue("green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.extras.count)" + (colored && settings.saysWhy ? row.reasons(1).flatMap(\.info).map { ", \($0)" }.joined() : ""))
     }
 
     private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.shown($0.note) == mark }.count }
@@ -586,7 +654,8 @@ struct Drawing {
         func add(_ path: Path, to note: Int, _ kind: Int) {
             paths[note, default: [Path(), Path(), Path()]][kind].addPath(path)
             let box = path.boundingRect
-            if box.width < 20 * Self.space || box.height > Self.space { boxes.append(box) }
+            // A beam or a slur piece by piece: around all of it lies much that is empty.
+            if kind == 2 { boxes += Self.slices(path) } else if box.width < 20 * Self.space || box.height > Self.space { boxes.append(box) }
         }
         for glyph in line.glyphs { add(Self.sign(glyph.code, x: Double(glyph.x), y: Double(glyph.y)), to: glyph.note, 0) }
         for stroke in line.strokes {
@@ -622,6 +691,35 @@ struct Drawing {
         ground = paths.removeValue(forKey: -1) ?? []
         around = paths.filter { $0.key < -1 }.map { (-2 - $0.key, $0.value) }
         notes = paths.filter { $0.key >= 0 }.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
+    }
+
+    /// Boxes a staff space wide around a shape.
+    private static func slices(_ path: Path) -> [CGRect] {
+        var places: [Int: CGRect] = [:], last = CGPoint.zero
+        func line(_ end: CGPoint) {
+            let steps = max(1, Int((abs(end.x - last.x) / space * 4).rounded(.up))), begin = last
+            for step in 1...steps {
+                let part = Double(step) / Double(steps), next = CGPoint(x: begin.x + (end.x - begin.x) * part, y: begin.y + (end.y - begin.y) * part)
+                let box = CGRect(x: min(last.x, next.x), y: min(last.y, next.y), width: abs(next.x - last.x), height: abs(next.y - last.y))
+                for place in [last.x, next.x].map({ Int(($0 / space).rounded(.down)) }) { places[place] = places[place].map { $0.union(box) } ?? box }
+                last = next
+            }
+        }
+        path.forEach { element in
+            switch element {
+            case .move(let to): last = to
+            case .line(let to): line(to)
+            case .quadCurve(let to, _): line(to)
+            case .curve(let to, let first, let second):
+                let from = last
+                for step in 1...12 {
+                    let t = Double(step) / 12, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t
+                    line(CGPoint(x: a * from.x + b * first.x + c * second.x + d * to.x, y: a * from.y + b * first.y + c * second.y + d * to.y))
+                }
+            case .closeSubpath: break
+            }
+        }
+        return Array(places.values)
     }
 
     /// A wrong key: its note head where it was pressed, with sign and ledger lines.

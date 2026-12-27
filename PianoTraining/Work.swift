@@ -3,8 +3,8 @@ import SwiftUI
 /// What does the work of a training: it asks or lays out, hears and judges. The page around it, `WorkPage`, is the same for all.
 @MainActor protocol Engine: AnyObject {
     var course: Course { get }
-    /// An exercise or a question is open: the time counts for it.
-    var isOpen: Bool { get }
+    /// The app counts off, plays or waits for the next note, and no key that was wanted is missing: the time counts without one.
+    var isAttended: Bool { get }
     /// It came to its end by itself.
     var isAtEnd: Bool { get }
     /// The right pedal is a part of what is played.
@@ -93,6 +93,8 @@ struct WorkPage: ViewModifier {
     @State private var isReady = false
     @State private var began = false
     @State private var running = false
+    /// Seconds of this training today, before the page opened.
+    @State private var before: Double?
 
     init(_ engine: any Engine, _ settings: Settings, waiting: Bool, practice: Practice?, isCovered: Bool, isEmpty: Bool, repeats: Bool, start: @escaping (Bool) -> Void) {
         (self.engine, self.settings, self.practice, self.isCovered, self.isEmpty, self.repeats, self.start) = (engine, settings, practice, isCovered, isEmpty, repeats, start)
@@ -102,6 +104,7 @@ struct WorkPage: ViewModifier {
     private var isAway: Bool { midi.connected == nil || scenePhase != .active }
     private var runs: Bool { isOn && !isAway && !isCovered && !isGuided && !isEmpty }
     private var isOver: Bool { isReady && engine.isAtEnd }
+    private var name: String { engine.course.subject.rawValue }
     private var canStart: Bool { !isAway && !isEmpty && (!isOver || repeats) }
 
     func body(content: Content) -> some View {
@@ -113,6 +116,7 @@ struct WorkPage: ViewModifier {
             .overlay {
                 if midi.connected == nil { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
             }
+            .toolbar { ToolbarItem(placement: .principal) { WorkTitle(subject: engine.course.subject, practice: practice, before: before ?? statistics.today(engine.course.subject)) } }
             .toolbar {
                 GuideButton(guide: engine.guide(settings)) { isGuided = $0 }
                 if isOver, repeats {
@@ -124,24 +128,32 @@ struct WorkPage: ViewModifier {
             }
             .onPedal { if !isOn || settings.pedal != 64 || !engine.usesRightPedal { toggle() } }
             .onAppear {
+                before = before ?? statistics.today(engine.course.subject)
                 midi.onKey = { note, down, time, velocity in
                     if down { statistics.notes.strike(note, velocity) }
                     engine.key(note, down, at: time, velocity: velocity)
                     if running { practised() }
                 }
                 midi.onSustain = { engine.sustain($0, $1) }
+                log.notice("work on \(name, privacy: .public) opens\(isOn ? "" : ", waits for the pedal", privacy: .public)")
                 UIApplication.shared.isIdleTimerDisabled = true
             }
             .onDisappear {
                 (midi.onKey, midi.onSustain) = (nil, nil)
                 if practice == nil { UIApplication.shared.isIdleTimerDisabled = false }
                 engine.stop()
-                statistics.rest()
+                rest()
+                log.notice("work on \(name, privacy: .public) closes")
             }
             .onChange(of: [runs, isAway, isEmpty], initial: true) { update() }
             .onChange(of: isOver) { if isOver { isOn = false } }
             .onChange(of: settings) { if running { start(false) } }
-            .onChange(of: engine.isOpen, initial: true) { practice?.open(engine.isOpen) }
+            .task(id: running) {
+                while running, !Task.isCancelled {
+                    if engine.isAttended { practised() }
+                    try? await Task.sleep(for: .seconds(1))
+                }
+            }
     }
 
     private func toggle() {
@@ -159,16 +171,19 @@ struct WorkPage: ViewModifier {
             start(!running)
             // There is nothing to play.
             if engine.isAtEnd { practice?.finish(share: nil, isEmpty: true) }
-        } else if ran { engine.hold() }
-        if running { return practised() }
-        statistics.rest()
-        practice?.rest()
+        } else if ran {
+            log.notice("work on \(name, privacy: .public) is held\(isAway ? ": keyboard or app away" : isOn ? ": another page" : "", privacy: .public)")
+            engine.hold()
+        }
+        if running {
+            log.notice("work on \(name, privacy: .public) runs")
+            return practised()
+        }
+        rest()
     }
 
-    private func practised() {
-        statistics.practise(engine.course.subject)
-        practice?.practise()
-    }
+    private func practised() { if let practice { practice.practise() } else { statistics.practise(engine.course.subject) } }
+    private func rest() { if let practice { practice.rest() } else { statistics.rest() } }
 }
 
 extension View {

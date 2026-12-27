@@ -61,7 +61,7 @@ let log = Logger(OSLog.disabled)
     // The second note in ms after the first, from which to which part of a pair in 1000 it is green, and what is said of even ones.
     // Legato has the narrower limits of its lengths besides: a third of the note at most.
     typealias Row = (kind: String, tempo: Int, bars: Int, at: Double, green: (Int, Int), legato: (Int, Int), even: String)
-    let told = Passage.notSwung, slow = (575, 765)
+    let told = Passage.Slip.even.words, slow = (575, 765)
     let rows: [Row] = [("eighths", 10, 2, 4000, slow, slow, told), ("eighths", 20, 2, 2000, slow, slow, told), ("eighths", 60, 2, 666.7, slow, slow, told), ("eighths", 100, 2, 400, (575, 825), (575, 775), told),
                        ("eighths", 120, 2, 327.5, (485, 825), (485, 765), ""), ("eighths", 120, 4, 327.5, (565, 825), (565, 765), told),
                        ("eighths", 300, 8, 104, (285, 755), (355, 675), ""), ("eighths", 450, 8, 69.3, (285, 755), (355, 675), ""),
@@ -146,7 +146,7 @@ func with(_ piece: Piece, _ change: (inout Piece) -> Void) -> Piece { var piece 
             own.judge()
             let offs = piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].end > piece.notes[$0].start && own.swung.place(piece.notes[$0].start)?.isOffBeat == true && piece.notes[$0].touch != .grace && piece.notes[$0].touch != .rolled }
             guard !offs.isEmpty else { continue }
-            let said = own.reasons.filter { $0.words.contains(Passage.notSwung) }.count, moments = Set(offs.map { piece.notes[$0].start }).count
+            let said = own.reasons.filter { $0.words.contains(Passage.Slip.even.words) }.count, moments = Set(offs.map { piece.notes[$0].start }).count
             let count = offs.filter { own.marks[$0] == .right }.count, isTold = count == 0 && said > 0
             // Twice as many pairs a minute as beats where it swings in sixteenths, and in 2/2.
             let pairs = Int((60 / (Double(piece.swings.first { $0.unit > 0 }!.pair) * own.pace)).rounded())
@@ -177,14 +177,17 @@ func with(_ piece: Piece, _ change: (inout Piece) -> Void) -> Piece { var piece 
 
         // The singer, in the key of the extract and in another one.
         if !piece.sung.isEmpty {
-            (settings.options.sings, settings.options.transposes) = (true, true)
+            expect("without the switch no note comes from the app", !Passage(piece, settings, tempo: 60).isPerformed, name)
+            settings.options.sings = true
+            settings.options.transposes = true
             passage = Passage(piece, settings, tempo: 60)
             let steps = Int(piece.sung[0].key) - Music.sung(try! library.music(index).root)[0].key
             let first = piece.notes.filter { $0.key > 0 }.map(\.key), written = try! library.music(index).root.every("note").compactMap { $0.attributes["key"].flatMap(Int.init) }
             expect("the singer moves with the piano", first.min()! - written.min()! == steps && passage.sung.map(\.key) == piece.sung.map { $0.key + passage.shift }, "\(name) \(steps)")
             expect("the singer ends with the piano", piece.sung.allSatisfy { $0.start >= 0 && $0.start < $0.end && $0.end <= piece.ticks }, name)
             expect("the app plays the singer", passage.isPerformed, name)
-            (settings.options.sings, settings.options.transposes) = (false, false)
+            settings.options.sings = false
+            settings.options.transposes = false
             sung += 1
         }
 

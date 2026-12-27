@@ -98,7 +98,7 @@ struct Swung {
         guard let own = pair(at: Double(at))?.own, abs(own.share - 2 / 3) < 0.02, (end - at) % own.length == 0 else { return nil }
         let pairs = stride(from: at, to: end, by: own.length).map { pair(at: Double($0)) }, count = pairs.count
         guard zip(pairs, stride(from: at, to: end, by: own.length)).allSatisfy({ $0?.begin == $1 && $0?.own.length == own.length }) else { return nil }
-        return (count > 1 ? [count] : pairs[0]!.places.count == 3 ? [2] : []) + [3 * count, 6 * count] + (count == 1 ? [12] : [])
+        return (count > 1 ? [count] : pairs[0]!.places.count == 3 ? [2] : []) + [3, 6, 12, 24].map { $0 * count }.filter { $0 <= 24 }
     }
 
     /// It begins as the other one ends.

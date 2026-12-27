@@ -17,8 +17,8 @@ final class Practice {
         var kind = Kind.area
         /// Why it comes now.
         let reason: String
-        /// How long an exercise or a question was open: its limits go by that. And all of it, with count-offs and waits, as in the statistics.
-        var seconds = 0.0, time = 0.0
+        /// As in the statistics: with the count-offs, without the pauses.
+        var seconds = 0.0
         /// The share of right answers, and what has become firm or known.
         var share: Double?
         var learned: [String] = []
@@ -51,9 +51,6 @@ final class Practice {
     @ObservationIgnored private var gain = (steps: 0, at: 0.0)
     /// The exercises that were put away before it began.
     @ObservationIgnored private var turns = 0
-    /// The last sign of practice, and the last one in the exercise or question that is open.
-    @ObservationIgnored private var active: Date?
-    @ObservationIgnored private var opened: Date?
     /// Why the block ended by itself.
     @ObservationIgnored private var ending: String?
     /// The block waits for the pedal.
@@ -74,20 +71,20 @@ final class Practice {
         write("start", strengths: strengths)
         // The app was closed by the system or replaced in the middle of a block: it goes on.
         if let open = Self.open(), let subject = Subject(rawValue: open.subject), courses[subject] != nil, !without.contains(subject) {
-            blocks = [Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it was broken off", seconds: open.seconds, time: open.time ?? open.seconds)]
+            blocks = [Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it was broken off", seconds: open.seconds)]
             return write("choice", reason: "broken off before")
         }
         go()
     }
 
     /// The block at hand, kept until it ends.
-    private struct Open: Codable { let day: String, subject: String, part: String?, isFree: Bool, isCheckUp: Bool, seconds: Double, time: Double? }
+    private struct Open: Codable { let day: String, subject: String, part: String?, isFree: Bool, isCheckUp: Bool, seconds: Double }
     private static func open() -> Open? {
         UserDefaults.standard.data(forKey: "openBlock").flatMap { try? JSONDecoder().decode(Open.self, from: $0) }.flatMap { $0.day == Statistics.name(.practice) ? $0 : nil }
     }
     private func keep() {
         guard stage == .training, let block else { return UserDefaults.standard.removeObject(forKey: "openBlock") }
-        let open = Open(day: Statistics.name(.practice), subject: block.subject.rawValue, part: block.part, isFree: block.kind == .free, isCheckUp: block.kind == .checkUp, seconds: block.seconds, time: block.time)
+        let open = Open(day: Statistics.name(.practice), subject: block.subject.rawValue, part: block.part, isFree: block.kind == .free, isCheckUp: block.kind == .checkUp, seconds: block.seconds)
         UserDefaults.standard.set(try? JSONEncoder().encode(open), forKey: "openBlock")
     }
 
@@ -136,8 +133,8 @@ final class Practice {
             }.sorted { $0.rank < $1.rank }
     }
 
-    /// Reading takes always other music, a lead sheet another tune, and what is made up is never the same.
-    private static let endless: [(subject: Subject, part: String?)] = [(.keys, nil), (.keys, Area.free), (.leads, nil), (.solo, nil)]
+    /// Reading takes always other music, a lead sheet another tune, a melody by ear another phrase, and what is made up is never the same.
+    private static let endless: [(subject: Subject, part: String?)] = [(.keys, nil), (.keys, Area.free), (.leads, nil), (.byEar, Quiz.Kind.melody.rawValue), (.solo, nil)]
 
     /// What a session would begin with now.
     var needed: Need? { Self.needed(courses) }
@@ -169,11 +166,11 @@ final class Practice {
 
     // MARK: What is written down of it
 
-    private func write(_ event: String, reason: String? = nil, seconds: Double? = nil, worked: Double? = nil, share: Double? = nil, learned: [String]? = nil, needs: [String: Double]? = nil, strengths: [String: Double]? = nil) {
+    private func write(_ event: String, reason: String? = nil, seconds: Double? = nil, share: Double? = nil, learned: [String]? = nil, needs: [String: Double]? = nil, strengths: [String: Double]? = nil) {
         let block = strengths == nil ? block : nil
-        statistics.notes.add(NoteLog.Step(event: event, training: block?.subject.rawValue, area: block?.part, title: block?.title, reason: reason, seconds: seconds, worked: worked, share: share, learned: learned,
+        statistics.notes.add(NoteLog.Step(event: event, training: block?.subject.rawValue, area: block?.part, title: block?.title, reason: reason, seconds: seconds, share: share, learned: learned,
                                           rule: needs == nil ? nil : "weakest", needs: needs, strengths: strengths))
-        log.notice("practice \(event, privacy: .public)\(block.map { ": " + $0.title } ?? "", privacy: .public)\(reason.map { ", " + $0 } ?? "", privacy: .public)\(seconds.map { ", \(Int($0)) s" } ?? "", privacy: .public)\(worked.map { ", \(Int($0)) s of them in exercises" } ?? "", privacy: .public)\(share.map { ", right \($0)" } ?? "", privacy: .public)")
+        log.notice("practice \(event, privacy: .public)\(block.map { ": " + $0.title } ?? "", privacy: .public)\(reason.map { ", " + $0 } ?? "", privacy: .public)\(seconds.map { ", \(Int($0)) s" } ?? "", privacy: .public)\(share.map { ", right \($0)" } ?? "", privacy: .public)")
         let list = needs ?? strengths ?? [:]
         if !list.isEmpty { log.debug("practice \(needs == nil ? "strengths" : "waiting", privacy: .public): \(list.sorted { $0.value < $1.value }.map { "\($0.key) \((1000 * $0.value).rounded() / 1000)" }.joined(separator: ", "), privacy: .public)") }
         if let learned, !learned.isEmpty { log.notice("practice learned: \(learned.joined(separator: ", "), privacy: .public)") }
@@ -203,7 +200,7 @@ final class Practice {
         write("choice", reason: next.reason, needs: Dictionary(all) { first, _ in first })
     }
 
-    var total: Double { blocks.reduce(0) { $0 + $1.time } }
+    var total: Double { blocks.reduce(0) { $0 + $1.seconds } }
 
     /// So long was played without a break that one is due: the card waits for a key.
     var wantsBreak: Bool { settings.practiceBreak > 0 && total - since >= Double(settings.practiceBreak) * 60 }
@@ -218,7 +215,7 @@ final class Practice {
         course.steer(Double(settings.practiceLow) / 100...Double(settings.practiceHigh) / 100, gently: blocks.count == 1)
         aims = course.readsFree ? [] : Set(course.drilled + course.due.prefix(20))
         firm = Set(course.path.filter(course.isFirm))
-        (gain, more, active, opened, turns, ending, climb) = ((steps(course), 0), 0, now(), nil, course.turnsDone, nil, nil)
+        (gain, more, turns, ending, climb) = ((steps(course), 0), 0, course.turnsDone, nil, nil)
         stage = .training
         keep()
         write("begin")
@@ -226,33 +223,17 @@ final class Practice {
 
     private func steps(_ course: Course) -> Int { course.items(.learning).reduce(course.items(.known).count * course.needed) { $0 + course[$1].steps } }
 
-    /// A key or pedal moved: the time since the last one counts unless it was too long.
+    /// A sign of practice: the time since the last one counts for the block as it does for the day.
     func practise() {
-        guard stage == .training else { return }
-        let time = now()
-        add(\.time, since: active, to: time)
-        active = time
-        if opened != nil { open(true) }
+        guard stage == .training, let block else { return }
+        blocks[blocks.count - 1].seconds += statistics.practise(block.subject, now: now())
     }
 
-    /// An exercise or a question begins, or is over. What lies between two of them, the count-off and a pause use up nothing of the block.
-    func open(_ isOpen: Bool) {
-        guard stage == .training else { return }
-        let time = now()
-        add(\.seconds, since: opened, to: time)
-        opened = isOpen ? time : nil
-    }
-
-    private func add(_ part: WritableKeyPath<Block, Double>, since last: Date?, to time: Date) {
-        let gap = last.map(time.timeIntervalSince) ?? 0
-        if gap > 0, gap <= Double(statistics.idle) { blocks[blocks.count - 1][keyPath: part] += gap }
-    }
-
-    /// A pause began.
+    /// A pause began: it does not count from its first second on.
     func rest() {
-        open(false)
-        active = nil
-        if stage == .training { keep() }
+        guard stage == .training else { return }
+        blocks[blocks.count - 1].seconds += statistics.rest(now: now())
+        keep()
     }
 
     /// Asked between two questions or exercises: the block is over.
@@ -263,10 +244,11 @@ final class Practice {
         let long = longest(block), short = min(long, Double(settings.practiceShort) * 60 + more)
         if course.climbs, block.part != Area.dynamics {
             // It takes as long as it takes: until the exercise is put away, or all that a passage has for today.
-            guard course.turnsDone > turns, block.seconds >= more else { return false }
+            let done = course.turnsDone + course.leaving.count
+            guard done > turns, block.seconds >= more else { return false }
             // A few keys at their wall are soon done: then other leaps have the rest of the turn.
             if block.part == Drill.Family.leaps.rawValue, block.seconds < short, course.hasWork(block.part!) {
-                turns = course.turnsDone
+                turns = done
                 return false
             }
             return over(block.subject == .technique, "put away until another day") || over(!course.hasWork(block.part ?? ""), "nothing is left of it today")
@@ -289,9 +271,18 @@ final class Practice {
         if block.kind == .checkUp { return course.placingLeft }
         if course.climbs, block.part != Area.dynamics { return climb }
         if course.isPushing, block.seconds >= longest(block) { return climb ?? Left(share: 1, text: "until this one is put away") }
-        let long = longest(block), minutes = Int(((long - block.seconds) / 60).rounded(.up))
-        // It may end before, when all is firm.
-        return Left(share: min(1, block.seconds / long), text: minutes > 1 ? "\(block.kind == .free ? "" : "at most ")\(minutes) min left" : "last minute")
+        // The minutes stand at the top of the page.
+        return Left(share: min(1, block.seconds / longest(block)), text: "")
+    }
+
+    /// The time of the block; `today`: of its training.
+    func time(_ today: Double) -> WorkTime? {
+        guard stage == .training, let block, let course = courses[block.subject] else { return nil }
+        let seconds = block.seconds + statistics.waited(block.subject, now: now()), limit = longest(block)
+        if block.kind == .checkUp { return .block(seconds, limit: Double(settings.placeMinutes) * 60, word: "at most ", share: course.placingLeft?.share, today: today) }
+        // What gets faster goes on until it is put away, a rhythm that is begun as well.
+        if course.climbs && block.part != Area.dynamics || course.isPushing && seconds >= limit { return WorkTime(spent: seconds, today: today, isEndless: true) }
+        return .block(seconds, limit: limit, word: course.isPushing ? "about " : block.kind == .free ? "" : "at most ", today: today)
     }
 
     /// Why the block ends by itself.
@@ -307,6 +298,7 @@ final class Practice {
             log.error("\(block.title, privacy: .public): nothing to play")
             without.insert(block.subject)
         }
+        rest()
         blocks[blocks.count - 1].share = share
         // Skipped: it goes on another day. After its time what was passed until then counts.
         if block.kind == .checkUp, course.awaitsPlacement, !isLate(block) { if !isEmpty { putOff(block.subject) } } else { course.finishPlacing() }
@@ -314,7 +306,7 @@ final class Practice {
         if block.kind == .area, !isEmpty { course.train(block.part ?? "") }
         course.steer(nil)
         course.focus(on: nil)
-        write("end", reason: ending ?? "skipped", seconds: block.time, worked: block.seconds, share: share, learned: blocks[blocks.count - 1].learned)
+        write("end", reason: ending ?? "skipped", seconds: block.seconds, share: share, learned: blocks[blocks.count - 1].learned)
         go()
     }
 
@@ -343,7 +335,8 @@ final class Practice {
 
     func end() {
         // Broken off in the middle of a block by "End".
-        if stage == .training, let block { write("end", reason: "the session was ended", seconds: block.time, worked: block.seconds) }
+        rest()
+        if stage == .training, let block { write("end", reason: "the session was ended", seconds: block.seconds) }
         if stage == .card, !blocks.isEmpty { blocks.removeLast() }
         courses.values.forEach {
             $0.steer(nil)

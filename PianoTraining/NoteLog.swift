@@ -24,12 +24,12 @@ final class NoteLog {
     /// was struck (-1: not known). `wrong`: the tick, the number and the staff of each key that was not asked for.
     struct Exercise: Encodable {
         var at = Date.now.timeIntervalSince1970
-        /// Or "technique", "progression", "lead".
+        /// Or "technique", "progression", "lead"; "practice round" for one that was only read, without a share.
         var kind = "reading"
         let exercise: String
         let key: Int, tempo: Int, beat: Int
         let hand: Int?
-        let share: Double
+        let share: Double?
         let notes: [[Int]]
         let wrong: [[Int]]
         /// What was uneven, in words; nothing where that is not judged.
@@ -55,8 +55,6 @@ final class NoteLog {
         var title: String?
         var reason: String?
         var seconds: Double?
-        /// How many of them an exercise or a question was open.
-        var worked: Double?
         var share: Double?
         var learned: [String]?
         /// What the choice goes by: "need" up to version 19, "weakest" after it.
