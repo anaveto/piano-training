@@ -59,14 +59,16 @@ extension Drill {
     private func bars(_ groups: [[Tone]], _ lengths: [Sheet.Length], _ staff: Int) -> [[Sheet.Event]] {
         let starts = Self.starts(lengths), bar = time.ticks, last = groups.count - 1, touch = staff == 1 ? leftTouch ?? touch : touch
         let isHeld = staff == 1 && hands == 2 && !motion.isParallel
+        // Of leaps some places are rests.
+        let played = groups.indices.filter { !groups[$0].isEmpty }, first = played.first ?? 0, final = played.last ?? last, rests = played.count < groups.count
         var out: [[Sheet.Event]] = Array(repeating: [], count: starts[last] / bar + 1)
         for (index, tones) in groups.enumerated() {
             var event = Sheet.Event(pitches: tones.map(Self.pitch).sorted { $0.step < $1.step }, length: lengths[index])
-            if !isHeld {
+            if !isHeld, !tones.isEmpty {
                 switch touch {
                 case .legato:
-                    if index == 0 { event.slurBegins = 1 } else if index == last { event.slurEnds = 1 }
-                case .pairs: if index < last { if index % 2 == 0 { event.slurBegins = index + 1 < last ? 1 : 0 } else { event.slurEnds = 1 } }
+                    if index == first { event.slurBegins = 1 } else if index == final { event.slurEnds = 1 }
+                case .pairs: if index < last, !rests { if index % 2 == 0 { event.slurBegins = index + 1 < last ? 1 : 0 } else { event.slurEnds = 1 } }
                 case .staccato: if index < last { event.marks.insert("staccato") }
                 case .rolled: if tones.count > 1 { event.marks.insert("arpeggiate") }
                 case .plain: break
@@ -85,7 +87,15 @@ extension Drill {
             now = Double((end / 480 + 1) * 480)
         }
         while Int(now.rounded()) % bar != 0 { out[out.count - 1].append(Sheet.Event()); now += 480 }
-        return out
+        // A bar without a note is written as such, and two rests as one.
+        return out.map { events in
+            guard rests else { return events }
+            if events.allSatisfy(\.pitches.isEmpty) { return [] }
+            guard events.count == 4, bar == 4 * 480, events.allSatisfy({ $0.length == Sheet.Length(type: 4) }) else { return events }
+            return stride(from: 0, to: 4, by: 2).flatMap { first in
+                events[first].pitches.isEmpty && events[first + 1].pitches.isEmpty ? [Sheet.Event(length: Sheet.Length(type: 2))] : Array(events[first...first + 1])
+            }
+        }
     }
 
     /// The signs for the loudness. `last`: where the last note begins.

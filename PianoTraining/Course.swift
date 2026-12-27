@@ -824,8 +824,11 @@ extension Course {
     /// Notes or chords a minute at which an exercise of Technique was clean in all keys, "major:run"; of one that was not played yet, somewhat less than those
     /// that were let expect.
     func speed(_ group: String) -> Double {
-        let own = settings.technique, others = (saved.levels ?? [:]).map { $1 / Self.ease($0) }.sorted()
-        let speed = saved.levels?[group] ?? Self.ease(group) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
+        // How fast the fingers run says little about leaps that have to be read, and the other way round.
+        func isLeap(_ group: String) -> Bool { Drill(group)?.form == .reach }
+        let own = settings.technique, levels = (saved.levels ?? [:]), near = levels.filter { isLeap($0.key) == isLeap(group) }, isFar = near.isEmpty && !levels.isEmpty
+        let others = (isFar ? levels : near).map { $1 / Self.ease($0) }.sorted()
+        let speed = saved.levels?[group] ?? Self.ease(group) * (others.isEmpty ? Double(own.first) : (isFar ? 0.5 : 0.9) * others[others.count / 2])
         return min(Double(max(own.first, own.most)), max(20, speed))
     }
 

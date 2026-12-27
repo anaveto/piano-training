@@ -436,7 +436,10 @@ final class SightReader {
             }
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-                var drill = drill.fitted(in: key)
+                // Other leaps each time, so that nobody knows them by heart.
+                var drill = drill
+                if drill.form == .reach { drill.seed = Int.random(in: 0..<1_000_000) }
+                drill = drill.fitted(in: key)
                 if variation == "part" { drill.cut = drill.around(Speeds.shared.spot(drill.group, key.rawValue)?.place ?? 0, in: key) }
                 if settings.autoTechnique ? variation == "loudness" : settings.technique.changes && (pushed?.drill.shade == nil || pace == nil) {
                     let ticks = try drill.sheet(in: key).bars.count * drill.time.ticks, hands = drill.hands == 2 ? 2 : 1
@@ -453,8 +456,11 @@ final class SightReader {
                 // Swing is the exercise's own.
                 var settings = settings
                 (settings.options.swing, settings.options.swingsAll) = (drill.swing, true)
+                // The hand needs the time to get to the next place: how long it stays does not count.
+                if drill.form == .reach { settings.judgeLength = false }
+                let isStepwise = drill.form == .reach && (settings.technique.oneByOne || variation == "next")
                 return Passage(piece, settings, tempo: tempo, hand: drill.hands < 2 ? drill.hands : nil, caption: "\(title)\n" + parts.joined(separator: " · "), item: item,
-                               extract: (drill.id, course.subject.title, drill.source.level), strict: settings.strict, accent: drill.accent, shade: drill.shade, heart: page == .notes ? 0 : 1)
+                               extract: (drill.id, course.subject.title, drill.source.level), strict: settings.strict, accent: drill.accent, shade: drill.shade, heart: page == .notes && !isStepwise ? 0 : 1, isStepwise: isStepwise)
             } catch {
                 log.error("exercise \(drill.id, privacy: .public) in \(key.name, privacy: .public): \(error, privacy: .public)")
             }
@@ -706,7 +712,7 @@ final class SightReader {
 
     /// The wait after the last exercise, in which the notes that were hidden can be looked at.
     private func stay(_ passage: Passage) -> Double {
-        passage.secret.isEmpty || passage.tapping?.isHeard == true ? 0 : Double(max(0, settings.gap - 1) * passage.beat) * passage.tick
+        passage.secret.isEmpty || passage.isStepwise || passage.tapping?.isHeard == true ? 0 : Double(max(0, settings.gap - 1) * passage.beat) * passage.tick
     }
 
     /// The next passage of a piece: the course names it and its key. One that cannot be engraved is left out.

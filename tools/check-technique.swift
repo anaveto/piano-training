@@ -1,7 +1,7 @@
 // Checks Technique: the fingers against the usual tables, then exercises of every kind, each in one key after another:
 // engraved with the keys that belong there, and played exactly, right all over.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-technique check-technique.swift(as main.swift) player.swift
-//   ../PianoTraining/{Technique,TechniqueForms,TechniqueNotation,SheetNotation,SheetEdit,SheetRepair,Engraver,Passage,Expression,Bank,Music,Evenness,Push,Shade,ChordTypes,ChordOrder,Rhythm,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,Lead,Finds}.swift; check-technique PART PARTS
+//   ../PianoTraining/{Technique,Leaps,TechniqueForms,TechniqueNotation,SheetNotation,SheetEdit,SheetRepair,Engraver,Passage,Expression,Bank,Music,Evenness,Push,Shade,ChordTypes,ChordOrder,Rhythm,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,Lead,Finds}.swift; check-technique PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os
@@ -69,7 +69,7 @@ let log = Logger(OSLog.disabled)
     var bad: [String: [String]] = [:], count = 0, number = 0, slowest = 0.0, total = 0.0
     func expect(_ name: String, _ ok: Bool, _ what: String) { if !ok { bad[name, default: []].append(what) } }
     let motions: [(Int, Drill.Motion)] = [(2, .octave), (0, .octave), (1, .octave), (2, .third), (2, .sixth), (2, .contrary), (2, .crossed), (2, .chord), (2, .cadence), (2, .behind)]
-    for material in Material.all { for form in Drill.forms(material) { for (hands, motion) in form.isBass ? Array(motions.prefix(3)) : motions {
+    for material in Material.all { for form in Drill.forms(material) { for (hands, motion) in form.isBass || form == .reach ? Array(motions.prefix(3)) : motions {
         for (octaves, figure) in form.isBass ? [(1, 2), (1, 4)] : [(1, 1), (2, 2), (2, 3), (2, 4), (4, 4), (1, 5), (3, 6), (2, 7), (4, 8), (1, 9)] {
             number += 1
             guard number % parts == part else { continue }
@@ -79,6 +79,8 @@ let log = Logger(OSLog.disabled)
             (drill.lengths, drill.repeats, drill.loudness) = (Drill.Lengths.allCases[round / 2 % Drill.Lengths.allCases.count], [1, 1, 2, 1, 3, 4][round % 6], Drill.Loudness.allCases[round / 3 % Drill.Loudness.allCases.count])
             (drill.leftTouch, drill.order, drill.pattern) = (round % 7 == 0 ? .staccato : nil, round % 24, Pattern.ready[round % Pattern.ready.count].id)
             drill.turned = round % 2 == 1
+            (drill.leap, drill.seed) = (Leap.ready[round % Leap.ready.count], number)
+            if form == .reach, drill.leap.kind.isFind { (drill.figure, drill.lengths) = (1, .even) }
             let key = drill.keys[number / parts % 15]
             drill = drill.fitted(in: key)
             let name = "\(drill.id) in \(key.name)", piece: Piece, began = ProcessInfo.processInfo.systemUptime
@@ -89,7 +91,7 @@ let log = Logger(OSLog.disabled)
             for staff in 0...1 {
                 let written = Dictionary(grouping: piece.notes.filter { $0.staff == staff && $0.key > 0 }, by: \.start).sorted { $0.key < $1.key }
                 // The thumb's held note begins with the first one of each bar.
-                let starts = Drill.starts(lengths[staff]), asked = lines[staff].indices.map { index in (lines[staff][index] + (starts[index] % 1920 == 0 && starts[index] / 1920 < thumbs[staff].count ? [thumbs[staff][starts[index] / 1920]] : [])).map(\.key).sorted() }
+                let every = Drill.starts(lengths[staff]), played = lines[staff].indices.filter { !lines[staff][$0].isEmpty }, starts = played.map { every[$0] }, asked = played.map { index in (lines[staff][index] + (every[index] % 1920 == 0 && every[index] / 1920 < thumbs[staff].count ? [thumbs[staff][every[index] / 1920]] : [])).map(\.key).sorted() }
                 expect("the keys", written.map { $0.value.map(\.key).sorted() } == asked, "\(name) staff \(staff) \(written.map { $0.value.map(\.key).sorted() }.prefix(12)) \(asked.prefix(12))")
                 expect("the times", written.map(\.key) == starts, "\(name) staff \(staff) \(written.map(\.key).prefix(20)) \(starts.prefix(20))")
                 expect("no key twice at once", asked.allSatisfy { Set($0).count == $0.count }, name)
@@ -97,7 +99,7 @@ let log = Logger(OSLog.disabled)
             expect("the loudness", (drill.loudness == .free || hands < 2 && [.right, .left].contains(drill.loudness)) == piece.signs.isEmpty, "\(name) \(piece.signs.count)")
             if drill.touch == .legato, hands != 1, !lines[0].isEmpty {
                 let open = Set(piece.notes.filter { $0.staff == 0 && $0.key > 0 && $0.touch == .legato }.map(\.start)).count
-                expect("legato on every line", open >= lines[0].count - 1, "\(name) \(open) of \(lines[0].count)")
+                expect("legato on every line", open >= lines[0].filter { !$0.isEmpty }.count - 1, "\(name) \(open) of \(lines[0].count)")
             }
             expect("on the keyboard", lines.joined().joined().allSatisfy { (21...108).contains($0.key) }, name)
             let passage = Passage(piece, Settings(), tempo: 60, hand: hands < 2 ? hands : nil, extract: (drill.id, "", 1))
@@ -113,6 +115,50 @@ let log = Logger(OSLog.disabled)
     } } }
     say(bad.isEmpty, "\(count) exercises; \(Int(1000 * total / Double(max(1, count)))) ms each, the slowest \(Int(1000 * slowest)) ms")
     for (name, all) in bad.sorted(by: { $0.key < $1.key }) { say(false, "\(name): \(all.count), as \(all.prefix(4))") }
+}
+
+/// Leaps: as far as they are meant to go, in the hand's reach and field, without crossing; all starts, ways and relations of the hands come.
+@MainActor func leaps() {
+    func middle(_ tones: [Drill.Tone]) -> Double { Double(tones[0].key + tones.last!.key) / 2 }
+    for leap in Leap.ready {
+        var bad: [String] = [], first: Set<Int> = [], all: Set<Int> = [], ways = [0, 0], relations = [0, 0, 0], far: [Double] = [], drawn: Set<[[[Drill.Tone]]]> = [], number = 0
+        for key in 0..<15 { for hands in 0...2 { for seed in 0..<8 {
+            var drill = Drill("major:\(leap.id)")!
+            (drill.hands, drill.figure, drill.seed) = (hands, 1, 1000 * key + 100 * hands + seed)
+            let key = MusicKey(rawValue: key), lines = drill.hands(in: key), scale = Set((0..<7).map { Drill.pitch(of: Drill.tonic(key.sharps, drill.source)) + [0, 2, 4, 5, 7, 9, 11][$0] }.map { $0 % 12 })
+            number += 1
+            drawn.insert(lines)
+            if drill.group != "major:\(leap.id)" || Drill(drill.group)?.leap != leap { bad.append("its name \(drill.group)") }
+            if drill.hands(in: key) != lines { bad.append("the same number, other leaps") }
+            for (staff, line) in lines.enumerated() where hands == 2 || hands == staff {
+                let own = line.filter { !$0.isEmpty }
+                if own.count != (leap.kind.isFind ? hands == 2 && leap.isApart ? 2 : 4 : hands == 2 && leap.isApart ? 4 : 8) || line.count != 8 { bad.append("\(own.count) of \(line.count)") }
+                for tones in own {
+                    let keys = tones.map(\.key)
+                    if keys != keys.sorted() || Set(keys).count != keys.count || keys.last! - keys[0] > 12 { bad.append("no hand takes \(keys)") }
+                    if keys[0] < [55, 29][staff] || keys.last! > [93, 67][staff] || !keys.allSatisfy({ scale.contains($0 % 12) }) { bad.append("\(keys) in \(key.name), staff \(staff)") }
+                    all.insert(keys[0] % 12)
+                }
+                first.insert(own[0][0].key % 12)
+                for (a, b) in zip(own, own.dropFirst()) {
+                    let way = middle(b) - middle(a)
+                    if way == 0 || !leap.kind.isFind && abs(way) > Double(leap.reach) { bad.append("\(a.map(\.key)) to \(b.map(\.key))") }
+                    far.append(abs(way))
+                    ways[way > 0 ? 0 : 1] += 1
+                }
+            }
+            for (right, left) in zip(lines[0], lines[1]) where !right.isEmpty && !left.isEmpty { if right[0].key <= left.last!.key { bad.append("crossed \(right) \(left)") } }
+            if hands == 2, !leap.isApart, !leap.kind.isFind {
+                for index in 1..<lines[0].count {
+                    let right = middle(lines[0][index]) - middle(lines[0][index - 1]), left = middle(lines[1][index]) - middle(lines[1][index - 1])
+                    relations[abs(right - left) < 1.01 ? 0 : right * left > 0 ? 1 : 2] += 1
+                }
+            }
+        } } }
+        let mean = far.reduce(0, +) / Double(max(1, far.count))
+        let ok = bad.isEmpty && first.count == 12 && all.count == 12 && drawn.count > number * 98 / 100 && ways.min()! * 3 > ways.max()! && (relations.reduce(0, +) == 0 || relations[1] + relations[0] > 50 && relations[2] > 50)
+        say(ok, "\(leap.id) \(leap.name): \(number) drawn, \(drawn.count) different; begins on \(first.count) of 12 keys; up \(ways[0]), down \(ways[1]); on average \(String(format: "%.1f", mean)) half steps, at most \(far.max() ?? 0); both the same \(relations[0]), the same way \(relations[1]), opposite \(relations[2])\(bad.isEmpty ? "" : "; \(bad.count) wrong, as \(bad.prefix(3))")")
+    }
 }
 
 /// The left hand's patterns: notes of the chords, and what leads to the next root a half step below it.
@@ -280,6 +326,6 @@ let log = Logger(OSLog.disabled)
 
 MainActor.assumeIsolated {
     let part = Int(CommandLine.arguments[1])!, parts = Int(CommandLine.arguments[2])!
-    if part == 0 { fingers(); evenness(); orders(); basses(); loudness(); found(); try! cuts() }
+    if part == 0 { fingers(); evenness(); orders(); basses(); leaps(); loudness(); found(); try! cuts() }
     check(part, parts)
 }

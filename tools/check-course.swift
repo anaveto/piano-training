@@ -1,5 +1,5 @@
 // Runs the automatic mode (Course.swift) with made-up answers and checks its rules; no app needed.
-//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Shade,Bank,ChordTypes,ChordOrder,Technique,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-course EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-course EMPTY_FOLDER
 import Foundation
 import os
 
@@ -229,11 +229,11 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     var days: [[Course.Exercise]] = []
     for _ in 0..<3 {
         days.append([])
-        for _ in 0..<7 { if let own = climb({ own, key in Int(0.7 * Double(own.goal)) - 2 * abs(MusicKey(rawValue: key).sharps) }) { days[days.count - 1].append(own) } }
+        for _ in Drill.Family.allCases { if let own = climb({ own, key in Int(0.7 * Double(own.goal)) - 2 * abs(MusicKey(rawValue: key).sharps) }) { days[days.count - 1].append(own) } }
         day += 1
     }
     let families = days.map { $0.map { Drill($0.group)!.family.rawValue } }
-    expect("each group of Technique once before any comes again: \(families[0].joined(separator: ", "))", families.allSatisfy { Set($0).count == 7 })
+    expect("each group of Technique once before any comes again: \(families[0].joined(separator: ", "))", families.allSatisfy { Set($0).count == Drill.Family.allCases.count })
     expect("the next day the same exercises, not new ones: \(days[0].map(\.id).sorted())", Set(days[0].map(\.id)) == Set(days[1].map(\.id)) && Set(days[1].map(\.id)) == Set(days[2].map(\.id)))
     let again = days[0][0]
     drills.focus(on: Drill(again.group)!.family.rawValue)
@@ -245,18 +245,22 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     for _ in 0..<30 where Speeds.shared.records[next!.id]!.gap < settings.stuckDays { if climb({ own, _ in own.id == next!.id ? 60 : own.goal })?.id == next!.id { stuck += 1 }; day += 1 }
     expect("an exercise that gets no faster rests for a week after \(stuck) days", stuck <= settings.stuckTurns + 2 && Speeds.shared.records[next!.id]!.gap >= settings.stuckDays || Speeds.shared.records[next!.id]!.isDone)
     // One that goes wrong at the same place until that place was practised by itself.
+    drills.focus(on: Drill.Family.scales.rawValue)
+    // The one at work gets done first.
+    for _ in 0..<2 { _ = climb { own, _ in own.goal + 9 }; day += 1 }
     marks = true
     var turns: [String] = [], reached: [Int] = [], slip: Course.Exercise?
     for _ in 0..<16 {
         let own = climb { own, _ in
-            if slip == nil, own.variation == nil { slip = own }
-            return own.group != slip?.group || turns.contains("part") || own.variation == "part" ? own.goal : 100
+            if slip == nil, own.variation == nil, Drill(own.group)!.canBeCut { slip = own }
+            return own.group != slip?.group || turns.contains("part") || own.variation == "part" ? own.goal + 9 : 100
         }
         if let own, own.group == slip?.group { turns.append(own.variation ?? "whole"); reached.append(own.keys.compactMap { Speeds.shared.last["\(own.id):\($0)"]?.tempo }.min() ?? 0) }
         day += 1
     }
     expect("the place where it goes wrong by itself after \(turns.firstIndex(of: "part") ?? -1) days, then the whole again: \(zip(turns, reached).map { "\($0) \($1)" })",
-           turns.firstIndex(of: "part") == settings.partTurns + 1 && turns.drop { $0 == "whole" }.drop { $0 == "part" }.first == "whole" && !Speeds.shared.records.keys.contains { $0.hasSuffix("~part") } && Speeds.shared.records[slip!.id]!.isDone)
+           // A day later where the second day still brought a gain.
+           [settings.partTurns + 1, settings.partTurns + 2].contains(turns.firstIndex(of: "part") ?? -1) && turns.drop { $0 == "whole" }.drop { $0 == "part" }.first == "whole" && !Speeds.shared.records.keys.contains { $0.hasSuffix("~part") } && Speeds.shared.records[slip!.id]!.isDone)
     day = start
     // Rhythm: clean once, or tried three times, and it rests until the next day. One area at a time.
     let beats = course(.rhythm)

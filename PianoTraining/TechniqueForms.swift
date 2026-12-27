@@ -148,7 +148,7 @@ extension Drill {
     }
 
     /// "major:run", of a finger pattern "major:h5".
-    var group: String { "\(material):\(form == .pattern ? pattern : form.short)" }
+    var group: String { "\(material):\(form == .pattern ? pattern : form == .reach ? leap.id : form.short)" }
 
     var hasCadence: Bool { ["major", "harmonic"].contains(material) && !form.isBass }
 }

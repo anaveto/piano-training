@@ -89,7 +89,7 @@ extension Ability {
         case "r.syncopes": [(.rhythm, "syncopes"), (.rhythm, "ties")]
         case "r.against": [(.rhythm, "3v2"), (.rhythm, "2v3")]
         case "r.chords": [(.technique, "M:solid"), (.technique, "m:solid")]
-        case "r.leap": [(.technique, "major:leaps")]
+        case "r.leap": [(.technique, "major:leaps")] + Leap.ready.map { (.technique, "major:\($0.id)") }
         default: []
         }
     }

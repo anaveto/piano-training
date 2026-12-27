@@ -35,7 +35,7 @@ extension Course {
 
     /// Notes a minute at which an exercise of Technique is done: what is set for a scale, less for chords, octaves and the like.
     func goal(_ group: String, _ variation: String? = nil) -> Int { Int((Double(settings.technique.most) * Self.ease(group) * (variation == nil ? 1 : 0.85)).rounded()) }
-    static func ease(_ group: String) -> Double { Drill(group).map { $0.form.pace * pow(0.97, $0.source.level - 1) } ?? 1 }
+    static func ease(_ group: String) -> Double { Drill(group).map { $0.pace * pow(0.97, $0.source.level - 1) } ?? 1 }
 
     /// Each hand by itself once and both in its own key, which finds the tempo; then in every key. When that is done, with the bars around it, and by heart.
     private func passage(_ excerpt: String) -> [Exercise] {

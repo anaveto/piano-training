@@ -1344,6 +1344,59 @@ final class UITests: XCTestCase {
         shot("free, next key")
     }
 
+    /// Leaps: other ones each time, both hands with their own, one after the other, found from off the keys, and one by one.
+    func testLeaps() {
+        func hex(_ text: String) -> String { "<" + Data(text.utf8).map { String(format: "%02x", $0) }.joined() + ">" }
+        func begin(_ technique: String, automatic: Bool = false) {
+            app.terminate()
+            app.launchArguments = ["-checkUp", "NO", "-settings", hex("{\"autoTechnique\":\(automatic),\"gap\":4,\"waitForPedal\":true,\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Leaps, without a look at the keys\"],\"tempo\":90,\(technique)}}")]
+            app.launch()
+            // The keyboard still plays the exercise of before.
+            for name in ["leave", "add A", "exact"] { step(name) }
+            see("Connected")
+            app.buttons["Technique"].tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        }
+        func report(_ text: String) {
+            let found = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS '% right'", text)).firstMatch
+            XCTAssertTrue(found.waitForExistence(timeout: 60), text)
+            print("REPORT \(found.label)")
+            XCTAssertGreaterThan(accuracy(), 95)
+        }
+        begin("\"leaps\":[\"1-1\",\"4-4\"],\"reaches\":[24],\"keys\":[1,9],\"drill\":{\"figure\":1}")
+        scroll(row: "One hand after the other")
+        shot("choices")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        shot("notes")
+        app.buttons["What to do"].tap()
+        sleep(1)
+        shot("explained")
+        begin("\"leaps\":[\"1-1\",\"4-4\"],\"reaches\":[24],\"keys\":[1,9],\"drill\":{\"figure\":1}")
+        step("pedal")
+        report("G♭ major: leaps, note to note, up to two octaves")
+        report("D major: leaps, whole chord to whole chord, up to two octaves")
+        shot("whole chords")
+        begin("\"leaps\":[\"all\"],\"reaches\":[24],\"keys\":[7,8],\"oneByOne\":true,\"drill\":{\"figure\":1}")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        shot("one by one")
+        sleep(4)
+        shot("one by one, later")
+        report("C major: leaps, notes and chords mixed")
+        begin("\"leaps\":[\"f3\",\"1-3\"],\"reaches\":[12],\"keys\":[7],\"drill\":{\"figure\":1,\"leap\":{\"kind\":\"1-1\",\"reach\":12,\"isApart\":true}}")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        shot("apart, find")
+        report("C major: leaps, note to triad, and back, up to an octave")
+        report("C major: find a triad anywhere")
+        begin("\"chosen\":true,\"leaps\":[\"1-1\"],\"reaches\":[4],\"keys\":[7,8,9]", automatic: true)
+        shot("automatic")
+        step("pedal")
+        report("C major: leaps, note to note, up to a third")
+        shot("automatic, faster")
+    }
+
     /// A session that pushes the speed of the major scale, with these settings of it.
     private func push(_ push: String, _ more: [String] = [], keys: String = "7", tempo: Int = 140, how: String) {
         func hex(_ text: String) -> String { "<" + Data(text.utf8).map { String(format: "%02x", $0) }.joined() + ">" }

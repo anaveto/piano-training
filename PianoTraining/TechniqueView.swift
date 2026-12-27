@@ -83,6 +83,7 @@ struct TechniqueView: View {
                 Section("Sheet music") {
                     Choice("Fingers", Technique.Fingers.allCases, $settings.technique.fingers, \.rawValue)
                     Toggle("Note colors", isOn: $settings.noteColors).padding(.vertical, 6)
+                    Toggle("Leaps: the next note shows when the one before it was struck", isOn: $settings.technique.oneByOne).padding(.vertical, 6)
                 }
             }
             .font(.title3)
@@ -161,6 +162,7 @@ struct TechniqueView: View {
             Text("Chords: of a triad or seventh chord its inversions, of a scale with seven notes the seventh chord on every step. What is pale does not go with the notes chosen above; the left hand's patterns go with \u{201C}\(Material.Group.changes.rawValue)\u{201D} there.")
         }
         if own.forms.contains(.pattern) { patterns }
+        if own.forms.contains(.reach) { leaps }
         if own.forms.contains(.orders) {
             Section("Four notes in every order") {
                 HStack(spacing: 8) {
@@ -180,6 +182,37 @@ struct TechniqueView: View {
 
     /// Forms that go with at least one of the chosen materials.
     private var possible: Set<Drill.Form> { Set(Material.all.filter { own.materials.contains($0.id) }.flatMap(Drill.forms)) }
+
+    private var leaps: some View {
+        Section {
+            ForEach([false, true], id: \.self) { isFind in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(isFind ? "Find the place, from off the keys" : "From place to place").foregroundStyle(.secondary)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 270), spacing: 8)], spacing: 8) {
+                        ForEach(Leap.Kind.allCases.filter { $0.isFind == isFind }, id: \.self) { kind in
+                            Chip(title: kind.name.prefix(1).uppercased() + kind.name.dropFirst(), on: own.leaps.contains(kind)) { settings.technique.leaps.formSymmetricDifference([kind]) }
+                        }
+                    }
+                }
+                .padding(.vertical, 6)
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Up to").foregroundStyle(.secondary)
+                HStack(spacing: 8) {
+                    ForEach(Leap.reaches, id: \.self) { reach in
+                        let name = Leap.name(reach)
+                        Chip(title: name.prefix(1).uppercased() + name.dropFirst(), on: own.reaches.contains(reach)) { settings.technique.reaches.formSymmetricDifference([reach]) }
+                    }
+                }
+            }
+            .padding(.vertical, 6)
+            if own.drill.hands == 2 { Toggle("One hand after the other", isOn: $settings.technique.drill.leap.isApart).padding(.vertical, 6) }
+        } header: {
+            Text("Leaps")
+        } footer: {
+            Text("Other leaps each time, up and down, from every note of the key. With both hands each one has leaps of its own.")
+        }
+    }
 
     private var patterns: some View {
         Section {

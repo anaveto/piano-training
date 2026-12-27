@@ -57,9 +57,10 @@ struct Guide: Equatable {
             let page: String? = settings.autoTechnique || settings.technique.page == .notes ? nil
                 : "The exercise that the line above the staves names. Its notes are hidden and are shown bar by bar, once they were played" + (settings.technique.page == .nothing ? "; the next key comes by itself, in the chosen order." : ".")
             return Guide("Technique: \(drill.family.rawValue)", "Play it perfectly: every note right, even, on the beat.", [
-                "What to play": page ?? "The written notes, with the fingers that stand at them.",
+                "What to play": page ?? (drill.form == .reach ? drill.leap.kind.isFind ? "Each note or chord that is written, with the hands off the keys before it." : "The written notes. They are others each time." : "The written notes, with the fingers that stand at them."),
+                "Where to look": drill.form == .reach ? "At the notes, not at the hands. The groups of two and three black keys tell the fingers where they are; the corner of the eye sees the rest. Go to the next place at once and be there before the beat." : nil,
                 "\(drill.form.rawValue)": drill.form.help,
-                "What counts": "Right notes, and even ones: each is compared with its neighbours, in time and in loudness, as an ear hears it. " + colours,
+                "What counts": "Right notes, and even ones: each is compared with its neighbours, in time and in loudness, as an ear hears it. " + (drill.form == .reach ? "How long a note is held does not count: the hand needs the time. " : "") + colours,
                 "How it goes on": climb + " When some keys fail, only they come until they are past that tempo.",
                 "How fast": "The aim is even sixteenth notes, four to a beat, at \(settings.technique.most / 4) beats a minute; less for chords, octaves and leaps. Beyond that it goes only when you set the tempo yourself."])
         case .passages:

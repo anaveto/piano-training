@@ -52,6 +52,8 @@ final class Passage {
     let tapping: Tapping?
     /// Notes that are played from memory: each is hidden until it is played or was due.
     let secret: Set<Int>
+    /// Each hidden note comes up when the one before it was struck, or its time is over.
+    let isStepwise: Bool
     /// Half steps that it is played above what is written.
     let shift: Int
     /// The part of a beat that the first of two eighths has: a half where they are even.
@@ -114,9 +116,9 @@ final class Passage {
 
     var end: Double { start + Double(piece.ticks) * tick }
 
-    init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, strict: Strict? = nil, accent: Int = 0, shade: Shade? = nil, tapping: Tapping? = nil, heart: Double = 0) {
+    init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, strict: Strict? = nil, accent: Int = 0, shade: Shade? = nil, tapping: Tapping? = nil, heart: Double = 0, isStepwise: Bool = false) {
         self.piece = piece
-        (self.tapping, self.strict, self.accent, self.shade) = (tapping, strict, accent, shade)
+        (self.tapping, self.strict, self.accent, self.shade, self.isStepwise) = (tapping, strict, accent, shade, isStepwise)
         secret = heart > 0 ? piece.secret(heart, hand, rests: settings.judgeRests) : tapping?.secret ?? []
         self.settings = settings
         self.grade = extract == nil ? grade ?? settings.grade : nil
@@ -241,7 +243,10 @@ final class Passage {
     /// The colour of a note, as far as it is shown.
     func shown(_ note: Int) -> Mark? { isScored(at: Double(piece.notes[note].start)) ? marks[note] : nil }
     /// The note is not hidden, or not any longer.
-    func isSeen(_ note: Int) -> Bool { !secret.contains(note) || piece.notes[note].start < max(scored, tapping?.shown ?? 0) || shown(note) != nil }
+    func isSeen(_ note: Int) -> Bool { !secret.contains(note) || isStepwise && piece.notes[note].start <= shownTo || piece.notes[note].start < max(scored, tapping?.shown ?? 0) || shown(note) != nil }
+
+    /// Up to the first moment at which something is still to be struck.
+    private var shownTo: Int { dues.filter { marks[$0.notes[0]] == nil }.map(begin).min() ?? piece.ticks }
 
     /// Scores each bar when the next one has begun and nothing in it waits any more: a late note, or a key that is still down.
     func score(at time: Double) {
