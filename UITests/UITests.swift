@@ -102,10 +102,8 @@ final class UITests: XCTestCase {
         XCTAssertTrue([[], [0, 1, 0]].contains(score()))
         app.buttons["Play again"].tap()
         see("Incorrect")
-        // The keyboard answers each question wrong, then right.
-        func fits(_ score: [Int]) -> Bool {
-            score.count == 3 && (2 * score[0]...2 * score[0] + 1).contains(score[1]) && score[2] == Int((100 * Double(score[0]) / Double(score[1])).rounded())
-        }
+        // The keyboard answers each question wrong, then right: only the first answer counts.
+        func fits(_ score: [Int]) -> Bool { score.count == 3 && score[0] == 0 && score[1] > 0 && score[2] == 0 }
         XCTAssertTrue(fits(score()))
         shot("incorrect")
         XCTAssertTrue(sheet.waitForExistence(timeout: 15))
@@ -122,7 +120,7 @@ final class UITests: XCTestCase {
         training.tap()
         see("Play the note")
         // The count begins anew; the keyboard may have answered again.
-        XCTAssertLessThan(score().dropFirst().first ?? 0, after[1])
+        XCTAssertLessThanOrEqual(score().dropFirst().first ?? 0, 1)
     }
 
     /// Two notes, keys, no spacing, no repetition, settings kept, landscape.
@@ -556,7 +554,7 @@ final class UITests: XCTestCase {
         see("Incorrect")
         XCTAssertEqual(score(), [0, 1, 0])
         XCTAssertTrue(sheet.waitForExistence(timeout: 15))
-        XCTAssertEqual(score(), [1, 2, 50])
+        XCTAssertEqual(score(), [0, 1, 0])
         shot("chord correct")
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["Chord notation"].tap()
