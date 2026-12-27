@@ -342,6 +342,7 @@ struct PieceView: View {
         .navigationTitle(piece?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            NavigationLink("Step by step") { LearningView(player: player, statistics: statistics, course: course, id: id) }
             Button("Options") { showsOptions = true }
             Button("Change notes") { if let piece { draft = Draft(piece, picture: UIImage(contentsOfFile: pieces.picture(id).path), isNew: false) } }
         }
