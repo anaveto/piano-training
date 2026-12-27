@@ -136,18 +136,18 @@ func percent() -> Settings {
         perform(half, keys.enumerated().filter { $0.offset % 3 == 0 }.map(\.element))
         expect("counts from 60 %: a third is not enough", !half.isPlayed)
         if let twice = keys.indices.first(where: { i in keys[i].off - keys[i].on > 0.9 && keys.contains { $0.key == keys[i].key && abs($0.on - keys[i].off) < 0.001 } }) {
-            func lifted(_ change: (inout Settings) -> Void) -> Int {
+            func lifted(_ part: Double, _ change: (inout Settings) -> Void) -> Int {
                 var settings = percent(); change(&settings)
                 let own = Passage(piece, settings); own.schedule(start: 1000, tick: passage.tick)
-                return perform(own, keys.enumerated().map { $0 == twice ? Press(key: $1.key, on: $1.on, off: $1.on + 0.52 * ($1.off - $1.on)) : $1 })[1]
+                return perform(own, keys.enumerated().map { $0 == twice ? Press(key: $1.key, on: $1.on, off: $1.on + part * ($1.off - $1.on)) : $1 })[1]
             }
             tried += 1
-            expect("same note again: 52 % is right from 50 %, not from 90 %", lifted { _ in } == 0 && lifted { $0.repeatShare = 90; $0.repeatLift = 0 } > 0)
-            expect("same note again: lifted up to 1 s ahead", 0.48 * (keys[twice].off - keys[twice].on) > 0.99 || lifted { $0.repeatShare = 100; $0.repeatLift = 1000 } == 0)
+            expect("same note again: as any other, 52 % is short and 62 % is not", lifted(0.52) { _ in } > 0 && lifted(0.62) { _ in } == 0)
+            expect("the limits can be set", lifted(0.52) { $0.nextShare = 0; $0.leastShare = 30 } == 0)
         }
         }
         expect("released at half: yellow", fault { [Press(key: $0.key, on: $0.on, off: ($0.on + $0.off) / 2)] } == [all - heads, heads, 0, 0, 0])
-        expect("held 70 %: yellow", fault { [Press(key: $0.key, on: $0.on, off: $0.on + 0.7 * ($0.off - $0.on))] } == [all - heads, heads, 0, 0, 0])
+        expect("held 70 %: right", fault { [Press(key: $0.key, on: $0.on, off: $0.on + 0.7 * ($0.off - $0.on))] } == [all, 0, 0, 0, 0])
         let again = keys.filter { $0.key == keys[at].key && $0.on > keys[at].on }.map(\.on).min() ?? .infinity
         expect("held 130 %: yellow, into a rest the rest red", again < keys[at].on + 1.35 * (keys[at].off - keys[at].on) || { $0[1] == heads || $0[1] == 0 && $0[2] == 1 }(fault { [Press(key: $0.key, on: $0.on, off: $0.on + 1.3 * ($0.off - $0.on))] }))
         // The switches: what is off is not judged, the rest still is.

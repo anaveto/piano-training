@@ -123,7 +123,10 @@ struct SoloPage: View {
     private var ready: Bool { midi.connected != nil && scenePhase == .active }
 
     var body: some View {
-        SoloStage(trainer: trainer, settings: settings)
+        VStack(spacing: 12) {
+            SoloStage(trainer: trainer, settings: settings)
+            if trainer.phase != .stopped { PassButton(course: trainer.course, action: trainer.pass) }
+        }
             .padding(24)
             .background(Color.paper)
             .navigationTitle("Improvisation")

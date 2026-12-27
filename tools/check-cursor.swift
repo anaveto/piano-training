@@ -46,8 +46,10 @@ func music(_ notes: [(Int, Int, Int, Int?)], _ ticks: Int) -> Piece {
 }
 
 /// One note, held so many beats, at this tempo.
-@MainActor func held(_ beats: Double, tied: Double? = nil, for lasted: Double, tempo: Int, _ mark: Mark, again: Bool = false) {
-    let ticks = Int(beats * 480), piece = music([(60, 0, ticks, tied.map { ticks - Int($0 * 480) }), (again ? 60 : 62, ticks, ticks + 480, nil)], max(1920, ticks + 480))
+@MainActor func held(_ beats: Double, tied: Double? = nil, for lasted: Double, tempo: Int, _ mark: Mark, again: Bool = false, shorter: Double? = nil) {
+    let ticks = Int(beats * 480), piece = music([(60, 0, ticks, tied.map { ticks - Int($0 * 480) }), (again ? 60 : 62, ticks, ticks + 480, nil)]
+                                                          // A value beside it that it could be taken for.
+                                                          + (shorter.map { [(64, ticks + 480, ticks + 480 + Int($0 * 480), nil)] } ?? []), max(1920, ticks + 960))
     let passage = Passage(piece, Settings(), tempo: tempo, extract: ("a", "b", 1))
     passage.schedule(start: 100, tick: passage.pace)
     passage.press(0, late: 0)
@@ -55,7 +57,7 @@ func music(_ notes: [(Int, Int, Int, Int?)], _ ticks: Int) -> Piece {
     passage.advance(to: end)
     passage.release(0, at: end)
     passage.advance(to: end + 0.01)
-    say(passage.marks[0] == mark, "\(beats) beats\(tied.map { ", the last \($0) of them tied" } ?? "")\(again ? ", then the same key" : ""), held \(lasted) at \(tempo): \(passage.marks[0].map { "\($0)" } ?? "-"), wanted \(mark)")
+    say(passage.marks[0] == mark, "\(beats) beats\(tied.map { ", the last \($0) of them tied" } ?? "")\(again ? ", then the same key" : "")\(shorter.map { ", beside notes of \($0)" } ?? ""), held \(lasted) at \(tempo): \(passage.marks[0].map { "\($0)" } ?? "-"), wanted \(mark)")
 }
 
 @MainActor func scoring() {
@@ -117,14 +119,20 @@ MainActor.assumeIsolated {
     held(1.5, tied: 0.5, for: 1.3, tempo: 60, .right)
     held(1.5, tied: 0.5, for: 1, tempo: 60, .off, again: true)
     held(4, for: 3.7, tempo: 60, .right)
-    held(4, for: 3.3, tempo: 60, .off)
+    held(4, for: 3.3, tempo: 60, .right)
+    held(4, for: 2.8, tempo: 60, .off)
     held(4, for: 4.7, tempo: 60, .off)
     held(1, for: 0.8, tempo: 60, .right)
-    held(1, for: 0.5, tempo: 60, .off)
+    held(1, for: 0.5, tempo: 60, .right)
+    held(1, for: 0.5, tempo: 60, .off, shorter: 0.5)
+    // Octaves as they were played on 27 December, and a quarter note held for an eighth.
+    held(1, for: 0.39, tempo: 38, .right)
+    held(1, for: 0.568, tempo: 39, .off, again: true, shorter: 0.5)
     held(0.25, for: 0.1, tempo: 120, .right)
-    held(0.5, for: 0.25, tempo: 60, .off)
-    held(0.5, for: 0.25, tempo: 60, .right, again: true)
-    held(1, for: 0.55, tempo: 60, .right, again: true)
+    held(0.5, for: 0.25, tempo: 60, .off, shorter: 0.25)
+    held(0.5, for: 0.3, tempo: 60, .right, shorter: 0.25)
+    held(1, for: 0.6, tempo: 60, .right, again: true, shorter: 0.5)
+    for tempo in [40, 60, 100, 160, 200] { held(1.5, tied: 0.5, for: 1.02, tempo: tempo, .off); held(1.5, tied: 0.5, for: 1.15, tempo: tempo, .right) }
     scoring()
 }
 print(isRight ? "PASS" : "FAIL")
