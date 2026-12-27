@@ -36,14 +36,14 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
     for part in stride(from: 5.5, through: 149.5, by: 1) {
         for touch in [Piece.Touch.plain, .legato, .staccato] {
             let passage = Passage(piece, settings)
-            passage.schedule(start: 1000, tick: 1 / 48)
+            passage.schedule(start: 1000, tick: 1 / Double(Piece.quarter))
             func isMeant(_ press: Press) -> Bool {
-                let notes = piece.notes.indices.filter { piece.notes[$0].key == press.key && abs(1000 + Double(piece.notes[$0].start) / 48 - press.on) < 0.001 && piece.notes[$0].end > piece.notes[$0].start }
+                let notes = piece.notes.indices.filter { piece.notes[$0].key == press.key && abs(1000 + Double(piece.notes[$0].start) / Double(Piece.quarter) - press.on) < 0.001 && piece.notes[$0].end > piece.notes[$0].start }
                 return piece.notes[notes[0]].touch == touch
             }
             // Staccato notes are played short, unless they are the ones tried.
             perform(passage, score(passage).map { press in
-                let short = piece.notes.contains { $0.key == press.key && $0.touch == .staccato && abs(1000 + Double($0.start) / 48 - press.on) < 0.001 }
+                let short = piece.notes.contains { $0.key == press.key && $0.touch == .staccato && abs(1000 + Double($0.start) / Double(Piece.quarter) - press.on) < 0.001 }
                 return Press(key: press.key, on: press.on, off: press.on + (press.off - press.on) * (isMeant(press) ? part / 100 : short ? 0.4 : 1))
             })
             let tried = piece.notes.indices.filter { piece.notes[$0].touch == touch && piece.notes[$0].key > 0 && piece.notes[$0].end > piece.notes[$0].start }
