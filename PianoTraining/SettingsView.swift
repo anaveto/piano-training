@@ -689,3 +689,13 @@ struct Waits: View {
         Number("Wait in the same key signature", $settings.gapSame, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
     }
 }
+
+/// In a check-up nobody has to guess.
+struct PassButton: View {
+    let course: Course
+    let action: () -> Void
+
+    var body: some View {
+        if course.isPlacing { Button(course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.bordered).font(.title3) }
+    }
+}

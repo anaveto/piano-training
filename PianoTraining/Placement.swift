@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// A check-up: it finds in a few minutes what someone knows, kind by kind: kinds of chords, of questions, of rhythms, ways of playing. It
 /// begins with the easiest. While that is right, one harder question tells of a whole kind; after a wrong one comes an easier one of the
@@ -303,14 +303,4 @@ extension Placement {
 
     /// The kinds that are not known, or only their beginning.
     var unknown: [String] { (plan ?? []).filter { (verdict($0) ?? 2) < 2 } }
-}
-
-/// In a check-up nobody has to guess.
-struct PassButton: View {
-    let course: Course
-    let action: () -> Void
-
-    var body: some View {
-        if course.isPlacing { Button(course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.bordered).font(.title3) }
-    }
 }
