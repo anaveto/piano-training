@@ -98,6 +98,10 @@ final class SightReader {
     private(set) var hidden = 0
     /// What the course chose last, and how many exercises are still to come of it.
     @ObservationIgnored private var series = (item: "", left: 0)
+    /// The metre and the seconds of a tick that the exercises in a row in one key have in common, so that they can be played through; and while such a one is looked for.
+    @ObservationIgnored private var common: Common?
+    @ObservationIgnored private var wanted: Common?
+    private struct Common { let metre: String, pace: Double, isBook: Bool }
     /// How many passages the course has got its answer of, and the exercises that this session has shown.
     @ObservationIgnored private var answered = 0
     @ObservationIgnored private var shown: Set<String> = []
@@ -917,16 +921,25 @@ final class SightReader {
         let key = MusicKey(rawValue: Int(series.item)!), low = Double(settings.levelLow) / 10, high = max(low, Double(settings.levelHigh) / 10)
         // Of a range that begins below the extracts a share by its length.
         if low < FirstSteps.end, let level = [Double.random(in: low...high)].first(where: { $0 < FirstSteps.end || high < FirstSteps.end }), let next = firstSteps(min(level, 0.99), key, item: nil) {
-            series.left -= 1
-            return next
+            return inRow(next)
         }
         let next = find(&shelf, [key] + settings.sightKeys.subtracting([key]).shuffled(), slack: 0, { _ in low...high }) { [self] in
-            stack?.pop(in: $0).map(fromStack)
+            guard wanted.map({ $0.pace == pace(ofBook: settings.tempo, $0.metre) }) != false else { return nil }
+            return stack?.pop(in: $0, metre: wanted?.metre).map(fromStack)
         }
         if let next, next.piece.key != key { series = ("\(next.piece.key.rawValue)", settings.perKey) }
+        return next.map(inRow)
+    }
+
+    /// The next one of those in a row.
+    private func inRow(_ next: Passage) -> Passage {
         series.left -= 1
+        common = Common(metre: "\(next.piece.beats)/\(next.piece.unit)", pace: next.pace, isBook: next.grade != nil)
         return next
     }
+
+    /// Seconds of a tick in the book, whose tempo counts the beats of the metre.
+    private func pace(ofBook tempo: Int, _ metre: String) -> Double { 60 / Double(tempo) / Double(4 * Piece.quarter / (Int(metre.split(separator: "/").last!) ?? 4)) }
 
     private func fromStack(_ entry: Bank.Entry) -> Passage {
         let (piece, shade) = shaded(banks[settings.grade]!.piece(entry), nil)
@@ -937,6 +950,17 @@ final class SightReader {
     /// or at last to the key with the same signature in the other mode.
     private func find(_ shelf: inout Shelf, _ keys: [MusicKey], slack: Double, _ level: (String) -> ClosedRange<Double>, hand: Int? = nil, item: String? = nil, book: (MusicKey) -> Passage?) -> Passage? {
         let first = shelf.style(), styles = [first] + shelf.styles.filter { $0 != first }.shuffled()
+        // Those in a row have the metre and the tempo of the first, where there is such a one.
+        if let common, series.left < settings.perKey, !isFree, !course.isPlacing, let key = keys.first {
+            (wanted, shelf.metre) = (common, common.metre)
+            defer { (wanted, shelf.metre) = (nil, nil) }
+            for search in [Shelf.Search.new, .old] {
+                for style in styles {
+                    if style == Shelf.book { if search == .new, let next = book(key) { return next } } else if common.pace == 60 / Double(settings.tempo) / Double(Piece.quarter),
+                        let next = extract(&shelf, style, key, level(style), slack, search, hand: hand, item: item) { return next }
+                }
+            }
+        }
         for keys in [keys, keys.map(\.relative)] {
             for search in Shelf.Search.allCases {
                 for key in keys {
@@ -1028,22 +1052,25 @@ final class SightReader {
     private func choose() -> Passage {
         // In free tempo all keys are as likely: how hard the music is counts, not the step in the book.
         if series.left == 0 { series = (isFree ? course.path.filter { $0 != series.item }.randomElement() ?? course.next() : course.next(), settings.perKey) }
-        series.left -= 1
         let item = series.item, (grade, key) = Course.key(item)!
-        if shelf!.hasOnlyBook { return fromBook(item) }
+        if shelf!.hasOnlyBook { return inRow(fromBook(item, like: series.left < settings.perKey ? common : nil)!) }
         shelf!.fit = course.fit
-        if !isFree, !settings.options.transposes, let level = course.firstLevel, let next = firstSteps(level, key, item: item) { return next }
+        if !isFree, !settings.options.transposes, let level = course.firstLevel, let next = firstSteps(level, key, item: item) { return inRow(next) }
         let hand = isFree ? nil : course[item].hand, isShifted = settings.options.transposes, near = !isShifted && !isFree && course.isNear(grade: grade)
-        guard let next = find(&shelf!, [key], slack: 0.5, { [course, isFree] in let level = isFree ? course.freeLevel : isShifted ? course.shiftedLevel : course.level($0); return max(1, level) - 0.5...max(1, level) + 0.5 }, hand: hand, item: item, book: { $0 == key && near ? self.fromBook(item) : nil })
-        else { return fromBook(item) }
+        guard let next = find(&shelf!, [key], slack: 0.5, { [course, isFree] in let level = isFree ? course.freeLevel : isShifted ? course.shiftedLevel : course.level($0); return max(1, level) - 0.5...max(1, level) + 0.5 }, hand: hand, item: item, book: { $0 == key && near ? self.fromBook(item, like: self.wanted) : nil })
+        else { return inRow(fromBook(item)!) }
         if next.style != nil, !isFree { _ = course.takeHand(item) }
-        return next
+        return inRow(next)
     }
 
     /// A piece that is easier than all extracts.
     private func firstSteps(_ level: Double, _ key: MusicKey, item: String?) -> Passage? {
         guard let engraver = Library.shared.engraver else { return nil }
-        let own = FirstSteps(level: level, key: key, seed: Int.random(in: 0..<1_000_000))
+        // In a row they have one metre.
+        let common = series.left < settings.perKey && !course.isPlacing ? common : nil
+        let own = (0..<30).lazy.map { _ in FirstSteps(level: level, key: key, seed: Int.random(in: 0..<1_000_000)) }.first { own in
+            common.map { let time = own.sheet.time(at: 0); return "\(time.beats)/\(time.unit)" == $0.metre } != false
+        } ?? FirstSteps(level: level, key: key, seed: Int.random(in: 0..<1_000_000))
         do {
             let sheet = own.sheet, time = sheet.time(at: 0), parts = [key.name, "level \(level.formatted(.number.precision(.fractionLength(1))))", Piece.tempo(settings.tempo, time.beats, time.unit), settings.autoKeys && course.isPlacing ? "check-up" : nil]
             let next = Passage(try sheet.engraved(engraver).piece, settings, tempo: settings.tempo, caption: "\(FirstSteps.style): \(own.stage.name)\n" + parts.compactMap { $0 }.joined(separator: " · "), item: item, extract: (own.id, FirstSteps.style, level))
@@ -1056,10 +1083,15 @@ final class SightReader {
     }
 
     /// Of the book's exercises comes one that was not played yet, in whichever key, and if so set the one with the fewest
-    /// notes to a beat.
-    private func fromBook(_ item: String) -> Passage {
-        let (grade, key) = Course.key(item)!
-        let bank = banks[grade] ?? (try! Bank(Bank.file(grade)!)), hand = course.takeHand(item), tempo = course.tempo(settings.tempo)
+    /// notes to a beat. `like`: one that has the metre and the tempo of the one before; nothing where the tempo has to be another.
+    private func fromBook(_ item: String, like: Common? = nil) -> Passage? {
+        let (grade, key) = Course.key(item)!, bank = banks[grade] ?? (try! Bank(Bank.file(grade)!))
+        var tempo = course.tempo(settings.tempo)
+        if let like, !course.isPlacing {
+            // After one of the book its tempo stays until the last in the row.
+            if like.isBook { tempo = Int((60 / like.pace * pace(ofBook: 60, like.metre)).rounded()) } else if pace(ofBook: tempo, like.metre) != like.pace, wanted != nil { return nil }
+        }
+        let hand = course.takeHand(item)
         func left() -> [Bank.Entry] {
             func isMet(_ name: String) -> Bool { shown.contains(name) || course.isSeen(name) }
             return bank.entries.filter { $0.key == key && !isMet("\(grade)-\($0.exercise)") && Course.twin("\(grade)-\($0.exercise)").map(isMet) != true }
@@ -1069,6 +1101,11 @@ final class SightReader {
             course.forget(grade: grade)
             shown = shown.filter { !$0.hasPrefix("\(grade)-") }
             entries = left()
+        }
+        if let like, !course.isPlacing {
+            let same = entries.filter { $0.metre == like.metre }
+            if same.isEmpty, wanted != nil { return nil }
+            if !same.isEmpty { entries = same }
         }
         let entry = settings.easyFirst ? entries.min { (bank.density($0), $0.exercise) < (bank.density($1), $1.exercise) }! : entries.randomElement()!
         shown.insert("\(grade)-\(entry.exercise)")
@@ -1190,17 +1227,20 @@ final class SightReader {
         passage.comesLate ? wait(before: passage, after: last).counted : isOnePiece(passage, after: last) ? 0 : beats(before: passage, after: last)
     }
 
-    /// The beats that are set, by the key signatures. For none two, where the music does not go on: without them there is no tempo.
+    /// The beats that are set, by the key signatures. For none a bar or more, where the music does not go on: what changes is heard before it is played.
     private func beats(before passage: Passage, after last: Passage) -> Int {
         let own = passage.piece.key.sharps == last.piece.key.sharps && passage.shift == last.shift ? settings.gapSame : settings.gap
-        return own == 0 ? 2 : own
+        // Whole bars, three beats at least.
+        let bar = max(1, passage.piece.bar / passage.beat)
+        return own == 0 ? (3 + bar - 1) / bar * bar : own
     }
 
-    /// Without a wait the music goes on as if it were one piece, and nothing on the page parts it: no heading. What has another tempo, other hands or
-    /// a part for the app is counted off in any case.
+    /// Without a wait the music goes on as if it were one piece, and nothing on the page parts it: no heading. What has another key signature, metre or
+    /// tempo, other hands or a part for the app is counted off in any case, and also what begins within a bar that the last one does not leave open.
     private func isOnePiece(_ passage: Passage, after last: Passage) -> Bool {
-        let isSame = passage.piece.key.sharps == last.piece.key.sharps
-        return (isSame ? settings.gapSame : settings.gap) == 0 && settings.options.look == 0 && !passage.comesLate && !isFree && passage.tempo == last.tempo && passage.beat == last.beat && passage.hand == last.hand
+        let piece = passage.piece, before = last.piece
+        guard piece.key.sharps == before.key.sharps, piece.beats == before.beats, piece.unit == before.unit, (before.ticks - before.upbeat + piece.upbeat) % piece.bar == 0 else { return false }
+        return settings.gapSame == 0 && settings.options.look == 0 && !passage.comesLate && !isFree && passage.pace == last.pace && passage.beat == last.beat && passage.hand == last.hand
             && passage.shift == 0 && last.shift == 0 && passage.swing == last.swing && passage.secret.isEmpty && !passage.isPerformed && !last.isPerformed
     }
 

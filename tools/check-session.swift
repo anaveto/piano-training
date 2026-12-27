@@ -68,7 +68,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     expect("turned on it stays on", (try? Settings(saved: JSONEncoder().encode(chosen)))?.options.sings == true)
     for (gap, same) in [(8, 4), (0, 0)] {
         var settings = own; (settings.gap, settings.gapSame, settings.waitForPedal) = (gap, same, false)
-        var pairs = 0, joined = 0, wrong: [String] = [], songs = 0, sounds = 0
+        var pairs = 0, joined = 0, alike = 0, open = 0, inRow = 0, wrong: [String] = [], songs = 0, sounds = 0
         for round in 0..<6 {
             Clock.now = 5000 + 1000 * Double(round)
             // Songs alone, so that each has a singer.
@@ -82,12 +82,16 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 hand.go(next.start - 0.01)
                 let beat = next.tick * Double(next.beat), beats = (next.start - last.end) / beat, heard = player.clicks.filter { $0.at > last.end - 0.01 && $0.at < next.start - 0.01 }.count
                 pairs += isSame ? 1 : 0
-                // Without a wait another beat or tempo is counted off all the same, by two.
-                let wanted = gap > 0 ? isSame ? same : gap : next.goesOn ? 0 : 2
+                // Played through only with the same key signature, metre and tempo, and where the bar goes on. All else is counted off, by whole bars where the wait is 0.
+                let isAlike = isSame && last.piece.beats == next.piece.beats && last.piece.unit == next.piece.unit && last.pace == next.pace
+                let fits = (last.piece.ticks - last.piece.upbeat + next.piece.upbeat) % next.piece.bar == 0, bar = next.piece.bar / next.beat
+                if next.piece.key == last.piece.key { inRow += 1; alike += isAlike ? 1 : 0; open += isAlike && !fits ? 1 : 0 }
+                if next.goesOn, !isAlike || !fits { wrong.append("\(last.id) to \(next.id): played through") }
+                let wanted = gap > 0 ? isSame ? same : gap : next.goesOn ? 0 : [bar, 2 * bar, 3 * bar].first { $0 > 2 }!
                 if next.goesOn { joined += 1 }
                 if abs(beats - Double(wanted)) > 0.01 || heard != Int(beats.rounded()) { wrong.append("\(last.id) to \(next.id): \(beats) beats, \(heard) heard") }
                 if next.goesOn, gap > 0 { wrong.append("\(next.id) has no heading") }
-                if !next.goesOn, gap == 0, next.beat == last.beat, next.tempo == last.tempo { wrong.append("\(next.id) has a heading") }
+                if !next.goesOn, gap == 0, isAlike, fits, next.hand == last.hand { wrong.append("\(next.id) has a heading") }
                 // The page says the same at the end of the row before.
                 let row = reader.rows.last { $0.passage === last }!
                 if reader.ending(of: row) != (next.goesOn ? .goesOn : .counted(wanted)) || reader.counted(after: row) != wanted { wrong.append("\(last.id): the sign at its end is \(String(describing: reader.ending(of: row))), \(reader.counted(after: row)) counted") }
@@ -96,7 +100,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             wrong += reader.passages.filter { $0.caption?.contains("singer") == true }.map { "\($0.id): \($0.caption!)" }
             reader.stop()
         }
-        expect("the user's settings, waits \(gap) and \(same): \(pairs) pairs in one key, \(joined) joined without a count, \(songs) songs, \(sounds) sounds of the app, wrong \(wrong.count) \(wrong.prefix(3))", pairs > 3 && songs > 3 && sounds == 0 && wrong.isEmpty && (joined > 3) == (gap == 0))
+        expect("the user's settings, waits \(gap) and \(same): \(pairs) pairs in one key, \(joined) joined without a count, \(alike) of \(inRow) in the same key alike in metre and tempo (\(open) of them with a bar left open), \(songs) songs, \(sounds) sounds of the app, wrong \(wrong.count) \(wrong.prefix(3))", pairs > 3 && songs > 3 && sounds == 0 && wrong.isEmpty && (joined > 3) == (gap == 0))
     }
 }
 

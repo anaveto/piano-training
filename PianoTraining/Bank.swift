@@ -4,7 +4,7 @@ import Foundation
 /// The exercises of one book and grade in every key, engraved in advance (tools/sight-reading/make-bank.py), with 48 ticks
 /// to a quarter.
 struct Bank {
-    struct Entry { let exercise: Int, key: MusicKey, offset: Int }
+    struct Entry { let exercise: Int, key: MusicKey, offset: Int, metre: String }
 
     let entries: [Entry]
     /// Of every line, in the units of the drawing: 180 to a staff space.
@@ -23,8 +23,9 @@ struct Bank {
         width = Double(number(UInt32.self, 8, data))
         entries = (0..<number(UInt32.self, 4, data)).map { [data] index in
             let at = 12 + 8 * index
-            return Entry(exercise: number(UInt16.self, at, data), key: MusicKey(rawValue: number(UInt16.self, at + 2, data)),
-                         offset: number(UInt32.self, at + 4, data))
+            let offset = number(UInt32.self, at + 4, data)
+            return Entry(exercise: number(UInt16.self, at, data), key: MusicKey(rawValue: number(UInt16.self, at + 2, data)), offset: offset,
+                         metre: "\(number(Int16.self, offset, data))/\(number(Int16.self, offset + 2, data))")
         }
     }
 
@@ -83,9 +84,10 @@ struct Stack {
         /// The keys that an exercise has not been in; all of them once it was in each.
         func fresh(_ exercise: Int) -> Set<MusicKey> { unused[exercise].flatMap { $0.isEmpty ? nil : $0 } ?? keys }
 
-        mutating func pop(_ key: MusicKey, after last: Int?) -> Bank.Entry {
+        /// `metre`: one of this metre, if there is one left.
+        mutating func pop(_ key: MusicKey, after last: Int?, metre: String? = nil) -> Bank.Entry {
             if stack.isEmpty { stack = entries.keys.shuffled() }
-            let index = stack.lastIndex { $0 != last && fresh($0).contains(key) } ?? stack.lastIndex { $0 != last } ?? stack.count - 1
+            let index = metre.flatMap { metre in stack.lastIndex { $0 != last && fresh($0).contains(key) && entries[$0]?[key]?.metre == metre } } ?? stack.lastIndex { $0 != last && fresh($0).contains(key) } ?? stack.lastIndex { $0 != last } ?? stack.count - 1
             let exercise = stack.remove(at: index)
             unused[exercise] = fresh(exercise).subtracting([key])
             return entries[exercise]![key]!
@@ -97,7 +99,7 @@ struct Stack {
     /// The kind and the key now, and how many are still to come in it.
     private var now: (kind: Int, key: MusicKey)?
     private var left = 0
-    private var last: Int?
+    private var last: Int?, metre: String?
 
     init(_ bank: Bank, keys: Set<MusicKey>, perKey: Int) {
         kinds = [false, true].map { minor in bank.entries.filter { keys.contains($0.key) && $0.key.isMinor == minor } }
@@ -111,15 +113,22 @@ struct Stack {
             now = change()
             left = perKey
         }
+        // Those in a row have one metre, so that they can be played through.
+        let entry = kinds[now!.kind].pop(now!.key, after: last, metre: left < perKey ? metre : nil)
         left -= 1
-        let entry = kinds[now!.kind].pop(now!.key, after: last)
-        last = entry.exercise
+        (last, metre) = (entry.exercise, entry.metre)
         return entry
     }
 
-    /// The next exercise in this key.
-    mutating func pop(in key: MusicKey) -> Bank.Entry? {
+    /// The next exercise in this key; only one of this metre, if it is given.
+    mutating func pop(in key: MusicKey, metre: String? = nil) -> Bank.Entry? {
         guard let kind = kinds.firstIndex(where: { $0.keys.contains(key) }) else { return nil }
+        if let metre {
+            guard kinds[kind].stack.contains(where: { $0 != last && kinds[kind].fresh($0).contains(key) && kinds[kind].entries[$0]?[key]?.metre == metre }) else { return nil }
+            let entry = kinds[kind].pop(key, after: last, metre: metre)
+            last = entry.exercise
+            return entry
+        }
         let entry = kinds[kind].pop(key, after: last)
         last = entry.exercise
         return entry
