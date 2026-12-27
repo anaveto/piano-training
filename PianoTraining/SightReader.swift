@@ -149,8 +149,9 @@ final class SightReader {
     @ObservationIgnored private var tallies: [String: Tally] = [:]
 
     let course: Course
-    /// An exercise is played: it is not counted off, waited for or paused.
-    private(set) var isOpen = false
+    /// The beat runs, and no note was missed since the last key: with nobody at the piano the time ends with the first one.
+    var isAttended: Bool { phase == .playing && !isFree && !passages.prefix(playing + 1).suffix(2).contains { $0.wasMissed(after: touched) } }
+    @ObservationIgnored private var touched = 0.0
     /// Asked when an exercise is over: automatic practice goes on to another training. What is on the page is still played.
     /// `after`: when what stands on the page is played, so many seconds more.
     @ObservationIgnored var isOver: ((_ after: Double) -> Bool)?
@@ -371,10 +372,7 @@ final class SightReader {
         player.stop()
     }
 
-    private func open(_ isOpen: Bool) { if isOpen != self.isOpen { self.isOpen = isOpen } }
-
     private func end() {
-        open(false)
         task?.cancel()
         count = nil
         held = [:]
@@ -391,6 +389,7 @@ final class SightReader {
 
     func key(_ key: Int, _ down: Bool, _ time: Double) {
         guard phase == .playing else { return }
+        touched = time
         // For the recording it belongs to the exercise that has begun, or is about to.
         if down { (near.last { time > $0.start - 0.25 } ?? passages[playing]).keep(key, true, statistics.notes.velocities([key])[0], at: time) } else { near.forEach { $0.keep(key, false, 0, at: time) } }
         if isFree {
@@ -1446,8 +1445,13 @@ final class SightReader {
     /// played decides on the first that is not there yet.
     private var ahead: Int { isFree && part == nil ? 1 : max(isAutomatic ? settings.autoAhead : settings.ahead, room) }
 
-    /// The seconds in which what stands on the page will be played.
-    private var open: Double { passages[min(playing, passages.count)...].reduce(0) { $0 + max(0, $1.end - max($1.start, Self.now)) } }
+    /// The seconds until what stands on the page is played.
+    private var open: Double {
+        passages.indices.dropFirst(playing).reduce(0) { sum, number in
+            let passage = passages[number], wait = number == playing || isFree ? 0 : beginning(of: passage, after: passages[number - 1]) - passages[number - 1].end
+            return sum + wait + max(0, passage.end - max(passage.start, Self.now))
+        }
+    }
 
     /// When an exercise begins that follows another; the beats between them are its own.
     private func beginning(of passage: Passage, after last: Passage) -> Double {
@@ -1533,7 +1537,6 @@ final class SightReader {
                 report(passages[playing], from: 0)
             }
             phase = .playing
-            open(true)
             return
         }
         let first = passages[playing], piece = first.piece, beat = first.beat, tick = first.pace
@@ -1548,12 +1551,17 @@ final class SightReader {
         for index in passages.indices.dropFirst(playing + 1) { schedule(passages[index], at: beginning(of: passages[index], after: passages[index - 1])) }
         click = (playing, (from - piece.upbeat % beat) / beat - settings.countdown)
         phase = .playing
+        touched = Self.now
         current = row(at: from)
         (top, turned, moved, counted) = (current, 0, 0, settings.countdown)
         player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)
         task = Task {
             while !Task.isCancelled {
-                advance(to: Self.now)
+                let time = Self.now
+                // The keys that wait for this thread were pressed before: a note is not missed while its key does.
+                await withCheckedContinuation { next in DispatchQueue.main.async { next.resume() } }
+                guard !Task.isCancelled else { return }
+                advance(to: time)
                 try? await Task.sleep(for: .milliseconds(8), tolerance: .zero)
             }
         }
@@ -1585,7 +1593,6 @@ final class SightReader {
             counted = gap(before: passages[playing], after: passages[playing - 1])
             tellClimb()
         }
-        open(time >= begin && time < passages[playing].end)
         for number in playing...min(playing + 1, passages.count - 1) where !sounding.contains(number) {
             let start = number == playing ? from : 0
             if passages[number].isPerformed, time > passages[number].start + passages[number].sounds(start) * passages[number].tick - 0.4 { perform(number, from: start) }

@@ -78,7 +78,7 @@ private struct SessionView: View {
                 Color.clear.frame(width: 0, height: 0)
             }
             Spacer(minLength: 0)
-            if let left = practice.left { Text(left.text).monospacedDigit().lineLimit(1).fixedSize() }
+            if let left = practice.left, !left.text.isEmpty { Text(left.text).monospacedDigit().lineLimit(1).fixedSize() }
             Group {
                 Button("Skip") { skip() }
                 Button(practice.more == 0 ? "More of this" : "+ \(Int(practice.more / 60)) min") { practice.addMore() }
@@ -112,7 +112,7 @@ private struct SessionView: View {
                             Text(block.title).bold()
                             Spacer()
                             if let share = block.share { Text("\(share.formatted(.percent.precision(.fractionLength(0)))) right").foregroundStyle(.secondary) }
-                            Text(spoken(block.time)).monospacedDigit()
+                            Text(spoken(block.seconds)).monospacedDigit()
                         }
                         if !block.learned.isEmpty { Text("Learned: " + block.learned.prefix(12).joined(separator: ", ")).foregroundStyle(.secondary) }
                     }

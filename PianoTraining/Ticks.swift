@@ -1,17 +1,26 @@
 import Foundation
 
 /// The ticks between slow beats. They go along with what is written: each of them lies where a hand's own division of the beat has a note, or all notes of
-/// the hand lie on ticks. Where the hands divide a beat differently only the parts of both together are such ticks: six for three against two.
+/// the hand lie on ticks. Where the hands divide a beat differently only the parts of both together are such ticks, six for three against two; where these
+/// would come too fast, the ticks go along with the hand that divides the beat as the metre does.
 enum Ticks {
     /// In how many parts a beat of so many seconds ticks. `hands`: in how many parts each hand divides it.
     static func parts(_ seconds: Double, _ hands: [Int], isCompound: Bool = false, _ settings: Settings) -> Int {
         guard settings.divides, seconds > 0, 60 / seconds < Double(settings.divideBelow) - 0.01 else { return 1 }
         func speed(_ parts: Int) -> Double { Double(parts) * 60 / seconds }
-        let fitting = (isCompound ? [3, 2, 6, 4, 5, 8] : [2, 3, 4, 5, 6, 8]).filter { parts in
-            speed(parts) < Double(settings.divideMost) + 0.01 && hands.allSatisfy { $0 % parts == 0 || parts % $0 == 0 }
+        func isOther(_ parts: Int) -> Bool { parts % (isCompound ? 3 : 2) != 0 }
+        func best(_ hands: [Int]) -> Int? {
+            let both = hands.reduce(0, common), all = hands.reduce(1) { $0 * $1 / common($0, $1) }
+            let own = (1...both).filter { both % $0 == 0 }.sorted { (isCompound && isOther($0) ? 1 : 0, $0) < (isCompound && isOther($1) ? 1 : 0, $1) }
+            let fitting = (own + [1, 2, 4, 8, 16].map { all * $0 }).filter { $0 > 1 && speed($0) < Double(settings.divideMost) + 0.01 }
+            return fitting.first { speed($0) > Double(settings.divideLeast) - 0.01 } ?? fitting.max()
         }
-        return fitting.first { speed($0) > Double(settings.divideLeast) - 0.01 } ?? fitting.max() ?? 1
+        let hands = hands.filter { $0 > 1 }
+        guard !hands.isEmpty else { return best([isCompound ? 3 : 2]) ?? 1 }
+        return best(hands) ?? hands.sorted { (isOther($0) ? 1 : 0, $0) < (isOther($1) ? 1 : 0, $1) }.lazy.compactMap { best([$0]) }.first ?? 1
     }
+
+    static func common(_ a: Int, _ b: Int) -> Int { b == 0 ? a : common(b, a % b) }
 }
 
 extension Passage {
@@ -26,7 +35,7 @@ extension Passage {
         var parts: [Int: [Int: Int]] = [:]
         for (index, note) in piece.notes.enumerated() where note.end > note.start && note.touch != .grace && note.touch != .ornament && isPlayed(index) {
             let own = number(note.start), into = note.start - piece.upbeat % beat - own * beat
-            if into > 0 { parts[own, default: [:]][note.staff] = Self.common(parts[own]?[note.staff] ?? beat, into) }
+            if into > 0 { parts[own, default: [:]][note.staff] = Ticks.common(parts[own]?[note.staff] ?? beat, into) }
         }
         let all = parts.mapValues { $0.values.map { beat / $0 }.sorted() }
         // A beat with nothing in it, one of the count too, ticks as most of the others do.
@@ -34,6 +43,4 @@ extension Passage {
         let count = Ticks.parts(seconds, all[number(at)] ?? usual ?? [isCompound ? 3 : 2], isCompound: isCompound, settings)
         return (1..<count).map { at + $0 * beat / count }.filter { $0 < piece.ticks }
     }
-
-    private static func common(_ a: Int, _ b: Int) -> Int { b == 0 ? a : common(b, a % b) }
 }

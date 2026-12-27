@@ -319,7 +319,21 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     for (tempo, parts) in [(30, 4), (39, 4), (45, 2), (59, 2), (60, 1), (90, 1)] { read("4/4", plain, tempo, parts) }
     // The beat is a dotted quarter: 40 of them a minute at 60.
     for (tempo, parts) in [(30, 6), (45, 3), (60, 3), (87, 3), (90, 1), (120, 1)] { read("6/8", eighths, tempo, parts, pauses: tempo == 60) }
-    for (tempo, parts) in [(30, 6), (45, 6), (55, 1), (60, 1)] { read("three against two", against, tempo, parts) }
+    // Six to a beat would be too fast from 51 on: the ticks go with the hand in eighths.
+    for (tempo, parts) in [(30, 6), (45, 6), (55, 2), (60, 1)] { read("three against two", against, tempo, parts) }
+    // From the slowest tempo there is up to 59, whatever the hands divide the beat into: no more than a second without a tick, and none closer than 0.2 s.
+    let all: [(hands: [Int], isCompound: Bool)] = [([], false), ([2], false), ([3], false), ([4], false), ([5], false), ([6], false), ([7], false), ([8], false), ([2, 3], false), ([3, 4], false), ([2, 5], false),
+                                                   ([], true), ([3], true), ([6], true), ([2], true), ([4], true), ([2, 3], true), ([3, 4], true), ([5], true)]
+    var silent: [String] = []
+    for (hands, isCompound) in all {
+        for tempo in 10..<60 {
+            let seconds = 60 / Double(tempo) * (isCompound ? 1.5 : 1), parts = Ticks.parts(seconds, hands, isCompound: isCompound, Settings()), gap = seconds / Double(parts)
+            if gap > 1.001 || parts > 1 && gap < 0.199 { silent.append("\(hands)\(isCompound ? " in 6/8" : "") at \(tempo): \(parts), \((100 * gap).rounded() / 100) s") }
+        }
+    }
+    // Seven notes to a beat are five in a second there themselves.
+    expect("ticks from 10 to 59: \(silent.isEmpty ? "all" : "but \(silent)")", silent.allSatisfy { $0.hasPrefix("[7] at ") && $0.contains(": 1,") })
+    expect("as written", [Ticks.parts(6, [2], Settings()), Ticks.parts(6, [3], Settings()), Ticks.parts(9, [3], isCompound: true, Settings()), Ticks.parts(2, [3, 4], Settings()), Ticks.parts(60.0 / 59, [2, 3], Settings())] == [8, 12, 12, 4, 2])
     for tempo in [30, 45] { read("4/4", plain, tempo, tempo == 30 ? 4 : 2, pauses: true); read("three against two", against, tempo, 6, pauses: true) }
     var off = Settings(); off.divides = false
     read("switched off, 4/4", plain, 30, 1, with: off)
@@ -564,7 +578,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             // Of a block all of it, in fewer steps.
             if isBlock { settings.push.faster = 40 }
             let (reader, sound, statistics, hand) = session(subject, settings), practice = Practice([subject: reader.course], statistics, settings)
-            var wrong: [Int: Bool] = [:], odd: [String] = [], page: [Passage] = [], turns: [Int] = [], late = 0, tempos: [Int: Int] = [:], last = -1, before = 0, isBusy = false
+            var wrong: [Int: Bool] = [:], odd: [String] = [], page: [Passage] = [], turns: [Int] = [], late = 0, tempos: [Int: Int] = [:], last = -1, before = 0, sign = 0.0
             hand.step = 0.02
             hand.change = { number, tick, key, hit in
                 if wrong[number] == nil { wrong[number] = Double.random(in: 0..<1) < share }
@@ -581,7 +595,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             guard reader.phase == .playing, reader.course.isPlacing == isCheckUp else { odd.append("it does not begin so"); expect("\(name): \(odd)", false); continue }
             // The check-up, or so many exercises.
             hand.go(Clock.now + 3000) {
-                if isBlock, reader.isOpen != isBusy { isBusy = reader.isOpen; practice.open(isBusy); practice.practise() }
+                if isBlock, Clock.now >= sign + 1 { sign = Clock.now; practice.practise() }
                 guard reader.passages.count != before || reader.playing != last || reader.passages.indices.contains(where: { tempos[$0] == nil && reader.passages[$0].hasTempo }) else { return false }
                 let now = reader.passages
                 if now.count < page.count || !zip(page, now).allSatisfy({ $0 === $1 }) { odd.append("another one stands at \(zip(page, now).prefix { $0 === $1 }.count)") }
@@ -614,47 +628,69 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     UserDefaults.standard.register(defaults: ["checkUp": false])
 }
 
-/// The time of a block: only that in which an exercise is open. That of the session is all of it, as before.
+/// The time of a block, as that of the day: with the count-offs, without the pauses from their first second on, and not with nobody at the piano.
 @MainActor func clocks() {
-    for (name, subject, isCheckUp) in [("rhythm, check-up", Subject.rhythm, true), ("harmony", .harmony, false)] {
+    for (name, subject, isCheckUp, tempo) in [("rhythm, check-up", Subject.rhythm, true, 60), ("harmony", .harmony, false, 60), ("reading", .keys, false, 60), ("reading, the slowest", .keys, false, 10), ("reading, the fastest", .keys, false, 300)] {
         UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); UserDefaults.standard.removeObject(forKey: "openBlock")
         Clock.now = 3000; Speeds.shared = Speeds(isKept: false)
-        let settings = Settings(), (reader, _, statistics, hand) = session(subject, settings), practice = Practice([subject: reader.course], statistics, settings)
+        var settings = Settings(); (settings.tempo, settings.gap, settings.gapSame) = (tempo, 8, 4)
+        let (reader, _, statistics, hand) = session(subject, settings), practice = Practice([subject: reader.course], statistics, settings)
         practice.now = { Date(timeIntervalSince1970: Clock.now) }
-        practice.start(); practice.begin(); practice.practise()
-        // As the page does it: each key, and whenever an exercise opens or closes.
-        var wasOpen = false, sum = 0.0, last = Clock.now, signs = [Clock.now], isPaused = false
-        reader.start(settings, waiting: false)
+        practice.start(); practice.begin()
+        let day = statistics.today(subject, now: practice.now())
+        // As the page does it: at each key, and every second while no key is wanting.
+        var signs = 0, second = Clock.now, isPaused = false
+        reader.start(settings, waiting: false); practice.practise()
         func go(_ until: Double) {
             hand.go(until) {
-                if reader.isOpen { sum += Clock.now - last }
-                last = Clock.now
-                if reader.isOpen != wasOpen { wasOpen = reader.isOpen; practice.open(wasOpen) }
-                if !isPaused, let on = reader.passages.flatMap(\.heard).count as Int?, on != signs.count - 1 { signs += Array(repeating: Clock.now, count: max(0, on - signs.count + 1)); practice.practise() }
+                let heard = reader.passages.reduce(0) { $0 + $1.heard.count }
+                if heard > signs { signs = heard; practice.practise() }
+                if Clock.now >= second + 1 { second = Clock.now; if !isPaused, reader.isAttended { practice.practise() } }
                 return false
             }
         }
+        func spent() -> Double { practice.block!.seconds + statistics.waited(subject, now: practice.now()) }
+        func agree(_ what: String, _ wanted: Double, _ off: Double = 0.1) {
+            let own = spent(), today = statistics.today(subject, now: practice.now()) - day
+            expect("\(name), \(what): \((own * 10).rounded() / 10) s, \((today * 10).rounded() / 10) s of the day, \((wanted * 10).rounded() / 10) s wanted", abs(own - wanted) <= off && abs(own - today) < 0.01)
+        }
         go(reader.passages[0].start - 0.1)
-        expect("\(name): nothing before the first beat, \(practice.block!.seconds) s", practice.block!.seconds == 0)
+        agree("the count-off", Clock.now - 3000)
         while reader.passages.count < 3 { go(Clock.now + 0.5) }
         go(reader.passages[2].start + 3)
-        reader.pause(); isPaused = true; go(Clock.now + 20); reader.resume(); hand.again(); isPaused = false
+        agree("two exercises and the count-offs", Clock.now - 3000)
+        let before = Clock.now - 3000
+        reader.pause(); isPaused = true; practice.rest(); go(Clock.now + 5); agree("a pause of 5 s", before)
+        go(Clock.now + 200); reader.resume(); hand.again(); isPaused = false; practice.practise()
+        let on = Clock.now
+        go(reader.passages[2].end - 0.1)
+        agree("after the pause, its count-off too", before + Clock.now - on)
+        // Gone without a pause: up to the first note that is not played, or to the last key.
+        go(reader.passages[2].end + 0.1)
+        let gone = spent(); hand.change = { _, _, _, _ in [] }
+        go(reader.passages[2].end + 0.2); while reader.playing < 3, reader.phase == .playing { go(Clock.now + 0.2) }
+        let first = reader.passages.indices.contains(3) ? reader.passages[3].start - reader.passages[2].end : 0, left = Clock.now
+        go(Clock.now + 1200)
         practice.practise()
-        go(reader.passages[2].end + 0.5)
-        // After the pause it goes on with the next note that was not played, at most a bar on.
-        let bar = Double(reader.passages[2].piece.bar) * reader.passages[2].tick
-        let seconds = practice.block!.seconds, exercises = reader.passages.prefix(3).map { $0.end - $0.start }.reduce(0, +)
-        expect("\(name): \(Int(seconds)) s of the block, \(Int(sum)) s open, the exercises \(Int(exercises)) s; in all \(Int(practice.total)) s", abs(seconds - sum) < 0.5 && seconds < exercises + 6 && seconds > exercises - bar && practice.total > seconds + 20)
+        let more = practice.block!.seconds - gone, beat = 60 / Double(tempo)
+        expect("\(name), gone without a pause for \(Int(Clock.now - left)) s: \((more * 10).rounded() / 10) s count, the count-off is \((first * 10).rounded() / 10) s", more <= first + 4 * beat + 2 && more >= first - 1)
         reader.stop(); practice.leave(settings)
     }
-    // A question: up to the limit without a key, nothing after the answer.
+    // A question: as long as the limit without a key.
     UserDefaults.standard.register(defaults: ["checkUp": false]); UserDefaults.standard.removeObject(forKey: "openBlock"); Clock.now = 5000
     let settings = Settings(), (reader, _, statistics, _) = session(.notes, settings), practice = Practice([.notes: reader.course], statistics, settings)
     practice.now = { Date(timeIntervalSince1970: Clock.now) }; practice.start(); practice.begin()
-    func passes(_ seconds: Double, _ then: () -> Void) -> [Int] { Clock.now += seconds; then(); return [Int(practice.block!.seconds.rounded()), Int(practice.block!.time.rounded())] }
-    var all = [passes(2) { practice.practise(); practice.open(true) }, passes(5) { practice.practise(); practice.open(false) }, passes(3) { practice.practise(); practice.open(true) }]
-    all += [passes(Double(statistics.idle) + 5) { practice.practise() }, passes(4) { practice.practise() }, passes(10) { practice.rest() }, passes(20) { practice.practise(); practice.open(true) }, passes(6) { practice.practise(); practice.open(false) }]
-    expect("questions, seconds of the block and of the session: \(all)", all == [[0, 2], [5, 7], [5, 10], [5, 10], [9, 14], [19, 14], [19, 14], [25, 20]])
+    func passes(_ seconds: Double, _ then: () -> Void) -> Int { Clock.now += seconds; then(); return Int(practice.block!.seconds.rounded()) }
+    let limit = Double(statistics.idle)
+    var all = [passes(2) { practice.practise() }, passes(5) { practice.practise() }, passes(limit - 1) { practice.practise() }, passes(limit + 5) { practice.practise() }]
+    all += [passes(4) { practice.rest() }, passes(20) { practice.practise() }, passes(6) { practice.practise() }]
+    expect("questions, seconds of the block: \(all)", all == [0, 5, 34, 34, 38, 38, 44])
+    // The line at the top of the page.
+    let min = 60.0
+    let lines = [WorkTime.block(130, limit: 5 * min, word: "at most ", today: 20 * min), .block(6 * min, limit: 15 * min, word: "at most ", share: 0.6, today: 6 * min), .block(20, limit: 15 * min, word: "at most ", share: 0, today: 20),
+                 WorkTime(spent: 7 * min, today: 31 * min, isEndless: true), .alone(12 * min, today: 37 * min, target: nil), .alone(4 * min, today: 4 * min, target: 10 * min), .alone(4 * min, today: 14 * min, target: 10 * min)].map(\.words)
+    expect("the line of time: \(lines)", lines == ["2 min spent · at most 3 min left · 43 % done · 20 min today", "6 min spent · about 4 min left · 60 % done · 6 min today", "< 1 min spent · at most 15 min left · 0 % done · < 1 min today",
+                                                   "7 min spent · no time limit · 31 min today", "12 min spent · 37 min today", "4 min spent · 6 min left · 40 % done · 4 min today", "4 min spent · 100 % done · 14 min today"])
 }
 
 @MainActor func wait(_ seconds: Double, until isDone: () -> Bool = { false }) {
@@ -790,8 +826,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             if trainer.phase != .playing || own != trainer.exercise.map({ "\($0.progression.id) \($0.way) \($0.key)" }) { odd.append(moment) }
         }
         wait(0.3); pause("counted off")
-        wait(60) { trainer.beat >= 2 }; if !trainer.isOpen { odd.append("not open") }; pause("in the middle"); if trainer.isOpen { odd.append("open in the count-off") }
-        wait(120) { trainer.phase == .said }; said = trainer.phase == .said ? 1 : 0; if trainer.isOpen { odd.append("open between two") }; pause("between two")
+        wait(60) { trainer.beat >= 2 }; if trainer.isAttended { odd.append("the time runs without a key") }; pause("in the middle"); if !trainer.isAttended { odd.append("the count-off does not count") }
+        wait(120) { trainer.phase == .said }; said = trainer.phase == .said ? 1 : 0; pause("between two")
         trainer.stop()
         expect("improvisation\(isCheckUp ? ", check-up" : ""): the same after a pause\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && said == 1 && trainer.course.isPlacing == isCheckUp)
     }
