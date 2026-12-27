@@ -55,8 +55,6 @@ final class NoteLog {
         var title: String?
         var reason: String?
         var seconds: Double?
-        /// How many of them an exercise or a question was open.
-        var worked: Double?
         var share: Double?
         var learned: [String]?
         /// What the choice goes by: "need" up to version 19, "weakest" after it.
