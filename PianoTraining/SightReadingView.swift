@@ -323,7 +323,7 @@ struct SightReadingView: View {
 
     /// The height of a row while it is played.
     private func high(_ row: SightReader.Row, _ width: Double) -> Double {
-        let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32), symbols = row.passage.tapping?.symbols ?? []
+        let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
         return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
             + (reader.ending(of: row).map { $0 == .goesOn } == false ? CountOff.height + 4 : 0)
     }
@@ -375,6 +375,7 @@ struct SightReadingView: View {
 
     private func words(_ passage: Passage) -> some View {
         VStack(alignment: .leading, spacing: 4) {
+            if passage.isPractice { Text("Practice round: this one is not graded").font(.title2.bold()) }
             if let target = passage.target { Text("Play it in \(target.name), \(Options.steps(passage.shift))").font(.title2.bold()) }
             if let caption = passage.caption {
                 // What the app plays is said before the rest of the last line.
@@ -550,7 +551,7 @@ struct LineView: View {
                 let plain: GraphicsContext.Shading = passage.isPlayed(note) ? .foreground : .color(Color.track)
                 paths.forEach { context.fill($0, with: colored ? passage.shown(note).map { .color(settings.color($0)) } ?? plain : plain) }
             }
-            for extra in colored ? passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
+            for extra in colored && !passage.isPractice ? passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
                 row.drawing.paths(of: extra, in: row).forEach { context.fill($0, with: .color(settings.color(.wrong))) }
             }
             // The bars that have disappeared: the empty staves stay, with clef and key.

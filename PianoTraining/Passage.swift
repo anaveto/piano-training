@@ -77,6 +77,13 @@ final class Passage {
     private(set) var caption: String?
     private let words: [String]
     var goesOn = false
+    /// The first time with an exercise it is only read: nothing of it is graded, shown in colours or counted. In a check-up what is hidden stays so: it is asked next.
+    @ObservationIgnored private(set) var isPractice = false
+    @ObservationIgnored private var keepsSecret = false
+    /// The music waits in it for the notes, whatever comes before and after.
+    @ObservationIgnored private(set) var isFree = false
+    /// When that one is over: a beat after its last note.
+    @ObservationIgnored private var over: Double?
     /// It was not there yet when the one before was over: that one is judged in the first beats of the wait.
     var comesLate = false
     /// Its speed is pushed: what its heading says at a tempo, `more` with it. Where its tempo hangs on the one before, `waits`, that one is judged in the first beat of the wait.
@@ -146,7 +153,29 @@ final class Passage {
         var checked = false, done = false
     }
 
-    var end: Double { start + sounds(piece.ticks) * tick }
+    var end: Double { isFree ? over ?? .infinity : isScheduled ? start + sounds(piece.ticks) * tick : .infinity }
+    /// Another one comes after it that is graded: it is heard first, or read.
+    var isBefore: Bool { isPractice || tapping?.isHeard == true }
+    /// Its time stands.
+    var isScheduled: Bool { tick > 0 }
+
+    /// The same music to be read before it counts: with the metronome, or in free tempo; then the app plays nothing with it.
+    func practice(isFree: Bool, keepsSecret: Bool) -> Passage {
+        var settings = settings, plays = tapping
+        (settings.options.transposes, settings.options.shift) = (shift != 0, shift)
+        if isFree {
+            (settings.options.accompanied, settings.options.sings, settings.options.rhythmOnly) = (false, false, false)
+            plays?.bass = []
+            plays?.plays = nil
+            plays?.isAccompanied = false
+            plays?.bends = []
+        }
+        var lines = (told?(tempo, nil, true).caption ?? caption ?? "").components(separatedBy: "\n")
+        if isFree { lines[lines.count - 1] = lines.last!.components(separatedBy: " · ").map { $0.contains(" a minute") ? "in free tempo" : $0 }.joined(separator: " · ") }
+        let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: lines.joined(separator: "\n"), item: item, extract: (id, style ?? "", level ?? 0), accent: accent, tapping: plays, heart: isStepwise ? 1 : 0, isStepwise: isStepwise, isByHand: isByHand)
+        (own.isPractice, own.isFree, own.keepsSecret, own.bars, own.source) = (true, isFree, keepsSecret, bars, source)
+        return own
+    }
 
     init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, strict: Strict? = nil, accent: Int = 0, shade: Shade? = nil, tapping: Tapping? = nil, heart: Double = 0, isStepwise: Bool = false, isByHand: Bool = false) {
         self.piece = piece
@@ -295,6 +324,8 @@ final class Passage {
     func own(_ pressed: Int, at time: Double) -> Int {
         let key = pressed - shift
         if tapping?.isAnywhere == true {
+            // Where the music waits it is one of those that are due.
+            if step < steps.count { return steps[step].map { dues[$0] }.filter { $0.state == .waiting && isAnywhere($0) && ($0.key - key) % 12 == 0 }.min { abs($0.key - key) < abs($1.key - key) }?.key ?? key }
             return dues.filter { isAnywhere($0) || $0.key == key }.filter { $0.state == .waiting && ($0.key - key) % 12 == 0 && $0.on - time <= $0.early && time - $0.on <= $0.late }.min { (abs($0.on - time), abs($0.key - key)) < (abs($1.on - time), abs($1.key - key)) }?.key ?? key
         }
         guard let split = tapping?.split else { return key }
@@ -308,9 +339,10 @@ final class Passage {
     /// What was played at this tick is shown: with its bar, or at once where that is set and where the music waits for the notes.
     func isScored(at tick: Double) -> Bool { !settings.scoresBars || !steps.isEmpty || tick < Double(scored) }
     /// The colour of a note, as far as it is shown.
-    func shown(_ note: Int) -> Mark? { isScored(at: Double(piece.notes[note].start)) ? marks[note] : nil }
+    func shown(_ note: Int) -> Mark? { isPractice ? nil : told(note) }
+    private func told(_ note: Int) -> Mark? { isScored(at: Double(piece.notes[note].start)) ? marks[note] : nil }
     /// The note is not hidden, or not any longer.
-    func isSeen(_ note: Int) -> Bool { !secret.contains(note) || isStepwise && piece.notes[note].start <= shownTo || piece.notes[note].start < max(scored, tapping?.shown ?? 0) || shown(note) != nil }
+    func isSeen(_ note: Int) -> Bool { !secret.contains(note) || isStepwise && piece.notes[note].start <= shownTo || piece.notes[note].start < max(keepsSecret ? 0 : scored, tapping?.shown ?? 0) || !keepsSecret && told(note) != nil }
 
     /// Up to the first moment at which something is still to be struck.
     private var shownTo: Int { dues.filter { marks[$0.notes[0]] == nil }.map(begin).min() ?? piece.ticks }
@@ -416,6 +448,7 @@ final class Passage {
 
     /// The same for one staff.
     func score(of staff: Int?, shown: Bool = false) -> (points: Double, count: Int) {
+        if isPractice { return (0, 0) }
         func counts(_ other: Int) -> Bool { staff == nil || other == staff }
         let (additional, excused, spoiled) = mistakes
         let judged = dues.filter { counts($0.staff) && (!shown || isScored(at: Double(begin($0)))) }.compactMap { spoiled[$0.notes[0]] != nil ? .wrong : marks[$0.notes[0]] }
@@ -634,6 +667,7 @@ final class Passage {
 
     /// Why each note is yellow or red, each wrong key, and each rest that was not kept.
     var reasons: [Reason] {
+        if isPractice { return [] }
         let (additional, _, spoiled) = mistakes
         // A key by the name of what is pressed, also where another key is played than written; a note by its name on the page.
         let played = target ?? piece.key
@@ -808,8 +842,13 @@ final class Passage {
     func free() {
         schedule(start: 0, tick: pace)
         steps = Dictionary(grouping: dues.indices) { begin(dues[$0]) }.sorted { $0.key < $1.key }.map(\.value)
-        (struck, step, lead) = (Array(repeating: nil, count: steps.count), 0, [])
+        (struck, step, lead, over) = (Array(repeating: nil, count: steps.count), 0, [], nil)
     }
+
+    /// Its last note was struck: a beat later it is over.
+    func close(at time: Double) { if isFree, over == nil, isScheduled, waiting == nil { over = time + pace * Double(beat) } }
+    /// All of it had its turn.
+    var isThrough: Bool { isScheduled && next == nil }
 
     /// Where the music waits; nothing at its end.
     var waiting: Int? { step < steps.count ? begin(dues[steps[step][0]]) : nil }

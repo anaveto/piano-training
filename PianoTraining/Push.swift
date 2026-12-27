@@ -5,8 +5,11 @@ import Observation
 /// faster. The first tempo with a mistake is the limit of the day, a wall. The keys that had one are then played by themselves, from a
 /// slower tempo back up to the one before the wall. After that the exercise rests until the next day. On the days that follow it is only
 /// these keys, until each of them is clean at its wall; then all keys come back, to find the next one. Where already the first tempo is too
-/// fast, it falls step by step to one that is clean, and stays there.
+/// fast, it falls step by step to one that is clean, and stays there. An exercise that was never played has more than one try at its first tempo.
 struct Push: Codable, Equatable {
+    /// The very first time: beats a minute, and how often a key is tried there before a mistake makes it slower.
+    var firstTempo = 60
+    var tries = 2
     /// Where the next day begins: per cent of the limit of the day before.
     var begins = 60
     /// Per cent faster after a clean round; twice as much up to what was clean before.
@@ -35,6 +38,9 @@ struct Climb: Codable, Equatable {
     let walls: [Int: Int]
     /// Faster than that it need not be.
     let most: Int
+    /// The very first time: how many tries each key has at the first tempo, and how many were not clean.
+    let tries: Int?
+    private var tried: [Int: Int]?
     /// Notes to a beat where the tempo is that of the notes; quarter notes to a beat where that is a dotted one.
     var per = 1.0
     /// Quarter notes a minute, in the automatic mode of Technique notes a minute, of the next time.
@@ -63,9 +69,10 @@ struct Climb: Codable, Equatable {
     /// Put away until the next day.
     private(set) var isOver = false
 
-    /// `start`: the tempo of the very first time.
-    init(day: Int, keys: [Int], start: Int, before: [Int: Int] = [:], limits: [Int: Int] = [:], walls: [Int: Int] = [:], most: Int = 400, _ push: Push) {
+    /// `start`: the tempo of the very first time. `isNew`: that is now.
+    init(day: Int, keys: [Int], start: Int, before: [Int: Int] = [:], limits: [Int: Int] = [:], walls: [Int: Int] = [:], most: Int = 400, isNew: Bool = false, _ push: Push) {
         let keys = walls.isEmpty ? keys : keys.filter { walls[$0] != nil }
+        tries = isNew ? push.tries : nil
         (self.day, self.keys, self.before, self.limits, self.walls, self.most, queue) = (day, keys, before, limits, walls.mapValues { min($0, most) }, most, keys)
         tempo = min(most, max(Self.slowest, start))
         if !walls.isEmpty { begin(push) } else if let last = keys.compactMap(found).min() { tempo = begins(last, push) }
@@ -102,7 +109,7 @@ struct Climb: Codable, Equatable {
         var own = self
         own.turn(to: key, push)
         let isNext = !isOver && own.queue.first == key
-        return (own, isNext || isOver ? own.tempo : clean ?? fallen ?? tempo, isNext)
+        return (own, isNext || isOver ? own.tempo : clean ?? fallen ?? (failed.contains(key) ? slower(tempo, push) : tempo), isNext)
     }
 
     /// Counts what stood on the page. One that comes once more changes nothing of what follows.
@@ -130,6 +137,9 @@ struct Climb: Codable, Equatable {
     /// It is on the way down: no tempo was clean yet today.
     var isFalling: Bool { needs != nil && left == needs }
 
+    /// The very first time: which try at the first tempo the next one is.
+    var attempt: Int? { !isOver && top == nil && clean == nil && tries ?? 1 > 1 ? (tried?[key] ?? 0) + 1 : nil }
+
     /// What is played next.
     var key: Int { queue.first ?? keys[0] }
     /// The keys that had a mistake are played by themselves.
@@ -152,6 +162,11 @@ struct Climb: Codable, Equatable {
     mutating func count(_ turn: Turn, _ push: Push, name: (Int) -> String = { _ in "" }) -> String {
         guard !isOver, let key = queue.first else { return "" }
         let now = tempo
+        if turn != .clean, top == nil, clean == nil, let tries, tried?[key] ?? 0 < tries - 1 {
+            // Read for the first time: this one changes nothing.
+            tried = (tried ?? [:]).merging([key: 1], uniquingKeysWith: +)
+            return "\(keys.count == 1 || name(key).isEmpty ? "" : name(key) + " ")not clean at \(say(now)): once more at \(say(now))"
+        }
         let best = max(fastest?[key] ?? 0, reached[key] ?? 0)
         if turn == .clean { (reached[key], fastest) = (now, (fastest ?? [:]).merging([key: max(best, now)]) { $1 }) } else if now >= best { missed = (missed ?? [:]).merging([key: now]) { min($0, $1) } }
         if let top { return alone(turn == .clean, key, top, push, name) }
@@ -159,7 +174,8 @@ struct Climb: Codable, Equatable {
         let all = keys.count > 2 ? " in all \(keys.count) keys" : keys.count == 2 ? " in both keys" : ""
         if turn != .clean {
             limit = now
-            if clean == nil, failed.count + 1 >= min(3, keys.count), 2 * (failed.count + 1) > keys.count - queue.count + 1 {
+            // Of a new one each key has its tries first.
+            if clean == nil, tries == nil || queue.count == 1, failed.count + 1 >= min(3, keys.count), 2 * (failed.count + 1) > keys.count - queue.count + 1 {
                 // The first time through, and more keys fail than not: it began too fast. These, and those that were not heard yet, each by itself.
                 (queue, failed) = (failed + queue, [])
                 guard now > Self.slowest else {
@@ -277,16 +293,19 @@ final class Speeds {
     /// The same exercise was put away today, also in another training: "major:run" of the automatic mode is "major:run:2o4" by itself.
     func restsAnywhere(_ id: String) -> Bool { climbs.contains { ($0.key == id || $0.key.hasPrefix(id + ":") || id.hasPrefix($0.key + ":")) && $0.value.isOver && $0.value.day == today() } }
 
-    /// Where it stands today: at the beginning, or where it was broken off; nothing if it is put away in all these keys. `start`: the tempo of the very first time.
-    func climb(_ id: String, _ keys: [Int], start: Int, most: Int = 400, _ push: Push) -> Climb? {
+    /// Where it stands today: at the beginning, or where it was broken off; nothing if it is put away in all these keys. `start`: the tempo of the very first time; `isNew`: that is now.
+    func climb(_ id: String, _ keys: [Int], start: Int, most: Int = 400, isNew: Bool = false, _ push: Push) -> Climb? {
         let open = keys.filter { !rests(id, $0) }, wall = walls[id, default: [:]].filter { open.contains($0.key) }
         if let own = climbs[id], own.day == today(), !own.isOver, own.keys == (own.walls.isEmpty ? open : open.filter { own.walls[$0] != nil }) { return own.again(push) }
         // The other keys rest as long as one of them has its wall, and on the day on which the last one got past it.
         if open.isEmpty || climbs[id].map({ $0.day == today() && $0.isOver && !$0.walls.isEmpty }) == true || wall.isEmpty && keys.contains(where: { walls[id]?[$0] != nil }) { return nil }
         let before = Dictionary(uniqueKeysWithValues: open.compactMap { key in (last["\(id):\(key)"]?.tempo ?? best["\(id):\(key)"]?.tempo).map { (key, $0) } })
         let limits = Dictionary(uniqueKeysWithValues: open.compactMap { key in last["\(id):\(key)"]?.limit.map { (key, $0) } })
-        return Climb(day: today(), keys: open, start: start, before: before, limits: limits, walls: wall, most: most, push)
+        return Climb(day: today(), keys: open, start: start, before: before, limits: limits, walls: wall, most: most, isNew: isNew && before.isEmpty && limits.isEmpty && wall.isEmpty, push)
     }
+
+    /// It was played before, in any key.
+    func knows(_ id: String) -> Bool { records[id] != nil || walls[id] != nil || last.keys.contains { $0.hasPrefix(id + ":") } || best.keys.contains { $0.hasPrefix(id + ":") } }
 
     /// How much of an exercise is there, 0 to 1: how near each key is to the tempo that is wanted, one that was not played yet by the tempo that
     /// is expected. Once it is done it fades while it is overdue.

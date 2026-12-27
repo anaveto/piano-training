@@ -83,6 +83,9 @@ final class Course {
         var lead: String?, wentAhead: Bool?
         /// Kinds that the check-up took as learned and that went wrong since: how often.
         var doubts: [String: Int]?
+        /// What had its practice round; and of Progressions the first tries that were not good enough and changed nothing.
+        var practised: Set<String>?
+        var tried: [String: Int]?
     }
 
     /// What was played today: how often each part and each exercise, and the exercises that are put away until tomorrow.
@@ -113,6 +116,8 @@ final class Course {
     /// Notes that were played for others, with the question at which they come back.
     @ObservationIgnored private var back: [String: Int] = [:]
     @ObservationIgnored private var last: String?
+    /// It comes again as soon as it is not on the page.
+    @ObservationIgnored private var once: String?
     /// Automatic practice keeps the share of right answers in here; nothing in a training by itself.
     @ObservationIgnored private var band: ClosedRange<Double>?
     /// The last answers since then, 1 for a right one.
@@ -353,7 +358,9 @@ final class Course {
 
     /// A new session.
     func begin(_ gaps: [Ability] = []) {
-        (back, self.gaps) = ([:], gaps)
+        (back, once, self.gaps) = ([:], nil, gaps)
+        // Left before it counted, a new one comes again at once.
+        if [.rhythm, .harmony].contains(subject), let own = last, isUnplayed(unit(own)) { last = nil }
         if isUntouched || isOutdated || lacksSpeeds || lacksLeaps, awaitsPlacement, placement == nil {
             // The tempo is found anew, too.
             if isOutdated || lacksSpeeds { saved.levels = nil }
@@ -447,6 +454,10 @@ final class Course {
         func longest(_ items: [String]) -> String? { items.max { urgency($0) < urgency($1) } }
         if let item = nextPlaced(last) {
             last = item
+            return item
+        }
+        if let item = once, !pending.contains(item), isInTurn(item) {
+            (once, last) = (nil, item)
             return item
         }
         setPace()
@@ -910,6 +921,28 @@ extension Course {
         save()
     }
 
+    // MARK: The first time
+
+    /// What is new by itself: a rhythm, a progression with a way to play it, a pattern of Technique, a passage in one hand or in both.
+    private func unit(_ item: String) -> String {
+        switch subject { case .harmony: Harmony.group(item); case .technique: Drill.split(item)?.group ?? item; case .passages: item.split(separator: ":").dropLast().joined(separator: ":"); default: item }
+    }
+
+    /// It was never played but in a check-up. What one took as learned without asking for it was not played either.
+    func isUnplayed(_ id: String) -> Bool {
+        let whole = String(id.prefix { $0 != "~" })
+        return !Speeds.shared.knows(subject == .rhythm ? Self.id(rhythm: id) : id) && !saved.items.contains { $0.value.shown && $0.value.isTaken != true && unit($0.key) == whole }
+    }
+
+    /// It was not even seen: a round to read it comes first, which is not graded.
+    func wantsPractice(_ id: String) -> Bool {
+        settings[practice: subject] != .off && isUnplayed(id) && saved.levels?[id] == nil && saved.practised?.contains(id) != true && saved.tried?[id] == nil
+    }
+    func practised(_ id: String) {
+        saved.practised = (saved.practised ?? []).union([id])
+        save()
+    }
+
     /// Where an item stands whose speed is pushed.
     func keep(_ item: String, isKnown: Bool, steps: Int, due: Int) {
         guard place[item] != nil else { return }
@@ -921,38 +954,51 @@ extension Course {
 
     /// The tempo at the very start and at the most, per cent by which it changes, and how much slower a harder one begins.
     private var beat: (first: Int, most: Int, step: Int, pace: (String) -> Double) {
-        subject == .solo ? (settings.solo.first, settings.solo.most, settings.solo.step, Solo.pace) : subject == .leads ? (settings.leads.first, settings.leads.most, settings.leads.step, Leads.pace) : (settings.harmony.first, settings.harmony.most, settings.harmony.step, Harmony.pace)
+        subject == .solo ? (settings.solo.first, settings.solo.most, settings.solo.step, Solo.pace) : subject == .leads ? (settings.leads.first, settings.leads.most, settings.leads.step, Leads.pace) : (settings.push.firstTempo, settings.harmony.most, settings.harmony.step, Harmony.pace)
     }
 
     /// Of Lead sheets: how hard the tunes are, 1 to 10. It goes up and down with what is right, as the tempo does.
+    var tuneLevel: Double { saved.levels?["~tune"] ?? 1 }
+
     /// A rhythm has a tempo of its own once it was played.
     func wasPlayed(rhythm item: String) -> Bool { saved.levels?[item] != nil }
 
-    var tuneLevel: Double { saved.levels?["~tune"] ?? 1 }
-
     /// Quarter notes a minute at which a progression comes, "I-V-vi-IV:close", or a way of playing a lead sheet, in all keys the same: at first
-    /// somewhat slower than those played before.
+    /// somewhat slower than those played before; a progression at the first tempo that is set, whatever a check-up found.
     /// With only the numerals, or in another pattern, a share of that, the same for all.
     func tempo(harmony group: String, _ variation: String? = nil) -> Double {
         if let variation { return max(20, tempo(harmony: group) * (saved.levels?["~" + variation] ?? 0.85)) }
         let own = beat, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / own.pace($0) }.sorted()
+        if subject == .harmony, !isPlacing, isUnplayed(group) { return Double(min(own.first, own.most)) }
         let tempo = saved.levels?[group] ?? own.pace(group) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
         return min(Double(max(own.first, own.most)), max(20, tempo))
     }
 
     /// Counts a progression, whose tempo changes as the speed in Technique does. The last steps to being known need the tempo of the very start.
-    func played(harmony item: String, _ variation: String? = nil, share: Double) {
-        guard place[item] != nil else { return }
+    /// The first tries of a new one that would make it slower change nothing: then it comes once more, and that is said here.
+    @discardableResult func played(harmony item: String, _ variation: String? = nil, share: Double) -> Bool {
+        guard place[item] != nil else { return false }
         let group = subject == .leads ? Leads.group(item) : Harmony.group(item), old = tempo(harmony: group, variation), new = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
+        if subject == .harmony, !isPlacing, variation == nil, new < old, isUnplayed(group), saved.tried?[group] ?? 0 < settings.push.tries - 1 {
+            saved.tried = (saved.tried ?? [:]).merging([group: 1], uniquingKeysWith: +)
+            once = item
+            log.notice("tempo of \(item, privacy: .public) stays at \(old): \(share), once more")
+            save()
+            return true
+        }
         let level = variation.map { ("~" + $0, min(1.2, new / tempo(harmony: group))) } ?? (group, new)
         saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }
         if subject == .leads { saved.levels!["~tune"] = min(10, max(1, tuneLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
         log.notice("tempo of \(item, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.tempo(harmony: group, variation)): \(share)")
         let steps = steps(share)
-        if isPlacing { return placed(item, share) }
+        if isPlacing {
+            placed(item, share)
+            return false
+        }
         note(share >= hard)
         count(of: item, isClean: share >= hard)
         answer(item, right: share >= hard, quick: old >= 0.95 * beat.pace(group) * Double(beat.first) || self[item].steps + steps < needed - 1, steps: steps)
+        return false
     }
 
     /// How far a share is off the target: 1 where the tolerance ends, 3 at the most.
@@ -965,9 +1011,9 @@ extension Course {
     /// a share of that, the same for all.
     func tempo(rhythm item: String, _ variation: String? = nil) -> Double {
         if let variation { return max(20, tempo(rhythm: item) * (saved.levels?["~" + variation] ?? 0.85)) }
-        let own = settings.rhythm, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / Rhythm.pace($0) }.sorted()
-        let tempo = saved.levels?[item] ?? Rhythm.pace(item) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
-        return min(Double(max(own.first, own.most)), max(20, tempo))
+        let first = settings.push.firstTempo, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / Rhythm.pace($0) }.sorted()
+        let tempo = saved.levels?[item] ?? Rhythm.pace(item) * (others.isEmpty ? Double(first) : 0.9 * others[others.count / 2])
+        return min(Double(max(first, settings.rhythm.most)), max(20, tempo))
     }
 
     /// Counts an exercise of Rhythm. In the check-up, on notes and in turns with another one its tempo follows the result; else it is pushed (Climbing.swift),
@@ -988,7 +1034,7 @@ extension Course {
         if isPlacing { return placed(item, share) }
         note(share >= hard)
         count(of: item, isClean: share >= easy)
-        answer(item, right: share >= hard, quick: old >= 0.95 * Rhythm.pace(item) * Double(settings.rhythm.first) || self[item].steps + steps < needed - 1, steps: steps)
+        answer(item, right: share >= hard, quick: old >= 0.95 * Rhythm.pace(item) * Double(settings.push.firstTempo) || self[item].steps + steps < needed - 1, steps: steps)
     }
 
     /// The share of the piece's tempo at which a passage was clean in all keys.
@@ -1003,6 +1049,7 @@ extension Course {
         // The tempo and the times played are kept by the passage, without a key.
         saved.levels = saved.levels?.filter { stays($0.key + ":") }
         saved.read = saved.read?.filter { stays($0.key + ":") }
+        saved.practised = saved.practised?.filter { stays($0.prefix { $0 != "~" } + ":") }
         for part in Set((saved.trained ?? [:]).keys).union((saved.began ?? [:]).keys) where !stays(part + ":") {
             saved.trained?[part] = nil
             saved.began?[part] = nil
