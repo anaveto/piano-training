@@ -110,6 +110,8 @@ final class PieceList: Sendable {
     /// Each word that stands anywhere, and where: the works first, then the bare titles.
     private let words: [String: [Int32]]
     private let sorted: [String]
+    /// The words of letters by their length, for those that are almost right.
+    private let lengths: [Int: [(word: String, letters: [UInt8])]]
 
     /// `file`: the list, packed with LZMA; nothing without it, as in the public copy.
     init(_ file: URL?) {
@@ -126,6 +128,7 @@ final class PieceList: Sendable {
         }
         for (place, one) in bare.enumerated() { for word in Set(names[one.c] + Self.split(one.title)) { words[word, default: []].append(Int32(works.count + place)) } }
         (self.words, sorted) = (words, words.keys.filter { $0.first != "~" }.sorted())
+        lengths = Dictionary(grouping: sorted.filter { $0.first!.isLetter && $0.utf8.count > 2 }.map { ($0, Array($0.utf8)) }) { $0.1.count }
     }
 
     subscript(_ id: String) -> ListedPiece? { places[id].map { works[$0] } }
@@ -164,7 +167,7 @@ final class PieceList: Sendable {
     }
 
     /// Letters that are wrong, missing, too many or in the wrong order; more than `most` is not counted further.
-    static func slips(_ a: [Character], _ b: [Character], most: Int) -> Int {
+    static func slips(_ a: [UInt8], _ b: [UInt8], most: Int) -> Int {
         guard abs(a.count - b.count) <= most else { return most + 1 }
         var before: [Int] = [], last = Array(0...b.count)
         for i in a.indices {
@@ -198,10 +201,13 @@ final class PieceList: Sendable {
                 }
                 let most = word.count >= 7 ? 2 : word.count >= 4 ? 1 : 0
                 if most > 0 {
-                    let letters = Array(word)
-                    for other in sorted where abs(other.utf8.count - word.utf8.count) <= most + 1 && words[other] != nil && other.first!.isLetter {
-                        let slips = Self.slips(letters, Array(other), most: most)
-                        if slips > 0, slips <= most { add(other, slips == 1 ? 0.7 : 0.5) }
+                    let letters = Array(word.utf8)
+                    // Hardly anybody gets the first two letters both wrong.
+                    for length in letters.count - most...letters.count + most {
+                        for (other, own) in lengths[length] ?? [] where own[0] == letters[0] || own[1] == letters[1] || own[0] == letters[1] {
+                            let slips = Self.slips(letters, own, most: most)
+                            if slips > 0, slips <= most { add(other, slips == 1 ? 0.7 : 0.5) }
+                        }
                     }
                 }
             }

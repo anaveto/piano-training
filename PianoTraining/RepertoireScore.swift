@@ -12,13 +12,17 @@ struct ScoreFinder: View {
 
     @Environment(\.dismiss) private var dismiss
     let title: String, composer: String, place: Place
+    let player: Player
     /// The piece that came in, ready in Pieces.
     let done: (Work) -> Void
+    /// What was read from the pages, beside them, before it is confirmed.
+    @State private var draft: Draft?
     @State private var pages: PDFDocument?
     @State private var chosen: ClosedRange<Int> = 0...0
     @State private var progress: (page: Int, of: Int, share: Double)?
     @State private var problem: String?
     @State private var reading: Task<Void, Never>?
+    @State private var read = ""
 
     private var address: URL {
         switch place {
@@ -56,6 +60,7 @@ struct ScoreFinder: View {
             .alert("Not taken in", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
         }
         .interactiveDismissDisabled(progress != nil)
+        .fullScreenCover(item: $draft, onDismiss: { if let work = Pieces.shared[read] { done(work); dismiss() } }) { SheetEditor(player: player, draft: $0) }
     }
 
     private var hint: String {
@@ -130,7 +135,7 @@ struct ScoreFinder: View {
         let numbers = Array(chosen)
         progress = (0, numbers.count, 0)
         reading = Task {
-            var whole: Sheet?, empty: [Int] = []
+            var whole: Sheet?, empty: [Int] = [], pictures: [UIImage] = [], top: CGFloat = 0
             for (place, number) in numbers.enumerated() {
                 guard !Task.isCancelled, let page = own.page(at: number) else { return }
                 progress = (place, numbers.count, 0)
@@ -141,7 +146,10 @@ struct ScoreFinder: View {
                         Task { @MainActor in if progress?.page == place { progress?.share = share } }
                         return !Task.isCancelled
                     }
-                    if whole == nil { whole = sheet } else { whole!.bars += sheet.bars }
+                    // The pages stand one below the other, and each note where it is on them.
+                    whole = whole.map { own in var own = own; own.bars += sheet.moved(down: top).bars; return own } ?? sheet
+                    pictures.append(picture)
+                    top += picture.size.height
                 } catch {
                     log.error("page \(number + 1): \(error, privacy: .public)")
                     empty.append(number + 1)
@@ -151,9 +159,25 @@ struct ScoreFinder: View {
             progress = nil
             guard var sheet = whole else { return problem = "No notes were found on these pages." }
             (sheet.title, sheet.composer) = (title, composer)
-            var work = Work(id: Pieces.newID(), sheet: sheet, source: .picture)
-            work.isUnchecked = true
-            finish(work)
+            if !empty.isEmpty { log.notice("pages without notes: \(empty)") }
+            let work = Work(id: Pieces.newID(), sheet: sheet, source: .picture)
+            read = work.id
+            draft = Draft(work, picture: Self.joined(pictures), isNew: true)
+        }
+    }
+
+    private static func joined(_ pages: [UIImage]) -> UIImage {
+        if pages.count == 1 { return pages[0] }
+        let format = UIGraphicsImageRendererFormat()
+        (format.scale, format.opaque) = (1, true)
+        return UIGraphicsImageRenderer(size: CGSize(width: pages.map(\.size.width).max()!, height: pages.reduce(0) { $0 + $1.size.height }), format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: .zero, size: context.format.bounds.size))
+            var top: CGFloat = 0
+            for page in pages {
+                page.draw(at: CGPoint(x: 0, y: top))
+                top += page.size.height
+            }
         }
     }
 
@@ -164,6 +188,15 @@ struct ScoreFinder: View {
     }
 }
 
+private extension Sheet {
+    /// The places in the picture so much further down.
+    func moved(down: CGFloat) -> Sheet {
+        var own = self
+        for bar in own.bars.indices { for voice in own.bars[bar].voices.indices { for event in own.bars[bar].voices[voice].events.indices { own.bars[bar].voices[voice].events[event].spot?.y += down } } }
+        return own
+    }
+}
+
 private struct Thumb: View {
     let page: PDFPage?
     @State private var picture: UIImage?
@@ -171,15 +204,6 @@ private struct Thumb: View {
         Group { if let picture { Image(uiImage: picture).resizable().scaledToFit() } else { Color.white } }
             .aspectRatio(0.72, contentMode: .fit).background(.white).clipShape(.rect(cornerRadius: 6))
             .task { picture = page?.thumbnail(of: CGSize(width: 360, height: 500), for: .cropBox) }
-    }
-}
-
-extension Settings {
-    /// For a score that was read from a scan and not checked yet: what differs is shown, but in a quiet colour, since the reader may be wrong and not the player.
-    var open: Settings {
-        var own = self
-        (own.wrongColor, own.offColor) = ([0.80, 0.77, 0.72], [0.80, 0.77, 0.72])
-        return own
     }
 }
 

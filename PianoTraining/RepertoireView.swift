@@ -87,7 +87,7 @@ struct RepertoireView: View {
             }
             Picker("To learn in", selection: $wish.stay) { ForEach(NextPieces.Stay.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu)
             Chosen("Work on", Trained.allCases, $wish.focus, none: "Your weakest areas") { $0.name }
-            Chosen("Time", ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
+            Chosen("Period", ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
         } header: { Text("Next pieces") } footer: { Text("Short pieces that train what goes least well, easy enough to be learned soon. Swipe a piece away and it does not come again.") }
     }
 
@@ -289,9 +289,7 @@ struct RepertoirePiece: View {
                 if let page = work?.page { Button("Get it from IMSLP", systemImage: "doc.richtext") { finder = .imslp(page) } }
                 // By hand, so only where nothing else has it.
                 if !(work?.isTyped ?? false), work?.page == nil, own?.work.flatMap({ Pieces.shared[$0] }) == nil { Button("Look for it at MuseScore", systemImage: "magnifyingglass") { finder = .museScore(work?.scores?.first { $0.first == "musescore" }?.last) } }
-            } header: { Text("Score") } footer: {
-                if own?.work.flatMap({ Pieces.shared[$0] })?.isUnchecked ?? false { Text("Read from a scan and not checked yet: some notes may be wrong. It is compared with the scan later, and the better version takes its place.") }
-            }
+            } header: { Text("Score") }
             if let work {
                 ForEach([(-1, "Easier, of the same kind"), (0, "More like this"), (1, "Harder, of the same kind")], id: \.0) { way, name in
                     let all = mine.list.like(work, way)
@@ -311,7 +309,7 @@ struct RepertoirePiece: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $finder) { place in
-            ScoreFinder(title: title, composer: composer, place: place) { new in
+            ScoreFinder(title: title, composer: composer, place: place, player: player) { new in
                 if own == nil, let work { mine.add(work, .learning) }
                 change { $0.work = new.id }
                 opened = new.id

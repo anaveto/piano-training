@@ -83,16 +83,12 @@ struct NextPieces {
     /// A short, easy piece that is read once or twice and never learned; another one each day.
     private func sight(_ wish: Wish, _ known: Set<String>, _ composers: Set<Int>) -> Pick? {
         let level = max(0, (reads ?? max(1, centre - 2)) + 0.5 * Double(wish.shift))
-        for width in [0.6, 1.5, 12] {
-            let open = list.works.filter { work in
-                guard let read = work.read, abs(read - level) <= width, work.isTyped, !known.contains(work.id), !composers.contains(work.c) else { return false }
-                return work.bars.map { $0 <= 40 } ?? false
-            }.sorted { $0.id < $1.id }
-            if !open.isEmpty {
-                let work = open[Int((UInt64(bitPattern: Int64(day)) &* 2654435761) % UInt64(open.count))]
-                return Pick(work: work, area: nil, reason: "Sight reading: read it once or twice, tomorrow comes another one")
-            }
-        }
+        // Of the ones that lie nearest, and none that is much harder.
+        let open = list.works.filter { work in
+            guard let read = work.read, read - level <= 1, (work.play ?? 0) - level <= 2.5, work.isTyped, !known.contains(work.id), !composers.contains(work.c) else { return false }
+            return work.bars.map { $0 <= 40 } ?? false
+        }.sorted { (abs($0.read! - level), $0.id) < (abs($1.read! - level), $1.id) }.prefix(20)
+        if !open.isEmpty { return Pick(work: open[Int((UInt64(bitPattern: Int64(day)) &* 2654435761) % UInt64(open.count))], area: nil, reason: "Sight reading: read it once or twice, tomorrow comes another one") }
         return nil
     }
 }

@@ -29,6 +29,7 @@ final class UITests: XCTestCase {
         add(attachment)
     }
 
+    func any(_ text: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch }
     /// The title of a section, which stands in capitals.
     func title(_ text: String) -> XCUIElement { app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", text)).firstMatch }
 
@@ -2216,14 +2217,14 @@ final class UITests: XCTestCase {
         sleep(1)
         shot("harder")
         app.cells.element(boundBy: 0).tap()
-        XCTAssertTrue(app.staticTexts["Level to play"].waitForExistence(timeout: 5))
+        XCTAssertTrue(any("Level to play").waitForExistence(timeout: 5))
         shot("piece")
         app.buttons["Status"].firstMatch.tap()
         app.buttons["Can play"].tap()
         XCTAssertTrue(app.switches["Keep it ready"].waitForExistence(timeout: 5))
         app.switches["Keep it ready"].switches.firstMatch.tap()
         app.buttons["Played today"].tap()
-        XCTAssertTrue(app.staticTexts["Comes back"].waitForExistence(timeout: 5))
+        XCTAssertTrue(any("Comes back").waitForExistence(timeout: 5))
         shot("can play")
         app.swipeUp()
         shot("like it")
