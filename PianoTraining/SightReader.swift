@@ -454,6 +454,10 @@ final class SightReader {
         if phase == .playing, let last = passages.last { schedule(passage, at: beginning(of: passage, after: last)) }
         if let part = parts[passages.count] { passage.bars = part.bars }
         if let last = passages.last { passage.goesOn = isOnePiece(passage, after: last) }
+        if passage.goesOn, let last = rows.last {
+            let line = last.line.goingOn
+            rows[rows.count - 1] = Row(id: last.id, passage: last.passage, line: line, drawing: Drawing(line, of: last.passage.piece, secret: last.passage.secret), edges: line.edges)
+        }
         passages.append(passage)
         tellClimb()
         for line in piece.lines {

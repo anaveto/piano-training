@@ -189,6 +189,17 @@ struct Piece {
             return through.dropFirst().reduce(into: []) { out, x in if x - (out.last ?? through[0]) > Double(Engraver.space) { out.append(x) } else if !out.isEmpty { out[out.count - 1] = x } }
         }
 
+        /// The line as it stands where the music goes on in the next exercise: the book's double bar line at the end becomes a plain one.
+        var goingOn: Line {
+            let isBar = { (stroke: Stroke) in stroke.note < 0 && stroke.x1 == stroke.x2 }
+            guard let thick = strokes.last(where: { isBar($0) && $0.width > Engraver.space / 3 && Double($0.x1) == edges.last }) else { return self }
+            let plain = strokes.compactMap { stroke -> Stroke? in
+                guard isBar(stroke), abs(stroke.x1 - thick.x1) < Engraver.space else { return stroke }
+                return stroke.width == thick.width ? nil : Stroke(note: stroke.note, x1: thick.x1, y1: stroke.y1, x2: thick.x1, y2: stroke.y2, width: stroke.width)
+            }
+            return Line(start: start, end: end, height: height, staves: staves, columns: columns, glyphs: glyphs, strokes: plain, shapes: shapes)
+        }
+
         /// Where the cursor stands at a moment, from the left end: on the beat or the bar that has begun, or between them, but never beyond the
         /// bar line before the next bar begins; note by note on each beat, too, through rests and held notes. `bars`: where they begin.
         func cursor(_ now: Double, _ kind: Cursor, beat: Int, bars: [Int], edges: [Double]) -> Double {
