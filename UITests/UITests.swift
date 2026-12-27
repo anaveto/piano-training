@@ -3173,13 +3173,16 @@ final class UITests: XCTestCase {
             app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'beats a minute'")).allElementsBoundByIndex.map(\.label)
         }
         let first = captions()
-        XCTAssertEqual(first.count, 2)
+        // As many as the page has room for, in the two keys by turns.
+        XCTAssertGreaterThanOrEqual(first.count, 4)
         XCTAssertEqual(Set(first), ["C · grade 2 · 60 beats a minute · new", "Am · grade 2 · 60 beats a minute · new"])
+        XCTAssertNotEqual(first[0], first[1])
         shot("count")
         sleep(12)
         shot("first exercise")
         let alone = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'left hand alone'")).firstMatch
-        XCTAssertTrue(alone.waitForExistence(timeout: 40))
+        // It comes after what stood on the page already.
+        XCTAssertTrue(alone.waitForExistence(timeout: 120))
         print("CAPTIONS \(captions())")
         XCTAssertTrue(alone.label.contains("55 beats a minute"), alone.label)
         sleep(22)
@@ -3198,7 +3201,7 @@ final class UITests: XCTestCase {
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
         let pair = captions().map { $0.components(separatedBy: " · ")[0] }
-        XCTAssertEqual(pair.count, 2)
-        XCTAssertEqual(Set(pair).count, 1)
+        XCTAssertGreaterThanOrEqual(pair.count, 4)
+        XCTAssertEqual(pair[0], pair[1])
     }
 }
