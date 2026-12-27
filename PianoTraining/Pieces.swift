@@ -19,7 +19,8 @@ struct Excerpt: Codable, Equatable, Identifiable {
 struct Work: Codable, Equatable, Identifiable {
     enum Source: String, Codable { case file, picture, hand, own }
     /// One time through a bar: the share that was right, and whether it went much slower than the rest.
-    struct Play: Codable, Equatable { var share: Double, isSlow = false }
+    /// `day`: since 2026; the ones from before it was kept have none.
+    struct Play: Codable, Equatable { var share: Double, isSlow = false, day: Int? = nil }
 
     var id: String
     var sheet: Sheet
@@ -30,6 +31,8 @@ struct Work: Codable, Equatable, Identifiable {
     var plays: [Int: [Play]] = [:]
     /// The highest number that a passage of it ever had: none has it again, or it would take over the progress of one that is gone.
     var made: Int?
+    /// How it was read the first times, and what is chosen on the way to learning it (Learning.swift).
+    var way: Way?
 
     var title: String { sheet.title.isEmpty ? "Without a name" : sheet.title }
 
@@ -244,10 +247,11 @@ final class Pieces {
         return excerpt
     }
 
-    /// How each bar went; the last eight times are kept.
+    /// How each bar went; the last forty times are kept.
     func played(_ id: String, _ plays: [Int: Work.Play]) {
         guard var piece = self[id], !plays.isEmpty else { return }
-        for (bar, play) in plays { piece.plays[bar] = ((piece.plays[bar] ?? []) + [play]).suffix(8) }
+        let day = Date.days(since: 2026)
+        for (bar, play) in plays { piece.plays[bar] = ((piece.plays[bar] ?? []) + [Work.Play(share: play.share, isSlow: play.isSlow, day: day)]).suffix(40) }
         save(piece)
     }
 }

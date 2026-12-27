@@ -346,6 +346,9 @@ final class Repertoire {
         put(own)
     }
 
+    /// The piece was worked on in Pieces: that is a day on which it was played.
+    func worked(on work: String) { if let own = all.first(where: { $0.work == work }) { played(own.id) } }
+
     /// What is to stay ready and comes back today.
     var due: [OwnPiece] { all.filter { $0.due.map { $0 <= .practice } ?? false }.sorted { $0.due! < $1.due! } }
 

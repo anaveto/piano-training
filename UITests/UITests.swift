@@ -2192,6 +2192,39 @@ final class UITests: XCTestCase {
     }
 
     /// One of the user's own scores: bars chosen by two taps, and practised.
+    /// A short piece is learned: read freely, then a section with the metronome; what it brought stands on the page.
+    func testLearning() throws {
+        step("add A")
+        see("Connected")
+        step("perfect")
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("chopin op 28 no 7")
+        let prelude = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Prelude in A major'")).firstMatch
+        XCTAssertTrue(prelude.waitForExistence(timeout: 10))
+        prelude.tap()
+        XCTAssertTrue(app.buttons["Work on it"].waitForExistence(timeout: 15))
+        app.buttons["Work on it"].tap()
+        XCTAssertTrue(line(1).waitForExistence(timeout: 30))
+        app.buttons["Step by step"].tap()
+        XCTAssertTrue(any("First reading").waitForExistence(timeout: 10))
+        shot("before")
+        any("First reading").tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'right'")).firstMatch.waitForExistence(timeout: 240))
+        sleep(2)
+        shot("read")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'First reading' AND label CONTAINS '% right'")).firstMatch.waitForExistence(timeout: 10))
+        shot("after the first reading")
+        any("Bars 1 to").tap()
+        sleep(75)
+        shot("section")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Bars 1 to' AND NOT label CONTAINS 'Not begun'")).firstMatch.waitForExistence(timeout: 10))
+        shot("after the section")
+    }
+
     /// The page of the repertoire, without a keyboard: search with slips, the own list, next pieces, a piece, its files.
     func testRepertoire() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
@@ -2210,16 +2243,15 @@ final class UITests: XCTestCase {
         app.buttons["Cancel"].tap()
         XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 5))
         XCTAssertTrue(title("Want to play").waitForExistence(timeout: 5))
-        let suggested = { self.app.cells.element(boundBy: 0).label }
         shot("list")
         app.steppers.firstMatch.buttons.element(boundBy: 1).tap()
-        XCTAssertTrue(app.staticTexts["1 step harder"].waitForExistence(timeout: 5), suggested())
+        XCTAssertTrue(app.staticTexts["1 step harder"].waitForExistence(timeout: 5))
         sleep(1)
         shot("harder")
-        app.cells.element(boundBy: 0).tap()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'hardly practised yet'")).firstMatch.tap()
         XCTAssertTrue(any("Level to play").waitForExistence(timeout: 15))
         shot("piece")
-        app.buttons["Status"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Status'")).firstMatch.tap()
         app.buttons["Can play"].tap()
         XCTAssertTrue(app.switches["Keep it ready"].waitForExistence(timeout: 5))
         app.switches["Keep it ready"].switches.firstMatch.tap()
@@ -2252,6 +2284,12 @@ final class UITests: XCTestCase {
         XCTAssertTrue(line(1).waitForExistence(timeout: 30))
         sleep(1)
         shot("score")
+        app.buttons["Step by step"].tap()
+        XCTAssertTrue(any("First reading").waitForExistence(timeout: 10))
+        XCTAssertTrue(any("Bars 1 to").exists)
+        shot("step by step")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Step by step"].waitForExistence(timeout: 10))
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Get it from IMSLP"].waitForExistence(timeout: 5))
         shot("learning")
