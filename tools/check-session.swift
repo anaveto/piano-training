@@ -462,7 +462,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 return [isShort ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit]
             }
             var isOver = false, ended = 0
-            (reader.isOver, reader.onEnd) = ({ isOver }, { ended += 1 })
+            (reader.isOver, reader.onEnd) = ({ _ in isOver }, { ended += 1 })
             reader.start(settings, waiting: false, part: own.part ? .init(id: work.id, bars: 0..<3, tempo: 60, repeats: true) : nil)
             guard reader.phase == .playing, reader.course.isPlacing == own.isCheckUp else { odd.append("\(name): it does not begin so"); continue }
             hand.go(Clock.now + 600) { reader.passages.count > number }
