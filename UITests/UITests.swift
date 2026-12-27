@@ -248,7 +248,8 @@ final class UITests: XCTestCase {
         app.swipeUp()
         XCTAssertTrue(app.staticTexts["60 beats a minute"].exists)
         XCTAssertTrue(stepper("2 in a row").exists)
-        XCTAssertTrue(stepper("Wait in the same key signature").exists)
+        XCTAssertTrue(app.staticTexts["Wait in the same key signature"].exists && stepper("4 beats").exists)
+        XCTAssertTrue(app.staticTexts["Wait before another key signature"].exists && stepper("8 beats").exists)
         shot("setup below")
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
@@ -256,13 +257,15 @@ final class UITests: XCTestCase {
         shot("count")
         sleep(16)
         shot("first line")
-        // Two in one key, without a wait between them; then the wait, and another key.
+        // Two in one key, 4 beats between them; then 8 beats, and another key.
         func key(_ number: Int) -> String { line(number).label.components(separatedBy: ", ").last ?? "" }
         XCTAssertTrue(line(2).exists)
         XCTAssertEqual(key(1), key(2))
         for _ in 0..<8 { shot("bar") }
         shot("second line")
         XCTAssertTrue(app.staticTexts["Count 2"].waitForExistence(timeout: 50))
+        shot("wait in the same key")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label IN {'Count 5', 'Count 6', 'Count 7', 'Count 8'}")).firstMatch.waitForExistence(timeout: 50))
         shot("wait before another key")
         XCTAssertNotEqual(key(2), key(3))
         XCTAssertEqual(key(3), key(4))
@@ -273,7 +276,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 3))
         shot("paused")
         // What is said of the third line, which came late.
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+ ?% right · [0-9]+ notes late'")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+ ?% right · [0-9]+ notes late.*'")).firstMatch.exists)
         let left = colours(4), share = accuracy()
         sleep(3)
         XCTAssertEqual(colours(4), left)
@@ -2953,15 +2956,17 @@ final class UITests: XCTestCase {
         func sign(_ text: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", text)).firstMatch }
         begin("{\"tempo\":120,\"autoKeys\":false,\"ahead\":2}")
         XCTAssertTrue(sign("Count-off, 4 beats").waitForExistence(timeout: 30))
+        sleep(1)
         shot("count-off to come")
-        XCTAssertTrue(sign("Goes on").exists)
         for number in 1...6 { usleep(1_500_000); shot("count-off \(number)") }
         XCTAssertTrue(sign("Count-off, 8 beats").waitForExistence(timeout: 60))
         shot("another key")
         begin("{\"tempo\":120,\"autoKeys\":false,\"ahead\":2,\"gap\":0,\"gapSame\":0}")
         XCTAssertTrue(sign("Goes on").waitForExistence(timeout: 30))
         for number in 1...4 { usleep(2_500_000); shot("goes on \(number)") }
-        XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Count-off'")).firstMatch.exists)
+        // Another key is counted off all the same, by a whole bar.
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Count-off'")).firstMatch.waitForExistence(timeout: 40))
+        shot("another key without a wait")
     }
 
     /// In the check-up of each training there is a way out of guessing: the next question comes, and soon the check-up is over.

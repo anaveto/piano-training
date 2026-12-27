@@ -399,6 +399,8 @@ struct Settings: Codable, Equatable {
     /// The bar that moves with the beat, and how it moves.
     var showsBar = true
     var cursor = Cursor.notes
+    /// Seconds in which the page scrolls to the next line.
+    var scroll = 0.2
     /// Above an exercise stands in a line what is to be played.
     var showsTask = true
     /// The colours come for a whole bar, when the next one begins; otherwise note by note.

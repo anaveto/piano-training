@@ -362,15 +362,19 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             settings.harmony.progressions.insert(Progression.all.first { $0.isMinor && $0.bars == 4 && Voicing.close.suits($0) }!.id)
             let (reader, player, _, hand) = session(subject, settings); reader.start(settings, waiting: false)
             while reader.passages.count < 9 { hand.go(reader.passages.last!.end + 0.1) }
+            // More exercises may stand ready than were played.
+            hand.go(max(Clock.now, reader.passages[7].start + 0.1))
             var odd: [String] = [], kinds: Set<Bool> = []
             for (last, next) in zip(reader.passages, reader.passages.dropFirst()).prefix(7) {
                 let isSame = last.piece.key.sharps == next.piece.key.sharps, beats = Int(((next.start - last.end) / next.tick / Double(next.beat)).rounded()), own = isSame ? same : gap
                 let count = player.clicks.filter { $0.at > last.end - 0.01 && $0.at < next.start - 0.001 }.count
                 kinds.insert(isSame)
-                if beats != (next.goesOn ? 0 : own == 0 ? 2 : own) || count != beats || next.goesOn && own != 0 { odd.append("\(isSame) \(beats) beats, \(count) heard, goes on \(next.goesOn)") }
+                let bar = next.piece.bar / next.beat, isAlike = isSame && (last.piece.beats, last.piece.unit) == (next.piece.beats, next.piece.unit)
+                // What changes is counted off by whole bars where the wait is 0.
+                if beats != (next.goesOn ? 0 : own == 0 ? [bar, 2 * bar, 3 * bar].first { $0 > 2 }! : own) || count != beats || next.goesOn && (own != 0 || !isAlike) { odd.append("\(isSame) \(beats) beats, \(count) heard, goes on \(next.goesOn)") }
             }
             expect("\(subject.rawValue), \(gap) and \(same) beats between two exercises, signatures \(reader.passages.prefix(8).map(\.piece.key.sharps))\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && (subject == .rhythm || kinds.count == 2))
-            if gap == 0, same == 0, subject == .rhythm { expect("without a wait a rhythm goes on without a heading", reader.passages.dropFirst().prefix(7).allSatisfy(\.goesOn)) }
+            if gap == 0, same == 0, subject == .rhythm { expect("without a wait a rhythm goes on without a heading in the same metre", zip(reader.passages, reader.passages.dropFirst()).prefix(7).allSatisfy { $1.goesOn == ($0.piece.beats == $1.piece.beats && $0.piece.unit == $1.piece.unit) }) }
             reader.stop()
         }
     }
@@ -398,12 +402,12 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     for (skill, tempo) in [("sixteenths", 60), ("sixteenths", 90)] {
         func played(_ swing: Double, _ width: Double) -> Int {
             var sum = 0.0
-            for _ in 0..<3 {
+            for _ in 0..<12 {
                 Clock.now = 1000; var settings = Settings(); settings.autoRhythm = false; (settings.rhythm.skills, settings.rhythm.tempo) = ([skill], tempo)
                 let (reader, _, _, hand) = session(.rhythm, settings); reader.start(settings, waiting: false)
                 let own = reader.passages[0]
                 hand.change = { _, tick, _, hit in let off = (tick / 120 % 2 == 1 ? swing : 0) + bell(width); return [Hit(key: hit.key, on: hit.on + off, off: hit.off + off)] }
-                hand.go(own.end + 1.3); sum += own.score.points / Double(own.score.count) / 3; reader.stop()
+                hand.go(own.end + 1.3); sum += own.score.points / Double(own.score.count) / 12; reader.stop()
             }
             return Int((100 * sum).rounded())
         }
@@ -605,8 +609,10 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         reader.pause(); isPaused = true; go(Clock.now + 20); reader.resume(); hand.again(); isPaused = false
         practice.practise()
         go(reader.passages[2].end + 0.5)
+        // After the pause it goes on with the next note that was not played, at most a bar on.
+        let bar = Double(reader.passages[2].piece.bar) * reader.passages[2].tick
         let seconds = practice.block!.seconds, exercises = reader.passages.prefix(3).map { $0.end - $0.start }.reduce(0, +)
-        expect("\(name): \(Int(seconds)) s of the block, \(Int(sum)) s open, the exercises \(Int(exercises)) s; in all \(Int(practice.total)) s", abs(seconds - sum) < 0.5 && seconds < exercises + 6 && seconds > exercises - 1.1 && practice.total > seconds + 20)
+        expect("\(name): \(Int(seconds)) s of the block, \(Int(sum)) s open, the exercises \(Int(exercises)) s; in all \(Int(practice.total)) s", abs(seconds - sum) < 0.5 && seconds < exercises + 6 && seconds > exercises - bar && practice.total > seconds + 20)
         reader.stop(); practice.leave(settings)
     }
     // A question: up to the limit without a key, nothing after the answer.

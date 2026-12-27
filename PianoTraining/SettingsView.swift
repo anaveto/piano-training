@@ -48,7 +48,7 @@ extension Settings {
         case .solo:
             (soloRule, soloTarget, soloMargin, soloOrder) = (first.soloRule, first.soloTarget, first.soloMargin, first.soloOrder)
             (solo.first, solo.most, solo.step, solo.source) = (first.solo.first, first.solo.most, first.solo.step, first.solo.source)
-            (soloErrors, easySteps) = (first.soloErrors, first.easySteps)
+            (soloErrors, easySteps, scroll) = (first.soloErrors, first.easySteps, first.scroll)
         case .leads:
             (leadsRule, leadsTarget, leadsMargin, leadsOrder) = (first.leadsRule, first.leadsTarget, first.leadsMargin, first.leadsOrder)
             (leads.first, leads.most, leads.step) = (first.leads.first, first.leads.most, first.leads.step)
@@ -82,7 +82,7 @@ extension Settings {
     private mutating func resetJudging() {
         let first = Settings()
         (lineSize, showsBar, showsTask, pedal) = (first.lineSize, first.showsBar, first.showsTask, first.pedal)
-        (cursor, scoresBars, longest) = (first.cursor, first.scoresBars, first.longest)
+        (cursor, scroll, scoresBars, longest) = (first.cursor, first.scroll, first.scoresBars, first.longest)
         (countWait, autoAhead, weakBeat) = (first.countWait, first.autoAhead, first.weakBeat)
         (divides, divideBelow, divideLeast, divideMost, betweenBeat) = (first.divides, first.divideBelow, first.divideLeast, first.divideMost, first.betweenBeat)
         (countdown, ahead, clickLevel, reach, shortest) = (first.countdown, first.ahead, first.clickLevel, first.reach, first.shortest)
@@ -372,7 +372,10 @@ struct SettingsSheet: View {
             Number("Fastest", $settings.solo.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
             Number("Tempo change", $settings.solo.step, 1...20) { "\($0) %, up to three times as much" }
         } header: { Text("Automatic mode") } footer: { Text("The keyboard on the page shows what fits until a progression is firm. Then only its chord symbols are there.") }
-        Section("Page") { Number("Rows under “Most errors”", $settings.soloErrors, 1...10) { "\($0)" } }
+        Section("Page") {
+            Seconds(title: "Scroll to the next line", value: $settings.scroll, least: 0, most: 1)
+            Number("Rows under “Most errors”", $settings.soloErrors, 1...10) { "\($0)" }
+        }
     }
 
     @ViewBuilder private var harmony: some View {
@@ -523,6 +526,7 @@ struct SettingsSheet: View {
                     Picker("It moves", selection: $settings.cursor) { ForEach(Cursor.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
                 }
             }
+            Seconds(title: "Scroll to the next line", value: $settings.scroll, least: 0, most: 1)
             Toggle("Colours for a whole bar, when the next one begins", isOn: $settings.scoresBars)
             Toggle("What to play, in a line above the music", isOn: $settings.showsTask)
             // The lines are engraved for the whole width: larger ones would not fit on the page.

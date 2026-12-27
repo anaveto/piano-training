@@ -89,16 +89,18 @@ struct StaffLayout {
             highest = max(min(highest, Self.high), placed.joined().map(\.step).max() ?? 0)
         }
         let hasLines = (above: clef == nil && steps.max()! > Self.high, below: clef == nil && steps.min()! < Self.low)
+        // 15ma is wider than a note with the space after it.
+        let gap = max(2, hasLines.above ? Self.octaveSign((steps.max()! - Self.high + 6) / 7).boundingRect.maxX + 0.8 - Self.head : 0)
         let count = max(room?.count ?? 0, moments.count)
         for start in stride(from: 0, to: count, by: min(perRow, count)) {
             if start > 0 { height += 2 }
             addRow(Array(placed.dropFirst(start).prefix(perRow)), Array(lines.dropFirst(start).prefix(perRow)), staves, lowest, highest, hasLines,
-                   places: room == nil ? nil : min(perRow, count - start), isWide: room?.chords == true, signature)
+                   places: room == nil ? nil : min(perRow, count - start), isWide: room?.chords == true, gap, signature)
         }
     }
 
     private mutating func addRow(_ moments: [[Written]], _ octaves: [[Int]], _ staves: [Clef], _ lowest: Int, _ highest: Int, _ hasLines: (above: Bool, below: Bool),
-                                 places: Int?, isWide: Bool, _ signature: Int) {
+                                 places: Int?, isWide: Bool, _ gap: Double, _ signature: Int) {
         // Where each staff's bottom line is. Room: the clefs reach 1.5 spaces past the staff, ledger
         // notes further, and a sign up to 1.8 spaces past its note.
         var bottoms: [Double] = []
@@ -119,7 +121,7 @@ struct StaffLayout {
         }
         let usual = Dictionary(uniqueKeysWithValues: staves[0].signs(signature).map { ((staves[0].bottom + $0) % 7, signature.signum()) })
         var x = begin
-        let before = Self.sign * (isWide ? 2.5 : 1), slot = before + Self.head * (isWide ? 2 : 1) + 2, last = places.map { x + Double($0) * slot }
+        let before = Self.sign * (isWide ? 2.5 : 1), slot = before + Self.head * (isWide ? 2 : 1) + gap, last = places.map { x + Double($0) * slot }
         var altered: [Int: Int] = [:], spans: [(from: Double, to: Double)] = []
         for (index, moment) in moments.enumerated() {
             // Under an octave line the same place is another note.
@@ -161,7 +163,7 @@ struct StaffLayout {
                 }
             }
             spans.append((x, x + Self.head * (moved ? 2 : 1)))
-            x += Self.head * (moved ? 2 : 1) + 2
+            x += Self.head * (moved ? 2 : 1) + gap
         }
         x = last ?? x
         for staff in staves.indices {
@@ -183,9 +185,11 @@ struct StaffLayout {
         height = end
     }
 
+    private static func octaveSign(_ octaves: Int) -> Path { Glyph.path(octaves > 1 ? 0xE515 : octaves > 0 ? 0xE511 : 0xE51C) }
+
     /// 8va and 15ma above the notes, 8vb below them, with a broken line as far as they reach.
     private mutating func addOctaves(_ octaves: Int, from: Double, to: Double, y: Double) {
-        let sign = Glyph.path(octaves > 1 ? 0xE515 : octaves > 0 ? 0xE511 : 0xE51C), middle = y - 0.8
+        let sign = Self.octaveSign(octaves), middle = y - 0.8
         glyphs.addPath(sign, transform: CGAffineTransform(translationX: from - 0.4, y: y))
         var at = from + sign.boundingRect.maxX
         while at < to {

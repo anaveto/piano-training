@@ -36,6 +36,8 @@ final class SightReader {
     /// The row at the top of the page: the one before the present one until its last bar is scored, and between two exercises until the last two beats.
     private(set) var top = 0
     @ObservationIgnored private var turned = 0.0
+    /// When the page began to scroll last.
+    @ObservationIgnored private var moved = 0.0
     private static let look = 1.0
     /// The beats left of the countdown, and from how many it counts.
     private(set) var count: Int?
@@ -149,7 +151,9 @@ final class SightReader {
     /// `after`: when what stands on the page is played, so many seconds more.
     @ObservationIgnored var isOver: ((_ after: Double) -> Bool)?
     /// So many exercises the page has room for, and one more: none is seen to come.
-    @ObservationIgnored var room = 0
+    @ObservationIgnored var room = 0 {
+        didSet { if room > oldValue, phase == .ready || phase == .paused { fill() } }
+    }
     @ObservationIgnored var onEnd: (() -> Void)?
     /// Told how far an exercise is that is pushed: which key of how many, at which tempo.
     @ObservationIgnored var onClimb: ((Practice.Left) -> Void)?
@@ -245,7 +249,7 @@ final class SightReader {
         if judging, phase == .playing, !isFree, passages[answered].next == nil, Self.now > passages[answered].end, answered < playing ? !passages[answered + 1].hasTempo : isWaiting {
             passages[answered].leave()
             answer()
-            while passages.count < playing + ahead, more() {}
+            fill()
         }
         record()
         guard phase == .playing else { return }
@@ -485,6 +489,11 @@ final class SightReader {
         return false
     }
 
+    /// Engraves what is missing of the exercises that are to stand ready.
+    private func fill() {
+        while passages.count < playing + ahead, more() {}
+    }
+
     private func append() -> Bool {
         let began = Self.now
         let passage: Passage
@@ -534,6 +543,10 @@ final class SightReader {
 
     private func write(_ passage: Passage) {
         passage.goesOn = passages.last.map { isOnePiece(passage, after: $0) } ?? false
+        if passage.goesOn, let last = rows.last {
+            let line = last.line.goingOn
+            rows[rows.count - 1] = Row(id: last.id, passage: last.passage, line: line, drawing: Drawing(line, of: last.passage.piece, secret: last.passage.secret), edges: line.edges)
+        }
         passages.append(passage)
         for line in passage.piece.lines {
             rows.append(Row(id: rows.count, passage: passage, line: line, drawing: Drawing(line, of: passage.piece, secret: passage.secret), edges: line.edges))
@@ -1475,7 +1488,7 @@ final class SightReader {
         click = (playing, (from - piece.upbeat % beat) / beat - settings.countdown)
         phase = .playing
         current = row(at: from)
-        (top, turned, counted) = (current, 0, settings.countdown)
+        (top, turned, moved, counted) = (current, 0, 0, settings.countdown)
         player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)
         task = Task {
             while !Task.isCancelled {
@@ -1528,15 +1541,16 @@ final class SightReader {
         if isLast, heard == nil, playing == passages.count - 1, time > passages[playing].end + max(Self.settling, stay(passages[playing])) {
             return finish()
         }
-        while passages.count < playing + ahead, more() {}
         let own = passages[playing], tick = own.written((time - own.start) / own.tick), row = self.row(at: max(from, Int(tick)))
         // The beats are those of the bars, not of the first note.
         let left = Int(((Double(max(from, own.piece.upbeat % own.beat)) - tick) / Double(own.beat)).rounded(.up))
         let beat = left > 0 && left <= counted && tick < Double(from) ? left : nil
         if beat != count { count = beat }
-        if row != current { (current, turned) = (row, time) }
+        if row != current { (current, turned, moved) = (row, time, time) }
         let first = turned > 0 && row > 0 && (left > 2 || time < turned + Self.look) ? row - 1 : row
-        if first != top { top = first }
+        if first != top { (top, moved) = (first, time) }
+        // To engrave one takes a moment in which nothing moves: not while the page scrolls.
+        if time > moved + settings.scroll + 0.1 { fill() }
         hide(time)
         reckon()
         sound(until: time + 0.5)
