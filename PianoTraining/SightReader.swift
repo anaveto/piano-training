@@ -70,7 +70,6 @@ final class SightReader {
     @ObservationIgnored private var led: [Int: (exercise: LeadExercise, item: String)] = [:]
     @ObservationIgnored private var recent: [Int] = []
     @ObservationIgnored private var sounding: Set<Int> = []
-    @ObservationIgnored private var struck: [Int: Double] = [:]
     /// The same of passages and pieces: the passage as the course names it, or nothing; the piece, its first bar here, and where the bars begin.
     @ObservationIgnored private var parts: [Int: (item: String?, excerpt: String, name: String, piece: String, first: Int, bars: [Int], isOwn: Bool)] = [:]
     @ObservationIgnored private var part: Part?
@@ -185,7 +184,7 @@ final class SightReader {
             pace = (climb, part.speed)
         }
         exercises = pushesTechnique ? settings.technique.exercises.reversed() : []
-        (skills, heard, beaten, sounding, struck) = ([], nil, [:], [], [:])
+        (skills, heard, beaten, sounding) = ([], nil, [:], [])
         (chords, voiced, facts) = ([], [:], [:])
         while passages.count < ahead, append() {}
         guard !passages.isEmpty else { return }
@@ -340,12 +339,6 @@ final class SightReader {
             return
         }
         advance(to: time)
-        // Two keys struck by one hand at once are one stroke, where any key counts.
-        if down, passages[playing].tapping?.split != nil {
-            let tone = passages[playing].own(key, at: time)
-            if let last = struck[tone], time - last < 0.03 { return }
-            struck[tone] = time
-        }
         guard down else {
             guard let hold = held.removeValue(forKey: key) else { return }
             if let due = hold.due { hold.passage.release(due, at: time) }
@@ -414,6 +407,7 @@ final class SightReader {
         let piece = passage.piece
         if phase == .playing, let last = passages.last { schedule(passage, at: beginning(of: passage, after: last)) }
         if let part = parts[passages.count] { passage.bars = part.bars }
+        if let last = passages.last { passage.goesOn = isOnePiece(passage, after: last) }
         passages.append(passage)
         tellClimb()
         for line in piece.lines {
@@ -1147,25 +1141,35 @@ final class SightReader {
 
     /// When an exercise begins that follows another; the beats between them are its own.
     private func beginning(of passage: Passage, after last: Passage) -> Double {
-        last.end + Double(gap(before: passage, after: last) + silence(before: passage) + looks(passage)) * passage.pace * Double(passage.beat)
+        last.end + Double(gap(before: passage, after: last) + silence(before: passage, after: last) + looks(passage)) * passage.pace * Double(passage.beat)
     }
 
     /// The beats counted off between two exercises.
     private func gap(before passage: Passage, after last: Passage) -> Int {
-        if pace != nil { return wait(before: passage).counted }
-        if passage.tapping != nil { return settings.gap }
-        // What the app plays of one ends before the next one begins.
-        if passage.isPerformed { return max(1, settings.gap) }
-        return passage.piece.key != last.piece.key || settings.gapInKey || settings.options.look > 0 ? settings.gap : 0
+        pace != nil ? wait(before: passage, after: last).counted : isOnePiece(passage, after: last) ? 0 : beats(before: passage, after: last)
+    }
+
+    /// The beats that are set, by the key signatures. For none two, where the music does not go on: without them there is no tempo.
+    private func beats(before passage: Passage, after last: Passage) -> Int {
+        let own = passage.piece.key.sharps == last.piece.key.sharps && passage.shift == last.shift ? settings.gapSame : settings.gap
+        return own == 0 ? 2 : own
+    }
+
+    /// Without a wait the music goes on as if it were one piece, and nothing on the page parts it: no heading. What has another tempo, other hands or
+    /// a part for the app is counted off in any case.
+    private func isOnePiece(_ passage: Passage, after last: Passage) -> Bool {
+        let isSame = passage.piece.key.sharps == last.piece.key.sharps
+        return (isSame ? settings.gapSame : settings.gap) == 0 && settings.options.look == 0 && pace == nil && !isFree && passage.tempo == last.tempo && passage.beat == last.beat && passage.hand == last.hand
+            && passage.shift == 0 && last.shift == 0 && passage.swing == last.swing && passage.secret.isEmpty && !passage.isPerformed && !last.isPerformed
     }
 
     /// The silent beats before those, in which the last exercise is judged and this one is made.
-    private func silence(before passage: Passage) -> Int { pace == nil ? 0 : wait(before: passage).silent }
+    private func silence(before passage: Passage, after last: Passage) -> Int { pace == nil ? 0 : wait(before: passage, after: last).silent }
 
     /// Both together are as many as are set. Three are counted in any case, if so many are set, and it takes two seconds at least.
-    private func wait(before passage: Passage) -> (silent: Int, counted: Int) {
-        let second = 1 / passage.pace / Double(passage.beat), judged = Int(Self.judging * second + 0.1) + 1
-        let all = max(judged + max(settings.gap - judged, min(3, settings.gap)), Int((Self.breath * second).rounded(.up))), counted = min(settings.gap, all - judged)
+    private func wait(before passage: Passage, after last: Passage) -> (silent: Int, counted: Int) {
+        let own = beats(before: passage, after: last), second = 1 / passage.pace / Double(passage.beat), judged = Int(Self.judging * second + 0.1) + 1
+        let all = max(judged + max(own - judged, min(3, own)), Int((Self.breath * second).rounded(.up))), counted = min(own, all - judged)
         return (all - counted, counted)
     }
 

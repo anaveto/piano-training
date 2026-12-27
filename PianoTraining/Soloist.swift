@@ -157,8 +157,9 @@ final class Soloist {
         // Time to read what was said, and to look at the next key.
         phase = .said
         (pressed, sounding) = ([:], [])
+        let last = exercise.key.sharps
         choose()
-        try await pause(seconds(Double(max(2, settings.gap))))
+        try await pause(seconds(Double(max(2, self.exercise?.key.sharps == last ? settings.gapSame : settings.gap))))
         play()
     }
 

@@ -23,6 +23,8 @@ final class Midi: NSObject {
     @ObservationIgnored var onKey: ((_ note: Int, _ down: Bool, _ time: Double, _ velocity: Int) -> Void)?
     /// The pedal with this controller number went down.
     @ObservationIgnored var onPedal: (() -> Void)?
+    /// The same for the record of the sound.
+    @ObservationIgnored var onMoved: (() -> Void)?
     @ObservationIgnored var pedal = 66
     /// The right pedal went down or up, at a time of that clock.
     @ObservationIgnored var onSustain: ((_ down: Bool, _ time: Double) -> Void)?
@@ -88,7 +90,10 @@ final class Midi: NSObject {
         log.notice("\(pedalNames[number] ?? "\(number)", privacy: .public) pedal \(down ? "down" : "up", privacy: .public)")
         if number == 64 { onSustain?(down, time) }
         guard number == pedal else { return }
-        if down { onPedal?() }
+        if down {
+            onPedal?()
+            onMoved?()
+        }
     }
 
     func select(_ keyboard: Keyboard) {
@@ -172,6 +177,7 @@ final class Midi: NSObject {
         let packet = MIDIEventListInit(&list, ._1_0)
         _ = MIDIEventListAdd(&list, 256, packet, mach_absolute_time() + AVAudioTime.hostTime(forSeconds: seconds), 1, [word])
         let status = MIDISendEventList(output, destination, &list)
+        log.detail("to the piano \(message) in \(Int(seconds * 1000)) ms")
         if status != noErr { log.error("send failed: \(status)") }
     }
 

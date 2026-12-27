@@ -81,7 +81,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 /// Without a gap a wrong first note counts once, however early it comes.
 @MainActor func borders() {
     for early in [0, 0.04, 0.15] {
-        Clock.now = 1000; var settings = Settings(); settings.options.dynamics = .no; settings.gap = 0
+        Clock.now = 1000; var settings = Settings(); settings.options.dynamics = .no; (settings.gap, settings.gapSame) = (0, 0)
         let work = piece(sheet([(0, "C4:4 D4:4 E4:4 G4:4")])), (reader, _, _, hand) = session(.passages, settings)
         reader.start(settings, waiting: false, part: .init(id: work.id, bars: 0..<1, tempo: 60, repeats: true))
         hand.change = { number, tick, _, hit in number == 1 && tick == 0 ? [Hit(key: hit.key - 1, on: hit.on - early, off: hit.off)] : [hit] }
@@ -96,7 +96,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 @MainActor func countOffs() {
     for tempo in [60, 80, 100, 120, 160] {
         Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
-        var settings = Settings(); settings.autoTechnique = false
+        var settings = Settings(); settings.autoTechnique = false; (settings.gap, settings.gapSame) = (4, 4)
         (settings.technique.pushes, settings.technique.tempo, settings.technique.keys, settings.technique.materials, settings.technique.forms) = (true, tempo, [MusicKey(rawValue: 7), MusicKey(rawValue: 8)], ["major"], [.run])
         let (reader, player, _, hand) = session(.technique, settings); reader.start(settings, waiting: false)
         let own = reader.passages[0]
@@ -105,6 +105,48 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         let next = reader.passages[1], count = player.clicks.filter { $0.at > own.end - 0.01 && $0.at < next.start - 0.001 }.count
         let beats = Int(((next.start - own.end) * Double(tempo) / 60).rounded())
         expect("\(beats) beats between two exercises at \(tempo), \(count) of them heard", (beats, count) == (tempo <= 80 ? 4 : tempo <= 120 ? 5 : 6, tempo == 160 ? 4 : 3))
+        reader.stop()
+    }
+}
+
+/// Between two exercises four beats in the same key signature, eight in another; without a wait they are one piece on the page, and what has a heading is counted off.
+@MainActor func waits() {
+    let first = Settings()
+    expect("the waits at first", first.gap == 8 && first.gapSame == 4)
+    func old(_ text: String) -> [Int] { let own = try! Settings(saved: Data(text.utf8)); return [own.gap, own.gapSame] }
+    expect("the waits of the versions before, changed or not", old(#"{"gap":4,"gapInKey":false}"#) == [8, 4] && old(#"{"gap":8,"gapInKey":false}"#) == [8, 4] && old(#"{"gap":2,"gapInKey":true}"#) == [2, 4] && old(#"{"gap":4,"gapSame":3}"#) == [4, 3])
+    for (gap, same) in [(8, 4), (0, 0), (1, 0), (0, 5)] {
+        for subject in [Subject.rhythm, .harmony] {
+            Clock.now = 3000
+            var settings = Settings(); (settings.gap, settings.gapSame, settings.autoRhythm, settings.autoHarmony) = (gap, same, false, false)
+            settings.harmony.keys = [MusicKey(rawValue: 7), MusicKey(rawValue: 22), MusicKey(rawValue: 4)]
+            let (reader, player, _, hand) = session(subject, settings); reader.start(settings, waiting: false)
+            while reader.passages.count < 9 { hand.go(reader.passages.last!.end + 0.1) }
+            var odd: [String] = [], kinds: Set<Bool> = []
+            for (last, next) in zip(reader.passages, reader.passages.dropFirst()).prefix(7) {
+                let isSame = last.piece.key.sharps == next.piece.key.sharps, beats = Int(((next.start - last.end) / next.tick / Double(next.beat)).rounded()), own = isSame ? same : gap
+                let count = player.clicks.filter { $0.at > last.end - 0.01 && $0.at < next.start - 0.001 }.count
+                kinds.insert(isSame)
+                if beats != (next.goesOn ? 0 : own == 0 ? 2 : own) || count != beats || next.goesOn && own != 0 { odd.append("\(isSame) \(beats) beats, \(count) heard, goes on \(next.goesOn)") }
+            }
+            expect("\(subject.rawValue), \(gap) and \(same) beats between two exercises", odd.isEmpty && (subject == .rhythm || kinds.count == 2), "\(odd) \(kinds)")
+            if gap == 0, same == 0, subject == .rhythm { expect("without a wait a rhythm goes on without a heading", reader.passages.dropFirst().prefix(7).allSatisfy(\.goesOn)) }
+            reader.stop()
+        }
+    }
+}
+
+/// Where any key counts, a second key that the same hand strikes with a note makes that note wrong; later it is a wrong key by itself. Both cost one note.
+@MainActor func besides() {
+    for (late, isMistake) in [(-0.05, true), (0.012, true), (0.025, true), (0.06, true), (0.2, false)] {
+        Clock.now = 4000
+        var settings = Settings(); settings.autoRhythm = false; (settings.rhythm.hands, settings.rhythm.skills) = (.both, ["quarters"])
+        let (reader, _, _, hand) = session(.rhythm, settings); reader.start(settings, waiting: false)
+        let own = reader.passages[0], note = own.piece.notes.indices.first { own.piece.notes[$0].staff == 1 && own.piece.notes[$0].key > 0 && own.piece.notes[$0].start > 0 }!, at = own.start + Double(own.piece.notes[note].start) * own.tick
+        hand.change = { number, tick, key, hit in number == 0 && tick == own.piece.notes[note].start && key == own.piece.notes[note].key ? [hit, Hit(key: hit.key + 2, on: at + late, off: at + late + 0.11)] : [hit] }
+        hand.go(own.end + 1)
+        let score = own.score
+        expect("a second key \(Int(late * 1000)) ms beside a note: \(own.marks[note].map { "\($0)" } ?? "none"), \(score.points) of \(score.count)", (own.marks[note] == .wrong) == isMistake && score.points == Double(score.count) - 1)
         reader.stop()
     }
 }
@@ -162,6 +204,6 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 }
 
 MainActor.assumeIsolated {
-    settle(); slips(); thirds(); pickups(); lastNote(); borders(); countOffs(); legato(); evenness(); library()
+    settle(); slips(); thirds(); pickups(); lastNote(); borders(); countOffs(); waits(); besides(); legato(); evenness(); library()
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")
 }

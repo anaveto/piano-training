@@ -48,6 +48,14 @@ final class Player {
     init(_ midi: Midi) {
         self.midi = midi
         connect()
+        // What sounds, and where, from the pedal on that pauses or goes on.
+        midi.onMoved = { [weak self] in
+            self?.tell("at the pedal")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { self?.tell("5 s after the pedal") }
+        }
+        NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tell("on another output") }
+        }
         // The system's sound service has ended and begun again: nothing that was made before it works any more.
         NotificationCenter.default.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
@@ -239,6 +247,16 @@ final class Player {
         clicks = false
         clicker.stop()
         if !playsKeys { engine.stop() }
+    }
+
+    /// For the record: what the app has on, and what the iPad says of its outputs.
+    private func tell(_ moment: String) {
+        let session = AVAudioSession.sharedInstance()
+        log.notice("""
+            sound \(moment, privacy: .public): engine \(self.engine.isRunning ? "on" : "off", privacy: .public), metronome \(self.clicks ? "on" : "off", privacy: .public), \(self.output.rawValue, privacy: .public), \
+            the piano's own sound \(self.midi.silent ? "off" : "on", privacy: .public), output \(session.currentRoute.outputs.map { "\($0.portType.rawValue) \($0.portName)" }, privacy: .public), \
+            other app plays \(session.isOtherAudioPlaying), volume \(session.outputVolume)
+            """)
     }
 
     private func playClicker() {

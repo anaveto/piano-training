@@ -58,7 +58,7 @@ struct RhythmView: View {
                     Number("Swing eighths", $settings.rhythm.swing, 52...75) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
                     Number("Bars of an exercise", $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)
                     if settings.autoRhythm || own.kind != .echo { Toggle("Listen to each exercise first", isOn: $settings.rhythm.listens).padding(.vertical, 6) }
-                    Number("Wait between exercises", $settings.gap, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
+                    Waits(settings: $settings)
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 }
                 Section("Strictness") {

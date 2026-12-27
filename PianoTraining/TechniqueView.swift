@@ -71,11 +71,7 @@ struct TechniqueView: View {
                         if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
                     }
                     Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
-                    LabeledContent("Wait between exercises") {
-                        Stepper(counted(settings.gap, "beat"), value: $settings.gap, in: 0...64).fixedSize()
-                    }
-                    .padding(.vertical, 6)
-                    Toggle("Wait also where the key stays the same", isOn: $settings.gapInKey).padding(.vertical, 6)
+                    Waits(settings: $settings)
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 }
                 Strictness(settings: $settings)

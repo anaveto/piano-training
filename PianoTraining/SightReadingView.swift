@@ -86,11 +86,7 @@ struct SightSetupView: View {
                         Stepper("\(settings.perKey) in a row", value: $settings.perKey, in: 1...50).fixedSize()
                     }
                     .padding(.vertical, 6)
-                    LabeledContent("Wait between exercises") {
-                        Stepper(counted(settings.gap, "beat"), value: $settings.gap, in: 0...64).fixedSize()
-                    }
-                    .padding(.vertical, 6)
-                    Toggle("Wait also where the key stays the same", isOn: $settings.gapInKey).padding(.vertical, 6)
+                    Waits(settings: $settings)
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 }
                 OptionsSection(options: $settings.options, metronome: settings.metronome)
@@ -376,7 +372,7 @@ struct SightReadingView: View {
 
     private func line(_ row: SightReader.Row, _ width: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            if row.line.start == 0 { heading(row.passage) }
+            if row.line.start == 0, !row.passage.goesOn || reader.phase != .playing { heading(row.passage) }
             if let own = row.passage.tapping?.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
             LineView(row: row, reader: reader, settings: settings)
         }
@@ -388,7 +384,7 @@ struct SightReadingView: View {
     private func open(_ height: Double, _ width: Double) -> ArraySlice<SightReader.Row> {
         let rows = reader.rows
         func high(_ row: SightReader.Row) -> Double {
-            let words = row.line.start > 0 ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32), symbols = row.passage.tapping?.symbols ?? []
+            let words = row.line.start > 0 || row.passage.goesOn && reader.phase == .playing ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32), symbols = row.passage.tapping?.symbols ?? []
             return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
         }
         guard rows.indices.contains(reader.current) else { return rows[...] }

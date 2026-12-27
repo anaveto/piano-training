@@ -47,7 +47,7 @@ struct LeadView: View {
                     Swing(swing: $settings.leads.swing)
                     Toggle("The app plays the bass where the chords have no root", isOn: $settings.leads.bass).padding(.vertical, 6)
                     Toggle("Listen to each exercise first", isOn: $settings.leads.listens).padding(.vertical, 6)
-                    Number("Wait between exercises", $settings.gap, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
+                    Waits(settings: $settings)
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 } header: { Text("Beat") }
                 Section("Strictness") {

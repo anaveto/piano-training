@@ -204,9 +204,9 @@ struct Settings: Codable, Equatable {
     var metronome = true
     /// Exercises in one key before the key changes.
     var perKey = 2
-    /// Beats between two exercises: where the key changes, and where it stays if `gapInKey`.
-    var gap = 4
-    var gapInKey = false
+    /// Beats between two exercises: where the key signature changes, and where it stays.
+    var gap = 8
+    var gapSame = 4
     /// Sight reading without a beat: the music waits for the notes.
     var readsFree = false
     /// The countdown begins at the pedal, not when the sheet music opens.
@@ -450,8 +450,10 @@ struct Settings: Codable, Equatable {
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["cursor"] == nil { (harmony.judgeLength, leads.judgeLength, rhythm.judgeLength, theory.showNew) = (true, true, true, false) }
         // Before version 23 a rhythm was known at the tempo of its start, and could go on up to 160.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["harmony"] as? [String: Any])?["showsNew"] == nil, rhythm.most == 160 { rhythm.most = Rhythm().most }
-        // The first colours of the notes, brighter than those of now.
         let first = Settings()
+        // Before version 32 one wait stood for both, 4 at first, and none came where the key stayed.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["gapSame"] == nil, gap == 4 { gap = first.gap }
+        // The first colours of the notes, brighter than those of now.
         if rightColor == [0.45, 0.78, 0.53] { rightColor = first.rightColor }
         if offColor == [0.96, 0.79, 0.40] { offColor = first.offColor }
         if wrongColor == [0.95, 0.52, 0.52] { wrongColor = first.wrongColor }

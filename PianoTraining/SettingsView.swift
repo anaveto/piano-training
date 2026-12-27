@@ -679,3 +679,13 @@ struct NotePicker: View {
         .labelsHidden()
     }
 }
+
+/// The beats counted off between two exercises.
+struct Waits: View {
+    @Binding var settings: Settings
+
+    var body: some View {
+        Number("Wait before another key signature", $settings.gap, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
+        Number("Wait in the same key signature", $settings.gapSame, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
+    }
+}

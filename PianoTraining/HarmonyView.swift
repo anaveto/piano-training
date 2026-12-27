@@ -45,7 +45,7 @@ struct HarmonyView: View {
                     Toggle("The app plays the bass where the voicing has no root", isOn: $settings.harmony.bass).padding(.vertical, 6)
                     Number("Rounds of a short progression", $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
                     Toggle("Listen to each exercise first", isOn: $settings.harmony.listens).padding(.vertical, 6)
-                    Number("Wait between exercises", $settings.gap, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
+                    Waits(settings: $settings)
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 } header: { Text("Beat") }
                 Section("Strictness") {

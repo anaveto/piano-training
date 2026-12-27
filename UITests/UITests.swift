@@ -248,7 +248,7 @@ final class UITests: XCTestCase {
         app.swipeUp()
         XCTAssertTrue(app.staticTexts["60 beats a minute"].exists)
         XCTAssertTrue(stepper("2 in a row").exists)
-        XCTAssertEqual(app.switches["Wait also where the key stays the same"].value as? String, "0")
+        XCTAssertTrue(stepper("Wait in the same key signature").exists)
         shot("setup below")
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
@@ -715,7 +715,7 @@ final class UITests: XCTestCase {
     func testImprovisation() {
         func begin(_ way: String, _ progression: String, _ steps: [String], _ more: String = "") {
             app.terminate()
-            let settings = "{\"autoSolo\":false,\"gap\":16,\"solo\":{\"progressions\":[\"\(progression)\"],\"ways\":[\"\(way)\"],\"tempo\":180\(more)}}"
+            let settings = "{\"autoSolo\":false,\"gap\":16,\"gapSame\":16,\"solo\":{\"progressions\":[\"\(progression)\"],\"ways\":[\"\(way)\"],\"tempo\":180\(more)}}"
             app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
             for name in ["leave", "add A"] + steps { step(name) }
@@ -1000,7 +1000,7 @@ final class UITests: XCTestCase {
     func testFourParts() {
         for (mark, words) in [("three staves", "on three staves"), ("four staves", "on four staves"), ("alto and tenor clefs", "alto and tenor clefs")] {
             app.terminate()
-            let settings = "{\"autoKeys\":false,\"levelHigh\":100,\"gap\":1,\"sightKeys\":[4,18],\"reading\":{\"marks\":[\"\(mark)\"]}}"
+            let settings = "{\"autoKeys\":false,\"levelHigh\":100,\"gap\":1,\"gapSame\":1,\"sightKeys\":[4,18],\"reading\":{\"marks\":[\"\(mark)\"]}}"
             app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
             for name in ["add A", "exact"] { step(name) }
@@ -1023,7 +1023,7 @@ final class UITests: XCTestCase {
     /// A passage that is done in all keys comes from memory: half of its notes hidden in its first turn; each appears when it is played.
     func testByHeart() {
         app.terminate()
-        let settings = #"{"gap":1,"passageRule":{"known":2,"nextDay":false,"few":1,"start":1,"firm":2,"distance":0},"playing":{"first":100,"apart":false,"varied":0,"within":false}}"#
+        let settings = #"{"gap":1,"gapSame":1,"passageRule":{"known":2,"nextDay":false,"few":1,"start":1,"firm":2,"distance":0},"playing":{"first":100,"apart":false,"varied":0,"within":false}}"#
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
         for name in ["add A", "exact"] { step(name) }
@@ -1060,7 +1060,7 @@ final class UITests: XCTestCase {
     /// What brought no gain for days comes as the part that goes wrong: some notes of a scale, some bars of a passage.
     func testSmallerPart() {
         app.terminate()
-        let settings = #"{"gap":1,"playing":{"first":100,"apart":false,"varied":0,"within":false},"options":{"shaded":0},"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"]}}"#
+        let settings = #"{"gap":1,"gapSame":1,"playing":{"first":100,"apart":false,"varied":0,"within":false},"options":{"shaded":0},"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"]}}"#
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
         for name in ["add A", "exact"] { step(name) }
@@ -1129,7 +1129,7 @@ final class UITests: XCTestCase {
     /// Only the right hand is played: the bars with a left hand go wrong, and in a break they become an exercise in Pieces.
     func testMakeExercise() {
         app.terminate()
-        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(#"{"gap":4}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(#"{"gap":4,"gapSame":4}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
         step("add A")
         see("Connected")
@@ -1164,7 +1164,7 @@ final class UITests: XCTestCase {
     /// The bars disappear, five seconds to look at each exercise first.
     func testAutomaticExtracts() {
         app.terminate()
-        let settings = #"{"hidesPlayed":true,"look":5,"gap":0,"silentBars":1,"clickBars":1}"#
+        let settings = #"{"hidesPlayed":true,"look":5,"gap":0,"gapSame":0,"silentBars":1,"clickBars":1}"#
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
         step("add A")
@@ -1309,7 +1309,7 @@ final class UITests: XCTestCase {
         func hex(_ text: String) -> String { "<" + Data(text.utf8).map { String(format: "%02x", $0) }.joined() + ">" }
         func begin(_ technique: String) {
             app.terminate()
-            app.launchArguments = ["-checkUp", "NO", "-settings", hex("{\"autoTechnique\":false,\"gap\":4,\"waitForPedal\":true,\"technique\":{\"materials\":[\"M\"],\"tempo\":80,\(technique)}}")]
+            app.launchArguments = ["-checkUp", "NO", "-settings", hex("{\"autoTechnique\":false,\"gap\":4,\"gapSame\":4,\"waitForPedal\":true,\"technique\":{\"materials\":[\"M\"],\"tempo\":80,\(technique)}}")]
             app.launch()
             see("Connected")
             app.buttons["Technique"].tap()
@@ -1357,7 +1357,7 @@ final class UITests: XCTestCase {
         func hex(_ text: String) -> String { "<" + Data(text.utf8).map { String(format: "%02x", $0) }.joined() + ">" }
         func begin(_ technique: String, automatic: Bool = false) {
             app.terminate()
-            app.launchArguments = ["-checkUp", "NO", "-settings", hex("{\"autoTechnique\":\(automatic),\"gap\":4,\"waitForPedal\":true,\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Leaps, without a look at the keys\"],\"tempo\":90,\(technique)}}")]
+            app.launchArguments = ["-checkUp", "NO", "-settings", hex("{\"autoTechnique\":\(automatic),\"gap\":4,\"gapSame\":4,\"waitForPedal\":true,\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Leaps, without a look at the keys\"],\"tempo\":90,\(technique)}}")]
             app.launch()
             // The keyboard still plays the exercise of before.
             for name in ["leave", "add A", "exact"] { step(name) }
@@ -1408,7 +1408,7 @@ final class UITests: XCTestCase {
     /// A session that pushes the speed of the major scale, with these settings of it.
     private func push(_ push: String, _ more: [String] = [], keys: String = "7", tempo: Int = 140, how: String) {
         func hex(_ text: String) -> String { "<" + Data(text.utf8).map { String(format: "%02x", $0) }.joined() + ">" }
-        let settings = "{\"autoTechnique\":false,\"gap\":4,\"waitForPedal\":true,\"push\":\(push),\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Scale or arpeggio\"],\"tempo\":\(tempo),\"pushes\":true,\"keys\":[\(keys)],\"drill\":{\"figure\":4,\"octaves\":2}}}"
+        let settings = "{\"autoTechnique\":false,\"gap\":4,\"gapSame\":4,\"waitForPedal\":true,\"push\":\(push),\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Scale or arpeggio\"],\"tempo\":\(tempo),\"pushes\":true,\"keys\":[\(keys)],\"drill\":{\"figure\":4,\"octaves\":2}}}"
         app.terminate()
         app.launchArguments = ["-checkUp", "NO", "-settings", hex(settings)] + (more.isEmpty ? [] : [more[0], hex(more[1])])
         app.launch()
@@ -1508,7 +1508,7 @@ final class UITests: XCTestCase {
             XCTAssertTrue(found.waitForExistence(timeout: 60), "\(parts)", line: line)
             print("REPORT \(found.label)")
         }
-        let common = #""autoTechnique":false,"gap":4,"waitForPedal":true,"levels":[22,32,44,56,68,82,96,110]"#
+        let common = #""autoTechnique":false,"gap":4,"gapSame":4,"waitForPedal":true,"levels":[22,32,44,56,68,82,96,110]"#
         begin("{\(common),\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Scale or arpeggio\"],\"tempo\":120,\"keys\":[7],\"times\":9,\"drill\":{\"figure\":4,\"octaves\":2,\"loudness\":\"Growing, then fading\",\"softest\":1,\"loudest\":6}}}", ["shaded"])
         app.buttons["Technique"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
@@ -1553,7 +1553,7 @@ final class UITests: XCTestCase {
             for part in parts { XCTAssertTrue(found.label.contains(part), found.label, line: line) }
         }
         func reach(_ element: XCUIElement) { for _ in 0..<12 where !element.isHittable { app.swipeUp(velocity: 400) } }
-        let common = #""autoTechnique":false,"gap":2,"waitForPedal":true"#
+        let common = #""autoTechnique":false,"gap":2,"gapSame":2,"waitForPedal":true"#
         begin("{\(common),\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Finger patterns\"],\"patterns\":[],\"tempo\":90}}", ["exact"])
         app.buttons["Technique"].tap()
         reach(app.buttons["Hanon 1"])
@@ -1788,7 +1788,7 @@ final class UITests: XCTestCase {
 
     /// The same of what is played in time.
     func testEndsPlayed() {
-        let common = #""gap":2,"waitForPedal":true"#
+        let common = #""gap":2,"gapSame":2,"waitForPedal":true"#
         for (name, page, settings, title) in [
             ("first", "Sight reading", "{\(common),\"autoKeys\":false,\"levelLow\":0,\"levelHigh\":5,\"tempo\":90,\"sightKeys\":[7]}", "First steps: .*"),
             ("five", "Technique", "{\(common),\"autoTechnique\":false,\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Five fingers in one place\"],\"tempo\":100,\"drill\":{\"figure\":2}}}", "C major.*five fingers in one place.*"),
@@ -1807,7 +1807,7 @@ final class UITests: XCTestCase {
             if name != "first" { said("(?s).*100 ?% right.*", 90) }
         }
         for (way, progression) in [("few", "I-V-vi-IV"), ("altered", "ii7-V7-Imaj7*2")] {
-            begin("{\"autoSolo\":false,\"gap\":16,\"solo\":{\"progressions\":[\"\(progression)\"],\"ways\":[\"\(way)\"],\"tempo\":180}}", "Improvisation")
+            begin("{\"autoSolo\":false,\"gap\":16,\"gapSame\":16,\"solo\":{\"progressions\":[\"\(progression)\"],\"ways\":[\"\(way)\"],\"tempo\":180}}", "Improvisation")
             XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
             shot("\(way) chosen")
             step("pedal")
@@ -1819,7 +1819,7 @@ final class UITests: XCTestCase {
 
     /// A check-up of Sight reading begins with one hand.
     func testFirstSteps() {
-        begin("{\"gap\":1}", "Sight reading", checkUp: true)
+        begin("{\"gap\":1,\"gapSame\":1}", "Sight reading", checkUp: true)
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("page")
         step("pedal")

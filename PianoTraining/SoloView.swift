@@ -48,7 +48,7 @@ struct SoloView: View {
                     Toggle("The app plays the bass", isOn: $settings.solo.bass).padding(.vertical, 6)
                     Swing(swing: $settings.solo.swing)
                     Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
-                    Number("Wait between two keys", $settings.gap, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
+                    Waits(settings: $settings)
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 } header: { Text("How") } footer: { Text("Swing holds for jazz and blues; there the metronome sounds on two and four.") }
                 if !statistics.allTime(.solo).isEmpty {

@@ -69,8 +69,9 @@ final class Passage {
     var pace: Double { 60 / Double(tempo) / Double(grade == nil ? Piece.quarter : piece.beat) }
     /// The staff that is played alone; the other one is not judged.
     let hand: Int?
-    /// What stands above it.
+    /// What stands above it; nothing where the music goes on from the one before without a count-off.
     let caption: String?
+    var goesOn = false
     let settings: Settings
     /// A press counts for a note up to so many seconds before or after its time.
     /// In Rhythm twice as far off as is green, at the most.
@@ -757,6 +758,8 @@ final class Passage {
         if ornaments.contains(where: { abs($0.key - key) <= 2 && time > $0.on - reach && time < $0.off + Double(settings.timing) / 1000 }) || graces.contains(where: { $0.key == key && abs(time - $0.on) < 2 * reach }) { return }
         log.notice("wrong \(key)")
         guard settings.judgeWrongKeys, !settings.options.rhythmOnly else { return }
+        // Where any key counts, a hand that strikes two keys as good as at once has played this note wrong.
+        if tapping?.split != nil, let due = dues.indices.last(where: { dues[$0].key == key && dues[$0].after != nil && dues[$0].pressed <= time }), time - dues[due].pressed <= Double(settings.timing) / 1000 { return set(due, .wrong) }
         let staff = Double(key) >= border ? 0 : 1
         let rest = rests.indices.first {
             rests[$0].staff == staff && !rests[$0].done && time >= rests[$0].on && time < rests[$0].off - reach
@@ -771,7 +774,7 @@ final class Passage {
         let held = time - dues[due].pressed
         dues[due].lasted = Int(held * 1000)
         log.notice("released \(self.dues[due].key) after \(Int(held * 1000)) of \(Int((self.dues[due].off - self.dues[due].on) * 1000)) ms")
-        if held < dues[due].held.lowerBound, !(dues[due].isLeft && pedals.last?.down == true) { set(due, .off) }
+        if held < dues[due].held.lowerBound, !(dues[due].isLeft && pedals.last?.down == true), marks[dues[due].notes[0]] == .right { set(due, .off) }
     }
 
     /// Marks what the passing of time decides: missed notes, keys held too long, and rests.
