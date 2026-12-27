@@ -282,7 +282,7 @@ struct Harmony: Codable, Equatable {
         }
     }
 
-    /// All items of the automatic mode, "I-V-vi-IV:close:7", the last number the key: the frequent ones and the easy voicings first, and few signs before many.
+    /// All items of the automatic mode, "I-V-vi-IV:close:7", the last number the key: the frequent ones and the easy voicings first, and the keys that occur most.
     var items: [String] {
         let every = chosen && !groups.isEmpty ? Set(groups) : nil
         var all: [(level: Double, item: String)] = []
@@ -291,7 +291,7 @@ struct Harmony: Codable, Equatable {
                 let group = "\(own.id):\(voicing.rawValue)"
                 guard every?.contains(group) ?? (Self.same[group] == nil) else { continue }
                 let open = own.keys.filter { !chosen || keys.contains($0) || keys.contains($0.relative) && keys.isDisjoint(with: own.keys) }
-                for key in open.isEmpty ? own.keys : open { all.append((level + voicing.level + 0.35 * Double(abs(key.sharps)), "\(group):\(key.rawValue)")) }
+                for key in open.isEmpty ? own.keys : open { all.append((level + voicing.level + 0.35 * key.place, "\(group):\(key.rawValue)")) }
             }
         }
         return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)
