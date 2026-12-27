@@ -250,7 +250,7 @@ final class BookReader {
     }
 
     private func works(_ number: Number, _ own: [Entry]) -> [ListedPiece] {
-        let same = own.compactMap { entry in entry.numbers.first { $0.kind == number.kind && $0.group == number.group && (number.low...number.high).contains($0.low) }.map { (entry.work, $0.parts.first?.lowerBound) } }
+        let same = own.compactMap { entry in entry.numbers.first { $0.kind == number.kind && $0.group == number.group && number.low <= $0.low && $0.high <= number.high }.map { (entry.work, $0.parts.first?.lowerBound) } }
         guard !number.parts.isEmpty else { return number.hasLetter && (same.count > 10 || same.contains { $0.1 != nil }) ? [] : same.map(\.0) }
         let parts = same.filter { one in one.1.map { part in number.parts.contains { $0.contains(part) } } ?? false }.map(\.0)
         guard parts.isEmpty, number.isOpen else { return parts }
@@ -264,6 +264,10 @@ final class BookReader {
             var numbers = Self.numbers(in: number)
             // "D 145, Op. 18 No. 6": the part belongs to both.
             if let parts = numbers.last?.parts, !parts.isEmpty { for at in numbers.indices where numbers[at].parts.isEmpty { numbers[at].parts = parts } }
+            // "BWV 772–786 No. 8" is BWV 779.
+            for at in numbers.indices where numbers[at].high > numbers[at].low {
+                if let part = numbers[at].parts.first?.lowerBound, numbers[at].low + part - 1 <= numbers[at].high { numbers[at] = Number(kind: numbers[at].kind, group: numbers[at].group, low: numbers[at].low + part - 1, high: numbers[at].low + part - 1) }
+            }
             return Entry(work: work, numbers: numbers, names: [words] + (work.also ?? []).map { Self.words($0).0 }, key: key, set: Self.words(work.of ?? "").0, movement: number.range(of: "mvt ").map { Int(number[$0.upperBound...].prefix(while: \.isNumber)) ?? 0 })
         }
         entries[composer] = own
@@ -363,7 +367,8 @@ final class BookReader {
             guard var kind = catalogues[all[start].text] else { continue }
             if kind.count == 1, !all[start].isLarge || start > 0 && ["in", "no", "nr"].contains(all[start - 1].text) { continue }
             var next = at, group = ""
-            while word(next, ".", "posth", "post", "posthumous", "nr", "no", ":") { next += 1 }
+            // Not "op. posth. no. 2", which is no number of an opus.
+            while word(next, ".", "posth", "post", "posthumous", ":") || word(next, "nr", "no") && !all[at..<next].contains(where: { $0.text.hasPrefix("post") }) { next += 1 }
             if word(next, "anh", "anhang", "app", "appendix") { (kind, next) = (kind + " anh", next + 1); while word(next, ".") { next += 1 } }
             if kind == "hob" || kind == "twv" {
                 guard next < all.count else { break }

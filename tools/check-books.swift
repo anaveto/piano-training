@@ -20,7 +20,7 @@ func check(_ right: Bool, _ what: String) {
 
     // Numbers of works in a line.
     for (text, has) in [("op. 9,2", "op 9-9 [2-2]?"), ("Op. 10, 25", "op 10-10, op 25-25"), ("op. 2-28", "op 2-28"), ("KV 279-84, 309", "k 279-284, k 309-309"), ("Hob. XVI:34", "hob 16 34-34"), ("Hob 16,34", "hob 16 34-34"), ("Op. 28 Nr. 4, 6 und 7", "op 28-28 [4-4 6-6 7-7]"), ("BWV Anh. 114", "bwv anh 114-114"),
-                        ("op. 118, 6 Klavierstücke", "op 118-118"), ("K. 279 (189d)", "k 279-279"), ("K. 394/383a", "k 394-394"), ("D 899/1-4", "d 899-899 [1-4]"), ("Prelude in D 4", ""), ("op. post. 66", "op 66-66"), ("Opus", ""), ("op. 9 and op. 27 no. 1", "op 9-9, op 27-27 [1-1]")] {
+                        ("op. 118, 6 Klavierstücke", "op 118-118"), ("K. 279 (189d)", "k 279-279"), ("K. 394/383a", "k 394-394"), ("D 899/1-4", "d 899-899 [1-4]"), ("Prelude in D 4", ""), ("op. post. 66", "op 66-66"), ("Opus", ""), ("Opus posth. Nr. 2, D 506", "d 506-506"), ("op. 9 and op. 27 no. 1", "op 9-9, op 27-27 [1-1]")] {
         let found = BookReader.numbers(in: text).map { "\($0.kind) \($0.group.isEmpty ? "" : $0.group + " ")\($0.low)-\($0.high)" + ($0.parts.isEmpty ? "" : " [\($0.parts.map { "\($0.lowerBound)-\($0.upperBound)" }.joined(separator: " "))]" + ($0.isOpen ? "?" : "")) }.joined(separator: ", ")
         check(found == has, "“\(text)” reads as \(found)")
     }
@@ -45,6 +45,7 @@ func check(_ right: Bool, _ what: String) {
         let found = Set(reader.line(line).map(\.id))
         check(has.allSatisfy(found.contains) && found.count <= 3, "“\(line)”: \(found.sorted().joined(separator: " "))")
     }
+    check(ids("Bach", "Inventions", ["BWV 779"]).count <= 2 && !ids("Bach", "Inventions", ["BWV 779"]).isEmpty && ids("Bach", "Inventionen und Sinfonien BWV 772-801").count >= 30, "one invention, and all: \(ids("Bach", "Inventions", ["BWV 779"])), \(ids("Bach", "Inventionen und Sinfonien BWV 772-801").count)")
     check(ids("Somebody", "Clementi -- Six Sonatinas, Op. 36").contains("clementi-op36-1"), "the composer in the title, under the name of an editor")
     for line in ["Autumn Leaves", "Brahms, J.: Hungarian dance", "Mozart: Minuet in B-flat Major, K. 15pp", "Beethoven: Sonata"] { check(reader.line(line).isEmpty, "“\(line)” does not say which piece") }
 
