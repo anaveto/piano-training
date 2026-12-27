@@ -146,7 +146,7 @@ final class Pieces {
     func delete(_ id: String) {
         all.removeAll { $0.id == id }
         queue.async { [folder] in
-            for name in [id + ".json", id + ".jpg"] { try? FileManager.default.removeItem(at: folder.appending(path: name)) }
+            for name in [id + ".json", id + ".jpg", id + ".musicxml", id + ".fingers"] { try? FileManager.default.removeItem(at: folder.appending(path: name)) }
         }
     }
 
@@ -164,15 +164,33 @@ final class Pieces {
         }
     }
 
+    /// What is kept beside a piece: the file that it was read from ("musicxml"), the user's own fingerings ("fingers").
+    func kept(_ id: String, _ kind: String) -> Data? {
+        flush()
+        return try? Data(contentsOf: folder.appending(path: id + "." + kind))
+    }
+    func keep(_ data: Data, _ kind: String, of id: String) {
+        queue.async { [folder] in
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                try data.write(to: folder.appending(path: id + "." + kind), options: .atomic)
+            } catch { log.error("\(kind, privacy: .public) not written: \(error, privacy: .public)") }
+        }
+    }
+
+    /// The file of a ready score.
+    func file(_ entry: Shelf.Entry, of shelf: Shelf) throws -> Data { try (Data(shelf.file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data }
+
     /// A ready score as a piece; the same one again if it was opened before.
     func open(_ entry: Shelf.Entry, of shelf: Shelf) throws -> Work {
         let id = shelf.id.lowercased() + "-" + entry.id
         if let piece = self[id] { return piece }
-        let text = try (Data(shelf.file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data
+        let text = try file(entry, of: shelf)
         var sheet = try Sheet(file: text)
         (sheet.title, sheet.composer) = (entry.title, entry.composer)
         let piece = Work(id: id, sheet: sheet, source: .own)
         save(piece)
+        keep(text, "musicxml", of: id)
         return piece
     }
 

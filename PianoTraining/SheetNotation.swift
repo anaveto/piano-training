@@ -309,6 +309,9 @@ extension Sheet {
         return (Music(root: root), spots)
     }
 
+    /// All of it as MusicXML, with the signature of the first bar (Print.swift).
+    func whole() throws -> Node { try music(0..<bars.count, ties: ties()).0.root }
+
     private func lastClef(_ staff: Int, before bar: Int) -> Clef {
         for number in (0..<bar).reversed() { if var last = bars[number].clefs.last(where: { $0.staff == staff }) { last.tick = 0; return last } }
         return staff == 0 ? .treble : .bass

@@ -3303,6 +3303,67 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// The pages of a ready score: each paper, the smallest and the largest staff, a fingering, the print dialogue, both ways round.
+    func testPrint() throws {
+        app.buttons["Pieces"].tap()
+        try XCTSkipUnless(app.buttons["My scores"].waitForExistence(timeout: 5), "this copy of the app has none")
+        app.buttons["My scores"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Clair de")
+        let first = app.cells.buttons.firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        first.tap()
+        let piece = app.cells.matching(NSPredicate(format: "label CONTAINS 'Clair'")).firstMatch
+        XCTAssertTrue(piece.waitForExistence(timeout: 20))
+        piece.tap()
+        XCTAssertTrue(app.navigationBars.buttons["Print"].waitForExistence(timeout: 20))
+        app.navigationBars.buttons["Print"].tap()
+        let page = app.descendants(matching: .any)["Page 1"].firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 60))
+        shot("A4")
+        for paper in ["A3 booklet", "Henle's size"] {
+            app.buttons[paper].tap()
+            sleep(6)
+            shot(paper)
+        }
+        app.buttons["A4"].tap()
+        let size = app.steppers.firstMatch
+        for _ in 0..<8 where size.buttons.element(boundBy: 0).isEnabled { size.buttons.element(boundBy: 0).tap() }
+        sleep(6)
+        shot("smallest")
+        XCTAssertTrue(app.steppers.matching(NSPredicate(format: "label BEGINSWITH 'Staff 5'")).firstMatch.exists)
+        for _ in 0..<12 where size.buttons.element(boundBy: 1).isEnabled { size.buttons.element(boundBy: 1).tap() }
+        sleep(6)
+        shot("largest")
+        XCTAssertTrue(app.steppers.matching(NSPredicate(format: "label BEGINSWITH 'Staff 10'")).firstMatch.exists)
+        for _ in 0..<6 { size.buttons.element(boundBy: 0).tap() }
+        sleep(6)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        shot("across")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(3)
+        app.switches["Write fingerings"].switches.firstMatch.tap()
+        see("Tap a note.", 5)
+        // The rows of the page from the top, until a note is under the finger.
+        search: for y in stride(from: 0.16, through: 0.5, by: 0.01) {
+            for x in [0.3, 0.4, 0.5, 0.6] {
+                page.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
+                if app.staticTexts["Finger"].waitForExistence(timeout: 0.4) { break search }
+            }
+        }
+        XCTAssertTrue(app.staticTexts["Finger"].exists)
+        shot("note chosen")
+        app.buttons["4"].tap()
+        sleep(5)
+        shot("fingering")
+        app.navigationBars.buttons["Print"].firstMatch.tap()
+        sleep(5)
+        shot("print dialogue")
+    }
+
     func testAutomaticReading() {
         step("add A")
         see("Connected")
