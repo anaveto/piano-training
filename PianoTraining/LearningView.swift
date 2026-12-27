@@ -20,9 +20,10 @@ struct LearningView: View {
         PaperList {
             if let piece {
                 let next = piece.next, way = piece.way ?? Way()
+                if midi.connected == nil { Text("Connect the keyboard to begin.").foregroundStyle(.secondary) }
                 Section {
-                    row("First reading", way.readings.first.map(words) ?? "Your own tempo: the music waits for you", next == .firstReading) { go(.firstReading) }
-                    row("Second reading", way.readings.count > 1 ? compared(way.readings) : "Once more, to compare with the first", next == .secondReading) { go(.secondReading) }
+                    row("First reading", way.readings.first.map(words) ?? "Your own tempo: the music waits for you", next == .firstReading, hold: way.readings.isEmpty ? nil : .done) { go(.firstReading) }
+                    row("Second reading", way.readings.count > 1 ? compared(way.readings) : "Once more, to compare with the first", next == .secondReading, hold: way.readings.count > 1 ? .done : nil) { go(.secondReading) }
                 } header: { Text("Read it") }
                 Section {
                     ForEach(piece.sections, id: \.self) { section in
@@ -37,8 +38,8 @@ struct LearningView: View {
                     Section { ForEach(piece.weak, id: \.self) { bars in row(Work.name(bars).capitalizedFirst, "Goes wrong again and again", false) { go(.section(bars)) } } } header: { Text("Hard spots") }
                 }
                 Section {
-                    row("The whole piece with the metronome", way.wholes.last.map(words) ?? "When the sections are firm", next == .whole) { go(.whole) }
-                    row("The whole piece, free", way.frees.last.map(words) ?? "Without a beat: the music follows you", next == .free) { go(.free) }
+                    row("The whole piece with the metronome", way.wholes.last.map(words) ?? "When the sections are firm", next == .whole, hold: way.wholes.contains { $0.share >= 0.95 } ? .done : nil) { go(.whole) }
+                    row("The whole piece, free", way.frees.last.map(words) ?? "Without a beat: the music follows you", next == .free, hold: way.frees.isEmpty ? nil : .done) { go(.free) }
                 } header: { Text("All together") }
             }
         }
@@ -97,6 +98,8 @@ struct LearningView: View {
         self.running = nil
         // Bars that were reached now have one result more; of forty the oldest one goes.
         let new = piece.plays.filter { $0.value.count > running.before[$0.key] ?? 0 || $0.value.count == 40 }
+        guard !new.isEmpty else { return }
+        Repertoire.shared.worked(on: id)
         guard new.count * 2 > piece.sheet.bars.count else { return }
         let last = new.values.compactMap(\.last), reading = Way.Reading(day: Date.days(since: 2026), share: last.reduce(0) { $0 + $1.share } / Double(last.count), slow: last.filter(\.isSlow).count)
         var way = piece.way ?? Way()
@@ -109,7 +112,6 @@ struct LearningView: View {
         }
         piece.way = way
         pieces.save(piece)
-        Repertoire.shared.worked(on: id)
     }
 }
 
