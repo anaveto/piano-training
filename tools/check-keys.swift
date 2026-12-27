@@ -66,6 +66,8 @@ func compare(_ music: Music, _ name: String) {
         if own.count != old.count || far.count != 1 || abs(far.first!) > 7 || (far.first! - 7 * (sharps - from)) % 12 != 0 { fault("not all by the same distance", "\(name) in \(sharps): \(far)") }
         for (a, b) in zip(old, own) where !isSame(place(a.step, a.alter, from) , place(b.step, b.alter, sharps), b.step, b.alter, sharps) { fault("another degree of the key", "\(name) in \(sharps), bar \(b.bar + 1): \(a.step)\(a.alter) as \(b.step)\(b.alter)"); break }
         if own.contains(where: { abs($0.alter) > 2 }) { fault("three signs", "\(name) in \(sharps)") }
+        if own.contains(where: { !(21...108).contains($0.key) }) { fault("not on the keyboard", "\(name) in \(sharps)") }
+        if new.root.every("fingering").count > 0 { fault("fingers of the written key", "\(name) in \(sharps)") }
         if stems(new) > 0 { fault("stems of the written key", "\(name) in \(sharps)") }
     }
 }
@@ -102,6 +104,23 @@ for index in library.extracts.indices where index % parts == part {
     }
 }
 MainActor.assumeIsolated { whole() }
+// Cases that no piece in the app has: a part for a transposing instrument, and a change of key beyond seven signs, with the sign of an ornament.
+if part == 0 {
+    func bar(_ fifths: Int, _ transpose: String, _ notes: [(String, Int, Int, String)]) -> String {
+        "<measure><attributes><divisions>1</divisions><key><fifths>\(fifths)</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time>\(transpose)</attributes>" + notes.map {
+            "<note><pitch><step>\($0.0)</step><alter>\($0.1)</alter><octave>\($0.2)</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type>\($0.3)</note>"
+        }.joined() + "</measure>"
+    }
+    func sheet(_ bars: String) -> Sheet { try! Sheet(Node.read(Data("<score-partwise><part-list/><part id=\"P1\">\(bars)</part></score-partwise>".utf8))!) }
+    func names(_ sheet: Sheet) -> [String] { sheet.bars.flatMap { $0.voices.flatMap { $0.events.flatMap { $0.pitches.map { "\(Music.letters[$0.step % 7])\($0.alter)/\($0.key)" } } } } }
+    func expect(_ what: String, _ got: [String], _ want: [String]) { if got != want { fault(what, "\(got) and not \(want)") } }
+    let clarinet = sheet(bar(2, "<transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose>", [("D", 0, 5, ""), ("F", 1, 5, ""), ("A", 0, 5, ""), ("C", 1, 6, "")]))
+    expect("a clarinet in B flat", names(clarinet) + ["\(clarinet.sharps(at: 0))"], ["C0/72", "E0/76", "G0/79", "B0/83", "0"])
+    let trill = "<notations><ornaments><trill-mark/><accidental-mark placement=\"above\">sharp</accidental-mark></ornaments></notations>"
+    let far = try! sheet(bar(0, "", [("C", 0, 5, ""), ("E", 0, 5, trill), ("G", 0, 5, ""), ("B", -1, 5, "")]) + bar(4, "", [("E", 0, 5, ""), ("G", 1, 5, ""), ("B", 0, 5, ""), ("D", 2, 5, "")])).transposed(to: 5)
+    expect("a change of key beyond seven signs", names(far) + ["\(far.sharps(at: 1))"], ["B0/71", "D1/75", "F1/78", "A0/81", "E-1/75", "G0/79", "B-1/82", "D1/75", "-3"])
+    expect("the sign of an ornament", far.bars[0].voices[0].events[1].marks.sorted(), ["above sharp", "trill-mark"])
+}
 print(count.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", "))
 for (what, places) in bad.sorted(by: { $0.key < $1.key }) { print("BAD ", what, places.count, places.prefix(6)) }
 print(bad.isEmpty ? "all passed" : "BAD")

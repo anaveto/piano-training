@@ -43,6 +43,12 @@ struct Numeral: Hashable {
         return Self.spelled((own.letter + interval.letters) % 7, (Sheet.Pitch(step: own.letter, alter: own.alter).key + interval.semitones) % 12, most: 2)
     }
 
+    /// A bass note by its own place in the key, its letter as far from that of the root as it is written: A/C♯, not A/D♭.
+    func low(_ letter: Int, _ semitones: Int, in key: MusicKey) -> (letter: Int, alter: Int) {
+        let own = root(in: key)
+        return Self.spelled((own.letter + letter - self.letter + 14) % 7, (Sheet.Pitch(step: own.letter, alter: own.alter).key + semitones - self.semitones + 24) % 12, most: 2)
+    }
+
     /// A key of the octave on this letter, or on the next one where that would take more signs than `most`.
     static func spelled(_ letter: Int, _ key: Int, most: Int) -> (letter: Int, alter: Int) {
         func alter(_ letter: Int) -> Int { (key - scale[letter] + 18) % 12 - 6 }
@@ -56,9 +62,9 @@ struct Numeral: Hashable {
         let (letter, alter) = root(in: key)
         let name = Music.letters[letter] + ["♭", "", "♯"][alter + 1] + type.rawValue
         guard bass != nil else { return name }
-        let own = low(in: key)
-        return name + "/" + Music.letters[own.letter] + ["♭♭", "♭", "", "♯", "♯♯"][own.alter + 2]
+        return name + "/" + Self.name(low(in: key))
     }
+    static func name(_ note: (letter: Int, alter: Int)) -> String { Music.letters[note.letter] + ["♭♭", "♭", "", "♯", "♯♯"][note.alter + 2] }
 }
 
 /// A progression that is common in songs or in jazz.

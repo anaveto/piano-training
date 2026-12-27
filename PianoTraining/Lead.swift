@@ -291,14 +291,15 @@ struct LeadExercise {
         guard !changes.isEmpty, changes[0].from == 0 else { return nil }
         let numerals = changes.map { Numeral(letter: $0.chord.letter, semitones: $0.chord.semitones, type: $0.chord.type) }, key = key
         func name(_ change: Tune.Change) -> String {
-            let bass = change.bass.map { "/" + Numeral(letter: $0.letter, semitones: $0.semitones, type: .major).symbol(in: key) } ?? ""
-            return Numeral(letter: change.letter, semitones: change.semitones, type: change.type).symbol(in: key) + bass
+            let chord = Numeral(letter: change.letter, semitones: change.semitones, type: change.type)
+            return chord.symbol(in: key) + (change.bass.map { "/" + Numeral.name(chord.low($0.letter, $0.semitones, in: key)) } ?? "")
         }
         symbols = own.bars.enumerated().flatMap { index, bar in bar.c.map { (index * whole + $0.tick, name($0), "") } }
         tensions = zip(changes, numerals).map { ($0.from, Voicing.tensions($1, in: key)) }
         /// The bass note under each chord, between F1 and E2 or an octave higher.
         let bass = changes.map { change -> Sheet.Pitch in
-            let own = change.chord.bass ?? (change.chord.letter, change.chord.semitones), root = Numeral(letter: own.letter, semitones: own.semitones, type: .major).root(in: key)
+            let chord = Numeral(letter: change.chord.letter, semitones: change.chord.semitones, type: change.chord.type)
+            let root = change.chord.bass.map { chord.low($0.letter, $0.semitones, in: key) } ?? chord.root(in: key)
             var pitch = Sheet.Pitch(step: root.letter + 14, alter: root.alter)
             while pitch.key < 41 { pitch.step += 7 }
             return pitch

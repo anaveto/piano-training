@@ -72,9 +72,28 @@ def clean(root):
         for marks in note.findall('notations'):
             for e in marks.findall('technical'): marks.remove(e)
             if len(marks) == 0: note.remove(marks)
-        for tag in ('accidental', 'stem', 'beam'):
-            if tag != 'accidental': continue
-            for e in note.findall(tag): note.remove(e)
+        for e in note.findall('accidental'): note.remove(e)
+
+
+def free_stems(root):
+    """The way of the stems, and the side and height of what goes with them, belong to the places that the notes had. Where a staff has one voice they are
+    left to the engraving; of two voices the upper one keeps its stems up and the lower one down. A voice that goes over both staves keeps its own."""
+    for bar in root.iter('measure'):
+        voices, staves = {}, {}
+        notes = [n for n in bar.findall('note') if n.get('print-object') != 'no']
+        for note in notes:
+            staff, voice = note.findtext('staff') or '1', note.findtext('voice') or '1'
+            voices.setdefault(staff, set()).add(voice); staves.setdefault(voice, set()).add(staff)
+        for note in notes:
+            rest = note.find('rest')
+            if rest is not None:
+                for e in list(rest): rest.remove(e)
+            if note.find('grace') is not None or len(voices[note.findtext('staff') or '1']) > 1 or len(staves[note.findtext('voice') or '1']) > 1: continue
+            for e in note.findall('stem'):
+                if e.text in ('up', 'down'): note.remove(e)
+            for sign in note.findall('notations/*') + note.findall('notations/articulations/*'):
+                if sign.tag != 'fermata':
+                    for own in ('placement', 'orientation'): sign.attrib.pop(own, None)
 
 
 def transpose(root, steps):
@@ -229,7 +248,9 @@ def engrave(job):
     for target in range(-7, 8):
         root = ET.parse(path).getroot()
         clean(root)
-        transpose(root, target - sharps)
+        if target != sharps:
+            transpose(root, target - sharps)
+            free_stems(root)
         order, bars, total = timed(root)
         write_signs(root, order, target)
         for i, (_, _, _, note) in enumerate(order): note.set('id', f'n{i}')

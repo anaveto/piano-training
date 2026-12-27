@@ -17,6 +17,17 @@ if part == 0 { print("\(book.tunes.count) tunes, \(book.all.count) extracts, sty
 var built = 0, none: [LeadWay: Int] = [:], moves: [LeadWay: [Int]] = [:], lows: [LeadWay: (Int, Int)] = [:], some: [(Tune, Int, LeadWay, Int)] = []
 for index in book.all.indices where index % parts == part {
     let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract), own = tune.extracts[extract], whole = 1920 * own.time[0] / own.time[1]
+    // A bass note that the symbol names is the right key, and as many letters from the root as it is written.
+    for change in own.bars.flatMap(\.c) {
+        guard let bass = change.bass else { continue }
+        let chord = Numeral(letter: change.letter, semitones: change.semitones, type: change.type)
+        for sharps in -7...7 {
+            let key = MusicKey(rawValue: sharps + (tune.minor ? 22 : 7)), low = chord.low(bass.letter, bass.semitones, in: key), root = chord.root(in: key)
+            let home = 7 * sharps + (tune.minor ? 9 : 0), sound = Sheet.Pitch(step: low.letter, alter: low.alter).key
+            if (sound - home - bass.semitones) % 12 != 0 { fail("bass of a symbol", "\(tune.title) \(sharps): \(Numeral.name(low))") }
+            if (low.letter - root.letter - bass.letter + change.letter) % 7 != 0 { fail("letter of a bass", "\(tune.title) \(sharps): \(Numeral.name(root))/\(Numeral.name(low))") }
+        }
+    }
     for way in LeadWay.allCases {
         for sharps in -7...7 {
             guard let it = LeadExercise(tune, extract, way, sharps: sharps, tempo: 80) else { none[way, default: 0] += 1; continue }
