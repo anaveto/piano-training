@@ -189,6 +189,7 @@ struct HomeView: View {
                 Text("Automatic practice").font(.title.bold())
                 if let first { Text("\(first.title). \(first.reason)").font(.title3).lineLimit(2).minimumScaleFactor(0.7) }
             }
+            .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity).padding(.vertical, 8)
         }
         .buttonStyle(.main)
@@ -405,11 +406,12 @@ struct HomeChoice: View {
                 ForEach(Subject.there) { subject in
                     Number(subject.title, minutes(subject), 0...240, step: 5) { $0 == 0 ? "no target" : "\($0) minutes a day" }
                 }
-                Number("Time without a key counts up to", $statistics.idle, 5...300, step: 5) { "\($0) s" }
+                Number("Time without a key counts up to", $statistics.idle, 5...300, step: 5,
+                       about: "While a question waits for you, so many seconds without a key still count as practice. A longer wait does not count at all.") { "\($0) s" }
             } header: {
                 Text("Daily targets")
             } footer: {
-                Text("A longer pause does not count as practice time.")
+                Text("Count-offs count as practice. Time in which you paused does not.")
             }
         }
         .font(.title3)
@@ -1013,7 +1015,7 @@ struct Seconds: View {
         LabeledContent {
             Stepper("\(value.formatted(.number.precision(.fractionLength(1)))) s",
                     value: Binding(get: { value }, set: { value = ($0 * 10).rounded() / 10 }), in: least...most, step: 0.1)
-            .fixedSize()
+            .fixedSize().accessibilityLabel("\(value.formatted(.number.precision(.fractionLength(1)))) s, \(title)")
         } label: {
             Text(title)
             if let about { Text(about).font(.callout).foregroundStyle(.secondary) }
