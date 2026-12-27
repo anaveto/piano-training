@@ -2440,24 +2440,22 @@ final class UITests: XCTestCase {
                 sleep(1)
                 shot("\(group), \(way)")
             }
-            // Fingers one after the other.
-            line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.3)).tap()
-            app.buttons["Fingers"].tap()
-            for finger in ["Finger 1", "Finger 2", "Finger 3"] { app.buttons[finger].tap() }
-            sleep(1)
-            shot("fingers, \(way)")
-            for _ in 0..<3 { undo.tap() }
-            // The same with the keyboard's numbers; a tap on the scan chooses the note there.
+            // A tap on the scan chooses the note there; the fingers follow each other, by the buttons and by the numbers of a keyboard.
             app.descendants(matching: .any)["Picture"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap()
             sleep(1)
             print("IN THE SCAN \(state.label)")
             XCTAssertTrue(state.label.hasPrefix("Bar "), state.label)
-            for key in ["1", "2"] { app.typeKey(key, modifierFlags: []) }
+            app.buttons["Fingers"].tap()
+            for finger in ["Finger 1", "Finger 2", "Finger 3"] { app.buttons[finger].tap() }
+            for key in ["4", "5"] { app.typeKey(key, modifierFlags: []) }
             sleep(1)
-            print("TYPED \(state.label)")
+            print("FINGERS \(state.label)")
             XCTAssertEqual(state.label, "Type the fingers one after the other.")
-            shot("typed fingers, \(way)")
-            for _ in 0..<2 where undo.isEnabled { undo.tap() }
+            shot("fingers, \(way)")
+            var taps = 0
+            while undo.isEnabled, taps < 9 { undo.tap(); taps += 1 }
+            print("UNDONE \(taps)")
+            XCTAssertEqual(taps, 5, "one Undo for each finger")
             app.buttons["Notes"].firstMatch.tap()
         }
         app.buttons["Picture above the notes"].tap()

@@ -1,6 +1,7 @@
 // Checks the note editor: each button on one note, a chord, both hands, a bar, all bars, the first and the last one; drawn, written to a file, read again, taken away again.
 //   check-editor FONTS FILE...     FONTS: Verovio/data; FILE: MusicXML, among them pages that were read from scans. "-files" before them: only read, written and read again.
 import Foundation
+import ImageIO
 import os
 
 let log = Logger(subsystem: "check", category: "check")
@@ -342,7 +343,39 @@ func fixes() {
     check(pages.items.map(\.id) == [0, 1, 2] && pages.items[1].change.bars == 21...23 && pages.items[1].words == "8va in bars 22 to 24, right hand." && pages.items[1].change.notes[0].spot.y == 1100, "the second page: \(pages.items.map(\.words))")
 }
 
-if files.first == "-rows" {
+if files.first == "-fixes" {
+    // PICTURES READINGS: what the app corrects on each page, made, drawn, written and read, taken back one by one and all together.
+    var pages = 0, made = 0, doubts = 0, kinds: [String: Int] = [:]
+    for name in try! FileManager.default.contentsOfDirectory(atPath: files[1]).sorted() where name.hasPrefix("scan_") {
+        let base = (name as NSString).deletingPathExtension
+        guard let data = try? Data(contentsOf: URL(fileURLWithPath: files[2] + "/" + base + ".musicxml")), var sheet = try? Sheet(file: data),
+              let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: files[1] + "/" + name) as CFURL, nil), let picture = CGImageSourceCreateImageAtIndex(source, 0, nil) else { continue }
+        sheet.repairRhythm()
+        let first = sheet, own = ScanRepair.plain(sheet, file: data, picture: picture)
+        for change in own.changes { sheet.apply(change, isMade: true) }
+        var all = ScanFixes(own.changes, own.doubts)
+        (pages, made, doubts) = (pages + 1, made + own.changes.count, doubts + own.doubts.count)
+        for change in own.changes + own.doubts { kinds[change.kind.rawValue, default: 0] += 1 }
+        if own.changes.isEmpty, own.doubts.isEmpty { continue }
+        print(base, all.items.map(\.words))
+        check(keys(sheet, Pick(bars: 0..<sheet.bars.count)).sorted() == keys(own.sheet, Pick(bars: 0..<sheet.bars.count)).sorted(), "\(base): other notes than ScanRepair gives")
+        drawn(sheet, base)
+        again(sheet, base)
+        // Each alone, out and in again.
+        for index in all.items.indices {
+            let before = sheet
+            all.toggle(index, in: &sheet)
+            check(sheet != before, "\(base), \(all.items[index].words): nothing happened")
+            drawn(sheet, "\(base) with \(all.items[index].words) turned")
+            all.toggle(index, in: &sheet)
+            check(sheet == before, "\(base), \(all.items[index].words): out and in again is not the same: \(difference(sheet, before).prefix(300))")
+        }
+        all.set(false, in: &sheet)
+        check(keys(sheet, Pick(bars: 0..<sheet.bars.count)) == keys(first, Pick(bars: 0..<sheet.bars.count)), "\(base): the switch off is not as it was read")
+        check(sheet == first, "\(base): the switch off, signs: \(difference(sheet, first).prefix(300))")
+    }
+    print(pages, "pages,", made, "changes,", doubts, "doubts:", kinds.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))
+} else if files.first == "-rows" {
     // The lines of a picture by the places of the notes, against the marks for new lines that the reader writes.
     var pages = 0, wrong = 0, lines = 0
     for file in files.dropFirst() {

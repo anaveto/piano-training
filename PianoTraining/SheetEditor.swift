@@ -85,7 +85,6 @@ struct SheetEditor: View {
     @State private var looked = 0
     @State private var correctsScans = Settings.load().correctsScans
     @AppStorage("editorPlace") private var place = Place.auto
-    @FocusState private var isTyping: Bool
 
     private struct Moment { let sheet: Sheet, pick: Pick, cursor: Spot?, fixes: ScanFixes }
 
@@ -111,8 +110,7 @@ struct SheetEditor: View {
                 }
             }
             .background(Color.paper)
-            .focusable().focused($isTyping).focusEffectDisabled()
-            .onKeyPress { press in type(press) }
+            .background { typed }
             .navigationTitle(sheet.title.isEmpty ? "New piece" : sheet.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -166,7 +164,6 @@ struct SheetEditor: View {
     private func open() async {
         guard !isReady else { return }
         isReady = true
-        isTyping = true
         picture = draft.picture
         (sheet, fixes) = (draft.work.sheet, draft.fixes)
         if draft.work.source == .hand, draft.isNew { (keys, cursor) = (.write, Spot(bar: 0, voice: 0, event: 0, pitch: nil)) }
@@ -317,21 +314,25 @@ struct SheetEditor: View {
         } else { edit { try $0.write(entry.id, text, on: target) } }
     }
 
-    /// Fingers, arrows and the delete key of a keyboard with letters.
-    private func type(_ press: KeyPress) -> KeyPress.Result {
-        guard progress == nil, recorder == nil, press.modifiers.subtracting(.numericPad).isEmpty else { return .ignored }
-        if let number = Int(press.characters), (0...5).contains(number) { put(finger: number); return .handled }
-        switch press.key {
-        case .upArrow: move(1)
-        case .downArrow: move(-1)
-        case .rightArrow, .leftArrow:
-            guard keys == .change, let own = sheet.chosen(pick, rests: true).first else { return .ignored }
-            let all = sheet.chosen(Pick(bars: 0..<sheet.bars.count), rests: true).filter { $0.spot.voice == own.spot.voice }.map(\.spot), at = all.firstIndex(of: own.spot) ?? 0, to = at + (press.key == .rightArrow ? 1 : -1)
-            if all.indices.contains(to) { (pick, fingered, goal) = (Pick([all[to]]), 0, all[to].bar) }
-        case .delete, .deleteForward: delete()
-        default: return .ignored
+    /// Fingers, arrows and the delete key of a keyboard with letters: buttons that nobody sees.
+    private var typed: some View {
+        Group {
+            ForEach(0...5, id: \.self) { finger in Button("") { put(finger: finger) }.keyboardShortcut(KeyEquivalent(Character("\(finger)")), modifiers: []) }
+            Button("") { move(1) }.keyboardShortcut(.upArrow, modifiers: [])
+            Button("") { move(-1) }.keyboardShortcut(.downArrow, modifiers: [])
+            Button("") { go(1) }.keyboardShortcut(.rightArrow, modifiers: [])
+            Button("") { go(-1) }.keyboardShortcut(.leftArrow, modifiers: [])
+            Button("") { delete() }.keyboardShortcut(.delete, modifiers: [])
         }
-        return .handled
+        .opacity(0).allowsHitTesting(false).accessibilityHidden(true).disabled(progress != nil || recorder != nil)
+    }
+
+    /// To the note after or before the chosen one in its voice.
+    private func go(_ way: Int) {
+        guard keys == .change, let own = sheet.chosen(pick, rests: true).first else { return }
+        let all = sheet.chosen(Pick(bars: 0..<sheet.bars.count), rests: true).filter { $0.spot.voice == own.spot.voice }.map(\.spot)
+        guard let at = all.firstIndex(of: own.spot), all.indices.contains(at + way) else { return }
+        (pick, fingered, goal, said) = (Pick([all[at + way]]), 0, all[at + way].bar, nil)
     }
 
     /// Keys within 0.15 s of the first one are one chord.
