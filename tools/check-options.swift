@@ -87,6 +87,23 @@ let log = Logger(OSLog.disabled)
                 "swung \(row.kind)\(touch == .legato ? ", legato," : "") at \(row.tempo), \(row.bars) bars: the second note at \((10 * at).rounded() / 10) ms, green from \(green.first ?? 0) to \(green.last ?? 0) in 1000\(green.count == ((green.last ?? 0) - (green.first ?? 0)) / 10 + 1 ? "" : ", but not all between"), even: \(reasons.isEmpty ? "green" : reasons)\(others == 0 ? "" : ", and \(others) notes on the beat")")
         }
     }
+    // Another tempo that is told later has its own share; a practice round has that of its exercise, and says so once.
+    for (first, tempo, ms) in [(10, 300, 104.0), (300, 10, 4000), (100, 180, 203.3)] {
+        let own = Passage(piece("eighths", bars: 2, .plain), Settings(), tempo: first, extract: ("", "", 1))
+        own.told = { tempo, _, _ in (tempo, "", []) }
+        own.tell(tempo, nil, true); own.schedule(start: 0, tick: own.pace)
+        let round = own.practice(isFree: false, keepsSecret: false); round.schedule(start: 0, tick: round.pace)
+        let at = [own, round].map { ($0.sounds(240) * $0.tick * 10000).rounded() / 10 }
+        say(at.allSatisfy { abs($0 - ms) < 0.1 }, "swung eighths at \(first), then told \(tempo): the second note at \(at[0]) ms, in the practice round at \(at[1]) ms")
+    }
+    for isAsked in [true, false] {
+        let even = with(piece("eighths", bars: 2, .plain)) { $0.swings = [] }
+        let own = isAsked ? Passage(even, Settings(), tempo: 100, caption: "A drill\nC major", extract: ("", "", 1), swing: 0.62) : Passage(even, Settings(), tempo: 100, caption: "A rhythm\n4/4", extract: ("", "", 1), tapping: { var own = Passage.Tapping(); own.swing = 0.62; return own }())
+        let round = own.practice(isFree: false, keepsSecret: false)
+        let at = [own, round].map { passage in passage.schedule(start: 0, tick: passage.pace); return (passage.sounds(240) * passage.tick * 10000).rounded() / 10 }
+        let heads = [own, round].map { ($0.caption ?? "").replacingOccurrences(of: "\n", with: " / ") }
+        say(at == [372, 372] && heads.allSatisfy { $0.components(separatedBy: "swing").count == 2 }, "62 : 38 in \(isAsked ? "Technique" : "Rhythm") at 100: the second note at \(at[0]) ms, in the practice round at \(at[1]) ms; above them \(heads)")
+    }
     let ticks: [(kind: String, tempo: Int, ms: [Double])] = [("eighths", 10, (1..<12).map { 500 * Double($0) }), ("eighths", 20, (1..<6).map { 500 * Double($0) }), ("eighths", 30, [666.7, 1333.3]), ("eighths", 45, [888.9]), ("eighths", 60, []), ("eighths", 300, []),
                                                               ("sixteenths", 10, (1..<12).map { 500 * Double($0) }), ("sixteenths", 30, (1..<6).map { 333.3 * Double($0) }), ("sixteenths", 45, [666.7]), ("sixteenths", 300, []),
                                                               ("beside threes", 10, (1..<12).map { 500 * Double($0) }), ("beside threes", 30, [666.7, 1333.3]), ("beside threes", 45, [444.4, 888.9]), ("beside threes", 300, [])]

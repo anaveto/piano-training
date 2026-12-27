@@ -65,8 +65,10 @@ final class Passage {
     let isByHand: Bool
     /// Half steps that it is played above what is written.
     let shift: Int
-    /// Where the notes are swung.
-    let swung: Swung
+    /// Where the notes are swung, at its tempo.
+    @ObservationIgnored private(set) var swung: Swung
+    /// The part of a pair that Rhythm or Technique asks for: a half where the page says it, and the tempo.
+    private let share: Double
     /// The part of the first pair that its first note has: a half where the notes are even.
     var swing: Double { swung.pairs.first?.share ?? 0.5 }
     /// Seconds of a tick by the tempo.
@@ -94,6 +96,7 @@ final class Passage {
     func tell(_ tempo: Int, _ more: String?, _ isKnown: Bool) {
         guard let own = told?(tempo, isKnown ? more : nil, isKnown) else { return }
         (self.tempo, hasTempo, caption) = (own.tempo, isKnown, ([own.caption] + words).joined(separator: " · "))
+        if share == 0.5 { swung = swung.at(pace) }
         if !own.symbols.isEmpty { tapping?.symbols = own.symbols }
     }
     let settings: Settings
@@ -173,7 +176,7 @@ final class Passage {
         }
         var lines = (told?(tempo, nil, true).caption ?? caption ?? "").components(separatedBy: "\n")
         if isFree { lines[lines.count - 1] = lines.last!.components(separatedBy: " · ").map { $0.contains(" a minute") ? "in free tempo" : $0 }.joined(separator: " · ") }
-        let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: lines.joined(separator: "\n"), item: item, extract: (id, style ?? "", level ?? 0), accent: accent, tapping: plays, heart: isStepwise ? 1 : 0, isStepwise: isStepwise, isByHand: isByHand)
+        let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: lines.joined(separator: "\n"), item: item, extract: (id, style ?? "", level ?? 0), accent: accent, tapping: plays, heart: isStepwise ? 1 : 0, isStepwise: isStepwise, isByHand: isByHand, swing: share)
         (own.isPractice, own.isFree, own.keepsSecret, own.bars, own.source) = (true, isFree, keepsSecret, bars, source)
         return own
     }
@@ -191,7 +194,8 @@ final class Passage {
         self.hand = hand ?? (settings.options.hands < 2 ? settings.options.hands : nil)
         let options = settings.options
         shift = tapping == nil ? options.moved(piece) : 0
-        let share = piece.unit < 8 ? max(swing, tapping?.swing ?? 0.5) : 0.5, sung = options.sings && tapping == nil ? piece.sung : []
+        share = piece.unit < 8 ? max(swing, tapping?.swing ?? 0.5) : 0.5
+        let sung = options.sings && tapping == nil ? piece.sung : []
         swung = Swung(piece.swings, share: share, upbeat: piece.upbeat, pace: 60 / Double(tempo) / Double(self.grade == nil ? Piece.quarter : piece.beat),
                       times: piece.notes.flatMap { [$0.start, $0.end] } + ((tapping?.bass ?? []) + sung).flatMap { [$0.start, $0.end] })
         let words = [caption, share > 0.5 ? "swing" : nil].compactMap { $0 }

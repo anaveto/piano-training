@@ -442,12 +442,6 @@ struct Settings: Codable, Equatable {
 
     static let allChords = 100_000
 
-    /// Before a new exercise of this training; off where reading is what is trained.
-    subscript(practice subject: Subject) -> PracticeRound {
-        get { switch subject { case .rhythm: rhythm.practice; case .technique: technique.practice; case .passages: playing.practice; case .harmony: harmony.practice; default: .off } }
-        set { switch subject { case .rhythm: rhythm.practice = newValue; case .technique: technique.practice = newValue; case .passages: playing.practice = newValue; case .harmony: harmony.practice = newValue; default: break } }
-    }
-
     var notes: [Int] { (low...high).filter { keys.contains($0 % 12) } }
 
     init() {}
