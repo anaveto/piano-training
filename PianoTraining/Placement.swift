@@ -238,7 +238,9 @@ extension Course {
     var asksMore: Bool {
         guard let own = placement, !isDecided(own), let next = expected else { return false }
         if subject == .technique { return waiting.count < (isFirst(own) ? 4 : max(4, open(own).count + 1)) && probed(after: 0) != nil }
-        return readsLevels ? waiting.count < (isDecided(next) ? 4 : 5) : !isDecided(next) && (own.good?.isEmpty == false || waiting.count < 4)
+        if readsLevels { return waiting.count < (isDecided(next) ? 4 : 5) }
+        guard next.questions < most, next.plan?.contains(where: { next.kinds?[$0]?.verdict == nil }) == true else { return false }
+        return waiting.count < 4 || own.good?.isEmpty == false && !isDecided(next)
     }
 
     func startCheckUp() {
