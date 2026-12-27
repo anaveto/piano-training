@@ -224,10 +224,10 @@ final class Passage {
         }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
         rests = piece.notes.indices.filter { settings.judgeRests && piece.notes[$0].key == 0 && isPlayed($0) }.map {
             let rest = piece.notes[$0]
-            // The note before may last into the rest as far as its own green reaches.
+            // The note before may last into the rest as far as its own green reaches, but at least half of the rest is heard.
             let before = piece.notes.filter { $0.key > 0 && $0.staff == rest.staff && $0.voice == rest.voice && $0.end == rest.start }
             return Rest(note: $0, staff: rest.staff, voice: rest.voice, on: time(rest.start), off: time(rest.end),
-                        slack: ([rest] + before).map { spread(between($0.start, $0.end)) }.max()!)
+                        slack: min(([rest] + before).map { spread(between($0.start, $0.end)) }.max()!, max(Self.joined, between(rest.start, rest.end) / 2)))
         }
     }
 
@@ -333,11 +333,14 @@ final class Passage {
     /// The note stands on a staff that is played.
     func isPlayed(_ note: Int) -> Bool { hand == nil || piece.notes[note].staff == hand }
 
-    /// How much longer than its note a key may be down: a part of it, but of a long note no more than what is set.
+    /// How much longer than its note a key may be down: a part of it, but of a long note no more than what is set. However fast, it does not come near to
+    /// a note of twice its length, and joined notes may overlap.
     private func spread(_ length: Double) -> Double {
-        min(Double(settings.length) / 100 * max(Double(settings.shortest) / 1000, length), Double(settings.longest) / 1000)
+        min(Double(settings.length) / 100 * max(Double(settings.shortest) / 1000, length), Double(settings.longest) / 1000, max(Self.joined, Double(settings.longShare) / 100 * length))
     }
 
+    /// Seconds by which joined notes overlap at any speed (Repp: 50 ms at four notes a second).
+    private static let joined = 0.05
     /// How long a note has to sound, in ticks, so that it is not heard as a shorter one: longer than the next shorter length that stands in the exercise,
     /// and into the last one of its beats.
     private func least(_ length: Int, among values: [Int]) -> Double {
@@ -355,10 +358,10 @@ final class Passage {
         let least = max(lifted, tied, Double(settings.aloneShare) / 100 * length), spread = spread(length), tight = spread * Double(settings.legato) / 100, most = isLast ? .infinity : length + spread
         return switch touch {
         // At speed the tolerance is that of a longer note: there, too, the notes have to be joined.
-        case .legato where !again: max(least, length - min(tight, length / 3))...(isLast ? .infinity : length + tight)
+        case .legato where !again: max(least, length - min(tight, length / 3))...(isLast ? .infinity : length + max(tight, min(spread, Self.joined)))
         case .plain, .legato: least...most
-        // Shorter than what is meant is right too.
-        case .staccato: 0...max(Double(settings.staccatoLeast) / 1000, length * Double(settings.staccato + settings.length) / 100)
+        // Any shorter is right too. At speed a dot asks for no more than a finger can do, and of the fastest notes what is asked of any note.
+        case .staccato: 0...max(min(Double(settings.staccatoLeast) / 1000, length + spread), length * Double(settings.staccatoMost) / 100)
         case .ornament, .grace: 0...(.infinity)
         case .rolled: max(0, least - reach)...most
         }
