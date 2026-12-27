@@ -64,14 +64,15 @@ struct Quiz: Codable, Equatable {
         for (rank, degree) in [10, 3, 8, 6, 1].enumerated() { all.append((6 + 0.4 * Double(rank), "degree:major\(degree)")) }
         for (rank, degree) in [11, 9, 4, 6, 1].enumerated() { all.append((7 + 0.4 * Double(rank), "degree:minor\(degree)")) }
         for (type, level) in chords { all += turns(type).map { (level + 1.2 * Double($0), "chord:\(type):\($0)") } }
-        all += Material.all.filter { [.scales, .modes, .pentatonic, .symmetric].contains($0.group) && $0.id != "chromatic" }.map { (2.2 + 0.95 * $0.level, "mode:\($0.id)") }
+        // Upwards the jazz minor is the melodic one.
+        all += Material.all.filter { [.scales, .modes, .pentatonic, .symmetric].contains($0.group) && !["chromatic", "jazz"].contains($0.id) }.map { (2.2 + 0.95 * $0.level, "mode:\($0.id)") }
         for level in 1...Phrase.levels { all.append((1.5 + 0.9 * Double(level), "melody:\(level)")) }
         for (own, _) in Progression.ladder(.both).filter({ $0.progression.group == .first && $0.progression.chords.count > 1 }) {
             all += [(2 + 0.4 * Double(own.chords[1].letter == 4 ? 0 : 1) + (own.isMinor ? 1 : 0), "bass:\(own.id)"), (3 + 0.4 * Double(own.chords[1].letter == 4 ? 0 : 1) + (own.isMinor ? 1 : 0), "progression:\(own.id)")]
         }
         for (rank, own) in Progression.order(.both).filter({ $0.group != .first }).enumerated() where own.chords.count <= 8 {
-            // The same chords in another time are nothing new to the ear.
-            guard met.insert(own.chords.map(\.text)).inserted else { continue }
+            // The same chords in another time are nothing new to the ear; and these two sound as ii7-V7-Imaj7 and vi-IV-I-V in another key.
+            guard met.insert(own.chords.map(\.text)).inserted, !["iv7-♭VII7-♭IIImaj7*2", "i-♭VI-♭III-♭VII"].contains(own.id) else { continue }
             let level = 0.12 * Double(rank) + 0.4 * Double(own.chords.count)
             all.append((3.5 + level, "progression:\(own.id)"))
             // One that stands still is no line.
@@ -86,8 +87,8 @@ struct Quiz: Codable, Equatable {
         ("7sus4", 7), ("9", 7.5), ("m(maj7)", 7.6), ("maj9", 7.8), ("m9", 8), ("7♯5", 8.2), ("7♭9", 8.5), ("7♯9", 8.8), ("6/9", 9), ("maj7♯11", 9.2), ("7♯11", 9.5), ("13", 9.7),
         ("9sus4", 9.9), ("m11", 10), ("m9♭5", 10.2), ("maj13", 10.4), ("13♭9", 10.6), ("7♭9♭13", 10.8), ("7♯9♭13", 11), ("maj9♯11", 11.2), ("13♯11", 11.4),
     ]
-    /// Which notes may be the lowest. Turned round, some chords are the same as others.
-    static func turns(_ type: String) -> ClosedRange<Int> { ["", "m", "dim"].contains(type) ? 0...2 : ["7", "maj7", "m7", "m7♭5", "m(maj7)"].contains(type) ? 0...3 : 0...0 }
+    /// Which notes may be the lowest. Turned round, some chords are the same as others: Am7 over C is C6, and Am7♭5 Cm6.
+    static func turns(_ type: String) -> [Int] { ["", "m", "dim"].contains(type) ? [0, 1, 2] : ["7", "maj7", "m(maj7)"].contains(type) ? [0, 1, 2, 3] : ["m7", "m7♭5"].contains(type) ? [0, 2, 3] : [0] }
 
     static func kind(_ item: String) -> Kind? { Kind(rawValue: String(item.prefix { $0 != ":" })) }
     static func rest(_ item: String) -> String { String(item.drop { $0 != ":" }.dropFirst()) }

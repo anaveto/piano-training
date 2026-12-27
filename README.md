@@ -38,6 +38,8 @@ Sight reading uses files that are not in this repository. Without them the app r
 - `NAME.scores`: extracts of at most four bars from real pieces. A file holds each extract once, as MusicXML, with its level (1 to 10) in every key. The app moves it to the key that is asked for and engraves it. `tools/sight-reading/make-extracts.py` makes the file from your own MusicXML files. It leaves out every extract that does not read back note for note in all 15 keys of its mode. Songs keep the singer's notes for the app to play. Music for four voices (hymns, chorales) comes on two staves and, set by the app, on three and four, also with alto and tenor clefs; `tools/sight-reading/parts.py` prepares it.
 - `Bach-2.bank` to `Bach-10.bank`: exercises of a book under copyright (BachScholar, "Sight-Reading & Harmony"), one file for each grade. `tools/sight-reading/make-bank.py` makes them from your own MusicXML files, one for each exercise, engraved in every key.
 
+`tools/sight-reading/same.py` takes out of the extracts, the tunes and the pieces (below) what is there twice apart from its key.
+
 Lead sheets needs a file `NAME.leads`, also in `PianoTraining/`: eight or four bars of tunes with their chord symbols, each chord by its place in the key. `tools/sight-reading/make-leads.py` makes it from MusicXML files. Without one the home screen has no Lead sheets, and the melodies of Playing by ear are made up instead of cut from the tunes.
 
 Pieces can open two collections of ready scores, `PianoTraining/Own.pieces` ("My scores") and `PianoTraining/Studies.pieces` ("Studies", by composer): `tools/make-pieces.py` makes them from MusicXML files.

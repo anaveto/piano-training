@@ -1,5 +1,6 @@
 // Looks for exercises that the app makes itself and that are the same apart from the key: Technique, Progressions, Improvisation, Rhythm and the
-// questions of Ear and Theory, each in one key, moved to the same lowest note.
+// questions of Ear and Theory, each in one key, moved to the same lowest note; and the book's exercises, which come once. For the files of extracts,
+// tunes and pieces see sight-reading/same.py.
 //   check-same; beside it a folder `data`, see Engraver.swift.
 import Foundation
 import os
@@ -36,7 +37,8 @@ func text(_ piece: Piece, _ from: Int = 0) -> String {
     // Progressions in one way of playing, and what is played over them.
     let first = { (own: Progression) in own.keys.min { abs($0.sharps) < abs($1.sharps) }! }
     var chords: [(name: String, notes: String)] = []
-    for group in Set(Harmony().items.map(Harmony.group)).sorted() {
+    var met: Set<String> = []
+    for group in Harmony().items.map(Harmony.group) where met.insert(group).inserted {
         let (own, voicing) = Harmony.split(group)!
         guard let exercise = HarmonyExercise(own, voicing, in: first(own), tempo: 80, pattern: .allCases[0], start: 0) else { continue }
         chords.append((group, text(try exercise.sheet.engraved(engraver, flows: true).piece)))
@@ -48,7 +50,7 @@ func text(_ piece: Piece, _ from: Int = 0) -> String {
     })
     same("Rhythm", Skill.all.map { own in (own.id, "\(own.figures) \(own.metres) \(own.bars) \(own.swings) \(own.group == .tempo ? own.id : "")") })
 
-    // What sounds and what is answered, from the lowest note; Theory: what stands there and what is answered, from the tonic.
+    // What sounds and what is answered, from the lowest note; Theory: what stands there, what is asked in words, and what is answered, from the tonic.
     func one(_ item: String, _ settings: Quiz) -> MusicKey { settings.keys(for: item, all: true).min { (abs($0.sharps), $0.rawValue) < (abs($1.sharps), $1.rawValue) }! }
     same("Ear", Quiz.items.compactMap { item in
         guard ![.melody, .voices, .side].contains(Quiz.kind(item)!), let own = Question(item, in: one(item, Quiz()), tempo: 90, given: true, phrase: 0) else { return nil }
@@ -59,8 +61,19 @@ func text(_ piece: Piece, _ from: Int = 0) -> String {
         let key = one(item, Quiz(isTheory: true))
         guard let own = Question.theory(item, in: key, tempo: 90), own.tune == nil else { return nil }
         let home = Question.tonic(key, from: 57).key, kind = Quiz.kind(item)!
-        return (item, "\(kind) \(key.isMinor) \(own.clef.map { "\($0)" } ?? "") \(own.figures ?? "") \(own.given.map { $0.map { $0.key - home } }) \(own.answer.map { $0.map { $0.key - home } }) \(kind == .signature ? item : "")")
+        return (item, "\(kind) \(key.isMinor) \(own.clef.map { "\($0)" } ?? "") \(own.asks ?? "") \(own.figures ?? "") \(own.given.map { $0.map { $0.key - home } }) \(own.answer.map { $0.map { $0.key - home } }) \(kind == .signature ? item : "")")
     })
+    // The book: what it prints in two grades counts as played in both.
+    var book: [(name: String, notes: String)] = []
+    for grade in Course.grades {
+        guard let bank = try Bank.file(grade).map(Bank.init) else { continue }
+        for entry in bank.entries where entry.key.sharps == 0 {
+            let name = "\(grade)-\(entry.exercise)", notes = text(bank.piece(entry))
+            if let twin = Course.twin(name), let other = book.first(where: { $0.name == twin }), other.notes == notes { continue }
+            book.append((name, notes))
+        }
+    }
+    same("Book", book)
     print(failed == 0 ? "all passed" : "\(failed) BAD")
 }
 try MainActor.assumeIsolated { try go() }

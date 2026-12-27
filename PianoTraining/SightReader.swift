@@ -993,7 +993,8 @@ final class SightReader {
         let (grade, key) = Course.key(item)!
         let bank = banks[grade] ?? (try! Bank(Bank.file(grade)!)), hand = course.takeHand(item), tempo = course.tempo(settings.tempo)
         func left() -> [Bank.Entry] {
-            bank.entries.filter { $0.key == key && !shown.contains("\(grade)-\($0.exercise)") && !course.isSeen("\(grade)-\($0.exercise)") }
+            func isMet(_ name: String) -> Bool { shown.contains(name) || course.isSeen(name) }
+            return bank.entries.filter { $0.key == key && !isMet("\(grade)-\($0.exercise)") && Course.twin("\(grade)-\($0.exercise)").map(isMet) != true }
         }
         var entries = left()
         if entries.isEmpty {
