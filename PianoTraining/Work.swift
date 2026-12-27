@@ -102,6 +102,7 @@ struct WorkPage: ViewModifier {
     private var isAway: Bool { midi.connected == nil || scenePhase != .active }
     private var runs: Bool { isOn && !isAway && !isCovered && !isGuided && !isEmpty }
     private var isOver: Bool { isReady && engine.isAtEnd }
+    private var name: String { engine.course.subject.rawValue }
     private var canStart: Bool { !isAway && !isEmpty && (!isOver || repeats) }
 
     func body(content: Content) -> some View {
@@ -130,6 +131,7 @@ struct WorkPage: ViewModifier {
                     if running { practised() }
                 }
                 midi.onSustain = { engine.sustain($0, $1) }
+                log.notice("work on \(name, privacy: .public) opens\(isOn ? "" : ", waits for the pedal", privacy: .public)")
                 UIApplication.shared.isIdleTimerDisabled = true
             }
             .onDisappear {
@@ -137,6 +139,7 @@ struct WorkPage: ViewModifier {
                 if practice == nil { UIApplication.shared.isIdleTimerDisabled = false }
                 engine.stop()
                 statistics.rest()
+                log.notice("work on \(name, privacy: .public) closes")
             }
             .onChange(of: [runs, isAway, isEmpty], initial: true) { update() }
             .onChange(of: isOver) { if isOver { isOn = false } }
@@ -159,8 +162,14 @@ struct WorkPage: ViewModifier {
             start(!running)
             // There is nothing to play.
             if engine.isAtEnd { practice?.finish(share: nil, isEmpty: true) }
-        } else if ran { engine.hold() }
-        if running { return practised() }
+        } else if ran {
+            log.notice("work on \(name, privacy: .public) is held\(isAway ? ": keyboard or app away" : isOn ? ": another page" : "", privacy: .public)")
+            engine.hold()
+        }
+        if running {
+            log.notice("work on \(name, privacy: .public) runs")
+            return practised()
+        }
         statistics.rest()
         practice?.rest()
     }
