@@ -105,6 +105,8 @@ let log = Logger(OSLog.disabled)
 
         // The singer, in the key of the extract and in another one.
         if !piece.sung.isEmpty {
+            expect("without the switch no note comes from the app", !Passage(piece, settings, tempo: 60).isPerformed, name)
+            settings.options.sings = true
             settings.options.transposes = true
             passage = Passage(piece, settings, tempo: 60)
             let steps = Int(piece.sung[0].key) - Music.sung(try! library.music(index).root)[0].key
@@ -112,6 +114,7 @@ let log = Logger(OSLog.disabled)
             expect("the singer moves with the piano", first.min()! - written.min()! == steps && passage.sung.map(\.key) == piece.sung.map { $0.key + passage.shift }, "\(name) \(steps)")
             expect("the singer ends with the piano", piece.sung.allSatisfy { $0.start >= 0 && $0.start < $0.end && $0.end <= piece.ticks }, name)
             expect("the app plays the singer", passage.isPerformed, name)
+            settings.options.sings = false
             settings.options.transposes = false
             sung += 1
         }
