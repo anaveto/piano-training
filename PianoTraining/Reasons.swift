@@ -28,6 +28,8 @@ struct ReasonsView: View {
         }
         .padding(.vertical, -Self.room)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Told.page)) } action: { told?.lines[id] = (row, width, $0); told?.move(id, $0) }
+        // Another exercise, or a line that goes on after all, may come to the same place.
+        .onChange(of: [ObjectIdentifier(row.passage).hashValue, row.line.strokes.count]) { told?.lines[id]?.row = row }
         .onDisappear { told?.lines[id] = nil }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
