@@ -59,7 +59,7 @@ func drawn(_ sheet: Sheet, _ what: String, _ sign: NoteSign? = nil) {
         guard let sign else { return }
         let codes = Set(own.piece.lines.flatMap { $0.glyphs.map { $0.code >= 0x12000 ? $0.code - 0x4000 : $0.code >= 0x10000 ? $0.code - 0x2000 : $0.code } }), words = own.piece.lines.flatMap { $0.words.map { $0.parts.map(\.text).joined() } }
         let isThere = switch sign.id {
-        case "tie", "slur", "loco", "tuplet", "tremolo-to-3", "natural", "sharp", "flat", "treble", "bass", "light-light", "light-heavy": true
+        case "tie", "slur", "loco", "tuplet", "tremolo-to-3", "non-arpeggiate", "natural", "sharp", "flat", "treble", "bass", "light-light", "light-heavy": true
         case "crescendo", "diminuendo": !own.piece.signs.filter { [.louder, .softer].contains($0.kind) }.isEmpty
         case _ where sign.group == .fingers: words.contains(String(sign.id.last!))
         case "ending-1", "ending-2": words.contains { $0.hasPrefix(String(sign.id.last!)) }
@@ -69,8 +69,9 @@ func drawn(_ sheet: Sheet, _ what: String, _ sign: NoteSign? = nil) {
         case "repeat-begin", "repeat-end": codes.contains(0xE044)
         case "grace-short", "grace-long": own.piece.notes.contains { $0.touch == .grace }
         case "glissando": codes.contains(0xEAAF)
+        case "delayed-turn": codes.contains(0xE567)
         case "detached-legato": !codes.isDisjoint(with: [0xE4B2, 0xE4B3]) || codes.isSuperset(of: [0xE4A4]) || codes.isSuperset(of: [0xE4A5])
-        case "pp", "ppp", "mp", "mf", "ff", "fff", "fp", "sf", "sfz", "fz", "rfz": !codes.isDisjoint(with: Set(0xE520...0xE54F))
+        case "pp", "ppp", "mp", "mf", "ff", "fff", "fp", "sf", "sfz", "fz", "rfz", "sfp", "rf": !codes.isDisjoint(with: Set(0xE520...0xE54F))
         case _ where !sign.glyphs.isEmpty: !codes.isDisjoint(with: sign.glyphs.flatMap { [Int($0), Int($0) + 1] })
         default: words.contains { $0.contains(sign.text ?? "") }
         }
@@ -81,7 +82,8 @@ func reason(_ sheet: Sheet, _ bar: Int?) -> String {
     guard let bar else { return "" }
     do { _ = try sheet.excerpt(bar..<bar + 1).engraved(engraver, empty: true); return "alone it is" } catch { return "\(error)" }
 }
-func keys(_ sheet: Sheet, _ choice: Choice) -> [Int] { sheet.chosen(choice).flatMap { sheet.event($0.spot)!.pitches.map(\.key) } }
+func spotsIn(_ sheet: Sheet, _ range: Range<Int>) -> [CGPoint] { sheet.bars[range].flatMap { $0.voices.flatMap { $0.events.compactMap(\.spot) } } }
+func keys(_ sheet: Sheet, _ choice: Pick) -> [Int] { sheet.chosen(choice).flatMap { sheet.event($0.spot)!.pitches.map(\.key) } }
 /// Which key sounds from when to when.
 func played(_ sheet: Sheet) -> [String] { sheet.sounding(tempo: sheet.tempo).map { "\($0.key) \(Int(($0.on * 1000).rounded())) \(Int(($0.off * 1000).rounded())) \($0.velocity ?? 0)" }.sorted() }
 
@@ -106,15 +108,15 @@ func sheet(_ right: [String], _ left: [String], sharps: Int = 0) -> Sheet {
 }
 
 func buttons(_ sheet: Sheet, _ name: String) {
-    let all = sheet.chosen(Choice(bars: 0..<sheet.bars.count)).filter { !sheet.event($0.spot)!.isGrace }.map(\.spot), last = sheet.bars.count - 1
+    let all = sheet.chosen(Pick(bars: 0..<sheet.bars.count)).filter { !sheet.event($0.spot)!.isGrace }.map(\.spot), last = sheet.bars.count - 1
     let single = all.first { sheet.event($0)!.pitches.count == 1 && sheet.event($0)!.length.type > 1 && $0.bar < last }, chord = all.first { sheet.event($0)!.pitches.count > 1 && $0.bar < last }
-    var choices: [(String, Choice)] = []
-    if let single { choices.append(("one note", Choice([single]))) }
-    if let chord { choices += [("a chord", Choice([chord])), ("a note of a chord", Choice([Spot(bar: chord.bar, voice: chord.voice, event: chord.event, pitch: 0)]))] }
-    if let bar = sheet.bars.indices.first(where: { bar in (0...1).allSatisfy { !sheet.chosen(Choice(bars: bar..<bar + 1, hand: $0)).isEmpty } }) {
-        choices.append(("notes in both hands", Choice(Set((0...1).flatMap { sheet.chosen(Choice(bars: bar..<bar + 1, hand: $0)).prefix(2).map(\.spot) }))))
+    var choices: [(String, Pick)] = []
+    if let single { choices.append(("one note", Pick([single]))) }
+    if let chord { choices += [("a chord", Pick([chord])), ("a note of a chord", Pick([Spot(bar: chord.bar, voice: chord.voice, event: chord.event, pitch: 0)]))] }
+    if let bar = sheet.bars.indices.first(where: { bar in (0...1).allSatisfy { !sheet.chosen(Pick(bars: bar..<bar + 1, hand: $0)).isEmpty } }) {
+        choices.append(("notes in both hands", Pick(Set((0...1).flatMap { sheet.chosen(Pick(bars: bar..<bar + 1, hand: $0)).prefix(2).map(\.spot) }))))
     }
-    choices += [("the first bar", Choice(bars: 0..<1)), ("the last bar", Choice(bars: last..<last + 1)), ("all bars", Choice(bars: 0..<last + 1)), ("the right hand", Choice(bars: 0..<last + 1, hand: 0)), ("the left hand", Choice(bars: 0..<last + 1, hand: 1))]
+    choices += [("the first bar", Pick(bars: 0..<1)), ("the last bar", Pick(bars: last..<last + 1)), ("all bars", Pick(bars: 0..<last + 1)), ("the right hand", Pick(bars: 0..<last + 1, hand: 0)), ("the left hand", Pick(bars: 0..<last + 1, hand: 1))]
     let before = played(sheet)
     for (where_, choice) in choices where !choice.isEmpty {
         for sign in NoteSign.all where ![.words].contains(sign.group) {
@@ -129,7 +131,7 @@ func buttons(_ sheet: Sheet, _ name: String) {
                 if let up = NoteSign.octaves[sign.id], up != 0, !wasOn { check(keys(own, choice).sorted() == keys(sheet, choice).map { $0 + 12 * up }.sorted() || choice.notes.first?.pitch != nil, "\(what): the notes do not sound \(up) octaves away") }
                 if sign.judged == .yes || sign.judged == .page, [.fingers, .notes].contains(sign.group) == false { _ = played(own) }
                 if sign.group == .fingers { check(played(own) == before, "\(what): sounds otherwise") }
-                if [.ornaments].contains(sign.group), !wasOn, sign.id != "grace-long" { check(played(own) != before, "\(what): is not heard") }
+                if [.ornaments].contains(sign.group), !wasOn, !["grace-long", "non-arpeggiate"].contains(sign.id) { check(played(own) != before, "\(what): is not heard") }
                 // The same tap once more takes it away.
                 if !["treble", "bass", "loco", "sharp", "flat", "natural", "double-sharp", "flat-flat", "grace-short", "grace-long", "tuplet", "tie"].contains(sign.id), !wasOn {
                     var back = own
@@ -137,11 +139,11 @@ func buttons(_ sheet: Sheet, _ name: String) {
                     // What was there before in its place does not come back by itself; that is what Undo is for.
                     let had = sheet.chosen(choice).contains { !sheet.event($0.spot)!.marks.isEmpty || sheet.event($0.spot)!.pitches.contains { $0.finger != nil } } || sheet.bars.contains { $0.signs != nil || $0.octaves != nil || $0.closes != nil } || sheet.chosen(choice).contains { sheet.event($0.spot)!.slurBegins + sheet.event($0.spot)!.slurEnds > 0 }
                     // Notes that became one stay so.
-                    let isJoined = own.chosen(Choice(bars: 0..<own.bars.count)).count != sheet.chosen(Choice(bars: 0..<sheet.bars.count)).count
+                    let isJoined = own.chosen(Pick(bars: 0..<own.bars.count)).count != sheet.chosen(Pick(bars: 0..<sheet.bars.count)).count
                     if !had, !isJoined, sign.id != "ending-1" { check(plain(back) == plain(sheet), "\(what): twice is not as before: \(difference(plain(back), plain(sheet)).prefix(400))") }
                     if !["pedal", "pedal-bars"].contains(sign.id) { check(!back.has(sign.id, after), "\(what): still lit") }
                 }
-            } catch let error as Choice.Refusal {
+            } catch let error as Pick.Refusal {
                 refused[sign.name + ": " + error.text, default: 0] += 1
                 check(own == sheet, "\(what): refused, and changed all the same")
             } catch { check(false, "\(what): \(error)") }
@@ -167,7 +169,7 @@ func ornaments() {
     func one(_ right: String, _ id: String, _ from: Int, _ count: Int, _ then: String, _ marks: Set<String>, sharps: Int = 0, line: Int = #line) {
         var own = sheet([right, "C5:1"], ["C3:1", "C3:1"], sharps: sharps)
         do {
-            let (after, text) = try own.put(id, on: Choice(Set((from..<from + count).map { Spot(bar: 0, voice: 0, event: $0, pitch: nil) })))
+            let (after, text) = try own.put(id, on: Pick(Set((from..<from + count).map { Spot(bar: 0, voice: 0, event: $0, pitch: nil) })))
             let events = own.bars[0].voices[0].events
             let made = events.map { event in (event.pitches.isEmpty ? "-" : event.pitches.map { Music.letters[$0.step % 7] + ($0.alter > 0 ? "#" : $0.alter < 0 ? "b" : "") + "\($0.step / 7)" }.joined(separator: "+")) + ":" + (event.isGrace ? "g" : "") + "\(event.length.type)" + String(repeating: ".", count: event.length.dots) + (event.length.isTuplet ? "t" : "") }.joined(separator: " ")
             check(made == then, "line \(line), \(id) on \(right): \(made), not \(then)")
@@ -176,7 +178,7 @@ func ornaments() {
             drawn(own, "line \(line), \(id)", NoteSign.named[id])
             again(own, "line \(line), \(id)")
             _ = text
-        } catch { check(false, "line \(line), \(id) on \(right): \((error as? Choice.Refusal)?.text ?? "\(error)")") }
+        } catch { check(false, "line \(line), \(id) on \(right): \((error as? Pick.Refusal)?.text ?? "\(error)")") }
     }
     one("C5:32 D5:32 C5:32 D5:32 C5:32 D5:32 C5:32 D5:32 E5:4 F5:2", "trill-mark", 0, 8, "C5:4 E5:4 F5:2", ["trill-mark"])
     one("D5:16 C5:16 D5:16 C5:16 E5:4 F5:2", "trill-mark", 0, 4, "C5:4 E5:4 F5:2", ["trill-mark"])
@@ -206,42 +208,42 @@ func ornaments() {
 func octaves() {
     var own = sheet(["C5:4 D5:4 E5:4 F5:4", "G5:4 F5:4 E5:4 D5:4", "C5:1"], ["C3:2 E3:2", "G3:1", "C3:1"])
     let first = own
-    _ = try! own.put("8va", on: Choice(bars: 0..<3, hand: 0))
-    check(keys(own, Choice(bars: 0..<3, hand: 1)) == keys(first, Choice(bars: 0..<3, hand: 1)), "8va of the right hand leaves the left one")
+    _ = try! own.put("8va", on: Pick(bars: 0..<3, hand: 0))
+    check(keys(own, Pick(bars: 0..<3, hand: 1)) == keys(first, Pick(bars: 0..<3, hand: 1)), "8va of the right hand leaves the left one")
     check(own.bars.allSatisfy { $0.octaves == [Sheet.Octaves(staff: 0, from: 0, to: nil, up: 1)] }, "one line over three bars")
     // It was too long: the last bar and the last two notes before it do not belong there.
-    _ = try! own.put("loco", on: Choice(bars: 2..<3, hand: 0))
-    _ = try! own.put("loco", on: Choice([Spot(bar: 1, voice: 0, event: 2, pitch: nil), Spot(bar: 1, voice: 0, event: 3, pitch: nil)]))
+    _ = try! own.put("loco", on: Pick(bars: 2..<3, hand: 0))
+    _ = try! own.put("loco", on: Pick([Spot(bar: 1, voice: 0, event: 2, pitch: nil), Spot(bar: 1, voice: 0, event: 3, pitch: nil)]))
     check(own.bars[2] == first.bars[2] && own.bars[1].octaves == [Sheet.Octaves(staff: 0, from: 0, to: 960, up: 1)] && own.bars[1].voices[0].events.map { $0.pitches[0].step } == [46, 45, 37, 36], "a line made shorter: \(own.bars[1])")
     drawn(own, "a line that ends in the bar", NoteSign.named["8va"])
     again(own, "a line that ends in the bar")
-    _ = try! own.put("15ma", on: Choice(bars: 0..<1, hand: 0))
-    check(keys(own, Choice(bars: 0..<1, hand: 0)) == keys(first, Choice(bars: 0..<1, hand: 0)).map { $0 + 24 }, "15ma in place of 8va")
+    _ = try! own.put("15ma", on: Pick(bars: 0..<1, hand: 0))
+    check(keys(own, Pick(bars: 0..<1, hand: 0)) == keys(first, Pick(bars: 0..<1, hand: 0)).map { $0 + 24 }, "15ma in place of 8va")
     for (id, hand) in [("8vb", 0), ("15mb", 0), ("8va", 1), ("15ma", 1), ("8vb", 1), ("8va", 0)] {
         var other = first
-        _ = try! other.put(id, on: Choice(bars: 0..<2, hand: hand))
+        _ = try! other.put(id, on: Pick(bars: 0..<2, hand: hand))
         drawn(other, "\(id), hand \(hand)", NoteSign.named[id])
         again(other, "\(id), hand \(hand)")
     }
     var high = sheet(["C8:1"], ["C3:1"])
-    do { _ = try high.put("8va", on: Choice(bars: 0..<1, hand: 0)); check(false, "8va over the highest key") } catch { check(high == sheet(["C8:1"], ["C3:1"]), "refused, and nothing changed") }
+    do { _ = try high.put("8va", on: Pick(bars: 0..<1, hand: 0)); check(false, "8va over the highest key") } catch { check(high == sheet(["C8:1"], ["C3:1"]), "refused, and nothing changed") }
     // Another clef for notes that were read in the wrong one: they stay where they stand.
     var bass = sheet(["C5:4 D5:4 E5:4 F5:4", "G5:4 F5:4 E5:4 D5:4", "C5:1"], ["C3:2 E3:2", "G3:1", "C3:1"], sharps: 1)
-    _ = try! bass.put("bass", on: Choice([Spot(bar: 0, voice: 0, event: 2, pitch: nil)]), rereads: true)
-    check(keys(bass, Choice(bars: 0..<3, hand: 0)) == [72, 74, 55, 57, 59, 57, 55, 54, 52], "read in the bass clef: \(keys(bass, Choice(bars: 0..<3, hand: 0)))")
+    _ = try! bass.put("bass", on: Pick([Spot(bar: 0, voice: 0, event: 2, pitch: nil)]), rereads: true)
+    check(keys(bass, Pick(bars: 0..<3, hand: 0)) == [72, 74, 55, 57, 59, 57, 55, 54, 52], "read in the bass clef: \(keys(bass, Pick(bars: 0..<3, hand: 0)))")
     drawn(bass, "a clef within the bar")
     again(bass, "a clef within the bar")
     var part = first
-    _ = try! part.put("bass", on: Choice(bars: 0..<2, hand: 0))
-    check(part.bars[2].clefs.map(\.sign) == ["G"] && keys(part, Choice(bars: 0..<3)) == keys(first, Choice(bars: 0..<3)), "for two bars, and the old clef after them")
+    _ = try! part.put("bass", on: Pick(bars: 0..<2, hand: 0))
+    check(part.bars[2].clefs.map(\.sign) == ["G"] && keys(part, Pick(bars: 0..<3)) == keys(first, Pick(bars: 0..<3)), "for two bars, and the old clef after them")
     // The signature was misread: the notes keep their places.
     var key = first
     key.setSharps(1, at: 0, follows: true)
-    check(keys(key, Choice(bars: 0..<1, hand: 0)) == [72, 74, 76, 78], "F becomes F sharp with the signature")
+    check(keys(key, Pick(bars: 0..<1, hand: 0)) == [72, 74, 76, 78], "F becomes F sharp with the signature")
     // A sign holds to the end of the bar.
     var sharp = sheet(["C5:4 D5:4 C5:4 C5:4", "C5:1"], ["C3:1", "C3:1"])
-    let more = try! sharp.put("sharp", on: Choice([Spot(bar: 0, voice: 0, event: 0, pitch: 0)]), onwards: true)
-    check(keys(sharp, Choice(bars: 0..<2, hand: 0)) == [73, 74, 73, 73, 72] && more.text != nil, "a sharp to the end of the bar")
+    let more = try! sharp.put("sharp", on: Pick([Spot(bar: 0, voice: 0, event: 0, pitch: 0)]), onwards: true)
+    check(keys(sharp, Pick(bars: 0..<2, hand: 0)) == [73, 74, 73, 73, 72] && more.text != nil, "a sharp to the end of the bar")
 }
 
 /// Repeats as they are played.
@@ -253,7 +255,7 @@ func order() {
         drawn(own, "repeats")
         return own.order.map { $0 + 1 }
     }
-    func put(_ own: inout Sheet, _ id: String, _ bars: ClosedRange<Int>) { _ = try! own.put(id, on: Choice(bars: bars.lowerBound - 1..<bars.upperBound)) }
+    func put(_ own: inout Sheet, _ id: String, _ bars: ClosedRange<Int>) { _ = try! own.put(id, on: Pick(bars: bars.lowerBound - 1..<bars.upperBound)) }
     check(bars(3) { _ in } == [1, 2, 3], "without a repeat")
     var got = bars(4) { put(&$0, "repeat-end", 2...2) }
     check(got == [1, 2, 1, 2, 3, 4], "a repeat from the beginning: \(got)")
@@ -273,7 +275,7 @@ func order() {
     var own = sheet(["C5:1", "D5:1", "E5:1"], ["C3:1", "C3:1", "C3:1"])
     own.tempo = 120
     put(&own, "repeat-end", 2...2)
-    try! own.write("metronome", "quarter", 60, on: Choice(bars: 2..<3))
+    try! own.write("metronome", "quarter", 60, on: Pick(bars: 2..<3))
     let clock = own.clock(tempo: 120)
     check(abs(clock.end - 12) < 0.001 && [0.5, 2.5, 4.5, 6.5, 9].map { Int(clock.tick($0).rounded()) } == [480, 2400, 480, 2400, 4320], "the clock: \(clock.end) \([0.5, 2.5, 4.5, 6.5, 9].map { clock.tick($0) })")
 }
@@ -281,38 +283,53 @@ func order() {
 func others() {
     var own = sheet(["C5:4 E5:4 G5:4 C5:4", "C5:4 E5:4 G5:4 C6:4", "D5:4 F5:4 A5:4 D6:4"], ["C3:2 C3:2", "C3:1", "D3:1"])
     let first = own
-    let alike = own.alike(Choice([Spot(bar: 0, voice: 0, event: 0, pitch: nil), Spot(bar: 0, voice: 0, event: 1, pitch: nil), Spot(bar: 0, voice: 0, event: 2, pitch: nil)]))
+    let alike = own.alike(Pick([Spot(bar: 0, voice: 0, event: 0, pitch: nil), Spot(bar: 0, voice: 0, event: 1, pitch: nil), Spot(bar: 0, voice: 0, event: 2, pitch: nil)]))
     check(Set(alike.notes.map(\.bar)) == [0, 1, 2] && alike.notes.count == 9, "all like this: \(alike.notes.count)")
     try! own.deleteBars(0..<1)
     check(own.bars.count == 2 && own.time(at: 0) == Sheet.Time() && own.clef(1, at: 0).sign == "F" && own.sharps(at: 0) == 0, "bars that are not part of the piece")
     do { try own.deleteBars(0..<2); check(false, "all bars gone") } catch { check(own.bars.count == 2, "one bar stays") }
     own = first
-    own.delete(Choice([Spot(bar: 0, voice: 0, event: 1, pitch: nil), Spot(bar: 0, voice: 0, event: 2, pitch: nil)]))
-    check(keys(own, Choice(bars: 0..<1, hand: 0)) == [72, 72], "two notes deleted")
+    own.delete(Pick([Spot(bar: 0, voice: 0, event: 1, pitch: nil), Spot(bar: 0, voice: 0, event: 2, pitch: nil)]))
+    check(keys(own, Pick(bars: 0..<1, hand: 0)) == [72, 72], "two notes deleted")
     own = first
-    let later = try! own.shift(Choice([Spot(bar: 0, voice: 0, event: 0, pitch: nil)]), later: true)
-    check(keys(own, Choice(bars: 0..<1, hand: 0)) == [76, 72, 79, 72] && later.notes.first?.event == 1, "a note later")
+    let later = try! own.shift(Pick([Spot(bar: 0, voice: 0, event: 0, pitch: nil)]), later: true)
+    check(keys(own, Pick(bars: 0..<1, hand: 0)) == [76, 72, 79, 72] && later.notes.first?.event == 1, "a note later")
     _ = try! own.shift(later, later: false)
     check(own == first, "and back")
     // Fingers belong to the own key, chord symbols go along.
-    _ = try! own.put("finger-3", on: Choice([Spot(bar: 0, voice: 0, event: 0, pitch: nil)]))
-    try! own.write("harmony", "C7/Bb", on: Choice(bars: 0..<1))
+    _ = try! own.put("finger-3", on: Pick([Spot(bar: 0, voice: 0, event: 0, pitch: nil)]))
+    try! own.write("harmony", "C7/Bb", on: Pick(bars: 0..<1))
     let other = try! own.transposed(to: -3)
     check(other.bars[0].signs?.first?.text == "E♭7/D♭" && !other.bars.contains { $0.voices.contains { $0.events.contains { $0.pitches.contains { $0.finger != nil } } } }, "another key: \(other.bars[0].signs ?? [])")
     // The keys of a tremolo and a glissando are no mistakes.
     var trem = sheet(["C5:2 G5:2", "C5:1"], ["C3:1", "C3:1"])
-    _ = try! trem.put("tremolo-to-3", on: Choice([Spot(bar: 0, voice: 0, event: 0, pitch: nil)]))
+    _ = try! trem.put("tremolo-to-3", on: Pick([Spot(bar: 0, voice: 0, event: 0, pitch: nil)]))
     let piece = try! trem.engraved(engraver).piece
     check(piece.belongs(79, at: 100) && piece.belongs(72, at: 1700) && !piece.belongs(74, at: 100) && !piece.belongs(79, at: 2500), "keys of a tremolo: \(piece.extras)")
 }
 
-if files.first == "-files" {
+if files.first == "-rows" {
+    // The lines of a picture by the places of the notes, against the marks for new lines that the reader writes.
+    var pages = 0, wrong = 0, lines = 0
+    for file in files.dropFirst() {
+        guard let data = try? Data(contentsOf: URL(fileURLWithPath: file)), let root = Node.read(data), let sheet = try? Sheet(root) else { continue }
+        let marks = Set([0] + (root.all("part").first { $0.every("staves").contains { Int($0.text) == 2 } } ?? root.all("part")[0]).all("measure").enumerated().filter { $0.element.all("print").contains { $0.attributes["new-system"] == "yes" || $0.attributes["new-page"] == "yes" } }.map(\.offset)).filter { $0 < sheet.bars.count }
+        let spots = sheet.bars.flatMap { $0.voices.flatMap { $0.events.compactMap(\.spot) } }, size = CGSize(width: (spots.map(\.x).max() ?? 0) * 1.05, height: (spots.map(\.y).max() ?? 0) * 1.05)
+        let rows = sheet.rows(in: size), own = Set(rows.map(\.bars.lowerBound))
+        pages += 1
+        lines += marks.count
+        if own != marks { wrong += 1; print("  ", URL(fileURLWithPath: file).lastPathComponent, "by the notes", own.sorted(), "by the reader", marks.sorted()) }
+        check(rows.map(\.bars).reduce(0) { $1.lowerBound == $0 ? $1.upperBound : -1 } == sheet.bars.count, "\(file): every bar in one line")
+        for (index, row) in rows.enumerated() { check(row.frame.map { frame in spotsIn(sheet, row.bars).allSatisfy { frame.insetBy(dx: -1, dy: -1).contains($0) } } ?? true, "\(file): line \(index + 1) does not show all of its notes") }
+    }
+    print(pages, "pages,", lines, "lines,", wrong, "pages divided otherwise")
+} else if files.first == "-files" {
     var read = 0, unread = 0, kinds: [String: Int] = [:]
     for file in files.dropFirst() {
         guard let data = try? Data(contentsOf: URL(fileURLWithPath: file)), let sheet = try? Sheet(file: data) else { unread += 1; continue }
         read += 1
         for bar in sheet.bars { for sign in bar.signs ?? [] { kinds[sign.name, default: 0] += 1 }; kinds["octave line", default: 0] += bar.octaves?.count ?? 0; if bar.closes != nil { kinds["repeat", default: 0] += 1 }; if bar.ending != nil { kinds["ending", default: 0] += 1 } }
-        for own in sheet.chosen(Choice(bars: 0..<sheet.bars.count)) { for mark in sheet.event(own.spot)!.marks { kinds[mark, default: 0] += 1 }; kinds["finger", default: 0] += sheet.event(own.spot)!.pitches.filter { $0.finger != nil }.count }
+        for own in sheet.chosen(Pick(bars: 0..<sheet.bars.count)) { for mark in sheet.event(own.spot)!.marks { kinds[mark, default: 0] += 1 }; kinds["finger", default: 0] += sheet.event(own.spot)!.pitches.filter { $0.finger != nil }.count }
         let name = URL(fileURLWithPath: file).lastPathComponent
         again(sheet, name)
         if CommandLine.arguments.contains("-draw") { drawn(sheet, name) }

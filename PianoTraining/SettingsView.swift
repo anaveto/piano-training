@@ -350,6 +350,9 @@ struct SettingsSheet: View {
 
     @ViewBuilder private var passages: some View {
         Section {
+            Toggle("Correct plain cases by itself", isOn: $settings.correctsScans)
+        } header: { Text("Pages that are read from a scan or a photo") } footer: { Text(NoteSign.correcting) }
+        Section {
             Toggle("Hands apart at first", isOn: $settings.playing.apart)
             Number("A new passage begins at", $settings.playing.first, 20...100, step: 5) { "\($0) % of the piece's tempo" }
             Number("New keys a day", $settings.playing.newKeys, 1...15) { "\($0)" }

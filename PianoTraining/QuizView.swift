@@ -200,6 +200,7 @@ struct QuizPicker: View {
                 }
             } header: { Text("Kinds") } footer: { if !limits { Text("Of each kind everything is asked, or only what is chosen below.") } }
             Section("Keys") { SightKeyPicker(keys: $own.keys) }
+            if own.isTheory { Section { NavigationLink("The signs of a score and what they mean") { SignsPage() } } }
             if !limits { ForEach(kinds.filter(own.kinds.contains)) { kind in items(kind) } }
         }
         .font(.title3)

@@ -290,7 +290,7 @@ struct PieceView: View {
     @State private var part: SightReader.Part?
     @State private var drill: Exercise?
     @State private var draft: Draft?
-    @State private var listening: (start: Double, bars: Range<Int>, tempo: Int)?
+    @State private var listening: (start: Double, bars: Range<Int>, clock: Sheet.Clock)?
     @State private var message: String?
     @State private var showsOptions = false
 
@@ -524,10 +524,10 @@ struct PieceView: View {
         do {
             var sheet = piece.sheet.fitted.excerpt(bars)
             if let sharps { sheet = try sheet.transposed(to: sharps) }
-            let start = try player.perform(sheet.sounding(tempo: tempo, staff: hand == 2 ? nil : hand)), own = bars, now = tempo
-            listening = (start, own, now)
+            let start = try player.perform(sheet.sounding(tempo: tempo, staff: hand == 2 ? nil : hand)), own = bars, clock = sheet.clock(tempo: tempo)
+            listening = (start, own, clock)
             Task {
-                try? await Task.sleep(for: .seconds(start - SightReader.now + Double(sheet.begins.last!) / 8 / Double(now)))
+                try? await Task.sleep(for: .seconds(start - SightReader.now + clock.end))
                 if listening?.start == start { listening = nil }
             }
         } catch {
@@ -544,7 +544,7 @@ struct PieceView: View {
 
     private func position(_ date: Date) -> Double? {
         guard let listening, let plate else { return nil }
-        let tick = (SightReader.now - listening.start) * 8 * Double(listening.tempo) + Double(plate.begins[listening.bars.lowerBound])
+        let tick = listening.clock.tick(SightReader.now - listening.start) + Double(plate.begins[listening.bars.lowerBound])
         return tick < Double(plate.begins[listening.bars.upperBound]) ? tick : nil
     }
 }

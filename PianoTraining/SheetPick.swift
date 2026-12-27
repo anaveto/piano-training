@@ -1,7 +1,7 @@
 import Foundation
 
 /// What is chosen in the note editor: notes and chords, or whole bars of one hand or of both.
-struct Choice: Equatable {
+struct Pick: Equatable {
     /// `pitch` is nil for a whole chord.
     var notes: Set<Engraving.Spot> = []
     var bars: Range<Int>?
@@ -29,7 +29,7 @@ extension Sheet {
     }
 
     /// The notes and chords in the order of time. Of bars also the rests, where they are asked for.
-    func chosen(_ choice: Choice, rests: Bool = false) -> [Chosen] {
+    func chosen(_ choice: Pick, rests: Bool = false) -> [Chosen] {
         let begins = begins
         var out: [Chosen] = []
         if let range = choice.bars {
@@ -53,14 +53,14 @@ extension Sheet {
     }
 
     /// The bars that it reaches over.
-    func bars(of choice: Choice) -> Range<Int>? {
+    func bars(of choice: Pick) -> Range<Int>? {
         if let own = choice.bars { return own.clamped(to: 0..<bars.count) }
         guard let first = choice.notes.map(\.bar).min(), let last = choice.notes.map(\.bar).max() else { return nil }
         return first..<last + 1
     }
 
     /// Chosen notes that follow each other without another one between, as one stretch, for each staff; whole bars are one.
-    func stretches(_ choice: Choice) -> [Stretch] {
+    func stretches(_ choice: Pick) -> [Stretch] {
         let begins = begins
         if let range = bars(of: choice), choice.bars != nil {
             return (choice.hand == 2 ? [0, 1] : [choice.hand]).map { staff in Stretch(staff: staff, from: begins[range.lowerBound], to: begins[range.upperBound], spots: chosen(choice).map(\.spot).filter { self.staff($0) == staff }) }
@@ -69,7 +69,7 @@ extension Sheet {
         return (0...1).flatMap { staff -> [Stretch] in
             let mine = own.filter { self.staff($0.spot) == staff }, all = Set(mine.map(\.spot))
             guard let range = bars(of: choice), !mine.isEmpty else { return [] }
-            let others = chosen(Choice(bars: range, hand: staff)).filter { !all.contains($0.spot) }.map(\.start)
+            let others = chosen(Pick(bars: range, hand: staff)).filter { !all.contains($0.spot) }.map(\.start)
             var out: [Stretch] = []
             for note in mine {
                 if let last = out.last, let before = last.spots.last.flatMap({ spot in mine.first { $0.spot == spot } }), !others.contains(where: { $0 > before.start && $0 < note.start }) {
@@ -88,7 +88,7 @@ extension Sheet {
     }
 
     /// All places in the piece with the same figure in the same hand: as many notes, of the same lengths and signs, that go the same ways.
-    func alike(_ choice: Choice) -> Choice {
+    func alike(_ choice: Pick) -> Pick {
         let own = chosen(choice).filter { $0.spot.bar == chosen(choice).first?.spot.bar && $0.spot.voice == chosen(choice).first?.spot.voice }.map(\.spot)
         guard let first = own.first, own.last!.event - first.event == own.count - 1 else { return choice }
         let staff = bars[first.bar].voices[first.voice].staff
@@ -113,7 +113,7 @@ extension Sheet {
                 }
             }
         }
-        return Choice(out)
+        return Pick(out)
     }
 }
 
@@ -121,7 +121,7 @@ extension Sheet {
 
 extension Sheet {
     /// Every chosen note, each once; the notes of a chord are in order again after it.
-    mutating func changeNotes(_ choice: Choice, _ how: (Spot, inout Pitch) -> Void) {
+    mutating func changeNotes(_ choice: Pick, _ how: (Spot, inout Pitch) -> Void) {
         for own in chosen(choice) {
             change(own.spot) { event in
                 for index in event.pitches.indices where own.pitches?.contains(index) ?? true { how(own.spot, &event.pitches[index]) }
@@ -131,22 +131,22 @@ extension Sheet {
     }
 
     /// Up or down the scale. What would leave the piano stays.
-    mutating func move(_ choice: Choice, steps: Int) throws {
+    mutating func move(_ choice: Pick, steps: Int) throws {
         let keys = bars.indices.map { key(at: $0) }
         let old = self
         changeNotes(choice) { spot, pitch in
             (pitch.step, pitch.alter, pitch.isTied) = (pitch.step + steps, steps % 7 == 0 ? pitch.alter : keys[spot.bar].sign(ofStep: max(0, pitch.step + steps)), false)
         }
-        if chosen(choice).contains(where: { event($0.spot)!.pitches.contains { !(21...108).contains($0.key) } }) { self = old; throw Choice.Refusal("A note would leave the keyboard.") }
+        if chosen(choice).contains(where: { event($0.spot)!.pitches.contains { !(21...108).contains($0.key) } }) { self = old; throw Pick.Refusal("A note would leave the keyboard.") }
     }
 
     /// `onwards`: also the same line or space in the rest of the bar, as a printed sign holds. Says how many notes that were.
-    mutating func set(alter: Int, on choice: Choice, onwards: Bool = false) -> Int {
+    mutating func set(alter: Int, on choice: Pick, onwards: Bool = false) -> Int {
         var more: Set<Spot> = []
         let own = chosen(choice)
         if onwards, own.count == 1, let first = own.first, let event = event(first.spot), let pitch = event.pitches.indices.first(where: { first.pitches?.contains($0) ?? true }), event.pitches.count == 1 || first.pitches?.count == 1 {
             let old = event.pitches[pitch], staff = old.isAcross ? 1 - bars[first.spot.bar].voices[first.spot.voice].staff : bars[first.spot.bar].voices[first.spot.voice].staff
-            for other in chosen(Choice(bars: first.spot.bar..<first.spot.bar + 1)) where other.start > first.start || other.start == first.start && other.spot.voice == first.spot.voice && other.spot.event > first.spot.event {
+            for other in chosen(Pick(bars: first.spot.bar..<first.spot.bar + 1)) where other.start > first.start || other.start == first.start && other.spot.voice == first.spot.voice && other.spot.event > first.spot.event {
                 let voice = bars[other.spot.bar].voices[other.spot.voice]
                 for (index, note) in voice.events[other.spot.event].pitches.enumerated() where note.step == old.step && note.alter == old.alter && (note.isAcross ? 1 - voice.staff : voice.staff) == staff {
                     more.insert(Spot(bar: other.spot.bar, voice: other.spot.voice, event: other.spot.event, pitch: index))
@@ -154,12 +154,12 @@ extension Sheet {
             }
         }
         changeNotes(choice) { $1.alter = alter }
-        if !more.isEmpty { changeNotes(Choice(more)) { $1.alter = alter } }
+        if !more.isEmpty { changeNotes(Pick(more)) { $1.alter = alter } }
         return more.count
     }
 
     /// Notes of chords, or whole ones, from the last to the first; the bar gets shorter by those that are gone.
-    mutating func delete(_ choice: Choice) {
+    mutating func delete(_ choice: Pick) {
         for own in chosen(choice, rests: true).sorted(by: { ($0.spot.bar, $0.spot.voice, $0.spot.event) > ($1.spot.bar, $1.spot.voice, $1.spot.event) }) {
             if let pitches = own.pitches { for pitch in pitches.sorted(by: >) { delete(Spot(bar: own.spot.bar, voice: own.spot.voice, event: own.spot.event, pitch: pitch)) } } else { delete(own.spot) }
         }
@@ -168,12 +168,12 @@ extension Sheet {
     /// Several bars at once; one is left in any case.
     mutating func deleteBars(_ range: Range<Int>) throws {
         let range = range.clamped(to: 0..<bars.count)
-        if range.count == bars.count { throw Choice.Refusal("One bar has to stay.") }
+        if range.count == bars.count { throw Pick.Refusal("One bar has to stay.") }
         for bar in range.reversed() { deleteBar(bar) }
     }
 
     /// Each run of notes changes places with the one before it in its voice, or after it.
-    mutating func shift(_ choice: Choice, later: Bool) throws -> Choice {
+    mutating func shift(_ choice: Pick, later: Bool) throws -> Pick {
         var out: Set<Spot> = [], found = false
         for run in runs(chosen(choice, rests: true).map(\.spot)) {
             let bar = run[0].bar, voice = run[0].voice, other = later ? run.last!.event + 1 : run[0].event - 1
@@ -184,12 +184,12 @@ extension Sheet {
             for spot in run { out.insert(Spot(bar: bar, voice: voice, event: spot.event + (later ? 1 : -1), pitch: nil)) }
             found = true
         }
-        if !found { throw Choice.Refusal("Nothing stands \(later ? "after" : "before") it in this bar.") }
-        return Choice(out)
+        if !found { throw Pick.Refusal("Nothing stands \(later ? "after" : "before") it in this bar.") }
+        return Pick(out)
     }
 
     /// Another note a third above the highest of each chord.
-    mutating func addNotes(_ choice: Choice) -> Choice {
+    mutating func addNotes(_ choice: Pick) -> Pick {
         var out: Set<Spot> = []
         for own in chosen(choice) {
             let key = key(at: own.spot.bar)
@@ -199,11 +199,11 @@ extension Sheet {
                 out.insert(Spot(bar: own.spot.bar, voice: own.spot.voice, event: own.spot.event, pitch: event.pitches.count - 1))
             }
         }
-        return out.isEmpty ? choice : Choice(out)
+        return out.isEmpty ? choice : Pick(out)
     }
 
     /// So many in the time of so many others, or plain again where all of them are that already.
-    mutating func tuplet(_ actual: Int, _ normal: Int, on choice: Choice) {
+    mutating func tuplet(_ actual: Int, _ normal: Int, on choice: Pick) {
         let own = chosen(choice, rests: true).filter { event($0.spot)!.length.type > 0 && !event($0.spot)!.isGrace }, isOn = own.allSatisfy { event($0.spot)!.length.actual == actual && event($0.spot)!.length.normal == normal }
         for note in own { change(note.spot) { ($0.length.actual, $0.length.normal) = isOn ? (1, 1) : (actual, normal) } }
     }
@@ -215,7 +215,7 @@ extension Sheet {
         guard follows, old != sharps else { return }
         let end = bars.indices.first { $0 > bar && bars[$0].sharps != nil } ?? bars.count, before = MusicKey(rawValue: old + 7), after = MusicKey(rawValue: sharps + 7)
         // Ties hold one pitch on both sides.
-        changeNotes(Choice(bars: bar..<end)) { _, pitch in if pitch.alter == before.sign(ofStep: pitch.step) { pitch.alter = after.sign(ofStep: pitch.step) } }
+        changeNotes(Pick(bars: bar..<end)) { _, pitch in if pitch.alter == before.sign(ofStep: pitch.step) { pitch.alter = after.sign(ofStep: pitch.step) } }
     }
 }
 
@@ -223,7 +223,7 @@ extension Sheet {
 
 extension Sheet {
     /// Whether all that is chosen has the sign: its button is lit then, and takes it away.
-    func has(_ id: String, _ choice: Choice) -> Bool {
+    func has(_ id: String, _ choice: Pick) -> Bool {
         let own = chosen(choice), events = own.compactMap { event($0.spot) }
         guard let range = bars(of: choice) else { return false }
         switch id {
@@ -253,13 +253,13 @@ extension Sheet {
 
     /// One tap: the sign for all that is chosen, or away from it. Gives what is chosen after it, and what else there is to say.
     /// `rereads`: a clef leaves the notes where they stand on the page. `onwards`: an accidental holds to the end of the bar.
-    mutating func put(_ id: String, on choice: Choice, rereads: Bool = false, onwards: Bool = false) throws -> (choice: Choice, text: String?) {
-        guard !choice.isEmpty, let range = bars(of: choice) else { throw Choice.Refusal("Choose notes or bars first.") }
+    mutating func put(_ id: String, on choice: Pick, rereads: Bool = false, onwards: Bool = false) throws -> (choice: Pick, text: String?) {
+        guard !choice.isEmpty, let range = bars(of: choice) else { throw Pick.Refusal("Choose notes or bars first.") }
         let isOn = has(id, choice)
         switch id {
         case "sharp", "natural", "flat", "double-sharp", "flat-flat":
             let old = self, more = set(alter: Music.marks[id]!, on: choice, onwards: onwards)
-            if chosen(choice).contains(where: { event($0.spot)!.pitches.contains { !(21...108).contains($0.key) } }) { self = old; throw Choice.Refusal("A note would leave the keyboard.") }
+            if chosen(choice).contains(where: { event($0.spot)!.pitches.contains { !(21...108).contains($0.key) } }) { self = old; throw Pick.Refusal("A note would leave the keyboard.") }
             return (choice, more == 0 ? nil : "Also \(counted(more, "note")) later in the bar, as the sign holds to its end.")
         case "tie": try tie(choice, !isOn)
         case "slur": try slur(choice, !isOn)
@@ -294,8 +294,8 @@ extension Sheet {
     }
 
     /// Words, a tempo, a number for the metronome ("quarter." and how many), a chord symbol or a letter where the choice begins; an empty text takes it away.
-    mutating func write(_ id: String, _ text: String, _ number: Int = 1, on choice: Choice) throws {
-        guard let first = chosen(choice, rests: true).first ?? bars(of: choice).map({ Chosen(spot: Spot(bar: $0.lowerBound, voice: 0, event: 0, pitch: nil), pitches: nil, start: begins[$0.lowerBound], end: 0) }) else { throw Choice.Refusal("Choose notes or bars first.") }
+    mutating func write(_ id: String, _ text: String, _ number: Int = 1, on choice: Pick) throws {
+        guard let first = chosen(choice, rests: true).first ?? bars(of: choice).map({ Chosen(spot: Spot(bar: $0.lowerBound, voice: 0, event: 0, pitch: nil), pitches: nil, start: begins[$0.lowerBound], end: 0) }) else { throw Pick.Refusal("Choose notes or bars first.") }
         let text = text.split(whereSeparator: \.isWhitespace).joined(separator: " "), at = place(first.start)
         // What it is by its words, as a file has it.
         let name = !["words", "tempo"].contains(id) ? id : Sign.isJump(text) ? "jump" : Sign.isTempo(text) ? "tempo" : id
@@ -312,7 +312,7 @@ extension Sheet {
     }
 
     /// The stretches for signs that hold for both hands: those of the two staves in one, where they are the same time.
-    private func spans(_ choice: Choice) -> [Stretch] {
+    private func spans(_ choice: Pick) -> [Stretch] {
         stretches(choice).sorted { ($0.from, $0.staff) < ($1.from, $1.staff) }.reduce(into: []) { all, own in
             if let last = all.last, last.staff != own.staff, own.from < last.to || own.from == last.from { all[all.count - 1].to = max(last.to, own.to) } else { all.append(own) }
         }
@@ -349,7 +349,7 @@ extension Sheet {
     }
 
     /// One pedal from the beginning to the end, or a new one in each bar; the same once more takes it away.
-    private mutating func pedal(_ choice: Choice, inBars: Bool) {
+    private mutating func pedal(_ choice: Pick, inBars: Bool) {
         for own in spans(choice) where own.to > own.from {
             let begins = begins, from = place(own.from), to = place(own.to, isEnd: true)
             var moves: [(tick: Int, name: String)] = bars.indices.flatMap { bar in (bars[bar].signs ?? []).filter { $0.name.hasPrefix("pedal ") }.map { (begins[bar] + $0.tick, $0.name) } }
@@ -373,8 +373,8 @@ extension Sheet {
     }
 
     /// Only where the same key follows: another tie would hold nothing.
-    private mutating func tie(_ choice: Choice, _ isOn: Bool) throws {
-        let all = chosen(Choice(bars: 0..<bars.count)), own = chosen(choice)
+    private mutating func tie(_ choice: Pick, _ isOn: Bool) throws {
+        let all = chosen(Pick(bars: 0..<bars.count)), own = chosen(choice)
         var found = false
         for note in own {
             let event = event(note.spot)!, staff = bars[note.spot.bar].voices[note.spot.voice].staff
@@ -386,11 +386,11 @@ extension Sheet {
                 }
             }
         }
-        if !found { throw Choice.Refusal("A tie needs the same note right after this one.") }
+        if !found { throw Pick.Refusal("A tie needs the same note right after this one.") }
     }
 
     /// Over each stretch, in each of its voices; from a single note to the next one.
-    private mutating func slur(_ choice: Choice, _ isOn: Bool) throws {
+    private mutating func slur(_ choice: Pick, _ isOn: Bool) throws {
         var found = false
         for own in stretches(choice) {
             for (_, spots) in Dictionary(grouping: own.spots.filter { event($0)?.pitches.isEmpty == false }, by: \.voice).sorted(by: { $0.key < $1.key }) {
@@ -401,7 +401,7 @@ extension Sheet {
                 change(to) { $0.slurEnds = max(0, $0.slurEnds + (isOn ? 1 : -1)) }
             }
         }
-        if !found { throw Choice.Refusal("A slur needs a note after this one.") }
+        if !found { throw Pick.Refusal("A slur needs a note after this one.") }
     }
 
     // MARK: Octave lines
@@ -427,7 +427,7 @@ extension Sheet {
                 for event in bars[bar].voices[voice].events.indices where starts[event] >= from && starts[event] < to {
                     for pitch in bars[bar].voices[voice].events[event].pitches.indices where (bars[bar].voices[voice].events[event].pitches[pitch].isAcross ? 1 - staff : staff) == own.staff {
                         bars[bar].voices[voice].events[event].pitches[pitch].step += 7 * (up - self.up(bar, own.staff, starts[event]))
-                        if !(21...108).contains(bars[bar].voices[voice].events[event].pitches[pitch].key) { throw Choice.Refusal("A note under this line would leave the keyboard.") }
+                        if !(21...108).contains(bars[bar].voices[voice].events[event].pitches[pitch].key) { throw Pick.Refusal("A note under this line would leave the keyboard.") }
                     }
                     bars[bar].voices[voice].events[event].pitches.sort { $0.key < $1.key }
                 }
@@ -449,7 +449,7 @@ extension Sheet {
     // MARK: Clefs
 
     /// For one note or bar from there to the next clef, for more of them as far as they go.
-    private mutating func clef(_ sign: String, on choice: Choice, rereads: Bool) throws -> String {
+    private mutating func clef(_ sign: String, on choice: Pick, rereads: Bool) throws -> String {
         let old = self, begins = begins, line = sign == "G" ? 2 : 4
         var said = ""
         for staff in 0...1 {
@@ -489,10 +489,10 @@ extension Sheet {
                                 var pitch = bars[bar].voices[voice].events[event].pitches[index]
                                 guard (pitch.isAcross ? 1 - own : own) == staff else { continue }
                                 let far = new.low - now(begins[bar] + starts[event]).low, isPlain = pitch.alter == key.sign(ofStep: pitch.step)
-                                guard pitch.step + far >= 0 else { self = old; throw Choice.Refusal("In this clef a note would leave the keyboard.") }
+                                guard pitch.step + far >= 0 else { self = old; throw Pick.Refusal("In this clef a note would leave the keyboard.") }
                                 pitch.step += far
                                 if isPlain { pitch.alter = key.sign(ofStep: pitch.step) }
-                                guard (21...108).contains(pitch.key) else { self = old; throw Choice.Refusal("In this clef a note would leave the keyboard.") }
+                                guard (21...108).contains(pitch.key) else { self = old; throw Pick.Refusal("In this clef a note would leave the keyboard.") }
                                 bars[bar].voices[voice].events[event].pitches[index] = pitch
                             }
                         }
@@ -511,16 +511,16 @@ extension Sheet {
     /// Marks of which a note has one at a time.
     private static func rivals(_ id: String) -> Set<String> {
         if turning.contains(id) { return turning }
-        if id.hasPrefix("arpeggiate") { return ["arpeggiate", "arpeggiate-down", "non-arpeggiate"] }
+        if id.hasSuffix("arpeggiate") || id == "arpeggiate-down" { return ["arpeggiate", "arpeggiate-down", "non-arpeggiate"] }
         if id.hasPrefix("tremolo") { return Set((1...4).flatMap { ["tremolo-\($0)", "tremolo-to-\($0)"] }) }
         return ["staccato", "staccatissimo", "detached-legato"].contains(id) ? ["staccato", "staccatissimo", "detached-legato", "spiccato"] : ["accent", "strong-accent"].contains(id) ? ["accent", "strong-accent"] : [id]
     }
 
     /// Notes that are an ornament written out become one note with its sign; all others get the sign each.
-    private mutating func mark(_ id: String, on choice: Choice, isOn: Bool) throws -> (choice: Choice, text: String?) {
-        guard NoteSign.marks.contains(id) || id == "tremolo-3" else { throw Choice.Refusal("No such sign.") }
+    private mutating func mark(_ id: String, on choice: Pick, isOn: Bool) throws -> (choice: Pick, text: String?) {
+        guard NoteSign.marks.contains(id) || id == "tremolo-3" else { throw Pick.Refusal("No such sign.") }
         let rests = id == "fermata" && choice.bars == nil, own = chosen(choice, rests: rests)
-        guard !own.isEmpty else { throw Choice.Refusal("Choose a note: a rest has no such sign.") }
+        guard !own.isEmpty else { throw Pick.Refusal("Choose a note: a rest has no such sign.") }
         if isOn {
             for note in own { change(note.spot) { event in event.marks.remove(id); if Self.turning.contains(id) { event.marks = event.marks.filter { !$0.hasPrefix("above ") && !$0.hasPrefix("below ") } } } }
             return (choice, nil)
@@ -538,7 +538,7 @@ extension Sheet {
             }
             if gone > 0 {
                 if !left.isEmpty { _ = try each(id, left) }
-                return (Choice(new.union(left)), "\(counted(gone, "note")) became \(new.count == 1 ? "one" : "\(new.count)") with this sign.")
+                return (Pick(new.union(left)), "\(counted(gone, "note")) became \(new.count == 1 ? "one" : "\(new.count)") with this sign.")
             }
         }
         return (choice, try each(id, own.map(\.spot)))
@@ -546,7 +546,7 @@ extension Sheet {
 
     /// Those that can have the sign: chords for a rolled one, the first of two for what goes to the next note.
     private func fitting(_ id: String, _ spots: [Spot]) -> [Spot] {
-        if id.hasPrefix("arpeggiate") { return spots.filter { event($0)!.pitches.count > 1 } }
+        if id.hasSuffix("arpeggiate") || id == "arpeggiate-down" { return spots.filter { event($0)!.pitches.count > 1 } }
         if id.hasPrefix("tremolo-to") {
             let all = spots.filter { spot in event(after: spot).map { $0.bar == spot.bar && event($0)!.length == event(spot)!.length && !event($0)!.pitches.isEmpty && !event($0)!.isGrace && event(spot)!.length.type > 1 && !event(spot)!.length.isTuplet } ?? false }.sorted { ($0.bar, $0.voice, $0.event) < ($1.bar, $1.voice, $1.event) }
             return all.reduce(into: []) { out, spot in if out.last.map({ $0.bar != spot.bar || $0.voice != spot.voice || $0.event + 1 != spot.event }) ?? true { out.append(spot) } }
@@ -561,7 +561,7 @@ extension Sheet {
     private mutating func each(_ id: String, _ spots: [Spot]) throws -> String? {
         let fitting = fitting(id, spots)
         if fitting.isEmpty {
-            throw Choice.Refusal(id.hasPrefix("arpeggiate") ? "A rolled chord needs two notes or more: choose all of its notes." : id == "glissando" ? "A glissando needs a note to go to."
+            throw Pick.Refusal(id == "non-arpeggiate" ? "Choose a chord." : id.hasPrefix("arpeggiate") ? "A rolled chord needs two notes or more: choose all of its notes." : id == "glissando" ? "A glissando needs a note to go to."
                                  : "This tremolo needs two neighbours of the same length, shorter than a whole note, in one bar.")
         }
         for spot in fitting { change(spot) { $0.marks = $0.marks.subtracting(Self.rivals(id)).union([id]) } }
@@ -686,11 +686,11 @@ extension Sheet {
     }
 
     /// Small notes, or large ones again. Their time goes to the note after them, or before them, unless the bar was too long.
-    private mutating func grace(_ kind: String, on choice: Choice, isOn: Bool) throws -> (choice: Choice, text: String?) {
+    private mutating func grace(_ kind: String, on choice: Pick, isOn: Bool) throws -> (choice: Pick, text: String?) {
         let own = chosen(choice)
-        guard !own.isEmpty else { throw Choice.Refusal("Choose a note: a rest cannot be a grace note.") }
+        guard !own.isEmpty else { throw Pick.Refusal("Choose a note: a rest cannot be a grace note.") }
         if !isOn, runs(own.map(\.spot)).contains(where: { run in !bars[run[0].bar].voices[run[0].voice].events.enumerated().contains { place, event in !event.isGrace && event.gap == nil && !own.contains { $0.spot == Spot(bar: run[0].bar, voice: run[0].voice, event: place, pitch: nil) } } }) {
-            throw Choice.Refusal("A small note needs a note of full size in its bar.")
+            throw Pick.Refusal("A small note needs a note of full size in its bar.")
         }
         for run in runs(own.map(\.spot)) {
             let bar = run[0].bar, voice = run[0].voice, whole = ticks(of: bar), before = bars[bar].voices[voice].events

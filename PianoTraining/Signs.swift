@@ -17,6 +17,9 @@ struct NoteSign: Identifiable, Hashable {
     var glyphs: [UInt16] = [], text: String?
     let meaning: String, judged: Judged
 
+    /// What the switch "Correct plain cases by itself" does.
+    static let correcting = "While a page is read, notes that are plainly a rolled chord, a trill, a mordent, a turn or a grace note become that sign, and octave lines that were missed are put in. Each change is marked, and one tap takes it back. Where two readings are possible, nothing is changed: the place is marked for you."
+
     static let all: [NoteSign] = [
         // Notes.
         .init(id: "sharp", name: "Sharp", group: .notes, glyphs: [0xE262], meaning: "A half step higher, to the end of the bar.", judged: .yes),
@@ -35,9 +38,11 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "mordent", name: "Mordent", group: .ornaments, glyphs: [0xE56D], meaning: "The note, the one below it, and the note again, quickly.", judged: .beginning),
         .init(id: "inverted-mordent", name: "Inverted mordent", group: .ornaments, glyphs: [0xE56C], meaning: "The note, the one above it, and the note again, quickly. Also called a short trill.", judged: .beginning),
         .init(id: "turn", name: "Turn", group: .ornaments, glyphs: [0xE567], meaning: "Around the note: the one above, the note, the one below, the note.", judged: .beginning),
+        .init(id: "delayed-turn", name: "Turn after the note", group: .ornaments, text: "♩ ∽", meaning: "The sign stands to the right of the note: first the note, and the turn at the end of its time.", judged: .beginning),
         .init(id: "inverted-turn", name: "Inverted turn", group: .ornaments, glyphs: [0xE568], meaning: "Around the note from below: the one below, the note, the one above, the note.", judged: .beginning),
         .init(id: "grace-long", name: "Long grace note", group: .ornaments, glyphs: [0xE562], meaning: "A small note without a stroke, on the beat: it takes half of the time of the note after it.", judged: .shown),
         .init(id: "arpeggiate-down", name: "Rolled downwards", group: .ornaments, glyphs: [0xEAAA, 0xEAAE], meaning: "The notes of the chord quickly one after the other, from the highest down.", judged: .beginning),
+        .init(id: "non-arpeggiate", name: "Not rolled", group: .ornaments, text: "[ :", meaning: "All notes of the chord together, where others around it are rolled.", judged: .shown),
         .init(id: "tremolo-3", name: "Tremolo", group: .ornaments, glyphs: [0xE222], meaning: "The note or chord again and again, as fast as thirty-seconds.", judged: .beginning),
         .init(id: "tremolo-to-3", name: "Tremolo between two", group: .ornaments, text: "≡ 2", meaning: "Two notes or chords in quick turns, for as long as both last.", judged: .beginning),
         .init(id: "glissando", name: "Glissando", group: .ornaments, text: "gliss.", meaning: "Slide over the keys from this note to the next one.", judged: .shown),
@@ -68,6 +73,8 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "ppp", name: "ppp", group: .loudness, glyphs: [0xE52A], meaning: "As soft as possible.", judged: .yes),
         .init(id: "fff", name: "fff", group: .loudness, glyphs: [0xE530], meaning: "As loud as possible.", judged: .yes),
         .init(id: "fz", name: "fz", group: .loudness, glyphs: [0xE535], meaning: "Forzando: this note or chord with force.", judged: .shown),
+        .init(id: "sfp", name: "sfp", group: .loudness, glyphs: [0xE537], meaning: "This note or chord with force, and soft right after it.", judged: .shown),
+        .init(id: "rf", name: "rf", group: .loudness, glyphs: [0xE53C], meaning: "Rinforzando: these notes stronger.", judged: .shown),
         .init(id: "rfz", name: "rfz", group: .loudness, glyphs: [0xE53D], meaning: "Rinforzando: these notes stronger.", judged: .shown),
         .init(id: "pedal", name: "Pedal", group: .loudness, glyphs: [0xE650], meaning: "The right pedal down from Ped. to the star.", judged: .yes),
         .init(id: "pedal-bars", name: "Pedal, new in each bar", group: .loudness, glyphs: [0xE650, 0xE655], meaning: "The right pedal down, up and down again where each bar begins, and up at the end.", judged: .yes),
@@ -78,6 +85,7 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "tenuto", name: "Tenuto", group: .touch, glyphs: [0xE4A4], meaning: "Held for its whole time, with some weight.", judged: .shown),
         .init(id: "fermata", name: "Fermata", group: .touch, glyphs: [0xE4C0], meaning: "Held longer than written, for as long as it seems right.", judged: .shown),
         .init(id: "staccatissimo", name: "Staccatissimo", group: .touch, glyphs: [0xE4A8], meaning: "As short as possible.", judged: .yes),
+        .init(id: "spiccato", name: "Spiccato", group: .touch, glyphs: [0xE4A6], meaning: "A small wedge: short and light.", judged: .yes),
         .init(id: "strong-accent", name: "Marcato", group: .touch, glyphs: [0xE4AC], meaning: "Much louder than the notes around it.", judged: .shown),
         .init(id: "detached-legato", name: "Portato", group: .touch, glyphs: [0xE4B2], meaning: "Each note a little apart from the next, with some weight.", judged: .shown),
         .init(id: "breath-mark", name: "Breath", group: .touch, glyphs: [0xE4CE], meaning: "A short gap after the note.", judged: .shown),
@@ -108,7 +116,7 @@ struct NoteSign: Identifiable, Hashable {
     static func group(_ group: Group) -> [NoteSign] { all.filter { $0.group == group } }
 
     /// The ones that go to a note or chord, as `Sheet.Event.marks` names them.
-    static let marks: Set<String> = Set(Sheet.articulations + Sheet.ornaments + ["arpeggiate", "arpeggiate-down", "fermata", "tremolo-3", "tremolo-to-3", "glissando"])
+    static let marks: Set<String> = Set(Sheet.articulations + Sheet.ornaments + ["arpeggiate", "arpeggiate-down", "non-arpeggiate", "fermata", "tremolo-3", "tremolo-to-3", "glissando"])
     static let octaves = ["8va": 1, "8vb": -1, "15ma": 2, "15mb": -2, "loco": 0]
     static let levels = all.filter { $0.group == .loudness && $0.glyphs.count == 1 && !["crescendo", "diminuendo", "pedal"].contains($0.id) }.map(\.id)
 }

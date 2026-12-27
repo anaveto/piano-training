@@ -173,8 +173,12 @@ extension Sheet {
         if event.marks.contains("trill-mark") || event.marks.contains("wavy-line") { return rest + turns([[main], [near(true)]], max(3, Int(length * manner.trill) / 2 * 2 + 1)) }
         if event.marks.contains("mordent") { return quickly([main, near(false)]) }
         if event.marks.contains("inverted-mordent") { return quickly([main, near(true)]) }
-        if event.marks.contains("turn") || event.marks.contains("delayed-turn") { return quickly([near(true), main, near(false)]) }
-        if event.marks.contains("inverted-turn") || event.marks.contains("delayed-inverted-turn") { return quickly([near(false), main, near(true)]) }
+        if event.marks.contains("turn") { return quickly([near(true), main, near(false)]) }
+        if event.marks.contains("inverted-turn") { return quickly([near(false), main, near(true)]) }
+        for (name, first) in [("delayed-turn", true), ("delayed-inverted-turn", false)] where event.marks.contains(name) {
+            let own = min(manner.quick, length / 6), start = to - 4 * own
+            return rest + [(main, from, start)] + [near(first), main, near(!first), main].enumerated().map { ($0.element, start + Double($0.offset) * own, start + Double($0.offset + 1) * own) }
+        }
         if event.marks.contains(where: { $0.hasPrefix("tremolo-to-") }), let next, next.length == event.length, !next.pitches.isEmpty {
             let own = 2 * length, count = max(2, Int(own * manner.trill) / 2 * 2)
             return (0..<count).flatMap { place in (place % 2 == 0 ? pitches : next.pitches).map { ($0, from + Double(place) * own / Double(count), from + Double(place + 1) * own / Double(count)) } }

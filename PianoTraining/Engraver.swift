@@ -322,11 +322,25 @@ final class Engraver {
     /// How much of the page's width the music takes.
     private var share = 1.0
 
+    /// Lines of the note editor as they were made: a change in one bar engraves its line alone anew.
+    private var made: [String: Result<Piece, Error>] = [:]
+
     /// Throws `Wide` for what does not fit on the line, and `Music.Unfit` for what the app cannot show or judge.
-    /// `share`: how much of the width it takes.
-    func engrave(_ music: Music, exercise: Int, key: MusicKey, share: Double = 1) throws -> Piece {
+    /// `share`: how much of the width it takes. `keeps`: the same music comes again soon.
+    func engrave(_ music: Music, exercise: Int, key: MusicKey, share: Double = 1, keeps: Bool = false) throws -> Piece {
         turn.lock()
         defer { turn.unlock() }
+        guard keeps else { return try make(music, exercise: exercise, key: key, share: share) }
+        let name = "\(share) \(key.rawValue) \(exercise) " + music.root.xml
+        if let own = made[name] { return try own.get() }
+        let new = Result { try make(music, exercise: exercise, key: key, share: share) }
+        // Some pages of music; an old one is not worth a list of its own.
+        if made.count > 400 { made = [:] }
+        made[name] = new
+        return try new.get()
+    }
+
+    private func make(_ music: Music, exercise: Int, key: MusicKey, share: Double) throws -> Piece {
         if share != self.share, vrvToolkit_setOptions(toolkit, "{\"pageWidth\": \(Self.page(share))}") { self.share = share }
         let root = music.root.copy(), score = Timed(root)
         if score.total > 32767 { throw Music.Unfit("too long") }
