@@ -81,8 +81,9 @@ extension Course {
         return exercise.variation == nil ? passage(exercise.group).allSatisfy { !$0.isOnce || isDone($0) } : isDone(own)
     }
 
+    /// What was not played yet counts by the speed that the check-up found; leaps only once they were passed: no speed of the fingers says that they are met.
     func strength(_ exercise: Exercise) -> Double {
-        Speeds.shared.share(exercise.id, exercise.keys, goal: exercise.goal, expected: subject == .technique && knowsSpeed ? speed(exercise.group) : 0)
+        Speeds.shared.share(exercise.id, exercise.keys, goal: exercise.goal, expected: subject == .technique && knowsSpeed && Drill(exercise.group)?.form != .reach ? speed(exercise.group) : 0)
     }
 
     /// The exercises that were begun and are not done yet, with how far each is on the way to its tempo in all keys.
@@ -90,8 +91,11 @@ extension Course {
         parts.flatMap(exercises).filter { isBegun($0) && !isDone($0) }.map { (title($0), Speeds.shared.share($0.id, $0.keys, goal: $0.goal, expected: 0)) }
     }
 
-    /// The first one that was not begun.
-    var newest: String? { parts.lazy.flatMap(self.exercises).first { !self.isBegun($0) && self.isOpen($0) }.map(title) }
+    /// The next one that was not begun: of Technique in the weakest group.
+    var newest: String? {
+        let all = subject == .technique ? parts.map { (part: $0, strength: strength($0)) }.sorted { $0.strength < $1.strength }.map(\.part) : parts
+        return all.lazy.flatMap(self.exercises).first { !self.isBegun($0) && self.isOpen($0) }.map(title)
+    }
 
     private func title(_ exercise: Exercise) -> String {
         guard subject == .technique else { return Area(subject: subject, part: exercise.group).name }

@@ -38,7 +38,7 @@ extension Course {
     /// What the line above an exercise says of it.
     func remark(_ item: String) -> String? { isPlacing ? "check-up" : isNew(item) ? "new" : nil }
     /// One comes the next time that the training begins.
-    var awaitsPlacement: Bool { isPlacing || (isUntouched || isOutdated || lacksLeaps) && Self.checksUp && subject != .passages }
+    var awaitsPlacement: Bool { isPlacing || (isUntouched || isOutdated || lacksSpeeds || lacksLeaps) && Self.checksUp && subject != .passages }
     /// Chord notation: major and minor chords can be read, from which playing by chord symbols begins.
     var readsChords: Bool {
         let first = path.filter { ["", "m"].contains(Chord(id: $0)?.type.rawValue) }
@@ -77,7 +77,7 @@ extension Course {
     private static func easy(_ items: [String]) -> Int { items.count < 4 ? 1 : max(3, items.count / 4) }
 
     /// Technique: how fast each of these goes, a scale, an arpeggio, chords, octaves; all else begins from there.
-    private var probes: [String] {
+    var probes: [String] {
         let some = ["major:run", "M:run", "M:solid", "major:octaves"].filter { keysOf[$0] != nil }
         return some.isEmpty ? Array(parts.compactMap { patterns[$0]?.first }.prefix(4)) : some
     }
@@ -127,8 +127,8 @@ extension Course {
         guard subject != .passages, !path.isEmpty else { return }
         placement = Placement(rungs: subject == .technique ? probes.count : 0, size: path.count)
         if hasKinds { (placement!.plan, placement!.kinds) = (plan, [:]) }
-        // The rest of it was before there were leaps.
-        if lacksLeaps { placement!.low = placement!.high }
+        // One half of it was there before: the speeds, or the leaps.
+        if lacksSpeeds { if askedLeaps { placement!.failed = -1 } } else if lacksLeaps { placement!.low = placement!.high }
         log.notice("check-up of \(self.subject.rawValue, privacy: .public) begins, kinds \((self.placement?.plan ?? []).joined(separator: " "), privacy: .public)")
     }
 

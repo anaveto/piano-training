@@ -271,6 +271,50 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
     again.refreshNow()
     print("    read again in \(Int(1000 * Date.now.timeIntervalSince(start))) ms")
 }
+/// The user, 2026-12-26 18:57: "the point of the app is to identify the weakest areas". Which area of Technique begins first is what its check-up found to be the
+/// weakest one; and a check-up that asked only a part of it comes once more for the rest.
+@MainActor func weakestFirst() throws {
+    let before = Speeds.shared, folder = root.appending(path: "weakest")
+    /// Plays the check-up: how many of the leaps are clean, and how much slower chords are than all else.
+    func play(_ course: Course, leaps: Int, chords: Double) -> [String] {
+        var asked: [String] = []
+        course.begin()
+        while course.isPlacing, asked.count < 80 {
+            let group = Drill.split(course.next())!.group, drill = Drill(group)!
+            asked.append(group)
+            let isClean = drill.form == .reach ? course.leaps.firstIndex(of: group)! < leaps : course.speed(group) <= 300 * Course.ease(group) * (drill.family == .chords ? chords : 1)
+            course.placed(drill: group, isClean ? 0.98 : 0.8)
+        }
+        return asked
+    }
+    func new(_ course: Course) -> [String] { course.areas(new: 1, most: 2).filter(\.isNew).map(\.area.part) }
+    for (name, leaps, chords, first) in [("no leap", 0, 1, "Leaps"), ("the first six leaps", 6, 1, "Leaps"), ("all leaps, slow chords", 1000, 0.4, "Chords"), ("no leap, slow chords", 0, 0.4, "Leaps")] {
+        Speeds.shared = Speeds(isKept: false)
+        let course = Course(.technique, Settings(), folder.appending(path: name))
+        _ = play(course, leaps: leaps, chords: chords)
+        let all = course.parts.filter { $0 != Area.dynamics }.map { "\($0) \(Int((100 * course.strength($0)).rounded())) %" }
+        expect("\(name): \(first) first (\(all.joined(separator: ", ")))", new(course) == [Area.dynamics] || new(course) == [first])
+        // The loudness is an area of its own, of which nothing is known.
+        course.adopt({ var own = Settings(); own.practiceWithoutAreas = ["technique." + Area.dynamics]; return own }())
+        expect("\(name), without the loudness: \(new(course))", new(course) == [first])
+    }
+    // Saved by older versions: what they asked, and what comes now.
+    for (name, levels, ladder, speeds, leaps) in [("version 19", ["major:p1353": 111.0, "fifties:walking": 44], nil as Int?, true, true), ("version 25", ["major:run": 200, "M:run": 180, "M:solid": 60, "major:octaves": 90], nil, false, true),
+                                                  ("version 19, then the leaps in 26", ["major:p1353": 111], 4, true, false), ("version 26", ["major:run": 200, "M:run": 180, "M:solid": 60, "major:octaves": 90], 4, false, false)] {
+        Speeds.shared = Speeds(isKept: false)
+        let own = folder.appending(path: name)
+        try FileManager.default.createDirectory(at: own, withIntermediateDirectories: true)
+        var saved: [String: Any] = ["items": [String: Any](), "asked": 1, "isPlaced": true, "version": 2, "times": [Double](), "seen": [String](), "levels": levels]
+        saved["ladder"] = ladder
+        try JSONSerialization.data(withJSONObject: saved).write(to: own.appending(path: "technique.json"))
+        let course = Course(.technique, Settings(), own), awaits = course.awaitsPlacement, asked = awaits ? play(course, leaps: 3, chords: 1) : []
+        let isLeap = asked.map { Drill($0)?.form == .reach }
+        expect("\(name): asks \(isLeap.filter { !$0 }.count) for the speeds, \(isLeap.filter { $0 }.count) leaps", isLeap.contains(false) == speeds && isLeap.contains(true) == leaps && !course.awaitsPlacement)
+        if speeds { expect("\(name): the speed is found, \(Int(course.speed("major:run")))", (200...310).contains(course.speed("major:run"))) }
+    }
+    Speeds.shared = before
+}
+
 /// What goes wrong in music, a figure, a ratio and a kind of chord, comes first in the training that helps.
 @MainActor func stumbles() throws {
     let folder = root.appending(path: "stumbles"), before = SkillMap.shared
@@ -325,6 +369,6 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
 
 MainActor.assumeIsolated {
     if CommandLine.arguments.count < 3 { again() }
- if CommandLine.arguments.count > 2 { oneGap() } else { leftCheckUps(); checkUps(); oneGap() }; if CommandLine.arguments.count > 2 { exit(0) }; try! gaps(); try! stumbles() }
+ if CommandLine.arguments.count > 2 { oneGap() } else { leftCheckUps(); checkUps(); oneGap(); try! weakestFirst() }; if CommandLine.arguments.count > 2 { exit(0) }; try! gaps(); try! stumbles() }
 print(bad == 0 ? "all checks passed" : "\(bad) checks failed")
 exit(bad == 0 ? 0 : 1)

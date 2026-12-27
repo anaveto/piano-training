@@ -65,7 +65,9 @@ def read(path):
                     degrees = " ".join(sorted((d.findtext("degree-type") or "")[:3] + (d.findtext("degree-alter") or "0") + "/" + (d.findtext("degree-value") or "") for d in e.findall("degree")))
                     if degrees: own = DEGREES.get((own, degrees))
                     if own is None: raise Unfit(f"chord {kind} {degrees}")
-                    def tone(word): return e.findtext(f"{word}/{word}-step"), int(float(e.findtext(f"{word}/{word}-alter") or 0))
+                    def tone(word):
+                        if e.findtext(f"{word}/{word}-step") is None: raise Unfit("a chord without a root")
+                        return e.findtext(f"{word}/{word}-step"), int(float(e.findtext(f"{word}/{word}-alter") or 0))
                     chords.append([round(now * 480 / divisions), tone("root"), own, tone("bass") if e.find("bass") is not None else None])
                 elif e.tag == "backup": raise Unfit("several voices")
                 elif e.tag == "forward": raise Unfit("a gap")

@@ -353,9 +353,9 @@ final class Course {
     /// A new session.
     func begin(_ gaps: [Ability] = []) {
         (back, self.gaps) = ([:], gaps)
-        if isUntouched || isOutdated || lacksLeaps, awaitsPlacement, placement == nil {
+        if isUntouched || isOutdated || lacksSpeeds || lacksLeaps, awaitsPlacement, placement == nil {
             // The tempo is found anew, too.
-            if isOutdated { saved.levels = nil }
+            if isOutdated || lacksSpeeds { saved.levels = nil }
             startCheckUp()
         }
     }
@@ -370,6 +370,10 @@ final class Course {
     var lacksLeaps: Bool {
         subject == .technique && saved.isPlaced == true && (saved.ladder ?? 0) < 4 && patterns[Drill.Family.leaps.rawValue]?.contains { Speeds.shared.records[$0] != nil } == false
     }
+    /// The first check-ups of Technique did not ask how fast a scale, an arpeggio, chords and octaves go: they come once more.
+    var lacksSpeeds: Bool { subject == .technique && saved.isPlaced == true && (saved.ladder ?? 0) < 5 && !probes.contains { saved.levels?[$0] != nil } }
+    /// The leaps have had their turn in it.
+    var askedLeaps: Bool { (saved.ladder ?? 0) >= 4 }
 
     var strides: Int {
         get { saved.strides ?? 0 }
@@ -399,7 +403,7 @@ final class Course {
             let taken = Set(passed), isOld = isOutdated
             for item in path where !taken.contains(item) && self[item].stage == .learning && isFirm(item) && (isOld || self[item].isTaken == true) { saved.items[item] = nil }
         }
-        saved.ladder = subject == .technique ? 4 : 3
+        saved.ladder = subject == .technique ? 5 : 3
         if climbs {
             saved.isPlaced = true
             return save()
@@ -871,7 +875,9 @@ extension Course {
         // How fast the fingers run says little about leaps that have to be read, and the other way round.
         func isLeap(_ group: String) -> Bool { Drill(group)?.form == .reach }
         let own = settings.technique, levels = (saved.levels ?? [:]), near = levels.filter { isLeap($0.key) == isLeap(group) }, isFar = near.isEmpty && !levels.isEmpty
-        let others = (isFar ? levels : near).map { $1 / Self.ease($0) }.sorted()
+        // Chords go as other chords do, and only without any as all else does.
+        let family = Drill(group)?.family, same = near.filter { Drill($0.key)?.family == family }
+        let others = (isFar ? levels : same.isEmpty ? near : same).map { $1 / Self.ease($0) }.sorted()
         let speed = saved.levels?[group] ?? Self.ease(group) * (others.isEmpty ? Double(own.first) : (isFar ? 0.5 : 0.9) * others[others.count / 2])
         return min(Double(max(own.first, own.most)), max(20, speed))
     }

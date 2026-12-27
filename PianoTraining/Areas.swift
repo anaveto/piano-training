@@ -106,13 +106,16 @@ extension Course {
         return (members[part] ?? []).contains { !isPutAway($0) && (self[$0].stage != .known || self[$0].due <= today()) }
     }
 
-    /// The areas that can come now. Those at work that were not trained today, each by itself; and the next new one, `new` a day, while fewer
-    /// than `most` of those at work are still weak: it comes as early as the whole training is weak.
+    /// The areas that can come now. Those at work that were not trained today, each by itself; and the weakest of those that were not begun, `new` a day,
+    /// while fewer than `most` of those at work are still weak. How weak it is the check-up has found; of equal ones the first of the path comes.
     func areas(new: Int, most: Int) -> [(area: Area, strength: Double, isNew: Bool)] {
         let wanted = parts.filter { !settings.practiceWithoutAreas.contains(Area(subject: subject, part: $0).id) }, open = wanted.filter { !isTrained($0) && hasWork($0) }
         let work = open.filter { isAtWork($0) || call($0) != nil }.map { (Area(subject: subject, part: $0), strength($0), false) }
-        guard begunToday < new, let next = open.first(where: { !isAtWork($0) && call($0) == nil }), wanted.filter({ isAtWork($0) && strength($0) < Self.weak }).count < most else { return work }
-        return work + [(Area(subject: subject, part: next), parts.count == 1 ? strength(next) : strength, true)]
+        let fresh = begunToday < new ? open.filter { !isAtWork($0) && call($0) == nil } : []
+        guard let first = fresh.first, wanted.filter({ isAtWork($0) && strength($0) < Self.weak }).count < most else { return work }
+        // Where it goes item by item, nothing was shown of these yet.
+        let next = climbs || subject == .keys ? fresh.map { (part: $0, strength: strength($0)) }.min { ($0.strength * 100).rounded() < ($1.strength * 100).rounded() }! : (part: first, strength: 0)
+        return work + [(Area(subject: subject, part: next.part), next.strength, true)]
     }
 
     /// Below this an area at work is weak.

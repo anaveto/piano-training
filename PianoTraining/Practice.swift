@@ -124,7 +124,7 @@ final class Practice {
             + open.filter { !$0.awaitsPlacement }.flatMap { course in
                 course.areas(new: course.settings.practiceNew, most: course.settings.practiceOpen).map { area, strength, isNew in
                     Need(subject: course.subject, part: area.part, kind: .area, strength: strength,
-                         reason: course.call(area.part).map { "Goes wrong in music: \($0.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent($0.share)) right" } ?? (isNew ? "New, because \(area.part.isEmpty ? "it" : course.subject.title) is among the weakest: \(SkillReport.percent(strength)) firm" : "Among the weakest: \(SkillReport.percent(strength)) firm"))
+                         reason: course.call(area.part).map { "Goes wrong in music: \($0.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent($0.share)) right" } ?? (isNew ? "New, and among the weakest: \(SkillReport.percent(strength)) firm" : "Among the weakest: \(SkillReport.percent(strength)) firm"))
                 }
             }.sorted { $0.strength < $1.strength }
     }
