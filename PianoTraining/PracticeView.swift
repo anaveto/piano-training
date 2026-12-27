@@ -77,6 +77,13 @@ struct TodayView: View {
     }
 }
 
+/// One training in one bar. Its time has to stand in the chart's data: a chart is drawn again when its data changes, not when what it reads does.
+private struct BarPart: Identifiable {
+    let start: Date, subject: Subject, seconds: Double
+    var isFull = true
+    var id: String { "\(start.timeIntervalSince1970) \(subject.rawValue)" }
+}
+
 /// The time spent on each training on each of the last seven days.
 struct WeekView: View {
     /// Of what was wrong.
@@ -101,6 +108,11 @@ struct WeekView: View {
         // Side by side there is room for the numbers of four trainings a day; more stand on each other.
         let isStacked = practised.count > 4
         let most = isStacked ? days.map { day in subjects.reduce(0) { $0 + statistics.seconds($1, on: day) } }.max()! : days.flatMap { day in subjects.map { statistics.seconds($0, on: day) } }.max()!
+        let parts = days.flatMap { day in
+            (isStacked ? practised : subjects).map { subject in
+                BarPart(start: day, subject: subject, seconds: statistics.seconds(subject, on: day), isFull: statistics.target(subject) == nil || statistics.isReached(subject, on: day))
+            }
+        }
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text("Past 7 days").font(.title2.bold())
@@ -118,24 +130,22 @@ struct WeekView: View {
                 }
             }
             .font(subjects.count > 6 ? .subheadline : .body).lineLimit(1).minimumScaleFactor(0.6)
-            Chart(days, id: \.self) { day in
-                ForEach(isStacked ? practised : subjects) { subject in
-                    let seconds = statistics.seconds(subject, on: day), isFull = statistics.target(subject) == nil || statistics.isReached(subject, on: day)
-                    if isStacked {
-                        BarMark(x: .value("Day", Statistics.name(day)), y: .value("Minutes", seconds / 60), width: .ratio(0.6))
-                            .foregroundStyle(subject.color.opacity(isFull ? 1 : 0.45))
-                            .annotation(position: .overlay) {
-                                // Where the part is high enough for it.
-                                if seconds > 0.15 * max(600, most) { Text("\(Int((seconds / 60).rounded()))").font(.caption).monospacedDigit() }
-                            }
-                    } else {
-                        BarMark(x: .value("Day", Statistics.name(day)), y: .value("Minutes", seconds / 60))
-                            .position(by: .value("Training", subject.title))
-                            .foregroundStyle(subject.color.opacity(isFull ? 1 : 0.45))
-                            .annotation(position: .top, spacing: 2) {
-                                if seconds > 0 { Text(seconds < 30 ? "<1" : "\(Int((seconds / 60).rounded()))").font(.caption).monospacedDigit() }
-                            }
-                    }
+            Chart(parts) { part in
+                let seconds = part.seconds
+                if isStacked {
+                    BarMark(x: .value("Day", Statistics.name(part.start)), y: .value("Minutes", seconds / 60), width: .ratio(0.6))
+                        .foregroundStyle(part.subject.color.opacity(part.isFull ? 1 : 0.45))
+                        .annotation(position: .overlay) {
+                            // Where the part is high enough for it.
+                            if seconds > 0.15 * max(600, most) { Text("\(Int((seconds / 60).rounded()))").font(.caption).monospacedDigit() }
+                        }
+                } else {
+                    BarMark(x: .value("Day", Statistics.name(part.start)), y: .value("Minutes", seconds / 60))
+                        .position(by: .value("Training", part.subject.title))
+                        .foregroundStyle(part.subject.color.opacity(part.isFull ? 1 : 0.45))
+                        .annotation(position: .top, spacing: 2) {
+                            if seconds > 0 { Text(seconds < 30 ? "<1" : "\(Int((seconds / 60).rounded()))").font(.caption).monospacedDigit() }
+                        }
                 }
             }
             .chartXScale(domain: days.map(Statistics.name))
@@ -293,11 +303,9 @@ struct StatisticsPage: View {
     private func chart(_ parts: [(start: Date, days: [Date])]) -> some View {
         let most = parts.map { part in Subject.there.reduce(0) { $0 + seconds($1, part.days) } / 60 }.max() ?? 0
         let step = [1.0, 5, 10, 15, 30, 60, 120, 300, 600, 1200].first { most / $0 <= 5 } ?? 3000
-        return Chart(parts, id: \.start) { part in
-            ForEach(Subject.there) { subject in
-                BarMark(x: .value("Day", part.start, unit: byMonth ? .month : .day), y: .value("Minutes", seconds(subject, part.days) / 60))
-                    .foregroundStyle(by: .value("Training", subject.title))
-            }
+        return Chart(parts.flatMap { part in Subject.there.map { BarPart(start: part.start, subject: $0, seconds: seconds($0, part.days)) } }) { part in
+            BarMark(x: .value("Day", part.start, unit: byMonth ? .month : .day), y: .value("Minutes", part.seconds / 60))
+                .foregroundStyle(by: .value("Training", part.subject.title))
         }
         .chartForegroundStyleScale(domain: Subject.there.map(\.title), range: Subject.there.map(\.color))
         .chartYScale(domain: 0...max(5, most))
