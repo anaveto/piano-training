@@ -247,6 +247,9 @@ final class Pieces {
         return excerpt
     }
 
+    /// The tempo of each bar, from the first one on, when a piece was last played freely.
+    @ObservationIgnored var freely: (id: String, first: Int, tempos: [Double?])?
+
     /// How each bar went; the last forty times are kept.
     func played(_ id: String, _ plays: [Int: Work.Play]) {
         guard var piece = self[id], !plays.isEmpty else { return }
