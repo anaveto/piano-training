@@ -111,6 +111,7 @@ struct Switch: View {
             Text(title)
             Text(about).font(.callout).foregroundStyle(.secondary)
         }
+        .accessibilityLabel(title).accessibilityHint(about)
         .padding(.vertical, 6)
     }
 }

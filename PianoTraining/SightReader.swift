@@ -377,7 +377,7 @@ final class SightReader {
         count = nil
         held = [:]
         silence()
-        if [.rhythm, .harmony, .leads].contains(course.subject) || !sounding.isEmpty { player.stop() }
+        if [.rhythm, .harmony, .leads, .transposing].contains(course.subject) || !sounding.isEmpty { player.stop() }
         player.stopClicks()
     }
 
