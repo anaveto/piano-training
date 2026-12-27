@@ -72,6 +72,8 @@ final class Passage {
     /// What stands above it; nothing where the music goes on from the one before without a count-off.
     let caption: String?
     var goesOn = false
+    /// It was chosen by how the one before went: that one is judged in the first beats of the wait.
+    var comesLate = false
     let settings: Settings
     /// A press counts for a note up to so many seconds before or after its time.
     /// In Rhythm twice as far off as is green, at the most.

@@ -57,8 +57,8 @@ final class Trainer {
 
     /// Starts with a new question.
     func start(_ settings: Settings) {
-        let again = settings == self.settings ? kept : nil
-        (self.settings, kept) = (settings, nil)
+        if settings != self.settings { kept = nil }
+        self.settings = settings
         log.notice("notes starts")
         guard settings.autoNotes || !settings.notes.isEmpty else { return stop() }
         isNew = false
@@ -68,7 +68,7 @@ final class Trainer {
         // The settings may still be changing.
         run {
             try await pause(self.settings.firstWait)
-            try await self.ask(again)
+            try await self.ask(self.kept)
         }
     }
 
@@ -161,6 +161,7 @@ final class Trainer {
 
     private func ask(_ again: (question: [Int], isNew: Bool, isCounted: Bool)? = nil) async throws {
         if again == nil, isOver?() == true { return stop() }
+        kept = nil
         phase = .playing
         played = []
         incorrect = false

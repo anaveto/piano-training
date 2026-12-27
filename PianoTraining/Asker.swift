@@ -52,15 +52,16 @@ final class Asker {
     }
 
     func start(_ settings: Settings) {
-        let before = own.list, again = settings == self.settings ? kept : nil
-        (self.settings, kept) = (settings, nil)
+        let before = own.list
+        if settings != self.settings { kept = nil }
+        self.settings = settings
         log.notice("\(course.subject.rawValue) starts")
         if own.list != before { deck = [] }
-        (phase, incorrect, isTurned, isNew, helps, question, attempt, done) = (.playing, false, false, false, false, again?.question, nil, 0)
+        (phase, incorrect, isTurned, isNew, helps, question, attempt, done) = (.playing, false, false, false, false, kept?.question, nil, 0)
         // The settings may still be changing.
         run {
             try await pause(self.settings.firstWait)
-            try await self.ask(again)
+            try await self.ask(self.kept)
         }
     }
 
@@ -74,7 +75,7 @@ final class Asker {
         task?.cancel()
         drop()
         player.stop()
-        if phase == .playing || phase == .answering, let question { kept = (question, isNew, helps, misses, misses > 0 || phase == .answering && asked == nil) }
+        if kept == nil, phase == .playing || phase == .answering, let question { kept = (question, isNew, helps, misses, misses > 0 || phase == .answering && asked == nil) }
         (phase, question, attempt, done, incorrect) = (.stopped, kept?.question, nil, 0, false)
     }
 
@@ -220,6 +221,7 @@ final class Asker {
     }
 
     private func ask(_ again: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)? = nil) async throws {
+        kept = nil
         if let again {
             log.notice("the open question once more")
             (question, isNew, helps, misses, asked) = (again.question, again.isNew, again.helps, again.misses, nil)
