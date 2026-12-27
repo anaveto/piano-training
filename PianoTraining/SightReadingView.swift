@@ -260,7 +260,7 @@ struct SightReadingView: View {
             }
         }
         .modifier(TellsWhy(reader: reader, settings: settings))
-        .background { GeometryReader { page in Color.clear.onChange(of: [page.size.width, page.size.height, Double(reader.rows.count)], initial: true) { provide(page.size.height, width(page.size)) } } }
+        .background { GeometryReader { page in Color.clear.onChange(of: [page.size.width, page.size.height, Double(reader.rows.count)], initial: true) { reader.page = page.size; provide() } } }
         .onAppear {
             reader.isOver = practice.map { practice in { practice.isOver(after: $0) } }
             reader.onClimb = { practice?.climb = $0 }
@@ -268,6 +268,8 @@ struct SightReadingView: View {
         }
         .work(reader, settings, waiting: waiting, practice: practice, repeats: part != nil) { waits in
             reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part) : reader.resume()
+            // At once, so that the page opens with all of them.
+            provide()
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             if settings.showsTask, part == nil, reader.phase != .stopped { TaskLine(guide: reader.guide).padding(.horizontal, 20).frame(height: 40).background(Color.paper) }
@@ -337,9 +339,15 @@ struct SightReadingView: View {
     }
 
     /// As many exercises stand ready as the page has room for by the smallest so far, and one more: none is seen to come.
-    private func provide(_ height: Double, _ width: Double) {
-        let least = Dictionary(grouping: reader.rows) { ObjectIdentifier($0.passage) }.values.map { $0.reduce(0) { $0 + high($1, width) } }.min()
-        reader.room = least.map { Int((height / $0).rounded(.up)) + 1 } ?? 0
+    private func provide() {
+        let width = width(reader.page)
+        var count = 0
+        // Those that come may be smaller still.
+        while reader.page.height > 0, reader.rows.count > count {
+            count = reader.rows.count
+            let least = Dictionary(grouping: reader.rows) { ObjectIdentifier($0.passage) }.values.map { $0.reduce(0) { $0 + high($1, width) } }.min()!
+            reader.room = Int((reader.page.height / least).rounded(.up)) + 1
+        }
     }
 
     private func width(_ page: CGSize) -> Double { max(1, (page.width - 40) * Double(settings.lineSize) / 100) }

@@ -157,8 +157,10 @@ final class SightReader {
     @ObservationIgnored var isOver: ((_ after: Double) -> Bool)?
     /// So many exercises the page has room for, and one more: none is seen to come.
     @ObservationIgnored var room = 0 {
-        didSet { if room > oldValue, phase == .ready || phase == .paused { fill() } }
+        didSet { if room > oldValue, phase == .ready || phase == .paused || phase == .playing && isStill(Self.now) { fill() } }
     }
+    /// The page of the music, once it is laid out.
+    @ObservationIgnored var page = CGSize.zero
     @ObservationIgnored var onEnd: (() -> Void)?
     /// Told how far an exercise is that is pushed: which key of how many, at which tempo.
     @ObservationIgnored var onClimb: ((Practice.Left) -> Void)?
@@ -486,6 +488,9 @@ final class SightReader {
         if answered < passages.count, isPlacing || !open.isEmpty { isWaiting = true } else { isLast = true }
         return false
     }
+
+    /// To engrave an exercise takes a moment in which nothing moves: not while the page scrolls.
+    private func isStill(_ time: Double) -> Bool { time > moved + settings.scroll + 0.1 }
 
     /// Engraves what is missing of the exercises that are to stand ready.
     private func fill() {
@@ -1663,8 +1668,7 @@ final class SightReader {
         if row != current { (current, turned, moved) = (row, time, time) }
         let first = turned > 0 && row > 0 && (left > 2 || time < turned + Self.look) ? row - 1 : row
         if first != top { (top, moved) = (first, time) }
-        // To engrave one takes a moment in which nothing moves: not while the page scrolls.
-        if time > moved + settings.scroll + 0.1 { fill() }
+        if isStill(time) { fill() }
         hide(time)
         reckon()
         sound(until: time + 0.5)
