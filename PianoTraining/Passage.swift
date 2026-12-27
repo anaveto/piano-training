@@ -130,7 +130,8 @@ final class Passage {
         var state = State.waiting
         /// The key is up and the pedal holds the note. It has to come up at the note's end, too: a rest follows, or the harmony of another bar.
         var isRinging = false
-        let mustEnd: Bool
+        /// So many seconds after the note's end; nothing where it may ring on.
+        let ringsFor: Double?
         /// The hand has to leave it, or what it holds with it, for a key more than a tenth away, before its end or at it.
         let isLeft: Bool
         /// What the pedal did wrong for this note, and how long the note sounded with it, in seconds.
@@ -218,7 +219,7 @@ final class Passage {
                 return Due(key: key, notes: group, staff: staff, voices: Set(group.map { piece.notes[$0].voice }),
                            on: time(on), off: time(off), early: min(reach, before), late: min(reach, after),
                            exact: exact(on, own: min(before, after) * 2, tapping == nil ? played[staff, default: []].map(\.start) : struck), rolled: group.contains { piece.notes[$0].touch == .rolled },
-                           held: ranges.map(\.lowerBound).min()!...max(under, ranges.map(\.upperBound).max()!), mustEnd: hasToEnd(staff, at: off, among: played),
+                           held: ranges.map(\.lowerBound).min()!...max(under, ranges.map(\.upperBound).max()!), ringsFor: rings(staff, at: off, among: played),
                            isLeft: leaves(played[staff] ?? [], from: on, to: off))
             }
         }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
@@ -338,9 +339,9 @@ final class Passage {
     private func spread(_ length: Double) -> Double {
         min(Double(settings.length) / 100 * max(Double(settings.shortest) / 1000, length), Double(settings.longest) / 1000, max(Self.joined, Double(settings.longShare) / 100 * length))
     }
-
     /// Seconds by which joined notes overlap at any speed (Repp: 50 ms at four notes a second).
     private static let joined = 0.05
+
     /// How long a note has to sound, in ticks, so that it is not heard as a shorter one: longer than the next shorter length that stands in the exercise,
     /// and into the last one of its beats.
     private func least(_ length: Int, among values: [Int]) -> Double {
@@ -964,15 +965,18 @@ final class Passage {
 
     /// Whether the pedal may not hold a note of this staff on from here: a rest of a beat or more follows in the staff, or a bar with other notes than
     /// those of the bar before. What the score says of the pedal comes first, and what is counted of it by itself.
-    private func hasToEnd(_ staff: Int, at tick: Int, among played: [Int: [Piece.Note]]) -> Bool {
-        guard tick < piece.ticks, settings.options.pedal != .counted else { return false }
-        let moves = piece.signs.filter { [.down, .up].contains($0.kind) && $0.start <= tick }, last = moves.map(\.start).max()
-        if let last, !moves.contains(where: { $0.start == last && $0.kind == .up }) { return false }
+    /// It comes up a moment after the beat, and before half of the rest, or of the bar's first beat, is over.
+    private func rings(_ staff: Int, at end: Int, among played: [Int: [Piece.Note]]) -> Double? {
+        guard end < piece.ticks, settings.options.pedal != .counted else { return nil }
+        func half(_ ticks: Int) -> Double { min(Expression.latest, Double(ticks) * self.tick / 2) }
+        let moves = piece.signs.filter { [.down, .up].contains($0.kind) && $0.start <= end }, last = moves.map(\.start).max()
+        if let last, !moves.contains(where: { $0.start == last && $0.kind == .up }) { return nil }
         let own = played[staff] ?? []
-        if !own.contains(where: { $0.start < tick && $0.end > tick }), (own.map(\.start).filter { $0 >= tick }.min() ?? piece.ticks) - tick >= Piece.quarter { return true }
-        guard (tick - piece.upbeat) % piece.bar == 0 else { return false }
-        let all = played.values.joined(), new = Set(all.filter { $0.start == tick }.map { $0.key % 12 })
-        return !new.isSubset(of: all.filter { $0.end > tick - piece.bar && $0.start < tick }.map { $0.key % 12 })
+        let rest = (own.map(\.start).filter { $0 >= end }.min() ?? piece.ticks) - end
+        if rest >= Piece.quarter, !own.contains(where: { $0.start < end && $0.end > end }) { return half(rest) }
+        guard (end - piece.upbeat) % piece.bar == 0 else { return nil }
+        let all = played.values.joined(), new = Set(all.filter { $0.start == end }.map { $0.key % 12 })
+        return new.isSubset(of: all.filter { $0.end > end - piece.bar && $0.start < end }.map { $0.key % 12 }) ? nil : half(Piece.quarter)
     }
 
     /// Marks what the passing of time decides: missed notes, keys held too long, and rests.
@@ -987,7 +991,7 @@ final class Passage {
                 if marks[due.notes[0]] == .right { set(index, .off) }
                 dues[index].isLong = true
                 log.notice("held too long \(due.key)")
-            } else if due.isRinging, due.mustEnd, !due.isLong, time > due.off + Expression.latest {
+            } else if due.isRinging, !due.isLong, let more = due.ringsFor, time > due.off + more {
                 dues[index].isLong = true
                 log.notice("held too long by the pedal \(due.key)")
                 // One mistake counts once: a rest that the pedal fills shows it, not the note before.
