@@ -10,6 +10,8 @@ struct NextPieces {
         var focus: Set<Trained> = []
         var eras: Set<Int> = []
         var stay = Stay.weeks
+        /// Only what stands in the user's books.
+        var fromBooks: Bool?
     }
     /// How long a piece may take: by its bars, and by how far it lies above the others.
     enum Stay: String, Codable, CaseIterable { case days = "Days", weeks = "Weeks", months = "Months"
@@ -27,6 +29,8 @@ struct NextPieces {
     let reads: Double?
     /// The days since 2001: another piece to read each day.
     let day: Int
+    /// The pieces that may be chosen; all without it.
+    var within: Set<String>? = nil
 
     /// The areas by how much is missing. What was hardly played yet, but can be practised in the app, stands in the middle: nothing is known of it.
     static func weak(_ lines: [SkillReport.Line]) -> [Weak] {
@@ -54,7 +58,7 @@ struct NextPieces {
         // The longer way at the ends of the scale, where few pieces are.
         for width in [1.0, 1.7, 3, 12] {
             let open = list.works.filter { work in
-                guard let play = work.play, play - centre <= min(width, 1.7), centre - play <= width, !known.contains(work.id), !(work.of.map(known.contains) ?? false), work.trains != nil else { return false }
+                guard let play = work.play, play - centre <= min(width, 1.7), centre - play <= width, !known.contains(work.id), !(work.of.map(known.contains) ?? false), work.trains != nil, within?.contains(work.id) ?? true else { return false }
                 return (wish.eras.isEmpty || work.era.map { wish.eras.contains($0.rawValue) } ?? false) && (work.bars.map(wish.stay.bars.contains) ?? (wish.stay == .weeks))
             }
             var out: [Pick] = [], left = areas, composers: Set<Int> = []
@@ -83,9 +87,9 @@ struct NextPieces {
     /// A short, easy piece that is read once or twice and never learned; another one each day.
     private func sight(_ wish: Wish, _ known: Set<String>, _ composers: Set<Int>) -> Pick? {
         let level = max(0, (reads ?? max(1, centre - 2)) + 0.5 * Double(wish.shift))
-        for width in [0.6, 1.5, 12] {
+        for width in within == nil ? [0.6, 1.5, 12] : [0.6, 1.5] {
             let open = list.works.filter { work in
-                guard let read = work.read, abs(read - level) <= width, work.isTyped, !known.contains(work.id), !composers.contains(work.c) else { return false }
+                guard let read = work.read, abs(read - level) <= width, within?.contains(work.id) ?? work.isTyped, !known.contains(work.id), !composers.contains(work.c) else { return false }
                 return work.bars.map { $0 <= 40 } ?? false
             }.sorted { $0.id < $1.id }
             if !open.isEmpty {

@@ -21,7 +21,10 @@ struct RepertoireView: View {
     var body: some View {
         PaperList {
             if !text.isEmpty { results } else {
-                if PieceList.isThere { next }
+                if PieceList.isThere {
+                    next
+                    Section { NavigationLink { BooksView(player: player, statistics: statistics, course: courses.passages) } label: { LabeledContent("My books", value: Books.shared.all.isEmpty ? "" : "\(Books.shared.all.count)") } }
+                }
                 if !mine.due.isEmpty {
                     Section { ForEach(mine.due) { row($0) } } header: { Text("To play again today") } footer: { Text("Pieces that are to stay ready. After each time they come back later.") }
                 }
@@ -65,6 +68,7 @@ struct RepertoireView: View {
             choose()
         }
         .onChange(of: SkillMap.shared.isRead) { choose() }
+        .onChange(of: Books.shared.pieces) { choose() }
     }
 
     // MARK: Next pieces
@@ -75,7 +79,7 @@ struct RepertoireView: View {
                 NavigationLink { page(pick.work.id) } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(pick.work.title)
-                        Text("\(list.composer(pick.work)) · \(pick.work.levels)").font(.body).foregroundStyle(.secondary)
+                        Text([list.composer(pick.work), pick.work.levels, Books.shared.names(with: pick.id)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                         Text(pick.reason).font(.body).foregroundStyle(.goodText)
                     }
                 }
@@ -87,6 +91,7 @@ struct RepertoireView: View {
             }
             Picker("To learn in", selection: $wish.stay) { ForEach(NextPieces.Stay.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu)
             Chosen("Work on", Trained.allCases, $wish.focus, none: "Your weakest areas") { $0.name }
+            if !Books.shared.all.isEmpty { Toggle("Only from my books", isOn: Binding { wish.fromBooks ?? false } set: { wish.fromBooks = $0 }) }
             Chosen("Time", ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
         } header: { Text("Next pieces") } footer: { Text("Short pieces that train what goes least well, easy enough to be learned soon. Swipe a piece away and it does not come again.") }
     }
@@ -94,7 +99,7 @@ struct RepertoireView: View {
     private func choose() {
         guard PieceList.isThere else { return }
         let keys = courses.keys.levels.values, reads = keys.isEmpty ? nil : NextPieces.scale(reading: keys.reduce(0, +) / Double(keys.count))
-        picks = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001)).picks(wish)
+        picks = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001), within: wish.fromBooks ?? false && !Books.shared.all.isEmpty ? Books.shared.pieces : nil).picks(wish)
     }
 
 
@@ -125,7 +130,7 @@ struct RepertoireView: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(work.title)
-                                Text([list.composer(work), work.of ?? "", work.levels].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                                Text([list.composer(work), work.of ?? "", work.levels, Books.shared.names(with: work.id)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if let own = mine[work.id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
@@ -300,6 +305,8 @@ struct RepertoirePiece: View {
                     Link(destination: url) { Label("Scans at IMSLP", systemImage: "doc.richtext") }
                 }
             } header: { Text("Score") }
+            let books = Books.shared.books(with: id)
+            if !books.isEmpty { Section("In your books") { ForEach(books) { book in NavigationLink { BookPage(player: player, statistics: statistics, course: course, id: book.id) } label: { Text([book.name, book.detail].filter { !$0.isEmpty }.joined(separator: " · ")) } } } }
             if let work {
                 ForEach([(-1, "Easier, of the same kind"), (0, "More like this"), (1, "Harder, of the same kind")], id: \.0) { way, name in
                     let all = mine.list.like(work, way)
