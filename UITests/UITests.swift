@@ -224,6 +224,14 @@ final class UITests: XCTestCase {
         return value.components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap(Int.init)
     }
 
+    /// Looks up to so many times, and ends as soon as it is so.
+    func until(_ times: Int, _ isSo: () -> Bool) {
+        for _ in 0..<times {
+            if isSo() { return }
+            usleep(300_000)
+        }
+    }
+
     func accuracy() -> Int {
         let text = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Accuracy '")).firstMatch
         let label = text.exists ? text.label : ""
@@ -271,7 +279,7 @@ final class UITests: XCTestCase {
         XCTAssertEqual(key(3), key(4))
         sleep(14)
         shot("third line")
-        for _ in 0..<150 where !line(4).exists || colours(4)[0] < 8 { usleep(300_000) }
+        until(150) { !(!line(4).exists || colours(4)[0] < 8) }
         step("pedal")
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 3))
         shot("paused")
@@ -348,7 +356,7 @@ final class UITests: XCTestCase {
         shot("strictness changed")
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 10))
-        for _ in 0..<200 where !line(3).exists || colours(3)[0] < 12 { usleep(300_000) }
+        until(200) { !(!line(3).exists || colours(3)[0] < 12) }
         shot("third line without timing")
         let third = colours(3)
         XCTAssertGreaterThan(third[0], 10)
@@ -364,7 +372,7 @@ final class UITests: XCTestCase {
         flip("Note colors")
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 10))
-        for _ in 0..<60 where !line(1).exists || colours(1)[0] < 5 { usleep(300_000) }
+        until(60) { !(!line(1).exists || colours(1)[0] < 5) }
         XCTAssertGreaterThan(accuracy(), 0)
         shot("without colors")
     }
@@ -979,7 +987,7 @@ final class UITests: XCTestCase {
             XCTAssertTrue(["E♭", "F♯m"].contains(key), key)
         }
         XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 5))
-        for _ in 0..<200 where !line(2).exists || colours(1)[0] < 8 { usleep(300_000) }
+        until(200) { !(!line(2).exists || colours(1)[0] < 8) }
         shot("first extract")
         XCTAssertGreaterThan(accuracy(), 70)
         sleep(20)
@@ -1013,7 +1021,7 @@ final class UITests: XCTestCase {
             let title = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
             XCTAssertTrue(title.waitForExistence(timeout: 15), mark)
             shot("\(mark), count")
-            for _ in 0..<200 where !line(1).exists || colours(1)[0] < 8 { usleep(300_000) }
+            until(200) { !(!line(1).exists || colours(1)[0] < 8) }
             shot(mark)
             XCTAssertGreaterThan(accuracy(), 90, mark)
         }
