@@ -30,10 +30,10 @@ func play(_ count: Int, _ length: Double, four: Int = 4, hands: Int = 2, time: D
             // Deviations of 8.4 ms between neighbouring notes are 5.9 ms of each one.
             let make = { play(32, length, hands: 1, time: 5.9, loud: 5) }, clean = share(make, \.isClean)
             say(clean >= least, "a trained pianist, \(name): \(clean) of 100 exercises clean, \((0..<200).map { _ in Evenness(make(), limits).faults.count }.reduce(0, +) * 100 / 6400) of 100 notes yellow")
-            // A session that pushes the speed ends there only if it is certain, or not clean once more.
-            for (hands, least) in [(1, 95), (2, 90)] {
+            // Where a session that pushes the speed ends for no fault of the player's.
+            for (hands, least) in [(1, least - 10), (2, least - 25)] {
                 func one() -> Evenness { Evenness(play(32, length, hands: hands, time: 5.9, loud: 5), limits) }
-                let wrong = (0..<4000).filter { _ in let own = one(); return !own.isClean && (!own.isDoubtful || !one().isClean) }.count
+                let wrong = (0..<4000).filter { _ in !one().isClean }.count
                 say(4000 - wrong >= 40 * least, "      \(hands == 1 ? "one hand" : "both hands"): \(Double(wrong) / 40) of 100 are taken for the limit of the day")
             }
             // What the others are blamed for, of 10,000.

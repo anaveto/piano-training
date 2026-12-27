@@ -209,7 +209,7 @@ struct Report {
                             // Its own length, or four bars, and the time to the next one: four beats and a moment.
                             clock += (block.subject == .passages ? 1200 : 60 * length(exercise.group, key)) / tempo + 1
                             practice.practise(); keys.insert(key); count += 1
-                            let turn: Climb.Turn = off <= 1 ? .random(in: 0..<1) < 0.03 ? .mistake : .random(in: 0..<1) < 0.05 ? .doubtful : .clean : off < 1.03 && Bool.random() ? .doubtful : .mistake
+                            let turn: Climb.Turn = off <= 1 ? .random(in: 0..<1) < 0.03 ? .mistake : .clean : off < 1.03 && Bool.random() ? .clean : .mistake
                             _ = climb.count(turn, settings.push)
                             _ = Speeds.shared.keep(climb, of: exercise.id, clean: turn == .clean ? (key, Int(tempo)) : nil)
                         }

@@ -212,7 +212,7 @@ extension Course {
     /// It was put away for today.
     func climbed(rhythm item: String, _ climb: Climb) {
         let rule = rule, speeds = Speeds.shared, id = Self.id(rhythm: item), goal = goal(rhythm: item)
-        speeds.settle(id, [0], goal: Int((0.99 * Double(goal)).rounded(.down)), gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays))
+        speeds.settle(id, [0], goal: Int((0.99 * Double(goal)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays))
         let tempo = speeds.last["\(id):0"]?.tempo ?? Climb.slowest, record = speeds.records[id]!
         reach(item, Double(tempo))
         keep(item, isKnown: record.isDone, steps: Int(Double(tempo) / Double(goal) * Double(needed)), due: record.due)
@@ -237,7 +237,7 @@ extension Course {
     func climbed(_ exercise: Exercise, _ climb: Climb) {
         let rule = rule, speeds = Speeds.shared, hidden = exercise.variation == "heart" ? self.hidden(exercise) : 1, isFirst = speeds.records[exercise.id] == nil
         // By heart it is done when all of it is hidden.
-        speeds.settle(exercise.id, exercise.keys, goal: hidden < 1 ? .max : Int((0.99 * Double(exercise.goal)).rounded(.down)), enough: enough(exercise), gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays))
+        speeds.settle(exercise.id, exercise.keys, goal: hidden < 1 ? .max : Int((0.99 * Double(exercise.goal)).rounded(.down)), days: exercise.variation == "part" ? 1 : settings.goalDays, enough: enough(exercise), gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays))
         if enough(exercise) != nil {
             wentAhead = lead == exercise.group
             if isFirst, wentAhead { stride(from: exercise) }
@@ -250,8 +250,8 @@ extension Course {
         } else if exercise.variation == nil, speeds.walls[exercise.id] != nil, speeds.isStuck(exercise.id, settings.partTurns), speeds.spot(exercise.id) != nil, canBeSmaller(exercise) { speeds.shorten(exercise.id) }
         for key in exercise.keys where !exercise.isOnce && exercise.variation != "part" && (exercise.variation == nil || subject == .passages) {
             guard let tempo = speeds.last["\(exercise.id):\(key)"]?.tempo else { continue }
-            let share = min(1, Double(tempo) / Double(exercise.goal)), isDone = speeds.records[exercise.id]!.isDone || exercise.variation == nil && share > 0.985
-            keep(exercise.item(key), isKnown: isDone, steps: Int(share * Double(needed)), due: speeds.records[exercise.id]!.due)
+            let share = min(1, Double(tempo) / Double(exercise.goal))
+            keep(exercise.item(key), isKnown: speeds.records[exercise.id]!.isDone, steps: Int(share * Double(needed)), due: speeds.records[exercise.id]!.due)
         }
         if exercise.variation == nil {
             let reached = Double(exercise.keys.map { speeds.last["\(exercise.id):\($0)"]?.tempo ?? 0 }.min() ?? 0)

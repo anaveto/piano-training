@@ -238,13 +238,18 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     // Leaps have an order of their own, see below.
     let again = days[0].first { Drill($0.group)!.family != .leaps }!
     drills.focus(on: Drill(again.group)!.family.rawValue)
-    expect("in one group: this one again, clean at the tempo that is wanted, and done", climb({ own, _ in own.goal + 9 })?.id == again.id && { day += 1; return climb({ own, _ in own.goal + 9 })?.id == again.id }() && Speeds.shared.records[again.id]!.isDone)
+    // Until the walls are passed, then on so many days in a row at the tempo that is wanted.
+    var daily: [String?] = [], atGoal: [Int] = []
+    for _ in 0..<12 where Speeds.shared.records[again.id]?.isDone != true { day += 1; daily.append(climb({ own, _ in own.goal + 9 })?.id); atGoal.append(Speeds.shared.records[again.id]?.atGoal ?? 0) }
+    expect("in one group: this one again every day, and done when it was clean at its tempo on \(settings.goalDays) days: \(atGoal)",
+           daily.allSatisfy { $0 == again.id } && Speeds.shared.records[again.id]!.isDone && atGoal.suffix(settings.goalDays) == Array(1...settings.goalDays)[...])
     let next = climb { own, _ in own.goal }
     expect("then the next one on the same day, \(next?.id ?? "none")", next != nil && next!.id != again.id)
     expect("what is done is known in all its keys, for \(Speeds.shared.records[again.id]!.gap) days", again.keys.allSatisfy { drills[again.item($0)].stage == .known })
-    var stuck = 0
-    for _ in 0..<30 where Speeds.shared.records[next!.id]!.gap < settings.stuckDays { if climb({ own, _ in own.id == next!.id ? 60 : own.goal })?.id == next!.id { stuck += 1 }; day += 1 }
-    expect("an exercise that gets no faster rests for a week after \(stuck) days", stuck <= settings.stuckTurns + 2 && Speeds.shared.records[next!.id]!.gap >= settings.stuckDays || Speeds.shared.records[next!.id]!.isDone)
+    // A tempo that does not rise is no reason to leave it: the whole of it or its smaller part comes every day.
+    var stays: [String?] = []
+    for _ in 0..<10 { day += 1; stays.append(climb({ own, _ in own.group == next!.group ? 60 : own.goal })?.group) }
+    expect("an exercise that gets no faster comes every day all the same", stays.allSatisfy { $0 == next!.group })
     // Leaps: clean at once, the next ones come in growing steps; those that are clean enough come back in turn with the ones that go ahead, and with the same in minor.
     drills.focus(on: Drill.Family.leaps.rawValue)
     let ladder = drills.leaps

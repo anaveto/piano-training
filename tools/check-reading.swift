@@ -67,9 +67,9 @@ func percent() -> Settings {
             expect("held 77 to 98 %, 90 ms early or late", play { let l = $1.off - $1.on; return Press(key: $1.key, on: $1.on + off, off: $1.on + off + l * part) } == [all, 0, 0, 0, 0])
             expect("held 102 to 123 %", play { Press(key: $1.key, on: $1.on, off: $1.on + ($1.off - $1.on) * over) } == [all, 0, 0, 0, 0])
             _ = play { $1 }
-            expect("score of exact playing: 100 %", passage.score.points == Double(passage.score.count) && passage.score.count == score(passage).count + piece.notes.filter { $0.key == 0 }.count)
+            expect("score of exact playing: 100 %", passage.score.points == Double(passage.score.count) && passage.score.count == score(passage).count)
             let silent = play { _, _ in nil }, rests = piece.notes.filter { $0.key == 0 }.count
-            expect("score of nothing played: the rests", passage.score.points == Double(rests) && passage.score.count == score(passage).count + rests)
+            expect("score of nothing played: 0 %", passage.score.points == 0 && passage.score.count == score(passage).count)
             expect("nothing played", silent == [rests, 0, all - rests, 0, 0] && !passage.isPlayed)
             _ = play { $0 % 3 == 0 ? $1 : nil }
             expect("a third played", passage.isPlayed)
@@ -159,7 +159,7 @@ func percent() -> Settings {
         expect("wrong key: red, and marked", wrong[2] >= heads && wrong[1] == 0 && wrong[4] == 1)
         // A wrong key for a note counts as the note not played, once.
         func counted(_ change: (Press) -> [Press]) -> [Double] { _ = fault(change); return [passage.score.points, Double(passage.score.count)] }
-        let full = Double(keys.count + piece.notes.filter { $0.key == 0 }.count), left = counted { _ in [] }
+        let full = Double(keys.count), left = counted { _ in [] }
         expect("note left out: one mistake", left == [full - 1, full])
         for late in [-0.25, -0.05, 0, 0.1, 0.35, 0.8] {
             let instead = counted { [Press(key: other, on: $0.on + late, off: $0.off)] }
@@ -173,7 +173,7 @@ func percent() -> Settings {
             passage.schedule(start: 1000, tick: passage.tick)
             perform(passage, keys + [Press(key: edge, on: on, off: on + 0.2)])
             pressedInRests += 1
-            expect("a key in a rest: one mistake", passage.score == (full - 1, Int(full)))
+            expect("a key in a rest: one mistake", passage.score == (full, Int(full) + 1))
         }
         // Lifted to play the same note again.
         let repeated = keys.indices.filter { i in keys.contains { $0.key == keys[i].key && abs($0.on - keys[i].off) < 0.01 } }
@@ -196,7 +196,7 @@ func percent() -> Settings {
             // A key that both staves have within a beat is played for both.
             let shared = keys.contains { key in (0..<2).allSatisfy { staff in piece.notes.contains { $0.key == key.key && $0.staff == staff } } }
             if !shared { apart += 1 }
-            expect("one staff played of two: right and wrong by staff", shared || shares[hand].points == Double(shares[hand].count) && shares[1 - hand].points == Double(piece.notes.filter { $0.key == 0 && $0.staff != hand }.count))
+            expect("one staff played of two: right and wrong by staff", shared || shares[hand].points == Double(shares[hand].count) && shares[1 - hand].points == 0)
         }
         let unasked = with({ $0.judgeWrongKeys = false }, { [$0, Press(key: other, on: $0.on + 0.35, off: $0.off - 0.1)] })
         expect("wrong keys off: none marked", unasked == [all, 0, 0, 0, 0])
@@ -214,7 +214,7 @@ func percent() -> Settings {
             let unjudged = Passage(piece, loose)
             unjudged.schedule(start: 1000, tick: passage.tick)
             let open = perform(unjudged, keys.enumerated().map { $0 == before ? Press(key: $1.key, on: $1.on, off: $1.off + 0.8) : $1 })
-            expect("rests off: no colour", open[2] == 0 && open[3] == piece.notes.filter { $0.key == 0 }.count && unjudged.score.count == keys.count)
+            expect("rests off: no colour", open[2] == 0 && open[3] == piece.notes.filter { $0.key == 0 }.count && unjudged.score.count == keys.count && passage.score.points == Double(keys.count))
         }
     }
     if grade == 1 {

@@ -278,7 +278,7 @@ final class Course {
     /// The drilled ones first, those that have been at it longest before the others.
     var learning: [String] { drilled + items(.learning).filter { !isDrilled($0) && isInTurn($0) }.sorted { self[$0].since < self[$1].since } }
     var drilled: [String] { items(.learning).filter { isDrilled($0) && isInTurn($0) }.sorted { self[$0].since < self[$1].since } }
-    private func isDrilled(_ item: String) -> Bool { self[item].steps < min(rule.firm, rule.known) }
+    private func isDrilled(_ item: String) -> Bool { self[item].isTaken != true && self[item].steps < min(rule.firm, rule.known) }
     var due: [String] { items(.known).filter { self[$0].due <= today() && isInTurn($0) } }
     var upcoming: String? {
         // A kind of chord that goes wrong in lead sheets comes before the more frequent ones.
@@ -397,7 +397,7 @@ final class Course {
         }
     }
 
-    /// What it passed comes back on another day, `first` before the others and then the hardest, and is known when it is right then. What is known already stays so.
+    /// What it passed comes back on another day, `first` before the others and then the hardest, and is known when it is right then and on a day after that. What is known already stays so.
     /// `isWhole`: it came to its end, and what an earlier check-up took as learned and this one did not is to be learned.
     func settled(_ passed: [String], first: [String] = [], isWhole: Bool = false) {
         if isWhole {
@@ -412,9 +412,7 @@ final class Course {
         let few = subject.isPlayed ? 6 : 20
         for (index, item) in (first + passed.reversed().filter { !first.contains($0) }).filter({ self[$0].stage != .known }).enumerated() {
             var state = self[item]
-            // How many come in a row is no knowledge of its own.
-            let isKnown = !rule.nextDay || subject == .notes && item.hasPrefix("x")
-            (state.stage, state.shown, state.steps) = (isKnown ? .known : .learning, true, isKnown ? needed : max(state.steps, needed - 1))
+            (state.stage, state.shown, state.steps) = (.learning, true, max(state.steps, needed - 1))
             (state.gap, state.due, state.since, state.isTaken) = (1, today() + 1 + index / few, saved.asked, true)
             saved.items[item] = state
         }
@@ -474,7 +472,7 @@ final class Course {
 
     /// A right answer after so many questions is a step: the item has been away for long enough.
     private func isStep(_ state: Item, after asked: Int) -> Bool {
-        (isDaily || asked >= state.when) && (!rule.nextDay || state.steps < needed - 1 || state.due <= today())
+        (isDaily || asked >= state.when) && (!rule.nextDay && state.isTaken != true || state.steps < needed - 1 || state.due <= today())
     }
 
     /// Counts an answer. A right one that was slow is no step, but no miss either. `steps`: two for a key that was too easy.
@@ -482,6 +480,8 @@ final class Course {
         guard place[item] != nil else { return }
         var state = self[item]
         state.shown = true
+        // One right answer can be luck: what the check-up took as learned needs a second one, on another day.
+        let isFirst = state.isTaken == true && needed > 1
         if state.isTaken == true {
             state.isTaken = nil
             doubt(item, right)
@@ -506,6 +506,8 @@ final class Course {
             state.due = today() + (needed > 1 && state.steps == needed - 1 ? 1 : 0)
         } else if state.stage == .learning, !quick {
             state.when = max(state.when, saved.asked + distance(1))
+        } else if isFirst, state.stage == .learning, state.steps >= needed - 1 {
+            (state.steps, state.due, state.when) = (needed - 1, today() + 1, saved.asked + distance(needed - 1))
         } else if state.stage == .learning, isStep(state, after: saved.asked - 1) {
             state.steps += steps
             if state.steps >= needed {
@@ -659,8 +661,8 @@ extension Course {
         guard let note = Int(item) else { return (sequence(Int(item.dropFirst())!, with: [], after: previous), false) }
         if isPlacing { return ([note], false) }
         if isNew(item), settings.showNew { return ([note], true) }
-        // Too easy: the longest row that was begun, as soon as the note was right once.
-        let row = pace == .harder ? stretch() : pace == .easier ? 1 : longest
+        // Too easy: the longest row that was begun, as soon as the note was right once. Else the longest that is known, or as good as.
+        let row = pace == .harder ? stretch() : pace == .easier ? 1 : inRow { $0.stage == .known || $0.steps >= max(1, needed - 1) }
         return (row > 1 && (state.stage == .known || pace == .harder && state.steps > 0) ? sequence(row, with: [note], after: previous) : [note], false)
     }
 

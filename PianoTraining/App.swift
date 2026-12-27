@@ -326,7 +326,7 @@ struct HomeSettings: View {
                         (settings.practiceWithoutAreas, settings.practiceNew, settings.practiceOpen, settings.practiceBreak) = (first.practiceWithoutAreas, first.practiceNew, first.practiceOpen, first.practiceBreak)
                         (settings.practiceCard, settings.practiceStall, settings.placeMinutes) = (first.practiceCard, first.practiceStall, first.placeMinutes)
                         (settings.placeQuestions, settings.placeExercises, settings.placeShare) = (first.placeQuestions, first.placeExercises, first.placeShare)
-                        (settings.clean, settings.tries, settings.partTurns, settings.stuckTurns, settings.stuckDays) = (first.clean, first.tries, first.partTurns, first.stuckTurns, first.stuckDays)
+                        (settings.clean, settings.tries, settings.goalDays, settings.partTurns, settings.stuckTurns, settings.stuckDays) = (first.clean, first.tries, first.goalDays, first.partTurns, first.stuckTurns, first.stuckDays)
                         (settings.technique.most, settings.rhythm.most) = (first.technique.most, first.rhythm.most)
                         UserDefaults.standard.removeObject(forKey: "checkUp")
                         settings.hidden = []
@@ -482,9 +482,10 @@ struct PracticeSettings: View {
             Section {
                 Number("Technique: fastest sixteenths", Binding { settings.technique.most / 4 } set: { settings.technique.most = 4 * $0 }, 30...300, step: 5) { "at \($0) beats a minute" }
                 Number("Rhythm: fastest sixteenths", $settings.rhythm.most, max(30, settings.rhythm.first)...300, step: 5) { "at \($0) beats a minute" }
+                Number("An exercise is done when it is perfect at its tempo on", $settings.goalDays, 1...30) { counted($0, "day") }
                 Number("Only the part that goes wrong after", $settings.partTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
                 Number("Stuck after", $settings.stuckTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
-                Number("What is stuck rests for", $settings.stuckDays, 1...60) { counted($0, "day") }
+                Number("What is stuck rests for", $settings.stuckDays, 1...60) { $0 == 1 ? "no day" : counted($0 - 1, "day") }
             } header: {
                 Text("Target for Technique, Rhythm and Pieces: perfect")
             } footer: {
@@ -513,7 +514,7 @@ struct PracticeSettings: View {
                 Number("An exercise is passed from", $settings.placeShare, 50...100, step: 5) { "\($0) % right" }
                 Number("Technique in the check-up: clean from", $settings.clean, 80...100) { "\($0) % right" }
             } footer: {
-                Text("In 3 to 10 minutes it finds where to begin: from the easiest up, in growing steps, until something goes wrong; what is known takes no time. What it passes comes back once on another day before it counts as known.")
+                Text("In 3 to 10 minutes it finds where to begin: from the easiest up, in growing steps, until something goes wrong; what is known takes no time. What it passes counts as known once it was right on two later days.")
             }
         }
         .font(.title3)

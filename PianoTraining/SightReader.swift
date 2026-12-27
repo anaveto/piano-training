@@ -810,13 +810,14 @@ final class SightReader {
     private func tellClimb() {
         guard let climb = pace?.climb, !climb.isOver else { return }
         let number = climb.keys.count - climb.queue.count + 1, name = MusicKey(rawValue: climb.key).name
-        onClimb?(climb.isAlone ? .init(text: "\(climb.keys.count > 1 ? name + " " : "")by itself, now \(climb.say(climb.tempo)), up to \(climb.say(climb.top!))\(climb.queue.count > 1 ? ", then \(climb.queue.count - 1) more" : "")")
+        onClimb?(climb.isAlone ? .init(text: "\(climb.keys.count > 1 ? name + " " : "")by itself, now \(climb.say(climb.tempo)), \(climb.isFalling ? "slower until it is perfect" : "up to \(climb.say(climb.top!))")\(climb.queue.count > 1 ? ", then \(climb.queue.count - 1) more" : "")")
             : .init(share: Double(number - 1) / Double(climb.keys.count), text: climb.keys.count > 1 ? "key \(number) of \(climb.keys.count) at \(climb.say(climb.tempo))" : "now \(climb.say(climb.tempo)), faster until the first mistake"))
     }
 
     private var pushing: String? {
         guard let climb = pace?.climb else { return nil }
-        if climb.keys.count == 1, climb.walls.isEmpty { return climb.limit.map { "before the limit of \(climb.say($0))" } ?? "faster until the first mistake" }
+        if climb.isFalling { return "slower until it is perfect" }
+        if climb.keys.count == 1, climb.walls.isEmpty { return climb.missed?[climb.key].map { "before the limit of \(climb.say($0))" } ?? "faster until the first mistake" }
         return climb.isAlone ? "by itself, up to \(climb.say(climb.top!))" : "\(climb.keys.count) keys, faster until the first mistake"
     }
 
@@ -1035,7 +1036,7 @@ final class SightReader {
             if passage.isBrokenOff { turn = "broken off: \(passage.tempo) again" } else {
                 // The first time of all is no record.
                 let exercise = pushed, wasPlayed = Speeds.shared.best["\(own.id):\(own.climb.key)"] != nil
-                turn = pace!.climb.count(passage.isClean ? .clean : passage.isDoubtful ? .doubtful : .mistake, settings.push) { exercise?.name($0) ?? "" }
+                turn = pace!.climb.count(passage.isClean ? .clean : .mistake, settings.push) { exercise?.name($0) ?? "" }
                 if Speeds.shared.keep(pace!.climb, of: own.id, clean: passage.isClean ? (own.climb.key, own.climb.tempo) : nil), wasPlayed { turn! += ", faster than ever" }
                 if let climbing, pace!.climb.isOver { course.climbed(climbing, pace!.climb) }
             }
@@ -1046,7 +1047,7 @@ final class SightReader {
                 }
                 Speeds.shared.note(places, of: climbing.id, own.climb.key)
             }
-            log.notice("push \(own.id) \(passage.isClean ? "clean" : passage.isDoubtful ? "doubtful" : "mistake"): \(turn!)\(pace!.climb.isOver ? "; put away" : "")")
+            log.notice("push \(own.id) \(passage.isClean ? "clean" : "mistake"): \(turn!)\(pace!.climb.isOver ? "; put away" : "")")
         }
         statistics.notes.add(NoteLog.Exercise(kind: beat != nil ? "rhythm" : chords != nil ? "progression" : sheet != nil ? "lead" : own != nil ? "technique" : part == nil ? isFree ? "free" : "reading" : part!.item == nil ? "piece" : "passage", exercise: passage.id, key: passage.piece.key.rawValue, tempo: passage.tempo,
                                               beat: Int((1 / passage.pace * 60 / Double(passage.tempo)).rounded()), hand: passage.hand, share: share(score), notes: passage.played,

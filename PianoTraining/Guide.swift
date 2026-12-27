@@ -17,7 +17,7 @@ struct Guide: Equatable {
     private static let further = " m may stand as −, mi or min, maj7 as Δ, M7 or ma7, 7 as dom7, dim as °, ø as m7♭5. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: with the sixth. sus4 or sus2: the fourth or the second in place of the third; sus alone is sus4. aug or +: with a high fifth. 9, 11 and 13: with the seventh, and with the notes counted on above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number, or − or +: that note a half step lower or higher. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised."
     private static let colours = "Green is right, yellow a little early, late, short or long, red wrong or missing."
     private static let steady = "It stays at the tempo that is set."
-    private static let climb = "It begins slowly. Perfect, and it comes faster, until the first mistake. Then it goes back to just before that tempo, comes perfect once or twice there, and is put away until tomorrow. The tempo grows over the days, not in one."
+    private static let climb = "It begins slowly. Perfect, and it comes a little faster, until the first mistake. Then it goes back to just before that tempo, comes perfect a couple of times there, and is put away until tomorrow. A little every day: the tempo grows over days and weeks by itself, until the exercise is perfect at speed without effort."
 
     /// What the exercise at hand asks for beyond its item.
     struct Facts: Equatable {

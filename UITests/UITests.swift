@@ -1437,15 +1437,16 @@ final class UITests: XCTestCase {
     func testEvenness() {
         push("{}", how: "uneven")
         step("pedal")
-        let first = pushed("not clean at 140, too fast to begin with: now 119")
+        let first = pushed("not clean at 140, too fast to begin with: now 130")
         shot("uneven")
         for part in ["2nd of 4 late", "3rd of 4 early"] { XCTAssertTrue(first.contains(part), first) }
         step("even")
         // The one that has begun is still uneven.
-        pushed("clean at 101, now 117")
+        pushed("not clean at 130, now 120")
+        pushed("clean at 120, 4 more")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '120 quarter notes a minute · before the limit of 130'")).firstMatch.exists)
         shot("even")
-        pushed("clean at 117, 1 more")
-        pushed("clean at 117, before the limit of 119: put away until tomorrow")
+        pushed("clean at 120, before the limit of 130: put away until tomorrow")
         shot("away")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.staticTexts["All of it is put away until tomorrow."].waitForExistence(timeout: 5))
@@ -1453,13 +1454,14 @@ final class UITests: XCTestCase {
         shot("tomorrow")
         scroll(row: "Fastest clean")
         shot("pushed")
-        // The day after, from 87 % of 120, in larger steps than usual.
+        // The day after, from 60 % of the limit of 120, in larger steps than usual.
         let today = Calendar.current.dateComponents([.day], from: DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!, to: .now).day!
-        push("{\"faster\":20}", ["-lastSpeeds", "{\"major:run:2o4:7\":{\"tempo\":120,\"isOver\":true,\"day\":\(today - 1)}}"], how: "even")
+        push("{\"faster\":20}", ["-lastSpeeds", "{\"major:run:2o4:7\":{\"tempo\":111,\"limit\":120,\"isOver\":true,\"day\":\(today - 1)}}"], how: "even")
         XCTAssertTrue(app.buttons["Start"].isEnabled)
         step("pedal")
-        pushed("clean at 104, now 120")
-        pushed("clean at 120, now 144")
+        pushed("clean at 72, now 101")
+        pushed("clean at 101, now 111")
+        pushed("clean at 111, now 133")
         step("uneven")
         pushed("is the limit today, back to")
         // The rest of it comes when the music rests.
@@ -1475,10 +1477,10 @@ final class UITests: XCTestCase {
         push("{}", keys: "8,9", tempo: 100, how: "even")
         step("pedal")
         pushed("clean at 100")
-        pushed("clean in both keys at 100, now 116")
+        pushed("clean in both keys at 100, now 108")
         step("uneven")
         let wall = pushed("alone now, from")
-        XCTAssertTrue(wall.contains("116 is the wall today") || wall.contains("135 is the wall today"), wall)
+        XCTAssertTrue(wall.contains("108 is the wall today") || wall.contains("117 is the wall today"), wall)
         shot("wall")
         step("even")
         pushed("put away until tomorrow, then ", 90)
@@ -2131,7 +2133,7 @@ final class UITests: XCTestCase {
         app.buttons["Once"].tap()
         app.buttons["Push the speed"].tap()
         app.buttons["Play"].tap()
-        let pushed = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'clean at 80, now 93'")).firstMatch
+        let pushed = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'clean at 80, now 86'")).firstMatch
         XCTAssertTrue(pushed.waitForExistence(timeout: 60))
         print("REPORT \(pushed.label)")
         shot("pushed")

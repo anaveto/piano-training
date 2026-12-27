@@ -372,11 +372,13 @@ struct Settings: Codable, Equatable {
     /// Per cent right from which on an exercise is clean, and how often one is tried on a day until it is.
     var clean = 95
     var tries = 3
-    /// An exercise whose speed is pushed: after so many turns that brought nothing it rests for so many days.
+    /// An exercise whose speed is pushed is done when it was clean at its tempo on so many days.
+    var goalDays = 3
+    /// After so many turns that brought nothing it rests for so many days; one: it comes on the next day as always.
     var stuckTurns = 5
     /// After so many turns without a gain a smaller part of it comes; 0: never.
     var partTurns = 2
-    var stuckDays = 7
+    var stuckDays = 1
     /// Trainings that the home screen does not show.
     var hidden: Set<String> = []
 
@@ -441,7 +443,7 @@ struct Settings: Codable, Equatable {
         }
         // Sixteenths at 180 were wanted before; beyond 120 speed gains little.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["practiceBlock"] == nil, technique.most == 720 { technique.most = Technique().most }
-        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["practiceBlock"] == nil, push.first == 75 { push.first = Push().first }
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["push"] as? [String: Any])?["begins"] == nil, stuckDays == 7 { stuckDays = 1 }
         // Before version 18 the loudness was not judged unless the user chose it.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["levels"] == nil { (self.options.dynamics, playing.options.dynamics) = (.counted, .counted) }
         // Before version 22 the length was not judged in these unless the user chose it, and new questions of Theory came with their answer.

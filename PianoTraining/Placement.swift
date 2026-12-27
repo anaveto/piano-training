@@ -3,7 +3,7 @@ import Foundation
 /// A check-up: it finds in a few minutes what someone knows, kind by kind: kinds of chords, of questions, of rhythms, ways of playing. It
 /// begins with the easiest. While that is right, one harder question tells of a whole kind; after a wrong one comes an easier one of the
 /// same kind. So one kind that is missing is found among all that are known, and after a few unknown ones in a row it ends. What was
-/// passed comes back once on another day, a few items a day, first of the kinds that were not asked, and is known when it is right then too.
+/// passed comes back on two other days, a few items a day, first of the kinds that were not asked, and is known when it is right on both.
 struct Placement: Codable, Equatable {
     /// What was asked of a kind: easy and harder questions, and those that were right. `verdict`: 0 unknown, 1 its beginning, 2 all of it.
     struct Kind: Codable, Equatable { var easy = 0, easyRight = 0, hard = 0, hardRight = 0, verdict: Int? }
@@ -256,7 +256,7 @@ extension Course {
         if readsLevels, let level = levels.values.max() { return "sight reading begins at level \(level.formatted(.number.precision(.fractionLength(1))))" }
         if subject == .technique { return "scales begin at \(Int(0.75 * speed("major:run"))) notes a minute" }
         let firm = path.filter(isFirm).count
-        return "\(firm) of \(path.count) taken as learned, each comes back once" + (upcoming.map { "; next: \(name($0))" } ?? "")
+        return "\(firm) of \(path.count) taken as learned, each comes back on two days" + (upcoming.map { "; next: \(name($0))" } ?? "")
     }
 
     /// How far it is: the steps of the path that are settled, passed or not; of reading how many levels are found.

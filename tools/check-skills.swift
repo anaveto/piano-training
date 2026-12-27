@@ -65,7 +65,8 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             let all = (0..<40).map { run(subject, skill, "\(subject)-\(skill)-\($0)") }
             let questions = all.map(\.questions).sorted(), firm = all.map(\.firm).sorted()
             print("    \(subject) knows \(Int(100 * skill)) %: \(questions[20]) questions (\(questions[0]) to \(questions[39])), found \(firm.map { Int(100 * $0) }[20]) % (\(Int(100 * firm[4])) to \(Int(100 * firm[35])))")
-            expect("\(subject) \(skill): found, in few questions", firm[20] <= skill + 0.18 && firm[20] >= skill * 0.65 - 0.05 && questions[39] <= (subject.isPlayed ? 14 : 90))
+            let mean = firm.reduce(0, +) / 40
+            expect("\(subject) \(skill): found, in few questions", mean <= skill + 0.18 && mean >= skill * 0.65 - 0.05 && questions[39] <= (subject.isPlayed ? 14 : 90))
             if skill == 0 { expect("\(subject): who begins is not asked much that is too hard", questions[35] <= (subject == .notes ? 28 : 6)) }
         }
     }
@@ -82,20 +83,22 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
         let found = course.speed("major:run")
         expect("a player of \(Int(able)) notes a minute: \(Int(found)) found in \(plays) exercises", found >= 0.68 * able && found <= 1.06 * able && plays <= 30 && !course.awaitsPlacement)
     }
-    // What was passed comes back on other days, a few at a time, and is known only then.
+    // What was passed comes back on other days, a few at a time, and is known only when it was right on two of them.
     let course = run(.chords, 0.4, "after").course, firm = course.path.filter(course.isFirm)
     expect("nothing is known yet", course.items(.known).isEmpty && !firm.isEmpty)
     let first = firm.filter { course[$0].due == day + 1 }.count
     expect("at most 20 a day come back", first == min(20, firm.count))
-    day += 1
-    var asked = 0, back = 0
-    for _ in 0..<200 {
-        let item = course.next()
-        asked += 1
-        if firm.contains(item) { back += 1 }
-        course.answer(chord: item, right: true, seconds: 2)
+    var known: [Int] = [], back = 0
+    for _ in 0..<2 {
+        day += 1
+        for _ in 0..<200 {
+            let item = course.next()
+            if firm.contains(item) { back += 1 }
+            course.answer(chord: item, right: true, seconds: 2)
+        }
+        known.append(firm.filter { course[$0].stage == .known }.count)
     }
-    expect("the next day they are known: \(course.items(.known).count) after \(asked) questions, \(back) of them such", course.items(.known).count >= 15)
+    expect("one right answer is not enough, on the second day they are known: \(known) after 200 questions each, \(back) of them such", known[0] == 0 && known[1] >= 15)
     // Sight reading by level: ten per cent less right for each level above one's own.
     for own in [1.5, 3, 5, 8] {
         var found: [Double] = [], count: [Int] = [], begun: Set<Int> = [], jumps = 0, rose = 0

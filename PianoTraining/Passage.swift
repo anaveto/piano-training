@@ -367,7 +367,7 @@ final class Passage {
     }
 
     /// The points (green 1, yellow what is set, red 0) for all that has a colour, and how many that are: each key to press,
-    /// each rest, and each wrong key that is a mistake of its own.
+    /// each rest that a key was held or pressed in, and each wrong key that is a mistake of its own.
     var score: (points: Double, count: Int) { score(of: nil) }
 
     /// The same for what is shown.
@@ -378,7 +378,8 @@ final class Passage {
         func counts(_ other: Int) -> Bool { staff == nil || other == staff }
         let (additional, excused, spoiled) = mistakes
         let judged = dues.filter { counts($0.staff) && (!shown || isScored(at: Double(begin($0)))) }.compactMap { spoiled.contains($0.notes[0]) ? .wrong : marks[$0.notes[0]] }
-            + rests.filter { counts($0.staff) && (!shown || isScored(at: Double(piece.notes[$0.note].start))) }.compactMap { excused.contains($0.note) ? .right : marks[$0.note] }
+            // To play nothing is no right answer: only a rest with a key in it counts.
+            + rests.filter { counts($0.staff) && marks[$0.note] == .wrong && !excused.contains($0.note) && (!shown || isScored(at: Double(piece.notes[$0.note].start))) }.map { _ in .wrong }
         let more = staff == nil ? expressed : Expression.Result()
         return (judged.reduce(Double(more.right)) { $0 + ($1 == .right ? 1 : $1 == .off ? Double(settings.yellow) / 100 : 0) }, judged.count + additional.filter { counts($0.staff) && (!shown || isScored(at: $0.tick)) }.count + more.count)
     }
@@ -535,8 +536,6 @@ final class Passage {
 
     /// Nothing wrong, nothing uneven, and the loudness as it is asked for.
     var isClean: Bool { hasAll && evenly?.isClean != false }
-    /// The same but for one beat that is only slightly uneven.
-    var isDoubtful: Bool { hasAll && evenly?.isDoubtful == true }
 
     private var hasAll: Bool {
         // A melody stands out of what the same hand plays below it: how loud each note may be is judged there.

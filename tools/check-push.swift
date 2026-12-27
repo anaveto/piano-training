@@ -41,23 +41,24 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
     now = 1
     let second = play(one, push) { _ in 126 }!
     print("     ", second.plays.map(\.tempo), second.texts.last!)
-    say(second.plays[0].tempo < Int(0.9 * Double(tempos.last!)) && second.climb.reached[7]! >= tempos.last!, "the next day it comes again, slowly, and beyond where it was")
+    say(second.plays[0].tempo == Int((0.6 * Double(first.climb.limit!)).rounded()) && second.climb.reached[7]! >= tempos.last!, "the next day it comes again, at 60 % of the limit of \(first.climb.limit!), and up to where it was or beyond")
     now = 2
     let slip = play(one, push, can: { _ in 126 }) { _, climb in climb.isAlone && climb.left == 1 && climb.tempo > 110 ? .mistake : nil }!
     print("     ", slip.plays.map(\.tempo), slip.texts.suffix(4))
     say(slip.climb.isOver && slip.plays.suffix(push.again).allSatisfy { $0.tempo == slip.plays.last!.tempo } && slip.plays.last!.tempo < slip.climb.clean!, "a mistake before the limit: slower, and clean \(push.again) times there")
-    now = 3
-    let twice = play(one, push, can: { _ in 100 }) { place, _ in place == 0 ? .doubtful : nil }!
-    say(twice.plays[1].tempo == twice.plays[0].tempo && twice.plays[2].tempo > twice.plays[1].tempo, "not certain, then clean: goes on")
-    now = 4
-    let both = play(one, push, can: { _ in 100 }) { place, _ in place == 1 || place == 2 ? .doubtful : nil }!
-    say(both.plays[2].tempo == both.plays[1].tempo && both.climb.limit == both.plays[1].tempo, "not certain twice: that is the limit")
     now = 5
-    let slow = play(one, push) { _ in 40 }!
+    let slow = play(one, push) { _ in 40 }!, falling = slow.plays.map(\.tempo).prefix { $0 > 40 }, there = slow.plays.map(\.tempo).dropFirst(falling.count)
     print("     ", slow.plays.map(\.tempo), slow.texts)
-    let highest = slow.plays.map(\.tempo).max()!
-    say(slow.plays.last!.tempo <= 40 && highest == slow.plays[0].tempo, "not clean at the start: that was too fast, so it is lowered until it can be practised")
+    say(falling.count > 1 && zip(falling, falling.dropFirst()).allSatisfy { $1 < $0 && Double($1) > 0.9 * Double($0) } && Set(there).count == 1 && there.count == 1 + push.fallen,
+        "not clean at the start: slower step by step until it is, then \(push.fallen) more there and away")
     now = 6
+    let after = play(one, push) { _ in 70 }!
+    say(after.plays[0].tempo == Int((0.6 * Double(falling.last!)).rounded()), "the next day it begins at 60 % of the slowest tempo that was not clean")
+    now = 7
+    let shaky = play(one, push, can: { _ in 50 }) { place, _ in place == 0 || place == 3 ? .mistake : nil }!
+    print("     ", shaky.plays.map(\.tempo), shaky.texts)
+    say(shaky.climb.isOver && shaky.plays.suffix(1 + push.fallen).allSatisfy { $0.tempo == shaky.plays.last!.tempo } && shaky.plays.last!.tempo < shaky.plays[3].tempo, "a mistake there: one step slower, and all of them again")
+    now = 8
     var own = one.climb("a", [7], start: 60, most: 120, push)!, text = ""
     for _ in 0..<50 where !own.isOver { text = own.count(.clean, push) }
     say(own.clean == 120 && own.limit == nil, "never a mistake up to the fastest that is wanted: \(text)")
@@ -105,6 +106,19 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
     say(Array(again.plays.prefix(keys.count).map(\.key)) == keys && again.climb.limit! >= limit && !again.climb.failed.isEmpty, "all keys come back and find the next wall, \(again.climb.limit!): \(Climb.list(again.climb.failed.map { names[$0]! }))")
 
     // Stopped in the middle, and gone on with on the same day or the next one.
+    now = 15
+    // The start is too fast for all, then only for two of them.
+    let fast = Speeds(isKept: false)
+    fast.today = { now }
+    let hard = play(fast, push, keys, start: 100) { $0 == 12 ? 60 : 80 }!, parts = Dictionary(grouping: hard.plays, by: \.key).mapValues { $0.map(\.tempo) }
+    print("     ", rounds(hard)); print("     ", hard.texts.prefix(6).joined(separator: " / "))
+    say(hard.climb.isOver && keys.allSatisfy { key in parts[key]!.suffix(1 + push.fallen).allSatisfy { $0 == parts[key]!.last! && $0 <= (key == 12 ? 60 : 80) && Double($0) > 0.9 * (key == 12 ? 60 : 80) } } && hard.climb.stand.isEmpty,
+        "a start too fast for all keys: each falls to where it is clean, \(hard.plays.count) plays in all; the next day all of them again")
+    let two = Speeds(isKept: false)
+    two.today = { now }
+    let some = play(two, push, keys, start: 100) { $0 == 3 || $0 == 12 ? 80 : 125 }!
+    print("     ", rounds(some))
+    say(some.plays.prefix(15).map(\.key) == keys && Set(some.plays.dropFirst(15).map(\.key)) == [3, 12] && some.climb.stand == [3: 100, 12: 100], "too fast for two keys only: all are heard, then these two fall")
     now = 20
     let cut = Speeds(isKept: false)
     cut.today = { now }
