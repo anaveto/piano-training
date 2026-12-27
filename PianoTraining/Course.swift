@@ -617,7 +617,7 @@ final class Course {
         switch subject {
         case .notes: return Int(item).map { "\(keyNames[$0 % 12])\($0 / 12 - 1)" } ?? "\(item.dropFirst()) notes in a row"
         case .chords: return subject.name(item) ?? item
-        case .keys: return Self.key(item).map { "\($0.key.name), grade \($0.grade)" } ?? item
+        case .keys: return Self.key(item).map { "\($0.key.name), \(Self.words($0.grade))" } ?? item
         case .byEar, .theory: return Quiz.name(item) ?? item
         case .harmony: return Harmony.name(item) ?? item
         case .solo: return Solo.name(item) ?? item
@@ -731,6 +731,9 @@ extension Course {
     }
     /// The mean level of the book's exercises of each grade, by the measure of the extracts.
     static let bookLevels = [2: 1.7, 4: 2.3, 6: 3.5, 8: 4.7, 10: 5.4]
+    /// The book has grades of its own, which stand beside the level.
+    static func words(_ grade: Int) -> String { "\(Scale.reading.words(bookLevels[grade] ?? 1.7)) (the book's grade \(grade))" }
+    static func title(_ grade: Int) -> String { "\(Scale.reading.number(bookLevels[grade] ?? 1.7)) (grade \(grade))" }
     /// Under the one share an exercise was too hard, over the other too easy, as is one without a mistake in any case.
     private var hard: Double { band?.lowerBound ?? Double(max(0, goal.target - goal.margin)) / 100 }
     private var easy: Double { band?.upperBound ?? min(0.999, Double(goal.target + goal.margin) / 100) }

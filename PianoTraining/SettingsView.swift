@@ -337,11 +337,11 @@ struct SettingsSheet: View {
         Section("Exercises") {
             HStack(spacing: 6) {
                 ForEach(Course.grades, id: \.self) { grade in
-                    Chip(title: "Grade \(grade)", on: settings.autoGrades.contains(grade)) { settings.autoGrades.formSymmetricDifference([grade]) }
+                    Chip(title: Course.title(grade), on: settings.autoGrades.contains(grade)) { settings.autoGrades.formSymmetricDifference([grade]) }
                 }
             }
             // The user's own order names every key and grade.
-            if settings.keyOrder.isEmpty { Number("The next grade comes later by", $settings.gradeSigns, 0...7) { counted($0, "sign") + " in the key" } }
+            if settings.keyOrder.isEmpty { Number("The next level of the book comes later by", $settings.gradeSigns, 0...7) { counted($0, "sign") + " in the key" } }
             Toggle("Fewest notes first", isOn: $settings.easyFirst)
             Toggle("Only chosen keys", isOn: $settings.autoKeysChosen)
             if settings.autoKeysChosen { SightKeyPicker(keys: $settings.sightKeys) }
@@ -661,6 +661,22 @@ struct Number: View {
     var body: some View {
         LabeledContent(title) { Stepper(text(value), value: $value, in: range, step: step).fixedSize() }
     }
+}
+
+/// From one level to another, on the app's scale in steps of a half; kept in tenths of the own measure.
+struct LevelRange: View {
+    let scale: Scale
+    @Binding var low: Int
+    @Binding var high: Int
+
+    var body: some View {
+        HStack(spacing: 20) {
+            Stepper("from \(scale.half(low).formatted(.number.precision(.fractionLength(1))))", value: shown($low), in: scale.halves, step: 0.5).fixedSize()
+            Stepper("to \(scale.half(high).formatted(.number.precision(.fractionLength(1))))", value: shown($high), in: scale.halves, step: 0.5).fixedSize()
+        }
+    }
+
+    private func shown(_ own: Binding<Int>) -> Binding<Double> { Binding { scale.half(own.wrappedValue) } set: { own.wrappedValue = scale.tenths($0) } }
 }
 
 /// A number in steps of a half.

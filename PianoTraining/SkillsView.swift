@@ -62,7 +62,7 @@ struct SkillsPage: View {
                 Section {
                     ForEach(report.moved) { change($0, $0.now > $0.before ? ("arrow.up.right", .good) : ("arrow.down.right", .fair)) }
                     ForEach(report.stuck) { change($0, ("arrow.right", .secondary)) }
-                } header: { Text("This week") } footer: { Text("Arrows up and down: the past 7 days against the three weeks before. Level: below 75 % and no better for two weeks.") }
+                } header: { Text("This week") } footer: { Text("Arrows up and down: the past 7 days against the three weeks before. Arrows to the side: below 75 % and no better for two weeks.") }
             }
             ForEach(subjects) { subject in
                 let lines = report.lines.filter { $0.ability.subject == subject }, shown = open.contains(subject) ? lines : Array(lines.prefix(5))
