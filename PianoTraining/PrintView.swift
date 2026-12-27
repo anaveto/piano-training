@@ -22,7 +22,7 @@ struct PrintSheet: View, Identifiable {
     @State private var printer = Printer()
 
     init(_ piece: Work) {
-        let kept = Pieces.shared.kept(piece.id, "musicxml"), sheet = piece.sheet
+        let kept = Pieces.shared.source(of: piece.id), sheet = piece.sheet
         self.init(piece.id, piece.sheet.title, piece.sheet.composer) { try sheet.written(over: kept) }
     }
     init(_ entry: Pieces.Shelf.Entry, of shelf: Pieces.Shelf) {

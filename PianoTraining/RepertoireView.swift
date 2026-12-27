@@ -296,7 +296,7 @@ struct RepertoirePiece: View {
                 }
             }
             Section {
-                if work?.isTyped ?? false || own?.work.flatMap({ Pieces.shared[$0] }) != nil { 
+                if work?.isTyped ?? false || own?.work.flatMap({ Pieces.shared[$0] }) != nil {
                     Button("Work on it", systemImage: "music.note") { open() }
                     Button("Print", systemImage: "printer") { printOut() }
                 }

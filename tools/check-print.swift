@@ -138,13 +138,15 @@ func small(_ bars: Int) -> String {
     let begin = "<attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number=\"1\"><sign>G</sign><line>2</line></clef><clef number=\"2\"><sign>F</sign><line>4</line></clef></attributes>"
     let again = "<attributes><measure-style><measure-repeat type=\"start\">1</measure-repeat></measure-style></attributes>", ending = "<barline location=\"left\"><ending number=\"1\" type=\"start\"/></barline>"
     let label = "<harmony><numeral><numeral-root>1</numeral-root></numeral><kind>major</kind></harmony>", held = "<notations><technical><fingering>3</fingering></technical></notations><notations><fermata/></notations>"
+    // A slur from a rest to a note, and one from a note to a rest.
+    let slurred = "<note><rest/><duration>2</duration><voice>1</voice><type>half</type><staff>1</staff><notations><slur type=\"start\" number=\"1\"/></notations></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type><staff>1</staff></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type><staff>1</staff><notations><slur type=\"stop\" number=\"1\"/></notations></note>"
     let rest = "<note><rest measure=\"yes\"/><duration>4</duration><voice>5</voice><staff>2</staff></note>", back = "<backup><duration>4</duration></backup>"
     let all = (0..<bars).map { bar -> String in
         var parts = ["<measure number=\"\(bar + 1)\">"]
         if bar == 0 { parts += [begin, words] }
         if bar == 1 { parts.append(again) }
         if bar == 2 { parts.append(ending) }
-        parts += [label, note("E", 5, bar == 0 ? held : "")]
+        parts += [label, bar == 3 ? slurred : note("E", 5, bar == 0 ? held : "")]
         if bar == 0 { parts.append(ends) }
         return (parts + [back, bar % 9 == 4 ? rest : note("C", 3, "", 2), "</measure>"]).joined()
     }
@@ -158,7 +160,7 @@ func small(_ bars: Int) -> String {
 
     let file = Data(small(40).utf8), score = try PrintedScore(file, title: "", composer: ""), ids = drawn(score), words = score.lines.flatMap(\.groups).map(\.words)
     check(score.title == "Small" && score.lines.reduce(0) { $0 + $1.bars.count } == 40 && score.missing.isEmpty, "40 bars, no note missing")
-    check(ids["pedal"] == 2 && ids["hairpin"] == 1 && ids["fing"] == 1 && ids["fermata"] == 1 && ids["ending"] == 1 && words.contains("poco a poco"), "pedal, hairpin, fingering, fermata, ending and words: \(ids.filter { ["pedal", "hairpin", "fing", "fermata", "ending"].contains($0.key) })")
+    check(ids["pedal"] == 2 && ids["hairpin"] == 1 && ids["fing"] == 1 && ids["fermata"] == 1 && ids["ending"] == 1 && ids["slur"] == 1 && words.contains("poco a poco"), "pedal, hairpin, fingering, fermata, ending and words: \(ids.filter { ["pedal", "hairpin", "fing", "fermata", "ending"].contains($0.key) })")
     check(score.lines.flatMap(\.touching).isEmpty, "no words touch anything")
 
     let long = String(repeating: "poco a poco ", count: 12), wordy = try PrintedScore(Data(small(12).replacingOccurrences(of: ">poco a poco<", with: ">\(long) rit. _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _<").utf8), title: "", composer: "")
@@ -175,6 +177,10 @@ func small(_ bars: Int) -> String {
         check(sides.flatMap { $0 }.compactMap { $0 }.sorted() == Array(own.pages.indices) && sides.allSatisfy { $0.count == 2 } && (sides.count == 1 || sides.count % 2 == 0), "booklet of \(own.pages.count) pages: \(sides.map { $0.map { $0.map { "\($0 + 1)" } ?? "-" }.joined(separator: " ") })")
     }
 
+    let marked = small(3).replacingOccurrences(of: "<direction-type><words font-size=\"30\">poco a poco</words></direction-type>", with: "<direction-type><words>Lento (</words></direction-type><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>50</per-minute></metronome></direction-type><direction-type><words>)</words></direction-type>")
+    let tempo = try PrintedScore(Data(marked.utf8), title: "", composer: "").lines.flatMap(\.groups).first { $0.kind == "tempo" }?.words ?? ""
+    check(tempo.hasPrefix("Lento") && tempo.hasSuffix(")") && tempo.contains("50"), "the brackets stay around the metronome mark: \(tempo)")
+
     // The user's own fingerings: one more, another one, one taken away.
     let places = try Printable(file).notes.map(\.place)
     let more = try PrintedScore(file, title: "", composer: "", fingers: [places[2]: "5", places[4]: "1"]), other = try PrintedScore(file, title: "", composer: "", fingers: [places[0]: "2"]), none = try PrintedScore(file, title: "", composer: "", fingers: [places[0]: ""])
@@ -190,7 +196,7 @@ func small(_ bars: Int) -> String {
     check(pieces.original("a").map { String(decoding: $0, as: UTF8.self).contains("score-partwise") } ?? false, "without a file the sheet is written out")
     pieces.keep(file, "musicxml", of: "a")
     check(pieces.original("a") == file, "the file comes back as it was")
-    piece.sheet.bars[3].voices[0].events[0].pitches[0].step += 1
+    piece.sheet.bars[5].voices[0].events[0].pitches[0].step += 1
     pieces.save(piece)
     let changed = try PrintedScore(pieces.original("a")!, title: "", composer: ""), text = String(decoding: pieces.original("a")!, as: UTF8.self)
     check(text.contains("<step>F</step>") && drawn(changed)["fing"] == 1 && drawn(changed)["ending"] == 1 && changed.lines.flatMap(\.groups).contains { $0.words == "poco a poco" } && changed.lines.reduce(0) { $0 + $1.bars.count } == 40, "a changed note is printed, with the words, fingerings and endings of the file")

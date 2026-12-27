@@ -473,7 +473,27 @@ struct Printable {
                 }
             }
         }
+        Self.moveSlurs(part.all("measure"))
         Self.plain(part)
+    }
+
+    /// Verovio holds a slur on notes only: one that begins at a rest begins at the next note of its voice, one that ends there ends at the note before.
+    private static func moveSlurs(_ bars: [Node]) {
+        var last: [String: Node] = [:], waiting: [String: [Node]] = [:]
+        func add(_ slurs: [Node], to note: Node) {
+            if let own = note.first("notations") { own.children += slurs } else { note.children.append(Node("notations", [:], slurs)) }
+        }
+        for note in bars.flatMap({ $0.all("note") }) where note.first("chord") == nil {
+            let voice = note.text("voice") ?? "1"
+            if note.first("rest") == nil {
+                if let slurs = waiting.removeValue(forKey: voice) { add(slurs, to: note) }
+                last[voice] = note
+            } else if let own = note.first("notations") {
+                waiting[voice, default: []] += own.children.filter { $0.name == "slur" && $0.attributes["type"] == "start" }
+                if let last = last[voice] { add(own.children.filter { $0.name == "slur" && $0.attributes["type"] == "stop" }, to: last) }
+                own.children.removeAll { $0.name == "slur" }
+            }
+        }
     }
 
     /// An ending that nothing ends goes to the end of its bar, or Verovio leaves it out; its words are its number.
@@ -528,7 +548,7 @@ struct Printable {
                 return Node("direction-type", type.attributes, [child.name == "words" && loudness.contains(text) ? Node("dynamics", child.attributes.filter { $0.key.hasPrefix("default") || $0.key == "placement" }, [Node(text)]) : child])
             }
         }
-        let words = kinds.filter { ["words", "symbol", "metronome", "dynamics", "coda", "segno"].contains($0.children[0].name) && !($0.children[0].name == "words" && line($0.children[0].text).isEmpty) }
+        var words = kinds.filter { ["words", "symbol", "metronome", "dynamics", "coda", "segno"].contains($0.children[0].name) && !($0.children[0].name == "words" && line($0.children[0].text).isEmpty) }
         let alone = kinds.filter { ["wedge", "pedal", "octave-shift", "bracket", "dashes", "rehearsal", "principal-voice"].contains($0.children[0].name) }
         let around = direction.children.filter { !["direction-type", "sound"].contains($0.name) }, sound = direction.first("sound")
         func own(_ types: [Node], _ sound: [Node] = []) -> Node { Node("direction", direction.attributes, types + around.map { $0.copy() } + sound) }
@@ -540,6 +560,16 @@ struct Printable {
                 if names != ["dynamics"], names.contains("words") || !names.contains("dynamics") { sound.attributes["dynamics"] = nil }
                 if !names.contains("metronome"), names.contains("dynamics") || text.first?.isLowercase ?? true { sound.attributes["tempo"] = nil }
             }
+            // Verovio sets all words before the metronome mark: brackets around it are its own.
+            if let mark = words.firstIndex(where: { $0.children[0].name == "metronome" }), mark > 0, mark + 1 < words.count, words[mark - 1].children[0].name == "words", line(words[mark + 1].children[0].text) == ")" {
+                let before = words[mark - 1].children[0]
+                if line(before.text).hasSuffix("(") {
+                    before.text = String(line(before.text).dropLast()).trimmingCharacters(in: .whitespaces) + " "
+                    words[mark + 1].children[0].text = ""
+                    words[mark].children[0].attributes["parentheses"] = "yes"
+                }
+            }
+            words.removeAll { $0.children[0].name == "words" && line($0.children[0].text).isEmpty }
             // A line that goes on from the words has to come right after them.
             let lines = alone.filter { ["dashes", "bracket"].contains($0.children[0].name) && $0.children[0].attributes["type"] == "start" }
             if names.isSuperset(of: ["dynamics", "metronome"]) {
@@ -1017,7 +1047,16 @@ private struct LineReader {
 
 extension Pieces {
     /// The score to print: the file that the piece was read from, with the notes as they are now; without one, written out again.
-    func original(_ id: String) -> Data? { self[id].flatMap { try? $0.sheet.written(over: kept(id, "musicxml")) } }
+    func original(_ id: String) -> Data? { self[id].flatMap { try? $0.sheet.written(over: source(of: id)) } }
+
+    /// The file itself; that of a ready score which was opened before files were kept comes from its shelf.
+    func source(of id: String) -> Data? {
+        if let own = kept(id, "musicxml") { return own }
+        for shelf in shelves + [scores].compactMap({ $0 }) {
+            if let entry = shelf.entries.first(where: { shelf.id.lowercased() + "-" + $0.id == id }) { return try? file(entry, of: shelf) }
+        }
+        return nil
+    }
 }
 
 extension Sheet {
