@@ -26,6 +26,8 @@ final class Course {
         var shown = false
         /// Sight reading: the staff that comes alone the next time.
         var hand: Int?
+        /// The check-up took it as learned, and it was not asked since.
+        var isTaken: Bool?
 
         init() {}
 
@@ -41,6 +43,7 @@ final class Course {
             since = try saved.decodeIfPresent(Int.self, forKey: .since) ?? since
             shown = try saved.decodeIfPresent(Bool.self, forKey: .shown) ?? shown
             hand = try saved.decodeIfPresent(Int.self, forKey: .hand)
+            isTaken = try saved.decodeIfPresent(Bool.self, forKey: .isTaken)
         }
     }
 
@@ -70,8 +73,10 @@ final class Course {
         /// The check-up that runs (Placement.swift), and whether there was one.
         var placement: Placement?
         var isPlaced: Bool?
-        /// Which of the check-ups it was: those of Progressions, Lead sheets and Improvisation have easier steps since the second one.
+        /// Which of the check-ups it was: they begin with the easiest since the second one, and go by kinds since the third.
         var ladder: Int?
+        /// Kinds that the check-up took as learned and that went wrong since: how often.
+        var doubts: [String: Int]?
     }
 
     /// What was played today: how often each part and each exercise, and the exercises that are put away until tomorrow.
@@ -355,7 +360,7 @@ final class Course {
 
     var isUntouched: Bool { saved.asked == 0 && saved.levels == nil && saved.isPlaced == nil }
     /// Its check-up began too high, or never began: it comes once more.
-    var isOutdated: Bool { [.harmony, .leads, .solo].contains(subject) && !isUntouched && saved.ladder == nil }
+    var isOutdated: Bool { hasKinds && subject != .keys && !isUntouched && saved.ladder == nil }
 
     var placement: Placement? {
         get { saved.placement }
@@ -365,20 +370,20 @@ final class Course {
         }
     }
 
-    /// What it passed comes back on another day, the hardest first, and is known when it is right then. What is known already stays so.
-    func settled(_ passed: [String]) {
-        saved.ladder = 2
+    /// What it passed comes back on another day, `first` before the others and then the hardest, and is known when it is right then. What is known already stays so.
+    func settled(_ passed: [String], first: [String] = []) {
+        saved.ladder = 3
         if climbs {
             saved.isPlaced = true
             return save()
         }
         let few = subject.isPlayed ? 6 : 20
-        for (index, item) in passed.reversed().filter({ self[$0].stage != .known }).enumerated() {
+        for (index, item) in (first + passed.reversed().filter { !first.contains($0) }).filter({ self[$0].stage != .known }).enumerated() {
             var state = self[item]
             // How many come in a row is no knowledge of its own.
             let isKnown = !rule.nextDay || subject == .notes && item.hasPrefix("x")
             (state.stage, state.shown, state.steps) = (isKnown ? .known : .learning, true, isKnown ? needed : max(state.steps, needed - 1))
-            (state.gap, state.due, state.since) = (1, today() + 1 + index / few, saved.asked)
+            (state.gap, state.due, state.since, state.isTaken) = (1, today() + 1 + index / few, saved.asked, true)
             saved.items[item] = state
         }
         saved.isPlaced = true
@@ -445,6 +450,10 @@ final class Course {
         guard place[item] != nil else { return }
         var state = self[item]
         state.shown = true
+        if state.isTaken == true {
+            state.isTaken = nil
+            doubt(item, right)
+        }
         if state.stage == .known {
             state.misses = right ? 0 : state.misses + 1
             if right {
@@ -480,6 +489,19 @@ final class Course {
         fill()
         save()
         log.notice("course \(self.name(item), privacy: .public) \(right ? quick ? "right" : "slow" : "wrong", privacy: .public): \(state.stage.rawValue, privacy: .public) \(state.steps); learning \(self.learning.map(self.name), privacy: .public) known \(self.items(.known).count)")
+    }
+
+    /// What the check-up took as learned is asked for the first time. Wrong: another one of its kind is asked today; that one wrong, too, and
+    /// the whole kind is to be learned.
+    private func doubt(_ item: String, _ right: Bool) {
+        let own = kind(of: item), before = saved.doubts?[own] ?? 0
+        saved.doubts = (saved.doubts ?? [:]).merging([own: right ? 0 : before + 1]) { $1 }
+        guard !right, hasKinds else { return }
+        let rest = path.filter { $0 != item && self[$0].isTaken == true && kind(of: $0) == own }
+        if before == 0 { rest.first.map { saved.items[$0]!.due = today() } } else {
+            rest.forEach { saved.items[$0] = nil }
+            log.notice("course \(own, privacy: .public) is not known after all: \(rest.count) to learn")
+        }
     }
 
     /// Questions until the step after this one. Not always the same number, or it could be told when an item comes.

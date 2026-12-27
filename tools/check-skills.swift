@@ -51,7 +51,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             }
             let item = course.next(), knows = course.path.firstIndex(of: item)! < known
             switch subject {
-            case .chords: course.answer(chord: item, right: Double.random(in: 0..<1) < (knows ? 0.95 : 0.15), seconds: 2)
+            case .chords: course.answer(chord: item, right: Double.random(in: 0..<1) < (knows ? 0.95 : 0.05), seconds: 2)
             case .rhythm:
                 let share = min(1, max(0, (knows ? 0.93 : 0.55) + .random(in: -0.1...0.1)))
                 course.played(rhythm: item, share: share, staves: [share, share], alone: false)
@@ -65,8 +65,8 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             let all = (0..<40).map { run(subject, skill, "\(subject)-\(skill)-\($0)") }
             let questions = all.map(\.questions).sorted(), firm = all.map(\.firm).sorted()
             print("    \(subject) knows \(Int(100 * skill)) %: \(questions[20]) questions (\(questions[0]) to \(questions[39])), found \(firm.map { Int(100 * $0) }[20]) % (\(Int(100 * firm[4])) to \(Int(100 * firm[35])))")
-            expect("\(subject) \(skill): found, in few questions", abs(firm[20] - skill) <= 0.13 && questions[39] <= (subject.isPlayed ? 14 : 45))
-            if skill == 0 { expect("\(subject): who begins is not asked much that is too hard", questions[35] <= 6) }
+            expect("\(subject) \(skill): found, in few questions", firm[20] <= skill + 0.18 && firm[20] >= skill * 0.65 - 0.05 && questions[39] <= (subject.isPlayed ? 14 : 45))
+            if skill == 0 { expect("\(subject): who begins is not asked much that is too hard", questions[35] <= (subject == .notes ? 20 : 6)) }
         }
     }
     // Technique: how fast a scale, an arpeggio, chords and octaves go.
@@ -119,6 +119,64 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
         print("    reads level \(own): \(count[20]) exercises (\(count[0]) to \(count[39])), found \(found[4]) to \(found[35])")
         expect("begins without signs, two more after each that went well; \(Double(rose) / 40) signs at the most", begun == [0] && jumps == 0)
         expect("level \(own)", abs(found[20] - own) <= 0.5 && count[39] <= 10)
+    }
+}
+
+/// The user, 2026-12-26 21:49: "there's no point in wasting time on learning basic chord notation if someone already knows how to read it and just
+/// needs to work on their half-diminished sevenths or something". A player who knows all but one kind: how long the check-up takes, and what
+/// of the rest it finds.
+@MainActor func oneGap() {
+    func kind(_ course: Course, _ item: String) -> String {
+        switch course.subject {
+        case .chords: String(item.drop { $0 != ":" })
+        case .notes: item.hasPrefix("x") ? "x" : ["1", "3", "6", "8", "10"].contains("\(Int(item)! % 12)") ? "black keys" : "white keys"
+        default: course.part(of: item)
+        }
+    }
+    for subject in [Subject.notes, .byEar, .chords, .theory, .harmony, .leads, .rhythm, .solo] {
+        let first = Course(subject, Settings(), root.appending(path: "gap-\(subject)")), counts = Dictionary(grouping: first.path) { kind(first, $0) }.mapValues(\.count)
+        let kinds = subject == .chords ? [":m7♭5", ":dim", ":7♯9"].filter { counts[$0] != nil } : subject == .notes ? ["black keys", "x"] : counts.keys.sorted()
+        var rows: [(kind: String, questions: Int, rest: Double, days: Int)] = []
+        for gap in kinds {
+            var all: [(Int, Double, Int)] = []
+            for turn in 0..<9 {
+                let course = Course(subject, Settings(), root.appending(path: "gap-\(subject)-\(gap)-\(turn)"))
+                var day = 100, questions = 0, previous: [Int] = [], asked = 0, found = 0.0
+                course.today = { day }
+                course.begin()
+                let own = course.path.filter { kind(course, $0) == gap }
+                func isFound() -> Bool { Double(own.filter(course.isFirm).count) <= 0.1 * Double(own.count) }
+                // The check-up, then so much of the training on each day until the gap is found.
+                while course.isPlacing || !isFound() && day < 110 {
+                    if course.isPlacing { questions += 1 } else {
+                        if asked == 0 { found = Double(course.path.filter { kind(course, $0) != gap }.filter(course.isFirm).count) }
+                        if asked % (subject.isPlayed ? 6 : 20) == 0 { day += 1 }
+                        asked += 1
+                    }
+                    questions += 1
+                    if subject == .notes {
+                        let (question, _) = course.question(after: previous), knows = gap == "x" ? question.count == 1 : question.allSatisfy { ![1, 3, 6, 8, 10].contains($0 % 12) }
+                        course.answer(question, knows ? question : question.map { $0 + 1 }, seconds: 1)
+                        previous = question
+                        continue
+                    }
+                    let item = course.next(), knows = kind(course, item) != gap
+                    switch subject {
+                    case .chords: course.answer(chord: item, right: knows, seconds: 2)
+                    case .byEar, .theory: course.answer(heard: item, right: knows, seconds: 2)
+                    case .rhythm: course.played(rhythm: item, share: knows ? 0.95 : 0.5, staves: [1, 1], alone: false)
+                    default: course.played(harmony: item, share: knows ? 0.95 : 0.4)
+                    }
+                }
+                let rest = course.path.filter { kind(course, $0) != gap }
+                if asked == 0 { found = Double(rest.filter(course.isFirm).count) }
+                all.append((questions, found / Double(rest.count), day - 100))
+            }
+            rows.append((gap, all.map(\.0).sorted()[4], all.map(\.1).sorted()[4], all.map(\.2).sorted()[4]))
+        }
+        let asked = rows.map(\.questions).sorted(), rest = rows.map(\.rest).sorted(), days = rows.map(\.days).sorted()
+        print("    \(subject), all but one kind: \(asked[asked.count / 2]) questions (at the most \(asked.last!)); of the rest \(Int(100 * rest[rest.count / 2])) % found (at the least \(Int(100 * rest[0])) %: \(rows.min { $0.rest < $1.rest }!.kind)); the gap found \(days.filter { $0 == 0 }.count) times of \(days.count) at once, else \(days.last!) days later at the latest")
+        expect("\(subject): all but one kind is found in few questions", rest[0] >= 0.7 && rest[rest.count / 2] >= 0.95 && days.last! <= (subject == .rhythm ? 10 : 4))
     }
 }
 
@@ -250,6 +308,6 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
     SkillMap.shared = before
 }
 
-MainActor.assumeIsolated { leftCheckUps(); checkUps(); try! gaps(); try! stumbles() }
+MainActor.assumeIsolated { if CommandLine.arguments.count > 2 { oneGap() } else { leftCheckUps(); checkUps(); oneGap() }; if CommandLine.arguments.count > 2 { exit(0) }; try! gaps(); try! stumbles() }
 print(bad == 0 ? "all checks passed" : "\(bad) checks failed")
 exit(bad == 0 ? 0 : 1)

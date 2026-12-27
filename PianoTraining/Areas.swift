@@ -39,6 +39,18 @@ extension Course {
         }
     }
 
+    /// What the check-up asks about one by one: a kind of chord, or all of them over another bass note; notes by their octave, the first one by
+    /// its colour; all ratios of the two hands; else the area.
+    func kind(of item: String) -> String {
+        switch subject {
+        case .chords: item.contains("|") ? "|" : String(item.drop { $0 != ":" }.dropFirst())
+        case .notes: Int(item).map { "\($0 / 12)" + ($0 / 12 == 5 && [1, 3, 6, 8, 10].contains($0 % 12) ? "b" : "") } ?? item
+        case .rhythm: isRatio(part(of: item)) ? "ratio" : part(of: item)
+        case .keys: String(item.prefix { $0 != ":" })
+        default: part(of: item)
+        }
+    }
+
     /// How firm what stands at each place of a list is, with its beginning, which comes most often in music, weighing most.
     static func weighed(_ shares: some Sequence<Double>) -> Double {
         var sum = 0.0, all = 0.0
