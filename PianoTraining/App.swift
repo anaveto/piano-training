@@ -294,6 +294,13 @@ struct HomeSettings: View {
                     .pickerStyle(.inline)
                     .labelsHidden()
                     Number("Loudness of the questions", $player.velocity, 4...124, step: 5) { "\(loudness($0)) (\($0) of 127)" }
+                    if player.output == .keyboard {
+                        Toggle(isOn: $player.clicksOnKeyboard) {
+                            Text("Metronome from the piano")
+                            Text("A Kawai piano plays it by itself, also in its headphones. Off, or where the piano does not answer: the iPad clicks.")
+                                .font(.callout).foregroundStyle(.secondary)
+                        }
+                    }
                     // The recordings play only then; the keyboard and the sampler end a note by themselves.
                     if player.output == .separate || player.output == .keyboard && midi.connected != nil && !midi.receives {
                         Number("Each question note fades out in", $player.fading, 0...500, step: 10) { "\($0) ms" }
@@ -332,7 +339,7 @@ struct HomeSettings: View {
                         settings.hidden = []
                         UserDefaults.standard.removeObject(forKey: "dayBegins")
                         (statistics.targets, statistics.idle) = ([:], 30)
-                        (player.output, player.velocity, player.fading) = (.separate, 49, 20)
+                        (player.output, player.velocity, player.fading, player.clicksOnKeyboard) = (.separate, 49, 20, true)
                     }
                 } footer: {
                     Text("The keyboard stays as chosen.")

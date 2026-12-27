@@ -1,58 +1,98 @@
-// Checks of Piano.sf2 on the Mac, computed without any sound output: load time, pitch, loudness by velocity,
-// release, pedal, and a chord's peak.
-//   check-piano PIANO_SF2
-import AVFoundation
+// Kawai.swift against a piano: one that answers, one of another make, one whose own sound the voice would change, one that its screen takes back.
+import Foundation
+import os
 
-let format = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)!
-let engine = AVAudioEngine(), piano = AVAudioUnitSampler()
-engine.attach(piano)
-engine.connect(piano, to: engine.mainMixerNode, format: nil)
-try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
-let begin = Date()
-try piano.loadSoundBankInstrument(at: URL(fileURLWithPath: CommandLine.arguments[1]), program: 0,
-                                  bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
-print(String(format: "loaded in %.0f ms", Date().timeIntervalSince(begin) * 1000))
-try engine.start()
+let log = Logger(OSLog.disabled)
+nonisolated(unsafe) var bad = 0
+func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight { bad += 1 }; print(isRight ? "ok " : "BAD", name, more) }
 
-func event(_ status: UInt32, _ first: Int, _ second: Int) { MusicDeviceMIDIEvent(piano.audioUnit, status, UInt32(first), UInt32(second), 0) }
-func render(_ seconds: Double) -> [Float] {
-    var out: [Float] = []
-    let buffer = AVAudioPCMBuffer(pcmFormat: engine.manualRenderingFormat, frameCapacity: 512)!
-    while out.count < Int(seconds * 44100) {
-        _ = try! engine.renderOffline(512, to: buffer)
-        out += UnsafeBufferPointer(start: buffer.floatChannelData![0], count: Int(buffer.frameLength))
+/// By REMOTE_PROTOCOL.md of int11/opengrand: only a port that has signed in gets answers and changes a part of its own.
+@MainActor final class Piano {
+    var answers = true, isMixed = false, signedIn = false, player: [UInt8] = [0x5F, 0x70, 0x00], part: [UInt8] = [], got: [[UInt8]] = [], open = 0
+    var app: Kawai!
+    func say(_ bytes: [UInt8]) {
+        let message: [UInt8] = [0x40, 0x7F] + bytes
+        if [0x10, 0x03].contains(bytes[0]) { open += 1 }
+        var rest: [UInt8] = []
+        let back = exclusiveMessages(exclusiveWords(message), &rest)
+        check("the packets hold the message", back == [message] && rest.isEmpty)
+        DispatchQueue.main.async { self.app.receive(message) }
     }
-    return out
-}
-func peak(_ x: ArraySlice<Float>) -> Double { 20 * log10(Double(x.map(abs).max() ?? 0) + 1e-9) }
-/// Strongest frequency near `hertz`, in cents from it.
-func cents(_ x: [Float], _ hertz: Double) -> Double {
-    var best = (0.0, 0.0)
-    for c in stride(from: -80.0, through: 80, by: 2) {
-        let w = 2 * Double.pi * hertz * pow(2, c / 1200) / 44100
-        var re = 0.0, im = 0.0
-        for (i, v) in x.enumerated() { let h = Double(v) * (1 - cos(2 * .pi * Double(i) / Double(x.count))); re += h * cos(w * Double(i)); im += h * sin(w * Double(i)) }
-        if re * re + im * im > best.0 { best = (re * re + im * im, c) }
+    func take(_ message: [UInt8]) {
+        got.append(message)
+        guard answers, Array(message.prefix(2)) == [0x40, 0x7F], Array(message[3...4]) == [0x08, 0x02] else { return }
+        let what = Array(message.dropFirst(5))
+        switch message[2] {
+        case 0x7E: signedIn = what[1] == 1; if signedIn { say([0x7E, 0x04, 0x1E, 0x02, 0x00, 0x40]) }
+        case 0x02 where signedIn: say([0x10, 0x04, 0x1E, 0x55, 0x00, 0x00] + player); say([0x03, 0x04, 0x1E, 0x55, 0x00, 0x7F])
+        case 0x10 where signedIn:
+            if what[2] == 0x31, !isMixed { part = Array(what.dropFirst(3)) } else { player = Array(what.dropFirst(3)) }
+            say([0x07, 0x04, 0x1E] + what.prefix(3))
+        case 0x07: open -= 1
+        default: break
+        }
     }
-    return best.1
 }
 
-for note in [40, 60, 61, 62, 63, 71, 84, 96] {
-    event(0x90, note, 80)
-    let x = render(0.7)
-    event(0x80, note, 0); _ = render(1)
-    let first = x.firstIndex { abs($0) > 0.005 } ?? -1
-    print(String(format: "note %d: peak %.1f dB, first sound at %.1f ms, pitch %+.0f cents", note, peak(x[...]), Double(first) / 44.1,
-                 cents(Array(x[4410...]), 440 * pow(2, Double(note - 69) / 12))))
+@MainActor func run() async {
+    func wait(_ ms: Int) async { try? await Task.sleep(for: .milliseconds(ms)) }
+    func pair() -> (Piano, Kawai) {
+        let piano = Piano(), app = Kawai { [weak piano] in piano?.take($0) }
+        piano.app = app
+        return (piano, app)
+    }
+    var (piano, app) = pair(), clicks: [Bool] = []
+    app.begin(voice: true)
+    check("the first message is the sign-in", piano.got == [[0x40, 0x7F, 0x7E, 0x08, 0x02, 0x01, 0x01]])
+    app.whenKnown { clicks.append($0) }
+    check("a click waits for the answer", clicks.isEmpty)
+    await wait(50)
+    check("the piano clicks", clicks == [true] && app.state == .signedIn)
+    check("the voice is on its own part, the player's sound as before", app.sings && piano.part == Kawai.voice && piano.player == [0x5F, 0x70, 0x00])
+    check("each message of the piano is confirmed", piano.open == 0)
+    app.end()
+    check("the end signs out", piano.got.last == [0x40, 0x7F, 0x7E, 0x08, 0x02, 0x01, 0x00] && app.state == .out && !app.sings && !piano.signedIn)
+    app.begin(voice: false)
+    await wait(50)
+    let count = piano.got.count
+    check("without a singer no sound is touched", app.state == .signedIn && !app.sings && piano.got.last?[2] == 0x7E)
+    app.relink(false)
+    check("without a link there is no metronome", app.state == .out)
+    app.relink(true)
+    await wait(50)
+    check("a new link signs in again", app.state == .signedIn && piano.got.count == count + 1)
+    piano.say([0x7E, 0x04, 0x1E, 0x01, 0x00])
+    await wait(20)
+    clicks = []
+    app.whenKnown { clicks.append($0) }
+    check("the piano's screen took over: the iPad clicks, and the app does not fight for it", clicks == [false] && app.state == .refused && piano.got.count == count + 1)
+
+    (piano, app) = pair()
+    piano.answers = false
+    clicks = []
+    app.begin(voice: true)
+    app.whenKnown { clicks.append($0) }
+    await wait(400)
+    check("no answer: the iPad clicks", clicks == [false] && app.state == .refused && !app.sings)
+    check("and nothing but the sign-in was sent", piano.got.count == 1)
+    app.end()
+    app.begin(voice: true)
+    check("it is not asked again on this link", piano.got.count == 1)
+    app.relink(true)
+    check("but on the next", piano.got.count == 2)
+
+    (piano, app) = pair()
+    piano.isMixed = true
+    app.begin(voice: true)
+    await wait(80)
+    check("a voice that changes the player's sound is not used, and the sound is put back", !app.sings && piano.player == [0x5F, 0x70, 0x00] && app.state == .signedIn)
+    var rest: [UInt8] = []
+    let long = (0..<40).map { UInt8($0) }, words = exclusiveWords(long)
+    var back: [[UInt8]] = []
+    for start in stride(from: 0, to: words.count, by: 2) { back += exclusiveMessages([0x10FE0000] + Array(words[start..<start + 2]), &rest) }
+    check("a long message in single packets, with other ones between", back == [long])
+    print(bad == 0 ? "all checks passed" : "\(bad) BAD")
+    exit(bad == 0 ? 0 : 1)
 }
-for velocity in [10, 25, 40, 55, 56, 70, 80, 95, 96, 110, 127] {
-    event(0x90, 60, velocity); let x = render(0.5); event(0x80, 60, 0); _ = render(1)
-    print(String(format: "velocity %d: peak %.1f dB", velocity, peak(x[...])))
-}
-event(0x90, 60, 80); _ = render(0.5); event(0x80, 60, 0)
-let released = render(1); print(String(format: "release: %.0f dB at once, %.0f dB after 0.3 s", peak(released[0..<2000]), peak(released[13230..<15000])))
-event(0xB0, 64, 127); event(0x90, 60, 80); _ = render(0.3); event(0x80, 60, 0); let held = render(1)
-event(0xB0, 64, 0); let after = render(1)
-print(String(format: "pedal down, key up: %.0f dB after 0.9 s; pedal up: %.0f dB after 0.9 s", peak(held[40000...]), peak(after[40000...])))
-for n in [36, 48, 52, 55, 60, 64, 67, 72] { event(0x90, n, 100) }
-print(String(format: "8 keys at velocity 100: peak %.1f dB", peak(render(1)[...])))
+Task { @MainActor in await run() }
+dispatchMain()
