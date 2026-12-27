@@ -330,7 +330,7 @@ final class Passage {
     /// `again`: the key is due again at the end of the note, so that it cannot be joined to it. `isLast`: nothing follows, it may be held as long as one likes.
     private func held(_ length: Double, least: Double, _ touch: Piece.Touch, again: Bool, isLast: Bool) -> ClosedRange<Double> {
         guard settings.judgeLength, !settings.options.rhythmOnly else { return 0...(.infinity) }
-        let spread = spread(length), tight = spread * Double(settings.legato) / 100, most = isLast ? .infinity : length + spread
+        let least = again ? max(0, min(least, length - Double(settings.repeatLift) / 1000)) : least, spread = spread(length), tight = spread * Double(settings.legato) / 100, most = isLast ? .infinity : length + spread
         return switch touch {
         // At speed the tolerance is that of a longer note: there, too, the notes have to be joined.
         case .legato where !again: max(least, length - min(tight, length / 3))...(isLast ? .infinity : length + tight)
@@ -396,7 +396,7 @@ final class Passage {
         let (additional, excused, spoiled) = mistakes
         let judged = dues.filter { counts($0.staff) && (!shown || isScored(at: Double(begin($0)))) }.compactMap { spoiled[$0.notes[0]] != nil ? .wrong : marks[$0.notes[0]] }
             // To play nothing is no right answer: only a rest with a key in it counts.
-            + rests.filter { counts($0.staff) && marks[$0.note] == .wrong && !excused.contains($0.note) && (!shown || isScored(at: Double(piece.notes[$0.note].start))) }.map { _ in .wrong }
+            + rests.filter { counts($0.staff) && !excused.contains($0.note) && (!shown || isScored(at: Double(piece.notes[$0.note].start))) }.compactMap { marks[$0.note] }.filter { $0 != .right }
         let more = staff == nil ? expressed : Expression.Result()
         return (judged.reduce(Double(more.right)) { $0 + ($1 == .right ? 1 : $1 == .off ? Double(settings.yellow) / 100 : 0) }, judged.count + additional.filter { counts($0.staff) && (!shown || isScored(at: $0.tick)) }.count + more.count)
     }
@@ -605,8 +605,9 @@ final class Passage {
             }
             all.append(Reason(note: note, staff: due.staff, tick: Double(begin(due)), mark: mark, words: words))
         }
-        for rest in rests where marks[rest.note] == .wrong && !extras.contains(where: { $0.rest == rest.note }) {
-            all.append(Reason(note: rest.note, staff: rest.staff, tick: Double(piece.notes[rest.note].start), mark: .wrong, words: ["held into rest"]))
+        for rest in rests where [.wrong, .off].contains(marks[rest.note]) && !extras.contains(where: { $0.rest == rest.note }) {
+            let isPedal = marks[rest.note] == .off
+            all.append(Reason(note: rest.note, staff: rest.staff, tick: Double(piece.notes[rest.note].start), mark: isPedal ? .off : .wrong, words: [isPedal ? "pedal up late" : "held into rest"]))
         }
         for extra in extras where !told.contains(extra.after) {
             let isSpare = steps.isEmpty && (extra.rest != nil || additional.contains { $0.after == extra.after })
@@ -890,9 +891,16 @@ final class Passage {
                 dues[index].isLong = true
                 log.notice("held too long \(due.key)")
             } else if due.isRinging, due.mustEnd, !due.isLong, time > due.off + Expression.latest {
-                if marks[due.notes[0]] == .right { set(index, .off) }
-                (dues[index].isLong, dues[index].pedal) = (true, "pedal up late")
+                dues[index].isLong = true
                 log.notice("held too long by the pedal \(due.key)")
+                // One mistake counts once: a rest that the pedal fills shows it, not the note before.
+                if let rest = rests.firstIndex(where: { $0.staff == due.staff && abs($0.on - due.off) < 0.001 && marks[$0.note] != .wrong }) {
+                    (rests[rest].done, dues[index].isResting) = (true, true)
+                    marks[rests[rest].note] = .off
+                } else {
+                    dues[index].pedal = "pedal up late"
+                    if marks[due.notes[0]] == .right { set(index, .off) }
+                }
             }
         }
         for index in rests.indices where !rests[index].done {

@@ -92,7 +92,7 @@ struct SightSetupView: View {
                 OptionsSection(options: $settings.options, metronome: settings.metronome)
                 Strictness(settings: $settings)
                 Section("Sheet music") {
-                    Toggle("Note colors", isOn: $settings.noteColors).padding(.vertical, 6)
+                    NoteColors(settings: $settings)
                 }
             }
             .font(.title3)
@@ -175,6 +175,16 @@ struct Strictness: View {
     }
 }
 
+/// Whether the notes are coloured, and say why: the same wherever sheet music is judged.
+struct NoteColors: View {
+    @Binding var settings: Settings
+
+    var body: some View {
+        Toggle("Note colors", isOn: $settings.noteColors).padding(.vertical, 6)
+        if settings.noteColors { Toggle("Say why a note is yellow or red", isOn: $settings.saysWhy).padding(.vertical, 6) }
+    }
+}
+
 /// How even each note has to be beside its neighbours, the same for Technique and Pieces.
 struct Evenly: View {
     @Binding var strict: Strict
@@ -194,7 +204,7 @@ struct Evenly: View {
         } header: {
             Text("Evenness")
         } footer: {
-            Text("Each note is compared with the four before and after it. A yellow note has a small arrow: to the left it came early, to the right late, up it was too loud, down too soft. An exercise is clean when nothing is wrong or left out, at most \(strict.offs) % of the notes are yellow for their time or their length, no beat is uneven, no place in the beat always early or late, and no note far too loud or too soft.")
+            Text("Each note is compared with the four before and after it. An exercise is clean when nothing is wrong or left out, at most \(strict.offs) % of the notes are yellow for their time or their length, no beat is uneven, no place in the beat always early or late, and no note far too loud or too soft.")
         }
     }
 }

@@ -142,7 +142,7 @@ func percent() -> Settings {
                 return perform(own, keys.enumerated().map { $0 == twice ? Press(key: $1.key, on: $1.on, off: $1.on + part * ($1.off - $1.on)) : $1 })[1]
             }
             tried += 1
-            expect("same note again: as any other, 52 % is short and 62 % is not", lifted(0.52) { _ in } > 0 && lifted(0.62) { _ in } == 0)
+            expect("same note again: 52 % is short where more than 400 ms were left, 62 % is not", (lifted(0.52) { _ in } > 0) == (0.48 * (keys[twice].off - keys[twice].on) > 0.4) && lifted(0.62) { _ in } == 0)
             expect("the limits can be set", lifted(0.52) { $0.nextShare = 0; $0.leastShare = 30 } == 0)
         }
         }

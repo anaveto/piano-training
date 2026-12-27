@@ -78,7 +78,7 @@ struct TechniqueView: View {
                 Evenly(strict: $settings.strict)
                 Section("Sheet music") {
                     Choice("Fingers", Technique.Fingers.allCases, $settings.technique.fingers, \.rawValue)
-                    Toggle("Note colors", isOn: $settings.noteColors).padding(.vertical, 6)
+                    NoteColors(settings: $settings)
                     Toggle("Leaps: the next note shows when the one before it was struck", isOn: $settings.technique.oneByOne).padding(.vertical, 6)
                 }
             }

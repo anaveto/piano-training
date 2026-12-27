@@ -55,7 +55,7 @@ struct LeadView: View {
                     Toggle("Note length", isOn: $settings.leads.judgeLength).padding(.vertical, 6)
                     Toggle("The octave of the chords has to be right, also without their notes", isOn: $settings.leads.exact).padding(.vertical, 6)
                 }
-                Section("Sheet music") { Toggle("Note colors", isOn: $settings.noteColors).padding(.vertical, 6) }
+                Section("Sheet music") { NoteColors(settings: $settings) }
             }
             .font(.title3)
             Button {

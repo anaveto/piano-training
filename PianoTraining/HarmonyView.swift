@@ -53,7 +53,7 @@ struct HarmonyView: View {
                     Toggle("Note length", isOn: $settings.harmony.judgeLength).padding(.vertical, 6)
                     Toggle("The octave has to be right, also without the notes", isOn: $settings.harmony.exact).padding(.vertical, 6)
                 }
-                Section("Sheet music") { Toggle("Note colors", isOn: $settings.noteColors).padding(.vertical, 6) }
+                Section("Sheet music") { NoteColors(settings: $settings) }
             }
             .font(.title3)
             Button {

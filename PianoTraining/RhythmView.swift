@@ -65,7 +65,7 @@ struct RhythmView: View {
                     Number("Right up to", $settings.rhythm.timing, 10...200, step: 5) { "\($0) ms early or late" }.padding(.vertical, 6)
                     Toggle("Note length", isOn: $settings.rhythm.judgeLength).padding(.vertical, 6)
                 }
-                Section("Sheet music") { Toggle("Note colors", isOn: $settings.noteColors).padding(.vertical, 6) }
+                Section("Sheet music") { NoteColors(settings: $settings) }
             }
             .font(.title3)
             Button {

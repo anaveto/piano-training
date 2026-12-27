@@ -41,13 +41,13 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             if hit.on < 101 { hit.off = 100 + (own.piece.notes.contains { $0.key == hit.key && $0.staff == 0 && $0.start == 0 } ? right : left) }
             return hit
         }, pedal: pedal.map { (100 + $0.0, $0.1) })
-        return own.reasons.map { "\($0.staff == 0 ? "right" : "left") \($0.words.joined(separator: ", "))" }.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }.sorted()
+        return own.reasons.map { "\($0.staff == 0 ? "right" : "left")\(own.piece.notes[$0.note ?? 0].key == 0 ? " rest" : "") \($0.words.joined(separator: ", "))" }.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }.sorted()
     }
     func want(_ name: String, _ found: [String], _ wanted: [String]) { expect("\(name): \(found.isEmpty ? "all green" : found.joined(separator: "; "))", found == wanted) }
     let changed = [(0.05, true), (2.1, false), (2.35, true), (4.15, false)]
     want("pedal changed at the rest, the left hand leaves after 2.9 of 4 beats", played(rest, right: 2, left: 2.9, changed), [])
     want("the same without the pedal", played(rest, right: 2, left: 2.9, []), ["left short"])
-    want("the pedal not changed at the rest", played(rest, right: 2, left: 2.9, [(0.05, true), (4.15, false)]), ["right pedal up late"])
+    want("the pedal not changed at the rest", played(rest, right: 2, left: 2.9, [(0.05, true), (4.15, false)]), ["right rest pedal up late"])
     want("the pedal down after the keys came up", played(rest, right: 2, left: 2.9, [(0.05, true), (2.1, false), (3.0, true), (4.15, false)]), ["left pedal down late"])
     want("the pedal up too soon, after 2.8 of 4 beats", played(rest, right: 2, left: 2.6, [(0.05, true), (2.1, false), (2.35, true), (2.8, false)]), ["left pedal up early"])
     want("the pedal still down in the next bar", played(rest, right: 2, left: 2.9, [(0.05, true), (2.1, false), (2.35, true), (6, false)]), ["left pedal up late"])

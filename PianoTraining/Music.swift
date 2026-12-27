@@ -414,6 +414,8 @@ struct Settings: Codable, Equatable {
     var nextShare = 15
     var leastShare = 60
     var aloneShare = 25
+    /// Before the same key again it may be lifted so many milliseconds ahead in any case: the finger has to come up.
+    var repeatLift = 400
     /// The reason stands beside each yellow and red note.
     var saysWhy = true
     /// What a yellow note counts, per cent.

@@ -86,7 +86,7 @@ extension Settings {
         (countWait, autoAhead, weakBeat) = (first.countWait, first.autoAhead, first.weakBeat)
         (countdown, ahead, clickLevel, reach, shortest) = (first.countdown, first.ahead, first.clickLevel, first.reach, first.shortest)
         (legato, staccato, staccatoLeast) = (first.legato, first.staccato, first.staccatoLeast)
-        (nextShare, leastShare, aloneShare, saysWhy) = (first.nextShare, first.leastShare, first.aloneShare, first.saysWhy)
+        (nextShare, leastShare, aloneShare, repeatLift, saysWhy) = (first.nextShare, first.leastShare, first.aloneShare, first.repeatLift, first.saysWhy)
         (yellow, mistakeBeats) = (first.yellow, first.mistakeBeats)
         (rightColor, offColor, wrongColor, levels) = (first.rightColor, first.offColor, first.wrongColor, first.levels)
     }
@@ -357,7 +357,7 @@ struct SettingsSheet: View {
             Toggle("At the end within the piece", isOn: $settings.playing.within)
             Number("A passage counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its keys" }
             Toggle("Metronome", isOn: $settings.metronome)
-            Toggle("Note colors", isOn: $settings.noteColors)
+            NoteColors(settings: $settings)
         } header: { Text("Passages") } footer: { Text("Each day a passage goes once through the keys it has reached, faster until the first mistake; the keys that had one are then played alone, and are all that comes until they are past that tempo. By heart: more of the notes are hidden each day, until all are; each appears when it is played. Another rhythm: long and short notes in turn, short and long, or staccato.") }
     }
 
@@ -470,12 +470,12 @@ struct SettingsSheet: View {
     @ViewBuilder private var judging: some View {
         Section("Strictness") {
             Number("A key belongs to a note up to", $settings.reach, 50...1000, step: 50) { "\($0) ms before or after" }
-            Toggle("The reason beside each yellow and red note", isOn: $settings.saysWhy)
             Number("Yellow counts", $settings.yellow, 0...100, step: 5) { "\($0) %" }
             Factor("A wrong key is one with a missed note for", $settings.mistakeBeats, 0...8) { $0 == "1" ? "1 beat" : "\($0) beats" }
             Number("Too short: not longer than the next shorter value in the exercise by", $settings.nextShare, 0...100, step: 5) { "\($0) % of the difference" }
             Number("Too short: this much of the note is always enough", $settings.leastShare, 5...100, step: 5) { "\($0) %" }
             Number("Too short, where the exercise has no shorter value: under", $settings.aloneShare, 0...100, step: 5) { "\($0) %" }
+            Number("Too short: before the same key again, never when lifted ahead by up to", $settings.repeatLift, 0...2000, step: 50) { "\($0) ms" }
             Number("Too long: short notes are judged as if they lasted", $settings.shortest, 0...3000, step: 50) { "\($0) ms" }
             Number("Too long: at the latest after", $settings.longest, 100...3000, step: 50) { "\($0) ms" }
             Number("Legato: share of the tolerance", $settings.legato, 0...200, step: 5) { "\($0) %" }

@@ -193,7 +193,6 @@ extension Question {
                 let all = chord(own), low = own.type.intervals.firstIndex { $0.letters + 1 == bass } ?? 0
                 out.answer = [all[low...] + all[..<low].map { Written(step: $0.step + 7, alter: $0.alter) }]
                 (out.lacks, out.turned, out.says) = ([bass == 5 ? [] : fifth(own)], true, symbol(own))
-                out.asks = "Play \(parts[1]) in \(key.full): \(own.text.prefix { $0 != "/" }) over its \([3: "third", 5: "fifth", 7: "seventh"][bass]!)"
             } else {
                 let own = Quiz.chord(parts[1])
                 (out.answer, out.lacks, out.says) = ([chord(own)], [fifth(own)], symbol(own))

@@ -128,6 +128,9 @@ MainActor.assumeIsolated {
     // Octaves as they were played on 27 December, and a quarter note held for an eighth.
     held(1, for: 0.39, tempo: 38, .right)
     held(1, for: 0.568, tempo: 39, .off, again: true, shorter: 0.5)
+    // Up to 400 ms to lift the finger before the same key; at 1,000 ms a note that is more than half of this one.
+    held(0.5, for: 0.27, tempo: 53, .right, again: true, shorter: 0.25)
+    held(1, for: 0.55, tempo: 60, .off, again: true, shorter: 0.5)
     held(0.25, for: 0.1, tempo: 120, .right)
     held(0.5, for: 0.25, tempo: 60, .off, shorter: 0.25)
     held(0.5, for: 0.3, tempo: 60, .right, shorter: 0.25)

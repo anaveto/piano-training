@@ -145,12 +145,19 @@ struct Evenness {
             // The notes of a chord: from the first to the last one.
             let chords = hands.joined().filter { $0.strokes.count > 1 }, loose = chords.filter { own in own.strokes.map(\.after).max()! - own.strokes.map(\.after).min()! > most }
             for onset in loose {
-                for stroke in onset.strokes where faults[stroke.id]?.contains(.apart) != true { faults[stroke.id, default: []].append(.apart) }
+                // Only the fingers that were off count: against the note in the middle, of two the one nearer to where the hand was.
+                let own = onset.strokes.sorted { $0.after < $1.after }, place = onset.off == nil ? 0 : onset.line, low = own[(own.count - 1) / 2].after, high = own[own.count / 2].after
+                let middle = abs(low - place) <= abs(high - place) ? low : high, far = own.map { abs($0.after - middle) }.max()!
+                for stroke in own where abs(stroke.after - middle) > most || abs(stroke.after - middle) == far { faults[stroke.id, default: []].append(.apart) }
             }
             if Double(loose.count) > max(1, 0.1 * Double(chords.count)) { words.append((1.5, "\(loose.count) chords not together")) }
             let left = Dictionary(uniqueKeysWithValues: hands[1].map { ($0.at, $0) }), both = hands[0].compactMap { right in left[right.at].map { (right, $0) } }
             let apart = both.filter { abs($0.after - $1.after) > most }
-            for (right, other) in apart { blame(right, .apart); blame(other, .apart) }
+            // One mistake counts once: for the hand that left its own even line, or else for the one that is farther from the beat.
+            for (right, other) in apart {
+                let offs = (abs(right.off ?? 0), abs(other.off ?? 0)), isRight = max(offs.0, offs.1) > most / 2 ? offs.0 >= offs.1 : abs(right.after) >= abs(other.after)
+                blame(isRight ? right : other, (right.after < other.after) == isRight ? .early : .late)
+            }
             if Double(apart.count) > max(1, 0.1 * Double(both.count)) {
                 let mean = apart.map { $0.after - $1.after }.reduce(0, +) / Double(apart.count)
                 words.append((1.5, abs(mean) > most / 2 ? "\(mean > 0 ? "left" : "right") hand first by \(Int((abs(mean) * 1000).rounded())) ms" : "hands apart"))
