@@ -5,20 +5,25 @@ struct Quiz: Codable, Equatable {
     enum Kind: String, Codable, CaseIterable, Identifiable {
         case side, interval, degree, chord, mode, melody, voices, bass, progression
         case name, staff, signature, above, place, numeral, scale, cadence, tones, figures, tune, far, clef
+        // Of real pieces (Examples.swift).
+        case made, leads, home, ending, foreign, moved
         static let ear = Array(allCases.prefix(9)), theory = Array(allCases.dropFirst(9))
         var id: String { rawValue }
         var isTheory: Bool { Self.theory.contains(self) }
+        var isExample: Bool { [.made, .leads, .home, .ending, .foreign, .moved].contains(self) }
         var title: String { ["side": "Higher or lower", "voices": "Two voices at once", "mode": "Scales and modes", "name": "Names of the keys", "staff": "Notes on the staff", "interval": "Intervals", "degree": "Scale degrees", "chord": "Chords", "melody": "Melodies", "bass": "Bass lines", "progression": "Progressions",
                                     "signature": "Key signatures", "above": "Intervals above and below a note", "place": "Scale degrees", "numeral": "Roman numerals", "scale": "Scales and modes", "cadence": "Cadences",
                                     "tones": "Guide tones, relatives, substitutes", "figures": "Figured bass", "tune": "Harmonising tunes",
-                                    "far": "Notes far from the staff", "clef": "Other clefs"][rawValue]! }
+                                    "far": "Notes far from the staff", "clef": "Other clefs",
+                                    "made": "Chords in real pieces", "leads": "Where chords lead", "home": "Keys of real pieces", "ending": "Phrase endings", "foreign": "Notes outside the chord", "moved": "Changes of key"][rawValue]! }
         var details: String {
             ["side": "two notes: is the second one higher, lower or the same", "voices": "two lines together, first side by side, then each its own way", "mode": "one after the other up to the octave, from major to the blues scale", "name": "as F♯ or B♭, in any octave",
              "staff": "one written note on the lines and between them, treble and bass clef", "interval": "two notes, up, down or together", "degree": "one note after a cadence that gives the key", "chord": "the kind and which note is the lowest",
              "melody": "a phrase of a tune, longer and harder step by step", "bass": "the lowest notes of a progression", "progression": "its chords, in any position",
              "signature": "the tonic of a signature, and the signs of a key in their order", "above": "as a minor sixth below D♭", "place": "as ♭6 in E♭ major", "numeral": "as V7/ii in A♭ major, in any position",
              "scale": "from the tonic up to the octave", "cadence": "two or three chords, in any position", "tones": "third and seventh, the relative key, the tritone substitute", "figures": "the chord over a bass note", "tune": "chords that fit the notes of a tune",
-             "far": "one written note on ledger lines, in the octave in which it is written", "clef": "one written note in the alto, tenor or soprano clef"][rawValue]!
+             "far": "one written note on ledger lines, in the octave in which it is written", "clef": "one written note in the alto, tenor or soprano clef",
+             "made": "the chord that coloured notes make, broken or spread out", "leads": "the chord that follows a dominant", "home": "the tonic of a passage", "ending": "how a phrase comes to rest", "foreign": "what a note does that is not in its chord", "moved": "the key in which a passage ends"][rawValue]!
         }
     }
 
@@ -192,6 +197,8 @@ struct Question {
     var lacks: [Set<Int>] = [], others: [Int: [[Written]]] = [:]
     /// A tune whose chords are looked for: any that fit are right.
     var tune: Harmonising?
+    /// A passage of a real piece; and answers in words, one of which is right.
+    var example: Example?, choices: [String] = []
     /// What stands below each moment once it is right, and what is said at the end.
     var names: [String] = [], says = ""
     /// Seconds from the beginning of all, and when the last sound begins.

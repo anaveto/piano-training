@@ -2,6 +2,7 @@
 *.bank
 *.scores
 *.leads
+*.passages
 # Made by tools/verovio/make.sh.
 /Verovio/
 build/

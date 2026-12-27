@@ -1,7 +1,7 @@
 // Progressions: every one with every voicing in every key has notes of its chords, in reach of the hands and near to each other; engraved,
 // and played exactly, each one is right.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-harmony check-harmony.swift(as main.swift) player.swift
-//   ../PianoTraining/{Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Lead}.swift; check-harmony PART PARTS
+//   no-passages.swift ../PianoTraining/{Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Lead}.swift; check-harmony PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os
