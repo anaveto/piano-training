@@ -139,7 +139,12 @@ private struct TempoCurve: View {
             }
             // From half to twice the usual one, as far down as up: one long wait stands at the edge and does not flatten all the rest.
             .chartYScale(domain: usual / 2...usual * 2, type: .log)
-            .chartYAxis { AxisMarks(values: [usual / 2, usual, usual * 2]) { AxisGridLine(); AxisValueLabel { if let tempo = $0.as(Double.self) { Text("\(Int(tempo.rounded()))") } } } }
+            .chartYAxis {
+                AxisMarks(values: [usual / 2, usual, usual * 2]) { mark in
+                    AxisGridLine()
+                    AxisValueLabel { Text("\(Int((mark.as(Double.self) ?? usual).rounded()))") }
+                }
+            }
             .chartXScale(domain: 1...max(2, tempos.count))
             .chartPlotStyle { $0.clipped() }
             .frame(height: 170)
