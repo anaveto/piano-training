@@ -266,7 +266,7 @@ struct SightReadingView: View {
 
     var body: some View {
         GeometryReader { page in
-            let width = max(1, (page.size.width - 40) * Double(settings.lineSize) / 100)
+            let width = width(page.size)
             if reader.phase == .playing {
                 // Laid out from its first row on: a page that scrolls goes no further than there is music below, and what comes next may not be there yet.
                 let rows = open(page.size.height, width)
@@ -282,6 +282,7 @@ struct SightReadingView: View {
                 }
             }
         }
+        .background { GeometryReader { page in Color.clear.onChange(of: [page.size.width, page.size.height, Double(reader.rows.count)], initial: true) { provide(page.size.height, width(page.size)) } } }
         .overlay {
             if midi.connected == nil {
                 Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule)
@@ -390,22 +391,31 @@ struct SightReadingView: View {
         .padding(.vertical, 10)
     }
 
-    /// The rows that the page has room for, from the top one on.
+    /// The height of a row while it is played.
+    private func high(_ row: SightReader.Row, _ width: Double) -> Double {
+        let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32), symbols = row.passage.tapping?.symbols ?? []
+        return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
+            + (reader.ending(of: row).map { $0 == .goesOn } == false ? CountOff.height + 4 : 0)
+    }
+
+    /// As many exercises stand ready as the page has room for by the smallest so far, and one more: none is seen to come.
+    private func provide(_ height: Double, _ width: Double) {
+        let least = Dictionary(grouping: reader.rows) { ObjectIdentifier($0.passage) }.values.map { $0.reduce(0) { $0 + high($1, width) } }.min()
+        reader.room = least.map { Int((height / $0).rounded(.up)) + 1 } ?? 0
+    }
+
+    private func width(_ page: CGSize) -> Double { max(1, (page.width - 40) * Double(settings.lineSize) / 100) }
+
+    /// The rows on the page, from the top one on; at its lower edge the music goes on, and one more stands below it.
     private func open(_ height: Double, _ width: Double) -> ArraySlice<SightReader.Row> {
         let rows = reader.rows
-        func high(_ row: SightReader.Row) -> Double {
-            let words = row.line.start > 0 || row.passage.goesOn && reader.phase == .playing ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32), symbols = row.passage.tapping?.symbols ?? []
-            return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
-                + (reader.ending(of: row).map { $0 == .goesOn } == false ? CountOff.height + 4 : 0)
-        }
         guard rows.indices.contains(reader.current) else { return rows[...] }
-        func fits(_ range: ClosedRange<Int>) -> Bool { rows[range].reduce(0) { $0 + high($1) } <= height }
+        func fits(_ range: ClosedRange<Int>) -> Bool { rows[range].reduce(0) { $0 + high($1, width) } <= height }
         // Where there is room, the line before always stays, above the present one and the next.
         let now = reader.current, first = now > 0 && (fits(now - 1...min(now + 1, rows.count - 1)) || reader.top < now && fits(now - 1...now)) ? now - 1 : now
         var last = first, room = height
-        // The line after the present one in any case, to read ahead; what follows only as a whole.
-        while last < rows.count, last <= now + 1 || room >= high(rows[last]) { (room, last) = (room - high(rows[last]), last + 1) }
-        return rows[first..<last]
+        while last < rows.count, room > 0 { (room, last) = (room - high(rows[last], width), last + 1) }
+        return rows[first..<min(last + 1, rows.count)]
     }
 
     /// What an exercise is; in a break also what plays it again.
