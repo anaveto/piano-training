@@ -809,14 +809,14 @@ final class SightReader {
     // MARK: Lead sheets
 
     /// The next tune. A way of playing that is new is heard first. Of Transposition the key is given, and its symbols are for the other one.
-    private func lead(_ move: (item: String, sharps: Int)? = nil) -> Passage? {
+    private func lead(_ move: (item: String, sharps: Int, step: Transposing.Step)? = nil) -> Passage? {
         if let next = heard {
             led[passages.count] = led[passages.count - 1]
             facts[passages.count] = facts[passages.count - 1]
             heard = nil
             return next
         }
-        let own = settings.leads, book = LeadBook.shared, all = book.takes(own)
+        let own = settings.leads, book = LeadBook.shared, all = move.map { book.takes($0.step) } ?? book.takes(own)
         guard !all.isEmpty else { return nil }
         for _ in 0..<8 {
             let way: LeadWay, sharps: Int, item: String, tempo: Int, index: Int, listens: Bool, showsNotes: Bool
@@ -827,8 +827,8 @@ final class SightReader {
                 return (some.filter { !recent.contains($0) }.randomElement() ?? some.randomElement())!
             }
             if let move {
-                (item, sharps, way, index) = (move.item, move.sharps, settings.transposing.chords, any(isAutomatic ? course.tuneLevel : nil))
-                (tempo, listens, showsNotes) = (settings.tempo, false, false)
+                (item, sharps, way, index) = (move.item, move.sharps, move.step.way ?? settings.transposing.chords, any(isAutomatic ? course.tuneLevel : nil))
+                (tempo, listens, showsNotes) = (settings.tempo, false, move.step.way != nil)
             } else if settings.autoLeads {
                 item = course.next()
                 guard let next = Leads.split(item) else { return nil }
@@ -890,19 +890,51 @@ final class SightReader {
 
     /// The next exercise: the course names the step; by hand all of the chosen music has its turn. Some in a row keep the key and the distance.
     private func transposed() -> Passage? {
+        if let next = heard {
+            heard = nil
+            return inRow(next)
+        }
         let own = settings.transposing
         for _ in 0..<8 {
             if series.left == 0 || isAutomatic && course.isPlacing {
                 let list = own.list
-                guard let item = isAutomatic ? course.next() : list.filter({ $0 != series.item }).randomElement() ?? list.first, let step = own.step(item), let next = own.move(step, isLimited: !isAutomatic || own.chosen) else { return nil }
+                guard let item = isAutomatic ? course.next() : list.filter({ $0 != series.item }).randomElement() ?? list.first, let step = own.step(item) else { return nil }
+                // Of a new step the keys come in one after the other, those first that are used most.
+                let share = isAutomatic && !course.isPlacing && course[item].stage == .learning ? Double(course[item].steps + 1) / Double(max(1, settings.transposingRule.known)) : 1
+                guard let next = own.move(step, isLimited: !isAutomatic || own.chosen, share: share) else { return nil }
                 (move, series) = ((item, step, next.sharps, next.by, !step.isMade && Int.random(in: 0..<3) == 0), (item, perKey))
             }
             guard let (item, step, sharps, by, isMinor) = move else { return nil }
             (settings.options.shift, settings.tempo) = (by, isAutomatic ? Int(course.tempo(harmony: item).rounded()) : own.tempo)
-            if let next = step.kind == .leads ? lead((item, sharps)) : music(of: step, item, MusicKey(rawValue: sharps + (isMinor ? 22 : 7))) { return inRow(next) }
+            if step.isKnown, !course.isPlacing, let next = known(step, item, sharps, by) { return next }
+            if let next = [.leads, .chords].contains(step.kind) ? lead((item, sharps, step)) : music(of: step, item, MusicKey(rawValue: sharps + (isMinor ? 22 : 7))) { return inRow(next) }
             series.left = 0
         }
         return nil
+    }
+
+    /// A tune that was played right before. One that never was comes as it is written, and after it the same in the other key. Without tunes in the app it makes them.
+    private func known(_ step: Transposing.Step, _ item: String, _ sharps: Int, _ by: Int) -> Passage? {
+        let book = LeadBook.shared, all = book.takes(step).filter { !recent.contains($0) }, old = LeadBook.known, index = all.filter { old.contains(book.id($0)) }.randomElement()
+        guard let any = index ?? all.randomElement() else {
+            let own = FirstSteps(level: .random(in: 0..<0.4), key: MusicKey(rawValue: sharps + 7), seed: Int.random(in: 0..<1_000_000))
+            return twice(own.sheet, own.id, FirstSteps.style, isKnown: false, level: own.level, item, by)
+        }
+        recent = (recent + [any]).suffix(60)
+        let (number, extract) = book.all[any], tune = book.tunes[number]
+        guard var sheet = try? tune.line(extract, tempo: settings.tempo).transposed(to: sharps) else { return nil }
+        for bar in sheet.bars.indices { sheet.bars[bar].voices.append(Sheet.Voice(staff: 1)) }
+        return twice(sheet, book.id(any), tune.title + (tune.by.isEmpty ? "" : ", \(tune.by)"), isKnown: index != nil, level: book.level(any), item, by)
+    }
+
+    private func twice(_ sheet: Sheet, _ id: String, _ title: String, isKnown: Bool, level: Double, _ item: String, _ by: Int) -> Passage? {
+        let moved = passage(sheet, named(id), title, isKnown ? "a tune that you know" : "the same in another key", level: level, item: item)
+        guard !isKnown, let moved else { return moved.map(inRow) }
+        settings.options.transposes = false
+        defer { settings.options.transposes = true }
+        guard let first = passage(sheet, named(id, by: 0), title, "first as it is written", level: level, item: item) else { return nil }
+        heard = moved
+        return first
     }
 
     /// An extract for a step, or a tune that the app makes. One hand alone is the right and the left one in turns.
@@ -918,7 +950,7 @@ final class SightReader {
     }
 
     /// The name of an exercise in the record: in Transposition with the kind of music and the distance before it.
-    private func named(_ id: String) -> String { move.map { "\($0.step.kind.rawValue):\($0.by):\(id)" } ?? id }
+    private func named(_ id: String, by: Int? = nil) -> String { move.map { "\($0.step.kind.rawValue):\(by ?? $0.by):\(id)" } ?? id }
 
     /// How hard the music is, as it stands above it. In Transposition the music and the distance say it.
     private func measured(_ level: Double) -> String? {
@@ -1274,19 +1306,25 @@ final class SightReader {
 
     /// A piece that is easier than all extracts.
     private func firstSteps(_ level: Double, _ key: MusicKey, item: String?) -> Passage? {
-        guard let engraver = Library.shared.engraver else { return nil }
         // In a row they have one metre.
         let common = series.left < perKey && !course.isPlacing ? common : nil
         let own = (0..<30).lazy.map { _ in FirstSteps(level: level, key: key, seed: Int.random(in: 0..<1_000_000)) }.first { own in
             common.map { let time = own.sheet.time(at: 0); return "\(time.beats)/\(time.unit)" == $0.metre } != false
         } ?? FirstSteps(level: level, key: key, seed: Int.random(in: 0..<1_000_000))
+        return passage(own.sheet, named(own.id), FirstSteps.style, own.stage.name, level: level, item: item)
+    }
+
+    /// A page that no file holds as it is.
+    private func passage(_ sheet: Sheet, _ id: String, _ style: String, _ words: String, level: Double, item: String?) -> Passage? {
+        guard let engraver = Library.shared.engraver else { return nil }
+        let key = MusicKey(rawValue: sheet.sharps(at: 0) + (sheet.isMinor ? 22 : 7))
         do {
-            let sheet = own.sheet, time = sheet.time(at: 0), parts = [key.name, measured(level), Piece.tempo(settings.tempo, time.beats, time.unit), isAutomatic && course.isPlacing ? "check-up" : nil]
-            let next = Passage(try sheet.engraved(engraver).piece, settings, tempo: settings.tempo, caption: "\(FirstSteps.style): \(own.stage.name)\n" + parts.compactMap { $0 }.joined(separator: " · "), item: item, extract: (named(own.id), FirstSteps.style, level))
+            let time = sheet.time(at: 0), parts = [key.name, measured(level), Piece.tempo(settings.tempo, time.beats, time.unit), isAutomatic && course.isPlacing ? "check-up" : nil]
+            let next = Passage(try sheet.engraved(engraver).piece, settings, tempo: settings.tempo, caption: "\(style): \(words)\n" + parts.compactMap { $0 }.joined(separator: " · "), item: item, extract: (id, style, level))
             next.source = { Passage.Score(sheet: sheet) }
             return next
         } catch {
-            log.error("first steps \(own.id, privacy: .public) in \(key.name, privacy: .public): \(error, privacy: .public)")
+            log.error("\(id, privacy: .public) in \(key.name, privacy: .public): \(error, privacy: .public)")
             return nil
         }
     }
@@ -1397,9 +1435,15 @@ final class SightReader {
         if course.subject == .transposing, let item = passage.item {
             report = [share(score).formatted(.percent.precision(.fractionLength(0))) + " right", passage.target.map { "in " + $0.name }, passage.loss].compactMap { $0 }.joined(separator: " · ")
             log.notice("report \(self.report!, privacy: .public)")
+            let id = String(passage.id.split(separator: ":", maxSplits: 2).last ?? "")
+            // As it is written it says nothing of the step, but from now on it is a tune that is known.
+            if passage.shift == 0 {
+                if share(score) >= Double(settings.transposingTarget - settings.transposingMargin) / 100, !FirstSteps.isOne(id) { LeadBook.learn(id) }
+                return
+            }
             if isAutomatic { course.played(harmony: item, share: share(score)) }
             // Without the kind and the distance: read once, it does not come in another step either.
-            if sheet == nil, let own = passage.id.split(separator: ":", maxSplits: 2).last { course.see(String(own)) }
+            if sheet == nil { course.see(id) }
             return
         }
         if let beat {
@@ -1418,6 +1462,8 @@ final class SightReader {
             report = reported(passage, "\(sheet.exercise.tune.title) in \(sheet.exercise.key.name)", share(score))
             log.notice("report \(self.report!, privacy: .public)")
             if settings.autoLeads { course.played(harmony: sheet.item, share: share(score)) }
+            // The tune is known now, where it is the player's and not the app's.
+            if sheet.exercise.way.group != .accompany, share(score) >= Double(settings.leadsTarget - settings.leadsMargin) / 100, let id = passage.id.split(separator: ":").last { LeadBook.learn(String(id)) }
             return
         }
         if let own {
@@ -1658,6 +1704,8 @@ final class SightReader {
 
     /// By key, in Technique and for passages by what is played.
     private func count(_ number: Int, in tallies: inout [String: Tally]) {
+        // A tune as it is written, before it is moved.
+        if course.subject == .transposing, passages[number].shift == 0 { return }
         let passage = passages[number], score = passage.score, step = course.subject == .transposing ? passage.item : nil
         let own: String? = beaten[number]?.exercise.item ?? voiced[number].map { Harmony.group($0.item) } ?? led[number].map { Leads.group($0.item) } ?? played[number].map { "\($0.drill.material):\($0.drill.form.short)" } ?? parts[number]?.name, item = step ?? own ?? "\(passage.piece.key.rawValue)"
         if score.count > 0 { tallies[item] = tallies[item, default: Tally()] + Tally(points: score.points, count: score.count) }

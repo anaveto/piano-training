@@ -16,18 +16,45 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         let all = own.moves(step, isLimited: false), item = "\(step.kind.rawValue):\(number + 1)"
         let isRight = all.allSatisfy { sharps, by in
             let there = MusicKey(rawValue: sharps + 7).moved(by: by), minor = MusicKey(rawValue: sharps + 22).moved(by: by)
-            return abs(sharps) <= step.signs && abs(there.sharps) <= step.signs && ((there.sharps - sharps) * 7 - by) % 12 == 0 && minor.sharps == there.sharps && minor.isMinor && (!step.keepsLetters || there.sharps - sharps == 7 * by)
+            return Transposing.place(sharps) <= Double(step.keys) && Transposing.place(there.sharps) <= Double(step.keys) && ((there.sharps - sharps) * 7 - by) % 12 == 0 && minor.sharps == there.sharps && minor.isMinor && (!step.keepsLetters || there.sharps - sharps == 7 * by)
         }
         // Every distance, and every written key with so many signs, somewhere.
         let by = Set(all.map(\.by)), signs = Set(all.map(\.sharps))
         var words = "\(all.count) pairs of keys, \(signs.count) signatures", isFull = true
-        if step.kind == .leads { let count = LeadBook.shared.takes(Settings().leads).count; words += ", \(count) tunes"; isFull = count > 100 } else if !step.isMade {
+        if step.isKnown || [.leads, .chords].contains(step.kind) { let count = LeadBook.shared.takes(step).count; words += ", \(count) extracts of tunes"; isFull = count >= 80 } else if !step.isMade {
             let music = library.extracts.indices.filter { step.takes($0, of: library) }, minor = music.filter { library.extracts[$0].isMinor }.count
             words += ", \(music.count) extracts, \(minor) in minor"; isFull = min(minor, music.count - minor) >= 100
             if step.isLine { let some = music.shuffled().prefix(1000), hands = step.isAlone ? [[0], [1]] : [[0, 1]]; words += ", of 1000 one note at a time\(step.kind == .five ? " in one place" : ""): \(hands.map { hands in some.filter { library.isLine($0, hands, inPlace: step.kind == .five) }.count })" }
         }
         expect("\(item) \(step.name): \(words)", isRight && by == Set(step.by) && isFull && own.items.contains(item) && Transposing.name(item) == step.name)
     }
+}
+
+/// The keys come in by their use, and in each kind a whole step before a half step.
+@MainActor func order() {
+    let own = Transposing()
+    for step in [Transposing.steps[0], Transposing.steps[4], Transposing.steps[15]] {
+        let parts = [0.25, 0.5, 1].map { share in Set((0..<400).compactMap { _ in own.move(step, isLimited: false, share: share).map { "\($0.sharps) \($0.by)" } }) }
+        let first = Set(parts[0].map { MusicKey(rawValue: Int($0.split(separator: " ")[0])! + 7).name }).sorted()
+        expect("\(step.name): \(parts.map(\.count)) pairs of keys with a quarter, a half and all of them; written first \(first)", parts[0].isSubset(of: parts[1]) && parts[1].isSubset(of: parts[2]) && parts[0].count < parts[2].count && parts[2].count == own.moves(step, isLimited: false).count)
+    }
+    let kinds = Dictionary(grouping: Transposing.steps.enumerated().filter { !$1.keepsLetters || $1.kind != .parts }, by: \.element.kind)
+    let late = kinds.filter { _, steps in (steps.first { $0.element.by == [-2, 2] }?.offset ?? -1) > (steps.first { $0.element.by == [-1, 1] }?.offset ?? 99) }.keys
+    expect("a half step before a whole step in \(late.count) kinds", late.isEmpty)
+}
+
+/// The first step: a tune that is known comes in the other key at once, another one as it is written first.
+@MainActor func known() {
+    let book = LeadBook.shared, step = Transposing.steps[0], ids = book.takes(step).map(book.id)
+    var settings = Settings(); settings.autoTransposing = true
+    for count in [0, 5] {
+        UserDefaults.standard.set(Array(ids.prefix(count)), forKey: "knownTunes")
+        let all = made(24, settings, "five:1"), written = all.indices.filter { all[$0].passage.shift == 0 }, names = all.map { String($0.passage.id.split(separator: ":", maxSplits: 2).last!) }
+        let paired = written.filter { $0 + 1 == all.count || names[$0 + 1] == names[$0] && all[$0 + 1].passage.shift != 0 }.count, sure = Set(names.prefix(count))
+        expect("\(count) known tunes: \(written.count) of \(all.count) as they are written, \(paired) of them with the same tune moved after it; the first ones \(all.prefix(3).map { $0.passage.caption!.prefix { $0 != "\n" } })",
+               all.count == 24 && paired == written.count && (count == 0 ? written.count == 12 : sure == Set(ids.prefix(count)) && written.allSatisfy { $0 >= count }))
+    }
+    UserDefaults.standard.removeObject(forKey: "knownTunes")
 }
 
 /// So many exercises of a step, one after the other as a session makes them.
@@ -37,8 +64,8 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     defer { reader.stop() }
     return (0..<count).compactMap { number in
         // The step in place of the one that the course names, every second time a new key.
-        if let item, let step = settings.transposing.step(item), number % 2 == 0, let next = settings.transposing.move(step, isLimited: settings.transposing.chosen) {
-            (reader.move, reader.series) = ((item, step, next.sharps, next.by, !step.isMade && number % 6 == 0), (item, 2))
+        if let item, reader.heard == nil, let step = settings.transposing.step(item), number % 2 == 0 || step.isKnown, let next = settings.transposing.move(step, isLimited: settings.transposing.chosen) {
+            (reader.move, reader.series) = ((item, step, next.sharps, next.by, !step.isMade && number % 6 == 0), (item, step.isKnown ? 1 : 2))
         }
         return reader.transposed().map { reader.passages.append($0); return ($0, reader.move!.step, reader.move!.by) }
     }
@@ -50,10 +77,16 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     var odd: [String] = []
     if notes.isEmpty { odd.append("nothing to play") }
     if (own.shift - by) % 12 != 0 { odd.append("moved by \(own.shift), not \(by)") } else if own.shift != by { odd.append("another octave") }
-    if abs(sharps) > step.signs || abs(own.target?.sharps ?? 99) > step.signs { odd.append("signs \(sharps) to \(own.target?.sharps ?? 99)") }
+    if Transposing.place(sharps) > Double(step.keys) || own.target.map({ Transposing.place($0.sharps) > Double(step.keys) }) != false { odd.append("signs \(sharps) to \(own.target?.sharps ?? 99)") }
     if step.keepsLetters, own.target!.sharps - sharps != 7 * by { odd.append("other letters") }
     if keys.contains(where: { $0 < 21 || $0 > 108 }) { odd.append("off the keyboard") }
     if step.isAlone, step.kind != .five || !step.isMade, staves.count != 1 || own.hand != staves.first && own.piece.notes.contains(where: { $0.key > 0 && $0.staff != staves.first }) { odd.append("not one hand alone") }
+    if step.kind == .chords {
+        // On these degrees, by notes under the tune, and all of them written.
+        let home = (own.piece.key.sharps * 7 + (own.piece.key.isMinor ? 9 : 0) + 840) % 12, low = notes.filter { $0.staff == 1 }, degrees = Set(low.map { ($0.key - home + 120) % 12 })
+        if step.way == .roots, degrees != [0, 7] { odd.append("bass notes on \(degrees.sorted())") }
+        if staves != [0, 1] || !own.secret.isEmpty { odd.append("not both hands, or notes that are not written") }
+    }
     if step.kind == .parts, staves != [0] { odd.append("a part in the bass staff") }
     if step.kind == .five { for staff in staves { let own = notes.filter { $0.staff == staff }.map(\.key); if own.max()! - own.min()! > 7 { odd.append("a hand over \(own.max()! - own.min()!) half steps") } } }
     if [.line, .lines, .parts].contains(step.kind) { for staff in staves { if Dictionary(grouping: notes.filter { $0.staff == staff && $0.touch != .grace && $0.end > $0.start }, by: \.start).contains(where: { Set($0.value.map(\.key)).count > 1 }) { odd.append("two notes at a time") } } }
@@ -65,7 +98,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     for (number, step) in Transposing.steps.enumerated() where CommandLine.arguments.count < 3 || Int(CommandLine.arguments[2])! == number % 3 {
         let item = "\(step.kind.rawValue):\(number + 1)", count = 60, start = ProcessInfo.processInfo.systemUptime
         var settings = Settings(); settings.autoTransposing = true
-        let all = made(count, settings, item), time = Int(1000 * (ProcessInfo.processInfo.systemUptime - start)) / count
+        let made = made(step.isKnown ? 2 * count : count, settings, item), all = made.filter { $0.passage.shift != 0 }, time = Int(1000 * (ProcessInfo.processInfo.systemUptime - start)) / count
         let odd: [String] = all.flatMap { faults($0.passage, $0.step, $0.by) }, sums: [String: Int] = Dictionary(grouping: odd) { $0 }.mapValues(\.count), octaves = sums["another octave"] ?? 0, isFine = sums.count == (octaves > 0 ? 1 : 0)
         let own = Set(all.map { $0.passage.id }).count, firsts = all.filter { $0.passage.style == FirstSteps.style }.count, keys = Set(all.map { $0.passage.piece.key }).count
         let levels: [Double] = all.map { $0.passage.level ?? 0 }.sorted()
@@ -102,7 +135,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
 /// Players who can do the first so many steps: the check-up ends where they do.
 @MainActor func checkups() {
     let places = Transposing().items
-    for (name, can) in [("nothing", 0), ("five fingers", 3), ("one line", 7), ("a line in each hand", 10), ("up to hymns", 15), ("everything", 20)] {
+    for (name, can) in [("nothing", 0), ("five fingers", 4), ("one line", 8), ("tunes with the main chords", 10), ("a line in each hand", 13), ("up to hymns", 20), ("everything", 26)] {
         var counts: [Int] = [], passed = 0, odd: Set<String> = [], asked: [String] = [], left: Set<Int> = []
         for _ in 0..<12 {
             let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)
@@ -131,6 +164,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
 let part = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : ""
 MainActor.assumeIsolated {
     if ["", "steps"].contains(part) { steps() }
+    if ["", "steps"].contains(part) { order(); known() }
     if ["", "exercises"].contains(part) { exercises() }
     if ["", "chosen"].contains(part) { chosen() }
     if ["", "checkups"].contains(part) { checkups() }

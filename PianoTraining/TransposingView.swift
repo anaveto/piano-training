@@ -28,7 +28,7 @@ struct TransposingView: View {
                         Switch("Only what is chosen", "The app keeps to what is ticked below. Off: it goes through everything, from easy to hard.", isOn: $settings.transposing.chosen)
                     }
                 } footer: {
-                    Text("The page stays in its key, and is played in another one: the line above the music says in which, and how far up or down that is. Each time other music, that nobody could know by heart.")
+                    Text("The page stays in its key, and is played in another one: the line above the music says in which, and how far up or down that is. Each time other music comes, that nobody could know by heart; only the first step moves tunes that you have played before.")
                 }
                 if !settings.autoTransposing || own.chosen {
                     music

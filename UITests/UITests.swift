@@ -1723,6 +1723,8 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
         shot("page")
         step("pedal")
+        // The first tune was never played: it comes as it is written, and after it in the other key.
+        _ = text("CONTAINS", ": first as it is written")
         let target = text("BEGINSWITH", "Play it in ")
         shot("automatic")
         print("TARGET \(target)")
@@ -1734,7 +1736,7 @@ final class UITests: XCTestCase {
         step("leave")
         manual()
         // One line, a whole step down, and nothing else.
-        for name in ["Five fingers", "A line in each hand", "A tune over chords", "A lead sheet", "A hymn", "A song’s accompaniment", "A part for a wind instrument", "Music of all kinds"] {
+        for name in ["Five fingers", "A tune with the main chords", "A line in each hand", "A tune over chords", "A lead sheet", "A hymn", "A song’s accompaniment", "A part for a wind instrument", "Music of all kinds"] {
             let own = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
             reach(own); own.switches.firstMatch.tap()
         }

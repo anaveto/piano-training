@@ -837,10 +837,14 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 /// Transposition: two in a row keep key and distance, then both change with a longer count-off; what is right counts for the step, a wrong key is named as it is
 /// played, a key as written is wrong, and the next ones stand there.
 @MainActor func transposed() {
-    for (name, automatic, change) in [("automatic", true, 0), ("by hand", false, 0), ("one wrong key in each", true, 1), ("played as it is written", true, 2)] {
+    let first = Transposing.steps[0], known = LeadBook.shared.takes(first).map(LeadBook.shared.id)
+    for (name, automatic, change) in [("automatic", true, 0), ("automatic, tunes that are known", true, 0), ("by hand", false, 0), ("one wrong key in each", true, 1), ("played as it is written", true, 2)] {
         Clock.now = 2000
         var settings = Settings(); settings.autoTransposing = automatic
+        UserDefaults.standard.set(name.hasSuffix("known") ? known : [], forKey: "knownTunes")
         let (reader, _, statistics, hand) = session(.transposing, settings), count = 9
+        // One that was not known is played as it is written first: those here, and the ones that count.
+        var written: [Int] = [], real: [Int] = []
         var odd: [String] = [], ahead: [Int] = [], reports: [String] = [], asked: [String: Int] = [:], last = 0
         hand.change = { number, tick, key, hit in
             let own = reader.passages[number], isShort = own.piece.notes.contains { $0.touch == .staccato && $0.key + own.shift == key && $0.start == tick }
@@ -858,25 +862,34 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         }
         for number in 0..<min(count, reader.answered) {
             let own = reader.passages[number], share = percent(own), words = own.reasons.flatMap(\.info)
-            asked[own.item ?? "", default: 0] += 1
-            guard let target = own.target, own.shift != 0 else { odd.append("\(number) is not transposed"); continue }
+            if own.shift == 0 {
+                written.append(number)
+                let music = own.id.split(separator: ":").last!, next = reader.passages[number + 1]
+                if own.item != "five:1" || own.target != nil || next.shift == 0 || next.id.split(separator: ":").last! != music { odd.append("\(number) is as it is written, and after it comes \(next.id)") }
+                if change != 1, share < 100 || !LeadBook.known.contains(String(music)) { odd.append("\(number) as it is written: \(share) %, or not known after it") }
+                continue
+            }
+            asked[own.item ?? "", default: 0] += 1; real.append(number)
+            guard let target = own.target else { odd.append("\(number) is not transposed"); continue }
             if own.caption?.contains(own.piece.key.name) != true || !reports[number].contains("in \(target.name)") { odd.append("\(number): \(own.caption ?? "") · \(reports[number])") }
             if change == 0 && share < 100 || change == 1 && !(50..<100).contains(share) || change == 2 && share > 60 { odd.append("\(number) \(own.id): \(share) %") }
             if change == 1, !words.contains(where: { $0.contains(" played instead of ") && $0.contains("(written ") }) { odd.append("\(number): the wrong key is not named: \(words.prefix(3))") }
             guard number > 0 else { continue }
-            let before = reader.passages[number - 1], isSame = before.piece.key.sharps == own.piece.key.sharps && before.shift == own.shift, beats = Int(((own.start - before.end) / (Double(own.beat) * own.tick)).rounded())
-            if number % 2 == 1, !isSame { odd.append("\(number) has another key or distance than the one before") }
+            let before = reader.passages[number - 1], isSame = before.piece.key.sharps == own.piece.key.sharps && before.shift == own.shift, last = real.dropLast().last.map { reader.passages[$0] }, beats = Int(((own.start - before.end) / (Double(own.beat) * own.tick)).rounded())
+            if real.count % 2 == 0, last?.piece.key.sharps != own.piece.key.sharps || last?.shift != own.shift { odd.append("\(number) has another key or distance than the one before") }
             if beats != (isSame ? settings.gapSame : settings.gap) { odd.append("\(beats) beats before \(number)") }
-            if own.id == before.id { odd.append("\(number) is the same music") }
+            if own.id == last?.id { odd.append("\(number) is the same music") }
         }
+        if automatic ? name.hasSuffix("known") ? !written.isEmpty : written.count < 4 : !written.isEmpty { odd.append("as they are written: \(written)") }
         // In the automatic mode it counts for the step, by hand for none.
         let items = asked.keys.filter { reader.course[$0].shown }
         if automatic ? items.count != asked.count : !items.isEmpty { odd.append("counted for \(items) of \(asked)") }
         if ahead.contains(where: { $0 < 1 }) { odd.append("nothing stands behind: \(ahead)") }
         if statistics.allTime(.transposing).isEmpty { odd.append("nothing in the statistics") }
-        expect("Transposition, \(name): \(reader.answered) exercises, \(asked.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")), \(ahead.map(String.init).joined()) more at each turn\(odd.isEmpty ? "" : "; \(odd.count) \(odd.prefix(5))")", reader.answered == count && odd.isEmpty)
+        expect("Transposition, \(name): \(reader.answered) exercises, \(asked.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")), \(written.count) more as they are written, \(ahead.map(String.init).joined()) more at each turn\(odd.isEmpty ? "" : "; \(odd.count) \(odd.prefix(5))")", reader.answered == count && odd.isEmpty)
         reader.stop()
     }
+    UserDefaults.standard.removeObject(forKey: "knownTunes")
 }
 
 MainActor.assumeIsolated {

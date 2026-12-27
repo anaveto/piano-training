@@ -252,7 +252,8 @@ final class SkillMap {
                 guard parts.count > 2 else { return }
                 ids = ["l", "l.way.\(parts[0])", "l.shown.\(parts[1])", "l.keys.\(abs(MusicKey(rawValue: exercise.key).sharps) > 3 ? "many" : "few")"]
             case "transposed":
-                guard parts.count > 2 else { return }
+                // By 0 half steps: a tune as it is written, before it is moved.
+                guard parts.count > 2, parts[1] != "0" else { return }
                 ids = ["m", "m.kind.\(parts[0])", "m.by.\(parts[1])", "m.keys.\(abs(MusicKey(rawValue: exercise.key).sharps) > 3 ? "many" : "few")"]
             case "technique":
                 ids = ["t", "t.keys.\(abs(MusicKey(rawValue: exercise.key).sharps) > 3 ? "many" : "few")"]

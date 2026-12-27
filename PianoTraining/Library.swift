@@ -274,7 +274,7 @@ struct Shelf {
 
 extension Transposing.Kind {
     /// The public repository has no music but the tunes that the app makes.
-    static let there = allCases.filter { $0 == .five || $0 == .leads && LeadBook.isThere || $0 != .leads && Library.isThere }
+    static let there = allCases.filter { $0 == .five || ([.leads, .chords].contains($0) ? LeadBook.isThere : Library.isThere) }
 }
 
 extension Transposing.Step {
@@ -289,7 +289,7 @@ extension Transposing.Step {
         case .tunes: return extract.marks & Self.chords != 0 && !isHymn && !isSong
         case .hymns: return isHymn
         case .songs: return isSong
-        case .leads: return false
+        case .leads, .chords: return false
         }
     }
     private static let accidentals = Library.bits(["accidentals"]), chords = Library.bits(["chords", "octaves", "two parts in one hand"])

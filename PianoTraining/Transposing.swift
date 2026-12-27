@@ -4,15 +4,15 @@ import Foundation
 struct Transposing: Codable, Equatable {
     /// What stands on the page. A check-up goes from one to the next.
     enum Kind: String, Codable, CaseIterable, Identifiable {
-        case five, line, lines, tunes, leads, hymns, songs, parts, all
+        case five, line, chords, lines, tunes, leads, hymns, songs, parts, all
 
         var id: String { rawValue }
         var name: String {
-            ["five": "Five fingers", "line": "One line", "lines": "A line in each hand", "tunes": "A tune over chords", "leads": "A lead sheet", "hymns": "A hymn", "songs": "A song’s accompaniment", "parts": "A part for a wind instrument",
+            ["five": "Five fingers", "line": "One line", "chords": "A tune with the main chords", "lines": "A line in each hand", "tunes": "A tune over chords", "leads": "A lead sheet", "hymns": "A hymn", "songs": "A song’s accompaniment", "parts": "A part for a wind instrument",
              "all": "Music of all kinds"][rawValue]!
         }
         var details: String {
-            ["five": "Each finger has its key, and the hand goes to another place as a whole.", "line": "A tune for one hand.", "lines": "One note at a time in each hand.", "tunes": "A tune with chords that are written out.",
+            ["five": "Each finger has its key, and the hand goes to another place as a whole.", "line": "A tune for one hand.", "chords": "The left hand has the chords on I, ii, IV and V under the tune, all written out.", "lines": "One note at a time in each hand.", "tunes": "A tune with chords that are written out.",
              "leads": "A tune with chord symbols over it: the symbols are moved in the head as well.", "hymns": "Four voices.", "songs": "What the piano has under a singer, for a voice that wants it higher or lower.",
              "parts": "For clarinet, trumpet, horn or saxophone. It sounds lower than it is written, and is played as it sounds.", "all": "Every style, both hands."][rawValue]!
         }
@@ -38,8 +38,8 @@ struct Transposing: Codable, Equatable {
         let kind: Kind
         /// Half steps, down as negative numbers.
         let by: [Int]
-        /// The most sharps or flats, in the written and in the other key.
-        let signs: Int
+        /// How far the written and the other key go in the order of `Transposing.place`.
+        let keys: Int
         /// One hand, the right and the left one in turns.
         var isAlone = false
         /// D and D♭: the letters stay, only the signs change.
@@ -47,6 +47,10 @@ struct Transposing: Codable, Equatable {
         /// With accidentals in the music, without, or either.
         var hasAccidentals: Bool?
         var isMade = false
+        /// A tune that was played right before, as it is written.
+        var isKnown = false
+        /// How the chords are played, where the step says it, and the degrees they stand on, in half steps above the key note.
+        var way: LeadWay?, degrees: Set<Int> = []
         /// How hard the extracts are, as `Library.level` has it in the key without signs.
         var levels = 1.0...10
         /// The music and the distance.
@@ -59,31 +63,37 @@ struct Transposing: Codable, Equatable {
         static func instrument(_ by: Int) -> String? { [-2: "clarinet or trumpet in B♭", -3: "clarinet in A", -7: "horn in F", -9: "saxophone in E♭"][by] }
     }
 
-    /// From the easiest to the hardest: first the music, and in each kind the distance and the signs.
+    /// From the easiest to the hardest: first the music, and in each kind a whole step, a half step, then thirds.
     static let steps: [Step] = {
         func both(_ far: Int...) -> [Int] { far.map { -$0 } + far }
         let position = both(2, 5, 7), half = both(1), whole = both(2), third = both(3, 4), near = both(1, 2)
         return [
-            Step(kind: .five, by: position, signs: 2, isAlone: true, isMade: true, name: "Five fingers by step, moved a whole step, a fourth or a fifth"),
-            Step(kind: .five, by: position, signs: 3, isAlone: true, levels: 1...3, name: "Five fingers with skips, moved a whole step, a fourth or a fifth"),
-            Step(kind: .five, by: position, signs: 4, levels: 1...4, name: "Five fingers of both hands, moved a whole step, a fourth or a fifth"),
-            Step(kind: .line, by: half, signs: 6, isAlone: true, keepsLetters: true, hasAccidentals: false, levels: 1...2.5, name: "One line, a half step up or down"),
-            Step(kind: .line, by: whole, signs: 3, isAlone: true, hasAccidentals: false, levels: 1...3, name: "One line, a whole step up or down"),
-            Step(kind: .line, by: third, signs: 4, isAlone: true, hasAccidentals: false, levels: 1...3.5, name: "One line, a third up or down"),
-            Step(kind: .line, by: near, signs: 4, isAlone: true, hasAccidentals: true, levels: 1...5, name: "One line with accidentals, a half or whole step up or down"),
-            Step(kind: .lines, by: half, signs: 6, keepsLetters: true, hasAccidentals: false, levels: 1...2.5, name: "A line in each hand, a half step up or down"),
-            Step(kind: .lines, by: whole, signs: 3, hasAccidentals: false, levels: 1...3, name: "A line in each hand, a whole step up or down"),
-            Step(kind: .lines, by: third, signs: 4, hasAccidentals: false, levels: 1...3.5, name: "A line in each hand, a third up or down"),
-            Step(kind: .tunes, by: near, signs: 3, hasAccidentals: false, levels: 1...3.5, name: "A tune over chords, a half or whole step up or down"),
-            Step(kind: .leads, by: near, signs: 4, levels: 1...6, name: "A lead sheet, a half or whole step up or down"),
-            Step(kind: .hymns, by: half, signs: 6, keepsLetters: true, hasAccidentals: false, name: "A hymn, a half step up or down"),
-            Step(kind: .hymns, by: whole, signs: 3, hasAccidentals: false, name: "A hymn, a whole step up or down"),
-            Step(kind: .hymns, by: near + third, signs: 4, hasAccidentals: true, name: "A hymn with accidentals, up to a third up or down"),
-            Step(kind: .songs, by: near, signs: 4, levels: 1...6, name: "A song’s accompaniment, a half or whole step up or down"),
-            Step(kind: .songs, by: third, signs: 5, levels: 1...6, name: "A song’s accompaniment, a third up or down"),
-            Step(kind: .parts, by: [-2, -3], signs: 4, isAlone: true, levels: 1...5, name: "A part for clarinet or trumpet, a whole step or a third down"),
-            Step(kind: .parts, by: [-7, -9], signs: 4, isAlone: true, levels: 1...5, name: "A part for horn or saxophone, a fifth or a sixth down"),
-            Step(kind: .all, by: both(1, 2, 3, 4, 5, 6, 7), signs: 6, levels: 1...5, name: "Music of all kinds, up to a fifth up or down"),
+            Step(kind: .five, by: position, keys: 2, isAlone: true, isMade: true, isKnown: true, levels: 1...4, name: "A tune that you know, moved a whole step, a fourth or a fifth"),
+            Step(kind: .five, by: position, keys: 2, isAlone: true, isMade: true, name: "Five fingers by step, moved a whole step, a fourth or a fifth"),
+            Step(kind: .five, by: position, keys: 3, isAlone: true, levels: 1...3, name: "Five fingers with skips, moved a whole step, a fourth or a fifth"),
+            Step(kind: .five, by: position, keys: 4, levels: 1...4, name: "Five fingers of both hands, moved a whole step, a fourth or a fifth"),
+            Step(kind: .line, by: whole, keys: 3, isAlone: true, hasAccidentals: false, levels: 1...3, name: "One line, a whole step up or down"),
+            Step(kind: .line, by: half, keys: 6, isAlone: true, keepsLetters: true, hasAccidentals: false, levels: 1...2.5, name: "One line, a half step up or down"),
+            Step(kind: .line, by: third, keys: 4, isAlone: true, hasAccidentals: false, levels: 1...3.5, name: "One line, a third up or down"),
+            Step(kind: .line, by: near, keys: 4, isAlone: true, hasAccidentals: true, levels: 1...5, name: "One line with accidentals, a half or whole step up or down"),
+            Step(kind: .chords, by: whole, keys: 3, way: .roots, degrees: [0, 7], levels: 1...4, name: "A tune over the notes I and V, a whole step up or down"),
+            Step(kind: .chords, by: near, keys: 3, way: .left, degrees: [0, 2, 5, 7], levels: 1...5, name: "A tune over the chords I, ii, IV and V, a half or whole step up or down"),
+            Step(kind: .lines, by: whole, keys: 3, hasAccidentals: false, levels: 1...3, name: "A line in each hand, a whole step up or down"),
+            Step(kind: .lines, by: half, keys: 6, keepsLetters: true, hasAccidentals: false, levels: 1...2.5, name: "A line in each hand, a half step up or down"),
+            Step(kind: .lines, by: third, keys: 4, hasAccidentals: false, levels: 1...3.5, name: "A line in each hand, a third up or down"),
+            Step(kind: .tunes, by: whole, keys: 3, hasAccidentals: false, levels: 1...3.5, name: "A tune over chords, a whole step up or down"),
+            Step(kind: .tunes, by: half, keys: 6, keepsLetters: true, hasAccidentals: false, levels: 1...3.5, name: "A tune over chords, a half step up or down"),
+            Step(kind: .leads, by: whole, keys: 4, levels: 1...6, name: "A lead sheet, a whole step up or down"),
+            Step(kind: .leads, by: half, keys: 6, keepsLetters: true, levels: 1...6, name: "A lead sheet, a half step up or down"),
+            Step(kind: .hymns, by: whole, keys: 3, hasAccidentals: false, name: "A hymn, a whole step up or down"),
+            Step(kind: .hymns, by: half, keys: 6, keepsLetters: true, hasAccidentals: false, name: "A hymn, a half step up or down"),
+            Step(kind: .hymns, by: near + third, keys: 4, hasAccidentals: true, name: "A hymn with accidentals, up to a third up or down"),
+            Step(kind: .songs, by: whole, keys: 4, levels: 1...6, name: "A song’s accompaniment, a whole step up or down"),
+            Step(kind: .songs, by: half, keys: 6, keepsLetters: true, levels: 1...6, name: "A song’s accompaniment, a half step up or down"),
+            Step(kind: .songs, by: third, keys: 5, levels: 1...6, name: "A song’s accompaniment, a third up or down"),
+            Step(kind: .parts, by: [-2, -3], keys: 4, isAlone: true, levels: 1...5, name: "A part for clarinet or trumpet, a whole step or a third down"),
+            Step(kind: .parts, by: [-7, -9], keys: 4, isAlone: true, levels: 1...5, name: "A part for horn or saxophone, a fifth or a sixth down"),
+            Step(kind: .all, by: both(1, 2, 3, 4, 5, 6, 7), keys: 6, levels: 1...5, name: "Music of all kinds, up to a fifth up or down"),
         ]
     }()
 
@@ -96,26 +106,33 @@ struct Transposing: Codable, Equatable {
     func step(_ item: String) -> Step? {
         if let step = Self.step(item) { return step }
         guard let kind = Self.kind(item) else { return nil }
-        let own = Self.steps.filter { $0.kind == kind }
-        return Step(kind: kind, by: kind == .parts ? own.flatMap(\.by) : far.sorted().flatMap { [-$0, $0] }, signs: signs, isAlone: own.allSatisfy(\.isAlone), levels: own.map(\.levels.lowerBound).min()!...own.map(\.levels.upperBound).max()!, name: kind.name)
+        let own = Self.steps.filter { $0.kind == kind }, last = own.last!
+        return Step(kind: kind, by: kind == .parts ? own.flatMap(\.by) : far.sorted().flatMap { [-$0, $0] }, keys: 7, isAlone: own.allSatisfy(\.isAlone), way: last.way, degrees: last.degrees, levels: own.map(\.levels.lowerBound).min()!...own.map(\.levels.upperBound).max()!, name: kind.name)
     }
+
+    /// The place of a key signature in the order in which new keys come, half as far from one to the next as a sign is: first C, G, F and D, which most music is in.
+    /// KeyOrder.swift of the branch `paths` has the counts behind it; its `MusicKey.place` takes the place of this.
+    static func place(_ sharps: Int) -> Double { Double([0, 1, -1, 2, -3, -2, 3, -4, 4, -5, 5, -6, 6, 7, -7].firstIndex(of: sharps)!) / 2 }
 
     /// The written signatures and the distances that a step may have, `isLimited`: of those only what is chosen.
     func moves(_ step: Step, isLimited: Bool) -> [(sharps: Int, by: Int)] {
         if isLimited, !music.contains(step.kind) { return [] }
-        let most = isLimited ? min(signs, step.signs) : step.signs, open = step.by.filter { !isLimited || far.contains(abs($0)) && (way == .both || ($0 > 0) == (way == .up)) }
+        let open = step.by.filter { !isLimited || far.contains(abs($0)) && (way == .both || ($0 > 0) == (way == .up)) }
+        func isIn(_ sharps: Int) -> Bool { Self.place(sharps) <= Double(step.keys) && (!isLimited || abs(sharps) <= signs) }
         return open.flatMap { by in
-            (-most...most).filter { sharps in
+            (-6...6).filter { sharps in
                 let there = MusicKey(rawValue: sharps + 7).moved(by: by).sharps
-                return abs(there) <= most && (!step.keepsLetters || there - sharps == 7 * by)
+                return isIn(sharps) && isIn(there) && (!step.keepsLetters || there - sharps == 7 * by)
             }.map { ($0, by) }
         }
     }
 
-    /// One of them: each distance as often as the others.
-    func move(_ step: Step, isLimited: Bool) -> (sharps: Int, by: Int)? {
+    /// One of them: each distance as often as the others. `share`: of its keys only so many, those that come first.
+    func move(_ step: Step, isLimited: Bool, share: Double = 1) -> (sharps: Int, by: Int)? {
         let all = moves(step, isLimited: isLimited)
         guard let by = Set(all.map(\.by)).randomElement() else { return nil }
-        return all.filter { $0.by == by }.randomElement()
+        func place(_ sharps: Int) -> Double { Self.place(sharps) + Self.place(MusicKey(rawValue: sharps + 7).moved(by: by).sharps) }
+        let own = all.filter { $0.by == by }.sorted { place($0.sharps) < place($1.sharps) }
+        return own.prefix(max(1, Int((share * Double(own.count)).rounded(.up)))).randomElement()
     }
 }
