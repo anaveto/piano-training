@@ -19,7 +19,8 @@ struct Tune: Decodable {
         /// Step, sign, type, dots, two numbers of a triplet, tied to the next; step -1 for a rest.
         let n: [[Int]], c: [Change]
     }
-    struct Extract: Decodable { let time: [Int], sharps: Int, bars: [Bar], level: Double }
+    /// `number`: its place in the tune, from 1 on, where parts that came again are left out (tools/sight-reading/same.py).
+    struct Extract: Decodable { let time: [Int], sharps: Int, bars: [Bar], level: Double, number: Int? }
 
     let id: String, title: String, by: String, year: String?, styles: [String], from: String, minor: Bool, extracts: [Extract]
 }
@@ -46,7 +47,10 @@ final class LeadBook {
         styles = Dictionary(grouping: tunes.flatMap(\.styles).filter { $0 != "Non-Music" }) { $0 }.sorted { ($1.value.count, $0.key) < ($0.value.count, $1.key) }.map(\.key)
     }
 
-    func id(_ index: Int) -> String { "\(tunes[all[index].tune].id)/\(all[index].extract + 1)" }
+    func id(_ index: Int) -> String {
+        let tune = tunes[all[index].tune], place = all[index].extract
+        return "\(tune.id)/\(tune.extracts[place].number ?? place + 1)"
+    }
     func level(_ index: Int) -> Double { tunes[all[index].tune].extracts[all[index].extract].level }
 
     /// The extracts that the settings allow.

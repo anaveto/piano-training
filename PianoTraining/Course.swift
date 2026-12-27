@@ -713,6 +713,12 @@ extension Course {
 
 extension Course {
     static let grades = [2, 4, 6, 8, 10]
+    /// "8-54": the book prints three exercises in grade 8 and in grade 10; who has played the one has played the other.
+    static func twin(_ exercise: String) -> String? {
+        let parts = exercise.split(separator: "-")
+        guard parts.count == 2, ["54", "128", "133"].contains(parts[1]) else { return nil }
+        return ["8": "10-", "10": "8-"][parts[0]].map { $0 + parts[1] }
+    }
     /// The mean level of the book's exercises of each grade, by the measure of the extracts.
     static let bookLevels = [2: 1.7, 4: 2.3, 6: 3.5, 8: 4.7, 10: 5.4]
     /// Under the one share an exercise was too hard, over the other too easy, as is one without a mistake in any case.

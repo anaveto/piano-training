@@ -258,8 +258,19 @@ struct Harmony: Codable, Equatable {
 
     /// "I-V-vi-IV:close", as they are listed.
     var groups: [String] {
-        Progression.all.filter { progressions.contains($0.id) }.flatMap { own in Voicing.allCases.filter { voicings.contains($0) && $0.suits(own) }.map { "\(own.id):\($0.rawValue)" } }
+        var met: Set<String> = []
+        return Progression.all.filter { progressions.contains($0.id) }.flatMap { own in Voicing.allCases.filter { voicings.contains($0) && $0.suits(own) }.map { "\(own.id):\($0.rawValue)" } }
+            .filter { met.insert(Self.same[$0] ?? $0).inserted }
     }
+
+    /// Those that are played with the same keys as another one, which comes instead (tools/check-same.swift finds them).
+    static let same = [
+        "I*2:left": "I*2:position", "i*2:left": "i*2:position", "i*2:root": "I*2:root", "I-I/3-IV-V:root": "I-iii-IV-V:root",
+        "Imaj7-vi7-ii7-V7:root": "I-vi-ii-V:root", "Imaj7-VI7-ii7-V7:root": "I-vi-ii-V:root", "i7-viø7-iiø7-V7♭9:root": "I-vi-ii-V:root",
+        "Imaj7*2-i7-IV7-♭VIImaj7*2:root": "II7*2-ii7-V7-Imaj7*2:root", "i-v/3-iv/3-V:root": "i-♭VII-♭VI-V:root", "i-i7/7-♭VI-V:root": "i-♭VII-♭VI-V:root",
+        "iiø7*½-V7♭9*½-i7:root": "ii7*½-V7*½-Imaj7:root", "iiø7-V7♭9-i7*2:root": "ii7-V7-Imaj7*2:root", "Imaj7-VI7-ii7-V7:shell": "Imaj7-vi7-ii7-V7:shell",
+        "Imaj7-VI7-ii7-V7:fourths": "iii7-VI7-ii7-V7:fourths", "ii7-♭II7-Imaj7*2:upper": "ii7-V7-Imaj7*2:upper", "ii7-♭II7-Imaj7*2:left": "ii7-♭II7-Imaj7*2:position",
+    ]
 
     /// Everything once.
     var list: [(progression: Progression, voicing: Voicing, key: MusicKey)] {
@@ -278,7 +289,7 @@ struct Harmony: Codable, Equatable {
         for (own, level) in Progression.ladder(source) {
             for voicing in Voicing.allCases where voicing.suits(own) {
                 let group = "\(own.id):\(voicing.rawValue)"
-                if let every, !every.contains(group) { continue }
+                guard every?.contains(group) ?? (Self.same[group] == nil) else { continue }
                 let open = own.keys.filter { !chosen || keys.contains($0) || keys.contains($0.relative) && keys.isDisjoint(with: own.keys) }
                 for key in open.isEmpty ? own.keys : open { all.append((level + voicing.level + 0.35 * Double(abs(key.sharps)), "\(group):\(key.rawValue)")) }
             }
