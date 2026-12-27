@@ -42,6 +42,7 @@ struct AskedView: View {
     var body: some View {
         VStack(spacing: 14) {
             Text(title).font(.title.bold()).lineLimit(1).minimumScaleFactor(0.6)
+            if let explained { Text(explained).font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(4).minimumScaleFactor(0.7).frame(maxWidth: 820).padding(.horizontal, 20) }
             if let tune = trainer.question?.tune {
                 TuneView(tune: tune, found: trainer.found, now: trainer.phase == .shown ? nil : trainer.done).frame(maxHeight: .infinity)
             } else {
@@ -66,6 +67,13 @@ struct AskedView: View {
     }
 
     private var isOpen: Bool { trainer.phase == .shown || trainer.helps || trainer.isNew }
+
+    /// What the words and signs of the question mean: with what is new, and with the answer after a wrong one. In a check-up they are what is asked.
+    private var explained: String? {
+        let course = trainer.course
+        guard let question = trainer.question, trainer.isNew || trainer.helps || trainer.incorrect && trainer.phase == .shown, !(settings[autoQuiz: course.subject] && course.isPlacing) else { return nil }
+        return Quiz.explained(question.item)
+    }
 
     /// The kind, and the key where the answer goes by it.
     private var title: String {

@@ -208,6 +208,7 @@ final class SightReader {
         guard phase != .stopped, passages.indices.contains(playing) else { return nil }
         let passage = passages[playing]
         var facts = facts[playing] ?? .init()
+        facts.isCheckUp = isAutomatic && course.isPlacing
         (facts.waits, facts.pushes, facts.isPiece) = (isFree, isAutomatic || pace != nil, part != nil)
         (facts.hasKeys, facts.loudness, facts.key) = (passage.tapping?.split == nil, passage.shade?.name, passage.target?.name)
         return Guide.of(course.subject, passage.item ?? "", settings, facts)

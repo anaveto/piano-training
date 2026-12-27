@@ -1,7 +1,11 @@
 // Playing by ear and Theory: every item in every key can be asked, what sounds is what is asked, and the answers are judged as a player means them.
-//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,Harmonising,Solo,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,OwnChords,Accompaniment,Voicing,Lead,Leaps,FirstSteps}.swift; check-quiz FOLDER_FOR_FILES
+//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,Harmonising,Solo,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,OwnChords,Accompaniment,Voicing,Lead,Leaps,FirstSteps,Explained,Guide}.swift; check-quiz FOLDER_FOR_FILES [LIST: print the explanations]
 import Foundation
 import os
+import SwiftUI
+
+/// In the app from Palette.swift.
+extension Color { static let paper = Color.white }
 
 let log = Logger(OSLog.disabled)
 var bad = 0
@@ -136,6 +140,35 @@ func play(_ heard: Question, by shift: Int = 0, exact: Bool = false, change: (in
         }
         expect("nothing known is found soon, \(isKnown)", !course.isPlacing && questions <= (isKnown ? 14 : 3) && course.items(.known).allSatisfy { isKnown && ($0.hasPrefix("name") || $0.hasPrefix("staff")) }, "\(questions) \(kinds) \(course.items(.known).count)")
     }
+    // What the signs and words mean: for every item but written notes, tunes, and what needs no word.
+    let every = items + questions, without: Set<Quiz.Kind> = [.side, .voices, .melody, .staff, .far, .tune]
+    var silent: [String] = [], long: [String] = [], answers: [String] = [], away: [String] = [], lacks: [String] = []
+    for item in every {
+        guard let kind = Quiz.kind(item) else { continue }
+        let isPlain = without.contains(kind) || kind == .name && Quiz.rest(item).count == 1
+        guard let text = Quiz.explained(item) else { if !isPlain { silent.append(item) }; continue }
+        if isPlain { silent.append("\(item): \(text)") }
+        if CommandLine.arguments.contains("LIST") { print("TEXT \(text.count) \(Quiz.name(item) ?? "-") | \(text)") }
+        if text.count > 220 || text.contains("  ") || !text.hasSuffix(".") { long.append("\(text.count) \(item): \(text)") }
+        for key in settings.keys(for: item, all: true) {
+            // While the question is open the example is in another key, and what is the answer is not said.
+            if !Quiz.isAnswer(item), [.above, .place, .numeral, .cadence, .tones].contains(kind), let own = Question.theory(item, in: key, tempo: 90), let open = Quiz.explained(item, besides: key),
+               own.says.count > 3, open.contains(" " + own.says) || open.contains(own.says + ".") { answers.append("\(item) in \(key.name): \(open)") }
+            let check = Guide.of(kind.isTheory ? .theory : .byEar, item, Settings(), .init(isCheckUp: true, isOpen: true, asked: key))!
+            if !check.words.isEmpty || check.rows.contains(where: { $0.text == text || $0.text == kind.help || $0.head == Quiz.name(item) }) || check.rows.count != 2 { away.append(item) }
+            let work = Guide.of(kind.isTheory ? .theory : .byEar, item, Settings(), .init(isOpen: true, asked: key))!
+            if work.rows.first != .init(head: Quiz.name(item)!, text: text) { lacks.append(item) }
+            let open = Guide.of(kind.isTheory ? .theory : .byEar, item, Settings(), .init(asked: key))!
+            if Quiz.isAnswer(item) == open.rows.contains(where: { $0.head == Quiz.name(item) }) { lacks.append("open \(item)") }
+        }
+    }
+    expect("a text for every item that needs one, and for no other", silent.isEmpty, "\(silent.count), as \(silent.prefix(9))")
+    expect("no text is longer than four lines", long.isEmpty, "\(long.count), as \(long.prefix(5))")
+    expect("an open question is not answered by its text", answers.isEmpty, "\(answers.count), as \(answers.prefix(5))")
+    expect("nothing is explained in a check-up", away.isEmpty, "\(away.count), as \(away.prefix(9))")
+    expect("the info button has the text where it is worked on", lacks.isEmpty, "\(lacks.count), as \(Set(lacks).prefix(9))")
+    let symbols = Guide.of(.chords, "", Settings(), .init(isCheckUp: true))!, song = Guide.of(.harmony, "I-V-vi-IV:close", Settings(), .init(isCheckUp: true))!
+    expect("in the check-ups of chords and progressions no symbol is explained", !(symbols.rows + song.rows).contains { $0.text.contains("m7♭5") || $0.text.contains("minor chord") } && symbols.words.isEmpty && song.words.isEmpty, "\(symbols.rows + song.rows)")
     // Chords as keys from the bottom, one after the other: each struck, a moment of waiting, and let go.
     func hands(_ question: Question, _ chords: [[Int]]) -> Attempt.Verdict {
         var attempt = Attempt(question, exact: false), last = Attempt.Verdict.open

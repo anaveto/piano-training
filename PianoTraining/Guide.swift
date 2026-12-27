@@ -7,6 +7,8 @@ struct Guide: Equatable {
     let title: String
     let task: String
     var rows: [Row] = []
+    /// In a check-up the meaning of the words is a part of the question.
+    private(set) var isCheckUp = false
 
     private init(_ title: String, _ task: String, _ rows: KeyValuePairs<String, String?>) {
         (self.title, self.task) = (title, task)
@@ -26,12 +28,25 @@ struct Guide: Equatable {
         var shown = Harmony.Shown.symbols, pattern = Harmony.Pattern.held
         /// The music waits for each note. It gets faster after each perfect time. A piece that was opened to be played.
         var waits = false, pushes = false, isPiece = false
+        /// It is asked in a check-up, or the answer stands there: then its name and what is said of it give nothing away.
+        var isCheckUp = false, isOpen = false, asked: MusicKey?
         /// Of a rhythm: its keys count, too. The loudness that is asked for. Another key than the written one.
         var hasKeys = false, loudness: String?, key: String?
     }
 
-    /// `item`: as the course names it.
+    /// `item`: as the course names it. In a check-up it says what to do and what counts, and nothing that would answer the question.
     @MainActor static func of(_ subject: Subject, _ item: String, _ settings: Settings, _ facts: Facts = Facts()) -> Guide? {
+        guard var own = whole(subject, item, settings, facts) else { return nil }
+        guard facts.isCheckUp else { return own }
+        own.isCheckUp = true
+        let kept: Set = ["On the page", "What to play", "What the app plays", "What counts", "1. Listen", "2. Copy", "3. Your own", "Trading fours"]
+        own.rows = own.rows.filter { kept.contains($0.head) || subject == .notes && $0.head == "What to do" }
+        if subject == .chords { own.rows.append(Row(head: "What counts", text: "All notes of the chord, in one hand or in both, in any position.")) }
+        own.rows.append(Row(head: "In a check-up", text: "No sign or word is explained yet: what is not known is explained when it is worked on."))
+        return own
+    }
+
+    @MainActor private static func whole(_ subject: Subject, _ item: String, _ settings: Settings, _ facts: Facts) -> Guide? {
         let parts = item.split(separator: ":").map(String.init), pattern = facts.under.map { "left hand as in \($0), on the notes of each chord." }
         let later = settings.scoresBars ? " What belonged in a bar is shown when the next one begins." : " Each note is shown when its time is over.", loudness = facts.loudness.map { ", " + $0 } ?? ""
         func octave(_ isExact: Bool) -> String { facts.shown == .notes ? ", in the octave that is written" : isExact ? ", in the right octave" : ", in any octave" }
@@ -120,9 +135,12 @@ struct Guide: Equatable {
                 "From easy to hard": "Major and minor chords first, then sevenths, then all others, by how often they stand in music."])
         case .byEar, .theory:
             guard let kind = Quiz.kind(item) else { return nil }
-            return Guide(kind.title, kind.task, [
+            var own = Guide(kind.title, kind.task, [
                 "What to do": kind.help,
                 "What counts": kind == .side ? "Only the side: any key that is higher or lower than the first note, or the same key." : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the octave in which they are written." : (subject == .byEar ? settings.byEar.exact : settings.theory.exact) ? ", in the right octave." : ", in any octave.") + (subject == .byEar ? " The first try counts. The button with the loudspeaker plays the question again." : "")])
+            // What the very item means, unless that would be the answer.
+            if facts.isOpen || !Quiz.isAnswer(item), let text = Quiz.explained(item, besides: facts.isOpen ? nil : facts.asked) { own.rows.insert(Row(head: Quiz.name(item) ?? kind.title, text: text), at: 0) }
+            return own
         case .solo:
             guard let (_, way) = Solo.split(item) else { return nil }
             let own = settings.solo, fours = way == .fours
@@ -178,6 +196,7 @@ extension Guide {
 
     /// The words among them that stand in this text.
     var words: [Row] {
+        if isCheckUp { return [] }
         let text = " " + ([task] + rows.flatMap { [$0.head, $0.text] }).joined(separator: " ").lowercased().map { $0.isLetter || $0.isNumber || $0 == "♭" ? String($0) : " " }.joined().split(separator: " ").joined(separator: " ") + " "
         return Self.glossary.filter { entry in entry.found.contains { text.contains(" \($0) ") } }.map { Row(head: $0.word, text: $0.meaning) }
     }
@@ -251,7 +270,7 @@ extension Quiz.Kind {
         case .melody: "A phrase sounds: play it."
         case .bass: "A progression sounds: play its lowest notes, one after the other."
         case .progression: "A progression sounds: play its chords, in any position."
-        case .signature: "Play the tonic of the signature, or the sharps or flats of the key in their order and then its tonic."
+        case .signature: "Play the tonic of the signature, or the sharps or flats of a key in their order, then its tonic."
         case .above: "Play the note that lies so far above or below the written one."
         case .place: "Play the note at this place of the key."
         case .numeral: "Play the chord at this place of the key, in any position."

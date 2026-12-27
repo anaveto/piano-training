@@ -62,7 +62,9 @@ final class Asker {
     }
 
     /// What is asked for in the question at hand.
-    func guide(_ settings: Settings) -> Guide? { question.flatMap { Guide.of(course.subject, $0.item, settings) } }
+    func guide(_ settings: Settings) -> Guide? {
+        question.flatMap { Guide.of(course.subject, $0.item, settings, .init(isCheckUp: settings[autoQuiz: course.subject] && course.isPlacing, isOpen: isNew || helps || phase == .shown, asked: $0.key)) }
+    }
 
     func stop() {
         if phase != .stopped { log.notice("\(course.subject.rawValue) stops") }
