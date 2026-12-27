@@ -2,7 +2,6 @@ import SwiftUI
 
 /// The page before Progressions: which ones, how their chords are laid out, in which keys, and what is seen.
 struct HarmonyView: View {
-    @Environment(Midi.self) private var midi
     let player: Player
     let statistics: Statistics
     let course: Course
@@ -46,7 +45,6 @@ struct HarmonyView: View {
                     Number("Rounds of a short progression", $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
                     Toggle("Listen to each exercise first", isOn: $settings.harmony.listens).padding(.vertical, 6)
                     Waits(settings: $settings)
-                    Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 } header: { Text("Beat") }
                 Section("Strictness") {
                     Number("Right up to", $settings.harmony.timing, 10...300, step: 10) { "\($0) ms early or late" }.padding(.vertical, 6)
@@ -56,15 +54,7 @@ struct HarmonyView: View {
                 Section("Sheet music") { NoteColors(settings: $settings) }
             }
             .font(.title3)
-            Button {
-                byPedal = false
-                started = true
-            } label: {
-                Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
-            }
-            .buttonStyle(.main)
-            .disabled(!hasExercises)
-            .padding(.bottom, 48)
+            StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
         }
         .background(Color.paper)
         .navigationTitle("Progressions")
@@ -72,7 +62,6 @@ struct HarmonyView: View {
         .onChange(of: settings) {
             settings.save()
             course.adopt(settings)
-            midi.pedal = settings.pedal
         }
         .toolbar { AboutButton(.harmony, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
@@ -81,12 +70,6 @@ struct HarmonyView: View {
         .onAppear {
             // Another training may have changed them since this page was made.
             settings = .load()
-            midi.pedal = settings.pedal
-            midi.onPedal = {
-                guard hasExercises, !showsProgress, !showsSettings else { return }
-                byPedal = true
-                started = true
-            }
         }
     }
 

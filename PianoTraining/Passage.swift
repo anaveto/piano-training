@@ -41,8 +41,8 @@ final class Passage {
         var pulse = Piece.quarter, strong: Set<Int> = []
         /// The app plays it, or the other hand.
         var isHeard = false, isAccompanied = false
-        /// Of a progression: what stands above the staves, from which tick on, a second line under it; the notes that the app plays with it.
-        var symbols: [(tick: Int, name: String, more: String)] = [], bass: [(key: Int, start: Int, end: Int)] = []
+        /// Of a progression: what stands above the staves, from which tick on, a second line under it; the notes that the app plays with it, and their name.
+        var symbols: [(tick: Int, name: String, more: String)] = [], bass: [(key: Int, start: Int, end: Int)] = [], plays: String?
         /// A chord may lie in any octave. Hidden notes are shown up to this tick from the beginning.
         var isAnywhere = false, shown = 0
         /// The notes that are hidden until they are scored: of an echo or a progression all, of a lead sheet those of the chords. Only they may lie in any octave.
@@ -150,8 +150,7 @@ final class Passage {
         swing = !isBeaten ? 0.5 : tapping?.swing ?? (options.swing > 50 && (options.swingsAll || extract?.style == "Jazz and blues") ? Double(options.swing) / 100 : 0.5)
         let times = swing == 0.5 ? [] : piece.notes.flatMap { [$0.start, $0.end] } + (tapping?.bass.flatMap { [$0.start, $0.end] } ?? [])
         even = Set(times.filter { ($0 - piece.upbeat) % (Piece.quarter / 2) != 0 }.map { Int((Double($0 - piece.upbeat) / Double(Piece.quarter)).rounded(.down)) })
-        let words = [caption, swing > 0.5 ? "swing" : nil, options.accompanied && self.hand != nil && tapping == nil ? "the app plays the other hand" : nil,
-                     options.sings && tapping == nil && !piece.sung.isEmpty ? "the app plays the singer" : nil].compactMap { $0 }
+        let words = [caption, swing > 0.5 ? "swing" : nil].compactMap { $0 }
         self.caption = words.isEmpty ? nil : words.joined(separator: " · ")
         marks = Array(repeating: nil, count: piece.notes.count)
         let means = (0..<2).map { staff in
@@ -252,6 +251,13 @@ final class Passage {
 
     /// The app plays something: all of it, the other hand, or notes of its own.
     var isPerformed: Bool { tapping.map { $0.isHeard || $0.isAccompanied || !$0.bass.isEmpty } ?? (settings.options.accompanied && hand != nil || !sung.isEmpty) }
+    /// What of it the app plays, in words.
+    var plays: String? {
+        if tapping?.isHeard == true { return "The app plays it" }
+        let other = hand.map { $0 == 0 ? "the left hand" : "the right hand" }
+        let parts = [tapping?.isAccompanied ?? settings.options.accompanied ? other : nil, tapping?.plays, sung.isEmpty ? nil : "the singer’s line"].compactMap { $0 }
+        return parts.isEmpty ? nil : "The app plays " + parts.joined(separator: " and ")
+    }
     /// The singer's notes, as they are to sound.
     var sung: [(key: Int, start: Int, end: Int)] { settings.options.sings && tapping == nil ? piece.sung.map { ($0.key + shift, $0.start, $0.end) } : [] }
 

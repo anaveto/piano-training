@@ -2,7 +2,6 @@ import SwiftUI
 
 /// Playing by ear and Theory: the question, and what is asked.
 struct QuizView: View {
-    @Environment(Midi.self) private var midi
     @State private var trainer: Asker
     @State private var settings = Settings.load()
     @State private var chooses = false
@@ -12,8 +11,8 @@ struct QuizView: View {
     }
 
     var body: some View {
-        TrainingView(title: trainer.course.subject.title, course: trainer.course, settings: $settings, isCovered: chooses, guide: { trainer.guide(settings) },
-                     start: { trainer.start(settings) }, stop: trainer.stop, key: trainer.key) {
+        TrainingView(title: trainer.course.subject.title, trainer: trainer, settings: $settings, isCovered: chooses,
+                     isEmpty: !settings[autoQuiz: trainer.course.subject] && settings[quiz: trainer.course.subject].list.isEmpty) {
             AskedView(trainer: trainer, settings: settings)
         } controls: {
             QuizSettings(settings: $settings, course: trainer.course, chooses: $chooses)
@@ -24,18 +23,10 @@ struct QuizView: View {
             }
             .presentationSizing(.page)
         }
-        .onAppear {
-            trainer.enter()
-            midi.pedal = settings.pedal
-            midi.onPedal = { trainer.replay() }
-        }
-        .onDisappear { midi.onPedal = nil }
-        .toolbar { ScoreText(score: trainer.score) }
     }
 }
 
 struct AskedView: View {
-    @Environment(Midi.self) private var midi
     let trainer: Asker
     let settings: Settings
 
@@ -60,8 +51,7 @@ struct AskedView: View {
                 .accessibilityLabel("Play again")
             }
             Verdict(correct: trainer.incorrect ? false : trainer.phase == .shown ? true : nil)
-            Text(prompt).font(.title2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5)
-            if settings[autoQuiz: trainer.course.subject] { PassButton(course: trainer.course, action: trainer.pass) }
+            Prompt(prompt, trainer.course, isAutomatic: settings[autoQuiz: trainer.course.subject], pass: trainer.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -118,8 +108,7 @@ struct AskedView: View {
     }
 
     private var prompt: String {
-        if midi.connected == nil { return "Keyboard disconnected" }
-        guard let question = trainer.question else { return trainer.phase == .stopped || !settings[quiz: trainer.course.subject].list.isEmpty || settings[autoQuiz: trainer.course.subject] ? " " : "Nothing is chosen" }
+        guard let question = trainer.question else { return !settings[quiz: trainer.course.subject].list.isEmpty || settings[autoQuiz: trainer.course.subject] ? " " : "Nothing is chosen" }
         if trainer.isTurned { return "The notes are right, the lowest one is not" }
         let check = settings[autoQuiz: trainer.course.subject] && trainer.course.isPlacing ? "\(trainer.course.placingText): " : ""
         switch trainer.phase {
@@ -131,7 +120,7 @@ struct AskedView: View {
             if question.side != nil { return check + "Higher: any key to the right of it. Lower: any key to the left. The same: the same key" }
             return check + (count == 1 ? question.answer[0].count == 1 ? "Play the note" : question.kind == .interval ? "Play both notes" : "Play the chord"
                 : "Play the \(count) \(question.kind == .progression ? "chords" : question.kind == .voices ? "places" : "notes"): \(trainer.done) of \(count)")
-        case .stopped: return "Paused"
+        case .stopped: return " "
         case .playing: return check + "Listen"
         }
     }

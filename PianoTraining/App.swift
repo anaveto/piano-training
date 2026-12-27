@@ -10,6 +10,7 @@ struct PianoTrainingApp: App {
     init() {
         Watch.shared.begin()
         let midi = Midi()
+        midi.pedal = Settings.load().pedal
         _midi = State(initialValue: midi)
         _player = State(initialValue: Player(midi))
         // White otherwise, or almost.
@@ -149,7 +150,6 @@ struct HomeView: View {
             .sheet(isPresented: $showsSettings, onDismiss: { settings = .load() }) { HomeSettings(courses: courses) }
             .onAppear {
                 midi.scan(true)
-                midi.onPedal = nil
                 SkillMap.shared.refresh()
                 Inbox.shared.isOpen = false
             }
@@ -518,6 +518,7 @@ struct PracticeSettings: View {
             } footer: {
                 Text("In 3 to 10 minutes it finds where to begin: from the easiest up, in growing steps, until something goes wrong; what is known takes no time. What it passes counts as known once it was right on two later days.")
             }
+            PedalRows(settings: $settings)
         }
         .font(.title3)
         .navigationTitle("Automatic practice")
@@ -535,19 +536,11 @@ struct EarTrainingView: View {
     }
 
     var body: some View {
-        TrainingView(title: "Ear", course: trainer.course, settings: $settings, guide: { .of(.notes, "", settings, .init(isCheckUp: settings.autoNotes && trainer.course.isPlacing)) },
-                     start: { trainer.start(settings) }, stop: trainer.stop, key: trainer.key) {
+        TrainingView(title: "Ear", trainer: trainer, settings: $settings, isEmpty: !settings.autoNotes && settings.notes.isEmpty) {
             EarQuestion(trainer: trainer, settings: settings)
         } controls: {
             SoundSettings(settings: $settings, course: trainer.course)
         }
-        .onAppear {
-            trainer.enter()
-            midi.pedal = settings.pedal
-            midi.onPedal = { trainer.replay() }
-        }
-        .onDisappear { midi.onPedal = nil }
-        .toolbar { ScoreText(score: trainer.score) }
     }
 }
 
@@ -567,8 +560,7 @@ struct EarQuestion: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Play again")
             Verdict(correct: trainer.incorrect ? false : trainer.phase == .shown ? true : nil)
-            Text(prompt).font(.title2).foregroundStyle(.secondary)
-            if settings.autoNotes { PassButton(course: trainer.course, action: trainer.pass) }
+            Prompt(prompt, trainer.course, isAutomatic: settings.autoNotes, pass: trainer.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -579,10 +571,9 @@ struct EarQuestion: View {
         return .init(steps: (steps.min() ?? 28)...(steps.max() ?? 34), count: trainer.question.isEmpty ? settings.autoNotes ? 1 : settings.count : trainer.question.count)
     }
 
-    private var prompt: String { settings.autoNotes && trainer.course.isPlacing && midi.connected != nil ? [trainer.course.placingText, state].filter { $0 != " " }.joined(separator: ": ") : state }
+    private var prompt: String { settings.autoNotes && trainer.course.isPlacing ? [trainer.course.placingText, state].filter { $0 != " " }.joined(separator: ": ") : state }
 
     private var state: String {
-        if midi.connected == nil { return "Keyboard disconnected" }
         if trainer.incorrect, trainer.isShifted { return trainer.question.count == 1 ? "The right note, in another octave" : "The right notes, in another octave" }
         if !settings.autoNotes, settings.notes.isEmpty { return "No selected key in this range" }
         switch trainer.phase {
@@ -590,8 +581,7 @@ struct EarQuestion: View {
             let count = trainer.question.count
             return trainer.isNew ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : count == 1 ? "Play the note"
                 : "Play the \(count) notes: \(trainer.played.count) of \(count)"
-        case .shown: return " "
-        case .stopped: return trainer.question.isEmpty ? " " : "Paused"
+        case .shown, .stopped: return " "
         case .playing: return "Listen"
         }
     }
@@ -608,8 +598,8 @@ struct ChordTrainingView: View {
     }
 
     var body: some View {
-        TrainingView(title: "Chord notation", course: trainer.course, settings: $settings, isCovered: chooses, guide: { .of(.chords, "", settings, .init(isCheckUp: settings.autoChords && trainer.course.isPlacing)) },
-                     start: { trainer.start(settings) }, stop: trainer.stop, key: trainer.key) {
+        TrainingView(title: "Chord notation", trainer: trainer, settings: $settings, isCovered: chooses,
+                     isEmpty: !settings.autoChords && !settings.byFrequency && (settings.roots.isEmpty || settings.chords.isEmpty)) {
             ChordQuestion(trainer: trainer, settings: settings)
         } controls: {
             ChordSettings(settings: $settings, course: trainer.course, chooses: $chooses)
@@ -620,8 +610,6 @@ struct ChordTrainingView: View {
             }
             .presentationSizing(.page)
         }
-        .onAppear { trainer.enter() }
-        .toolbar { ScoreText(score: trainer.score) }
     }
 }
 
@@ -652,13 +640,11 @@ struct ChordQuestion: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             Verdict(correct: trainer.correct)
-            Text(prompt).font(.title2).foregroundStyle(.secondary)
-            if settings.autoChords { PassButton(course: trainer.course, action: trainer.pass) }
+            Prompt(prompt, trainer.course, isAutomatic: settings.autoChords, pass: trainer.pass)
         }
     }
 
     private var prompt: String {
-        if midi.connected == nil { return "Keyboard disconnected" }
         if trainer.chord == nil { return "No chord selected" }
         if trainer.isTurned { return "The notes are right, the lowest one is not" }
         return !trainer.answer.isEmpty ? " " : !trainer.help.isEmpty ? "Play these notes" : settings.autoChords && trainer.course.isPlacing ? "\(trainer.course.placingText): Play the chord" : trainer.isNew ? "New chord"
@@ -674,26 +660,20 @@ struct ChordQuestion: View {
 
 /// What both trainings share: the question above, the settings below, and running only while the keyboard is connected.
 struct TrainingView<Question: View, Controls: View>: View {
-    @Environment(Midi.self) private var midi
-    @Environment(Statistics.self) private var statistics
-    @Environment(\.scenePhase) private var scenePhase
     let title: String
-    let course: Course
+    let trainer: any Asking
     @Binding var settings: Settings
     /// Another page stands above this one.
     var isCovered = false
-    let guide: () -> Guide?
-    let start: () -> Void
-    let stop: () -> Void
-    let key: (Int, Bool) -> Void
+    /// Nothing is chosen.
+    var isEmpty = false
     @ViewBuilder let question: Question
     @ViewBuilder let controls: Controls
     @State private var showsProgress = false
     @State private var showsSettings = false
-    @State private var showsGuide = false
 
+    private var course: Course { trainer.course }
     private var subject: Subject { course.subject }
-    private var ready: Bool { midi.connected != nil && scenePhase == .active && !showsProgress && !showsSettings && !showsGuide && !isCovered }
 
     var body: some View {
         GeometryReader { area in
@@ -702,6 +682,7 @@ struct TrainingView<Question: View, Controls: View>: View {
             VStack(spacing: 24) {
                 layout {
                     question.frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress || showsSettings, isEmpty: isEmpty) { if !$0 { trainer.start(settings) } }
                     ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors, color: settings.color(.wrong), showsProgress: $showsProgress)
                         .padding(16)
                         .background(Color.card, in: .rect(cornerRadius: 16))
@@ -718,7 +699,7 @@ struct TrainingView<Question: View, Controls: View>: View {
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong)) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .toolbar {
-            GuideButton(guide: guide()) { showsGuide = $0 }
+            ScoreText(score: trainer.score)
             SettingsButton(shows: $showsSettings)
         }
         .navigationTitle(title)
@@ -726,28 +707,31 @@ struct TrainingView<Question: View, Controls: View>: View {
         .onAppear {
             // Another training may have changed them since this page was made.
             settings = .load()
-            midi.onKey = { note, down, _, velocity in
-                if down { statistics.notes.strike(note, velocity) }
-                if ready { statistics.practise(subject) }
-                key(note, down)
-            }
-            UIApplication.shared.isIdleTimerDisabled = true
-        }
-        .onDisappear {
-            midi.onKey = nil
-            UIApplication.shared.isIdleTimerDisabled = false
-            stop()
-            statistics.rest()
-        }
-        .onChange(of: ready, initial: true) {
-            ready ? start() : stop()
-            ready ? statistics.practise(subject) : statistics.rest()
+            trainer.enter()
         }
         .onChange(of: settings) {
             settings.save()
             course.adopt(settings)
-            if ready { start() }
         }
+    }
+}
+
+/// What to do now, and "I don't know" in a check-up. Both give their place to the sign of the pedal.
+struct Prompt: View {
+    @Environment(\.waits) private var waits
+    let text: String
+    let course: Course
+    let isAutomatic: Bool
+    let pass: () -> Void
+
+    init(_ text: String, _ course: Course, isAutomatic: Bool, pass: @escaping () -> Void) { (self.text, self.course, self.isAutomatic, self.pass) = (text, course, isAutomatic, pass) }
+
+    var body: some View {
+        Group {
+            Text(text).font(.title2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5)
+            if isAutomatic { PassButton(course: course, action: pass) }
+        }
+        .opacity(waits ? 0 : 1)
     }
 }
 

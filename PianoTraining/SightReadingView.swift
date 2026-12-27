@@ -87,7 +87,6 @@ struct SightSetupView: View {
                     }
                     .padding(.vertical, 6)
                     Waits(settings: $settings)
-                    Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 }
                 OptionsSection(options: $settings.options, metronome: settings.metronome)
                 Strictness(settings: $settings)
@@ -96,15 +95,7 @@ struct SightSetupView: View {
                 }
             }
             .font(.title3)
-            Button {
-                byPedal = false
-                started = true
-            } label: {
-                Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
-            }
-            .buttonStyle(.main)
-            .disabled(!hasKeys || !hasExercises)
-            .padding(.bottom, 48)
+            StartButton(settings: settings, isDisabled: !hasKeys || !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
         }
         .background(Color.paper)
         .navigationTitle("Sight reading")
@@ -112,7 +103,6 @@ struct SightSetupView: View {
         .onChange(of: settings) {
             settings.save()
             course.adopt(settings)
-            midi.pedal = settings.pedal
         }
         .toolbar { AboutButton(.keys, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
@@ -121,12 +111,6 @@ struct SightSetupView: View {
         .onAppear {
             // Another training may have changed them since this page was made.
             settings = .load()
-            midi.pedal = settings.pedal
-            midi.onPedal = {
-                guard hasKeys, hasExercises, !showsProgress, !showsSettings else { return }
-                byPedal = true
-                started = true
-            }
         }
     }
 }
@@ -244,9 +228,6 @@ struct Limit: View {
 }
 
 struct SightReadingView: View {
-    @Environment(Midi.self) private var midi
-    @Environment(Statistics.self) private var statistics
-    @Environment(\.scenePhase) private var scenePhase
     @State private var reader: SightReader
     private let settings: Settings
     private let waiting: Bool
@@ -254,15 +235,11 @@ struct SightReadingView: View {
     private let practice: Practice?
     /// A piece by itself.
     private let part: SightReader.Part?
-    /// It was playing when the info button was touched.
-    @State private var played = false
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil) {
         _reader = State(initialValue: SightReader(player, statistics, course))
         (self.settings, self.waiting, self.practice, self.part) = (settings, waiting, practice, part)
     }
-
-    private var ready: Bool { midi.connected != nil && scenePhase == .active }
 
     var body: some View {
         GeometryReader { page in
@@ -287,16 +264,13 @@ struct SightReadingView: View {
             }
         }
         .modifier(TellsWhy(reader: reader, settings: settings))
-        .overlay {
-            if midi.connected == nil {
-                Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule)
-            }
+        .onAppear {
+            reader.isOver = practice.map { practice in { practice.isOver(after: $0) } }
+            reader.onClimb = { practice?.climb = $0 }
+            reader.onEnd = { practice?.finish(share: reader.accuracy) }
         }
-        .overlay(alignment: .bottom) {
-            if reader.phase == .ready, midi.connected != nil {
-                Text("Press the \(pedalNames[settings.pedal] ?? "") pedal to start").font(.title2).padding(.horizontal, 24).padding(.vertical, 14)
-                    .background(.regularMaterial, in: .capsule).padding(.bottom, 32)
-            }
+        .work(reader, settings, waiting: waiting, practice: practice, repeats: part != nil) { waits in
+            reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part) : reader.resume()
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             if settings.showsTask, part == nil, reader.phase != .stopped { TaskLine(guide: reader.guide).padding(.horizontal, 20).frame(height: 40).background(Color.paper) }
@@ -330,54 +304,7 @@ struct SightReadingView: View {
                     .font(.title2.bold()).monospacedDigit()
                     .accessibilityLabel("Accuracy \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
             }
-            if reader.phase != .stopped {
-                // While it is read the music waits, and is counted off again after it.
-                GuideButton(guide: reader.guide) { opened in
-                    if opened { (played, _) = (reader.phase == .playing, reader.pause()) } else if played, ready { reader.resume() }
-                }
-            }
-            if reader.phase == .playing {
-                Button("Pause", systemImage: "pause.fill") { reader.pause() }
-            } else if part != nil, reader.phase == .stopped {
-                Button("Again", systemImage: "arrow.counterclockwise") { reader.start(settings, waiting: false, part: part) }.disabled(!ready)
-            } else {
-                Button(reader.phase == .ready ? "Begin" : "Continue", systemImage: "play.fill") { reader.resume() }.disabled(!ready || reader.phase == .stopped)
-            }
-            if let practice { Button("End") { practice.end() } }
         }
-        .onAppear {
-            midi.pedal = settings.pedal
-            midi.onKey = { note, down, time, velocity in
-                if down { statistics.notes.strike(note, velocity) }
-                reader.key(note, down, time)
-                practised()
-            }
-            midi.onSustain = { reader.pedal($0, $1) }
-            midi.onPedal = {
-                // The pedal also begins a piece again that is over.
-                if part != nil, reader.phase == .stopped { reader.start(settings, waiting: false, part: part) } else if !(settings.pedal == 64 && reader.isPedalled) { reader.toggle() }
-                practised()
-            }
-            reader.isOver = practice.map { practice in { practice.isOver(after: $0) } }
-            reader.onClimb = { practice?.climb = $0 }
-            reader.onEnd = { practice?.finish(share: reader.accuracy) }
-            UIApplication.shared.isIdleTimerDisabled = true
-        }
-        .onDisappear {
-            midi.onKey = nil
-            midi.onSustain = nil
-            // The page before has its own use for the pedal, and appears before this one goes.
-            if practice == nil { UIApplication.shared.isIdleTimerDisabled = false } else { midi.onPedal = nil }
-            reader.stop()
-            statistics.rest()
-        }
-        .onChange(of: ready, initial: true) {
-            ready ? reader.start(settings, waiting: waiting, part: part) : reader.pause()
-            ready ? statistics.practise(subject) : statistics.rest()
-            ready ? practice?.practise() : practice?.rest()
-            if ready, reader.phase == .stopped { practice?.finish(share: nil, isEmpty: true) }
-        }
-        .onChange(of: reader.isOpen, initial: true) { practice?.open(reader.isOpen) }
     }
 
     private var subject: Subject { reader.course.subject }
@@ -435,7 +362,12 @@ struct SightReadingView: View {
     private func words(_ passage: Passage) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if let target = passage.target { Text("Play it in \(target.name), \(Options.steps(passage.shift))").font(.title2.bold()) }
-            if let caption = passage.caption { Text(caption).font(.title3).foregroundStyle(.secondary) }
+            if let caption = passage.caption {
+                // What the app plays is said before the rest of the last line.
+                let lines = caption.components(separatedBy: "\n"), first = lines.dropLast().map { $0 + "\n" }.joined()
+                let own = passage.plays.map { Text("\(Image(systemName: "speaker.wave.2.fill")) \($0)").bold().foregroundStyle(Color.primary) + Text(" · ") } ?? Text("")
+                Text("\(Text(first))\(own)\(Text(lines.last!))").font(.title3).foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -453,11 +385,6 @@ struct SightReadingView: View {
     private func hear(_ title: String, _ passage: Passage, _ asWritten: Bool) -> some View {
         let isOn = reader.hearing.map { $0.passage === passage && $0.asWritten == asWritten } ?? false
         return Button(title, systemImage: isOn ? "stop.circle" : "play.circle") { reader.hear(passage, asWritten: asWritten) }.font(.title3).fixedSize()
-    }
-
-    private func practised() {
-        statistics.practise(subject)
-        practice?.practise()
     }
 }
 

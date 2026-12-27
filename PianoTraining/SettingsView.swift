@@ -81,7 +81,7 @@ extension Settings {
     /// What sight reading, Technique and passages share.
     private mutating func resetJudging() {
         let first = Settings()
-        (lineSize, showsBar, showsTask, pedal) = (first.lineSize, first.showsBar, first.showsTask, first.pedal)
+        (lineSize, showsBar, showsTask) = (first.lineSize, first.showsBar, first.showsTask)
         (cursor, scoresBars, longest) = (first.cursor, first.scoresBars, first.longest)
         (countWait, autoAhead, weakBeat) = (first.countWait, first.autoAhead, first.weakBeat)
         (divides, divideBelow, divideLeast, divideMost, betweenBeat) = (first.divides, first.divideBelow, first.divideLeast, first.divideMost, first.betweenBeat)
@@ -164,6 +164,7 @@ struct SettingsSheet: View {
                     judging
                     look
                 }
+                PedalRows(settings: $settings)
                 Section {
                     ResetButton(title: "Default values", loss: "Every setting on this page goes back to its first value, your own order too. The other trainings, the settings of the home screen, answers and progress stay.") {
                         settings.reset(subject)
@@ -500,12 +501,6 @@ struct SettingsSheet: View {
                 Number("With these ticks at least", $settings.divideLeast, 40...200, step: 5) { "\($0) a minute" }
                 Number("And at most", $settings.divideMost, 100...300, step: 10) { "\($0) a minute" }
                 Number("Ticks between the beats", $settings.betweenBeat, 5...100, step: 5) { "\($0) % as loud as those" }
-            }
-            LabeledContent("Pedal that starts and pauses") {
-                Picker("Pedal that starts and pauses", selection: $settings.pedal) {
-                    ForEach([67, 66, 64], id: \.self) { Text(pedalNames[$0]!.capitalized) }
-                }
-                .pickerStyle(.segmented).fixedSize()
             }
         } header: { Text("Beat") } footer: {
             Text("A slow beat is easier to keep with ticks between. These sound small and high, a beat full and low. They go along with the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")

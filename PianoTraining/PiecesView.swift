@@ -69,15 +69,7 @@ struct PiecesView: View {
             }
             .font(.title3)
             if isDone { Text("All of it is put away until tomorrow.").font(.title3).foregroundStyle(.secondary) }
-            Button {
-                byPedal = false
-                started = true
-            } label: {
-                Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
-            }
-            .buttonStyle(.main)
-            .disabled(course.path.isEmpty || isDone || midi.connected == nil)
-            .padding(.bottom, 48)
+            StartButton(settings: settings, isDisabled: course.path.isEmpty || isDone || midi.connected == nil, isCovered: draft != nil || showsSettings || showsProgress || shelf != nil || showsFiles || showsCamera || showsChords) { (byPedal, started) = ($0, true) }
         }
         .background(Color.paper)
         .navigationTitle("Pieces")
@@ -87,8 +79,8 @@ struct PiecesView: View {
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .passages, color: settings.color(.wrong)) }
         .sheet(item: $shelf) { shelf in ShelfView(shelf: shelf) { open($0, of: shelf) } }
         .fullScreenCover(isPresented: $showsCamera) { Scanner { picture in read(picture) }.ignoresSafeArea() }
-        .fullScreenCover(item: $draft, onDismiss: { ready() }) { SheetEditor(player: player, draft: $0) }
-        .fullScreenCover(isPresented: $showsChords, onDismiss: { ready() }) { ChordsView(player: player) }
+        .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
+        .fullScreenCover(isPresented: $showsChords, onDismiss: { course.adopt(settings) }) { ChordsView(player: player) }
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
             do { take(try result.get()) } catch { problem = "The file was not opened: \(error.localizedDescription)" }
         }
@@ -106,7 +98,6 @@ struct PiecesView: View {
         .onChange(of: settings) {
             settings.save()
             course.adopt(settings)
-            midi.pedal = settings.pedal
         }
         .onChange(of: photo) {
             guard let photo else { return }
@@ -125,20 +116,9 @@ struct PiecesView: View {
         }
         .onAppear {
             settings = .load()
-            ready()
+            course.adopt(settings)
             if draft == nil { draft = Draft.kept }
             Inbox.shared.isOpen = true
-        }
-    }
-
-    /// The pedal starts the training, also after the editor had it.
-    private func ready() {
-        course.adopt(settings)
-        midi.pedal = settings.pedal
-        midi.onPedal = {
-            guard !course.path.isEmpty, midi.connected != nil, draft == nil, !showsSettings, !showsProgress, shelf == nil, !showsFiles, !showsCamera, !showsChords else { return }
-            byPedal = true
-            started = true
         }
     }
 
@@ -372,11 +352,8 @@ struct PieceView: View {
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .task(id: piece?.sheet) { await engrave() }
         .onChange(of: settings) { settings.save() }
-        .onAppear {
-            settings = .load()
-            midi.pedal = settings.pedal
-            midi.onPedal = { if draft == nil, piece != nil { play() } }
-        }
+        .onPedal { if draft == nil, !showsOptions, piece != nil { play() } }
+        .onAppear { settings = .load() }
         .onDisappear { hush() }
     }
 
