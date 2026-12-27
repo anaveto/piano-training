@@ -367,6 +367,8 @@ final class Passage {
     /// Where the next note not played begins, in ticks.
     var next: Int? { dues.first { $0.state == .waiting }.map(begin) }
 
+    func wasMissed(after time: Double) -> Bool { dues.contains { $0.state == .missed && $0.on > time } }
+
     /// Seconds to the nearest note that is open or was missed.
     func distance(at time: Double) -> Double { dues.filter { $0.state == .waiting || $0.state == .missed }.map { abs($0.on - time) }.min() ?? .infinity }
 
