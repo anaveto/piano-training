@@ -663,22 +663,20 @@ struct Number: View {
     }
 }
 
-/// From one level to another, on the app's scale in steps of a half; kept in tenths of the measure of the extracts.
+/// From one level to another, on the app's scale in steps of a half; kept in tenths of the own measure.
 struct LevelRange: View {
+    let scale: Scale
     @Binding var low: Int
     @Binding var high: Int
 
     var body: some View {
         HStack(spacing: 20) {
-            Stepper("from \(Self.level(low).formatted(.number.precision(.fractionLength(1))))", value: Self.shown($low), in: Self.all, step: 0.5).fixedSize()
-            Stepper("to \(Self.level(high).formatted(.number.precision(.fractionLength(1))))", value: Self.shown($high), in: Self.all, step: 0.5).fixedSize()
+            Stepper("from \(scale.half(low).formatted(.number.precision(.fractionLength(1))))", value: shown($low), in: scale.halves, step: 0.5).fixedSize()
+            Stepper("to \(scale.half(high).formatted(.number.precision(.fractionLength(1))))", value: shown($high), in: scale.halves, step: 0.5).fixedSize()
         }
     }
 
-    static let all = 0...(2 * Scale.reading.range.upperBound).rounded(.up) / 2
-    static func level(_ tenths: Int) -> Double { tenths >= 100 ? all.upperBound : (2 * Scale.reading.level(Double(tenths) / 10)).rounded() / 2 }
-    static func tenths(_ level: Double) -> Int { level <= 0 ? 0 : level >= all.upperBound ? 100 : Int((10 * Scale.reading.own(level)).rounded()) }
-    private static func shown(_ own: Binding<Int>) -> Binding<Double> { Binding { level(own.wrappedValue) } set: { own.wrappedValue = tenths($0) } }
+    private func shown(_ own: Binding<Int>) -> Binding<Double> { Binding { scale.half(own.wrappedValue) } set: { own.wrappedValue = scale.tenths($0) } }
 }
 
 /// A number in steps of a half.

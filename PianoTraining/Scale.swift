@@ -1,34 +1,41 @@
 import Foundation
 
-/// The one scale of levels in the app: 5 is about grade 5 of the Associated Board, 9 to 11 are the diplomas. How hard music is to read and how hard to
-/// play are two measures on it. The trainings count in measures of their own; what is shown or set of them goes through here.
+/// The one scale of levels in the app: 5 is about grade 5 of the Associated Board, 9 to 11 are the diplomas, 0 is before the first grade and 12 beyond them
+/// all. How hard music is to read, to play and by ear are separate measures on it. The trainings count in measures of their own; what is shown or set of
+/// them goes through here.
 enum Scale {
-    /// Extracts, tunes of lead sheets and the grades of the book, to read.
+    /// Extracts, and the grades of the book.
     case reading
-    /// The steps of these, to play. Nobody has graded them: the level is an estimate.
+    /// Tunes of lead sheets, with their symbols.
+    case lead
+    /// The steps of melodies, of two voices and of tunes to harmonise. Above what exams ask by ear they are an estimate.
     case melody, voices, tune
 
-    /// The own measure and the level, both rising.
+    /// The own measure and the level, both rising. Measured on pieces that have a grade, and by what exams ask.
     private var curve: [(own: Double, level: Double)] {
         switch self {
-        case .reading: return [(0, 0), (10, 10)]
-        case .melody: return [(1, 1), (12, 12)]
-        case .voices: return [(1, 1), (6, 6)]
-        case .tune: return [(1, 1), (5, 5)]
+        case .reading: [(0, 0), (1, 0.5), (1.75, 1), (2.35, 2), (3.15, 3), (4.1, 4), (5.1, 5), (5.75, 6), (6.2, 7), (6.8, 8), (7.65, 9), (8.65, 10), (9.3, 11), (10, 12)]
+        case .lead: [(1, 0.9), (2, 1.3), (3, 1.7), (4, 2.5), (5, 3.1), (6, 3.4), (7, 3.8), (8, 4.2), (9, 4.8), (10, 5.7)]
+        case .melody: [(1, 0.5), (2, 1), (3, 1.5), (4, 2.2), (5, 2.8), (6, 3.4), (7, 4), (8, 4.7), (9, 5.4), (10, 6.3), (11, 7.6), (12, 9.5)]
+        case .voices: [(1, 5.5), (2, 6.2), (3, 7), (4, 8), (5, 9), (6, 10)]
+        case .tune: [(1, 4.5), (2, 6), (3, 7.3), (4, 8.7), (5, 10)]
         }
     }
 
     func level(_ own: Double) -> Double { Self.follow(curve.map { ($0.own, $0.level) }, own) }
     func own(_ level: Double) -> Double { Self.follow(curve.map { ($0.level, $0.own) }, level) }
-
-    /// The highest level there is, and the lowest.
     var range: ClosedRange<Double> { curve[0].level...curve.last!.level }
 
-    /// "level 3.5 to read"; "about level 3.5 to play".
-    func words(_ own: Double) -> String { (self == .reading ? "level " : "about level ") + number(own) + (self == .reading ? " to read" : " to play") }
     func number(_ own: Double) -> String { level(own).formatted(.number.precision(.fractionLength(1))) }
+    /// "level 3.5 to read", "about level 3.5 by ear".
+    func words(_ own: Double) -> String { [.reading, .lead].contains(self) ? "level \(number(own)) to read" : "about level \(number(own)) by ear" }
 
-    /// Straight between two points; beyond the ends it stays there.
+    /// For a limit that is set in halves and kept in tenths of the own measure: at its ends nothing is left out.
+    var halves: ClosedRange<Double> { 0...(2 * range.upperBound).rounded(.up) / 2 }
+    func half(_ tenths: Int) -> Double { tenths <= 0 ? 0 : tenths >= 100 ? halves.upperBound : (2 * level(Double(tenths) / 10)).rounded() / 2 }
+    func tenths(_ half: Double) -> Int { half <= 0 ? 0 : half >= halves.upperBound ? 100 : Int((10 * own(half)).rounded()) }
+
+    /// Straight between two points; beyond the ends it stays as it is there.
     private static func follow(_ points: [(Double, Double)], _ value: Double) -> Double {
         guard let next = points.firstIndex(where: { $0.0 >= value }) else { return points.last!.1 }
         guard next > 0 else { return points[0].1 }

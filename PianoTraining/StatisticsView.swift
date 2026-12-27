@@ -153,8 +153,8 @@ private struct ReadingLevels: View {
                     .annotation(position: .top) { if points.count <= 10 { Text(point.level, format: .number.precision(.fractionLength(1))).font(.caption) } }
             }
             .chartXScale(domain: min(points.first?.id ?? week, week)...now.addingTimeInterval(43200), range: .plotDimension(padding: 24))
-            .chartYScale(domain: LevelRange.all, range: .plotDimension(padding: 12))
-            .chartYAxis { AxisMarks(values: .stride(by: 2)) }
+            .chartYScale(domain: Scale.reading.range, range: .plotDimension(padding: 12))
+            .chartYAxis { AxisMarks(values: .stride(by: 3)) }
             .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()) } }
             .frame(height: 200).padding(.vertical, 8)
             Picker("Style", selection: $style) {

@@ -41,7 +41,7 @@ struct SightSetupView: View {
                     } else {
                         // Each row only where its music was chosen.
                         if !settings.reading.isBookAlone {
-                            LabeledContent("Level to read") { LevelRange(low: $settings.levelLow, high: $settings.levelHigh) }.padding(.vertical, 6)
+                            LabeledContent("Level to read") { LevelRange(scale: .reading, low: $settings.levelLow, high: $settings.levelHigh) }.padding(.vertical, 6)
                         }
                         if settings.reading.hasBook, Bank.isThere {
                             LabeledContent("Bach exercises, level to read") {
