@@ -3033,22 +3033,22 @@ final class UITests: XCTestCase {
         step("silent")
         step("add A")
         see("Connected")
-        func pedal(_ title: String, _ name: String = "pedal", _ sign: String) {
+        func pedal(_ title: String) {
             see(sign, 10)
             XCTAssertTrue(app.buttons["Begin"].waitForExistence(timeout: 5), title)
             sleep(3)
             // Nothing is counted or asked yet.
             XCTAssertFalse(app.staticTexts["Listen"].exists || app.staticTexts["Play the note"].exists || app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Count '")).firstMatch.exists, title)
             shot("\(title) waits")
-            step(name)
+            step("pedal")
             XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "\(title) does not begin")
             XCTAssertFalse(app.staticTexts[sign].exists, title)
             sleep(3)
-            step(name)
+            step("pedal")
             see(sign, 5)
             XCTAssertTrue(app.buttons["Continue"].exists, title)
             shot("\(title) paused")
-            step(name)
+            step("pedal")
             XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "\(title) does not go on")
             // The settings hold it, and it goes on by itself.
             if app.buttons["Settings"].exists {
@@ -3067,7 +3067,7 @@ final class UITests: XCTestCase {
                 shot("\(title), before")
                 app.buttons["Start"].tap()
             }
-            pedal(title, sign)
+            pedal(title)
             app.navigationBars.buttons.firstMatch.tap()
             if app.buttons["Start"].waitForExistence(timeout: 3) { app.navigationBars.buttons.firstMatch.tap() }
             XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 5))
