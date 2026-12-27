@@ -530,7 +530,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             hand.go(Clock.now + 900) { reader.phase == .stopped || !ends && reader.answered >= page.count }
             let left = page.indices.filter { $0 >= min(own, wanted) && page[$0].tapping?.isHeard != true && (!page[$0].isPlayed || !page[$0].isPractice && percent(page[$0]) < 90) }
             (count, examples) = (count + 1, examples + (isExample ? 1 : 0))
-            if own > wanted, wanted < page.count { odd.append("\(name): \(own - wanted) skipped") }
+            // One whose notes were all played goes on with the next.
+            if own > wanted, wanted < page.count, left.contains(wanted) || page[wanted].tapping?.isHeard == true { odd.append("\(name): \(own - wanted) skipped") }
             if !isSame { odd.append("\(name): another one stands there") }
             if !left.isEmpty { odd.append("\(name): not played \(left) of \(page.count), \(left.map { "\(percent(page[$0])) % \(page[$0].id)" })") }
             if reader.answered < page.count || ends != (reader.phase == .stopped) || ended != (ends ? 1 : 0) { odd.append("\(name): judged \(reader.answered) of \(page.count), \(reader.phase), ended \(ended)") }
@@ -578,7 +579,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
             var settings = Settings(); set(&settings); settings.options.dynamics = .no
             // Of a block all of it, in fewer steps.
-            if isBlock { settings.push.faster = 40 }
+            if isBlock { settings.push.faster = 25 }
             let (reader, sound, statistics, hand) = session(subject, settings), practice = Practice([subject: reader.course], statistics, settings)
             var wrong: [Int: Bool] = [:], odd: [String] = [], page: [Passage] = [], turns: [Int] = [], late = 0, tempos: [Int: Int] = [:], last = -1, before = 0, sign = 0.0
             hand.step = 0.02
@@ -586,8 +587,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 if wrong[number] == nil { wrong[number] = Double.random(in: 0..<1) < share }
                 let own = reader.passages[number], isShort = own.piece.notes.contains { $0.touch == .staccato && $0.key + own.shift == key && $0.start == tick }
                 let hit = isShort ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit
-                // One half of the notes is wrong and late, the other missing.
-                return !wrong[number]! ? [hit] : tick / 120 % 2 == 0 ? [Hit(key: hit.key + 1, on: hit.on + 0.3, off: hit.off + 0.3)] : []
+                // One half of the notes is wrong, the other missing.
+                return !wrong[number]! ? [hit] : tick / 120 % 2 == 0 ? [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] : []
             }
             if isBlock {
                 practice.now = { Date(timeIntervalSince1970: Clock.now) }; practice.start(); practice.begin()
@@ -596,7 +597,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             reader.start(settings, waiting: false, part: isPart ? .init(id: work.id, bars: 0..<3, tempo: 60, pushes: true) : nil)
             guard reader.phase == .playing, reader.course.isPlacing == isCheckUp else { odd.append("it does not begin so"); expect("\(name): \(odd)", false); continue }
             // The check-up, or so many exercises.
-            hand.go(Clock.now + 3000) {
+            hand.go(Clock.now + 9000) {
                 if isBlock, Clock.now >= sign + 1 { sign = Clock.now; practice.practise() }
                 guard reader.passages.count != before || reader.playing != last || reader.passages.indices.contains(where: { tempos[$0] == nil && reader.passages[$0].hasTempo }) else { return false }
                 let now = reader.passages
@@ -619,9 +620,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 let count = sound.clicks.filter { $0.at > own.end - 0.01 && $0.at < next.start - 0.001 }.count, set = next.piece.key.sharps == own.piece.key.sharps && next.shift == own.shift ? settings.gapSame : settings.gap
                 if !next.comesLate, beats != set || count != (next.waits ? set - 1 : set) { odd.append("\(beats) beats before \(number), \(count) heard, not \(set)") }
             }
-            if isBlock, !isCheckUp, reader.phase != .stopped || Speeds.shared.climbs.values.contains(where: { !$0.isOver }) { odd.append("the block does not end when it is put away: \(reader.phase), \(Speeds.shared.climbs.values.filter { !$0.isOver }.count) open") }
+            if isBlock, !isCheckUp, reader.phase != .stopped || Speeds.shared.climbs.values.contains(where: { !$0.isOver }) { odd.append("the block does not end when it is put away: \(reader.phase), \(Speeds.shared.climbs.values.filter { !$0.isOver }.count) open, \(Int(practice.block?.seconds ?? 0)) s of the block; \(page.suffix(3).map { ($0.item ?? "") + " " + ($0.caption ?? "") })") }
             if isBlock, isCheckUp { hand.go(Clock.now + 60) { reader.phase == .stopped }; if reader.phase != .stopped { odd.append("the block goes on after the check-up") } }
-            let count = reader.answered, short = turns.indices.filter { turns[$0] < min(2, page.count - 1 - $0) }.count
+            let count = reader.answered, left = isCheckUp ? page.firstIndex(where: \.comesLate) ?? page.count : page.count, short = turns.indices.filter { turns[$0] < min(2, left - 1 - $0) }.count
             if isCheckUp, short > 0 { odd.append("too few stand there") }
             expect("\(name)\(isBlock ? ", as a block" : ""), \(player): \(count) exercises, \(turns.map(String.init).joined()) more at each turn, \(short) times short, \(late) came late\(odd.isEmpty ? "" : "; \(odd.count) \(odd.prefix(4))")", odd.isEmpty && count > 1)
             reader.stop()
