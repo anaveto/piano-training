@@ -10,6 +10,8 @@ struct BooksView: View {
     @State private var text = ""
     @State private var found: [Book] = []
     @State private var isAsking = false
+    /// The catalogues were asked for other editions too.
+    @State private var hasAll = false
     @State private var scans = false
 
     var body: some View {
@@ -38,7 +40,8 @@ struct BooksView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $scans) { ScanView() }
         .task(id: text) {
-            found = books.table.search(text)
+            found = text.isEmpty ? [] : books.table.search(text)
+            hasAll = false
             guard found.isEmpty, text.count > 3 else { return isAsking = false }
             isAsking = true
             // The catalogues are asked once the typing has ended.
@@ -47,14 +50,18 @@ struct BooksView: View {
             let found = await books.search(text)
             if !Task.isCancelled { (self.found, isAsking) = (found, false) }
         }
-        .task { await books.lookUp() }
+        .task {
+            // The table is read before the first letter.
+            await Task.detached { _ = BookTable.shared }.value
+            await books.lookUp()
+        }
     }
 
-    /// How many pieces are in it, or that they are still to come.
+    /// How many pieces are in it, or what was not found.
     static func state(_ book: Book) -> String {
         let books = Books.shared
         if books.asked.contains(book.id) { return "Looking it up …" }
-        if books.isOpen(book) { return "Contents to follow" }
+        if books.isOpen(book), book.byHand.isEmpty { return book.title.isEmpty ? book.asked == nil ? "Not looked up: no connection" : "Not found in any catalogue" : "Its pieces were not found" }
         let lines = books.contents(book), count = BookReader.shown(lines.flatMap(\.works)).count, others = lines.filter { $0.works.isEmpty }.count
         return "\(count + others) piece\(count + others == 1 ? "" : "s")"
     }
@@ -76,7 +83,15 @@ struct BooksView: View {
             else if found.isEmpty {
                 if let number = BookNumber.read(text) { Button("Add \(BookNumber.written(number))") { books.add(number: number); text = "" } }
                 else { Button("Add “\(text)”") { put(Book(id: "own-" + Pieces.newID(), title: text)) } }
-            }
+            } else if !hasAll, BookNumber.read(text) == nil { Button("Look for other editions") { more() } }
+        }
+    }
+
+    private func more() {
+        (hasAll, isAsking) = (true, true)
+        Task {
+            let asked = text, other = await books.search(asked, further: true)
+            if asked == text { (found, isAsking) = (found + other.filter { one in !found.contains { $0.id == one.id } }, false) }
         }
     }
 
@@ -98,7 +113,7 @@ private struct BookRow: View {
     }
 }
 
-/// One book and the pieces in it.
+/// One book and the pieces in it; more of them by the search of Repertoire, one tap each.
 struct BookPage: View {
     @Environment(\.dismiss) private var dismiss
     let player: Player
@@ -107,40 +122,103 @@ struct BookPage: View {
     let id: String
     @State private var books = Books.shared
     @State private var mine = Repertoire.shared
+    @State private var text = ""
+    @State private var found: [ListedPiece] = []
+    @State private var title = ""
+    /// Books by the typed title.
+    @State private var others: [Book] = []
 
     var body: some View {
         PaperList {
             if let book = books[id] {
-                Section {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(book.name).font(.title2.bold())
-                        Text([book.detail, book.title.isEmpty || !id.hasPrefix("97") ? "" : BookNumber.written(id)].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary)
+                if !text.isEmpty { results(book) } else {
+                    Section {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(book.name).font(.title2.bold())
+                            Text([book.detail, book.title.isEmpty || !id.hasPrefix("97") ? "" : BookNumber.written(id)].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary)
+                        }
                     }
-                }
-                let lines = books.contents(book), works = BookReader.shown(lines.flatMap(\.works)), others = lines.filter { $0.works.isEmpty && !$0.text.isEmpty }
-                Section {
-                    ForEach(works) { work in
-                        NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: course, id: work.id) } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(work.title)
-                                    Text([mine.list.composer(work), work.levels].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                    if books.asked.contains(id) || books.isOpen(book) { missing(book) }
+                    let lines = books.contents(book), works = BookReader.shown(lines.flatMap(\.works)), unknown = lines.filter { $0.works.isEmpty && !$0.text.isEmpty }
+                    if !works.isEmpty {
+                        Section("Pieces") {
+                            ForEach(works) { work in
+                                NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: course, id: work.id) } label: {
+                                    HStack {
+                                        name(work)
+                                        Spacer()
+                                        if let own = mine[work.id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) }
+                                    }
                                 }
-                                Spacer()
-                                if let own = mine[work.id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) }
+                                .swipeActions { if book.byHand.contains(work.id) { Button("Take out", role: .destructive) { books.change(id, work) } } }
                             }
                         }
                     }
-                    if books.isOpen(book) { Text(books.asked.contains(id) ? "Looking it up …" : "Contents to follow. The book is looked up again by itself.").foregroundStyle(.secondary) }
-                } header: { if !works.isEmpty { Text("Pieces") } }
-                if !others.isEmpty { Section("Without a level") { ForEach(Array(others.enumerated()), id: \.offset) { Text($0.element.text) } } }
-                Section { Button("Remove this book", role: .destructive) { dismiss(); books.remove(id) } }
+                    if !unknown.isEmpty { Section("Also in the book, not in the list of pieces") { ForEach(Array(unknown.enumerated()), id: \.offset) { Text($0.element.text) } } }
+                    Section { Button("Remove this book", role: .destructive) { dismiss(); books.remove(id) } }
+                }
             }
         }
         .font(.title3)
+        .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Add a piece: composer, title or number")
+        .autocorrectionDisabled()
         .background(Color.paper)
         .navigationTitle(books[id]?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
+        .task(id: text) {
+            try? await Task.sleep(for: .milliseconds(120))
+            guard !Task.isCancelled else { return }
+            let list = mine.list, text = text, found = await Task.detached { list.search(text).works }.value
+            if !Task.isCancelled { self.found = found }
+        }
+    }
+
+    private func name(_ work: ListedPiece) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(work.title)
+            Text([mine.list.composer(work), work.of ?? "", work.levels].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+        }
+    }
+
+    /// The search of Repertoire: a tap puts a piece into the book.
+    private func results(_ book: Book) -> some View {
+        Section {
+            let own = Set(books.contents(book).flatMap { $0.works.map(\.id) })
+            ForEach(found) { work in
+                Button { if !own.contains(work.id) || book.byHand.contains(work.id) { books.change(id, work) } } label: {
+                    HStack {
+                        name(work)
+                        Spacer()
+                        if own.contains(work.id) { Label("In the book", systemImage: "checkmark").font(.body).foregroundStyle(.goodText) } else { Image(systemName: "plus.circle") }
+                    }
+                    .contentShape(.rect)
+                }
+                .foregroundStyle(.primary)
+            }
+            if found.isEmpty { Text("Nothing found.").foregroundStyle(.secondary) }
+        }
+    }
+
+    /// What was not found, and the two ways on: its title, or its pieces.
+    private func missing(_ book: Book) -> some View {
+        Section {
+            if books.asked.contains(id) { HStack { Text("Looking it up …"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } else {
+                Text(book.title.isEmpty ? book.asked == nil ? "The number was not looked up: there is no connection. Type the title of the book, or add its pieces above." : "No catalogue knows this number. Type the title of the book, or add its pieces above."
+                    : "What is in this book was not found. Add its pieces above, one tap each.").foregroundStyle(.secondary)
+                if book.title.isEmpty || !others.isEmpty {
+                    TextField("Title of the book", text: $title).onSubmit {
+                        guard !title.isEmpty else { return }
+                        var named = book
+                        named.title = title
+                        books.put(named)
+                        Task { others = Array(await books.search(title).prefix(8)) }
+                    }
+                }
+                ForEach(others) { other in
+                    Button { books.fill(id, other); others = [] } label: { BookRow(book: other, state: BooksView.state(other)).contentShape(.rect) }.foregroundStyle(.primary)
+                }
+            }
+        }
     }
 }
 
@@ -181,7 +259,6 @@ private struct ScanView: View {
         guard scanned.first != book.id else { return }
         scanned.removeAll { $0 == book.id }
         scanned.insert(book.id, at: 0)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
         AudioServicesPlaySystemSound(1057)
     }
 }

@@ -15,8 +15,8 @@ func check(_ right: Bool, _ what: String) {
     let list = PieceList(URL(fileURLWithPath: CommandLine.arguments[1])), folder = URL(fileURLWithPath: CommandLine.arguments[2])
     print(list.works.count, "works,", list.bare.count, "titles,", list.composers.count, "composers")
     check(PieceList.split("Chopin, Op.9/2 – Nocturne; K331; Dvořák ♭") == ["chopin", "9", "2", "nocturne", "k", "331", "dvorak", "flat"], "split")
-    check(PieceList.slips(Array("moonlihgt"), Array("moonlight"), most: 2) == 1, "two letters in the wrong order are one slip")
-    check(PieceList.slips(Array("bach"), Array("brahms"), most: 2) > 2, "too many slips")
+    check(PieceList.slips(Array("moonlihgt".utf8), Array("moonlight".utf8), most: 2) == 1, "two letters in the wrong order are one slip")
+    check(PieceList.slips(Array("bach".utf8), Array("brahms".utf8), most: 2) > 2, "too many slips")
     check(PieceList.sound("schostakowitsch") == PieceList.sound("shostakovich") && PieceList.sound("tschaikowsky") == PieceList.sound("tchaikovsky") && PieceList.sound("rachmaninow") == PieceList.sound("rachmaninoff"), "names as they sound")
     func first(_ text: String) -> String { list.search(text).works.first.map { "\(list.composer($0)): \($0.title)" } ?? "nothing" }
     // What is asked, and what the first piece has to have in its name.
@@ -68,7 +68,8 @@ func check(_ right: Bool, _ what: String) {
     for level in [0, 1, 3, 5, 7, 8.5, 10, 11.5] {
         let own: [OwnPiece] = level == 0 ? [] : [OwnPiece(id: "x", state: .can, title: "x", composer: "x", level: level)]
         for shift in [-3, 0, 3] {
-            let next = NextPieces(list: list, own: own, unwanted: [], weak: weak, reads: level == 0 ? nil : level * 0.55, day: 9000), picks = next.picks(.init(shift: shift))
+            let reads = level == 0 ? 0 : level * 0.55, next = NextPieces(list: list, own: own, unwanted: [], weak: weak, reads: reads, day: 9000), picks = next.picks(.init(shift: shift))
+            check(picks.allSatisfy { ($0.area == nil ? $0.work.read! - max(0, reads + 0.5 * Double(shift)) : $0.work.play! - max(0.3, next.centre + 0.9 * Double(shift))) <= 1.75 }, "nothing far too hard for \(level), shift \(shift)")
             check(picks.count >= 3 && Set(picks.map { $0.work.c }).count == picks.count, "plays \(level), shift \(shift): " + picks.map { "\(list.composers[$0.work.c].name) \($0.work.n ?? $0.work.t) \($0.work.play ?? -1) [\($0.area?.rawValue ?? "sight")]" }.joined(separator: " · "))
         }
     }
