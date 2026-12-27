@@ -203,7 +203,8 @@ final class Speeds {
 
     /// An exercise of the automatic mode, over the days: at which tempo all its keys were clean after each of its last turns, whether it is
     /// done, and when it comes back. `atGoal`: on how many days it was clean in all keys at the tempo that is wanted.
-    struct Record: Codable, Equatable { var turns: [Int] = [], isDone = false, due = 0, gap = 0, atGoal: Int? = nil }
+    /// `opened`: the day from which it makes room for others.
+    struct Record: Codable, Equatable { var turns: [Int] = [], isDone = false, due = 0, gap = 0, atGoal: Int? = nil, opened: Int? = nil }
 
     /// The checks set one that is not kept.
     static var shared = Speeds()
@@ -252,7 +253,7 @@ final class Speeds {
 
     /// An exercise of the automatic mode was put away: is it done, stuck, or on its way? `gaps`: the days until it comes back once it is done, at first,
     /// by how much they grow, and the most. `stuck`: after so many turns that brought nothing it rests for so many days. `enough`: at this tempo already
-    /// it makes room for others and comes back after such a gap. `days`: on so many days it has to be clean at its tempo.
+    /// it makes room for others, with which it takes turns. `days`: on so many days it has to be clean at its tempo.
     func settle(_ id: String, _ keys: [Int], goal: Int, days: Int = 1, enough: Int? = nil, gaps: (first: Int, growth: Double, most: Int), stuck: (turns: Int, days: Int)) {
         var record = records[id] ?? Record()
         let reached = keys.map { last["\(id):\($0)"]?.tempo ?? 0 }.min() ?? 0, walls = walls[id]?.count ?? 0
@@ -265,12 +266,14 @@ final class Speeds {
             record.gap = record.isDone ? longer : gaps.first
             (record.isDone, record.turns) = (true, [])
         } else if let enough, reached >= enough {
-            (record.isDone, record.gap, record.turns) = (false, longer, [])
+            // No rest before it is perfect: it takes turns with the others that are not.
+            (record.isDone, record.gap, record.turns) = (false, 0, [])
         } else {
             (record.isDone, record.gap) = (false, 0)
             record.turns = (record.turns + [keys.reduce(0) { $0 + (last["\(id):\($1)"]?.tempo ?? 0) } / max(1, keys.count)]).suffix(stuck.turns + 1)
             if stuck.turns > 0, record.turns.count > stuck.turns, Double(record.turns.last!) < 1.05 * Double(record.turns.first!) { (record.turns, record.gap) = ([record.turns.last!], stuck.days) }
         }
+        if record.opened == nil, let enough, reached >= enough { record.opened = today() }
         record.due = today() + max(1, record.gap)
         records[id] = record
         if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(records), forKey: "records") }
@@ -279,7 +282,7 @@ final class Speeds {
     /// The check-up passed it at this tempo.
     func take(_ id: String, _ keys: [Int], tempo: Int, due: Int) {
         for key in keys where last["\(id):\(key)"] == nil { last["\(id):\(key)"] = Last(tempo: tempo, day: 0, isOver: false) }
-        records[id] = Record(due: due)
+        records[id] = Record(due: due, opened: today())
         keepRecords()
         if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(last), forKey: "lastSpeeds") }
     }

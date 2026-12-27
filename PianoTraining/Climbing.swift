@@ -142,7 +142,7 @@ extension Course {
         return 5 * exercise.keys.filter { Speeds.shared.last["\(exercise.id):\($0)"]?.tempo ?? 0 >= enough }.count >= 4 * exercise.keys.count
     }
 
-    /// Leaps that were clean enough on their very first day: so are some of the next ones, more of them each time in a row. They come back on later days as well.
+    /// Leaps that were clean enough on their very first day: so are some of the next ones, more of them each time in a row. They take turns with the others until they are done.
     private func stride(from exercise: Exercise) {
         guard isEnough(exercise) else { return strides = 0 }
         let next = (patterns[Drill.Family.leaps.rawValue] ?? []).drop { $0 != exercise.group }.dropFirst().filter { Speeds.shared.records[$0] == nil }.prefix(strides)
@@ -165,7 +165,8 @@ extension Course {
             return exercise.group == id ? nil : all.first { $0.group == id }
         }
         let ahead = open.first { !isEnough($0) && first($0) == nil }, after = open.filter { isEnough($0) || first($0).map(isEnough) == true }
-        func due(_ exercise: Exercise) -> Int { speeds.records[exercise.id]?.due ?? first(exercise).flatMap { speeds.records[$0.id]?.due } ?? 0 }
+        /// Who waits longest comes first; one in minor waits since its major was enough.
+        func due(_ exercise: Exercise) -> Int { speeds.records[exercise.id]?.due ?? first(exercise).flatMap { speeds.records[$0.id]?.opened } ?? 0 }
         // One that was broken off today goes on.
         if let own = open.first(where: { speeds.climbs[$0.id].map { $0.day == today() && !$0.isOver } == true }) { return own }
         let back = after.min { due($0) < due($1) }, isBack = back != nil && (wentAhead || ahead == nil)

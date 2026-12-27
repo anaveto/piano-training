@@ -92,9 +92,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     }
 }
 
-/// Four ticks before each exercise that gets faster.
+/// The wait before each exercise that gets faster: the four beats that are set, a silent one of them to judge the last exercise; at speed two seconds at least.
 @MainActor func countOffs() {
-    for tempo in [60, 100, 120, 160] {
+    for tempo in [60, 80, 100, 120, 160] {
         Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
         var settings = Settings(); settings.autoTechnique = false
         (settings.technique.pushes, settings.technique.tempo, settings.technique.keys, settings.technique.materials, settings.technique.forms) = (true, tempo, [MusicKey(rawValue: 7), MusicKey(rawValue: 8)], ["major"], [.run])
@@ -103,7 +103,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         hand.go(own.end + 0.7)
         while reader.passages.count < 2 || Clock.now < reader.passages[1].start - 0.005 { hand.go(Clock.now + 0.004) }
         let next = reader.passages[1], count = player.clicks.filter { $0.at > own.end - 0.01 && $0.at < next.start - 0.001 }.count
-        expect("\(count) ticks between two exercises at \(tempo)", count == 4)
+        let beats = Int(((next.start - own.end) * Double(tempo) / 60).rounded())
+        expect("\(beats) beats between two exercises at \(tempo), \(count) of them heard", (beats, count) == (tempo <= 80 ? 4 : tempo <= 120 ? 5 : 6, tempo == 160 ? 4 : 3))
         reader.stop()
     }
 }

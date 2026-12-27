@@ -146,6 +146,7 @@ final class Statistics {
             if gap > 0, gap <= Double(idle) { pending += gap }
         }
         active = (subject, now)
+        Date.practised(at: now)
         if pending >= 10 { keep(now) }
     }
 
@@ -159,7 +160,7 @@ final class Statistics {
 
     private func keep(_ now: Date) {
         guard pending > 0, let active else { return }
-        times[Self.name(now.ofPractice), default: [:]][active.subject.rawValue, default: 0] += pending
+        times[Self.name(.practice(at: now)), default: [:]][active.subject.rawValue, default: 0] += pending
         pending = 0
         queue.async { [times, timesFile] in
             do {

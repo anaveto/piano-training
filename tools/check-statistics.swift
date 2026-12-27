@@ -56,7 +56,9 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     p.practise(.keys, now: at(14 * 3600)); p.practise(.keys, now: at(14 * 3600 + 10)); p.rest(now: at(14 * 3600 + 10))
     expect("what is played before four at night belongs to the day before", abs(spent(.keys) - 21) < 0.001 && spent(.keys, 25) == 0)
     p.practise(.keys, now: at(16 * 3600 - 5)); p.practise(.keys, now: at(16 * 3600 + 5)); p.rest(now: at(16 * 3600 + 6))
-    expect("after four it is the next day", abs(spent(.keys, 25) - 11) < 0.001 && abs(spent(.keys) - 21) < 0.001)
+    expect("who plays on past four is still in the same day", spent(.keys, 25) == 0 && abs(spent(.keys) - 32) < 0.001)
+    p.practise(.keys, now: at(17 * 3600)); p.practise(.keys, now: at(17 * 3600 + 10)); p.rest(now: at(17 * 3600 + 11))
+    expect("later it is the next one", abs(spent(.keys, 25) - 11) < 0.001 && abs(spent(.keys) - 32) < 0.001)
     p.flush()
     let kept = p.times; p = Statistics(other.appending(path: "statistics"))
     expect("the same after a restart", p.times == kept && kept.count == 2)
@@ -67,6 +69,15 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("own target, or none", p.isReached(.notes, on: day(24)) && !p.isReached(.notes, on: day(25)) && p.target(.keys) == nil && !p.isReached(.keys, on: day(24)) && p.target(.chords) == 600)
     expect("two days in a row, also when today has none yet", p.streak(now: day(25)) == (2, 2) && p.streak(now: day(26)) == (2, 2) && p.streak(now: day(27)) == (0, 2))
     let week = Statistics.last(7, now: day(30, 23))
+    // On past four in the morning: the same day, until nothing was played for half an hour.
+    let late = Calendar.current.date(bySettingHour: 3, minute: 50, second: 0, of: day(28))!
+    func name(_ minutes: Double) -> String { Statistics.name(.practice(at: late + 60 * minutes)) }
+    Date.practised(at: late)
+    let alone = name(20)
+    Date.practised(at: late + 60 * 20)
+    expect("past four: \([alone, name(45), name(51)])", [alone, name(45), name(51)] == ["2026-12-27", "2026-12-27", "2026-12-28"])
+    Date.practised(at: late + 60 * 60)
+    expect("begun after four, or before midnight", name(61) == "2026-12-28" && Statistics.name(.practice(at: day(26, 23))) == "2026-12-26")
     expect("seven days, today at the end", week.map(Statistics.name) == (24...30).map { "2026-12-\($0)" })
     let spring = Statistics.last(400, now: day(30, 1))
     expect("each day once, also where the clocks change", Set(spring.map(Statistics.name)).count == 400 && spring.allSatisfy { Statistics.date(Statistics.name($0)) == $0 })

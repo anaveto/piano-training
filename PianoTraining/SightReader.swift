@@ -1113,17 +1113,21 @@ final class SightReader {
 
     /// The beats counted off between two exercises.
     private func gap(before passage: Passage, after last: Passage) -> Int {
-        if pace != nil || passage.tapping != nil { return settings.gap }
+        if pace != nil { return wait(before: passage).counted }
+        if passage.tapping != nil { return settings.gap }
         // What the app plays of one ends before the next one begins.
         if passage.isPerformed { return max(1, settings.gap) }
         return passage.piece.key != last.piece.key || settings.gapInKey || settings.options.look > 0 ? settings.gap : 0
     }
 
     /// The silent beats before those, in which the last exercise is judged and this one is made.
-    private func silence(before passage: Passage) -> Int {
-        guard pace != nil else { return 0 }
-        let second = 1 / passage.pace / Double(passage.beat)
-        return max(Int(Self.judging * second + 0.1) + 1, Int((Self.breath * second).rounded(.up)) - settings.gap)
+    private func silence(before passage: Passage) -> Int { pace == nil ? 0 : wait(before: passage).silent }
+
+    /// Both together are as many as are set. Three are counted in any case, if so many are set, and it takes two seconds at least.
+    private func wait(before passage: Passage) -> (silent: Int, counted: Int) {
+        let second = 1 / passage.pace / Double(passage.beat), judged = Int(Self.judging * second + 0.1) + 1
+        let all = max(judged + max(settings.gap - judged, min(3, settings.gap)), Int((Self.breath * second).rounded(.up))), counted = min(settings.gap, all - judged)
+        return (all - counted, counted)
     }
 
     /// The silent beats before those, to look at the exercise.
