@@ -257,6 +257,7 @@ struct RepertoirePiece: View {
     @State private var finder: ScoreFinder.Place?
     /// Easier (-1), alike and harder pieces.
     @State private var like: [Int: [ListedPiece]] = [:]
+    @State private var printed: PrintSheet?
 
     private var work: ListedPiece? { mine.list[id] }
     private var own: OwnPiece? { mine[id] }
@@ -301,7 +302,10 @@ struct RepertoirePiece: View {
                 }
             }
             Section {
-                if work?.isTyped ?? false || own?.work.flatMap({ Pieces.shared[$0] }) != nil { Button("Work on it", systemImage: "music.note") { open() } }
+                if work?.isTyped ?? false || own?.work.flatMap({ Pieces.shared[$0] }) != nil {
+                    Button("Work on it", systemImage: "music.note") { open() }
+                    Button("Print", systemImage: "printer") { printOut() }
+                }
                 if let page = work?.page { Button("Get it from IMSLP", systemImage: "doc.richtext") { finder = .imslp(page) } }
                 // By hand, so only where nothing else has it.
                 if !(work?.isTyped ?? false), work?.page == nil, own?.work.flatMap({ Pieces.shared[$0] }) == nil { Button("Look for it at MuseScore", systemImage: "magnifyingglass") { finder = .museScore(work?.scores?.first { $0.first == "musescore" }?.last) } }
@@ -336,6 +340,7 @@ struct RepertoirePiece: View {
             }
             .presentationSizing(.page)
         }
+        .sheet(item: $printed) { $0 }
         .navigationDestination(item: $opened) { PieceView(player: player, statistics: statistics, course: course, id: $0) }
         .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
     }
@@ -350,6 +355,13 @@ struct RepertoirePiece: View {
     private func set(_ state: OwnPiece.State?) {
         guard let state else { return mine.remove(id) }
         if let work { mine.add(work, state) } else { change { mine.move(&$0, state) } }
+    }
+
+    /// As it is worked on, or the score of the list.
+    private func printOut() {
+        if let there = own?.work.flatMap({ Pieces.shared[$0] }) { return printed = PrintSheet(there) }
+        guard let work, let shelf = Pieces.shared.scores, let entry = shelf.entries.first(where: { $0.id == work.id }) else { return problem = "The score is not in this copy of the app." }
+        printed = PrintSheet(entry, of: shelf)
     }
 
     /// Opens it in Pieces: the one that is there, or the score of the list for the first time.
