@@ -1183,9 +1183,9 @@ final class SightReader {
     private func extract(_ shelf: inout Shelf, _ style: String, _ key: MusicKey, _ level: ClosedRange<Double>, _ slack: Double, _ search: Shelf.Search, hand: Int?, item: String?) -> Passage? {
         // Transposed, one hand alone stands there alone.
         let step = move?.step, isAlone = step != nil && hand != nil
-        for _ in 0..<(step?.kind == .five ? 60 : 5) {
+        for _ in 0..<(step?.kind == .five ? 60 : step?.isLine == true ? 20 : 5) {
             guard let index = shelf.pop(style, key: key, level: level, slack: slack, search) else { return nil }
-            if step?.kind == .five, !shelf.library.isUnderFingers(index, hand.map { [$0] } ?? [0, 1]) { continue }
+            if let step, step.isLine, !shelf.library.isLine(index, hand.map { [$0] } ?? [0, 1], inPlace: step.kind == .five) { continue }
             do {
                 let (piece, shade) = shaded(isAlone ? try shelf.library.sheet(index, in: key, alone: hand).engraved(shelf.library.engraver!, exercise: index).piece : try shelf.library.piece(index, in: key), hand), own = shelf.library.level(index, sharps: key.sharps)
                 // Some extracts leave one hand hardly anything.

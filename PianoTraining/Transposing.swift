@@ -16,8 +16,6 @@ struct Transposing: Codable, Equatable {
              "leads": "A tune with chord symbols over it: the symbols are moved in the head as well.", "hymns": "Four voices.", "songs": "What the piano has under a singer, for a voice that wants it higher or lower.",
              "parts": "For clarinet, trumpet, horn or saxophone. It sounds lower than it is written, and is played as it sounds.", "all": "Every style, both hands."][rawValue]!
         }
-        /// The public repository has no music but the tunes that the app makes.
-        static let there = allCases.filter { $0 == .five || $0 == .leads && LeadBook.isThere || $0 != .leads && Library.isThere }
     }
     enum Way: String, Codable, CaseIterable { case both = "Both", up = "Up", down = "Down" }
     enum Hands: String, Codable, CaseIterable { case both = "As written", right = "Right alone", left = "Left alone" }
@@ -54,21 +52,8 @@ struct Transposing: Codable, Equatable {
         /// The music and the distance.
         var name = ""
 
-        /// Whether an extract is of this kind; whether it lies under five fingers only its notes tell.
-        func takes(_ index: Int, of library: Library) -> Bool {
-            let extract = library.extracts[index]
-            guard extract.layout == .two, levels.contains(library.level(index, sharps: 0)), hasAccidentals.map({ $0 == (extract.marks & Self.accidentals != 0) }) != false else { return false }
-            let style = library.work(index).style, isHymn = style == "Hymns" || style == Library.fourParts, isSong = library.work(index).kind == "Accompaniment"
-            switch kind {
-            case .five, .all: return true
-            case .line, .lines, .parts: return extract.marks & Self.chords == 0
-            case .tunes: return extract.marks & Self.chords != 0 && !isHymn && !isSong
-            case .hymns: return isHymn
-            case .songs: return isSong
-            case .leads: return false
-            }
-        }
-        private static let accidentals = Library.bits(["accidentals"]), chords = Library.bits(["chords", "octaves", "two parts in one hand"])
+        /// One note at a time in each hand.
+        var isLine: Bool { [.five, .line, .lines, .parts].contains(kind) }
 
         /// Whose part it is, where the distance tells.
         static func instrument(_ by: Int) -> String? { [-2: "clarinet or trumpet in B♭", -3: "clarinet in A", -7: "horn in F", -9: "saxophone in E♭"][by] }
@@ -102,9 +87,7 @@ struct Transposing: Codable, Equatable {
         ]
     }()
 
-    /// "line:5": the kind and the place among the steps, from 1 on; 0 is all that is chosen by hand.
-    var items: [String] { Self.steps.enumerated().filter { Kind.there.contains($1.kind) && !moves($1, isLimited: chosen).isEmpty }.map { "\($1.kind.rawValue):\($0 + 1)" } }
-
+    /// An item is "line:5": the kind and the place among the steps, from 1 on; 0 is all that is chosen by hand.
     static func kind(_ item: String) -> Kind? { Kind(rawValue: String(item.prefix { $0 != ":" })) }
     static func name(_ item: String) -> String? { step(item)?.name ?? kind(item)?.name }
     private static func step(_ item: String) -> Step? { Int(item.drop { $0 != ":" }.dropFirst()).flatMap { steps.indices.contains($0 - 1) ? steps[$0 - 1] : nil } }
@@ -135,7 +118,4 @@ struct Transposing: Codable, Equatable {
         guard let by = Set(all.map(\.by)).randomElement() else { return nil }
         return all.filter { $0.by == by }.randomElement()
     }
-
-    /// The music chosen by hand that has a key and a distance.
-    var list: [String] { Kind.there.filter { kind in step("\(kind.rawValue):0").map { !moves($0, isLimited: true).isEmpty } == true }.map { "\($0.rawValue):0" } }
 }

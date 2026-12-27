@@ -130,12 +130,14 @@ final class Library {
         return sheet
     }
 
-    /// Each of these hands has one note at a time, all of them within a fifth: the fingers stay where they are.
-    func isUnderFingers(_ index: Int, _ hands: [Int]) -> Bool {
+    /// Each of these hands has one note at a time; `inPlace`: all of them within a fifth, so that the fingers stay where they are. The marks name only what is hard:
+    /// two notes together now and then are not among them.
+    func isLine(_ index: Int, _ hands: [Int], inPlace: Bool) -> Bool {
         guard let notes = (try? music(index))?.root.every("note").filter({ $0.first("pitch") != nil }) else { return false }
         return hands.allSatisfy { hand in
             let own = notes.filter { ($0.number("staff") ?? 1) - 1 == hand }, keys = own.compactMap { $0.attributes["key"].flatMap(Int.init) }
-            return keys.count >= 5 && keys.max()! - keys.min()! <= 7 && Set(keys).count >= 3 && Set(own.map { $0.text("voice") ?? "1" }).count == 1 && own.allSatisfy { $0.first("chord") == nil && $0.first("grace") == nil }
+            guard keys.count >= 5, Set(own.map { $0.text("voice") ?? "1" }).count == 1, own.allSatisfy({ $0.first("chord") == nil }) else { return false }
+            return !inPlace || keys.max()! - keys.min()! <= 7 && Set(keys).count >= 3 && own.allSatisfy { $0.first("grace") == nil }
         }
     }
 }
@@ -266,4 +268,37 @@ struct Shelf {
         }
         return nil
     }
+}
+
+// MARK: - Transposition
+
+extension Transposing.Kind {
+    /// The public repository has no music but the tunes that the app makes.
+    static let there = allCases.filter { $0 == .five || $0 == .leads && LeadBook.isThere || $0 != .leads && Library.isThere }
+}
+
+extension Transposing.Step {
+    /// Whether an extract is of this kind; whether a hand has one note at a time, and under five fingers, only its notes tell.
+    func takes(_ index: Int, of library: Library) -> Bool {
+        let extract = library.extracts[index]
+        guard extract.layout == .two, levels.contains(library.level(index, sharps: 0)), hasAccidentals.map({ $0 == (extract.marks & Self.accidentals != 0) }) != false else { return false }
+        let style = library.work(index).style, isHymn = style == "Hymns" || style == Library.fourParts, isSong = library.work(index).kind == "Accompaniment"
+        switch kind {
+        case .five, .all: return true
+        case .line, .lines, .parts: return extract.marks & Self.chords == 0
+        case .tunes: return extract.marks & Self.chords != 0 && !isHymn && !isSong
+        case .hymns: return isHymn
+        case .songs: return isSong
+        case .leads: return false
+        }
+    }
+    private static let accidentals = Library.bits(["accidentals"]), chords = Library.bits(["chords", "octaves", "two parts in one hand"])
+}
+
+extension Transposing {
+    /// The steps of the automatic mode.
+    var items: [String] { Self.steps.enumerated().filter { Kind.there.contains($1.kind) && !moves($1, isLimited: chosen).isEmpty }.map { "\($1.kind.rawValue):\($0 + 1)" } }
+
+    /// The music chosen by hand that has a key and a distance.
+    var list: [String] { Kind.there.filter { kind in step("\(kind.rawValue):0").map { !moves($0, isLimited: true).isEmpty } == true }.map { "\($0.rawValue):0" } }
 }

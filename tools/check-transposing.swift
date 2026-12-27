@@ -24,7 +24,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         if step.kind == .leads { let count = LeadBook.shared.takes(Settings().leads).count; words += ", \(count) tunes"; isFull = count > 100 } else if !step.isMade {
             let music = library.extracts.indices.filter { step.takes($0, of: library) }, minor = music.filter { library.extracts[$0].isMinor }.count
             words += ", \(music.count) extracts, \(minor) in minor"; isFull = min(minor, music.count - minor) >= 100
-            if step.kind == .five { let some = music.shuffled().prefix(1000), hands = step.isAlone ? [[0], [1]] : [[0, 1]]; words += ", under the fingers of 1000: \(hands.map { hands in some.filter { library.isUnderFingers($0, hands) }.count })" }
+            if step.isLine { let some = music.shuffled().prefix(1000), hands = step.isAlone ? [[0], [1]] : [[0, 1]]; words += ", of 1000 one note at a time\(step.kind == .five ? " in one place" : ""): \(hands.map { hands in some.filter { library.isLine($0, hands, inPlace: step.kind == .five) }.count })" }
         }
         expect("\(item) \(step.name): \(words)", isRight && by == Set(step.by) && isFull && own.items.contains(item) && Transposing.name(item) == step.name)
     }
@@ -108,6 +108,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
             let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)
             UserDefaults.standard.register(defaults: ["checkUp": true])
             let course = Course(.transposing, Settings(), folder)
+            course.begin()
             var number = 0
             while course.isPlacing, number < 40 {
                 let item = course.next(), place = places.firstIndex(of: item)!, isAble = place < can

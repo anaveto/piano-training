@@ -834,7 +834,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             if own.id == before.id { odd.append("\(number) is the same music") }
         }
         // In the automatic mode it counts for the step, by hand for none.
-        let items = asked.keys.filter { reader.course[$0].asked > 0 }
+        let items = asked.keys.filter { reader.course[$0].shown }
         if automatic ? items.count != asked.count : !items.isEmpty { odd.append("counted for \(items) of \(asked)") }
         if ahead.contains(where: { $0 < 1 }) { odd.append("nothing stands behind: \(ahead)") }
         if statistics.allTime(.transposing).isEmpty { odd.append("nothing in the statistics") }
