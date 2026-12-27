@@ -3312,12 +3312,12 @@ final class UITests: XCTestCase {
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
         search.typeText("Clair de")
-        let first = app.cells.buttons.firstMatch
-        XCTAssertTrue(first.waitForExistence(timeout: 5))
-        first.tap()
-        let piece = app.cells.matching(NSPredicate(format: "label CONTAINS 'Clair'")).firstMatch
-        XCTAssertTrue(piece.waitForExistence(timeout: 20))
-        piece.tap()
+        let name = app.staticTexts["Clair de Lune – Debussy"].firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        sleep(3)
+        XCTAssertTrue(name.waitForExistence(timeout: 20))
+        name.tap()
         XCTAssertTrue(app.navigationBars.buttons["Print"].waitForExistence(timeout: 20))
         app.navigationBars.buttons["Print"].tap()
         let page = app.descendants(matching: .any)["Page 1"].firstMatch

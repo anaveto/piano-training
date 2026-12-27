@@ -737,6 +737,14 @@ struct Line {
 
     private static let words: Set = ["dir", "dynam", "tempo", "reh", "mNum"]
 
+    /// Around the words of each group, without the dashes that go on from them.
+    private func boxes(_ box: (Mark) -> CGRect) -> [Int: CGRect] {
+        marks.reduce(into: [:]) { all, mark in
+            guard Self.words.contains(groups[mark.group].kind), case .text = mark.shape else { return }
+            all[mark.group] = (all[mark.group] ?? .null).union(box(mark))
+        }
+    }
+
     /// How much of the line a box of words touches. `box`: where it would stand.
     private func touched(_ box: CGRect, by own: Int, _ near: [Int]) -> Double {
         var sum = 0.0
@@ -757,8 +765,7 @@ struct Line {
     /// Words that touch a hairpin, a bar line, a note or each other go to the nearest free place; where a bar line is all that stays in
     /// their way, it stops for them.
     private mutating func free(_ width: CGFloat, _ space: CGFloat) {
-        var own: [Int: CGRect] = [:]
-        for mark in marks where Self.words.contains(groups[mark.group].kind) { own[mark.group] = (own[mark.group] ?? .null).union(mark.box) }
+        let own = boxes { $0.box }
         let still: Set = ["staff", "grpSym", "system", "measure"], all = marks.indices.filter { !still.contains(groups[marks[$0].group].kind) }
         for (group, box) in own.sorted(by: { ($0.value.minX, $0.key) < ($1.value.minX, $1.key) }) {
             let box = box.insetBy(dx: -0.12 * space, dy: -0.1 * space), reach = box.insetBy(dx: -5 * space, dy: -7 * space), near = all.filter { shown(marks[$0]).intersects(reach) }
@@ -798,9 +805,7 @@ struct Line {
     /// The words that still touch something, for the check.
     var touching: [String] {
         let still: Set = ["staff", "grpSym", "system", "measure"], all = marks.indices.filter { !still.contains(groups[marks[$0].group].kind) }
-        var own: [Int: CGRect] = [:]
-        for mark in marks where Self.words.contains(groups[mark.group].kind) { own[mark.group] = (own[mark.group] ?? .null).union(shown(mark)) }
-        return own.filter { touched($0.value, by: $0.key, all) > 0 }.map { groups[$0.key].words }
+        return boxes(shown).filter { touched($0.value, by: $0.key, all) > 0 }.map { groups[$0.key].words }
     }
 }
 
