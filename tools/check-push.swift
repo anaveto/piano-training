@@ -126,6 +126,34 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
     for _ in 0..<20 { let (key, tempo) = (part.key, part.tempo); _ = part.count(.clean, push); _ = cut.keep(part, of: "a", clean: (key, tempo)) }
     say(cut.climb("a", keys, start: 60, push) == part && !cut.rests("a", 7), "stopped in the middle: goes on from there on the same day")
 
+    // Broken off on the way down: 49 and 42 were clean once, everything else was not (Rhythm, 2026-12-27).
+    now = 30
+    let fell = Speeds(isKept: false), order: [Climb.Turn] = [.mistake, .mistake, .clean, .mistake, .mistake, .clean] + Array(repeating: .mistake, count: 6)
+    fell.today = { now }
+    func turns(_ turns: [Climb.Turn], start: Int) -> [Int] {
+        turns.map { turn in
+            var own = fell.climb("a", [7], start: start, push)!
+            if let last = fell.climbs["a"], last.day == now { own = last }
+            let tempo = own.tempo
+            _ = own.count(turn, push); _ = fell.keep(own, of: "a", clean: turn == .clean ? (7, tempo) : nil)
+            return tempo
+        }
+    }
+    let down = turns(order, start: 57), low = fell.climbs["a"]!.tempo, back = fell.climb("a", [7], start: 57, push)!
+    print("     ", down, low)
+    say(down == [57, 53, 49, 49, 45, 42, 42, 39, 36, 33, 31, 29] && low == 27 && back.tempo == 42 && back.left == 1 + push.fallen, "fallen to \(low), begun again on the same day: at \(back.tempo), clean there last")
+    say(fell.last["a:7"]!.limit == 49 && fell.last["a:7"]!.tempo == 42, "the limit of the day is \(fell.last["a:7"]!.limit!), not the end of the fall")
+    let still = play(fell, push) { _ in 40 }!
+    print("     ", still.plays.map(\.tempo), still.texts.last!)
+    say(still.plays[0].tempo == 42 && still.plays[1].tempo == 39 && still.plays.last!.tempo == 39 && still.climb.isOver && fell.last["a:7"]!.limit == 49, "a mistake there: it falls again, and is put away where it is clean")
+    now = 31
+    say(fell.climb("a", [7], start: 57, push)!.tempo == 29, "the next day it begins at 60 % of 49")
+    // One that was clean, failed at the next tempo, and then at the clean one and below.
+    now = 40
+    let slid = turns([.clean, .mistake, .mistake, .mistake], start: 58), end = fell.climbs["a"]!.tempo, up = fell.climb("a", [7], start: 58, push)!
+    print("     ", slid, end)
+    say(up.tempo == slid[0] && up.left == push.again && fell.last["a:7"]!.limit! >= slid[0], "fallen to \(end) after \(slid[0]) was clean: again at \(up.tempo), \(up.left) times")
+
     // A player whose keys get better by 2 % a night when they are played: how many days until all are clean at 120.
     let month = Speeds(isKept: false)
     month.today = { now }
