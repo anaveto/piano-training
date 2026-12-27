@@ -409,9 +409,13 @@ struct Settings: Codable, Equatable {
     var staccato = 50
     /// A staccato note may last so many milliseconds in any case.
     var staccatoLeast = 150
-    /// Before the same note again: green from so many per cent of the length, or lifted so many milliseconds ahead.
-    var repeatShare = 50
-    var repeatLift = 400
+    /// A note is too short when it sounds like the next shorter length in the exercise: it lasts longer than that by so many per cent of the
+    /// difference, but no more than so much of itself is asked for; and this part of itself where nothing shorter stands there.
+    var nextShare = 15
+    var leastShare = 60
+    var aloneShare = 25
+    /// The reason stands beside each yellow and red note.
+    var saysWhy = true
     /// What a yellow note counts, per cent.
     var yellow = 50
     /// Beats after a missed note in which a wrong key is the same mistake.

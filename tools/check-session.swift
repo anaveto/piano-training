@@ -29,6 +29,35 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     expect("the key beside it, corrected after 80 to 500 ms: \(after) %", after.allSatisfy { $0 >= without && $0 < 100 })
 }
 
+/// What the hands have to leave sounds on in the pedal: how long it sounds is judged, not how long the keys are down.
+@MainActor func pedalled() {
+    // Left hand a whole note, right hand a half note and a half rest; the next bar is far away.
+    let rest = sheet([(0, "E4+G4+C5:2 r:2 | C6+E6+G6:1"), (1, "C3+G3:1 | F1+F2:1")]), far = sheet([(0, "C4+E4+G4:1 | A5+C6+F6:1"), (1, "C3+E3+G3:1 | F4+A4:1")])
+    func played(_ sheet: Sheet, right: Double, left: Double, _ pedal: [(Double, Bool)], byHand: Bool = false) -> [String] {
+        let own = Passage(try! sheet.engraved(theEngraver, tolerant: true).piece, Settings(), tempo: 60, extract: ("x", "", 1), isByHand: byHand)
+        own.bars = sheet.begins; own.schedule(start: 100, tick: own.pace)
+        play(own, exact(own).map { hit in
+            var hit = hit
+            if hit.on < 101 { hit.off = 100 + (own.piece.notes.contains { $0.key == hit.key && $0.staff == 0 && $0.start == 0 } ? right : left) }
+            return hit
+        }, pedal: pedal.map { (100 + $0.0, $0.1) })
+        return own.reasons.map { "\($0.staff == 0 ? "right" : "left") \($0.words.joined(separator: ", "))" }.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }.sorted()
+    }
+    func want(_ name: String, _ found: [String], _ wanted: [String]) { expect("\(name): \(found.isEmpty ? "all green" : found.joined(separator: "; "))", found == wanted) }
+    let changed = [(0.05, true), (2.1, false), (2.35, true), (4.15, false)]
+    want("pedal changed at the rest, the left hand leaves after 2.9 of 4 beats", played(rest, right: 2, left: 2.9, changed), [])
+    want("the same without the pedal", played(rest, right: 2, left: 2.9, []), ["left short"])
+    want("the pedal not changed at the rest", played(rest, right: 2, left: 2.9, [(0.05, true), (4.15, false)]), ["right pedal up late"])
+    want("the pedal down after the keys came up", played(rest, right: 2, left: 2.9, [(0.05, true), (2.1, false), (3.0, true), (4.15, false)]), ["left pedal down late"])
+    want("the pedal up too soon, after 2.8 of 4 beats", played(rest, right: 2, left: 2.6, [(0.05, true), (2.1, false), (2.35, true), (2.8, false)]), ["left pedal up early"])
+    want("the pedal still down in the next bar", played(rest, right: 2, left: 2.9, [(0.05, true), (2.1, false), (2.35, true), (6, false)]), ["left pedal up late"])
+    want("whole chords, both hands leave after 2.8 beats", played(far, right: 2.8, left: 2.8, [(0.2, true), (4.1, false)]), [])
+    want("the same without the pedal", played(far, right: 2.8, left: 2.8, []), ["left short", "right short"])
+    want("the same in Technique: the hands have to go far", played(far, right: 2.8, left: 2.8, [(0.2, true), (4.1, false)], byHand: true), [])
+    let near = sheet([(0, "C4+E4+G4:1 | C4+F4+A4:1"), (1, "C3+E3+G3:1 | F3+A3:1")])
+    want("Technique, the next chord in reach: the fingers hold", played(near, right: 2.8, left: 2.8, [(0.2, true), (4.1, false)], byHand: true), ["left short", "right short"])
+}
+
 /// Thirds in Technique: together they are clean, one after the other not, and the tempo does not rise.
 @MainActor func thirds() {
     for ms in [0, 60] {
@@ -191,6 +220,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 }
 
 MainActor.assumeIsolated {
-    settle(); slips(); thirds(); pickups(); lastNote(); borders(); countOffs(); waits(); legato(); evenness(); library()
+    settle()
+    // One part by its name alone.
+    if CommandLine.arguments.dropFirst().first == "pedalled" { pedalled(); exit(failed == 0 ? 0 : 1) }
+    slips(); pedalled(); thirds(); pickups(); lastNote(); borders(); countOffs(); waits(); legato(); evenness(); library()
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")
 }

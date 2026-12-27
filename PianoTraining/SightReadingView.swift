@@ -167,7 +167,7 @@ struct Strictness: View {
                 "up to \($0) ms early or late"
             }
             Limit(title: "Note length", on: $settings.judgeLength, value: $settings.length, range: 5...100, step: 5) {
-                "\(100 - $0) to \(100 + $0) %"
+                "held up to \(100 + $0) %"
             }
             Toggle("Rests", isOn: $settings.judgeRests).padding(.vertical, 6)
             Toggle("Wrong keys", isOn: $settings.judgeWrongKeys).padding(.vertical, 6)
@@ -502,7 +502,6 @@ struct LineView: View {
                 let plain: GraphicsContext.Shading = passage.isPlayed(note) ? .foreground : .color(Color.track)
                 paths.forEach { context.fill($0, with: colored ? passage.shown(note).map { .color(settings.color($0)) } ?? plain : plain) }
             }
-            for (path, note) in colored ? row.drawing.arrows(passage.faults) : [] where passage.shown(note) != nil { context.fill(path, with: .color(settings.color(.off))) }
             for extra in colored ? passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
                 row.drawing.paths(of: extra, in: row).forEach { context.fill($0, with: .color(settings.color(.wrong))) }
             }
@@ -515,6 +514,7 @@ struct LineView: View {
                 }
             }
         }
+        .overlay { if colored, settings.saysWhy { ReasonsView(row: row, width: reader.width, settings: settings) } }
         .overlay {
             if settings.showsBar, row.id == reader.current, reader.phase != .stopped {
                 TimelineView(.animation) { timeline in
@@ -534,7 +534,7 @@ struct LineView: View {
         .aspectRatio((Drawing.margin + reader.width) / Double(row.line.height), contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel("Line \(row.id + 1), \(row.passage.piece.key.name)")
-        .accessibilityValue("green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.extras.count)")
+        .accessibilityValue("green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.extras.count)" + (colored && settings.saysWhy ? row.reasons(1).map { ", \($0.words)" }.joined() : ""))
     }
 
     private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.shown($0.note) == mark }.count }
@@ -551,13 +551,20 @@ struct Drawing {
     let notes: [(note: Int, paths: [Path])]
     /// Of notes that are hidden at first: stems, dots and ledger lines, which stay black.
     let around: [(note: Int, paths: [Path])]
-    /// Where the head of each note is, and whether its stem goes up.
-    private let heads: [Int: (x: Double, y: Double, isUp: Bool)]
+    /// The middle of the head of each note.
+    let heads: [Int: (x: Double, y: Double)]
+    /// Around each sign, stroke and shape but the lines of the staves.
+    let boxes: [CGRect]
 
     init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []) {
         var paths: [Int: [Path]] = [:]
         let heads = secret.isEmpty ? [] : line.heads
-        func add(_ path: Path, to note: Int, _ kind: Int) { paths[note, default: [Path(), Path(), Path()]][kind].addPath(path) }
+        var boxes: [CGRect] = []
+        func add(_ path: Path, to note: Int, _ kind: Int) {
+            paths[note, default: [Path(), Path(), Path()]][kind].addPath(path)
+            let box = path.boundingRect
+            if box.width < 20 * Self.space || box.height > Self.space { boxes.append(box) }
+        }
         for glyph in line.glyphs { add(Self.sign(glyph.code, x: Double(glyph.x), y: Double(glyph.y)), to: glyph.note, 0) }
         for stroke in line.strokes {
             let half = Double(stroke.width) / 2
@@ -587,31 +594,11 @@ struct Drawing {
             paths[note] = nil
             paths[-1] = zip(paths[-1] ?? [Path(), Path(), Path()], own).map { ground, more in var all = ground; all.addPath(more); return all }
         }
-        var places: [Int: (x: Double, y: Double, isUp: Bool)] = [:]
-        for head in line.heads {
-            let stem = line.strokes.first { $0.note == head.note && $0.x1 == $0.x2 }
-            places[head.note] = (Double(head.x) + 0.6 * Self.space, Double(head.y), stem.map { Double(min($0.y1, $0.y2)) < Double(head.y) - Self.space } ?? true)
-        }
-        self.heads = places
+        self.heads = Dictionary(line.heads.map { ($0.note, (Double($0.x) + 0.6 * Self.space, Double($0.y))) }) { first, _ in first }
+        self.boxes = boxes
         ground = paths.removeValue(forKey: -1) ?? []
         around = paths.filter { $0.key < -1 }.map { (-2 - $0.key, $0.value) }
         notes = paths.filter { $0.key >= 0 }.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
-    }
-
-    /// A small arrow at each note that was uneven, on the side without the stem: to the left early, to the right late, up too loud, down too soft.
-    func arrows(_ faults: [Int: [Evenness.Fault]]) -> [(path: Path, note: Int)] {
-        let size = 0.5 * Self.space, turns: [Evenness.Fault: Double] = [.early: 180, .ahead: 180, .late: 0, .behind: 0, .loud: 270, .soft: 90]
-        return faults.flatMap { note, own -> [(Path, Int)] in
-            guard let head = heads[note] else { return [] }
-            let angles = own.compactMap { turns[$0] }.reduce(into: [Double]()) { if !$0.contains($1) { $0.append($1) } }
-            return angles.enumerated().map { place, angle in
-                var path = Path()
-                path.addLines([CGPoint(x: size, y: 0), CGPoint(x: -0.8 * size, y: -0.9 * size), CGPoint(x: -0.8 * size, y: 0.9 * size)])
-                path.closeSubpath()
-                let away = (1.25 + 0.95 * Double(place)) * Self.space
-                return (path.applying(CGAffineTransform(translationX: head.x, y: head.y + (head.isUp ? away : -away)).rotated(by: angle * .pi / 180)), note)
-            }
-        }
     }
 
     /// A wrong key: its note head where it was pressed, with sign and ledger lines.

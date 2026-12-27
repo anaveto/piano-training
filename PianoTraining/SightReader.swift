@@ -349,7 +349,7 @@ final class SightReader {
         }
         guard down else {
             guard let hold = held.removeValue(forKey: key) else { return }
-            if let due = hold.due { hold.passage.release(due, at: time) }
+            if let due = hold.due { hold.passage.release(due, at: time, pedal: isPedalDown) }
             return
         }
         let matches = near.compactMap { passage in passage.match(passage.own(key, at: time), at: time).map { (passage: passage, due: $0.due, late: $0.late) } }
@@ -505,14 +505,12 @@ final class SightReader {
                 // Swing is the exercise's own.
                 var settings = settings
                 (settings.options.swing, settings.options.swingsAll) = (drill.swing, true)
-                // The hand needs the time to get to the next place: how long it stays does not count.
-                if drill.form == .reach { settings.judgeLength = false }
                 // The pedal is what it is about.
                 if drill.form.isPedalled { settings.options.pedal = .counted }
                 if drill.loudness.isVoice { settings.strict.hands = max(settings.strict.hands, Strict.lead) }
                 let isStepwise = drill.form == .reach && (settings.technique.oneByOne || variation == "next")
                 return Passage(piece, settings, tempo: tempo, hand: drill.hands < 2 ? drill.hands : nil, caption: "\(title)\n" + parts.joined(separator: " · "), item: item,
-                               extract: (drill.id, course.subject.title, drill.source.level), strict: settings.strict, accent: drill.accent, shade: drill.shade, heart: page == .notes && !isStepwise ? 0 : 1, isStepwise: isStepwise)
+                               extract: (drill.id, course.subject.title, drill.source.level), strict: settings.strict, accent: drill.accent, shade: drill.shade, heart: page == .notes && !isStepwise ? 0 : 1, isStepwise: isStepwise, isByHand: !drill.form.isPedalled)
             } catch {
                 log.error("exercise \(drill.id, privacy: .public) in \(key.name, privacy: .public): \(error, privacy: .public)")
             }

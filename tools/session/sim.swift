@@ -42,12 +42,15 @@ func sheet(_ voices: [(Int, String)], time: (Int, Int) = (4, 4), sharps: Int = 0
     }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
 }
 /// Drives a passage alone through the same steps as SightReader.key.
-@MainActor func play(_ p: Passage, _ hits: [Hit], tail: Double = 2) {
+@MainActor func play(_ p: Passage, _ hits: [Hit], pedal: [(at: Double, down: Bool)] = [], tail: Double = 2) {
     var ev = hits.flatMap { [(t: $0.on, k: $0.key, d: true, v: $0.vel), (t: $0.off, k: $0.key, d: false, v: 0)] }
     ev.sort { ($0.t, $0.d ? 1 : 0) < ($1.t, $1.d ? 1 : 0) }
     var held: [Int: Int?] = [:], clock = p.start - 1
     func to(_ t: Double) { while clock + 0.02 < t { clock += 0.02; p.advance(to: clock); p.score(at: clock) }; clock = max(clock, t); p.advance(to: t); p.score(at: t) }
+    var moves = pedal
+    func press(until t: Double) { while let next = moves.first, next.at <= t { to(next.at); p.keep(pedal: next.down, at: next.at); moves.removeFirst() } }
     for e in ev {
+        press(until: e.t)
         to(e.t)
         p.keep(e.k, e.d, e.v, at: e.t)
         if e.d {
@@ -55,6 +58,7 @@ func sheet(_ voices: [(Int, String)], time: (Int, Int) = (4, 4), sharps: Int = 0
             if let m = p.match(own, at: e.t) { p.press(m.due, late: m.late, velocity: e.v); held[e.k] = .some(m.due) } else if e.t > p.start - p.reach { p.pressWrong(own, at: e.t); held[e.k] = .some(nil) }
         } else if let h = held.removeValue(forKey: e.k), let due = h { p.release(due, at: e.t) }
     }
+    press(until: p.end + tail)
     to(p.end + tail)
     p.judge()
 }

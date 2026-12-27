@@ -211,7 +211,7 @@ struct Expression {
         return result
     }
     /// Seconds before the new keys and after them in which the pedal may come up.
-    private static let earliest = 0.05, latest = 0.3
+    static let earliest = 0.05, latest = 0.3
 
     /// `moves`: when the right pedal went down and up, in ticks. `second`: the ticks of a second. By the signs; without any the pedal may not
     /// be held into a new bass note that did not sound before.
