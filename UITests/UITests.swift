@@ -29,6 +29,9 @@ final class UITests: XCTestCase {
         add(attachment)
     }
 
+    /// The title of a section, which stands in capitals.
+    func title(_ text: String) -> XCUIElement { app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", text)).firstMatch }
+
     func plus(_ stepper: Int) { app.steppers.element(boundBy: stepper).buttons.element(boundBy: 1).tap() }
 
     func minus(_ stepper: Int) { app.steppers.element(boundBy: stepper).buttons.element(boundBy: 0).tap() }
@@ -2188,6 +2191,56 @@ final class UITests: XCTestCase {
     }
 
     /// One of the user's own scores: bars chosen by two taps, and practised.
+    /// The page of the repertoire, without a keyboard: search with slips, the own list, next pieces, a piece, its files.
+    func testRepertoire() throws {
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        shot("home")
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 10))
+        sleep(1)
+        shot("empty")
+        let search = app.searchFields.firstMatch
+        search.tap()
+        search.typeText("moonlihgt")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Beethoven'")).firstMatch.waitForExistence(timeout: 5))
+        shot("search")
+        app.buttons["Add"].firstMatch.tap()
+        XCTAssertTrue(title("Want to play").waitForExistence(timeout: 5))
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 5))
+        XCTAssertTrue(title("Want to play").waitForExistence(timeout: 5))
+        let suggested = { self.app.cells.element(boundBy: 0).label }
+        shot("list")
+        app.steppers.firstMatch.buttons.element(boundBy: 1).tap()
+        XCTAssertTrue(app.staticTexts["1 step harder"].waitForExistence(timeout: 5), suggested())
+        sleep(1)
+        shot("harder")
+        app.cells.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts["Level to play"].waitForExistence(timeout: 5))
+        shot("piece")
+        app.buttons["Status"].firstMatch.tap()
+        app.buttons["Can play"].tap()
+        XCTAssertTrue(app.switches["Keep it ready"].waitForExistence(timeout: 5))
+        app.switches["Keep it ready"].switches.firstMatch.tap()
+        app.buttons["Played today"].tap()
+        XCTAssertTrue(app.staticTexts["Comes back"].waitForExistence(timeout: 5))
+        shot("can play")
+        app.swipeUp()
+        shot("like it")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(title("Can play").waitForExistence(timeout: 5))
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("landscape")
+        XCUIDevice.shared.orientation = .portrait
+        // It is there after a new start.
+        app.terminate()
+        app.launch()
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(title("Can play").waitForExistence(timeout: 10))
+        shot("after a new start")
+    }
+
     func testMyScores() throws {
         step("add A")
         see("Connected")

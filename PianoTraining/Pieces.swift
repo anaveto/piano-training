@@ -114,6 +114,8 @@ final class Pieces {
         var composers: [String] { entries.reduce(into: []) { if $0.last != $1.composer, !$0.contains($1.composer) { $0.append($1.composer) } } }
     }
     @ObservationIgnored private(set) lazy var shelves = [Shelf("Own", "My scores"), Shelf("Studies", "Studies")].compactMap { $0 }
+    /// The scores of the pieces on the page Repertoire, by their number there.
+    @ObservationIgnored private(set) lazy var scores = Shelf("Repertoire", "Repertoire")
 
     init(_ folder: URL = .applicationSupportDirectory.appending(path: "pieces")) {
         self.folder = folder

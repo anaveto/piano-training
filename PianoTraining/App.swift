@@ -22,6 +22,7 @@ struct PianoTrainingApp: App {
         Task.detached {
             _ = Glyph.paths
             _ = Library.shared
+            _ = PieceList.shared
         }
     }
 
@@ -84,10 +85,13 @@ enum HomeGroup: String {
 
     func trainings(_ shown: [Subject]) -> [Subject] { subjects.filter(shown.contains) }
 
+    /// How many buttons: beside Pieces stands the repertoire, which is no training.
+    func count(_ shown: [Subject]) -> Int { trainings(shown).count + (self == .pieces && PieceList.isThere ? 1 : 0) }
+
     /// Without those that have nothing to show.
     static func rows(_ wide: Bool, _ shown: [Subject]) -> [[HomeGroup]] {
         let rows: [[HomeGroup]] = wide ? [[.reading, .ear, .technique], [.harmony, .pieces, .improvisation]] : [[.reading, .ear], [.harmony], [.technique, .pieces, .improvisation]]
-        return rows.map { $0.filter { !$0.trainings(shown).isEmpty } }.filter { !$0.isEmpty }
+        return rows.map { $0.filter { $0.count(shown) > 0 } }.filter { !$0.isEmpty }
     }
 }
 
@@ -125,12 +129,15 @@ struct HomeView: View {
                         if !wide { Spacer(minLength: 0) }
                         // As many beside each other as a row of areas has trainings.
                         ForEach(HomeGroup.rows(wide, shown), id: \.self) { row in
-                            let count = CGFloat(row.map { $0.trainings(shown).count }.reduce(0, +)), apart: CGFloat = 36, width = (area.size.width - 48 - 16 * (count - CGFloat(row.count)) - apart * CGFloat(row.count - 1)) / count
+                            let count = CGFloat(row.map { $0.count(shown) }.reduce(0, +)), apart: CGFloat = 36, width = (area.size.width - 48 - 16 * (count - CGFloat(row.count)) - apart * CGFloat(row.count - 1)) / count
                             HStack(alignment: .bottom, spacing: apart) {
                                 ForEach(row, id: \.self) { own in
                                     VStack(alignment: .leading, spacing: wide ? 4 : 8) {
                                         if own.subjects.count > 1 { Text(own.rawValue).font(.headline).foregroundStyle(.secondary).padding(.leading, 6) }
-                                        HStack(spacing: 16) { ForEach(own.trainings(shown)) { button($0, wide).frame(width: max(0, width)) } }
+                                        HStack(spacing: 16) {
+                                            ForEach(own.trainings(shown)) { button($0, wide).frame(width: max(0, width)) }
+                                            if own == .pieces, PieceList.isThere { repertoire(wide).frame(width: max(0, width)) }
+                                        }
                                     }
                                 }
                             }
@@ -223,6 +230,13 @@ struct HomeView: View {
         case .passages: PiecesView(player, statistics, courses.passages)
         case .solo: SoloView(player, statistics, courses.solo)
         }
+    }
+
+    private func repertoire(_ isLow: Bool) -> some View {
+        NavigationLink { RepertoireView(player: player, statistics: statistics, courses: courses) } label: {
+            Text("Repertoire").font(.title).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, minHeight: 36).padding(.vertical, isLow ? 4 : 8)
+        }
+        .buttonStyle(.main)
     }
 
     private func button(_ subject: Subject, _ isLow: Bool) -> some View {

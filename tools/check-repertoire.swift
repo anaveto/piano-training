@@ -1,0 +1,93 @@
+// Checks the list of pieces: search, the user's own list and its files, and the choice of next pieces.
+//   check-repertoire LIST FOLDER     LIST: Repertoire.list; FOLDER: empty.
+import Foundation
+import os
+
+let log = Logger(subsystem: "check", category: "check")
+var failed = 0
+setvbuf(stdout, nil, _IOLBF, 0)
+func check(_ right: Bool, _ what: String) {
+    if !right { failed += 1 }
+    print(right ? "ok  " : "BAD ", what)
+}
+
+@MainActor func go() throws {
+    let list = PieceList(URL(fileURLWithPath: CommandLine.arguments[1])), folder = URL(fileURLWithPath: CommandLine.arguments[2])
+    print(list.works.count, "works,", list.bare.count, "titles,", list.composers.count, "composers")
+    check(PieceList.split("Chopin, Op.9/2 – Nocturne; K331; Dvořák ♭") == ["chopin", "9", "2", "nocturne", "k", "331", "dvorak", "flat"], "split")
+    check(PieceList.slips(Array("moonlihgt"), Array("moonlight"), most: 2) == 1, "two letters in the wrong order are one slip")
+    check(PieceList.slips(Array("bach"), Array("brahms"), most: 2) > 2, "too many slips")
+    check(PieceList.sound("schostakowitsch") == PieceList.sound("shostakovich") && PieceList.sound("tschaikowsky") == PieceList.sound("tchaikovsky") && PieceList.sound("rachmaninow") == PieceList.sound("rachmaninoff"), "names as they sound")
+    func first(_ text: String) -> String { list.search(text).works.first.map { "\(list.composer($0)): \($0.title)" } ?? "nothing" }
+    // What is asked, and what the first piece has to have in its name.
+    for (asked, has) in [("moonlihgt", ["Beethoven"]), ("chopin noctrune", ["Chopin", "Nocturne"]), ("bwv 846", ["Bach", "846"]), ("schostakowitsch", ["Shostakovich"]), ("chopin op 9/2", ["Chopin", "Nocturne", "9", "2"]),
+                         ("chopin op28 no4", ["Chopin", "Prelude", "28", "4"]), ("clair de lune", ["Debussy"]), ("fur elise", ["Beethoven"]), ("k 545", ["Mozart", "545"]), ("khachaturian toccata", ["Khachaturian", "Toccata"]),
+                         ("tschaikowsky", ["Tchaikovsky"]), ("rachmaninow prelude cis", ["Rachmaninoff"]), ("scarlatti k 95", ["Scarlatti", "95"]), ("gnossienne", ["Satie"]), ("the entertainer", ["Joplin"]), ("chop", ["Chopin"])] {
+        let start = Date(), found = first(asked), time = Int(Date().timeIntervalSince(start) * 1000)
+        check(has.allSatisfy { found.localizedCaseInsensitiveContains($0) }, "“\(asked)” finds \(found) in \(time) ms")
+    }
+    check(list.search("").works.isEmpty && list.search("  ,").works.isEmpty, "nothing asked, nothing found")
+    check(list.search("xqzwvut").works.isEmpty, "no such word")
+    // Every level from the easiest to the hardest.
+    let levels = list.works.compactMap(\.play)
+    check(levels.min()! >= 0 && levels.max()! <= 12, "levels from \(levels.min()!) to \(levels.max()!)")
+
+    Repertoire.shared = Repertoire(folder, list)
+    let mine = Repertoire.shared
+    let text = "Chopin Prelude op 28 no 4\nDebussy Clair de lune\nNobody Knows This Piece At All\n"
+    let taken = mine.take(Data(text.utf8))
+    check(taken.count + taken.unclear.count == 3 && taken.unclear.contains { $0.line.hasPrefix("Nobody") }, "a list of lines: \(taken.count) in, unclear: \(taken.unclear.map(\.line))")
+    var hand = OwnPiece(id: "own-1", title: "A “piece”, with a comma", composer: "Me, myself")
+    hand.note = "two\nlines"
+    mine.move(&hand, .learning)
+    mine.put(hand)
+    let before = mine.all, table = mine.table(), whole = try mine.whole()
+    let rows = Repertoire.rows(table)
+    check(rows.count == before.count + 1 && rows.last?.dropFirst().first == hand.title && rows.last?[9] == hand.note, "the table reads back, with commas, quotation marks and line ends")
+    let other = Repertoire(folder.appending(path: "other"), list)
+    check(other.take(whole).count == before.count && other.all == before, "the whole file reads back")
+    let third = Repertoire(folder.appending(path: "third"), list), again = third.take(Data(table.utf8))
+    check(again.count == before.count - 1 && again.unclear.count == 1 && Set(third.all.map(\.id)) == Set(before.map(\.id)).subtracting([hand.id]), "the table reads back into the list")
+    check(Repertoire(folder, list).all == before, "it is there after a new start")
+
+    // What stays ready comes back later each time, at most after 120 days.
+    if let work = list.works.first(where: { $0.play != nil }) {
+        var own = mine.add(work, .can)
+        own.pause = 7
+        own.learned = Calendar.current.date(byAdding: .day, value: -8, to: .practice)
+        mine.put(own)
+        check(mine.due.contains { $0.id == work.id }, "due after its pause")
+        mine.played(work.id)
+        check(mine[work.id]?.pause == 14 && !mine.due.contains { $0.id == work.id }, "played: comes back after 14 days")
+        mine.remove(work.id)
+    }
+
+    // Suggestions for someone at every level, from who has played nothing to the hardest pieces.
+    let weak: [NextPieces.Weak] = [.init(area: .dynamics, share: nil, text: "Dynamic control: hardly practised yet"), .init(area: .leaps, share: 0.2, text: "Leaps: 20 % right"),
+                                   .init(area: .syncopation, share: 0.31, text: "Syncopation: 31 % right"), .init(area: .cross, share: 0.59, text: "Cross rhythms: 59 % right")]
+    for level in [0, 1, 3, 5, 7, 8.5, 10, 11.5] {
+        let own: [OwnPiece] = level == 0 ? [] : [OwnPiece(id: "x", state: .can, title: "x", composer: "x", level: level)]
+        for shift in [-3, 0, 3] {
+            let next = NextPieces(list: list, own: own, unwanted: [], weak: weak, reads: level == 0 ? nil : level * 0.55, day: 9000), picks = next.picks(.init(shift: shift))
+            check(picks.count >= 3 && Set(picks.map { $0.work.c }).count == picks.count, "plays \(level), shift \(shift): " + picks.map { "\(list.composers[$0.work.c].name) \($0.work.n ?? $0.work.t) \($0.work.play ?? -1) [\($0.area?.rawValue ?? "sight")]" }.joined(separator: " · "))
+        }
+    }
+    let next = NextPieces(list: list, own: [], unwanted: [], weak: weak, reads: 4, day: 9000)
+    for stay in NextPieces.Stay.allCases {
+        let picks = next.picks(.init(stay: stay)).filter { $0.area != nil }
+        check(!picks.isEmpty && picks.allSatisfy { $0.work.bars.map(stay.bars.contains) ?? (stay == .weeks) }, "to learn in \(stay.rawValue): " + picks.map { "\($0.work.title), \($0.work.bars ?? 0) bars" }.joined(separator: " · "))
+    }
+    for area in Trained.allCases {
+        let picks = next.picks(.init(focus: [area]))
+        check(picks.count == 1 && picks[0].work.strength(area) >= 75, "focus \(area.name): " + picks.map { "\(list.composer($0.work)): \($0.work.title), \($0.work.levels)" }.joined())
+    }
+    check(next.picks()[safe: 4]?.work.id != NextPieces(list: list, own: [], unwanted: [], weak: weak, reads: 4, day: 9001).picks()[safe: 4]?.work.id, "another piece to read the next day")
+    if let one = list.search("chopin op 28 no 4").works.first { for way in -1...1 {
+            let all = list.like(one, way)
+            check(!all.isEmpty && all.allSatisfy { way == 0 || Double(way) * ($0.play! - one.play!) >= 0.5 }, "\(["easier", "alike", "harder"][way + 1]): " + all.map { "\(list.composers[$0.c].name) \($0.title) \($0.play!)" }.joined(separator: " · "))
+        } }
+    print(failed == 0 ? "all right" : "\(failed) BAD")
+    exit(failed == 0 ? 0 : 1)
+}
+extension Array { subscript(safe place: Int) -> Element? { indices.contains(place) ? self[place] : nil } }
+try MainActor.assumeIsolated { try go() }
