@@ -57,6 +57,9 @@ struct Climb: Codable, Equatable {
     /// It began too fast: the tempo at which the next key begins by itself, and how many clean ones this key needs where it is clean.
     private var fallen: Int?
     private var needs: Int?
+    /// How far a key by itself was when another one went before it.
+    private struct Alone: Codable, Equatable { let top: Int, tempo: Int, left: Int, way: Int?, needs: Int? }
+    private var kept: [Int: Alone]?
     /// Put away until the next day.
     private(set) var isOver = false
 
@@ -75,10 +78,41 @@ struct Climb: Codable, Equatable {
     /// The next key by itself: after a wall of today up to the tempo before it, on a later day up to the wall.
     private mutating func begin(_ push: Push) {
         guard let key = queue.first else { return }
+        if let own = kept?.removeValue(forKey: key) { return (top, tempo, left, way, needs) = (own.top, own.tempo, own.left, own.way, own.needs) }
         (left, way, needs) = (max(1, push.again), nil, nil)
         if let fallen { fall(to: fallen, push) } else if let wall = walls[key] {
             (top, tempo) = (wall, min(wall, begins(found(key) ?? wall, push)))
         } else if let limit, let clean { (top, tempo) = (clean, min(clean, slower(limit, Double(push.alone) / 100))) }
+    }
+
+    // MARK: What stands on the page
+
+    /// It is played first: a key that is still to come today has its turn now, and the one that was at work goes on after it.
+    private mutating func turn(to key: Int, _ push: Push) {
+        guard !isOver, key != queue.first, let index = queue.firstIndex(of: key) else { return }
+        if let top, let own = queue.first { kept = (kept ?? [:]).merging([own: Alone(top: top, tempo: tempo, left: left, way: way, needs: needs)]) { $1 } }
+        queue.remove(at: index)
+        queue.insert(key, at: 0)
+        if isAlone { begin(push) }
+    }
+
+    /// The climb when this key is played next, and at which tempo it comes. One that is done for today, since another key was not clean, comes once
+    /// more before the limit.
+    func standing(_ key: Int, _ push: Push) -> (climb: Climb, tempo: Int, isNext: Bool) {
+        var own = self
+        own.turn(to: key, push)
+        let isNext = !isOver && own.queue.first == key
+        return (own, isNext || isOver ? own.tempo : clean ?? fallen ?? tempo, isNext)
+    }
+
+    /// Counts what stood on the page. One that comes once more changes nothing of what follows.
+    mutating func count(_ turn: Turn, of key: Int, at now: Int, _ push: Push, name: (Int) -> String = { _ in "" }) -> String {
+        guard !isOver else { return "\(turn == .clean ? "clean" : "not clean") at \(say(now)) once more" }
+        self.turn(to: key, push)
+        if queue.first == key, tempo == now { return count(turn, push, name: name) }
+        let best = max(fastest?[key] ?? 0, reached[key] ?? 0)
+        if turn == .clean { (reached[key], fastest) = (max(reached[key] ?? 0, now), (fastest ?? [:]).merging([key: max(best, now)]) { $1 }) } else if now >= best { missed = (missed ?? [:]).merging([key: now]) { min($0, $1) } }
+        return "\(turn == .clean ? "clean" : "not clean") at \(say(now)) once more"
     }
 
     /// Slower, until it is clean; there it stays.

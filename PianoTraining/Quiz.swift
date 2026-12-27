@@ -107,7 +107,8 @@ struct Quiz: Codable, Equatable {
     var path: [String] { limited && !kinds.isEmpty ? all.filter { Self.kind($0).map(kinds.contains) == true } : all }
     /// Those that are asked without it.
     var list: [String] {
-        let own = Set(chosen.compactMap(Self.kind))
+        // What was chosen once and is not asked any more does not count.
+        let own = Set(all.filter(chosen.contains).compactMap(Self.kind))
         return all.filter { item in Self.kind(item).map { kinds.contains($0) && (!own.contains($0) || chosen.contains(item)) } == true }
     }
 

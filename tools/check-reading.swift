@@ -15,18 +15,19 @@ func percent() -> Settings {
 }
 
 /// How long a plain note has to sound, in seconds, by the words of the rule and not by the app's code: longer than the next shorter length in the
-/// exercise by 15 % of the difference, but at most 60 % of itself, or 25 % where nothing is shorter; into its last beat, at most 75 %; into the last of
-/// tied notes; and before the same key it may be let go 0.4 s ahead.
+/// exercise by 15 % of the difference, but at most 60 % of itself; into its last beat, at most 75 %; and no more than 1.2 s early. Before the same key it
+/// may be let go 0.4 s ahead. In every case a fifth of it, and the last of tied notes.
 func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, most: Double = 0.6, isAgain: Bool) -> Double {
     let notes = piece.notes.filter { $0.key == press.key && abs(1000 + Double($0.start) * tick - press.on) < 0.001 && $0.end > $0.start }
     // The other hand may strike the same key again before the note is over.
     let long = notes.max { $0.end < $1.end }!, length = press.off - press.on, beat = Double(piece.isCompound ? 3 * piece.beat : Piece.quarter) * tick
     let shorter = piece.notes.filter { $0.key > 0 && $0.end > $0.start && $0.touch != .grace && $0.touch != .ornament }.map { Double($0.end - $0.start) * tick }.filter { $0 < length - 0.0001 }.max()
-    var least = shorter.map { min($0 + next * (length - $0), most * length) } ?? 0.25 * length
+    var least = shorter.map { min($0 + next * (length - $0), most * length) } ?? 0
     if length > beat + 0.0001 { least = max(least, min(length - beat + next * beat, 0.75 * length)) }
+    least = max(least, length - 1.2)
+    if isAgain { least = min(least, length - 0.4) }
     let tied = long.last.map { length - Double($0 - long.start) * tick } ?? 0
-    if tied > 0.0001 { least = max(least, length - (1 - next) * tied) }
-    return isAgain ? min(least, max(0, length - 0.4)) : least
+    return max(least, 0.2 * length, tied > 0.0001 ? length - (1 - next) * tied : 0)
 }
 
 /// Legato, staccato and plain notes held for each part of their length, at 60 beats a minute.

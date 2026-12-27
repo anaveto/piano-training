@@ -259,6 +259,7 @@ struct SightReadingView: View {
                 }
             }
         }
+        .modifier(TellsWhy(reader: reader, settings: settings))
         .background { GeometryReader { page in Color.clear.onChange(of: [page.size.width, page.size.height, Double(reader.rows.count)], initial: true) { provide(page.size.height, width(page.size)) } } }
         .onAppear {
             reader.isOver = practice.map { practice in { practice.isOver(after: $0) } }
@@ -573,7 +574,7 @@ struct LineView: View {
         .aspectRatio((Drawing.margin + reader.width) / Double(row.line.height), contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel("Line \(row.id + 1), \(row.passage.piece.key.name)")
-        .accessibilityValue("green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.extras.count)" + (colored && settings.saysWhy ? row.reasons(1).map { ", \($0.words)" }.joined() : ""))
+        .accessibilityValue("green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.extras.count)" + (colored && settings.saysWhy ? row.reasons(1).flatMap(\.info).map { ", \($0)" }.joined() : ""))
     }
 
     private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.shown($0.note) == mark }.count }
@@ -611,7 +612,8 @@ struct Drawing {
         func add(_ path: Path, to note: Int, _ kind: Int) {
             paths[note, default: [Path(), Path(), Path()]][kind].addPath(path)
             let box = path.boundingRect
-            if box.width < 20 * Self.space || box.height > Self.space { boxes.append(box) }
+            // A beam or a slur piece by piece: around all of it lies much that is empty.
+            if kind == 2 { boxes += Self.slices(path) } else if box.width < 20 * Self.space || box.height > Self.space { boxes.append(box) }
         }
         for glyph in line.glyphs { add(Self.sign(glyph.code, x: Double(glyph.x), y: Double(glyph.y)), to: glyph.note, 0) }
         for stroke in line.strokes {
@@ -647,6 +649,35 @@ struct Drawing {
         ground = paths.removeValue(forKey: -1) ?? []
         around = paths.filter { $0.key < -1 }.map { (-2 - $0.key, $0.value) }
         notes = paths.filter { $0.key >= 0 }.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
+    }
+
+    /// Boxes a staff space wide around a shape.
+    private static func slices(_ path: Path) -> [CGRect] {
+        var places: [Int: CGRect] = [:], last = CGPoint.zero
+        func line(_ end: CGPoint) {
+            let steps = max(1, Int((abs(end.x - last.x) / space * 4).rounded(.up))), begin = last
+            for step in 1...steps {
+                let part = Double(step) / Double(steps), next = CGPoint(x: begin.x + (end.x - begin.x) * part, y: begin.y + (end.y - begin.y) * part)
+                let box = CGRect(x: min(last.x, next.x), y: min(last.y, next.y), width: abs(next.x - last.x), height: abs(next.y - last.y))
+                for place in [last.x, next.x].map({ Int(($0 / space).rounded(.down)) }) { places[place] = places[place].map { $0.union(box) } ?? box }
+                last = next
+            }
+        }
+        path.forEach { element in
+            switch element {
+            case .move(let to): last = to
+            case .line(let to): line(to)
+            case .quadCurve(let to, _): line(to)
+            case .curve(let to, let first, let second):
+                let from = last
+                for step in 1...12 {
+                    let t = Double(step) / 12, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t
+                    line(CGPoint(x: a * from.x + b * first.x + c * second.x + d * to.x, y: a * from.y + b * first.y + c * second.y + d * to.y))
+                }
+            case .closeSubpath: break
+            }
+        }
+        return Array(places.values)
     }
 
     /// A wrong key: its note head where it was pressed, with sign and ledger lines.

@@ -513,7 +513,7 @@ struct PracticeSettings: View {
             } header: {
                 Text("Turns")
             } footer: {
-                Text("What is weakest comes first, for one short turn a day; then the next weakest, until everything was trained. After that comes what never runs out: sight reading, lead sheets, improvisation. Progressions, Lead sheets and Improvisation wait until the first major and minor chords can be read. An exercise of Technique, Rhythm or Pieces takes as long as it takes. Only the time in which an exercise or a question is open counts for a turn and for a check-up: no count-off, no wait, no pause.")
+                Text("What is weakest comes first, for one short turn a day; then the next weakest, until everything was trained. After that comes what never runs out: sight reading, lead sheets, melodies by ear, improvisation. Progressions, Lead sheets and Improvisation wait until the first major and minor chords can be read. An exercise of Technique, Rhythm or Pieces takes as long as it takes. Only the time in which an exercise or a question is open counts for a turn and for a check-up: no count-off, no wait, no pause.")
             }
             Section {
                 Toggle("Check-up at the very start of a training", isOn: $checksUp)

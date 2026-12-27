@@ -419,10 +419,12 @@ struct Settings: Codable, Equatable {
     /// A staccato note may last so many milliseconds in any case.
     var staccatoLeast = 150
     /// A note is too short when it sounds like the next shorter length in the exercise: it lasts longer than that by so many per cent of the
-    /// difference, but no more than so much of itself is asked for; and this part of itself where nothing shorter stands there.
+    /// difference, but no more than so much of itself is asked for. This part of itself always has to sound.
     var nextShare = 15
     var leastShare = 60
-    var aloneShare = 25
+    var aloneShare = 20
+    /// And however long it is, it ends no more than so many milliseconds early.
+    var mostEarly = 1200
     /// Before the same key again it may be lifted so many milliseconds ahead in any case: the finger has to come up.
     var repeatLift = 400
     /// The reason stands beside each yellow and red note.

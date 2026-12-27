@@ -13,8 +13,10 @@ struct RhythmExercise {
     let on: Rhythm.On, level: Double
     /// What the metronome counts, in ticks, and where its strong beats are.
     let pulse: Int, strong: Set<Int>
-    /// Where the tempo changes, and what stands above the staves there.
-    var bends: [Bend] = [], words: [(tick: Int, name: String)] = []
+    /// Where the tempo changes, and what stands above the staves there; `part`: to which part of the tempo.
+    var bends: [Bend] = [], words: [(tick: Int, name: String, part: Double?)] = []
+    /// Beats a minute that make so many quarter notes.
+    var share = 1.0
     var swings: Bool { Rhythm.split(item)?.skill?.swings ?? false }
 }
 
@@ -61,9 +63,9 @@ extension Rhythm {
         sheet.tempo = max(10, Int((isThree ? 1.5 * tempo : tempo).rounded()))
         put(&sheet, on, key)
         let way = hands.alone != nil ? 1 : hands == .both && skill.bars.isEmpty ? 3 : 2, item = "\(skill.id):\(way)"
-        let (bends, words) = skill.bends(number, of: first.ticks, tempo: tempo)
+        let (bends, words) = skill.bends(number, of: first.ticks)
         return RhythmExercise(item: item, title: name(item)!, details: [skill.id == "changing" ? "" : first.name, "\(Int(tempo.rounded())) \(isThree ? "dotted quarters" : "quarter notes") a minute"].filter { !$0.isEmpty },
-                              sheet: sheet, hand: hands.alone, on: on, level: skill.level, pulse: pulses.count == 1 ? pulses.first! : 240, strong: strong, bends: bends, words: words)
+                              sheet: sheet, hand: hands.alone, on: on, level: skill.level, pulse: pulses.count == 1 ? pulses.first! : 240, strong: strong, bends: bends, words: words, share: isThree ? 1.5 : 1)
     }
 
     /// Notes of the right hand against those of the left, over and over, and one stroke of both at the end. `other`: a ratio that takes turns with it.
