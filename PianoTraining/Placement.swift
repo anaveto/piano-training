@@ -382,7 +382,7 @@ extension Course {
     /// Where the training begins after a check-up.
     var begins: String {
         if readsLevels, let level = levels.values.max() { return "sight reading begins at level \(level.formatted(.number.precision(.fractionLength(1))))" }
-        if subject == .technique { return "scales begin at \(Int(0.75 * speed("major:run"))) notes a minute" }
+        if subject == .technique { return "scales go at \(Int(speed("major:run"))) notes a minute; what is new begins at \(settings.push.firstTempo) beats a minute" }
         let firm = path.filter(isFirm).count
         return "\(firm) of \(path.count) taken as learned, each comes back on two days" + (upcoming.map { "; next: \(name($0))" } ?? "")
     }

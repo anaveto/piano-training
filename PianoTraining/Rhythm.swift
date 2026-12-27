@@ -232,11 +232,11 @@ struct Rhythm: Codable, Equatable {
     /// Per cent of a beat that the first of two swing eighths has.
     var swing = 67
 
-    /// The automatic mode: only what is chosen; the tempo at the very start and at the most; per cent by which it changes, and of the firm ones that come on notes
+    /// The automatic mode: only what is chosen; before a new one; the tempo at the most; per cent by which it changes, and of the firm ones that come on notes
     /// or with another ratio.
     var chosen = false
     var against: Set<String> = []
-    var first = 60
+    var practice = PracticeRound.beat
     var most = 120
     var step = 6
     var varied = 50

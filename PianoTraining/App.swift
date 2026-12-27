@@ -483,7 +483,7 @@ struct PracticeSettings: View {
             }
             Section {
                 Number("Technique: fastest sixteenths", Binding { settings.technique.most / 4 } set: { settings.technique.most = 4 * $0 }, 30...300, step: 5) { "at \($0) beats a minute" }
-                Number("Rhythm: fastest sixteenths", $settings.rhythm.most, max(30, settings.rhythm.first)...300, step: 5) { "at \($0) beats a minute" }
+                Number("Rhythm: fastest sixteenths", $settings.rhythm.most, max(30, settings.push.firstTempo)...300, step: 5) { "at \($0) beats a minute" }
                 Number("An exercise is done when it is perfect at its tempo on", $settings.goalDays, 1...30) { counted($0, "day") }
                 Number("Only the part that goes wrong after", $settings.partTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
                 Number("Stuck after", $settings.stuckTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }

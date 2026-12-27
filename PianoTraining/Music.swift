@@ -85,10 +85,13 @@ struct Reading: Codable, Equatable {
     var hasBook: Bool { takes(Self.book) && kinds.isEmpty && metres.isEmpty && marks.isEmpty }
 }
 
+/// The first time with an exercise it is only read: with the metronome, or the music waits for the notes. That round is not graded.
+enum PracticeRound: String, Codable, CaseIterable { case off = "Off", beat = "With the metronome", free = "In free tempo" }
+
 /// How passages of the user's pieces are practised, and how a piece is played by itself.
 struct Playing: Codable, Equatable {
-    /// Per cent of the piece's tempo at which a passage begins, and the new keys that it goes on to a day.
-    var first = 60
+    /// Before a new passage; and the new keys that one goes on to a day.
+    var practice = PracticeRound.free
     var newKeys = 3
     /// Exercises that Sight reading in free tempo makes a day of bars that went wrong twice.
     var made = 1
@@ -440,6 +443,12 @@ struct Settings: Codable, Equatable {
 
     static let allChords = 100_000
 
+    /// Before a new exercise of this training; off where reading is what is trained.
+    subscript(practice subject: Subject) -> PracticeRound {
+        get { switch subject { case .rhythm: rhythm.practice; case .technique: technique.practice; case .passages: playing.practice; case .harmony: harmony.practice; default: .off } }
+        set { switch subject { case .rhythm: rhythm.practice = newValue; case .technique: technique.practice = newValue; case .passages: playing.practice = newValue; case .harmony: harmony.practice = newValue; default: break } }
+    }
+
     var notes: [Int] { (low...high).filter { keys.contains($0 % 12) } }
 
     init() {}
@@ -470,6 +479,12 @@ struct Settings: Codable, Equatable {
         let first = Settings()
         // Before version 32 one wait stood for both, 4 at first, and none came where the key stayed.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["gapSame"] == nil, gap == 4 { gap = first.gap }
+        // Rhythm and Progressions had a first tempo each before; one that the user changed is now that of all.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["push"] as? [String: Any])?["firstTempo"] == nil {
+            let changed = ["rhythm", "harmony"].compactMap { (old[$0] as? [String: Any])?["first"] as? Int }.first { $0 != first.push.firstTempo }
+            // Never above the fastest of either.
+            push.firstTempo = min(max(20, changed ?? first.push.firstTempo), rhythm.most, harmony.most)
+        }
         // In songs the app played the singer before, unasked.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["saysWhy"] == nil {
             self.options.sings = false
