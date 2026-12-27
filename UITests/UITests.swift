@@ -2940,13 +2940,17 @@ final class UITests: XCTestCase {
     }
 
     /// In the check-up of each training there is a way out of guessing: the next question comes, and soon the check-up is over.
-    func testDontKnow() {
+    func testDontKnowQuestions() { dontKnow(["notes", "byEar", "chords", "theory"]) }
+    func testDontKnowReading() { dontKnow(["keys", "rhythm", "technique"]) }
+    func testDontKnowHarmony() { dontKnow(["harmony", "leads", "solo"]) }
+
+    private func dontKnow(_ trainings: Set<String>) {
         step("silent")
         step("add A")
         see("Connected")
         let all = ["solo": "Improvisation", "notes": "Ear", "byEar": "Playing by ear", "chords": "Chord notation", "theory": "Theory", "harmony": "Progressions", "leads": "Lead sheets", "keys": "Sight reading",
                    "rhythm": "Rhythm", "technique": "Technique"], questions: Set = ["notes", "byEar", "chords", "theory"]
-        for (own, title) in all.sorted(by: { $0.key < $1.key }) {
+        for (own, title) in all.sorted(by: { $0.key < $1.key }) where trainings.contains(own) {
             app.terminate()
             let others = (all.keys + ["passages"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
             app.launchArguments = ["-checkUp", "YES", "-settings", "<" + Data("{\"practiceWithout\":[\(others)]}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
