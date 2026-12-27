@@ -319,7 +319,7 @@ struct HomeSettings: View {
                     }
                 }
                 Section {
-                    ResetButton(title: "Default values", loss: "The trainings on the home screen, the daily targets, the pause, automatic practice, the sound and its loudness go back to their first values.") {
+                    ResetButton(title: "Default values", loss: "The trainings on the home screen, the daily targets, the pause, automatic practice, the sound and its loudness go back to their first values. The settings of each training, behind the gear on its page, stay, and so do answers and progress.") {
                         let first = Settings()
                         (settings.practiceLow, settings.practiceHigh, settings.practiceShort) = (first.practiceLow, first.practiceHigh, first.practiceShort)
                         (settings.practiceBlock, settings.practiceLength, settings.practiceWithout) = (first.practiceBlock, first.practiceLength, first.practiceWithout)
@@ -468,7 +468,9 @@ struct PracticeSettings: View {
             } header: {
                 Text("Trainings it goes through")
             } footer: {
-                Text("One that is off never comes in automatic practice. Its own button on the home screen stays.")
+                let off = settings.practiceWithout, played: [Subject] = [.harmony, .leads, .solo]
+                Text("One that is off never comes in automatic practice. Its own button on the home screen stays."
+                     + (off.contains(Subject.chords.rawValue) && played.contains { !off.contains($0.rawValue) } ? " Progressions, Lead sheets and Improvisation are played from chord symbols: with Chord notation off they come as for someone who can read them." : ""))
             }
             Section {
                 Number("Right, at least", $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0) %" }

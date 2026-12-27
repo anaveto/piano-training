@@ -317,10 +317,10 @@ struct HarmonyExercise {
     /// The roots, for the app to play: key, beginning and end.
     let bass: [(key: Int, start: Int, end: Int)]
 
-    /// `start`: which form the first chord takes. A short one comes several times, and all ends on the tonic.
+    /// `start`: which form the first chord takes. A short one comes several times, and all ends on the tonic, or in the key it goes to.
     init?(_ progression: Progression, _ voicing: Voicing, in key: MusicKey, tempo: Int, rounds: Int = 2, pattern: Harmony.Pattern = .held, own accompaniment: Accompaniment? = nil, start: Int = 0) {
         var chords = Array(repeating: progression.chords, count: progression.bars <= 4 ? max(1, rounds) : 1).flatMap { $0 }
-        if chords.last!.semitones != 0 || chords.last!.bass != nil {
+        if progression.group != .moving, chords.last!.semitones != 0 || chords.last!.bass != nil {
             let home = progression.chords.first { $0.semitones == 0 && $0.beats % 4 == 0 && $0.bass == nil }?.text ?? progression.chords.first { $0.semitones == 0 && $0.bass == nil }?.text
                 ?? (progression.isTriads ? progression.isMinor ? "i" : "I" : progression.isMinor ? "i7" : "Imaj7")
             chords.append(Numeral(home))

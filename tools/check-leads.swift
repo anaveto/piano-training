@@ -52,7 +52,7 @@ func bass(of symbol: String) -> Int? {
     guard let letter = own.first, let base = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11][letter] else { return nil }
     return (base + own.dropFirst().prefix { $0 == "♯" || $0 == "♭" }.map { $0 == "♯" ? 1 : -1 }.reduce(0, +) + 12) % 12
 }
-var stroked = 0, walked = 0, roots = 0, near = 0, filled = 0
+var stroked = 0, cramped = 0, walked = 0, roots = 0, near = 0, filled = 0
 for index in book.all.indices where index % (parts * 5) == part {
     let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract), whole = 1920 * tune.extracts[extract].time[0] / tune.extracts[extract].time[1]
     if let it = LeadExercise(tune, extract, .walking, sharps: 0, tempo: 80) {
@@ -65,14 +65,17 @@ for index in book.all.indices where index % (parts * 5) == part {
             if place > 0, abs(line[place].key - line[place - 1].key) <= 2 { near += 1 }
         }
     }
-    // The note behind a stroke is the left hand's where it has the root alone.
-    for way in [LeadWay.block, .guide] {
+    // The note behind a stroke is the left hand's lowest one, alone or with the chord over it, which stays under the tune.
+    for way in [LeadWay.block, .guide, .left, .shell, .fills] {
         guard let it = LeadExercise(tune, extract, way, sharps: 0, tempo: 80) else { continue }
         let low = it.sheet.bars.enumerated().flatMap { number, bar in bar.voices.filter { $0.staff == 1 }.flatMap { voice in zip(voice.events, Sheet.starts(voice.events, bar: whole)).map { (at: number * whole + $1, key: $0.pitches.first?.key) } } }
         for symbol in it.symbols where symbol.name.contains("/") && !symbol.name.hasSuffix("6/9") {
             guard let place = low.first(where: { $0.at == symbol.tick && $0.key != nil }), let bass = bass(of: symbol.name) else { continue }
             stroked += 1
-            if place.key! % 12 != bass { fail("the note behind the stroke", "\(tune.title) \(way) \(symbol.name): \(place.key!)") }
+            if place.key! % 12 != bass {
+                // Where no place under a low tune is left, the chord stays as it was.
+                if [.left, .shell, .fills].contains(way) { cramped += 1 } else { fail("the note behind the stroke", "\(tune.title) \(way) \(symbol.name): \(place.key!)") }
+            }
         }
     }
     if let plain = LeadExercise(tune, extract, .left, sharps: 0, tempo: 80), let it = LeadExercise(tune, extract, .fills, sharps: 0, tempo: 80) {
@@ -85,7 +88,7 @@ for index in book.all.indices where index % (parts * 5) == part {
         filled += it.sheet.bars.map { $0.voices[0].events.filter { !$0.pitches.isEmpty }.count }.reduce(0, +) - plain.sheet.bars.map { $0.voices[0].events.filter { !$0.pitches.isEmpty }.count }.reduce(0, +)
     }
 }
-print("walking bass: \(roots) of \(walked) chords begin on their root, \(near) come by a step; \(filled) notes fill gaps; \(stroked) notes behind strokes")
+print("walking bass: \(roots) of \(walked) chords begin on their root, \(near) come by a step; \(filled) notes fill gaps; \(stroked) notes behind strokes, \(cramped) without room under the tune")
 print("\(built) exercises; none for \(none.map { "\($0.key): \($0.value)" }.sorted())")
 for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(way.name): left hand on keys \(lows[way]!.0) to \(lows[way]!.1), a finger moves \(own[own.count / 2]) semitones, one of ten times more than \(own[own.count * 9 / 10])") }
 

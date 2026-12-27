@@ -111,14 +111,16 @@ final class Trainer {
                 if right { try await self.ask() } else { self.sound() }
             }
         }
-        // Only the first answer tells what is known: the next ones come after the question was heard again.
+        // Only the first answer counts, and tells what is known: the next ones come after the question was heard again.
         let seconds = asked.map { now - $0 }
-        if let seconds { course.answer(question, played, seconds: seconds) }
+        if let seconds {
+            course.answer(question, played, seconds: seconds)
+            score.add(right)
+            statistics.add(.notes, zip(question, played).map { ("\($0)", $0 == $1) })
+        }
         asked = nil
         statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, played: played, velocities: statistics.notes.velocities(played),
                                             right: right, seconds: seconds, automatic: settings.autoNotes))
-        score.add(right)
-        statistics.add(.notes, zip(question, played).map { ("\($0)", $0 == $1) })
         let show = right || settings.showAnswer
         if show { phase = .shown } else { played = [] }
         run {
@@ -320,10 +322,13 @@ final class ChordTrainer {
     /// Playing the notes that stand there is no answer.
     private func count(_ right: Bool) {
         guard let item, help.isEmpty else { return }
-        score.add(right)
-        statistics.add(.chords, [(item, right)])
+        // Only the first answer counts.
         let seconds = asked.map { now - $0 }, keys = held.subtracting(left).sorted()
-        if let seconds { course.answer(chord: item, right: right, seconds: seconds) }
+        if let seconds {
+            course.answer(chord: item, right: right, seconds: seconds)
+            score.add(right)
+            statistics.add(.chords, [(item, right)])
+        }
         asked = nil
         statistics.notes.add(NoteLog.Answer(kind: "chord", chord: item, symbol: symbol, played: keys, velocities: statistics.notes.velocities(keys),
                                             right: right, seconds: seconds, automatic: settings.autoChords))

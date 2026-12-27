@@ -11,7 +11,7 @@ enum Voicing: String, Codable, CaseIterable {
          "fourths": "Fourths, left hand", "spread": "Rootless, two hands", "drop2": "Drop 2", "upper": "Upper structures, two hands"][rawValue]!
     }
     var details: String {
-        ["root": "only the note that the symbol names", "position": "each chord from its root up, 1 3 5 or 1 3 5 7", "close": "left hand the root, right hand the chord with the smallest movement", "left": "the left hand moves as little as it can", "open": "left hand root and fifth, right hand third and root",
+        ["root": "only the note that the symbol names", "position": "each chord from its root up, 1 3 5 or 1 3 5 7", "close": "left hand the root, right hand the chord with the smallest movement, a 9, 11 or 13 of the symbol in it", "left": "the left hand moves as little as it can", "open": "left hand root and fifth, right hand third and root",
          "shell": "root and seventh, or root and third", "guide": "left hand the root, right hand third and seventh", "rootless": "3 5 7 9, or 7 9 3 5; on dominant chords 13 for 5",
          "fourths": "stacked fourths", "spread": "third and seventh in the left hand, 9 and 5 or 13 in the right hand", "drop2": "a close chord whose second note from the top goes down an octave", "upper": "third and seventh in the left hand, in the right one a triad of another root, as D over C7"][rawValue]!
     }
@@ -32,6 +32,21 @@ enum Voicing: String, Codable, CaseIterable {
         }
     }
 
+    /// A chord with what its symbol names above the seventh, for a hand under which the root sounds already: the 9 stands for the root, the 11 or 13 for the fifth,
+    /// a plain 11 with a major third for that. Nil where the symbol names nothing above the seventh.
+    private static func coloured(_ type: ChordType) -> [String]? {
+        guard type.intervals.contains(where: { $0.letters == 6 }) else { return nil }
+        typealias Tone = (letters: Int, semitones: Int)
+        func own(_ letters: Int) -> Tone? { type.intervals.first { $0.letters == letters }.map { ($0.letters, $0.semitones) } }
+        let nine = own(8), eleven = own(10), high = own(12) ?? eleven
+        guard nine != nil || high != nil else { return nil }
+        let isPlain = own(12) == nil && eleven?.semitones == 17 && own(2)?.semitones == 4
+        let low: Tone? = nine ?? own(0), third: Tone? = isPlain ? eleven : own(2) ?? own(3) ?? own(1), fifth: Tone? = isPlain ? own(4) : high ?? own(4)
+        let all: [Tone] = [low, third, fifth, own(6)].compactMap { $0 }
+        let tones = all.sorted { $0.semitones % 12 < $1.semitones % 12 }.map { "\($0.letters + 1)" }
+        return tones.indices.map { (tones[$0...] + tones[..<$0]).joined(separator: "-") }
+    }
+
     /// None where it does not suit the chord; `mixed`: then the nearest thing to it, for tunes with all kinds of chords.
     func forms(_ type: ChordType, mixed: Bool = false) -> [String] {
         // Without a sixth or seventh a chord has its own notes and no more: three, two as in C5, or four as in C(add9).
@@ -41,8 +56,9 @@ enum Voicing: String, Codable, CaseIterable {
         switch self {
         case .root: return ["1"]
         case .position: return [chord[0]]
-        case .close: return chord.map { "1 | " + $0 }
-        case .left: return chord
+        case .close: return (Self.coloured(type) ?? chord).map { "1 | " + $0 }
+        // Under a tune the left hand has the root itself, and the plain seventh chord with it.
+        case .left: return mixed ? chord : Self.coloured(type) ?? chord
         case .open: return isTriad ? ["1-5 | 3-1", "1-5 | 1-3"] : []
         case .shell: return isTriad ? mixed ? ["1-5", "1-3"] : [] : ["1-7", "1-3"]
         case .guide: return isTriad ? mixed ? ["1 | 3-5", "1 | 5-3"] : [] : ["1 | 3-7", "1 | 7-3"]
@@ -176,10 +192,10 @@ enum Voicing: String, Codable, CaseIterable {
         return own.count < 2 ? left : named(own[1]) + " over " + left
     }
 
-    /// The notes that a symbol names above the seventh, 0 to 11: who adds them where the form leaves them out plays the chord all the same.
+    /// The notes of a chord whose symbol names one above the seventh, 0 to 11: who adds one that the form leaves out plays the chord all the same.
     static func tensions(_ chord: Numeral, in key: MusicKey) -> Set<Int> {
         let (letter, alter) = chord.root(in: key), root = Sheet.Pitch(step: letter, alter: alter).key
-        return Set(chord.type.intervals.filter { $0.letters > 7 }.map { (root + $0.semitones) % 12 })
+        return chord.type.intervals.contains { $0.letters > 7 } ? Set(chord.type.intervals.map { (root + $0.semitones) % 12 }) : []
     }
 
     /// The notes of a chord, each with its letter, its sign and its number in the chord, 1 for the third.

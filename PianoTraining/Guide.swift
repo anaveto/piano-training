@@ -110,7 +110,7 @@ struct Guide: Equatable {
                 "What helps": "Look at signature, metre and the hardest bar while it counts. Keep the eyes ahead of the hands."])
         case .notes:
             return Guide("Ear", "Notes sound: play the same ones.", [
-                "What to do": "Listen, find the note on the piano, and play it, in the same octave. Each answer counts in the number at the top, the first one decides how soon the note comes again. The button with the loudspeaker plays the question again.",
+                "What to do": "Listen, find the note on the piano, and play it, in the same octave. The first answer to a question counts, in the number at the top and for how soon the note comes again. The button with the loudspeaker plays the question again.",
                 "What helps": "Sing the note before you play it. New notes come one by one among those that are known already.",
                 "From easy to hard": "One note after the other, more octaves, then two and more notes in a row."])
         case .chords:
@@ -189,7 +189,7 @@ extension Voicing {
         switch self {
         case .root: "Left hand: only the note that the symbol names, D for Dm7."
         case .position: "Left hand: the whole chord from its root up, D F A C for Dm7."
-        case .close: "Left hand the root, right hand the whole chord, near to the one before."
+        case .close: "Left hand the root, right hand the whole chord, near to the one before. A 9, 11 or 13 that the symbol names is in it."
         case .left: "Left hand: the whole chord, near to the one before."
         case .open: "Left hand root and fifth, right hand third and root."
         case .shell: "Left hand: root and seventh, or root and third. The small line under the symbol says which."

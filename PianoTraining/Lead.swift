@@ -77,8 +77,8 @@ enum LeadWay: String, Codable, CaseIterable, Identifiable {
          "block": "Accompany: root and chord", "guide": "Accompany: root, third and seventh", "spread": "Accompany: rootless, two hands", "stride": "Tune and stride", "walking": "Tune and walking bass", "fills": "Tune with fills"][rawValue]!
     }
     var details: String {
-        ["bass": "the app plays the tune; the left hand the note that each symbol names", "position": "the app plays the tune; the left hand each chord from its root up, 1 3 5 or 1 3 5 7",
-         "roots": "the left hand plays the note that each symbol names", "left": "the left hand plays each chord in the nearest position", "shell": "root and seventh, or root and third",
+        ["bass": "the app plays the tune; the left hand the note that each symbol names", "position": "the app plays the tune; the left hand each chord from its root up, 1 3 5 or 1 3 5 7, also where the symbol names another bass note",
+         "roots": "the left hand plays the note that each symbol names", "left": "the left hand plays each chord in the nearest position, over the bass note that the symbol names", "shell": "root and seventh, or root and third; of G/B the B in place of the root",
          "rootless": "third, fifth, seventh and ninth; the app plays the bass", "under": "the right hand has two notes of the chord under the tune at each new chord, the left hand the bass",
          "block": "the app plays the tune; left hand the root, right hand the chord", "guide": "the app plays the tune; left hand the root, right hand third and seventh",
          "spread": "the app plays the tune and the bass; third and seventh left, ninth and fifth right",
@@ -187,6 +187,34 @@ struct LeadExercise {
             for (place, (tick, chord)) in here.enumerated() { changes.append((index * whole + tick, index * whole + (place + 1 < here.count ? here[place + 1].0 : whole), chord)) }
         }
         return changes
+    }
+
+    /// A left hand over the bass note that the symbol names: the whole chord within an octave above it, without its root where it is a chord of four notes
+    /// over a strange bass; a shell as bass and one note. As near to `hand` as can be, and `hand` itself where nothing fits under the tune.
+    static func over(_ bass: Sheet.Pitch, _ chord: Numeral, _ hand: [Sheet.Pitch], in key: MusicKey, isShell: Bool, under: Int) -> [Sheet.Pitch] {
+        let tones = Voicing.tones(chord, in: key).map { Sheet.Pitch(step: $0.letter, alter: $0.alter) }, own = (bass.key % 12 + 12) % 12
+        func place(_ pitch: Sheet.Pitch) -> Int { (pitch.key - own + 120) % 12 }
+        let isStrange = !tones.contains { place($0) == 0 }
+        var others = tones.filter { place($0) != 0 }
+        if isStrange, tones.count > 3 { others.removeFirst() }
+        if isShell {
+            // Its upper note stays, unless that is the bass itself: then the root.
+            guard let top = hand.last else { return hand }
+            others = [others.first { place($0) == place(top) } ?? others[0]]
+        }
+        let middle = Double(hand.map(\.key).reduce(0, +)) / Double(max(1, hand.count))
+        let all = [-14, -7, 0, 7, 14].compactMap { steps -> [Sheet.Pitch]? in
+            let low = Sheet.Pitch(step: bass.step + steps, alter: bass.alter)
+            let out = [low] + others.map { tone in
+                var pitch = tone
+                while pitch.key <= low.key { pitch.step += 7 }
+                // Two notes at the bottom stand at least a third apart.
+                if isShell, pitch.key - low.key < 3 { pitch.step += 7 }
+                return pitch
+            }.sorted { $0.key < $1.key }
+            return low.key >= 36 && out.last!.key < under ? out : nil
+        }
+        return all.min { abs(Double($0.map(\.key).reduce(0, +)) / Double($0.count) - middle) < abs(Double($1.map(\.key).reduce(0, +)) / Double($1.count) - middle) } ?? hand
     }
 
     /// A note on each beat of a chord: its root, notes of the chord, and a step below or above the next root before that comes.
@@ -326,13 +354,19 @@ struct LeadExercise {
                 last = line.last ?? last
             }
         } else if way == .fills {
-            guard let hands = Voicing.left.voiced(numerals, in: key, start: start, under: lowest.map { min($0, max(60, $0 - 7)) }, mixed: true) else { return nil }
+            let under = lowest.map { min($0, max(60, $0 - 7)) }
+            guard var hands = Voicing.left.voiced(numerals, in: key, start: start, under: under, mixed: true) else { return nil }
+            for index in hands.indices where changes[index].chord.bass != nil { hands[index][1] = Self.over(bass[index], numerals[index], hands[index][1], in: key, isShell: false, under: under[index]) }
             add(hands, to: &sheet)
             guard Self.fill(&sheet, changes.map { ($0.from, $0.to) }, numerals, in: key, whole, over: hands.map { $0[1].last!.key }) else { return nil }
         } else if let voicing = way.voicing {
             guard var hands = voicing.voiced(numerals, in: key, start: start, under: way.group == .tune ? lowest : nil, mixed: true) else { return nil }
             // A left hand that has the root alone takes the note behind the stroke.
             if way == .block || way == .guide { for index in hands.indices where changes[index].chord.bass != nil { hands[index][1] = [bass[index]] } }
+            // One that has the whole chord, or root and seventh, has that note at the bottom.
+            if way == .left || way == .shell {
+                for index in hands.indices where changes[index].chord.bass != nil { hands[index][1] = Self.over(bass[index], numerals[index], hands[index][1], in: key, isShell: way == .shell, under: lowest[index]) }
+            }
             symbols = symbols.map { symbol in (symbol.0, symbol.1, changes.firstIndex { $0.from == symbol.0 }.map { voicing.shown(hands[$0], numerals[$0], in: key) } ?? "") }
             add(hands, to: &sheet)
         } else {

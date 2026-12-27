@@ -127,6 +127,15 @@ MainActor.assumeIsolated {
             let piece = try own.sheet.engraved(engraver, flows: true).piece
             if piece.ticks != own.symbols.last!.tick + 480 * 4 && progression.chords.last!.beats == 4 { fail("\(item): \(piece.ticks) ticks") }
             if piece.key != own.key { fail("\(item): key \(piece.key.name)") }
+            // What leads into another key ends there, all others on the first chord of their key.
+            if progression.group == .moving, own.symbols.last!.name != progression.chords.last!.symbol(in: own.key) { fail("\(item): ends on \(own.symbols.last!.name)") }
+            // A 9, 11 or 13 that the symbol names is in the hand over the root.
+            if voicing == .close {
+                for (place, tension) in own.tensions.enumerated() where !tension.keys.isEmpty {
+                    let end = own.tensions.dropFirst(place + 1).first?.tick ?? .max, there = Set(piece.notes.filter { $0.start >= tension.tick && $0.start < end }.map { $0.key % 12 })
+                    if there.count < 5 { fail("\(item), \(own.symbols[place].name): only \(there.sorted())") }
+                }
+            }
             let share = playedExactly(piece, settings)
             if share < 1 { fail("\(item) \(pattern): \(share)") }
             // The ninth of G7♭9 beside a form without it is no wrong key, and any other key is one.

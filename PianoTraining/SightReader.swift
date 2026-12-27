@@ -1091,6 +1091,8 @@ final class SightReader {
             return
         }
         if isFree { return read(freely: passage, share(score)) }
+        report = [share(score).formatted(.percent.precision(.fractionLength(0))) + " right", passage.loss, expression.text].compactMap { $0 }.joined(separator: " · ")
+        log.notice("report \(self.report!, privacy: .public)")
         if FirstSteps.isOne(passage.id), let level = passage.level {
             if settings.autoKeys { course.played(first: level, passage.item ?? "", share: share(score)) }
             return

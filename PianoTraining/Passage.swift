@@ -549,6 +549,21 @@ final class Passage {
         return dues.filter { marks[$0.notes[0]] == .wrong || spoiled.contains($0.notes[0]) }.count + rests.filter { marks[$0.note] == .wrong && !excused.contains($0.note) }.count + additional.count
     }
 
+    /// What cost most of the points, in words; nil where all was right.
+    var loss: String? {
+        let (additional, excused, spoiled) = mistakes, part = 1 - Double(settings.yellow) / 100
+        let missed = dues.filter { marks[$0.notes[0]] == .wrong || spoiled.contains($0.notes[0]) }.count + additional.count
+        let broken = rests.filter { marks[$0.note] == .wrong && !excused.contains($0.note) }.count
+        let off = dues.filter { marks[$0.notes[0]] == .off && !spoiled.contains($0.notes[0]) }
+        let untimely = off.filter { settings.judgeTiming && !$0.rolled && abs($0.came) > $0.exact }, late = untimely.filter { $0.came > 0 }.count, long = off.filter { $0.isLong && !($0.came > $0.exact || $0.came < -$0.exact) }.count
+        let all: [(cost: Double, count: Int, one: String, more: String)] = [
+            (Double(missed), missed, "wrong note", "wrong notes"), (Double(broken), broken, "rest with a key in it", "rests with a key in them"),
+            (part * Double(late), late, "note late", "notes late"), (part * Double(untimely.count - late), untimely.count - late, "note early", "notes early"),
+            (part * Double(off.count - untimely.count - long), off.count - untimely.count - long, "note let go too soon", "notes let go too soon"), (part * Double(long), long, "note held too long", "notes held too long")]
+        guard let most = all.max(by: { $0.cost < $1.cost }), most.count > 0 else { return nil }
+        return "\(most.count) \(most.count == 1 ? most.one : most.more)"
+    }
+
     /// Where something was wrong, uneven or out of time, each note once.
     var faulty: [(tick: Int, staff: Int)] {
         dues.filter { marks[$0.notes[0]] == .wrong || marks[$0.notes[0]] == .off }.map { (begin($0), $0.staff) } + mistakes.additional.map { (Int($0.tick), $0.staff) }

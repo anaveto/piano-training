@@ -163,7 +163,7 @@ struct SettingsSheet: View {
                     look
                 }
                 Section {
-                    ResetButton(title: "Default values", loss: "Every setting on this page goes back to its first value, your own order too. Answers and progress stay.") {
+                    ResetButton(title: "Default values", loss: "Every setting on this page goes back to its first value, your own order too. The other trainings, the settings of the home screen, answers and progress stay.") {
                         settings.reset(subject)
                     }
                 }
