@@ -87,7 +87,7 @@ struct SheetLine: View {
                         Canvas { context, _ in
                             guard let tick = position(timeline.date), tick >= Double(line.start), tick < Double(line.end) else { return }
                             let space = Drawing.space * scale, top = Double(line.staves[0]) * scale - 3 * space
-                            let x = line.cursor(tick, cursor, beat: plate.engraving.piece.beat, bars: plate.begins, edges: plate.edges[number])
+                            let x = line.cursor(tick, cursor, beat: plate.engraving.piece.isCompound ? 3 * plate.engraving.piece.beat : plate.engraving.piece.beat, bars: plate.begins, edges: plate.edges[number])
                             context.fill(Path(roundedRect: CGRect(x: (Drawing.margin + x) * scale - 0.4 * space, y: top, width: 2 * space, height: Double(line.staves[1]) * scale + 7 * space - top),
                                               cornerRadius: space / 2), with: .color(.accentColor.opacity(0.22)))
                         }

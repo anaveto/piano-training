@@ -222,9 +222,20 @@ struct Piece {
     /// What a singer has above it: played by the app, not printed.
     var sung: [(key: Int, start: Int, end: Int)] = []
 
-    /// What the metronome counts, and a bar.
+    /// What the metre counts, and a bar.
     var beat: Int { 4 * Self.quarter / unit }
     var bar: Int { beats * beat }
+    /// In 3/8, 6/8, 9/8 and 12/8 three of these are a beat.
+    var isCompound: Bool { Self.isCompound(beats, unit) }
+    static func isCompound(_ beats: Int, _ unit: Int) -> Bool { unit >= 8 && beats % 3 == 0 }
+
+    /// How many quarter notes a beat of such a metre has.
+    static func quarters(_ beats: Int, _ unit: Int) -> Double { isCompound(beats, unit) ? 12 / Double(unit) : 1 }
+    /// A tempo in quarter notes a minute by the beats that are heard, "40 dotted quarter notes a minute".
+    static func tempo(_ quarters: Int, _ beats: Int, _ unit: Int) -> String {
+        "\(Int((Double(quarters) / self.quarters(beats, unit)).rounded())) \(isCompound(beats, unit) ? unit == 8 ? "dotted quarter" : unit == 16 ? "dotted eighth" : "dotted" : "quarter") notes a minute"
+    }
+    func tempo(_ quarters: Int) -> String { Self.tempo(quarters, beats, unit) }
 }
 
 /// A major or minor key by its signature, from seven flats to seven sharps.

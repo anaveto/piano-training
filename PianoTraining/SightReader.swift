@@ -479,7 +479,7 @@ final class SightReader {
                             // One shape of it on a day, that of the tempo that is expected.
                             var drill = Drill(own.group, speed: Double(climb.before.values.min() ?? climb.tempo * 4 / 3), hand: nil, variation: own.variation)
                             if own.variation == "part" { drill.hands = Speeds.shared.spot(own.group)?.hand ?? 2 }
-                            climb.per = drill.figure
+                            climb.per = Double(drill.figure)
                             (pushed, climbing, pace) = (Technique.Exercise(drill: drill, keys: own.keys.map(MusicKey.init)), own, (climb, own.id))
                         case .loudness: variation = "loudness"
                         case nil: return nil
@@ -707,7 +707,7 @@ final class SightReader {
                 (judged.timing, judged.judgeTiming, judged.judgeLength, judged.judgeRests, judged.judgeWrongKeys) = (own.timing, true, own.judgeLength, false, true)
                 func passage(_ tapping: Passage.Tapping, _ word: String?) -> Passage {
                     let words = [word, tune.title + (tune.by.isEmpty ? "" : ", \(tune.by)")].compactMap { $0 }.joined(separator: ": ")
-                    let details = [exercise.key.name, way.name.prefix(1).lowercased() + way.name.dropFirst(), under.map { "left hand as in \($0.name)" }, "\(tempo) quarter notes a minute", "difficulty \(Int(book.level(index).rounded()))",
+                    let details = [exercise.key.name, way.name.prefix(1).lowercased() + way.name.dropFirst(), under.map { "left hand as in \($0.name)" }, piece.tempo(tempo), "difficulty \(Int(book.level(index).rounded()))",
                                    settings.autoLeads ? course.remark(item) : nil]
                     let next = Passage(piece, judged, tempo: tempo, caption: words + "\n" + details.compactMap { $0 }.joined(separator: " · "), item: item,
                                        extract: ("\(way.rawValue):\(showsNotes ? "notes" : "symbols"):\(book.id(index))", course.subject.title, book.level(index)), tapping: tapping)
@@ -819,11 +819,12 @@ final class SightReader {
                 var sheet = try Pieces.shared.sheet(item, rhythm: altered)
                 let some = exercise.variation == "part" ? Speeds.shared.spot(exercise.group).map { max(0, min($0.place, sheet.bars.count - 2))..<min(sheet.bars.count, $0.place + 2) } : nil
                 if let some { sheet = sheet.excerpt(some) }
-                let engraving = try sheet.engraved(engraver), share = Double(climb.tempo) / Double(max(1, piece.sheet.tempo))
+                let engraving = try sheet.engraved(engraver), metre = engraving.piece, share = Double(climb.tempo) / Double(max(1, piece.sheet.tempo))
                 let first = key == nil ? max(0, own.bars.lowerBound - 2) : own.bars.lowerBound
                 parts[passages.count] = (item, own.id, piece.name(own), piece.id, first, sheet.begins, altered == nil && hand == nil && some == nil && (key == nil || key?.sharps == piece.sheet.sharps(at: own.bars.lowerBound)))
+                pace?.climb.per = Piece.quarters(metre.beats, metre.unit)
                 let words = [key?.name ?? "within the piece", some.map { "only \(Work.name($0)), where it goes wrong" }, hidden > 0 ? hidden < 1 ? "by heart, \(Int((100 * hidden).rounded())) % of the notes hidden" : "by heart" : nil, hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }, altered.map { $0.rawValue.lowercased() },
-                             "\(climb.tempo) quarter notes a minute" + (share < 0.995 ? ", \(Int((share * 100).rounded())) % of the piece's" : ""), pushing]
+                             metre.tempo(climb.tempo) + (share < 0.995 ? ", \(Int((share * 100).rounded())) % of the piece's" : ""), pushing]
                 return Passage(engraving.piece, settings, tempo: climb.tempo, hand: hand, caption: piece.name(own) + "\n" + words.compactMap { $0 }.joined(separator: " · "), item: item, extract: (own.id, course.subject.title, 0), strict: settings.playing.isStrict ? settings.strict : nil, heart: hidden)
             } catch {
                 log.error("passage \(item, privacy: .public): \(error, privacy: .public)")
@@ -846,8 +847,9 @@ final class SightReader {
             let shade = settings.playing.shade
             if shade != nil { for bar in sheet.bars.indices { sheet.bars[bar].signs?.removeAll { !$0.name.hasPrefix("pedal") } } }
             parts[passages.count]!.bars = sheet.begins
-            let words = [sheet.key(at: 0).name, part.hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }, part.isFree ? "in free tempo" : "\(tempo) quarter notes a minute", pushing]
             let music = try sheet.engraved(engraver, tolerant: true).piece
+            if pace != nil { pace!.climb.per = Piece.quarters(music.beats, music.unit) }
+            let words = [sheet.key(at: 0).name, part.hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }, part.isFree ? "in free tempo" : music.tempo(tempo), pushing]
             return Passage(shade.map(music.shaded) ?? music, settings, tempo: tempo, hand: part.hand, caption: name + "\n" + words.compactMap { $0 }.joined(separator: " · "), extract: (part.id, course.subject.title, 0), strict: part.isFree || !settings.playing.isStrict && pace == nil ? nil : settings.strict, shade: shade)
         } catch {
             log.error("piece \(part.id, privacy: .public): \(error, privacy: .public)")
@@ -953,7 +955,7 @@ final class SightReader {
             guard let index = shelf.pop(style, key: key, level: level, slack: slack, search) else { return nil }
             do {
                 let (piece, shade) = shaded(try shelf.library.piece(index, in: key), hand), own = shelf.library.level(index, sharps: key.sharps)
-                let parts = [key.name, "level \(shelf.level(index, sharps: key.sharps, isKnown: true).formatted(.number.precision(.fractionLength(1))))", isFree ? "in free tempo" : "\(settings.tempo) quarter notes a minute",
+                let parts = [key.name, "level \(shelf.level(index, sharps: key.sharps, isKnown: true).formatted(.number.precision(.fractionLength(1))))", isFree ? "in free tempo" : piece.tempo(settings.tempo),
                              hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }, settings.autoKeys && course.isPlacing ? "check-up" : nil]
                 let next = Passage(piece, settings, tempo: settings.tempo, hand: hand, caption: shelf.library.title(index) + "\n" + parts.compactMap { $0 }.joined(separator: " · "), item: item,
                                extract: (shelf.library.id(index), style, own), shade: shade)
@@ -1000,7 +1002,7 @@ final class SightReader {
     /// Right the second time: only the reading was too slow. Wrong again: the hands cannot do it yet, and the bars become an exercise in Pieces.
     private func read(freely passage: Passage, _ share: Double) {
         let failed = passage.music.map { passage.failed(in: $0.sheet) } ?? []
-        var words = [share.formatted(.percent.precision(.fractionLength(0))) + " right"] + (passage.ownTempo.map { ["\($0) quarter notes a minute"] } ?? [])
+        var words = [share.formatted(.percent.precision(.fractionLength(0))) + " right"] + (passage.ownTempo.map { [passage.piece.tempo($0)] } ?? [])
         if isSecond {
             isSecond = false
             if failed.isEmpty { words.append("clean the second time") } else if course.madeToday < settings.playing.made {
@@ -1043,7 +1045,7 @@ final class SightReader {
         guard let engraver = Library.shared.engraver else { return nil }
         let own = FirstSteps(level: level, key: key, seed: Int.random(in: 0..<1_000_000))
         do {
-            let sheet = own.sheet, parts = [key.name, "level \(level.formatted(.number.precision(.fractionLength(1))))", "\(settings.tempo) quarter notes a minute", settings.autoKeys && course.isPlacing ? "check-up" : nil]
+            let sheet = own.sheet, time = sheet.time(at: 0), parts = [key.name, "level \(level.formatted(.number.precision(.fractionLength(1))))", Piece.tempo(settings.tempo, time.beats, time.unit), settings.autoKeys && course.isPlacing ? "check-up" : nil]
             let next = Passage(try sheet.engraved(engraver).piece, settings, tempo: settings.tempo, caption: "\(FirstSteps.style): \(own.stage.name)\n" + parts.compactMap { $0 }.joined(separator: " · "), item: item, extract: (own.id, FirstSteps.style, level))
             next.source = { Passage.Score(sheet: sheet) }
             return next
@@ -1128,7 +1130,7 @@ final class SightReader {
             if part.item != nil { return }
             let weak = shares.indices.filter { shares[$0].map { $0 < 0.9 } ?? false || slow[$0] }.map { "\(part.first + $0 + 1)" }
             let stood = !weak.isEmpty && shares.indices.allSatisfy { shares[$0].map { $0 >= 0.9 } ?? true }
-            report = ["\(share(score).formatted(.percent.precision(.fractionLength(0)))) right", self.part?.isFree == true ? passage.ownTempo.map { "\($0) quarter notes a minute" } : verdict(passage),
+            report = ["\(share(score).formatted(.percent.precision(.fractionLength(0)))) right", self.part?.isFree == true ? passage.ownTempo.map(passage.piece.tempo) : verdict(passage),
                       expression.text, weak.isEmpty ? nil : "bar\(weak.count == 1 ? "" : "s") \(weak.prefix(12).joined(separator: ", ")) again" + (stood ? ": it stood still there" : "")].compactMap { $0 }.joined(separator: " · ")
             log.notice("report \(self.report!, privacy: .public)")
             return

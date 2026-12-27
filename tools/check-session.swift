@@ -199,6 +199,45 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     }
 }
 
+/// In 3/8, 6/8, 9/8 and 12/8 a beat is a dotted quarter: for the metronome, the count-off, the moving bar and the tempo above the music, which goes as fast as before.
+@MainActor func compound() {
+    for (name, beats, unit, beat, words) in [("3/8", 3, 8, 720, "40 dotted quarter notes a minute"), ("6/8", 6, 8, 720, "40 dotted quarter notes a minute"), ("9/8", 9, 8, 720, "40 dotted quarter notes a minute"), ("12/8", 12, 8, 720, "40 dotted quarter notes a minute"),
+                                             ("6/16", 6, 16, 360, "80 dotted eighth notes a minute"), ("5/8", 5, 8, 240, "60 quarter notes a minute"), ("3/4", 3, 4, 480, "60 quarter notes a minute"), ("2/2", 2, 2, 480, "60 quarter notes a minute")] {
+        Clock.now = 1000; Speeds.shared = Speeds(isKept: false)
+        let bar = Array(repeating: "C5:\(unit)", count: beats).joined(separator: " "), work = piece(sheet([(0, bar + " | " + bar)], time: (beats, unit)))
+        let (reader, player, _, hand) = session(.passages, Settings()); reader.start(Settings(), waiting: false, part: .init(id: work.id, bars: 0..<2, tempo: 60))
+        let own = reader.passages[0]; hand.go(own.end - 0.05)
+        let clicks = player.clicks.filter { $0.at < own.end - 0.001 }.map { (tick: Int((($0.at - own.start) / own.tick).rounded()), strong: $0.strong) }
+        let isRight = clicks.allSatisfy { $0.tick % beat == 0 && $0.strong == ($0.tick % own.piece.bar == 0) } && zip(clicks, clicks.dropFirst()).allSatisfy { $1.tick - $0.tick == beat }
+        let line = own.piece.lines[0]
+        var moves: [Int] = [], last = -1.0
+        for now in 0..<own.piece.bar { let x = line.cursor(Double(now), .beats, beat: own.beat, bars: own.bars, edges: line.edges); if x > last + 1 { moves.append(now); last = x } }
+        expect("\(name): beats at \(clicks.map(\.tick)), the bar moves at \(moves), \(own.caption!.split(separator: " · ").last!)", isRight && own.beat == beat && moves == Array(stride(from: 0, to: own.piece.bar, by: beat)) && own.caption!.hasSuffix(words)
+            && clicks.filter { $0.tick < 0 }.count == 4 && abs(own.tick - 1 / 480) < 1e-9)
+        reader.stop()
+    }
+    var settings = Settings(); (settings.autoKeys, settings.waitForPedal, settings.reading.metres) = (false, false, ["3/8", "6/8", "9/8", "12/8"])
+    var seen: [String: Int] = [:], odd: [String] = []
+    for round in 0..<4 {
+        Clock.now = 3000 + 2000 * Double(round)
+        let (reader, player, _, hand) = session(.keys, settings); reader.start(settings, waiting: false)
+        for number in 0..<5 {
+            guard reader.passages.count > number else { break }
+            let own = reader.passages[number], start = number == 0 ? own.start : reader.passages[number - 1].end; hand.go(own.end + 1.2)
+            guard own.piece.isCompound else { continue }
+            seen["\(own.piece.beats)/\(own.piece.unit)", default: 0] += 1
+            let beat = 720.0 * 8 / Double(own.piece.unit) * own.tick, heard = player.clicks.map(\.at).filter { $0 > start - 0.001 && $0 < own.end - 0.001 }
+            if zip(heard, heard.dropFirst()).contains(where: { abs($1 - $0 - beat) > 0.002 }) { odd.append("\(own.id): clicks \(heard.prefix(5).map { ($0 - own.start) / beat })") }
+            if number > 0 { let count = heard.filter { $0 < own.start - 0.001 }.count; if count != (reader.passages[number - 1].piece.key.sharps == own.piece.key.sharps ? 4 : 8) { odd.append("\(own.id): \(count) counted") } }
+            if !own.caption!.contains("dotted \(own.piece.unit == 8 ? "quarter" : "eighth") notes a minute") { odd.append(own.caption!) }
+            // As fast as before: the tempo is that of quarter notes.
+            if abs(own.tick - 60 / Double(own.tempo) / Double(Piece.quarter)) > 1e-9 { odd.append("\(own.id): another speed") }
+        }
+        reader.stop()
+    }
+    expect("extracts: \(seen.sorted { $0.key < $1.key }.map { "\($0.value) in \($0.key)" }.joined(separator: ", ")), odd \(odd.count) \(odd.prefix(3))", odd.isEmpty && !seen.isEmpty)
+}
+
 /// Between slow beats the metronome ticks too, in the count and after a pause as well: at places where the written notes have their own, and never where a hand divides the beat otherwise.
 @MainActor func ticksBetween() {
     /// `parts`: the ticks of each beat, that of the beat itself among them.
@@ -241,8 +280,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         check("\(name) at \(tempo)\(pauses ? " after a pause" : "")", .passages, settings, .init(id: work.id, bars: 0..<work.sheet.bars.count, tempo: tempo), parts, pauses: pauses)
     }
     for (tempo, parts) in [(30, 4), (39, 4), (45, 2), (59, 2), (60, 1), (90, 1)] { read("4/4", plain, tempo, parts) }
-    // Here the metronome counts eighths: 60 of them a minute at 30.
-    for (tempo, parts) in [(25, 2), (30, 1), (45, 1)] { read("6/8 in eighths", eighths, tempo, parts) }
+    // The beat is a dotted quarter: 40 of them a minute at 60.
+    for (tempo, parts) in [(30, 6), (45, 3), (60, 3), (87, 3), (90, 1), (120, 1)] { read("6/8", eighths, tempo, parts, pauses: tempo == 60) }
     for (tempo, parts) in [(30, 6), (45, 6), (55, 1), (60, 1)] { read("three against two", against, tempo, parts) }
     for tempo in [30, 45] { read("4/4", plain, tempo, tempo == 30 ? 4 : 2, pauses: true); read("three against two", against, tempo, 6, pauses: true) }
     var off = Settings(); off.divides = false
@@ -655,7 +694,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 
 MainActor.assumeIsolated {
     settle()
-    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("countOffs", countOffs), ("waits", waits), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
+    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
                                                   ("library", library), ("pauses", pauses), ("clocks", clocks), ("questions", questions), ("solos", solos)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }

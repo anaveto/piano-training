@@ -475,7 +475,8 @@ final class Recorder {
 
     init(_ player: Player, bar: Int, tempo: Int, time: Sheet.Time) {
         (self.player, self.bar, tick) = (player, bar, 1 / (8 * Double(tempo)))
-        let first = Settings(), beat = min(480, 1920 / time.unit), parts = Ticks.parts(Double(beat) * tick, [2], first), whole = time.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
+        let first = Settings(), isCompound = Piece.isCompound(time.beats, time.unit), beat = isCompound ? 5760 / time.unit : min(480, 1920 / time.unit)
+        let parts = Ticks.parts(Double(beat) * tick, [isCompound ? 3 : 2], isCompound: isCompound, first), whole = time.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
         self.start = start
         player.startClicks(1, weak: 0.6, between: Float(first.betweenBeat) / 100)
         task = Task {
@@ -523,7 +524,7 @@ private struct Facts: View {
                 Section {
                     TextField("Title", text: $sheet.title)
                     TextField("Composer", text: $sheet.composer)
-                    Number("Tempo", $sheet.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }
+                    Number("Tempo", $sheet.tempo, 20...300, step: 2) { Piece.tempo($0, sheet.time(at: 0).beats, sheet.time(at: 0).unit) }
                 }
                 Section {
                     if bar > 0 { Toggle("From bar \(bar + 1) on, not from the beginning", isOn: $isHere) }
