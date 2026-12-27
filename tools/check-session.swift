@@ -1,6 +1,6 @@
 // Drives whole sessions with a clock and a keyboard of their own, through the same entry points as the app: what a slip costs, chords struck
 // one after the other, the metronome before a pickup, a pause at the end, exercises without a gap, legato at speed, evenness in Rhythm,
-// pauses at any moment in every training, the right answer after a wrong one, the time of a block.
+// music in another key than written, pauses at any moment in every training, the right answer after a wrong one, the time of a block.
 //   tools/session/build.sh OUT tools/check-session.swift; HOMEDIR=(an empty folder) OUT, beside it the .scores and a folder `data`, see Engraver.swift
 import Foundation
 
@@ -466,7 +466,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 
 /// A training as it is set, and whether it begins with a check-up.
 @MainActor let trainings: [(name: String, subject: Subject, isCheckUp: Bool, part: Bool, set: (inout Settings) -> Void)] = {
-    let subjects: [(Subject, WritableKeyPath<Settings, Bool>)] = [(.rhythm, \.autoRhythm), (.technique, \.autoTechnique), (.harmony, \.autoHarmony), (.leads, \.autoLeads), (.keys, \.autoKeys)]
+    let subjects: [(Subject, WritableKeyPath<Settings, Bool>)] = [(.rhythm, \.autoRhythm), (.technique, \.autoTechnique), (.harmony, \.autoHarmony), (.leads, \.autoLeads), (.transposing, \.autoTransposing), (.keys, \.autoKeys)]
     var all: [(name: String, subject: Subject, isCheckUp: Bool, part: Bool, set: (inout Settings) -> Void)] = []
     for (subject, automatic) in subjects {
         all += [("\(subject.rawValue), check-up", subject, true, false, { _ in }), ("\(subject.rawValue), automatic", subject, false, false, { _ in }), ("\(subject.rawValue), chosen", subject, false, false, { $0[keyPath: automatic] = false })]
@@ -798,10 +798,55 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     UserDefaults.standard.register(defaults: ["checkUp": false])
 }
 
+/// Transposition: two in a row keep key and distance, then both change with a longer count-off; what is right counts for the step, a wrong key is named as it is
+/// played, a key as written is wrong, and the next ones stand there.
+@MainActor func transposed() {
+    for (name, automatic, change) in [("automatic", true, 0), ("by hand", false, 0), ("one wrong key in each", true, 1), ("played as it is written", true, 2)] {
+        Clock.now = 2000
+        var settings = Settings(); settings.autoTransposing = automatic
+        let (reader, _, statistics, hand) = session(.transposing, settings), count = 9
+        var odd: [String] = [], ahead: [Int] = [], reports: [String] = [], asked: [String: Int] = [:], last = 0
+        hand.change = { number, tick, key, hit in
+            let own = reader.passages[number], isShort = own.piece.notes.contains { $0.touch == .staccato && $0.key + own.shift == key && $0.start == tick }
+            var hit = isShort ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit
+            if change == 1, tick == own.piece.notes.filter({ $0.key > 0 && $0.staff == (own.hand ?? 0) }).map(\.start).max() { hit.key += 1 }
+            if change == 2 { hit.key -= own.shift }
+            return [hit]
+        }
+        reader.start(settings, waiting: false)
+        guard reader.phase == .playing, !reader.course.isPlacing else { expect("Transposition, \(name): it does not begin", false); continue }
+        hand.go(Clock.now + 1500) {
+            if reader.playing != last { ahead.append(reader.passages.count - 1 - reader.playing); last = reader.playing }
+            if reader.answered > reports.count { reports.append(reader.report ?? "") }
+            return reader.answered >= count
+        }
+        for number in 0..<min(count, reader.answered) {
+            let own = reader.passages[number], share = percent(own), words = own.reasons.flatMap(\.info)
+            asked[own.item ?? "", default: 0] += 1
+            guard let target = own.target, own.shift != 0 else { odd.append("\(number) is not transposed"); continue }
+            if own.caption?.contains(own.piece.key.name) != true || !reports[number].contains("in \(target.name)") { odd.append("\(number): \(own.caption ?? "") · \(reports[number])") }
+            if change == 0 && share < 100 || change == 1 && !(50..<100).contains(share) || change == 2 && share > 60 { odd.append("\(number) \(own.id): \(share) %") }
+            if change == 1, !words.contains(where: { $0.contains(" played instead of ") && $0.contains("(written ") }) { odd.append("\(number): the wrong key is not named: \(words.prefix(3))") }
+            guard number > 0 else { continue }
+            let before = reader.passages[number - 1], isSame = before.piece.key.sharps == own.piece.key.sharps && before.shift == own.shift, beats = Int(((own.start - before.end) / (Double(own.beat) * own.tick)).rounded())
+            if number % 2 == 1, !isSame { odd.append("\(number) has another key or distance than the one before") }
+            if beats != (isSame ? settings.gapSame : settings.gap) { odd.append("\(beats) beats before \(number)") }
+            if own.id == before.id { odd.append("\(number) is the same music") }
+        }
+        // In the automatic mode it counts for the step, by hand for none.
+        let items = asked.keys.filter { reader.course[$0].asked > 0 }
+        if automatic ? items.count != asked.count : !items.isEmpty { odd.append("counted for \(items) of \(asked)") }
+        if ahead.contains(where: { $0 < 1 }) { odd.append("nothing stands behind: \(ahead)") }
+        if statistics.allTime(.transposing).isEmpty { odd.append("nothing in the statistics") }
+        expect("Transposition, \(name): \(reader.answered) exercises, \(asked.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")), \(ahead.map(String.init).joined()) more at each turn\(odd.isEmpty ? "" : "; \(odd.count) \(odd.prefix(5))")", reader.answered == count && odd.isEmpty)
+        reader.stop()
+    }
+}
+
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("clocks", clocks), ("questions", questions), ("solos", solos)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("clocks", clocks), ("questions", questions), ("solos", solos), ("transposed", transposed)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")

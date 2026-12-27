@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead,Transposing}.swift; check-practice
 // Each player runs in a process of their own, one after the other: the app keeps the open session in one place. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -255,6 +255,12 @@ struct Report {
                         let item = course.next(), group = Leads.group(item), tempo = course.tempo(harmony: group); clock += 34
                         let skill = min(2.5, (plays[group] ?? player.speed / 250 * worse("\(block.subject.rawValue).\(course.part(of: item))")) * 1.02); plays[group] = skill
                         result = attempt(tempo, 60 * Leads.pace(group) * skill * (course[item].shown ? 1 : 0.9) * pow(0.95, course.tuneLevel - 1))
+                        course.played(harmony: item, share: result)
+                    case .transposing:
+                        // Each step gets easier with every time and with those before it, harder music goes a tenth slower a level.
+                        let item = course.next(), place = course.path.firstIndex(of: item) ?? 0, tempo = course.tempo(harmony: item); clock += 34
+                        let skill = min(2.5, (plays[item] ?? player.speed / 250 * worse(own) * pow(0.95, Double(place))) * 1.03); plays[item] = skill
+                        result = attempt(tempo, 60 * skill * pow(0.9, max(0, course.tuneLevel - 1 - Double(place) / 4)))
                         course.played(harmony: item, share: result)
                     }
                     statistics.practise(block.subject, now: clock); practice.practise()
