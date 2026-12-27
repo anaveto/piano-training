@@ -33,8 +33,6 @@ struct OptionsSection: View {
             Toggle("Rhythm only: any key counts", isOn: $options.rhythmOnly).padding(.vertical, 6)
         }
         Section {
-            Swing(swing: $options.swing)
-            if options.swing > 50 { Toggle("Swing in every style, not only in jazz", isOn: $options.swingsAll).padding(.vertical, 6) }
             Toggle(isOn: $options.transposes) {
                 Text("Transpose at sight")
                 Text("The page stays in its key; above it stands the key to play in.").font(.callout).foregroundStyle(.secondary)

@@ -20,6 +20,13 @@ enum Ticks {
         return best(hands) ?? hands.sorted { (isOther($0) ? 1 : 0, $0) < (isOther($1) ? 1 : 0, $1) }.lazy.compactMap { best([$0]) }.first ?? 1
     }
 
+    /// The first of these numbers of parts that is not too slow.
+    static func parts(_ seconds: Double, of all: [Int], _ settings: Settings) -> Int {
+        guard settings.divides, seconds > 0, 60 / seconds < Double(settings.divideBelow) - 0.01 else { return 1 }
+        let fitting = all.filter { Double($0) * 60 / seconds < Double(settings.divideMost) + 0.01 }
+        return fitting.first { Double($0) * 60 / seconds > Double(settings.divideLeast) - 0.01 } ?? fitting.max() ?? 1
+    }
+
     static func common(_ a: Int, _ b: Int) -> Int { b == 0 ? a : common(b, a % b) }
 }
 
@@ -30,6 +37,11 @@ extension Passage {
         if let own = tapping, own.isSparse, own.bends.contains(where: { at >= $0.start && at < $0.end }) { return [] }
         let beat = beat, seconds = (sounds(at + beat) - sounds(at)) * tick, isCompound = beat % 360 == 0
         guard Ticks.parts(seconds, [], isCompound: isCompound, settings) > 1 else { return [] }
+        // Swung: the second note of the pair, or even thirds, in which it lies.
+        if tapping?.bends.isEmpty != false, let all = swung.parts(from: at, to: at + beat) {
+            let count = Ticks.parts(seconds, of: all, settings), begin = sounds(at)
+            return (count == 2 ? [at + beat / 2] : (1..<count).map { Int(swung.written(begin + Double($0 * beat) / Double(count)).rounded()) }).filter { $0 < piece.ticks }
+        }
         func number(_ tick: Int) -> Int { Int((Double(tick - piece.upbeat % beat) / Double(beat)).rounded(.down)) }
         // What each hand has of each beat, as the largest part that all of its notes and rests lie on.
         var parts: [Int: [Int: Int]] = [:]

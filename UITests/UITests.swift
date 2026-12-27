@@ -1225,7 +1225,7 @@ final class UITests: XCTestCase {
         shot("own results")
     }
 
-    /// Songs in another key than written, with swing and with the singer from the app; what is said of dynamics, melody and pedal; to hear an
+    /// Songs in another key than written, with the singer from the app, and settings of an older version that had a share for swing; what is said of dynamics, melody and pedal; to hear an
     /// exercise again. Then one hand with the app at the other one.
     func testReadingOptions() {
         func begin(_ settings: String, _ steps: [String]) {
@@ -1243,13 +1243,13 @@ final class UITests: XCTestCase {
         }
         begin(#"{"reading":{"kinds":["Accompaniment"]},"options":{"swing":67,"swingsAll":true,"transposes":true,"shift":2,"dynamics":"Shown","melody":"Counts","pedal":"Shown"}}"#, ["exact", "sings"])
         XCTAssertTrue(app.buttons["What to read, Everything with Accompaniment"].waitForExistence(timeout: 10))
-        for name in ["Swing", "Melody louder"] {
+        for name in ["Melody louder"] {
             for _ in 0..<12 where !app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.isHittable { app.swipeUp(velocity: 400) }
             shot(name)
         }
         step("pedal")
         text(", a whole step up", 20)
-        text("The app plays the singer’s line"); text("swing")
+        text("The app plays the singer’s line")
         shot("song")
         // The keyboard plays the right hand louder.
         text(" louder · ")
