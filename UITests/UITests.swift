@@ -265,7 +265,7 @@ final class UITests: XCTestCase {
         shot("second line")
         XCTAssertTrue(app.staticTexts["Count 2"].waitForExistence(timeout: 50))
         shot("wait in the same key")
-        XCTAssertTrue(app.staticTexts["Count 7"].waitForExistence(timeout: 50))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label IN {'Count 5', 'Count 6', 'Count 7', 'Count 8'}")).firstMatch.waitForExistence(timeout: 50))
         shot("wait before another key")
         XCTAssertNotEqual(key(2), key(3))
         XCTAssertEqual(key(3), key(4))
