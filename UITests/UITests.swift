@@ -2968,7 +2968,8 @@ final class UITests: XCTestCase {
             shot("\(title) passed")
             var taps = 1
             // Two or three kinds that are not known end it; Technique and Sight reading take some more.
-            for _ in 0..<60 where button.waitForExistence(timeout: 4) {
+            for _ in 0..<60 {
+                guard button.waitForExistence(timeout: 4) else { break }
                 if button.isHittable, button.isEnabled { button.tap(); taps += 1 }
                 sleep(1)
             }
