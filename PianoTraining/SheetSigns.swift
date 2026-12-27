@@ -1,0 +1,211 @@
+import Foundation
+
+// The signs of a sheet besides its notes: what they are in MusicXML, both ways. Their names and meanings stand in Signs.swift.
+
+extension Sheet.Bar {
+    /// In the order of time; a hairpin ends before the next one begins.
+    mutating func sortSigns() {
+        signs = signs?.enumerated().sorted { ($0.element.tick, $0.element.name == "stop" ? 0 : 1, $0.offset) < ($1.element.tick, $1.element.name == "stop" ? 0 : 1, $1.offset) }.map(\.element)
+        if signs?.isEmpty == true { signs = nil }
+        octaves?.sort { ($0.staff, $0.from) < ($1.staff, $1.from) }
+        if octaves?.isEmpty == true { octaves = nil }
+    }
+}
+
+extension Sheet.Sign {
+    /// Dynamics that strike one note or chord harder, in the order of their frequency.
+    static let accents = ["sf", "sfz", "fz", "rfz", "rf", "sfp", "sffz", "sfpp", "pf"]
+    private static let tempi = ["allegr", "andant", "adagi", "larg", "lent", "moderato", "vivac", "vivo", "presto", "prestissimo", "grave", "tempo", "rit", "rall", "accel", "string", "più mosso", "meno mosso", "sostenuto", "slow", "fast", "swing", "lively"]
+    private static let above: Set = ["tempo", "metronome", "rehearsal", "segno", "coda", "jump", "harmony"]
+
+    /// Whether it stands above its staff, unless the page says otherwise.
+    var stands: Bool { isAbove ?? Self.above.contains(name) }
+
+    /// "D.C. al Fine", "To Coda", "Fine": words that say where to go on.
+    static func isJump(_ text: String) -> Bool {
+        let own = text.lowercased().replacingOccurrences(of: " ", with: "")
+        return own == "fine" || ["d.c", "dacapo", "d.s", "dalsegno", "tocoda", "alcoda"].contains { own.contains($0) }
+    }
+    static func isTempo(_ text: String) -> Bool { let own = text.lowercased(); return tempi.contains { own.hasPrefix($0) } }
+
+    /// The signs of a direction of MusicXML, those that are words in one piece.
+    static func read(_ e: Node, staff: Int, tick: Int) -> [Sheet.Sign] {
+        let sound = e.first("sound")?.attributes ?? [:]
+        var out: [Sheet.Sign] = [], words = "", isBold = false
+        func add(_ name: String, _ number: Int = 1, _ text: String? = nil) {
+            var own = Sheet.Sign(name: name, number: number, staff: staff, tick: tick, text: text)
+            if let place = e.attributes["placement"], (place == "above") != own.stands { own.isAbove = place == "above" }
+            out.append(own)
+        }
+        func plain(_ text: String) -> String { String(String.UnicodeScalarView(text.unicodeScalars.filter { !(0xE000...0xF8FF).contains($0.value) })).split(whereSeparator: \.isWhitespace).joined(separator: " ") }
+        for kind in e.all("direction-type").flatMap(\.children) {
+            let type = kind.attributes["type"] ?? ""
+            switch kind.name {
+            case "dynamics":
+                for own in kind.children { if own.name == "other-dynamics" { words += " " + own.text } else if Piece.Sign.levels[own.name] != nil || accents.contains(own.name) { add(own.name) } }
+            case "wedge" where ["crescendo", "diminuendo", "stop"].contains(type): add(type, Int(kind.attributes["number"] ?? "") ?? 1)
+            case "pedal" where ["start", "stop", "change"].contains(type): add("pedal " + type)
+            case "words", "other-direction":
+                words += " " + kind.text
+                isBold = isBold || kind.attributes["font-weight"] == "bold"
+            case "rehearsal": if !plain(kind.text).isEmpty { add("rehearsal", 1, plain(kind.text)) }
+            case "segno", "coda": add(kind.name)
+            case "metronome":
+                if let unit = kind.text("beat-unit"), kind.all("beat-unit").count == 1, let number = Int((kind.text("per-minute") ?? "").drop { !$0.isNumber }.prefix { $0.isNumber }), number > 1 {
+                    add("metronome", number, unit + String(repeating: ".", count: kind.all("beat-unit-dot").count))
+                }
+            default: break
+            }
+        }
+        words = plain(words)
+        let jump = ["dacapo": "D.C.", "dalsegno": "D.S.", "tocoda": "To Coda", "fine": "Fine"].first { sound[$0.key] != nil && sound[$0.key] != "no" }?.value
+        if isJump(words) || jump != nil { add("jump", 1, words.isEmpty ? jump : words) } else if !words.isEmpty {
+            let speed = sound["tempo"].flatMap(Double.init).map { Int($0.rounded()) }.flatMap { (10..<1000).contains($0) ? $0 : nil }
+            if speed != nil || isTempo(words) || isBold && e.attributes["placement"] == "above" { add("tempo", out.contains { $0.name == "metronome" } ? 1 : speed ?? 1, words) } else { add("words", 1, words) }
+        }
+        return out
+    }
+
+    /// Quarter notes a minute from here on, where the sign says so.
+    var speed: Double? {
+        if name == "tempo" { return number > 1 ? Double(number) : nil }
+        guard name == "metronome", let text else { return nil }
+        let quarters = ["whole": 4.0, "half": 2, "quarter": 1, "eighth": 0.5, "16th": 0.25][text.filter { $0 != "." }] ?? 1
+        return Double(number) * quarters * (2 - pow(0.5, Double(text.filter { $0 == "." }.count)))
+    }
+
+    /// `id`: by which the drawing finds it again.
+    func node(id: String? = nil) -> Node {
+        if name == "harmony" { return Sheet.node(harmony: text ?? "", staff: staff) }
+        var kind: Node, sound: Node?
+        switch name {
+        case "crescendo", "diminuendo", "stop": kind = Node("wedge", ["type": name, "number": "\(number)"])
+        case "words": kind = Node("words", ["font-style": "italic"], text: text ?? "")
+        case "tempo":
+            kind = Node("words", ["font-weight": "bold"], text: text ?? "")
+            if number > 1 { sound = Node("sound", ["tempo": "\(number)"]) }
+        case "jump":
+            kind = Node("words", ["font-weight": "bold"], text: text ?? "")
+            let own = (text ?? "").lowercased().replacingOccurrences(of: " ", with: "")
+            sound = Node("sound", own == "fine" ? ["fine": "yes"] : own.contains("tocoda") ? ["tocoda": "coda"] : own.contains("d.s") || own.contains("dalsegno") ? ["dalsegno": "segno"] : ["dacapo": "yes"])
+        case "rehearsal": kind = Node("rehearsal", text: text ?? "")
+        case "segno", "coda": kind = Node(name)
+        case "metronome":
+            let unit = (text ?? "quarter").filter { $0 != "." }, dots = (text ?? "").filter { $0 == "." }.count
+            kind = Node("metronome", [:], [Node("beat-unit", text: unit)] + (0..<dots).map { _ in Node("beat-unit-dot") } + [Node("per-minute", text: "\(number)")])
+        default: kind = name.hasPrefix("pedal ") ? Node("pedal", ["type": String(name.dropFirst(6)), "line": "no", "sign": "yes"]) : Node("dynamics", [:], [Node(name)])
+        }
+        if let id { kind.attributes["id"] = id }
+        return Node("direction", ["placement": stands ? "above" : "below"], [Node("direction-type", [:], [kind]), Node("staff", text: "\(staff + 1)")] + (sound.map { [$0] } ?? []))
+    }
+}
+
+extension Sheet {
+    static let articulations = ["staccato", "staccatissimo", "spiccato", "tenuto", "detached-legato", "accent", "strong-accent", "stress", "unstress", "breath-mark", "caesura"]
+    static let ornaments = ["trill-mark", "mordent", "inverted-mordent", "turn", "inverted-turn", "delayed-turn", "delayed-inverted-turn", "schleifer"]
+
+    /// What stands at a note of MusicXML.
+    static func marks(_ e: Node) -> Set<String> {
+        var out: Set<String> = []
+        for own in e.all("notations").flatMap({ $0.children + $0.all("articulations").flatMap(\.children) + $0.all("ornaments").flatMap(\.children) }) {
+            let type = own.attributes["type"] ?? ""
+            switch own.name {
+            case "arpeggiate": out.insert(own.attributes["direction"] == "down" ? "arpeggiate-down" : "arpeggiate")
+            case "fermata", "non-arpeggiate": out.insert(own.name)
+            case "glissando", "slide": if type == "start" { out.insert(own.name) }
+            case "tremolo": if type != "stop" { out.insert("tremolo-" + (type == "start" ? "to-" : "") + "\(min(4, max(1, Int(own.text.trimmingCharacters(in: .whitespaces)) ?? 3)))") }
+            case "wavy-line": if type != "continue" { out.insert(type == "stop" ? "wavy-line-end" : "wavy-line") }
+            case "accidental-mark": if Music.marks[own.text] != nil { out.insert((own.attributes["placement"] == "below" ? "below " : "above ") + own.text) }
+            default: if articulations.contains(own.name) || ornaments.contains(own.name) { out.insert(own.name) }
+            }
+        }
+        if let grace = e.first("grace") {
+            if grace.attributes["slash"] == "yes" { out.insert("slash") }
+            if grace.attributes["steal-time-following"] != nil { out.insert("long") }
+        }
+        return out
+    }
+
+    /// Several numbers at one note are one finger after the other.
+    static func finger(_ e: Node) -> String? {
+        let own = e.all("notations/technical/fingering").map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        return own.isEmpty ? nil : own.joined(separator: "-")
+    }
+
+    /// Its marks as MusicXML has them. `strokes`: of a tremolo between it and the next note ("start"), or the one before ("stop"). `glides`: whether the next note is there.
+    static func notations(_ event: Event, tremolo: (type: String, strokes: String)?, glides: Bool) -> [Node] {
+        var out: [Node] = []
+        let own = event.marks.sorted(), articulated = own.filter(articulations.contains)
+        if !articulated.isEmpty { out.append(Node("articulations", [:], articulated.map { Node($0) })) }
+        var decorated = own.filter(ornaments.contains).map { Node($0) }
+        if own.contains("wavy-line") { decorated.append(Node("wavy-line", ["type": "start", "number": "1"])) }
+        if own.contains("wavy-line-end") { decorated.append(Node("wavy-line", ["type": "stop", "number": "1"])) }
+        if let tremolo { decorated.append(Node("tremolo", ["type": tremolo.type], text: tremolo.strokes)) }
+        else if let single = own.first(where: { $0.hasPrefix("tremolo-") }) { decorated.append(Node("tremolo", ["type": "single"], text: String(single.last!))) }
+        if !decorated.isEmpty {
+            decorated += own.map { $0.components(separatedBy: " ") }.filter { $0.count == 2 }.map { Node("accidental-mark", ["placement": $0[0]], text: $0[1]) }
+            out.append(Node("ornaments", [:], decorated))
+        }
+        if own.contains("fermata") { out.append(Node("fermata")) }
+        if glides { for name in ["glissando", "slide"] where own.contains(name) { out.append(Node(name, ["type": "start", "number": "1", "line-type": name == "slide" ? "solid" : "wavy"])) } }
+        return out
+    }
+}
+
+// MARK: - Chord symbols
+
+extension Sheet {
+    private static let kinds = [("", "major"), ("m", "minor"), ("7", "dominant"), ("maj7", "major-seventh"), ("m7", "minor-seventh"), ("dim", "diminished"), ("dim7", "diminished-seventh"), ("m7♭5", "half-diminished"), ("+", "augmented"), ("7♯5", "augmented-seventh"),
+                                ("m(maj7)", "major-minor"), ("6", "major-sixth"), ("m6", "minor-sixth"), ("9", "dominant-ninth"), ("maj9", "major-ninth"), ("m9", "minor-ninth"), ("11", "dominant-11th"), ("maj11", "major-11th"), ("m11", "minor-11th"),
+                                ("13", "dominant-13th"), ("maj13", "major-13th"), ("m13", "minor-13th"), ("sus2", "suspended-second"), ("sus4", "suspended-fourth"), ("5", "power")]
+    private static let signs = [-2: "𝄫", -1: "♭", 0: "", 1: "♯", 2: "𝄪"]
+
+    /// "B♭m7/E♭" in its parts; nothing where it names no root.
+    static func parts(harmony text: String) -> (root: (step: String, alter: Int), kind: String, bass: (step: String, alter: Int)?)? {
+        func note(_ text: Substring) -> ((step: String, alter: Int), Substring)? {
+            guard let letter = text.first.map({ String($0).uppercased() }), Music.letters.contains(letter), text.first!.isUppercase else { return nil }
+            var rest = text.dropFirst(), alter = 0
+            while let sign = rest.first, let by = ["♭": -1, "b": -1, "♯": 1, "#": 1, "𝄫": -2, "𝄪": 2][sign], abs(alter + by) < 3 { (alter, rest) = (alter + by, rest.dropFirst()) }
+            return ((letter, alter), rest)
+        }
+        guard let (root, rest) = note(Substring(text.trimmingCharacters(in: .whitespaces))) else { return nil }
+        if let slash = rest.lastIndex(of: "/"), let (bass, left) = note(rest[rest.index(after: slash)...]), left.isEmpty { return (root, String(rest[..<slash]), bass) }
+        return (root, String(rest), nil)
+    }
+
+    /// As the app writes chords: ♭ and ♯ in place of b and #.
+    static func tidy(harmony text: String) -> String {
+        guard let own = parts(harmony: text) else { return text.trimmingCharacters(in: .whitespaces) }
+        let kind = own.kind.replacingOccurrences(of: "#", with: "♯").replacingOccurrences(of: #"b(?=\d)"#, with: "♭", options: .regularExpression)
+        return own.root.step + signs[own.root.alter]! + kind + (own.bass.map { "/" + $0.step + signs[$0.alter]! } ?? "")
+    }
+
+    static func moved(harmony text: String, by steps: Int) -> String {
+        guard let own = parts(harmony: text) else { return text }
+        func name(_ note: (step: String, alter: Int)) -> String { let new = Music.along(note.step, note.alter, steps); return new.step + signs[new.alter]! }
+        return name(own.root) + own.kind + (own.bass.map { "/" + name($0) } ?? "")
+    }
+
+    fileprivate static func node(harmony text: String, staff: Int) -> Node {
+        var out: [Node]
+        if let own = parts(harmony: text) {
+            func note(_ name: String, _ note: (step: String, alter: Int)) -> Node { Node(name, [:], [Node(name + "-step", text: note.step)] + (note.alter == 0 ? [] : [Node(name + "-alter", text: "\(note.alter)")])) }
+            let kind = kinds.first { $0.0 == own.kind }?.1 ?? kinds.filter { !$0.0.isEmpty && own.kind.hasPrefix($0.0) }.max { $0.0.count < $1.0.count }?.1 ?? "other"
+            out = [note("root", own.root), Node("kind", ["text": own.kind], text: kind)] + (own.bass.map { [note("bass", $0)] } ?? [])
+        } else { out = [Node("root", [:], [Node("root-step", ["text": ""], text: "C")]), Node("kind", ["text": text], text: "none")] }
+        return Node("harmony", [:], out + [Node("staff", text: "\(staff + 1)")])
+    }
+
+    static func harmony(_ e: Node) -> String? {
+        guard let step = e.text("root/root-step"), let kind = e.first("kind") else { return nil }
+        if kind.text == "none" { return kind.attributes["text"].flatMap { $0.isEmpty ? nil : $0 } ?? "N.C." }
+        func name(_ part: String) -> String? { e.text("\(part)/\(part)-step").map { $0.trimmingCharacters(in: .whitespaces) + (signs[e.number("\(part)/\(part)-alter") ?? 0] ?? "") } }
+        guard Music.letters.contains(step.trimmingCharacters(in: .whitespaces)), let root = name("root") else { return nil }
+        let more = e.all("degree").compactMap { degree -> String? in
+            guard let value = degree.text("degree-value"), kind.attributes["text"]?.contains(value) != true else { return nil }
+            let type = degree.text("degree-type") ?? "add"
+            return (type == "subtract" ? "no" : type == "add" && (degree.number("degree-alter") ?? 0) == 0 ? "add" : "") + (signs[degree.number("degree-alter") ?? 0] ?? "") + value
+        }
+        return tidy(harmony: root + (kind.attributes["text"] ?? kinds.first { $0.1 == kind.text }?.0 ?? "") + (more.isEmpty ? "" : more.count == 1 && !more[0].hasPrefix("add") && !more[0].hasPrefix("no") ? more[0] : "(" + more.joined(separator: ",") + ")") + (name("bass").map { "/" + $0 } ?? ""))
+    }
+}

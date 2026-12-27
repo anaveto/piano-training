@@ -610,6 +610,7 @@ struct Drawing {
             if kind == 2 { boxes += Self.slices(path) } else if box.width < 20 * Self.space || box.height > Self.space { boxes.append(box) }
         }
         for glyph in line.glyphs { add(Self.sign(glyph.code, x: Double(glyph.x), y: Double(glyph.y)), to: glyph.note, 0) }
+        for word in line.words { add(Glyph.text(word), to: -1, 0) }
         for stroke in line.strokes {
             let half = Double(stroke.width) / 2
             var path = Path()
