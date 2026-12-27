@@ -112,7 +112,7 @@ private struct SessionView: View {
                             Text(block.title).bold()
                             Spacer()
                             if let share = block.share { Text("\(share.formatted(.percent.precision(.fractionLength(0)))) right").foregroundStyle(.secondary) }
-                            Text(spoken(block.seconds)).monospacedDigit()
+                            Text(spoken(block.time)).monospacedDigit()
                         }
                         if !block.learned.isEmpty { Text("Learned: " + block.learned.prefix(12).joined(separator: ", ")).foregroundStyle(.secondary) }
                     }
@@ -171,6 +171,8 @@ private struct BlockView<Question: View>: View {
     let start: () -> Void
     let stop: () -> Void
     let key: (Int, Bool) -> Void
+    /// A question is open.
+    let isOpen: Bool
     @ViewBuilder let question: Question
     /// The middle pedal pauses here, too.
     @State private var paused = false
@@ -214,6 +216,7 @@ private struct BlockView<Question: View>: View {
                 ready ? statistics.practise(subject) : statistics.rest()
                 ready ? practice.practise() : practice.rest()
             }
+            .onChange(of: isOpen, initial: true) { practice.open(isOpen) }
     }
 }
 
@@ -227,7 +230,7 @@ private struct EarBlock: View {
     }
 
     var body: some View {
-        BlockView(practice: practice, subject: .notes, guide: { .of(.notes, "", practice.settings, .init(isCheckUp: practice.settings.autoNotes && trainer.course.isPlacing)) }, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
+        BlockView(practice: practice, subject: .notes, guide: { .of(.notes, "", practice.settings, .init(isCheckUp: practice.settings.autoNotes && trainer.course.isPlacing)) }, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key, isOpen: trainer.isOpen) {
             EarQuestion(trainer: trainer, settings: practice.settings)
         }
         .onAppear {
@@ -248,7 +251,7 @@ private struct ChordBlock: View {
     }
 
     var body: some View {
-        BlockView(practice: practice, subject: .chords, guide: { .of(.chords, "", practice.settings, .init(isCheckUp: practice.settings.autoChords && trainer.course.isPlacing)) }, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
+        BlockView(practice: practice, subject: .chords, guide: { .of(.chords, "", practice.settings, .init(isCheckUp: practice.settings.autoChords && trainer.course.isPlacing)) }, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key, isOpen: trainer.isOpen) {
             ChordQuestion(trainer: trainer, settings: practice.settings)
         }
         .onAppear {
@@ -269,7 +272,7 @@ private struct QuizBlock: View {
     }
 
     var body: some View {
-        BlockView(practice: practice, subject: trainer.course.subject, guide: { trainer.guide(practice.settings) }, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
+        BlockView(practice: practice, subject: trainer.course.subject, guide: { trainer.guide(practice.settings) }, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key, isOpen: trainer.isOpen) {
             AskedView(trainer: trainer, settings: practice.settings)
         }
         .onAppear {
@@ -290,7 +293,7 @@ private struct SoloBlock: View {
     }
 
     var body: some View {
-        BlockView(practice: practice, subject: .solo, guide: { trainer.guide }, start: { trainer.start(practice.settings, waiting: false) }, stop: trainer.stop, key: { trainer.key($0, $1, at: now) }) {
+        BlockView(practice: practice, subject: .solo, guide: { trainer.guide }, start: { trainer.start(practice.settings, waiting: false) }, stop: trainer.stop, key: { trainer.key($0, $1, at: now) }, isOpen: trainer.isOpen) {
             SoloStage(trainer: trainer, settings: practice.settings)
         }
         .onAppear {

@@ -65,6 +65,9 @@ final class Asker {
         }
     }
 
+    /// A question is open: it sounds or waits for its answer.
+    var isOpen: Bool { question != nil && (phase == .playing || phase == .answering) }
+
     /// What is asked for in the question at hand.
     func guide(_ settings: Settings) -> Guide? {
         question.flatMap { Guide.of(course.subject, $0.item, settings, .init(isCheckUp: settings[autoQuiz: course.subject] && course.isPlacing, isOpen: isNew || helps || phase == .shown, asked: $0.key)) }

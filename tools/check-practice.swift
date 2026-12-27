@@ -115,7 +115,7 @@ struct Report {
                     if number < 3 { report.firsts.append("\(number + 1) \(block.title)") }
                 } else if block.kind == .free, !Practice.needs(courses).isEmpty { report.unordered.append("day \(number) free") }
                 before = block.subject
-                clock += 4; practice.begin(); statistics.begin(block.subject, now: clock); statistics.practise(block.subject, now: clock); course.begin()
+                clock += 4; practice.begin(); practice.open(true); statistics.begin(block.subject, now: clock); statistics.practise(block.subject, now: clock); course.begin()
                 var previous: [Int] = [], rounds = 0
                 while practice.stage == .training {
                     rounds += 1

@@ -366,6 +366,7 @@ struct SightReadingView: View {
             ready ? practice?.practise() : practice?.rest()
             if ready, reader.phase == .stopped { practice?.finish(share: nil, isEmpty: true) }
         }
+        .onChange(of: reader.isOpen, initial: true) { practice?.open(reader.isOpen) }
     }
 
     private var subject: Subject { reader.course.subject }

@@ -126,6 +126,8 @@ final class SightReader {
     @ObservationIgnored private var tallies: [String: Tally] = [:]
 
     let course: Course
+    /// An exercise is played: it is not counted off, waited for or paused.
+    private(set) var isOpen = false
     /// Asked when an exercise is over: automatic practice goes on to another training. What is on the page is still played.
     @ObservationIgnored var isOver: (() -> Bool)?
     @ObservationIgnored var onEnd: (() -> Void)?
@@ -322,7 +324,10 @@ final class SightReader {
         player.stop()
     }
 
+    private func open(_ isOpen: Bool) { if isOpen != self.isOpen { self.isOpen = isOpen } }
+
     private func end() {
+        open(false)
         task?.cancel()
         count = nil
         held = [:]
@@ -1230,6 +1235,7 @@ final class SightReader {
                 report(passages[playing], from: 0)
             }
             phase = .playing
+            open(true)
             return
         }
         let first = passages[playing], piece = first.piece, beat = first.beat, tick = first.pace
@@ -1280,6 +1286,7 @@ final class SightReader {
             from = 0
             counted = gap(before: passages[playing], after: passages[playing - 1])
         }
+        open(time >= begin && time < passages[playing].end)
         for number in playing...min(playing + 1, passages.count - 1) where !sounding.contains(number) {
             let start = number == playing ? from : 0
             if passages[number].isPerformed, time > passages[number].start + passages[number].sounds(start) * passages[number].tick - 0.4 { perform(number, from: start) }
