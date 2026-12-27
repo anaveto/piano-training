@@ -19,11 +19,13 @@ func percent() -> Settings {
 /// tied notes; and before the same key it may be let go 0.4 s ahead.
 func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, most: Double = 0.6, isAgain: Bool) -> Double {
     let notes = piece.notes.filter { $0.key == press.key && abs(1000 + Double($0.start) * tick - press.on) < 0.001 && $0.end > $0.start }
-    let long = notes.max { $0.end < $1.end }!, length = Double(long.end - long.start) * tick, beat = Double(piece.isCompound ? 3 * piece.beat : Piece.quarter) * tick
+    // The other hand may strike the same key again before the note is over.
+    let long = notes.max { $0.end < $1.end }!, length = press.off - press.on, beat = Double(piece.isCompound ? 3 * piece.beat : Piece.quarter) * tick
     let shorter = piece.notes.filter { $0.key > 0 && $0.end > $0.start && $0.touch != .grace && $0.touch != .ornament }.map { Double($0.end - $0.start) * tick }.filter { $0 < length - 0.0001 }.max()
     var least = shorter.map { min($0 + next * (length - $0), most * length) } ?? 0.25 * length
     if length > beat + 0.0001 { least = max(least, min(length - beat + next * beat, 0.75 * length)) }
-    if let last = long.last, last < long.end { least = max(least, length - (1 - next) * Double(long.end - last) * tick) }
+    let tied = long.last.map { length - Double($0 - long.start) * tick } ?? 0
+    if tied > 0.0001 { least = max(least, length - (1 - next) * tied) }
     return isAgain ? min(least, max(0, length - 0.4)) : least
 }
 
