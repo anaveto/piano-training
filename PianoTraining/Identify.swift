@@ -385,9 +385,10 @@ final class Identifier: @unchecked Sendable {
 }
 
 /// What may be said about the matches.
-enum Verdict {
-    /// The least worth of a likely match, by the number of notes.
-    private static let bounds: [(notes: Int, worth: Double)] = [(20, 0.95), (40, 0.8), (80, 0.6), (200, 0.5)]
+enum Likelihood {
+    /// The least worth of a likely match, by the number of notes. Of excerpts of pieces that were taken out of the collection 1.1 to 1.4 in 100 still
+    /// had a likely match (12,774 excerpts, half of them with slips), and in place of a piece that is there another one was named 1 to 4 times in 1000.
+    private static let bounds: [(notes: Int, worth: Double)] = [(20, 0.95), (40, 0.85), (80, 0.7), (200, 0.65), (400, 0.55), (401, 0.65)]
     private static let page = 0.35
 
     static func bound(_ notes: [Identifier.Note], isPage: Bool) -> Double? {

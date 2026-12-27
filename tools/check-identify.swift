@@ -35,7 +35,7 @@ check(all.find([]).isEmpty, "silence finds nothing")
 check(all.find([note(0, 60)]).isEmpty, "one note finds nothing")
 check(all.find([note(0, 60), note(0.01, 64), note(0.02, 67)]).isEmpty, "a chord that is held finds nothing")
 let same = (0..<40).map { note(Double($0) * 0.2, 60) }
-check(Verdict.likely(all.find(same), same, isPage: false) == 0, "the same key 40 times is nothing likely")
+check(Likelihood.likely(all.find(same), same, isPage: false) == 0, "the same key 40 times is nothing likely")
 _ = all.find((0..<32).map { note(Double($0) * 0.2, $0 * 4) } + [note(7, 127)])
 check(true, "keys from 0 to 127")
 
@@ -49,7 +49,7 @@ check(heard.notes.count == 53 && heard.notes[0].time == 0 && abs(heard.notes[1].
 func isElise(_ match: Identifier.Match) -> Bool { all.pieces[match.piece].id == "beethoven-woo59" || all.pieces[match.piece].title.contains("Elise") }
 var found = all.find(heard.notes)
 print("     ", found.prefix(4).map { "\(String(format: "%.2f", $0.worth)) \(all.pieces[$0.piece].composer): \(all.pieces[$0.piece].title) (\(all.pieces[$0.piece].id ?? "-"), \(all.pieces[$0.piece].source))" }.joined(separator: " | "))
-check(isElise(found[0]) && Verdict.likely(found, heard.notes, isPage: false) > 0, "Für Elise comes first and is likely")
+check(isElise(found[0]) && Likelihood.likely(found, heard.notes, isPage: false) > 0, "Für Elise comes first and is likely")
 check(Set(found.map(\.piece)).count == found.count, "each piece once; \(found.count) of them")
 check(zip(found, found.dropFirst()).allSatisfy { $0.worth >= $1.worth }, "the best first")
 let passage = all.notes(found[0])
@@ -59,17 +59,17 @@ heard.key(76, true, 500); heard.key(76, false, 500.2); heard.key(75, true, 500.4
 heard.end()
 check(heard.notes.count == 55 && heard.notes[53].time > heard.notes[52].time + 1 && heard.notes[53].time < heard.notes[52].time + 1.5, "more of it follows a second later")
 let moved = elise.enumerated().flatMap { place, keys in keys.map { note(0.4 * Double(place), $0 + 3) } }
-check(Verdict.likely(all.find(moved), moved, isPage: false) == 0 || isElise(all.find(moved)[0]), "three half steps higher nothing wrong is likely")
+check(Likelihood.likely(all.find(moved), moved, isPage: false) == 0 || isElise(all.find(moved)[0]), "three half steps higher nothing wrong is likely")
 check(isElise(all.find(moved, shifts: Array(-6...6))[0]), "in every key it is found")
 
 // What the user names.
 let own = [60, 61, 73, 42, 90, 55, 37, 81, 66, 102, 48, 59, 71, 33, 64, 87, 45, 78, 52, 69, 94, 40, 75, 57, 83, 36, 62, 99, 50, 74, 43, 88, 65, 54, 79, 47, 91, 58, 70, 39].enumerated().map { note(0.4 * Double($0.offset), $0.element) }
-check(Verdict.likely(all.find(own), own, isPage: false) == 0, "keys without music are nothing likely")
+check(Likelihood.likely(all.find(own), own, isPage: false) == 0, "keys without music are nothing likely")
 let folder = FileManager.default.temporaryDirectory.appending(path: "check-identify-\(getpid())")
 try Known.write([Known(id: "own-1", title: "Mine", composer: "", own)], folder)
 let known = Known.read(folder)
 found = all.find(own, known: known.map(\.score))
-check(known.count == 1 && found[0].piece == -1 && found[0].worth > 0.95 && Verdict.likely(found, own, isPage: false) == 1, "named, kept, read again and found")
+check(known.count == 1 && found[0].piece == -1 && found[0].worth > 0.95 && Likelihood.likely(found, own, isPage: false) == 1, "named, kept, read again and found")
 check(all.notes(found[0], known: known.map(\.score)).map(\.key) == own.map(\.key), "and heard as it was played")
 try FileManager.default.removeItem(at: folder)
 
@@ -127,7 +127,7 @@ if files.count > 4, files[1].lastPathComponent == "pages" {
         count += 1
         if abs(theirs - mine) < 0.03 { near += 1 }
         let names = found.prefix(3).map { match in "\(String(format: "%.2f", match.worth)) \(all.pieces[match.piece].id ?? all.pieces[match.piece].composer + ": " + all.pieces[match.piece].title.prefix(40))\(all.pieces[match.piece].source == .unsure ? " ?" : "")" }
-        print("PAGE \(page.page) \(notes.count) notes, that program \(theirs):", names.joined(separator: " | "), Verdict.likely(found, notes, isPage: true) > 0 ? "LIKELY" : "")
+        print("PAGE \(page.page) \(notes.count) notes, that program \(theirs):", names.joined(separator: " | "), Likelihood.likely(found, notes, isPage: true) > 0 ? "LIKELY" : "")
     }
     print("\(count) pages, \(near) as near as 0.03 to that program;", shown(times))
     for line in try String(contentsOf: files[4].appending(path: "words.jsonl"), encoding: .utf8).split(separator: "\n") {

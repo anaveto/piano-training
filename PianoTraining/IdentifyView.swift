@@ -87,12 +87,12 @@ final class PieceSearch {
             let (found, words) = await Task.detached(priority: .userInitiated) { (own.find(notes, isPage: isPage, shifts: shifts, known: known.map(\.score)), Heading(headings).work(in: .shared)) }.value
             guard !Task.isCancelled else { return }
             (identifier, matches) = (own, found)
-            likely = Verdict.likely(found, notes, isPage: isPage)
+            likely = Likelihood.likely(found, notes, isPage: isPage)
             if let work = words ?? named?.work {
-                // It stands above the others, once. Where the words name a set only, the music says which of its pieces.
-                let place = matches.prefix(max(20, likely)).firstIndex { match in piece(match).id.map { $0 == work.id || $0.hasPrefix(work.id + "-") } ?? false }
-                let match = place.map { matches.remove(at: $0) }
-                named = (match.flatMap { piece($0).id }.flatMap { PieceList.shared[$0] } ?? work, match, place.map { $0 < likely } ?? false)
+                // It stands above the others, once. Where only one of the two says which piece of a set it is, that one counts.
+                let place = matches.prefix(max(20, likely)).firstIndex { match in piece(match).id.map { $0 == work.id || $0.hasPrefix(work.id + "-") || work.id.hasPrefix($0 + "-") } ?? false }
+                let match = place.map { matches.remove(at: $0) }, heard = match.flatMap { piece($0).id }.flatMap { PieceList.shared[$0] }
+                named = (heard.map { $0.id.count > work.id.count ? $0 : work } ?? work, match, place.map { $0 < likely } ?? false)
                 if named!.fits { likely -= 1 }
             }
             phase = .done
@@ -228,7 +228,7 @@ struct IdentifyView: View {
 
     @ViewBuilder private var results: some View {
         if let named = search.named {
-            Section { row(named.work.id, named.work.title, list.composer(named.work), named.work.levels, named.match, nil) } header: { Text("By the heading") } footer: { Text(named.fits ? "The music fits too." : "Only the words say so: the music was not recognised.") }
+            Section { row(named.work.id, named.work.title, list.composer(named.work), detail(named.work), named.match, nil) } header: { Text("By the heading") } footer: { Text(named.fits ? "The music fits too." : "Only the words say so: the music was not recognised.") }
         }
         if search.likely > 0 {
             Section { rows(search.matches.prefix(search.likely)) } header: { Text(search.likely == 1 ? "Likely" : "Likely, the best first") } footer: { Text("Tap a piece to hear the passage that fits.") }
@@ -254,18 +254,21 @@ struct IdentifyView: View {
     private func rows(_ matches: ArraySlice<Identifier.Match>) -> some View {
         ForEach(matches, id: \.piece) { match in
             let piece = search.piece(match), work = piece.id.flatMap { list[$0] }
-            row(work?.id ?? (match.piece < 0 ? piece.id : nil), work?.title ?? piece.title, work.map(list.composer) ?? piece.composer, work?.levels ?? "", match, piece.source)
+            row(work?.id ?? (match.piece < 0 ? piece.id : nil), work?.title ?? piece.title, work.map(list.composer) ?? piece.composer, work.map(detail) ?? "", match, piece.source)
         }
     }
 
-    private func row(_ id: String?, _ title: String, _ composer: String, _ levels: String, _ match: Identifier.Match?, _ source: Identifier.Piece.Source?) -> some View {
+    /// What it is a part of, and its levels.
+    private func detail(_ work: ListedPiece) -> String { [work.of ?? "", work.levels].filter { !$0.isEmpty }.joined(separator: " · ") }
+
+    private func row(_ id: String?, _ title: String, _ composer: String, _ detail: String, _ match: Identifier.Match?, _ source: Identifier.Piece.Source?) -> some View {
         HStack(spacing: 16) {
             Button { if let match { play(match) } } label: {
                 HStack(spacing: 12) {
                     if let match { Image(systemName: playing == match.piece ? "stop.circle" : "play.circle").font(.title2).foregroundStyle(Color.accentColor) }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title).foregroundStyle(.primary)
-                        Text([composer, levels].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                        Text([composer, detail].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                         if source == .unsure { Text("The name is not checked").font(.body).foregroundStyle(.fairText) }
                     }
                     Spacer(minLength: 0)

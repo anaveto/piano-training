@@ -2278,7 +2278,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Record"].waitForExistence(timeout: 400))
         sleep(1)
         shot("found")
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'Likely'")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'Likely' OR label ==[c] 'By the heading'")).firstMatch.exists)
     }
 
     /// One of the user's own scores: bars chosen by two taps, and practised.
@@ -2300,13 +2300,14 @@ final class UITests: XCTestCase {
         app.buttons["Cancel"].tap()
         XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 5))
         XCTAssertTrue(title("Want to play").waitForExistence(timeout: 5))
-        let suggested = { self.app.cells.element(boundBy: 0).label }
+        // Above the first one may stand "What is this piece?".
+        let place = app.buttons["What is this piece?"].exists ? 1 : 0, suggested = { self.app.cells.element(boundBy: place).label }
         shot("list")
         app.steppers.firstMatch.buttons.element(boundBy: 1).tap()
         XCTAssertTrue(app.staticTexts["1 step harder"].waitForExistence(timeout: 5), suggested())
         sleep(1)
         shot("harder")
-        app.cells.element(boundBy: 0).tap()
+        app.cells.element(boundBy: place).tap()
         XCTAssertTrue(app.staticTexts["Level to play"].waitForExistence(timeout: 5))
         shot("piece")
         app.buttons["Status"].firstMatch.tap()
