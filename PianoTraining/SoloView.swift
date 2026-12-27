@@ -50,7 +50,7 @@ struct SoloView: View {
                     Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
                     Waits(settings: $settings)
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
-                } header: { Text("How") } footer: { Text("Swing holds for jazz and blues; there the metronome sounds on two and four.") }
+                } header: { Text("How") } footer: { Text("Swing holds for jazz and blues; there the metronome sounds on two and four, and on every beat where these are so slow that it ticks between them.") }
                 if !statistics.allTime(.solo).isEmpty {
                     Section("Errors by progression") { ErrorsView(subject: .solo, rows: settings.soloErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6) }
                 }

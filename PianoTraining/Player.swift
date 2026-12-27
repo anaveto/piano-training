@@ -232,14 +232,14 @@ final class Player {
         }
     }
 
-    /// Sounds one beat at a time of the host clock, tick and tock in turn, always from the iPad: the keyboard has no such
-    /// sound. Headphones play late, Bluetooth ones by 0.1 to 0.2 s: the beat goes out that much earlier.
+    /// Sounds one beat at a time of the host clock, tick and tock in turn, or what is `between` two beats, by a sound of its own. Always
+    /// from the iPad: the keyboard has no such sound. Headphones play late, Bluetooth ones by 0.1 to 0.2 s: the beat goes out that much earlier.
     func click(at time: Double, strong: Bool, between: Bool = false) {
         log.debug("click at \(time) \(between ? "between" : "strong=\(strong)", privacy: .public)")
         if !between { beat += 1 }
         #if !targetEnvironment(simulator)
         let start = time - AVAudioSession.sharedInstance().outputLatency
-        clicker.scheduleBuffer(ticks[beat % 2][between ? 2 : strong ? 0 : 1], at: AVAudioTime(hostTime: AVAudioTime.hostTime(forSeconds: start)))
+        clicker.scheduleBuffer(ticks[between ? 2 : beat % 2][strong ? 0 : 1], at: AVAudioTime(hostTime: AVAudioTime.hostTime(forSeconds: start)))
         #endif
     }
 
@@ -266,14 +266,14 @@ final class Player {
     }
 
     @ObservationIgnored private var beat = 0
-    /// A mechanical metronome (tools/make-ticks.py): tick and tock, each for the first beat of a bar, for the others and for what is between.
+    /// A mechanical metronome (tools/make-ticks.py): tick and tock, each for the first beat of a bar and for the others, and a small, high one for what is between.
     @ObservationIgnored private var ticks: [[AVAudioPCMBuffer]] = []
     @ObservationIgnored private var levels: [Float] = []
 
     private func loadTicks(_ levels: [Float]) {
         guard levels != self.levels else { return }
         self.levels = levels
-        ticks = ["Tick", "Tock"].map { name in levels.map { level in
+        ticks = [("Tick", levels.prefix(2)), ("Tock", levels.prefix(2)), ("Between", [levels[2], levels[2]])].map { name, levels in levels.map { level in
             let file = try! AVAudioFile(forReading: Bundle.main.url(forResource: name, withExtension: "wav")!)
             let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(file.length))!
             try! file.read(into: buffer)

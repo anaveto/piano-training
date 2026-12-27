@@ -508,7 +508,7 @@ struct SettingsSheet: View {
                 .pickerStyle(.segmented).fixedSize()
             }
         } header: { Text("Beat") } footer: {
-            Text("A slow beat is easier to keep with ticks between. They go along with the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
+            Text("A slow beat is easier to keep with ticks between. These sound small and high, a beat full and low. They go along with the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
         }
     }
 
