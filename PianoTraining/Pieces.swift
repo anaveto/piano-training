@@ -12,6 +12,7 @@ struct Excerpt: Codable, Equatable, Identifiable {
     var apart: Int?
     /// Where the bars have a name of their own.
     var name: String?
+    var number: Int? { Int(id.split(separator: "/").last ?? "") }
 }
 
 /// A piece, or a passage by itself: read from a file or a picture, or written by hand.
@@ -27,6 +28,8 @@ struct Work: Codable, Equatable, Identifiable {
     var excerpts: [Excerpt] = []
     /// Of each bar, the last ones at the end.
     var plays: [Int: [Play]] = [:]
+    /// The highest number that a passage of it ever had: none has it again, or it would take over the progress of one that is gone.
+    var made: Int?
 
     var title: String { sheet.title.isEmpty ? "Without a name" : sheet.title }
 
@@ -39,6 +42,37 @@ struct Work: Codable, Equatable, Identifiable {
     func name(_ excerpt: Excerpt) -> String {
         if let name = excerpt.name { return "\(title), \(name)" }
         return (excerpt.bars == 0..<sheet.bars.count ? title : "\(title), \(Self.name(excerpt.bars))") + (excerpt.apart.map { ", both hands \($0 == 1 ? "one octave" : "two octaves") apart" } ?? "")
+    }
+
+    /// Another version of the same sheet. What was practised moves along with its bars: a bar that stayed as it is finds its place again, and
+    /// changed ones between two such bars follow in their order.
+    mutating func take(_ new: Sheet) {
+        let old = sheet.bars, change = new.bars.difference(from: old)
+        var gone: Set<Int> = [], added: Set<Int> = []
+        for step in change { switch step { case .remove(let at, _, _): gone.insert(at); case .insert(let at, _, _): added.insert(at) } }
+        var place = [Int?](repeating: nil, count: old.count), from = 0, to = 0
+        for (a, b) in zip(old.indices.filter { !gone.contains($0) }, new.bars.indices.filter { !added.contains($0) }) + [(old.count, new.bars.count)] {
+            // Where bars went, the first ones did.
+            let less = max(0, (a - from) - (b - to))
+            for (one, other) in zip(from + less..<a, to..<b) { place[one] = other }
+            if a < old.count { place[a] = b }
+            (from, to) = (a + 1, b + 1)
+        }
+        plays = Dictionary(uniqueKeysWithValues: plays.compactMap { bar, own in place.indices.contains(bar) ? place[bar].map { ($0, own) } : nil })
+        excerpts = excerpts.compactMap { excerpt in
+            let own = excerpt.bars.clamped(to: 0..<old.count).compactMap { place[$0] }
+            guard let first = own.first, let last = own.last else { return nil }
+            var excerpt = excerpt
+            excerpt.bars = first..<last + 1
+            return excerpt
+        }
+        sheet = new
+    }
+
+    /// Whether these bars, or their theme in both hands so many octaves apart, lie on the keyboard.
+    func fits(_ bars: Range<Int>, _ apart: Int?) -> Bool {
+        let own = apart.map { sheet.excerpt(bars).doubled($0) } ?? sheet.excerpt(bars)
+        return own.range.map { own.fits(own.sharps(at: 0), $0) } ?? false
     }
 
     /// Where it goes wrong again and again: in two of the last three times a tenth or more of the bar, or hesitation.
@@ -96,6 +130,8 @@ final class Pieces {
     static func newID() -> String { String(UUID().uuidString.prefix(8)).lowercased() }
 
     func save(_ piece: Work) {
+        var piece = piece
+        piece.made = (piece.excerpts + (self[piece.id]?.excerpts ?? [])).compactMap(\.number).max().map { max($0, piece.made ?? 0) } ?? piece.made
         if let index = all.firstIndex(where: { $0.id == piece.id }) { all[index] = piece } else { all.insert(piece, at: 0) }
         queue.async { [folder] in
             do {
@@ -166,7 +202,11 @@ final class Pieces {
     /// The same of one passage.
     func items(of excerpt: Excerpt, _ piece: Work) -> [String] {
         let own = piece.sheet.sharps(at: excerpt.bars.lowerBound), mode = piece.sheet.isMinor ? 22 : 7
-        let keys = (-7...7).sorted { (abs($0 - own), -$0) < (abs($1 - own), -$1) }
+        var sheet = piece.sheet.excerpt(excerpt.bars, after: excerpt.after)
+        if let apart = excerpt.apart { sheet = sheet.doubled(apart) }
+        // A key in which a part of it would lie beside the keyboard is left out.
+        guard let range = sheet.range, sheet.fits(own, range) else { return [] }
+        let keys = (-7...7).filter { sheet.fits($0, range) }.sorted { (abs($0 - own), -$0) < (abs($1 - own), -$1) }
         let all = keys.map { "\(excerpt.id):\(mode + $0)" }
         return [all[0], "\(excerpt.id):heart"] + all.dropFirst() + (excerpt.bars.count < piece.sheet.bars.count && excerpt.apart == nil ? ["\(excerpt.id):in"] : [])
     }
@@ -179,6 +219,7 @@ final class Pieces {
         }
         var sheet = piece.sheet.excerpt(excerpt.bars, after: excerpt.after)
         if let apart = excerpt.apart { sheet = sheet.doubled(apart) }
+        guard let range = sheet.range, sheet.fits(key.sharps, range) else { throw Sheet.Unfit("off the keyboard") }
         if let rhythm { sheet.play(rhythm) }
         return try sheet.transposed(to: key.sharps)
     }
@@ -194,7 +235,7 @@ final class Pieces {
             save(piece)
             return piece.excerpts[same]
         }
-        let number = (piece.excerpts.compactMap { Int($0.id.split(separator: "/").last ?? "") }.max() ?? 0) + 1
+        let number = max(piece.excerpts.compactMap(\.number).max() ?? 0, piece.made ?? 0) + 1
         let excerpt = Excerpt(id: "\(id)/\(number)", bars: bars, apart: apart)
         piece.excerpts.append(excerpt)
         save(piece)

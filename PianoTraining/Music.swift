@@ -1,5 +1,8 @@
 import Foundation
 
+/// "1 beat", "2 beats".
+func counted(_ number: Int, _ word: String) -> String { "\(number) \(word)\(number == 1 ? "" : "s")" }
+
 let keyNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"]
 let blackKeys: Set = [1, 3, 6, 8, 10]
 
@@ -352,10 +355,20 @@ struct Settings: Codable, Equatable {
     var practiceWithout: Set<String> = []
     /// Single areas that it leaves out, "rhythm.3:2"; new ones a day in each training; minutes until it suggests a break, 0 for never.
     var practiceWithoutAreas: Set<String> = []
+    /// Only in automatic practice.
+    var leavesAreas = false
     var practiceNew = 1
     /// So many areas of one training are weak and at work at a time.
     var practiceOpen = 2
     var practiceBreak = 30
+    /// Seconds that what comes next is announced; minutes without a gain after which a turn ends.
+    var practiceCard = 4
+    var practiceStall = 2
+    /// The check-up: minutes, questions and exercises at most, and per cent right that pass an exercise.
+    var placeMinutes = 15
+    var placeQuestions = 90
+    var placeExercises = 14
+    var placeShare = 80
     /// Per cent right from which on an exercise is clean, and how often one is tried on a day until it is.
     var clean = 95
     var tries = 3

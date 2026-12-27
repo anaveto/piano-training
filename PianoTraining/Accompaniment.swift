@@ -29,12 +29,18 @@ struct Accompaniment: Codable, Equatable, Identifiable {
 
     /// Under a chord for so long, with its bass note between F1 and E2 as in the other ways, one octave higher where it all lies high enough.
     func events(_ chord: Numeral, in key: MusicKey, ticks: Int, under top: Int = 127) -> [Sheet.Event] {
-        let tones = Voicing.tones(chord, in: key), root = chord.root(in: key)
+        let tones = Voicing.tones(chord, in: key), root = chord.low(in: key)
         var base = Sheet.Pitch(step: root.letter + 14, alter: root.alter)
         while base.key < 41 { base.step += 7 }
+        // Over another bass note than the root the pattern begins there and goes through the same chord: 0 4 2 4 over G/B is B G D G.
+        let steps = Set(tones.map { $0.degree % 7 }).sorted(), turn = steps.firstIndex(of: (root.letter - chord.root(in: key).letter + 7) % 7) ?? 0
+        func turned(_ step: Int) -> Int {
+            let within = (step % 7 + 7) % 7, index = steps.lastIndex { $0 <= within }!, to = index + turn
+            return step - steps[index] + steps[to % steps.count] + to / steps.count * 7 - steps[turn]
+        }
         func pitch(_ step: Int) -> Sheet.Pitch {
             // A note of the chord has its sign, any other one that of the key.
-            let own = base.step + step
+            let own = base.step + turned(step)
             return Sheet.Pitch(step: own, alter: tones.first { $0.letter % 7 == own % 7 }?.alter ?? OwnChords.sign(own, key.sharps))
         }
         let highest = strokes.flatMap(\.steps).map { pitch($0).key }.max() ?? 0

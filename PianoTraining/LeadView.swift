@@ -46,7 +46,8 @@ struct LeadView: View {
                     Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
                     Swing(swing: $settings.leads.swing)
                     Toggle("The app plays the bass where the chords have no root", isOn: $settings.leads.bass).padding(.vertical, 6)
-                    Number("Wait between exercises", $settings.gap, 0...64) { "\($0) beats" }.padding(.vertical, 6)
+                    Toggle("Listen to each exercise first", isOn: $settings.leads.listens).padding(.vertical, 6)
+                    Number("Wait between exercises", $settings.gap, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 } header: { Text("Beat") }
                 Section("Strictness") {
@@ -75,7 +76,7 @@ struct LeadView: View {
             course.adopt(settings)
             midi.pedal = settings.pedal
         }
-        .toolbar { SettingsButton(shows: $showsSettings) }
+        .toolbar { AboutButton(.leads, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .leads, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
@@ -143,7 +144,6 @@ struct LeadView: View {
             Toggle("Show the notes of the chords", isOn: $settings.leads.showsNotes).padding(.vertical, 6)
             OwnAccompaniments(own: $settings.harmony.own, chosen: $settings.leads.accompaniment, all: settings.harmony.own, way: LeadWay.left.name)
             Menued("From key to key", Technique.Order.allCases, $settings.leads.order, \.rawValue)
-            Toggle("Listen to each exercise first", isOn: $settings.leads.listens).padding(.vertical, 6)
         }
     }
 }

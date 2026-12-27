@@ -65,7 +65,7 @@ var failed = 0
         count += 1
         if exercise.sheet.bars.contains(where: { bar in bar.voices.contains { abs($0.events.reduce(0) { $0 + $1.length.ticks } - 1920) > 2 && $0.events.first?.length.type != 0 } }) { strange.append("\(progression.id) in \(key.name): a bar that is not full") }
         var tick = 0
-        for (place, (at, name, _)) in exercise.symbols.enumerated() {
+        for (place, (at, name, _, _)) in exercise.symbols.enumerated() {
             let end = place + 1 < exercise.symbols.count ? exercise.symbols[place + 1].tick : exercise.sheet.bars.count * 1920
             let chord = place < progression.chords.count ? progression.chords[place] : nil
             guard let chord else { continue }

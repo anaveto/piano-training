@@ -3,17 +3,17 @@ import Foundation
 /// The settings of Playing by ear, where something is heard and played back, and of Theory (Theory.swift), where a written question is answered on the keys.
 struct Quiz: Codable, Equatable {
     enum Kind: String, Codable, CaseIterable, Identifiable {
-        case side, interval, degree, chord, melody, voices, bass, progression
+        case side, interval, degree, chord, mode, melody, voices, bass, progression
         case name, staff, signature, above, place, numeral, scale, cadence, tones, figures, tune, far, clef
-        static let ear = Array(allCases.prefix(8)), theory = Array(allCases.dropFirst(8))
+        static let ear = Array(allCases.prefix(9)), theory = Array(allCases.dropFirst(9))
         var id: String { rawValue }
         var isTheory: Bool { Self.theory.contains(self) }
-        var title: String { ["side": "Higher or lower", "voices": "Two voices at once", "name": "Names of the keys", "staff": "Notes on the staff", "interval": "Intervals", "degree": "Scale degrees", "chord": "Chords", "melody": "Melodies", "bass": "Bass lines", "progression": "Progressions",
+        var title: String { ["side": "Higher or lower", "voices": "Two voices at once", "mode": "Scales and modes", "name": "Names of the keys", "staff": "Notes on the staff", "interval": "Intervals", "degree": "Scale degrees", "chord": "Chords", "melody": "Melodies", "bass": "Bass lines", "progression": "Progressions",
                                     "signature": "Key signatures", "above": "Intervals above and below a note", "place": "Scale degrees", "numeral": "Roman numerals", "scale": "Scales and modes", "cadence": "Cadences",
                                     "tones": "Guide tones, relatives, substitutes", "figures": "Figured bass", "tune": "Harmonising tunes",
                                     "far": "Notes far from the staff", "clef": "Other clefs"][rawValue]! }
         var details: String {
-            ["side": "two notes: is the second one higher, lower or the same", "voices": "two lines together, first side by side, then each its own way", "name": "as F♯ or B♭, in any octave",
+            ["side": "two notes: is the second one higher, lower or the same", "voices": "two lines together, first side by side, then each its own way", "mode": "one after the other up to the octave, from major to the blues scale", "name": "as F♯ or B♭, in any octave",
              "staff": "one written note on the lines and between them, treble and bass clef", "interval": "two notes, up, down or together", "degree": "one note after a cadence that gives the key", "chord": "the kind and which note is the lowest",
              "melody": "a phrase of a tune, longer and harder step by step", "bass": "the lowest notes of a progression", "progression": "its chords, in any position",
              "signature": "the tonic of a signature, and the signs of a key in their order", "above": "as a minor sixth below D♭", "place": "as ♭6 in E♭ major", "numeral": "as V7/ii in A♭ major, in any position",
@@ -30,6 +30,8 @@ struct Quiz: Codable, Equatable {
     /// The first note stands on the staff, of a chord the lowest one, of a progression the first chord. The octave has to be right, too.
     var given = true
     var exact = false
+    /// How loud the bass note is that is asked for, and the chord above it (1 to 127).
+    var bassLevel = 72, chordLevel = 40
     /// Quarter notes a minute.
     var tempo = 90
     /// Seconds before the question is heard again, and before the next one. After a right answer it sounds once more; after a wrong one the
@@ -62,6 +64,7 @@ struct Quiz: Codable, Equatable {
         for (rank, degree) in [10, 3, 8, 6, 1].enumerated() { all.append((6 + 0.4 * Double(rank), "degree:major\(degree)")) }
         for (rank, degree) in [11, 9, 4, 6, 1].enumerated() { all.append((7 + 0.4 * Double(rank), "degree:minor\(degree)")) }
         for (type, level) in chords { all += turns(type).map { (level + 1.2 * Double($0), "chord:\(type):\($0)") } }
+        all += Material.all.filter { [.scales, .modes, .pentatonic, .symmetric].contains($0.group) && $0.id != "chromatic" }.map { (2.2 + 0.95 * $0.level, "mode:\($0.id)") }
         for level in 1...Phrase.levels { all.append((1.5 + 0.9 * Double(level), "melody:\(level)")) }
         for (own, _) in Progression.ladder(.both).filter({ $0.progression.group == .first && $0.progression.chords.count > 1 }) {
             all += [(2 + 0.4 * Double(own.chords[1].letter == 4 ? 0 : 1) + (own.isMinor ? 1 : 0), "bass:\(own.id)"), (3 + 0.4 * Double(own.chords[1].letter == 4 ? 0 : 1) + (own.isMinor ? 1 : 0), "progression:\(own.id)")]
@@ -94,6 +97,7 @@ struct Quiz: Codable, Equatable {
         case .bass, .progression: Progression.named[rest(item)]?.isMinor == minor
         case .chord: ["m", "m7", "m6", "m9", "m(maj7)", "dim", "dim7", "m7♭5"].contains(rest(item).split(separator: ":", omittingEmptySubsequences: false)[0]) == minor
         case .melody, .voices: true
+        case .mode: Material.named[rest(item)]?.isMinor == minor
         default: !minor
         }
     }
@@ -116,6 +120,8 @@ struct Quiz: Codable, Equatable {
 
     static let sizes = ["unison", "half step", "whole step", "minor third", "major third", "fourth", "tritone", "fifth", "minor sixth", "major sixth", "minor seventh", "major seventh", "octave",
                         "minor ninth", "major ninth", "minor tenth", "major tenth"]
+    /// A place of the key by its number in the major scale; in minor the raised ones say so.
+    static func degree(_ number: Int, minor: Bool) -> String { minor && [4, 9, 11].contains(number) ? "♮" + degrees[number] : degrees[number] }
     static let degrees = ["1", "♭2", "2", "♭3", "3", "4", "♯4", "5", "♭6", "6", "♭7", "7"]
     static func turned(_ number: Int) -> String { ["", ", first inversion", ", second inversion", ", third inversion"][number] }
 
@@ -125,11 +131,12 @@ struct Quiz: Codable, Equatable {
         case .interval:
             guard let size = Int(rest.dropFirst()), sizes.indices.contains(size) else { return nil }
             return sizes[size].prefix(1).uppercased() + sizes[size].dropFirst() + (["u": " up", "d": " down", "t": " together"][rest.prefix(1)] ?? "")
-        case .degree: return Int(rest.dropFirst(5)).map { "\(degrees[$0]) in \(rest.prefix(5))" }
+        case .degree: return Int(rest.dropFirst(5)).map { "\(degree($0, minor: rest.hasPrefix("minor"))) in \(rest.prefix(5))" }
         case .chord:
             let parts = rest.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
             guard parts.count == 2, let turn = Int(parts[1]) else { return nil }
             return (["": "Major chord", "m": "Minor chord", "dim": "Diminished chord", "aug": "Augmented chord"][parts[0]] ?? "\(parts[0]) chord") + turned(turn)
+        case .mode: return Material.named[rest].map { "\($0.name) scale" }
         case .melody: return "Melodies, level \(rest)"
         case .side: return Int(rest).flatMap { sizes.indices.contains($0) ? "Higher or lower, \(["a", "e", "i", "o"].contains(sizes[$0].prefix(1)) ? "an" : "a") \(sizes[$0]) apart" : nil }
         case .voices: return "Two voices, level \(rest)"
@@ -177,6 +184,8 @@ struct Question {
     /// What is asked in words, the signs of a key at the clef, and the figures under the bass; notes that may be there, too.
     var asks: String?, signature = 0, figures: String?
     var may: [Set<Int>] = []
+    /// Notes, 0 to 11, that a moment may do without: the fifth of a chord with a seventh. And other chords that are right as well.
+    var lacks: [Set<Int>] = [], others: [Int: [[Written]]] = [:]
     /// A tune whose chords are looked for: any that fit are right.
     var tune: Harmonising?
     /// What stands below each moment once it is right, and what is said at the end.
@@ -205,9 +214,18 @@ struct Question {
         return note
     }
 
+    /// A scale from its tonic up to the octave.
+    static func scale(_ id: String, in key: MusicKey, from low: Int) -> [[Written]]? {
+        guard let material = Material.named[id] else { return nil }
+        let tonic = Drill.tonic(key.sharps, material), scale = [0, 2, 4, 5, 7, 9, 11]
+        var root = Written(step: tonic.letter, alter: tonic.alter)
+        while root.key < low { root.step += 7 }
+        return (material.steps.map { ($0.step, scale[$0.step % 7] + 12 * ($0.step / 7) + $0.alter) } + [(7, 12)]).map { [above(root, $0.0, $0.1)] }
+    }
+
     init(item: String, kind: Quiz.Kind, key: MusicKey) { (self.item, self.kind, self.key) = (item, kind, key) }
 
-    init?(_ item: String, in key: MusicKey, tempo: Int, given isGiven: Bool, phrase: Int? = nil) {
+    init?(_ item: String, in key: MusicKey, tempo: Int, given isGiven: Bool, bass: Int = 72, upper: Int = 40, phrase: Int? = nil) {
         guard let kind = Quiz.kind(item) else { return nil }
         (self.item, self.kind, self.key) = (item, kind, key)
         let beat = 60 / Double(tempo), rest = Quiz.rest(item)
@@ -254,8 +272,8 @@ struct Question {
             let note = Self.above(Self.tonic(key, from: [55, 60, 67].randomElement()!), [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6][degree], degree)
             answer = [[note]]
             sound([note.key], 5 * beat, 2 * beat)
-            names = [Quiz.degrees[degree]]
-            says = "\(Quiz.degrees[degree]) in \(key.name): \(Chord.name(note))"
+            names = [Quiz.degree(degree, minor: key.isMinor)]
+            says = "\(names[0]) in \(key.name): \(Chord.name(note))"
         case .chord:
             let parts = rest.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
             guard parts.count == 2, let type = ChordType(rawValue: parts[0]), let turn = Int(parts[1]), turn < type.intervals.count else { return nil }
@@ -266,20 +284,28 @@ struct Question {
             sound(own.map(\.key), 0, 2.5 * beat)
             says = Chord.name(root) + type.rawValue + (turn > 0 ? "/" + Chord.name(own[0]) : "")
             names = [says]
+        case .mode:
+            guard let line = Self.scale(rest, in: key, from: 55) else { return nil }
+            (answer, given, isLine) = (line, isGiven ? [line[0]] : [], true)
+            for (index, note) in answer.enumerated() { sound([note[0].key], 0.5 * Double(index) * beat, (index == answer.count - 1 ? 1.5 : 0.48) * beat) }
+            says = Drill("\(rest):run")!.title(in: key)
         case .bass, .progression:
             guard let progression = Progression.named[rest], let hands = Voicing.close.voiced(progression.chords, in: key) else { return nil }
             var at = 0.0
             for (chord, hands) in zip(progression.chords, hands) {
                 // A bar is two beats here, and no chord longer than two bars.
-                let length = Double(min(8, chord.beats)) / 2 * beat, upper = hands[0].map { Written(step: $0.step, alter: $0.alter) }, low = Written(step: hands[1][0].step, alter: hands[1][0].alter)
-                sound(upper.map(\.key), at, 0.95 * length, kind == .bass ? 40 : nil)
-                sound([low.key], at, 0.95 * length, kind == .bass ? 72 : nil)
-                answer.append(kind == .bass ? [low] : upper)
+                let length = Double(min(8, chord.beats)) / 2 * beat, high = hands[0].map { Written(step: $0.step, alter: $0.alter) }, low = Written(step: hands[1][0].step, alter: hands[1][0].alter)
+                sound(high.map(\.key), at, 0.95 * length, kind == .bass ? upper : nil)
+                sound([low.key], at, 0.95 * length, kind == .bass ? bass : nil)
+                answer.append(kind == .bass ? [low] : high)
                 at += length
             }
             given = isGiven ? [answer[0]] : []
-            names = progression.chords.map(\.text)
-            says = (progression.name.map { "\($0): " } ?? "") + progression.chords.map { $0.symbol(in: key) }.joined(separator: " – ")
+            // A ninth is not among the notes that sound; who adds it is right.
+            func plain(_ name: String) -> String { name.replacingOccurrences(of: "7♭9", with: "7") }
+            if kind == .progression { may = progression.chords.map { Voicing.tensions($0, in: key) } }
+            names = progression.chords.map { plain($0.text) }
+            says = (progression.name.map { "\($0): " } ?? "") + progression.chords.map { plain($0.symbol(in: key)) }.joined(separator: " – ")
         case .melody:
             guard let level = Int(rest) else { return nil }
             let all = Phrase.all(level, minor: key.isMinor)
@@ -447,6 +473,8 @@ struct Attempt {
     init(_ question: Question, exact: Bool) { (self.question, self.exact) = (question, exact || question.clef != nil) }
 
     private var want: [Written] { question.answer[done] }
+    private var may: Set<Int> { question.may.isEmpty ? [] : question.may[done] }
+    private var lacks: Set<Int> { question.lacks.isEmpty || done >= question.lacks.count ? [] : question.lacks[done] }
 
     /// The key belongs to the chord that is judged, and is not left over from the one before.
     func isNew(_ note: Int) -> Bool { !left.contains(note) }
@@ -456,6 +484,16 @@ struct Attempt {
 
     mutating func key(_ note: Int, _ down: Bool) -> Verdict {
         guard down else {
+            // Without its fifth a chord is there once a key goes up again.
+            let own = held.subtracting(left)
+            if done < question.answer.count, own.contains(note), !lacks.isEmpty, !question.answer[done].isEmpty {
+                let classes = Set(own.map { $0 % 12 }), full = Set(want.map { $0.key % 12 })
+                if full.subtracting(lacks).isSubset(of: classes), classes.isSubset(of: full.union(may)) {
+                    held.remove(note)
+                    fullest = 0
+                    return question.turned && own.min()! % 12 != want.map(\.key).min()! % 12 ? .turned : .complete
+                }
+            }
             held.remove(note)
             left.remove(note)
             guard held.isEmpty else { return .open }
@@ -483,7 +521,12 @@ struct Attempt {
             shift = off
             return advance()
         }
-        let own = held.subtracting(left), keys = Set(want.map(\.key)), classes = Set(keys.map { $0 % 12 }), may = question.may.isEmpty ? [] : question.may[done]
+        let own = held.subtracting(left)
+        for other in question.others[done] ?? [] where Set(own.map { $0 % 12 }).isSubset(of: Set(other.map { $0.key % 12 })) {
+            fullest = max(fullest, own.count)
+            return Set(other.map { $0.key % 12 }) == Set(own.map { $0 % 12 }) ? .complete : .open
+        }
+        let keys = Set(want.map(\.key)), classes = Set(keys.map { $0 % 12 })
         guard own.allSatisfy({ exact && may.isEmpty ? keys.contains($0) : classes.contains($0 % 12) || may.contains($0 % 12) }) else { return .wrong }
         guard exact && may.isEmpty ? own == keys : classes.isSubset(of: Set(own.map { $0 % 12 })) else {
             fullest = max(fullest, own.count)

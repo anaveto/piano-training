@@ -154,7 +154,7 @@ struct Leads: Codable, Equatable {
 struct LeadExercise {
     let tune: Tune, way: LeadWay, key: MusicKey
     let sheet: Sheet
-    let symbols: [(tick: Int, name: String)]
+    let symbols: [(tick: Int, name: String, form: String)], tensions: [(tick: Int, keys: Set<Int>)]
     /// What the app plays: the tune where the user accompanies it, and the bass where the voicing has none.
     let line: [(key: Int, start: Int, end: Int)], bass: [(key: Int, start: Int, end: Int)]
     /// The chord notes, which nobody has to read: by staff, beginning and key.
@@ -203,7 +203,7 @@ struct LeadExercise {
             if step == count - 1, count > 1 {
                 // From the side on which the line is.
                 let goal = near(next.step % 7, next.alter, before.key), side = before.key > goal.key ? 1 : -1
-                let (letter, alter) = Numeral.spelled((goal.step + side + 7) % 7, ((goal.key + side) % 12 + 12) % 12, most: 2), own = near(letter, alter, goal.key + side)
+                let (letter, alter) = Numeral.spelled((goal.step + side + 7) % 7, ((goal.key + side) % 12 + 12) % 12, most: 1), own = near(letter, alter, goal.key + side)
                 if own.key != before.key { out.append(own); continue }
             }
             let order = [2, 4, 2, 0, 4], degree = order[(step - 1) % order.count], tone = tones.first { $0.degree == degree } ?? tones[min(tones.count - 1, 1)]
@@ -223,17 +223,21 @@ struct LeadExercise {
                 defer { isHeld = isTied }
                 if let top { last = top.key }
                 guard ticks >= 960, ticks % 240 == 0, from % 240 == 0, !isTied, !isHeld else { out.append(event); continue }
-                out.append(Sheet.Event(pitches: event.pitches, length: Sheet.Length(type: 4)))
                 // As many eighths as there is room for before the last half beat, which is for the way to the next note.
                 let count = max(2, ticks / 240 - 3)
+                var filled: [Sheet.Pitch] = []
                 for number in 0..<count {
                     let now = from + 480 + 240 * number, index = changes.lastIndex { $0.from <= now } ?? 0
                     let open = Voicing.tones(chords[index], in: key).flatMap { tone in (3...7).map { Sheet.Pitch(step: 7 * $0 + tone.letter, alter: tone.alter) } }
                         .filter { $0.key > max(low[index], last - 13) && $0.key < last }.sorted { $0.key > $1.key }
-                    guard !open.isEmpty else { return false }
+                    // With fewer notes it would only repeat them.
+                    guard open.count > 2 else { break }
                     let turn = [0, 1, 2, 1][number % 4]
-                    out.append(Sheet.Event(pitches: [open[min(turn, open.count - 1)]], length: Sheet.Length(type: 8)))
+                    filled.append(open[turn] == filled.last ? open[turn == 0 ? 1 : turn - 1] : open[turn])
                 }
+                guard filled.count == count else { out.append(event); continue }
+                out.append(Sheet.Event(pitches: event.pitches, length: Sheet.Length(type: 4)))
+                out += filled.map { Sheet.Event(pitches: [$0], length: Sheet.Length(type: 8)) }
                 if count == ticks / 240 - 3 { out.append(Sheet.Event(length: Sheet.Length(type: 8))) }
                 found = true
             }
@@ -255,14 +259,15 @@ struct LeadExercise {
         }
         guard var sheet = try? plain.transposed(to: sharps) else { return nil }
         let line = Self.line(sheet, whole), changes = Self.changes(own, whole)
-        var symbols: [(Int, String)] = []
+        var symbols: [(Int, String, String)] = []
         guard !changes.isEmpty, changes[0].from == 0 else { return nil }
         let numerals = changes.map { Numeral(letter: $0.chord.letter, semitones: $0.chord.semitones, type: $0.chord.type) }, key = key
         func name(_ change: Tune.Change) -> String {
             let bass = change.bass.map { "/" + Numeral(letter: $0.letter, semitones: $0.semitones, type: .major).symbol(in: key) } ?? ""
             return Numeral(letter: change.letter, semitones: change.semitones, type: change.type).symbol(in: key) + bass
         }
-        symbols = own.bars.enumerated().flatMap { index, bar in bar.c.map { (index * whole + $0.tick, name($0)) } }
+        symbols = own.bars.enumerated().flatMap { index, bar in bar.c.map { (index * whole + $0.tick, name($0), "") } }
+        tensions = zip(changes, numerals).map { ($0.from, Voicing.tensions($1, in: key)) }
         /// The bass note under each chord, between F1 and E2 or an octave higher.
         let bass = changes.map { change -> Sheet.Pitch in
             let own = change.chord.bass ?? (change.chord.letter, change.chord.semitones), root = Numeral(letter: own.letter, semitones: own.semitones, type: .major).root(in: key)
@@ -325,7 +330,10 @@ struct LeadExercise {
             add(hands, to: &sheet)
             guard Self.fill(&sheet, changes.map { ($0.from, $0.to) }, numerals, in: key, whole, over: hands.map { $0[1].last!.key }) else { return nil }
         } else if let voicing = way.voicing {
-            guard let hands = voicing.voiced(numerals, in: key, start: start, under: way.group == .tune ? lowest : nil, mixed: true) else { return nil }
+            guard var hands = voicing.voiced(numerals, in: key, start: start, under: way.group == .tune ? lowest : nil, mixed: true) else { return nil }
+            // A left hand that has the root alone takes the note behind the stroke.
+            if way == .block || way == .guide { for index in hands.indices where changes[index].chord.bass != nil { hands[index][1] = [bass[index]] } }
+            symbols = symbols.map { symbol in (symbol.0, symbol.1, changes.firstIndex { $0.from == symbol.0 }.map { voicing.shown(hands[$0], numerals[$0], in: key) } ?? "") }
             add(hands, to: &sheet)
         } else {
             add(zip(bass, lowest).map { [[], [$0.key < $1 ? $0 : Sheet.Pitch(step: $0.step - 7, alter: $0.alter)]] }, to: &sheet)

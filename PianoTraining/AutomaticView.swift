@@ -70,7 +70,8 @@ private struct SessionView: View {
     private func controls(_ block: Practice.Block) -> some View {
         HStack(spacing: 16) {
             Circle().fill(block.subject.color).frame(width: 14, height: 14)
-            Text(block.title).bold().lineLimit(1).fixedSize()
+            // The buttons are never cut; a long name gets smaller.
+            Text(block.title).bold().minimumScaleFactor(0.6).layoutPriority(1)
             // It stood on the card before; here only where there is room for all of it.
             ViewThatFits(in: .horizontal) {
                 Text(block.reason).foregroundStyle(.secondary).lineLimit(1)
@@ -78,12 +79,15 @@ private struct SessionView: View {
             }
             Spacer(minLength: 0)
             if let left = practice.left { Text(left.text).monospacedDigit().lineLimit(1).fixedSize() }
-            Button("Skip") { skip() }
-            Button(practice.more == 0 ? "More of this" : "+ \(Int(practice.more / 60)) min") { practice.addMore() }
-            Button("Not today") {
-                practice.leaveOut()
-                skip()
+            Group {
+                Button("Skip") { skip() }
+                Button(practice.more == 0 ? "More of this" : "+ \(Int(practice.more / 60)) min") { practice.addMore() }
+                Button("Not today") {
+                    practice.leaveOut()
+                    skip()
+                }
             }
+            .fixedSize()
         }
         .lineLimit(1)
         .font(.title3)
@@ -136,7 +140,8 @@ private struct SessionView: View {
         var body: some View {
             VStack(spacing: 20) {
                 Text(block.id == 0 ? "First" : "Next").font(.title2).foregroundStyle(.secondary)
-                Text(block.title).font(.system(size: 64, weight: .bold)).foregroundStyle(block.subject.color).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5).padding(.horizontal, 32)
+                Circle().fill(block.subject.color).frame(width: 36, height: 36)
+                Text(block.title).font(.system(size: 64, weight: .bold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5).padding(.horizontal, 32)
                 Text(midi.connected == nil ? "Keyboard disconnected" : block.reason).font(.title2)
                 if practice.wantsBreak { Text("\(spoken(practice.total)) so far: time for a short break. Any key goes on.").font(.title2).foregroundStyle(.secondary) }
                 HStack(spacing: 24) {
@@ -148,7 +153,7 @@ private struct SessionView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .onAppear { if practice.wantsBreak { midi.onKey = { _, down, _, _ in if down { practice.begin() } } } }
             .task(id: midi.connected != nil && scenePhase == .active) {
-                guard !practice.wantsBreak, midi.connected != nil, scenePhase == .active, (try? await Task.sleep(for: .seconds(4))) != nil else { return }
+                guard !practice.wantsBreak, midi.connected != nil, scenePhase == .active, (try? await Task.sleep(for: .seconds(practice.settings.practiceCard))) != nil else { return }
                 practice.begin()
             }
         }
@@ -179,7 +184,8 @@ private struct BlockView<Question: View>: View {
         ZStack { question }
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay { if paused { Text("Paused").font(.title).padding(24).background(.regularMaterial, in: .capsule) } }
+            // Those that ask say it themselves.
+            .overlay(alignment: .bottom) { if paused, ![.notes, .byEar, .theory].contains(subject) { Text("Paused").font(.title).padding(24).background(.regularMaterial, in: .capsule) } }
             .toolbar {
                 // While it is read the question waits.
                 GuideButton(guide: guide()) { if $0 { (waited, paused) = (paused, true) } else { paused = waited } }

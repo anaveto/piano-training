@@ -77,7 +77,10 @@ struct Harmonising {
             let root = tonic + numeral.semitones, tones = numeral.type.intervals.map { (root + $0.semitones) % 12 }, classes = Set(tones)
             guard isOwn || notes.isEmpty || classes.contains(notes.max { $0.weight < $1.weight }!.pitch % 12) && notes.filter({ classes.contains($0.pitch % 12) }).map(\.weight).reduce(0, +) >= 0.6 * notes.map(\.weight).reduce(0, +) else { return [] }
             var all = [Fit(numeral: numeral, classes: classes)]
-            if tones.count == 4 { all += [Fit(numeral: numeral, classes: classes.subtracting([tones[2]])), Fit(numeral: numeral, classes: classes.union([(root + 2) % 12]))] }
+            if tones.count == 4 { all += [Fit(numeral: numeral, classes: classes.subtracting([tones[2]])), Fit(numeral: numeral, classes: classes.union([(root + 2) % 12])),
+                                         Fit(numeral: numeral, classes: classes.subtracting([tones[2]]).union([(root + 2) % 12]))] }
+            // The chords of rest take a sixth.
+            if [0, 5].contains(numeral.semitones), ["", "maj7", "m"].contains(numeral.type.rawValue) { all.append(Fit(numeral: numeral, classes: Set(tones.prefix(3) + [(root + 9) % 12]))) }
             // Of a longer chord the triad and the seventh are enough.
             if isOwn, tones.count > 3 { all += [Fit(numeral: numeral, classes: Set(tones.prefix(3))), Fit(numeral: numeral, classes: Set(tones.prefix(4)))] }
             return all
@@ -94,7 +97,7 @@ struct Harmonising {
     /// The keys that were played, written as notes of the chord, low enough for the left hand.
     func found(_ fit: Fit, _ keys: Set<Int>) -> Found {
         let root = fit.numeral.root(in: key), low = Written(step: root.letter, alter: root.alter)
-        let tones = (fit.numeral.type.intervals.map { ($0.letters, $0.semitones) } + [(1, 2)]).map { Question.above(low, $0.0, $0.1) }
+        let tones = (fit.numeral.type.intervals.map { ($0.letters, $0.semitones) } + [(1, 2), (5, 9)]).map { Question.above(low, $0.0, $0.1) }
         let notes = keys.sorted().compactMap { key -> Written? in
             guard fit.classes.contains(key % 12), var note = tones.first(where: { $0.key % 12 == key % 12 }) else { return nil }
             while note.key < key { note.step += 7 }

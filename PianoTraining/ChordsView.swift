@@ -14,6 +14,7 @@ struct ChordsView: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 20) {
+                if midi.connected == nil { Label("Keyboard disconnected", systemImage: "pianokeys").foregroundStyle(.secondary) }
                 Text(own.chords.isEmpty ? "Play two or more chords, one after the other, as fast as they should go." : own.names.joined(separator: "   "))
                     .font(own.chords.isEmpty ? .title3 : .title.bold()).foregroundStyle(own.chords.isEmpty ? .secondary : .primary)
                 ScrollView {
@@ -60,7 +61,10 @@ struct ChordsView: View {
 
     private func listen() {
         let sheet = own.sheet(every: false)
-        do { _ = try player.perform(sheet.sounding(tempo: own.tempo)) } catch { problem = "Not played: \(error)" }
+        do { _ = try player.perform(sheet.sounding(tempo: own.tempo)) } catch {
+            log.error("not played: \(error, privacy: .public)")
+            problem = "The iPad cannot play it just now."
+        }
     }
 
     private func save() {

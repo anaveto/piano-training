@@ -67,12 +67,12 @@ struct TechniqueView: View {
                         Toggle("Free tempo: the music waits for each note", isOn: $settings.technique.isFree).padding(.vertical, 6)
                         Toggle("Push the speed", isOn: $settings.technique.pushes).disabled(own.isFree).padding(.vertical, 6)
                         if own.pushes, !own.isFree { Pushing(push: $settings.push) }
-                        ForEach(walls, id: \.name) { wall in LabeledContent("\(wall.name): only these keys until past the wall", value: wall.keys).padding(.vertical, 6) }
+                        ForEach(walls, id: \.name) { wall in LabeledContent("\(wall.name): only these keys until past this tempo", value: wall.keys).padding(.vertical, 6) }
                         if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
                     }
                     Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
                     LabeledContent("Wait between exercises") {
-                        Stepper("\(settings.gap) beats", value: $settings.gap, in: 0...64).fixedSize()
+                        Stepper(counted(settings.gap, "beat"), value: $settings.gap, in: 0...64).fixedSize()
                     }
                     .padding(.vertical, 6)
                     Toggle("Wait also where the key stays the same", isOn: $settings.gapInKey).padding(.vertical, 6)
@@ -106,7 +106,7 @@ struct TechniqueView: View {
             course.adopt(settings)
             midi.pedal = settings.pedal
         }
-        .toolbar { SettingsButton(shows: $showsSettings) }
+        .toolbar { AboutButton(.technique, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .technique, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
@@ -268,7 +268,8 @@ struct TechniqueView: View {
             Choice("Accent on every", [0, 2, 3, 4, 5], $settings.technique.drill.accent) { $0 == 0 ? "None" : $0 == 2 ? "2nd" : $0 == 3 ? "3rd" : "\($0)th" }
             Toggle("Another loudness each time", isOn: $settings.technique.changes).padding(.vertical, 6)
             if !own.changes { Shading(shade: $settings.technique.drill.shade) }
-            Menued("Only these fingers", ["", "12", "23", "34", "45", "123", "345", "2345"], $settings.technique.drill.given) { $0.isEmpty ? "All" : $0.map(String.init).joined(separator: " ") }
+            if own.forms.contains(.held) { Choice("Finger that holds its key", [1, 2, 3, 4, 5], $settings.technique.drill.holder) { "\($0)" } }
+            Menued("Only these fingers", ["", "12", "13", "23", "34", "45", "123", "1234", "12345", "345", "2345"], $settings.technique.drill.given) { $0.isEmpty ? "All" : $0.map(String.init).joined(separator: " ") }
         }
     }
 }
@@ -283,11 +284,11 @@ struct Shading: View {
         Menued("Loudness", Drill.Loudness.allCases, Binding { shade?.shape ?? .free } set: { shape in
             if shape == .free { shade = nil } else { own.wrappedValue.shape = shape }
         }, \.rawValue)
-        if let shade {
+        if let shade, !shade.shape.isVoice {
             Menued(shade.shape == .level ? "Level" : "Softest", Array(1...(shade.shape == .level ? 6 : 5)), own.low) { Shade.names[$0] ?? "" }
             if shade.shape != .level {
                 Menued("Loudest", Array(2...6), own.high) { Shade.names[$0] ?? "" }
-                if ![.right, .left].contains(shade.shape) { Menued(shade.shape == .echo ? "Each lasts" : "Each change lasts", Shade.lengths, own.beats) { $0 == 0 ? shade.shape == .echo ? "A bar" : "The whole exercise" : $0 == 1 ? "1 beat" : "\($0) beats" } }
+                if ![.right, .left].contains(shade.shape) { Menued(shade.shape == .echo ? "Each lasts" : "Each change lasts", Shade.lengths, own.beats) { $0 == 0 ? shade.shape == .echo ? "A bar" : "The whole exercise" : counted($0, "beat") } }
             }
         }
     }

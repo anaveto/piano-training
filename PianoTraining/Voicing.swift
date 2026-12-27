@@ -69,7 +69,8 @@ enum Voicing: String, Codable, CaseIterable {
         }
     }
 
-    func suits(_ progression: Progression) -> Bool { progression.chords.allSatisfy { !forms($0.type).isEmpty } }
+    /// Where a chord has another note than its root at the bottom, the left hand has that note alone.
+    func suits(_ progression: Progression) -> Bool { progression.chords.allSatisfy { !forms($0.type).isEmpty && ($0.bass == nil || self == .root || self == .close) } }
 
     /// The keys between which each hand stays, and the one that its notes lie around.
     private var ranges: [(low: Int, high: Int, middle: Double)] {
@@ -87,10 +88,10 @@ enum Voicing: String, Codable, CaseIterable {
         }
     }
 
-    /// The keys of one hand on each octave that it may have, from the bottom, with their letters.
-    private func places(_ hand: String, _ chord: Numeral, _ key: MusicKey, staff: Int, under: Int? = nil) -> [[Sheet.Pitch]] {
+    /// The degrees of one hand as letters and keys above C.
+    private func tones(_ hand: String, _ chord: Numeral, _ key: MusicKey) -> [(step: Int, key: Int)] {
         let (letter, alter) = chord.root(in: key), root = Sheet.Pitch(step: letter, alter: alter).key, own = chord.type.intervals
-        let tones = hand.split(separator: "-").compactMap { word -> (step: Int, key: Int)? in
+        return hand.split(separator: "-").compactMap { word -> (step: Int, key: Int)? in
             let degree = word.trimmingCharacters(in: .whitespaces), number = Int(degree.drop { "♭♯".contains($0) })!
             if number == 1 { return (letter, root) }
             // The seventh of a sixth chord is its sixth, the third of a suspended one its fourth or second.
@@ -99,6 +100,11 @@ enum Voicing: String, Codable, CaseIterable {
             // C5 has no third.
             return [2: 2, 5: 7, 6: 9, 9: 14, 11: 17, 13: 21][number].map { (letter + number - 1, root + $0 + sign) }
         }
+    }
+
+    /// The keys of one hand on each octave that it may have, from the bottom, with their letters.
+    private func places(_ hand: String, _ chord: Numeral, _ key: MusicKey, staff: Int, under: Int? = nil) -> [[Sheet.Pitch]] {
+        let tones = tones(hand, chord, key)
         var range = ranges[staff]
         // Under a low tune the hand goes down.
         if let under { (range.low, range.high) = (min(range.low, 38), min(range.high, under - 1)) }
@@ -120,7 +126,7 @@ enum Voicing: String, Codable, CaseIterable {
     func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0, under: [Int]? = nil, mixed: Bool = false) -> [[[Sheet.Pitch]]]? {
         var out: [[[Sheet.Pitch]]] = []
         for (number, chord) in chords.enumerated() {
-            let forms = forms(chord.type, mixed: mixed)
+            let forms = forms(chord.type, mixed: mixed).map { form in chord.bass.map { "\($0)" + form.dropFirst() } ?? form }
             guard !forms.isEmpty else { return nil }
             var best: (cost: Double, hands: [[Sheet.Pitch]])?
             for (index, form) in forms.enumerated() where !out.isEmpty || under != nil || index == start % forms.count {
@@ -145,6 +151,35 @@ enum Voicing: String, Codable, CaseIterable {
             out.append(best.hands)
         }
         return out
+    }
+
+    /// Which of its forms was taken, where another one has other notes: "1–7" or "1–3" of a shell, of an upper structure the triad, "A♭ over 3–7".
+    func shown(_ hands: [[Sheet.Pitch]], _ chord: Numeral, in key: MusicKey) -> String {
+        guard [.shell, .fourths, .upper].contains(self) else { return "" }
+        func notes(_ keys: [Int]) -> Set<Int> { Set(keys.map { ($0 % 12 + 12) % 12 }) }
+        let own = forms(chord.type, mixed: true).map { $0.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) } }.first { parts in
+            notes(tones(parts[0], chord, key).map(\.key)) == notes(hands[1].map(\.key)) && notes(parts.count < 2 ? [] : tones(parts[1], chord, key).map(\.key)) == notes(hands[0].map(\.key))
+        }
+        guard let own else { return "" }
+        // As the chord has them: the sixth of C6 stands for a seventh, the fourth of Csus4 for a third.
+        func named(_ hand: String) -> String {
+            hand.split(separator: "-").map { degree in
+                let own = chord.type.intervals.map { $0.letters + 1 }
+                return degree == "7" && !own.contains(7) && own.contains(6) ? "6" : degree == "3" && !own.contains(3) ? own.contains(4) ? "4" : own.contains(2) ? "2" : "3" : String(degree)
+            }.joined(separator: "–")
+        }
+        let left = named(own[0])
+        for root in hands[0] {
+            guard let sign = [[0, 4, 7]: "", [0, 3, 7]: "m", [0, 3, 6]: "dim", [0, 4, 8]: "aug"][notes(hands[0].map { $0.key - root.key }).sorted()] else { continue }
+            return Music.letters[root.step % 7] + String(repeating: root.alter < 0 ? "♭" : "♯", count: abs(root.alter)) + sign + " over " + left
+        }
+        return own.count < 2 ? left : named(own[1]) + " over " + left
+    }
+
+    /// The notes that a symbol names above the seventh, 0 to 11: who adds them where the form leaves them out plays the chord all the same.
+    static func tensions(_ chord: Numeral, in key: MusicKey) -> Set<Int> {
+        let (letter, alter) = chord.root(in: key), root = Sheet.Pitch(step: letter, alter: alter).key
+        return Set(chord.type.intervals.filter { $0.letters > 7 }.map { (root + $0.semitones) % 12 })
     }
 
     /// The notes of a chord, each with its letter, its sign and its number in the chord, 1 for the third.

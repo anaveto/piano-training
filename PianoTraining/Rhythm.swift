@@ -2,6 +2,15 @@ import Foundation
 
 // What Rhythm's exercises are made of, and what a session goes through. How they are written: RhythmWriter.swift.
 
+/// The tempo goes from one part of itself to another, evenly in time, as a runner slows down; after it it is the exercise's own again.
+struct Bend: Hashable {
+    let start: Int, end: Int, from: Double, to: Double
+    private var change: Double { (to * to - from * from) / Double(end - start) }
+    /// How long the ticks from its start on last, in ticks at the tempo itself, and back.
+    func time(_ ticks: Double) -> Double { change == 0 ? ticks / from : 2 * ((from * from + change * ticks).squareRoot() - from) / change }
+    func ticks(_ time: Double) -> Double { from * time + change * time * time / 4 }
+}
+
 /// A metre by its groups: 7/8 as 2+2+3.
 struct Metre: Codable, Hashable {
     var groups: [Int], unit: Int
@@ -51,7 +60,7 @@ struct Figure: Hashable {
 
 /// Something to learn about rhythm.
 struct Skill: Identifiable, Hashable {
-    enum Group: String, CaseIterable { case plain = "In twos", dotted = "Dotted and off the beat", threes = "In threes", groups = "Threes, fives and sevens in a beat", metres = "Metres", patterns = "Patterns" }
+    enum Group: String, CaseIterable { case plain = "In twos", dotted = "Dotted and off the beat", threes = "In threes", groups = "Threes, fives and sevens in a beat", metres = "Metres", patterns = "Patterns", tempo = "Slower and faster" }
 
     let id: String, name: String, group: Group, level: Double, figures: [Figure]
     /// Where it comes in the automatic mode.
@@ -94,6 +103,11 @@ struct Skill: Identifiable, Hashable {
         Skill("five4", "Five quarters", .metres, 4, ["4", "8 8", "2"], [Metre([3, 2], 4), Metre([2, 3], 4)]),
         Skill("uneven", "Eighths in twos and threes", .metres, 6, ["8 8", "4", "8 8 8", "4 8", "4."], Array(common(8))),
         Skill("changing", "Changing metres", .metres, 7, ["8 8", "4", "8 8 8", "4 8", "4."], [Metre([2], 4), Metre([3], 4), Metre([4], 4), Metre([3], 8), Metre([3, 3], 8), Metre([2, 3], 8), Metre([2, 2, 3], 8)]),
+        Skill("slower", "Ritardando", .tempo, 4, ["8 8", "8 8", "4"]),
+        Skill("faster", "Accelerando", .tempo, 4.5, ["8 8", "8 8", "4"]),
+        Skill("atempo", "Ritardando, then in tempo", .tempo, 5, ["8 8", "8 8", "4"]),
+        Skill("waves", "Accelerando, then ritardando", .tempo, 6, ["8 8", "8 8", "4"]),
+        Skill("alone", "Slower and faster by oneself", .tempo, 7, ["8 8", "8 8", "4"]),
         Skill("tresillo", "Tresillo, 3+3+2", .patterns, 4.5, [], bars: ["4. 4. 4"]),
         Skill("charleston", "Charleston", .patterns, 4.5, [], bars: ["4. 8 2r"]),
         Skill("habanera", "Habanera", .patterns, 5, [], [Metre([2], 4)], bars: ["8. 16 8 8"]),
@@ -116,6 +130,27 @@ struct Skill: Identifiable, Hashable {
 
     /// Whether something of it fits into the metre.
     func fits(_ metre: Metre) -> Bool { bars.isEmpty ? figures.contains { figure in metre.plain.parts.contains { $0 <= figure.ticks && (figure.ticks % $0 == 0) && ($0 == 720) == Self.isThree(figure) } } : metres.contains(metre) }
+
+    /// How the tempo changes over so many bars of so many ticks, and the words for it; nothing where it stays.
+    func bends(_ bars: Int, of bar: Int, tempo: Double) -> (bends: [Bend], words: [(tick: Int, name: String)]) {
+        guard group == .tempo else { return ([], []) }
+        let kind = id == "alone" ? ["slower", "faster", "atempo", "waves"].randomElement()! : id, half = bars / 2
+        // Shorter than four beats, or a small change within a bar or two, is not heard.
+        let short = max(1, half / 2), long = kind == "waves" || short * bar < 1920 ? half : kind == "atempo" ? short : [half, short].randomElement()!, isLong = long * bar >= 3840
+        let slow = (isLong ? [0.5, 0.6, 0.7, 0.8] : [0.5, 0.6, 0.7]).randomElement()!, fast = (isLong ? [1.25, 1.4, 1.6, 1.8] : [1.4, 1.6, 1.8]).randomElement()!
+        func say(_ part: Double) -> String { "to \(Int((part * tempo).rounded()))" }
+        switch kind {
+        case "slower", "faster":
+            let first = bar * (bars - long), to = kind == "slower" ? slow : fast
+            return ([.init(start: first, end: bars * bar, from: 1, to: to)], [(first, (kind == "slower" ? "rit. " : "accel. ") + say(to))])
+        case "atempo":
+            let last = bar * half, first = bar * (half - long)
+            return ([.init(start: first, end: last, from: 1, to: slow)], [(first, "rit. " + say(slow)), (last, "a tempo")])
+        default:
+            let turn = bar * half
+            return ([.init(start: 0, end: turn, from: 1, to: fast), .init(start: turn, end: bars * bar, from: fast, to: 1)], [(0, "accel. " + say(fast)), (turn, "rit. " + say(1))])
+        }
+    }
 
     /// The second eighth of each beat comes late.
     var swings: Bool { id.hasPrefix("swing") }
@@ -190,8 +225,9 @@ struct Rhythm: Codable, Equatable {
     /// Milliseconds off the beat that are green, and at most so many per cent of the time to the hand's next note.
     var timing = 70
     var share = 35
-    /// How long the keys are held counts too.
+    /// How long the keys are held counts too; and each stroke is compared with those around it, by the limits of Technique.
     var judgeLength = true
+    var judgesEvenness = true
     /// From this key on it is the right hand.
     var split = 60
     /// Per cent of a beat that the first of two swing eighths has.

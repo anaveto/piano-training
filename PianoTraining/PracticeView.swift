@@ -28,7 +28,7 @@ struct TodayView: View {
         VStack(alignment: .leading, spacing: isLow ? 9 : 14) {
             Text("Today").font(.title2.bold())
             ForEach(subjects.filter { statistics.target($0) != nil }) { subject in
-                let seconds = statistics.seconds(subject, on: .now), target = statistics.target(subject)!, reached = seconds >= target
+                let seconds = statistics.seconds(subject, on: .practice), target = statistics.target(subject)!, reached = seconds >= target
                 HStack(spacing: 16) {
                     Text(subject.title).frame(width: 150, alignment: .leading)
                     GeometryReader { area in
@@ -49,7 +49,7 @@ struct TodayView: View {
                 .accessibilityLabel("Today \(subject.title): \(Int(seconds / 60)) of \(Int(target / 60)) min\(reached ? ", reached" : "")")
             }
             // Those without a target stand here once they were practised, two beside each other.
-            let others = subjects.filter { statistics.target($0) == nil && statistics.seconds($0, on: .now) > 0 }
+            let others = subjects.filter { statistics.target($0) == nil && statistics.seconds($0, on: .practice) > 0 }
             if !others.isEmpty {
                 Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: isLow ? 6 : 10) {
                     ForEach(Array(stride(from: 0, to: others.count, by: 2)), id: \.self) { first in
@@ -59,11 +59,11 @@ struct TodayView: View {
                                     Circle().fill(subject.color).frame(width: 12, height: 12)
                                     Text(subject.title).minimumScaleFactor(0.7)
                                     Spacer(minLength: 8)
-                                    Text(spoken(statistics.seconds(subject, on: .now))).monospacedDigit()
+                                    Text(spoken(statistics.seconds(subject, on: .practice))).monospacedDigit()
                                 }
                                 .frame(maxWidth: .infinity)
                                 .accessibilityElement(children: .ignore)
-                                .accessibilityLabel("Today \(subject.title): \(spoken(statistics.seconds(subject, on: .now)))")
+                                .accessibilityLabel("Today \(subject.title): \(spoken(statistics.seconds(subject, on: .practice)))")
                             }
                             if first + 1 == others.count { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
                         }
@@ -208,6 +208,14 @@ struct StatisticsPage: View {
         PaperList {
             Section {
                 Picker("Time", selection: $span) { ForEach(Span.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), alignment: .leading)], spacing: 6) {
+                    ForEach(Subject.there) { subject in
+                        HStack(spacing: 8) {
+                            Circle().fill(subject.color).frame(width: 10, height: 10)
+                            Text(subject.title).font(.callout).lineLimit(1)
+                        }
+                    }
+                }
                 chart(parts).frame(height: 260).padding(.vertical, 8)
             }
             Section("Time") {
@@ -224,20 +232,19 @@ struct StatisticsPage: View {
                 let shown = parts.reversed().filter { part in Subject.there.contains { seconds($0, part.days) > 0 } }
                 if shown.isEmpty { Text("No practice yet").foregroundStyle(.secondary) }
                 ForEach(shown, id: \.start) { part in
-                    HStack(spacing: 0) {
-                        Text(part.start.formatted(byMonth ? .dateTime.month(.wide).year() : .dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        ForEach(Subject.there) { subject in
-                            HStack(spacing: 6) {
-                                Circle().fill(subject.color).frame(width: 10, height: 10)
-                                Text(spoken(seconds(subject, part.days))).monospacedDigit()
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text(part.start.formatted(byMonth ? .dateTime.month(.wide).year() : .dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+                            Spacer()
+                            Text(spoken(Subject.there.reduce(0) { $0 + seconds($1, part.days) })).bold()
                         }
-                        Text(spoken(Subject.there.reduce(0) { $0 + seconds($1, part.days) })).bold().monospacedDigit()
-                            .frame(maxWidth: .infinity, alignment: .trailing)
+                        // Only what was practised, over as many lines as it needs.
+                        Subject.there.filter { seconds($0, part.days) > 0 }.reduce(Text("")) {
+                            $0 + Text("●\u{00A0}").foregroundStyle($1.color) + Text("\($1.title) \(spoken(seconds($1, part.days)))".replacingOccurrences(of: " ", with: "\u{00A0}") + "   ")
+                        }
+                        .font(.callout)
                     }
-                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .monospacedDigit()
                 }
             }
         }
@@ -252,7 +259,7 @@ struct StatisticsPage: View {
         let reached = days.filter { statistics.isReached(subject, on: $0) }.count
         let course = courses[subject]
         let facts = [("Time", spoken(seconds(subject, days))), ("Target reached", statistics.target(subject) == nil ? "–" : reached == 1 ? "1 day" : "\(reached) days"),
-                     (subject == .chords ? "Answers" : "Notes", "\(tally.count)"),
+                     ([.chords, .byEar, .theory].contains(subject) ? "Answers" : "Notes", "\(tally.count)"),
                      ("Right", tally.count == 0 ? "–" : (tally.points / Double(tally.count)).formatted(.percent.precision(.fractionLength(0)))),
                      ("Known now", course.standing)]
         return Button { detail = subject } label: {
@@ -301,6 +308,7 @@ struct StatisticsPage: View {
                 AxisValueLabel(format: byMonth ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated), centered: span != .month)
             }
         }
-        .chartLegend(position: .top, alignment: .leading)
+        // All eleven names do not fit in one row: they stand above.
+        .chartLegend(.hidden)
     }
 }

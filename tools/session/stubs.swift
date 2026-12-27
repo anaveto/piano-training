@@ -1,0 +1,42 @@
+import SwiftUI
+enum Clock { nonisolated(unsafe) static var now = 1000.0 }
+struct Log: Sendable {
+    struct Line: ExpressibleByStringInterpolation {
+        enum Privacy { case `public` }
+        struct StringInterpolation: StringInterpolationProtocol {
+            var text = ""
+            init(literalCapacity: Int, interpolationCount: Int) {}
+            mutating func appendLiteral(_ literal: String) { text += literal }
+            mutating func appendInterpolation(_ value: some Any, privacy: Privacy = .public) { text += "\(value)" }
+        }
+        let text: String
+        init(stringLiteral value: String) { text = value }
+        init(stringInterpolation: StringInterpolation) { text = stringInterpolation.text }
+    }
+    nonisolated(unsafe) static var on = false
+    nonisolated(unsafe) static var lines: [String] = []
+    func put(_ l: Line) { if Log.on { Log.lines.append(String(format: "%.3f ", Clock.now) + l.text) } }
+    func notice(_ l: Line) { put(l) }
+    func debug(_ l: Line) {}
+    func error(_ l: Line) { print("LOG ERROR", l.text) }
+    func detail(_ l: Line) {}
+}
+let log = Log()
+struct Drawing { init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []) {} }
+@MainActor final class Player {
+    var clicks: [(at: Double, strong: Bool)] = [], performed: [(at: Double?, notes: [Sheet.Sounding])] = [], stops = 0
+    /// `cut`: how many times something that sounded was stopped for what came next.
+    var cut = 0
+    func perform(_ notes: [Sheet.Sounding], at time: Double? = nil, follows: Bool = false) throws {
+        if !follows, let last = performed.last, let at = last.at, (last.notes.map(\.off).max() ?? 0) + at > Clock.now { cut += 1 }
+        performed.append((time, notes))
+    }
+    func play(_ moments: [[Int]], duration: Double, spacing: Double) throws {}
+    func times(_ count: Int, duration: Double, spacing: Double) -> (lastStart: Double, end: Double) { let s = Double(count - 1) * (duration + spacing); return (s, s + duration) }
+    func stop() { stops += 1 }
+    func startClicks(_ level: Float, weak: Float) {}
+    func click(at time: Double, strong: Bool) { clicks.append((time, strong)) }
+    func stopClicks() {}
+}
+
+extension Color { static let paper = Color.white, card = Color.white }

@@ -76,7 +76,7 @@ final class NoteLog {
     func velocities(_ keys: [Int]) -> [Int] { keys.map { struck[$0] ?? -1 } }
 
     func add(_ entry: some Encodable & Sendable) {
-        let file = folder.appending(path: Statistics.name(.now) + ".jsonl")
+        let file = folder.appending(path: Statistics.name(.practice) + ".jsonl")
         queue.async { [folder] in
             do {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

@@ -69,6 +69,8 @@ final class Course {
         /// The day on which each part (Areas.swift) was trained last, and on which it was begun.
         var trained: [String: Int]?
         var began: [String: Int]?
+        /// On how many days.
+        var turns: [String: Int]?
         var day: Day?
         /// The check-up that runs (Placement.swift), and whether there was one.
         var placement: Placement?
@@ -121,20 +123,14 @@ final class Course {
     @ObservationIgnored private let file: URL
     @ObservationIgnored private let queue = DispatchQueue(label: "course")
     /// The number of today; the checks set another.
-    @ObservationIgnored var today: () -> Int = {
-        Calendar.current.dateComponents([.day], from: DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!, to: .now).day!
-    }
+    @ObservationIgnored var today: () -> Int = { Date.days(since: 2026) }
 
     init(_ subject: Subject, _ settings: Settings, _ folder: URL = .applicationSupportDirectory.appending(path: "course")) {
         self.subject = subject
         file = folder.appending(path: subject.rawValue + ".json")
-        if let data = try? Data(contentsOf: file) {
-            do {
-                saved = try JSONDecoder().decode(Saved.self, from: data)
-                if saved.version == nil { (saved.version, saved.items) = (2, [:]) }
-            } catch {
-                log.error("course \(subject.rawValue, privacy: .public) begins anew: \(error, privacy: .public)")
-            }
+        if let old = Kept.read(Saved.self, file, subject.title) {
+            saved = old
+            if saved.version == nil { (saved.version, saved.items) = (2, [:]) }
         }
         adopt(settings)
     }
@@ -155,9 +151,11 @@ final class Course {
         case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
         case .passages: (Pieces.shared.items.filter(settings.playing.takes), settings.passageOrder)
         }
+        // In automatic practice areas that are off do not come, not even in the check-up.
+        let off = settings.leavesAreas ? settings.practiceWithoutAreas.filter { $0 == subject.rawValue || $0.hasPrefix(subject.rawValue + ".") } : [], left = off.isEmpty ? all : all.filter { !off.contains(Area(subject: subject, part: part(of: $0)).id) }
         // What the user's order does not name comes after it.
         let places = Dictionary(order.enumerated().map { ($1, $0) }) { first, _ in first }
-        path = all.enumerated().sorted { (places[$0.element] ?? order.count + $0.offset) < (places[$1.element] ?? order.count + $1.offset) }.map(\.element)
+        path = (left.isEmpty ? all : left).enumerated().sorted { (places[$0.element] ?? order.count + $0.offset) < (places[$1.element] ?? order.count + $1.offset) }.map(\.element)
         place = Dictionary(uniqueKeysWithValues: path.enumerated().map { ($1, $0) })
         divide()
         fill()
@@ -194,12 +192,15 @@ final class Course {
 
     /// The parts and the day on which each was trained last.
     var trained: [String: Int] { saved.trained ?? [:] }
+    /// On how many days it had a turn.
+    func turns(_ part: String) -> Int { saved.turns?[part] ?? 0 }
     func isTrained(_ part: String) -> Bool { trained[part] == today() }
     var begunToday: Int { (saved.began ?? [:]).values.filter { $0 == today() }.count }
 
     /// It has had its turn today.
     func train(_ part: String) {
         if !isAtWork(part) || trained[part] == nil { saved.began = (saved.began ?? [:]).merging([part: today()]) { old, _ in old } }
+        if trained[part] != today() { saved.turns = (saved.turns ?? [:]).merging([part: 1], uniquingKeysWith: +) }
         saved.trained = (saved.trained ?? [:]).merging([part: today()]) { $1 }
         save()
     }
@@ -591,7 +592,7 @@ final class Course {
         queue.async { [saved, file] in
             do {
                 try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try JSONEncoder().encode(saved).write(to: file, options: .atomic)
+                try Kept.write(JSONEncoder().encode(saved), to: file)
             } catch {
                 log.error("course not written: \(error, privacy: .public)")
             }

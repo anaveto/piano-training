@@ -76,7 +76,7 @@ extension Drill {
 
     /// The left hand's pattern over the changes with the chords in the right one, and the root at the end.
     func bass(in key: MusicKey) -> [[Strike]] {
-        let own = Changes.named[material]!, (letter, alter) = Self.tonic(key.sharps, source), whole = Sheet.Length(type: form == .waltz ? 2 : 1, dots: form == .waltz ? 1 : 0)
+        let own = Changes.named[material]!, all = form == .joined ? own.chords + own.chords : own.chords, (letter, alter) = Self.tonic(key.sharps, source), whole = Sheet.Length(type: form == .waltz ? 2 : 1, dots: form == .waltz ? 1 : 0)
         let tonic = Tone(step: 2 * 7 + letter, alter: alter)
         /// The octave in which a tone lies closest above this key.
         func from(_ low: Int, _ tone: Tone) -> Tone {
@@ -85,7 +85,7 @@ extension Drill {
             while tone.key >= low + 12 { tone = Tone(step: tone.step - 7, alter: tone.alter) }
             return tone
         }
-        let quarter = Sheet.Length(type: 4), eighth = Sheet.Length(type: 8)
+        let quarter = Sheet.Length(type: 4), eighth = Sheet.Length(type: 8), half = Sheet.Length(type: 2)
         var left: [Strike] = [], right: [Strike] = [], last: [Int] = []
         /// The chord in the position that is closest to the one before, for a hand that begins at this key.
         func close(_ tones: [Tone], _ low: Int, _ last: [Int]) -> [Tone] {
@@ -98,31 +98,46 @@ extension Drill {
             func way(_ chord: [Tone]) -> Int { zip(chord.map(\.key), home).map { abs($0 - $1) }.reduce(0, +) }
             return all.min { way($0) < way($1) }!
         }
-        let count = own.chords.count
-        var inner: [Int] = []
-        for (index, chord) in own.chords.enumerated() {
-            let root = from(form == .tenths ? 36 : 40, Self.above(tonic, chord.root.step, chord.root.alter)), tones = chord.tones.map { Self.above(root, $0.step, $0.alter) }
+        let count = all.count
+        var inner: [Int] = [], turn = 0, walked: Tone?
+        for (index, chord) in all.enumerated() {
+            // A walking bass goes on where it has led to.
+            let root = walked ?? from(form == .tenths ? 36 : 40, Self.above(tonic, chord.root.step, chord.root.alter)), tones = chord.tones.map { Self.above(root, $0.step, $0.alter) }
             // Three notes: a seventh chord without its fifth.
             let three = tones.count > 3 ? [tones[0], tones[1], tones[3]] : tones, high = close(three, 60, last)
             last = high.map(\.key)
-            right.append((high, whole))
+            if form == .joined { right.append((high, half)) } else if form != .spread { right.append((high, whole)) }
             let octave = Tone(step: root.step + 7, alter: root.alter), low = Tone(step: root.step - 7, alter: root.alter), base = low.key >= 28 ? low : root, fifth = Self.above(base, 4, chord.tones[2].alter)
             switch form {
             case .alberti:
-                let own = close(three, 45, inner)
+                // The first chord has its root at the bottom.
+                let first = from(41, three[0]), own = inner.isEmpty ? [first, from(first.key, three[1]), from(first.key, three[2])] : close(three, 45, inner)
                 inner = own.map(\.key)
                 left += (0..<4 * figure).map { ([own[[0, 2, 1, 2][$0 % 4]]], Self.even(figure)[0]) }
             case .waltz, .stride:
                 let own = close(three, 48, inner)
                 inner = own.map(\.key)
-                left += form == .waltz ? [([index % 2 == 0 ? base : fifth], quarter), (own, quarter), (own, quarter)] : [([base], quarter), (own, quarter), ([fifth], quarter), (own, quarter)]
+                // The fifth where the chord stays.
+                turn = index > 0 && all[index - 1].root == chord.root ? turn + 1 : 0
+                left += form == .waltz ? [([turn % 2 == 0 ? base : fifth], quarter), (own, quarter), (own, quarter)] : [([base], quarter), (own, quarter), ([fifth], quarter), (own, quarter)]
+            case .joined: left.append(([root], half))
+            case .spread:
+                // Up from the bass, then on in the right hand.
+                left += [base, fifth, Tone(step: base.step + 7, alter: base.alter), Self.above(base, 9, chord.tones[1].alter)].map { ([$0], eighth) } + [([], half)]
+                right += [([], half)] + (high + [Tone(step: high[0].step + 7, alter: high[0].alter)]).map { ([$0], eighth) }
+            case .sunk:
+                let own = close(three, 48, inner)
+                inner = own.map(\.key)
+                left += [([base], quarter)] + Array(repeating: (own, quarter), count: 3)
             case .boogie:
                 let sixth = Self.above(root, 5, 0), seventh = Self.above(root, 6, -1)
                 left += [root, tones[1], tones[2], sixth, seventh, sixth, tones[2], tones[1]].map { ([$0], eighth) }
             case .walking:
                 // A half step below the next root leads there.
-                let next = from(40, Self.above(tonic, own.chords[(index + 1) % count].root.step, own.chords[(index + 1) % count].root.alter)), to = index == count - 1 ? from(40, tonic) : next
-                let lead = [to, Tone(step: to.step + 7, alter: to.alter)].map { Tone(step: $0.step - 1, alter: $0.key - 1 - Tone(step: $0.step - 1, alter: 0).key) }.min { abs($0.key - tones[2].key) < abs($1.key - tones[2].key) }!
+                let to = from(40, index == count - 1 ? tonic : Self.above(tonic, all[index + 1].root.step, all[index + 1].root.alter))
+                func leads(_ goal: Tone) -> Tone { Tone(step: goal.step - 1, alter: goal.key - 1 - Tone(step: goal.step - 1, alter: 0).key) }
+                let goal = [-7, 0, 7].map { Tone(step: to.step + $0, alter: to.alter) }.filter { (33...52).contains($0.key) }.min { abs(leads($0).key - tones[2].key) < abs(leads($1).key - tones[2].key) }!, lead = leads(goal)
+                walked = goal
                 left += [root, tones[1], tones[2], lead].map { ([$0], quarter) }
             default:
                 // Root, fifth, tenth, fifth.
@@ -131,8 +146,10 @@ extension Drill {
             }
         }
         let home = from(form == .tenths ? 36 : 40, tonic), end = source.isMinor ? -1 : 0
-        left.append(([home], whole))
-        right.append((close([home, Self.above(home, 2, end), Self.above(home, 4, 0)], 60, last), whole))
+        left.append(([walked ?? home], form.isPedalled ? half : whole))
+        right.append((close([home, Self.above(home, 2, end), Self.above(home, 4, 0)], 60, last), form.isPedalled ? half : whole))
+        // The hands and the pedal come up together.
+        if form.isPedalled { left.append(([], half)); right.append(([], half)) }
         return [right, left]
     }
 
@@ -148,7 +165,7 @@ extension Drill {
     }
 
     /// "major:run", of a finger pattern "major:h5".
-    var group: String { "\(material):\(form == .pattern ? pattern : form == .reach ? leap.id : form.short)" }
+    var group: String { "\(material):\(form == .pattern ? pattern : form == .reach ? leap.id : short)" }
 
     var hasCadence: Bool { ["major", "harmonic"].contains(material) && !form.isBass }
 }

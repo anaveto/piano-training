@@ -57,7 +57,8 @@ struct RhythmView: View {
                     Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
                     Number("Swing eighths", $settings.rhythm.swing, 52...75) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
                     Number("Bars of an exercise", $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)
-                    Number("Wait between exercises", $settings.gap, 0...64) { "\($0) beats" }.padding(.vertical, 6)
+                    if settings.autoRhythm || own.kind != .echo { Toggle("Listen to each exercise first", isOn: $settings.rhythm.listens).padding(.vertical, 6) }
+                    Number("Wait between exercises", $settings.gap, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 }
                 Section("Strictness") {
@@ -85,7 +86,7 @@ struct RhythmView: View {
             course.adopt(settings)
             midi.pedal = settings.pedal
         }
-        .toolbar { SettingsButton(shows: $showsSettings) }
+        .toolbar { AboutButton(.rhythm, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .rhythm, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
@@ -163,7 +164,7 @@ struct RhythmView: View {
                   on: { own.ratio.right == $0.right && own.ratio.left == $0.left }) { (settings.rhythm.ratio.right, settings.rhythm.ratio.left, settings.rhythm.ratio.beats) = ($0.right, $0.left, $0.right > 10 ? 4 : 1) }.padding(.vertical, 6)
             Number("Right hand", $settings.rhythm.ratio.right, 1...24) { $0 == 1 ? "1 note" : "\($0) notes" }.padding(.vertical, 6)
             Number("Left hand", $settings.rhythm.ratio.left, 1...24) { $0 == 1 ? "1 note" : "\($0) notes" }.padding(.vertical, 6)
-            Choice("Over", [1, 2, 3, 4], $settings.rhythm.ratio.beats) { $0 == 1 ? "1 beat" : "\($0) beats" }
+            Choice("Over", [1, 2, 3, 4], $settings.rhythm.ratio.beats) { counted($0, "beat") }
             if let grid = own.ratio.grid { LabeledContent("Together", value: grid).padding(.vertical, 6) }
             Toggle("In turns with another one", isOn: $settings.rhythm.switches).padding(.vertical, 6)
             if own.switches {
@@ -184,7 +185,6 @@ struct RhythmView: View {
                 Toggle(own.kind == .against ? "The app plays the other hand" : "The app plays the beat with the other hand", isOn: $settings.rhythm.accompanied).padding(.vertical, 6)
             }
             Choice("Played on", Rhythm.On.allCases, $settings.rhythm.on, \.rawValue)
-            if own.kind != .echo { Toggle("Listen to each exercise first", isOn: $settings.rhythm.listens).padding(.vertical, 6) }
         }
         if own.on != .tap { Section("Keys") { SightKeyPicker(keys: $settings.rhythm.keys) } }
     }

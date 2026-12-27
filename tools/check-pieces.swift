@@ -174,45 +174,38 @@ func keys(_ sheet: Sheet) -> [[Int]] {
         check(runs != sheet && runs.excess(0) == 0 && (try? runs.engraved(engraver)) != nil, "the rhythm “\(rhythm.rawValue)”: \(Sheet.starts(runs.bars[0].voices[0].events, bar: 1920))")
     }
 
-    // Weeks of practice: the tempo and the keys.
-    let course = Course(.passages, Settings(), folder.appending(path: "course"))
-    var day = 0, skill = 0.45, hearts: [Double] = [], early = false, shares: [Double] = [], hands: [Int?] = []
+    // Weeks of practice, one turn a day (Climbing.swift): each hand, both, all keys, by heart.
+    let course = Course(.passages, Settings(), folder.appending(path: "course")), push = Settings().push
+    var day = 0, turns: [String] = [], hearts: [Double] = [], skill: [String: Double] = [:]
     course.today = { day }
+    Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
     course.steer(0.8...0.9)
-    for _ in 0..<40 {
-        for _ in 0..<14 {
-            let item = course.next(), own = Pieces.shared.find(item)!, hand = own.key == nil ? nil : course.hand(passage: item, of: excerpt.id)
-            if item.hasSuffix(":heart") {
-                // It begins when the passage is known, and hides more from step to step.
-                if hearts.isEmpty { early = course["\(excerpt.id):7"].stage != .known }
-                hearts.append(course.hidden(item))
-                let before = course.pace(of: excerpt.id)
-                course.played(passage: item, of: excerpt.id, share: 0.86, staves: [0.86, 0.86], hand: nil)
-                if course.pace(of: excerpt.id) != before { early = true }
-                continue
+    for _ in 0..<120 {
+        if case .climb(let exercise, var climb)? = course.nextTurn(push) {
+            turns.append(exercise.variation ?? "keys")
+            if exercise.variation == "heart" { hearts.append(course.hidden(exercise)) }
+            while !climb.isOver {
+                let place = "\(exercise.id):\(climb.key)", able = skill[place] ?? 0.6 * Double(exercise.goal), right = Double(climb.tempo) <= able, key = climb.key, tempo = climb.tempo
+                _ = climb.count(right ? .clean : .mistake, push)
+                _ = Speeds.shared.keep(climb, of: exercise.id, clean: right ? (key, tempo) : nil)
+                skill[place] = able * 1.004
             }
-            // Half as good in a key not met yet, and better with each time.
-            let tempo = course.pace(of: excerpt.id), new = course[item].shown ? 1 : 0.92
-            let share = min(1, max(0.2, 0.85 - 1.2 * (tempo / (skill * new * (hand == nil ? 1 : 1.2)) - 1) + .random(in: -0.04...0.04)))
-            skill = min(1.2, skill * 1.003)
-            hands.append(hand); if hand == nil { shares.append(share) }
-            course.played(passage: item, of: excerpt.id, share: share, staves: [share, share], hand: hand)
+            course.climbed(exercise, climb)
         }
-        if [0, 2, 6, 13, 27, 39].contains(day) { print("     day \(day + 1): \(Int(course.pace(of: excerpt.id) * 100)) % of the tempo, known \(course.items(.known).count) of \(course.path.count), last ones right \(shares.suffix(14).map { Int($0 * 100) })") }
         day += 1
     }
-    check(hands.prefix(2) == [0, 1] || hands.prefix(6).contains(0) && hands.prefix(9).contains(1), "each hand alone first: \(hands.prefix(6).map { $0 ?? 2 })")
-    check(!early && hearts.first! < 0.5 && hearts.last == 1 && hearts == hearts.sorted(), "by heart after its own key, with a tempo of its own, hidden: \(hearts.prefix(8).map { Int($0 * 100) }) %")
-    check(course.items(.known).count == 17, "all keys known in the end: \(course.items(.known).count)")
-    let band = shares.dropFirst(20).filter { (0.75...0.95).contains($0) }.count
-    print("     right on average \(Int(100 * shares.reduce(0, +) / Double(shares.count))) %, \(100 * band / max(1, shares.count - 20)) % of the exercises between 75 and 95 %")
+    let order = turns.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+    print("     \(turns.count) turns in \(day) days: \(order.map { name in "\(name) \(turns.filter { $0 == name }.count)" }.joined(separator: ", ")); by heart hidden: \(hearts.map { Int($0 * 100) }) %")
+    check(Array(order.prefix(4)) == ["right", "left", "own", "keys"] && order.contains("heart"), "each hand, both in its key, all keys, then by heart")
+    check(!hearts.isEmpty && hearts.last == 1 && hearts == hearts.sorted(), "by heart more is hidden from turn to turn")
+    check(course.pace(of: excerpt.id) >= 0.95, "at its tempo in all keys in the end: \(Int(100 * course.pace(of: excerpt.id))) %")
 
     // Switched off, and chosen again; deleted, and another one made.
     var own = Pieces.shared[id]!; own.excerpts[0].isOn = false; Pieces.shared.save(own)
     check(Pieces.shared.items.isEmpty && Pieces.shared.add(0..<2, of: id)?.id == excerpt.id && Pieces.shared.items.count == 17, "a passage that was off is on when it is chosen again")
     own = Pieces.shared[id]!; own.excerpts = []; Pieces.shared.save(own); course.forget(passages: [excerpt.id + ":"])
     let other = Pieces.shared.add(1..<3, of: id)!; course.adopt(Settings())
-    check(other.id == excerpt.id && course.items(.known).isEmpty && course.pace(of: other.id) < 1, "a new passage does not take the progress of a deleted one: known \(course.items(.known).count)")
+    check(other.id != excerpt.id && course.items(.known).isEmpty && course.pace(of: other.id) < 1, "a new passage does not take the progress of a deleted one: known \(course.items(.known).count)")
 
     // What makes passages hard, by the files' names.
     for file in files where !file.lastPathComponent.hasPrefix("read-") {

@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import os
 
 /// What is counted: the notes of ear training, the chords, the keys of sight reading, the exercises of Technique, and the
 /// passages of pieces.
@@ -35,6 +36,9 @@ final class Statistics {
     private var sessions: [Subject: [String: Tally]] = [:]
     /// The day of the running session, and what was counted on it before.
     @ObservationIgnored private var today = (name: "", before: [String: Tally]())
+    /// What the sessions had counted when a new day began in them; a check's own day does not turn.
+    @ObservationIgnored private var earlier: [Subject: [String: Tally]] = [:]
+    @ObservationIgnored private var isLive = false
     /// Seconds spent, by day and subject; a file of its own beside the days' folder.
     private(set) var times: [String: [String: Double]] = [:]
     /// The last sign of practice, and the seconds that are not in `times` yet.
@@ -56,23 +60,26 @@ final class Statistics {
     init(_ folder: URL = .applicationSupportDirectory.appending(path: "statistics")) {
         self.folder = folder
         notes = NoteLog(folder.deletingLastPathComponent().appending(path: "notes"))
-        if let data = try? Data(contentsOf: timesFile) {
-            do { times = try JSONDecoder().decode([String: [String: Double]].self, from: data) } catch {
-                log.error("times not read: \(error, privacy: .public)")
-            }
-        }
+        if let old = Kept.read([String: [String: Double]].self, timesFile, "Times") { times = old }
         for file in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] where file.pathExtension == "json" {
-            do {
-                days[file.deletingPathExtension().lastPathComponent] = try JSONDecoder().decode([String: Tally].self, from: Data(contentsOf: file))
-            } catch {
-                log.error("statistics of \(file.lastPathComponent, privacy: .public) not read: \(error, privacy: .public)")
-            }
+            let day = file.deletingPathExtension().lastPathComponent
+            if let own = Kept.read([String: Tally].self, file, "Statistics of " + day) { days[day] = own }
         }
     }
 
-    func begin(_ subject: Subject, now: Date = .now) {
+    /// `now`: the checks set another day.
+    func begin(_ subject: Subject, now: Date? = nil) {
         sessions[subject] = [:]
-        let name = Self.name(now)
+        (earlier, isLive) = ([:], now == nil)
+        let name = Self.name(now ?? .practice)
+        today = (name, days[name] ?? [:])
+    }
+
+    /// A session that runs into a new day: what was counted until then stays with the day before.
+    private func turn() {
+        let name = Self.name(.practice)
+        guard isLive, name != today.name, !today.name.isEmpty else { return }
+        earlier = sessions
         today = (name, days[name] ?? [:])
     }
 
@@ -85,8 +92,10 @@ final class Statistics {
     /// Replaces what the session has counted.
     func set(_ subject: Subject, _ tallies: [String: Tally]) {
         guard tallies != sessions[subject] else { return }
+        turn()
         sessions[subject] = tallies
-        let session = Dictionary(uniqueKeysWithValues: tallies.map { ("\(subject.rawValue) \($0)", $1) })
+        let old = earlier[subject] ?? [:]
+        let session = Dictionary(uniqueKeysWithValues: tallies.map { name, own in ("\(subject.rawValue) \(name)", Tally(points: own.points - (old[name]?.points ?? 0), count: own.count - (old[name]?.count ?? 0))) }.filter { $1.count > 0 })
         let day = today.before.merging(session, uniquingKeysWith: +), file = folder.appending(path: today.name + ".json")
         days[today.name] = day
         queue.async { [folder] in
@@ -150,7 +159,7 @@ final class Statistics {
 
     private func keep(_ now: Date) {
         guard pending > 0, let active else { return }
-        times[Self.name(now), default: [:]][active.subject.rawValue, default: 0] += pending
+        times[Self.name(now.ofPractice), default: [:]][active.subject.rawValue, default: 0] += pending
         pending = 0
         queue.async { [times, timesFile] in
             do {
@@ -174,7 +183,7 @@ final class Statistics {
     func isReached(_ subject: Subject, on day: Date) -> Bool { target(subject).map { seconds(subject, on: day) >= $0 } ?? false }
 
     /// The last days, today at the end.
-    static func last(_ count: Int, now: Date = .now) -> [Date] {
+    static func last(_ count: Int, now: Date = .practice) -> [Date] {
         let today = Calendar.current.startOfDay(for: now)
         return (0..<count).reversed().map { Calendar.current.date(byAdding: .day, value: -$0, to: today)! }
     }
@@ -185,7 +194,7 @@ final class Statistics {
     }
 
     /// Days with practice one after the other: up to today, or yesterday while there is none today, and the most ever.
-    func streak(now: Date = .now) -> (now: Int, longest: Int) {
+    func streak(now: Date = .practice) -> (now: Int, longest: Int) {
         let calendar = Calendar.current, all = practised
         var run = 0, longest = 0, last: Date?
         for day in all {

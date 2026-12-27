@@ -10,7 +10,7 @@ struct OptionsSection: View {
     var body: some View {
         Section(hasHands ? "While reading" : "While playing") {
             Toggle("Bars disappear as they begin", isOn: $options.hidesPlayed).padding(.vertical, 6)
-            if options.hidesPlayed { Number("Earlier by", $options.hideBeats, 0...16) { $0 == 1 ? "1 beat" : "\($0) beats" }.padding(.vertical, 6) }
+            if options.hidesPlayed { Number("Earlier by", $options.hideBeats, 0...16) { counted($0, "beat") }.padding(.vertical, 6) }
             Number("Look at each exercise before it begins", $options.look, 0...60, step: 5) { "\($0) s" }.padding(.vertical, 6)
             if metronome {
                 Number("Bars without the metronome", $options.silentBars, 0...16) { $0 == 0 ? "none" : "\($0)" }.padding(.vertical, 6)

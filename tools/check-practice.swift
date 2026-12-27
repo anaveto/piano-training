@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-practice
 // Each player runs in a process of their own, one after the other: the app keeps the open session in one place. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -106,7 +106,7 @@ struct Report {
                 let own = "\(block.subject.rawValue).\(block.part ?? "")"
                 if block.kind == .area {
                     if !trained.insert(own).inserted { report.twice.append("day \(number) \(own)") }
-                    let all = Practice.needs(courses), others = all.filter { $0.subject != block.subject || $0.part == block.part }, least = others.first { $0.subject != before } ?? others.first
+                    let all = Practice.needs(courses), others = all.filter { $0.subject != block.subject || $0.part == block.part }.sorted { $0.rank < $1.rank }, least = others.first { $0.subject != before } ?? others.first
                     if least?.subject != block.subject || least?.part != block.part { report.unordered.append("day \(number) \(own) \(all.first { $0.subject == block.subject && $0.part == block.part }?.strength ?? -1), before \(least.map { "\($0.subject.rawValue).\($0.part ?? "") \($0.strength)" } ?? "-")") }
                     report.areas[own, default: []].append(number)
                     if report.found.isEmpty, !all.contains(where: { $0.kind == .checkUp }) {

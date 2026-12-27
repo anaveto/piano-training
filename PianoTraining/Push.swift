@@ -214,11 +214,11 @@ final class Speeds {
     /// By the exercise and the key: the places at which it went wrong the last times, a note of an exercise or a bar of a passage, and in which hand.
     private(set) var spots: [String: [[Int]]]
     /// The checks set another day.
-    @ObservationIgnored var today: () -> Int = { Calendar.current.dateComponents([.day], from: DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!, to: .now).day! }
+    @ObservationIgnored var today: () -> Int = { Date.days(since: 2026) }
     @ObservationIgnored private let isKept: Bool
 
     init(isKept: Bool = true) {
-        func saved<Value: Decodable>(_ key: String) -> [String: Value] { !isKept ? [:] : UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([String: Value].self, from: $0) } ?? [:] }
+        func saved<Value: Decodable>(_ key: String) -> [String: Value] { !isKept ? [:] : Kept.defaults([String: Value].self, key) ?? [:] }
         (self.isKept, best, last, climbs, walls, records, spots) = (isKept, saved("speeds"), saved("lastSpeeds"), saved("climbs"), saved("walls"), saved("records"), saved("spots"))
     }
 

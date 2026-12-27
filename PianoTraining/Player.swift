@@ -17,11 +17,11 @@ final class Player {
     }
 
     @ObservationIgnored private let midi: Midi
-    @ObservationIgnored private let engine = AVAudioEngine()
-    @ObservationIgnored private let node = AVAudioPlayerNode()
-    @ObservationIgnored private let piano = AVAudioUnitSampler()
+    @ObservationIgnored private var engine = AVAudioEngine()
+    @ObservationIgnored private var node = AVAudioPlayerNode()
+    @ObservationIgnored private var piano = AVAudioUnitSampler()
     /// The metronome.
-    @ObservationIgnored private let clicker = AVAudioPlayerNode()
+    @ObservationIgnored private var clicker = AVAudioPlayerNode()
     @ObservationIgnored private var clicks = false
     @ObservationIgnored private var pianoLoaded = false
     @ObservationIgnored private var playsKeys = false
@@ -47,12 +47,20 @@ final class Player {
 
     init(_ midi: Midi) {
         self.midi = midi
-        engine.attach(node)
-        engine.attach(piano)
-        engine.attach(clicker)
-        engine.connect(node, to: engine.mainMixerNode, format: format)
-        engine.connect(piano, to: engine.mainMixerNode, format: nil)
-        engine.connect(clicker, to: engine.mainMixerNode, format: format)
+        connect()
+        // The system's sound service has ended and begun again: nothing that was made before it works any more.
+        NotificationCenter.default.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                log.notice("sound is set up anew")
+                let keys = self.playsKeys
+                self.playKeys(false)
+                (self.engine, self.node, self.piano, self.clicker, self.pianoLoaded) = (.init(), .init(), .init(), .init(), false)
+                self.connect()
+                self.playKeys(keys)
+                if self.clicks { do { try self.startEngine(); self.playClicker() } catch { log.error("sound failed: \(error, privacy: .public)") } }
+            }
+        }
         // Headphones plugged in or out stop the engine.
         for name in [Notification.Name.AVAudioEngineConfigurationChange, AVAudioSession.interruptionNotification] {
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
@@ -65,6 +73,15 @@ final class Player {
                 }
             }
         }
+    }
+
+    private func connect() {
+        engine.attach(node)
+        engine.attach(piano)
+        engine.attach(clicker)
+        engine.connect(node, to: engine.mainMixerNode, format: format)
+        engine.connect(piano, to: engine.mainMixerNode, format: nil)
+        engine.connect(clicker, to: engine.mainMixerNode, format: format)
     }
 
     private func loadPiano() throws {
@@ -145,9 +162,9 @@ final class Player {
         #endif
     }
 
-    /// Plays a piece, its times in seconds, and says when it began by the host clock: at once, or at a time that is given.
-    @discardableResult func perform(_ notes: [Sheet.Sounding], at time: Double? = nil) throws -> Double {
-        stop()
+    /// Plays a piece, its times in seconds, and says when it began by the host clock: at once, or at a time that is given. `follows`: what sounds goes on to its end.
+    @discardableResult func perform(_ notes: [Sheet.Sounding], at time: Double? = nil, follows: Bool = false) throws -> Double {
+        if !follows { stop() }
         guard let last = notes.map(\.off).max() else { return 0 }
         let now = AVAudioTime.seconds(forHostTime: mach_absolute_time()), late = onKeyboard ? 0 : AVAudioSession.sharedInstance().outputLatency
         let begin = time.map { max(0.02, $0 - now - late) } ?? 0.15
@@ -163,7 +180,7 @@ final class Player {
                 midi.send([0x90, UInt8(note.key), force(note)], after: begin + note.on)
                 midi.send([0x80, UInt8(note.key), 64], after: begin + note.off)
             }
-            sent = (notes.map(\.key), Date() + begin + last)
+            sent = ((follows ? sent.notes : []) + notes.map(\.key), Date() + begin + last)
             return now + begin
         }
         #if !targetEnvironment(simulator)
@@ -175,12 +192,14 @@ final class Player {
         events.sort { ($0.time, $0.status) < ($1.time, $1.status) }
         let strike = strike, before = striking, start = ContinuousClock.now, all = events
         striking = Task.detached(priority: .high) {
-            await before?.value
-            defer { Set(all.map(\.key)).forEach { strike(0x80, $0, 0) } }
-            for event in all {
-                guard (try? await Task.sleep(until: start + .seconds(begin + event.time), tolerance: .zero)) != nil else { return }
-                strike(event.status, event.key, event.force)
-            }
+            if !follows { await before?.value }
+            await withTaskCancellationHandler {
+                defer { Set(all.map(\.key)).forEach { strike(0x80, $0, 0) } }
+                for event in all {
+                    guard (try? await Task.sleep(until: start + .seconds(begin + event.time), tolerance: .zero)) != nil else { return }
+                    strike(event.status, event.key, event.force)
+                }
+            } onCancel: { if follows { before?.cancel() } }
         }
         return now + begin + late
     }

@@ -20,6 +20,8 @@ final class Trainer {
     private(set) var phase = Phase.stopped
     /// The last answer to the current question was wrong.
     private(set) var incorrect = false
+    /// The notes were right, but lay in another octave.
+    private(set) var isShifted = false
     private(set) var question: [Int] = []
     private(set) var played: [Int] = []
     private(set) var score = Score()
@@ -90,13 +92,13 @@ final class Trainer {
         if played.isEmpty {
             // An answer need not wait for the replay of a question that was heard before.
             task?.cancel()
-            incorrect = false
+            (incorrect, isShifted) = (false, false)
         }
         played.append(note)
         guard played.count == question.count else { return }
         let right = played == question
         log.notice("played \(self.played, privacy: .public) correct=\(right)")
-        incorrect = !right
+        (incorrect, isShifted) = (!right, !right && played.map { $0 % 12 } == question.map { $0 % 12 })
         if isNew {
             if right {
                 course.shown("\(question[0])")

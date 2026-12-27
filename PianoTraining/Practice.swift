@@ -78,11 +78,11 @@ final class Practice {
     /// The block at hand, kept until it ends.
     private struct Open: Codable { let day: String, subject: String, part: String?, isFree: Bool, isCheckUp: Bool, seconds: Double }
     private static func open() -> Open? {
-        UserDefaults.standard.data(forKey: "openBlock").flatMap { try? JSONDecoder().decode(Open.self, from: $0) }.flatMap { $0.day == Statistics.name(.now) ? $0 : nil }
+        UserDefaults.standard.data(forKey: "openBlock").flatMap { try? JSONDecoder().decode(Open.self, from: $0) }.flatMap { $0.day == Statistics.name(.practice) ? $0 : nil }
     }
     private func keep() {
         guard stage == .training, let block else { return UserDefaults.standard.removeObject(forKey: "openBlock") }
-        let open = Open(day: Statistics.name(.now), subject: block.subject.rawValue, part: block.part, isFree: block.kind == .free, isCheckUp: block.kind == .checkUp, seconds: block.seconds)
+        let open = Open(day: Statistics.name(.practice), subject: block.subject.rawValue, part: block.part, isFree: block.kind == .free, isCheckUp: block.kind == .checkUp, seconds: block.seconds)
         UserDefaults.standard.set(try? JSONEncoder().encode(open), forKey: "openBlock")
     }
 
@@ -90,7 +90,7 @@ final class Practice {
     private static func steered(_ settings: Settings) -> Settings {
         var settings = settings
         (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads, settings.waitForPedal) = (true, true, true, true, true, true, true, true, true, true, false)
-        settings.readsFree = false
+        (settings.readsFree, settings.leavesAreas) = (false, true)
         (settings.target, settings.margin) = ((settings.practiceLow + settings.practiceHigh) / 2, max(1, (settings.practiceHigh - settings.practiceLow) / 2))
         (settings.rhythmTarget, settings.rhythmMargin) = (settings.target, settings.margin)
         (settings.harmonyTarget, settings.harmonyMargin) = (settings.target, settings.margin)
@@ -103,8 +103,9 @@ final class Practice {
 
     struct Need: Equatable {
         let subject: Subject, part: String?, kind: Kind
-        /// How firm it is, 0 to 1.
+        /// How firm it is, 0 to 1, and by what it stands in line.
         let strength: Double, reason: String
+        var rank = 0.0
         @MainActor var title: String { Block(id: 0, subject: subject, part: part, reason: "").title }
     }
 
@@ -118,15 +119,16 @@ final class Practice {
     }
 
     /// All that waits for its turn today: first the check-ups, without which nobody knows what is weak, then the areas, the weakest first.
-    static func needs(_ courses: [Subject: Course]) -> [Need] {
-        let open = order.filter { !waits($0, courses) }.compactMap { courses[$0] }
+    /// `all`: also those that were left out for today, for what waits for them.
+    static func needs(_ courses: [Subject: Course], all: [Subject: Course]? = nil) -> [Need] {
+        let open = order.filter { !waits($0, all ?? courses) }.compactMap { courses[$0] }
         return open.filter(\.awaitsPlacement).map { Need(subject: $0.subject, part: nil, kind: .checkUp, strength: 0, reason: "Check-up: finds where to begin") }
             + open.filter { !$0.awaitsPlacement }.flatMap { course in
-                course.areas(new: course.settings.practiceNew, most: course.settings.practiceOpen).map { area, strength, isNew in
+                course.areas(new: course.settings.practiceNew, most: course.settings.practiceOpen).map { area, strength, isNew, rank in
                     Need(subject: course.subject, part: area.part, kind: .area, strength: strength,
-                         reason: course.call(area.part).map { "Goes wrong in music: \($0.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent($0.share)) right" } ?? (isNew ? "New, and among the weakest: \(SkillReport.percent(strength)) firm" : "Among the weakest: \(SkillReport.percent(strength)) firm"))
+                         reason: course.call(area.part).map { "Goes wrong in music: \($0.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent($0.share)) right" } ?? (strength < 0.005 ? "New: not learned yet" : (isNew ? "New, and among the weakest: " : "Among the weakest: ") + "\(SkillReport.percent(strength)) learned"), rank: rank)
                 }
-            }.sorted { $0.strength < $1.strength }
+            }.sorted { $0.rank < $1.rank }
     }
 
     /// Reading takes always other music, a lead sheet another tune, and what is made up is never the same.
@@ -138,11 +140,16 @@ final class Practice {
     /// Without what was put off for today.
     static func needed(_ courses: [Subject: Course]) -> Need? {
         let without = notToday
-        return needs(courses).first { !without.contains($0.subject) } ?? free(courses.filter { !without.contains($0.key) }, 0)
+        return needs(courses).first { !without.contains($0.subject) } ?? free(courses.filter { !without.contains($0.key) }, 0, all: courses)
     }
 
-    private static func free(_ courses: [Subject: Course], _ turn: Int) -> Need? {
-        let all = endless.filter { own in !waits(own.subject, courses) && courses[own.subject].map { !$0.isSpent && (own.part == nil || $0.parts.contains(own.part!)) } ?? false }
+    private static func free(_ courses: [Subject: Course], _ turn: Int, all: [Subject: Course]) -> Need? {
+        let all = endless.filter { own in
+            guard !waits(own.subject, all), let course = courses[own.subject], !course.isSpent else { return false }
+            // What is off does not come here either: one of its areas, or all of them.
+            let off = course.settings.practiceWithoutAreas, parts = course.parts.filter { !off.contains(Area(subject: own.subject, part: $0).id) }
+            return own.part.map(parts.contains) ?? parts.contains { $0 != Area.free }
+        }
         guard !all.isEmpty else { return nil }
         let (subject, part) = all[turn % all.count]
         return Need(subject: subject, part: part, kind: .free, strength: courses[subject]!.strength, reason: "All areas had their turn today; this can go on without end")
@@ -150,9 +157,9 @@ final class Practice {
 
     /// The weakest, and not the same training twice in a row while another one waits.
     private func choose() -> Need? {
-        let open = courses.filter { !without.contains($0.key) }, all = Self.needs(open)
+        let open = courses.filter { !without.contains($0.key) }, all = Self.needs(open, all: courses)
         if let next = all.first(where: { $0.kind == .checkUp }) ?? all.first(where: { $0.subject != block?.subject }) ?? all.first { return next }
-        return Self.free(open, blocks.filter { $0.kind == .free }.count)
+        return Self.free(open, blocks.filter { $0.kind == .free }.count, all: courses)
     }
 
     // MARK: What is written down of it
@@ -187,7 +194,7 @@ final class Practice {
         blocks.append(Block(id: blocks.count, subject: next.subject, part: next.part, kind: next.kind, reason: next.reason))
         stage = .card
         keep()
-        let all = Self.needs(courses.filter { !without.contains($0.key) }).map { (Area(subject: $0.subject, part: $0.part ?? "").id, $0.strength) }
+        let all = Self.needs(courses.filter { !without.contains($0.key) }, all: courses).map { (Area(subject: $0.subject, part: $0.part ?? "").id, $0.strength) }
         write("choice", reason: next.reason, needs: Dictionary(all) { first, _ in first })
     }
 
@@ -230,7 +237,7 @@ final class Practice {
     /// Asked between two questions or exercises: the block is over.
     func isOver() -> Bool {
         guard stage == .training, let block, let course = courses[block.subject] else { return true }
-        if block.kind == .checkUp { return over(!course.awaitsPlacement, "the check-up is done") || over(block.seconds >= 900, "15 minutes of check-up") }
+        if block.kind == .checkUp { return over(!course.awaitsPlacement, "the check-up is done") || over(isLate(block), "the time of a check-up is over") }
         let long = longest(block), short = min(long, Double(settings.practiceShort) * 60 + more)
         if course.climbs, block.part != Area.dynamics {
             // It takes as long as it takes: until the exercise is put away, or all that a passage has for today.
@@ -248,8 +255,8 @@ final class Practice {
         if steps > gain.steps { gain = (steps, block.seconds) }
         if over(block.seconds >= long, "its time is over") { return true }
         guard block.kind == .area else { return false }
-        if !aims.isEmpty, block.seconds >= short, aims.allSatisfy({ course.isFirm($0) && !course.due.contains($0) }) { return over(true, "all is firm") }
-        return over(block.seconds >= short && block.seconds - gain.at >= 120, "nothing gained for 2 minutes")
+        if !aims.isEmpty, block.seconds >= short, aims.allSatisfy({ course.isFirm($0) && !course.due.contains($0) }) { return over(true, "all of it is learned") }
+        return over(block.seconds >= short && block.seconds - gain.at >= Double(60 * settings.practiceStall), "nothing gained for \(counted(settings.practiceStall, "minute"))")
     }
 
     private func longest(_ block: Block) -> Double { Double(settings.practiceBlock * (block.kind == .free ? 2 : 1)) * 60 + more }
@@ -271,14 +278,18 @@ final class Practice {
         return isOver
     }
 
-    /// The training has ended by itself, or was skipped.
-    func finish(share: Double?) {
+    /// The training has ended by itself, or was skipped. `isEmpty`: it found nothing to play, and does not come again in this session.
+    func finish(share: Double?, isEmpty: Bool = false) {
         guard stage == .training, let block, let course = courses[block.subject] else { return }
+        if isEmpty {
+            log.error("\(block.title, privacy: .public): nothing to play")
+            without.insert(block.subject)
+        }
         blocks[blocks.count - 1].share = share
-        // Broken off: what was passed until then counts.
-        course.finishPlacing()
-        blocks[blocks.count - 1].learned = block.kind == .checkUp ? [course.begins] : course.path.filter { course.isFirm($0) && !firm.contains($0) }.map(course.name)
-        if block.kind == .area { course.train(block.part ?? "") }
+        // Skipped: it goes on another day. After its time what was passed until then counts.
+        if block.kind == .checkUp, course.awaitsPlacement, !isLate(block) { if !isEmpty { putOff(block.subject) } } else { course.finishPlacing() }
+        blocks[blocks.count - 1].learned = block.kind == .checkUp ? course.awaitsPlacement ? [] : [course.begins] : course.path.filter { course.isFirm($0) && !firm.contains($0) }.map(course.name)
+        if block.kind == .area, !isEmpty { course.train(block.part ?? "") }
         course.steer(nil)
         course.focus(on: nil)
         write("end", reason: ending ?? "skipped", seconds: block.seconds, share: share, learned: blocks[blocks.count - 1].learned)
@@ -293,13 +304,19 @@ final class Practice {
     /// No more of this training today.
     func leaveOut() {
         guard let block else { return }
-        without.insert(block.subject)
+        putOff(block.subject)
         write("not today")
-        UserDefaults.standard.set([Statistics.name(.now): without.map(\.rawValue)], forKey: "notToday")
+    }
+
+    private func isLate(_ block: Block) -> Bool { block.seconds >= Double(60 * settings.placeMinutes) }
+
+    private func putOff(_ subject: Subject) {
+        without.insert(subject)
+        UserDefaults.standard.set([Statistics.name(.practice): without.map(\.rawValue)], forKey: "notToday")
     }
 
     private static var notToday: Set<Subject> {
-        Set((UserDefaults.standard.dictionary(forKey: "notToday")?[Statistics.name(.now)] as? [String] ?? []).compactMap(Subject.init))
+        Set((UserDefaults.standard.dictionary(forKey: "notToday")?[Statistics.name(.practice)] as? [String] ?? []).compactMap(Subject.init))
     }
 
     func end() {

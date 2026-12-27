@@ -28,6 +28,9 @@ extension Course {
     /// The speed of it is pushed. Not while a check-up looks for the speed.
     var climbs: Bool { subject == .technique || subject == .passages }
 
+    /// Nothing of it can be played: a selection without keys, or without kinds.
+    var isEmpty: Bool { path.isEmpty || subject == .technique && !parts.contains { exercises(in: $0).contains { !$0.keys.isEmpty } } }
+
     /// All exercises of a group of Technique in their order, or those of a passage.
     func exercises(in part: String) -> [Exercise] {
         subject == .technique ? (patterns[part] ?? []).map { group in Exercise(id: group, group: group, keys: keysOf[group] ?? [], goal: goal(group)) } : passage(part)
@@ -243,7 +246,8 @@ extension Course {
             // Clean up to there, and the whole of it comes back; no better either, and it rests.
             let isStuck = speeds.records[exercise.id]!.gap == settings.stuckDays && !speeds.records[exercise.id]!.isDone
             if speeds.records[exercise.id]!.isDone { speeds.lengthen(exercise.group) } else if isStuck { speeds.lengthen(exercise.group, after: settings.stuckDays) }
-        } else if exercise.variation == nil, speeds.isStuck(exercise.id, settings.partTurns), speeds.spot(exercise.id) != nil, canBeSmaller(exercise) { speeds.shorten(exercise.id) }
+            // While some keys stand at a wall they alone come: past it all keys come back, not a part of them.
+        } else if exercise.variation == nil, speeds.walls[exercise.id] != nil, speeds.isStuck(exercise.id, settings.partTurns), speeds.spot(exercise.id) != nil, canBeSmaller(exercise) { speeds.shorten(exercise.id) }
         for key in exercise.keys where !exercise.isOnce && exercise.variation != "part" && (exercise.variation == nil || subject == .passages) {
             guard let tempo = speeds.last["\(exercise.id):\(key)"]?.tempo else { continue }
             let share = min(1, Double(tempo) / Double(exercise.goal)), isDone = speeds.records[exercise.id]!.isDone || exercise.variation == nil && share > 0.985

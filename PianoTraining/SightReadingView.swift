@@ -39,7 +39,8 @@ struct SightSetupView: View {
                         }
                         Number("Target", $settings.target, 10...100) { "\($0) % right" }.padding(.vertical, 6)
                     } else {
-                        if !Library.shared.extracts.isEmpty {
+                        // Each row only where its music was chosen.
+                        if !settings.reading.isBookAlone {
                             LabeledContent("Level of the extracts") {
                                 HStack(spacing: 20) {
                                     Stepper("from \((Double(settings.levelLow) / 10).formatted(.number.precision(.fractionLength(1))))", value: $settings.levelLow, in: 0...100, step: 5).fixedSize()
@@ -48,14 +49,16 @@ struct SightSetupView: View {
                             }
                             .padding(.vertical, 6)
                         }
-                        LabeledContent("Difficulty of the Bach exercises") {
-                            Picker("Difficulty", selection: $settings.grade) {
-                                ForEach(Course.grades, id: \.self) { Text("Grade \($0)") }
+                        if settings.reading.hasBook, Bank.isThere {
+                            LabeledContent("Difficulty of the Bach exercises") {
+                                Picker("Difficulty", selection: $settings.grade) {
+                                    ForEach(Course.grades, id: \.self) { Text("Grade \($0)") }
+                                }
+                                .pickerStyle(.segmented)
+                                .fixedSize()
                             }
-                            .pickerStyle(.segmented)
-                            .fixedSize()
+                            .padding(.vertical, 6)
                         }
-                        .padding(.vertical, 6)
                     }
                 }
                 if !settings.autoKeys { Section("Keys") { SightKeyPicker(keys: $settings.sightKeys) } }
@@ -66,12 +69,12 @@ struct SightSetupView: View {
                 }
                 Section("Beat") {
                     Picker("Beat", selection: $settings.readsFree) {
-                        Text("Metronome").tag(false)
+                        Text("In time").tag(false)
                         Text("Free tempo").tag(true)
                     }
                     .pickerStyle(.segmented).padding(.vertical, 6)
                     if settings.readsFree { Text("The music waits for the notes. Bars that went wrong come once more; wrong again, and they become an exercise in Pieces.").foregroundStyle(.secondary).padding(.vertical, 6) }
-                    LabeledContent("Tempo") {
+                    LabeledContent(settings.autoKeys ? "Tempo, at most" : "Tempo") {
                         Stepper("\(settings.tempo) beats a minute", value: $settings.tempo, in: 20...240, step: 2).fixedSize()
                     }
                     .padding(.vertical, 6)
@@ -84,7 +87,7 @@ struct SightSetupView: View {
                     }
                     .padding(.vertical, 6)
                     LabeledContent("Wait between exercises") {
-                        Stepper("\(settings.gap) beats", value: $settings.gap, in: 0...64).fixedSize()
+                        Stepper(counted(settings.gap, "beat"), value: $settings.gap, in: 0...64).fixedSize()
                     }
                     .padding(.vertical, 6)
                     Toggle("Wait also where the key stays the same", isOn: $settings.gapInKey).padding(.vertical, 6)
@@ -108,14 +111,14 @@ struct SightSetupView: View {
             .padding(.bottom, 48)
         }
         .background(Color.paper)
-        .navigationTitle("Sight reading practice")
+        .navigationTitle("Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {
             settings.save()
             course.adopt(settings)
             midi.pedal = settings.pedal
         }
-        .toolbar { SettingsButton(shows: $showsSettings) }
+        .toolbar { AboutButton(.keys, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .keys, color: settings.color(.wrong), course: course) }
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
@@ -189,11 +192,13 @@ struct Evenly: View {
             Limit(title: "Single notes too loud or too soft", on: $strict.judgesLoudness, value: $strict.loudness, range: 4...60, step: 1) { "up to \($0) of 127 steps" }
             Number("Loudness asked for: up to", $strict.level, 5...30) { "\((Double($0) / 10).formatted()) level\($0 == 10 ? "" : "s") off" }.padding(.vertical, 6)
             Number("A crescendo or diminuendo: at least", $strict.change, 10...100, step: 5) { "\($0) % of what is asked for" }.padding(.vertical, 6)
+            Number("One note of a chord louder than the others: by", $strict.voice, 3...40) { "\($0) of 127 at least" }.padding(.vertical, 6)
+            Number("Yellow notes in an exercise that is clean", $strict.offs, 0...50) { "up to \($0) %" }.padding(.vertical, 6)
             Limit(title: "Hands and chords together", on: $strict.judgesHands, value: $strict.hands, range: 5...100, step: 5) { "up to \($0) ms apart" }
         } header: {
             Text("Evenness")
         } footer: {
-            Text("Each note is compared with the four before and after it. A yellow note has a small arrow: to the left it came early, to the right late, up it was too loud, down too soft. An exercise is clean with 95 % right and no beat uneven, no place in the beat always early or late, and no note far too loud or too soft.")
+            Text("Each note is compared with the four before and after it. A yellow note has a small arrow: to the left it came early, to the right late, up it was too loud, down too soft. An exercise is clean when nothing is wrong or left out, at most \(strict.offs) % of the notes are yellow for their time or their length, no beat is uneven, no place in the beat always early or late, and no note far too loud or too soft.")
         }
     }
 }
@@ -287,7 +292,7 @@ struct SightReadingView: View {
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            if settings.showsTask, part == nil, reader.phase != .stopped { TaskLine(guide: reader.guide).padding(.horizontal, 20).frame(height: 40) }
+            if settings.showsTask, part == nil, reader.phase != .stopped { TaskLine(guide: reader.guide).padding(.horizontal, 20).frame(height: 40).background(Color.paper) }
         }
         .safeAreaInset(edge: .bottom) {
             // Always as high, so that the music does not move; the count stands beside what was said last, and not over the music.
@@ -299,7 +304,12 @@ struct SightReadingView: View {
                     }
                 }
                 .frame(width: 64)
-                Text(reader.report ?? "").font(.title3).monospacedDigit().lineLimit(2).minimumScaleFactor(0.6).frame(maxWidth: .infinity, alignment: .leading)
+                // To be read from the piano: the figures come only with the pause.
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(reader.report ?? "").font(.title3).lineLimit(reader.phase == .playing || reader.figures == nil ? 2 : 1).minimumScaleFactor(0.8)
+                    if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7) }
+                }
+                .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, 20).frame(height: 72).background(Color.card)
         }
@@ -323,7 +333,7 @@ struct SightReadingView: View {
             } else if part != nil, reader.phase == .stopped {
                 Button("Again", systemImage: "arrow.counterclockwise") { reader.start(settings, waiting: false, part: part) }.disabled(!ready)
             } else {
-                Button(reader.phase == .ready ? "Begin" : "Continue", systemImage: "play.fill") { reader.resume() }.disabled(!ready)
+                Button(reader.phase == .ready ? "Begin" : "Continue", systemImage: "play.fill") { reader.resume() }.disabled(!ready || reader.phase == .stopped)
             }
             if let practice { Button("End") { practice.end() } }
         }
@@ -337,7 +347,7 @@ struct SightReadingView: View {
             midi.onSustain = { reader.pedal($0, $1) }
             midi.onPedal = {
                 // The pedal also begins a piece again that is over.
-                if part != nil, reader.phase == .stopped { reader.start(settings, waiting: false, part: part) } else { reader.toggle() }
+                if part != nil, reader.phase == .stopped { reader.start(settings, waiting: false, part: part) } else if !(settings.pedal == 64 && reader.isPedalled) { reader.toggle() }
                 practised()
             }
             reader.isOver = practice.map { practice in { practice.isOver() } }
@@ -357,6 +367,7 @@ struct SightReadingView: View {
             ready ? reader.start(settings, waiting: waiting, part: part) : reader.pause()
             ready ? statistics.practise(subject) : statistics.rest()
             ready ? practice?.practise() : practice?.rest()
+            if ready, reader.phase == .stopped { practice?.finish(share: nil, isEmpty: true) }
         }
     }
 
@@ -463,7 +474,10 @@ struct SymbolsView: View {
                 for width in [Font.Width.condensed, .compressed] where wide(name) > symbol.room { name = text(symbol.name, one, width) }
                 if wide(name) > symbol.room { name = text(symbol.name, one * symbol.room / wide(name), .compressed) }
                 context.draw(name, at: CGPoint(x: symbol.x, y: 20), anchor: .leading)
-                if !symbol.more.isEmpty { context.draw(Text(symbol.more).font(.system(size: 17)).foregroundStyle(.secondary), at: CGPoint(x: symbol.x, y: 50), anchor: .leading) }
+                if !symbol.more.isEmpty {
+                    func small(_ size: Double) -> GraphicsContext.ResolvedText { context.resolve(Text(symbol.more).font(.system(size: size)).foregroundStyle(.secondary)) }
+                    context.draw(small(17 * min(1, symbol.room / wide(small(17)))), at: CGPoint(x: symbol.x, y: 50), anchor: .leading)
+                }
             }
         }
         .frame(height: symbols.contains { !$0.more.isEmpty } ? 62 : 42)

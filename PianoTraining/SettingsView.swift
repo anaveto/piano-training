@@ -5,7 +5,10 @@ extension Settings {
         guard let data = UserDefaults.standard.data(forKey: "settings") else { return Settings() }
         do { return try Settings(saved: data) } catch {
             log.error("settings not read: \(error, privacy: .public)")
-            return Settings()
+            // One value that this version does not know: all others stay.
+            guard let all = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return Settings() }
+            let known = all.filter { key, value in (try? Settings(saved: JSONSerialization.data(withJSONObject: [key: value]))) != nil }
+            return (try? Settings(saved: JSONSerialization.data(withJSONObject: known))) ?? Settings()
         }
     }
 
@@ -26,18 +29,20 @@ extension Settings {
         case .byEar:
             (byEarRule, byEarOrder, byEarErrors, staffSize, firstWait) = (first.byEarRule, first.byEarOrder, first.byEarErrors, first.staffSize, first.firstWait)
             (byEar.given, byEar.exact, byEar.help, byEar.showNew, byEar.limited) = (first.byEar.given, first.byEar.exact, first.byEar.help, first.byEar.showNew, first.byEar.limited)
+            (byEar.bassLevel, byEar.chordLevel) = (first.byEar.bassLevel, first.byEar.chordLevel)
         case .theory:
             (theoryRule, theoryOrder, theoryErrors, staffSize, firstWait) = (first.theoryRule, first.theoryOrder, first.theoryErrors, first.staffSize, first.firstWait)
             (theory.exact, theory.help, theory.showNew, theory.limited) = (first.theory.exact, first.theory.help, first.theory.showNew, first.theory.limited)
         case .technique:
             (techniqueRule, techniqueOrder) = (first.techniqueRule, first.techniqueOrder)
             (technique.first, technique.most, technique.varied, technique.opens, push) = (first.technique.first, first.technique.most, first.technique.varied, first.technique.opens, first.push)
-            (techniqueErrors, leastPlayed) = (first.techniqueErrors, first.leastPlayed)
+            (techniqueErrors, easySteps, leastPlayed) = (first.techniqueErrors, first.easySteps, first.leastPlayed)
             resetJudging()
         case .harmony:
             (harmonyRule, harmonyTarget, harmonyMargin, harmonyOrder) = (first.harmonyRule, first.harmonyTarget, first.harmonyMargin, first.harmonyOrder)
             (harmony.first, harmony.most, harmony.step, harmony.varied, harmony.source) = (first.harmony.first, first.harmony.most, first.harmony.step, first.harmony.varied, first.harmony.source)
             (harmony.timing, harmony.judgeLength, harmony.exact) = (first.harmony.timing, first.harmony.judgeLength, first.harmony.exact)
+            (harmony.showsNew, harmony.listens) = (first.harmony.showsNew, first.harmony.listens)
             (harmonyErrors, easySteps, leastPlayed) = (first.harmonyErrors, first.easySteps, first.leastPlayed)
             resetJudging()
         case .solo:
@@ -48,18 +53,20 @@ extension Settings {
             (leadsRule, leadsTarget, leadsMargin, leadsOrder) = (first.leadsRule, first.leadsTarget, first.leadsMargin, first.leadsOrder)
             (leads.first, leads.most, leads.step) = (first.leads.first, first.leads.most, first.leads.step)
             (leads.timing, leads.judgeLength, leads.exact) = (first.leads.timing, first.leads.judgeLength, first.leads.exact)
+            (leads.showsNew, leads.listens) = (first.leads.showsNew, first.leads.listens)
             (leadsErrors, easySteps, leastPlayed) = (first.leadsErrors, first.easySteps, first.leastPlayed)
             resetJudging()
         case .rhythm:
             (rhythmRule, rhythmTarget, rhythmMargin, rhythmOrder) = (first.rhythmRule, first.rhythmTarget, first.rhythmMargin, first.rhythmOrder)
             (rhythm.first, rhythm.most, rhythm.step, rhythm.varied) = (first.rhythm.first, first.rhythm.most, first.rhythm.step, first.rhythm.varied)
             (rhythm.timing, rhythm.share, rhythm.split) = (first.rhythm.timing, first.rhythm.share, first.rhythm.split)
+            (rhythm.judgesEvenness, rhythm.listens) = (first.rhythm.judgesEvenness, first.rhythm.listens)
             (rhythmErrors, weakHand, easySteps, leastPlayed) = (first.rhythmErrors, first.weakHand, first.easySteps, first.leastPlayed)
             resetJudging()
         case .passages:
             (passageRule, passageOrder, push) = (first.passageRule, first.passageOrder, first.push)
             (playing.first, playing.newKeys, playing.made, playing.varied, playing.apart, playing.within, playing.heart) = (first.playing.first, first.playing.newKeys, first.playing.made, first.playing.varied, first.playing.apart, first.playing.within, first.playing.heart)
-            (passageErrors, leastPlayed) = (first.passageErrors, first.leastPlayed)
+            (passageErrors, easySteps, leastPlayed) = (first.passageErrors, first.easySteps, first.leastPlayed)
             (metronome, noteColors) = (first.metronome, first.noteColors)
             resetJudging()
         case .keys:
@@ -80,7 +87,7 @@ extension Settings {
         (countdown, ahead, clickLevel, reach, shortest) = (first.countdown, first.ahead, first.clickLevel, first.reach, first.shortest)
         (legato, staccato, staccatoLeast) = (first.legato, first.staccato, first.staccatoLeast)
         (repeatShare, repeatLift, yellow, mistakeBeats) = (first.repeatShare, first.repeatLift, first.yellow, first.mistakeBeats)
-        (rightColor, offColor, wrongColor) = (first.rightColor, first.offColor, first.wrongColor)
+        (rightColor, offColor, wrongColor, levels) = (first.rightColor, first.offColor, first.wrongColor, first.levels)
     }
 
     func color(_ mark: Mark) -> Color {
@@ -206,10 +213,10 @@ struct SettingsSheet: View {
         }
         Section("Known \(items)") {
             Number(isKeys ? "Share of the exercises" : "Share of the questions", rule.fresh, 0...100, step: 1) { "\($0) %" }
-            Number("Back after", rule.days, 1...365) { $0 == 1 ? "1 day" : "\($0) days" }
+            Number("Back after", rule.days, 1...365) { counted($0, "day") }
             Factor("Then each time", rule.dayGrowth, 1...5) { "\($0) times as long" }
-            Number("At the longest", rule.mostDays, 1...365) { $0 == 1 ? "1 day" : "\($0) days" }
-            Number(isKeys ? "After a miss" : value.slips > 1 ? "After a slow answer or a miss" : "After a slow answer", rule.soonDays, 1...30) { $0 == 1 ? "1 day" : "\($0) days" }
+            Number("At the longest", rule.mostDays, 1...365) { counted($0, "day") }
+            Number(isKeys ? "After a miss" : value.slips > 1 ? "After a slow answer or a miss" : "After a slow answer", rule.soonDays, 1...30) { counted($0, "day") }
         }
     }
 
@@ -295,6 +302,12 @@ struct SettingsSheet: View {
         } header: { Text(subject.title) } footer: {
             if subject == .byEar { Text("The first note: of a chord the lowest one, of a progression the first chord. Without the right octave a melody may be played in any one, as long as it stays in it.") }
         }
+        if subject == .byEar {
+            Section("Bass lines") {
+                Number("Loudness of the bass notes", own.bassLevel, 1...127) { "\($0)" }
+                Number("Loudness of the chords above", own.chordLevel, 1...127) { "\($0)" }
+            }
+        }
         Section("Page") {
             Seconds(title: "Wait before the first question", value: $settings.firstWait, least: 0)
             Number("Size of the staff", $settings.staffSize, 40...200, step: 10) { "\($0) %" }
@@ -324,7 +337,7 @@ struct SettingsSheet: View {
                 }
             }
             // The user's own order names every key and grade.
-            if settings.keyOrder.isEmpty { Number("The next grade comes later by", $settings.gradeSigns, 0...7) { "\($0) signs in the key" } }
+            if settings.keyOrder.isEmpty { Number("The next grade comes later by", $settings.gradeSigns, 0...7) { counted($0, "sign") + " in the key" } }
             Toggle("Fewest notes first", isOn: $settings.easyFirst)
             Toggle("Only chosen keys", isOn: $settings.autoKeysChosen)
             if settings.autoKeysChosen { SightKeyPicker(keys: $settings.sightKeys) }
@@ -426,6 +439,7 @@ struct SettingsSheet: View {
         Section {
             Number("Right up to", $settings.rhythm.timing, 10...200, step: 5) { "\($0) ms early or late" }
             Number("At most", $settings.rhythm.share, 5...50, step: 5) { "\($0) % of the time to the next note" }
+            Toggle("Evenness, with the limits of Technique", isOn: $settings.rhythm.judgesEvenness)
             Number("The right hand's keys begin at", $settings.rhythm.split, 36...84) { "\(keyNames[$0 % 12])\($0 / 12 - 1)" }
         } header: {
             Text("Exactness")
@@ -465,8 +479,14 @@ struct SettingsSheet: View {
             Number("Same note again: right from", $settings.repeatShare, 0...100, step: 5) { "\($0) % of the length" }
             Number("Same note again: or lifted ahead by", $settings.repeatLift, 0...2000, step: 50) { "\($0) ms" }
         }
+        Section {
+            ForEach(settings.levels.indices, id: \.self) { level in
+                Number(["ppp", "pp", "p", "mp", "mf", "f", "ff", "fff"][level], $settings.levels[level],
+                       (level == 0 ? 1 : settings.levels[level - 1] + 1)...(level == settings.levels.count - 1 ? 127 : settings.levels[level + 1] - 1)) { "\($0)" }
+            }
+        } header: { Text("Loudness") } footer: { Text("How hard a key is struck for each sign, 1 to 127, as the keyboard sends it.") }
         Section("Beat") {
-            Number("Count before the start", $settings.countdown, 1...16) { $0 == 1 ? "1 beat" : "\($0) beats" }
+            Number("Count before the start", $settings.countdown, 1...16) { counted($0, "beat") }
             Seconds(title: "Wait before the count", value: $settings.countWait, least: 0)
             Number("Metronome volume", $settings.clickLevel, 5...100, step: 5) { "\($0) %" }
             Number("Beats after the first of a bar", $settings.weakBeat, 0...100, step: 5) { "\($0) % as loud" }

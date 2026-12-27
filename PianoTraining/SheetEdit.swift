@@ -33,7 +33,8 @@ extension Sheet {
     mutating func move(_ spot: Spot, steps: Int) {
         let key = key(at: spot.bar)
         changePitches(spot) { pitch in
-            let step = min(max(0, pitch.step + steps), 62)
+            // From the lowest key of a piano to the highest.
+            let step = min(max(5, pitch.step + steps), 56)
             pitch = Pitch(step: step, alter: steps % 7 == 0 ? pitch.alter : key.sign(ofStep: step), isTied: false, isAcross: pitch.isAcross)
         }
     }

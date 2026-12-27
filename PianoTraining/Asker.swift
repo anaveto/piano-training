@@ -216,7 +216,7 @@ final class Asker {
         let key = self.keys.next(kind.rawValue, from: keys)
         // No phrase twice, as long as there are others.
         for _ in 0..<30 {
-            question = isTheory ? .theory(item, in: key, tempo: own.tempo) : Question(item, in: key, tempo: own.tempo, given: own.given)
+            question = isTheory ? .theory(item, in: key, tempo: own.tempo) : Question(item, in: key, tempo: own.tempo, given: own.given, bass: own.bassLevel, upper: own.chordLevel)
             if kind != .melody || question.map({ isFresh($0) }) ?? false { break }
         }
         guard let question else { return log.error("quiz \(item, privacy: .public) cannot be asked in \(key.name, privacy: .public)") }

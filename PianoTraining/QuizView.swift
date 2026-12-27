@@ -177,7 +177,7 @@ struct QuizSettings: View {
             }
         }
         HStack(spacing: 32) {
-            Toggle(course.subject == .theory ? "Play the answer" : "Repeat right ones", isOn: own.repeats)
+            Toggle(course.subject == .theory ? "Play the answer" : "Repeat correct notes", isOn: own.repeats)
             Toggle("Show answer when incorrect", isOn: own.shows)
         }
         .lineLimit(1).minimumScaleFactor(0.7)

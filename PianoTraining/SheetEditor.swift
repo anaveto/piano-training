@@ -8,6 +8,19 @@ struct Draft: Identifiable {
     var id: String { work.id }
 
     init(_ work: Work, picture: UIImage? = nil, isNew: Bool) { (self.work, self.picture, self.isNew) = (work, picture, isNew) }
+
+    // The system may end the app while it is in the background: what was not confirmed yet comes back when Pieces opens.
+    private struct Unsaved: Codable { let work: Work, isNew: Bool }
+    private static let file = URL.applicationSupportDirectory.appending(path: "draft.json")
+    static func keep(_ work: Work, isNew: Bool) {
+        do { try JSONEncoder().encode(Unsaved(work: work, isNew: isNew)).write(to: file, options: .atomic) } catch { log.error("draft not written: \(error, privacy: .public)") }
+    }
+    static func forget() { try? FileManager.default.removeItem(at: file) }
+    static var kept: Draft? {
+        guard let data = try? Data(contentsOf: file), let own = try? JSONDecoder().decode(Unsaved.self, from: data) else { return nil }
+        log.notice("an unsaved draft comes back")
+        return Draft(own.work, isNew: own.isNew)
+    }
 }
 
 /// The picture above, below it what was read from it: every note can be changed before anything is saved.
@@ -16,6 +29,7 @@ struct SheetEditor: View {
     enum Keys: String, CaseIterable { case change = "Keys change the note", write = "Keys write on" }
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(Midi.self) private var midi
     let player: Player
     let draft: Draft
@@ -88,6 +102,12 @@ struct SheetEditor: View {
         }
         .interactiveDismissDisabled()
         .task { await open() }
+        .onChange(of: scenePhase) {
+            guard scenePhase == .background, isReady, hasNotes, progress == nil else { return }
+            var work = draft.work
+            work.sheet = sheet
+            Draft.keep(work, isNew: draft.isNew)
+        }
         .task(id: sheet) { await engrave() }
         .onDisappear {
             hush()
@@ -117,7 +137,8 @@ struct SheetEditor: View {
                 return true
             }
         } catch {
-            problem = "\(error)"
+            log.error("picture not read: \(error, privacy: .public)")
+            problem = (error as? Sheet.Unfit)?.description ?? "No music was found in it."
             sheet.bars = [Sheet.Bar(clefs: [.treble, .bass], time: Sheet.Time(), sharps: 0)]
             (keys, chosen) = (.write, Spot(bar: 0, voice: 0, event: 0, pitch: nil))
         }
@@ -134,6 +155,7 @@ struct SheetEditor: View {
     /// The keys and the pedal are free before the page below takes them.
     private func close() {
         hush()
+        Draft.forget()
         (midi.onKey, midi.onPedal) = (nil, nil)
         dismiss()
     }
@@ -144,10 +166,7 @@ struct SheetEditor: View {
         while sheet.bars.count > 1, sheet.bars.last!.voices.allSatisfy({ $0.events.allSatisfy(\.pitches.isEmpty) }) { sheet.bars.removeLast() }
         var work = Pieces.shared[draft.work.id] ?? draft.work
         for bar in sheet.bars.indices { sheet.bars[bar].isRepaired = false }
-        // The results of bars that are other ones now say nothing.
-        if work.sheet.bars.count != sheet.bars.count { work.plays = [:] }
-        work.excerpts.removeAll { $0.bars.upperBound > sheet.bars.count }
-        work.sheet = sheet.fitted
+        work.take(sheet.fitted)
         // A passage by itself is practised from now on; a longer piece when its bars are chosen.
         if draft.isNew, work.excerpts.isEmpty, sheet.bars.count <= 8 { work.excerpts = [Excerpt(id: "\(work.id)/1", bars: 0..<sheet.bars.count)] }
         Pieces.shared.save(work)
@@ -354,10 +373,10 @@ struct SheetEditor: View {
     }
 
     private var state: String {
-        guard let chosen, sheet.bars.indices.contains(chosen.bar) else { return "Tap a note to change it." }
+        guard let chosen, sheet.bars.indices.contains(chosen.bar) else { return "Tap a note to change it." + (midi.connected == nil ? " Keyboard disconnected" : "") }
         let bar = sheet.bars[chosen.bar], excess = bar.ticks == nil ? sheet.excess(chosen.bar) : 0
         let fault = excess == 0 ? (bar.isRepaired ? ": made to fit with a triplet, please compare" : "") : ": \(Self.words(abs(excess))) too \(excess > 0 ? "long" : "short")"
-        return "Bar \(chosen.bar + 1)\(fault)" + (keys == .write ? ", press the next notes" : "")
+        return "Bar \(chosen.bar + 1)\(fault)" + (midi.connected == nil ? ". Keyboard disconnected" : keys == .write ? ", press the next notes" : "")
     }
 
     private static func words(_ ticks: Int) -> String {

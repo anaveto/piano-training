@@ -133,6 +133,9 @@ final class Midi: NSObject {
         let source = online.first { $0.id == selectedID }?.source ?? 0
         if source != listening {
             if listening != 0 { MIDIPortDisconnectSource(port, listening) }
+            // Of a pedal that was down when the link broke no end comes.
+            if pedalsDown.contains(64) { onSustain?(false, AVAudioTime.seconds(forHostTime: mach_absolute_time())) }
+            pedalsDown = []
             if source != 0 {
                 let status = MIDIPortConnectSource(port, source, nil)
                 log.notice("connected \(self.selectedName, privacy: .public) status=\(status)")

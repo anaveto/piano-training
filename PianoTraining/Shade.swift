@@ -27,6 +27,8 @@ struct Shade: Hashable, Codable {
         case .echo: "\(to) and \(from) in turn" + (beats == 0 ? "" : ", every \(beats) beat\(beats == 1 ? "" : "s")")
         case .right: "right hand \(to), left hand \(from)"
         case .left: "left hand \(to), right hand \(from)"
+        case .top: "the highest note of each chord louder"
+        case .bottom: "the lowest note of each chord louder"
         }
     }
 
@@ -36,7 +38,7 @@ struct Shade: Hashable, Codable {
         var out: [Expression.Stretch] = []
         func add(_ start: Int, _ end: Int, _ from: Double, _ to: Double) { if end > start { out.append(.init(start: start, end: end, from: from, to: to)) } }
         switch shape {
-        case .free, .right, .left: break
+        case .free, .right, .left, .top, .bottom: break
         case .level: add(0, ticks, low, low)
         case .growing, .fading:
             let (from, to) = shape == .growing ? (low, high) : (high, low)
@@ -95,12 +97,13 @@ struct Shade: Hashable, Codable {
         return out
     }
 
-    /// Whether each change has enough notes, and the exercise enough of them.
-    func fits(_ ticks: Int, notesPerBeat: Double, hands: Int) -> Bool {
+    /// Whether each change has enough notes, and the exercise enough of them. `chords`: a hand plays several notes at once, nearly always.
+    func fits(_ ticks: Int, notesPerBeat: Double, hands: Int, chords: Bool) -> Bool {
         let whole = Double(ticks) / Double(Piece.quarter)
         return switch shape {
         case .free, .level: true
         case .right, .left: hands == 2
+        case .top, .bottom: chords
         case .echo: whole >= Double(beats == 0 ? 8 : 2 * beats) && Double(beats == 0 ? 4 : beats) * notesPerBeat >= 3
         case .growing, .fading: beats == 0 ? whole * notesPerBeat >= 7 : beats > 1 && whole >= Double(2 * beats) && Double(beats) * notesPerBeat >= 4
         case .arch, .bowl: beats == 0 ? whole * notesPerBeat >= 12 : whole >= Double(2 * beats) && Double(beats) * notesPerBeat >= 4
@@ -125,8 +128,8 @@ final class Shades {
     static var shared = Shades()
     static let all: [Shade] = [
         Shade(low: 2), Shade(low: 5), Shade(shape: .growing), Shade(shape: .fading), Shade(low: 4), Shade(shape: .arch), Shade(low: 3), Shade(shape: .echo),
-        Shade(shape: .bowl), Shade(low: 1), Shade(low: 6), Shade(shape: .right), Shade(shape: .left), Shade(shape: .growing, low: 1, high: 6), Shade(shape: .fading, low: 1, high: 6),
-        Shade(shape: .arch, beats: 4), Shade(shape: .growing, low: 2, high: 3), Shade(shape: .fading, low: 4, high: 5), Shade(shape: .growing, beats: 4), Shade(shape: .fading, beats: 4),
+        Shade(shape: .bowl), Shade(low: 1), Shade(low: 6), Shade(shape: .right), Shade(shape: .left), Shade(shape: .top), Shade(shape: .growing, low: 1, high: 6), Shade(shape: .fading, low: 1, high: 6),
+        Shade(shape: .arch, beats: 4), Shade(shape: .growing, low: 2, high: 3), Shade(shape: .fading, low: 4, high: 5), Shade(shape: .bottom), Shade(shape: .growing, beats: 4), Shade(shape: .fading, beats: 4),
         Shade(shape: .echo, low: 1, high: 6, beats: 4), Shade(shape: .arch, beats: 2), Shade(shape: .echo, beats: 2), Shade(shape: .growing, low: 4, high: 6), Shade(shape: .fading, low: 1, high: 3),
         Shade(shape: .arch, low: 1, high: 6, beats: 4), Shade(shape: .growing, low: 1, high: 6, beats: 8), Shade(shape: .fading, low: 1, high: 6, beats: 8), Shade(shape: .arch, low: 3, high: 4, beats: 4),
         Shade(shape: .right, low: 1, high: 6), Shade(shape: .left, low: 1, high: 6), Shade(shape: .echo, beats: 1), Shade(shape: .arch, beats: 1)]
@@ -135,13 +138,13 @@ final class Shades {
 
     private(set) var marks: [String: Mark]
     /// The checks set another day.
-    @ObservationIgnored var today: () -> Int = { Int(Date.now.timeIntervalSince1970 / 86400) }
+    @ObservationIgnored var today: () -> Int = { Date.days(since: 1970) }
     @ObservationIgnored private let isKept: Bool
     @ObservationIgnored private var before = ""
 
     init(isKept: Bool = true) {
         self.isKept = isKept
-        marks = isKept ? (UserDefaults.standard.data(forKey: "shades").flatMap { try? JSONDecoder().decode([String: Mark].self, from: $0) }) ?? [:] : [:]
+        marks = isKept ? Kept.defaults([String: Mark].self, "shades") ?? [:] : [:]
     }
 
     /// The next one that goes with the exercise, or nothing where none does.
@@ -224,6 +227,13 @@ extension Piece {
 
     /// Notes and chords that a hand has in a beat, on average.
     var density: Double { Double((0...1).map { staff in Set(notes.filter { $0.staff == staff && $0.key > 0 }.map(\.start)).count }.max() ?? 0) * Double(Self.quarter) / Double(max(1, ticks)) }
+    /// Four of five times that a hand strikes it strikes several keys, in one hand at least.
+    var hasChords: Bool {
+        (0...1).contains { staff in
+            let all = Dictionary(grouping: notes.filter { $0.staff == staff && $0.key > 0 && $0.end > $0.start }, by: \.start).values
+            return all.count > 3 && 5 * all.filter { Set($0.map(\.key)).count > 1 }.count >= 4 * all.count
+        }
+    }
     /// It asks for a loudness of its own.
     var hasLevels: Bool { signs.contains { ![.down, .up].contains($0.kind) } }
 }

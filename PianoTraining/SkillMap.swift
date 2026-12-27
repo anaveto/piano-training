@@ -163,7 +163,7 @@ final class SkillMap {
     @ObservationIgnored private let file: URL
     @ObservationIgnored private let queue = DispatchQueue(label: "skills", qos: .userInitiated)
     /// The checks set another day.
-    @ObservationIgnored var now: () -> Date = { .now }
+    @ObservationIgnored var now: () -> Date = { .practice }
     private var names: [String] { Statistics.last(84, now: now()).map(Statistics.name) }
 
     init(_ root: URL = .applicationSupportDirectory) { (folder, file) = (root.appending(path: "notes"), root.appending(path: "skills.json")) }

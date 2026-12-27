@@ -1,5 +1,5 @@
 // Playing by ear and Theory: every item in every key can be asked, what sounds is what is asked, and the answers are judged as a player means them.
-//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,Harmonising,Solo,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,OwnChords,Accompaniment,Voicing,Lead,Leaps,FirstSteps}.swift; check-quiz FOLDER_FOR_FILES
+//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,Harmonising,Solo,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,OwnChords,Accompaniment,Voicing,Lead,Leaps,FirstSteps}.swift; check-quiz FOLDER_FOR_FILES
 import Foundation
 import os
 
@@ -104,11 +104,41 @@ func play(_ heard: Question, by shift: Int = 0, exact: Bool = false, change: (in
     for (item, key, text) in [("signature:tonic4", 4, "Play the tonic of the major key: E♭ major"), ("signature:signs26", 26, "Play the sharps of C♯ minor, in their order: F♯ C♯ G♯ D♯"), ("above:d8", 2, "Play the minor sixth below D♭: F"),
                               ("place:major8", 4, "Play ♭6 in E♭ major: C♭"), ("numeral:major:V7/ii", 3, "Play V7/ii in A♭ major: F7"), ("numeral:major:Ger+6", 7, "Play Ger+6 in C major: A♭ C E♭ F♯"), ("numeral:minor:vii°7", 22, "Play vii°7 in A minor: G♯dim7"),
                               ("numeral:major:vii°7/V", 7, "Play vii°7/V in C major: F♯dim7"), ("scale:dorian", 22, "Play D Dorian scale, up to the octave: D E F G A B C D"), ("scale:altered", 18, "Play G altered scale, up to the octave: G A♭ B♭ C♭ D♭ E♭ F G"),
-                              ("cadence:minor:perfect", 22, "Play a perfect cadence in A minor: E – Am"), ("cadence:major:two", 5, "Play ii–V–I in B♭ major: Cm7 – F7 – B♭maj7"), ("tones:tritone", 8, "Play the tritone substitute of G7: D♭7"),
+                              ("cadence:minor:perfect", 22, "Play a perfect cadence in A minor: E – Am"), ("cadence:major:two", 5, "Play ii7–V7–Imaj7 in B♭ major: Cm7 – F7 – B♭maj7"), ("tones:tritone", 8, "Play the tritone substitute of G7: D♭7"),
                               ("far:treble:19", 3, "Play the note, treble clef: C7"), ("far:bass:-11", 11, "Play the note, bass clef: C♯1"), ("clef:alto:4", 7, "Play the note, alto clef: C4"), ("clef:tenor:6", 5, "Play the note, tenor clef: C4"),
                               ("clef:soprano:0", 7, "Play the note, soprano clef: C4"), ("clef:alto:3", 4, "Play the note, alto clef: B♭3"), ("tones:relative:major", 22, "Play the tonic chord of the relative major of A minor: C major"), ("tones:m7♭5", 24, "Play the third and the seventh of Bm7♭5: D A")] {
         expect(text, says(item, key) == text, says(item, key))
     }
+    // Chords as keys from the bottom, one after the other: each struck, a moment of waiting, and let go.
+    func hands(_ question: Question, _ chords: [[Int]]) -> Attempt.Verdict {
+        var attempt = Attempt(question, exact: false), last = Attempt.Verdict.open
+        for chord in chords {
+            for key in chord { last = attempt.key(key, true); if last == .wrong { return last } }
+            if last == .complete { last = attempt.advance() } else {
+                for (index, key) in chord.enumerated() {
+                    last = attempt.key(key, false)
+                    if last == .complete { last = attempt.advance(); chord[(index + 1)...].forEach { _ = attempt.key($0, false) }; break }
+                }
+            }
+            if last == .right || last == .wrong { return last }
+            chord.forEach { _ = attempt.key($0, false) }
+        }
+        return last
+    }
+    func ask(_ item: String, _ key: Int) -> Question { Question.theory(item, in: MusicKey(rawValue: key), tempo: 90)! }
+    for (name, question, chords, right) in [
+        ("V7 without its fifth", ask("numeral:major:V7", 7), [[55, 59, 65]], true), ("V7 without its third", ask("numeral:major:V7", 7), [[55, 62, 65]], false), ("V7 with its fifth", ask("numeral:major:V7", 7), [[55, 59, 62, 65]], true),
+        ("viiø7 without its fifth", ask("numeral:major:viiø7", 7), [[59, 62, 69]], false), ("V without its fifth", ask("numeral:major:V", 7), [[55, 59]], false),
+        ("ii7–V7–Imaj7 without fifths", ask("cadence:major:two", 7), [[50, 53, 60], [55, 59, 65], [48, 52, 59]], true), ("the same with triads", ask("cadence:major:two", 7), [[50, 53, 57], [55, 59, 62], [48, 52, 55]], false),
+        ("half cadence I–V", ask("cadence:major:half", 7), [[48, 52, 55], [55, 59, 62]], true), ("half cadence IV–V", ask("cadence:major:half", 7), [[53, 57, 60], [55, 59, 62]], true),
+        ("half cadence ii–V7", ask("cadence:major:half", 7), [[50, 53, 57], [55, 59, 62, 65]], true), ("half cadence iii–V", ask("cadence:major:half", 7), [[52, 55, 59], [55, 59, 62]], false),
+        ("half cadence IV–I", ask("cadence:major:half", 7), [[53, 57, 60], [48, 52, 55]], false), ("half cadence ♭VI–V in A minor", ask("cadence:minor:half", 22), [[53, 57, 60], [52, 56, 59]], true),
+        ("V7♭9 by ear with its ninth", Question("progression:iiø7-V7♭9-i7*2", in: MusicKey(rawValue: 19), tempo: 90, given: true)!, [[50, 53, 56, 60], [55, 59, 62, 65, 68], [48, 51, 55, 58]], true),
+        ("figured ♮ in C minor", ask("figures:#", 19), [[55, 59, 62]], true), ("the same with B♭", ask("figures:#", 19), [[55, 58, 62]], false), ("6/4–5/♯ in A minor", ask("figures:6/4–5/#", 22), [[52, 57, 60], [52, 56, 59]], true)] {
+        let last = hands(question, chords)
+        expect("\(name) is \(right ? "right" : "wrong")", right ? last == .right : last != .right, "\(last)")
+    }
+    expect("the sign in the figure", ask("figures:#", 19).figures == "♮" && ask("figures:7/#", 22).figures == "7/♯" && ask("figures:#", 27).figures == "×", "\(ask("figures:#", 19).figures ?? "") \(ask("figures:#", 27).figures ?? "")")
     // Notes far from the staff and other clefs: only the octave that is written is right.
     let read = questions.filter { ["far", "clef"].contains(Quiz.kind($0)?.rawValue) }.compactMap { Question.theory($0, in: MusicKey(rawValue: 7), tempo: 90) }
     expect("\(read.count) places on five clefs: an octave higher is wrong", read.count == 72 && read.allSatisfy { play($0, by: 12).last == .wrong && play($0, exact: false).last == .right }, "\(read.count)")

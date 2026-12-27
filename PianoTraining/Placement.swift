@@ -70,15 +70,18 @@ extension Course {
         }
     }
 
-    /// A check-up takes no more questions than this: about ten minutes.
-    private var most: Int { subject.isPlayed ? 14 : 45 }
+    private var most: Int { subject.isPlayed ? settings.placeExercises : settings.placeQuestions }
+    /// So many harder questions have to be right before a whole kind is taken as learned: one alone may be luck, or the one that is known.
+    /// An exercise is no luck, and notes are counted together.
+    private var sure: Int { subject.isPlayed || subject == .notes ? 1 : 2 }
 
     /// The items of a kind that count as easy; the rest are the harder ones.
     private static func easy(_ items: [String]) -> Int { items.count < 4 ? 1 : max(3, items.count / 4) }
 
     /// Technique: how fast each of these goes, a scale, an arpeggio, chords, octaves; all else begins from there.
     var probes: [String] {
-        let some = ["major:run", "M:run", "M:solid", "major:octaves"].filter { keysOf[$0] != nil }
+        // The easiest first.
+        let some = ["major:five", "major:run", "M:run", "M:solid", "major:octaves"].filter { keysOf[$0] != nil }
         return some.isEmpty ? Array(parts.compactMap { patterns[$0]?.first }.prefix(4)) : some
     }
 
@@ -180,7 +183,7 @@ extension Course {
     func placed(_ item: String, _ share: Double, level: Double? = nil) {
         guard var own = placement, path.contains(item) else { return }
         own.questions += 1
-        if share < 0.8 { own.missed.insert(item) } else { own.good = (own.good ?? []).union([item]) }
+        if 100 * share < Double(settings.placeShare) { own.missed.insert(item) } else { own.good = (own.good ?? []).union([item]) }
         if let level, readsLevels {
             // Ten per cent less are about one level more.
             own.levels.append(min(10, max(lowest, level + (share >= 0.97 ? 2.5 : max(-3, min(1.5, (share - 0.85) / 0.1))))))
@@ -191,11 +194,13 @@ extension Course {
         }
         let name = kind(of: item), isOnly = !path.contains { $0 != item && kind(of: $0) == name }
         var state = own.kinds?[name] ?? Placement.Kind()
-        let isRight = share >= (subject.isPlayed ? 0.8 : 1), isHard = own.isHard ?? false
+        let isRight = share >= (subject.isPlayed ? Double(settings.placeShare) / 100 : 1), isHard = own.isHard ?? false
         if isHard { (state.hard, state.hardRight) = (state.hard + 1, state.hardRight + (isRight ? 1 : 0)) } else { (state.easy, state.easyRight) = (state.easy + 1, state.easyRight + (isRight ? 1 : 0)) }
         // A note can be found by chance: there it takes two. An exercise takes long: two of a kind are enough.
         let right = state.easyRight + state.hardRight
-        state.verdict = right > (subject == .notes ? 1 : 0) && (state.hardRight > 0 || isOnly) ? 2 : state.hard > (subject.isPlayed && state.easy > 0 ? 0 : 1) ? state.easyRight > 0 ? 1 : 0
+        // Where two harder ones have to be right, two have to be wrong as well: one may be a slip.
+        let isTooHard = sure > 1 ? state.hard - state.hardRight > 1 : state.hard > (subject.isPlayed && state.easy > 0 ? 0 : 1)
+        state.verdict = right > (subject == .notes ? 1 : 0) && (state.hardRight >= sure || isOnly) ? 2 : isTooHard ? state.easyRight > 0 ? 1 : 0
             : state.easy > state.easyRight && (state.easy + state.hard - right > 1 || subject.isPlayed && share < 0.65 && !isHard) ? 0 : nil
         own.kinds?[name] = state
         placement = own

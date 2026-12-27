@@ -63,7 +63,7 @@ final class Soloist {
         phase = .ready
     }
 
-    var guide: Guide? { exercise.flatMap { Guide.of(.solo, "\($0.progression.id):\($0.way.rawValue)", settings) } }
+    var guide: Guide? { exercise.flatMap { Guide.of(.solo, "\($0.progression.id):\($0.way.rawValue)", settings, .init(shown: shows ? .notes : .symbols)) } }
 
     func stop() {
         if phase != .stopped { log.notice("improvisation stops") }

@@ -38,6 +38,11 @@ extension Drill {
             }
             sheet.bars.append(own)
         }
+        if form.isPedalled {
+            let step = form == .joined ? bar / 2 : bar, last = (sheet.bars.count - 1) * bar
+            for tick in stride(from: 0, through: last, by: step) { Self.add(tick == 0 ? "pedal start" : "pedal change", 1, tick, to: &sheet, bar) }
+            Self.add("pedal stop", 1, last + bar / 2, to: &sheet, bar)
+        }
         if cut != nil {
             var again = sheet.bars
             (again[0].time, again[0].sharps) = (nil, nil)
@@ -98,12 +103,14 @@ extension Drill {
         }
     }
 
+    private static func add(_ name: String, _ staff: Int, _ tick: Int, to sheet: inout Sheet, _ bar: Int) {
+        let number = min(sheet.bars.count - 1, tick / bar)
+        sheet.bars[number].signs = (sheet.bars[number].signs ?? []) + [Sheet.Sign(name: name, staff: staff, tick: tick - number * bar)]
+    }
+
     /// The signs for the loudness. `last`: where the last note begins.
     private func louder(_ sheet: inout Sheet, _ bar: Int, last: Int) {
-        func add(_ name: String, _ staff: Int, _ tick: Int) {
-            let number = min(sheet.bars.count - 1, tick / bar)
-            sheet.bars[number].signs = (sheet.bars[number].signs ?? []) + [Sheet.Sign(name: name, staff: staff, tick: tick - number * bar)]
-        }
+        func add(_ name: String, _ staff: Int, _ tick: Int) { Self.add(name, staff, tick, to: &sheet, bar) }
         guard let shade, hands == 2 || ![.right, .left].contains(loudness) else { return }
         for sign in shade.signs(sheet.bars.count * bar, last: last, bar: bar) {
             switch sign.kind {

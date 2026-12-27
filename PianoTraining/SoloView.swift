@@ -48,7 +48,7 @@ struct SoloView: View {
                     Toggle("The app plays the bass", isOn: $settings.solo.bass).padding(.vertical, 6)
                     Swing(swing: $settings.solo.swing)
                     Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
-                    Number("Wait between two keys", $settings.gap, 0...64) { "\($0) beats" }.padding(.vertical, 6)
+                    Number("Wait between two keys", $settings.gap, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 } header: { Text("How") } footer: { Text("Swing holds for jazz and blues; there the metronome sounds on two and four.") }
                 if !statistics.allTime(.solo).isEmpty {
@@ -74,7 +74,7 @@ struct SoloView: View {
             course.adopt(settings)
             midi.pedal = settings.pedal
         }
-        .toolbar { SettingsButton(shows: $showsSettings) }
+        .toolbar { AboutButton(.solo, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .solo, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SoloPage(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
@@ -269,9 +269,9 @@ struct KeysPicture: View {
     private func color(_ key: Int, isBlack: Bool) -> Color {
         if let own = pressed[key] { return own }
         if sounding.contains(key) { return Color(hex: 0xEBC38A) }
-        if strong.contains(key % 12) { return Color(hex: 0x7FA9BE) }
-        // Paler on a white key, darker on a black one, but the same colour.
-        if light.contains(key % 12) { return Color(hex: isBlack ? 0x55707E : 0xD3E3EA) }
+        // Each has to stand out from a white key and from a black one.
+        if strong.contains(key % 12) { return Color(hex: isBlack ? 0xA3CCE0 : 0x7FA9BE) }
+        if light.contains(key % 12) { return Color(hex: isBlack ? 0x6A8897 : 0xBFD8E3) }
         return Color(hex: isBlack ? 0x4A4640 : 0xFFFDF9)
     }
 

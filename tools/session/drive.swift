@@ -1,0 +1,48 @@
+import Foundation
+/// A player at the keyboard of a session: plays what is written, with changes, through SightReader's own entry points.
+@MainActor final class Hand {
+    let r: SightReader, st: Statistics
+    var done: Set<String> = [], offs: [(t: Double, k: Int)] = []
+    /// passage number, tick, key, staff, on, off -> hits (nil: exact)
+    var change: (Int, Int, Int, Hit) -> [Hit] = { _, _, _, h in [h] }
+    var log = ""
+    var queue: [Hit] = []
+    init(_ r: SightReader, _ st: Statistics) { (self.r, self.st) = (r, st) }
+    func strike(_ h: Hit, at t: Double) { st.notes.strike(h.key, h.vel); r.key(h.key, true, t); offs.append((h.off, h.key)) }
+    /// Runs until the time or until `stop` holds.
+    func go(_ until: Double, stop: () -> Bool = { false }) {
+        while Clock.now < until, !stop() {
+            Clock.now += 0.004
+            if r.phase != .playing { for o in offs where o.t <= Clock.now { r.key(o.k, false, o.t) }; offs.removeAll { $0.t <= Clock.now }; continue }
+            r.advance(to: Clock.now)
+            guard r.phase == .playing else { continue }
+            for n in r.playing...min(r.playing + 1, r.passages.count - 1) {
+                let p = r.passages[n]
+                guard p.tick > 0, p.tapping?.isHeard != true else { continue }
+                for h in exact(p) {
+                    let tick = Int(((h.on - p.start) / p.tick).rounded()), id = "\(n) \(tick) \(h.key)"
+                    guard !done.contains(id), h.on <= Clock.now + 0.5 else { continue }
+                    if n == r.playing, tick < r.from { continue }
+                    done.insert(id)
+                    queue += change(n, tick, h.key, h)
+                }
+            }
+            for h in queue.sorted(by: { $0.on < $1.on }) where h.on <= Clock.now {
+                for o in offs.sorted(by: { $0.t < $1.t }) where o.t <= h.on || o.k == h.key { r.key(o.k, false, min(o.t, h.on - 0.005)) }
+                offs.removeAll { $0.t <= h.on || $0.k == h.key }
+                strike(h, at: h.on)
+            }
+            queue.removeAll { $0.on <= Clock.now }
+            for o in offs.sorted(by: { $0.t < $1.t }) where o.t <= Clock.now { r.key(o.k, false, o.t) }
+            offs.removeAll { $0.t <= Clock.now }
+        }
+    }
+    /// After a break: what is due again from the beat on.
+    func again() { queue = []; done = done.filter { let w = $0.split(separator: " "); return Int(w[0])! < r.playing || Int(w[0])! == r.playing && Int(w[1])! < r.from } }
+}
+@MainActor func session(_ subject: Subject, _ settings: Settings) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {
+    let tmp = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)
+    let st = Statistics(tmp.appending(path: "statistics")), player = Player(), course = Course(subject, settings, tmp.appending(path: "course"))
+    let r = SightReader(player, st, course)
+    return (r, player, st, Hand(r, st))
+}

@@ -166,7 +166,52 @@ struct Expression {
         return result
     }
 
+    /// One voice inside the hands: the highest or the lowest key of each chord against the others in the same hand, bar by bar. It is the loudest each
+    /// time, and louder by so much on the whole.
+    static func voice(_ strokes: [Stroke], top: Bool, bar: Int, least: Int) -> Result {
+        var result = Result(), all: [Double] = []
+        for staff in 0...1 {
+            let chords = Dictionary(grouping: strokes.filter { $0.staff == staff }, by: \.tick).filter { $0.value.count > 1 }.mapValues { own -> Double in
+                let sorted = own.sorted { $0.key < $1.key }, voice = top ? sorted.last! : sorted[0], rest = top ? sorted.dropLast() : sorted.dropFirst()
+                return Double(voice.velocity) - Double(rest.reduce(0) { $0 + $1.velocity }) / Double(rest.count)
+            }
+            for (_, own) in Dictionary(grouping: chords, by: { $0.key / max(1, bar) }).sorted(by: { $0.key < $1.key }) {
+                let above = own.map(\.value), mean = above.reduce(0, +) / Double(above.count)
+                all += above
+                result.count += 1
+                if mean >= Double(least), above.allSatisfy({ $0 > 0 }) { result.right += 1 }
+            }
+        }
+        let mean = all.isEmpty ? 0 : Int((all.reduce(0, +) / Double(all.count)).rounded()), name = top ? "highest notes" : "lowest notes"
+        result.text = all.isEmpty ? "no chords" : "\(name) " + (mean > 0 ? "\(mean) louder" : mean < 0 ? "\(-mean) softer" : "as loud as the rest") + (result.right == result.count ? "" : ", enough in \(result.right) of \(result.count) bars")
+        return result
+    }
+
     // MARK: Pedal
+
+    /// In an exercise for the pedal: it comes up as the new keys go down, a moment later at most, so that nothing is cut off and nothing runs into the
+    /// next chord, and is down again before the fingers go. `struck`: when keys went down, in ticks, by the tick at which they were due.
+    static func joins(_ signs: [Piece.Sign], _ moves: [(tick: Double, down: Bool)], struck: [Int: Double], second: Double) -> Result {
+        var result = Result(), wrong: [(name: String, count: Int)] = [("too early", 0), ("too late", 0), ("missing", 0)]
+        let own = Dictionary(grouping: signs.filter { [.down, .up].contains($0.kind) }, by: \.start).sorted { $0.key < $1.key }
+        for (place, (tick, signs)) in own.enumerated() {
+            let now = struck[tick] ?? Double(tick), next = place + 1 < own.count ? Double(own[place + 1].key) : .infinity, goesDown = signs.contains { $0.kind == .down }
+            result.count += 1
+            guard signs.contains(where: { $0.kind == .up }) else {
+                // At the beginning it may be down already.
+                if moves.last(where: { $0.tick <= now + 0.7 * second })?.down == true { result.right += 1 } else { wrong[2].count += 1 }
+                continue
+            }
+            guard let up = moves.filter({ !$0.down && abs($0.tick - now) <= 0.6 * second }).min(by: { abs($0.tick - now) < abs($1.tick - now) })?.tick,
+                  !goesDown || moves.contains(where: { $0.down && $0.tick > up && $0.tick < min(up + 0.6 * second, next) }) else { wrong[2].count += 1; continue }
+            if goesDown, up < now - earliest * second { wrong[0].count += 1 } else if goesDown, up > now + latest * second { wrong[1].count += 1 } else { result.right += 1 }
+        }
+        let words = wrong.filter { $0.count > 0 }.map { "\($0.name) at \($0.count)" }
+        result.text = "pedal \(result.right) of \(result.count)" + (words.isEmpty ? "" : " (\(words.joined(separator: ", ")))")
+        return result
+    }
+    /// Seconds before the new keys and after them in which the pedal may come up.
+    private static let earliest = 0.05, latest = 0.3
 
     /// `moves`: when the right pedal went down and up, in ticks. `second`: the ticks of a second. By the signs; without any the pedal may not
     /// be held into a new bass note that did not sound before.
@@ -194,7 +239,8 @@ struct Expression {
         }
         for tick in Set(own.map(\.start)).sorted() {
             let here = own.filter { $0.start == tick }.map(\.kind), now = Double(tick)
-            let up = moves.filter { !$0.down && abs($0.tick - now) <= 0.35 * second }.min { abs($0.tick - now) < abs($1.tick - now) }, down = moves.first { $0.down && $0.tick >= (up?.tick ?? now - 0.2 * second) && $0.tick <= now + 0.7 * second }
+            // Down again after it came up; where it only goes down, whatever a short one does next.
+            let up = !here.contains(.up) ? nil : moves.filter { !$0.down && abs($0.tick - now) <= 0.35 * second }.min { abs($0.tick - now) < abs($1.tick - now) }, down = moves.first { $0.down && $0.tick >= (up?.tick ?? now - 0.2 * second) && $0.tick <= now + 0.7 * second }
             result.count += 1
             if (!here.contains(.up) || up != nil) && (!here.contains(.down) || down != nil) { result.right += 1 }
         }

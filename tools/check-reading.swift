@@ -1,5 +1,5 @@
 // Plays every exercise in every key to the judge and compares the colours with what was played.
-//   swiftc -O -o check-reading check-reading.swift(as main.swift) player.swift ../PianoTraining/{Bank,Passage,Expression,Music,Evenness,Push,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,Engraver,Lead}.swift; check-reading BANKS GRADE...
+//   swiftc -O -o check-reading check-reading.swift(as main.swift) player.swift ../PianoTraining/{Bank,Passage,Expression,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,Engraver,Lead}.swift; check-reading BANKS GRADE...
 // Grade 1 is the piece with slurs and staccato in sight-reading/marks, made into a bank by make-bank.py.
 import Foundation
 import os
@@ -137,7 +137,7 @@ func percent() -> Settings {
         expect("released at half: yellow", fault { [Press(key: $0.key, on: $0.on, off: ($0.on + $0.off) / 2)] } == [all - heads, heads, 0, 0, 0])
         expect("held 70 %: yellow", fault { [Press(key: $0.key, on: $0.on, off: $0.on + 0.7 * ($0.off - $0.on))] } == [all - heads, heads, 0, 0, 0])
         let again = keys.filter { $0.key == keys[at].key && $0.on > keys[at].on }.map(\.on).min() ?? .infinity
-        expect("held 130 %: yellow", again < keys[at].on + 1.35 * (keys[at].off - keys[at].on) || fault { [Press(key: $0.key, on: $0.on, off: $0.on + 1.3 * ($0.off - $0.on))] }[1] == heads)
+        expect("held 130 %: yellow, into a rest the rest red", again < keys[at].on + 1.35 * (keys[at].off - keys[at].on) || { $0[1] == heads || $0[1] == 0 && $0[2] == 1 }(fault { [Press(key: $0.key, on: $0.on, off: $0.on + 1.3 * ($0.off - $0.on))] }))
         // The switches: what is off is not judged, the rest still is.
         func with(_ change: (inout Settings) -> Void, _ fault: (Press) -> [Press]) -> [Int] {
             var settings = percent()
@@ -149,7 +149,9 @@ func percent() -> Settings {
         let late = { (p: Press) in [Press(key: p.key, on: p.on + 0.2, off: p.off)] }, short = { (p: Press) in [Press(key: p.key, on: p.on, off: p.on + 0.3)] }
         expect("timing off: late is green, short yellow", with({ $0.judgeTiming = false }, late) == [all, 0, 0, 0, 0] && with({ $0.judgeTiming = false }, short) == [all - heads, heads, 0, 0, 0])
         expect("length off: short is green, late yellow", with({ $0.judgeLength = false }, short) == [all, 0, 0, 0, 0] && with({ $0.judgeLength = false }, late) == [all - heads, heads, 0, 0, 0])
-        expect("timing within 200 ms", with({ $0.timing = 225 }, late) == [all, 0, 0, 0, 0])
+        // Never more than half of the way to the next note of the hand.
+        let isApart = !keys.contains { abs($0.on - keys[at].on) > 0.001 && abs($0.on - keys[at].on) < 0.45 }
+        expect("timing within 200 ms", !isApart || with({ $0.timing = 225 }, late) == [all, 0, 0, 0, 0])
         expect("length within 75 %", with({ $0.length = 75 }, short) == [all, 0, 0, 0, 0] || keys[at].off - keys[at].on > 1.19)
         expect("0.5 s late: red", fault { [Press(key: $0.key, on: $0.on + 0.5, off: $0.off)] } == [all - heads, 0, heads, 0, 0])
         let used = Set(keys.map(\.key)), other = ((keys[at].key + 1)...).first { !used.contains($0) }!
@@ -204,7 +206,7 @@ func percent() -> Settings {
             passage.schedule(start: 1000, tick: passage.tick)
             let marks = perform(passage, keys.enumerated().map { $0 == before ? Press(key: $1.key, on: $1.on, off: $1.off + 0.8) : $1 })
             let length = keys[before].off - keys[before].on, spread = 0.25 * max(0.6, length, Double(rest.end - rest.start) * passage.tick)
-            if spread < 0.75 { expect("held into a rest: note yellow, rest red", marks[2] == 1 && marks[1] >= 1 && marks[3] == 0) }
+            if spread < 0.75 { expect("held into a rest: only the rest red", marks[2] == 1 && marks[1] == 0 && marks[3] == 0) }
             passage.schedule(start: 1000, tick: passage.tick)
             expect("held 120 % into a rest: all green", perform(passage, keys.enumerated().map { $0 == before ? Press(key: $1.key, on: $1.on, off: $1.on + 1.2 * length) : $1 }) == [all, 0, 0, 0, 0])
             var loose = percent()

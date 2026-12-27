@@ -7,7 +7,9 @@ import json, lzma, re, struct, sys, unicodedata
 
 TEX = [(r"\\ss", "ß"), (r"\\aa", "å"), (r"\\AA", "Å"), (r"\\ae", "æ"), (r"(?<=n)\\c(?=o)", "ç"), (r"\\c", "ç"), (r"(?<=sk)\\o", "ø"), (r"\\\"?o", "ö"), (r"\\'a", "á"), (r"\\'E", "É"), (r"\\'?e", "é"), (r"\\\"?a", "ä"), (r"\\\"?u", "ü")]
 # UTF-8 read as Latin letters, with a part of the bytes lost.
-LOST = re.compile(r"[ÐÑ][^A-Za-z]*[ÐÑ]|Ñîí|[æèéå][³´äåæçè][^ ]*")
+LOST = re.compile(r"[ÐÑ][^A-Za-z]*[ÐÑ]|Ñîí|[æèéå][³´äåæçè][^ ]*|[ÙØ][^A-Za-z]*[ÙØ]|[ìëí][^a-z]*[ìëí]")
+# The same where the letter can be told: a flat behind its note, é, and what stood in wide brackets.
+TOLD = [(r"\b([A-G])â(?![a-z])", r"\1♭"), (r"(?<=[a-z])Ã(?=[a-z])", "é"), (r"\s*ï¼.*", ""), ("dzÄvÄbas", "dzīvības"), ("Åmierci", "śmierci"), ("Å¼ywota", "żywota"), (r"^Mozart sym4o .*", "Symphony No. 40")]
 # The first names of composers who stand here with one name.
 FIRST = {"bach": "johann sebastian", "beethoven": "ludwig van", "mozart": "wolfgang amadeus wa", "chopin": "frederic francois", "debussy": "claude achille", "schumann": "robert", "scarlatti": "domenico", "grieg": "edvard",
          "joplin": "scott", "bartok": "bela", "field": "john", "tchaikovsky": "pyotr peter ilyich ilich", "satie": "erik", "handel": "george georg frideric friedrich", "liszt": "franz", "pachelbel": "johann",
@@ -67,9 +69,12 @@ def clean(title, composer=""):
 
 def once(title, composer):
     before = title.strip()
+    for old, new in TOLD: title = re.sub(old, new, title)
+    title = re.sub("[\U0001F000-\U0001FAFF\u2600-\u265F\u2670-\u27BF\uFE0F]", "", re.sub("\\s*\uff5c\\s*", " / ", re.sub(r"【([^【】]*)】", r" (\1)", title)))
     if LOST.search(title):
         left = [part.strip(" .,-/") for part in re.findall(r"[A-Za-z][\w .,'-]{3,}", re.sub(r"[^\x00-\x7f]+", "|", title))]
-        return max(left, key=len) if left else "Without a title"
+        best = max(left, key=len) if left else ""
+        return best if plain(best) and plain(best) != plain(composer) else "Without a title"
     for old, new in TEX: title = re.sub(old, new, title)
     if "_" in title and " " not in title: title = title.replace("_", " ")
     title = re.sub(r"\s+", " ", re.sub(r"\s~+\s", " – ", title)).strip()

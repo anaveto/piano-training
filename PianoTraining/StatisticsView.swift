@@ -114,7 +114,7 @@ struct ProgressSheet: View {
             let sum = subject.ranked(tallies).filter { chosen == nil || $0.name == chosen }.reduce(Tally()) { $0 + $1.tally }
             return sum.count == 0 ? nil : (day, sum.points / Double(sum.count))
         }
-        let now = Calendar.current.startOfDay(for: .now), week = Calendar.current.date(byAdding: .day, value: -6, to: now)!
+        let now = Calendar.current.startOfDay(for: .practice), week = Calendar.current.date(byAdding: .day, value: -6, to: now)!
         return Chart(points, id: \.day) { point in
             LineMark(x: .value("Day", point.day), y: .value("Right", point.share))
             PointMark(x: .value("Day", point.day), y: .value("Right", point.share))
@@ -145,7 +145,7 @@ private struct ReadingLevels: View {
     }
 
     var body: some View {
-        let points = points, now = Calendar.current.startOfDay(for: .now), week = Calendar.current.date(byAdding: .day, value: -6, to: now)!
+        let points = points, now = Calendar.current.startOfDay(for: .practice), week = Calendar.current.date(byAdding: .day, value: -6, to: now)!
         Section("Level that you read") {
             Chart(points) { point in
                 LineMark(x: .value("Day", point.id), y: .value("Level", point.level))

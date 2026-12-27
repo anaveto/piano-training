@@ -1,5 +1,5 @@
 // Rhythm's exercises: every bar is full, all can be engraved, and played exactly each one is right.
-//   swiftc -swift-version 5 -o check-rhythm check-rhythm.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; beside it a folder `data`, see Engraver.swift.
+//   swiftc -swift-version 5 -o check-rhythm check-rhythm.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; beside it a folder `data`, see Engraver.swift.
 import Foundation
 import os
 
@@ -41,11 +41,13 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             guard play else { return }
             // Exactly in time, then every note 40 ms late with a second one of the other hand.
             for (late, right) in [(0.0, 1.0), (0.015, 1.0)] {
-                let passage = Passage(piece, settings, tempo: sheet.tempo, hand: exercise.hand, extract: ("x", "Rhythm", 1), tapping: .init(split: exercise.on == .tap ? 60 : nil, share: 35, pulse: exercise.pulse, strong: exercise.strong))
+                var tapping = Passage.Tapping(split: exercise.on == .tap ? 60 : nil, share: 35, pulse: exercise.pulse, strong: exercise.strong)
+                tapping.bends = exercise.bends
+                let passage = Passage(piece, settings, tempo: sheet.tempo, hand: exercise.hand, extract: ("x", "Rhythm", 1), tapping: tapping)
                 passage.schedule(start: 10, tick: passage.pace)
                 let notes = piece.notes.filter { $0.key > 0 && $0.end > $0.start && (exercise.hand == nil || $0.staff == exercise.hand) }
                 for moment in Dictionary(grouping: notes, by: \.start).sorted(by: { $0.key < $1.key }) {
-                    let time = 10 + Double(moment.key) * passage.pace + late
+                    let time = 10 + passage.sounds(moment.key) * passage.pace + late
                     passage.advance(to: time)
                     for note in moment.value {
                         let key = passage.own(exercise.on == .tap ? note.staff == 0 ? 77 : 41 : note.key, at: time)
@@ -70,6 +72,49 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         }
     }
     expect("rhythms: \(made) made, \(failed)", failed.isEmpty)
+
+    // MARK: Slower and faster
+    for skill in Skill.all where skill.group == .tempo {
+        var wrong: [String] = [], shapes: Set<String> = []
+        for _ in 0..<60 {
+            let bars = [4, 5, 8].randomElement()!, own = Rhythm.exercise(skill, with: [], in: skill.metres, bars: bars, .right, on: .tap, key: keys[7], tempo: 80), piece = try! own.sheet.engraved(engraver, flows: true).piece
+            var tapping = Passage.Tapping(split: 60, share: 35, pulse: own.pulse, strong: own.strong)
+            tapping.bends = own.bends
+            let passage = Passage(piece, settings, tempo: own.sheet.tempo, hand: 0, extract: ("x", "Rhythm", 1), tapping: tapping)
+            passage.schedule(start: 0, tick: passage.pace)
+            shapes.insert(own.words.map(\.name).joined(separator: ", "))
+            // Each beat is longer than the one before while it gets slower, shorter while it gets faster, and as long as at the start elsewhere.
+            for tick in stride(from: 0, to: piece.ticks, by: 480) {
+                let long = passage.sounds(tick + 480) - passage.sounds(tick), bend = own.bends.first { tick >= $0.start && tick < $0.end }
+                let here = bend.map { ($0.from, $0.to) }, least = here.map { 480 / max($0.0, $0.1) } ?? 480, most = here.map { 480 / min($0.0, $0.1) } ?? 480
+                if long < least - 0.01 || long > most + 0.01 { wrong.append("beat at \(tick): \(long), not \(least) to \(most)") }
+                if let bend, tick > bend.start {
+                    let before = passage.sounds(tick) - passage.sounds(tick - 480)
+                    if (long - before) * (bend.from - bend.to) <= 0 { wrong.append("beat at \(tick) \(before) then \(long)") }
+                }
+                for into in [0, 120, 333] where abs(passage.written(passage.sounds(tick + into)) - Double(tick + into)) > 0.01 { wrong.append("back from \(tick + into)") }
+            }
+            // The last beat of a change ends at the tempo that it leads to.
+            for bend in own.bends {
+                let rate = 1 / (passage.sounds(bend.end) - passage.sounds(bend.end - 1))
+                if abs(rate - bend.to) > 0.01 { wrong.append("ends at \(rate), not \(bend.to)") }
+            }
+            if abs(passage.end - passage.sounds(piece.ticks) * passage.pace) > 0.001 { wrong.append("end") }
+            // Who goes on at the tempo of the beginning is wrong wherever the beat has moved away.
+            let notes = piece.notes.filter { $0.key > 0 && $0.end > $0.start }
+            for note in notes {
+                let time = Double(note.start) * passage.pace
+                passage.advance(to: time)
+                let key = passage.own(77, at: time)
+                if let match = passage.match(key, at: time) { passage.press(match.due, late: match.late) } else { passage.pressWrong(key, at: time) }
+            }
+            passage.advance(to: 1000)
+            let score = passage.score
+            let off = notes.filter { abs(passage.sounds($0.start) - Double($0.start)) * passage.pace > passage.reach }.count
+            if off == 0 || score.points >= Double(score.count) { wrong.append("the same tempo throughout is \(score.points) of \(score.count)") }
+        }
+        expect("\(skill.name), as \(shapes.sorted().prefix(3)) \(wrong.prefix(4))", wrong.isEmpty)
+    }
     expect("each has what it is about, \(notMain) have not; \(empty) bars without a note", notMain == 0 && empty == 0)
     (failed, made) = ([:], 0)
     // Every metre with everything that is chosen.

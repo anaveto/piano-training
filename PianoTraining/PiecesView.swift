@@ -25,10 +25,13 @@ struct PiecesView: View {
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
+    /// Every passage had its turn today.
+    private var isDone: Bool { !course.path.isEmpty && !course.parts.contains(where: course.hasWork) }
+
     var body: some View {
         VStack(spacing: 24) {
             PaperList {
-                Section("New") { new }
+                Section { new } header: { Text("New") } footer: { Text("Add a piece and mark the bars that go wrong: they are practised here, and in Automatic practice, in every key.") }
                 if !course.path.isEmpty {
                     Section("Practised in every key") {
                         CourseView(course: course).padding(.vertical, 6)
@@ -48,7 +51,7 @@ struct PiecesView: View {
                                             .font(.body).foregroundStyle(.secondary)
                                     }
                                     Spacer()
-                                    if !piece.weak.isEmpty { Text("\(piece.weak.reduce(0) { $0 + $1.count }) weak").foregroundStyle(.fair) }
+                                    if !piece.weak.isEmpty { Text("\(piece.weak.reduce(0) { $0 + $1.count }) weak").foregroundStyle(.fairText) }
                                 }
                             }
                             .swipeActions { Button("Delete", role: .destructive) { leaving = piece } }
@@ -65,6 +68,7 @@ struct PiecesView: View {
                 }
             }
             .font(.title3)
+            if isDone { Text("All of it is put away until tomorrow.").font(.title3).foregroundStyle(.secondary) }
             Button {
                 byPedal = false
                 started = true
@@ -72,13 +76,13 @@ struct PiecesView: View {
                 Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12)
             }
             .buttonStyle(.main)
-            .disabled(course.path.isEmpty || midi.connected == nil)
+            .disabled(course.path.isEmpty || isDone || midi.connected == nil)
             .padding(.bottom, 48)
         }
         .background(Color.paper)
         .navigationTitle("Pieces")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { SettingsButton(shows: $showsSettings) }
+        .toolbar { AboutButton(.passages, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .passages, color: settings.color(.wrong)) }
         .sheet(item: $shelf) { shelf in ShelfView(shelf: shelf) { open($0, of: shelf) } }
@@ -122,6 +126,7 @@ struct PiecesView: View {
         .onAppear {
             settings = .load()
             ready()
+            if draft == nil { draft = Draft.kept }
             Inbox.shared.isOpen = true
         }
     }
@@ -170,6 +175,7 @@ struct PiecesView: View {
 
     private func row(_ excerpt: Excerpt, of piece: Work) -> some View {
         let items = pieces.items(of: excerpt, piece).filter(settings.playing.takes), known = items.filter { course[$0].stage == .known }.count, clean = course.pace(of: excerpt.id)
+        let keys = Set(pieces.items(of: excerpt, piece).compactMap { Int($0.split(separator: ":").last!) }).count
         return Toggle(isOn: Binding { excerpt.isOn } set: { on in
             var piece = piece
             if let index = piece.excerpts.firstIndex(where: { $0.id == excerpt.id }) { piece.excerpts[index].isOn = on }
@@ -178,7 +184,7 @@ struct PiecesView: View {
         }) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(piece.name(excerpt))
-                Text("\(known) of \(items.count) known · \(clean == 0 ? "not clean yet" : "clean at \(Int((clean * 100).rounded())) % of the tempo")").font(.body).foregroundStyle(.secondary)
+                Text("\(known) of \(items.count) known · \(clean == 0 ? "not clean yet" : "clean at \(Int((clean * 100).rounded())) % of the tempo")" + (keys == 15 ? "" : keys == 0 ? " · lies beside the keyboard" : " · in \(keys) of 15 keys: in the others it would leave the keyboard")).font(.body).foregroundStyle(.secondary)
             }
         }
         .swipeActions {
@@ -193,7 +199,10 @@ struct PiecesView: View {
     }
 
     private func open(_ entry: Pieces.Shelf.Entry, of shelf: Pieces.Shelf) {
-        do { _ = try pieces.open(entry, of: shelf) } catch { problem = "\(entry.title): \(error)" }
+        do { _ = try pieces.open(entry, of: shelf) } catch {
+            log.error("\(entry.title, privacy: .public): \(error, privacy: .public)")
+            problem = "“\(entry.title)” cannot be shown."
+        }
     }
 
     /// A file from Files or from another app: a score or a picture.
@@ -293,9 +302,9 @@ struct PieceView: View {
     @State private var settings = Settings.load()
     @State private var plate: Plate?
     @State private var problem: String?
-    @State private var chosen: Range<Int>?
+    @State private var marked: Range<Int>?
     /// The tap that begins a choice; the second one ends it.
-    @State private var first: Int?
+    @State private var begun: Int?
     @State private var hand = 2
     @State private var sharps: Int?
     @State private var part: SightReader.Part?
@@ -313,6 +322,15 @@ struct PieceView: View {
     }
 
     private var piece: Work? { pieces[id] }
+    /// Bars that a change of the notes took away are no longer chosen.
+    private var chosen: Range<Int>? {
+        get { marked.map { $0.clamped(to: 0..<(piece?.sheet.bars.count ?? 0)) }.flatMap { $0.isEmpty ? nil : $0 } }
+        nonmutating set { marked = newValue }
+    }
+    private var first: Int? {
+        get { begun.flatMap { $0 < piece?.sheet.bars.count ?? 0 ? $0 : nil } }
+        nonmutating set { begun = newValue }
+    }
     private var bars: Range<Int> { chosen ?? 0..<(piece?.sheet.bars.count ?? 0) }
     private var tempo: Int { max(10, (piece?.sheet.tempo ?? 60) * settings.playing.tempo / 100) }
 
@@ -367,9 +385,10 @@ struct PieceView: View {
         let made = await Task.detached(priority: .userInitiated) { Result { try Plate(sheet) } }.value
         switch made {
         case .success(let new): (plate, problem) = (new, nil)
-        case .failure(let error): (plate, problem) = (nil, "Not shown: \(error)")
+        case .failure(let error): 
+            log.error("not shown: \(error, privacy: .public)")
+            (plate, problem) = (nil, "This score cannot be shown.")
         }
-        if let chosen, chosen.upperBound > sheet.bars.count { self.chosen = nil }
     }
 
     private func controls(_ piece: Work) -> some View {
@@ -459,12 +478,12 @@ struct PieceView: View {
             if let best = Speeds.shared.best[part(at: tempo).speed + ":0"] { Text("Fastest clean: \(best.tempo) quarter notes a minute, \(best.at.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.secondary) }
             HStack(spacing: 16) {
                 Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
-                Button { play() } label: { Label(rests ? "Put away until tomorrow" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests)
+                Button { play() } label: { Label(rests ? "Put away until tomorrow" : midi.connected == nil ? "Keyboard disconnected" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests)
                 Button { practise(piece) } label: { Label(isPractised(piece) ? "Practised in every key" : "Practise in every key", systemImage: isPractised(piece) ? "checkmark" : "plus").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).disabled(isPractised(piece))
                 Menu {
                     ForEach([1, 2], id: \.self) { octaves in
-                        Button(octaves == 1 ? "One octave apart" : "Two octaves apart", systemImage: isPractised(piece, octaves) ? "checkmark" : "plus") { practise(piece, octaves) }.disabled(isPractised(piece, octaves))
+                        Button(octaves == 1 ? "One octave apart" : "Two octaves apart", systemImage: isPractised(piece, octaves) ? "checkmark" : "plus") { practise(piece, octaves) }.disabled(isPractised(piece, octaves) || !piece.fits(bars, octaves))
                     }
                 } label: { Label("Theme in both hands", systemImage: "equal").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).menuOrder(.fixed)
@@ -531,7 +550,10 @@ struct PieceView: View {
                 try? await Task.sleep(for: .seconds(start - SightReader.now + Double(sheet.begins.last!) / 8 / Double(now)))
                 if listening?.start == start { listening = nil }
             }
-        } catch { message = "Not played: \(error)" }
+        } catch {
+            log.error("not played: \(error, privacy: .public)")
+            message = "The iPad cannot play it just now."
+        }
     }
 
     private func hush() {

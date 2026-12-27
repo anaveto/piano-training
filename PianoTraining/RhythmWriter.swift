@@ -13,6 +13,8 @@ struct RhythmExercise {
     let on: Rhythm.On, level: Double
     /// What the metronome counts, in ticks, and where its strong beats are.
     let pulse: Int, strong: Set<Int>
+    /// Where the tempo changes, and what stands above the staves there.
+    var bends: [Bend] = [], words: [(tick: Int, name: String)] = []
     var swings: Bool { Rhythm.split(item)?.skill?.swings ?? false }
 }
 
@@ -21,7 +23,7 @@ extension Rhythm {
     static func exercise(_ skill: Skill, with others: [Skill], in chosen: [Metre], bars count: Int, _ hands: Hands, on: On, key: MusicKey, tempo: Double) -> RhythmExercise {
         let open = chosen.filter(skill.fits), metres = open.isEmpty ? skill.metres : open, first = metres.randomElement()!
         // A pattern takes turns with itself only.
-        let size = max(1, skill.bars.count), number = skill.bars.isEmpty ? count : max(size, (count + size - 1) / size * size)
+        let size = max(1, skill.bars.count), number = skill.group == .tempo ? max(4, count) : skill.bars.isEmpty ? count : max(size, (count + size - 1) / size * size)
         let own = (0..<number).map { _ in skill.id == "changing" ? metres.randomElement()! : first }
         let figures = others.filter { $0.id != skill.id && $0.level <= max(2, skill.level) }.flatMap(\.figures)
         let ties = skill.id == "ties" ? 0.6 : others.contains { $0.id == "ties" } && skill.bars.isEmpty ? 0.15 : 0
@@ -33,7 +35,8 @@ extension Rhythm {
                     bars.append(fill(metre, skill.figures, figures, ends: index == number - 1 && number > 1))
                 }
             }
-            return tied(zip(bars, own).map { bar, metre in bar.map { events($0, halved: metre.unit == 16) } }, ties)
+            let all = tied(zip(bars, own).map { bar, metre in bar.map { events($0, halved: metre.unit == 16) } }, ties)
+            return skill.bars.isEmpty ? zip(all, own).map { parted($0, $1) } : all
         }
         func beat() -> [[Sheet.Event]] {
             own.map { metre in metre.plain.parts.flatMap { events(Figure($0 == 720 ? "4." : "4"), halved: metre.unit == 16) } }
@@ -58,8 +61,9 @@ extension Rhythm {
         sheet.tempo = max(10, Int((isThree ? 1.5 * tempo : tempo).rounded()))
         put(&sheet, on, key)
         let way = hands.alone != nil ? 1 : hands == .both && skill.bars.isEmpty ? 3 : 2, item = "\(skill.id):\(way)"
+        let (bends, words) = skill.bends(number, of: first.ticks, tempo: tempo)
         return RhythmExercise(item: item, title: name(item)!, details: [skill.id == "changing" ? "" : first.name, "\(Int(tempo.rounded())) \(isThree ? "dotted quarters" : "quarter notes") a minute"].filter { !$0.isEmpty },
-                              sheet: sheet, hand: hands.alone, on: on, level: skill.level, pulse: pulses.count == 1 ? pulses.first! : 240, strong: strong)
+                              sheet: sheet, hand: hands.alone, on: on, level: skill.level, pulse: pulses.count == 1 ? pulses.first! : 240, strong: strong, bends: bends, words: words)
     }
 
     /// Notes of the right hand against those of the left, over and over, and one stroke of both at the end. `other`: a ratio that takes turns with it.
@@ -125,6 +129,22 @@ extension Rhythm {
             if isGood, signs.contains(where: { !$0.isRest }), silent <= 0.6 * Double(parts.reduce(0, +)) { break }
         }
         return best
+    }
+
+    /// A note off the beat that sounds over the middle of the bar is written as two, so that the middle is seen; in 5/4 over the border of its groups.
+    private static func parted(_ events: [Sheet.Event], _ metre: Metre) -> [Sheet.Event] {
+        guard metre.unit == 4, metre.beats > 3 else { return events }
+        let border = (metre.groups.count > 1 ? metre.groups[0] : 2) * 480, plain = [240: Sheet.Length(type: 8), 480: Sheet.Length(type: 4), 720: Sheet.Length(type: 4, dots: 1)]
+        var at = 0.0
+        return events.flatMap { event -> [Sheet.Event] in
+            let start = Int(at.rounded()), end = Int((at + event.length.ticks).rounded())
+            at += event.length.ticks
+            guard start % 480 != 0, start < border, end > border, !event.pitches.isEmpty, let first = plain[border - start], let second = plain[end - border] else { return [event] }
+            var held = event, rest = event
+            (held.length, rest.length) = (first, second)
+            for index in held.pitches.indices { held.pitches[index].isTied = true }
+            return [held, rest]
+        }
     }
 
     /// Ties the last note of a beat, or of a bar, to the next one, by this chance.

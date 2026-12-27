@@ -9,7 +9,7 @@ Rows of triads: in songs only, where jazz charts write sevenths; a seventh or an
 counts. The key of a song is the one whose usual chords it has most of, its first and last chord more. Rows of sevenths: in both; a
 sixth chord or a triad may stand for the major or minor seventh, but not for a dominant one. Those that end on the tonic count in
 whichever key they stand, the others by their place in the key of the piece. Of a blues a triad may stand for any chord, and the turnaround
-at the end does not count; of the jazz blues bars 5 to 10."""
+at the end does not count; of the jazz blues bars 5 to 10. Rows with a moving bass: in songs only, as triads, with the note under the stroke."""
 import collections, csv, glob, re, sys
 from multiprocessing import Pool
 csv.field_size_limit(1 << 30)
@@ -48,6 +48,12 @@ def tonic(chords):
             if best is None or value > best[0]: best = (value, home, minor)
     return best[1:]
 
+def low(place, kind, sign, tone):
+    """The note under a stroke: V/3 is the fifth degree over its third."""
+    if tone is None: return place % 12
+    above = {'3': 4 if kind == 'M' else 3, '5': 6 if kind == 'd' else 7, '7': 11 if 'maj7' in sign else 10}[tone]
+    return (place + above) % 12
+
 SMALL = {'': 'm', '7': 'm', '6': 'm', '9': 'm', 'ø7': 'h', '°': 'd', '°7': 'd', '(maj7)': 'x'}
 def rows(path):
     group, out = '', []
@@ -55,16 +61,20 @@ def rows(path):
         line = line.strip()
         if line.startswith('#'): group = line[2:]
         elif '|' in line:
-            chords = []
+            chords, basses = [], []
             for word in line.split('|')[1].split():
-                m = re.fullmatch(r'([♭♯]?)([ivIV]+)([^:]*)(?::.*)?', word)
+                m = re.fullmatch(r'([♭♯]?)([ivIV]+)([^:/]*)(?:/(\d))?(?::.*)?', word)
                 place = [0, 2, 4, 5, 7, 9, 11][['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii'].index(m[2].lower())] + {'♭': -1, '♯': 1, '': 0}[m[1]]
                 kind = SMALL[m[3]] if m[2].islower() else 'M' if m[3] in ('', 'maj7', '6') else 'D'
+                basses.append((place % 12, plain(kind), low(place, plain(kind), m[3], m[4])))
                 if not chords or chords[-1] != (place % 12, kind): chords.append((place % 12, kind))
             triads = not re.search(r'[679ø]', line.split('|')[1])
             if group == 'blues':
                 chords = [(p, plain(k)) for p, k in chords]
                 chords = chords[:len(chords) - chords[::-1].index((0, chords[0][1]))] if not line.startswith('Jazz') else chords[3:8]
+            if group == 'bass':
+                out.append((line, basses, 'bass', basses[0][1] == 'm'))
+                continue
             # How it is looked for: triads at their place, sevenths at their place, sevenths in any key, a blues in any key.
             way = 'triads' if triads else 'blues' if group == 'blues' else 'any' if chords[-1][0] == 0 else 'place'
             out.append((line, chords, way, group in ('minor', 'jazzMinor') or chords[0] == (0, 'm')))
@@ -81,13 +91,14 @@ def has(seq, chords, way):
 def songs(job):
     texts, table = job; count, number = collections.Counter(), 0
     for text in texts:
-        sections = []
+        sections, strokes = [], []
         for part in re.split(r'<[^>]*>', text):
-            seq = []
+            seq, under = [], []
             for word in part.split():
-                m = re.match(r'([A-G](?:s(?!us)|b)?)([^/]*)', word)
+                m = re.match(r'([A-G](?:s(?!us)|b)?)([^/]*)(?:/([A-G](?:s|b)?))?', word)
+                if m: under.append((key(m[1]), plain(song_kind(m[2])), key(m[3] or m[1])))
                 if m and (not seq or seq[-1] != (key(m[1]), song_kind(m[2]))): seq.append((key(m[1]), song_kind(m[2])))
-            if seq: sections.append(seq)
+            if seq: sections.append(seq); strokes.append(under)
         chords = [c for s in sections for c in s]
         if len(chords) < 4: continue
         number += 1
@@ -99,7 +110,17 @@ def songs(job):
                 if not out or out[-1] != c: out.append(c)
             return out
         simple, exact = [merged(s) for s in sections], [merged(s, lambda k: k) for s in sections]
+        def over(seq):
+            out = []
+            for r, k, b in seq:
+                c = ((r - home) % 12, k, (b - home) % 12)
+                if not out or out[-1] != c: out.append(c)
+            return out
+        moving = [over(s) for s in strokes]
         for index, (_, own, way, small) in enumerate(table):
+            if way == 'bass':
+                if minor == small and any(s[i:i + len(own)] == own for s in moving for i in range(len(s) - len(own) + 1)): count[index] += 1
+                continue
             if way in ('triads', 'place') and minor != small: continue
             if any(has(s, own, way) for s in (simple if way in ('triads', 'blues') else exact)): count[index] += 1
     return number, count
@@ -127,7 +148,7 @@ if __name__ == '__main__':
         for r, k in placed:
             if not simple or simple[-1] != (r, plain(k)): simple.append((r, plain(k)))
         for index, (_, own, way, small) in enumerate(table):
-            if way != 'triads' and (way != 'place' or home[1] == small) and has(simple if way == 'blues' else placed, own, way): jazz[index] += 1
+            if way not in ('triads', 'bass') and (way != 'place' or home[1] == small) and has(simple if way == 'blues' else placed, own, way): jazz[index] += 1
     text = open(TABLE).read()
     for index, (line, *_) in enumerate(table):
         new = '|'.join(line.split('|')[:2]).rstrip() + f' | {1000 * found[index] / total:.0f} {1000 * jazz[index] / tunes:.0f}'

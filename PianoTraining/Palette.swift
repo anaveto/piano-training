@@ -13,6 +13,10 @@ extension ShapeStyle where Self == Color {
     static var good: Color { Color(hex: 0x5F9C70) }
     static var fair: Color { Color(hex: 0xC78B45) }
     static var bad: Color { Color(hex: 0xC4736A) }
+    /// The same three as words: dark enough to be read on the page.
+    static var goodText: Color { Color(hex: 0x3F7A51) }
+    static var fairText: Color { Color(hex: 0x8F5F22) }
+    static var badText: Color { Color(hex: 0xA04E45) }
     static var on: Color { Color(hex: 0x8DBB98) }
 }
 

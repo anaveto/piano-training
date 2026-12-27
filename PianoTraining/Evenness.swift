@@ -22,9 +22,14 @@ struct Strict: Codable, Equatable {
     /// Tenths of a level that the loudness may be off the one asked for (from mf to f is one), and per cent of a crescendo or diminuendo that are enough.
     var level = 10
     var change = 50
+    /// Per cent of the notes that may be yellow in an exercise that is clean.
+    var offs = 10
+    /// Steps of loudness that one voice inside a hand has to be above the others.
+    var voice = 10
+    /// A key that is struck harder comes down sooner: milliseconds between the notes of a chord then.
+    static let lead = 40
 
     /// The part of the notes that may be held too long or too short, or come late to the beat, in a clean exercise.
-    static let offs = 0.1
 }
 
 struct Evenness {
@@ -137,9 +142,12 @@ struct Evenness {
         }
         if limits.judgesHands {
             let most = Double(limits.hands) / 1000
-            for onset in hands.joined() where onset.strokes.count > 1 {
-                for stroke in onset.strokes where abs(stroke.after - onset.after) > most && faults[stroke.id]?.contains(.apart) != true { faults[stroke.id, default: []].append(.apart) }
+            // The notes of a chord: from the first to the last one.
+            let chords = hands.joined().filter { $0.strokes.count > 1 }, loose = chords.filter { own in own.strokes.map(\.after).max()! - own.strokes.map(\.after).min()! > most }
+            for onset in loose {
+                for stroke in onset.strokes where faults[stroke.id]?.contains(.apart) != true { faults[stroke.id, default: []].append(.apart) }
             }
+            if Double(loose.count) > max(1, 0.1 * Double(chords.count)) { words.append((1.5, "\(loose.count) chords not together")) }
             let left = Dictionary(uniqueKeysWithValues: hands[1].map { ($0.at, $0) }), both = hands[0].compactMap { right in left[right.at].map { (right, $0) } }
             let apart = both.filter { abs($0.after - $1.after) > most }
             for (right, other) in apart { blame(right, .apart); blame(other, .apart) }

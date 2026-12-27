@@ -47,13 +47,22 @@ struct Courses {
 
     subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .chords: chords; case .harmony: harmony; case .leads: leads; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo } }
 
+    /// Those whose selection holds nothing that could be played: they would show an empty page.
+    func empty(_ settings: Settings) -> [Subject] {
+        Subject.there.filter { subject in
+            guard subject != .passages, !settings.practiceWithout.contains(subject.rawValue) else { return false }
+            return subject == .keys && settings.reading.isEmpty || self[subject].isEmpty
+        }
+    }
+
     /// Those that automatic practice leads through. Sight reading needs its exercises, and Pieces a passage.
     func all(_ settings: Settings) -> [Subject: Course] {
         var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo]
         if LeadBook.isThere { all[.leads] = leads }
         if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
         if !passages.path.isEmpty { all[.passages] = passages }
-        return all.filter { !settings.practiceWithout.contains($0.key.rawValue) }
+        let empty = empty(settings)
+        return all.filter { !settings.practiceWithout.contains($0.key.rawValue) && !empty.contains($0.key) }
     }
 }
 
@@ -91,6 +100,8 @@ struct HomeView: View {
     /// Pieces open by themselves for a file from another app.
     @State private var opensPieces = false
     @State private var settings = Settings.load()
+    /// So much the upright page is higher than the screen with the week at its full height.
+    @State private var excess: CGFloat = 0
 
     var body: some View {
         NavigationStack {
@@ -104,16 +115,17 @@ struct HomeView: View {
                             VStack(spacing: gap) {
                                 state
                                 practice
+                                notices
                                 TodayView(subjects: shown, isLow: wide)
                                 AttentionView(courses: courses, settings: settings, isLow: wide)
                             }
-                            WeekView(wrong: settings.color(.wrong), courses: courses, subjects: shown).frame(maxHeight: wide ? .infinity : 480)
+                            WeekView(wrong: settings.color(.wrong), courses: courses, subjects: shown).frame(maxHeight: wide ? .infinity : max(300, 480 - excess))
                         }
                         if !wide { Spacer(minLength: 0) }
                         // As many beside each other as a row of areas has trainings.
                         ForEach(HomeGroup.rows(wide, shown), id: \.self) { row in
-                            let count = CGFloat(row.map { $0.trainings(shown).count }.reduce(0, +)), width = (area.size.width - 48 - 16 * (count - 1)) / count
-                            HStack(alignment: .bottom, spacing: 16) {
+                            let count = CGFloat(row.map { $0.trainings(shown).count }.reduce(0, +)), apart: CGFloat = 36, width = (area.size.width - 48 - 16 * (count - CGFloat(row.count)) - apart * CGFloat(row.count - 1)) / count
+                            HStack(alignment: .bottom, spacing: apart) {
                                 ForEach(row, id: \.self) { own in
                                     VStack(alignment: .leading, spacing: wide ? 4 : 8) {
                                         if own.subjects.count > 1 { Text(own.rawValue).font(.headline).foregroundStyle(.secondary).padding(.leading, 6) }
@@ -126,11 +138,14 @@ struct HomeView: View {
                     }
                     .padding(.horizontal, 24).padding(.vertical, wide ? 8 : 24)
                     .frame(minHeight: area.size.height)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                        if !wide, height > area.size.height + 1 { excess = min(180, excess + height - area.size.height) }
+                    }
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
             .background(Color.paper)
-            .toolbar { SettingsButton(shows: $showsSettings) }
+            .toolbar { AboutButton(nil, settings); SettingsButton(shows: $showsSettings) }
             .sheet(isPresented: $showsSettings, onDismiss: { settings = .load() }) { HomeSettings(courses: courses) }
             .onAppear {
                 midi.scan(true)
@@ -161,6 +176,16 @@ struct HomeView: View {
         .buttonStyle(.main)
         .disabled(midi.connected == nil || chosen.isEmpty)
         .accessibilityLabel("Automatic practice")
+    }
+
+    /// What would otherwise go wrong without a word.
+    @ViewBuilder private var notices: some View {
+        let empty = courses.empty(settings)
+        ForEach(Kept.lost.map { "\($0.name) could not be read. " + ($0.hasOlder ? "It goes on from the day before." : "It begins anew; the old file is kept.") }
+            + (empty.isEmpty ? [] : ["Left out of Automatic practice, because nothing goes with what is chosen there: " + empty.map(\.title).joined(separator: ", ")]), id: \.self) {
+            Text($0).font(.title3).frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20).padding(.vertical, 12).background(Color.card, in: .rect(cornerRadius: 16))
+        }
     }
 
     /// The keyboard's state, because without one no training opens.
@@ -299,8 +324,13 @@ struct HomeSettings: View {
                         (settings.practiceLow, settings.practiceHigh, settings.practiceShort) = (first.practiceLow, first.practiceHigh, first.practiceShort)
                         (settings.practiceBlock, settings.practiceLength, settings.practiceWithout) = (first.practiceBlock, first.practiceLength, first.practiceWithout)
                         (settings.practiceWithoutAreas, settings.practiceNew, settings.practiceOpen, settings.practiceBreak) = (first.practiceWithoutAreas, first.practiceNew, first.practiceOpen, first.practiceBreak)
+                        (settings.practiceCard, settings.practiceStall, settings.placeMinutes) = (first.practiceCard, first.practiceStall, first.placeMinutes)
+                        (settings.placeQuestions, settings.placeExercises, settings.placeShare) = (first.placeQuestions, first.placeExercises, first.placeShare)
                         (settings.clean, settings.tries, settings.partTurns, settings.stuckTurns, settings.stuckDays) = (first.clean, first.tries, first.partTurns, first.stuckTurns, first.stuckDays)
+                        (settings.technique.most, settings.rhythm.most) = (first.technique.most, first.rhythm.most)
+                        UserDefaults.standard.removeObject(forKey: "checkUp")
                         settings.hidden = []
+                        UserDefaults.standard.removeObject(forKey: "dayBegins")
                         (statistics.targets, statistics.idle) = ([:], 30)
                         (player.output, player.velocity, player.fading) = (.separate, 49, 20)
                     }
@@ -366,7 +396,7 @@ extension HomeChoice {
     }
 }
 
-/// Every area that automatic practice goes through, with how firm it is; each can be left out.
+/// Every area that automatic practice goes through, with how well it is learned; each can be left out.
 private struct AreasPage: View {
     @Binding var settings: Settings
     let courses: Courses
@@ -396,7 +426,7 @@ private struct AreasPage: View {
                     }
                 }
             }
-            Section {} footer: { Text("How firm an area is, 0 to 100 %: what is known of it, with what comes most often in music counting most. The lowest number comes first.") }
+            Section {} footer: { Text("How well an area is learned, 0 to 100 %: what is known of it, with what comes most often in music counting most. The lowest number comes first.") }
         }
         .font(.title3)
         .navigationTitle("Areas")
@@ -415,6 +445,7 @@ struct PracticeSettings: View {
     @Binding var settings: Settings
     let courses: Courses
     @AppStorage("checkUp") private var checksUp = true
+    @AppStorage("dayBegins") private var dayBegins = 4
 
     var body: some View {
         PaperForm {
@@ -431,7 +462,7 @@ struct PracticeSettings: View {
                     AreasPage(settings: $settings, courses: courses)
                 } label: {
                     Text("Areas")
-                    Text(settings.practiceWithoutAreas.isEmpty ? "How firm each is" : "\(settings.practiceWithoutAreas.count) left out").font(.callout).foregroundStyle(.secondary)
+                    Text(settings.practiceWithoutAreas.isEmpty ? "How well each is learned" : "\(settings.practiceWithoutAreas.count) left out").font(.callout).foregroundStyle(.secondary)
                 }
                 .accessibilityLabel("Areas")
             } header: {
@@ -442,18 +473,18 @@ struct PracticeSettings: View {
             Section {
                 Number("Right, at least", $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0) %" }
                 Number("Right, at most", $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0) %" }
-                Number("Progressions and Improvisation: one exercise on a day, at most", $settings.tries, 1...20) { "\($0) times" }
+                Number("Progressions and Improvisation: one exercise on a day, at most", $settings.tries, 1...20) { counted($0, "time") }
             } header: {
                 Text("Target for reading, ear, theory and chords")
             } footer: {
                 Text("Of the answers in Ear, Playing by ear, Chord notation and Theory, and of the notes in Sight reading, Progressions, Lead sheets and Improvisation. Below it gets easier, above it harder: other questions, easier music, another tempo.")
             }
             Section {
-                Number("Technique: fastest sixteenths", Binding { settings.technique.most / 4 } set: { settings.technique.most = 4 * $0 }, 30...300, step: 5) { "at \($0)" }
-                Number("Rhythm: fastest sixteenths", $settings.rhythm.most, max(30, settings.rhythm.first)...300, step: 5) { "at \($0)" }
-                Number("Only the part that goes wrong after", $settings.partTurns, 0...30) { $0 == 0 ? "never" : "\($0) days without a gain" }
-                Number("Stuck after", $settings.stuckTurns, 0...30) { $0 == 0 ? "never" : "\($0) days without a gain" }
-                Number("What is stuck rests for", $settings.stuckDays, 1...60) { "\($0) days" }
+                Number("Technique: fastest sixteenths", Binding { settings.technique.most / 4 } set: { settings.technique.most = 4 * $0 }, 30...300, step: 5) { "at \($0) beats a minute" }
+                Number("Rhythm: fastest sixteenths", $settings.rhythm.most, max(30, settings.rhythm.first)...300, step: 5) { "at \($0) beats a minute" }
+                Number("Only the part that goes wrong after", $settings.partTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
+                Number("Stuck after", $settings.stuckTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
+                Number("What is stuck rests for", $settings.stuckDays, 1...60) { counted($0, "day") }
             } header: {
                 Text("Target for Technique, Rhythm and Pieces: perfect")
             } footer: {
@@ -464,6 +495,9 @@ struct PracticeSettings: View {
                 Number("An area has its turn for at most", $settings.practiceBlock, settings.practiceShort...60) { "\($0) min" }
                 Number("New areas a day in each training", $settings.practiceNew, 0...10) { "\($0)" }
                 Number("Weak areas of one training at work at a time", $settings.practiceOpen, 1...20) { "\($0)" }
+                Number("A turn ends without a gain after", $settings.practiceStall, 1...30) { "\($0) min" }
+                Number("What comes next is announced for", $settings.practiceCard, 1...30) { "\($0) s" }
+                Number("A new day begins at", $dayBegins, 0...8) { "\($0):00" }
                 Number("Suggests a break after", $settings.practiceBreak, 0...120, step: 5) { $0 == 0 ? "never" : "\($0) min" }
                 Number("A session ends after", $settings.practiceLength, 0...180, step: 5) { $0 == 0 ? "no time" : "\($0) min" }
             } header: {
@@ -473,6 +507,10 @@ struct PracticeSettings: View {
             }
             Section {
                 Toggle("Check-up at the very start of a training", isOn: $checksUp)
+                Number("A check-up takes at most", $settings.placeMinutes, 3...60) { "\($0) min" }
+                Number("Questions, at most", $settings.placeQuestions, 10...300, step: 10) { "\($0)" }
+                Number("Exercises, at most", $settings.placeExercises, 4...60) { "\($0)" }
+                Number("An exercise is passed from", $settings.placeShare, 50...100, step: 5) { "\($0) % right" }
                 Number("Technique in the check-up: clean from", $settings.clean, 80...100) { "\($0) % right" }
             } footer: {
                 Text("In 3 to 10 minutes it finds where to begin: from the easiest up, in growing steps, until something goes wrong; what is known takes no time. What it passes comes back once on another day before it counts as known.")
@@ -494,13 +532,18 @@ struct EarTrainingView: View {
     }
 
     var body: some View {
-        TrainingView(title: "Ear training", course: trainer.course, settings: $settings, guide: { .of(.notes, "", settings) },
+        TrainingView(title: "Ear", course: trainer.course, settings: $settings, guide: { .of(.notes, "", settings) },
                      start: { trainer.start(settings) }, stop: trainer.stop, key: trainer.key) {
             EarQuestion(trainer: trainer, settings: settings)
         } controls: {
             SoundSettings(settings: $settings, course: trainer.course)
         }
-        .onAppear { trainer.enter() }
+        .onAppear {
+            trainer.enter()
+            midi.pedal = settings.pedal
+            midi.onPedal = { trainer.replay() }
+        }
+        .onDisappear { midi.onPedal = nil }
         .toolbar { ScoreText(score: trainer.score) }
     }
 }
@@ -535,10 +578,11 @@ struct EarQuestion: View {
         return .init(steps: (steps.min() ?? 28)...(steps.max() ?? 34), count: count)
     }
 
-    private var prompt: String { settings.autoNotes && trainer.course.isPlacing && midi.connected != nil ? "\(trainer.course.placingText): \(state)" : state }
+    private var prompt: String { settings.autoNotes && trainer.course.isPlacing && midi.connected != nil ? [trainer.course.placingText, state].filter { $0 != " " }.joined(separator: ": ") : state }
 
     private var state: String {
         if midi.connected == nil { return "Keyboard disconnected" }
+        if trainer.incorrect, trainer.isShifted { return trainer.question.count == 1 ? "The right note, in another octave" : "The right notes, in another octave" }
         if !settings.autoNotes, settings.notes.isEmpty { return "No selected key in this range" }
         switch trainer.phase {
         case .answering:
@@ -563,7 +607,7 @@ struct ChordTrainingView: View {
     }
 
     var body: some View {
-        TrainingView(title: "Chord notation training", course: trainer.course, settings: $settings, isCovered: chooses, guide: { .of(.chords, "", settings) },
+        TrainingView(title: "Chord notation", course: trainer.course, settings: $settings, isCovered: chooses, guide: { .of(.chords, "", settings) },
                      start: { trainer.start(settings) }, stop: trainer.stop, key: trainer.key) {
             ChordQuestion(trainer: trainer, settings: settings)
         } controls: {
@@ -724,7 +768,7 @@ struct Verdict: View {
     var body: some View {
         Text(correct.map { $0 ? "Correct" : "Incorrect" } ?? " ")
             .font(.largeTitle.bold())
-            .foregroundStyle(correct == true ? .good : .bad)
+            .foregroundStyle(correct == true ? .goodText : .badText)
     }
 }
 
@@ -987,7 +1031,7 @@ struct Chip: View {
     var body: some View {
         Button(action: toggle) {
             Text(title)
-                .lineLimit(1).minimumScaleFactor(0.6)
+                .lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(on ? Color.button : Color.track.opacity(0.5), in: .rect(cornerRadius: 8))
                 .foregroundStyle(on ? .primary : .secondary)

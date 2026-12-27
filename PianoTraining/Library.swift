@@ -142,6 +142,16 @@ extension Reading {
         return places.contains(extract.work) && (metres.isEmpty || metres.contains(extract.metre)) && (bits == 0 || extract.marks & bits != 0)
     }
 
+    /// Nothing is left of what was chosen.
+    @MainActor var isEmpty: Bool {
+        if hasBook, Bank.isThere { return false }
+        if let own = Self.found, own.reading == self { return own.isEmpty }
+        let isEmpty = extracts(of: .shared).isEmpty
+        Self.found = (self, isEmpty)
+        return isEmpty
+    }
+    @MainActor private static var found: (reading: Reading, isEmpty: Bool)?
+
     /// The extracts chosen, by style.
     func extracts(of library: Library) -> [String: [Int]] {
         let places = Set(library.works.indices.filter { takes(library.works[$0].place) && (kinds.isEmpty || kinds.contains(library.works[$0].kind)) })

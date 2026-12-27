@@ -247,6 +247,8 @@ struct Chord: Equatable {
         let allowed = Set(all.map { ($0.key - root + 120) % 12 })
         var needed = omissions ? entry.needed : entry.needed.union(entry.optional)
         if rootless, bass == nil, !rootLowest, entry.needed.count + entry.oneOf.count > 2 { needed.remove(0) }
+        // Over a bass note that is none of its own a chord with a seventh is played without its root: Dm7/G as F A C.
+        if omissions, let bass, type.intervals.count > 3, !type.intervals.contains(where: { $0.semitones % 12 == bass }) { needed.remove(0) }
         if let bass { needed.insert(bass) }
         let size = needed.count + entry.oneOf.count
         guard sounding.isSubset(of: allowed) else { return sounding.count >= size ? .wrong : .open }

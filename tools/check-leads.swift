@@ -1,7 +1,7 @@
 // Lead sheets: every tune with every way of playing in every key has chords of its symbols, under the tune and in reach of the hand; engraved,
 // and played exactly, each one is right.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-leads check-leads.swift(as main.swift) player.swift
-//   ../PianoTraining/{Lead,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Bank,Music,Evenness,Push,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm}.swift; check-leads FILE.leads PART PARTS
+//   ../PianoTraining/{Lead,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm}.swift; check-leads FILE.leads PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os
@@ -52,7 +52,7 @@ func bass(of symbol: String) -> Int? {
     guard let letter = own.first, let base = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11][letter] else { return nil }
     return (base + own.dropFirst().prefix { $0 == "♯" || $0 == "♭" }.map { $0 == "♯" ? 1 : -1 }.reduce(0, +) + 12) % 12
 }
-var walked = 0, roots = 0, near = 0, filled = 0
+var stroked = 0, walked = 0, roots = 0, near = 0, filled = 0
 for index in book.all.indices where index % (parts * 5) == part {
     let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract), whole = 1920 * tune.extracts[extract].time[0] / tune.extracts[extract].time[1]
     if let it = LeadExercise(tune, extract, .walking, sharps: 0, tempo: 80) {
@@ -65,11 +65,27 @@ for index in book.all.indices where index % (parts * 5) == part {
             if place > 0, abs(line[place].key - line[place - 1].key) <= 2 { near += 1 }
         }
     }
+    // The note behind a stroke is the left hand's where it has the root alone.
+    for way in [LeadWay.block, .guide] {
+        guard let it = LeadExercise(tune, extract, way, sharps: 0, tempo: 80) else { continue }
+        let low = it.sheet.bars.enumerated().flatMap { number, bar in bar.voices.filter { $0.staff == 1 }.flatMap { voice in zip(voice.events, Sheet.starts(voice.events, bar: whole)).map { (at: number * whole + $1, key: $0.pitches.first?.key) } } }
+        for symbol in it.symbols where symbol.name.contains("/") && !symbol.name.hasSuffix("6/9") {
+            guard let place = low.first(where: { $0.at == symbol.tick && $0.key != nil }), let bass = bass(of: symbol.name) else { continue }
+            stroked += 1
+            if place.key! % 12 != bass { fail("the note behind the stroke", "\(tune.title) \(way) \(symbol.name): \(place.key!)") }
+        }
+    }
     if let plain = LeadExercise(tune, extract, .left, sharps: 0, tempo: 80), let it = LeadExercise(tune, extract, .fills, sharps: 0, tempo: 80) {
+        // Notes that fill a gap do not repeat each other.
+        let old = plain.sheet.bars.map { $0.voices[0].events.filter { !$0.pitches.isEmpty }.count }
+        for (number, bar) in it.sheet.bars.enumerated() where bar.voices[0].events.filter({ !$0.pitches.isEmpty }).count > old[number] {
+            let line = bar.voices[0].events.filter { $0.length.type == 8 }.compactMap(\.pitches.first?.key)
+            if Set(line).count < 2 { fail("a gap filled with one note", "\(tune.title) bar \(number + 1): \(line)") }
+        }
         filled += it.sheet.bars.map { $0.voices[0].events.filter { !$0.pitches.isEmpty }.count }.reduce(0, +) - plain.sheet.bars.map { $0.voices[0].events.filter { !$0.pitches.isEmpty }.count }.reduce(0, +)
     }
 }
-print("walking bass: \(roots) of \(walked) chords begin on their root, \(near) come by a step; \(filled) notes fill gaps")
+print("walking bass: \(roots) of \(walked) chords begin on their root, \(near) come by a step; \(filled) notes fill gaps; \(stroked) notes behind strokes")
 print("\(built) exercises; none for \(none.map { "\($0.key): \($0.value)" }.sorted())")
 for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(way.name): left hand on keys \(lows[way]!.0) to \(lows[way]!.1), a finger moves \(own[own.count / 2]) semitones, one of ten times more than \(own[own.count * 9 / 10])") }
 

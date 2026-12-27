@@ -1,7 +1,7 @@
 """make-extracts.py SOURCES.json LEVELS.pkl CHECK DATA OUT.scores [parts]: extracts of real pieces, as one file for the app, which engraves them in any key.
 
 Needs scikit-learn and pandas (pip). SOURCES.json: a list of pieces, {path, id, title, composer, style, collection, kind,
-source, licence}, `most` where harder extracts are not wanted, and `sings` for a song: only extracts with singing, whose notes go along. LEVELS.pkl: the model for the level of an extract (levels.py). CHECK: check-extracts.swift, built; DATA: Verovio's
+source, licence}, `most` where harder extracts are not wanted, `least` where easier ones are not, and `sings` for a song: only extracts with singing, whose notes go along. LEVELS.pkl: the model for the level of an extract (levels.py). CHECK: check-extracts.swift, built; DATA: Verovio's
 data. An extract goes in when it can be engraved on one line and read back note by note in all 15 keys; what is too wide in
 one of them gets three or two bars. With `parts` (music for four voices, parts.py) also on three and on four staves.
 
@@ -123,10 +123,10 @@ if __name__ == '__main__':
         if x['same'] in seen: why['the same again'] += 1; continue
         seen.add(x['same']); kept.append((index, x))
     levels = model.level([f for _, x in kept for f in x['features']]).reshape(len(kept), 15)
-    # `most`: the highest level that is wanted of a piece, in its own key.
+    # `most`, `least`: the levels that are wanted of a piece, in its own key.
     home = [int(next(ET.fromstring(x['text']).iter('fifths')).text) + 7 for _, x in kept]
-    good = [i for i, (index, _) in enumerate(kept) if levels[i][home[i]] <= pieces[index].get('most', 99)]
-    why['harder than wanted'] = len(kept) - len(good); kept, levels, home = [kept[i] for i in good], levels[good], [home[i] for i in good]
+    good = [i for i, (index, _) in enumerate(kept) if pieces[index].get('least', 0) < levels[i][home[i]] <= pieces[index].get('most', 99)]
+    why['harder or easier than wanted'] = len(kept) - len(good); kept, levels, home = [kept[i] for i in good], levels[good], [home[i] for i in good]
     texts, table = collections.defaultdict(list), []
     for (index, x), level in zip(kept, levels):
         table.append((index, x, level, len(texts[index]))); texts[index].append(x['text'])

@@ -1,5 +1,5 @@
 // Counts answers over several days in a folder of its own, and reads them back as a new start of the app does.
-//   swiftc -swift-version 5 -o check-statistics check-statistics.swift(as main.swift) ../PianoTraining/{Statistics,NoteLog,Music,Evenness,Push,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead,Sheet,Engraver}.swift; check-statistics EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-statistics check-statistics.swift(as main.swift) ../PianoTraining/{Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead,Sheet,Engraver}.swift; check-statistics EMPTY_FOLDER
 import Foundation
 import os
 
@@ -53,8 +53,10 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("a pause up to 30 s counts, a longer one does not", abs(spent(.notes) - 65 - 40) < 0.001)
     p.practise(.chords, now: at(1000)); p.practise(.keys, now: at(1010)); p.practise(.keys, now: at(1020)); p.rest(now: at(1021)); p.rest(now: at(1025))
     expect("each training for itself, left once", spent(.chords) == 0 && abs(spent(.keys) - 11) < 0.001)
-    p.practise(.keys, now: at(12 * 3600 - 5)); p.practise(.keys, now: at(12 * 3600 + 5)); p.rest(now: at(12 * 3600 + 6))
-    expect("after midnight it is the next day", abs(spent(.keys, 25) - 11) < 0.001 && abs(spent(.keys) - 11) < 0.001)
+    p.practise(.keys, now: at(14 * 3600)); p.practise(.keys, now: at(14 * 3600 + 10)); p.rest(now: at(14 * 3600 + 10))
+    expect("what is played before four at night belongs to the day before", abs(spent(.keys) - 21) < 0.001 && spent(.keys, 25) == 0)
+    p.practise(.keys, now: at(16 * 3600 - 5)); p.practise(.keys, now: at(16 * 3600 + 5)); p.rest(now: at(16 * 3600 + 6))
+    expect("after four it is the next day", abs(spent(.keys, 25) - 11) < 0.001 && abs(spent(.keys) - 21) < 0.001)
     p.flush()
     let kept = p.times; p = Statistics(other.appending(path: "statistics"))
     expect("the same after a restart", p.times == kept && kept.count == 2)

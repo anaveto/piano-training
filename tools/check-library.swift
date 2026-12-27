@@ -34,10 +34,12 @@ let log = Logger(OSLog.disabled)
                     return short.contains([press.key, start]) ? Press(key: press.key, on: press.on, off: (press.on + press.off) / 2) : press
                 }))
             }
-            let judged = piece.notes.indices.filter { passage.isPlayed($0) && piece.notes[$0].touch != .grace }.count
+            // A note without a length, a fault of the file, is judged only with another one on its key at that moment.
+            let long = Set(piece.notes.indices.filter { passage.isPlayed($0) }.map { piece.notes[$0] }.filter { $0.key == 0 || $0.end > $0.start }.map { [$0.key, $0.start] })
+            let judged = piece.notes.indices.filter { passage.isPlayed($0) && piece.notes[$0].touch != .grace && long.contains([piece.notes[$0].key, piece.notes[$0].start]) }.count
             if judged == 0 { expect("something to play", false, name); continue }
             let marks = play { $0 }
-            let off = piece.notes.indices.filter { passage.marks[$0] == .off || passage.marks[$0] == .wrong }.prefix(3).map { "\(piece.notes[$0])" }
+            let off = piece.notes.indices.filter { passage.marks[$0] != .right && passage.isPlayed($0) && piece.notes[$0].touch != .grace }.prefix(3).map { "\(piece.notes[$0])" }
             expect("played exactly: all right", marks[0] == judged && marks[1...2] == [0, 0] && marks[4] == 0, "\(name) hand \(hand ?? 2) \(marks) of \(judged) \(off)")
             expect("played exactly: 100 %", passage.score.points == Double(passage.score.count) && passage.score.count > 0, "\(name) \(passage.score)")
             let none = play { _ in [] }

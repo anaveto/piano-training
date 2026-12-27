@@ -44,7 +44,8 @@ struct HarmonyView: View {
                     Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
                     Toggle("The app plays the bass where the voicing has no root", isOn: $settings.harmony.bass).padding(.vertical, 6)
                     Number("Rounds of a short progression", $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
-                    Number("Wait between exercises", $settings.gap, 0...64) { "\($0) beats" }.padding(.vertical, 6)
+                    Toggle("Listen to each exercise first", isOn: $settings.harmony.listens).padding(.vertical, 6)
+                    Number("Wait between exercises", $settings.gap, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
                     Toggle("Wait for the \(pedalNames[settings.pedal] ?? "") pedal to start", isOn: $settings.waitForPedal).padding(.vertical, 6)
                 } header: { Text("Beat") }
                 Section("Strictness") {
@@ -73,7 +74,7 @@ struct HarmonyView: View {
             course.adopt(settings)
             midi.pedal = settings.pedal
         }
-        .toolbar { SettingsButton(shows: $showsSettings) }
+        .toolbar { AboutButton(.harmony, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .harmony, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
@@ -109,7 +110,6 @@ struct HarmonyView: View {
             Choice("Played", Harmony.Pattern.allCases, $settings.harmony.pattern, \.rawValue)
             OwnAccompaniments(own: $settings.harmony.own, chosen: $settings.harmony.chosenOwn, all: own.fitting, way: Voicing.close.name)
             Menued("From key to key", Technique.Order.allCases, $settings.harmony.order, \.rawValue)
-            Toggle("Listen to each exercise first", isOn: $settings.harmony.listens).padding(.vertical, 6)
         } header: { Text("How") } footer: { Text("Without the notes only the first chord is written out. The others appear after they were due.") }
     }
 }

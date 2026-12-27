@@ -1,0 +1,166 @@
+// Drives whole sessions with a clock and a keyboard of their own, through the same entry points as the app: what a slip costs, chords struck
+// one after the other, the metronome before a pickup, a pause at the end, exercises without a gap, legato at speed, evenness in Rhythm.
+//   tools/session/build.sh OUT tools/check-session.swift; HOMEDIR=(an empty folder) OUT, beside it the .scores and a folder `data`, see Engraver.swift
+import Foundation
+
+setvbuf(stdout, nil, _IOLBF, 0)
+UserDefaults.standard.register(defaults: ["checkUp": false])
+nonisolated(unsafe) var failed = 0
+func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok  " : "BAD ", name) }
+
+@MainActor func piece(_ sheet: Sheet) -> Work { let own = Work(id: Pieces.newID(), sheet: sheet, source: .hand); Pieces.shared.save(own); return own }
+@MainActor func passage(_ sheet: Sheet, tempo: Int = 60) -> Passage {
+    let own = Passage(try! sheet.engraved(theEngraver, tolerant: true).piece, Settings(), tempo: tempo, extract: ("x", "", 1))
+    own.bars = sheet.begins; own.schedule(start: 100, tick: own.pace)
+    return own
+}
+@MainActor func percent(_ own: Passage) -> Int { Int((100 * own.score.points / Double(max(1, own.score.count))).rounded()) }
+struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next() -> UInt64 { state ^= state << 13; state ^= state >> 7; state ^= state << 17; return state } }
+
+/// One wrong key in twelve notes costs as much as a note left out, whenever the right one follows.
+@MainActor func slips() {
+    let line = sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 F4:4 E4:4 D4:4 | C4:1")])
+    func played(_ change: (Hit) -> [Hit]) -> Int { let own = passage(line); play(own, exact(own).flatMap { $0.key == 64 && $0.on < 103 ? change($0) : [$0] }); return percent(own) }
+    let without = played { _ in [] }
+    expect("a note left out: \(without) %, exactly: \(played { [$0] }) %", without < 100 && played { [$0] } == 100)
+    let after = [80, 120, 150, 200, 280, 350, 500].map { ms in
+        played { [Hit(key: 63, on: $0.on, off: $0.on + Double(ms) / 1000 - 0.01), Hit(key: 64, on: $0.on + Double(ms) / 1000, off: $0.off)] }
+    }
+    expect("the key beside it, corrected after 80 to 500 ms: \(after) %", after.allSatisfy { $0 >= without && $0 < 100 })
+}
+
+/// Thirds in Technique: together they are clean, one after the other not, and the tempo does not rise.
+@MainActor func thirds() {
+    for ms in [0, 60] {
+        Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
+        var settings = Settings(); settings.autoTechnique = false
+        (settings.technique.pushes, settings.technique.tempo, settings.technique.keys, settings.technique.materials, settings.technique.forms) = (true, 80, [MusicKey(rawValue: 7)], ["major"], [.thirds])
+        settings.technique.drill.hands = 0
+        let (reader, _, _, hand) = session(.technique, settings); reader.start(settings, waiting: false)
+        let own = reader.passages[0]
+        hand.change = { _, tick, key, hit in
+            let isLow = own.piece.notes.filter { $0.start == tick && $0.key > 0 && $0.end > $0.start }.map(\.key).min() == key
+            return [Hit(key: hit.key, on: hit.on + (isLow ? 0 : Double(ms) / 1000), off: hit.off)]
+        }
+        hand.go(own.end + 1.5)
+        let report = reader.report ?? ""
+        expect("thirds, the upper note \(ms) ms after the lower one: \(report)", report.contains("not clean") == (ms > 0) && !report.isEmpty)
+        reader.stop()
+    }
+}
+
+/// The metronome keeps to the beats of the bars, with half a beat before the first one, too, and after a pause.
+@MainActor func pickups() {
+    let all = [("half a beat", sheet([(0, "G4:8 | C5:4 E5:4 G5:4 E5:4 | C5:2 r:2")], pickup: 240)), ("a beat", sheet([(0, "G4:4 | C5:4 E5:4 G5:4 E5:4 | C5:2 r:2")], pickup: 480)),
+               ("nothing", sheet([(0, "C5:4 E5:4 G5:4 E5:4 | C5:2 r:2")]))]
+    for (name, sheet) in all {
+        let work = piece(sheet); Clock.now = 1000
+        let (reader, player, _, hand) = session(.passages, Settings()); reader.start(Settings(), waiting: false, part: .init(id: work.id, bars: 0..<work.sheet.bars.count, tempo: 60))
+        let own = reader.passages[0], first = own.start
+        hand.go(own.start + 2.7); reader.pause()
+        let before = player.clicks.count
+        hand.go(Clock.now + 3); reader.resume(); hand.again(); hand.go(own.end + 1)
+        func ticks(_ clicks: ArraySlice<(at: Double, strong: Bool)>, _ start: Double) -> [Int] { clicks.map { Int((($0.at - start) / own.tick).rounded()) - own.piece.upbeat } }
+        let one = ticks(player.clicks[..<before], first), two = ticks(player.clicks[before...], own.start)
+        expect("\(name) before the first bar: ticks on the beat, also after a pause, and \(percent(own)) %", (one + two).allSatisfy { $0 % 480 == 0 } && !two.isEmpty && percent(own) == 100)
+        reader.stop()
+    }
+}
+
+/// A pause while the last note sounds leaves what was played as it was.
+@MainActor func lastNote() {
+    let work = piece(sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")])); Clock.now = 2000
+    let (reader, _, _, hand) = session(.passages, Settings()); reader.start(Settings(), waiting: false, part: .init(id: work.id, bars: 0..<3, tempo: 60))
+    let own = reader.passages[0]
+    hand.go(own.end - 2); reader.pause(); hand.go(Clock.now + 5); reader.resume(); hand.queue = []
+    hand.go(own.end + 3)
+    expect("paused in the last note, nothing more played: \(percent(own)) %", percent(own) == 100 && own.score.count > 8)
+    reader.stop()
+}
+
+/// Without a gap a wrong first note counts once, however early it comes.
+@MainActor func borders() {
+    for early in [0, 0.04, 0.15] {
+        Clock.now = 1000; var settings = Settings(); settings.options.dynamics = .no; settings.gap = 0
+        let work = piece(sheet([(0, "C4:4 D4:4 E4:4 G4:4")])), (reader, _, _, hand) = session(.passages, settings)
+        reader.start(settings, waiting: false, part: .init(id: work.id, bars: 0..<1, tempo: 60, repeats: true))
+        hand.change = { number, tick, _, hit in number == 1 && tick == 0 ? [Hit(key: hit.key - 1, on: hit.on - early, off: hit.off)] : [hit] }
+        hand.go(reader.passages[0].start + 9)
+        let (one, two) = (reader.passages[0].score, reader.passages[1].score)
+        expect("the first note of the second exercise wrong, \(Int(1000 * early)) ms early: \(one.points) of \(one.count), \(two.points) of \(two.count)", one.points == Double(one.count) && Double(two.count) - two.points == 1)
+        reader.stop()
+    }
+}
+
+/// Four ticks before each exercise that gets faster.
+@MainActor func countOffs() {
+    for tempo in [60, 100, 120, 160] {
+        Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
+        var settings = Settings(); settings.autoTechnique = false
+        (settings.technique.pushes, settings.technique.tempo, settings.technique.keys, settings.technique.materials, settings.technique.forms) = (true, tempo, [MusicKey(rawValue: 7), MusicKey(rawValue: 8)], ["major"], [.run])
+        let (reader, player, _, hand) = session(.technique, settings); reader.start(settings, waiting: false)
+        let own = reader.passages[0]
+        hand.go(own.end + 0.7)
+        while reader.passages.count < 2 || Clock.now < reader.passages[1].start - 0.005 { hand.go(Clock.now + 0.004) }
+        let next = reader.passages[1], count = player.clicks.filter { $0.at > own.end - 0.01 && $0.at < next.start - 0.001 }.count
+        expect("\(count) ticks between two exercises at \(tempo)", count == 4)
+        reader.stop()
+    }
+}
+
+/// Legato: the keys joined, not short ones, at any speed.
+@MainActor func legato() {
+    for (tempo, figure) in [(60, 1), (60, 2), (60, 4), (120, 2), (120, 4)] {
+        let clean = [25, 50, 60, 90, 100].filter { part in
+            var drill = Drill("major:run", speed: Double(tempo * figure), hand: 0, variation: nil)
+            (drill.figure, drill.octaves, drill.hands, drill.touch) = (figure, 1, 0, .legato)
+            let settings = Settings(), own = Passage(try! drill.piece(in: MusicKey(rawValue: 7), theEngraver), settings, tempo: tempo, hand: 0, extract: ("d", "", 1), strict: settings.strict)
+            own.schedule(start: 100, tick: own.pace)
+            play(own, exact(own).map { Hit(key: $0.key, on: $0.on, off: $0.on + 60.0 / Double(tempo * figure) * Double(part) / 100) })
+            return own.isClean
+        }
+        expect("legato, \(60000 / tempo / figure) ms a note: clean with each key held \(clean) %", clean == [90, 100])
+    }
+}
+
+/// Rhythm: long and short in turns is not even; what a steady hand scatters is.
+@MainActor func evenness() {
+    var dice = Dice()
+    func bell(_ width: Double) -> Double { (-2 * Foundation.log(Double.random(in: 1e-9..<1, using: &dice))).squareRoot() * cos(2 * .pi * Double.random(in: 0..<1, using: &dice)) * width }
+    for (skill, tempo) in [("sixteenths", 60), ("sixteenths", 90)] {
+        func played(_ swing: Double, _ width: Double) -> Int {
+            var sum = 0.0
+            for _ in 0..<3 {
+                Clock.now = 1000; var settings = Settings(); settings.autoRhythm = false; (settings.rhythm.skills, settings.rhythm.tempo) = ([skill], tempo)
+                let (reader, _, _, hand) = session(.rhythm, settings); reader.start(settings, waiting: false)
+                let own = reader.passages[0]
+                hand.change = { _, tick, _, hit in let off = (tick / 120 % 2 == 1 ? swing : 0) + bell(width); return [Hit(key: hit.key, on: hit.on + off, off: hit.off + off)] }
+                hand.go(own.end + 1.3); sum += own.score.points / Double(own.score.count) / 3; reader.stop()
+            }
+            return Int((100 * sum).rounded())
+        }
+        let swung = played(0.06, 0), steady = played(0, 0.006)
+        expect("\(skill) at \(tempo): long and short by 60 ms \(swung) %, steady \(steady) %", swung < 97 && steady >= 97)
+    }
+}
+
+/// Extracts of all files, played as written, are right all over.
+@MainActor func library() {
+    let library = Library.shared
+    var count = 0, wrong: [String] = []
+    for index in stride(from: 5, to: library.extracts.count, by: 401) {
+        guard let own = try? Sheet(library.music(index).root), let music = try? library.piece(index, in: MusicKey(rawValue: own.sharps(at: 0) + 7 + (library.extracts[index].isMinor ? 15 : 0))) else { continue }
+        let passage = Passage(music, Settings(), tempo: 60, extract: ("x", "", 1)); passage.schedule(start: 100, tick: passage.pace)
+        play(passage, exact(passage).map { hit in
+            let isShort = music.notes.contains { $0.touch == .staccato && $0.key == hit.key && abs(100 + Double($0.start) * passage.tick - hit.on) < 0.002 }
+            return isShort ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit
+        })
+        count += 1; if passage.score.points < Double(passage.score.count) { wrong.append(library.id(index)) }
+    }
+    expect("\(count) extracts of the library exactly played, below 100 %: \(wrong.count) \(wrong.prefix(4))", count > 0 && wrong.isEmpty)
+}
+
+MainActor.assumeIsolated {
+    settle(); slips(); thirds(); pickups(); lastNote(); borders(); countOffs(); legato(); evenness(); library()
+    print(failed == 0 ? "all checks passed" : "\(failed) checks failed")
+}

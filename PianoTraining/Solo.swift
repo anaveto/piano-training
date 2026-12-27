@@ -141,9 +141,9 @@ struct SoloExercise {
         if type.hasPrefix("dim") { return by([0, 2, 3, 5, 6, 8, 9, 11]) }
         if kinds.contains(6), kinds.contains(3) { return by([0, 1, 3, 5, 6, 8, 10]) }
         if own.contains(root), isDominant || kinds == [0, 4, 7], own.contains((root + 5) % 12) || own.contains((root + 7) % 12) && isDominant {
-            // The key's notes, but for those next to the chord's that they stand in for.
-            let third = (root + 3) % 12, seventh = (root + 11) % 12
-            return tones.union(own.subtracting(isDominant ? [third, seventh] : [third]))
+            // The key's notes, but for those next to the chord's that they stand in for. Without a fourth the high one stays, as over A♭7 in C minor.
+            let third = (root + 3) % 12, seventh = (root + 11) % 12, below = kinds.contains(7) && own.contains((root + 5) % 12) ? [(root + 6) % 12] : []
+            return tones.union(own.subtracting((isDominant ? [third, seventh] : [third]) + below))
         }
         if isDominant { return by([0, 2, 4, 6, 7, 9, 10]) }
         if isMinor { return kinds.contains(11) ? by([0, 2, 3, 5, 7, 9, 11]) : by([0, 2, 3, 5, 7, 9, 10]) }
@@ -209,10 +209,10 @@ struct SoloExercise {
             }
         }
         if low {
-            let roots = all.map { chord -> Int in let root = chord.root(in: key), low = 36 + (Sheet.Pitch(step: root.letter, alter: root.alter).key + 8) % 12 - 8; return low < 33 ? low + 12 : low }
+            let roots = all.map { chord -> Int in let root = chord.low(in: key), low = 36 + (Sheet.Pitch(step: root.letter, alter: root.alter).key + 8) % 12 - 8; return low < 33 ? low + 12 : low }
             for (index, moment) in moments.enumerated() {
-                let kinds = all[index].type.intervals.map(\.semitones), root = roots[index], next = roots[(index + 1) % roots.count], beats = Int(moment.to - moment.from)
-                let fifth = kinds.first { (6...8).contains($0) } ?? 7, third = kinds.first { (3...5).contains($0) } ?? 4
+                let kinds = all[index].bass == nil ? all[index].type.intervals.map(\.semitones) : [0, 12], root = roots[index], next = roots[(index + 1) % roots.count], beats = Int(moment.to - moment.from)
+                let isLow = all[index].bass != nil, fifth = kinds.first { (6...8).contains($0) } ?? (isLow ? 0 : 7), third = kinds.first { (3...5).contains($0) } ?? (isLow ? 0 : 4)
                 for beat in 0..<beats {
                     let on = moment.from + Double(beat), isLast = beat == beats - 1
                     if isJazz {
