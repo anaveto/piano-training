@@ -203,8 +203,8 @@ final class Speeds {
 
     /// An exercise of the automatic mode, over the days: at which tempo all its keys were clean after each of its last turns, whether it is
     /// done, and when it comes back. `atGoal`: on how many days it was clean in all keys at the tempo that is wanted.
-    /// `opened`: the day from which it makes room for others.
-    struct Record: Codable, Equatable { var turns: [Int] = [], isDone = false, due = 0, gap = 0, atGoal: Int? = nil, opened: Int? = nil }
+    /// `opened`: the day from which it makes room for others. `count`: how many turns it had in all.
+    struct Record: Codable, Equatable { var turns: [Int] = [], isDone = false, due = 0, gap = 0, atGoal: Int? = nil, opened: Int? = nil, count: Int? = nil }
 
     /// The checks set one that is not kept.
     static var shared = Speeds()
@@ -256,6 +256,7 @@ final class Speeds {
     /// it makes room for others, with which it takes turns. `days`: on so many days it has to be clean at its tempo.
     func settle(_ id: String, _ keys: [Int], goal: Int, days: Int = 1, enough: Int? = nil, gaps: (first: Int, growth: Double, most: Int), stuck: (turns: Int, days: Int)) {
         var record = records[id] ?? Record()
+        let before = record.count ?? record.turns.count
         let reached = keys.map { last["\(id):\($0)"]?.tempo ?? 0 }.min() ?? 0, walls = walls[id]?.count ?? 0
         let longer = record.gap > 0 ? min(gaps.most, max(record.gap + 1, Int((Double(record.gap) * gaps.growth).rounded()))) : gaps.first
         let isThere = reached >= goal && walls == 0
@@ -274,6 +275,7 @@ final class Speeds {
             if stuck.turns > 0, record.turns.count > stuck.turns, Double(record.turns.last!) < 1.05 * Double(record.turns.first!) { (record.turns, record.gap) = ([record.turns.last!], stuck.days) }
         }
         if record.opened == nil, let enough, reached >= enough { record.opened = today() }
+        record.count = before + 1
         record.due = today() + max(1, record.gap)
         records[id] = record
         if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(records), forKey: "records") }

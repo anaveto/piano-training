@@ -272,7 +272,7 @@ extension Course {
     /// The share of the notes that are hidden of a passage by heart: more with each turn.
     func hidden(_ exercise: Exercise) -> Double {
         guard let record = Speeds.shared.records[exercise.id] else { return 1 / Double(max(1, needed)) }
-        return record.isDone ? 1 : min(1, Double(record.turns.count + 1) / Double(max(1, needed)))
+        return record.isDone ? 1 : min(1, Double((record.count ?? record.turns.count) + 1) / Double(max(1, needed)))
     }
 
     /// An exercise that is easy by now, for the loudness: one of those that go best, in a key of it.
