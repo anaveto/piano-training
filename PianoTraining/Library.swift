@@ -24,6 +24,8 @@ final class Library {
     }
 
     static let difficulties = ["ledger lines", "leaps", "chords", "triplets", "accidentals", "notes off the beat", "ornaments", "octaves", "two parts in one hand", "changes of clef", "three staves", "four staves", "alto and tenor clefs"]
+    /// Several of them, as the marks of an extract have them.
+    static func bits(_ names: Set<String>) -> Int { difficulties.enumerated().reduce(0) { names.contains($1.element) ? $0 | 1 << $1.offset : $0 } }
     static let shared = Library()
     /// There are extracts to read, found without reading them.
     static let isThere = Bundle.main.urls(forResourcesWithExtension: "scores", subdirectory: nil)?.isEmpty == false
@@ -115,6 +117,27 @@ final class Library {
         guard let engraver else { throw Music.Unfit("no engraver") }
         return try engraver.engrave(try music(index).transposed(to: key.sharps).opened(extracts[index].layout), exercise: index, key: key)
     }
+
+    /// Its notes, to be changed; with `hand` those of one hand, and the other staff empty.
+    func sheet(_ index: Int, in key: MusicKey, alone hand: Int? = nil) throws -> Sheet {
+        var sheet = try Sheet(music(index).transposed(to: key.sharps).root)
+        sheet.isMinor = key.isMinor
+        for bar in sheet.bars.indices where hand != nil {
+            sheet.bars[bar].voices = sheet.bars[bar].voices.filter { $0.staff == hand } + [Sheet.Voice(staff: 1 - hand!)]
+            sheet.bars[bar].voices.sort { $0.staff < $1.staff }
+            sheet.bars[bar].signs?.removeAll { $0.staff != hand }
+        }
+        return sheet
+    }
+
+    /// Each of these hands has one note at a time, all of them within a fifth: the fingers stay where they are.
+    func isUnderFingers(_ index: Int, _ hands: [Int]) -> Bool {
+        guard let notes = (try? music(index))?.root.every("note").filter({ $0.first("pitch") != nil }) else { return false }
+        return hands.allSatisfy { hand in
+            let own = notes.filter { ($0.number("staff") ?? 1) - 1 == hand }, keys = own.compactMap { $0.attributes["key"].flatMap(Int.init) }
+            return keys.count >= 5 && keys.max()! - keys.min()! <= 7 && Set(keys).count >= 3 && Set(own.map { $0.text("voice") ?? "1" }).count == 1 && own.allSatisfy { $0.first("chord") == nil && $0.first("grace") == nil }
+        }
+    }
 }
 
 extension Bank {
@@ -155,7 +178,7 @@ extension Reading {
     /// The extracts chosen, by style.
     func extracts(of library: Library) -> [String: [Int]] {
         let places = Set(library.works.indices.filter { takes(library.works[$0].place) && (kinds.isEmpty || kinds.contains(library.works[$0].kind)) })
-        let bits = Library.difficulties.enumerated().reduce(0) { marks.contains($1.element) ? $0 | 1 << $1.offset : $0 }
+        let bits = Library.bits(marks)
         return library.styles.mapValues { $0.filter { takes($0, of: library, places: places, bits: bits) } }.filter { !$0.value.isEmpty }
     }
 }
@@ -190,12 +213,19 @@ struct Shelf {
         self.shares = shares
     }
 
+    /// The extracts that a step of Transposition takes.
+    init(_ step: Transposing.Step, _ library: Library, seen: Set<String>) {
+        (self.library, self.seen) = (library, seen)
+        extracts = library.styles.mapValues { $0.filter { step.takes($0, of: library) } }.filter { !$0.value.isEmpty }
+        shares = extracts.mapValues { _ in 1 }
+    }
+
     var isEmpty: Bool { shares.isEmpty }
 
     mutating func favour(_ gaps: [Ability]) {
         let names = ["score": "four staves", "ledger": "ledger lines", "leap": "leaps", "chords": "chords", "triplets": "triplets", "accidentals": "accidentals", "offbeat": "notes off the beat", "syncopes": "notes off the beat"]
         let wanted = Set(gaps.compactMap { names[String($0.id.split(separator: ".").dropFirst().first ?? "")] })
-        favoured = Library.difficulties.enumerated().reduce(0) { wanted.contains($1.element) ? $0 | 1 << $1.offset : $0 }
+        favoured = Library.bits(wanted)
     }
 
     var hasOnlyBook: Bool { extracts.isEmpty }

@@ -56,6 +56,11 @@ extension Settings {
             (leads.showsNew, leads.listens) = (first.leads.showsNew, first.leads.listens)
             (leadsErrors, easySteps, leastPlayed) = (first.leadsErrors, first.easySteps, first.leastPlayed)
             resetJudging()
+        case .transposing:
+            (transposingRule, transposingTarget, transposingMargin, transposingOrder) = (first.transposingRule, first.transposingTarget, first.transposingMargin, first.transposingOrder)
+            (transposing.first, transposing.most, transposing.step) = (first.transposing.first, first.transposing.most, first.transposing.step)
+            (transposingErrors, easySteps, leastPlayed) = (first.transposingErrors, first.easySteps, first.leastPlayed)
+            resetJudging()
         case .rhythm:
             (rhythmRule, rhythmTarget, rhythmMargin, rhythmOrder) = (first.rhythmRule, first.rhythmTarget, first.rhythmMargin, first.rhythmOrder)
             (rhythm.first, rhythm.most, rhythm.step, rhythm.varied) = (first.rhythm.first, first.rhythm.most, first.rhythm.step, first.rhythm.varied)
@@ -154,6 +159,11 @@ struct SettingsSheet: View {
                     rule($settings.leadsRule, of: "lead sheet exercises")
                     judging
                     look
+                case .transposing:
+                    transposing
+                    rule($settings.transposingRule, of: "steps")
+                    judging
+                    look
                 case .rhythm:
                     rhythm
                     rule($settings.rhythmRule, of: "rhythms")
@@ -225,7 +235,7 @@ struct SettingsSheet: View {
     }
 
     private var order: Binding<[String]> {
-        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
+        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .transposing: $settings.transposingOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
     }
 
     /// The rule in numbers.
@@ -430,6 +440,22 @@ struct SettingsSheet: View {
         }
     }
 
+    private var transposing: some View {
+        let own = settings.transposing
+        return Section {
+            Number("Target", $settings.transposingTarget, 10...100, about: "With fewer right notes the music gets easier and slower, with more harder and faster. Automatic practice has its own numbers.") { "\($0) % right" }
+            Number("Tolerance", $settings.transposingMargin, 0...50, about: "How far the result may be from the target before anything changes.") { "\($0) % more or less" }
+            Number("Tempo at the very start", $settings.transposing.first, 20...own.most, step: 5, about: "The tempo of the very first exercises. After that it follows what is right. What is known was right at this tempo.") { "\($0) quarter notes a minute" }
+            Number("Fastest", $settings.transposing.most, own.first...240, step: 5, about: "When all goes well the tempo grows up to here, and no further.") { "\($0) quarter notes a minute" }
+            Number("Tempo change", $settings.transposing.step, 1...20, about: "How much faster or slower the next exercise is, after too many or too few right notes. Far from the target it is up to three times as much.") { "\($0) %" }
+            Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5, about: "An exercise of which fewer notes were played, for example after stopping early, is left out of the results.") { "\($0) % of its notes" }
+        } header: {
+            Text("Automatic mode")
+        } footer: {
+            Text("First the music gets harder, from five fingers to hymns and accompaniments, and in each kind of it the distance and the number of signs. Sight reading goes its own way: neither changes how hard the other one is.")
+        }
+    }
+
     @ViewBuilder private var rhythm: some View {
         let own = settings.rhythm
         Section {
@@ -530,7 +556,7 @@ struct SettingsSheet: View {
             Number("Size", $settings.lineSize, 40...100, step: 5) { "\($0) % of the width" }
             Number("Exercises ready, automatic mode", $settings.autoAhead, 2...12) { "\($0), more where the page has room" }
             Number("Exercises ready, chosen keys", $settings.ahead, 2...12) { "\($0), more where the page has room" }
-            Number("Rows under “Most errors”", subject == .technique ? $settings.techniqueErrors : subject == .rhythm ? $settings.rhythmErrors : subject == .harmony ? $settings.harmonyErrors : subject == .leads ? $settings.leadsErrors : subject == .passages ? $settings.passageErrors : $settings.keyErrors, 1...10) { "\($0)" }
+            Number("Rows under “Most errors”", subject == .technique ? $settings.techniqueErrors : subject == .rhythm ? $settings.rhythmErrors : subject == .harmony ? $settings.harmonyErrors : subject == .leads ? $settings.leadsErrors : subject == .transposing ? $settings.transposingErrors : subject == .passages ? $settings.passageErrors : $settings.keyErrors, 1...10) { "\($0)" }
         }
     }
 
@@ -652,14 +678,19 @@ struct Number: View {
     @Binding var value: Int
     let range: ClosedRange<Int>
     let step: Int
+    /// What it does, where the name does not say it all.
+    let about: String?
     let text: (Int) -> String
 
-    init(_ title: String, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, text: @escaping (Int) -> String) {
-        (self.title, _value, self.range, self.step, self.text) = (title, value, range, step, text)
+    init(_ title: String, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, about: String? = nil, text: @escaping (Int) -> String) {
+        (self.title, _value, self.range, self.step, self.about, self.text) = (title, value, range, step, about, text)
     }
 
     var body: some View {
-        LabeledContent(title) { Stepper(text(value), value: $value, in: range, step: step).fixedSize() }
+        LabeledContent { Stepper(text(value), value: $value, in: range, step: step).fixedSize() } label: {
+            Text(title)
+            if let about { Text(about).font(.callout).foregroundStyle(.secondary) }
+        }
     }
 }
 

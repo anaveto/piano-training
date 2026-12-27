@@ -42,11 +42,12 @@ struct Courses {
     let byEar = Course(.byEar, .load())
     let theory = Course(.theory, .load())
     let leads = Course(.leads, .load())
+    let transposing = Course(.transposing, .load())
     let solo = Course(.solo, .load())
     let rhythm = Course(.rhythm, .load())
     let passages = Course(.passages, .load())
 
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .chords: chords; case .harmony: harmony; case .leads: leads; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo } }
+    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .chords: chords; case .harmony: harmony; case .leads: leads; case .transposing: transposing; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo } }
 
     /// Those whose selection holds nothing that could be played: they would show an empty page.
     func empty(_ settings: Settings) -> [Subject] {
@@ -58,7 +59,7 @@ struct Courses {
 
     /// Those that automatic practice leads through. Sight reading needs its exercises, and Pieces a passage.
     func all(_ settings: Settings) -> [Subject: Course] {
-        var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo]
+        var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo, .transposing: transposing]
         if LeadBook.isThere { all[.leads] = leads }
         if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
         if !passages.path.isEmpty { all[.passages] = passages }
@@ -73,7 +74,7 @@ enum HomeGroup: String {
 
     var subjects: [Subject] {
         switch self {
-        case .reading: [.keys, .rhythm]
+        case .reading: [.keys, .transposing, .rhythm]
         case .ear: [.notes, .byEar]
         case .harmony: [.chords, .harmony, .leads, .theory]
         case .technique: [.technique]
@@ -218,6 +219,7 @@ struct HomeView: View {
         case .harmony: HarmonyView(player, statistics, courses.harmony)
         case .leads: LeadView(player, statistics, courses.leads)
         case .keys: SightSetupView(player, statistics, courses.keys)
+        case .transposing: TransposingView(player, statistics, courses.transposing)
         case .rhythm: RhythmView(player, statistics, courses.rhythm)
         case .technique: TechniqueView(player, statistics, courses.technique)
         case .passages: PiecesView(player, statistics, courses.passages)
@@ -479,7 +481,7 @@ struct PracticeSettings: View {
             } header: {
                 Text("Target for reading, ear, theory and chords")
             } footer: {
-                Text("Of the answers in Ear, Playing by ear, Chord notation and Theory, and of the notes in Sight reading, Progressions, Lead sheets and Improvisation. Below it gets easier, above it harder: other questions, easier music, another tempo.")
+                Text("Of the answers in Ear, Playing by ear, Chord notation and Theory, and of the notes in Sight reading, Transposition, Progressions, Lead sheets and Improvisation. Below it gets easier, above it harder: other questions, easier music, another tempo.")
             }
             Section {
                 Number("Technique: fastest sixteenths", Binding { settings.technique.most / 4 } set: { settings.technique.most = 4 * $0 }, 30...300, step: 5) { "at \($0) beats a minute" }

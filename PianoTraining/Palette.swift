@@ -35,6 +35,7 @@ extension Subject {
         case .leads: 0xBFC888
         case .theory: 0xC5C8E5
         case .keys: 0xE6B27F
+        case .transposing: 0xD9C77E
         case .rhythm: 0xE49690
         case .technique: 0x8FC8BF
         case .passages: 0x778CB7

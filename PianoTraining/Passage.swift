@@ -149,7 +149,11 @@ final class Passage {
     var end: Double { start + sounds(piece.ticks) * tick }
 
     init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, strict: Strict? = nil, accent: Int = 0, shade: Shade? = nil, tapping: Tapping? = nil, heart: Double = 0, isStepwise: Bool = false, isByHand: Bool = false) {
-        self.piece = piece
+        let options = settings.options, isBeaten = piece.unit < 8, shift = options.moved(piece)
+        var tapping = tapping
+        // What the app plays of a tune goes to the other key as well.
+        if shift != 0 { tapping?.bass = tapping!.bass.map { ($0.key + shift, $0.start, $0.end) } }
+        (self.piece, self.shift) = (piece, shift)
         (self.tapping, self.strict, self.accent, self.shade, self.isStepwise, self.isByHand) = (tapping, strict, accent, shade, isStepwise, isByHand)
         secret = heart > 0 ? piece.secret(heart, hand, rests: settings.judgeRests) : tapping?.secret ?? []
         self.settings = settings
@@ -158,8 +162,6 @@ final class Passage {
         (style, level, self.item) = (extract?.style, extract?.level, item)
         self.tempo = tempo ?? settings.tempo
         self.hand = hand ?? (settings.options.hands < 2 ? settings.options.hands : nil)
-        let options = settings.options, isBeaten = piece.unit < 8
-        shift = tapping == nil ? options.moved(piece) : 0
         swing = !isBeaten ? 0.5 : tapping?.swing ?? (options.swing > 50 && (options.swingsAll || extract?.style == "Jazz and blues") ? Double(options.swing) / 100 : 0.5)
         let times = swing == 0.5 ? [] : piece.notes.flatMap { [$0.start, $0.end] } + (tapping?.bass.flatMap { [$0.start, $0.end] } ?? [])
         even = Set(times.filter { ($0 - piece.upbeat) % (Piece.quarter / 2) != 0 }.map { Int((Double($0 - piece.upbeat) / Double(Piece.quarter)).rounded(.down)) })
@@ -276,11 +278,7 @@ final class Passage {
     var sung: [(key: Int, start: Int, end: Int)] { settings.options.sings && tapping == nil ? piece.sung.map { ($0.key + shift, $0.start, $0.end) } : [] }
 
     /// The key that it has to be played in, where that is another one than the written one.
-    var target: MusicKey? {
-        guard shift != 0 else { return nil }
-        let sharps = ((piece.key.sharps + 7 * shift + 5) % 12 + 12) % 12 - 5
-        return MusicKey(rawValue: sharps + 7 + (piece.key.isMinor ? 15 : 0))
-    }
+    var target: MusicKey? { shift == 0 ? nil : piece.key.moved(by: shift) }
 
     /// How far off is green: in Rhythm less where the hand's next note is near, and always nearer than the other hand's.
     private func exact(_ on: Int, own: Double, _ struck: [Int]) -> Double {

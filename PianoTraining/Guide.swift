@@ -21,6 +21,13 @@ struct Guide: Equatable {
     private static let steady = "It stays at the tempo that is set."
     private static let climb = "It begins slowly. Perfect, and it comes a little faster, until the first mistake. Then it goes back to just before that tempo, comes perfect a couple of times there, and is put away until tomorrow. A little every day: the tempo grows over days and weeks by itself, until the exercise is perfect at speed without effort."
 
+    /// Ways to transpose.
+    private static let byFingers = "Set the hand on its new place with the same fingers. Then go as the line goes: a step up on the page is a step up in the other key, a leap of a fifth a leap of a fifth."
+    private static let byPlaces = "Read each chord and note by its place in the key: 1 is home, 5 the fifth note, V the chord on it. Then play the same place in the other key."
+    private static let byLetters = "The letters stay and only the signature changes: a page in D is played in D♭ as if it had five flats in place of its two sharps. A sign before a note moves it by a half step from there."
+    private static let byClef = "A third by another clef: the treble staff read as if it were the bass staff, only two octaves up, gives a third up. The bass staff read as if it were the treble staff, two octaves down, gives a third down. The signs are those of the key that is played."
+    private static let stepsUp = "Five fingers; one line; a line in each hand; tunes over chords; lead sheets; hymns; accompaniments; parts for wind instruments. In each of them first the near keys, a half or a whole step away, then thirds, and more sharps and flats."
+
     /// What the exercise at hand asks for beyond its item.
     struct Facts: Equatable {
         /// The piece whose left hand goes on under these chords.
@@ -82,6 +89,17 @@ struct Guide: Equatable {
                 "Chord symbols": symbols + further + ([.position, .left, .shell].contains(way) ? " Here that bass note is left out: a bass player would have it." : ""),
                 "What counts": "The right keys, those of the chords\(octave(settings.leads.exact).dropFirst()), on the beat, and held until the next chord. " + colours,
                 "From easy to hard": "Bass notes under a tune that the app plays; whole chords under it; the tune with bass notes, with chords, with shells; more notes under the tune; chords without their root; at last bass and chord in turns, a walking bass, and notes that fill the gaps of the tune. The tunes get harder, too."])
+        case .transposing:
+            guard let step = settings.transposing.step(item), let key = facts.key else { return nil }
+            let isLead = step.kind == .leads, way = step.keepsLetters ? Self.byLetters : step.kind == .five ? Self.byFingers : [.line, .lines, .parts].contains(step.kind) ? Self.byFingers + " " + Self.byClef : Self.byPlaces
+            return Guide("Transposition", "Play it in \(key), not in the key that is written.", [
+                "On the page": step.kind.name + ". " + step.kind.details + (isLead ? " Of the chords only the first one is written out, for the place to begin. The symbols are written in the key of the page, too." + later : ""),
+                "What to play": "Every note as far up or down as the line above the music says. The page stays in its own key.",
+                "What the app plays": isLead && settings.leads.bass && settings.transposing.chords.voicing?.needsBass == true && settings.transposing.chords != .left ? "The bass note of each chord, in the key that is played." : nil,
+                "A way to do it": way,
+                "What counts": "The right keys of \(key), in the octave that the distance gives\(isLead ? ", those of the chords in any octave" : ""), on the beat, and held as long as they are written. " + colours + " A wrong key is drawn where it would stand on this page; the name beside it is that of the key that was played.",
+                "How it goes on": settings.autoTransposing ? "Each time with other music. What goes well gets faster and harder; what was right \(settings.transposingRule.known) times\(settings.transposingRule.nextDay ? ", the last time on another day," : "") is known, and the next step comes in." : steady,
+                "From easy to hard": Self.stepsUp])
         case .rhythm:
             guard let (skill, ratio, way) = Rhythm.split(item) else { return nil }
             let keys = facts.hasKeys ? "with the written notes." : "on any key.", split = "\(keyNames[settings.rhythm.split % 12])\(settings.rhythm.split / 12 - 1)"
@@ -321,7 +339,7 @@ extension Guide {
         case nil:
             return Guide("Automatic practice", "It finds the weakest areas and works on each of them for a while every day.", [
                 "The first days": "Each training begins with a short check-up, from the easiest things up, until the first mistakes show where to begin. What is known already is left out.",
-                "Every day": "The weakest area comes first, for a short block, then the next one. When all of them had their turn, the areas follow that are not weak. After that comes what can be practised without end: sight reading, lead sheets, melodies by ear, improvisation.",
+                "Every day": "The weakest area comes first, for a short block, then the next one. When all of them had their turn, the areas follow that are not weak. After that comes what can be practised without end: sight reading, transposition, lead sheets, melodies by ear, improvisation.",
                 "How long": "As long as you like. End at any time: tomorrow it goes on where it matters most.",
                 "What is off": "The gear on this page switches trainings off, so that they do not come."])
         case .keys:
@@ -354,6 +372,17 @@ extension Guide {
                 "What it is good for": "Playing songs and jazz standards from a songbook, alone or with a singer.",
                 "How hard": share(settings.leadsTarget),
                 "From easy to hard": "Bass notes under a tune that the app plays, whole chords under it, then tune and chords together, and at last bass and chord in turns and a walking bass.",
+                "By hand": own])
+        case .transposing:
+            return Guide("Transposition", "Music at first sight in another key than the one that is written.", [
+                "What it is good for": "Playing for a singer who wants a song higher or lower, playing from the part of a clarinet or a horn, and hearing a key as places around a home note.",
+                "How hard": share(settings.transposingTarget),
+                "By interval and finger": byFingers,
+                "By place in the key": byPlaces,
+                "A half step by the same letters": byLetters,
+                "A third by another clef": byClef,
+                "From easy to hard": stepsUp,
+                "Beside Sight reading": "“Transpose at sight” there asks the same of the music of that training. Neither changes how hard the other one is.",
                 "By hand": own])
         case .solo:
             return Guide("Improvisation", "Making up a line over chords that go by.", [
