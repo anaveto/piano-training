@@ -12,31 +12,42 @@ let letters = ["F", "C", "G", "D", "A", "E", "B"], half = ["C": 0, "D": 2, "E": 
 struct Read { let key: Int, step: String, alter: Int, staff: String, bar: Int }
 
 /// Every note by what is printed: by its own sign, else by the last one on its place in the bar, else by the signature. A tied note is the one before.
-func read(_ music: Music, _ name: String) -> [Read] {
-    var out: [Read] = [], tied: [String: Int] = [:]
+/// Two notes on one place at one moment, F and F♯, need a sign each, and the next one there, too; in its own key the music has the signs of its source.
+func read(_ music: Music, _ name: String, isSource: Bool = false) -> [Read] {
+    // `tied`: where each tie arrives.
+    var out: [Read] = [], tied: [String: Set<Int>] = [:], begun = 0
     let sharps = music.root.first("part")!.every("fifths").first!.text, signs = Int(sharps)!
     var signature = Dictionary(uniqueKeysWithValues: letters.map { ($0, 0) })
     for i in 0..<abs(signs) { signature[signs > 0 ? letters[i] : letters[6 - i]] = signs > 0 ? 1 : -1 }
     for (number, bar) in music.root.first("part")!.all("measure").enumerated() {
-        var time = 0, last = 0, row: [(at: Int, grace: Int, index: Int, note: Node)] = [], now: [String: Int] = [:]
+        var time = 0, last = 0, longest = 0, row: [(at: Int, grace: Int, index: Int, note: Node)] = [], now: [String: Int] = [:], heads: [String: Set<Int>] = [:], open: Set<String> = []
         for e in bar.children {
             let length = e.number("duration") ?? 0
             if e.name == "backup" { time -= length } else if e.name == "forward" { time += length }
+            longest = max(longest, time)
             guard e.name == "note" else { continue }
             let at = e.first("chord") != nil ? last : time
             if e.first("chord") == nil { (last, time) = (time, time + length) }
-            if e.first("pitch") != nil { row.append((at, e.first("grace") != nil ? 0 : 1, row.count, e)) }
+            longest = max(longest, time)
+            if e.first("pitch") != nil {
+                row.append((at, e.first("grace") != nil ? 0 : 1, row.count, e))
+                heads["\(at) \(row.last!.grace) \(e.text("staff") ?? "1") \(e.text("pitch/step")!)\(e.text("pitch/octave")!)", default: []].insert(e.number("pitch/alter") ?? 0)
+            }
         }
-        for (_, _, _, note) in row.sorted(by: { ($0.at, $0.grace, $0.index) < ($1.at, $1.grace, $1.index) }) {
+        for (at, grace, _, note) in row.sorted(by: { ($0.at, $0.grace, $0.index) < ($1.at, $1.grace, $1.index) }) {
             let step = note.text("pitch/step")!, octave = note.number("pitch/octave")!, alter = note.number("pitch/alter") ?? 0, staff = note.text("staff") ?? "1"
             let place = "\(staff) \(step)\(octave)", types = note.all("tie").compactMap { $0.attributes["type"] }
             let printed = note.text("accidental").flatMap { ["sharp": 1, "flat": -1, "natural": 0, "double-sharp": 2, "flat-flat": -2][$0] }
-            let read = types.contains("stop") ? printed ?? tied[place] ?? alter : printed ?? now[place] ?? signature[step]!
+            let isTwo = heads["\(at) \(grace) \(place)"]!.count > 1, held = tied["\(begun + at) \(place)"].map { $0.contains(alter) ? alter : $0.first! }
+            let read = types.contains("stop") ? printed ?? held ?? alter : printed ?? now[place] ?? signature[step]!
+            if !isSource, printed == nil, !types.contains("stop"), isTwo || open.contains(place) { fault("a sign is missing beside another one", "\(name), bar \(number + 1): \(place) \(alter)") }
+            if isTwo { open.insert(place) } else { open.remove(place) }
             if read != alter { fault("a sign is missing or wrong", "\(name), bar \(number + 1): \(place) \(alter), read as \(read)") }
             if printed != nil || !types.contains("stop") { now[place] = read }
-            if types.contains("start") { tied[place] = read } else { tied[place] = nil }
+            if types.contains("start") { tied["\(begun + at + (note.number("duration") ?? 0)) \(place)", default: []].insert(read) }
             out.append(Read(key: 12 * (octave + 1) + half[step]! + read, step: step, alter: alter, staff: staff, bar: number))
         }
+        begun += longest
     }
     return out
 }
@@ -57,7 +68,7 @@ func stems(_ music: Music) -> Int {
 }
 
 func compare(_ music: Music, _ name: String) {
-    let old = read(music, name + " as written"), from = music.sharps
+    let old = read(music, name + " as written", isSource: true), from = music.sharps
     for sharps in -7...7 where sharps != from {
         guard let new = try? music.transposed(to: sharps) else { fault("not moved", "\(name) in \(sharps)"); continue }
         let own = read(new, "\(name) in \(sharps)"), far = Set(zip(old, own).map { $1.key - $0.key })

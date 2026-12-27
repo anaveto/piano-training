@@ -2,7 +2,8 @@
 """Takes out of the extracts what is there twice apart from its key.   same.py OUT_FOLDER FILE.scores... [FILE.leads...] [FILE.pieces...]
 
 Extracts: the same keys at the same beats in the same metre, moved by any interval, also where all bars of a shorter one stand in a longer one. The
-longer one stays; of two alike the one that also comes on more staves, that has a composer, whose style has fewer extracts.
+longer one stays; of two alike the one that also comes on more staves, that has a composer, whose style has fewer extracts. Those with quarter tones,
+which a piano does not have, go, too.
 Tunes (.leads): the same notes and chords; the one of the tune with more parts stays, and every part keeps its number.
 Pieces: the same keys at the same beats from the first bar to the last; the one with more signs stays. The files as given are only read."""
 import collections, json, lzma, os, re, struct, sys, time
@@ -43,16 +44,18 @@ def form(bars):
 
 
 def forms(job):
-    """Of each extract of a piece the forms of all its runs of bars: {(first, bars): form}."""
+    """Of each extract of a piece the forms of all its runs of bars: {(first, bars): form}; None where it has quarter tones."""
     out = []
     for line in lzma.decompress(job).decode().split('\n'):
-        own = [notes for notes, _ in bars(ET.fromstring(line))]
+        root = ET.fromstring(line)
+        if any(float(e.text or 0) % 1 for e in root.iter('alter')): out.append(None); continue
+        own = [notes for notes, _ in bars(root)]
         out.append({(a, b - a): form(own[a:b]) for a in range(len(own)) for b in range(a + 1, len(own) + 1)})
     return out
 
 
 def scores(paths, out):
-    files, every, jobs = [], [], []
+    files, every, jobs, quarter = [], [], [], collections.defaultdict(set)
     for path in paths:
         data = open(path, 'rb').read(); count, end, length = struct.unpack('<III', data[4:16]); works = json.loads(lzma.decompress(data[end:end + length]))
         files.append((path, data, works, [data[16 + 28 * i:44 + 28 * i] for i in range(count)])); jobs += [data[w['offset']:w['offset'] + w['length']] for w in works]
@@ -60,12 +63,15 @@ def scores(paths, out):
     for f, (_, _, works, rows) in enumerate(files):
         own = [next(read) for _ in works]
         for i, row in enumerate(rows):
-            work, bar, _, line = struct.unpack('<HHHH', row[:8]); every.append((f, i, works[work], bar, (row[11], row[12]), own[work][line]))
+            work, bar, _, line = struct.unpack('<HHHH', row[:8])
+            if own[work][line] is None: quarter[f].add(i); continue
+            every.append((f, i, works[work], bar, (row[11], row[12]), own[work][line]))
+    gone = collections.defaultdict(set, {f: set(own) for f, own in quarter.items()})
     size = collections.Counter(x[2]['style'] for x in every); length = [max(n for _, n in x[5]) for x in every]
     def rank(k):
         f, i, work, *_ = every[k]
         return -length[k], work['style'] != 'Four parts', work['composer'] in ('Various', 'Traditional', ''), size[work['style']], os.path.basename(files[f][0]), i
-    kept, gone, kinds = {}, collections.defaultdict(set), collections.Counter()
+    kept, kinds = {}, collections.Counter()
     for k in sorted(range(len(every)), key=rank):
         f, i, work, bar, metre, runs = every[k]; whole = runs[0, length[k]]
         if whole and (metre, whole) in kept:
@@ -92,7 +98,7 @@ def scores(paths, out):
         end = lzma.compress(json.dumps(names, ensure_ascii=False).encode(), preset=6)
         with open(os.path.join(out, os.path.basename(path)), 'wb') as file: file.write(b'SRB3' + struct.pack('<III', len(table), offset, len(end)) + b''.join(table) + b''.join(body) + end)
         print(f'{os.path.basename(path)}: {len(rows)} extracts, {len(gone[f])} out, {len(table)} stay; pieces {len(works)}, {len(works) - len(names)} out')
-    print(f'{len(every)} extracts, {sum(map(len, gone.values()))} out:', ', '.join(f'{n} {what} in {where}' for (what, where), n in sorted(kinds.items())))
+    print(f'{sum(len(rows) for *_, rows in files)} extracts, {sum(map(len, gone.values()))} out: {sum(map(len, quarter.values()))} with quarter tones,', ', '.join(f'{n} {what} in {where}' for (what, where), n in sorted(kinds.items())))
 
 
 def leads(paths, out):
