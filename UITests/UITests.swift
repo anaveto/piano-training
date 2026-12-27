@@ -2939,6 +2939,31 @@ final class UITests: XCTestCase {
         }
     }
 
+    /// The page tells before the end of an exercise whether a count-off follows or the music goes on.
+    func testCountOffSign() {
+        func begin(_ settings: String) {
+            app.terminate()
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A", "exact"] { step(name) }
+            see("Connected")
+            app.buttons["Sight reading"].tap()
+            step("pedal")
+        }
+        func sign(_ text: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", text)).firstMatch }
+        begin("{\"tempo\":120,\"autoKeys\":false,\"ahead\":2}")
+        XCTAssertTrue(sign("Count-off, 4 beats").waitForExistence(timeout: 30))
+        shot("count-off to come")
+        XCTAssertTrue(sign("Goes on").exists)
+        for number in 1...6 { usleep(1_500_000); shot("count-off \(number)") }
+        XCTAssertTrue(sign("Count-off, 8 beats").waitForExistence(timeout: 60))
+        shot("another key")
+        begin("{\"tempo\":120,\"autoKeys\":false,\"ahead\":2,\"gap\":0,\"gapSame\":0}")
+        XCTAssertTrue(sign("Goes on").waitForExistence(timeout: 30))
+        for number in 1...4 { usleep(2_500_000); shot("goes on \(number)") }
+        XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Count-off'")).firstMatch.exists)
+    }
+
     /// In the check-up of each training there is a way out of guessing: the next question comes, and soon the check-up is over.
     func testDontKnowQuestions() { dontKnow(["notes", "byEar", "chords", "theory"]) }
     func testDontKnowReading() { dontKnow(["keys", "rhythm", "technique"]) }
