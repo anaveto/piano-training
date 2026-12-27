@@ -238,6 +238,42 @@ final class SightReader {
         log.notice("paused; next \(self.passages[left].id, privacy: .public) at \(next), from \(self.from)")
     }
 
+    /// What an exercise is in the path of its training.
+    private func item(of number: Int) -> String? {
+        beaten[number]?.exercise.item ?? voiced[number]?.item ?? led[number]?.item ?? played[number]?.item ?? passages[number].item ?? passages[number].grade.map { "\($0):\(passages[number].piece.key.rawValue)" }
+    }
+
+    /// "I can't play this", in a check-up: it is broken off, and the next one is counted off.
+    func pass() {
+        guard course.isPlacing, phase != .stopped, passages.indices.contains(playing) else { return }
+        let number = playing, own = item(of: number), waits = phase == .ready
+        if phase == .playing { pause() }
+        while answered < number { answer() }
+        // What was to be heard first goes with what was to be played then.
+        var next = number + 1
+        while next < passages.count, passages[number].tapping?.isHeard == true, item(of: next) == own { next += 1 }
+        (answered, heard) = (next, nil)
+        if let own { course.pass(own, level: passages[number].level ?? Course.key(own).flatMap { Course.bookLevels[$0.grade] }) }
+        // What stands next was chosen before this.
+        if next < passages.count {
+            rows.removeAll { row in passages[next...].contains { $0 === row.passage } }
+            passages.removeSubrange(next...)
+        }
+        record()
+        if isOver?() == true || !append() {
+            log.notice("\(self.course.subject.rawValue) stops after \(self.answered) exercises: the check-up is over")
+            phase = .stopped
+            end()
+            onEnd?()
+            return
+        }
+        (playing, from, isLast) = (next, 0, false)
+        sounding = sounding.filter { $0 < next }
+        phase = .ready
+        (current, top) = (row(at: 0), row(at: 0))
+        if !waits { run() }
+    }
+
     /// What the pedal does.
     func toggle() { phase == .playing ? pause() : resume() }
 

@@ -149,7 +149,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("none chosen: all", none.path.count == FrequentChord.all.count)
     let low = course(.notes, set { $0.autoLow = 36; $0.autoHigh = 59; $0.autoCount = 3 }), tiny = course(.notes, set { $0.autoLow = 61; $0.autoHigh = 61; $0.autoCount = 1 })
     expect("C2 to B3, at most three in a row", low.path.count == 26 && low.path.first == "48" && low.path.last == "x3" && low.standing == "0 of 12 notes")
-    expect("a single note", tiny.path == ["61"] && tiny.question(after: []).notes == [61] && tiny.room.count == 1)
+    expect("a single note", tiny.path == ["61"] && tiny.question(after: []).notes == [61] && tiny.room == [61])
     let blind = course(.notes, set { $0.showNew = false })
     expect("new notes asked at once", !blind.question(after: []).new)
     let sight = course(.keys, set { $0.autoGrades = [4, 10]; $0.autoKeysChosen = true; $0.sightKeys = MusicKey.major; $0.gradeSigns = 7 })
@@ -349,7 +349,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     var inside = true
     for _ in 0..<200 {
         let (question, _) = rowsFirst.question(after: []), room = rowsFirst.room
-        inside = inside && question.count <= room.count && question.allSatisfy { $0 >= room.notes.min()! && $0 <= room.notes.max()! }
+        inside = inside && question.allSatisfy { $0 >= room.min()! && $0 <= room.max()! }
         rowsFirst.answer(question, question, seconds: 1)
     }
     expect("several in a row first: every question is within the staves", inside)

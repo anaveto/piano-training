@@ -101,13 +101,40 @@ func play(_ heard: Question, by shift: Int = 0, exact: Bool = false, change: (in
     expect("the right keys are right, a half step higher wrong", wrong.isEmpty, "\(wrong.count), as \(wrong.prefix(5))")
     expect("a wrong last note is wrong", odd.isEmpty, "\(odd.count), as \(odd.prefix(5))")
     func says(_ item: String, _ key: Int) -> String { Question.theory(item, in: MusicKey(rawValue: key), tempo: 90).map { "\($0.asks ?? ""): \($0.says)" } ?? "none" }
-    for (item, key, text) in [("signature:tonic4", 4, "Play the tonic of the major key: E♭ major"), ("signature:signs26", 26, "Play the sharps of C♯ minor, in their order: F♯ C♯ G♯ D♯"), ("above:d8", 2, "Play the minor sixth below D♭: F"),
+    for (item, key, text) in [("signature:tonic4", 4, "Play the tonic of the major key: E♭ major"), ("signature:signs26", 26, "Play the sharps or flats of C♯ minor in their order, then C♯: F♯ C♯ G♯ D♯"), ("above:d8", 2, "Play the minor sixth below D♭: F"),
                               ("place:major8", 4, "Play ♭6 in E♭ major: C♭"), ("numeral:major:V7/ii", 3, "Play V7/ii in A♭ major: F7"), ("numeral:major:Ger+6", 7, "Play Ger+6 in C major: A♭ C E♭ F♯"), ("numeral:minor:vii°7", 22, "Play vii°7 in A minor: G♯dim7"),
                               ("numeral:major:vii°7/V", 7, "Play vii°7/V in C major: F♯dim7"), ("scale:dorian", 22, "Play D Dorian scale, up to the octave: D E F G A B C D"), ("scale:altered", 18, "Play G altered scale, up to the octave: G A♭ B♭ C♭ D♭ E♭ F G"),
                               ("cadence:minor:perfect", 22, "Play a perfect cadence in A minor: E – Am"), ("cadence:major:two", 5, "Play ii7–V7–Imaj7 in B♭ major: Cm7 – F7 – B♭maj7"), ("tones:tritone", 8, "Play the tritone substitute of G7: D♭7"),
                               ("far:treble:19", 3, "Play the note, treble clef: C7"), ("far:bass:-11", 11, "Play the note, bass clef: C♯1"), ("clef:alto:4", 7, "Play the note, alto clef: C4"), ("clef:tenor:6", 5, "Play the note, tenor clef: C4"),
                               ("clef:soprano:0", 7, "Play the note, soprano clef: C4"), ("clef:alto:3", 4, "Play the note, alto clef: B♭3"), ("tones:relative:major", 22, "Play the tonic chord of the relative major of A minor: C major"), ("tones:m7♭5", 24, "Play the third and the seventh of Bm7♭5: D A")] {
         expect(text, says(item, key) == text, says(item, key))
+    }
+    // Nothing on the page tells how many signs a key has, or of which kind; one too few, one too many and the other kind are wrong.
+    for number in 0..<30 where number % 15 != 7 {
+        let key = MusicKey(rawValue: number), own = Question.theory("signature:signs\(number)", in: key, tempo: 90)!, keys = own.answer.map { $0[0].key }, tonic = keys.last!
+        func plays(_ keys: [Int]) -> Attempt.Verdict {
+            var attempt = Attempt(own, exact: false)
+            for key in keys { let last = attempt.key(key, true); _ = attempt.key(key, false); if [.right, .wrong].contains(last) { return last } }
+            return .open
+        }
+        let order = key.sharps > 0 ? [66, 61, 68, 63, 70, 65, 72] : [70, 63, 68, 61, 66, 71, 64], others = key.sharps < 0 ? [66, 61, 68] : [70, 63, 68], signs = Array(order.prefix(abs(key.sharps)))
+        let more = signs.count < 7 ? signs + [order[signs.count], tonic] : []
+        expect("signs of \(key.full)", own.hidesCount && own.answer.count == signs.count + 1 && plays(signs + [tonic]) == .right && plays(signs.dropLast() + [tonic]) == .wrong && (more.isEmpty || plays(more) == .wrong)
+               && plays(others + [tonic]) == .wrong && !own.asks!.contains("\(signs.count)"), "\(own.asks!) \(keys)")
+    }
+    expect("the steps of a scale are not told", Quiz.theory.filter { $0.hasPrefix("scale:") }.allSatisfy { item in Question.theory(item, in: Quiz.theoryKeys(item)![7 % Quiz.theoryKeys(item)!.count], tempo: 90)?.hidesCount == true }, "")
+    // "I don't know" is no slip: an easy question less, a harder one leaves the kind's beginning to an easy one.
+    for isKnown in [false, true] {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString), course = Course(.theory, Settings(), folder)
+        course.startCheckUp()
+        var questions = 0, last: String?, kinds: Set<String> = []
+        while course.isPlacing, questions < 100 {
+            let item = course.next(not: last)
+            (questions, last) = (questions + 1, item)
+            kinds.insert(Quiz.rest(item).isEmpty ? item : String(item.prefix { $0 != ":" }))
+            if isKnown, ["name", "staff"].contains(item.prefix { $0 != ":" }) { course.answer(heard: item, right: true, seconds: 1) } else { course.pass(item) }
+        }
+        expect("nothing known is found soon, \(isKnown)", !course.isPlacing && questions <= (isKnown ? 14 : 3) && course.items(.known).allSatisfy { isKnown && ($0.hasPrefix("name") || $0.hasPrefix("staff")) }, "\(questions) \(kinds) \(course.items(.known).count)")
     }
     // Chords as keys from the bottom, one after the other: each struck, a moment of waiting, and let go.
     func hands(_ question: Question, _ chords: [[Int]]) -> Attempt.Verdict {

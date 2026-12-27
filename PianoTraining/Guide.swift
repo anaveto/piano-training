@@ -251,7 +251,7 @@ extension Quiz.Kind {
         case .melody: "A phrase sounds: play it."
         case .bass: "A progression sounds: play its lowest notes, one after the other."
         case .progression: "A progression sounds: play its chords, in any position."
-        case .signature: "Play the tonic of the signature, or the signs of the key in their order."
+        case .signature: "Play the tonic of the signature, or the sharps or flats of the key in their order and then its tonic."
         case .above: "Play the note that lies so far above or below the written one."
         case .place: "Play the note at this place of the key."
         case .numeral: "Play the chord at this place of the key, in any position."

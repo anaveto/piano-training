@@ -163,10 +163,11 @@ extension Question {
                 (out.answer, out.signature, out.asks) = ([[home]], key.sharps, "Play the tonic of the \(key.isMinor ? "minor" : "major") key")
                 out.says = key.full
             } else {
-                // In the order in which they are written.
+                // In the order in which they are written. The tonic ends them: neither the page nor the app says how many there are, nor of which kind.
                 let letters = key.sharps > 0 ? [3, 0, 4, 1, 5, 2, 6].prefix(key.sharps) : [6, 2, 5, 1, 4, 0, 3].prefix(-key.sharps)
-                out.answer = letters.map { [Written(step: 28 + $0, alter: key.sharps.signum())] }
-                (out.asks, out.says) = ("Play the \(key.sharps > 0 ? "sharps" : "flats") of \(key.full), in their order", out.answer.map { Chord.name($0[0]) }.joined(separator: " "))
+                let signs = letters.map { Written(step: 28 + $0, alter: key.sharps.signum()) }, last = tonic(key, from: 60)
+                (out.answer, out.hidesCount) = ((signs + [last]).map { [$0] }, true)
+                (out.asks, out.says) = ("Play the sharps or flats of \(key.full) in their order, then \(Chord.name(last))", signs.map(Chord.name).joined(separator: " "))
             }
         case .above:
             let named = Quiz.qualities.first { $0.id == rest.dropFirst() }
@@ -200,7 +201,7 @@ extension Question {
         case .scale:
             guard let line = scale(rest, in: key, from: 57) else { return nil }
             out.answer = line
-            (out.isLine, out.asks) = (true, "Play \(Drill("\(rest):run")!.title(in: key)), up to the octave")
+            (out.isLine, out.hidesCount, out.asks) = (true, true, "Play \(Drill("\(rest):run")!.title(in: key)), up to the octave")
             out.says = out.answer.map { Chord.name($0[0]) }.joined(separator: " ")
         case .cadence:
             guard parts.count == 2, let own = Quiz.cadences.first(where: { $0.id == parts[1] }) else { return nil }

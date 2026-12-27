@@ -160,6 +160,22 @@ final class Asker {
         }
     }
 
+    /// "I don't know", in a check-up: the answer stands there and sounds, and the next question comes.
+    func pass() {
+        guard phase == .answering, course.isPlacing, let question else { return }
+        drop()
+        if asked != nil {
+            asked = nil
+            score.add(false)
+            statistics.add(course.subject, [(question.item, false)])
+            course.pass(question.item)
+            statistics.notes.add(NoteLog.Answer(kind: course.subject == .theory ? "theory" : "byear", notes: question.notes, chord: question.item, symbol: "\(question.key.rawValue)", played: [], velocities: [],
+                                                right: false, seconds: nil, automatic: isAutomatic))
+        }
+        (phase, incorrect, isTurned, done) = (.shown, false, false, question.answer.count)
+        next(playing: true)
+    }
+
     /// Only the first answer tells what is known: the next ones come after the question was heard again.
     private func count(_ right: Bool) {
         guard let question, let attempt, let asked else { return }

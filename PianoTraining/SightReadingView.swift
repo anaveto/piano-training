@@ -310,6 +310,7 @@ struct SightReadingView: View {
                     if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7) }
                 }
                 .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
+                if reader.phase != .stopped { PassButton(course: reader.course, action: reader.pass) }
             }
             .padding(.horizontal, 20).frame(height: 72).background(Color.card)
         }

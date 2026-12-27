@@ -15,7 +15,7 @@ struct NotationView: View {
 
     var body: some View {
         Canvas { context, area in
-            let layout = StaffLayout(moments: moments, room: room, signature: signature, clef: clef), fits = min(area.width / layout.width, area.height / layout.height)
+            let layout = StaffLayout.fitting(moments, room, signature, clef, in: area), fits = layout.scale(in: area)
             let scale = min(fits, min(fits, StaffLayout.largest) * size)
             context.translateBy(x: (area.width - layout.width * scale) / 2, y: (area.height - layout.height * scale) / 2)
             context.scaleBy(x: scale, y: scale)
@@ -40,37 +40,72 @@ struct StaffLayout {
     private(set) var width = 0.0
     private(set) var height = 0.0
 
-    /// Staves that stay as they are, whatever stands on them: for this many moments of one note each, all between
-    /// two steps; `chords`: with room for more signs and for neighbouring notes.
+    /// Staves that stay as they are while the notes on them change: for this many moments of one note each, all between
+    /// two steps; `chords`: with room for more signs and for neighbouring notes. What needs more room than that gets it.
     struct Room { let steps: ClosedRange<Int>, count: Int; var chords = false }
 
     /// Points to a staff space, at most.
     static let largest = 18.0
-    private static let perRow = 8
+    /// Points to a staff space; where the notes would get smaller they go on in another row.
+    private static let least = 11.0
+    /// Notes beyond the third ledger line stand an octave nearer, under or over an octave line.
+    private static let high = 45, low = 11
     private static let head = 1.7
     /// In a `Room` each note has the space for a sign before it.
     private static let sign = [-1, 0, 1].map { Glyph.accidental($0).width + 0.2 }.max()!
 
-    init(moments: [[Written]], room: Room? = nil, signature: Int = 0, clef: Clef? = nil) {
-        let steps = moments.joined().map(\.step)
-        guard let lowest = room?.steps.lowerBound ?? steps.min(), let highest = room?.steps.upperBound ?? steps.max() else { return }
+    /// In as few rows as can be read well.
+    static func fitting(_ moments: [[Written]], _ room: Room?, _ signature: Int, _ clef: Clef?, in area: CGSize) -> StaffLayout {
+        let count = max(room?.count ?? 0, moments.count, 1)
+        var best = StaffLayout(moments: moments, room: room, signature: signature, clef: clef)
+        for rows in 2...max(2, (count + 1) / 2) where best.scale(in: area) < least {
+            let next = StaffLayout(moments: moments, room: room, signature: signature, clef: clef, perRow: (count + rows - 1) / rows)
+            if next.scale(in: area) > best.scale(in: area) { best = next }
+        }
+        return best
+    }
+
+    func scale(in area: CGSize) -> Double { width > 0 && height > 0 ? min(area.width / width, area.height / height) : 0 }
+
+    init(moments: [[Written]], room: Room? = nil, signature: Int = 0, clef: Clef? = nil, perRow: Int = .max) {
+        let steps = moments.joined().map(\.step) + (room.map { [$0.steps.lowerBound, $0.steps.upperBound] } ?? [])
+        guard var lowest = steps.min(), var highest = steps.max() else { return }
         let staves: [Clef] = clef.map { [$0] } ?? (lowest >= 26 ? [.treble] : highest <= 30 ? [.bass] : [.treble, .bass])
-        let count = room?.count ?? moments.count
-        for start in stride(from: 0, to: count, by: Self.perRow) {
+        // How far each moment is moved on each staff, in octaves, and where its notes stand then. A clef that is asked for has its notes in their place.
+        var lines = moments.map { _ in staves.map { _ in 0 } }, placed = moments
+        if clef == nil {
+            for (index, moment) in moments.enumerated() {
+                for staff in staves.indices {
+                    let isLow = staves.count == 2 ? staff == 1 : staves[0] == .bass, own = moment.indices.filter { staves.count == 1 || (moment[$0].step < 28) == isLow }
+                    guard let bottom = own.map({ moment[$0].step }).min(), let top = own.map({ moment[$0].step }).max() else { continue }
+                    let octaves = isLow ? -max(0, (Self.low - bottom + 6) / 7) : max(0, (top - Self.high + 6) / 7)
+                    // A chord whose other notes would leave the staff keeps its ledger lines.
+                    guard octaves != 0, isLow ? top - 7 * octaves <= 28 : bottom - 7 * octaves >= 28 else { continue }
+                    lines[index][staff] = octaves
+                    for note in own { placed[index][note].step -= 7 * octaves }
+                }
+            }
+            lowest = min(max(lowest, Self.low), placed.joined().map(\.step).min() ?? .max)
+            highest = max(min(highest, Self.high), placed.joined().map(\.step).max() ?? 0)
+        }
+        let hasLines = (above: clef == nil && steps.max()! > Self.high, below: clef == nil && steps.min()! < Self.low)
+        let count = max(room?.count ?? 0, moments.count)
+        for start in stride(from: 0, to: count, by: min(perRow, count)) {
             if start > 0 { height += 2 }
-            addRow(Array(moments.dropFirst(start).prefix(Self.perRow)), staves, lowest, highest,
-                   places: room == nil ? nil : min(Self.perRow, count - start), isWide: room?.chords == true, signature)
+            addRow(Array(placed.dropFirst(start).prefix(perRow)), Array(lines.dropFirst(start).prefix(perRow)), staves, lowest, highest, hasLines,
+                   places: room == nil ? nil : min(perRow, count - start), isWide: room?.chords == true, signature)
         }
     }
 
-    private mutating func addRow(_ moments: [[Written]], _ staves: [Clef], _ lowest: Int, _ highest: Int, places: Int?, isWide: Bool, _ signature: Int) {
+    private mutating func addRow(_ moments: [[Written]], _ octaves: [[Int]], _ staves: [Clef], _ lowest: Int, _ highest: Int, _ hasLines: (above: Bool, below: Bool),
+                                 places: Int?, isWide: Bool, _ signature: Int) {
         // Where each staff's bottom line is. Room: the clefs reach 1.5 spaces past the staff, ledger
         // notes further, and a sign up to 1.8 spaces past its note.
         var bottoms: [Double] = []
-        let above = max(1.5, Double(highest - staves[0].bottom - 8) / 2 + 1.8)
+        let above = max(1.5, Double(highest - staves[0].bottom - 8) / 2 + 1.8) + (hasLines.above ? 2.2 : 0)
         bottoms.append(height + above + 4)
         if staves.count == 2 { bottoms.append(bottoms[0] + 10) }
-        let below = max(1.7, Double(staves.last!.bottom - lowest) / 2 + 1.8)
+        let below = max(1.7, Double(staves.last!.bottom - lowest) / 2 + 1.8) + (hasLines.below ? 2.2 : 0)
         let end = bottoms.last! + below
 
         let left = staves.count == 2 ? 0.8 : 0
@@ -85,8 +120,10 @@ struct StaffLayout {
         let usual = Dictionary(uniqueKeysWithValues: staves[0].signs(signature).map { ((staves[0].bottom + $0) % 7, signature.signum()) })
         var x = begin
         let before = Self.sign * (isWide ? 2.5 : 1), slot = before + Self.head * (isWide ? 2 : 1) + 2, last = places.map { x + Double($0) * slot }
-        var altered: [Int: Int] = [:]
+        var altered: [Int: Int] = [:], spans: [(from: Double, to: Double)] = []
         for (index, moment) in moments.enumerated() {
+            // Under an octave line the same place is another note.
+            if index > 0, octaves[index] != octaves[index - 1] { altered = [:] }
             var columns: [[Int]] = []
             var signs: [(glyph: Glyph, step: Int, column: Int)] = []
             for note in moment.sorted(by: { $0.step > $1.step }) where altered[note.step, default: usual[note.step % 7] ?? 0] != note.alter {
@@ -123,9 +160,18 @@ struct StaffLayout {
                     addLine(x: headX - 0.4, width: Self.head + 0.8, y: place(note.step).y + Double(note.step - line) / 2)
                 }
             }
+            spans.append((x, x + Self.head * (moved ? 2 : 1)))
             x += Self.head * (moved ? 2 : 1) + 2
         }
         x = last ?? x
+        for staff in staves.indices {
+            var first = 0
+            while first < octaves.count {
+                let own = octaves[first][staff], end = octaves[first...].firstIndex { $0[staff] != own } ?? octaves.count
+                if own != 0 { addOctaves(own, from: spans[first].from, to: spans[end - 1].to, y: own > 0 ? bottoms[staff] - 4 - above + 2.6 : bottoms[staff] + below - 0.6) }
+                first = end
+            }
+        }
 
         for bottom in bottoms {
             for line in 0..<5 { addLine(x: left, width: x - left, y: bottom - Double(line)) }
@@ -135,6 +181,18 @@ struct StaffLayout {
         }
         width = max(width, x)
         height = end
+    }
+
+    /// 8va and 15ma above the notes, 8vb below them, with a broken line as far as they reach.
+    private mutating func addOctaves(_ octaves: Int, from: Double, to: Double, y: Double) {
+        let sign = Glyph.path(octaves > 1 ? 0xE515 : octaves > 0 ? 0xE511 : 0xE51C), middle = y - 0.8
+        glyphs.addPath(sign, transform: CGAffineTransform(translationX: from - 0.4, y: y))
+        var at = from + sign.boundingRect.maxX
+        while at < to {
+            lines.addRect(CGRect(x: at, y: middle, width: min(0.7, to - at), height: 0.13))
+            at += 1.2
+        }
+        if to > from + sign.boundingRect.maxX { lines.addRect(CGRect(x: to, y: octaves > 0 ? middle : middle - 0.9, width: 0.13, height: 1.03)) }
     }
 
     private mutating func addLine(x: Double, width: Double, y: Double) {

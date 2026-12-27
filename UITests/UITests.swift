@@ -2902,6 +2902,79 @@ final class UITests: XCTestCase {
         shot("played")
     }
 
+    /// Staves reach as far as their notes, whatever is asked, and nothing on the page tells how many signs a key has.
+    func testStaves() {
+        func begin(_ settings: String, _ button: String) {
+            app.terminate()
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A", "perfect"] { step(name) }
+            see("Connected")
+            app.buttons[button].tap()
+        }
+        func theory(_ kind: String, _ item: String) { begin("{\"autoTheory\":false,\"theory\":{\"isTheory\":true,\"kinds\":[\"\(kind)\"],\"chosen\":[\"\(item)\"],\"spacing\":2.5}}", "Theory") }
+        func said(_ text: String, line: UInt = #line) { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", text)).firstMatch.waitForExistence(timeout: 40), text, line: line) }
+        for way in [UIDeviceOrientation.landscapeLeft, .portrait] {
+            XCUIDevice.shared.orientation = way
+            let name = way == .portrait ? "portrait" : "landscape"
+            for (notes, count) in [("48", 1), ("24,28,31,96,100,103", 6), ("60,64,67", 14)] {
+                begin("{\"autoNotes\":false,\"notes\":[\(notes)],\"count\":\(count),\"spacing\":1.2,\"duration\":0.2}", "Ear")
+                see("Correct", 40)
+                XCTAssertTrue(sheet.exists)
+                shot("ear \(count) \(name)")
+            }
+            theory("signature", "signature:signs17")
+            said("Play the sharps or flats of B♭ minor in their order, then B♭")
+            said("Play the notes one after the other.*")
+            XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' of 5' OR label CONTAINS ' of 6' OR label CONTAINS '·  '")).firstMatch.exists)
+            shot("signs asked \(name)")
+            said("B♭ E♭ A♭ D♭ G♭")
+            shot("signs right \(name)")
+            XCTAssertEqual(score().last, 100)
+            theory("scale", "scale:halfWhole")
+            said("Play .*diminished scale.*")
+            shot("scale asked \(name)")
+            said("([A-G].? ?){9}")
+            shot("scale right \(name)")
+        }
+    }
+
+    /// In the check-up of each training there is a way out of guessing: the next question comes, and soon the check-up is over.
+    func testDontKnow() {
+        step("silent")
+        step("add A")
+        see("Connected")
+        let all = ["solo": "Improvisation", "notes": "Ear", "byEar": "Playing by ear", "chords": "Chord notation", "theory": "Theory", "harmony": "Progressions", "leads": "Lead sheets", "keys": "Sight reading",
+                   "rhythm": "Rhythm", "technique": "Technique"], questions: Set = ["notes", "byEar", "chords", "theory"]
+        for (own, title) in all.sorted(by: { $0.key < $1.key }) {
+            app.terminate()
+            let others = (all.keys + ["passages"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
+            app.launchArguments = ["-checkUp", "YES", "-settings", "<" + Data("{\"practiceWithout\":[\(others)]}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            see("Connected")
+            app.buttons["Automatic practice"].tap()
+            XCTAssertTrue(app.buttons["Begin now"].waitForExistence(timeout: 5), title)
+            app.buttons["Begin now"].tap()
+            let button = app.buttons[questions.contains(own) ? "I don’t know" : "I can’t play this"]
+            XCTAssertTrue(button.waitForExistence(timeout: 20), title)
+            sleep(3)
+            shot("\(title) asked")
+            button.tap()
+            usleep(600_000)
+            shot("\(title) passed")
+            var taps = 1
+            // Two or three kinds that are not known end it; Technique and Sight reading take some more.
+            for _ in 0..<60 where button.waitForExistence(timeout: 4) {
+                if button.isHittable, button.isEnabled { button.tap(); taps += 1 }
+                sleep(1)
+            }
+            print("TAPS \(title) \(taps)")
+            XCTAssertFalse(button.exists, "\(title): still a check-up after \(taps)")
+            XCTAssertLessThan(taps, 25, title)
+            shot("\(title) after it")
+        }
+    }
+
     /// Each training by itself in Automatic practice, from its first check-up on: it comes up and begins.
     func testEveryBlock() {
         step("silent")

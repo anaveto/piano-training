@@ -137,6 +137,23 @@ final class Trainer {
         }
     }
 
+    /// "I don't know", in a check-up: the answer stands there and sounds, and the next question comes.
+    func pass() {
+        guard phase == .answering, course.isPlacing else { return }
+        if asked != nil {
+            course.pass(question.count > 1 ? "x\(question.count)" : "\(question[0])")
+            score.add(false)
+            statistics.add(.notes, question.map { ("\($0)", false) })
+            statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoNotes))
+        }
+        (asked, played, phase, incorrect, isShifted) = (nil, [], .shown, false, false)
+        run {
+            self.sound()
+            try await pause(self.times.end + self.settings.spacing)
+            try await self.ask()
+        }
+    }
+
     private func ask(_ again: (question: [Int], isNew: Bool, isCounted: Bool)? = nil) async throws {
         if again == nil, isOver?() == true { return stop() }
         phase = .playing
@@ -317,6 +334,20 @@ final class ChordTrainer {
             answer = chord.notes
             goOn(playing: true)
         }
+    }
+
+    /// "I don't know", in a check-up: the notes stand there and sound, and the next chord comes.
+    func pass() {
+        guard isOn, course.isPlacing, answer.isEmpty, let chord, let item else { return }
+        drop()
+        if asked != nil {
+            course.pass(item)
+            score.add(false)
+            statistics.add(.chords, [(item, false)])
+            statistics.notes.add(NoteLog.Answer(kind: "chord", chord: item, symbol: symbol, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoChords))
+        }
+        (asked, correct, isTurned, answer) = (nil, nil, false, chord.notes)
+        goOn(playing: true)
     }
 
     /// Playing the notes that stand there is no answer.

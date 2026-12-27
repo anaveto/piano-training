@@ -182,6 +182,8 @@ struct Question {
     var clef: Clef?
     /// Only whether it lies above the first note, below it, or is the same: 1, -1, 0. Any key on that side is right.
     var side: Int?
+    /// How many notes there are belongs to the answer, and is not told.
+    var hidesCount = false
     /// What is asked in words, the signs of a key at the clef, and the figures under the bass; notes that may be there, too.
     var asks: String?, signature = 0, figures: String?
     var may: [Set<Int>] = []

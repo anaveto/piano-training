@@ -1,6 +1,9 @@
 // Checks of the music rules and pictures of the sheet music, on the Mac without a simulator.
 //   check OUTPUT_DIR     (Bravura.otf stands beside the program)
+import os
 import SwiftUI
+
+let log = Logger(OSLog.disabled)
 
 var failures = 0
 func expect(_ ok: Bool, _ what: String) { if !ok { failures += 1; print("FAILED:", what) } }
@@ -75,10 +78,40 @@ for (notes, count) in [(Array(60...71), 1), (Array(60...71), 3), (Array(48...72)
         previous = nextQuestion(from: notes, count: count, after: previous)
         let full = StaffLayout(moments: keys(previous), room: room(notes, count))
         expect(full.width == empty.width && full.height == empty.height, "size with \(previous)")
-        expect(sheet.contains(full.glyphs.boundingRect) && sheet.contains(full.lines.boundingRect), "\(previous) outside")
+        expect(sheet.contains(full.glyphs.boundingRect) && sheet.contains(full.lines.boundingRect), "\(previous) outside \(sheet) \(full.glyphs.boundingRect) \(full.lines.boundingRect)")
         expect(parts(full.lines).isSuperset(of: parts(empty.lines)), "lines with \(previous)")
         expect(parts(full.glyphs).isSuperset(of: parts(empty.glyphs)), "clefs with \(previous)")
     }
+}
+// What the staves were not made for still stands on them whole, in the size of the iPad's pages, one row where there is room.
+let wide = CGSize(width: 1100, height: 420), tall = CGSize(width: 760, height: 640)
+var odd: [(String, [[Written]], StaffLayout.Room?)] = [
+    ("C3", keys([48]), room(Array(60...78), 1)), ("eight notes", keys([60, 67, 60, 67, 60, 67, 64, 67]), room(Array(60...78), 3)),
+    ("half-whole", keys([61, 62, 64, 65, 67, 68, 70, 71, 73]), .init(steps: 28...38, count: 9)), ("fourteen", keys(Array(60...73)), nil),
+    ("high", keys([84, 103, 105, 107, 86]), nil), ("low", keys([21, 24, 60, 23]), nil), ("both", keys([22, 108, 60, 30, 100]), room(Array(60...71), 1)),
+    ("wide chord", [[36, 48, 64, 103].map(Written.init), [21, 33, 72, 76].map(Written.init), [84, 88, 103].map(Written.init)], nil)]
+for _ in 0..<2000 { odd.append(("by chance", keys((0..<Int.random(in: 1...14)).map { _ in Int.random(in: 21...108) }), Bool.random() ? nil : room([Int.random(in: 40...60), Int.random(in: 60...80)], Int.random(in: 1...9)))) }
+for (name, moments, room) in odd {
+    for area in [wide, tall] {
+        let full = StaffLayout.fitting(moments, room, 0, nil, in: area), sheet = CGRect(x: -0.01, y: -0.01, width: full.width + 0.02, height: full.height + 0.02), marks = full.glyphs.boundingRect
+        let all = "\(name) \(moments.map { $0.map(\.key) }) in \(Int(area.width))"
+        expect(sheet.contains(marks) && sheet.contains(full.lines.boundingRect), "\(all) outside \(sheet) \(marks) \(full.lines.boundingRect)")
+        expect(marks.maxX <= full.lines.boundingRect.maxX, "\(all): notes beyond the lines")
+        expect(full.scale(in: area) >= 8, "\(all): \(full.scale(in: area)) points a space")
+        if area == wide { expect(full.width == StaffLayout(moments: moments, room: room).width, "\(all): broken into rows") }
+    }
+}
+MainActor.assumeIsolated {
+    let page = VStack(alignment: .leading) {
+        ForEach(0..<8) { index in
+            HStack {
+                Text(odd[index].0).frame(width: 90)
+                NotationView(moments: odd[index].1, room: odd[index].2).frame(width: 1100, height: 300).border(.gray.opacity(0.4))
+            }
+        }
+    }.padding().background(.white).foregroundStyle(.black)
+    let renderer = ImageRenderer(content: page); renderer.scale = 1
+    try! NSBitmapImageRep(cgImage: renderer.cgImage!).representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[1] + "/odd.png"))
 }
 MainActor.assumeIsolated {
     let still = VStack(alignment: .leading) {

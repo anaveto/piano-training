@@ -558,8 +558,8 @@ struct EarQuestion: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            NotationView(moments: trainer.phase == .shown || trainer.isNew ? trainer.question.map { [Written(key: $0)] } : [], room: room, size: size)
-                .frame(maxHeight: StaffLayout(moments: [], room: room).height * StaffLayout.largest * max(1, size))
+            NotationView(moments: trainer.phase == .shown || trainer.isNew ? trainer.question.map { [Written(key: $0)] } : [], room: room, size: Double(settings.staffSize) / 100)
+                .frame(maxHeight: .infinity)
             Button(action: trainer.replay) {
                 Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
                     .frame(width: 88, height: 52).contentShape(.rect)
@@ -568,17 +568,15 @@ struct EarQuestion: View {
             .accessibilityLabel("Play again")
             Verdict(correct: trainer.incorrect ? false : trainer.phase == .shown ? true : nil)
             Text(prompt).font(.title2).foregroundStyle(.secondary)
+            if settings.autoNotes { PassButton(course: trainer.course, action: trainer.pass) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private var size: Double { Double(settings.staffSize) / 100 }
-
-    /// The staves for every question that these settings allow.
+    /// The staves for every question that these settings allow, as long as this one.
     private var room: StaffLayout.Room {
-        let (notes, count) = settings.autoNotes ? trainer.course.room : (settings.notes, settings.count)
-        let steps = notes.map { Written(key: $0).step }
-        return .init(steps: (steps.min() ?? 28)...(steps.max() ?? 34), count: count)
+        let steps = (settings.autoNotes ? trainer.course.room : settings.notes).map { Written(key: $0).step }
+        return .init(steps: (steps.min() ?? 28)...(steps.max() ?? 34), count: trainer.question.isEmpty ? settings.autoNotes ? 1 : settings.count : trainer.question.count)
     }
 
     private var prompt: String { settings.autoNotes && trainer.course.isPlacing && midi.connected != nil ? [trainer.course.placingText, state].filter { $0 != " " }.joined(separator: ": ") : state }
@@ -655,6 +653,7 @@ struct ChordQuestion: View {
             }
             Verdict(correct: trainer.correct)
             Text(prompt).font(.title2).foregroundStyle(.secondary)
+            if settings.autoChords { PassButton(course: trainer.course, action: trainer.pass) }
         }
     }
 

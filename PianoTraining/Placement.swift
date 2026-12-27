@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 /// A check-up: it finds in a few minutes what someone knows, kind by kind: kinds of chords, of questions, of rhythms, ways of playing. It
 /// begins with the easiest. While that is right, one harder question tells of a whole kind; after a wrong one comes an easier one of the
@@ -179,8 +179,15 @@ extension Course {
         return last.isEmpty ? lowest : last.reduce(0, +) / Double(last.count)
     }
 
+    /// "I don't know": that is no slip, and nothing is guessed. The kind is not known, or only its beginning; of a harder question an easy one tells.
+    func pass(_ item: String, level: Double? = nil) {
+        guard isPlacing else { return }
+        log.notice("not known: \(item, privacy: .public)")
+        if subject == .technique { placed(drill: Drill.split(item)?.group ?? item, 0) } else { placed(item, 0, level: level, isUnknown: true) }
+    }
+
     /// Counts an answer of the check-up: right or not, or the share of an exercise. `level`: of an extract.
-    func placed(_ item: String, _ share: Double, level: Double? = nil) {
+    func placed(_ item: String, _ share: Double, level: Double? = nil, isUnknown: Bool = false) {
         guard var own = placement, path.contains(item) else { return }
         own.questions += 1
         if 100 * share < Double(settings.placeShare) { own.missed.insert(item) } else { own.good = (own.good ?? []).union([item]) }
@@ -202,6 +209,7 @@ extension Course {
         let isTooHard = sure > 1 ? state.hard - state.hardRight > 1 : state.hard > (subject.isPlayed && state.easy > 0 ? 0 : 1)
         state.verdict = right > (subject == .notes ? 1 : 0) && (state.hardRight >= sure || isOnly) ? 2 : isTooHard ? state.easyRight > 0 ? 1 : 0
             : state.easy > state.easyRight && (state.easy + state.hard - right > 1 || subject.isPlayed && share < 0.65 && !isHard) ? 0 : nil
+        if isUnknown { state.verdict = state.easyRight > 0 ? 1 : isHard && state.easy == 0 ? nil : 0 }
         own.kinds?[name] = state
         placement = own
         log.notice("check-up \(self.name(item), privacy: .public) \(share): \(name, privacy: .public) \(isHard ? "harder" : "easy", privacy: .public), verdict \(state.verdict.map(String.init) ?? "open", privacy: .public)")
@@ -295,4 +303,14 @@ extension Placement {
 
     /// The kinds that are not known, or only their beginning.
     var unknown: [String] { (plan ?? []).filter { (verdict($0) ?? 2) < 2 } }
+}
+
+/// In a check-up nobody has to guess.
+struct PassButton: View {
+    let course: Course
+    let action: () -> Void
+
+    var body: some View {
+        if course.isPlacing { Button(course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.bordered).font(.title3) }
+    }
 }

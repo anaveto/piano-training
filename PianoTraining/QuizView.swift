@@ -60,6 +60,7 @@ struct AskedView: View {
             }
             Verdict(correct: trainer.incorrect ? false : trainer.phase == .shown ? true : nil)
             Text(prompt).font(.title2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5)
+            if settings[autoQuiz: trainer.course.subject] { PassButton(course: trainer.course, action: trainer.pass) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -94,14 +95,14 @@ struct AskedView: View {
     private var room: StaffLayout.Room {
         // On one staff the room is that of the staff and of the ledger lines next to it.
         if let clef = trainer.question?.clef, let step = trainer.question?.answer[0][0].step { return .init(steps: min(clef.bottom - 4, step)...max(clef.bottom + 12, step), count: 1) }
-        let steps = trainer.question?.answer.joined().map(\.step) ?? [], count = trainer.question.map { $0.answer.count + ($0.side == nil ? 0 : 1) } ?? 1
+        let steps = trainer.question?.answer.joined().map(\.step) ?? [], count = trainer.question.map { max($0.hidesCount ? 9 : 1, $0.answer.count + ($0.side == nil ? 0 : 1)) } ?? 1
         return .init(steps: min(28, steps.min() ?? 28)...max(38, steps.max() ?? 38), count: count, chords: trainer.question?.answer.contains { $0.count > 1 } == true)
     }
 
     private var names: String {
         guard let question = trainer.question, !question.names.isEmpty else { return " " }
-        // For a tune the user's own chords; after wrong ones the next of the tune's.
-        if question.tune != nil {
+        // For a tune the user's own chords; after wrong ones the next of the tune's, and all of them where nobody found them.
+        if question.tune != nil, trainer.phase != .shown || trainer.found.count == question.answer.count {
             let found = trainer.found.map(\.name)
             return question.names.indices.map { $0 < found.count ? found[$0] : $0 == found.count && trainer.helps ? "(\(question.names[$0]))" : "·" }.joined(separator: "   ")
         }
@@ -118,6 +119,7 @@ struct AskedView: View {
         case .answering where question.tune != nil: return check + "Play any chord that fits: \(trainer.done) of \(question.answer.count)"
         case .answering:
             let count = question.answer.count
+            if question.hidesCount { return check + "Play the notes one after the other" + (trainer.done == 0 ? "" : ": \(trainer.done) so far") }
             if question.side != nil { return check + "Higher: any key to the right of it. Lower: any key to the left. The same: the same key" }
             return check + (count == 1 ? question.answer[0].count == 1 ? "Play the note" : question.kind == .interval ? "Play both notes" : "Play the chord"
                 : "Play the \(count) \(question.kind == .progression ? "chords" : question.kind == .voices ? "places" : "notes"): \(trainer.done) of \(count)")

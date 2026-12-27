@@ -648,10 +648,11 @@ extension Course {
     /// The most notes in a row that are known.
     var longest: Int { inRow { $0.stage == .known } }
 
-    /// All that can be asked now, for the staves: the notes and how many of them in a row. Never less than one octave.
-    var room: (notes: [Int], count: Int) {
+    /// All that can be asked now, for the staves. Never less than one octave.
+    var room: [Int] {
         let notes = path.compactMap { Int($0) }
-        return (notes.prefix(12) + notes.filter { self["\($0)"].stage != .waiting }, inRow { $0.stage != .waiting })
+        // The check-up asks for any of them.
+        return isPlacing ? notes : notes.prefix(12) + notes.filter { self["\($0)"].stage != .waiting }
     }
 
     /// The next question, and whether it is a new note: that one is seen and heard first. A note stands alone while it is

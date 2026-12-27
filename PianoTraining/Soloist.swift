@@ -162,6 +162,16 @@ final class Soloist {
         play()
     }
 
+    /// "I can't play this", in a check-up: the next one comes.
+    func pass() {
+        guard phase != .stopped, course.isPlacing, let item else { return }
+        halt()
+        course.pass(item)
+        if isOver?() == true { return stop() }
+        choose()
+        play()
+    }
+
     private func finish(_ exercise: SoloExercise) {
         guard exercise.isPlayed(hits) else { return report = "Nothing was played" }
         // A key that is still down sounds to the end.
