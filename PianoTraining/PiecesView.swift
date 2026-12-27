@@ -198,7 +198,9 @@ struct PiecesView: View {
             if let picture = UIImage(data: data) { return read(picture) }
             var sheet = try Sheet(file: data)
             if sheet.title.isEmpty { sheet.title = url.deletingPathExtension().lastPathComponent }
-            pieces.save(Work(id: Pieces.newID(), sheet: sheet, source: .file))
+            let piece = Work(id: Pieces.newID(), sheet: sheet, source: .file)
+            pieces.save(piece)
+            pieces.keep(data, "musicxml", of: piece.id)
         } catch { problem = "\(url.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)" }
     }
 
@@ -293,6 +295,7 @@ struct PieceView: View {
     @State private var listening: (start: Double, bars: Range<Int>, tempo: Int, swung: Swung)?
     @State private var message: String?
     @State private var showsOptions = false
+    @State private var prints = false
 
     /// An exercise of Technique for what a passage needs.
     private struct Exercise: Hashable {
@@ -346,17 +349,19 @@ struct PieceView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             NavigationLink("Step by step") { LearningView(player: player, statistics: statistics, course: course, id: id) }
+            Button("Print", systemImage: "printer") { prints = true }
             Button("Options") { showsOptions = true }
             Button("Change notes") { if let piece { draft = Draft(piece, picture: UIImage(contentsOfFile: pieces.picture(id).path), isNew: false) } }
         }
         .sheet(isPresented: $showsOptions) {
             NavigationStack { OptionsPage(settings: $settings).toolbar { Button("Done") { showsOptions = false } } }
         }
+        .sheet(isPresented: $prints) { if let piece { PrintSheet(piece) } }
         .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .task(id: piece?.sheet) { await engrave() }
         .onChange(of: settings) { settings.save() }
-        .onPedal { if draft == nil, !showsOptions, piece != nil { play() } }
+        .onPedal { if draft == nil, !showsOptions, !prints, piece != nil { play() } }
         .onAppear { settings = .load() }
         .onDisappear { hush() }
     }
