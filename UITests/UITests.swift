@@ -1966,7 +1966,7 @@ final class UITests: XCTestCase {
     /// Each training stands under the name of its group and no other, nothing lies over anything or beyond the edge.
     private func columns(_ way: String) {
         let groups = ["Reading": ["Sight reading", "Rhythm"], "Ear": ["Ear", "Playing by ear"], "Harmony": ["Chord notation", "Progressions", "Lead sheets", "Theory"], "Playing": ["Technique", "Pieces", "Improvisation"]]
-        let heads = groups.keys.reduce(into: [String: CGRect]()) { $0[$1] = app.staticTexts.matching(NSPredicate(format: "label == %@", $1)).allElementsBoundByIndex.map(\.frame).min { $0.height < $1.height } }
+        let heads = groups.keys.reduce(into: [String: CGRect]()) { $0[$1] = app.staticTexts.matching(NSPredicate(format: "label == %@", $1)).allElementsBoundByIndex.map(\.frame).min { $0.minY < $1.minY } }
         var all: [(String, CGRect)] = []
         for (group, names) in groups {
             for name in names {
@@ -1985,9 +1985,10 @@ final class UITests: XCTestCase {
     /// The home screen: the trainings by columns; the numbers closed at first, opened by a tap, and as they were left at the next start.
     func testHomePage() {
         step("add A")
+        see("Connected")
+        app.terminate()
         step("all history")
         sleep(3)
-        app.terminate()
         app.launch()
         see("Connected")
         for name in ["Today", "Weakest area", "Past 7 days"] {
