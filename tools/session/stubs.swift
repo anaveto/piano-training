@@ -26,16 +26,19 @@ struct Drawing { init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []
 @MainActor final class Player {
     var clicks: [(at: Double, strong: Bool)] = [], performed: [(at: Double?, notes: [Sheet.Sounding])] = [], stops = 0
     /// `cut`: how many times something that sounded was stopped for what came next.
-    var cut = 0
-    func perform(_ notes: [Sheet.Sounding], at time: Double? = nil, follows: Bool = false) throws {
+    var cut = 0, velocity = 60
+    @discardableResult func perform(_ notes: [Sheet.Sounding], at time: Double? = nil, follows: Bool = false) throws -> Double {
         if !follows, let last = performed.last, let at = last.at, (last.notes.map(\.off).max() ?? 0) + at > Clock.now { cut += 1 }
         performed.append((time, notes))
+        return time ?? Clock.now
     }
     func play(_ moments: [[Int]], duration: Double, spacing: Double) throws {}
     func times(_ count: Int, duration: Double, spacing: Double) -> (lastStart: Double, end: Double) { let s = Double(count - 1) * (duration + spacing); return (s, s + duration) }
     func stop() { stops += 1 }
-    func startClicks(_ level: Float, weak: Float) {}
-    func click(at time: Double, strong: Bool) { clicks.append((time, strong)) }
+    /// The ticks between the beats.
+    var between: [Double] = []
+    func startClicks(_ level: Float, weak: Float, between: Float) {}
+    func click(at time: Double, strong: Bool, between isBetween: Bool = false) { if isBetween { between.append(time) } else { clicks.append((time, strong)) } }
     func stopClicks() {}
 }
 

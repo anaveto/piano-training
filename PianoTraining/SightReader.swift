@@ -1232,7 +1232,7 @@ final class SightReader {
         phase = .playing
         current = row(at: from)
         (top, turned, counted) = (current, 0, settings.countdown)
-        player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100)
+        player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)
         task = Task {
             while !Task.isCancelled {
                 advance(to: Self.now)
@@ -1373,7 +1373,10 @@ final class SightReader {
             let strong = tick >= 0 ? passage.tapping.map { $0.strong.contains(tick) } ?? parts[click.passage].map { $0.bars.contains(tick) } ?? ((tick - piece.upbeat) % piece.bar == 0) : (tick - piece.upbeat) % piece.bar == 0
             let isLeft = !strong && passage.tapping.map { own in own.isSparse && own.bends.contains { tick > $0.start && tick < $0.end } } ?? false
             // Those between two exercises that passed while the first one was judged are left out.
-            if before || settings.metronome && !silent && !isLeft, pace == nil || at > time - 0.5 { player.click(at: at, strong: strong) }
+            if before || settings.metronome && !silent && !isLeft, pace == nil || at > time - 0.5 {
+                player.click(at: at, strong: strong)
+                for own in passage.ticks(after: tick, settings) { player.click(at: passage.start + passage.sounds(own) * passage.tick, strong: false, between: true) }
+            }
             click.beat += 1
         }
     }

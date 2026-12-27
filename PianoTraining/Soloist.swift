@@ -123,7 +123,7 @@ final class Soloist {
         guard let exercise else { return stop() }
         halt()
         (phase, hits, struck) = (.playing, [], [])
-        player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100)
+        player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)
         // The app's part may begin long before the first bar.
         let lead = -seconds(-exercise.lead)
         let sounds = (exercise.backing + exercise.phrases).map { note in
@@ -146,7 +146,9 @@ final class Soloist {
                 try await pause(at - 0.1 - now)
                 let number = (half / 2 % 4 + 4) % 4
                 // Counted off on every beat; then as a drummer does in jazz, on two and four.
-                if own < 0 || settings.metronome && (!exercise.isSwung || number % 2 == 1) { player.click(at: at, strong: number == 0) }
+                let isHeard = own < 0 || settings.metronome && (!exercise.isSwung || number % 2 == 1), parts = own < 0 || settings.metronome ? Ticks.parts(60 / Double(tempo), [2], settings) : 1
+                if isHeard || parts > 1 { player.click(at: at, strong: number == 0, between: !isHeard) }
+                for part in 1..<parts { player.click(at: begin + seconds(own + Double(part) / Double(parts)), strong: false, between: true) }
             }
             try await pause(at - now)
             (beat, sounding) = (own, Set(exercise.phrases.filter { $0.on < own + 0.5 && $0.off > own }.map(\.key)))

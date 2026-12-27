@@ -84,6 +84,7 @@ extension Settings {
         (lineSize, showsBar, showsTask, pedal) = (first.lineSize, first.showsBar, first.showsTask, first.pedal)
         (cursor, scoresBars, longest) = (first.cursor, first.scoresBars, first.longest)
         (countWait, autoAhead, weakBeat) = (first.countWait, first.autoAhead, first.weakBeat)
+        (divides, divideBelow, divideLeast, divideMost, betweenBeat) = (first.divides, first.divideBelow, first.divideLeast, first.divideMost, first.betweenBeat)
         (countdown, ahead, clickLevel, reach, shortest) = (first.countdown, first.ahead, first.clickLevel, first.reach, first.shortest)
         (legato, staccato, staccatoLeast) = (first.legato, first.staccato, first.staccatoLeast)
         (nextShare, leastShare, aloneShare, repeatLift, saysWhy) = (first.nextShare, first.leastShare, first.aloneShare, first.repeatLift, first.saysWhy)
@@ -488,17 +489,26 @@ struct SettingsSheet: View {
                        (level == 0 ? 1 : settings.levels[level - 1] + 1)...(level == settings.levels.count - 1 ? 127 : settings.levels[level + 1] - 1)) { "\($0)" }
             }
         } header: { Text("Loudness") } footer: { Text("How hard a key is struck for each sign, 1 to 127, as the keyboard sends it.") }
-        Section("Beat") {
+        Section {
             Number("Count before the start", $settings.countdown, 1...16) { counted($0, "beat") }
             Seconds(title: "Wait before the count", value: $settings.countWait, least: 0)
             Number("Metronome volume", $settings.clickLevel, 5...100, step: 5) { "\($0) %" }
             Number("Beats after the first of a bar", $settings.weakBeat, 0...100, step: 5) { "\($0) % as loud" }
+            Toggle("Ticks between slow beats", isOn: $settings.divides)
+            if settings.divides {
+                Number("Slow is below", $settings.divideBelow, 20...200, step: 5) { "\($0) beats a minute" }
+                Number("With these ticks at least", $settings.divideLeast, 40...200, step: 5) { "\($0) a minute" }
+                Number("And at most", $settings.divideMost, 100...300, step: 10) { "\($0) a minute" }
+                Number("Ticks between the beats", $settings.betweenBeat, 5...100, step: 5) { "\($0) % as loud as those" }
+            }
             LabeledContent("Pedal that starts and pauses") {
                 Picker("Pedal that starts and pauses", selection: $settings.pedal) {
                     ForEach([67, 66, 64], id: \.self) { Text(pedalNames[$0]!.capitalized) }
                 }
                 .pickerStyle(.segmented).fixedSize()
             }
+        } header: { Text("Beat") } footer: {
+            Text("A slow beat is easier to keep with ticks between. They go along with the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
         }
     }
 
