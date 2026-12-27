@@ -257,13 +257,15 @@ final class UITests: XCTestCase {
         shot("count")
         sleep(16)
         shot("first line")
-        // Two in one key, without a wait between them; then the wait, and another key.
+        // Two in one key, 4 beats between them; then 8 beats, and another key.
         func key(_ number: Int) -> String { line(number).label.components(separatedBy: ", ").last ?? "" }
         XCTAssertTrue(line(2).exists)
         XCTAssertEqual(key(1), key(2))
         for _ in 0..<8 { shot("bar") }
         shot("second line")
         XCTAssertTrue(app.staticTexts["Count 2"].waitForExistence(timeout: 50))
+        shot("wait in the same key")
+        XCTAssertTrue(app.staticTexts["Count 7"].waitForExistence(timeout: 50))
         shot("wait before another key")
         XCTAssertNotEqual(key(2), key(3))
         XCTAssertEqual(key(3), key(4))
