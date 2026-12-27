@@ -295,6 +295,15 @@ final class Practice {
         return Left(share: min(1, block.seconds / long), text: minutes > 1 ? "\(block.kind == .free ? "" : "at most ")\(minutes) min left" : "last minute")
     }
 
+    /// The time of the block; `today`: of its training. A check-up is over after so many minutes at the latest, and what gets faster when it is put away.
+    func time(_ today: Double) -> WorkTime? {
+        guard stage == .training, let block, let course = courses[block.subject] else { return nil }
+        let seconds = block.seconds + (opened.map { min(now().timeIntervalSince($0), Double(statistics.idle)) } ?? 0), left = left
+        if block.kind == .checkUp { return .block(seconds, limit: Double(settings.placeMinutes) * 60, share: left?.share, mayEndBefore: true, today: today) }
+        if course.climbs, block.part != Area.dynamics || course.isPushing { return .block(seconds, limit: nil, share: left?.share, mayEndBefore: true, today: today) }
+        return .block(seconds, limit: longest(block), share: nil, mayEndBefore: block.kind != .free, today: today)
+    }
+
     /// Why the block ends by itself.
     private func over(_ isOver: Bool, _ reason: String) -> Bool {
         if isOver { ending = reason }

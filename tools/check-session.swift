@@ -319,7 +319,21 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     for (tempo, parts) in [(30, 4), (39, 4), (45, 2), (59, 2), (60, 1), (90, 1)] { read("4/4", plain, tempo, parts) }
     // The beat is a dotted quarter: 40 of them a minute at 60.
     for (tempo, parts) in [(30, 6), (45, 3), (60, 3), (87, 3), (90, 1), (120, 1)] { read("6/8", eighths, tempo, parts, pauses: tempo == 60) }
-    for (tempo, parts) in [(30, 6), (45, 6), (55, 1), (60, 1)] { read("three against two", against, tempo, parts) }
+    // Six to a beat would be too fast from 51 on: the ticks go with the hand in eighths.
+    for (tempo, parts) in [(30, 6), (45, 6), (55, 2), (60, 1)] { read("three against two", against, tempo, parts) }
+    // From the slowest tempo there is up to 59, whatever the hands divide the beat into: no more than a second without a tick, and none closer than 0.2 s.
+    let all: [(hands: [Int], isCompound: Bool)] = [([], false), ([2], false), ([3], false), ([4], false), ([5], false), ([6], false), ([7], false), ([8], false), ([2, 3], false), ([3, 4], false), ([2, 5], false),
+                                                   ([], true), ([3], true), ([6], true), ([2], true), ([4], true), ([2, 3], true), ([3, 4], true), ([5], true)]
+    var silent: [String] = []
+    for (hands, isCompound) in all {
+        for tempo in 10..<60 {
+            let seconds = 60 / Double(tempo) * (isCompound ? 1.5 : 1), parts = Ticks.parts(seconds, hands, isCompound: isCompound, Settings()), gap = seconds / Double(parts)
+            if gap > 1.001 || parts > 1 && gap < 0.199 { silent.append("\(hands)\(isCompound ? " in 6/8" : "") at \(tempo): \(parts), \((100 * gap).rounded() / 100) s") }
+        }
+    }
+    // Seven notes to a beat are five in a second there themselves.
+    expect("ticks from 10 to 59: \(silent.isEmpty ? "all" : "but \(silent)")", silent.allSatisfy { $0.hasPrefix("[7] at ") && $0.contains(": 1,") })
+    expect("as written", [Ticks.parts(6, [2], Settings()), Ticks.parts(6, [3], Settings()), Ticks.parts(9, [3], isCompound: true, Settings()), Ticks.parts(2, [3, 4], Settings()), Ticks.parts(60.0 / 59, [2, 3], Settings())] == [8, 12, 12, 4, 2])
     for tempo in [30, 45] { read("4/4", plain, tempo, tempo == 30 ? 4 : 2, pauses: true); read("three against two", against, tempo, 6, pauses: true) }
     var off = Settings(); off.divides = false
     read("switched off, 4/4", plain, 30, 1, with: off)

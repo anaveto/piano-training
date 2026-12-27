@@ -174,6 +174,12 @@ final class Statistics {
 
     func seconds(_ subject: Subject, on day: Date) -> Double { times[Self.name(day)]?[subject.rawValue] ?? 0 }
 
+    /// Of today with what runs now: the number that the home screen shows once the page is left.
+    func today(_ subject: Subject, now: Date = .now) -> Double {
+        let gap = active.map { now.timeIntervalSince($0.at) } ?? 0
+        return seconds(subject, on: .practice(at: now)) + (active?.subject == subject ? pending + (gap > 0 && gap <= Double(idle) ? gap : 0) : 0)
+    }
+
     /// Seconds a day that are wanted; nothing where there is no target.
     func target(_ subject: Subject) -> Double? {
         // The first three trainings began with one.
