@@ -136,8 +136,8 @@ final class Practice {
             }.sorted { $0.rank < $1.rank }
     }
 
-    /// Reading takes always other music, a lead sheet another tune, and what is made up is never the same.
-    private static let endless: [(subject: Subject, part: String?)] = [(.keys, nil), (.keys, Area.free), (.leads, nil), (.solo, nil)]
+    /// Reading takes always other music, a lead sheet another tune, a melody by ear another phrase, and what is made up is never the same.
+    private static let endless: [(subject: Subject, part: String?)] = [(.keys, nil), (.keys, Area.free), (.leads, nil), (.byEar, Quiz.Kind.melody.rawValue), (.solo, nil)]
 
     /// What a session would begin with now.
     var needed: Need? { Self.needed(courses) }

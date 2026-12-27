@@ -60,6 +60,25 @@ func music(_ notes: [(Int, Int, Int, Int?)], _ ticks: Int) -> Piece {
     say(passage.marks[0] == mark, "\(beats) beats\(tied.map { ", the last \($0) of them tied" } ?? "")\(again ? ", then the same key" : "")\(shorter.map { ", beside notes of \($0)" } ?? ""), held \(lasted) at \(tempo): \(passage.marks[0].map { "\($0)" } ?? "-"), wanted \(mark)")
 }
 
+/// How many ms of a note have to sound before another key, for each value at 30, 60, 120 and 180 beats a minute, and before the same key where that differs.
+@MainActor func lengths() {
+    let tempos = [30, 60, 120, 180]
+    let rows: [(name: String, beats: Double, shorter: Double?, other: [Double], same: [Int: Double])] = [
+        ("sixteenth", 0.25, nil, [100, 50, 25, 17], [:]), ("eighth", 0.5, 0.25, [575, 288, 144, 96], [60: 100, 120: 50, 180: 33]),
+        ("dotted eighth", 0.75, 0.5, [900, 450, 225, 150], [60: 350, 120: 75, 180: 50]), ("quarter", 1, 0.5, [1150, 575, 288, 192], [120: 100, 180: 67]),
+        ("dotted quarter", 1.5, 1, [1800, 900, 450, 300], [120: 350, 180: 100]), ("half", 2, 1, [2800, 1150, 575, 383], [180: 267]),
+        ("dotted half", 3, 2, [4800, 2150, 1075, 717], [180: 600]), ("whole", 4, 2, [6800, 3000, 1500, 1000], [180: 933])]
+    for row in rows {
+        for (tempo, other) in zip(tempos, row.other) {
+            for again in [false, true] {
+                let least = again ? row.same[tempo] ?? other : other, beat = Double(tempo) / 60_000
+                held(row.beats, for: (least - 3) * beat, tempo: tempo, .off, again: again, shorter: row.shorter)
+                held(row.beats, for: (least + 3) * beat, tempo: tempo, .right, again: again, shorter: row.shorter)
+            }
+        }
+    }
+}
+
 @MainActor func scoring() {
     let piece = music((0..<8).map { (60 + $0, 480 * $0, 480 * $0 + 480, nil) }, 3840)
     func passage(_ change: (inout Settings) -> Void = { _ in }) -> Passage {
@@ -136,6 +155,7 @@ MainActor.assumeIsolated {
     held(0.5, for: 0.3, tempo: 60, .right, shorter: 0.25)
     held(1, for: 0.6, tempo: 60, .right, again: true, shorter: 0.5)
     for tempo in [40, 60, 100, 160, 200] { held(1.5, tied: 0.5, for: 1.02, tempo: tempo, .off); held(1.5, tied: 0.5, for: 1.15, tempo: tempo, .right) }
+    lengths()
     scoring()
 }
 print(isRight ? "PASS" : "FAIL")
