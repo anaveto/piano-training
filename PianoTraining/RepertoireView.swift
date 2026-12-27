@@ -23,6 +23,7 @@ struct RepertoireView: View {
     var body: some View {
         PaperList {
             if !text.isEmpty { results } else {
+                if PieceSearch.isThere { NavigationLink("What is this piece?") { IdentifyView(player: player, statistics: statistics, courses: courses) } }
                 if PieceList.isThere { next }
                 if !mine.due.isEmpty {
                     Section { ForEach(mine.due) { row($0) } } header: { Text("To play again today") } footer: { Text("Pieces that are to stay ready. After each time they come back later.") }

@@ -44,6 +44,8 @@ Lead sheets needs a file `NAME.leads`, also in `PianoTraining/`: eight or four b
 
 Pieces can open two collections of ready scores, `PianoTraining/Own.pieces` ("My scores") and `PianoTraining/Studies.pieces` ("Studies", by composer): `tools/make-pieces.py` makes them from MusicXML files.
 
+"What is this piece?" on Repertoire searches in `PianoTraining/Identify.notes`: the notes of typed scores (DCML, PDMX, Humdrum and MEI collections) and of recordings ([Aria-MIDI](https://huggingface.co/datasets/loubb/aria-midi)). Parts of them are under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), so the file is not here. Without it the button is not there.
+
 ## Tests
 
 - `tools/test.sh OUTPUT_DIR TEST...` runs the interface tests in the iPad simulator, with `tools/fakepiano.swift` as the keyboard. The sight reading tests need the exercise files.
