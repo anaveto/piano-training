@@ -201,13 +201,19 @@ struct Music {
                 default: break
                 }
             }
-            for (_, _, _, note) in row.sorted(by: { ($0.begin, $0.main, $0.index) < ($1.begin, $1.main, $1.index) }) {
+            // F and F♯ struck together stand on one place: both have their sign, and so has the next note there.
+            struct Moment: Hashable { let begin: Int, main: Int, place: Place }
+            var heads: [Moment: Set<Int>] = [:], isOpen: Set<Place> = []
+            for (begin, main, _, note) in row { let p = pitch(note); heads[Moment(begin: begin, main: main, place: Place(staff: note.text("staff") ?? "", step: p.step, octave: p.octave)), default: []].insert(p.alter) }
+            for (begin, main, _, note) in row.sorted(by: { ($0.begin, $0.main, $0.index) < ($1.begin, $1.main, $1.index) }) {
                 let (step, alter, octave) = pitch(note), place = Place(staff: note.text("staff") ?? "", step: step, octave: octave)
                 guard let sign = signs[alter] else { throw Unfit("sign") }
+                let isTwo = heads[Moment(begin: begin, main: main, place: place)]!.count > 1, isUnsure = isTwo || isOpen.contains(place)
+                if isTwo { isOpen.insert(place) } else { isOpen.remove(place) }
                 // A tie carries its sign over the bar line, for itself only.
                 if note.all("tie").contains(where: { $0.attributes["type"] == "stop" }) { continue }
                 let usual = now[place] ?? signature[step]!, reminder = now[place] == nil && before[place] ?? alter != alter
-                if alter != usual || reminder { note.children.insert(Node("accidental", text: sign), at: note.children.lastIndex { head.contains($0.name) }! + 1) }
+                if alter != usual || reminder || isUnsure { note.children.insert(Node("accidental", text: sign), at: note.children.lastIndex { head.contains($0.name) }! + 1) }
                 now[place] = alter
             }
             before = Dictionary(row.map { let p = pitch($0.note); return (Place(staff: $0.note.text("staff") ?? "", step: p.step, octave: p.octave), p.alter) }) { $1 }
