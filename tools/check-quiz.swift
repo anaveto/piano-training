@@ -27,6 +27,43 @@ func play(_ heard: Question, by shift: Int = 0, exact: Bool = false, change: (in
     return out
 }
 
+/// A mistake at a place, and at once the right answer: from its beginning, or of a chord with the keys that are down. A wrong key on the way is searched on from. Nothing where
+/// the mistake is none.
+func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
+    var attempt = Attempt(heard, exact: false), down: Set<Int> = [], isWrong = false
+    let moments = heard.answer.map { $0.map(\.key) }
+    func key(_ key: Int, _ isDown: Bool) -> Attempt.Verdict {
+        if isDown { down.insert(key) } else { down.remove(key) }
+        let verdict = attempt.key(key, isDown)
+        if verdict == .wrong, isWrong { attempt = attempt.again(down) }
+        return verdict
+    }
+    func play(_ keys: [Int]) -> Attempt.Verdict {
+        var last = Attempt.Verdict.open
+        for one in keys { last = key(one, true) }
+        if last == .complete { last = attempt.advance() }
+        for one in keys where last != .right { _ = key(one, false) }
+        return last
+    }
+    for moment in moments.prefix(place) { _ = play(moment) }
+    let right = moments[place], wrong = right.last! + 1
+    let first = (right.dropLast() + [wrong]).map { key($0, true) }
+    guard first.contains(.wrong) else { return nil }
+    (isWrong, attempt) = (true, attempt.again(down))
+    if holds, place == 0, right.count > 1 {
+        _ = key(wrong, false)
+        var last = key(right.last!, true)
+        if last == .complete { last = attempt.advance() }
+        if last == .right { return true }
+        right.forEach { _ = key($0, false) }
+        return moments.dropFirst().map(play).last == .right
+    }
+    // The key of a line stays until the next one is down.
+    if holds { _ = key(moments[0][0], true); _ = attempt; down.remove(wrong); _ = attempt.key(wrong, false); return moments.count == 1 ? attempt.done == 1 : moments.dropFirst().map(play).last == .right }
+    (right.dropLast() + [wrong]).forEach { _ = key($0, false) }
+    return moments.map(play).last == .right
+}
+
 @MainActor func go() {
     let settings = Quiz(), items = Quiz.items
     print("     \(items.count) items: " + Quiz.Kind.allCases.map { kind in "\(kind.title) \(items.filter { Quiz.kind($0) == kind }.count)" }.joined(separator: ", "))
@@ -68,6 +105,27 @@ func play(_ heard: Question, by shift: Int = 0, exact: Bool = false, change: (in
     expect("no note has three signs", signs.isEmpty, "\(signs.count), as \(signs.prefix(9))")
     expect("the right keys are right, also an octave higher, and a half step higher wrong", wrong.isEmpty, "\(wrong.count), as \(wrong.prefix(5))")
     expect("a wrong last note is wrong", odd.isEmpty, "\(odd.count), as \(odd.prefix(5))")
+
+    // After a mistake.
+    var stuck: [String] = [], tried = 0
+    for item in items + Quiz.theory where !item.hasPrefix("tune") && !item.hasPrefix("side") {
+        let keys = settings.keys(for: item, all: true), key = keys[tried % keys.count]
+        guard let own = Quiz.kind(item)!.isTheory ? Question.theory(item, in: key, tempo: 90) : Question(item, in: key, tempo: 90, given: true, phrase: 7) else { continue }
+        for place in own.answer.indices { for holds in [false, true] where !holds || place == 0 {
+            guard let isRight = corrected(own, at: place, holds: holds) else { continue }
+            tried += 1; if !isRight { stuck.append("\(item) in \(key.name), \(place)\(holds ? ", keys down" : "")") }
+        } }
+    }
+    expect("after a mistake at any place the right answer counts at once, \(tried) tried", tried > 500 && stuck.isEmpty, "\(stuck.count), as \(stuck.prefix(9))")
+
+    // The keys of a kind: major and minor take turns, and none comes twice before all had theirs.
+    var twice = 0
+    for _ in 0..<200 {
+        var deck = KeyDeck(), met: [Bool: [MusicKey]] = [:]
+        for _ in 0..<90 { let isMinor = Bool.random(); met[isMinor, default: []].append(deck.next("scale", from: (isMinor ? MusicKey.minor : MusicKey.major).sorted { $0.rawValue < $1.rawValue })) }
+        for own in met.values { for first in stride(from: 0, to: own.count - 14, by: 15) where Set(own[first..<first + 15]).count < 15 { twice += 1 } }
+    }
+    expect("no key twice before all had their turn, major and minor in turns", twice == 0, "\(twice)")
 
     // Two voices: no fifths or octaves in a row, the lower one below, and at the end the tonic with its third.
     var bare: [String] = [], samples: [String] = []
