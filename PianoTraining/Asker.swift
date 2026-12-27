@@ -164,13 +164,15 @@ final class Asker {
             return next(playing: true)
         }
         if misses >= own.help { helps = true }
-        // Who plays on is not interrupted, and need not wait: what is right counts from now on.
+        // Who plays on is not interrupted, however slowly, and need not wait: what is right counts from now on.
         (searches, self.attempt) = (true, attempt.again(down))
         done = self.attempt!.done
+        let before = done
         run {
-            repeat { try await pause(max(0.05, self.struck + self.own.spacing - now)) } while now < self.struck + self.own.spacing
+            repeat { try await pause(max(0.05, self.struck + self.own.spacing - now)) } while now < self.struck + self.own.spacing || self.done > before
             self.searches = false
-            if self.question?.tune == nil { self.begin() } else { self.attempt = self.attempt?.again([]) }
+            self.attempt = self.attempt?.again(self.down)
+            self.done = self.attempt?.done ?? 0
             if self.course.subject == .theory { self.question.map { self.say($0, 0) } } else { self.sound() }
         }
     }
