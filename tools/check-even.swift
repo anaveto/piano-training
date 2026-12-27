@@ -1,5 +1,5 @@
 // Checks the judge of evenness with players whose faults are known: trained pianists pass, and each fault that is heard is named.
-//   swiftc -O -swift-version 5 -o check-even check-even.swift(as main.swift) ../PianoTraining/Evenness.swift
+//   swiftc -O -swift-version 5 -parse-as-library -o check-even check-even.swift ../PianoTraining/Evenness.swift
 //   ./check-even [recorded.json: lists of [key, milliseconds, velocity], each list one time through a figure of even notes]
 import Foundation
 
