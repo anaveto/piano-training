@@ -1964,7 +1964,7 @@ final class UITests: XCTestCase {
         if head.value as? String == "open" { return }
         for _ in 0..<4 where !head.isHittable { app.swipeUp(velocity: 500) }
         head.tap()
-        XCTAssertTrue(head.wait(for: \.value, toEqual: "open", timeout: 5) || head.value as? String == "open", "\(card) does not open")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND value == 'open'", card + ": ")).firstMatch.waitForExistence(timeout: 5), "\(card) does not open")
     }
 
     /// Each training stands under the name of its group and no other, nothing lies over anything or beyond the edge.

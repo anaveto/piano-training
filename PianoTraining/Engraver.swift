@@ -585,6 +585,8 @@ private struct Reader {
         for octaveLine in octaveLines { try draw(octaveLine, &height, &tops) }
         try readBack(tops)
         let right = staves.map(\.right).max()!
+        // The star that ends a pedal stands behind the last note: at the end of a row it stays on the page. It is 1.8 spaces wide.
+        glyphs = glyphs.map { $0.code == 0xE655 ? .init(note: $0.note, code: $0.code, x: min($0.x, right - space * 9 / 5), y: $0.y) : $0 }
         // A rest for the whole first bar stands in its middle: the bar begins as far to its left as it ends to its right.
         if columns[0] == nil, let rest = glyphs.first(where: { $0.note >= 0 && notes[$0.note].key == 0 && notes[$0.note].start == 0 }), let end = bars.filter({ $0 > rest.x }).min() {
             columns[0] = max(staves.map(\.left).min()!, 2 * rest.x + space - end)

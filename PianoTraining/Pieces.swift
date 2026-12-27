@@ -338,9 +338,6 @@ extension Sheet {
         return out
     }
 
-    /// The tick at which each bar begins, and the end of the last one.
-    var begins: [Int] { bars.indices.reduce(into: [0]) { $0.append($0.last! + ticks(of: $1)) } }
-
     /// Another rhythm for notes of equal length, to get a run even.
     enum Rhythm: String, Codable, CaseIterable { case long = "Long, short", short = "Short, long", staccato = "Staccato" }
 
