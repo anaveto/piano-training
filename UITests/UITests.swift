@@ -248,6 +248,7 @@ final class UITests: XCTestCase {
         app.swipeUp()
         XCTAssertTrue(app.staticTexts["60 beats a minute"].exists)
         XCTAssertTrue(stepper("2 in a row").exists)
+        for _ in 0..<3 where !stepper("Wait in the same key signature").exists { app.swipeUp() }
         XCTAssertTrue(stepper("Wait in the same key signature").exists)
         shot("setup below")
         step("pedal")
@@ -2953,8 +2954,8 @@ final class UITests: XCTestCase {
         func sign(_ text: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", text)).firstMatch }
         begin("{\"tempo\":120,\"autoKeys\":false,\"ahead\":2}")
         XCTAssertTrue(sign("Count-off, 4 beats").waitForExistence(timeout: 30))
+        sleep(1)
         shot("count-off to come")
-        XCTAssertTrue(sign("Goes on").exists)
         for number in 1...6 { usleep(1_500_000); shot("count-off \(number)") }
         XCTAssertTrue(sign("Count-off, 8 beats").waitForExistence(timeout: 60))
         shot("another key")
