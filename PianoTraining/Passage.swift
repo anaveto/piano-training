@@ -619,8 +619,11 @@ final class Passage {
     /// Why each note is yellow or red, each wrong key, and each rest that was not kept.
     var reasons: [Reason] {
         let (additional, _, spoiled) = mistakes
-        func name(_ key: Int, for wanted: Int? = nil) -> String {
-            let (note, sign) = piece.key.written(key), other = wanted.map { piece.key.written($0).note.step }
+        // A key by the name of what is pressed, also where another key is played than written; a note by its name on the page.
+        let played = target ?? piece.key
+        func name(_ key: Int, for wanted: Int? = nil) -> String { name(key + shift, wanted.map { $0 + shift }, in: played) }
+        func name(_ key: Int, _ wanted: Int? = nil, in tone: MusicKey) -> String {
+            let (note, sign) = tone.written(key), other = wanted.map { tone.written($0).note.step }
             return Self.letters[note.step % 7] + (note.alter > 0 ? "♯" : note.alter < 0 ? "♭" : sign || note.step == other ? "♮" : "")
         }
         func ms(_ seconds: Double) -> String { "\(Int((abs(seconds) * 1000).rounded())) ms" }
@@ -629,14 +632,15 @@ final class Passage {
             let note = due.notes[0], extra = spoiled[note], own = faults[note] ?? [], amounts = amounts[note] ?? [:], whole = due.off - due.on
             guard let mark = marks[note], mark != .right else { continue }
             // Where any key counts, its name says nothing.
-            var slips: [Slip] = [], info: [String] = [], written = tapping?.split == nil ? name(due.key) + " " : ""
+            var slips: [Slip] = [], info: [String] = [], page = name(due.key, in: piece.key), written = tapping?.split == nil ? page + " " : ""
             func say(_ slip: Slip, _ words: String) { if !slips.contains(slip) { slips.append(slip); info.append(written.isEmpty ? words.prefix(1).uppercased() + words.dropFirst() : written + words) } }
             if mark == .wrong {
                 if let extra { told.insert(extra.after) }
                 if let extra, extra.key != due.key {
-                    let played = name(extra.key, for: due.key), octaves = (extra.key - due.key) / 12, isSign = piece.key.written(extra.key).note.step == piece.key.written(due.key).note.step
-                    if (extra.key - due.key) % 12 != 0 { written = "\(played) played instead of \(name(due.key))" }
-                    say(.key(played, isSign: isSign), (extra.key - due.key) % 12 != 0 ? "" : "played \(abs(octaves) == 1 ? "an octave" : "\(abs(octaves)) octaves") too \(octaves > 0 ? "high" : "low")")
+                    let own = name(extra.key, for: due.key), octaves = (extra.key - due.key) / 12, isSign = played.written(extra.key + shift).note.step == played.written(due.key + shift).note.step
+                    let how = (extra.key - due.key) % 12 != 0 ? "instead of \(name(due.key))" : "\(abs(octaves) == 1 ? "an octave" : "\(abs(octaves)) octaves") too \(octaves > 0 ? "high" : "low")"
+                    written = own + " "
+                    say(.key(own, isSign: isSign), "played \(how)\(shift == 0 ? "" : " (written \(page))")")
                 } else if extra != nil || due.state == .passed {
                     let came = extra.map { start + $0.after * tick - due.on } ?? due.came
                     say(came < 0 ? .early : .late, "\(came < 0 ? "early" : "late") by \(ms(came)): too far off to count")

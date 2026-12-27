@@ -30,6 +30,38 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     expect("the key beside it, corrected after 80 to 500 ms: \(after) %", after.allSatisfy { $0 >= without && $0 < 100 })
 }
 
+/// What a tap on the sign beside a note says: with the numbers of what was played.
+@MainActor func told() {
+    let own = passage(sheet([(0, "Bb4:4 C5:8 D5:8 C5:4 A4:4 | F4:2 r:2")], sharps: -1), tempo: 40)
+    play(own, exact(own).flatMap { hit -> [Hit] in
+        var hit = hit
+        switch hit.on - 100 {
+        case 0: hit.key += 1
+        case 1.5: hit.on += 0.12
+        case 3: hit.off = hit.on + 0.8
+        case 4.5: return []
+        case 6: hit.off += 2
+        default: break
+        }
+        return [hit]
+    })
+    let said = own.reasons.sorted { $0.tick < $1.tick }.flatMap(\.info).map { $0.components(separatedBy: ", green from")[0] }
+    expect("the signs in words: \(said.joined(separator: "; "))", said == ["B♮ played instead of B♭", "C late by 120 ms", "C short, held 0.8 of 1.5 s, an eighth is 0.75 s", "A missed", "A key is still down in the rest"])
+}
+
+/// Played in another key than written, a wrong key has the name of the key that was pressed, in the key that is played; its note stands on the page as it is written.
+@MainActor func elsewhere() {
+    // In C, played a whole step up: the E is to be an F sharp, and a G or an F is pressed.
+    for (pressed, name, drawn) in [(67, "G", 65), (65, "F♮", 63)] {
+        var settings = Settings(); (settings.options.transposes, settings.options.shift) = (true, 2)
+        let music = sheet([(0, "C4:4 E4:4 G4:2 | C4:1")]), own = Passage(try! music.engraved(theEngraver, tolerant: true).piece, settings, tempo: 60, extract: ("x", "", 1))
+        own.bars = music.begins; own.schedule(start: 100, tick: own.pace)
+        play(own, exact(own).map { var hit = $0; if hit.key == 66 { hit.key = pressed }; return hit })
+        let words = own.reasons.flatMap(\.words), info = own.reasons.flatMap(\.info)
+        expect("a whole step up, \(name) pressed: \(words + info)", words == ["played \(name)"] && info == ["\(name) played instead of F♯ (written E)"] && own.extras.map(\.key) == [drawn])
+    }
+}
+
 /// What the hands have to leave sounds on in the pedal: how long it sounds is judged, not how long the keys are down.
 @MainActor func pedalled() {
     // Left hand a whole note, right hand a half note and a half rest; the next bar is far away.
@@ -702,7 +734,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 
 MainActor.assumeIsolated {
     settle()
-    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
+    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
                                                   ("library", library), ("pauses", pauses), ("clocks", clocks), ("questions", questions), ("solos", solos)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
