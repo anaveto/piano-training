@@ -385,7 +385,7 @@ struct Settings: Codable, Equatable {
     /// Beats counted down, exercises ready ahead, and how loud the metronome is, per cent.
     var countdown = 4
     var ahead = 4
-    var autoAhead = 2
+    var autoAhead = 4
     var clickLevel = 100
     /// How loud the other beats of a bar are, per cent of the first.
     var weakBeat = 60
@@ -467,7 +467,11 @@ struct Settings: Codable, Equatable {
         // Before version 32 one wait stood for both, 4 at first, and none came where the key stayed.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["gapSame"] == nil, gap == 4 { gap = first.gap }
         // In songs the app played the singer before, unasked.
-        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["saysWhy"] == nil { self.options.sings = false }
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["saysWhy"] == nil {
+            self.options.sings = false
+            // Two were what the app came with; they leave the page empty below the music.
+            if autoAhead == 2 { autoAhead = Settings().autoAhead }
+        }
         // The first colours of the notes, brighter than those of now.
         if rightColor == [0.45, 0.78, 0.53] { rightColor = first.rightColor }
         if offColor == [0.96, 0.79, 0.40] { offColor = first.offColor }

@@ -426,11 +426,14 @@ final class Course {
         saved.levels = (saved.levels ?? [:]).merging(Library.shared.styles.keys.map { ($0, level) }) { $1 }
     }
 
+    /// What stands on the page and was not played yet: it does not come a second time before that.
+    @ObservationIgnored var pending: Set<String> = []
+
     /// The item to ask next, never the last one again, nor the one that `other` names. Most questions go to what is being
     /// learned: to an item whose time has come, else to a new one. The others go to a known one, first to those that are
     /// due, so that nobody can tell what comes. While none is known they go to old ones; an exercise takes too long for that, and a new one goes first.
     func next(not other: String? = nil) -> String {
-        func free(_ items: [String]) -> [String] { items.filter { $0 != last && $0 != other && isInTurn($0) } }
+        func free(_ items: [String]) -> [String] { items.filter { $0 != last && $0 != other && !pending.contains($0) && isInTurn($0) } }
         // The most overdue for its distance: a missed one after three questions goes before one that is to rest for thirty.
         func urgency(_ item: String) -> Double {
             Double(saved.asked - self[item].when + 1) / max(1, rule.questions(after: self[item].steps))

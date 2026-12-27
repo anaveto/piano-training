@@ -253,9 +253,10 @@ final class Practice {
     }
 
     /// Asked between two questions or exercises: the block is over.
-    func isOver() -> Bool {
+    /// `after`: so many seconds later, for what comes after exercises that stand on the page.
+    func isOver(after: Double = 0) -> Bool {
         guard stage == .training, let block, let course = courses[block.subject] else { return true }
-        if block.kind == .checkUp { return over(!course.awaitsPlacement, "the check-up is done") || over(isLate(block), "the time of a check-up is over") }
+        if block.kind == .checkUp { return over(!course.awaitsPlacement, "the check-up is done") || over(isLate(block, after), "the time of a check-up is over") }
         let long = longest(block), short = min(long, Double(settings.practiceShort) * 60 + more)
         if course.climbs, block.part != Area.dynamics {
             // It takes as long as it takes: until the exercise is put away, or all that a passage has for today.
@@ -271,7 +272,7 @@ final class Practice {
         if over(course.isSpent, "nothing is left of it today") { return true }
         let steps = steps(course)
         if steps > gain.steps { gain = (steps, block.seconds) }
-        if over(block.seconds >= long, "its time is over") { return true }
+        if over(block.seconds + after >= long, "its time is over") { return true }
         guard block.kind == .area else { return false }
         if !aims.isEmpty, block.seconds >= short, aims.allSatisfy({ course.isFirm($0) && !course.due.contains($0) }) { return over(true, "all of it is learned") }
         return over(block.seconds >= short && block.seconds - gain.at >= Double(60 * settings.practiceStall), "nothing gained for \(counted(settings.practiceStall, "minute"))")
@@ -326,7 +327,7 @@ final class Practice {
         write("not today")
     }
 
-    private func isLate(_ block: Block) -> Bool { block.seconds >= Double(60 * settings.placeMinutes) }
+    private func isLate(_ block: Block, _ after: Double = 0) -> Bool { block.seconds + after >= Double(60 * settings.placeMinutes) }
 
     private func putOff(_ subject: Subject) {
         without.insert(subject)

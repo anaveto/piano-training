@@ -527,8 +527,8 @@ struct SettingsSheet: View {
             Toggle("What to play, in a line above the music", isOn: $settings.showsTask)
             // The lines are engraved for the whole width: larger ones would not fit on the page.
             Number("Size", $settings.lineSize, 40...100, step: 5) { "\($0) % of the width" }
-            Number("Exercises ready, automatic mode", $settings.autoAhead, 2...8) { "\($0)" }
-            Number("Exercises ready, chosen keys", $settings.ahead, 2...12) { "\($0)" }
+            Number("Exercises ready, automatic mode", $settings.autoAhead, 2...12) { "\($0), more where the page has room" }
+            Number("Exercises ready, chosen keys", $settings.ahead, 2...12) { "\($0), more where the page has room" }
             Number("Rows under “Most errors”", subject == .technique ? $settings.techniqueErrors : subject == .rhythm ? $settings.rhythmErrors : subject == .harmony ? $settings.harmonyErrors : subject == .leads ? $settings.leadsErrors : subject == .passages ? $settings.passageErrors : $settings.keyErrors, 1...10) { "\($0)" }
         }
     }
