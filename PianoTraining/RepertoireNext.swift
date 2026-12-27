@@ -49,7 +49,7 @@ struct NextPieces {
 
     func picks(_ wish: Wish = Wish()) -> [Pick] {
         let centre = min(11.5, max(0.3, centre + 0.9 * Double(wish.shift) + wish.stay.shift)), known = Set(own.map(\.id)).union(unwanted), sets = Set(own.compactMap { list[$0.id]?.of })
-        let areas = wish.focus.isEmpty ? Array(weak.prefix(4)).map(\.area) : weak.map(\.area).filter(wish.focus.contains) + wish.focus.filter { $0.abilities.isEmpty }.sorted { $0.rawValue < $1.rawValue }
+        let areas = wish.focus.isEmpty ? Array(weak.prefix(4)).map(\.area) : weak.map(\.area).filter(wish.focus.contains) + Trained.allCases.filter { area in wish.focus.contains(area) && !weak.contains { $0.area == area } }
         let met = Set(own.compactMap { list[$0.id]?.era })
         // The longer way at the ends of the scale, where few pieces are.
         for width in [1.0, 1.7, 3, 12] {
@@ -57,19 +57,25 @@ struct NextPieces {
                 guard let play = work.play, play - centre <= min(width, 1.7), centre - play <= width, !known.contains(work.id), !(work.of.map(known.contains) ?? false), work.trains != nil else { return false }
                 return (wish.eras.isEmpty || work.era.map { wish.eras.contains($0.rawValue) } ?? false) && (work.bars.map(wish.stay.bars.contains) ?? (wish.stay == .weeks))
             }
+            // An easy piece has no wide leaps as a hard one has them: what trains an area is what does so more than most of about the same level.
+            let bars = Dictionary(uniqueKeysWithValues: areas.map { area in
+                let all = open.map { $0.strength(area) }.sorted()
+                return (area, all.isEmpty ? 100 : max(25, min(75, all[all.count * 4 / 5])))
+            })
+            func trains(_ work: ListedPiece, _ area: Trained) -> Bool { work.strength(area) >= bars[area]! }
             var out: [Pick] = [], left = areas, composers: Set<Int> = []
             while !left.isEmpty {
                 var best: (worth: Double, area: Trained, work: ListedPiece)?
                 for work in open where !composers.contains(work.c) {
                     let base = min(12, 1.2 * Double(work.lists ?? 1)) + (work.rank == nil ? 0 : 8) - (wish.stay == .months ? 0 : Double(work.bars ?? 60) / 12) - 6 * abs(work.play! - centre) / width + (work.isTyped ? 4 : 0) - (sets.contains(work.of ?? "") ? 6 : 0)
                         + (work.era.map { met.contains($0) } ?? true ? 0 : 3) - (work.sure ?? 0 >= 3 ? 5 : 0)
-                    for area in left where work.strength(area) >= 75 {
-                        let others = areas.filter { $0 != area && work.strength($0) >= 75 }.count, worth = base + Double(work.strength(area)) + 7 * Double(others)
+                    for area in left where trains(work, area) {
+                        let others = areas.filter { $0 != area && trains(work, $0) }.count, worth = base + Double(work.strength(area)) + 7 * Double(others)
                         if best.map({ worth > $0.worth }) ?? true { best = (worth, area, work) }
                     }
                 }
                 guard let best else { break }
-                let also = areas.filter { $0 != best.area && best.work.strength($0) >= 75 }.map { $0.name.lowercased() }
+                let also = areas.filter { $0 != best.area && trains(best.work, $0) }.map { $0.name.lowercased() }
                 let why = weak.first { $0.area == best.area }.flatMap { wish.focus.isEmpty ? $0.text : nil } ?? best.area.name
                 out.append(Pick(work: best.work, area: best.area, reason: why + (also.isEmpty ? "" : "; also \(also.joined(separator: ", "))")))
                 composers.insert(best.work.c)

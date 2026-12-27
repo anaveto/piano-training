@@ -80,7 +80,7 @@ func check(_ right: Bool, _ what: String) {
     }
     for area in Trained.allCases {
         let picks = next.picks(.init(focus: [area]))
-        check(picks.count == 1 && picks[0].work.strength(area) >= 75, "focus \(area.name): " + picks.map { "\(list.composer($0.work)): \($0.work.title), \($0.work.levels)" }.joined())
+        check(picks.count == 1 && picks[0].work.strength(area) >= 25, "focus \(area.name): " + picks.map { "\(list.composer($0.work)): \($0.work.title), \($0.work.levels)" }.joined())
     }
     check(next.picks()[safe: 4]?.work.id != NextPieces(list: list, own: [], unwanted: [], weak: weak, reads: 4, day: 9001).picks()[safe: 4]?.work.id, "another piece to read the next day")
     if let one = list.search("chopin op 28 no 4").works.first { for way in -1...1 {
