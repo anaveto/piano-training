@@ -248,8 +248,8 @@ final class UITests: XCTestCase {
         app.swipeUp()
         XCTAssertTrue(app.staticTexts["60 beats a minute"].exists)
         XCTAssertTrue(stepper("2 in a row").exists)
-        for _ in 0..<3 where !stepper("Wait in the same key signature").exists { app.swipeUp() }
-        XCTAssertTrue(stepper("Wait in the same key signature").exists)
+        XCTAssertTrue(app.staticTexts["Wait in the same key signature"].exists && stepper("4 beats").exists)
+        XCTAssertTrue(app.staticTexts["Wait before another key signature"].exists && stepper("8 beats").exists)
         shot("setup below")
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
