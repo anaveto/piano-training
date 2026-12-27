@@ -2480,6 +2480,83 @@ final class UITests: XCTestCase {
         shot("learning")
     }
 
+    /// The user's books, without a keyboard: by number and by title, one that nobody knows, pieces by hand, and what follows for the other pages. The camera is not in the simulator.
+    func testBooks() throws {
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 20))
+        let mine = app.buttons["My books"]
+        shot("Repertoire")
+        mine.tap()
+        XCTAssertTrue(app.navigationBars["My books"].waitForExistence(timeout: 5))
+        shot("no books")
+        let search = app.searchFields.firstMatch
+        func type(_ text: String) { search.tap(); search.typeText(text) }
+        func row(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch }
+        // A title, one tap.
+        type("chopin nocturnes henle")
+        XCTAssertTrue(row("HN 185").waitForExistence(timeout: 10))
+        shot("typed title")
+        row("HN 185").tap()
+        XCTAssertTrue(title("1 book").waitForExistence(timeout: 5))
+        // Numbers as under a barcode: single works, the Real Book, and one that nobody has.
+        for number in ["9790201800325", "9780634060380", "9781480352636", "9790999999997"] { type(number + "\n") }
+        XCTAssertTrue(title("5 books").waitForExistence(timeout: 5))
+        XCTAssertTrue(row("Not found in any catalogue").waitForExistence(timeout: 40))
+        shot("books")
+        row("HN 185").tap()
+        XCTAssertTrue(title("Pieces").waitForExistence(timeout: 5))
+        shot("one book")
+        app.navigationBars.buttons.firstMatch.tap()
+        row("Real Book").tap()
+        XCTAssertTrue(title("Also in the book, not in the list of pieces").waitForExistence(timeout: 5))
+        app.buttons["Add"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Want to play"].waitForExistence(timeout: 5))
+        shot("the Real Book")
+        app.navigationBars.buttons.firstMatch.tap()
+        // Pieces by the search, one tap each.
+        row("Not found in any catalogue").tap()
+        XCTAssertTrue(app.textFields["Title of the book"].waitForExistence(timeout: 5))
+        shot("not found")
+        type("fur elise")
+        XCTAssertTrue(row("Beethoven").waitForExistence(timeout: 10))
+        row("Beethoven").tap()
+        XCTAssertTrue(row("In the book").waitForExistence(timeout: 5))
+        shot("a piece by hand")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(title("Pieces").waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("books landscape")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(1)
+        app.navigationBars.buttons.firstMatch.tap()
+        // Next pieces out of the books only.
+        let only = app.switches["Only from my books"]
+        for _ in 0..<4 where !(only.waitForExistence(timeout: 1) && only.isHittable) { app.swipeUp() }
+        only.switches.firstMatch.tap()
+        sleep(1)
+        app.swipeDown()
+        shot("only from my books")
+        XCTAssertTrue(row("Anthology of Easier Classical Piano").waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("chopin op 9 no 2")
+        XCTAssertTrue(row("HN 185").waitForExistence(timeout: 10))
+        shot("the book in the search")
+        app.staticTexts["Nocturne in E-flat major, Op. 9 No. 2"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Level to play"].waitForExistence(timeout: 10))
+        for _ in 0..<4 where !title("In your books").waitForExistence(timeout: 1) { app.swipeUp() }
+        XCTAssertTrue(title("In your books").exists)
+        shot("the book on the page of a piece")
+        app.terminate()
+        app.launch()
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(mine.waitForExistence(timeout: 20))
+        mine.tap()
+        XCTAssertTrue(title("5 books").waitForExistence(timeout: 10))
+    }
+
     func testMyScores() throws {
         step("add A")
         see("Connected")

@@ -10,6 +10,8 @@ struct NextPieces {
         var focus: Set<Trained> = []
         var eras: Set<Int> = []
         var stay = Stay.weeks
+        /// Only what stands in the user's books.
+        var fromBooks: Bool?
     }
     /// How long a piece may take: by its bars, and by how far it lies above the others.
     enum Stay: String, Codable, CaseIterable { case days = "Days", weeks = "Weeks", months = "Months"
@@ -27,6 +29,8 @@ struct NextPieces {
     let reads: Double?
     /// The days since 2001: another piece to read each day.
     let day: Int
+    /// The pieces that may be chosen; all without it.
+    var within: Set<String>? = nil
 
     /// The areas by how much is missing. What was hardly played yet, but can be practised in the app, stands in the middle: nothing is known of it.
     static func weak(_ lines: [SkillReport.Line]) -> [Weak] {
@@ -54,7 +58,7 @@ struct NextPieces {
         // The longer way at the ends of the scale, where few pieces are.
         for width in [1.0, 1.7, 3, 12] {
             let open = list.works.filter { work in
-                guard let play = work.play, play - centre <= min(width, 1.7), centre - play <= width, !known.contains(work.id), !(work.of.map(known.contains) ?? false), work.trains != nil else { return false }
+                guard let play = work.play, play - centre <= min(width, 1.7), centre - play <= width, !known.contains(work.id), !(work.of.map(known.contains) ?? false), work.trains != nil, within?.contains(work.id) ?? true else { return false }
                 return (wish.eras.isEmpty || work.era.map { wish.eras.contains($0.rawValue) } ?? false) && (work.bars.map(wish.stay.bars.contains) ?? (wish.stay == .weeks))
             }
             // An easy piece has no wide leaps as a hard one has them: what trains an area is what does so more than most of about the same level.
@@ -91,7 +95,7 @@ struct NextPieces {
         let level = max(0, (reads ?? max(1, centre - 2)) + 0.5 * Double(wish.shift))
         // Of the ones that lie nearest, and none that is much harder.
         let open = list.works.filter { work in
-            guard let read = work.read, read - level <= 1, (work.play ?? 0) - level <= 2.5, work.isTyped, !known.contains(work.id), !composers.contains(work.c) else { return false }
+            guard let read = work.read, read - level <= 1, (work.play ?? 0) - level <= 2.5, within?.contains(work.id) ?? work.isTyped, !known.contains(work.id), !composers.contains(work.c) else { return false }
             return work.bars.map { $0 <= 40 } ?? false
         }.sorted { (abs($0.read! - level), $0.id) < (abs($1.read! - level), $1.id) }.prefix(20)
         if !open.isEmpty { return Pick(work: open[Int((UInt64(bitPattern: Int64(day)) &* 2654435761) % UInt64(open.count))], area: nil, reason: "Sight reading: read it once or twice, tomorrow comes another one") }

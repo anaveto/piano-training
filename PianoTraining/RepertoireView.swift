@@ -42,6 +42,7 @@ struct RepertoireView: View {
         .navigationTitle("Repertoire")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if PieceList.isThere { NavigationLink { BooksView(player: player, statistics: statistics, course: courses.passages) } label: { Text("My books") } }
             Menu("Files", systemImage: "square.and.arrow.up.on.square") {
                 Button("Take in a file", systemImage: "square.and.arrow.down") { takes = true }
                 Button("Save everything", systemImage: "doc") { give(whole: true) }
@@ -68,6 +69,7 @@ struct RepertoireView: View {
             choose()
         }
         .onChange(of: SkillMap.shared.isRead) { choose() }
+        .onChange(of: Books.shared.pieces) { choose() }
     }
 
     // MARK: Next pieces
@@ -78,18 +80,19 @@ struct RepertoireView: View {
                 NavigationLink { page(pick.work.id) } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(pick.work.title)
-                        Text("\(list.composer(pick.work)) · \(pick.work.levels)").font(.body).foregroundStyle(.secondary)
+                        Text([list.composer(pick.work), pick.work.levels, Books.shared.names(with: pick.id)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                         Text(pick.reason).font(.body).foregroundStyle(.goodText)
                     }
                 }
                 .swipeActions { Button("Not this one", role: .destructive) { mine.refuse(pick.id); choose() } }
             }
-            if picks.isEmpty { Text(isChosen ? "Nothing fits what is chosen here." : "Looking…").foregroundStyle(.secondary) }
+            if picks.isEmpty { Text(isChosen ? wish.fromBooks ?? false ? "Nothing in your books fits what is chosen here." : "Nothing fits what is chosen here." : "Looking…").foregroundStyle(.secondary) }
             LabeledContent("Easier or harder") {
                 Stepper(wish.shift == 0 ? "as it suits you" : "\(abs(wish.shift)) step\(abs(wish.shift) == 1 ? "" : "s") \(wish.shift < 0 ? "easier" : "harder")", value: $wish.shift, in: -5...5).fixedSize()
             }
             Picker("To learn in", selection: $wish.stay) { ForEach(NextPieces.Stay.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu)
             Chosen("Work on", Trained.allCases, $wish.focus, none: "Your weakest areas") { $0.name }
+            if !Books.shared.all.isEmpty { Toggle("Only from my books", isOn: Binding { wish.fromBooks ?? false } set: { wish.fromBooks = $0 }) }
             Chosen("Period", ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
         } header: { Text("Next pieces") } footer: { Text("Short pieces that train what goes least well, easy enough to be learned soon. Swipe a piece away and it does not come again.") }
     }
@@ -97,7 +100,7 @@ struct RepertoireView: View {
     private func choose() {
         guard PieceList.isThere else { return }
         let keys = courses.keys.levels.values, reads = keys.isEmpty ? nil : Scale.reading.level(keys.reduce(0, +) / Double(keys.count))
-        let next = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001)), wish = wish
+        let next = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001), within: wish.fromBooks ?? false && !Books.shared.all.isEmpty ? Books.shared.pieces : nil), wish = wish
         choosing?.cancel()
         choosing = Task {
             let new = await Task.detached(priority: .userInitiated) { next.picks(wish) }.value
@@ -133,7 +136,7 @@ struct RepertoireView: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(work.title)
-                                Text([list.composer(work), work.of ?? "", work.levels].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                                Text([list.composer(work), work.of ?? "", work.levels, Books.shared.names(with: work.id)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if let own = mine[work.id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
@@ -311,6 +314,8 @@ struct RepertoirePiece: View {
                 // By hand, so only where nothing else has it.
                 if !(work?.isTyped ?? false), work?.page == nil, own?.work.flatMap({ Pieces.shared[$0] }) == nil { Button("Look for it at MuseScore", systemImage: "magnifyingglass") { finder = .museScore(work?.scores?.first { $0.first == "musescore" }?.last) } }
             } header: { Text("Score") } footer: { if let source = Pieces.shared.scores?.entries.first(where: { $0.id == id })?.source { Text("In the app: \(source).") } }
+            let books = Books.shared.books(with: id)
+            if !books.isEmpty { Section("In your books") { ForEach(books) { book in NavigationLink { BookPage(player: player, statistics: statistics, course: course, id: book.id) } label: { Text([book.name, book.detail].filter { !$0.isEmpty }.joined(separator: " · ")) } } } }
             if work != nil {
                 ForEach([(-1, "Easier, of the same kind"), (0, "More like this"), (1, "Harder, of the same kind")], id: \.0) { way, name in
                     if let all = like[way], !all.isEmpty { Section(name) { ForEach(all) { other in

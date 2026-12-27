@@ -292,7 +292,7 @@ final class Repertoire {
     private(set) var unwanted: Set<String> = []
     @ObservationIgnored private let file: URL
     @ObservationIgnored let list: PieceList
-    private struct Saved: Codable { var version = 1, pieces: [OwnPiece], unwanted: Set<String> }
+    private struct Saved: Codable { var version = 1, pieces: [OwnPiece], unwanted: Set<String>, books: [Book]? = nil }
 
     init(_ root: URL = .applicationSupportDirectory, _ list: PieceList = .shared) {
         file = root.appending(path: "repertoire.json")
@@ -362,7 +362,7 @@ final class Repertoire {
         let rows = all.map { [$0.composer, $0.title, $0.state.rawValue, $0.level.map { String(format: "%.1f", $0) } ?? "", day($0.added), day($0.begun), day($0.learned), day($0.played.max()), $0.book, $0.note, $0.id] }
         return ([Self.heads] + rows).map { $0.map(cell).joined(separator: ",") }.joined(separator: "\r\n") + "\r\n"
     }
-    func whole() throws -> Data { try JSONEncoder().encode(Saved(pieces: all, unwanted: unwanted)) }
+    func whole() throws -> Data { try JSONEncoder().encode(Saved(pieces: all, unwanted: unwanted, books: Books.shared.all)) }
 
     /// A line of a file that fits several pieces or none.
     struct Unclear: Identifiable {
@@ -376,6 +376,7 @@ final class Repertoire {
         if let saved = try? JSONDecoder().decode(Saved.self, from: data) {
             for piece in saved.pieces where self[piece.id] == nil { all.append(piece) }
             unwanted.formUnion(saved.unwanted)
+            Books.shared.take(saved.books ?? [])
             save()
             return (saved.pieces.count, [])
         }
