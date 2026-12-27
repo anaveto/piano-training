@@ -2962,7 +2962,9 @@ final class UITests: XCTestCase {
         begin("{\"tempo\":120,\"autoKeys\":false,\"ahead\":2,\"gap\":0,\"gapSame\":0}")
         XCTAssertTrue(sign("Goes on").waitForExistence(timeout: 30))
         for number in 1...4 { usleep(2_500_000); shot("goes on \(number)") }
-        XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Count-off'")).firstMatch.exists)
+        // Another key is counted off all the same, by a whole bar.
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Count-off'")).firstMatch.waitForExistence(timeout: 40))
+        shot("another key without a wait")
     }
 
     /// In the check-up of each training there is a way out of guessing: the next question comes, and soon the check-up is over.
