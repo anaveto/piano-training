@@ -1,13 +1,6 @@
 import Charts
 import SwiftUI
 
-/// "1 h 5 min", "12 min", "< 1 min".
-func spoken(_ seconds: Double) -> String {
-    let minutes = Int((seconds / 60).rounded())
-    if minutes == 0 { return seconds > 0 ? "< 1 min" : "0 min" }
-    return minutes < 60 ? "\(minutes) min" : minutes % 60 == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(minutes % 60) min"
-}
-
 struct Card: ViewModifier {
     /// On its side the screen has little height.
     var isLow = false
