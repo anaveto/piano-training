@@ -389,6 +389,13 @@ struct Settings: Codable, Equatable {
     var clickLevel = 100
     /// How loud the other beats of a bar are, per cent of the first.
     var weakBeat = 60
+    /// Below so many beats a minute the metronome also ticks between them: so many times a minute at least and at most, and as loud as so many per cent of
+    /// the beats after the first of a bar.
+    var divides = true
+    var divideBelow = 60
+    var divideLeast = 80
+    var divideMost = 300
+    var betweenBeat = 60
     /// The bar that moves with the beat, and how it moves.
     var showsBar = true
     var cursor = Cursor.notes

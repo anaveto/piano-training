@@ -109,6 +109,110 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     }
 }
 
+/// Between slow beats the metronome ticks too, in the count and after a pause as well: at places where the written notes have their own, and never where a hand divides the beat otherwise.
+@MainActor func ticksBetween() {
+    /// `parts`: the ticks of each beat, that of the beat itself among them.
+    func check(_ name: String, _ subject: Subject, _ settings: Settings, _ part: SightReader.Part?, _ parts: Int, pauses: Bool) {
+        Clock.now = 1000; Speeds.shared = Speeds(isKept: false)
+        let (reader, player, _, hand) = session(subject, settings); reader.start(settings, waiting: false, part: part)
+        var own = reader.passages[0], odd: [String] = []
+        func look(_ clicks: [(at: Double, strong: Bool)], _ between: [Double], _ start: Double) {
+            let clicks = clicks.map(\.at).filter { $0 < own.end - 0.001 }, between = between.filter { $0 < own.end - 0.001 }
+            if !clicks.contains(where: { $0 < start - 0.001 }) { odd.append("no count") }
+            var count = 0
+            for at in clicks {
+                let tick = Int(((at - own.start) / own.tick).rounded()), isPlain = (own.tapping?.bends ?? []).isEmpty && own.swing == 0.5
+                let from = isPlain ? tick : (own.piece.upbeat % own.beat - 20 * own.beat..<own.piece.ticks).first { abs(own.sounds($0) * own.tick + own.start - at) < 0.0005 } ?? tick
+                let places = (1..<parts).map { from + $0 * own.beat / parts }.filter { $0 < own.piece.ticks }.map { own.start + own.sounds($0) * own.tick }
+                let end = own.start + own.sounds(from + own.beat) * own.tick, heard = between.filter { $0 > at + 0.001 && $0 < end - 0.001 }
+                count += heard.count
+                if heard.count != places.count || zip(heard, places).contains(where: { abs($0 - $1) > 0.002 }) { odd.append("beat \(Double(from) / Double(own.beat)): \(heard.map { Int((1000 * ($0 - at)).rounded()) }) ms, not \(places.map { Int((1000 * ($0 - at)).rounded()) })") }
+            }
+            if count != between.count { odd.append("\(between.count - count) ticks without a beat") }
+            let all = (clicks + between).sorted()
+            if let least = zip(all, all.dropFirst()).map({ $1 - $0 }).min(), least < 0.199 { odd.append("\(Int(1000 * least)) ms between two") }
+        }
+        if pauses {
+            hand.go(own.start + 2.2 * Double(own.beat) * own.tick); reader.pause()
+            let (clicks, between) = (player.clicks.count, player.between.count)
+            hand.go(Clock.now + 3); reader.resume(); own = reader.passages[0]; hand.again(); hand.go(own.end - 0.1)
+            look(Array(player.clicks[clicks...]), Array(player.between[between...]), own.start + own.sounds(reader.from) * own.tick)
+        } else {
+            hand.go(own.end - 0.1)
+            look(player.clicks, player.between, own.start)
+        }
+        expect("\(name): \(parts) ticks to a beat\(odd.isEmpty ? "" : ", but \(odd.count) times not: \(odd.prefix(3))")", odd.isEmpty)
+        reader.stop()
+    }
+    let plain = piece(sheet([(0, "C4:4 D4:8 E4:8 F4:4 G4:4 | C5:2 G4:4 E4:4 | C4:1")])), eighths = piece(sheet([(0, "C4:8 D4:8 E4:8 F4:4 G4:8 | C5:4. G4:4.")], time: (6, 8)))
+    let threes = piece(sheet([(0, "C4:8t D4:8t E4:8t F4:4 G4:8t F4:8t E4:8t D4:4 | C4:1"), (1, "C3:4 G3:4 C3:4 G3:4 | C3:1")]))
+    let against = piece(sheet([(0, "C4:8t D4:8t E4:8t C4:8t D4:8t E4:8t G4:8t F4:8t E4:8t G4:8t F4:8t E4:8t"), (1, "C3:8 G3:8 C3:8 G3:8 C3:8 G3:8 C3:8 G3:8")]))
+    func read(_ name: String, _ work: Work, _ tempo: Int, _ parts: Int, pauses: Bool = false, with settings: Settings = Settings()) {
+        check("\(name) at \(tempo)\(pauses ? " after a pause" : "")", .passages, settings, .init(id: work.id, bars: 0..<work.sheet.bars.count, tempo: tempo), parts, pauses: pauses)
+    }
+    for (tempo, parts) in [(30, 4), (39, 4), (45, 2), (59, 2), (60, 1), (90, 1)] { read("4/4", plain, tempo, parts) }
+    // Here the metronome counts eighths: 60 of them a minute at 30.
+    for (tempo, parts) in [(25, 2), (30, 1), (45, 1)] { read("6/8 in eighths", eighths, tempo, parts) }
+    for (tempo, parts) in [(30, 6), (45, 6), (55, 1), (60, 1)] { read("three against two", against, tempo, parts) }
+    for tempo in [30, 45] { read("4/4", plain, tempo, tempo == 30 ? 4 : 2, pauses: true); read("three against two", against, tempo, 6, pauses: true) }
+    var off = Settings(); off.divides = false
+    read("switched off, 4/4", plain, 30, 1, with: off)
+    var some = Settings(); (some.options.clickBars, some.options.silentBars) = (1, 1)
+    read("every other bar silent, 4/4", plain, 45, 2, with: some)
+    func tap(_ name: String, _ tempo: Int, _ parts: Int, pauses: Bool = false, _ change: (inout Rhythm) -> Void) {
+        var settings = Settings(); settings.autoRhythm = false; settings.rhythm.tempo = tempo; change(&settings.rhythm)
+        check("Rhythm, \(name) at \(tempo)\(pauses ? " after a pause" : "")", .rhythm, settings, nil, parts, pauses: pauses)
+    }
+    for (tempo, parts) in [(39, 4), (45, 2), (60, 1)] { tap("syncopated eighths, the beat in the other hand", tempo, parts) { ($0.skills, $0.hands) = (["syncopes"], .beatLeft) } }
+    for (tempo, parts) in [(20, 6), (30, 3), (45, 3), (60, 1)] { tap("three to a beat", tempo, parts, pauses: tempo == 30) { ($0.skills, $0.metres) = (["compound"], [Metre([3, 3], 8)]) } }
+    for (tempo, parts) in [(45, 2), (60, 1)] { tap("swing", tempo, parts) { $0.skills = ["swing"] } }
+    for (tempo, parts) in [(45, 6), (60, 1)] { tap("three against two", tempo, parts) { ($0.kind, $0.ratio) = (.against, Ratio()) } }
+    tap("five against four", 30, 1) { ($0.kind, $0.ratio) = (.against, Ratio(right: 5, left: 4)) }
+
+    let old = try! Settings(saved: Data(#"{"weakBeat":50}"#.utf8))
+    expect("the settings of the versions before have the ticks between", old.weakBeat == 50 && old.divides && (old.divideBelow, old.divideLeast, old.divideMost, old.betweenBeat) == (60, 80, 300, 60))
+
+    // Where a piece has threes in some beats only, each beat ticks as its own notes do.
+    Clock.now = 1000
+    let (reader, player, _, hand) = session(.passages, Settings()); reader.start(Settings(), waiting: false, part: .init(id: threes.id, bars: 0..<2, tempo: 45))
+    let own = reader.passages[0]; hand.go(own.end - 0.1)
+    let places = player.between.map { Int((($0 - own.start) / own.tick).rounded()) }.filter { (0..<1920).contains($0) }
+    expect("threes in the first and the third beat at 45: \(places)", places.filter { $0 < 480 } == [160, 320] && places.filter { (960..<1440).contains($0) } == [1120, 1280])
+    reader.stop()
+
+    // While the beat is the player's own, nothing ticks between; waves of the tempo take the ticks along.
+    for skill in ["alone", "waves"] where Skill.all.contains(where: { $0.id == skill }) {
+        Clock.now = 1000
+        var settings = Settings(); settings.autoRhythm = false; (settings.rhythm.tempo, settings.rhythm.skills) = (45, [skill])
+        let (reader, player, _, hand) = session(.rhythm, settings); reader.start(settings, waiting: false)
+        let own = reader.passages[0], tapping = own.tapping!; hand.go(own.end - 0.1)
+        let lone = player.between.filter { at in tapping.isSparse && tapping.bends.contains { at > own.start + own.sounds($0.start) * own.tick + 0.001 && at < own.start + own.sounds($0.end) * own.tick - 0.001 } }
+        expect("Rhythm, \(skill) at 45: \(player.between.count) ticks between, \(lone.count) of them where the beat is left out", lone.isEmpty && !player.between.isEmpty)
+        reader.stop()
+    }
+
+    // Improvisation goes by the real clock: its count of four beats and two more, all at once.
+    let solos = [("I-V-vi-IV", 30, 4), ("I-V-vi-IV", 45, 2), ("I-V-vi-IV", 60, 1), ("ii7-V7-Imaj7*2", 45, 2)].map { id, tempo, parts in
+        var settings = Settings(); settings.autoSolo = false; (settings.solo.progressions, settings.solo.ways, settings.solo.tempo, settings.solo.listens) = ([id], [.tones], tempo, false)
+        let (reader, player, statistics, _) = session(.solo, settings), trainer = Soloist(player, statistics, reader.course)
+        trainer.enter(); trainer.start(settings, waiting: false)
+        return (name: "\(id) at \(tempo)", tempo, parts, player, trainer, swing: Double(settings.solo.swing) / 100)
+    }
+    let end = Date.now + 13
+    while Date.now < end { RunLoop.main.run(mode: .default, before: min(end, .now + 0.005)) }
+    for (name, tempo, parts, player, trainer, swing) in solos {
+        let all = (player.clicks.map(\.at) + player.between).sorted(), beat = 60 / Double(tempo), isSwung = trainer.exercise!.isSwung
+        // Each click as a part of its beat.
+        let odd = all.map { at in let part = (at - all[0]) / beat; return part - (part + 0.001).rounded(.down) }.enumerated().filter { number, part in
+            let straight = Double(number % parts) / Double(parts)
+            return abs(part - (isSwung && straight == 0.5 ? swing : straight)) > 0.005
+        }
+        let loud = player.clicks.map { Int((($0.at - all[0]) / beat).rounded()) }
+        expect("Improvisation, \(name)\(isSwung ? ", swung" : ""): \(parts) ticks to a beat, \(all.count) in all, the beats \(loud)\(odd.isEmpty ? "" : ", but \(odd)")", odd.isEmpty && all.count >= 6 * parts && loud.prefix(4) == [0, 1, 2, 3] && (isSwung ? loud.dropFirst(4).allSatisfy { $0 % 2 == 1 } : loud == Array(loud.indices)))
+        trainer.stop()
+    }
+}
+
 /// Between two exercises four beats in the same key signature, eight in another; without a wait they are one piece on the page, and what has a heading is counted off.
 @MainActor func waits() {
     let first = Settings()
@@ -191,6 +295,6 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 }
 
 MainActor.assumeIsolated {
-    settle(); slips(); thirds(); pickups(); lastNote(); borders(); countOffs(); waits(); legato(); evenness(); library()
+    settle(); slips(); thirds(); pickups(); lastNote(); borders(); countOffs(); waits(); ticksBetween(); legato(); evenness(); library()
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")
 }
