@@ -25,6 +25,27 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
     return out
 }
 
+/// The same with so many on the page, put there as if all before them were clean; each counts in its own key at the tempo it comes with.
+@MainActor func play(_ speeds: Speeds, _ push: Push, _ keys: [Int], start: Int = 60, onPage: Int, can limits: (Int) -> Int, also: (Int) -> Bool = { _ in false }) -> (day: Day, beside: Int, after: Int)? {
+    guard var climb = speeds.climb("a", keys, start: start, push) else { return nil }
+    var out = Day(), page: [Int] = [], beside = 0, after = 0
+    while out.plays.count < 1000 {
+        var way = climb
+        for key in page { _ = way.count(.clean, of: key, at: way.standing(key, push).tempo, push) }
+        while page.count < onPage, !way.isOver { page.append(way.key); _ = way.count(.clean, of: way.key, at: way.tempo, push) }
+        if page.isEmpty { break }
+        let key = page.removeFirst(), next = climb.standing(key, push), turn = next.tempo > limits(key) || also(out.plays.count) ? Climb.Turn.mistake : .clean
+        if climb.isOver { after += 1 } else {
+            out.plays.append((key, next.tempo))
+            if !next.isNext { beside += 1 }
+        }
+        out.texts.append(climb.count(turn, of: key, at: next.tempo, push, name: { names[$0]! }))
+        _ = speeds.keep(climb, of: "a", clean: turn == .clean ? (key, next.tempo) : nil)
+    }
+    out.climb = climb
+    return (out, beside, after)
+}
+
 @MainActor var now = 0
 
 @MainActor func run() {
@@ -153,6 +174,45 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
     let slid = turns([.clean, .mistake, .mistake, .mistake], start: 58), end = fell.climbs["a"]!.tempo, up = fell.climb("a", [7], start: 58, push)!
     print("     ", slid, end)
     say(up.tempo == slid[0] && up.left == push.again && fell.last["a:7"]!.limit! >= slid[0], "fallen to \(end) after \(slid[0]) was clean: again at \(up.tempo), \(up.left) times")
+
+    // The next ones stand on the page. One at a time it is what it was; with more the same keys are put away at the same tempos.
+    now = 50
+    func limits(_ seed: Int) -> [Int: Int] { Dictionary(uniqueKeysWithValues: keys.enumerated().map { ($1, 70 + (seed * 37 + $0 * 53) % 90) }) }
+    var same = 0, alike = 0, most = 0, late = 0, open = 0, count = 0, wrong: [String] = []
+    for seed in 0..<40 { for size in [1, 3, 15] {
+        let own = Array(keys.prefix(size)), can = limits(seed), one = Speeds(isKept: false)
+        one.today = { now }
+        let plain = play(one, push, own) { can[$0]! }!
+        for onPage in [1, 4, 6] {
+            let some = Speeds(isKept: false)
+            some.today = { now }
+            let (day, beside, after) = play(some, push, own, onPage: onPage) { can[$0]! }!
+            count += 1
+            if onPage == 1 { same += day.plays.elementsEqual(plain.plays, by: ==) && beside + after == 0 ? 1 : 0; continue }
+            if day.climb.stand == plain.climb.stand, own.allSatisfy({ some.last["a:\($0)"]?.tempo == one.last["a:\($0)"]?.tempo }) { alike += 1 } else { wrong.append("\(seed)/\(size)/\(onPage): \(day.climb.stand) \(plain.climb.stand)") }
+            (most, late, open) = (max(most, beside), max(late, after), open + (day.climb.isOver ? 0 : 1))
+        }
+    } }
+    print("     ", wrong.count, wrong.prefix(4))
+    say(same == 120 && count == 360, "one on the page: \(same) of 120 days as they were")
+    say(alike == 240 && open == 0, "four and six on the page: \(alike) of 240 days end with the same tempos; at most \(most) once more, \(late) after the end")
+    // Slips anywhere: every key is put away, and a key that is played before its turn keeps where the other one was.
+    var ends = 0, longest = 0
+    for seed in 0..<200 {
+        let some = Speeds(isKept: false), can = limits(seed)
+        some.today = { now }
+        let (day, _, _) = play(some, push, Array(keys.prefix([1, 3, 15][seed % 3])), onPage: 4 + seed % 3) { can[$0]! } also: { ($0 * 7919 + seed * 104_729) % 11 == 0 }!
+        ends += day.climb.isOver ? 1 : 0; longest = max(longest, day.plays.count)
+    }
+    say(ends == 200 && longest < 400, "with slips: \(ends) of 200 days end, the longest after \(longest)")
+    // One that was kept by an earlier version is read, and goes on.
+    let old = Speeds(isKept: false)
+    old.today = { now }
+    var before = old.climb("a", Array(keys.prefix(3)), start: 60, push)!
+    _ = before.count(.clean, push)
+    var fields = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(before)) as! [String: Any]
+    let isNew = fields.removeValue(forKey: "kept") == nil
+    say(isNew && (try? JSONDecoder().decode(Climb.self, from: JSONSerialization.data(withJSONObject: fields))) == before, "a climb of an earlier version is read")
 
     // A player whose keys get better by 2 % a night when they are played: how many days until all are clean at 120.
     let month = Speeds(isKept: false)
