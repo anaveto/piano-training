@@ -25,8 +25,11 @@ final class Asker {
     /// When the keyboard's turn began; nothing once the first answer was given. And when a key came down last.
     @ObservationIgnored private var asked: Double?
     @ObservationIgnored private var struck = 0.0
-    /// A chord that is judged in a moment, when no other key comes down.
-    @ObservationIgnored private var pending: (verdict: Attempt.Verdict, task: Task<Void, Never>)?
+    @ObservationIgnored private var down: Set<Int> = []
+    /// After a wrong answer, until the question is put once more: what is right counts at once, and what is wrong is no further mistake.
+    @ObservationIgnored private var searches = false
+    /// A chord that is judged in a moment, when no other key comes down. `rest`: what is left of one, when no other key goes up.
+    @ObservationIgnored private var pending: (verdict: Attempt.Verdict, rest: Bool, task: Task<Void, Never>)?
     @ObservationIgnored private var keys = KeyDeck()
     /// Without the automatic mode: what has not been asked yet.
     @ObservationIgnored private var deck: [String] = []
@@ -85,27 +88,30 @@ final class Asker {
     }
 
     func key(_ note: Int, _ down: Bool) {
-        if down { struck = now }
+        if down {
+            struck = now
+            self.down.insert(note)
+        } else { self.down.remove(note) }
         guard phase == .answering, question != nil, attempt != nil else { return }
         // A key goes up: the chord was meant as it stood.
-        if !down, let pending, pending.verdict == .complete, attempt?.isNew(note) != false { goOn() }
+        if !down, let pending, pending.verdict == .complete, !pending.rest, attempt?.isNew(note) != false { goOn() }
         guard phase == .answering, attempt != nil else { return }
         if down, attempt!.played.isEmpty {
             // An answer need not wait for the end of what was heard before.
-            task?.cancel()
+            if !searches { task?.cancel() }
             player.stop()
             (incorrect, isTurned) = (false, false)
         }
         let verdict = attempt!.key(note, down)
-        if down { drop() }
+        if down || pending?.rest == true { drop() }
         done = attempt!.done
         switch verdict {
         case .open, .moment: break
         case .right: right()
         case .wrong: wrong()
         case .complete, .turned:
-            pending = (verdict, Task {
-                guard (try? await pause(verdict != .complete ? 0.3 : self.question?.tune == nil ? 0.06 : 0.15)) != nil, !Task.isCancelled else { return }
+            pending = (verdict, !down, Task {
+                guard (try? await pause(verdict != .complete || !down ? 0.3 : self.question?.tune == nil ? 0.06 : 0.15)) != nil, !Task.isCancelled else { return }
                 verdict == .complete ? goOn() : wrong(turned: true)
             })
         }
@@ -144,6 +150,11 @@ final class Asker {
     private func wrong(turned: Bool = false) {
         drop()
         guard let question, let attempt else { return }
+        if searches {
+            let next = attempt.again(down)
+            (self.attempt, incorrect, isTurned, done) = (next, next.played.isEmpty, turned, next.done)
+            return
+        }
         log.notice("quiz \(question.item, privacy: .public) incorrect after \(attempt.done), \(attempt.played, privacy: .public)")
         if !isNew { count(false) }
         (incorrect, isTurned, misses) = (true, turned, misses + 1)
@@ -152,13 +163,14 @@ final class Asker {
             return next(playing: true)
         }
         if misses >= own.help { helps = true }
-        // Who plays on is not interrupted.
-        phase = .playing
+        // Who plays on is not interrupted, and need not wait: what is right counts from now on.
+        (searches, self.attempt) = (true, attempt.again(down))
+        done = self.attempt!.done
         run {
             repeat { try await pause(max(0.05, self.struck + self.own.spacing - now)) } while now < self.struck + self.own.spacing
-            if self.question?.tune == nil { self.begin() } else { self.attempt?.again() }
+            self.searches = false
+            if self.question?.tune == nil { self.begin() } else { self.attempt = self.attempt?.again([]) }
             if self.course.subject == .theory { self.question.map { self.say($0, 0) } } else { self.sound() }
-            self.phase = .answering
         }
     }
 
@@ -270,6 +282,7 @@ final class Asker {
 
     private func run(_ work: @escaping () async throws -> Void) {
         task?.cancel()
+        if phase != .answering { searches = false }
         task = Task { try? await work() }
     }
 }

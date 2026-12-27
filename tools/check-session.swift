@@ -129,7 +129,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 kinds.insert(isSame)
                 if beats != (next.goesOn ? 0 : own == 0 ? 2 : own) || count != beats || next.goesOn && own != 0 { odd.append("\(isSame) \(beats) beats, \(count) heard, goes on \(next.goesOn)") }
             }
-            expect("\(subject.rawValue), \(gap) and \(same) beats between two exercises", odd.isEmpty && (subject == .rhythm || kinds.count == 2), "\(odd) \(kinds)")
+            expect("\(subject.rawValue), \(gap) and \(same) beats between two exercises\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && (subject == .rhythm || kinds.count == 2))
             if gap == 0, same == 0, subject == .rhythm { expect("without a wait a rhythm goes on without a heading", reader.passages.dropFirst().prefix(7).allSatisfy(\.goesOn)) }
             reader.stop()
         }
@@ -137,19 +137,6 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 }
 
 /// Where any key counts, a second key that the same hand strikes with a note makes that note wrong; later it is a wrong key by itself. Both cost one note.
-@MainActor func besides() {
-    for (late, isMistake) in [(-0.05, true), (0.012, true), (0.025, true), (0.06, true), (0.2, false)] {
-        Clock.now = 4000
-        var settings = Settings(); settings.autoRhythm = false; (settings.rhythm.hands, settings.rhythm.skills) = (.both, ["quarters"])
-        let (reader, _, _, hand) = session(.rhythm, settings); reader.start(settings, waiting: false)
-        let own = reader.passages[0], note = own.piece.notes.indices.first { own.piece.notes[$0].staff == 1 && own.piece.notes[$0].key > 0 && own.piece.notes[$0].start > 0 }!, at = own.start + Double(own.piece.notes[note].start) * own.tick
-        hand.change = { number, tick, key, hit in number == 0 && tick == own.piece.notes[note].start && key == own.piece.notes[note].key ? [hit, Hit(key: hit.key + 2, on: at + late, off: at + late + 0.11)] : [hit] }
-        hand.go(own.end + 1)
-        let score = own.score
-        expect("a second key \(Int(late * 1000)) ms beside a note: \(own.marks[note].map { "\($0)" } ?? "none"), \(score.points) of \(score.count)", (own.marks[note] == .wrong) == isMistake && score.points == Double(score.count) - 1)
-        reader.stop()
-    }
-}
 
 /// Legato: the keys joined, not short ones, at any speed.
 @MainActor func legato() {
@@ -204,6 +191,6 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 }
 
 MainActor.assumeIsolated {
-    settle(); slips(); thirds(); pickups(); lastNote(); borders(); countOffs(); waits(); besides(); legato(); evenness(); library()
+    settle(); slips(); thirds(); pickups(); lastNote(); borders(); countOffs(); waits(); legato(); evenness(); library()
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")
 }

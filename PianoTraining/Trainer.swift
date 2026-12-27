@@ -31,6 +31,8 @@ final class Trainer {
     @ObservationIgnored private var kept: (question: [Int], isNew: Bool, isCounted: Bool)?
     /// When the keyboard's turn began; nothing once the first answer to the question was given.
     @ObservationIgnored private var asked: Double?
+    /// The last keys, as many as were asked.
+    @ObservationIgnored private var tail: [Int] = []
     /// A question has sounded since it was started.
     @ObservationIgnored private var isAsked = false
     @ObservationIgnored private var settings = Settings()
@@ -95,6 +97,9 @@ final class Trainer {
             (incorrect, isShifted) = (false, false)
         }
         played.append(note)
+        tail = Array((tail + [note]).suffix(question.count))
+        // After a wrong answer the right one counts wherever it begins.
+        if asked == nil, tail == question { played = tail }
         guard played.count == question.count else { return }
         let right = played == question
         log.notice("played \(self.played, privacy: .public) correct=\(right)")
@@ -164,6 +169,7 @@ final class Trainer {
         } else {
             question = nextQuestion(from: settings.notes, count: settings.count, after: question)
         }
+        tail = []
         log.notice("question \(self.question, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
         isAsked = true
         sound()

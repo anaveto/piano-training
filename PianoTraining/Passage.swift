@@ -758,8 +758,6 @@ final class Passage {
         if ornaments.contains(where: { abs($0.key - key) <= 2 && time > $0.on - reach && time < $0.off + Double(settings.timing) / 1000 }) || graces.contains(where: { $0.key == key && abs(time - $0.on) < 2 * reach }) { return }
         log.notice("wrong \(key)")
         guard settings.judgeWrongKeys, !settings.options.rhythmOnly else { return }
-        // Where any key counts, a hand that strikes two keys as good as at once has played this note wrong.
-        if tapping?.split != nil, let due = dues.indices.last(where: { dues[$0].key == key && dues[$0].after != nil && dues[$0].pressed <= time }), time - dues[due].pressed <= Double(settings.timing) / 1000 { return set(due, .wrong) }
         let staff = Double(key) >= border ? 0 : 1
         let rest = rests.indices.first {
             rests[$0].staff == staff && !rests[$0].done && time >= rests[$0].on && time < rests[$0].off - reach

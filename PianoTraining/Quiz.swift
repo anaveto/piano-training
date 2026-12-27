@@ -473,6 +473,9 @@ struct Attempt {
     private(set) var found: [Harmonising.Found] = []
     private var match: Harmonising.Found?
 
+    /// Once more after a wrong answer: keys that are down already belong to it, and what is left when one goes up can be right.
+    private var isAgain = false
+
     init(_ question: Question, exact: Bool) { (self.question, self.exact) = (question, exact || question.clef != nil) }
 
     private var want: [Written] { question.answer[done] }
@@ -482,8 +485,37 @@ struct Attempt {
     /// The key belongs to the chord that is judged, and is not left over from the one before.
     func isNew(_ note: Int) -> Bool { !left.contains(note) }
 
-    /// After a wrong chord for a tune the ones before it stay.
-    mutating func again() { (held, left, fullest, match) = ([], [], 0, nil) }
+    /// The same once more, with the keys that are down. After a wrong chord for a tune the ones before it stay. Of notes one after the other the last
+    /// ones played may be its beginning already.
+    func again(_ down: Set<Int>) -> Attempt {
+        if question.tune != nil {
+            var next = self
+            (next.held, next.left, next.fullest, next.match, next.isAgain) = (down, [], 0, nil, true)
+            return next
+        }
+        for first in played.indices.dropFirst() where question.answer.allSatisfy({ $0.count == 1 }) && question.side == nil {
+            var next = Attempt(question, exact: exact)
+            next.isAgain = true
+            if !played[first...].contains(where: { next.key($0, true) == .wrong }) { return next }
+        }
+        var next = Attempt(question, exact: exact)
+        (next.held, next.isAgain) = (down, true)
+        return next
+    }
+
+    /// What is still down is right, without a new key.
+    private mutating func stands() -> Verdict {
+        let own = held.subtracting(left), classes = Set(own.map { $0 % 12 })
+        guard isAgain, !own.isEmpty, done < question.answer.count else { return .open }
+        if let tune = question.tune {
+            guard let fit = tune.fits[done].first(where: { classes == $0.classes }) else { return .open }
+            match = tune.found(fit, held)
+            return .complete
+        }
+        let keys = Set(want.map(\.key))
+        guard done == 0, keys.count > 1, exact && may.isEmpty ? own == keys : classes == Set(keys.map { $0 % 12 }) else { return .open }
+        return question.turned && own.min()! % 12 != keys.min()! % 12 ? .turned : .complete
+    }
 
     mutating func key(_ note: Int, _ down: Bool) -> Verdict {
         guard down else {
@@ -499,6 +531,8 @@ struct Attempt {
             }
             held.remove(note)
             left.remove(note)
+            let stands = stands()
+            guard stands == .open else { return stands }
             guard held.isEmpty else { return .open }
             // Let go before it was complete; one or two notes may be a search.
             defer { fullest = 0 }
@@ -561,7 +595,8 @@ struct KeyDeck {
 
     mutating func next(_ name: String, from keys: [MusicKey]) -> MusicKey {
         var own = left[name] ?? []
-        if !own.contains(where: keys.contains) { own = keys.shuffled() }
+        // What is left for others stays: major and minor scales take turns.
+        if !own.contains(where: keys.contains) { own += keys.shuffled() }
         let place = own.firstIndex { keys.contains($0) && $0 != last[name] } ?? own.firstIndex(where: keys.contains) ?? 0, key = own.remove(at: place)
         (left[name], last[name]) = (own, key)
         return key

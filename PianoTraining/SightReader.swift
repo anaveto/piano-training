@@ -70,6 +70,7 @@ final class SightReader {
     @ObservationIgnored private var led: [Int: (exercise: LeadExercise, item: String)] = [:]
     @ObservationIgnored private var recent: [Int] = []
     @ObservationIgnored private var sounding: Set<Int> = []
+    @ObservationIgnored private var struck: [Int: Double] = [:]
     /// The same of passages and pieces: the passage as the course names it, or nothing; the piece, its first bar here, and where the bars begin.
     @ObservationIgnored private var parts: [Int: (item: String?, excerpt: String, name: String, piece: String, first: Int, bars: [Int], isOwn: Bool)] = [:]
     @ObservationIgnored private var part: Part?
@@ -184,7 +185,7 @@ final class SightReader {
             pace = (climb, part.speed)
         }
         exercises = pushesTechnique ? settings.technique.exercises.reversed() : []
-        (skills, heard, beaten, sounding) = ([], nil, [:], [])
+        (skills, heard, beaten, sounding, struck) = ([], nil, [:], [], [:])
         (chords, voiced, facts) = ([], [:], [:])
         while passages.count < ahead, append() {}
         guard !passages.isEmpty else { return }
@@ -340,6 +341,12 @@ final class SightReader {
             return
         }
         advance(to: time)
+        // Two keys struck by one hand at once are one stroke, where any key counts.
+        if down, passages[playing].tapping?.split != nil {
+            let tone = passages[playing].own(key, at: time)
+            if let last = struck[tone], time - last < 0.03 { return }
+            struck[tone] = time
+        }
         guard down else {
             guard let hold = held.removeValue(forKey: key) else { return }
             if let due = hold.due { hold.passage.release(due, at: time) }
