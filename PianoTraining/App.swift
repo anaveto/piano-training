@@ -394,11 +394,12 @@ struct HomeChoice: View {
                 ForEach(Subject.there) { subject in
                     Number(subject.title, minutes(subject), 0...240, step: 5) { $0 == 0 ? "no target" : "\($0) minutes a day" }
                 }
-                Number("Time without a key counts up to", $statistics.idle, 5...300, step: 5) { "\($0) s" }
+                Number("Time without a key counts up to", $statistics.idle, 5...300, step: 5,
+                       about: "While a question waits for you, so many seconds without a key still count as practice. A longer wait does not count at all.") { "\($0) s" }
             } header: {
                 Text("Daily targets")
             } footer: {
-                Text("A longer pause does not count as practice time.")
+                Text("Count-offs count as practice. Time in which you paused does not.")
             }
         }
         .font(.title3)
