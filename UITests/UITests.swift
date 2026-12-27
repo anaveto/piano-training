@@ -3329,7 +3329,8 @@ final class UITests: XCTestCase {
             shot(paper)
         }
         app.buttons["A4"].tap()
-        let size = app.steppers.firstMatch
+        let size = stepper("Staff")
+        XCTAssertTrue(size.label.hasPrefix("Staff 6"), size.label)
         for _ in 0..<8 where size.buttons.element(boundBy: 0).isEnabled { size.buttons.element(boundBy: 0).tap() }
         sleep(6)
         shot("smallest")

@@ -1036,7 +1036,7 @@ private struct LineReader {
                 words += text
                 let isMusic = style.family.contains("Bravura") || style.family.contains("Leipzig")
                 // Henle's tempo is upright, larger and not bold. A dynamic among words is as large as one alone: four spaces to the em.
-                let size = kind == "tempo" && !isMusic ? 1.2 * style.size : kind == "dynam" && isMusic ? max(style.size, high) : style.size
+                let size = kind == "tempo" && !isMusic ? 1.2 * style.size : isMusic && text.unicodeScalars.contains { (0xE520...0xE54F).contains($0.value) } ? max(style.size, high) : style.size
                 let font = isMusic ? PrintFonts.music(size) : PrintFonts.font(style.isBold && kind != "tempo" ? .bold : style.isItalic ? .italic : .regular, size)
                 whole.append(PrintFonts.text(text, font, spaced: isMusic || kind == "fing" ? 0 : 0.02, raised: raised))
             }
