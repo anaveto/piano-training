@@ -337,11 +337,11 @@ struct SettingsSheet: View {
         Section("Exercises") {
             HStack(spacing: 6) {
                 ForEach(Course.grades, id: \.self) { grade in
-                    Chip(title: "Grade \(grade)", on: settings.autoGrades.contains(grade)) { settings.autoGrades.formSymmetricDifference([grade]) }
+                    Chip(title: Course.title(grade), on: settings.autoGrades.contains(grade)) { settings.autoGrades.formSymmetricDifference([grade]) }
                 }
             }
             // The user's own order names every key and grade.
-            if settings.keyOrder.isEmpty { Number("The next grade comes later by", $settings.gradeSigns, 0...7) { counted($0, "sign") + " in the key" } }
+            if settings.keyOrder.isEmpty { Number("The next level of the book comes later by", $settings.gradeSigns, 0...7) { counted($0, "sign") + " in the key" } }
             Toggle("Fewest notes first", isOn: $settings.easyFirst)
             Toggle("Only chosen keys", isOn: $settings.autoKeysChosen)
             if settings.autoKeysChosen { SightKeyPicker(keys: $settings.sightKeys) }
@@ -661,6 +661,24 @@ struct Number: View {
     var body: some View {
         LabeledContent(title) { Stepper(text(value), value: $value, in: range, step: step).fixedSize() }
     }
+}
+
+/// From one level to another, on the app's scale in steps of a half; kept in tenths of the measure of the extracts.
+struct LevelRange: View {
+    @Binding var low: Int
+    @Binding var high: Int
+
+    var body: some View {
+        HStack(spacing: 20) {
+            Stepper("from \(Self.level(low).formatted(.number.precision(.fractionLength(1))))", value: Self.shown($low), in: Self.all, step: 0.5).fixedSize()
+            Stepper("to \(Self.level(high).formatted(.number.precision(.fractionLength(1))))", value: Self.shown($high), in: Self.all, step: 0.5).fixedSize()
+        }
+    }
+
+    static let all = 0...(2 * Scale.reading.range.upperBound).rounded(.up) / 2
+    static func level(_ tenths: Int) -> Double { tenths >= 100 ? all.upperBound : (2 * Scale.reading.level(Double(tenths) / 10)).rounded() / 2 }
+    static func tenths(_ level: Double) -> Int { level <= 0 ? 0 : level >= all.upperBound ? 100 : Int((10 * Scale.reading.own(level)).rounded()) }
+    private static func shown(_ own: Binding<Int>) -> Binding<Double> { Binding { level(own.wrappedValue) } set: { own.wrappedValue = tenths($0) } }
 }
 
 /// A number in steps of a half.

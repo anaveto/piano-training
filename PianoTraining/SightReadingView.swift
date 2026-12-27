@@ -35,24 +35,18 @@ struct SightSetupView: View {
                     if settings.autoKeys {
                         CourseView(course: course).padding(.vertical, 6)
                         if !course.levels.isEmpty {
-                            LabeledContent("Your level", value: course.levels.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value.formatted(.number.precision(.fractionLength(1))))" }.joined(separator: " · ")).padding(.vertical, 6)
+                            LabeledContent("Your level to read", value: course.levels.sorted { $0.key < $1.key }.map { "\($0.key) \(Scale.reading.number($0.value))" }.joined(separator: " · ")).padding(.vertical, 6)
                         }
                         Number("Target", $settings.target, 10...100) { "\($0) % right" }.padding(.vertical, 6)
                     } else {
                         // Each row only where its music was chosen.
                         if !settings.reading.isBookAlone {
-                            LabeledContent("Level of the extracts") {
-                                HStack(spacing: 20) {
-                                    Stepper("from \((Double(settings.levelLow) / 10).formatted(.number.precision(.fractionLength(1))))", value: $settings.levelLow, in: 0...100, step: 5).fixedSize()
-                                    Stepper("to \((Double(settings.levelHigh) / 10).formatted(.number.precision(.fractionLength(1))))", value: $settings.levelHigh, in: 0...100, step: 5).fixedSize()
-                                }
-                            }
-                            .padding(.vertical, 6)
+                            LabeledContent("Level to read") { LevelRange(low: $settings.levelLow, high: $settings.levelHigh) }.padding(.vertical, 6)
                         }
                         if settings.reading.hasBook, Bank.isThere {
-                            LabeledContent("Difficulty of the Bach exercises") {
-                                Picker("Difficulty", selection: $settings.grade) {
-                                    ForEach(Course.grades, id: \.self) { Text("Grade \($0)") }
+                            LabeledContent("Bach exercises, level to read") {
+                                Picker("Level to read", selection: $settings.grade) {
+                                    ForEach(Course.grades, id: \.self) { Text(Course.title($0)) }
                                 }
                                 .pickerStyle(.segmented)
                                 .fixedSize()
@@ -180,7 +174,7 @@ struct Evenly: View {
             Limit(title: "Off the metronome on the whole", on: $strict.judgesBeat, value: $strict.beatShare, range: 5...100, step: 5) { "up to \($0) % of a note" }
             if strict.judgesBeat { Number("In any case on the beat up to", $strict.beatLeast, 5...100, step: 5) { "\($0) ms" }.padding(.vertical, 6) }
             Limit(title: "Single notes too loud or too soft", on: $strict.judgesLoudness, value: $strict.loudness, range: 4...60, step: 1) { "up to \($0) of 127 steps" }
-            Number("Loudness asked for: up to", $strict.level, 5...30) { "\((Double($0) / 10).formatted()) level\($0 == 10 ? "" : "s") off" }.padding(.vertical, 6)
+            Number("Loudness asked for: up to", $strict.level, 5...30) { "\((Double($0) / 10).formatted()) step\($0 == 10 ? "" : "s") off" }.padding(.vertical, 6)
             Number("A crescendo or diminuendo: at least", $strict.change, 10...100, step: 5) { "\($0) % of what is asked for" }.padding(.vertical, 6)
             Number("One note of a chord louder than the others: by", $strict.voice, 3...40) { "\($0) of 127 at least" }.padding(.vertical, 6)
             Number("Yellow notes in an exercise that is clean", $strict.offs, 0...50) { "up to \($0) %" }.padding(.vertical, 6)
@@ -293,7 +287,7 @@ struct SightReadingView: View {
             .padding(.horizontal, 20).frame(height: 72).background(Color.card)
         }
         .background(Color.paper)
-        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? "Grade \(settings.grade)" : "Sight reading")
+        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let accuracy = reader.accuracy {
