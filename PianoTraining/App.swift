@@ -535,7 +535,7 @@ struct EarTrainingView: View {
     }
 
     var body: some View {
-        TrainingView(title: "Ear", course: trainer.course, settings: $settings, guide: { .of(.notes, "", settings) },
+        TrainingView(title: "Ear", course: trainer.course, settings: $settings, guide: { .of(.notes, "", settings, .init(isCheckUp: settings.autoNotes && trainer.course.isPlacing)) },
                      start: { trainer.start(settings) }, stop: trainer.stop, key: trainer.key) {
             EarQuestion(trainer: trainer, settings: settings)
         } controls: {
@@ -610,7 +610,7 @@ struct ChordTrainingView: View {
     }
 
     var body: some View {
-        TrainingView(title: "Chord notation", course: trainer.course, settings: $settings, isCovered: chooses, guide: { .of(.chords, "", settings) },
+        TrainingView(title: "Chord notation", course: trainer.course, settings: $settings, isCovered: chooses, guide: { .of(.chords, "", settings, .init(isCheckUp: settings.autoChords && trainer.course.isPlacing)) },
                      start: { trainer.start(settings) }, stop: trainer.stop, key: trainer.key) {
             ChordQuestion(trainer: trainer, settings: settings)
         } controls: {

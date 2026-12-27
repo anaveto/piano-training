@@ -227,7 +227,7 @@ private struct EarBlock: View {
     }
 
     var body: some View {
-        BlockView(practice: practice, subject: .notes, guide: { .of(.notes, "", practice.settings) }, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
+        BlockView(practice: practice, subject: .notes, guide: { .of(.notes, "", practice.settings, .init(isCheckUp: practice.settings.autoNotes && trainer.course.isPlacing)) }, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
             EarQuestion(trainer: trainer, settings: practice.settings)
         }
         .onAppear {
@@ -248,7 +248,7 @@ private struct ChordBlock: View {
     }
 
     var body: some View {
-        BlockView(practice: practice, subject: .chords, guide: { .of(.chords, "", practice.settings) }, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
+        BlockView(practice: practice, subject: .chords, guide: { .of(.chords, "", practice.settings, .init(isCheckUp: practice.settings.autoChords && trainer.course.isPlacing)) }, start: { trainer.start(practice.settings) }, stop: trainer.stop, key: trainer.key) {
             ChordQuestion(trainer: trainer, settings: practice.settings)
         }
         .onAppear {
