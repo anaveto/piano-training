@@ -620,7 +620,7 @@ final class UITests: XCTestCase {
         func said(_ text: String, _ seconds: Double = 40, line: UInt = #line) {
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", text)).firstMatch.waitForExistence(timeout: seconds), text, line: line)
         }
-        begin(#""kinds":["chord"],"chosen":["chord:m7:1"],"spacing":2.5"#, [])
+        begin(#""kinds":["chord"],"chosen":["chord:m7:2"],"spacing":2.5"#, [])
         see("Chord")
         shot("chord asked")
         see("Incorrect")
@@ -629,7 +629,7 @@ final class UITests: XCTestCase {
         said("[A-G].?m7/[A-G].?")
         shot("chord right")
         XCTAssertEqual(score().last, 0)
-        XCTAssertTrue(app.staticTexts["m7 chord, first inversion"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["m7 chord, second inversion"].firstMatch.waitForExistence(timeout: 5))
         app.buttons["Choose"].tap()
         XCTAssertTrue(app.staticTexts["What to play back"].waitForExistence(timeout: 5))
         shot("choose")
