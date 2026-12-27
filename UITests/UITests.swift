@@ -2190,6 +2190,97 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(accuracy(), 80)
     }
 
+    /// The beginning of Für Elise is played and found, heard, added and opened; then more of it, what no collection has, and nothing.
+    func testIdentify() throws {
+        step("add A")
+        see("Connected")
+        step("silent")
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        try XCTSkipUnless(app.buttons["What is this piece?"].waitForExistence(timeout: 10), "this copy of the app has no collection to search in")
+        app.buttons["What is this piece?"].tap()
+        XCTAssertTrue(app.buttons["Record"].waitForExistence(timeout: 5))
+        shot("empty")
+        app.buttons["Record"].tap()
+        let begin = "76 75 76 75 76 71 74 72 69+45 52 57 60 64 69 71+40 52 56 64 68 71 72+45 52 57 64"
+        step("keys \(begin) 76 75 76 75 76 71 74 72 69+45 52 57 60 64 69 71+40 52 56 64 72 71 69+45 52 57")
+        XCTAssertTrue(app.staticTexts["Recording"].waitForExistence(timeout: 5))
+        shot("recording")
+        sleep(23)
+        app.buttons["Stop"].tap()
+        XCTAssertTrue(app.buttons["Record more"].waitForExistence(timeout: 90))
+        shot("found")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'Likely'")).firstMatch.exists)
+        let first = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Elise'")).firstMatch
+        XCTAssertTrue(first.exists)
+        first.tap()
+        sleep(1)
+        shot("heard")
+        app.buttons["Add"].firstMatch.tap()
+        see("Want to play")
+        app.buttons["About the piece"].firstMatch.tap()
+        see("Level to play")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Record more"].waitForExistence(timeout: 5))
+        XCTAssertTrue(first.exists)
+        app.buttons["Record more"].tap()
+        step("keys \(begin)")
+        sleep(12)
+        app.buttons["Stop"].tap()
+        XCTAssertTrue(app.buttons["Record more"].waitForExistence(timeout: 90))
+        XCTAssertTrue(first.exists)
+        shot("more")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("landscape")
+        XCUIDevice.shared.orientation = .portrait
+        // What no collection has: it gets a name, and the next search knows it.
+        let own = "keys 60 61 73 42 90 55 37 81 66 102 48 59 71 33 64 87 45 78 52 69 94 40 75 57 83 36 62 99 50 74 43 88 65 54 79 47 91 58 70 39"
+        app.buttons["Record anew"].tap()
+        step(own)
+        sleep(18)
+        app.buttons["Stop"].tap()
+        XCTAssertTrue(title("Not certain, the best first").waitForExistence(timeout: 90))
+        shot("not certain")
+        app.buttons["It is another piece"].tap()
+        XCTAssertTrue(app.textFields["Title"].waitForExistence(timeout: 5))
+        app.textFields["Title"].tap()
+        app.textFields["Title"].typeText("My own tune")
+        shot("its name")
+        app.buttons["Add “My own tune” as it is written"].tap()
+        XCTAssertTrue(app.staticTexts["My own tune"].waitForExistence(timeout: 60))
+        app.buttons["Record anew"].tap()
+        step(own)
+        sleep(18)
+        app.buttons["Stop"].tap()
+        XCTAssertTrue(title("Likely").waitForExistence(timeout: 90))
+        XCTAssertTrue(app.staticTexts["My own tune"].exists)
+        shot("known now")
+        app.buttons["Record anew"].tap()
+        app.buttons["Stop"].tap()
+        see("Too few notes to search with.", 30)
+        shot("nothing played")
+    }
+
+    /// A picture from the library.
+    func testIdentifyPicture() throws {
+        step("picture")
+        sleep(6)
+        app.buttons["Repertoire"].tap()
+        try XCTSkipUnless(app.buttons["What is this piece?"].waitForExistence(timeout: 10), "this copy of the app has no collection to search in")
+        app.buttons["What is this piece?"].tap()
+        app.buttons["Photo"].tap()
+        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
+        sleep(3)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.36, dy: 0.3)).tap()
+        XCTAssertTrue(app.staticTexts["Reading the notes"].waitForExistence(timeout: 20))
+        shot("reading")
+        XCTAssertTrue(app.buttons["Record"].waitForExistence(timeout: 400))
+        sleep(1)
+        shot("found")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'Likely'")).firstMatch.exists)
+    }
+
     /// One of the user's own scores: bars chosen by two taps, and practised.
     /// The page of the repertoire, without a keyboard: search with slips, the own list, next pieces, a piece, its files.
     func testRepertoire() throws {
