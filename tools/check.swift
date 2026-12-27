@@ -88,7 +88,7 @@ let wide = CGSize(width: 1100, height: 420), tall = CGSize(width: 760, height: 6
 var odd: [(String, [[Written]], StaffLayout.Room?)] = [
     ("C3", keys([48]), room(Array(60...78), 1)), ("eight notes", keys([60, 67, 60, 67, 60, 67, 64, 67]), room(Array(60...78), 3)),
     ("half-whole", keys([61, 62, 64, 65, 67, 68, 70, 71, 73]), .init(steps: 28...38, count: 9)), ("fourteen", keys(Array(60...73)), nil),
-    ("high", keys([84, 103, 105, 107, 86]), nil), ("low", keys([21, 24, 60, 23]), nil), ("both", keys([22, 108, 60, 30, 100]), room(Array(60...71), 1)),
+    ("high", keys([84, 103, 105, 107, 86]), nil), ("low", keys([21, 24, 60, 23]), nil), ("both", keys([22, 108, 60, 30, 100]), room(Array(60...71), 1)), ("15ma beside 8va", keys([105, 96, 108]), nil),
     ("wide chord", [[36, 48, 64, 103].map(Written.init), [21, 33, 72, 76].map(Written.init), [84, 88, 103].map(Written.init)], nil)]
 for _ in 0..<2000 { odd.append(("by chance", keys((0..<Int.random(in: 1...14)).map { _ in Int.random(in: 21...108) }), Bool.random() ? nil : room([Int.random(in: 40...60), Int.random(in: 60...80)], Int.random(in: 1...9)))) }
 for (name, moments, room) in odd {

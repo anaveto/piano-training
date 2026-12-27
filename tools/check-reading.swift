@@ -14,6 +14,19 @@ func percent() -> Settings {
     return settings
 }
 
+/// How long a plain note has to sound, in seconds, by the words of the rule and not by the app's code: longer than the next shorter length in the
+/// exercise by 15 % of the difference, but at most 60 % of itself, or 25 % where nothing is shorter; into its last beat, at most 75 %; into the last of
+/// tied notes; and before the same key it may be let go 0.4 s ahead.
+func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, most: Double = 0.6, isAgain: Bool) -> Double {
+    let notes = piece.notes.filter { $0.key == press.key && abs(1000 + Double($0.start) * tick - press.on) < 0.001 && $0.end > $0.start }
+    let long = notes.max { $0.end < $1.end }!, length = Double(long.end - long.start) * tick, beat = Double(piece.isCompound ? 3 * piece.beat : Piece.quarter) * tick
+    let shorter = piece.notes.filter { $0.key > 0 && $0.end > $0.start }.map { Double($0.end - $0.start) * tick }.filter { $0 < length - 0.0001 }.max()
+    var least = shorter.map { min($0 + next * (length - $0), most * length) } ?? 0.25 * length
+    if length > beat + 0.0001 { least = max(least, min(length - beat + next * beat, 0.75 * length)) }
+    if let last = long.last, last < long.end { least = max(least, length - (1 - next) * Double(long.end - last) * tick) }
+    return isAgain ? min(least, max(0, length - 0.4)) : least
+}
+
 /// Legato, staccato and plain notes held for each part of their length, at 60 beats a minute.
 @MainActor func marks(_ piece: Piece, _ settings: Settings, _ meant: String) {
     var green: [String: [Double]] = [:]
@@ -79,8 +92,10 @@ func percent() -> Settings {
                 expect("words: late", passage.loss?.hasSuffix(" late") == true)
                 _ = play { Press(key: $1.key, on: $1.on - 0.14, off: $1.off - 0.14) }
                 expect("words: early", passage.loss?.hasSuffix(" early") == true)
+                let keysNow = score(passage)
                 _ = play { Press(key: $1.key, on: $1.on, off: $1.on + ($1.off - $1.on) * 0.4) }
-                expect("words: too short", passage.loss?.hasSuffix(" let go too soon") == true)
+                let isShort = keysNow.contains { key in 0.4 * (key.off - key.on) < asked(key, piece, tick: tick, isAgain: keysNow.contains { $0.key == key.key && abs($0.on - key.off) < 0.001 }) - 0.001 }
+                expect("words: too short", (passage.loss?.hasSuffix(" let go too soon") == true) == isShort)
                 worded += 1
             }
             _ = play { $0 % 3 == 0 ? $1 : nil }
@@ -109,6 +124,10 @@ func percent() -> Settings {
         func alone(_ i: Int) -> Bool { !keys.enumerated().contains { $0 != i && $1.key == keys[i].key && (abs($1.on - keys[i].on) < 1.2 || abs($1.on - keys[i].off) < 0.01) } }
         guard let at = keys.indices.filter({ keys[$0].off - keys[$0].on > 1 && alone($0) }).randomElement() else { continue }
         let heads = piece.notes.filter { $0.key == keys[at].key && abs(1000 + Double($0.start) * passage.tick - keys[at].on) < 0.001 }.count
+        func least(_ i: Int, next: Double = 0.15, most: Double = 0.6) -> Double {
+            asked(keys[i], piece, tick: passage.tick, next: next, most: most, isAgain: keys.contains { $0.key == keys[i].key && abs($0.on - keys[i].off) < 0.001 })
+        }
+        let length = keys[at].off - keys[at].on, yellow = [all - heads, heads, 0, 0, 0], green = [all, 0, 0, 0, 0]
         func fault(_ change: (Press) -> [Press]) -> [Int] {
             passage.schedule(start: 1000, tick: passage.tick)
             return perform(passage, keys.enumerated().flatMap { $0 == at ? change($1) : [$1] })
@@ -125,9 +144,9 @@ func percent() -> Settings {
         let late = { (press: Press) in [Press(key: press.key, on: press.on + 0.2, off: press.off)] }
         expect("reach 100 ms: 0.2 s late is red", with({ $0.reach = 100 }, late).marks[2] == heads)
         expect("reach 500 ms: 0.4 s late is yellow", with({ $0.reach = 500 }) { [Press(key: $0.key, on: $0.on + 0.4, off: $0.off + 0.2)] }.marks == [all - heads, heads, 0, 0, 0])
-        for (yellow, lost) in [(0, 1.0), (50, 0.5), (100, 0)] {
-            let score = with({ $0.yellow = yellow }, late).passage.score
-            expect("yellow counts \(yellow) %", abs(Double(score.count) - score.points - lost) < 1e-9)
+        for (worth, lost) in [(0, 1.0), (50, 0.5), (100, 0)] {
+            let score = with({ $0.yellow = worth }, late).passage.score
+            expect("yellow counts \(worth) %", abs(Double(score.count) - score.points - lost) < 1e-9)
         }
         let other = with({ $0.mistakeBeats = 0 }) { [Press(key: 21, on: $0.on + 0.05, off: $0.off)] }.passage.score, whole = with({ _ in }) { [Press(key: 21, on: $0.on + 0.05, off: $0.off)] }.passage.score
         expect("wrong key for a note: one mistake, or two with 0 beats", Double(whole.count) - whole.points == 1 && Double(other.count) - other.points == 2)
@@ -136,20 +155,27 @@ func percent() -> Settings {
         perform(half, keys.enumerated().filter { $0.offset % 3 == 0 }.map(\.element))
         expect("counts from 60 %: a third is not enough", !half.isPlayed)
         if let twice = keys.indices.first(where: { i in keys[i].off - keys[i].on > 0.9 && keys.contains { $0.key == keys[i].key && abs($0.on - keys[i].off) < 0.001 } }) {
+            let length = keys[twice].off - keys[twice].on
             func lifted(_ part: Double, _ change: (inout Settings) -> Void) -> Int {
                 var settings = percent(); change(&settings)
                 let own = Passage(piece, settings); own.schedule(start: 1000, tick: passage.tick)
                 return perform(own, keys.enumerated().map { $0 == twice ? Press(key: $1.key, on: $1.on, off: $1.on + part * ($1.off - $1.on)) : $1 })[1]
             }
             tried += 1
-            expect("same note again: 52 % is short where more than 400 ms were left, 62 % is not", (lifted(0.52) { _ in } > 0) == (0.48 * (keys[twice].off - keys[twice].on) > 0.4) && lifted(0.62) { _ in } == 0)
-            expect("the limits can be set", lifted(0.52) { $0.nextShare = 0; $0.leastShare = 30 } == 0)
+            expect("same note again: 52 % is short as the rule says", (lifted(0.52) { _ in } > 0) == (0.52 * length < least(twice)))
+            expect("same note again: let go 380 ms ahead", lifted(1 - 0.38 / length) { _ in } == 0)
+            expect("the limits can be set", (lifted(0.52) { $0.nextShare = 0; $0.leastShare = 30 } > 0) == (0.52 * length < least(twice, next: 0, most: 0.3)))
         }
         }
-        expect("released at half: yellow", fault { [Press(key: $0.key, on: $0.on, off: ($0.on + $0.off) / 2)] } == [all - heads, heads, 0, 0, 0])
-        expect("held 70 %: right", fault { [Press(key: $0.key, on: $0.on, off: $0.on + 0.7 * ($0.off - $0.on))] } == [all, 0, 0, 0, 0])
+        for part in [0.3, 0.5, 0.7, 0.9] {
+            expect("held \(Int(part * 100)) %: as the rule says", fault { [Press(key: $0.key, on: $0.on, off: $0.on + part * length)] } == (part * length < least(at) ? yellow : green))
+        }
+        expect("held a little less than asked: yellow", fault { [Press(key: $0.key, on: $0.on, off: $0.on + least(at) - 0.02)] } == yellow)
+        expect("held a little more than asked: right", fault { [Press(key: $0.key, on: $0.on, off: $0.on + least(at) + 0.02)] } == green)
         let again = keys.filter { $0.key == keys[at].key && $0.on > keys[at].on }.map(\.on).min() ?? .infinity
-        expect("held 130 %: yellow, into a rest the rest red", again < keys[at].on + 1.35 * (keys[at].off - keys[at].on) || { $0[1] == heads || $0[1] == 0 && $0[2] == 1 }(fault { [Press(key: $0.key, on: $0.on, off: $0.on + 1.3 * ($0.off - $0.on))] }))
+        let isLast = keys[at].off >= 1000 + Double(piece.ticks) * passage.tick - 0.001
+        if isLast { expect("the last note: held 130 %", fault { [Press(key: $0.key, on: $0.on, off: $0.on + 1.3 * length)] } == green) }
+        expect("held 130 %: yellow, into a rest the rest red", isLast || again < keys[at].on + 1.35 * (keys[at].off - keys[at].on) || { $0[1] == heads || $0[1] == 0 && $0[2] == 1 }(fault { [Press(key: $0.key, on: $0.on, off: $0.on + 1.3 * ($0.off - $0.on))] }))
         // The switches: what is off is not judged, the rest still is.
         func with(_ change: (inout Settings) -> Void, _ fault: (Press) -> [Press]) -> [Int] {
             var settings = percent()
@@ -159,12 +185,12 @@ func percent() -> Settings {
             return perform(passage, keys.enumerated().flatMap { $0 == at ? fault($1) : [$1] })
         }
         let late = { (p: Press) in [Press(key: p.key, on: p.on + 0.2, off: p.off)] }, short = { (p: Press) in [Press(key: p.key, on: p.on, off: p.on + 0.3)] }
-        expect("timing off: late is green, short yellow", with({ $0.judgeTiming = false }, late) == [all, 0, 0, 0, 0] && with({ $0.judgeTiming = false }, short) == [all - heads, heads, 0, 0, 0])
+        expect("timing off: late is green, short yellow", with({ $0.judgeTiming = false }, late) == [all, 0, 0, 0, 0] && with({ $0.judgeTiming = false }, short) == (0.3 < least(at) ? yellow : green))
         expect("length off: short is green, late yellow", with({ $0.judgeLength = false }, short) == [all, 0, 0, 0, 0] && with({ $0.judgeLength = false }, late) == [all - heads, heads, 0, 0, 0])
         // Never more than half of the way to the next note of the hand.
         let isApart = !keys.contains { abs($0.on - keys[at].on) > 0.001 && abs($0.on - keys[at].on) < 0.45 }
         expect("timing within 200 ms", !isApart || with({ $0.timing = 225 }, late) == [all, 0, 0, 0, 0])
-        expect("length within 75 %", with({ $0.length = 75 }, short) == [all, 0, 0, 0, 0] || keys[at].off - keys[at].on > 1.19)
+        expect("length up to 75 % over", again < keys[at].on + 1.35 * length || with({ $0.length = 75 }) { [Press(key: $0.key, on: $0.on, off: $0.on + 1.3 * length)] }[1] == 0)
         expect("0.5 s late: red", fault { [Press(key: $0.key, on: $0.on + 0.5, off: $0.off)] } == [all - heads, 0, heads, 0, 0])
         let used = Set(keys.map(\.key)), other = ((keys[at].key + 1)...).first { !used.contains($0) }!
         let wrong = fault { [Press(key: other, on: $0.on, off: $0.off)] }
@@ -194,8 +220,8 @@ func percent() -> Settings {
             return perform(passage, keys.enumerated().map { i, key in repeated.contains(i) ? Press(key: key.key, on: key.on, off: key.on + part * (key.off - key.on)) : key })
         }
         repeats += repeated.count
-        expect("lifted at 52 % before the same note: green", lifted(0.52) == [all, 0, 0, 0, 0])
-        expect("lifted at 15 %: yellow", !repeated.contains { keys[$0].off - keys[$0].on > 0.8 } || lifted(0.15)[1] > 0)
+        func isSoon(_ part: Double) -> Bool { repeated.contains { part * (keys[$0].off - keys[$0].on) < least($0) - 0.0001 } }
+        for part in [0.15, 0.52, 0.65, 0.8] { expect("lifted at \(Int(part * 100)) % before the same note: as the rule says", (lifted(part)[1] > 0) == isSoon(part) && (isSoon(part) || lifted(part) == green)) }
         // One hand alone: the other staff has no colour and does not count.
         for hand in 0..<2 {
             let one = Passage(piece, percent(), tempo: 54, hand: hand)
