@@ -381,6 +381,9 @@ struct Settings: Codable, Equatable {
     var stuckDays = 1
     /// Trainings that the home screen does not show.
     var hidden: Set<String> = []
+    /// The cards of the home screen that stand open, and the seconds in which parts of a page open, close and move.
+    var homeOpen: Set<String> = []
+    var motion = 0.2
 
     /// Beats counted down, exercises ready ahead, and how loud the metronome is, per cent.
     var countdown = 4
