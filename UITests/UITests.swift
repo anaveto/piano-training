@@ -2262,10 +2262,9 @@ final class UITests: XCTestCase {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
         app.buttons["Repertoire"].tap()
         XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 20))
-        func open(_ row: XCUIElement) { for _ in 0..<6 where !row.isHittable { app.swipeUp() }; row.tap() }
-        let mine = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'My books'")).firstMatch
-        XCTAssertTrue(mine.waitForExistence(timeout: 5))
-        open(mine)
+        let mine = app.buttons["My books"]
+        shot("Repertoire")
+        mine.tap()
         XCTAssertTrue(app.navigationBars["My books"].waitForExistence(timeout: 5))
         shot("no books")
         let search = app.searchFields.firstMatch
@@ -2288,6 +2287,8 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         row("Real Book").tap()
         XCTAssertTrue(title("Also in the book, not in the list of pieces").waitForExistence(timeout: 5))
+        app.buttons["Add"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Want to play"].waitForExistence(timeout: 5))
         shot("the Real Book")
         app.navigationBars.buttons.firstMatch.tap()
         // Pieces by the search, one tap each.
@@ -2310,8 +2311,7 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         // Next pieces out of the books only.
         let only = app.switches["Only from my books"]
-        XCTAssertTrue(only.waitForExistence(timeout: 5))
-        for _ in 0..<4 where !only.isHittable { app.swipeUp() }
+        for _ in 0..<4 where !(only.waitForExistence(timeout: 1) && only.isHittable) { app.swipeUp() }
         only.switches.firstMatch.tap()
         sleep(1)
         app.swipeDown()
@@ -2329,7 +2329,8 @@ final class UITests: XCTestCase {
         app.launch()
         app.buttons["Repertoire"].tap()
         XCTAssertTrue(mine.waitForExistence(timeout: 20))
-        XCTAssertTrue(mine.label.contains("4"), mine.label)
+        mine.tap()
+        XCTAssertTrue(title("4 books").waitForExistence(timeout: 10))
     }
 
     func testMyScores() throws {

@@ -88,7 +88,7 @@ final class BookTable: Sendable {
         guard !asked.isEmpty else { return [] }
         let exact = editions[Self.plain(text)]
         let found = words.indices.filter { place in place != exact && asked.allSatisfy { word in words[place].contains { word.first!.isNumber ? $0 == word : $0.hasPrefix(word) } } }
-        return ([exact].compactMap { $0 } + found.sorted { (words[$0].count, $0) < (words[$1].count, $1) }.prefix(most)).map { books[$0] }
+        return ([exact].compactMap { $0 } + found.sorted { (words[$0].count, books[$0].edition.count, $0) < (words[$1].count, books[$1].edition.count, $1) }.prefix(most)).map { books[$0] }
     }
 
     /// The same book under another number: composer, publisher and all words of the title agree.
@@ -110,6 +110,8 @@ final class BookReader {
         var parts: [ClosedRange<Int>] = []
         /// "9,2" may be two numbers or a part: the list decides.
         var isOpen = false
+        /// K. 15mm: one of those that the list counts as parts, and does not say which.
+        var hasLetter = false
     }
     struct Line { let text: String, works: [ListedPiece] }
 
@@ -134,18 +136,20 @@ final class BookReader {
     }
 
     private func contents(_ book: Book) -> [Line] {
-        let composer = composer(book.composer), lines = book.lines.map { Line(text: $0, works: line($0, composer)) }, byLine = Set(lines.flatMap { $0.works.map(\.id) }).count
-        // "Studies op. 100", with the names of the studies: the number finds more than the names.
-        guard lines.isEmpty || !Self.numbers(in: book.title).isEmpty && book.lines.allSatisfy({ Self.numbers(in: $0).isEmpty }), let one = composer ?? self.composer(in: book.title) else { return lines }
-        let works = whole(book.title, one)
-        return works.count <= byLine ? lines : [Line(text: "", works: works)]
+        let composer = composer(book.composer), lines = book.lines.map { Line(text: $0, works: line($0, composer)) }, byLine = Set(lines.flatMap { $0.works.map(\.id) })
+        guard lines.isEmpty || !Self.numbers(in: book.title).isEmpty, let one = composer ?? self.composer(in: book.title) else { return lines }
+        let works = whole(book.title, one), hasNames = book.lines.allSatisfy { Self.numbers(in: $0).isEmpty }
+        // "Studies op. 100", with the names of the studies or one number wrong: the title knows more than the lines.
+        return !works.isEmpty && (hasNames ? works.count * 2 >= byLine.count : byLine.count * 5 >= works.count * 4 && byLine.isSubset(of: works.map(\.id))) ? [Line(text: "", works: works)] : lines
     }
 
     /// What is shown of them: a sonata without its movements, a set by its pieces.
     static func shown(_ works: [ListedPiece]) -> [ListedPiece] {
-        let works = once(works), ids = Set(works.map(\.id)), sets = Set(works.filter { !($0.n ?? "").contains("mvt") }.compactMap { work in work.id.lastIndex(of: "-").map { String(work.id[..<$0]) } })
-        let shown = works.filter { work in !sets.contains(work.id) && !((work.n ?? "").contains("mvt") && (work.id.lastIndex(of: "-").map { ids.contains(String(work.id[..<$0])) } ?? false)) }
-        return shown.isEmpty ? works : shown
+        let works = once(works), byID = Dictionary(uniqueKeysWithValues: works.map { ($0.id, $0) })
+        func whole(_ work: ListedPiece) -> ListedPiece? { work.id.lastIndex(of: "-").flatMap { byID[String(work.id[..<$0])] } }
+        // A fugue of a prelude and fugue has the number of both.
+        let parts = Set(works.filter { work in whole(work).map { ($0.n == work.n || (work.n ?? "").contains("mvt")) } ?? false }.map(\.id)), sets = Set(works.filter { !parts.contains($0.id) }.compactMap { whole($0)?.id })
+        return works.filter { !parts.contains($0.id) && !sets.contains($0.id) }
     }
 
     private static let part: Set<String> = ["volume", "vol", "volumes", "band", "bd", "bande", "book", "books", "heft", "hefte", "teil", "livre", "cahier", "tome", "part", "album", "auswahl", "ausgewahlte", "selected", "selection", "selections", "choix", "favorite", "favourite", "easy", "easier", "easiest", "leichte", "leichtere", "leichteste", "best", "popular", "beliebte", "first", "erste", "meine", "various", "excerpts", "extraits", "schonsten", "famous", "beginners", "introduction", "ii", "iii", "iv", "vi", "vii", "viii"]
@@ -184,11 +188,26 @@ final class BookReader {
         var numbers = Self.numbers(in: text), isNumbered = false
         // "No. 10 from Album for the young, op. 68"
         if numbers.count == 1, numbers[0].parts.isEmpty, numbers[0].low == numbers[0].high, let part = text.firstMatch(of: #/(?i)\bno\.? ?(\d{1,2})(?: in [^,(]{1,20})?,? (?:from|aus|of) /#).flatMap({ Int($0.1) }) { (numbers[0].parts, isNumbered) = ([part...part], true) }
-        let found = composer.map { [$0] } ?? composers(in: text) ?? numbers.compactMap { Self.owners[$0.kind] }.compactMap { self.composer($0) }
+        // "Op. 9 No. 12 (D. 365)": the part belongs to both.
+        if let parts = numbers.first(where: { !$0.parts.isEmpty }), numbers.count == 2 { for at in numbers.indices where numbers[at].parts.isEmpty && numbers[at].kind != parts.kind { numbers[at].parts = parts.parts } }
+        let found = composer.map { [$0] } ?? (composers(in: text) ?? []) + numbers.compactMap { Self.owners[$0.kind] }.compactMap { self.composer($0) }
         for composer in found {
             let own = entries(composer), name = Set(PieceList.split(list.name(composer))), (words, key) = Self.words(text)
             let byNumber = numbers.flatMap { works($0, own) }
             if !byNumber.isEmpty {
+                // "Prelude in G minor, op. 28": the key says which.
+                if let key, numbers.allSatisfy(\.parts.isEmpty) {
+                    let same = own.filter { entry in !entry.isMovement && entry.key == key && entry.numbers.contains { !$0.parts.isEmpty } && byNumber.contains(entry.work) }
+                    if !same.isEmpty { return Self.once(same.map(\.work)) }
+                }
+                // "Morning prayer (Album for children, op. 39)": its name does.
+                if byNumber.count > 3, numbers.allSatisfy(\.parts.isEmpty) {
+                    let same = own.filter { entry in !entry.isMovement && entry.numbers.contains { !$0.parts.isEmpty } && byNumber.contains(entry.work) && entry.names.contains { name in
+                        let own = name.subtracting(Self.plain).subtracting(entry.set).filter { Int($0) == nil }
+                        return !own.isEmpty && own.isSubset(of: words)
+                    } }
+                    if (1...2).contains(same.count) { return Self.once(same.map(\.work)) }
+                }
                 if isNumbered { return Self.once(byNumber.filter { !($0.n ?? "").contains("mvt") }) }
                 guard !Self.some.isDisjoint(with: Self.all(text)) else { return Self.once(byNumber) }
                 // Only a part of it stands in the book: the one whose name is in the line.
@@ -215,8 +234,8 @@ final class BookReader {
                     if worth > best + 0.001 { (best, hits) = (worth, [entry]) } else if abs(worth - best) <= 0.001, hits.last?.work != entry.work { hits.append(entry) }
                 }
             }
-            // One piece may stand in the list under several names, but not many pieces under one.
-            guard best >= 0.66, hits.count <= 3 || Set(hits.compactMap { $0.numbers.first.map { "\($0.kind)\($0.group) \($0.low)" } }).count <= 1 else { continue }
+            // One piece may stand in the list under several names, but not many pieces under one: "Hungarian dance" is one of them.
+            guard best >= 0.66, hits.count <= 3 || Self.kinds.isDisjoint(with: Self.all(text)) && Set(hits.compactMap { $0.numbers.first.map { "\($0.kind)\($0.group) \($0.low)" } }).count <= 1 else { continue }
             let sets = hits.flatMap { hit in hit.numbers.first.map { number in hit.isMovement || !number.parts.isEmpty ? [] : works(number, own) } ?? [] }
             return Self.once(hits.map(\.work) + sets)
         }
@@ -230,7 +249,7 @@ final class BookReader {
 
     private func works(_ number: Number, _ own: [Entry]) -> [ListedPiece] {
         let same = own.compactMap { entry in entry.numbers.first { $0.kind == number.kind && $0.group == number.group && (number.low...number.high).contains($0.low) }.map { (entry.work, $0.parts.first?.lowerBound) } }
-        guard !number.parts.isEmpty else { return same.map(\.0) }
+        guard !number.parts.isEmpty else { return number.hasLetter && same.contains { $0.1 != nil } ? [] : same.map(\.0) }
         let parts = same.filter { one in one.1.map { part in number.parts.contains { $0.contains(part) } } ?? false }.map(\.0)
         guard parts.isEmpty, number.isOpen else { return parts }
         return same.map(\.0) + number.parts.flatMap { part in works(Number(kind: number.kind, group: number.group, low: part.lowerBound, high: part.upperBound), own) }
@@ -361,16 +380,17 @@ final class BookReader {
                 var high = low
                 next += 1
                 // 300e, and the other number in brackets
-                if next < all.count, all[next].number == nil, !all[next].isApart, all[next].text.count == 1, all[next].text.first!.isLetter { next += 1 }
+                let hasLetter = next < all.count && all[next].number == nil && !all[next].isApart && all[next].text.count <= 2 && all[next].text.first!.isLetter
+                if hasLetter { next += 1 }
                 if word(next, "("), number(next + 1) != nil, let end = all[next...].firstIndex(where: { $0.text == ")" }), end - next < 5 { next = end + 1 }
                 if word(next, "-", "bis", "to", "through"), let last = number(next + 1) {
                     let size = Int(pow(10, Double(String(last).count))), full = last > low ? last : low / size * size + last
                     if full > low, full - low < 700 { (high, next) = (full, next + 2) }
                 }
                 if isPart { out[out.count - 1].parts.append(low...high) } else {
-                    out.append(Number(kind: kind, group: group, low: low, high: high))
+                    out.append(Number(kind: kind, group: group, low: low, high: high, hasLetter: hasLetter))
                     if word(next, "vol", "book", "heft", "band"), !word(next + 1, "."), word(next + 2, "no", "nr") { next += 2 } else if word(next, "vol"), word(next + 1, "."), word(next + 3, "no") { next += 3 }
-                    let from = word(next, ",") ? next + 1 : next
+                    let from = word(next, ",", ".") ? next + 1 : next
                     if word(from, "no", "nr", "nos", "num", "numero", "n", "number") {
                         var place = from + 1
                         while word(place, ".", "°", "º", "s") { place += 1 }

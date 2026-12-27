@@ -14,7 +14,7 @@ func check(_ right: Bool, _ what: String) {
 @MainActor func go() async throws {
     let arguments = CommandLine.arguments, folder = URL(fileURLWithPath: arguments[3])
     // Numbers: as they stand on books, and what is none.
-    for (text, has) in [("979-0-2018-0185-8", "9790201801858"), ("M-2018-0185-8", "9790201801858"), ("0-7935-2556-5", "9780793525560"), ("ISBN 978 0 7935 2556 0", "9780793525560"), ("080442957X", "9780804429573")] { check(BookNumber.read(text) == has, "\(text) is \(BookNumber.read(text) ?? "none")") }
+    for (text, has) in [("979-0-2018-0185-8", "9790201801858"), ("M-2018-0185-8", "9790201801858"), ("0-7935-2556-X", "9780793525560"), ("ISBN 978 0 7935 2556 0", "9780793525560"), ("080442957X", "9780804429573")] { check(BookNumber.read(text) == has, "\(text) is \(BookNumber.read(text) ?? "none")") }
     for text in ["", "9790201801859", "0793525566", "884088924034", "0073999830590", "123", "HN 185", "nocturnes", "97902018018581"] { check(BookNumber.read(text) == nil, "“\(text)” is no number of a book") }
     check(BookNumber.edition("9790201800011") == "HN 1" && BookNumber.edition("9790201813479") == "HN 1347" && BookNumber.edition("9790006466962") == nil, "Henle's numbers hold its own")
 
@@ -40,11 +40,12 @@ func check(_ right: Bool, _ what: String) {
     }
     for (composer, title) in [("Mozart", "Klaviersonaten, Band 2"), ("Scarlatti, Domenico", "150 Sonaten"), ("Beethoven", "Selected sonatas"), ("", "The young pianist"), ("", ""), ("Nobody", "Nocturnes")] { check(ids(composer, title).isEmpty, "“\(composer): \(title)” does not say which pieces") }
     for (line, has) in [("Für Elise (Beethoven)", ["beethoven-woo59"]), ("BRAHMS: Intermezzo in A Major, Op. 118, No. 2", ["brahms-op118-2"]), ("Adagio cantabile from Piano Sonata in c minor, “Pathétique,” Op. 13 (Beethoven)", ["beethoven-op13-m2"]), ("Fröhlicher Landmann (no. 10 from Album für die Jugend, op. 68) / Robert Schumann", ["schumann-op68-10"]),
-                        ("Clementi: Spiritoso (1st movt from Sonatina in C, Op. 36 No. 3)", ["clementi-op36-3-m1"]), ("Clair de lune (Debussy)", ["debussy-l75-3"]), ("Anonymous: Minuet in G Major, BWV Appendix 116", ["bach-bwvanh116"])] {
+                        ("Clementi: Spiritoso (1st movt from Sonatina in C, Op. 36 No. 3)", ["clementi-op36-3-m1"]), ("Clair de lune (Debussy)", ["debussy-l75-3"]), ("TCHAIKOVSKY: Morning Prayer (Album for Children, Op. 39)", ["tchaikovsky-op39-1"]), ("Prelude in G minor op. 28 / Fryderyk Chopin", ["chopin-op28-22"]), ("Chopin: Mazurka in F Major, Op. 68. No. 3 (Posthumous)", ["chopin-op68-3"]), ("Schubert: Waltz in A-flat Major, Op. 9, No. 12 (D.365)", ["schubert-d365-12"]),
+                        ("Anonymous: Minuet in G Major, BWV Appendix 116", ["bach-bwvanh116"])] {
         let found = Set(reader.line(line).map(\.id))
         check(has.allSatisfy(found.contains) && found.count <= 3, "“\(line)”: \(found.sorted().joined(separator: " "))")
     }
-    check(reader.line("Autumn Leaves").isEmpty, "a title without a composer names no piece")
+    for line in ["Autumn Leaves", "Brahms, J.: Hungarian dance", "Mozart: Minuet in B-flat Major, K. 15pp", "Beethoven: Sonata"] { check(reader.line(line).isEmpty, "“\(line)” does not say which piece") }
 
     // The twenty books of the first test, by their barcodes.
     Books.shared = Books(folder, list, table, Catalogues { _ in throw URLError(.notConnectedToInternet) })

@@ -8,6 +8,7 @@ struct BooksView: View {
     let course: Course
     @State private var books = Books.shared
     @State private var text = ""
+    @State private var isTyping = false
     @State private var found: [Book] = []
     @State private var isAsking = false
     /// The catalogues were asked for other editions too.
@@ -32,9 +33,9 @@ struct BooksView: View {
             }
         }
         .font(.title3)
-        .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or number of a book")
+        .searchable(text: $text, isPresented: $isTyping, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or number of a book")
         .autocorrectionDisabled()
-        .onSubmit(of: .search) { if let number = BookNumber.read(text) { books.add(number: number); text = "" } else if found.count == 1 { put(found[0]) } }
+        .onSubmit(of: .search) { if let number = BookNumber.read(text) { add(number) } else if found.count == 1 { put(found[0]) } }
         .background(Color.paper)
         .navigationTitle("My books")
         .navigationBarTitleDisplayMode(.inline)
@@ -81,7 +82,7 @@ struct BooksView: View {
             }
             if isAsking { HStack { Text("Looking it up …"); Spacer(); ProgressView() }.foregroundStyle(.secondary) }
             else if found.isEmpty {
-                if let number = BookNumber.read(text) { Button("Add \(BookNumber.written(number))") { books.add(number: number); text = "" } }
+                if let number = BookNumber.read(text) { Button("Add \(BookNumber.written(number))") { add(number) } }
                 else { Button("Add “\(text)”") { put(Book(id: "own-" + Pieces.newID(), title: text)) } }
             } else if !hasAll, BookNumber.read(text) == nil { Button("Look for other editions") { more() } }
         }
@@ -95,9 +96,14 @@ struct BooksView: View {
         }
     }
 
+    private func add(_ number: String) {
+        books.add(number: number)
+        (text, isTyping) = ("", false)
+    }
+
     private func put(_ book: Book) {
         if books[book.id] == nil { books.put(book) }
-        text = ""
+        (text, isTyping) = ("", false)
         Task { await books.lookUp() }
     }
 }
@@ -135,7 +141,7 @@ struct BookPage: View {
                     Section {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(book.name).font(.title2.bold())
-                            Text([book.detail, book.title.isEmpty || !id.hasPrefix("97") ? "" : BookNumber.written(id)].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary)
+                            if !book.title.isEmpty { Text([book.detail, id.hasPrefix("97") ? BookNumber.written(id) : ""].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary) }
                         }
                     }
                     if books.asked.contains(id) || books.isOpen(book) { missing(book) }
@@ -154,7 +160,7 @@ struct BookPage: View {
                             }
                         }
                     }
-                    if !unknown.isEmpty { Section("Also in the book, not in the list of pieces") { ForEach(Array(unknown.enumerated()), id: \.offset) { Text($0.element.text) } } }
+                    if !unknown.isEmpty { Section("Also in the book, not in the list of pieces") { ForEach(Array(unknown.enumerated()), id: \.offset) { unlisted($0.element.text, book) } } }
                     Section { Button("Remove this book", role: .destructive) { dismiss(); books.remove(id) } }
                 }
             }
@@ -177,6 +183,17 @@ struct BookPage: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(work.title)
             Text([mine.list.composer(work), work.of ?? "", work.levels].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+        }
+    }
+
+    /// What the list does not have goes on the user's own by a tap, as it is written.
+    private func unlisted(_ line: String, _ book: Book) -> some View {
+        HStack {
+            Text(line)
+            Spacer()
+            if let own = mine.all.first(where: { $0.title == line && $0.book == book.name }) { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
+                Button("Add", systemImage: "plus.circle") { mine.put(OwnPiece(id: "own-" + Pieces.newID(), title: line, composer: book.by, book: book.name)) }.labelStyle(.iconOnly).buttonStyle(.borderless)
+            }
         }
     }
 

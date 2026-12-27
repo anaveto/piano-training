@@ -23,10 +23,7 @@ struct RepertoireView: View {
     var body: some View {
         PaperList {
             if !text.isEmpty { results } else {
-                if PieceList.isThere {
-                    next
-                    Section { NavigationLink { BooksView(player: player, statistics: statistics, course: courses.passages) } label: { LabeledContent("My books", value: Books.shared.all.isEmpty ? "" : "\(Books.shared.all.count)") } }
-                }
+                if PieceList.isThere { next }
                 if !mine.due.isEmpty {
                     Section { ForEach(mine.due) { row($0) } } header: { Text("To play again today") } footer: { Text("Pieces that are to stay ready. After each time they come back later.") }
                 }
@@ -44,6 +41,7 @@ struct RepertoireView: View {
         .navigationTitle("Repertoire")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if PieceList.isThere { NavigationLink { BooksView(player: player, statistics: statistics, course: courses.passages) } label: { Text("My books") } }
             Menu("Files", systemImage: "square.and.arrow.up.on.square") {
                 Button("Take in a file", systemImage: "square.and.arrow.down") { takes = true }
                 Button("Save everything", systemImage: "doc") { give(whole: true) }
