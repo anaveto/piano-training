@@ -142,7 +142,7 @@ struct ExampleView: View {
     var body: some View {
         VStack(spacing: 8) {
             if let plate {
-                ForEach(plate.engraving.lines.indices, id: \.self) { SheetLine(plate: plate, number: $0, chosen: example.chosen, hidden: isOpen ? [] : example.hidden) }
+                ForEach(plate.engraving.lines.indices, id: \.self) { SheetLine(plate: plate, number: $0, chosen: isOpen || !example.isSecret ? example.chosen : [], hidden: isOpen ? [] : example.hidden) }
             }
             Text(isOpen ? example.title : " ").font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6)
         }

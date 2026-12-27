@@ -45,16 +45,30 @@ extension Quiz {
     }
 
     /// The keys of a theory item; nothing for the others.
+    /// "u3", "daug4": how many letters and half steps.
+    static func distance(_ text: String) -> (letters: Int, semitones: Int)? {
+        if let own = qualities.first(where: { $0.id == text.dropFirst() }) { return (own.letters, own.semitones) }
+        return Int(text.dropFirst()).flatMap { (1...12).contains($0) ? ([0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7][$0], $0) : nil }
+    }
+    /// Major, harmonic minor, and minor with the raised fourth, as the augmented sixths have it.
+    static let scales = [(false, [0, 2, 4, 5, 7, 9, 11]), (true, [0, 2, 3, 5, 7, 8, 11]), (true, [0, 2, 3, 6, 7, 8, 11])]
+    /// The degrees from which an interval goes up to another one of the scale, in the first scale that has it.
+    static func places(_ letters: Int, _ semitones: Int) -> (isMinor: Bool, scale: [Int], low: [Int]) {
+        for (isMinor, scale) in scales {
+            let low = (0..<7).filter { scale[($0 + letters) % 7] + 12 * (($0 + letters) / 7) - scale[$0] == semitones }
+            if !low.isEmpty { return (isMinor, scale, low) }
+        }
+        return (false, [], [])
+    }
+
     static func theoryKeys(_ item: String) -> [MusicKey]? {
         let rest = rest(item), major = (0..<15).map(MusicKey.init), minor = (15..<30).map(MusicKey.init)
         switch kind(item) {
         case .signature: return Int(rest.drop { !$0.isNumber }).map { [MusicKey(rawValue: $0)] }
         case .name: return [MusicKey(rawValue: 7)]
         // Where the other note has no more than two signs.
-        case .above: return major.filter { key in qualities.first { $0.id == rest.dropFirst() }.map { own in
-            let first = Question.tonic(key, from: 57), way = rest.hasPrefix("u") ? 1 : -1, second = Question.above(first, way * own.letters, way * own.semitones)
-            return second.step == first.step + way * own.letters
-        } ?? true }
+        // Where both notes are in the key.
+        case .above: return distance(rest).map { Quiz.places($0.letters, $0.semitones).isMinor ? minor : major }
         case .far, .clef, .staff: return major
         case .place, .numeral, .cadence, .made, .leads, .home, .moved: return rest.hasPrefix("minor") ? minor : major
         case .scale: return Material.named[rest].map { $0.isMinor ? minor : major }
@@ -101,9 +115,9 @@ extension Quiz {
 extension Question {
     /// A written question. After the answer it can be heard.
     /// `most`: how hard a passage of a real piece may be to read, 1 to 10.
-    static func theory(_ item: String, in key: MusicKey, tempo: Int, most level: Double = 10) -> Question? {
+    static func theory(_ item: String, in key: MusicKey, tempo: Int, met: Bool = false, most level: Double = 10) -> Question? {
         guard let kind = Quiz.kind(item), kind.isTheory else { return nil }
-        if kind.isExample { return example(item, in: key, most: level) }
+        if kind.isExample { return example(item, in: key, met: met, most: level) }
         var out = Question(item: item, kind: kind, key: key)
         let rest = Quiz.rest(item), parts = rest.split(separator: ":").map(String.init), home = tonic(key, from: 57)
         /// A chord in close position with its root from E3 to E♭4.
@@ -138,10 +152,12 @@ extension Question {
             }
         case .above:
             let named = Quiz.qualities.first { $0.id == rest.dropFirst() }
-            guard let size = named?.semitones ?? Int(rest.dropFirst()), (1...12).contains(size) else { return nil }
-            let letters = named?.letters ?? [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7][size], isUp = rest.hasPrefix("u"), first = tonic(key, from: isUp ? 57 : 64)
-            let second = above(first, isUp ? letters : -letters, isUp ? size : -size)
-            (out.answer, out.given, out.asks) = ([[second]], [[first]], "Play the \(named?.name ?? Quiz.sizes[size]) \(isUp ? "above" : "below") \(Chord.name(first))")
+            guard let (letters, size) = Quiz.distance(rest), case let place = Quiz.places(letters, size), let degree = place.low.randomElement() else { return nil }
+            // From one note of the key to another one.
+            var low = above(tonic(key, from: 48), degree, place.scale[degree])
+            if low.key > 64 { low.step -= 7 }
+            let isUp = rest.hasPrefix("u"), high = above(low, letters, size), (first, second) = isUp ? (low, high) : (high, low)
+            (out.answer, out.given, out.asks) = ([[second]], [[first]], "In \(key.full): play the \(named?.name ?? Quiz.sizes[size]) \(isUp ? "above" : "below") \(Chord.name(first))")
             out.says = Chord.name(second)
         case .place:
             guard let degree = Int(rest.dropFirst(5)), Quiz.degrees.indices.contains(degree) else { return nil }

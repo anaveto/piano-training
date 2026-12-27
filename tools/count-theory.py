@@ -49,9 +49,9 @@ for k in {**piano, **songs, **jazz}:
     m = re.fullmatch(r'(major|minor):(.*)', k)
     if m and numeral(*m.groups()) >= 25 and harmony.playable(m[2]) and 'numeral:' + k not in old and k not in {k.split(':')[0] + ':' + v for k, v in SAME.items() if v != '♭VII7'}: extra.append('numeral:' + k)
 rows = {i: base(i) for i in old + extra}
-# Passages of real pieces: each right after what it needs, where there are at least 12 of them.
+# Passages of real pieces, where there are at least 12 of them: a chord is first met there, then asked for by its name, then led on.
 def many(rows_, least=12): return {k for k, v in collections.Counter(rows_).items() if v >= least}
-for mode, text in many((('minor' if r[14] else 'major'), r[9]) for r in P['chord'] if not re.search('^[iI]/|^(?!V|vii).*/[♭♯]?[ivIV]+$|/.*[ivIV]+/|\\+', re.sub('(6/5|4/3|4/2|6/4)', '', r[9]))): rows[f'made:{mode}:{text}'] = numeral(mode, text) - .01
+for mode, text in many((('minor' if r[14] else 'major'), r[9]) for r in P['chord'] if not re.search('^[iI]/|^(?!V|vii).*/[♭♯]?[ivIV]+$|/.*[ivIV]+/|\\+', re.sub('(6/5|4/3|4/2|6/4)', '', r[9]))): rows[f'made:{mode}:{text}'] = numeral(mode, text) + .01
 def family(t):
     """'V6/5/V' -> 'V7/V', 'vii°6' -> 'vii°'."""
     head, _, goal = t.rpartition('/') if re.search('/[♭♯]?[ivIV]+$', t) else (t, '', ''); m = re.fullmatch('([♭♯]?[ivIV]+(?:°|ø|maj)?)(6/5|4/3|4/2|6/4|6|7|)', head)
@@ -64,21 +64,22 @@ for e in many(r[8] for r in P['cadence']): rows['ending:' + END[e]] = piano['end
 for f in many(r[5] for r in P['note']): rows['foreign:' + f] = harmony.foreign(P)[f] - .01
 for g in many((((r[5] - r[9]) % 7, (r[6] - r[10]) % 12, r[11], r[7])) for r in P['move']): rows['moved:' + harmony.goal(*g)] = piano.get('move:' + harmony.goal(*g), 0) - .01
 for n, needed in enumerate(('V7', 'vi', 'ii7', 'V7/ii', 'V7/vi'), 1): rows[f'tune:{n}'] = numeral('major', needed) - .02
-# What a frequent thing needs comes before it.
+# What a frequent thing needs comes before it; of the signatures the five that occur most.
+OFTEN = {m: sorted(range(a, a + 15), key=lambda n: -use.get(f'signature:{n % 15 - 7}:{m}', 0))[:5] for m, a in (('major', 0), ('minor', 15))}
 def needs(i):
     kind, _, rest = i.partition(':'); mode, _, text = rest.partition(':')
-    if kind in ('made', 'leads', 'home', 'numeral', 'cadence'): yield 'scale:' + mode; yield from (f'signature:tonic{(15 if mode == "minor" else 0) + n}' for n in (7, 8, 6, 9, 5))
-    if kind == 'made': yield 'numeral:' + rest
-    if kind == 'leads': yield 'made:' + rest
+    if kind in ('made', 'leads', 'home', 'numeral', 'cadence'): yield 'scale:' + mode; yield from (f'signature:tonic{n}' for n in OFTEN[mode])
+    if kind == 'numeral': yield 'made:' + rest
+    if kind == 'leads': yield 'numeral:' + rest
     if kind in ('home', 'made'): yield from (f'staff:{c}:{n}' for c in ('treble', 'bass') for n in range(9))
     if kind in ('made', 'numeral') and text in ('V', 'V7'): yield f'{kind}:{mode}:' + ('i' if mode == 'minor' else 'I')
     if kind == 'home' and text: yield 'home:' + mode
-    if kind == 'numeral':
+    if kind in ('made', 'numeral'):
         chord, _, goal = text.rpartition('/') if re.search('/[♭♯]?[ivIV]+$', text) else (text, '', '')
-        if goal: yield f'numeral:{mode}:{goal}'; yield 'numeral:major:' + chord
+        if goal: yield f'{kind}:{mode}:{goal}'; yield f'{kind}:major:' + chord
         else:
             plain = re.sub('(6/5|4/3|4/2)$', '7', chord) if re.search('(6/5|4/3|4/2)$', chord) else re.sub('(6/4|6)$', '', chord)
-            if plain != chord and '+' not in chord: yield f'numeral:{mode}:{plain}'
+            if plain != chord and '+' not in chord: yield f'{kind}:{mode}:{plain}'
     if kind == 'cadence': yield from (f'numeral:{mode}:{t}' for t in {'perfect': ['V'], 'half': ['V'], 'plagal': ['IV' if mode == 'major' else 'iv'], 'deceptive': ['V', 'vi' if mode == 'major' else '♭VI'], 'full': ['V', 'IV' if mode == 'major' else 'iv'],
                                                                      'two': ['ii7' if mode == 'major' else 'iiø7', 'V7'], 'neapolitan': ['♭II'], 'backdoor': ['iv7', '♭VII7']}[text])
     if kind == 'ending': yield from {'perfect': ['cadence:major:perfect'], 'half': ['cadence:major:half'], 'imperfect': ['ending:perfect'], 'deceptive': ['cadence:major:deceptive'], 'plagal': ['cadence:major:plagal']}[rest]

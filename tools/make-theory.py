@@ -4,7 +4,8 @@ experts of the Digital and Cognitive Musicology Lab (CC BY-NC-SA 4.0), of the pi
 and what does not fit is left out.
   make-theory.py LABELS.json... PLAIN.json... Theory.passages    LABELS: from work/learning-paths/counts/match.py; PLAIN: from plain-passages.py, a part of them for each level
 The file: JSON, LZMA. {"key": [...], "chord": [...], "cadence": [...], "move": [...], "note": [...], "lead": [...]}, each entry a list:
-[extract id, level 1 to 10, minor, from, to, letter, half steps (from the tonic of the signature's major key), more, ...]"""
+[extract id, level 1 to 10, minor, from, to, letter, half steps (from the tonic of the signature's major key), more, ...]
+The last of a chord: the bar, from 1 on, when it stands in this one alone; else 0."""
 import sys, json, lzma, collections, re, os
 sys.path.insert(0, os.path.expanduser('~/working_dir/work/learning-paths/counts'))
 from harmony import R
@@ -77,17 +78,23 @@ def main():
         elif len(set(ats)) == 2 and ats[0] != ats[-1] and ats == sorted(ats, key=lambda a: a != ats[0]):
             k = next(i for i, a in enumerate(ats) if a != ats[0])
             if has(names[k:]) and (ats[-1][0] - ats[0][0]) % 7 + (ats[-1][1] - ats[0][1]) % 12 and end - spans[k][0] >= bars[0][1]: out['move'].append([id, level, minor, 0, end, ats[-1][0], ats[-1][1], int(ats[-1][2]), int(not relative(ats[-1])), ats[0][0], ats[0][1], int(ats[0][2])])
+        # A chord that can be looked for: every chord of the passage has its label, and no other bar has one on the same root of the same sort.
+        sort = lambda c: 'm' if c[2] in ('m', 'm7') else 'dim' if 'dim' in c[2] or c[2] == 'm7♭5' else ''
+        clear = good >= .85 and 3 <= len(bars) <= 5 and len({b[1] for b in bars}) == 1 and sum(g[7] - g[0] for g in spans) >= .9 * end and all(c or R.match(g[2].strip().lstrip('.')) and '@none' not in g[2] for c, a, g in names)
+        def within(g): return {n + 1 for n, b in enumerate(bars) if g[0] < b[0] + b[1] and g[7] > b[0]}
         for (c, a, g), nxt in zip(names, names[1:] + [None]):
             m = R.match(g[2].strip().lstrip('.'))
             own = [q for q in ns if q[0] < g[7] and q[1] > g[0]]
             # The lowest of all that is marked is the bass that the label names.
-            if c and not g[10] and g[7] - g[0] >= beat and g[8] >= .85 and g[9] and min(q[2] for q in own) % 12 == g[6] % 12:
-                classes = {q[2] % 12 for q in own}; need = [p for i, p in enumerate(g[5]) if not (len(g[5]) == 4 and i == 2 and (p - g[5][0]) % 12 == 7)]
-                if set(need) <= classes and classes - set(g[5]) == set() if g[8] == 1 else set(need) <= classes:
+            classes = {q[2] % 12 for q in own}; whole = bool(c) and {p for i, p in enumerate(g[5]) if not (len(g[5]) == 4 and i == 2 and (p - g[5][0]) % 12 == 7)} <= classes
+            if whole and not g[10] and g[7] - g[0] >= beat and g[8] >= .85 and g[9] and min(q[2] for q in own) % 12 == g[6] % 12:
+                if g[8] < 1 or classes <= set(g[5]):
                     block = len({q[0] for q in own}) == 1
                     out['chord'].append([id, level, minor, g[0], g[7], c[0], c[1], c[2], c[3], c[4], int(block), int(g[8] < 1), a[0], a[1], int(a[2]), int(not relative(a))])
+                    own = set().union(*(within(h) for d, _, h in names if d and d[1] == c[1] and sort(d) == sort(c)))
+                    out['chord'][-1].append(min(own) if clear and len(own) == 1 else 0)
             # Where a dominant leads: the next chord is its goal, in the same key.
-            if c and nxt and nxt[0] and nxt[1] == a and nxt[2][0] == g[7] and min(g[8], nxt[2][8]) >= .85 and g[9] and '6/4' not in c[4] + nxt[0][4] and nxt[0][2] in ('', 'm', '7', 'm7', 'maj7') and g[7] - g[0] >= beat // 2:
+            if whole and nxt and nxt[0] and nxt[1] == a and nxt[2][0] == g[7] and min(g[8], nxt[2][8]) >= .85 and g[9] and '6/4' not in c[4] + nxt[0][4] and nxt[0][2] in ('', 'm', '7', 'm7', 'maj7') and g[7] - g[0] >= beat // 2:
                 far = (nxt[0][1] - c[1]) % 12
                 if c[4][0] == 'V' and c[2] in ('', '7') and far == 5 or c[4].startswith('vii') and far == 1:
                     out['lead'].append([id, level, minor, g[0], g[7], nxt[0][0], nxt[0][1], 'm' if nxt[0][2] in ('m', 'm7') else '', c[4], nxt[0][4], nxt[2][7], a[0], a[1], int(a[2]), int(not relative(a))])

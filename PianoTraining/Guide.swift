@@ -282,7 +282,7 @@ extension Quiz.Kind {
         case .tune: "Play a chord that fits the notes of the tune, bar by bar."
         case .far: "Play the written note, in its octave."
         case .clef: "Play the written note; the clef is not treble or bass."
-        case .made: "Play the coloured notes as one chord, with the same note at the bottom."
+        case .made: "A chord that is new: play its coloured notes together, with the same note at the bottom. Then say which chord it is, and later find it where nothing is coloured. Tap the answer, or play its key."
         case .leads: "The music stops after the coloured notes. Play the chord that comes next, in any position."
         case .home: "Play the tonic of the key that the passage is in."
         case .ending: "How does the phrase come to rest? Tap the answer, or play its key."
