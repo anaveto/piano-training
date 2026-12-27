@@ -42,7 +42,7 @@ func percent() -> Settings {
 
 @MainActor func check(_ grade: Int) throws {
     let bank = try Bank(URL(fileURLWithPath: CommandLine.arguments[1] + "/Bach-\(grade).bank"))
-    var bad: [String: Int] = [:], pieces = 0, marked = 0, repeats = 0, apart = 0, pressedInRests = 0, tried = 0, generator = SystemRandomNumberGenerator()
+    var bad: [String: Int] = [:], pieces = 0, marked = 0, repeats = 0, worded = 0, apart = 0, pressedInRests = 0, tried = 0, generator = SystemRandomNumberGenerator()
     func expect(_ name: String, _ ok: Bool) { if !ok { bad[name, default: 0] += 1 } }
     for (index, entry) in bank.entries.enumerated() where index % 4 == grade / 2 % 4 {
         let piece = bank.piece(entry), all = piece.notes.count, passage = Passage(piece, percent())
@@ -67,10 +67,22 @@ func percent() -> Settings {
             expect("held 77 to 98 %, 90 ms early or late", play { let l = $1.off - $1.on; return Press(key: $1.key, on: $1.on + off, off: $1.on + off + l * part) } == [all, 0, 0, 0, 0])
             expect("held 102 to 123 %", play { Press(key: $1.key, on: $1.on, off: $1.on + ($1.off - $1.on) * over) } == [all, 0, 0, 0, 0])
             _ = play { $1 }
+            expect("words: nothing after exact playing", passage.loss == nil)
             expect("score of exact playing: 100 %", passage.score.points == Double(passage.score.count) && passage.score.count == score(passage).count)
             let silent = play { _, _ in nil }, rests = piece.notes.filter { $0.key == 0 }.count
             expect("score of nothing played: 0 %", passage.score.points == 0 && passage.score.count == score(passage).count)
+            expect("words: every note wrong", passage.loss == "\(passage.score.count) wrong note\(passage.score.count == 1 ? "" : "s")")
             expect("nothing played", silent == [rests, 0, all - rests, 0, 0] && !passage.isPlayed)
+            if shortest > 0.5 {
+                // All late, all early, all let go at once.
+                _ = play { Press(key: $1.key, on: $1.on + 0.14, off: $1.off + 0.14) }
+                expect("words: late", passage.loss?.hasSuffix(" late") == true)
+                _ = play { Press(key: $1.key, on: $1.on - 0.14, off: $1.off - 0.14) }
+                expect("words: early", passage.loss?.hasSuffix(" early") == true)
+                _ = play { Press(key: $1.key, on: $1.on, off: $1.on + ($1.off - $1.on) * 0.4) }
+                expect("words: too short", passage.loss?.hasSuffix(" let go too soon") == true)
+                worded += 1
+            }
             _ = play { $0 % 3 == 0 ? $1 : nil }
             expect("a third played", passage.isPlayed)
         }
@@ -251,7 +263,7 @@ func percent() -> Settings {
         }
     }
     if grade != 1 { bad["notes with legato or staccato"] = marked == 0 ? nil : marked }
-    say(bad.isEmpty, "grade \(grade): \(pieces) pieces, \(repeats) notes repeated at once, staves apart \(apart) times, \(pressedInRests) keys in rests, \(tried) repeats by own settings \(bad)")
+    say(bad.isEmpty, "grade \(grade): \(pieces) pieces, \(repeats) notes repeated at once, staves apart \(apart) times, \(pressedInRests) keys in rests, \(tried) repeats by own settings, \(worded) with words \(bad)")
 }
 for grade in CommandLine.arguments.dropFirst(2).map({ Int($0)! }) { try MainActor.assumeIsolated { try check(grade) } }
 let names = (0..<30).map { MusicKey(rawValue: $0).name }.joined(separator: " ")
