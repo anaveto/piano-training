@@ -718,8 +718,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             var first: Set<Int> = [0]
             while reader.passages.count < 9 {
                 let count = reader.passages.count
-                hand.go(reader.passages.last!.end + 0.5)
-                if reader.passages.count == count + 1, reader.series.left == settings.perKey - 1 { first.insert(count) }
+                hand.go(reader.passages.last!.end + 0.5) { reader.passages.count > count }
+                if reader.passages.count > count + 1 { wrong.append("two at once") }
+                if reader.series.left == settings.perKey - 1 { first.insert(count) }
             }
             for (number, (last, next)) in zip(reader.passages, reader.passages.dropFirst()).enumerated() {
                 let units = (last.piece.lastSwing, next.piece.swings.first?.unit ?? 0), isAlike = units.0 == units.1
