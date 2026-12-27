@@ -1,5 +1,5 @@
 // Rhythm's exercises: every bar is full, all can be engraved, and played exactly each one is right.
-//   swiftc -swift-version 5 -o check-rhythm check-rhythm.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Shade,Bank,ChordTypes,ChordOrder,Technique,TechniqueForms,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; beside it a folder `data`, see Engraver.swift.
+//   swiftc -swift-version 5 -o check-rhythm check-rhythm.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Shade,Bank,ChordTypes,ChordOrder,Technique,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; beside it a folder `data`, see Engraver.swift.
 import Foundation
 import os
 

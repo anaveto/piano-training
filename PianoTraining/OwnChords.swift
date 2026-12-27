@@ -125,11 +125,4 @@ struct OwnChords: Equatable {
         }
         return sheet
     }
-
-    /// The piece, with a passage for each position.
-    @MainActor func work(every: Bool) -> Work {
-        let id = Pieces.newID(), sheet = sheet(every: every), bars = (chords.count + 1) / 2
-        let names = ["as played", "1st position on", "2nd position on", "3rd position on", "4th position on"]
-        return Work(id: id, sheet: sheet, source: .own, excerpts: (0..<sheet.bars.count / bars).map { Excerpt(id: "\(id)/\($0 + 1)", bars: $0 * bars..<($0 + 1) * bars, name: names[min($0, 4)]) })
-    }
 }

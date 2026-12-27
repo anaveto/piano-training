@@ -1296,6 +1296,54 @@ final class UITests: XCTestCase {
         shot("errors")
     }
 
+    /// Major triads as in the user's own plan of them: from the symbol alone, in two parts, the left hand one position behind, by tritones, in free tempo.
+    func testTriads() {
+        func hex(_ text: String) -> String { "<" + Data(text.utf8).map { String(format: "%02x", $0) }.joined() + ">" }
+        func begin(_ technique: String) {
+            app.terminate()
+            app.launchArguments = ["-checkUp", "NO", "-settings", hex("{\"autoTechnique\":false,\"gap\":4,\"waitForPedal\":true,\"technique\":{\"materials\":[\"M\"],\"tempo\":80,\(technique)}}")]
+            app.launch()
+            see("Connected")
+            app.buttons["Technique"].tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        }
+        func caption(_ text: String) { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch.waitForExistence(timeout: 10), text) }
+        func report(_ text: String) {
+            let found = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS '% right'", text)).firstMatch
+            XCTAssertTrue(found.waitForExistence(timeout: 60), text)
+            print("REPORT \(found.label)")
+            XCTAssertGreaterThan(accuracy(), 90)
+        }
+        step("add A")
+        step("perfect")
+        begin("\"forms\":[\"Outer notes, then the middle\"],\"keys\":[7,1],\"order\":\"Tritones\",\"page\":\"The chord symbol or name\",\"drill\":{\"octaves\":1,\"figure\":2,\"motion\":\"Left hand one position behind\"}")
+        for _ in 0..<8 where !app.staticTexts["What stands on the page"].isHittable { app.swipeUp(velocity: 500) }
+        shot("how")
+        step("pedal")
+        caption("C, outer notes, then the middle")
+        caption("G♭, outer notes, then the middle")
+        shot("symbol")
+        report("C major triad")
+        shot("symbol, played")
+        app.buttons["What to do"].tap()
+        sleep(1)
+        shot("explained")
+        begin("\"forms\":[\"Broken against the direction\",\"Without the middle note\"],\"keys\":[8],\"drill\":{\"octaves\":1,\"figure\":2,\"lengths\":\"Two short, one long\"}")
+        step("pedal")
+        caption("G major triad, broken against the direction")
+        shot("against the direction")
+        report("G major triad, broken against the direction")
+        report("G major triad, without the middle note")
+        shot("without the middle note")
+        begin("\"forms\":[\"Block chords\"],\"keys\":[7,8],\"isFree\":true,\"drill\":{\"octaves\":1,\"figure\":1}")
+        step("pedal")
+        caption("C major triad, block chords")
+        shot("free")
+        report("C major triad")
+        caption("G major triad, block chords")
+        shot("free, next key")
+    }
+
     /// A session that pushes the speed of the major scale, with these settings of it.
     private func push(_ push: String, _ more: [String] = [], keys: String = "7", tempo: Int = 140, how: String) {
         func hex(_ text: String) -> String { "<" + Data(text.utf8).map { String(format: "%02x", $0) }.joined() + ">" }

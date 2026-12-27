@@ -1,5 +1,5 @@
 // Check-ups with simulated players whose level is given, and a record of notes with gaps put into it, which must be found again.
-//   swiftc -swift-version 5 -o check-skills check-skills.swift(as main.swift) ../PianoTraining/{SkillMap,Placement,Course,Statistics,NoteLog,Rhythm,RhythmWriter,Technique,TechniqueForms,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Lead,Sheet,Engraver…}.swift; check-skills EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-skills check-skills.swift(as main.swift) ../PianoTraining/{SkillMap,Placement,Course,Statistics,NoteLog,Rhythm,RhythmWriter,Technique,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead,Sheet,Engraver…}.swift; check-skills EMPTY_FOLDER
 import Foundation
 import os
 
