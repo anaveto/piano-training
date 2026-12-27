@@ -198,19 +198,21 @@ extension Course {
             log.notice("check-up of \(self.subject.rawValue, privacy: .public) over after \(own.questions): \(passed) of \(self.path.count)")
             return
         }
-        let all = kinds, isWhole = own.questions >= most || own.plan?.allSatisfy { own.kinds?[$0]?.verdict != nil } == true, verdicts = all.map { own.kinds?[$0.name].flatMap { $0.verdict ?? ($0.easyRight > 0 ? 1 : nil) } }
+        let all = kinds, isWhole = own.plan?.allSatisfy { own.kinds?[$0]?.verdict != nil } == true, verdicts = all.map { own.kinds?[$0.name].flatMap { $0.verdict ?? ($0.easyRight > 0 ? 1 : nil) } }
+        // The time was over while all was still right: so may be what comes after it.
+        let isLate = own.questions >= most && verdicts.compactMap { $0 }.suffix(2).allSatisfy { $0 == 2 }
         var passed: Set<String> = own.good ?? [], unasked: [String] = []
         for (index, kind) in all.enumerated() {
             if let verdict = verdicts[index] { passed.formUnion(verdict == 2 ? kind.items[...] : verdict == 1 ? kind.items[..<Self.easy(kind.items)] : []) } else {
                 // One that was not asked is taken as most of the two before it and the two after it are, and asked first of all on the next day.
-                let after = Array(verdicts[index...].compactMap { $0 }.prefix(2)), near = (verdicts[..<index].compactMap { $0 }.suffix(2) + after + Array(repeating: 0, count: isWhole ? 0 : 2 - after.count)).sorted()
+                let after = Array(verdicts[index...].compactMap { $0 }.prefix(2)), near = (verdicts[..<index].compactMap { $0 }.suffix(2) + after + Array(repeating: isLate ? 2 : 0, count: isWhole ? 0 : 2 - after.count)).sorted()
                 guard !near.isEmpty, near[(near.count - 1) / 2] > 0 else { continue }
                 passed.formUnion(near[(near.count - 1) / 2] == 2 ? kind.items[...] : kind.items[..<Self.easy(kind.items)])
                 unasked.append(kind.items[Self.easy(kind.items) - 1])
             }
         }
         passed.subtract(own.missed)
-        settled(path.filter(passed.contains), first: unasked)
+        settled(path.filter(passed.contains), first: unasked, isWhole: isWhole || own.isOver || own.questions >= most)
         log.notice("check-up of \(self.subject.rawValue, privacy: .public) over after \(own.questions): \(passed.count) of \(self.path.count), not known \(own.unknown.joined(separator: " "), privacy: .public)")
     }
 

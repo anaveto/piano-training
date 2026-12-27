@@ -1849,6 +1849,73 @@ final class UITests: XCTestCase {
     }
 
     /// Written by hand with the keys, confirmed, practised in every key, and played in free tempo.
+    /// Chords played once become an exercise; then its left hand goes under the chords of Progressions.
+    func testOwnChords() {
+        step("add A")
+        see("Connected")
+        step("exact")
+        app.buttons["Pieces"].tap()
+        app.buttons["Play chords"].tap()
+        see("Play two or more chords, one after the other, as fast as they should go.")
+        XCTAssertFalse(app.buttons["Practise in every key"].isEnabled)
+        step("keys 48+64+67+70 41+63+69+72 46+62+65+69")
+        let names = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'C7' AND label CONTAINS 'F7' AND label CONTAINS 'B♭maj7'")).firstMatch
+        XCTAssertTrue(line(1).waitForExistence(timeout: 5))
+        sleep(2)
+        shot("played")
+        XCTAssertTrue(names.exists, "\(app.staticTexts.allElementsBoundByIndex.map(\.label))")
+        app.buttons["Take back the last one"].tap()
+        app.buttons["Take back the last one"].tap()
+        step("keys 41+63+69+72 46+62+65+69")
+        sleep(3)
+        shot("again")
+        app.buttons["Practise in every key"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        shot("in the list")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        sleep(25)
+        shot("practised")
+        XCTAssertGreaterThan(accuracy(), 80)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        // A bar with a broken chord in the left hand.
+        app.buttons["Write by hand"].tap()
+        XCTAssertTrue(app.staticTexts["Bar 1, press the next notes"].waitForExistence(timeout: 10))
+        line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85)).tap()
+        app.buttons["Eighth"].tap()
+        step("keys 48 55 52 55 48 55 52 55")
+        sleep(5)
+        shot("a left hand")
+        app.buttons["Confirm"].tap()
+        let own = app.staticTexts.matching(NSPredicate(format: "label MATCHES 'C · [0-9]+ bars?'")).firstMatch
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        for _ in 0..<6 where !own.isHittable { app.swipeUp(velocity: 400) }
+        own.tap()
+        XCTAssertTrue(line(1).waitForExistence(timeout: 10))
+        // Bar 1, from there to there.
+        for _ in 0..<2 { line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap(); sleep(1) }
+        shot("a bar chosen")
+        app.buttons["Use the left hand under other chords"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'now comes in'")).firstMatch.waitForExistence(timeout: 5))
+        shot("taken")
+        for _ in 0..<3 where !app.buttons["Progressions"].exists { app.navigationBars.buttons.firstMatch.tap(); sleep(1) }
+        app.buttons["Progressions"].tap()
+        manual()
+        let left = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Left hand in “'")).firstMatch
+        for _ in 0..<30 where !left.exists { app.swipeUp(velocity: 300) }
+        if !left.isHittable { app.swipeUp(velocity: 200) }
+        shot("in progressions")
+        left.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'As in '")).firstMatch.tap()
+        shot("under progressions")
+        app.buttons["Start"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'left hand as in'")).firstMatch.waitForExistence(timeout: 15))
+        step("pedal")
+        sleep(20)
+        shot("played with it")
+    }
+
     func testPieces() {
         step("add A")
         see("Connected")

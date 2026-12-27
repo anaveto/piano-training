@@ -42,14 +42,14 @@ struct ChordsView: View {
             }
         }
         .interactiveDismissDisabled(!own.chords.isEmpty)
-        .task(id: Shown(own: own, isEvery: isEvery)) { await engrave() }
+        .task(id: Shown(chords: own.chords.map(\.keys), isEvery: isEvery)) { await engrave() }
         .onAppear {
             midi.onKey = { key, down, time, _ in own.key(key, down, time) }
             midi.onPedal = { if own.chords.count > 1 { save() } }
         }
     }
 
-    private struct Shown: Equatable { let own: OwnChords, isEvery: Bool }
+    private struct Shown: Equatable { let chords: [[Int]], isEvery: Bool }
 
     private func engrave() async {
         guard !own.chords.isEmpty else { return plate = nil }

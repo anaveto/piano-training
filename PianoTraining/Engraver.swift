@@ -272,6 +272,8 @@ final class Engraver {
     struct Wide: Error {}
 
     private let toolkit: UnsafeMutableRawPointer
+    /// The toolkit holds one piece at a time, and several pages ask for theirs at once.
+    private let turn = NSLock()
 
     /// `fonts`: the folder with Verovio's data.
     init?(fonts: URL) {
@@ -293,6 +295,8 @@ final class Engraver {
     /// Throws `Wide` for what does not fit on the line, and `Music.Unfit` for what the app cannot show or judge.
     /// `share`: how much of the width it takes.
     func engrave(_ music: Music, exercise: Int, key: MusicKey, share: Double = 1) throws -> Piece {
+        turn.lock()
+        defer { turn.unlock() }
         if share != self.share, vrvToolkit_setOptions(toolkit, "{\"pageWidth\": \(Self.page(share))}") { self.share = share }
         let root = music.root.copy(), score = Timed(root)
         if score.total > 32767 { throw Music.Unfit("too long") }

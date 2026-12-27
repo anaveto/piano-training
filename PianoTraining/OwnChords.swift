@@ -7,7 +7,8 @@ struct OwnChords: Equatable {
     /// What is held now, and whether one of its keys was let go: the next key begins another chord.
     private var down: Set<Int> = [], isLeft = true
 
-    static func == (a: OwnChords, b: OwnChords) -> Bool { a.chords.map(\.keys) == b.chords.map(\.keys) }
+    /// All of it: a page keeps no change that leaves it equal.
+    static func == (a: OwnChords, b: OwnChords) -> Bool { a.chords.elementsEqual(b.chords, by: ==) && (a.down, a.isLeft) == (b.down, b.isLeft) }
 
     mutating func key(_ key: Int, _ isDown: Bool, _ time: Double) {
         guard isDown else {

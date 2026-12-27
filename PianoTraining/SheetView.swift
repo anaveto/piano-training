@@ -71,7 +71,7 @@ struct SheetLine: View {
             .contentShape(.rect)
             .gesture(SpatialTapGesture().onEnded { value in
                 let place = CGPoint(x: value.location.x / scale - Drawing.margin, y: value.location.y / scale)
-                tap?(note(at: place), bar(at: place.x))
+                tap?(note(at: place) ?? rest(at: place), bar(at: place.x))
             }, isEnabled: tap != nil)
             .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { value in
                 let from = CGPoint(x: value.startLocation.x / scale - Drawing.margin, y: value.startLocation.y / scale)
@@ -109,6 +109,12 @@ struct SheetLine: View {
         func far(_ sign: Piece.Glyph) -> Double { hypot(Double(sign.x) + 0.6 * Drawing.space - place.x, Double(sign.y) - place.y) }
         guard let best = signs.min(by: { far($0) < far($1) }), far(best) < reach * Drawing.space else { return nil }
         return plate.engraving.spots[best.note]
+    }
+
+    /// The rest that fills the bar on the staff that was touched.
+    private func rest(at place: CGPoint) -> Engraving.Spot? {
+        let span = span(bar(at: place.x))
+        return line.glyphs.first { $0.note >= 0 && Self.plain($0.code) == 0xE4E3 && span.contains(Double($0.x)) && abs(Double($0.y) - place.y) < 5 * Drawing.space }.map { plate.engraving.spots[$0.note] }
     }
 
     /// Without what makes a sign small.

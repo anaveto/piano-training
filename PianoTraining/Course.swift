@@ -371,7 +371,12 @@ final class Course {
     }
 
     /// What it passed comes back on another day, `first` before the others and then the hardest, and is known when it is right then. What is known already stays so.
-    func settled(_ passed: [String], first: [String] = []) {
+    /// `isWhole`: it came to its end, and what an earlier check-up took as learned and this one did not is to be learned.
+    func settled(_ passed: [String], first: [String] = [], isWhole: Bool = false) {
+        if isWhole {
+            let taken = Set(passed), isOld = isOutdated
+            for item in path where !taken.contains(item) && self[item].stage == .learning && isFirm(item) && (isOld || self[item].isTaken == true) { saved.items[item] = nil }
+        }
         saved.ladder = 3
         if climbs {
             saved.isPlaced = true

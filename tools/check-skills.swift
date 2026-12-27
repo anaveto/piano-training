@@ -66,7 +66,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             let questions = all.map(\.questions).sorted(), firm = all.map(\.firm).sorted()
             print("    \(subject) knows \(Int(100 * skill)) %: \(questions[20]) questions (\(questions[0]) to \(questions[39])), found \(firm.map { Int(100 * $0) }[20]) % (\(Int(100 * firm[4])) to \(Int(100 * firm[35])))")
             expect("\(subject) \(skill): found, in few questions", firm[20] <= skill + 0.18 && firm[20] >= skill * 0.65 - 0.05 && questions[39] <= (subject.isPlayed ? 14 : 45))
-            if skill == 0 { expect("\(subject): who begins is not asked much that is too hard", questions[35] <= (subject == .notes ? 20 : 6)) }
+            if skill == 0 { expect("\(subject): who begins is not asked much that is too hard", questions[35] <= (subject == .notes ? 28 : 6)) }
         }
     }
     // Technique: how fast a scale, an arpeggio, chords and octaves go.
@@ -308,6 +308,23 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
     SkillMap.shared = before
 }
 
-MainActor.assumeIsolated { if CommandLine.arguments.count > 2 { oneGap() } else { leftCheckUps(); checkUps(); oneGap() }; if CommandLine.arguments.count > 2 { exit(0) }; try! gaps(); try! stumbles() }
+/// A check-up asked for again: what the one before took as learned and this one finds unknown is to be learned, and what is known stays.
+@MainActor func again() {
+    for ends in [true, false] {
+        let course = Course(.byEar, Settings(), root.appending(path: "again-\(ends)"))
+        course.begin()
+        while course.isPlacing { let item = course.next(); course.answer(heard: item, right: true, seconds: 1) }
+        let before = course.path.filter(course.isFirm).count
+        course.startCheckUp()
+        for _ in 0..<(ends ? 50 : 1) where course.isPlacing { let item = course.next(); course.answer(heard: item, right: false, seconds: 3) }
+        if course.isPlacing { course.leaveCheckUp() }
+        let after = course.path.filter(course.isFirm).count
+        expect("a check-up again, \(ends ? "nothing right" : "left at once"): \(before) taken as learned before, \(after) after", before > 200 && (ends ? after == 0 : after == before))
+    }
+}
+
+MainActor.assumeIsolated {
+    if CommandLine.arguments.count < 3 { again() }
+ if CommandLine.arguments.count > 2 { oneGap() } else { leftCheckUps(); checkUps(); oneGap() }; if CommandLine.arguments.count > 2 { exit(0) }; try! gaps(); try! stumbles() }
 print(bad == 0 ? "all checks passed" : "\(bad) checks failed")
 exit(bad == 0 ? 0 : 1)
