@@ -50,9 +50,9 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     for count in [0, 5] {
         UserDefaults.standard.set(Array(ids.prefix(count)), forKey: "knownTunes")
         let all = made(24, settings, "five:1"), written = all.indices.filter { all[$0].passage.shift == 0 }, names = all.map { String($0.passage.id.split(separator: ":", maxSplits: 2).last!) }
-        let paired = written.filter { $0 + 1 == all.count || names[$0 + 1] == names[$0] && all[$0 + 1].passage.shift != 0 }.count, sure = Set(names.prefix(count))
-        expect("\(count) known tunes: \(written.count) of \(all.count) as they are written, \(paired) of them with the same tune moved after it; the first ones \(all.prefix(3).map { $0.passage.caption!.prefix { $0 != "\n" } })",
-               all.count == 24 && paired == written.count && (count == 0 ? written.count == 12 : sure == Set(ids.prefix(count)) && written.allSatisfy { $0 >= count }))
+        let paired = written.filter { $0 + 1 == all.count || names[$0 + 1] == names[$0] && all[$0 + 1].passage.shift != 0 }.count, told = all.indices.filter { all[$0].passage.shift != 0 && !written.contains($0 - 1) }
+        expect("\(count) known tunes: \(written.count) of \(all.count) as they are written, \(paired) of them with the same tune moved after it, \(told.count) moved at once; the first ones \(all.prefix(3).map { $0.passage.caption!.prefix { $0 != "\n" } })",
+               all.count == 24 && paired == written.count && (count == 0 ? written.count == 12 : !told.isEmpty && told.allSatisfy { ids.prefix(count).contains(names[$0]) && $0 < written.min()! }))
     }
     UserDefaults.standard.removeObject(forKey: "knownTunes")
 }
@@ -126,7 +126,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     for hands in [Transposing.Hands.right, .left] {
         var settings = Settings(); settings.autoTransposing = false; (settings.transposing.hands, settings.transposing.music) = (hands, [.lines, .hymns, .songs])
         let all = made(16, settings, nil), wanted = hands == .right ? 0 : 1
-        expect("by hand, \(hands.rawValue.lowercased()): \(all.count) exercises, the other hand has notes in \(all.filter { $0.passage.piece.notes.contains { $0.key > 0 && $0.staff != wanted } }.count)", all.count == 16 && all.allSatisfy { !$0.passage.piece.notes.contains { $0.key > 0 && $0.staff != wanted } })
+        expect("by hand, \(hands.rawValue.lowercased()): \(all.count) exercises, the other hand has notes in \(all.filter { $0.passage.piece.notes.contains { $0.key > 0 && $0.staff != wanted } }.map(\.passage.id))", all.count == 16 && all.allSatisfy { !$0.passage.piece.notes.contains { $0.key > 0 && $0.staff != wanted } })
     }
     var settings = Settings(); (settings.autoTransposing, settings.transposing.music, settings.transposing.way) = (false, [.parts], .up)
     expect("nothing to choose from: the list is empty", settings.transposing.list.isEmpty && made(1, settings, nil).isEmpty)

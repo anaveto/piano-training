@@ -880,7 +880,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             if beats != (isSame ? settings.gapSame : settings.gap) { odd.append("\(beats) beats before \(number)") }
             if own.id == last?.id { odd.append("\(number) is the same music") }
         }
-        if automatic ? name.hasSuffix("known") ? !written.isEmpty : written.count < 4 : !written.isEmpty { odd.append("as they are written: \(written)") }
+        if automatic ? name.hasSuffix("known") ? !written.isEmpty : written.count < 2 : !written.isEmpty { odd.append("as they are written: \(written)") }
         // In the automatic mode it counts for the step, by hand for none.
         let items = asked.keys.filter { reader.course[$0].shown }
         if automatic ? items.count != asked.count : !items.isEmpty { odd.append("counted for \(items) of \(asked)") }

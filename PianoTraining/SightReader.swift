@@ -825,11 +825,12 @@ final class SightReader {
         guard !all.isEmpty else { return nil }
         for _ in 0..<8 {
             let way: LeadWay, sharps: Int, item: String, tempo: Int, index: Int, listens: Bool, showsNotes: Bool
-            /// By chance, but none of the last ones; with a level, of those near to it.
+            /// By chance, but none of the last ones, and in Transposition none that was read before while there are others; with a level, of those near to it.
             func any(_ level: Double?) -> Int {
-                let near = level.map { level in all.sorted { abs(book.level($0) - level) < abs(book.level($1) - level) }.prefix { abs(book.level($0) - level) < 0.6 } }.map(Array.init) ?? all
-                let some = near.count < 12 && level != nil ? Array(all.sorted { abs(book.level($0) - level!) < abs(book.level($1) - level!) }.prefix(12)) : near
-                return (some.filter { !recent.contains($0) }.randomElement() ?? some.randomElement())!
+                let late = all.filter { !recent.contains($0) }, new = move == nil ? late : late.filter { !course.isSeen(book.id($0)) }, open = [new, late, all].first { !$0.isEmpty }!
+                guard let level else { return open.randomElement()! }
+                let sorted = open.sorted { abs(book.level($0) - level) < abs(book.level($1) - level) }
+                return sorted.prefix(max(12, sorted.prefix { abs(book.level($0) - level) < 0.6 }.count)).randomElement()!
             }
             if let move {
                 (item, sharps, way, index) = (move.item, move.sharps, move.step.way ?? settings.transposing.chords, any(isAutomatic ? course.tuneLevel : nil))
@@ -1224,8 +1225,8 @@ final class SightReader {
             if let step, step.isLine, !shelf.library.isLine(index, hand.map { [$0] } ?? [0, 1], inPlace: step.kind == .five) { continue }
             do {
                 let (piece, shade) = shaded(isAlone ? try shelf.library.sheet(index, in: key, alone: hand).engraved(shelf.library.engraver!, exercise: index).piece : try shelf.library.piece(index, in: key), hand), own = shelf.library.level(index, sharps: key.sharps)
-                // Some extracts leave one hand hardly anything.
-                if isAlone, piece.notes.count(where: { $0.staff == hand && $0.key > 0 }) < 5 { continue }
+                // Some extracts leave one hand hardly anything, or lead it over to the other staff.
+                if isAlone, piece.notes.count(where: { $0.staff == hand && $0.key > 0 }) < 5 || piece.notes.contains(where: { $0.staff != hand && $0.key > 0 }) { continue }
                 let parts = [key.name, measured(shelf.level(index, sharps: key.sharps, isKnown: true)), step?.kind == .parts ? Transposing.Step.instrument(move!.by).map { "as a part for \($0)" } : nil, isFree ? "in free tempo" : piece.tempo(settings.tempo),
                              hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }, step == nil || !isAutomatic ? settings.autoKeys && course.subject == .keys && course.isPlacing ? "check-up" : nil : item.flatMap(course.remark)]
                 let next = Passage(piece, settings, tempo: settings.tempo, hand: hand, caption: shelf.library.title(index) + "\n" + parts.compactMap { $0 }.joined(separator: " · "), item: item,
@@ -1448,7 +1449,7 @@ final class SightReader {
             }
             if isAutomatic { course.played(harmony: item, share: share(score)) }
             // Without the kind and the distance: read once, it does not come in another step either.
-            if sheet == nil { course.see(id) }
+            course.see(sheet == nil ? id : id.split(separator: ":").last.map(String.init) ?? id)
             return
         }
         if let beat {
