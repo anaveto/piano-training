@@ -20,20 +20,21 @@ struct Tune: Decodable {
         let n: [[Int]], c: [Change]
     }
     /// `number`: its place in the tune, from 1 on, where parts that came again are left out (tools/sight-reading/same.py).
-    struct Extract: Decodable { let time: [Int], sharps: Int, bars: [Bar], level: Double, number: Int? }
+    /// `swing`: from which tick on it is swung, and what, see `Piece.Swing` (tools/sight-reading/swing.py).
+    struct Extract: Decodable { let time: [Int], sharps: Int, bars: [Bar], level: Double, number: Int?, swing: [[Int]]? }
 
     let id: String, title: String, by: String, year: String?, styles: [String], from: String, minor: Bool, extracts: [Extract]
 
     /// The tune of an extract without its chords.
     func line(_ number: Int, tempo: Int) -> Sheet {
-        let own = extracts[number]
+        let own = extracts[number], time = Sheet.Time(beats: own.time[0], unit: own.time[1])
         var plain = Sheet()
         (plain.title, plain.composer, plain.tempo, plain.isMinor) = (title, by, tempo, minor)
         plain.bars = own.bars.enumerated().map { index, bar in
             let events = bar.n.map { n in
                 Sheet.Event(pitches: n[0] < 0 ? [] : [Sheet.Pitch(step: n[0], alter: n[1], isTied: n[6] == 1)], length: Sheet.Length(type: n[2], dots: n[3], actual: n[4], normal: n[5]))
             }
-            return Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: events)], time: index == 0 ? Sheet.Time(beats: own.time[0], unit: own.time[1]) : nil, sharps: index == 0 ? own.sharps : nil)
+            return Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: events)], time: index == 0 ? time : nil, sharps: index == 0 ? own.sharps : nil, swing: own.swing?.first { $0[0] == index * time.ticks }?[1])
         }
         return plain
     }
@@ -152,8 +153,6 @@ struct Leads: Codable, Equatable {
     var exact = false
     var timing = 120
     var judgeLength = true
-    /// Per cent of a beat that the first of two eighths has.
-    var swing = 50
     /// The automatic mode: only the chosen ways and keys; quarter notes a minute at the very start and at the most, and per cent by which that changes.
     var chosen = false
     var first = 60

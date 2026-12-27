@@ -105,6 +105,7 @@ extension Sheet {
         guard bar < bars.count else { return }
         if bars[bar].sharps == nil, old.bars[bar].sharps != nil { bars[bar].sharps = old.sharps(at: bar) }
         if bars[bar].time == nil, old.bars[bar].time != nil { bars[bar].time = old.time(at: bar) }
+        if bars[bar].swing == nil { bars[bar].swing = old.bars[bar].swing }
         for staff in 0...1 where !bars[bar].clefs.contains(where: { $0.staff == staff && $0.tick == 0 }) {
             var last = old.bars[bar].clefs.last { $0.staff == staff } ?? old.clef(staff, at: bar)
             last.tick = 0
@@ -270,7 +271,7 @@ extension Sheet {
     /// The notes by seconds at so many quarter notes a minute, those tied together as one.
     func sounding(tempo: Int, staff: Int? = nil) -> [Sounding] {
         var out: [Sounding] = [], open: [Int: Int] = [:], begun = 0
-        let second = 1 / (8 * Double(tempo))
+        let second = 1 / (8 * Double(tempo)), swung = swung(tempo: tempo)
         for bar in bars.indices {
             let whole = ticks(of: bar)
             var all: [(tick: Int, end: Int, pitch: Pitch, short: Bool)] = []
@@ -283,7 +284,7 @@ extension Sheet {
                 }
             }
             for note in all.sorted(by: { $0.tick < $1.tick }) {
-                let on = Double(begun + note.tick) * second, off = Double(begun + (note.short ? note.tick + (note.end - note.tick) / 2 : note.end)) * second
+                let on = swung.sounds(Double(begun + note.tick)) * second, off = swung.sounds(Double(begun + (note.short ? note.tick + (note.end - note.tick) / 2 : note.end))) * second
                 if let before = open.removeValue(forKey: note.pitch.key), abs(out[before].off - on) < 0.01 { out[before] = Sounding(key: note.pitch.key, on: out[before].on, off: off) } else { out.append(Sounding(key: note.pitch.key, on: on, off: off)) }
                 if note.pitch.isTied { open[note.pitch.key] = out.lastIndex { $0.key == note.pitch.key } }
             }

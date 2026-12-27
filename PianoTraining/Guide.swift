@@ -18,6 +18,7 @@ struct Guide: Equatable {
     private static let symbols = "The letter is the root: Dm7 stands on D. Nothing behind it, or M: a major chord, 1 3 5. m: a minor chord. 7: with the seventh, a whole step below the octave. maj7: with the seventh a half step below the octave. dim, ø and m7♭5: with a low third and a low fifth. A letter behind a stroke, as in C/E, is the bass note."
     private static let further = " m may stand as −, mi or min, maj7 as Δ, M7 or ma7, 7 as dom7, dim as °, ø as m7♭5. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: with the sixth. sus4 or sus2: the fourth or the second in place of the third; sus alone is sus4. aug or +: with a high fifth. 9, 11 and 13: with the seventh, and with the notes counted on above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number, or − or +: that note a half step lower or higher. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised."
     private static let colours = "Green is right, yellow not quite, red wrong or missing. The sign beside a note says what it was: early, late, short, long, the key that was played in its place. Tap it and it says so in words. Notes held by the pedal count for as long as they sound."
+    private static let swing = "Of two eighths, or of two sixteenths where it says 16ths, the first one is longer: about 2 : 1 when they come slowly, nearer to even the faster they come."
     private static let steady = "It stays at the tempo that is set."
     private static let climb = "It begins slowly. Perfect, and it comes a little faster, until the first mistake. Then it goes back to just before that tempo, comes perfect a couple of times there, and is put away until tomorrow. A little every day: the tempo grows over days and weeks by itself, until the exercise is perfect at speed without effort."
 
@@ -48,6 +49,8 @@ struct Guide: Equatable {
         var isCheckUp = false, isOpen = false, asked: MusicKey?
         /// Of a rhythm: its keys count, too. The loudness that is asked for. Another key than the written one.
         var hasKeys = false, loudness: String?, key: String?
+        /// The page asks for swing.
+        var isSwung = false
     }
 
     /// `item`: as the course names it. In a check-up it says what to do and what counts, and nothing that would answer the question.
@@ -102,6 +105,7 @@ struct Guide: Equatable {
                 "What to play": task,
                 "What the app plays": way.group == .accompany ? "The tune" + (settings.leads.bass && voicing?.needsBass == true && way != .left ? ", and the bass note of each chord." : ".") : settings.leads.bass && voicing?.needsBass == true && way != .left ? "The bass note of each chord." : "Only the metronome.",
                 "Chord symbols": symbols + further + ([.position, .left, .shell].contains(way) ? " Here that bass note is left out: a bass player would have it." : ""),
+                "“Swing” over the music": facts.isSwung ? swing : nil,
                 "What counts": "The right keys, those of the chords\(octave(settings.leads.exact).dropFirst()), on the beat, and held until the next chord. " + colours,
                 "From easy to hard": "Bass notes under a tune that the app plays; whole chords under it; the tune with bass notes, with chords, with shells; more notes under the tune; chords without their root; at last bass and chord in turns, a walking bass, and notes that fill the gaps of the tune. The tunes get harder, too."])
         case .transposing:
@@ -143,16 +147,19 @@ struct Guide: Equatable {
         case .passages:
             if facts.isPiece {
                 return Guide("Pieces", facts.waits ? "No beat: the music waits until each note is right." : "Play the bars perfectly: every note right, even, on the beat.", [
+                    "“Swing” over the music": facts.isSwung ? swing : nil,
                     "What counts": facts.waits ? "Right notes. A bar is named again when one of its notes was wrong, or when the music stood still in it." : "Right notes, on the beat and even. " + colours,
                     "How it goes on": facts.waits ? nil : facts.pushes ? climb : steady])
             }
             return Guide("Pieces", facts.waits ? "No beat: the music waits until each note is right." : item.hasSuffix(":heart") ? "Play it by heart: the notes disappear, more of them each time." : item.hasSuffix(":in") ? "Play the passage with the bars around it." : "Play the passage perfectly.", [
                 "What it is": "Bars from a piece that went wrong, or that were chosen: from Sight reading, from the scores, from a photo.",
+                "“Swing” over the music": facts.isSwung ? swing : nil,
                 "How it goes on": climb + " First each hand by itself, then both, then through all keys, at last by heart."])
         case .keys:
             let own = settings.options
             return Guide("Sight reading", facts.waits ? "No beat: the music waits until each note is right. Look ahead." : (facts.key.map { "Play it in \($0), not as it is written, in time." } ?? "Play what is written, in time.") + " After a mistake go on; do not go back.", [
                 "On the page": facts.waits ? "Music that is harder than in time. It waits at each note. Bars that went wrong come once more." : "Music that was not seen before, about as hard as what comes out 80 to 90 % right. The easiest pieces, below level 1, are for one hand that stays in its place: a finger for each of five notes. The upright bar shows where the music is.",
+                "“Swing” over the music": facts.isSwung ? swing : nil,
                 "In another key": facts.key.map { "All notes move by the same distance, so that the piece sounds higher or lower but the same. Think of \($0) and of the steps between the notes." },
                 "What the app plays": facts.waits ? nil : own.sings ? "In songs, the singer's part." : own.accompanied ? "The other hand." : "Only the metronome.",
                 "What counts": facts.waits ? "The right keys. " + colours : "The right keys, on the beat, held as long as they are written. " + colours,
