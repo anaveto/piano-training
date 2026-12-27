@@ -125,7 +125,7 @@ struct Options: Codable, Equatable {
     var hands = 2
     var accompanied = false
     /// Songs: the app plays what the singer has.
-    var sings = true
+    var sings = false
     /// Any key counts, only the time is judged.
     var rhythmOnly = false
     /// Per cent of a beat that the first of two eighths has: 50 where they are even, 67 for triplets. In every style, or only in jazz.
@@ -459,6 +459,8 @@ struct Settings: Codable, Equatable {
         let first = Settings()
         // Before version 32 one wait stood for both, 4 at first, and none came where the key stayed.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["gapSame"] == nil, gap == 4 { gap = first.gap }
+        // In songs the app played the singer before, unasked.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["saysWhy"] == nil { self.options.sings = false }
         // The first colours of the notes, brighter than those of now.
         if rightColor == [0.45, 0.78, 0.53] { rightColor = first.rightColor }
         if offColor == [0.96, 0.79, 0.40] { offColor = first.offColor }

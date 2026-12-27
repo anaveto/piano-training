@@ -180,11 +180,11 @@ struct Piece {
             return through.dropFirst().reduce(into: []) { out, x in if x - (out.last ?? through[0]) > Double(Engraver.space) { out.append(x) } else if !out.isEmpty { out[out.count - 1] = x } }
         }
 
-        /// Where the cursor stands at a moment, from the left end: on the note, the beat or the bar that has begun, or between them, but never
-        /// beyond the bar line before the next bar begins. `bars`: where they begin.
+        /// Where the cursor stands at a moment, from the left end: on the beat or the bar that has begun, or between them, but never beyond the
+        /// bar line before the next bar begins; note by note on each beat, too, through rests and held notes. `bars`: where they begin.
         func cursor(_ now: Double, _ kind: Cursor, beat: Int, bars: [Int], edges: [Double]) -> Double {
             let begun = columns.dropLast().last { Double($0.tick) <= now } ?? columns[0]
-            guard kind != .notes, let bar = bars.last(where: { Double($0) <= now }) else { return Double(begun.x) }
+            guard let bar = bars.last(where: { Double($0) <= now }) else { return Double(begun.x) }
             let end = bars.first { $0 > bar } ?? self.end
             func place(_ tick: Double) -> Double {
                 guard let last = columns.last(where: { Double($0.tick) <= tick }), let next = columns.first(where: { Double($0.tick) > tick }) else { return x(tick) }
@@ -192,12 +192,12 @@ struct Piece {
                 let room = max(0, min(Double(next.x), edge - 1.7 * Double(Engraver.space)) - Double(last.x))
                 return Double(last.x) + room * (tick - Double(last.tick)) / Double(next.tick - last.tick)
             }
-            switch kind {
-            case .notes, .bars: return place(Double(max(start, bar)))
             // An upbeat may begin within a beat.
-            case .beats:
-                let first = bar == 0 ? end % beat : 0, into = Int(now) - bar - first
-                return place(Double(max(start, into < 0 ? bar : bar + first + into / beat * beat)))
+            let first = bar == 0 ? end % beat : 0, into = Int(now) - bar - first, last = Double(max(start, into < 0 ? bar : bar + first + into / beat * beat))
+            switch kind {
+            case .notes: return Double(begun.tick) >= last ? Double(begun.x) : place(last)
+            case .bars: return place(Double(max(start, bar)))
+            case .beats: return place(last)
             case .smooth: return place(now)
             }
         }

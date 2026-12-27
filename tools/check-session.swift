@@ -58,6 +58,25 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     want("Technique, the next chord in reach: the fingers hold", played(near, right: 2.8, left: 2.8, [(0.2, true), (4.1, false)], byHand: true), ["left short", "right short"])
 }
 
+/// Note by note the cursor moves on every beat, through rests and held notes, and on each note between two beats.
+@MainActor func steps(_ name: String, _ bar: String, _ time: (Int, Int), _ wanted: [Int]) {
+    let own = sheet([(0, bar)], time: time), piece = try! own.engraved(theEngraver, flows: true).piece, line = piece.lines[0], edges = line.edges
+    var last = -1.0, moves: [Int] = []
+    for now in 0..<piece.bar {
+        let x = line.cursor(Double(now), .notes, beat: piece.beat, bars: own.begins, edges: edges)
+        if x > last + 1 { moves.append(now) }
+        last = x
+    }
+    expect("note by note, \(name): moves at \(moves)", moves == wanted)
+}
+@MainActor func cursors() {
+    steps("a whole note", "C5:1 | C5:1", (4, 4), [0, 480, 960, 1440])
+    steps("rests", "C5:4 r:4 r:2 | C5:1", (4, 4), [0, 480, 960, 1440])
+    steps("sixteenths and a half note", "C5:16 D5:16 E5:16 F5:16 G5:4 E5:2 | C5:1", (4, 4), [0, 120, 240, 360, 480, 960, 1440])
+    steps("a syncopation", "C5:8 D5:4 E5:8 G5:2 | C5:1", (4, 4), [0, 240, 480, 720, 960, 1440])
+    steps("6/8", "C5:4. G5:8 E5:8 C5:8 | C5:2.", (6, 8), [0, 240, 480, 720, 960, 1200])
+}
+
 /// Thirds in Technique: together they are clean, one after the other not, and the tempo does not rise.
 @MainActor func thirds() {
     for ms in [0, 60] {
@@ -222,7 +241,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 MainActor.assumeIsolated {
     settle()
     // One part by its name alone.
-    if CommandLine.arguments.dropFirst().first == "pedalled" { pedalled(); exit(failed == 0 ? 0 : 1) }
-    slips(); pedalled(); thirds(); pickups(); lastNote(); borders(); countOffs(); waits(); legato(); evenness(); library()
+    if CommandLine.arguments.dropFirst().first == "page" { pedalled(); cursors(); exit(failed == 0 ? 0 : 1) }
+    slips(); pedalled(); cursors(); thirds(); pickups(); lastNote(); borders(); countOffs(); waits(); legato(); evenness(); library()
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")
 }
