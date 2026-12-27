@@ -384,7 +384,10 @@ struct SightReadingView: View {
         VStack(alignment: .leading, spacing: 4) {
             if row.line.start == 0, !row.passage.goesOn || reader.phase != .playing { heading(row.passage) }
             if let own = row.passage.tapping?.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
-            LineView(row: row, reader: reader, settings: settings)
+            let ending = reader.ending(of: row)
+            LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
+                .overlay(alignment: .trailing) { if ending == .goesOn { GoesOn() } }
+            if case .counted(let beats) = ending { CountOff(row: row, reader: reader, beats: beats) }
         }
         .frame(width: width)
         .padding(.vertical, 10)
@@ -396,6 +399,7 @@ struct SightReadingView: View {
         func high(_ row: SightReader.Row) -> Double {
             let words = row.line.start > 0 || row.passage.goesOn && reader.phase == .playing ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32), symbols = row.passage.tapping?.symbols ?? []
             return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
+                + (reader.ending(of: row).map { $0 == .goesOn } == false ? CountOff.height + 4 : 0)
         }
         guard rows.indices.contains(reader.current) else { return rows[...] }
         func fits(_ range: ClosedRange<Int>) -> Bool { rows[range].reduce(0) { $0 + high($1) } <= height }
@@ -455,6 +459,42 @@ struct SightReadingView: View {
     }
 }
 
+/// At the end of a row whose music goes on in the next one: play on.
+struct GoesOn: View {
+    var body: some View {
+        Image(systemName: "arrow.turn.down.left").font(.system(size: 15, weight: .semibold)).foregroundStyle(.secondary).offset(x: 19)
+            .accessibilityLabel("Goes on")
+    }
+}
+
+/// Between two exercises: here so many beats are counted off, a dot for each, filled as they come.
+struct CountOff: View {
+    let row: SightReader.Row
+    let reader: SightReader
+    let beats: Int?
+    static let height = 34.0
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(beats.map { "Count-off: \($0) beat\($0 == 1 ? "" : "s")" } ?? "Count-off").font(.headline)
+            TimelineView(.animation(minimumInterval: 0.05, paused: reader.phase != .playing)) { _ in
+                let done = reader.counted(after: row)
+                HStack(spacing: 8) {
+                    ForEach(0..<(beats ?? 0), id: \.self) { beat in
+                        Circle().fill(beat < done ? Color.accentColor : .clear).overlay { Circle().strokeBorder(Color.accentColor, lineWidth: 2) }.frame(width: 14, height: 14)
+                    }
+                }
+            }
+            Rectangle().fill(.secondary.opacity(0.4)).frame(height: 1)
+        }
+        .foregroundStyle(.secondary)
+        .frame(height: Self.height)
+        .padding(.leading, 8)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(beats.map { "Count-off, \($0) beats" } ?? "Count-off")
+    }
+}
+
 /// Chord symbols above a line of music, each over its first note, in one size for the whole exercise.
 struct SymbolsView: View {
     let row: SightReader.Row
@@ -499,6 +539,8 @@ struct LineView: View {
     let row: SightReader.Row
     let reader: SightReader
     let settings: Settings
+    /// The exercise ends here: its last bar line is a double one.
+    var isEnd = false
 
     var body: some View {
         let passage = row.passage, colored = settings.noteColors
@@ -507,6 +549,7 @@ struct LineView: View {
             context.scaleBy(x: scale, y: scale)
             context.translateBy(x: Drawing.margin, y: 0)
             row.drawing.ground.forEach { context.fill($0, with: .foreground) }
+            if isEnd { row.closing.forEach { context.fill($0, with: .foreground) } }
             for (note, paths) in row.drawing.around where passage.isSeen(note) { paths.forEach { context.fill($0, with: .foreground) } }
             for (note, paths) in row.drawing.notes where passage.isSeen(note) {
                 let plain: GraphicsContext.Shading = passage.isPlayed(note) ? .foreground : .color(Color.track)
@@ -548,6 +591,15 @@ struct LineView: View {
     }
 
     private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.shown($0.note) == mark }.count }
+}
+
+extension SightReader.Row {
+    /// The double bar line at the end of a piece: a thin and a thick one.
+    var closing: [Path] {
+        guard let edge = edges.last, let top = line.staves.first, let bottom = line.staves.last else { return [] }
+        let height = Double(bottom - top) + 4 * Drawing.space
+        return [(0.95, 0.15), (0.5, 0.5)].map { left, width in Path(CGRect(x: edge - left * Drawing.space, y: Double(top), width: width * Drawing.space, height: height)) }
+    }
 }
 
 /// The signs of a line as paths, in the units of the engraving: what stays black, and what belongs to each note.

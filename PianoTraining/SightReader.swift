@@ -377,6 +377,22 @@ final class SightReader {
         return row.line.cursor(tick, settings.cursor, beat: row.passage.beat, bars: row.passage.bars, edges: row.edges)
     }
 
+    /// What comes after a row: the music goes on in the next one, or another exercise follows after so many beats, as soon as these are known.
+    enum Ending: Equatable { case goesOn, counted(Int?) }
+    func ending(of row: Row) -> Ending? {
+        if Int(row.line.end) < row.passage.piece.ticks { return .goesOn }
+        guard !isFree, let number = passages.firstIndex(where: { $0 === row.passage }) else { return nil }
+        guard number + 1 < passages.count else { return ahead > 1 || isLast || part.map { !$0.repeats && pace?.climb.isOver != false } == true ? nil : .counted(nil) }
+        return passages[number + 1].goesOn ? .goesOn : .counted(gap(before: passages[number + 1], after: row.passage))
+    }
+
+    /// How many of the beats before the next exercise have begun.
+    func counted(after row: Row) -> Int {
+        guard phase == .playing, let next = passages.firstIndex(where: { $0 === row.passage }).map({ $0 + 1 }), next < passages.count, next <= playing + 1 else { return 0 }
+        let passage = passages[next], beat = passage.tick * Double(passage.beat), all = gap(before: passage, after: row.passage)
+        return min(all, max(0, Int(((Self.now - passage.start) / beat).rounded(.down)) + 1 + all))
+    }
+
     /// When the music begins or goes on.
     private var begin: Double { passages[playing].start + passages[playing].sounds(from) * passages[playing].tick }
 

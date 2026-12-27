@@ -58,6 +58,47 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     want("Technique, the next chord in reach: the fingers hold", played(near, right: 2.8, left: 2.8, [(0.2, true), (4.1, false)], byHand: true), ["left short", "right short"])
 }
 
+/// With settings that the app saved before, in the file that SETTINGS names: a count-off between two extracts in one key, no singer in songs, and
+/// without a wait one piece on the page.
+@MainActor func saved() {
+    guard let file = ProcessInfo.processInfo.environment["SETTINGS"], let data = FileManager.default.contents(atPath: file), let own = try? Settings(saved: data) else { return print("    no settings to try: SETTINGS names none") }
+    expect("saved settings: the singer is off, the waits \(own.gap) and \(own.gapSame) beats", !own.options.sings && (own.gap, own.gapSame) == (8, 4))
+    var chosen = own; chosen.options.sings = true
+    expect("turned on it stays on", (try? Settings(saved: JSONEncoder().encode(chosen)))?.options.sings == true)
+    for (gap, same) in [(8, 4), (0, 0)] {
+        var settings = own; (settings.gap, settings.gapSame, settings.waitForPedal) = (gap, same, false)
+        var pairs = 0, joined = 0, wrong: [String] = [], songs = 0, sounds = 0
+        for round in 0..<6 {
+            Clock.now = 5000 + 1000 * Double(round)
+            // Songs alone, so that each has a singer.
+            if round > 2 { settings.autoKeys = false; settings.reading.kinds = ["Accompaniment"] }
+            let (reader, player, _, hand) = session(.keys, settings); reader.start(settings, waiting: false)
+            for number in 0..<5 {
+                let end = reader.passages[number].end
+                hand.go(end + 0.9)
+                guard reader.passages.count > number + 1 else { wrong.append("no exercise after \(number)"); break }
+                let last = reader.passages[number], next = reader.passages[number + 1], isSame = last.piece.key.sharps == next.piece.key.sharps
+                hand.go(next.start - 0.01)
+                let beat = next.tick * Double(next.beat), beats = (next.start - last.end) / beat, heard = player.clicks.filter { $0.at > last.end - 0.01 && $0.at < next.start - 0.01 }.count
+                pairs += isSame ? 1 : 0
+                // Without a wait another beat or tempo is counted off all the same, by two.
+                let wanted = gap > 0 ? isSame ? same : gap : next.goesOn ? 0 : 2
+                if next.goesOn { joined += 1 }
+                if abs(beats - Double(wanted)) > 0.01 || heard != Int(beats.rounded()) { wrong.append("\(last.id) to \(next.id): \(beats) beats, \(heard) heard") }
+                if next.goesOn, gap > 0 { wrong.append("\(next.id) has no heading") }
+                if !next.goesOn, gap == 0, next.beat == last.beat, next.tempo == last.tempo { wrong.append("\(next.id) has a heading") }
+                // The page says the same at the end of the row before.
+                let row = reader.rows.last { $0.passage === last }!
+                if reader.ending(of: row) != (next.goesOn ? .goesOn : .counted(wanted)) || reader.counted(after: row) != wanted { wrong.append("\(last.id): the sign at its end is \(String(describing: reader.ending(of: row))), \(reader.counted(after: row)) counted") }
+            }
+            songs += reader.passages.filter { !$0.piece.sung.isEmpty }.count; sounds += player.performed.count
+            wrong += reader.passages.filter { $0.caption?.contains("singer") == true }.map { "\($0.id): \($0.caption!)" }
+            reader.stop()
+        }
+        expect("the user's settings, waits \(gap) and \(same): \(pairs) pairs in one key, \(joined) joined without a count, \(songs) songs, \(sounds) sounds of the app, wrong \(wrong.count) \(wrong.prefix(3))", pairs > 3 && songs > 3 && sounds == 0 && wrong.isEmpty && (joined > 3) == (gap == 0))
+    }
+}
+
 /// Note by note the cursor moves on every beat, through rests and held notes, and on each note between two beats.
 @MainActor func steps(_ name: String, _ bar: String, _ time: (Int, Int), _ wanted: [Int]) {
     let own = sheet([(0, bar)], time: time), piece = try! own.engraved(theEngraver, flows: true).piece, line = piece.lines[0], edges = line.edges
@@ -345,7 +386,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 MainActor.assumeIsolated {
     settle()
     // One part by its name alone.
-    if CommandLine.arguments.dropFirst().first == "page" { pedalled(); cursors(); exit(failed == 0 ? 0 : 1) }
-    slips(); pedalled(); cursors(); thirds(); pickups(); lastNote(); borders(); countOffs(); waits(); ticksBetween(); legato(); evenness(); library()
+    if CommandLine.arguments.dropFirst().first == "page" { pedalled(); cursors(); saved(); exit(failed == 0 ? 0 : 1) }
+    slips(); pedalled(); cursors(); saved(); thirds(); pickups(); lastNote(); borders(); countOffs(); waits(); ticksBetween(); legato(); evenness(); library()
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")
 }
