@@ -3360,9 +3360,11 @@ final class UITests: XCTestCase {
         app.buttons["4"].tap()
         sleep(5)
         shot("fingering")
-        app.navigationBars.buttons["Print"].firstMatch.tap()
-        sleep(5)
+        // The page below has a button of the same name.
+        app.buttons.matching(identifier: "Print").allElementsBoundByIndex.last { $0.isHittable }?.tap()
+        sleep(8)
         shot("print dialogue")
+        print("DIALOGUE \(app.debugDescription.contains("Copies")) \(app.staticTexts.allElementsBoundByIndex.map(\.label).suffix(12))")
     }
 
     func testAutomaticReading() {
