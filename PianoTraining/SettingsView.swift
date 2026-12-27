@@ -380,7 +380,7 @@ struct SettingsSheet: View {
             Number("Tempo change", $settings.solo.step, 1...20) { "\($0) %, up to three times as much" }
         } header: { Text("Automatic mode") } footer: { Text("The keyboard on the page shows what fits until a progression is firm. Then only its chord symbols are there.") }
         Section("Page") {
-            Seconds(title: "Scroll to the next line", value: $settings.scroll, least: 0, most: 1)
+            Seconds(title: "Scroll to the next line", value: $settings.scroll, least: 0, most: 1, about: "How long the page takes to move up by a line. 0: at once.")
             Number("Rows under “Most errors”", $settings.soloErrors, 1...10) { "\($0)" }
         }
     }
@@ -479,17 +479,27 @@ struct SettingsSheet: View {
             Number("A key belongs to a note up to", $settings.reach, 50...1000, step: 50) { "\($0) ms before or after" }
             Number("Yellow counts", $settings.yellow, 0...100, step: 5) { "\($0) %" }
             Factor("A wrong key is one with a missed note for", $settings.mistakeBeats, 0...8) { $0 == "1" ? "1 beat" : "\($0) beats" }
-            Number("Too short: not longer than the next shorter value in the exercise by", $settings.nextShare, 0...100, step: 5) { "\($0) % of the difference" }
-            Number("Too short: this much of the note is always enough", $settings.leastShare, 5...100, step: 5) { "\($0) %" }
-            Number("Too short: always under", $settings.aloneShare, 0...100, step: 5) { "\($0) % of the note" }
-            Number("Too short: always when let go earlier than", $settings.mostEarly, 300...5000, step: 100) { "\($0) ms before the end" }
-            Number("Too short: before the same key again, never when lifted ahead by up to", $settings.repeatLift, 0...2000, step: 50) { "\($0) ms" }
-            Number("Too long: short notes are judged as if they lasted", $settings.shortest, 0...3000, step: 50) { "\($0) ms" }
-            Number("Too long: at the latest after", $settings.longest, 100...3000, step: 50) { "\($0) ms" }
-            Number("Too long: always when held longer by", $settings.longShare, 10...100, step: 5) { "\($0) % of the note" }
+            Number("Too short: not longer than the next shorter value in the exercise by", $settings.nextShare, 0...100, step: 5,
+                   about: "A note has to last longer than the next shorter kind in the same exercise. With 0 a quarter may be as short as an eighth. Higher is stricter.") { "\($0) % of the difference" }
+            Number("Too short: this much of the note is always enough", $settings.leastShare, 5...100, step: 5,
+                   about: "Up to one beat, a note held for this much of its length is never too short. A longer one has to reach its last beat.") { "\($0) %" }
+            Number("Too short: always under", $settings.aloneShare, 0...100, step: 5,
+                   about: "A note held for less than this much of its length is always too short, however fast the music is. Higher is stricter.") { "\($0) % of the note" }
+            Number("Too short: always when let go earlier than", $settings.mostEarly, 300...5000, step: 100,
+                   about: "The most that a note may end before its time, however long it is. Lower is stricter.") { "\($0) ms before the end" }
+            Number("Too short: before the same key again, never when lifted ahead by up to", $settings.repeatLift, 0...2000, step: 50,
+                   about: "When the same key comes again, the finger has to lift first. The note may end this much earlier and stays green.") { "\($0) ms" }
+            Number("Too long: short notes are judged as if they lasted", $settings.shortest, 0...3000, step: 50,
+                   about: "A note shorter than this may be held too long by as much as a note of this length, but by no more than the share below. Higher is easier.") { "\($0) ms" }
+            Number("Too long: at the latest after", $settings.longest, 100...3000, step: 50,
+                   about: "Even a long note may be held only this much too long. Lower is stricter.") { "\($0) ms" }
+            Number("Too long: always when held longer by", $settings.longShare, 10...100, step: 5,
+                   about: "However fast the music is, a note may be held too long by this much of its own length at most. Lower is stricter.") { "\($0) % of the note" }
             Number("Legato: share of the tolerance", $settings.legato, 0...200, step: 5) { "\($0) %" }
-            Number("Staccato: held for at most", $settings.staccatoMost, 5...100, step: 5) { "\($0) % of the note" }
-            Number("Staccato: always right up to", $settings.staccatoLeast, 0...1000, step: 10) { "\($0) ms" }
+            Number("Staccato: held for at most", $settings.staccatoMost, 5...100, step: 5,
+                   about: "A staccato note that lasts longer than this much of its written length is too long. Shorter is right, too.") { "\($0) % of the note" }
+            Number("Staccato: always right up to", $settings.staccatoLeast, 0...1000, step: 10,
+                   about: "A staccato note this short is right in any case, however fast the music is.") { "\($0) ms" }
         }
         Section {
             ForEach(settings.levels.indices, id: \.self) { level in
@@ -504,10 +514,14 @@ struct SettingsSheet: View {
             Number("Beats after the first of a bar", $settings.weakBeat, 0...100, step: 5) { "\($0) % as loud" }
             Toggle("Ticks between slow beats", isOn: $settings.divides)
             if settings.divides {
-                Number("Slow is below", $settings.divideBelow, 20...200, step: 5) { "\($0) beats a minute" }
-                Number("With these ticks at least", $settings.divideLeast, 40...200, step: 5) { "\($0) a minute" }
-                Number("And at most", $settings.divideMost, 100...300, step: 10) { "\($0) a minute" }
-                Number("Ticks between the beats", $settings.betweenBeat, 5...100, step: 5) { "\($0) % as loud as those" }
+                Number("Slow is below", $settings.divideBelow, 20...200, step: 5,
+                       about: "Below this tempo the ticks between the beats come in.") { "\($0) beats a minute" }
+                Number("With these ticks at least", $settings.divideLeast, 40...200, step: 5,
+                       about: "Slow beats are divided until at least this many ticks a minute sound. Higher: more ticks between two beats.") { "\($0) a minute" }
+                Number("And at most", $settings.divideMost, 100...300, step: 10,
+                       about: "A beat is not divided into faster ticks than this.") { "\($0) a minute" }
+                Number("Ticks between the beats", $settings.betweenBeat, 5...100, step: 5,
+                       about: "How loud they are beside the beats after the first of a bar. Lower is softer.") { "\($0) % as loud as those" }
             }
         } header: { Text("Beat") } footer: {
             Text("A slow beat is easier to keep with ticks between. These sound small and high, a beat full and low. They go along with the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
@@ -525,7 +539,7 @@ struct SettingsSheet: View {
                     Picker("It moves", selection: $settings.cursor) { ForEach(Cursor.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
                 }
             }
-            Seconds(title: "Scroll to the next line", value: $settings.scroll, least: 0, most: 1)
+            Seconds(title: "Scroll to the next line", value: $settings.scroll, least: 0, most: 1, about: "How long the page takes to move up by a line. 0: at once.")
             Toggle("Colours for a whole bar, when the next one begins", isOn: $settings.scoresBars)
             Toggle("What to play, in a line above the music", isOn: $settings.showsTask)
             // The lines are engraved for the whole width: larger ones would not fit on the page.
@@ -727,8 +741,10 @@ struct Waits: View {
     @Binding var settings: Settings
 
     var body: some View {
-        Number("Wait before another key signature", $settings.gap, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
-        Number("Wait in the same key signature", $settings.gapSame, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
+        Number("Wait before another key signature", $settings.gap, 0...64,
+               about: "Beats between two exercises when the key signature changes, to look ahead. At 0 a short count-off of whole bars stays.") { counted($0, "beat") }.padding(.vertical, 6)
+        Number("Wait in the same key signature", $settings.gapSame, 0...64,
+               about: "Beats between two exercises in the same key. At 0 they follow each other as one piece where metre and tempo stay the same.") { counted($0, "beat") }.padding(.vertical, 6)
     }
 }
 
