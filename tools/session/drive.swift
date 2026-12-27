@@ -6,6 +6,8 @@ import Foundation
     /// passage number, tick, key, staff, on, off -> hits (nil: exact)
     var change: (Int, Int, Int, Hit) -> [Hit] = { _, _, _, h in [h] }
     var log = ""
+    /// Seconds from one look at the clock to the next.
+    var step = 0.004
     var queue: [Hit] = []
     /// What is written, found once for each start.
     private var written: [Int: (start: Double, hits: [Hit])] = [:]
@@ -14,7 +16,7 @@ import Foundation
     /// Runs until the time or until `stop` holds.
     func go(_ until: Double, stop: () -> Bool = { false }) {
         while Clock.now < until, !stop() {
-            Clock.now += 0.004
+            Clock.now += step
             if r.phase != .playing { for o in offs where o.t <= Clock.now { r.key(o.k, false, o.t) }; offs.removeAll { $0.t <= Clock.now }; continue }
             r.advance(to: Clock.now)
             guard r.phase == .playing else { continue }
