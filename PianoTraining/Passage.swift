@@ -851,7 +851,7 @@ final class Passage {
         dues[due].state = .done
         let held = time - dues[due].pressed
         dues[due].lasted = Int(held * 1000)
-        log.notice("released \(self.dues[due].key) after \(Int(held * 1000)) of \(Int((self.dues[due].off - self.dues[due].on) * 1000)) ms")
+        log.notice("released \(self.dues[due].key) after \(Int(held * 1000)) of \(Int((self.dues[due].off - self.dues[due].on) * 1000)) ms, \(Int(self.dues[due].held.lowerBound * 1000)) asked at \(self.piece.notes[self.dues[due].notes[0]].start)")
         dues[due].isRinging = (pedal ?? pedals.last?.down ?? false) && (!isByHand || dues[due].isLeft)
         if !dues[due].isRinging { end(due, at: time) }
     }
