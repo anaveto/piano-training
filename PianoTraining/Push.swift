@@ -45,8 +45,10 @@ struct Climb: Codable, Equatable {
     /// The tempo at which all keys were clean today, and the one with the first mistake.
     private(set) var clean: Int?
     private(set) var limit: Int?
-    /// At which tempo each key was clean the last time today, and the slowest at which it had a mistake.
+    /// At which tempo each key was clean the last time today, the fastest of these, and the slowest from there on at which it had a mistake: a fall below
+    /// what was clean is no limit.
     private(set) var reached: [Int: Int] = [:]
+    private(set) var fastest: [Int: Int]?
     private(set) var missed: [Int: Int]?
     /// A key by itself: up to which tempo, how many clean ones are to come there, and what was clean on the way.
     private(set) var top: Int?
@@ -84,6 +86,13 @@ struct Climb: Codable, Equatable {
         needs = 1 + max(0, push.fallen)
         (top, self.tempo, left, way) = (tempo, tempo, needs!, nil)
     }
+    /// Begun once more on the same day: what fell below its last clean tempo goes on there.
+    func again(_ push: Push) -> Climb {
+        guard !isOver, let key = queue.first, let last = reached[key], let top, top < last else { return self }
+        var own = self
+        (own.top, own.tempo, own.left, own.way) = (last, last, needs ?? max(1, push.again), nil)
+        return own
+    }
     /// It is on the way down: no tempo was clean yet today.
     var isFalling: Bool { needs != nil && left == needs }
 
@@ -109,7 +118,8 @@ struct Climb: Codable, Equatable {
     mutating func count(_ turn: Turn, _ push: Push, name: (Int) -> String = { _ in "" }) -> String {
         guard !isOver, let key = queue.first else { return "" }
         let now = tempo
-        if turn == .clean { reached[key] = now } else { missed = (missed ?? [:]).merging([key: now]) { min($0, $1) } }
+        let best = max(fastest?[key] ?? 0, reached[key] ?? 0)
+        if turn == .clean { (reached[key], fastest) = (now, (fastest ?? [:]).merging([key: max(best, now)]) { $1 }) } else if now >= best { missed = (missed ?? [:]).merging([key: now]) { min($0, $1) } }
         if let top { return alone(turn == .clean, key, top, push, name) }
 
         let all = keys.count > 2 ? " in all \(keys.count) keys" : keys.count == 2 ? " in both keys" : ""
@@ -198,7 +208,7 @@ struct Climb: Codable, Equatable {
 @MainActor @Observable
 final class Speeds {
     struct Best: Codable, Equatable { let tempo: Int, at: Date }
-    /// What was clean in a key at the end of its last day, whether it was put away then, and the slowest tempo with a mistake on the last day that had one.
+    /// What was clean in a key at the end of its last day, whether it was put away then, and the limit on the last day that had one.
     struct Last: Codable, Equatable { var tempo: Int, day: Int, isOver: Bool, limit: Int? = nil }
 
     /// An exercise of the automatic mode, over the days: at which tempo all its keys were clean after each of its last turns, whether it is
@@ -236,7 +246,7 @@ final class Speeds {
     /// Where it stands today: at the beginning, or where it was broken off; nothing if it is put away in all these keys. `start`: the tempo of the very first time.
     func climb(_ id: String, _ keys: [Int], start: Int, most: Int = 400, _ push: Push) -> Climb? {
         let open = keys.filter { !rests(id, $0) }, wall = walls[id, default: [:]].filter { open.contains($0.key) }
-        if let own = climbs[id], own.day == today(), !own.isOver, own.keys == (own.walls.isEmpty ? open : open.filter { own.walls[$0] != nil }) { return own }
+        if let own = climbs[id], own.day == today(), !own.isOver, own.keys == (own.walls.isEmpty ? open : open.filter { own.walls[$0] != nil }) { return own.again(push) }
         // The other keys rest as long as one of them has its wall, and on the day on which the last one got past it.
         if open.isEmpty || climbs[id].map({ $0.day == today() && $0.isOver && !$0.walls.isEmpty }) == true || wall.isEmpty && keys.contains(where: { walls[id]?[$0] != nil }) { return nil }
         let before = Dictionary(uniqueKeysWithValues: open.compactMap { key in (last["\(id):\(key)"]?.tempo ?? best["\(id):\(key)"]?.tempo).map { (key, $0) } })
