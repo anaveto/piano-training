@@ -7,6 +7,8 @@ import Foundation
     var change: (Int, Int, Int, Hit) -> [Hit] = { _, _, _, h in [h] }
     var log = ""
     var queue: [Hit] = []
+    /// What is written, found once for each start.
+    private var written: [Int: (start: Double, hits: [Hit])] = [:]
     init(_ r: SightReader, _ st: Statistics) { (self.r, self.st) = (r, st) }
     func strike(_ h: Hit, at t: Double) { st.notes.strike(h.key, h.vel); r.key(h.key, true, t); offs.append((h.off, h.key)) }
     /// Runs until the time or until `stop` holds.
@@ -19,7 +21,8 @@ import Foundation
             for n in r.playing...min(r.playing + 1, r.passages.count - 1) {
                 let p = r.passages[n]
                 guard p.tick > 0, p.tapping?.isHeard != true else { continue }
-                for h in exact(p) {
+                if written[n]?.start != p.start { written[n] = (p.start, exact(p)) }
+                for h in written[n]!.hits {
                     let tick = Int(((h.on - p.start) / p.tick).rounded()), id = "\(n) \(tick) \(h.key)"
                     guard !done.contains(id), h.on <= Clock.now + 0.5 else { continue }
                     if n == r.playing, tick < r.from { continue }

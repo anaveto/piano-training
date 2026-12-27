@@ -652,7 +652,7 @@ extension Course {
     var room: [Int] {
         let notes = path.compactMap { Int($0) }
         // The check-up asks for any of them.
-        return isPlacing ? notes : notes.prefix(12) + notes.filter { self["\($0)"].stage != .waiting }
+        return isPlacing ? notes : notes.prefix(12) + notes.dropFirst(12).filter { self["\($0)"].stage != .waiting }
     }
 
     /// The next question, and whether it is a new note: that one is seen and heard first. A note stands alone while it is

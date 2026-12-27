@@ -34,7 +34,7 @@ final class Trainer {
     /// The last keys, as many as were asked.
     @ObservationIgnored private var tail: [Int] = []
     /// A question has sounded since it was started.
-    @ObservationIgnored private var isAsked = false
+    private var isAsked = false
     @ObservationIgnored private var settings = Settings()
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private let player: Player
@@ -57,8 +57,8 @@ final class Trainer {
 
     /// Starts with a new question.
     func start(_ settings: Settings) {
-        let again = settings == self.settings ? kept : nil
-        (self.settings, kept) = (settings, nil)
+        if settings != self.settings { kept = nil }
+        self.settings = settings
         log.notice("notes starts")
         guard settings.autoNotes || !settings.notes.isEmpty else { return stop() }
         isNew = false
@@ -68,7 +68,7 @@ final class Trainer {
         // The settings may still be changing.
         run {
             try await pause(self.settings.firstWait)
-            try await self.ask(again)
+            try await self.ask(self.kept)
         }
     }
 
@@ -79,6 +79,9 @@ final class Trainer {
         if phase == .playing && isAsked || phase == .answering { kept = (question, isNew, phase == .answering && asked == nil) }
         (phase, incorrect, isNew, isAsked) = (.stopped, false, false, false)
     }
+
+    /// A question is open: it sounds or waits for its answer.
+    var isOpen: Bool { phase == .playing && isAsked || phase == .answering }
 
     /// Plays the question again; a sequence is then answered from its first note.
     func replay() {
@@ -161,6 +164,7 @@ final class Trainer {
 
     private func ask(_ again: (question: [Int], isNew: Bool, isCounted: Bool)? = nil) async throws {
         if again == nil, isOver?() == true { return stop() }
+        kept = nil
         phase = .playing
         played = []
         incorrect = false
@@ -218,7 +222,7 @@ final class ChordTrainer {
     /// The wrong answer is counted: once, until all keys are up.
     @ObservationIgnored private var counted = false
     /// It runs. Stopped with a chord that stands open, this one comes once more, and what was counted of it stays.
-    @ObservationIgnored private var isOn = false
+    private var isOn = false
     @ObservationIgnored private var kept: (chord: Chord, symbol: String, isNew: Bool, newWriting: String?, help: [Written], isCounted: Bool)?
     /// Keys still down from the chord before that the new one does not have; they are no answer to it.
     @ObservationIgnored private var left: Set<Int> = []
@@ -267,6 +271,9 @@ final class ChordTrainer {
         if isOn, answer.isEmpty, let chord { kept = (chord, symbol, isNew, newWriting, help, asked == nil) } else { (chord, help) = (nil, []) }
         (isOn, correct, answer) = (false, nil, [])
     }
+
+    /// A chord is open.
+    var isOpen: Bool { isOn && chord != nil && answer.isEmpty }
 
     func key(_ note: Int, _ down: Bool) {
         guard isOn else { return }

@@ -65,6 +65,9 @@ final class Soloist {
 
     var guide: Guide? { exercise.flatMap { Guide.of(.solo, "\($0.progression.id):\($0.way.rawValue)", settings, .init(shown: shows ? .notes : .symbols, isCheckUp: settings.autoSolo && course.isPlacing)) } }
 
+    /// It is played, not counted off.
+    var isOpen: Bool { phase == .playing && beat >= 0 }
+
     func stop() {
         if phase != .stopped { log.notice("improvisation stops") }
         halt()
