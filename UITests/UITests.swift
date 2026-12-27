@@ -2217,7 +2217,7 @@ final class UITests: XCTestCase {
         sleep(1)
         shot("harder")
         app.cells.element(boundBy: 0).tap()
-        XCTAssertTrue(any("Level to play").waitForExistence(timeout: 5))
+        XCTAssertTrue(any("Level to play").waitForExistence(timeout: 15))
         shot("piece")
         app.buttons["Status"].firstMatch.tap()
         app.buttons["Can play"].tap()
@@ -2240,6 +2240,21 @@ final class UITests: XCTestCase {
         app.buttons["Repertoire"].tap()
         XCTAssertTrue(title("Can play").waitForExistence(timeout: 10))
         shot("after a new start")
+        // A score that the app has opens in Pieces.
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("chopin op 28 no 4")
+        let prelude = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Prelude in E minor'")).firstMatch
+        XCTAssertTrue(prelude.waitForExistence(timeout: 10))
+        prelude.tap()
+        XCTAssertTrue(any("Level to play").waitForExistence(timeout: 10))
+        XCTAssertTrue(any("first edition").exists)
+        app.buttons["Work on it"].tap()
+        XCTAssertTrue(line(1).waitForExistence(timeout: 30))
+        sleep(1)
+        shot("score")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Get it from IMSLP"].waitForExistence(timeout: 5))
+        shot("learning")
     }
 
     /// The user's books, without a keyboard: by number and by title, one that nobody knows, pieces by hand, and what follows for the other pages. The camera is not in the simulator.

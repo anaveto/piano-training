@@ -97,7 +97,7 @@ final class Pieces {
 
     /// Ready scores in the app's private files: each with its title, unpacked when it is opened.
     struct Shelf: Identifiable {
-        struct Entry: Decodable, Identifiable { let id: String, title: String, composer: String, offset: Int, length: Int }
+        struct Entry: Decodable, Identifiable { let id: String, title: String, composer: String, offset: Int, length: Int, source: String? }
         /// The file's name.
         let id: String
         let title: String, entries: [Entry]
