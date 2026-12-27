@@ -5,11 +5,14 @@ import Foundation
 enum Ticks {
     /// In how many parts a beat of so many seconds ticks. `hands`: in how many parts each hand divides it.
     static func parts(_ seconds: Double, _ hands: [Int], isCompound: Bool = false, _ settings: Settings) -> Int {
+        parts(seconds, of: (isCompound ? [3, 2, 6, 4, 5, 8] : [2, 3, 4, 5, 6, 8]).filter { parts in hands.allSatisfy { $0 % parts == 0 || parts % $0 == 0 } }, settings)
+    }
+
+    /// The first of these that is not too slow.
+    static func parts(_ seconds: Double, of all: [Int], _ settings: Settings) -> Int {
         guard settings.divides, seconds > 0, 60 / seconds < Double(settings.divideBelow) - 0.01 else { return 1 }
         func speed(_ parts: Int) -> Double { Double(parts) * 60 / seconds }
-        let fitting = (isCompound ? [3, 2, 6, 4, 5, 8] : [2, 3, 4, 5, 6, 8]).filter { parts in
-            speed(parts) < Double(settings.divideMost) + 0.01 && hands.allSatisfy { $0 % parts == 0 || parts % $0 == 0 }
-        }
+        let fitting = all.filter { speed($0) < Double(settings.divideMost) + 0.01 }
         return fitting.first { speed($0) > Double(settings.divideLeast) - 0.01 } ?? fitting.max() ?? 1
     }
 }
@@ -21,6 +24,11 @@ extension Passage {
         if let own = tapping, own.isSparse, own.bends.contains(where: { at >= $0.start && at < $0.end }) { return [] }
         let beat = beat, seconds = (sounds(at + beat) - sounds(at)) * tick, isCompound = beat % 360 == 0
         guard Ticks.parts(seconds, [], isCompound: isCompound, settings) > 1 else { return [] }
+        // Swung: the second note of the pair, or even thirds, in which it lies.
+        if tapping?.bends.isEmpty != false, let all = swung.parts(from: at, to: at + beat) {
+            let count = Ticks.parts(seconds, of: all, settings), begin = sounds(at)
+            return (count == 2 && all.count == 4 ? [at + beat / 2] : (1..<count).map { Int(swung.written(begin + Double($0 * beat) / Double(count)).rounded()) }).filter { $0 < piece.ticks }
+        }
         func number(_ tick: Int) -> Int { Int((Double(tick - piece.upbeat % beat) / Double(beat)).rounded(.down)) }
         // What each hand has of each beat, as the largest part that all of its notes and rests lie on.
         var parts: [Int: [Int: Int]] = [:]

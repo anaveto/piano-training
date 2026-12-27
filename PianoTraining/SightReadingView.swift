@@ -311,6 +311,7 @@ struct SightReadingView: View {
     private func line(_ row: SightReader.Row, _ width: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if row.line.start == 0, !row.passage.goesOn || reader.phase != .playing { heading(row.passage) }
+            SwingMarks(row.passage.piece, row.line, width: reader.width)
             if let own = row.passage.tapping?.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
             let ending = reader.ending(of: row)
             LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
@@ -327,6 +328,7 @@ struct SightReadingView: View {
         func high(_ row: SightReader.Row) -> Double {
             let words = row.line.start > 0 || row.passage.goesOn && reader.phase == .playing ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32), symbols = row.passage.tapping?.symbols ?? []
             return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
+                + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4)
                 + (reader.ending(of: row).map { $0 == .goesOn } == false ? CountOff.height + 4 : 0)
         }
         guard rows.indices.contains(reader.current) else { return rows[...] }
@@ -420,6 +422,37 @@ struct CountOff: View {
         .padding(.leading, 8)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(beats.map { "Count-off, \($0) beats" } ?? "Count-off")
+    }
+}
+
+/// Over a line of music, where swing begins or ends.
+struct SwingMarks: View {
+    static let height = 28.0
+    let marks: [Piece.Swing]
+    let line: Piece.Line
+    let width: Double
+
+    /// Nothing where the line has no mark.
+    init?(_ piece: Piece, _ line: Piece.Line, width: Double) {
+        marks = piece.swings.filter { $0.isMark && $0.tick >= line.start && $0.tick < line.end }
+        (self.line, self.width) = (line, width)
+        if marks.isEmpty { return nil }
+    }
+
+    var body: some View {
+        Canvas { context, size in
+            let scale = size.width / (Drawing.margin + width)
+            var from = 0.0
+            for mark in marks {
+                let text = context.resolve(Text(mark.name).font(.system(size: 21, weight: .bold, design: .serif))), wide = text.measure(in: CGSize(width: 1000, height: 100)).width
+                let x = max(from, min((Drawing.margin + line.x(Double(mark.tick))) * scale, size.width - wide))
+                context.draw(text, at: CGPoint(x: x, y: Self.height / 2), anchor: .leading)
+                from = x + wide + 12
+            }
+        }
+        .frame(height: Self.height)
+        .accessibilityElement()
+        .accessibilityLabel(marks.map(\.name).joined(separator: ", "))
     }
 }
 

@@ -96,7 +96,8 @@ extension SightReader.Row {
             }
             var out: [Entry] = [], last: Int?
             for (entry, place) in all.sorted(by: { $0.entry.first < $1.entry.first }) {
-                if let place, let last, place == last + 1, out.last!.words == entry.words, out.last!.mark == entry.mark {
+                // Between two notes off the beat lies one on it.
+                if let place, let last, place > last, place <= last + (entry.words == Passage.notSwung ? 2 : 1), out.last!.words == entry.words, out.last!.mark == entry.mark {
                     if out.last!.last == 0 { out[out.count - 1].first -= head * scale }
                     out[out.count - 1].last = entry.first + head * scale
                 } else { out.append(entry) }

@@ -83,7 +83,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 let beat = next.tick * Double(next.beat), beats = (next.start - last.end) / beat, heard = player.clicks.filter { $0.at > last.end - 0.01 && $0.at < next.start - 0.01 }.count
                 pairs += isSame ? 1 : 0
                 // Played through only with the same key signature, metre and tempo, and where the bar goes on. All else is counted off, by whole bars where the wait is 0.
-                let isAlike = isSame && last.piece.beats == next.piece.beats && last.piece.unit == next.piece.unit && last.pace == next.pace
+                let isAlike = isSame && last.piece.beats == next.piece.beats && last.piece.unit == next.piece.unit && last.pace == next.pace && last.piece.lastSwing == next.piece.swings.first?.unit ?? 0
                 let fits = (last.piece.ticks - last.piece.upbeat + next.piece.upbeat) % next.piece.bar == 0, bar = next.piece.bar / next.beat
                 if next.piece.key == last.piece.key { inRow += 1; alike += isAlike ? 1 : 0; open += isAlike && !fits ? 1 : 0 }
                 if next.goesOn, !isAlike || !fits { wrong.append("\(last.id) to \(next.id): played through") }
@@ -700,9 +700,72 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     UserDefaults.standard.register(defaults: ["checkUp": false])
 }
 
+/// Music that says that it is swung: the exercises in a row in one key are all swung alike or all straight, and only those are played through; the ticks
+/// between slow beats go along; a piece from the shelf has its word, also one that was opened before the app read it.
+@MainActor func swings() {
+    let old = try? Settings(saved: Data(#"{"options":{"swing":67,"swingsAll":true,"look":5},"playing":{"options":{"swing":60}},"leads":{"swing":62,"tempo":92}}"#.utf8))
+    expect("settings with a share for swing are read", old?.options.look == 5 && old?.leads.tempo == 92)
+    let jazz = Set(Library.shared.works.filter { $0.style == "Jazz and blues" }.map(\.place))
+    guard !jazz.isEmpty else { return print("    no jazz to read") }
+    for (name, places, high, most) in [("everything", Optional<Set<String>>.none, 20, 0.02), ("jazz to level 2", jazz, 20, 0.2), ("jazz to level 5", jazz, 50, 0.05)] {
+        var settings = Settings(); (settings.autoKeys, settings.perKey, settings.gap, settings.gapSame, settings.options.dynamics) = (false, 4, 0, 0, .no)
+        (settings.reading.chosen, settings.levelHigh) = (places, high)
+        var rows = 0, metres = 0, swung = 0, straight = 0, joined = 0, mixed: [String] = [], wrong: [String] = []
+        for round in 0..<16 {
+            Clock.now = 5000 + 1000 * Double(round)
+            let (reader, _, _, hand) = session(.keys, settings); reader.start(settings, waiting: false)
+            // The first of each row; another row can come in the same key, where the one chosen has nothing at this level.
+            var first: Set<Int> = [0]
+            while reader.passages.count < 9 {
+                let count = reader.passages.count
+                hand.go(reader.passages.last!.end + 0.5)
+                if reader.passages.count == count + 1, reader.series.left == settings.perKey - 1 { first.insert(count) }
+            }
+            for (number, (last, next)) in zip(reader.passages, reader.passages.dropFirst()).enumerated() {
+                let units = (last.piece.lastSwing, next.piece.swings.first?.unit ?? 0), isAlike = units.0 == units.1
+                if next.goesOn { joined += 1; if !isAlike { wrong.append("\(last.id) to \(next.id): played through") } }
+                guard !first.contains(number + 1) else { continue }
+                rows += 1; metres += (next.piece.beats, next.piece.unit) == (last.piece.beats, last.piece.unit) ? 0 : 1
+                if !isAlike { mixed.append("\(last.piece.key.name) to \(next.piece.key.name) \(last.piece.beats)/\(last.piece.unit) and \(next.piece.beats)/\(next.piece.unit): \(units)") } else if units.0 > 0 { swung += 1 } else { straight += 1 }
+            }
+            reader.stop()
+        }
+        expect("\(name), in a row: \(rows) pairs, \(swung) swung, \(straight) straight, \(joined) played through, \(metres) in another metre, \(mixed.count) with another swing and counted off \(mixed.prefix(6)), wrong \(wrong.prefix(3))",
+               wrong.isEmpty && Double(mixed.count) <= most * Double(rows) && joined > 0 && (places == nil || swung > 0))
+    }
+
+    let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString), before = Pieces.shared
+    Pieces.shared = Pieces(folder); defer { Pieces.shared = before }
+    guard let shelf = Pieces.shared.shelves.first(where: { $0.id == "Own" }), let entry = shelf.entries.first(where: { $0.title.hasPrefix("Fly Me to the Moon") }) else { return print("    no such piece") }
+    var work = try! Pieces.shared.open(entry, of: shelf)
+    let marks = work.sheet.bars.map(\.swing)
+    for bar in work.sheet.bars.indices { work.sheet.bars[bar].swing = nil }
+    work.readsSwing = nil
+    Pieces.shared.save(work); Pieces.shared.flush()
+    Pieces.shared = Pieces(folder)
+    expect("a piece with its word, also one from before: \(marks.compactMap { $0 })", marks.contains(8) && Pieces.shared[work.id]!.sheet.bars.map(\.swing) == marks)
+    for (tempo, isEven) in [(10, false), (10, true), (30, false), (50, false), (100, false), (100, true), (180, false), (180, true), (300, false), (300, true)] {
+        Clock.now = 2000; var settings = Settings(); settings.options.dynamics = .no; settings.divides = true; settings.playing.isStrict = false
+        let (reader, player, _, hand) = session(.passages, settings); reader.start(settings, waiting: false, part: .init(id: work.id, bars: 0..<min(8, marks.count), tempo: tempo))
+        let own = reader.passages[0]
+        hand.change = { _, tick, _, hit in
+            let late = isEven ? (Double(tick) - own.written(Double(tick))) * own.tick : 0
+            // Staccato is played short.
+            let isShort = own.piece.notes.contains { abs(own.sounds($0.start) - Double(tick)) < 1 && $0.key == hit.key && $0.touch == .staccato }
+            return [Hit(key: hit.key, on: hit.on - late, off: (isShort ? (hit.on + hit.off) / 2 : hit.off) - late)]
+        }
+        hand.go(own.end + 1.5)
+        let told = own.reasons.filter { $0.words.contains(Passage.notSwung) }.count, share = Piece.Swing.share(Double(tempo)), ticks = player.between.filter { $0 > own.start && $0 < own.end }
+        let places = Set(ticks.map { let part = (($0 - own.start) / own.tick - Double(own.piece.upbeat)) / 480; return Int((100 * (part - part.rounded(.down))).rounded()) })
+        expect("\(tempo), \(isEven ? "even" : "swung"): \(percent(own)) %, \(told) even and not swung, share \(share), ticks between the beats at \(places.sorted()) %, \(own.reasons.filter { !$0.words.contains(Passage.notSwung) }.prefix(4).map { "\($0.note.map { "\(own.piece.notes[$0])" } ?? "") \($0.words)" })",
+               (isEven && tempo <= 100 ? told > 0 && percent(own) < 100 : told == 0 && percent(own) == 100) && places == (tempo == 10 ? Set((1..<12).map { Int((100 * Double($0) / 12).rounded()) }) : tempo == 30 ? [33, 67] : tempo == 50 ? [67] : []))
+        reader.stop()
+    }
+}
+
 MainActor.assumeIsolated {
     settle()
-    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
+    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
                                                   ("library", library), ("pauses", pauses), ("clocks", clocks), ("questions", questions), ("solos", solos)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
