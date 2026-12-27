@@ -138,24 +138,31 @@ final class Statistics {
 
     private var timesFile: URL { folder.deletingLastPathComponent().appending(path: "times.json") }
 
-    /// A sign of practice: the training was opened, or a key or pedal moved. The time since the last one counts unless it
-    /// was too long.
-    func practise(_ subject: Subject, now: Date = .now) {
-        if let active, active.subject == subject {
-            let gap = now.timeIntervalSince(active.at)
-            if gap > 0, gap <= Double(idle) { pending += gap }
-        }
+    /// A sign of practice: a key or pedal moved, or the app counts off or plays while nothing is wanted of the keys. The time since the last sign
+    /// counts unless it was too long: so much of it is the answer.
+    @discardableResult func practise(_ subject: Subject, now: Date = .now) -> Double {
+        let gap = waited(subject, now: now)
+        pending += gap
         active = (subject, now)
         Date.practised(at: now)
         if pending >= 10 { keep(now) }
+        return gap
     }
 
-    /// The training was left, or its page is covered.
-    func rest(now: Date = .now) {
-        guard let subject = active?.subject else { return }
-        practise(subject, now: now)
+    /// What the time since the last sign counts, if the next one comes now.
+    func waited(_ subject: Subject, now: Date = .now) -> Double {
+        guard let active, active.subject == subject else { return 0 }
+        let gap = now.timeIntervalSince(active.at)
+        return gap > 0 && gap <= Double(idle) ? gap : 0
+    }
+
+    /// A pause, the training was left, or its page is covered.
+    @discardableResult func rest(now: Date = .now) -> Double {
+        guard let subject = active?.subject else { return 0 }
+        let gap = practise(subject, now: now)
         keep(now)
         active = nil
+        return gap
     }
 
     private func keep(_ now: Date) {
@@ -173,6 +180,11 @@ final class Statistics {
     }
 
     func seconds(_ subject: Subject, on day: Date) -> Double { times[Self.name(day)]?[subject.rawValue] ?? 0 }
+
+    /// Of today with what runs now: the number that the home screen shows once the page is left.
+    func today(_ subject: Subject, now: Date = .now) -> Double {
+        seconds(subject, on: .practice(at: now)) + (active?.subject == subject ? pending : 0) + waited(subject, now: now)
+    }
 
     /// Seconds a day that are wanted; nothing where there is no target.
     func target(_ subject: Subject) -> Double? {
@@ -234,5 +246,20 @@ extension Subject {
         for (item, tally) in tallies { if let name = name(item) { named[name, default: Tally()] = named[name, default: Tally()] + tally } }
         return named.map { (name: $0, tally: $1) }
             .sorted { ($1.tally.errors, $0.tally.count, $0.name) < ($0.tally.errors, $1.tally.count, $1.name) }
+    }
+}
+
+/// "1 h 5 min", "12 min", "< 1 min".
+func spoken(_ seconds: Double) -> String {
+    let minutes = Int((seconds / 60).rounded())
+    if minutes == 0 { return seconds > 0 ? "< 1 min" : "0 min" }
+    return minutes < 60 ? "\(minutes) min" : minutes % 60 == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(minutes % 60) min"
+}
+
+extension Settings {
+    /// Before a new exercise of this training; off where reading is what is trained.
+    subscript(practice subject: Subject) -> PracticeRound {
+        get { switch subject { case .rhythm: rhythm.practice; case .technique: technique.practice; case .passages: playing.practice; case .harmony: harmony.practice; default: .off } }
+        set { switch subject { case .rhythm: rhythm.practice = newValue; case .technique: technique.practice = newValue; case .passages: playing.practice = newValue; case .harmony: harmony.practice = newValue; default: break } }
     }
 }

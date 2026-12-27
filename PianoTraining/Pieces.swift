@@ -33,6 +33,8 @@ struct Work: Codable, Equatable, Identifiable {
     var made: Int?
     /// How it was read the first times, and what is chosen on the way to learning it (Learning.swift).
     var way: Way?
+    /// Where the page asks for swing was read; nothing in pieces from before the app did so.
+    var readsSwing: Bool?
 
     var title: String { sheet.title.isEmpty ? "Without a name" : sheet.title }
 
@@ -113,6 +115,8 @@ final class Pieces {
             (self.id, self.title, self.entries, self.file) = (id, title, entries, file)
         }
 
+        fileprivate func text(_ entry: Entry) throws -> Data { try (Data(file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data }
+
         /// The composers as they stand in the file, each once.
         var composers: [String] { entries.reduce(into: []) { if $0.last != $1.composer, !$0.contains($1.composer) { $0.append($1.composer) } } }
     }
@@ -128,6 +132,18 @@ final class Pieces {
             }
         }
         all.sort { $0.added > $1.added }
+        for piece in all where piece.source == .own && piece.readsSwing == nil { findSwing(piece) }
+    }
+
+    /// A ready score that was opened before the app read where the page asks for swing: it takes that from the file, if its bars are still the same.
+    private func findSwing(_ piece: Work) {
+        var piece = piece
+        for shelf in shelves { if let entry = shelf.entries.first(where: { shelf.id.lowercased() + "-" + $0.id == piece.id }), let text = try? shelf.text(entry),
+            ["swing", "Swing", "SWING", "Swung", "SWUNG", "swung", "huffle", "HUFFLE"].contains(where: { text.range(of: Data($0.utf8)) != nil }), let sheet = try? Sheet(file: text), sheet.bars.count == piece.sheet.bars.count {
+            for bar in sheet.bars.indices { piece.sheet.bars[bar].swing = sheet.bars[bar].swing }
+        } }
+        piece.readsSwing = true
+        save(piece)
     }
 
     subscript(_ id: String) -> Work? { all.first { $0.id == id } }
@@ -171,10 +187,10 @@ final class Pieces {
     func open(_ entry: Shelf.Entry, of shelf: Shelf) throws -> Work {
         let id = shelf.id.lowercased() + "-" + entry.id
         if let piece = self[id] { return piece }
-        let text = try (Data(shelf.file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data
-        var sheet = try Sheet(file: text)
+        var sheet = try Sheet(file: shelf.text(entry))
         (sheet.title, sheet.composer) = (entry.title, entry.composer)
-        let piece = Work(id: id, sheet: sheet, source: .own)
+        var piece = Work(id: id, sheet: sheet, source: .own)
+        piece.readsSwing = true
         save(piece)
         return piece
     }

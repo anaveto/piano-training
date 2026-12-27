@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-practice
 // Each player runs in a process of their own, one after the other: the app keeps the open session in one place. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -115,7 +115,7 @@ struct Report {
                     if number < 3 { report.firsts.append("\(number + 1) \(block.title)") }
                 } else if block.kind == .free, !Practice.needs(courses).isEmpty { report.unordered.append("day \(number) free") }
                 before = block.subject
-                clock += 4; practice.begin(); practice.open(true); statistics.begin(block.subject, now: clock); statistics.practise(block.subject, now: clock); course.begin()
+                clock += 4; practice.begin(); statistics.begin(block.subject, now: clock); practice.practise(); course.begin()
                 var previous: [Int] = [], rounds = 0
                 while practice.stage == .training {
                     rounds += 1
@@ -126,7 +126,7 @@ struct Report {
                         if block.kind == .free { free += seconds } else if let rank = ranks[own] { report.quarters[min(3, 4 * rank / max(1, ranks.count))] += seconds }
                         if course.climbs, block.part != Area.dynamics { report.climbs.append(seconds) }
                         report.blocks += 1
-                        statistics.rest(now: clock); practice.finish(share: nil); break
+                        practice.finish(share: nil); break
                     }
                     /// The share of right answers to an item now, and it is learned a bit further.
                     func meet(_ item: String, _ subject: Subject, ease: Double = 1) -> Double {
@@ -257,7 +257,7 @@ struct Report {
                         result = attempt(tempo, 60 * Leads.pace(group) * skill * (course[item].shown ? 1 : 0.9) * pow(0.95, course.tuneLevel - 1))
                         course.played(harmony: item, share: result)
                     }
-                    statistics.practise(block.subject, now: clock); practice.practise()
+                    practice.practise()
                     if new { continue }
                     // The notes that are right, in what is played; the right answers in what is asked.
                     report.clean[block.subject] = ((report.clean[block.subject]?.0 ?? 0) + result, (report.clean[block.subject]?.1 ?? 0) + 1)

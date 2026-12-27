@@ -1218,6 +1218,7 @@ final class UITests: XCTestCase {
         step("levels")
         sleep(4)
         app.launch()
+        open("Past 7 days")
         app.buttons["Statistics"].tap()
         let reading = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sight reading: '")).firstMatch
         for _ in 0..<6 where !(reading.exists && reading.isHittable) { app.swipeUp(velocity: 400) }
@@ -1229,7 +1230,7 @@ final class UITests: XCTestCase {
         shot("own results")
     }
 
-    /// Songs in another key than written, with swing and with the singer from the app; what is said of dynamics, melody and pedal; to hear an
+    /// Songs in another key than written, with the singer from the app, and settings of an older version that had a share for swing; what is said of dynamics, melody and pedal; to hear an
     /// exercise again. Then one hand with the app at the other one.
     func testReadingOptions() {
         func begin(_ settings: String, _ steps: [String]) {
@@ -1247,13 +1248,13 @@ final class UITests: XCTestCase {
         }
         begin(#"{"reading":{"kinds":["Accompaniment"]},"options":{"swing":67,"swingsAll":true,"transposes":true,"shift":2,"dynamics":"Shown","melody":"Counts","pedal":"Shown"}}"#, ["exact", "sings"])
         XCTAssertTrue(app.buttons["What to read, Everything with Accompaniment"].waitForExistence(timeout: 10))
-        for name in ["Swing", "Melody louder"] {
+        for name in ["Melody louder"] {
             for _ in 0..<12 where !app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.isHittable { app.swipeUp(velocity: 400) }
             shot(name)
         }
         step("pedal")
         text(", a whole step up", 20)
-        text("The app plays the singer’s line"); text("swing")
+        text("The app plays the singer’s line")
         shot("song")
         // The keyboard plays the right hand louder.
         text(" louder · ")
@@ -1938,7 +1939,7 @@ final class UITests: XCTestCase {
         sleep(10)
         shot("numerals")
         report("ii7 V7 Imaj7 in C")
-        // On its side the home screen has two rows of buttons; a training can be taken off it.
+        // A training can be taken off the home screen.
         app.navigationBars.buttons.firstMatch.tap()
         app.navigationBars.buttons.firstMatch.tap()
         XCUIDevice.shared.orientation = .landscapeLeft
@@ -1956,14 +1957,100 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// Opens a card of the home screen; one that was opened stays so.
+    private func open(_ card: String) {
+        let head = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", card + ": ")).firstMatch
+        XCTAssertTrue(head.waitForExistence(timeout: 10), card)
+        if head.value as? String == "open" { return }
+        for _ in 0..<4 where !head.isHittable { app.swipeUp(velocity: 500) }
+        head.tap()
+        XCTAssertTrue(head.wait(for: \.value, toEqual: "open", timeout: 5) || head.value as? String == "open", "\(card) does not open")
+    }
+
+    /// Each training stands under the name of its group and no other, nothing lies over anything or beyond the edge.
+    private func columns(_ way: String) {
+        let groups = ["Reading": ["Sight reading", "Rhythm"], "Ear": ["Ear", "Playing by ear"], "Harmony": ["Chord notation", "Progressions", "Lead sheets", "Theory"], "Playing": ["Technique", "Pieces", "Improvisation"]]
+        let heads = groups.keys.reduce(into: [String: CGRect]()) { $0[$1] = app.staticTexts.matching(NSPredicate(format: "label == %@", $1)).allElementsBoundByIndex.map(\.frame).min { $0.height < $1.height } }
+        var all: [(String, CGRect)] = []
+        for (group, names) in groups {
+            for name in names {
+                let frame = app.buttons[name].frame
+                // Its heading: the lowest one above it in the same column.
+                let own = heads.filter { $0.value.maxY <= frame.minY + 1 && $0.value.minX >= frame.minX - 2 && $0.value.minX < frame.maxX }.max { $0.value.maxY < $1.value.maxY }?.key
+                XCTAssertEqual(own, group, "\(name), \(way)")
+                XCTAssertGreaterThanOrEqual(frame.height, 44, "\(name), \(way)")
+                XCTAssertTrue(frame.minX >= 0 && frame.maxX <= app.frame.maxX, "\(name) is cut off, \(way)")
+                for (other, there) in all { XCTAssertFalse(frame.insetBy(dx: 1, dy: 1).intersects(there), "\(name) over \(other), \(way)") }
+                all.append((name, frame))
+            }
+        }
+    }
+
+    /// The home screen: the trainings by columns; the numbers closed at first, opened by a tap, and as they were left at the next start.
+    func testHomePage() {
+        step("add A")
+        step("all history")
+        sleep(3)
+        app.terminate()
+        app.launch()
+        see("Connected")
+        for name in ["Today", "Weakest area", "Past 7 days"] {
+            let head = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ": ")).firstMatch
+            XCTAssertTrue(head.waitForExistence(timeout: 10), name)
+            XCTAssertEqual(head.value as? String, "closed", name)
+            print("HOME \(head.label)")
+        }
+        shot("closed")
+        columns("upright")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Past 7 days: '")).firstMatch.isHittable, "all of it stands on one screen")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("closed, on its side")
+        columns("on its side")
+        for name in ["Today", "Weakest area", "Past 7 days"] {
+            open(name)
+            sleep(1)
+            shot("\(name) open, on its side")
+        }
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        shot("all open")
+        columns("upright, all open")
+        app.terminate()
+        app.launch()
+        see("Connected")
+        let today = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Today: '")).firstMatch
+        XCTAssertTrue(today.waitForExistence(timeout: 10))
+        XCTAssertEqual(today.value as? String, "open", "it stays as it was left")
+        today.tap()
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Today Technique'")).firstMatch.waitForNonExistence(timeout: 5))
+        // With the largest of the usual sizes of text, and with the first of the very large ones.
+        for size in ["XXXL", "AccessibilityL"] {
+            app.terminate()
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory" + size]
+            app.launch()
+            see("Connected")
+            sleep(1)
+            shot("text \(size)")
+            columns("text \(size)")
+            XCUIDevice.shared.orientation = .landscapeLeft
+            sleep(2)
+            shot("text \(size), on its side")
+            columns("text \(size), on its side")
+            XCUIDevice.shared.orientation = .portrait
+            sleep(1)
+        }
+    }
+
     /// The first question is a check-up: all right leads to the top; then the map has numbers. Another check-up is asked for there.
     func testSkills() {
         step("perfect")
         step("add A")
         see("Connected")
-        XCTAssertFalse(app.descendants(matching: .any)["Needs attention"].exists)
-        app.buttons["Skills"].tap()
+        open("Weakest area")
+        app.buttons["Skills"].firstMatch.tap()
         see("Nothing was played yet. What you play in any training fills this page.")
+        XCTAssertFalse(app.descendants(matching: .any)["Needs attention"].exists)
         shot("nothing yet")
         app.navigationBars.buttons.firstMatch.tap()
         enter(training)
@@ -1982,7 +2069,7 @@ final class UITests: XCTestCase {
         app.buttons["Leave it out"].tap()
         XCTAssertTrue(app.staticTexts["Known"].waitForExistence(timeout: 5) || !standing("Known: ").isEmpty)
         app.navigationBars.buttons.firstMatch.tap()
-        app.buttons["Skills"].tap()
+        app.buttons["Skills"].firstMatch.tap()
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'today'")).firstMatch.waitForExistence(timeout: 10))
         shot("skills")
         app.buttons["Check up"].firstMatch.tap()
@@ -2000,21 +2087,15 @@ final class UITests: XCTestCase {
         sleep(3)
         app.launch()
         see("Connected")
-        XCTAssertTrue(app.buttons["Needs attention"].waitForExistence(timeout: 10))
-        shot("needs attention")
+        open("Weakest area")
+        shot("the weakest")
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
-        shot("needs attention on its side")
+        shot("the weakest, on its side")
         XCUIDevice.shared.orientation = .portrait
         sleep(1)
-        // On its side all of the page stands on the screen, also with this card.
-        XCUIDevice.shared.orientation = .landscapeLeft
-        sleep(2)
-        shot("home on its side")
-        XCTAssertLessThan(app.buttons["Improvisation"].frame.maxY, app.frame.maxY - 15)
-        XCUIDevice.shared.orientation = .portrait
-        sleep(1)
-        app.buttons["Needs attention"].tap()
+        app.buttons["Skills"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Needs attention'")).firstMatch.waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Left hand below the staff"].firstMatch.waitForExistence(timeout: 10))
         shot("gaps")
         app.swipeUp()
@@ -2475,6 +2556,49 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(accuracy(), 97)
     }
 
+    /// A new exercise: a practice round that is not graded, then the first tempo. The settings of it stand on the page of each training; the first tempo is that of all.
+    func testPracticeRound() {
+        let sign = "Practice round: this one is not graded"
+        for (training, wait) in [("Technique", 60.0), ("Rhythm", 60), ("Progressions", 90)] {
+            app.terminate()
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(#"{"waitForPedal":false}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A", "exact"] { step(name) }
+            see("Connected")
+            app.buttons[training].tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5), training)
+            app.buttons["Start"].tap()
+            see(sign)
+            shot("\(training), practice round")
+            see("Practice round: not graded", wait)
+            shot("\(training), graded")
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '100 ?% right.*' OR label CONTAINS 'clean at '")).firstMatch.waitForExistence(timeout: wait), training)
+            shot("\(training), after it")
+        }
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Settings"].tap()
+        func find(_ element: XCUIElement) { for _ in 0..<8 where !element.isHittable { app.swipeUp(velocity: 500) } }
+        find(app.buttons["Off"])
+        for name in ["Practice round before a new exercise", "First tempo", "Tries at the first tempo"] { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.exists, name) }
+        XCTAssertTrue(app.buttons["With the metronome"].isSelected)
+        shot("settings")
+        let first = stepper("60 beats a minute")
+        find(first)
+        first.buttons.element(boundBy: 1).tap()
+        app.buttons["Off"].tap()
+        app.buttons["Done"].tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        // The first tempo is that of Technique, too; the practice round is not.
+        app.buttons["Technique"].tap()
+        app.buttons["Settings"].tap()
+        find(app.buttons["In free tempo"])
+        XCTAssertTrue(app.buttons["In free tempo"].isSelected)
+        find(stepper("65 beats a minute"))
+        XCTAssertTrue(stepper("65 beats a minute").exists)
+        shot("settings of Technique")
+        app.buttons["Done"].tap()
+    }
+
     /// Another way of writing, with the usual one at the answer; an inversion with a wrong lowest note; a way that the
     /// automatic mode has not shown yet; a chord looked up in the order. The settings are given at the start.
     func testChordSymbols() {
@@ -2855,6 +2979,8 @@ final class UITests: XCTestCase {
         }
         step("add A")
         see("Connected")
+        open("Today")
+        open("Past 7 days")
         XCTAssertEqual(label("Today Ear"), "Today Ear: 0 of 10 min")
         XCTAssertEqual(label("7 days Chord notation"), "7 days Chord notation: 0 min")
         shot("empty")

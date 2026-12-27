@@ -1,36 +1,26 @@
 import SwiftUI
 
-/// Up to three things that need work, with their numbers; nothing where there are none.
-struct AttentionView: View {
-    @Environment(Statistics.self) private var statistics
+/// The weakest area, the one that Automatic practice takes first; opened, the five weakest, and why each of them is one.
+struct WeakestView: View {
     let courses: Courses
     let settings: Settings
-    var isLow = false
+    @Binding var isOpen: Bool
 
     var body: some View {
-        let notices = SkillMap.shared.notices(statistics, Set(courses.all(settings).keys))
-        if !notices.isEmpty {
-            NavigationLink { SkillsPage(courses: courses) } label: {
-                VStack(alignment: .leading, spacing: isLow ? 6 : 10) {
-                    HStack {
-                        Text("Needs attention").font(.title2.bold())
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tertiary)
-                    }
-                    ForEach(notices) { notice in
-                        HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Circle().fill(notice.subject.color).frame(width: 12, height: 12)
-                            Text(notice.id == notice.subject.rawValue ? "\(notice.subject.title): \(notice.text.prefix(1).lowercased())\(notice.text.dropFirst())" : notice.text)
-                        }
-                        .accessibilityElement(children: .combine)
+        let all = Practice.weakest(courses.all(settings), 5)
+        HomeCard(title: "Weakest area", value: all.first?.title ?? "–", isOpen: $isOpen) {} content: {
+            ForEach(all, id: \.id) { own in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Circle().fill(own.subject.color).frame(width: 12, height: 12)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(own.title)
+                        Text(own.reason).font(.callout).foregroundStyle(.secondary)
                     }
                 }
-                .font(.title3).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.leading)
-                .modifier(Card(isLow: isLow))
-                .contentShape(.rect)
+                .multilineTextAlignment(.leading)
+                .accessibilityElement(children: .combine)
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("Needs attention")
+            NavigationLink { SkillsPage(courses: courses) } label: { Label("Skills", systemImage: "list.bullet") }.accessibilityIdentifier("Skills of the weakest")
         }
     }
 }
@@ -46,8 +36,19 @@ struct SkillsPage: View {
     private let subjects = Subject.there.filter { $0 != .passages }
 
     var body: some View {
-        let report = SkillMap.shared.report
+        let report = SkillMap.shared.report, notices = SkillMap.shared.notices(statistics, Set(courses.all(Settings.load()).keys))
         PaperList {
+            if !notices.isEmpty {
+                Section("Needs attention") {
+                    ForEach(notices) { notice in
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Circle().fill(notice.subject.color).frame(width: 12, height: 12)
+                            Text(notice.id == notice.subject.rawValue ? "\(notice.subject.title): \(notice.text.prefix(1).lowercased())\(notice.text.dropFirst())" : notice.text)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
             if report.lines.isEmpty {
                 Text(SkillMap.shared.isRead ? "Nothing was played yet. What you play in any training fills this page." : "Reading…").foregroundStyle(.secondary)
             }

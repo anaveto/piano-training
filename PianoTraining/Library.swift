@@ -18,6 +18,8 @@ final class Library {
         let metre: String
         /// Bits, see `difficulties`.
         let marks: Int
+        /// 0 for notes as they are written, 1 for swung eighths, 2 for sixteenths, 3 where that changes inside.
+        let swing: Int
         fileprivate let levels: Int
         /// Music for four voices comes on two staves, then on three and four.
         var layout = Music.Layout.two
@@ -59,7 +61,7 @@ final class Library {
                 let at = 16 + 28 * index
                 func short(_ offset: Int) -> Int { Int(UInt16(littleEndian: bytes.loadUnaligned(fromByteOffset: at + offset, as: UInt16.self))) }
                 extracts.append(Extract(file: file, work: first + short(0), line: short(6), bar: short(2), bars: Int(bytes[at + 8]), isMinor: bytes[at + 9] == 1,
-                                        metre: "\(bytes[at + 11])/\(bytes[at + 12])", marks: short(4), levels: levels.count))
+                                        metre: "\(bytes[at + 11])/\(bytes[at + 12])", marks: short(4) & 0x1FFF, swing: short(4) >> 13, levels: levels.count))
                 levels += bytes[at + 13..<at + 28]
             }
         }
@@ -68,7 +70,7 @@ final class Library {
             for layout in Music.Layout.allCases.dropFirst() {
                 let own = extracts[index]
                 extracts.append(Extract(file: own.file, work: own.work, line: own.line, bar: own.bar, bars: own.bars, isMinor: own.isMinor, metre: own.metre,
-                                        marks: own.marks | 1 << (9 + layout.rawValue), levels: own.levels, layout: layout))
+                                        marks: own.marks | 1 << (9 + layout.rawValue), swing: own.swing, levels: own.levels, layout: layout))
             }
         }
     }
@@ -175,8 +177,8 @@ struct Shelf {
     private var last: Int?
     /// Automatic: what the reader's own results add to the levels.
     var fit: Fit?
-    /// Only extracts of this metre.
-    var metre: String?
+    /// Only extracts of this metre, and with this swing.
+    var metre: String?, swing: Int?
     /// Half of the extracts have one of these difficulties, where there are such.
     private var favoured = 0
 
@@ -220,7 +222,7 @@ struct Shelf {
 
     /// An extract in this key, at the level or up to `slack` beside it.
     mutating func pop(_ style: String, key: MusicKey, level: ClosedRange<Double>, slack: Double, _ search: Search) -> Int? {
-        guard let all = extracts[style]?.filter({ library.extracts[$0].isMinor == key.isMinor && (metre == nil || library.extracts[$0].metre == metre) }), !all.isEmpty else { return nil }
+        guard let all = extracts[style]?.filter({ library.extracts[$0].isMinor == key.isMinor && (metre == nil || library.extracts[$0].metre == metre) && (swing == nil || library.extracts[$0].swing == swing) }), !all.isEmpty else { return nil }
         for wider in stride(from: 0, through: search == .new || search == .old ? slack : 10, by: 0.25) {
             let near = all.filter {
                 let own = self.level($0, sharps: key.sharps)
