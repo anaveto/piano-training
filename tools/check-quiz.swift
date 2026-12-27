@@ -155,7 +155,9 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
                 if own.asks == nil || play(own, exact: true).last != .right || play(own, by: 1).last != .wrong { wrong.append("\(item) in \(key.name): \(own.asks ?? "-")") }
                 // The last note a half step higher, unless that one may be there.
                 let last = play(own) { $0[$0.count - 1][$0[$0.count - 1].count - 1] += 1 }
-                if last.last == .right || last.last == .complete { odd.append("\(own.asks ?? ""): \(last)") }
+                // V in minor may go to ♭VI, which is the tonic chord with its fifth a half step higher.
+                let changed = Set(own.answer.last!.dropLast().map { $0.key % 12 } + [(own.answer.last!.last!.key + 1) % 12]), isOther = own.kind == .leads && own.others.values.joined().contains { Set($0.map { $0.key % 12 }) == changed }
+                if last.last == .right || last.last == .complete, !isOther { odd.append("\(own.asks ?? ""): \(last)") }
             }
         }
     }

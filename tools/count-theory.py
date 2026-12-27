@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""The order of Theory: every question with its use, how many of 1,000 pieces hold what it asks for. Writes PianoTraining/TheoryOrder.swift.
+  count-theory.py COUNTS Theory.passages OUT.swift
+COUNTS is the folder with the counts (work/learning-paths/counts): theory-use.json (one folder up: 6,814 pieces of all styles: notes, signatures, intervals, degrees),
+theory-songs.json (67,938 songs of Chordonomicon) and theory-jazz.json (1,186 standards of iRb): numerals, dominants of other chords, cadences; the experts'
+labels of 693 piano movements (harmony.py); theory-old.txt: the questions of version 33, all of which stay.
+Numerals, cadences and passages take the mean of piano pieces, songs and standards. What a frequent thing needs comes before it."""
+import sys, os, json, lzma, collections, re
+C = sys.argv[1]; sys.path.insert(0, C)
+import importlib; harmony = importlib.import_module('theory-cover-counts')
+use = json.load(open(C + '/../theory-use.json')); songs = json.load(open(C + '/theory-songs.json')); jazz = json.load(open(C + '/theory-jazz.json')); piano = harmony.count()
+P = json.loads(lzma.open(sys.argv[2]).read()); old = open(C + '/theory-old.txt').read().split()
+fifths = lambda number: number % 15 - 7
+# A chord on another note of the key that is the dominant of the next: one question for both names.
+SAME = {'major:V/V': 'II', 'major:V7/V': 'II7', 'major:V/vi': 'III', 'major:V7/vi': 'III7', 'major:V/ii': 'VI', 'major:V7/ii': 'VI7', 'major:V/iii': 'VII', 'major:V7/iii': 'VII7', 'minor:V/V': 'II', 'minor:V7/V': 'II7',
+        'minor:V7/iv': 'I7', 'minor:V7/♭III': '♭VII7', 'minor:V7/♭VI': '♭III7'}
+def numeral(mode, text):
+    """'major', 'V6/5' -> the mean of the three."""
+    same = [f'{mode}:{t}' for t in [text, SAME.get(mode + ':' + text)] if t]
+    return sum(max(own.get(k, 0) for k in same) for own in (piano, songs, jazz)) / 3
+def interval(up, letters, semis): return max(use.get(f'line:{up}:{letters}:{semis}', 0), use.get(f'together:{letters}:{semis}', 0))
+LET = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7]; NAMED = dict(A4=(3, 6), d5=(4, 6), A2=(1, 3), d7=(6, 9), A5=(4, 8), A6=(5, 10), d4=(3, 4), d3=(2, 2))
+SCALE = dict(major=use['place:major7'], minor=use['place:minor0'], harmonic=use['place:minor11'], melodic=use['place:minor9'])
+# Counted by the notes of the extracts, and for modes also by the chords of the songs.
+EXTRACT = json.load(open(C + '/theory-scales.json')); MODE = dict(mixolydian=32, lydian=23, dorian=16, phrygian=3); jazzminor = {'jazz': 'melodic'}
+def base(item):
+    kind, _, rest = item.partition(':')
+    if kind == 'name': return use.get(item, 0) + (1000 if len(rest) == 1 else 0)
+    if kind in ('staff', 'far', 'clef'): return use.get('staff:' + rest, 0)
+    if kind == 'signature':
+        n = int(re.sub(r'\D', '', rest)); return use.get(f"signature:{fifths(n)}:{'minor' if n >= 15 else 'major'}", 0)
+    if kind == 'above':
+        up, size = rest[0], rest[1:]; letters, semis = NAMED[size] if size in NAMED else (LET[int(size)], int(size)); return interval(up, letters, semis)
+    if kind == 'place': return use.get(item, 0)
+    if kind == 'numeral':
+        mode, text = rest.split(':'); return numeral(mode, text)
+    if kind == 'scale': return SCALE.get(rest) or max(EXTRACT.get(jazzminor.get(rest, rest), 0), MODE.get(rest, 0))
+    if kind == 'cadence': return (piano.get(item, 0) + songs.get(item, 0) + jazz.get(item, 0)) / 3
+    if kind == 'tones':
+        if rest == 'tritone': return (songs.get('tones:tritone', 0) + jazz.get('tones:tritone', 0)) / 3
+        if rest.startswith('relative'): return piano['relative'] / 3
+        return sum(max((v for k, v in own.items() if k.startswith(('major:', 'minor:')) and harmony.shape(k.split(':', 1)[1]) == rest), default=0) for own in (piano, songs, jazz)) / 3
+    # Figures under a bass stand in none of these pieces.
+    if kind == 'figures': return 0
+    raise ValueError(item)
+# Numerals that the questions of version 33 lack, from the use of the rarest one that they had.
+extra = []
+for k in {**piano, **songs, **jazz}:
+    m = re.fullmatch(r'(major|minor):(.*)', k)
+    if m and numeral(*m.groups()) >= 25 and harmony.playable(m[2]) and 'numeral:' + k not in old and k not in {k.split(':')[0] + ':' + v for k, v in SAME.items() if v != '♭VII7'}: extra.append('numeral:' + k)
+rows = {i: base(i) for i in old + extra}
+# Passages of real pieces: each right after what it needs, where there are at least 12 of them.
+def many(rows_, least=12): return {k for k, v in collections.Counter(rows_).items() if v >= least}
+for mode, text in many((('minor' if r[14] else 'major'), r[9]) for r in P['chord'] if not re.search('^[iI]/|^(?!V|vii).*/[♭♯]?[ivIV]+$|/.*[ivIV]+/|\\+', re.sub('(6/5|4/3|4/2|6/4)', '', r[9]))): rows[f'made:{mode}:{text}'] = numeral(mode, text) - .01
+def family(t):
+    """'V6/5/V' -> 'V7/V', 'vii°6' -> 'vii°'."""
+    head, _, goal = t.rpartition('/') if re.search('/[♭♯]?[ivIV]+$', t) else (t, '', ''); m = re.fullmatch('([♭♯]?[ivIV]+(?:°|ø|maj)?)(6/5|4/3|4/2|6/4|6|7|)', head)
+    return m and m[1] + ('7' if m[2] in ('7', '6/5', '4/3', '4/2') else '') + ('/' + goal if goal else '')
+for mode, text in many((('minor' if r[13] else 'major'), family(r[8])) for r in P['lead']):
+    if text and not text.startswith('vii7') and not re.search('/(II|III|VI|VII|♭ii|♭iii)$', text): rows[f'leads:{mode}:{text}'] = numeral(mode, text) - .015
+for mode, away in many((('minor' if r[7] else 'major'), r[8]) for r in P['key']): rows[f"home:{mode}{':away' if away else ''}"] = (piano['away'] if away else use['place:major0'] if mode == 'major' else use['place:minor0']) - .01
+END = dict(PAC='perfect', IAC='imperfect', HC='half', DC='deceptive', PC='plagal')
+for e in many(r[8] for r in P['cadence']): rows['ending:' + END[e]] = piano['end:' + e] - .01
+for f in many(r[5] for r in P['note']): rows['foreign:' + f] = harmony.foreign(P)[f] - .01
+for g in many((((r[5] - r[9]) % 7, (r[6] - r[10]) % 12, r[11], r[7])) for r in P['move']): rows['moved:' + harmony.goal(*g)] = piano.get('move:' + harmony.goal(*g), 0) - .01
+for n, needed in enumerate(('V7', 'vi', 'ii7', 'V7/ii', 'V7/vi'), 1): rows[f'tune:{n}'] = numeral('major', needed) - .02
+# What a frequent thing needs comes before it.
+def needs(i):
+    kind, _, rest = i.partition(':'); mode, _, text = rest.partition(':')
+    if kind in ('made', 'leads', 'home', 'numeral', 'cadence'): yield 'scale:' + mode; yield from (f'signature:tonic{(15 if mode == "minor" else 0) + n}' for n in (7, 8, 6, 9, 5))
+    if kind == 'made': yield 'numeral:' + rest
+    if kind == 'leads': yield 'made:' + rest
+    if kind in ('home', 'made'): yield from (f'staff:{c}:{n}' for c in ('treble', 'bass') for n in range(9))
+    if kind in ('made', 'numeral') and text in ('V', 'V7'): yield f'{kind}:{mode}:' + ('i' if mode == 'minor' else 'I')
+    if kind == 'home' and text: yield 'home:' + mode
+    if kind == 'numeral':
+        chord, _, goal = text.rpartition('/') if re.search('/[♭♯]?[ivIV]+$', text) else (text, '', '')
+        if goal: yield f'numeral:{mode}:{goal}'; yield 'numeral:major:' + chord
+        else:
+            plain = re.sub('(6/5|4/3|4/2)$', '7', chord) if re.search('(6/5|4/3|4/2)$', chord) else re.sub('(6/4|6)$', '', chord)
+            if plain != chord and '+' not in chord: yield f'numeral:{mode}:{plain}'
+    if kind == 'cadence': yield from (f'numeral:{mode}:{t}' for t in {'perfect': ['V'], 'half': ['V'], 'plagal': ['IV' if mode == 'major' else 'iv'], 'deceptive': ['V', 'vi' if mode == 'major' else '♭VI'], 'full': ['V', 'IV' if mode == 'major' else 'iv'],
+                                                                     'two': ['ii7' if mode == 'major' else 'iiø7', 'V7'], 'neapolitan': ['♭II'], 'backdoor': ['iv7', '♭VII7']}[text])
+    if kind == 'ending': yield from {'perfect': ['cadence:major:perfect'], 'half': ['cadence:major:half'], 'imperfect': ['ending:perfect'], 'deceptive': ['cadence:major:deceptive'], 'plagal': ['cadence:major:plagal']}[rest]
+    if kind == 'foreign': yield from ('made:major:I', 'made:major:V')
+    if kind == 'moved': yield from ('home:major', 'home:minor')
+    if kind == 'place': yield 'scale:' + re.match('major|minor', rest)[0]
+    if kind == 'signature' and rest.startswith('signs'): yield 'signature:tonic' + rest[5:]
+def lift(i):
+    for n in needs(i):
+        if n in rows and rows[n] <= rows[i]: rows[n] = rows[i] + .001; lift(n)
+for i in list(rows): lift(i)
+order = sorted(rows, key=lambda i: -rows[i]); lines, line = [], ''
+for i in order:
+    word = f'{i} {round(max(0, rows[i]))}; '.replace('.0', '')
+    if len(line) + len(word) > 190: lines.append(line.rstrip()); line = ''
+    line += word
+lines.append(line.rstrip('; '))
+open(sys.argv[3], 'w').write('/// Every question of Theory with its use: how many of 1,000 pieces hold what it asks for, the most frequent first. Counted in piano pieces of all\n/// styles, in the experts\' labels of 693 movements, in 67,938 songs and in 1,186 standards; numerals and cadences are the mean of the three.\n'
+    '/// What a frequent thing needs comes before it: the signature and the scale before the chords of a key. Made by tools/count-theory.py.\nlet theoryUses = """\n    ' + '\n    '.join(lines) + '\n    """\n')
+print(len(order), 'questions,', len(extra), 'new numerals,', collections.Counter(i.split(':')[0] for i in order)); print('; '.join(f'{i} {rows[i]:.0f}' for i in order[:150])); print('...'); print('; '.join(f'{i} {rows[i]:.0f}' for i in order[150:]))

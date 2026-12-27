@@ -84,11 +84,17 @@ final class Asker {
 
     /// Plays the question again; it is then answered from its beginning.
     func replay() {
-        guard phase == .answering, course.subject != .theory || question?.tune != nil else { return }
+        guard phase == .answering, course.subject != .theory || question?.tune != nil || question?.example != nil else { return }
         log.notice("question played again")
         task?.cancel()
         if question?.tune == nil { begin() }
         sound()
+    }
+
+    /// One of the answers in words is tapped: as its key.
+    func choose(_ number: Int) {
+        key(Question.keys[number], true)
+        key(Question.keys[number], false)
     }
 
     func key(_ note: Int, _ down: Bool) {
@@ -253,8 +259,13 @@ final class Asker {
         let key = self.keys.next(kind.rawValue, from: keys)
         // No phrase twice, as long as there are others.
         for _ in 0..<30 {
-            question = isTheory ? .theory(item, in: key, tempo: own.tempo) : Question(item, in: key, tempo: own.tempo, given: own.given, bass: own.bassLevel, upper: own.chordLevel)
-            if kind != .melody || question.map({ isFresh($0) }) ?? false { break }
+            // Passages of real pieces are easy ones at first, and harder with each step.
+            var next = isTheory ? .theory(item, in: key, tempo: own.tempo, most: automatic && !course.isPlacing ? course[item].stage == .known ? 10 : 3 + 2 * Double(course[item].steps) : 6)
+                : Question(item, in: key, tempo: own.tempo, given: own.given, bass: own.bassLevel, upper: own.chordLevel)
+            if kind == .melody || next?.example != nil, next.map({ isFresh($0) }) != true { question = next?.example == nil ? next : nil; continue }
+            if next?.engrave(tempo: own.tempo) == false { continue }
+            question = next
+            break
         }
         guard let question else { return log.error("quiz \(item, privacy: .public) cannot be asked in \(key.name, privacy: .public)") }
         isNew = automatic && own.showNew && ![.melody, .voices, .side, .tune].contains(kind) && course.isNew(item)
@@ -264,7 +275,8 @@ final class Asker {
     private func put(_ question: Question, isCounted: Bool) async throws {
         log.notice("quiz \(question.item, privacy: .public) asked in \(question.key.name, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
         begin()
-        if course.subject == .theory { say(question, 0) } else {
+        // What is new is heard before it has a name; the other questions of Theory are read.
+        if course.subject == .theory, !isNew || question.example == nil { say(question, 0) } else {
             sound()
             try await pause(question.last + 0.15)
         }
@@ -273,6 +285,7 @@ final class Asker {
     }
 
     private func isFresh(_ question: Question) -> Bool {
+        if let example = question.example { return phrases.insert("\(example.id) \(example.marked?.lowerBound ?? 0) \(question.kind)").inserted }
         let keys = question.notes
         return phrases.insert("\(question.says) \(keys.map { $0 - keys[0] })").inserted
     }
