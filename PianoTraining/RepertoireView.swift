@@ -85,7 +85,7 @@ struct RepertoireView: View {
                 }
                 .swipeActions { Button("Not this one", role: .destructive) { mine.refuse(pick.id); choose() } }
             }
-            if picks.isEmpty { Text(isChosen ? "Nothing fits what is chosen here." : "Looking…").foregroundStyle(.secondary) }
+            if picks.isEmpty { Text(isChosen ? wish.fromBooks ?? false ? "Nothing in your books fits what is chosen here." : "Nothing fits what is chosen here." : "Looking…").foregroundStyle(.secondary) }
             LabeledContent("Easier or harder") {
                 Stepper(wish.shift == 0 ? "as it suits you" : "\(abs(wish.shift)) step\(abs(wish.shift) == 1 ? "" : "s") \(wish.shift < 0 ? "easier" : "harder")", value: $wish.shift, in: -5...5).fixedSize()
             }
