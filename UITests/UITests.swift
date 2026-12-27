@@ -234,7 +234,8 @@ final class UITests: XCTestCase {
     func colours(_ number: Int) -> [Int] {
         let value = line(number).value as? String ?? ""
         print("COLOURS \(number) \(line(number).label): \(value)")
-        return value.components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap(Int.init)
+        // What the signs say has numbers of its own.
+        return Array(value.components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap(Int.init).prefix(4))
     }
 
     func accuracy() -> Int {

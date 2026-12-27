@@ -50,6 +50,9 @@ extension Passage.Slip {
         }
     }
 
+    /// Two that look alike are one sign, as of two naturals in a chord.
+    var look: Self { if case .key(let name, true) = self { .key(String(name.suffix(1)), isSign: true) } else { self } }
+
     func draw(in context: GraphicsContext, _ box: CGRect, _ ink: Color, _ ground: Color) {
         context.fill(Path(roundedRect: box, cornerRadius: 0.24 * box.height), with: .color(ground.opacity(0.42)))
         let to = CGAffineTransform(translationX: box.minX, y: box.minY).scaledBy(x: box.height, y: box.height)
@@ -127,15 +130,19 @@ extension SightReader.Row {
         return Set(own.map(\.staff)).sorted().flatMap { staff -> [Entry] in
             let order = Set(notes.filter { $0.staff == staff && $0.key > 0 && $0.end > $0.start && $0.touch != .grace }.map(\.start)).sorted()
             func entry(_ reasons: [Passage.Reason], _ x: Double, _ place: Int?) -> Entry {
-                Entry(slips: reasons.flatMap(\.slips).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }, info: reasons.flatMap(\.info), mark: reasons.contains { $0.mark == .wrong } ? .wrong : .off, staff: staff,
+                Entry(slips: reasons.flatMap(\.slips).map(\.look).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }, info: reasons.flatMap(\.info), mark: reasons.contains { $0.mark == .wrong } ? .wrong : .off, staff: staff,
                       left: (Drawing.margin + x - head) * scale, right: (Drawing.margin + x + head) * scale, place: place)
             }
             // Of a chord each reason once; what a wrong key says stands where it was struck.
             let all = Dictionary(grouping: own.filter { $0.staff == staff && $0.note != nil }, by: \.tick).compactMap { tick, reasons -> Entry? in
                 guard reasons.contains(where: { !$0.slips.isEmpty }) else { return nil }
                 return entry(reasons, reasons.compactMap { drawing.heads[$0.note!]?.x }.min() ?? line.x(tick) + head, order.firstIndex(of: Int(tick)))
-            } + own.filter { $0.staff == staff && $0.note == nil }.map { entry([$0], line.x($0.tick) + head, nil) }
-            return all.sorted { $0.left < $1.left }
+            }
+            // Keys too many that were struck together are one mistake to the eye.
+            let extras = own.filter { $0.staff == staff && $0.note == nil }.sorted { $0.tick < $1.tick }.reduce(into: [[Passage.Reason]]()) { groups, extra in
+                if let last = groups.last?.last, last.slips == extra.slips, line.x(extra.tick) - line.x(last.tick) < head { groups[groups.count - 1].append(extra) } else { groups.append([extra]) }
+            }
+            return (all + extras.map { entry($0, line.x($0[0].tick) + head, nil) }).sorted { $0.left < $1.left }
         }
     }
 
