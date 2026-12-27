@@ -30,6 +30,8 @@ struct Work: Codable, Equatable, Identifiable {
     var plays: [Int: [Play]] = [:]
     /// The highest number that a passage of it ever had: none has it again, or it would take over the progress of one that is gone.
     var made: Int?
+    /// Read from a scan and compared with it by nobody yet: a slip may be the reader's.
+    var isUnchecked: Bool?
 
     var title: String { sheet.title.isEmpty ? "Without a name" : sheet.title }
 

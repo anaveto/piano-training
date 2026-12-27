@@ -93,7 +93,7 @@ struct RepertoireView: View {
 
     private func choose() {
         guard PieceList.isThere else { return }
-        let keys = courses.keys.levels.values, reads = keys.isEmpty ? nil : NextPieces.scale(reading: keys.reduce(0, +) / Double(keys.count))
+        let keys = courses.keys.levels.values, reads = keys.isEmpty ? nil : Scale.reading.level(keys.reduce(0, +) / Double(keys.count))
         picks = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001)).picks(wish)
     }
 
@@ -186,17 +186,6 @@ struct RepertoireView: View {
     }
 }
 
-extension NextPieces {
-    /// A reading level of the extracts, 1 to 10, on the scale of the pieces (work: data/levels/app-curves.json, `reading`).
-    static func scale(reading level: Double) -> Double {
-        let curve: [(Double, Double)] = [(0, 0), (1, 0.5), (1.75, 1), (2.35, 2), (3.15, 3), (4.1, 4), (5.1, 5), (5.75, 6), (6.2, 7), (6.8, 8), (7.65, 9), (8.65, 10), (9.3, 11), (10, 12)]
-        guard let after = curve.firstIndex(where: { $0.0 > level }) else { return 12 }
-        guard after > 0 else { return 0 }
-        let (a, b) = (curve[after - 1], curve[after])
-        return a.1 + (b.1 - a.1) * (level - a.0) / (b.0 - a.0)
-    }
-}
-
 /// Several of a few, chosen in a menu that stays open.
 private struct Chosen<Value: Hashable>: View {
     let title: String, all: [Value], none: String, name: (Value) -> String
@@ -258,6 +247,7 @@ struct RepertoirePiece: View {
     @State private var mine = Repertoire.shared
     @State private var opened: String?
     @State private var problem: String?
+    @State private var finder: ScoreFinder.Place?
 
     private var work: ListedPiece? { mine.list[id] }
     private var own: OwnPiece? { mine[id] }
@@ -296,10 +286,12 @@ struct RepertoirePiece: View {
             }
             Section {
                 if work?.isTyped ?? false || own?.work.flatMap({ Pieces.shared[$0] }) != nil { Button("Work on it", systemImage: "music.note") { open() } }
-                if let page = work?.page, let url = URL(string: "https://imslp.org/wiki/" + (page.replacingOccurrences(of: " ", with: "_").addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "")) {
-                    Link(destination: url) { Label("Scans at IMSLP", systemImage: "doc.richtext") }
-                }
-            } header: { Text("Score") }
+                if let page = work?.page { Button("Get it from IMSLP", systemImage: "doc.richtext") { finder = .imslp(page) } }
+                // By hand, so only where nothing else has it.
+                if !(work?.isTyped ?? false), work?.page == nil, own?.work.flatMap({ Pieces.shared[$0] }) == nil { Button("Look for it at MuseScore", systemImage: "magnifyingglass") { finder = .museScore(work?.scores?.first { $0.first == "musescore" }?.last) } }
+            } header: { Text("Score") } footer: {
+                if own?.work.flatMap({ Pieces.shared[$0] })?.isUnchecked ?? false { Text("Read from a scan and not checked yet: some notes may be wrong. It is compared with the scan later, and the better version takes its place.") }
+            }
             if let work {
                 ForEach([(-1, "Easier, of the same kind"), (0, "More like this"), (1, "Harder, of the same kind")], id: \.0) { way, name in
                     let all = mine.list.like(work, way)
@@ -318,6 +310,14 @@ struct RepertoirePiece: View {
         .background(Color.paper)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $finder) { place in
+            ScoreFinder(title: title, composer: composer, place: place) { new in
+                if own == nil, let work { mine.add(work, .learning) }
+                change { $0.work = new.id }
+                opened = new.id
+            }
+            .presentationSizing(.page)
+        }
         .navigationDestination(item: $opened) { PieceView(player: player, statistics: statistics, course: course, id: $0) }
         .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
     }
