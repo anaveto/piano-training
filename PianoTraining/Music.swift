@@ -416,9 +416,9 @@ struct Settings: Codable, Equatable {
     var shortest = 600
     /// And no note by more than so many.
     var longest = 500
-    /// Per cent of the tolerance under a slur; per cent of a staccato note that is meant.
+    /// Per cent of the tolerance under a slur; how much of a staccato note may sound at most, per cent.
     var legato = 80
-    var staccato = 50
+    var staccatoMost = 75
     /// A staccato note may last so many milliseconds in any case.
     var staccatoLeast = 150
     /// A note is too short when it sounds like the next shorter length in the exercise: it lasts longer than that by so many per cent of the
@@ -430,6 +430,8 @@ struct Settings: Codable, Equatable {
     var mostEarly = 1200
     /// Before the same key again it may be lifted so many milliseconds ahead in any case: the finger has to come up.
     var repeatLift = 400
+    /// A note is too long in any case when it lasts longer by so many per cent of itself: of a fast one the tolerance would reach to twice its length.
+    var longShare = 50
     /// The reason stands beside each yellow and red note.
     var saysWhy = true
     /// What a yellow note counts, per cent.

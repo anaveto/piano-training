@@ -88,7 +88,7 @@ extension Settings {
         (countWait, autoAhead, weakBeat) = (first.countWait, first.autoAhead, first.weakBeat)
         (divides, divideBelow, divideLeast, divideMost, betweenBeat) = (first.divides, first.divideBelow, first.divideLeast, first.divideMost, first.betweenBeat)
         (countdown, ahead, clickLevel, reach, shortest) = (first.countdown, first.ahead, first.clickLevel, first.reach, first.shortest)
-        (legato, staccato, staccatoLeast) = (first.legato, first.staccato, first.staccatoLeast)
+        (legato, staccatoMost, staccatoLeast, longShare) = (first.legato, first.staccatoMost, first.staccatoLeast, first.longShare)
         (nextShare, leastShare, aloneShare, repeatLift, saysWhy) = (first.nextShare, first.leastShare, first.aloneShare, first.repeatLift, first.saysWhy)
         mostEarly = first.mostEarly
         (yellow, mistakeBeats) = (first.yellow, first.mistakeBeats)
@@ -486,8 +486,9 @@ struct SettingsSheet: View {
             Number("Too short: before the same key again, never when lifted ahead by up to", $settings.repeatLift, 0...2000, step: 50) { "\($0) ms" }
             Number("Too long: short notes are judged as if they lasted", $settings.shortest, 0...3000, step: 50) { "\($0) ms" }
             Number("Too long: at the latest after", $settings.longest, 100...3000, step: 50) { "\($0) ms" }
+            Number("Too long: always when held longer by", $settings.longShare, 10...100, step: 5) { "\($0) % of the note" }
             Number("Legato: share of the tolerance", $settings.legato, 0...200, step: 5) { "\($0) %" }
-            Number("Staccato: length", $settings.staccato, 5...100, step: 5) { "\($0) % of the note" }
+            Number("Staccato: held for at most", $settings.staccatoMost, 5...100, step: 5) { "\($0) % of the note" }
             Number("Staccato: always right up to", $settings.staccatoLeast, 0...1000, step: 10) { "\($0) ms" }
         }
         Section {
