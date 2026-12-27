@@ -4,3 +4,9 @@ import Foundation
 struct Example {}
 enum ExampleBook { static let isThere = false }
 extension Question { static func example(_ item: String, in key: MusicKey, met: Bool, most level: Double) -> Question? { nil } }
+
+/// And without the extracts of Rhythm.
+struct RhythmBook { static let things: Set<String> = [] }
+extension Rhythm {
+    static let piece = 4, uses: [String: Double] = [:]
+}

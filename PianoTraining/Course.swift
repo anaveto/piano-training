@@ -1016,6 +1016,10 @@ extension Course {
         return min(Double(max(first, settings.rhythm.most)), max(20, tempo))
     }
 
+    /// Of Rhythm: how hard the extracts of real pieces are, 1 to 10. It goes up and down with what is right, as in Lead sheets; a rhythm begins in easier ones.
+    var pieceLevel: Double { saved.levels?["~piece"] ?? 1 }
+    func pieceLevel(for item: String) -> Double { max(1, pieceLevel - (isPlacing || self[item].stage == .known ? 0 : max(0, 1.5 - 0.5 * Double(self[item].steps)))) }
+
     /// Counts an exercise of Rhythm. In the check-up, on notes and in turns with another one its tempo follows the result; else it is pushed (Climbing.swift),
     /// `climb`: how far that is.
     func played(rhythm item: String, _ variation: String? = nil, share: Double, staves: [Double], alone: Bool, climb: Climb? = nil) {
@@ -1029,6 +1033,7 @@ extension Course {
         let old = tempo(rhythm: item, variation), new = old * pow(1 + Double(settings.rhythm.step) / 100, (isPlacing ? 2 : 1) * off(share))
         let level = variation.map { ("~" + $0, min(1.2, new / tempo(rhythm: item))) } ?? (item, new)
         saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }
+        if way == Rhythm.piece { saved.levels!["~piece"] = min(10, max(1, pieceLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
         log.notice("tempo of \(item, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.tempo(rhythm: item, variation)): \(share)")
         let steps = steps(share)
         if isPlacing { return placed(item, share) }

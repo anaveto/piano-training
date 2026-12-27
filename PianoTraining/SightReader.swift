@@ -61,6 +61,8 @@ final class SightReader {
     /// to play, and when each hand struck last.
     @ObservationIgnored private var skills: [Skill] = []
     @ObservationIgnored private var heard: Passage?
+    /// The extract that Rhythm took last.
+    @ObservationIgnored private var lastPiece: String?
     @ObservationIgnored private var beaten: [Int: (exercise: RhythmExercise, variation: String?, isPushed: Bool)] = [:]
     /// Of Progressions: the chosen ones still to come, and what each exercise is.
     @ObservationIgnored private var chords: [(progression: Progression, voicing: Voicing, key: MusicKey)] = []
@@ -772,9 +774,9 @@ final class SightReader {
             guard let (exercise, variation, listens) = settings.autoRhythm ? chooseRhythm() : pickRhythm() else { return nil }
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-                let own = settings.rhythm, piece = try exercise.sheet.engraved(engraver, flows: true).piece
+                let own = settings.rhythm, piece = try exercise.piece.map { try Library.shared.piece($0.extract, in: $0.key) } ?? exercise.sheet.engraved(engraver, flows: true).piece
                 let isEcho = !settings.autoRhythm && own.kind == .echo, remark = settings.autoRhythm ? course.remark(exercise.item) : nil
-                var tapping = Passage.Tapping(split: exercise.on == .tap ? own.split : nil, share: own.share, pulse: exercise.pulse, strong: exercise.strong)
+                var tapping = Passage.Tapping(split: exercise.on == .tap ? own.split : nil, share: own.share, pulse: exercise.pulse, strong: exercise.piece == nil ? exercise.strong : Set(stride(from: piece.upbeat, to: piece.ticks, by: piece.bar)))
                 (tapping.isAccompanied, tapping.secret) = (exercise.isAccompanied, isEcho ? Set(piece.notes.indices) : [])
                 if exercise.swings { tapping.swing = Double(own.swing) / 100 }
                 (tapping.bends, tapping.isSparse) = (exercise.bends, exercise.item.hasPrefix("alone:"))
@@ -783,7 +785,7 @@ final class SightReader {
                 (judged.options.rhythmOnly, judged.options.hands) = (false, 2)
                 // As in Technique each stroke is compared with those around it: long and short in turns is not even, though each one alone may pass.
                 var strict: Strict?
-                if own.judgesEvenness { strict = settings.strict; strict!.judgesLoudness = false }
+                if own.judgesEvenness, exercise.piece == nil { strict = settings.strict; strict!.judgesLoudness = false }
                 func passage(_ tapping: Passage.Tapping, _ first: String?) -> Passage {
                     let words = [first, isEcho ? nil : exercise.title].compactMap { $0 }.joined(separator: ": ")
                     let hands = exercise.hand.map { ["right hand", "left hand"][$0] }
@@ -800,7 +802,7 @@ final class SightReader {
                     tapping.symbols = now.symbols
                     let next = Passage(piece, judged, tempo: exercise.sheet.tempo, hand: exercise.hand, caption: now.caption, item: exercise.item,
                                        extract: (exercise.item, course.subject.title, exercise.level), strict: strict, tapping: tapping)
-                    next.bars = exercise.sheet.begins
+                    if exercise.piece == nil { next.bars = exercise.sheet.begins }
                     if pace != nil { next.told = { told($0, $1, $2) } }
                     return next
                 }
@@ -960,17 +962,23 @@ final class SightReader {
         // One that is pushed comes, in other bars, until it is put away.
         let item = pace?.climb.isOver == false ? beating : course.next()
         guard let (skill, ratio, way) = Rhythm.split(item) else { return nil }
-        let isFirm = course.isFirm(item), isVaried = pace?.climb.isOver != false && !course.isPlacing && isFirm && Int.random(in: 0..<100) < own.varied
-        if isVaried || course.isPlacing { pace = nil } else if pace?.climb.isOver != false {
+        let isFirm = course.isFirm(item), isReal = way == Rhythm.piece, isBroken = ratio != nil && way == 1, isVaried = pace?.climb.isOver != false && !course.isPlacing && !isReal && !isBroken && isFirm && Int.random(in: 0..<100) < own.varied
+        // Each real piece is another one: there is nothing to push.
+        if isVaried || isReal || course.isPlacing { pace = nil } else if pace?.climb.isOver != false {
             // Whether that one is put away the answers tell first.
             guard course.leaving[Course.id(rhythm: item)] == nil, let climb = course.climb(rhythm: item) else { return nil }
             (pace, beating) = ((climb, Course.id(rhythm: item)), item)
         }
-        let alone = way == 1 ? Int.random(in: 0...1) : nil
-        let known = Set(course.path.filter { $0 != item && course.isFirm($0) }), key = (own.keys.isEmpty ? MusicKey.major.union(MusicKey.minor) : own.keys).randomElement()!
+        if isReal, let next = Rhythm.exercise(item, level: course.pieceLevel(for: item), in: own.keys, not: lastPiece, tempo: course.tempo(rhythm: item)) {
+            lastPiece = next.piece?.id
+            return (next, nil, own.listens)
+        }
+        let alone = way == 1 ? Int.random(in: 0...1) : nil, every = own.keys.isEmpty ? MusicKey.major.union(MusicKey.minor) : own.keys
+        // Broken chords begin in the keys that occur most.
+        let known = Set(course.path.filter { $0 != item && course.isFirm($0) }), few = isBroken ? every.filter { $0.place <= Double(course[item].steps) } : every, key = (few.isEmpty ? every : few).randomElement()!
         let others = known.compactMap { Rhythm.split($0)?.ratio }.filter { $0.right != ratio?.right || $0.left != ratio?.left }
         let turns = isVaried && !others.isEmpty && Bool.random() ? others.randomElement() : nil
-        let on: Rhythm.On = isVaried && turns == nil ? [.one, .five, .scale].randomElement()! : .tap, variation = turns != nil ? "turns" : on == .tap ? nil : "\(on)"
+        let on: Rhythm.On = isVaried && turns == nil ? [.one, .five, .scale].randomElement()! : isBroken ? .broken : .tap, variation = turns != nil ? "turns" : on == .tap || isBroken ? nil : "\(on)"
         let tempo = pace.map { Double($0.climb.tempo) } ?? course.tempo(rhythm: item, variation)
         var next: RhythmExercise
         if let skill {

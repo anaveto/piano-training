@@ -1692,6 +1692,27 @@ final class UITests: XCTestCase {
         shot("study")
     }
 
+    /// Three against two on broken chords, then in a real piece, and quarters in a real piece: the stand-in keyboard plays them exactly.
+    func testRhythmPieces() {
+        for (item, name) in [("3v2:1", "3 against 2, broken chords"), ("3v2:4", "3 against 2, in real pieces"), ("quarters:4", "Quarters and halves, in real pieces")] {
+            app.terminate()
+            let settings = "{\"gap\":4,\"gapSame\":4,\"waitForPedal\":true,\"rhythm\":{\"practice\":\"Off\"},\"rhythmOrder\":[\"\(item)\"]}"
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "exact", "add A"] { step(name) }
+            see("Connected")
+            app.buttons["Rhythm"].tap()
+            XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
+            step("pedal")
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.waitForExistence(timeout: 15), name)
+            shot(item)
+            let report = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right'")).firstMatch
+            XCTAssertTrue(report.waitForExistence(timeout: 90), name)
+            XCTAssertTrue(report.label.contains("100% right"), report.label)
+            shot("\(item) played")
+        }
+    }
+
     /// By itself: a new rhythm is played first, then it is the user's turn. By hand: an echo, two rhythms against each other, and a metre of one's own on notes.
     func testRhythm() {
         step("exact")

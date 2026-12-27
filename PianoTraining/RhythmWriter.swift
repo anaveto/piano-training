@@ -17,6 +17,8 @@ struct RhythmExercise {
     var bends: [Bend] = [], words: [(tick: Int, name: String, part: Double?)] = []
     /// Beats a minute that make so many quarter notes.
     var share = 1.0
+    /// An extract of the library in place of the sheet, which has only its tempo.
+    var piece: (extract: Int, id: String, key: MusicKey)?
     var swings: Bool { Rhythm.split(item)?.skill?.swings ?? false }
 }
 
@@ -69,6 +71,7 @@ extension Rhythm {
     }
 
     /// Notes of the right hand against those of the left, over and over, and one stroke of both at the end. `other`: a ratio that takes turns with it.
+    /// On broken chords each round begins with the lowest note: C E G against C E.
     static func exercise(_ ratio: Ratio, _ other: Ratio? = nil, bars count: Int, alone: Int?, on: On, key: MusicKey, tempo: Double) -> RhythmExercise {
         let beats = min(4, max(1, ratio.beats)), time = Sheet.Time(beats: max(2, beats), unit: 4), rounds = beats == 1 ? 2 : 1
         var sheet = Sheet()
@@ -86,8 +89,8 @@ extension Rhythm {
         last.ticks = 480
         sheet.bars.append(last)
         sheet.tempo = max(10, Int(tempo.rounded()))
-        put(&sheet, on, key)
-        let bar = time.ticks, item = "\(ratio.id):0"
+        put(&sheet, on, key, rounds: [ratio.right, ratio.left])
+        let bar = time.ticks, item = "\(ratio.id):\(on == .broken ? 1 : 0)"
         let details = [beats == 1 ? "" : "over \(beats) beats", "\(Int(tempo.rounded())) quarter notes a minute", other == nil && alone == nil ? ratio.grid ?? "" : ""]
         return RhythmExercise(item: item, title: Ratio(right: ratio.right, left: ratio.left).name + (other.map { ", then \($0.right) against \($0.left)" } ?? ""), details: details.filter { !$0.isEmpty },
                               sheet: sheet, hand: alone, on: on, level: ratio.level, pulse: 480, strong: Set((0...count).map { $0 * bar }))
@@ -178,7 +181,7 @@ extension Rhythm {
     }
 
     /// Gives each struck note its tone; one held by a tie keeps it.
-    private static func put(_ sheet: inout Sheet, _ on: On, _ key: MusicKey) {
+    private static func put(_ sheet: inout Sheet, _ on: On, _ key: MusicKey, rounds: [Int] = [4, 4]) {
         sheet.bars[0].sharps = on == .tap ? 0 : key.sharps
         sheet.isMinor = on != .tap && key.isMinor
         for staff in 0...1 {
@@ -187,7 +190,7 @@ extension Rhythm {
                 for event in sheet.bars[bar].voices[staff].events.indices where !sheet.bars[bar].voices[staff].events[event].pitches.isEmpty {
                     let isTied = sheet.bars[bar].voices[staff].events[event].pitches[0].isTied
                     if !holds { number += 1 }
-                    var pitch = tone(number, on, key, staff)
+                    var pitch = tone(number, on, key, staff, round: rounds[staff])
                     pitch.isTied = isTied
                     sheet.bars[bar].voices[staff].events[event].pitches = [pitch]
                     holds = isTied
@@ -197,14 +200,16 @@ extension Rhythm {
     }
 
     /// The tone of a note by its number. For any key: the middle line.
-    static func tone(_ number: Int, _ on: On, _ key: MusicKey, _ staff: Int) -> Sheet.Pitch {
+    static func tone(_ number: Int, _ on: On, _ key: MusicKey, _ staff: Int, round: Int = 4) -> Sheet.Pitch {
         guard on != .tap else { return Sheet.Pitch(step: staff == 0 ? 34 : 22, alter: 0) }
         let letter = (((key.sharps * 4) % 7 + 7) % 7 + (key.isMinor ? 5 : 0)) % 7
         // The hands never share a key.
-        let base = staff == 0 ? 28 + letter + (on == .one && letter < 3 ? 7 : 0) : 21 + letter - (letter > 2 || on == .scale ? 7 : 0)
+        let base = staff == 0 ? 28 + letter + (on == .one && letter < 3 ? 7 : 0) : 21 + letter - (letter > 2 || on == .scale || on == .broken ? 7 : 0)
         let degree = switch on {
         case .tap, .one: 0
         case .five: [0, 1, 2, 3, 4, 3, 2, 1][number % 8]
+        // Up through the chord, as many notes as a round has; more of them up and down.
+        case .broken: round <= 4 ? [0, 2, 4, 7][number % round] : [0, 2, 4, 7, 4, 2][number % 6]
         case .scale: number % 14 < 8 ? number % 14 : 14 - number % 14
         }
         let step = base + degree, signs = [3, 0, 4, 1, 5, 2, 6]

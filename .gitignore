@@ -3,6 +3,7 @@
 *.scores
 *.leads
 *.passages
+*.rhythms
 # Made by tools/verovio/make.sh.
 /Verovio/
 build/
