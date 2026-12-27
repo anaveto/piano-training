@@ -241,6 +241,8 @@ struct Piece {
     var signs: [Sign] = []
     /// What a singer has above it: played by the app, not printed.
     var sung: [(key: Int, start: Int, end: Int)] = []
+    /// Where the page asks for swing, in the order of time.
+    var swings: [Swing] = []
 
     /// What the metre counts, and a bar.
     var beat: Int { 4 * Self.quarter / unit }

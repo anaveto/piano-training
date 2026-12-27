@@ -48,7 +48,7 @@ struct SheetEditor: View {
     @State private var problem: String?
     @State private var showsFacts = false
     @State private var leaves = false
-    @State private var listening: (start: Double, tempo: Int)?
+    @State private var listening: (start: Double, tempo: Int, swung: Swung)?
     @State private var recorder: Recorder?
     @State private var zoom = 1.0
     @State private var isReady = false
@@ -249,8 +249,11 @@ struct SheetEditor: View {
                 LazyVStack(spacing: 14) {
                     if let plate {
                         ForEach(plate.engraving.lines.indices, id: \.self) { number in
-                            SheetLine(plate: plate, number: number, tint: tint, chosen: chosen.map { plate.notes($0) } ?? [], position: listening == nil && recorder == nil ? nil : position,
-                                      tap: { spot, _ in if let spot { chosen = spot } }, drag: drag)
+                            VStack(spacing: 2) {
+                                SwingMarks(plate.engraving.piece, plate.engraving.piece.lines[number], width: SheetLine.width - Drawing.margin)
+                                SheetLine(plate: plate, number: number, tint: tint, chosen: chosen.map { plate.notes($0) } ?? [], position: listening == nil && recorder == nil ? nil : position,
+                                          tap: { spot, _ in if let spot { chosen = spot } }, drag: drag)
+                            }
                             .id(number)
                         }
                     }
@@ -430,7 +433,7 @@ struct SheetEditor: View {
         let own = sheet.fitted
         do {
             let start = try player.perform(own.sounding(tempo: own.tempo))
-            listening = (start, own.tempo)
+            listening = (start, own.tempo, own.swung(tempo: own.tempo))
             Task {
                 try? await Task.sleep(for: .seconds(start - SightReader.now + Double(own.begins.last!) / 8 / Double(own.tempo)))
                 if listening?.start == start { listening = nil }
@@ -446,7 +449,7 @@ struct SheetEditor: View {
 
     private func position(_ date: Date) -> Double? {
         if let recorder { return recorder.tick(SightReader.now).map { $0 + Double(plate?.begins[min(recorder.bar, (plate?.begins.count ?? 1) - 1)] ?? 0) } }
-        return listening.map { (SightReader.now - $0.start) * 8 * Double($0.tempo) }
+        return listening.map { $0.swung.written((SightReader.now - $0.start) * 8 * Double($0.tempo)) }
     }
 
     private func record() {

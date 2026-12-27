@@ -29,9 +29,10 @@ def count(part, parts, out):
             try: ns, bars, sharps = notes(t[x['line']])
             except Exception: continue
             hs = [hand([n for n in ns if n[3] == h], bars) for h in (0, 1)]
-            # Eighths of jazz and blues are swung.
-            if x['w']['style'] == 'Jazz and blues':
-                for h in hs: h['swing'] = h.get('eighths', 0); h['swingoff'] = h.get('offbeats', 0) + h.get('syncopes', 0)
+            # Swung where the page asks for it (tools/sight-reading/swing.py); in files without these marks, all eighths of jazz and blues.
+            word = '' if ' swing="' in t[x['line']][:300] else '?' if x['w']['style'] == 'Jazz and blues' else None
+            if word is not None:
+                for h in hs: h['swing' + word] = h.get('eighths', 0); h['swingoff' + word] = h.get('offbeats', 0) + h.get('syncopes', 0)
             if len({b[2:] for b in bars}) > 1:
                 for h in hs: h['changing'] = 2
             rows.append([f"{x['w']['id']}:{x['bar']}-{x['bars']}", x['w']['id'], x['w']['style'], round(x['levels'][sharps + 7], 1), dict(hs[0]), dict(hs[1]), collections.Counter('%dv%d' % c[:2] for c in cross(ns, bars)), sharps, density(ns, bars), '%d/%d' % x['metre']])
@@ -39,6 +40,11 @@ def count(part, parts, out):
 def hash_(text): return sum(ord(c) * (i + 1) for i, c in enumerate(text))
 def make(files, out, order):
     rows = [r for f in files for r in json.load(open(f))]; works = collections.defaultdict(set); all_ = {r[1] for r in rows}
+    marked = any('swing' in h for r in rows for h in r[4:6])
+    for h in (h for r in rows for h in r[4:6]):
+        for k in ('swing', 'swingoff'):
+            v = h.pop(k + '?', 0)
+            if v and not marked: h[k] = v
     for r in rows:
         for k in {k for h in r[4:6] for k, v in h.items() if v} | set(r[6]): works[k].add(r[1])
     metres = collections.defaultdict(set)

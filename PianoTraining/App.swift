@@ -978,12 +978,17 @@ struct Seconds: View {
     @Binding var value: Double
     let least: Double
     var most = 10.0
+    /// What it does, under its name.
+    var about: String?
 
     var body: some View {
-        LabeledContent(title) {
+        LabeledContent {
             Stepper("\(value.formatted(.number.precision(.fractionLength(1)))) s",
                     value: Binding(get: { value }, set: { value = ($0 * 10).rounded() / 10 }), in: least...most, step: 0.1)
             .fixedSize()
+        } label: {
+            Text(title)
+            if let about { Text(about).font(.callout).foregroundStyle(.secondary) }
         }
     }
 }

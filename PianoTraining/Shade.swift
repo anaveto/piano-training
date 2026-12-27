@@ -222,7 +222,7 @@ extension Piece {
                         strokes: line.strokes.map { Stroke(note: $0.note, x1: $0.x1, y1: $0.y1 + down, x2: $0.x2, y2: $0.y2 + down, width: $0.width) },
                         shapes: shapes.map { Shape(note: $0.note, curved: $0.curved, points: $0.points.map { CGPoint(x: $0.x, y: $0.y + CGFloat(down)) }) })
         }
-        return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: notes, lines: own, signs: (signs + new).sorted { $0.start < $1.start }, sung: sung)
+        return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: notes, lines: own, signs: (signs + new).sorted { $0.start < $1.start }, sung: sung, swings: swings)
     }
 
     /// Notes and chords that a hand has in a beat, on average.

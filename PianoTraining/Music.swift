@@ -131,9 +131,6 @@ struct Options: Codable, Equatable {
     var sings = false
     /// Any key counts, only the time is judged.
     var rhythmOnly = false
-    /// Per cent of a beat that the first of two eighths has: 50 where they are even, 67 for triplets. In every style, or only in jazz.
-    var swing = 50
-    var swingsAll = false
     /// It is played so many half steps above what is written; 0: another distance each time.
     var transposes = false
     var shift = 0
