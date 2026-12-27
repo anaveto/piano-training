@@ -46,6 +46,8 @@ struct Evenness {
 
     /// By the strokes' own numbers.
     private(set) var faults: [Int: [Fault]] = [:]
+    /// By how much, for the reader.
+    private(set) var amounts: [Int: [Fault: String]] = [:]
     /// What keeps it from being clean, the most important first. A single note a little off is no such thing.
     private(set) var problems: [String] = []
     var isClean: Bool { problems.isEmpty }
@@ -83,7 +85,11 @@ struct Evenness {
             hands.append(onsets)
         }
         func limit(_ onset: Onset) -> Double { min(timing, max(Double(limits.least) / 1000, Double(limits.share) / 100 * onset.near)) }
-        func blame(_ onset: Onset, _ fault: Fault) { for stroke in onset.strokes where faults[stroke.id]?.contains(fault) != true { faults[stroke.id, default: []].append(fault) } }
+        func blame(_ onset: Onset, _ fault: Fault, _ amount: String) {
+            for stroke in onset.strokes where faults[stroke.id]?.contains(fault) != true { faults[stroke.id, default: []].append(fault); amounts[stroke.id, default: [:]][fault] = amount }
+        }
+        func ms(_ seconds: Double) -> String { "\(Int((abs(seconds) * 1000).rounded())) ms" }
+        func beside(_ onset: Onset) -> String { "by \(ms(onset.off!)) beside its neighbours" }
         var words: [(weight: Double, text: String)] = []
 
         if limits.judgesTime {
@@ -91,7 +97,7 @@ struct Evenness {
             for (staff, onsets) in hands.enumerated() {
                 for onset in onsets {
                     guard let off = onset.off, abs(off) > limit(onset) else { continue }
-                    blame(onset, off > 0 ? .late : .early)
+                    blame(onset, off > 0 ? .late : .early, beside(onset))
                     if abs(off) > 2 * limit(onset) { single += 1 }
                 }
                 guard isOver else { continue }
@@ -105,7 +111,7 @@ struct Evenness {
                     let offs = own.map { $0.off! }, mean = offs.reduce(0, +) / Double(offs.count)
                     let error = (offs.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(offs.count - 1) / Double(offs.count)).squareRoot(), least = 0.6 * limit(own[0])
                     guard abs(mean) > least, abs(mean) > 2 * error else { continue }
-                    for onset in own where onset.off! * mean > 0 && abs(onset.off!) > least { blame(onset, mean > 0 ? .late : .early) }
+                    for onset in own where onset.off! * mean > 0 && abs(onset.off!) > least { blame(onset, mean > 0 ? .late : .early, beside(onset)) }
                     let key = "\(place) \(mean > 0 ? "late" : "early")"
                     if places[key] == nil { order.append((key, abs(mean))) }
                     places[key, default: []].insert(staff)
@@ -117,7 +123,7 @@ struct Evenness {
                     guard uneven > Self.uneven * limit(own[0]) else { continue }
                     stumbles.insert(beat)
                     most = max(most, uneven / limit(own[0]))
-                    for onset in own where abs(onset.off!) > limit(onset) / 2 { blame(onset, onset.off! > 0 ? .late : .early) }
+                    for onset in own where abs(onset.off!) > limit(onset) / 2 { blame(onset, onset.off! > 0 ? .late : .early, beside(onset)) }
                 }
             }
             for (key, weight) in order.sorted(by: { $0.weight > $1.weight }).prefix(3) {
@@ -131,7 +137,7 @@ struct Evenness {
             for onset in hands.joined() where onset.off != nil {
                 let most = min(timing, max(Double(limits.beatLeast) / 1000, Double(limits.beatShare) / 100 * onset.near))
                 guard abs(onset.line) > most else { continue }
-                blame(onset, onset.line < 0 ? .ahead : .behind)
+                blame(onset, onset.line < 0 ? .ahead : .behind, "by \(ms(onset.line)) against the metronome")
                 ahead.append(onset.line)
             }
             // As much as one stroke of them may be an accident.
@@ -148,7 +154,10 @@ struct Evenness {
                 // Only the fingers that were off count: against the note in the middle, of two the one nearer to where the hand was.
                 let own = onset.strokes.sorted { $0.after < $1.after }, place = onset.off == nil ? 0 : onset.line, low = own[(own.count - 1) / 2].after, high = own[own.count / 2].after
                 let middle = abs(low - place) <= abs(high - place) ? low : high, far = own.map { abs($0.after - middle) }.max()!
-                for stroke in own where abs(stroke.after - middle) > most || abs(stroke.after - middle) == far { faults[stroke.id, default: []].append(.apart) }
+                for stroke in own where abs(stroke.after - middle) > most || abs(stroke.after - middle) == far {
+                    faults[stroke.id, default: []].append(.apart)
+                    amounts[stroke.id, default: [:]][.apart] = "\(ms(stroke.after - middle)) \(stroke.after < middle ? "before" : "after") it"
+                }
             }
             if Double(loose.count) > max(1, 0.1 * Double(chords.count)) { words.append((1.5, "\(loose.count) chords not together")) }
             let left = Dictionary(uniqueKeysWithValues: hands[1].map { ($0.at, $0) }), both = hands[0].compactMap { right in left[right.at].map { (right, $0) } }
@@ -156,7 +165,7 @@ struct Evenness {
             // One mistake counts once: for the hand that left its own even line, or else for the one that is farther from the beat.
             for (right, other) in apart {
                 let offs = (abs(right.off ?? 0), abs(other.off ?? 0)), isRight = max(offs.0, offs.1) > most / 2 ? offs.0 >= offs.1 : abs(right.after) >= abs(other.after)
-                blame(isRight ? right : other, (right.after < other.after) == isRight ? .early : .late)
+                blame(isRight ? right : other, (right.after < other.after) == isRight ? .early : .late, "by \(ms(right.after - other.after)) beside the other hand")
             }
             if Double(apart.count) > max(1, 0.1 * Double(both.count)) {
                 let mean = apart.map { $0.after - $1.after }.reduce(0, +) / Double(apart.count)
@@ -168,8 +177,8 @@ struct Evenness {
             for onset in hands.joined() {
                 guard let louder = onset.louder else { continue }
                 let most = Double(limits.loudness)
-                if onset.loudest.isAccented { if louder < most / 3 { blame(onset, .soft); weak += 1 } } else if abs(louder) > most {
-                    blame(onset, louder > 0 ? .loud : .soft)
+                if onset.loudest.isAccented { if louder < most / 3 { blame(onset, .soft, "an accent stands there"); weak += 1 } } else if abs(louder) > most {
+                    blame(onset, louder > 0 ? .loud : .soft, "\(Int(abs(louder).rounded())) of 127 steps \(louder > 0 ? "above" : "below") its neighbours")
                     if louder > 1.6 * most { loud += 1 } else if louder < -1.6 * most { soft += 1 }
                 }
             }
