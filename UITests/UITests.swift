@@ -2330,6 +2330,56 @@ final class UITests: XCTestCase {
         app.buttons["What it is"].tap()
         _ = text("BEGINSWITH", "By interval and finger")
         shot("about")
+
+        // How hard the music is: only between the levels that are set, in the key that is played.
+        func begin(_ settings: String) {
+            app.terminate()
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A", "exact"] { step(name) }
+            see("Connected")
+        }
+        let own = "\"autoTransposing\":false,\"transposing\":{\"far\":[2],\"way\":\"Up\",\"tempo\":100,\"music\":"
+        begin("{\(own)[\"hymns\"],\"levelLow\":50,\"levelHigh\":60}}")
+        app.buttons["Transposing at sight"].tap()
+        see("Level to read")
+        shot("levels")
+        app.steppers.matching(NSPredicate(format: "label BEGINSWITH 'to '")).firstMatch.buttons.element(boundBy: 1).tap()
+        XCTAssertTrue(app.staticTexts["to 7.0"].waitForExistence(timeout: 5) || app.steppers["to 7.0"].exists)
+        step("pedal")
+        _ = text("MATCHES", "(?s).*level (4\\.[89]|[56]\\.[0-9]|7\\.[0-2]) to read in .*")
+        shot("levels, by hand")
+
+        // The chords that the user finds for a tune in Theory, played in another key.
+        begin("{\(own)[\"own\"]},\"autoTheory\":false,\"theory\":{\"isTheory\":true,\"kinds\":[\"tune\"],\"chosen\":[\"tune:1\"],\"spacing\":2.5}}")
+        app.buttons["Transposing at sight"].tap()
+        let chords = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Your own chords under a tune'")).firstMatch
+        XCTAssertTrue(chords.waitForExistence(timeout: 5))
+        XCTAssertTrue(chords.label.contains("There are none yet"), chords.label)
+        XCTAssertFalse(app.buttons["Start"].isEnabled)
+        shot("own chords, none yet")
+        app.navigationBars.buttons.firstMatch.tap()
+        step("perfect")
+        enter(app.buttons["Keys, intervals, analysis"])
+        _ = text("BEGINSWITH", "Find chords for the tune in ")
+        _ = text("MATCHES", "“.*”(: .* – .*)?")
+        shot("own chords, found")
+        app.navigationBars.buttons.firstMatch.tap()
+        step("leave")
+        step("exact")
+        app.buttons["Transposing at sight"].tap()
+        XCTAssertTrue(chords.waitForExistence(timeout: 5))
+        XCTAssertFalse(chords.label.contains("There are none yet"), chords.label)
+        step("pedal")
+        _ = text("CONTAINS", ": with your own chords")
+        XCTAssertTrue(text("BEGINSWITH", "Play it in ").hasSuffix("a whole step up"))
+        shot("own chords, in another key")
+        print("REPORT \(text("CONTAINS", "100% right · in "))")
+        for way in [UIDeviceOrientation.landscapeLeft, .portrait] {
+            XCUIDevice.shared.orientation = way
+            sleep(3)
+            shot("own chords, \(way == .portrait ? "upright" : "on its side")")
+        }
     }
 
     /// Lead sheets: the automatic mode counts off each tune; by hand, a chosen tune with chord symbols alone, whose chords

@@ -647,7 +647,10 @@ final class Asker {
         if isNew || isMet { course.shown(question.item) } else { count(true, strokes.isEmpty ? attempt?.played ?? [] : strokes.map(\.key), asked.map { now - $0 }) }
         advance()
         // The tune is heard with the chords that were found.
-        if let tune = question.tune { self.question?.sounds = tune.sounds(found.map(\.notes), tempo: own.tempo) }
+        if let tune = question.tune {
+            self.question?.sounds = tune.sounds(found.map(\.notes), tempo: own.tempo)
+            Harmonised.keep(tune, found)
+        }
         (phase, incorrect, isTurned, done) = (.shown, false, false, question.answer.count)
         // Found by ear: it sounds once more with its name.
         next(playing: isNew ? misses == 0 && course.subject != .theory : own.repeats)

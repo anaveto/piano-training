@@ -1,5 +1,5 @@
-// Transposition: that each step holds what it says (distance, signs, hands, compass), that none is empty, that by hand only what is chosen comes, and that a check-up finds its place.
-//   tools/session/build.sh OUT tools/check-transposing.swift; HOMEDIR=(an empty folder) OUT [steps|exercises|chosen|checkups], beside it the .scores, the .leads and a folder `data`, see Engraver.swift
+// Transposition: that each step holds what it says (distance, signs, hands, compass), that none is empty, that by hand only what is chosen comes, at the levels that are set, that the chords which the player found come in another key, and that a check-up finds its place.
+//   tools/session/build.sh OUT tools/check-transposing.swift; HOMEDIR=(an empty folder) OUT [steps|exercises|chosen|levels|own|checkups], beside it the .scores, the .leads and a folder `data`, see Engraver.swift
 import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)
@@ -11,7 +11,14 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
 @MainActor func steps() {
     let own = Transposing(), library = Library.shared
     expect("\(Transposing.steps.count) steps, each with a name of its own and without a number", Set(Transposing.steps.map(\.name)).count == Transposing.steps.count && !Transposing.steps.contains { $0.name.isEmpty || $0.name.contains { $0.isNumber } })
-    expect("the kinds one after the other", zip(Transposing.steps, Transposing.steps.dropFirst()).allSatisfy { Transposing.Kind.allCases.firstIndex(of: $0.kind)! <= Transposing.Kind.allCases.firstIndex(of: $1.kind)! })
+    let path = Transposing.order.map(\.step.kind), kinds = path.reduce(into: [Transposing.Kind]()) { if $0.last != $1 { $0.append($1) } }
+    expect("the kinds one after the other, chords of one's own after a tune over chords", kinds == Transposing.Kind.allCases && kinds.firstIndex(of: .own) == kinds.firstIndex(of: .tunes)! + 1 && Set(Transposing.order.map(\.item)).count == Transposing.steps.count)
+    // What was learned under a name of version 36 is still that step.
+    expect("the steps of version 36 keep their names", Transposing.name("tunes:16") == "A tune over chords, a half step up or down" && Transposing.name("leads:17") == "A lead sheet, a whole step up or down" && Transposing.name("all:29") == "Music of all kinds, up to a fifth up or down")
+    forget()
+    expect("without chords that were found their steps do not come", !own.items.contains { $0.hasPrefix("own") } && !own.list.contains("own:0") && own.items.count == Transposing.steps.count - 3)
+    harmonise(80)
+    expect("with them they do", own.items.filter { $0.hasPrefix("own") } == ["own:30", "own:31", "own:32"] && own.list.contains("own:0") && own.items == Transposing.order.map(\.item))
     for (number, step) in Transposing.steps.enumerated() {
         let all = own.moves(step, isLimited: false), item = "\(step.kind.rawValue):\(number + 1)"
         let isRight = all.allSatisfy { sharps, by in
@@ -21,12 +28,28 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         // Every distance, and every written key with so many signs, somewhere.
         let by = Set(all.map(\.by)), signs = Set(all.map(\.sharps))
         var words = "\(all.count) pairs of keys, \(signs.count) signatures", isFull = true
-        if step.isKnown || [.leads, .chords].contains(step.kind) { let count = LeadBook.shared.takes(step).count; words += ", \(count) extracts of tunes"; isFull = count >= 60 } else if !step.isMade {
+        if step.isKnown || [.leads, .chords].contains(step.kind) { let count = LeadBook.shared.takes(step).count; words += ", \(count) extracts of tunes"; isFull = count >= 60 } else if step.kind == .own { words += ", \(Harmonised.there.count) tunes with chords that were found" } else if !step.isMade {
             let music = library.extracts.indices.filter { step.takes($0, of: library) }, minor = music.filter { library.extracts[$0].isMinor }.count
             words += ", \(music.count) extracts, \(minor) in minor"; isFull = min(minor, music.count - minor) >= 100
             if step.isLine { let some = music.shuffled().prefix(1000), hands = step.isAlone ? [[0], [1]] : [[0, 1]]; words += ", of 1000 one note at a time\(step.kind == .five ? " in one place" : ""): \(hands.map { hands in some.filter { library.isLine($0, hands, inPlace: step.kind == .five) }.count })" }
         }
         expect("\(item) \(step.name): \(words)", isRight && by == Set(step.by) && isFull && own.items.contains(item) && Transposing.name(item) == step.name)
+    }
+}
+
+func forget() { UserDefaults.standard.removeObject(forKey: "harmonised") }
+/// So many tunes get chords as in Theory: any that fit, in any key, close, wide, doubled, low or high, in both hands.
+@MainActor func harmonise(_ count: Int) {
+    let keys = Array(MusicKey.major.union(MusicKey.minor))
+    var number = 0
+    while Harmonised.there.count < count {
+        number += 1
+        guard number < 40 * count, let tune = Harmonising(number % Harmonising.levels + 1, in: keys.randomElement()!) else { return }
+        Harmonised.keep(tune, tune.fits.map { fits in
+            let fit = Bool.random() ? fits[0] : fits.randomElement()!, low = Int.random(in: 36...64), classes = fit.classes.shuffled()
+            let keys = classes.map { tone in low + ((tone - low) % 12 + 12) % 12 + 12 * Int.random(in: 0...1) } + (Bool.random() ? [low + ((classes[0] - low) % 12 + 12) % 12 + 24] : [])
+            return tune.found(fit, Set(keys))
+        })
     }
 }
 
@@ -38,7 +61,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         let first = Set(parts[0].map { MusicKey(rawValue: Int($0.split(separator: " ")[0])! + 7).name }).sorted()
         expect("\(step.name): \(parts.map(\.count)) pairs of keys with a quarter, a half and all of them; written first \(first)", parts[0].isSubset(of: parts[1]) && parts[1].isSubset(of: parts[2]) && parts[0].count < parts[2].count && parts[2].count == own.moves(step, isLimited: false).count)
     }
-    let kinds = Dictionary(grouping: Transposing.steps.enumerated().filter { !$1.keepsLetters || $1.kind != .parts }, by: \.element.kind)
+    let kinds = Dictionary(grouping: Transposing.order.map(\.step).enumerated().filter { !$1.keepsLetters || $1.kind != .parts }, by: \.element.kind)
     let late = kinds.filter { _, steps in (steps.first { $0.element.by == [-2, 2] }?.offset ?? -1) > (steps.first { $0.element.by == [-1, 1] }?.offset ?? 99) }.keys
     expect("a half step before a whole step in \(late.count) kinds", late.isEmpty)
 }
@@ -87,16 +110,30 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         if step.way == .roots, degrees != [0, 7] { odd.append("bass notes on \(degrees.sorted())") }
         if staves != [0, 1] || !own.secret.isEmpty { odd.append("not both hands, or notes that are not written") }
     }
+    if step.kind == .own {
+        // The chords that were found, by their notes above the tonic, for one hand and under the tune.
+        let home = (own.piece.key.sharps * 7 + (own.piece.key.isMinor ? 9 : 0) + 840) % 12, chords = Dictionary(grouping: notes.filter { $0.staff == 1 && $0.end > $0.start }, by: \.start).sorted { $0.key < $1.key }
+        let entry = Harmonised.there.first { own.id.hasSuffix(":" + $0.own.id) }?.own, wanted = entry.map { entry -> [Set<Int>] in
+            let old = MusicKey(rawValue: entry.key), home = (old.sharps * 7 + (old.isMinor ? 9 : 0) + 840) % 12
+            return entry.chords.map { Set($0.notes.map { (Written(step: $0[0], alter: $0[1]).key - home + 120) % 12 }) }
+        }
+        let there = chords.map { Set($0.value.map { ($0.key - home + 120) % 12 }) }.reduce(into: [Set<Int>]()) { if $0.last != $1 { $0.append($1) } }
+        if wanted?.reduce(into: [Set<Int>](), { if $0.last != $1 { $0.append($1) } }) != there { odd.append("other chords than those that were found") }
+        if chords.contains(where: { $0.value.map(\.key).max()! - $0.value.map(\.key).min()! > 12 || $0.value.count > 5 }) { odd.append("a chord that one hand does not reach") }
+        if chords.contains(where: { chord in notes.contains { $0.staff == 0 && $0.start < chord.value[0].end && $0.end > chord.key && $0.key <= chord.value.map(\.key).max()! } && chord.value.map(\.key).min()! > 55 }) { odd.append("a chord over the tune") }
+        if own.tapping?.symbols.count != entry?.chords.count || !own.secret.isEmpty || !staves.contains(1) { odd.append("not every chord has its symbol, or notes that are not written") }
+    }
     if step.kind == .parts, staves != [0] { odd.append("a part in the bass staff") }
     if step.kind == .five { for staff in staves { let own = notes.filter { $0.staff == staff }.map(\.key); if own.max()! - own.min()! > 7 { odd.append("a hand over \(own.max()! - own.min()!) half steps") } } }
     if [.line, .lines, .parts].contains(step.kind) { for staff in staves { if Dictionary(grouping: notes.filter { $0.staff == staff && $0.touch != .grace && $0.end > $0.start }, by: \.start).contains(where: { Set($0.value.map(\.key)).count > 1 }) { odd.append("two notes at a time") } } }
     // An extract says how hard it is to read in the key that is played; a tune that is known says nothing.
-    let words = own.caption ?? "", isExtract = !step.isKnown && ![.leads, .chords].contains(step.kind) && own.style != FirstSteps.style
+    let words = own.caption ?? "", isExtract = !step.isKnown && ![.leads, .chords, .own].contains(step.kind) && own.style != FirstSteps.style
     if words.contains("difficulty") || words.contains(" to read") == step.isKnown || isExtract && !words.contains(" to read in \(own.target!.name) ") { odd.append("how hard it is: \(words)") }
     return odd
 }
 
 @MainActor func exercises() {
+    harmonise(150)
     for (number, step) in Transposing.steps.enumerated() where CommandLine.arguments.count < 3 || Int(CommandLine.arguments[2])! == number % 3 {
         let item = "\(step.kind.rawValue):\(number + 1)", count = 60, start = ProcessInfo.processInfo.systemUptime
         var settings = Settings(); settings.autoTransposing = true
@@ -134,12 +171,90 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     expect("nothing to choose from: the list is empty", settings.transposing.list.isEmpty && made(1, settings, nil).isEmpty)
 }
 
+/// How hard the music is: by hand what the page says of it lies between the levels that are set, or it is the nearest that there is; in the automatic mode it follows the player.
+@MainActor func levels() {
+    harmonise(80)
+    func level(_ passage: Passage) -> Double? { passage.caption.flatMap { $0.components(separatedBy: "level ").dropFirst().first }.flatMap { Double($0.prefix { "0123456789.,".contains($0) }.replacingOccurrences(of: ",", with: ".")) } }
+    let scale = Scale.reading, usual = Transposing()
+    expect("by hand at first from \(scale.half(usual.levelLow)) to \(scale.half(usual.levelHigh))", scale.half(usual.levelLow) == 0 && scale.half(usual.levelHigh) == 5)
+    for (low, high) in [(0.0, 0.5), (0, 5), (1, 2), (3, 4), (6, 8), (10, 12)] {
+        for kind in Transposing.Kind.allCases {
+            var settings = Settings(); settings.autoTransposing = false
+            (settings.transposing.music, settings.transposing.levelLow, settings.transposing.levelHigh) = ([kind], scale.tenths(low), scale.tenths(high))
+            let start = ProcessInfo.processInfo.systemUptime, all = made(16, settings, nil), time = Int(1000 * (ProcessInfo.processInfo.systemUptime - start)) / 16, found = all.compactMap { level($0.passage) }.sorted()
+            // What a kind has at the most and at the least, where nothing lies between.
+            let ends: ClosedRange<Double> = [.leads, .chords, .own].contains(kind) ? Scale.lead.range : 0.5...12, inside = max(low, ends.lowerBound)...max(max(low, ends.lowerBound), min(high, ends.upperBound))
+            let odd = found.filter { !((inside.lowerBound - 0.35)...(inside.upperBound + 0.35)).contains($0) }
+            // Few extracts are easy or hard and of such a kind; of the tunes with one's own chords there are as many as were found.
+            let isRare = kind != .all && (low >= 6 || high <= 0.5) || kind == .own || kind == .chords || kind == .five
+            expect("by hand, level \(low) to \(high), \(kind.name.lowercased()): \(all.count) exercises, level \(found.first ?? -1) to \(found.last ?? -1), \(time) ms each\(odd.isEmpty ? "" : ", outside \(odd)")", all.count == 16 && found.count == 16 && (odd.isEmpty || isRare))
+        }
+    }
+    for item in ["hymns:20", "songs:24", "leads:17", "own:30"] {
+        var settings = Settings(); settings.autoTransposing = true
+        var means: [Double] = [], shown: [Double] = []
+        for wanted in [1.0, 3, 5] {
+            let (reader, _, _, _) = session(.transposing, settings)
+            reader.start(settings, waiting: false)
+            while reader.course.tuneLevel < wanted - 0.1 { reader.course.played(harmony: item, share: 1) }
+            let step = settings.transposing.step(item)!
+            let all = (0..<16).compactMap { _ -> Passage? in
+                let next = settings.transposing.move(step, isLimited: false)!
+                (reader.move, reader.series) = ((item, step, next.sharps, next.by, false), (item, 2))
+                return reader.transposed().map { reader.passages.append($0); return $0 }
+            }
+            means.append(all.compactMap(level).reduce(0, +) / Double(max(1, all.count))); shown.append(scale.level(reader.course.tuneLevel))
+            reader.stop()
+        }
+        let words = zip(shown, means).map { "\(($0 * 10).rounded() / 10): \(($1 * 10).rounded() / 10)" }.joined(separator: ", ")
+        expect("automatic, \(item): the player's level and the mean of what comes: \(words)", means[0] < means[1] && means[1] < means[2] || item == "own:30" && means[0] < means[2])
+    }
+    // Settings of version 36, where no level could be set and no chords of one's own were there.
+    func read(_ music: [String], _ more: String = "") -> Transposing { try! Settings(saved: Data("{\"transposing\":{\"music\":[\(music.map { "\"\($0)\"" }.joined(separator: ","))]\(more)}}".utf8)).transposing }
+    let old = Transposing.Kind.allCases.filter { $0 != .own }.map(\.rawValue)
+    expect("settings from before: all music is still all of it, some music stays as it was, and what is left out stays out", read(old).music == Set(Transposing.Kind.allCases) && read(["line", "hymns"]).music == [.line, .hymns] && !read(old, ",\"levelLow\":0,\"levelHigh\":50").music.contains(.own)
+           && (read(old).levelLow, read(old).levelHigh) == (0, 50))
+}
+
+/// The chords that were found last take the place of those before; what the app has no tune for any more stays on the iPad and does not come.
+@MainActor func own() {
+    forget()
+    let key = MusicKey(rawValue: 9), tune = Harmonising(2, in: key, number: 3)!, again = Harmonising(tune.place, in: MusicKey(rawValue: 4))!
+    func found(_ tune: Harmonising, _ pick: ([Harmonising.Fit]) -> Harmonising.Fit) -> [Harmonising.Found] { tune.fits.map { let fit = pick($0); return tune.found(fit, Set(fit.classes.map { 48 + $0 })) } }
+    Harmonised.keep(tune, Array(found(tune) { $0[0] }.dropLast()))
+    expect("chords for a part of the tune are not kept", Harmonised.there.isEmpty)
+    Harmonised.keep(tune, found(tune) { $0[0] })
+    let first = Harmonised.there.first?.own
+    Harmonised.keep(again, found(again) { $0.last! })
+    let last = Harmonised.there.first?.own
+    expect("the chords of the last time stand there: \(first?.chords.map(\.type) ?? []) in \(tune.key.name), then \(last?.chords.map(\.type) ?? []) in \(again.key.name)", Harmonised.there.count == 1 && first?.key == 9 && last?.key == 4 && first?.id == last?.id)
+    let gone = Harmonised(tune: "gone", extract: 1, bar: 0, key: 7, chords: [])
+    Kept.set([gone] + Harmonised.there.map(\.own), "harmonised")
+    Harmonised.keep(tune, found(tune) { $0[0] })
+    let kept = Kept.defaults([Harmonised].self, "harmonised") ?? []
+    expect("a tune that the app does not have: kept, and not asked", kept.count == 2 && kept.contains(gone) && Harmonised.there.count == 1)
+    // One tune alone: no key twice in a row.
+    var settings = Settings(); settings.autoTransposing = false; settings.transposing.music = [.own]
+    let all = made(8, settings, nil), pairs = zip(all, all.dropFirst()).filter { $0.passage.piece.key == $1.passage.piece.key && $0.passage.shift == $1.passage.shift }.count
+    expect("one tune alone: \(all.count) exercises, \(pairs) times the same key and distance twice in a row; \(all.first?.passage.caption?.replacingOccurrences(of: "\n", with: " | ") ?? "")", all.count == 8 && pairs <= 2)
+    // A course that was there before the first chords were found.
+    forget()
+    let (reader, _, _, _) = session(.transposing, { var own = Settings(); own.autoTransposing = true; return own }())
+    let before = reader.course.path.count
+    harmonise(12); reader.course.begin()
+    expect("their steps come with the next session: \(before) steps before, \(reader.course.path.count) after", before == Transposing.steps.count - 3 && reader.course.path.count == Transposing.steps.count)
+    forget()
+}
+
 /// Players who can do the first so many steps: the check-up ends where they do.
-@MainActor func checkups() {
+@MainActor func checkups(hasOwn: Bool) {
+    forget()
+    if hasOwn { harmonise(20) }
+    defer { forget() }
     let places = Transposing().items
-    func before(_ kind: Transposing.Kind) -> Int { Transposing.steps.firstIndex { $0.kind == kind }! }
+    func before(_ kind: Transposing.Kind) -> Int { places.firstIndex { Transposing.kind($0) == kind }! }
     for (name, can) in [("nothing", 0), ("five fingers", before(.line)), ("one line", before(.chords)), ("tunes with the main chords", before(.lines)), ("a line in each hand", before(.tunes)),
-                        ("up to hymns", before(.songs)), ("everything", Transposing.steps.count)] {
+                        ("up to hymns", before(.songs)), ("everything", places.count)] {
         var counts: [Int] = [], passed = 0, odd: Set<String> = [], asked: [String] = [], left: Set<Int> = []
         for _ in 0..<12 {
             let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)
@@ -159,7 +274,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
             left.insert(open.first ?? places.count)
             if firm.contains(where: { $0 >= can }) { odd.insert("taken as learned: \(firm.filter { $0 >= can }.map { places[$0] })") }
         }
-        expect("\(name), \(can) steps: the first open one is \(left.sorted().map { $0 + 1 }), after \(counts.min()!)-\(counts.max()!) exercises, \(passed) passed with \"I can't play this\"; asked, - what went wrong: \(asked.prefix { $0 != "|" }.joined(separator: " "))\(odd.isEmpty ? "" : "; \(odd.prefix(3))")",
+        expect("\(name)\(hasOwn ? ", with chords of their own" : ""), \(can) steps: the first open one is \(left.sorted().map { $0 + 1 }), after \(counts.min()!)-\(counts.max()!) exercises, \(passed) passed with \"I can't play this\"; asked, - what went wrong: \(asked.prefix { $0 != "|" }.joined(separator: " "))\(odd.isEmpty ? "" : "; \(odd.prefix(3))")",
                counts.max()! <= 14 && odd.isEmpty && left.allSatisfy { $0 <= can && $0 >= can - 3 })
     }
     UserDefaults.standard.register(defaults: ["checkUp": false])
@@ -171,7 +286,10 @@ MainActor.assumeIsolated {
     if ["", "steps"].contains(part) { order(); known() }
     if ["", "exercises"].contains(part) { exercises() }
     if ["", "chosen"].contains(part) { chosen() }
-    if ["", "checkups"].contains(part) { checkups() }
+    if ["", "levels"].contains(part) { levels() }
+    if ["", "own"].contains(part) { own() }
+    if ["", "checkups"].contains(part) { checkups(hasOwn: false); checkups(hasOwn: true) }
+    forget()
 }
 print(failed == 0 ? "all checks passed" : "\(failed) BAD")
 exit(failed == 0 ? 0 : 1)
