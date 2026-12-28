@@ -24,6 +24,7 @@ struct PianoTrainingApp: App {
             _ = Library.shared
             _ = PieceList.shared
         }
+        _ = ScreenKeyboard.shared
     }
 
     var body: some Scene {
@@ -98,7 +99,7 @@ struct HomeView: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
-            .background(Color.paper)
+            .onPaper()
             .toolbar {
                 // What is as it should be needs no more than this.
                 if let keyboard = midi.connected { ToolbarItem(placement: .topBarLeading) { KeyboardRow(keyboard: keyboard).fixedSize() } }
@@ -703,7 +704,7 @@ struct TrainingView<Question: View, Controls: View>: View {
             }
             .padding(24)
         }
-        .background(Color.paper)
+        .onPaper()
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong)) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }

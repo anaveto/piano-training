@@ -38,7 +38,7 @@ struct RepertoireView: View {
         .font(.title3)
         .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Composer, title or number")
         .autocorrectionDisabled()
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle("Repertoire")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -379,7 +379,7 @@ struct RepertoirePiece: View {
             }
         }
         .font(.title3)
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { parts = mine.list.parts(of: id) }

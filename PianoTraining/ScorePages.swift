@@ -38,7 +38,7 @@ struct ScorePages: View {
             if let document { if isChoosing { grid(document) } else { look(document) } } else { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) }
             if PhotoReader.isThere { Divider(); reader }
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle(taken.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

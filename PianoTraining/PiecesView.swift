@@ -90,7 +90,7 @@ struct PiecesView: View {
             if isDone { Text("Everything rests until tomorrow.").font(.title3).foregroundStyle(.secondary) }
             StartButton(settings: settings, isDisabled: course.own.isEmpty || isDone || midi.connected == nil, isCovered: draft != nil || page != nil || pages != nil || showsSettings || showsProgress || shelf != nil || showsFiles || showsCamera || showsChords) { (byPedal, started) = ($0, true) }
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle(Subject.passages.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { AboutButton(.passages, settings); SettingsButton(shows: $showsSettings) }
@@ -391,7 +391,7 @@ struct PieceView: View {
                 actions(piece)
             }
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle(piece?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

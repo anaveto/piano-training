@@ -153,7 +153,7 @@ struct SheetEditor: View {
                 }
                 .onChange(of: area.size, initial: true) { (isAcross, width) = (area.size.width > area.size.height, area.size.width) }
             }
-            .background(Color.paper)
+            .onPaper()
             .background { typed }
             .navigationTitle(!sheet.title.isEmpty ? sheet.title : !draft.isNew ? draft.work.title : draft.work.isExercise == true ? "New exercise" : "New piece")
             .navigationBarTitleDisplayMode(.inline)

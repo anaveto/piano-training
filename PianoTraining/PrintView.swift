@@ -48,7 +48,7 @@ struct PrintSheet: View, Identifiable {
                 if writes { Divider(); hand }
             }
             .frame(maxWidth: .infinity)
-            .background(Color.paper)
+            .onPaper()
             .navigationTitle("Print")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -202,7 +202,7 @@ struct IdentifyView: View {
         .font(.title3)
         .safeAreaInset(edge: .top, spacing: 0) { if let own = added.flatMap({ mine[$0] }) { told(own) } }
         .navigationDestination(item: $opened) { id in RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id).onAppear { isBelow = true } }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle("What is this piece?")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $isNaming) { NameView(list: list) { work, title, composer in name(work, title, composer) } }

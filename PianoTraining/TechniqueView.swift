@@ -86,7 +86,7 @@ struct TechniqueView: View {
             if resting > 0 { Text(hasExercises ? "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow" : "Everything rests until tomorrow.").font(.title3).foregroundStyle(.secondary) }
             StartButton(settings: settings, isDisabled: !hasExercises || midi.connected == nil, isCovered: showsProgress || showsSettings || made.isCovered) { (byPedal, started) = ($0, true) }
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle(Subject.technique.title)
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {

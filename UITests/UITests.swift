@@ -2999,7 +2999,7 @@ final class UITests: XCTestCase {
         shot("its page")
     }
 
-    /// What opens over the page of a piece fills its sheet, held across, too: after a search with the keyboard of the screen, from the list, with the keyboard in the sheet itself, and for a score of the user.
+    /// What opens over the page of a piece fills its sheet, held across, too: after a search with the keyboard of the screen, from the list, with the keyboard in the sheet itself, and for a score of the user. So does the page to practise a piece.
     func testSheetsAcross() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
         XCUIDevice.shared.orientation = .landscapeLeft
@@ -3043,8 +3043,31 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
         scan.tap()
         fills("with the keyboard in the sheet", app.descendants(matching: .any).matching(identifier: "Pages as they came").firstMatch)
+        // The page to practise a piece: after a search, and opened again when the iPad was turned meanwhile.
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
+        write("chopin op 28 no 4")
+        let prelude = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Prelude in E minor'")).firstMatch
+        XCTAssertTrue(prelude.waitForExistence(timeout: 10))
+        prelude.tap()
+        XCTAssertTrue(way("Work on it").waitForExistence(timeout: 10))
+        way("Work on it").tap()
+        fills("the page to practise", app.buttons["Listen"])
+        XCUIDevice.shared.orientation = .portrait
         app.buttons["Learn a piece"].tap()
         if app.buttons["My scores"].waitForExistence(timeout: 5) {
+            app.buttons["My scores"].tap()
+            write("clair de lune")
+            let easy = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Clair de Lune'"))
+            for _ in 0..<2 where !app.buttons["Listen"].waitForExistence(timeout: 3) { easy.allElementsBoundByIndex.first(where: \.isHittable)?.tap() }
+            XCTAssertTrue(app.buttons["Listen"].waitForExistence(timeout: 20))
+            app.navigationBars.buttons.firstMatch.tap()
+            sleep(1)
+            XCUIDevice.shared.orientation = .landscapeLeft
+            sleep(2)
+            easy.allElementsBoundByIndex.first(where: \.isHittable)?.tap()
+            fills("the page to practise, turned", app.buttons["Listen"])
+            app.buttons["Learn a piece"].tap()
             app.buttons["My scores"].tap()
             write("nocturne op 9")
             let name = app.staticTexts["Chopin - Nocturne Op 9 No 2 (E Flat Major)"].firstMatch
@@ -3083,6 +3106,19 @@ final class UITests: XCTestCase {
         way("Internet Archive").tap()
         sleep(20)
         shot("Internet Archive")
+        app.buttons["Done"].firstMatch.tap()
+        // A field low on the page stands above the keyboard while one is there.
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        let remarks = app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue == 'Remarks'")).firstMatch
+        for _ in 0..<8 where !(remarks.exists && remarks.isHittable) { pullDown() }
+        remarks.tap()
+        remarks.typeText("slow")
+        sleep(1)
+        shot("remarks")
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        XCTAssertLessThanOrEqual(remarks.frame.maxY, app.keyboards.firstMatch.frame.minY)
+        XCUIDevice.shared.orientation = .portrait
     }
 
     /// A file that a page of the web holds: tapped there, and by its address, with notes and with pages.

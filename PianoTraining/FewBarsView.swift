@@ -56,7 +56,7 @@ struct FewBars: View {
                     case .draft: Color.clear
                     }
                 }
-                .background(Color.paper)
+                .onPaper()
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
             }
             .interactiveDismissDisabled()
@@ -385,7 +385,7 @@ private struct PieceBars: View {
             }
             .font(.title3).frame(minHeight: 56).padding(.horizontal, 20).padding(.vertical, 12).background(Color.card)
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle(piece.title)
         .navigationBarTitleDisplayMode(.inline)
         .task {

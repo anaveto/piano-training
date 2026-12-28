@@ -37,7 +37,7 @@ struct BooksView: View {
         .searchable(text: $text, isPresented: $isTyping, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or number of a book")
         .autocorrectionDisabled()
         .onSubmit(of: .search) { if BookNumber.read(text) != nil { add(text) } else if found.count == 1 { put(found[0]) } }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle("My books")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $scans) { ScanView() }
@@ -178,7 +178,7 @@ struct BookPage: View {
         .font(.title3)
         .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Add a piece: composer, title or number")
         .autocorrectionDisabled()
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle(books[id]?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: text) {

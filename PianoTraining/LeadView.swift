@@ -58,7 +58,7 @@ struct LeadView: View {
             .font(.title3)
             StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle("Lead sheets")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {

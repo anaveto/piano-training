@@ -67,7 +67,7 @@ struct RhythmView: View {
             .font(.title3)
             StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle("Rhythm")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {

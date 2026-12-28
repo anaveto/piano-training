@@ -46,7 +46,7 @@ struct LearningView: View {
             }
         }
         .font(.title3)
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle("Learn it step by step")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
@@ -187,7 +187,7 @@ private struct SectionsView: View {
                 }
             }
             .font(.title3)
-            .background(Color.paper)
+            .onPaper()
             .navigationTitle("Sections begin at the blue bars")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

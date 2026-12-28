@@ -56,7 +56,7 @@ struct SoloView: View {
             .font(.title3)
             StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle("Improvisation")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {
@@ -99,7 +99,7 @@ struct SoloPage: View {
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .work(trainer, settings, waiting: waiting) { trainer.start(settings, waiting: $0) }
-            .background(Color.paper)
+            .onPaper()
             .navigationTitle("Improvisation")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarLeading) { SoloAccuracy(trainer: trainer) } }

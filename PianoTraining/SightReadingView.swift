@@ -78,7 +78,7 @@ struct SightSetupView: View {
             .font(.title3)
             StartButton(settings: settings, isDisabled: !hasKeys || !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle("Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {
@@ -240,7 +240,7 @@ struct SightReadingView: View {
             // At once, so that the page opens with all of them.
             provide()
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? home.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

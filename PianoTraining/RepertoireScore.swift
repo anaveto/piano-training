@@ -38,7 +38,7 @@ struct ScoreFinder: View {
                 Divider()
                 if address != nil { Browser(web: web) { take($0) } failed: { problem = $0 } seen: { seen($0) } } else if place == .archive { archived } else { listed }
             }
-            .background(Color.paper)
+            .onPaper()
             .navigationTitle(piece.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
