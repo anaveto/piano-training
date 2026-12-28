@@ -919,11 +919,8 @@ struct ChordSettings: View {
 
     var body: some View {
         HStack(spacing: 32) {
-            let automatic = Toggle("Automatic", isOn: $settings.autoChords)
-            if settings.autoChords {
-                automatic
-            } else {
-                automatic.fixedSize()
+            Toggle("Automatic", isOn: $settings.autoChords).fixedSize()
+            if settings.autoChords { Spacer(minLength: 0) } else {
                 Picker("Chords from", selection: $settings.byFrequency) {
                     Text("Chosen").tag(false)
                     Text("Most frequent").tag(true)
