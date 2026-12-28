@@ -584,7 +584,7 @@ struct EarQuestion: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            NotationView(moments: trainer.phase == .shown || trainer.isNew ? trainer.question.map { [Written(key: $0)] } : [], room: room, size: Double(settings.staffSize) / 100)
+            NotationView(moments: trainer.phase == .shown || trainer.isNamed ? trainer.question.map { [Written(key: $0)] } : [], room: room, size: Double(settings.staffSize) / 100)
                 .frame(maxHeight: .infinity)
             Button(action: trainer.replay) {
                 Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
@@ -611,9 +611,10 @@ struct EarQuestion: View {
         switch trainer.phase {
         case .answering:
             let count = trainer.question.count
-            return trainer.isNew ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : count == 1 ? "Play the note"
+            return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : trainer.isNew ? "A new note: play what you hear" : count == 1 ? "Play the note"
                 : "Play the \(count) notes: \(trainer.played.count) of \(count)"
-        case .shown, .stopped: return " "
+        case .shown: return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : " "
+        case .stopped: return " "
         case .playing: return "Listen"
         }
     }

@@ -293,7 +293,7 @@ struct SettingsSheet: View {
                 .fixedSize()
             }
             Number("Notes in a row, at most", "The most notes in one question. It begins with one note and gets longer when all goes well.", usual: first.autoCount, $settings.autoCount, 1...20) { "\($0)" }
-            Toggle("Show a new note before it is asked", "A new note comes alone the first time, and its place on the keyboard is shown. Off: it is asked at once.", isOn: $settings.showNew)
+            Toggle("Introduce a new note by itself", "A new note comes alone the first time and does not count. You hear it and try to find it, then it is shown with its name. Off: it is asked like any other.", isOn: $settings.showNew)
             Toggle("After a miss, also ask the note that was played", "The note that you played by mistake is asked soon, too, so that you learn to tell the two apart.", isOn: $settings.askMistaken)
             if settings.askMistaken { Number("Asked after", "How soon that note is asked. A higher number: later.", usual: first.mistakenWithin, $settings.mistakenWithin, 1...20) { $0 == 1 ? "1 other question" : "1 to \($0) other questions" } }
         }
@@ -342,7 +342,7 @@ struct SettingsSheet: View {
         let own = $settings[dynamicMember: \.[quiz: subject]], first = first[quiz: subject]
         Section {
             if subject == .byEar { Toggle("Show the first note", "The first note is shown; of a chord the lowest one, of a progression the first chord. Off: only your ear helps.", isOn: own.given) }
-            Toggle("Show something new first", "A question of a new kind comes with its name and its answer the first time.", isOn: own.showNew)
+            Toggle("Introduce something new", subject == .theory ? "A question of a new kind comes with its answer the first time." : "The first question of a new kind does not count. You hear it and try it, then it is shown with its name.", isOn: own.showNew)
             Number("Show the notes after", "How many wrong answers it takes until the right notes are shown.", usual: first.help, own.help, 1...20) { $0 == 1 ? "1 miss" : "\($0) misses" }
             Toggle(.octave, isOn: own.exact)
             Toggle("Only chosen kinds and keys", "The app keeps to the kinds and keys ticked below. Off: it goes through all, from easy to hard.", isOn: own.limited)

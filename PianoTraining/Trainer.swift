@@ -25,10 +25,12 @@ final class Trainer {
     private(set) var question: [Int] = []
     private(set) var played: [Int] = []
     private(set) var score = Score()
-    /// The question is a note that the automatic mode brings in: it stands on the staff, and playing it is no answer yet.
+    /// The question is a note that the automatic mode brings in: playing it is no answer yet.
     private(set) var isNew = false
+    /// The new note was tried by ear: from then on it stands on the staff with its name.
+    private(set) var isNamed = false
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
-    @ObservationIgnored private var kept: (question: [Int], isNew: Bool, isCounted: Bool)?
+    @ObservationIgnored private var kept: (question: [Int], isNew: Bool, isNamed: Bool, isCounted: Bool)?
     /// When the keyboard's turn began; nothing once the first answer to the question was given.
     @ObservationIgnored private var asked: Double?
     /// The last keys, as many as were asked.
@@ -61,7 +63,7 @@ final class Trainer {
         self.settings = settings
         log.notice("notes starts")
         guard settings.autoNotes || !settings.notes.isEmpty else { return stop() }
-        isNew = false
+        (isNew, isNamed) = (false, false)
         phase = .playing
         incorrect = false
         played = []
@@ -76,8 +78,8 @@ final class Trainer {
         if phase != .stopped { log.notice("notes stops") }
         task?.cancel()
         player.stop()
-        if phase == .playing && isAsked || phase == .answering { kept = (question, isNew, phase == .answering && asked == nil) }
-        (phase, incorrect, isNew, isAsked) = (.stopped, false, false, false)
+        if phase == .playing && isAsked || phase == .answering { kept = (question, isNew, isNamed, phase == .answering && asked == nil) }
+        (phase, incorrect, isNew, isNamed, isAsked) = (.stopped, false, false, false, false)
     }
 
     /// A question is open: it sounds or waits for its answer.
@@ -108,6 +110,8 @@ final class Trainer {
         log.notice("played \(self.played, privacy: .public) correct=\(right)")
         (incorrect, isShifted) = (!right, !right && played.map { $0 % 12 } == question.map { $0 % 12 })
         if isNew {
+            let byEar = right && !isNamed
+            isNamed = true
             if right {
                 course.shown("\(question[0])")
                 phase = .shown
@@ -116,7 +120,10 @@ final class Trainer {
             }
             return run {
                 try await pause(self.settings.spacing)
-                if right { try await self.ask() } else { self.sound() }
+                if !right || byEar { self.sound() }
+                // Found by ear: it sounds once more with its name.
+                if byEar { try await pause(self.times.end + self.settings.spacing) }
+                if right { try await self.ask() }
             }
         }
         // Only the first answer counts, and tells what is known: the next ones come after the question was heard again.
@@ -162,12 +169,13 @@ final class Trainer {
         }
     }
 
-    private func ask(_ again: (question: [Int], isNew: Bool, isCounted: Bool)? = nil) async throws {
+    private func ask(_ again: (question: [Int], isNew: Bool, isNamed: Bool, isCounted: Bool)? = nil) async throws {
         if again == nil, isOver?() == true { return stop() }
         kept = nil
         phase = .playing
         played = []
         incorrect = false
+        isNamed = again?.isNamed ?? false
         if let again { (question, isNew) = (again.question, again.isNew) } else if settings.autoNotes {
             (question, isNew) = course.question(after: question)
         } else {

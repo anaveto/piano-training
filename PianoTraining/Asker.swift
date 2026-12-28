@@ -17,9 +17,11 @@ final class Asker {
     private(set) var isTurned = false
     /// The automatic mode brings it in: its name and its notes stand there, and playing it is no answer yet.
     private(set) var isNew = false
+    /// What is new stands there with its name: by ear once it was tried, in Theory at once.
+    var isNamed: Bool { isNew && (misses > 0 || phase == .shown || course.subject == .theory) }
     private(set) var score = Score()
     private var attempt: Attempt?
-    @ObservationIgnored private var misses = 0
+    private var misses = 0
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
     @ObservationIgnored private var kept: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)?
     /// When the keyboard's turn began; nothing once the first answer was given. And when a key came down last.
@@ -70,7 +72,7 @@ final class Asker {
 
     /// What is asked for in the question at hand.
     func guide(_ settings: Settings) -> Guide? {
-        question.flatMap { Guide.of(course.subject, $0.item, settings, .init(isCheckUp: settings[autoQuiz: course.subject] && course.isPlacing, isOpen: isNew || helps || phase == .shown, asked: $0.key)) }
+        question.flatMap { Guide.of(course.subject, $0.item, settings, .init(isCheckUp: settings[autoQuiz: course.subject] && course.isPlacing, isOpen: isNamed || helps || phase == .shown, asked: $0.key)) }
     }
 
     func stop() {
@@ -148,7 +150,8 @@ final class Asker {
         // The tune is heard with the chords that were found.
         if let tune = question.tune { self.question?.sounds = tune.sounds(found.map(\.notes), tempo: own.tempo) }
         (phase, incorrect, isTurned, done) = (.shown, false, false, question.answer.count)
-        next(playing: own.repeats && !isNew)
+        // Found by ear: it sounds once more with its name.
+        next(playing: isNew ? misses == 0 && course.subject != .theory : own.repeats)
     }
 
     private func wrong(turned: Bool = false) {

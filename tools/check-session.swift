@@ -89,6 +89,37 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     want("the same in Technique: the hands have to go far", played(far, right: 2.8, left: 2.8, [(0.2, true), (4.1, false)], byHand: true), [])
     let near = sheet([(0, "C4+E4+G4:1 | C4+F4+A4:1"), (1, "C3+E3+G3:1 | F3+A3:1")])
     want("Technique, the next chord in reach: the fingers hold", played(near, right: 2.8, left: 2.8, [(0.2, true), (4.1, false)], byHand: true), ["left short", "right short"])
+
+    // The same in either hand, with other values, with several changes in a bar, slow and fast. The keys come up after a share of their value, the
+    // pedal goes down at the start and is changed at the beats named.
+    func pedals(_ sheet: Sheet, _ tempo: Int, _ share: [Double], changes: [Double], isDown: Bool = true) -> [String] {
+        let own = Passage(try! sheet.engraved(theEngraver, tolerant: true).piece, Settings(), tempo: tempo, extract: ("x", "", 1)), beat = 60 / Double(tempo)
+        var moves: [(at: Double, down: Bool)] = []
+        if isDown {
+            moves.append((100 + 0.05 * beat, true))
+            for change in changes { moves += [(100 + (change + 0.1) * beat, false), (100 + (change + 0.35) * beat, true)] }
+            moves.append((100 + 12.1 * beat, false))
+        }
+        own.bars = sheet.begins; own.schedule(start: 100, tick: own.pace)
+        play(own, exact(own).map { hit in
+            var hit = hit
+            let note = own.piece.notes.first { $0.key == hit.key && abs(Double($0.start) * own.pace + 100 - hit.on) < 0.01 }
+            hit.off = hit.on + (hit.off - hit.on) * share[note?.staff ?? 0]
+            return hit
+        }, pedal: moves)
+        return own.reasons.map { "\($0.staff == 0 ? "right" : "left")\(own.piece.notes[$0.note ?? 0].key == 0 ? " rest" : "") \($0.words.joined(separator: ", "))" }.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }.sorted()
+    }
+    typealias Case = (name: String, sheet: Sheet, share: [Double], changes: [Double], bare: [String])
+    var cases: [Case] = []
+    cases.append(("a rest in the right hand, the left one lets go early", sheet([(0, "E4+G4+C5:2 r:2 | C6+E6+G6:1"), (1, "C3+G3:1 | F1+F2:1")]), [1, 0.72], [2, 4], ["left short"]))
+    cases.append(("a rest in the left hand, the right one lets go early", sheet([(0, "E5+G5+C6:1 | E3+G3+C4:1"), (1, "C2+G2:2 r:2 | F1+F2:1")]), [0.72, 1], [2, 4], ["right short"]))
+    cases.append(("a rest of one beat at the end of the bar", sheet([(0, "E5+G5+C6:1 | E3+G3+C4:1"), (1, "C2+G2:2. r:4 | F1+F2:1")]), [0.8, 1], [3, 4], ["right short"]))
+    cases.append(("two changes in a bar", sheet([(0, "E4+G4+C5:2 A5+C6+F6:2 | D4+G4+B4:2 C6+E6+G6:2"), (1, "C3+G3:2 F1+F2:2 | G3+D4:2 C1+C2:2")]), [0.7, 0.7], [2, 4, 6], ["left short", "right short"]))
+    cases.append(("four changes in a bar", sheet([(0, "E4+G4+C5:4 A5+C6+F6:4 D4+G4+B4:4 C6+E6+G6:4 | E4+G4+C5:1"), (1, "C3+G3:4 F1+F2:4 G3+D4:4 C1+C2:4 | C3+G3:1")]), [0.7, 0.7], [1, 2, 3, 4], ["left short", "right short"]))
+    for own in cases { for tempo in [30, 60, 120, 200] {
+        want("\(own.name), at \(tempo)", pedals(own.sheet, tempo, own.share, changes: own.changes), [])
+        want("\(own.name), at \(tempo), without the pedal", pedals(own.sheet, tempo, own.share, changes: [], isDown: false), own.bare)
+    } }
 }
 
 /// With settings that the app saved before, in the file that SETTINGS names: a count-off between two extracts in one key, no singer in songs, and
