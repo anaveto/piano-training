@@ -4,6 +4,7 @@ import Observation
 /// Improvisation: the app plays the chords, one key after the other, and looks at which notes fit.
 @MainActor @Observable
 final class Soloist {
+    let verdict = OwnVerdict()
     /// `ready`: until the pedal is pressed. `said`: between two keys, with what there is to say of the last one.
     enum Phase { case stopped, ready, playing, said }
 

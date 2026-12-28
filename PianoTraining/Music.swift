@@ -163,6 +163,25 @@ struct Options: Codable, Equatable {
 /// The pedals by their controller numbers.
 let pedalNames = [66: "middle", 67: "left", 64: "right"]
 
+/// What a pedal or an outermost key of the piano does besides music: `confirm` also starts, pauses and goes on; the other two are the buttons
+/// that stand side by side on a page.
+enum Act: CaseIterable {
+    case confirm, left, right
+
+    /// The pedals by their controller numbers, and the keys that hardly any music needs, from 1000 on.
+    static let choices = [67, 66, 64] + [21, 22, 23, 106, 107, 108].map(number(ofKey:))
+    static func number(ofKey key: Int) -> Int { 1000 + key }
+    /// "the middle pedal", "the key A0".
+    static func name(_ number: Int) -> String {
+        guard number >= 1000 else { return "the \(pedalNames[number] ?? "middle") pedal" }
+        let key = number - 1000
+        return "the key \(["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"][key % 12])\(key / 12 - 1)"
+    }
+}
+
+/// How near a mark has to be to a mistake.
+enum Nearness: String, Codable, CaseIterable { case note = "The note", beat = "The beat", bar = "The bar" }
+
 enum Cursor: String, Codable, CaseIterable { case notes = "Note by note", beats = "Beat by beat", bars = "Bar by bar", smooth = "Evenly" }
 
 struct Settings: Codable, Equatable {
@@ -415,6 +434,19 @@ struct Settings: Codable, Equatable {
     var scoresBars = true
     /// The controller number of the pedal that starts and pauses: 66 the middle one, 67 the left, 64 the right.
     var pedal = 66
+    /// What presses the left and the right one of two buttons: a pedal, or a key (`Act`).
+    var leftButton = 67
+    var rightButton = 64
+    /// The player says first how it went: in every training, also in those of a later version, or in these.
+    var verdictEverywhere = false
+    var verdictIn: Set<String> = []
+    var verdictNear = Nearness.beat
+    /// Minutes of practice until a break is suggested outside automatic practice, 0 for never; minutes without practice that are a break.
+    var otherBreak = 0
+    var breakLength = 5
+    /// What the app says without being asked stands so many seconds, or as a pop-up until it is taken away.
+    var noticeSeconds = 8
+    var noticeHolds = false
     /// A key counts for a note up to so many milliseconds before or after it.
     var reach = 300
     /// Notes shorter than so many milliseconds may be off by as much as one of this length.
@@ -477,6 +509,11 @@ struct Settings: Codable, Equatable {
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["cursor"] == nil { (harmony.judgeLength, leads.judgeLength, rhythm.judgeLength, theory.showNew) = (true, true, true, false) }
         // Before version 23 a rhythm was known at the tempo of its start, and could go on up to 160.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["harmony"] as? [String: Any])?["showsNew"] == nil, rhythm.most == 160 { rhythm.most = Rhythm().most }
+        // Before version 36 only one pedal did something: the others give way to it.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["leftButton"] == nil {
+            if pedal == leftButton { leftButton = 66 }
+            if pedal == rightButton { rightButton = 66 }
+        }
         let first = Settings()
         // The limits of the tunes were whole numbers of the measure of the extracts.
         if let old = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["leads"] as? [String: Any], old["levelLow"] == nil, let low = old["lowest"] as? Int, let high = old["highest"] as? Int {
@@ -554,6 +591,19 @@ struct Settings: Codable, Equatable {
     func save() {
         UserDefaults.standard.set(try? JSONEncoder().encode(self), forKey: "settings")
     }
+
+    /// The pedal or key of an act. One that has another act already changes places with it.
+    subscript(act act: Act) -> Int {
+        get { switch act { case .confirm: pedal; case .left: leftButton; case .right: rightButton } }
+        set {
+            func set(_ act: Act, _ number: Int) { switch act { case .confirm: pedal = number; case .left: leftButton = number; case .right: rightButton = number } }
+            let old = self[act: act]
+            for other in Act.allCases where other != act && self[act: other] == newValue { set(other, old) }
+            set(act, newValue)
+        }
+    }
+
+    var acts: [Int: Act] { Dictionary(Act.allCases.map { (self[act: $0], $0) }) { first, _ in first } }
 }
 
 /// A random question in which no note follows itself, also not the last note of the previous question, and which is
