@@ -21,6 +21,8 @@ struct Push: Codable, Equatable {
     var again = 2
     /// Clean ones more at the tempo that was found from a start that was too fast.
     var fallen = 4
+    /// So many slips of a key in a row, at tempos that were clean on days before, are no slips any more.
+    var slips = 6
 }
 
 /// The way of one exercise through a day.
@@ -39,8 +41,8 @@ struct Climb: Codable, Equatable {
     let walls: [Int: Int]
     /// The tempos at which a key slipped, today and on the days before: it was not clean there although it had been that fast, and not since either.
     private(set) var slips: [Int: [Int]]?
-    /// So many of them in a row are no slips any more.
-    static let slipsMost = 6
+    /// So many of them in a row are no slips any more; none in a climb that an earlier version saved.
+    private var slipsMost: Int?
     /// Faster than that it need not be.
     let most: Int
     /// The very first time: how many tries each key has at the first tempo, and how many were not clean.
@@ -77,7 +79,7 @@ struct Climb: Codable, Equatable {
     /// `start`: the tempo of the very first time. `isNew`: that is now.
     init(day: Int, keys: [Int], start: Int, before: [Int: Int] = [:], limits: [Int: Int] = [:], walls: [Int: Int] = [:], slips: [Int: [Int]] = [:], most: Int = 400, isNew: Bool = false, _ push: Push) {
         let keys = walls.isEmpty ? keys : keys.filter { walls[$0] != nil }
-        tries = isNew ? push.tries : nil
+        (tries, slipsMost) = (isNew ? push.tries : nil, push.slips)
         (self.day, self.keys, self.before, self.limits, self.walls, self.slips, self.most, queue) = (day, keys, before, limits, walls.mapValues { min($0, most) }, slips, most, keys)
         tempo = min(most, max(Self.slowest, start))
         if !walls.isEmpty { begin(push) } else if let last = keys.compactMap(found).min() { tempo = begins(last, push) }
@@ -158,7 +160,7 @@ struct Climb: Codable, Equatable {
         let best = max(fastest?[key] ?? 0, reached[key] ?? 0)
         if turn == .clean { slips?[key]?.removeAll { $0 <= now } } else if now > best, now <= before[key] ?? 0 { slips = (slips ?? [:]).merging([key: [now]], uniquingKeysWith: +) }
     }
-    private func isSlower(_ key: Int) -> Bool { slips?[key]?.count ?? 0 >= Self.slipsMost }
+    private func isSlower(_ key: Int) -> Bool { slips?[key]?.count ?? 0 >= slipsMost ?? Push().slips }
     /// What the next day begins from. A slip ends the climb of the day, but the limit stays, and what was clean before; so it does where another key ended the climb.
     func kept(_ key: Int) -> (tempo: Int, limit: Int?, slips: [Int])? {
         guard let last = before[key], !isSlower(key) else { return (reached[key] ?? (isOver ? Self.slowest : before[key])).map { ($0, missed?[key] ?? limits?[key], []) } }
@@ -366,8 +368,8 @@ final class Speeds {
     }
 
     /// The check-up passed it at this tempo. It was not played there: the first mistake up to it is no slip.
-    func take(_ id: String, _ keys: [Int], tempo: Int, due: Int) {
-        for key in keys where last["\(id):\(key)"] == nil { last["\(id):\(key)"] = Last(tempo: tempo, day: 0, isOver: false, slips: Array(repeating: tempo, count: Climb.slipsMost - 1)) }
+    func take(_ id: String, _ keys: [Int], tempo: Int, due: Int, _ push: Push) {
+        for key in keys where last["\(id):\(key)"] == nil { last["\(id):\(key)"] = Last(tempo: tempo, day: 0, isOver: false, slips: Array(repeating: tempo, count: push.slips - 1)) }
         records[id] = Record(due: due, opened: today())
         keepRecords()
         if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(last), forKey: "lastSpeeds") }

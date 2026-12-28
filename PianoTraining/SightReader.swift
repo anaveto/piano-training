@@ -563,6 +563,7 @@ final class SightReader {
             passage = next
         }
         passage.comesLate = phase == .playing && passages.last.map { Self.now > $0.end } == true
+        passage.cameIn = phase == .playing && (passages.count <= playing + 1 || passages.last?.comesIn == true) ? ProcessInfo.processInfo.systemUptime : nil
         if let part = parts[passages.count] { passage.bars = part.bars }
         if isAutomatic, course.isPlacing, var own = course.asks {
             if course.subject == .keys { own = .init(item: passage.item ?? own.item, level: course.placedLevel) }
@@ -578,7 +579,7 @@ final class SightReader {
         if let id {
             // Both stand there at once: what is graded after it is the same.
             let first = passage.practice(isFree: settings[practice: course.subject] == .free, keepsSecret: course.isPlacing), number = passages.count
-            (first.comesLate, passage.comesLate) = (passage.comesLate, false)
+            (first.comesLate, passage.comesLate, first.cameIn) = (passage.comesLate, false, passage.cameIn)
             practices[number] = id
             write(first)
             if phase == .playing, number > 0 { schedule(first, at: beginning(of: first, after: passages[number - 1])) }
