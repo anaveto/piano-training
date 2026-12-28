@@ -126,7 +126,7 @@ struct Laid {
 }
 
 /// How a playing is shaped, beat by beat of the sheet; nothing where it says nothing.
-struct Shape {
+struct Shaping {
     /// Quarter notes a minute; how hard the keys are struck, 1 to 127; how much of their written length the notes sound; how much harder the tune is struck than the rest.
     enum Side: Int, CaseIterable { case tempo, loudness, length, tune }
     var lines: [[Double?]]
