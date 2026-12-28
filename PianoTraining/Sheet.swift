@@ -298,6 +298,14 @@ struct Sheet: Codable, Equatable {
         if hasNotes { out.bars.append(last) }
         return out
     }
+
+    /// A short bar at the beginning is an upbeat and has no number: as in print, the first full bar is bar 1.
+    var hasUpbeat: Bool { bars.count > 1 && ticks(of: 0) < time(at: 0).ticks }
+    func number(_ bar: Int) -> Int { bar + (hasUpbeat ? 0 : 1) }
+    func name(_ bars: Range<Int>) -> String {
+        let last = number(bars.upperBound - 1), first = min(last, max(1, number(bars.lowerBound)))
+        return last == 0 ? "upbeat" : first == last ? "bar \(first)" : "bars \(first) to \(last)"
+    }
 }
 
 extension Sheet.Pitch {
