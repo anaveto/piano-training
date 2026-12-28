@@ -302,7 +302,7 @@ final class Asker {
 
     private func put(_ question: Question, isCounted: Bool) async throws {
         log.notice("quiz \(question.item, privacy: .public) asked in \(question.key.name, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
-        let isOpen = isNew || helps, given = question.given.map { $0.map(\.key) }, answer = question.answer.map { $0.map(\.key) }
+        let isOpen = isNamed || helps, given = question.given.map { $0.map(\.key) }, answer = question.answer.map { $0.map(\.key) }
         log.notice("on the page: \(question.asks ?? "no words", privacy: .public), \(question.signature) signs, notes \(isOpen ? answer : given, privacy: .public)\(isOpen ? ", the answer, as \(self.isNew ? "it is new" : "help")" : "", privacy: .public); the answer is \(answer, privacy: .public)\(isCounted ? ", counted already" : "", privacy: .public)")
         begin()
         // A passage with something new is heard before it is answered; the other questions of Theory are read.
