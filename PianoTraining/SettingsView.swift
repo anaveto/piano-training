@@ -54,8 +54,7 @@ extension Settings {
             (harmonyRule, harmonyTarget, harmonyMargin, harmonyOrder) = (first.harmonyRule, first.harmonyTarget, first.harmonyMargin, first.harmonyOrder)
             (harmony.practice, harmony.most, harmony.step, harmony.varied, harmony.source) = (first.harmony.practice, first.harmony.most, first.harmony.step, first.harmony.varied, first.harmony.source)
             (push.firstTempo, push.tries) = (first.push.firstTempo, first.push.tries)
-            (harmony.timing, harmony.judgeLength, harmony.exact) = (first.harmony.timing, first.harmony.judgeLength, first.harmony.exact)
-            (harmony.showsNew, harmony.listens) = (first.harmony.showsNew, first.harmony.listens)
+            harmony.showsNew = first.harmony.showsNew
             (harmonyErrors, easySteps, leastPlayed) = (first.harmonyErrors, first.easySteps, first.leastPlayed)
             resetJudging()
         case .solo:
@@ -65,8 +64,7 @@ extension Settings {
         case .leads:
             (leadsRule, leadsTarget, leadsMargin, leadsOrder) = (first.leadsRule, first.leadsTarget, first.leadsMargin, first.leadsOrder)
             (leads.first, leads.most, leads.step) = (first.leads.first, first.leads.most, first.leads.step)
-            (leads.timing, leads.judgeLength, leads.exact) = (first.leads.timing, first.leads.judgeLength, first.leads.exact)
-            (leads.showsNew, leads.listens) = (first.leads.showsNew, first.leads.listens)
+            leads.showsNew = first.leads.showsNew
             (leadsErrors, easySteps, leastPlayed) = (first.leadsErrors, first.easySteps, first.leastPlayed)
             resetJudging()
         case .transposing:
@@ -78,15 +76,14 @@ extension Settings {
             (rhythmRule, rhythmTarget, rhythmMargin, rhythmOrder) = (first.rhythmRule, first.rhythmTarget, first.rhythmMargin, first.rhythmOrder)
             (rhythm.practice, rhythm.most, rhythm.step, rhythm.varied) = (first.rhythm.practice, first.rhythm.most, first.rhythm.step, first.rhythm.varied)
             (push.firstTempo, push.tries) = (first.push.firstTempo, first.push.tries)
-            (rhythm.timing, rhythm.share, rhythm.split) = (first.rhythm.timing, first.rhythm.share, first.rhythm.split)
-            (rhythm.judgesEvenness, rhythm.listens) = (first.rhythm.judgesEvenness, first.rhythm.listens)
+            (rhythm.share, rhythm.split, rhythm.judgesEvenness) = (first.rhythm.share, first.rhythm.split, first.rhythm.judgesEvenness)
             (rhythmErrors, weakHand, easySteps, leastPlayed) = (first.rhythmErrors, first.weakHand, first.easySteps, first.leastPlayed)
             resetJudging()
         case .passages:
             (passageRule, passageOrder, push) = (first.passageRule, first.passageOrder, first.push)
             (playing.practice, playing.newKeys, playing.made, playing.varied, playing.apart, playing.within, playing.heart) = (first.playing.practice, first.playing.newKeys, first.playing.made, first.playing.varied, first.playing.apart, first.playing.within, first.playing.heart)
             (passageErrors, easySteps, leastPlayed) = (first.passageErrors, first.easySteps, first.leastPlayed)
-            (metronome, noteColors) = (first.metronome, first.noteColors)
+            metronome = first.metronome
             resetJudging()
         case .keys:
             (keyRule, target, margin, tempoStep, slowest) = (first.keyRule, first.target, first.margin, first.tempoStep, first.slowest)
@@ -107,7 +104,7 @@ extension Settings {
         (countdown, ahead, clickLevel, reach, shortest) = (first.countdown, first.ahead, first.clickLevel, first.reach, first.shortest)
         (legato, staccatoMost, staccatoLeast, longShare) = (first.legato, first.staccatoMost, first.staccatoLeast, first.longShare)
         (nextShare, leastShare, aloneShare, repeatLift, saysWhy) = (first.nextShare, first.leastShare, first.aloneShare, first.repeatLift, first.saysWhy)
-        mostEarly = first.mostEarly
+        (mostEarly, noteColors) = (first.mostEarly, first.noteColors)
         (yellow, mistakeBeats) = (first.yellow, first.mistakeBeats)
         (rightColor, offColor, wrongColor, levels) = (first.rightColor, first.offColor, first.wrongColor, first.levels)
     }
@@ -396,7 +393,7 @@ struct SettingsSheet: View {
             Section("Page") {
                 Seconds(.firstWait, usual: Settings.first.firstWait, $settings.firstWait, least: 0)
                 staffSize
-                Number(.errors, usual: subject == .theory ? Settings.first.theoryErrors : Settings.first.byEarErrors, subject == .theory ? $settings.theoryErrors : $settings.byEarErrors, 1...10) { "\($0)" }
+                Number(.errors, usual: Settings.first[keyPath: subject.errors], $settings[dynamicMember: subject.errors], 1...10) { "\($0)" }
             }
         }
     }
@@ -457,7 +454,6 @@ struct SettingsSheet: View {
             Toggle("At the end within the piece", "When a passage is done, it is played together with the bars around it.", isOn: $settings.playing.within)
             leastPlayed
             Toggle(.metronome, isOn: $settings.metronome)
-            NoteColors(settings: $settings)
         } header: { Text("Passages") } footer: { Text(Pushing.about) }
     }
 
@@ -495,13 +491,6 @@ struct SettingsSheet: View {
         Section {
             Toggle("Numbers instead of numerals", "1 5 6- 4 in place of I V vi IV, as bands in Nashville write chords. In minor the home chord is 6-.", isOn: $settings.harmony.numbers)
         }
-        Section {
-            Number(.timing, usual: first.harmony.timing, $settings.harmony.timing, 10...300, step: 10) { "\($0) ms early or late" }
-            Toggle(.noteLength, isOn: $settings.harmony.judgeLength)
-            Toggle(.octave, isOn: $settings.harmony.exact)
-        } header: {
-            Text("Exactness")
-        }
     }
 
     @ViewBuilder private var leads: some View {
@@ -517,13 +506,6 @@ struct SettingsSheet: View {
             Text("Automatic mode")
         } footer: {
             Text("Of the chords only the first one is written out. The tempo and the level of the tunes follow how much is right.")
-        }
-        Section {
-            Number(.timing, usual: first.leads.timing, $settings.leads.timing, 10...300, step: 10) { "\($0) ms early or late" }
-            Toggle(.noteLength, isOn: $settings.leads.judgeLength)
-            Toggle(.octave, isOn: $settings.leads.exact)
-        } header: {
-            Text("Exactness")
         }
     }
 
@@ -554,7 +536,6 @@ struct SettingsSheet: View {
             Text("A rhythm gets faster while it is perfect, in other bars each time, until the first mistake. Then it goes back to just below that tempo and rests until the next day. It is known when it was perfect at its goal tempo on \(counted(settings.goalDays, "day")). How large the steps are stands in the settings of “Scales and exercises”.")
         }
         Section {
-            Number(.timing, usual: first.rhythm.timing, $settings.rhythm.timing, 10...200, step: 5) { "\($0) ms early or late" }
             Number("Timing of fast notes", "Where notes follow fast, the leeway for timing is no more than this, so that a late note is not taken for the next one.", usual: first.rhythm.share, $settings.rhythm.share, 5...50, step: 5) { "\($0)% of the time to the next note" }
             Toggle(.evenness, isOn: $settings.rhythm.judgesEvenness)
             Number("The right hand's keys begin at", "This key and all above it count as the right hand, all below as the left. C4 is middle C.", usual: nil, $settings.rhythm.split, 36...84) { "\(keyNames[$0 % 12])\($0 / 12 - 1)" }
@@ -638,6 +619,7 @@ struct SettingsSheet: View {
 
     @ViewBuilder private var look: some View {
         Section("Sheet music") {
+            NoteColors(settings: $settings)
             Tint("Color of right notes", nil, $settings.rightColor)
             Tint("Color of notes off the beat or the length", nil, $settings.offColor)
             Tint("Color of wrong notes", nil, $settings.wrongColor)
@@ -650,13 +632,10 @@ struct SettingsSheet: View {
             Number("Size of the music", "How wide a line of music is on the page. Smaller leaves room for more lines.", usual: first.lineSize, $settings.lineSize, 40...100, step: 5) { "\($0)% of the width" }
             Number("Exercises ready, automatic mode", "How many exercises are on the page in advance, more where there is room. With fewer, a result changes sooner what comes next.", usual: first.autoAhead, $settings.autoAhead, 2...12) { "\($0)" }
             Number("Exercises ready, chosen keys", "The same when the app does not choose what comes.", usual: first.ahead, $settings.ahead, 2...12) { "\($0)" }
-            Number(.errors, usual: Settings.first[keyPath: errors], $settings[dynamicMember: errors], 1...10) { "\($0)" }
+            Number(.errors, usual: Settings.first[keyPath: subject.errors], $settings[dynamicMember: subject.errors], 1...10) { "\($0)" }
         }
     }
 
-    private var errors: WritableKeyPath<Settings, Int> {
-        switch subject { case .technique: \.techniqueErrors; case .rhythm: \.rhythmErrors; case .harmony: \.harmonyErrors; case .leads: \.leadsErrors; case .transposing: \.transposingErrors; case .passages: \.passageErrors; default: \.keyErrors }
-    }
 }
 
 /// How an exercise begins that was never played. The round before it is chosen for each training; the first tempo and the tries there are the same in all four.

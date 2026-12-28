@@ -5,10 +5,6 @@ struct SightSetupView: View {
     let player: Player
     let statistics: Statistics
     let course: Course
-    @State private var showsProgress = false
-    @State private var showsSettings = false
-    @State private var started = false
-    @State private var byPedal = false
     @State private var settings = Settings.load()
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
@@ -25,73 +21,46 @@ struct SightSetupView: View {
     }
 
     private var setup: some View {
-        VStack(spacing: 24) {
-            PaperList {
-                Section {
-                    Toggle(.automatic, isOn: $settings.autoKeys).padding(.vertical, 6)
-                    NavigationLink { ReadingView(settings: $settings, course: course) } label: {
-                        LabeledContent("What to read", value: settings.reading.name(settings.readings)).padding(.vertical, 6)
-                    }
-                    if settings.autoKeys {
-                        CourseView(course: course).padding(.vertical, 6)
-                        if !course.levels.isEmpty {
-                            LabeledContent("Your level to read", value: course.levels.sorted { $0.key < $1.key }.map { "\($0.key) \(Scale.reading.number($0.value))" }.joined(separator: " · ")).padding(.vertical, 6)
-                        }
-                        Number(.target, usual: Settings.first.target, $settings.target, 10...100) { "\($0)% right" }.padding(.vertical, 6)
-                    } else {
-                        // Each row only where its music was chosen.
-                        if !settings.reading.isBookAlone {
-                            Levels(.levels, .reading, $settings.levelLow, $settings.levelHigh).padding(.vertical, 6)
-                        }
-                        if settings.reading.hasBook, Bank.isThere {
-                            Choice(.book, Course.grades, $settings.grade, Course.title)
-                        }
-                    }
+        SetUpPage(player, statistics, course, $settings, errorsBy: "key", isEmpty: !hasKeys || !hasExercises) {
+            Section {
+                Toggle(.automatic, isOn: $settings.autoKeys).padding(.vertical, 6)
+                NavigationLink { ReadingView(settings: $settings, course: course) } label: {
+                    LabeledContent("What to read", value: settings.reading.name(settings.readings)).padding(.vertical, 6)
                 }
-                if !settings.autoKeys { Section("Keys") { SightKeyPicker(keys: $settings.sightKeys) } }
-                if !statistics.allTime(.keys).isEmpty {
-                    Section("Errors by key") {
-                        ErrorsView(subject: .keys, rows: settings.keyErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
+                if settings.autoKeys {
+                    CourseView(course: course).padding(.vertical, 6)
+                    if !course.levels.isEmpty {
+                        LabeledContent("Your level to read", value: course.levels.sorted { $0.key < $1.key }.map { "\($0.key) \(Scale.reading.number($0.value))" }.joined(separator: " · ")).padding(.vertical, 6)
                     }
-                }
-                Section("Beat") {
-                    Picker("Beat", nil, selection: $settings.readsFree) {
-                        Text("In time").tag(false)
-                        Text("Free tempo").tag(true)
+                } else {
+                    // Each row only where its music was chosen.
+                    if !settings.reading.isBookAlone {
+                        Levels(.levels, .reading, $settings.levelLow, $settings.levelHigh).padding(.vertical, 6)
                     }
-                    .pickerStyle(.segmented).padding(.vertical, 6)
-                    Explanation(about: "\(Words.free.name): \(Words.free.about!) Bars that went wrong come once more; wrong again, and they become an exercise in “Learn a piece”.").padding(.vertical, 6)
-                    Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
-                    if settings.autoKeys, course.tempo(settings.tempo) < settings.tempo {
-                        LabeledContent("Tempo now", value: "\(course.tempo(settings.tempo)) quarter notes a minute").padding(.vertical, 6)
+                    if settings.reading.hasBook, Bank.isThere {
+                        Choice(.book, Course.grades, $settings.grade, Course.title)
                     }
-                    Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
-                    Number("Exercises per key", "How many exercises follow each other in one key before the next key comes.", usual: Settings.first.perKey, $settings.perKey, 1...50) { "\($0) in a row" }.padding(.vertical, 6)
-                    Waits(settings: $settings)
-                }
-                OptionsSection(options: $settings.options, metronome: settings.metronome)
-                Strictness(settings: $settings)
-                Section("Sheet music") {
-                    NoteColors(settings: $settings)
                 }
             }
-            .font(.title3)
-            StartButton(settings: settings, isDisabled: !hasKeys || !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
-        }
-        .background(Color.paper)
-        .navigationTitle("Sight reading")
-        .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: settings) {
-            settings.save()
-            course.adopt(settings)
-        }
-        .toolbar { AboutButton(.keys, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .keys, color: settings.color(.wrong), course: course) }
-        .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
-        .onAppear {
-            // Another training may have changed them since this page was made.
-            settings = .load()
+            if !settings.autoKeys { Section("Keys") { SightKeyPicker(keys: $settings.sightKeys) } }
+        } more: {
+            Section("Beat") {
+                Picker("Beat", nil, selection: $settings.readsFree) {
+                    Text("In time").tag(false)
+                    Text("Free tempo").tag(true)
+                }
+                .pickerStyle(.segmented).padding(.vertical, 6)
+                Explanation(about: "\(Words.free.name): \(Words.free.about!) Bars that went wrong come once more; wrong again, and they become an exercise in “Learn a piece”.").padding(.vertical, 6)
+                Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+                if settings.autoKeys, course.tempo(settings.tempo) < settings.tempo {
+                    LabeledContent("Tempo now", value: "\(course.tempo(settings.tempo)) quarter notes a minute").padding(.vertical, 6)
+                }
+                Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                Number("Exercises per key", "How many exercises follow each other in one key before the next key comes.", usual: Settings.first.perKey, $settings.perKey, 1...50) { "\($0) in a row" }.padding(.vertical, 6)
+                Waits(settings: $settings)
+            }
+            OptionsSection(options: $settings.options, metronome: settings.metronome)
+            Strictness(settings: $settings)
         }
     }
 }

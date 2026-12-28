@@ -526,10 +526,15 @@ final class UITests: XCTestCase {
         see("Connected")
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
-        scroll("Note colors")
+        scroll("Wrong keys")
         stands("held up to 130%")
-        XCTAssertEqual(["Timing", "Note length", "Rests", "Wrong keys", "Note colors"].map { app.switches[$0].value as? String }, ["0", "1", "1", "0", "1"])
+        XCTAssertEqual(["Timing", "Note length", "Rests", "Wrong keys"].map { app.switches[$0].value as? String }, ["0", "1", "1", "0"])
+        app.buttons["Settings"].tap()
+        for _ in 0..<40 where !app.switches["Note colors"].isHittable { app.swipeUp(velocity: 500) }
+        XCTAssertEqual(app.switches["Note colors"].value as? String, "1")
         flip("Note colors")
+        app.buttons["Done"].tap()
+        sleep(1)
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 10))
         hold(60) { !line(1).exists || colours(1)[0] < 5 }
