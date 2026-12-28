@@ -29,7 +29,7 @@ xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testi
 run() {
   local test="$1" sim film fifo="$out/$1.fifo"
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
-  rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log"; mkfifo "$fifo"
+  rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log" "$out/$test.steps"; mkfifo "$fifo"
   xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
   xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
     --disabledJob=com.apple.audio.systemsoundserver-simd 2>/dev/null
@@ -41,7 +41,7 @@ run() {
   exec 3> "$fifo"
   xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
   local stream=$!
-  xcodebuild $common -destination "platform=iOS Simulator,id=$sim" -only-testing:"UITests/UITests/$test" \
+  TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common -destination "platform=iOS Simulator,id=$sim" -only-testing:"UITests/UITests/$test" \
     -resultBundlePath "$out/$test.xcresult" test-without-building 2>&1 | while IFS= read -r line; do
     print -r -- "$line" >> "$out/$test.log"
     case "$line" in
@@ -163,6 +163,8 @@ for name in glob.glob(sys.argv[1] + "/Library/Application Support/course/*.json"
 PY
       ;;
     esac
+    # A test that waits for a step reads here that it is done.
+    [[ "$line" == "STEP "* ]] && print -r -- "$line" >> "$out/$test.steps"
   done
   print quit >&3; exec 3>&-; kill $stream 2>/dev/null
   grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"

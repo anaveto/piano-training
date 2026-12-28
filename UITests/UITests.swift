@@ -18,6 +18,16 @@ final class UITests: XCTestCase {
 
     func step(_ name: String) { print("STEP \(name)"); fflush(stdout) }
 
+    /// A step that writes what the app has saved while it is closed: goes on when tools/test.sh has done it.
+    func outside(_ name: String, line: UInt = #line) {
+        guard let file = ProcessInfo.processInfo.environment["STEPS"] else { return XCTFail("tools/test.sh does this step", line: line) }
+        func done() -> Int { ((try? String(contentsOfFile: file, encoding: .utf8)) ?? "").components(separatedBy: "\n").filter { $0.hasPrefix("STEP \(name)") }.count }
+        let before = done(), end = Date.now + 60
+        step(name)
+        while done() == before, .now < end { usleep(200_000) }
+        XCTAssertGreaterThan(done(), before, "\(name) was not done", line: line)
+    }
+
     func see(_ text: String, _ seconds: Double = 15, line: UInt = #line) {
         XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: seconds), "not seen: \(text)", line: line)
     }
@@ -924,8 +934,7 @@ final class UITests: XCTestCase {
         XCTAssertEqual(known(), "0")
         shot("first day")
         app.terminate()
-        step("tomorrow")
-        sleep(3)
+        outside("tomorrow")
         app.launch()
         see("Connected")
         enter(training)
@@ -1071,8 +1080,7 @@ final class UITests: XCTestCase {
         app.buttons["Confirm"].tap()
         XCTAssertTrue(app.staticTexts["0 of 16 known · not clean yet"].waitForExistence(timeout: 5))
         app.terminate()
-        step("every key")
-        sleep(3)
+        outside("every key")
         app.launch()
         see("Connected")
         app.buttons["Pieces"].tap()
@@ -1110,8 +1118,7 @@ final class UITests: XCTestCase {
         app.buttons["Confirm"].tap()
         XCTAssertTrue(app.staticTexts["0 of 16 known · not clean yet"].waitForExistence(timeout: 5))
         app.terminate()
-        step("one place")
-        sleep(3)
+        outside("one place")
         app.launch()
         see("Connected")
         app.buttons["Pieces"].tap()
@@ -1221,8 +1228,7 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(accuracy(), 20)
         // The levels by day, and what is harder than its level.
         app.terminate()
-        step("levels")
-        sleep(4)
+        outside("levels")
         app.launch()
         open("Past 7 days")
         app.buttons["Statistics"].tap()
@@ -1252,7 +1258,7 @@ final class UITests: XCTestCase {
             XCTAssertTrue(found.waitForExistence(timeout: seconds), part, line: line)
             print("TEXT \(found.label)")
         }
-        begin(#"{"reading":{"kinds":["Accompaniment"]},"options":{"swing":67,"swingsAll":true,"transposes":true,"shift":2,"dynamics":"Shown","melody":"Counts","pedal":"Shown"}}"#, ["exact", "sings"])
+        begin(#"{"saysWhy":true,"reading":{"kinds":["Accompaniment"]},"options":{"swing":67,"swingsAll":true,"sings":true,"transposes":true,"shift":2,"dynamics":"Shown","melody":"Counts","pedal":"Shown"}}"#, ["exact", "sings"])
         XCTAssertTrue(app.buttons["What to read, Everything with Accompaniment"].waitForExistence(timeout: 10))
         for name in ["Melody louder"] {
             for _ in 0..<12 where !app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.isHittable { app.swipeUp(velocity: 400) }
@@ -1997,8 +2003,7 @@ final class UITests: XCTestCase {
         step("add A")
         see("Connected")
         app.terminate()
-        step("all history")
-        sleep(3)
+        outside("all history")
         app.launch()
         see("Connected")
         for name in ["Today", "Weakest area", "Past 7 days"] {
@@ -2090,8 +2095,7 @@ final class UITests: XCTestCase {
         shot("in automatic practice")
         // Two weeks of practice with gaps, made by tools/test.sh.
         app.terminate()
-        step("gaps")
-        sleep(3)
+        outside("gaps")
         app.launch()
         see("Connected")
         open("Weakest area")
@@ -2940,8 +2944,7 @@ final class UITests: XCTestCase {
         sleep(1)
         shot("statistics, below")
         app.terminate()
-        step("all history")
-        sleep(3)
+        outside("all history")
         app.launch()
         see("Connected")
         XCTAssertEqual(label("7 days Technique"), "7 days Technique: 48 min")
