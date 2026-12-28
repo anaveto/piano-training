@@ -37,6 +37,8 @@ struct Work: Codable, Equatable, Identifiable {
     var photo: Int?
     /// Where the page asks for swing was read; nothing in pieces from before the app did so.
     var readsSwing: Bool?
+    /// Whether it is as the app reads a file now. Nothing in pieces from before it told silence from rounding, no once they are mended, yes when their file was looked at, too.
+    var isMended: Bool? = true
     /// Made in Technique from a few bars: no piece, and in no list of them (FewBars.swift).
     var isExercise: Bool?
 
@@ -149,7 +151,14 @@ final class Pieces {
     init(_ folder: URL = .applicationSupportDirectory.appending(path: "pieces")) {
         self.folder = folder
         for file in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] where file.pathExtension == "json" {
-            do { all.append(try JSONDecoder().decode(Work.self, from: Data(contentsOf: file))) } catch {
+            do {
+                var piece = try JSONDecoder().decode(Work.self, from: Data(contentsOf: file))
+                if piece.isMended == nil {
+                    piece.sheet.mend()
+                    piece.isMended = false
+                }
+                all.append(piece)
+            } catch {
                 log.error("piece not read: \(file.lastPathComponent, privacy: .public) \(error, privacy: .public)")
             }
         }

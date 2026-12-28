@@ -620,6 +620,56 @@ extension Sheet {
         return own
     }
 
+    /// For a sheet that was read before the app told silence from rounding, and kept the notes of a file that it does not print: without the silences that only make
+    /// good what the file had cut off its notes, and without the played notes of an ornament.
+    mutating func mend() {
+        for bar in bars.indices {
+            let whole = ticks(of: bar), all = bars[bar].voices
+            bars[bar].voices.removeAll { Self.plays($0, all, bar: whole) }
+            var times: [Int: Int] = [:]
+            for own in bars[bar].voices.indices {
+                let events = bars[bar].voices[own].events
+                guard events.contains(where: { $0.gap != nil }), events.contains(where: { $0.gap == nil && $0.length.isTuplet }) else { continue }
+                var lane = Lane(), now = 0.0, moved: [Int: Int] = [:]
+                for event in events {
+                    if let gap = event.gap {
+                        now += Double(gap)
+                        // One that is a whole length as it stands, longer than any rounding, is a silence of the music.
+                        if gap >= 120, gap % 30 == 0 { lane.events.append(Event(gap: gap)); lane.written += Double(gap) } else { lane.wait(until: now) }
+                        continue
+                    }
+                    let tick = Int(now.rounded())
+                    if moved[tick] != tick { moved[tick] = Int(lane.written.rounded()) }
+                    lane.events.append(event)
+                    if event.isGrace { continue }
+                    let length = event.length.type == 0 ? Double(whole) : event.length.ticks
+                    lane.written += length
+                    // As the file has it.
+                    now += length.rounded(.down)
+                }
+                // One that fills its bar with all its silences has lost nothing.
+                func fills(_ events: [Event]) -> Bool { abs(Self.starts(events, bar: whole).last! - whole) <= 1 }
+                if fills(events), !fills(lane.events) { continue }
+                bars[bar].voices[own].events = lane.events
+                times.merge(moved) { $1 }
+            }
+            for own in bars[bar].signs?.indices ?? 0..<0 { bars[bar].signs![own].tick = times[bars[bar].signs![own].tick] ?? bars[bar].signs![own].tick }
+        }
+    }
+
+    /// A voice of nothing but a few quick notes beside a note with the sign of an ornament, next to it and as long together, is how a program plays the ornament.
+    private static func plays(_ voice: Voice, _ all: [Voice], bar: Int) -> Bool {
+        let notes = zip(voice.events, starts(voice.events, bar: bar)).filter { $0.0.gap == nil }
+        guard let first = notes.first, notes.count > 1, notes.allSatisfy({ !$0.0.pitches.isEmpty && $0.0.length.type >= 32 }) else { return false }
+        let steps = notes.flatMap { $0.0.pitches.map(\.step) }, long = notes.reduce(0) { $0 + $1.0.length.ticks }
+        return all.contains { other in
+            other.staff == voice.staff && other != voice && zip(other.events, starts(other.events, bar: bar)).contains { event, start in
+                !event.isGrace && abs(start - first.1) <= 5 && !event.marks.isDisjoint(with: ornaments) && abs(event.length.ticks - long) <= 5
+                    && event.pitches.contains { main in steps.allSatisfy { abs($0 - main.step) <= 1 } }
+            }
+        }
+    }
+
     /// The way to write a length in ticks.
     private static func length(for ticks: Double, like written: Length) -> Length {
         // One that is nearly right adds up over many notes: only where there is no better one. A 256th is a 128th in a group twice as dense.
