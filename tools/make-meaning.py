@@ -42,7 +42,7 @@ for line in open(Path(__file__).with_name("meaning-words.txt")):
     pairs += [(parts, len(names)) for parts in map(parts_of, searches) if parts]
     names.append(parts_of(name)); abouts.append(parts_of(name + " " + about))
 first, moved = torch.tensor(vectors), torch.zeros(vectors.shape, requires_grad=True)
-ways = torch.optim.Adam([moved], lr=0.06)
+ways = torch.optim.Adam([moved], lr=0.1)
 def vector(lists, table):
     starts = torch.tensor(np.cumsum([0] + [len(one) for one in lists[:-1]]))
     return normalize(embedding_bag(torch.tensor([part for one in lists for part in one]), table, starts, mode="mean"), dim=1)
@@ -51,7 +51,7 @@ for _ in range(8):
     for at in range(0, len(pairs), 256):
         some, now = pairs[at:at + 256], first + moved
         near = vector([parts for parts, _ in some], now) @ (vector(names, now) + vector(abouts, now)).T / 2
-        loss = cross_entropy(15 * near, torch.tensor([own for _, own in some]), label_smoothing=0.05)
+        loss = cross_entropy(9 * near, torch.tensor([own for _, own in some]), label_smoothing=0.05)
         ways.zero_grad(); loss.backward(); ways.step()
 print(len(names), "settings,", len(pairs), "searches, loss", round(loss.item(), 2))
 vectors = (first + moved).detach().numpy()
