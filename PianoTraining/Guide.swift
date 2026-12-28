@@ -297,7 +297,8 @@ struct Guide: Equatable {
                 "What counts": step == .trouble ? "A bar after the singer’s mistake you are together again. Then most notes come in time." : "The distance between two notes that belong together: here \(limit) thousandths of a second or less, on average. Enough of your notes come in time. After a slip you are back in the next bar."
                     + (step == .balance ? " And your keys go down more softly than the singer’s, softer still where the singer is soft." : step == .leads ? " And you do what the page asks: slow down, hold." : ""),
                 "What costs nothing": "A wrong note, or one left out, as long as you go on.",
-                "How it goes on": "Two good ones in a row, and the next step comes. Each step comes back later with less help and a smaller distance."])
+                "How it goes on": "Two good ones in a row, and the next step comes. Each step comes back later with less help and a smaller distance."
+                    + (settings.autoOthers && own.fixed > 0 ? " Your tempo of \(own.fixed) quarter notes a minute stays. Where that is slower than the step has it by itself, the step does not count as known." : "")])
         case .spare:
             guard let step = SpareStep(rawValue: parts[0]) else { return nil }
             let own = settings.options

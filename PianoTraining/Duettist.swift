@@ -139,16 +139,17 @@ final class Duettist {
     }
 
     private func made(_ step: OthersStep, _ stage: Int, level: Double, share: Double) -> OthersExercise? {
+        let set = settings.autoOthers && settings.others.fixed > 0 ? Double(settings.others.fixed) : nil
         for _ in 0..<12 {
             defer { turn += 1 }
             if step == .band {
-                if let made = OthersExercise.band(stage, settings.others, of: .shared, tempo: (100 * share).rounded(), turn: turn, swings: settings.leads.swings, isSeen: course.isSeen) { return made }
+                if let made = OthersExercise.band(stage, settings.others, of: .shared, tempo: (100 * share).rounded(), turn: turn, swings: settings.leads.swings, at: set, isSeen: course.isSeen) { return made }
                 continue
             }
             guard let (number, cut) = Duets.shared.choose(step, stage, level: level, turn: turn, settings.others, isSeen: course.isSeen) else { break }
             do {
                 let (piece, music) = try Duets.shared.taken(number, cut, settings.others)
-                if let made = OthersExercise(step, stage, piece, cut, music, curves: Duets.shared.curves, turn: turn, tempo: share) { return made }
+                if let made = OthersExercise(step, stage, piece, cut, music, curves: Duets.shared.curves, turn: turn, tempo: share, at: set) { return made }
                 log.notice("no exercise \(step.rawValue, privacy: .public):\(stage) from \(Duets.mark(piece, cut), privacy: .public)")
             } catch { log.error("\(Duets.shared.pieces[number].id, privacy: .public): \(error, privacy: .public)") }
         }
@@ -381,7 +382,7 @@ final class Duettist {
         (points, count) = (points + (result.gap == nil ? result.share : result.together) * Double(max(1, result.pairs)), count + max(1, result.pairs))
         tallies[group] = tallies[group, default: Tally()] + Tally(points: result.together * Double(max(1, result.pairs)), count: max(1, result.pairs))
         statistics.set(.others, tallies)
-        if let item { course.played(others: item, mark: exercise.mark, level: exercise.level, isGood: result.isGood, notes: result.share, together: result.together) }
+        if let item { course.played(others: item, mark: exercise.mark, level: exercise.level, isGood: result.isGood, notes: result.share, together: result.together, isSlow: exercise.isSlow) }
     }
 }
 
