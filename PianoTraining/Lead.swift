@@ -222,6 +222,9 @@ extension LeadBook {
         var looked = isLow ? steps.low : isPlain ? steps.plain : steps.full
         // The turnaround at the end of a blues is played in many ways.
         if isBlues, let last = looked.lastIndex(of: looked[0]) { looked = Array(looked[...last]) }
+        // Without a seventh on IV its chords are those of many a folk tune.
+        func four(_ shift: Int) -> Step { Step(place: (shift + 5) % 12, low: (shift + 5) % 12, kind: "7") }
+        let hasSeventh = isBlues && steps.full.contains(four(0))
         // Among chords with sevenths a triad may be any chord on it, unless the next one on that root is what the sequence is about.
         let isMixed = !isLow && !isPlain && zip(own.chords, own.chords.dropFirst()).allSatisfy { $0.semitones != $1.semitones }
         let triads = looked.indices.map { isMixed && ["", "m", "dim"].contains(own.chords[$0].type.rawValue) }
@@ -245,7 +248,7 @@ extension LeadBook {
             let chords = isLow ? all.low : isPlain ? all.plain : all.full, own = tunes[place.tune].minor == isMinor ? 0 : isMinor ? 9 : 3
             for first in 0..<max(0, chords.count - looked.count + 1) {
                 let shift = (chords[first].place - looked[0].place + 12) % 12
-                if isAnywhere || shift == own, stands(in: chords, at: first, shift) { out[place, default: []].insert(shift) }
+                if isAnywhere || shift == own, !hasSeventh || all.full.contains(four(shift)), stands(in: chords, at: first, shift) { out[place, default: []].insert(shift) }
             }
         }
         return out
