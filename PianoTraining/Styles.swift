@@ -19,9 +19,9 @@ struct Style: Identifiable {
         case pop = "Pop", ballad = "Ballad", rock = "Rock", waltz = "Waltz", slow = "Slow in six", country = "Country", reggae = "Reggae", swing = "Swing", blues = "Blues shuffle", gospel = "Gospel", soul = "Soul", funk = "Funk",
              bossa = "Bossa nova", samba = "Samba", salsa = "Salsa"
         /// It can be told from the others by its rhythm: chords held or on every beat belong to all of them.
-        var isMarked: Bool { self != .pop && self != .waltz && self != .slow }
-        /// Those that the app can hear in 4/4: these, and chords that are held or on every beat.
-        static let heard = allCases.filter { $0.isMarked || $0 == .pop }
+        var isMarked: Bool { self != .pop }
+        /// Those that the app can hear in a metre: the ones with a rhythm in it in which the player has the bass.
+        static func heard(in metre: Metre) -> [Kind] { allCases.filter { !Style.rhythms($0, in: metre).isEmpty } }
     }
     enum Metre {
         case four, three, six
@@ -115,7 +115,7 @@ struct Style: Identifiable {
               right: "bbbbbbbbbbbbbbbb", left: "1-------1-------", progressions: ["I*2", "i*2", "I-V-vi-IV", "I-vi-IV-V"], tags: ["Pop", "Stage & Screen"], after: "ballad", others: [("bbbbbbbbbbbbbbbb", "1---------------")]),
         Style(id: "waltz", name: "Waltz", details: "the left hand has the bass note on 1, the right hand the chord on 2 and 3", step: .fine, kind: .waltz, metre: .three, level: 2.9, tempo: 90...150,
               right: "....x---x---", left: "1-----------", drums: [(36, "x..........."), (44, "....x...x..."), (38, "....o...o...")], progressions: ["I*2", "i*2", "I-IV-V-I", "I-vi-ii-V"], after: "beats"),
-        Style(id: "threes", name: "Broken in three", details: "in 3/4 the left hand goes up from the root to the tenth and back, the right hand holds the chord; no drums", step: .fine, kind: .waltz, metre: .three, level: 3.3, tempo: 70...110,
+        Style(id: "threes", name: "Broken in three", details: "in 3/4 the left hand goes up from the root to the tenth and back, the right hand holds the chord; no drums", step: .fine, kind: .ballad, metre: .three, level: 3.3, tempo: 70...110,
               right: "x-----------", left: "1-5-8-0-8-5-", progressions: ["I*2", "i*2", "I-V-vi-IV", "I-vi-IV-V"], after: "tenths"),
         Style(id: "six", name: "Slow in six", details: "in 6/8 the right hand has the chord on each eighth, the left hand the bass note on 1 and 4", step: .fine, kind: .slow, metre: .six, level: 3.4, tempo: 70...110,
               right: "x-x-x-x-x-x-", left: "1-----1-----", drums: [(36, "x..........."), (38, "......x....."), (42, "x.x.x.x.x.x.")], progressions: ["I*2", "i*2", "I-vi-IV-V", "I-V-vi-IV"], after: "waltz"),
@@ -195,6 +195,9 @@ extension Style {
             drums.flatMap { drum in Self.strokes(drum.strokes, bar: bar).map { Beat(key: drum.key, tick: tick + bar * ticks + 120 * $0.at, force: $0.sign == "o" ? 0.45 : drum.key == 42 || drum.key == 51 ? 0.7 : 1) } }
         }.sorted { ($0.tick, $0.key) < ($1.tick, $1.key) }
     }
+
+    /// The hi-hat on each beat of so many bars: it shows the tempo of a style that has no drums.
+    func count(_ bars: Int, from tick: Int) -> [Beat] { (0..<bars * metre.cells / metre.beat).map { Beat(key: 42, tick: tick + 120 * metre.beat * $0, force: 0.7) } }
 
     /// The strokes of a hand under one chord. Where the pattern leaves it out altogether, as for a chord in the middle of a bar, it begins anew with the chord.
     private static func strokes(_ pattern: String, _ change: Change, _ whole: Int) -> [Stroke] {
@@ -347,14 +350,20 @@ extension Style {
 
     /// The tunes that are played like that: its own songs, where there are enough of them, else also those that are filed under one near it, else all in its metre.
     func tunes(_ places: [LeadBook.Place], of book: LeadBook) -> [LeadBook.Place] {
-        let fitting = places.filter { place in
-            let tune = book.tunes[place.tune]
-            return suits(place.extract.map { tune.extracts[$0].time } ?? tune.song!.time)
-        }
+        let fitting = places.filter { book.metre($0) == metre }
         let own = fitting.filter { has(book.tunes[$0.tune]) }
         if Set(own.map(\.tune)).count >= 5 { return own }
         let more = own + fitting.filter { !has(book.tunes[$0.tune]) && !tags.isDisjoint(with: book.tunes[$0.tune].styles) }
         return Set(more.map(\.tune)).count >= 5 ? more : fitting
+    }
+
+    /// Three styles for one song, each of another kind, in another order each time: first those that the user ticked, then those that are firm, then the easiest that
+    /// have drums. Only such as the app can hear in the metre of the song: in 3/4 there are two, in 6/8 one. `time`: that of `Tune.Extract.counted`.
+    static func three(for time: [Int], ticked: Set<String>, firm: Set<String>) -> [Style] {
+        guard let metre = Metre(time) else { return [] }
+        let kinds = Kind.heard(in: metre), all = Style.all.filter { $0.metre == metre && kinds.contains($0.kind) }, plain = all.filter(\.kind.isMarked), drummed = plain.filter { !$0.drums.isEmpty }
+        let own = all.filter { ticked.contains($0.id) }.shuffled() + drummed.filter { firm.contains($0.id) }.shuffled() + drummed + plain
+        return Array(own.reduce(into: [Style]()) { out, next in if !out.contains(where: { $0.kind == next.kind }) { out.append(next) } }.prefix(3)).shuffled()
     }
 
     /// The metre of the drums for a tune. Where no pattern has the tune's own, bars of another one fill it: two of 2/4 are one of 4/4, one of 6/4 is two of 3/4, one of 12/8 two of 6/8.
@@ -388,9 +397,9 @@ extension Style {
         }
     }
 
-    /// The rhythms of its kind, each hand by itself, with its own first; only those in which the player has the bass.
-    static func rhythms(_ kind: Kind) -> [(style: Style, right: String, left: String)] {
-        all.filter { $0.kind == kind }.flatMap { own in [(own, own.right, own.left == "walk" ? "1---1---1---1---" : own.left)] + own.others.map { (own, $0.right, $0.left) } }.filter { !$0.left.isEmpty }
+    /// The rhythms of its kind in a metre, each hand by itself, with its own first; only those in which the player has the bass.
+    static func rhythms(_ kind: Kind, in metre: Metre = .four) -> [(style: Style, right: String, left: String)] {
+        all.filter { $0.kind == kind && $0.metre == metre }.flatMap { own in [(own, own.right, own.left == "walk" ? "1---1---1---1---" : own.left)] + own.others.map { (own, $0.right, $0.left) } }.filter { !$0.left.isEmpty }
     }
 
     /// How near some bars come to a rhythm, 0 to 1: strokes that are where it has them, with the right part, among all that were played and all that it has. A stroke that is half of `slack` off counts less, down to a half: so swung eighths are told from even ones.
@@ -417,10 +426,10 @@ extension Style {
     }
 
     /// How near what was played comes to each kind, bar by bar; the best of its rhythms counts for the whole stretch. `swing` as the tempo has it.
-    static func heard(_ struck: [[Struck]], swing: Double, slack: Double) -> [Kind: (whole: Double, bars: [Double])] {
+    static func heard(_ struck: [[Struck]], in metre: Metre = .four, swing: Double, slack: Double) -> [Kind: (whole: Double, bars: [Double])] {
         var out: [Kind: (whole: Double, bars: [Double])] = [:]
-        for kind in Kind.heard {
-            for (style, right, left) in rhythms(kind) {
+        for kind in Kind.heard(in: metre) {
+            for (style, right, left) in rhythms(kind, in: metre) {
                 for phase in 0..<max(1, right.split(separator: "|").count) {
                     let share = style.isSwung ? swing : 0.5, whole = likeness(struck, right, left, swing: share, slack: slack, from: phase)
                     if whole > out[kind]?.whole ?? -1 { out[kind] = (whole, struck.indices.map { likeness([struck[$0]], right, left, swing: share, slack: slack, from: phase + $0) }) }

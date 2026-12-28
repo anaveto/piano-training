@@ -1075,13 +1075,17 @@ final class SightReader {
             func any(_ way: LeadWay, _ sharps: Int, _ item: String?, _ style: Style?) -> LeadBook.Place? {
                 // A check-up asks for a few bars.
                 let isWhole = own.isWhole(way, automatic: settings.autoLeads) && (way.isWhole || !course.isPlacing)
-                var all = book.takes(own, whole: isWhole)
-                if let style { all = style.tunes(all, of: book) }
-                if way.group == .styles {
-                    // In four, where most styles are; and three of them in one that was met before.
-                    all = all.filter { place in Style.Metre(place.extract.map { book.tunes[place.tune].extracts[$0].time } ?? book.tunes[place.tune].song!.time) == .four }
-                    let met = way == .named ? all.filter { course.seen.contains(Songs.mark(book.tunes[$0.tune].id)) } : []
-                    if met.count > 3 { all = met }
+                var all = book.takes(own, way, style, whole: isWhole)
+                // Tunes that the user chose come as they are.
+                if own.tunes.isEmpty {
+                    if let style { all = style.tunes(all, of: book) }
+                    if way.group == .styles {
+                        // In four, where most styles are; and three of them in one that was met before.
+                        let four = all.filter { book.metre($0) == .four }
+                        if !four.isEmpty { all = four }
+                        let met = way == .named ? all.filter { course.seen.contains(Songs.mark(book.tunes[$0.tune].id)) } : []
+                        if met.count > 3 { all = met }
+                    }
                 }
                 guard let item else { return all.filter { !recent.contains($0) }.randomElement() ?? all.randomElement() }
                 let known = course.knows.map { book.known(all, sharps: sharps, $0) } ?? all, open = known.isEmpty ? all : known, level = course.tuneLevel(for: item)
@@ -1112,7 +1116,7 @@ final class SightReader {
                 if sheets.isEmpty, !sequences.isEmpty {
                     sheets = Together.songs(for: sequences[sung % sequences.count], course, not: recent).map { ($0.sequence.way, nil, $0.sharps, $0.place, $0) }.reversed()
                     sung += 1
-                } else if sheets.isEmpty { sheets = own.list.flatMap { next in own.tunes.isEmpty ? [(next.way, next.style, next.sharps, nil, nil)] : book.takes(own, whole: own.isWhole(next.way, automatic: false)).map { (next.way, next.style, next.sharps, $0, nil) } }.reversed() }
+                } else if sheets.isEmpty { sheets = own.list.flatMap { next in own.tunes.isEmpty ? [(next.way, next.style, next.sharps, nil, nil)] : book.takes(own, next.way, next.style, whole: own.isWhole(next.way, automatic: false)).map { (next.way, next.style, next.sharps, $0, nil) } }.reversed() }
                 guard let next = sheets.popLast() else { return nil }
                 guard let tune = next.tune ?? any(next.way, next.sharps, nil, next.style) else { continue }
                 (way, sharps, place, style) = (next.way, next.sharps, tune, next.style)
@@ -1120,7 +1124,8 @@ final class SightReader {
                 showsNotes = !way.isFree && way != .chart && (own.showsNotes || turn != nil && settings.showsNew && course[item].steps == 0)
             }
             recent = (recent + [place]).suffix(60)
-            let tune = book.tunes[place.tune], alone = book.music(place), kinds = way == .named ? self.kinds() : [], music = way == .named ? alone.rounds(kinds.map { Style.rhythms($0)[0].style.isSwung }) : alone
+            let tune = book.tunes[place.tune], alone = style != nil || way.group == .styles ? book.music(place).counted : book.music(place), styles = way == .named ? self.styles(for: alone.time) : [], music = way == .named ? alone.rounds(styles.map(\.isSwung)) : alone, metre = Style.Metre(alone.time) ?? .four
+            guard way != .named || !styles.isEmpty else { continue }
             log.notice("tune \(book.id(place), privacy: .public) for \(item, privacy: .public): level \(book.level(place))\(self.settings.autoLeads ? ", \(self.course.tuneLevel(for: item)) asked" : ", one of those chosen", privacy: .public)")
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
@@ -1153,17 +1158,18 @@ final class SightReader {
                 if way == .named {
                     // Two bars of drums, then the tune, in one style after the other.
                     let round = (alone.bars.count + 2) * time.ticks
-                    for (number, kind) in kinds.enumerated() {
-                        let from = number * round, begin = from + 2 * time.ticks, first = Style.rhythms(kind)[0].style
-                        tapping.feels.append(.init(from: begin, to: from + round, kind: kind))
-                        tapping.drums += first.beats(alone.bars.count + 2, from: from)
-                        tapping.symbols.append((from, kind.rawValue, ""))
+                    for (number, style) in styles.enumerated() {
+                        let from = number * round, begin = from + 2 * time.ticks
+                        tapping.feels.append(.init(from: begin, to: from + round, kind: style.kind, metre: metre))
+                        if settings.harmony.drums { tapping.drums += style.drums.isEmpty ? style.count(settings.metronome ? alone.bars.count + 2 : 2, from: from) : style.beats(alone.bars.count + 2, from: from) }
+                        tapping.symbols.append((from, style.kind.rawValue, ""))
                     }
                     tapping.symbols.sort { $0.tick < $1.tick }
-                    (tapping.drumming, tapping.plays) = (settings.harmony.drumming, "the tune and the drums")
+                    (tapping.drumming, tapping.plays) = (settings.harmony.drumming, tapping.drums.isEmpty ? "the tune" : "the tune and the drums")
                 } else if way == .choice {
-                    let turns = alone.turns.map { $0 * time.ticks }, edges = [0] + turns + [alone.bars.count * time.ticks]
-                    tapping.feels = zip(edges, edges.dropFirst()).enumerated().map { .init(from: $1.0, to: $1.1, isOther: $0 % 2 == 1) }
+                    // In 6/8 there is one style only.
+                    let turns = Style.Kind.heard(in: metre).count > 1 ? alone.turns.map { $0 * time.ticks } : [], edges = [0] + turns + [alone.bars.count * time.ticks]
+                    tapping.feels = zip(edges, edges.dropFirst()).enumerated().map { .init(from: $1.0, to: $1.1, isOther: $0 % 2 == 1, metre: metre) }
                     for (number, turn) in turns.enumerated() {
                         let word = number == 0 ? "another style from here" : number % 2 == 1 ? "your first style again" : "the other style again"
                         if let first = tapping.symbols.firstIndex(where: { $0.tick >= turn && $0.tick < turn + time.ticks }) { tapping.symbols[first].more = word } else {
@@ -1207,12 +1213,9 @@ final class SightReader {
         return nil
     }
 
-    /// Three styles for one song: of those that the user chose, that are firm here, or of the first ones, in another order each time.
-    private func kinds() -> [Style.Kind] {
-        let firm = Set(course.path.filter(course.isFirm).compactMap { Leads.style($0) }.filter { !$0.drums.isEmpty }.map(\.kind)).filter(\.isMarked), first = Style.all.filter { !$0.drums.isEmpty }.map(\.kind).filter(\.isMarked)
-        let chosen = Set(!settings.autoLeads || settings.leads.chosen ? Style.all.filter { !$0.drums.isEmpty && settings.leads.rhythms.contains($0.id) }.map(\.kind).filter(\.isMarked) : [])
-        let all = (chosen.shuffled() + firm.shuffled() + first).reduce(into: [Style.Kind]()) { if !$0.contains($1) { $0.append($1) } }
-        return Array(all.prefix(3)).shuffled()
+    /// The styles of "One song, three styles". Those that are ticked count where the page shows them.
+    private func styles(for time: [Int]) -> [Style] {
+        Style.three(for: time, ticked: settings.autoLeads && !settings.leads.chosen ? [] : settings.leads.rhythms, firm: Set(course.path.filter(course.isFirm).compactMap { Leads.style($0)?.id }))
     }
 
     // MARK: Leaving notes out
@@ -1476,7 +1479,7 @@ final class SightReader {
             guard course.leaving[Course.id(rhythm: item)] == nil, let climb = course.climb(rhythm: item) else { return nil }
             (pace, beating) = ((climb, Course.id(rhythm: item)), item)
         }
-        if isReal, var next = Rhythm.exercise(item, level: course.pieceLevel(for: item), in: own.keys, not: lastPiece, tempo: course.tempo(rhythm: item)) {
+        if isReal, var next = Rhythm.exercise(item, level: course.pieceLevel(for: item), in: own.keys, not: lastPiece, tempo: course.tempo(rhythm: item), bending: own.bending) {
             lastPiece = next.piece?.id
             // Where even the easiest are hard, the hand that has the rhythm begins, and the app plays the other one; once that was right, both play.
             if !course.isPlacing, course[item].steps == 0, next.level >= course.pieceLevel(for: item) + 1, let single = next.single { (next.hand, next.isAccompanied) = (single, true) }
@@ -1494,7 +1497,7 @@ final class SightReader {
             // The first rhythms are mixed into the others from the beginning.
             let mixed = Skill.all.filter { other in ["quarters", "eighths", "compound"].contains(other.id) || (1...3).contains { known.contains("\(other.id):\($0)") } }
             let hands: Rhythm.Hands = alone == 0 && way == 1 ? .right : alone == 1 && way == 1 ? .left : way == 3 ? .both : Bool.random() ? .beatLeft : .beatRight
-            next = Rhythm.exercise(skill, with: mixed, in: skill.metres, bars: own.bars, hands, on: on, key: key, tempo: tempo)
+            next = Rhythm.exercise(skill, with: mixed, in: skill.metres, bars: own.bars, hands, on: on, key: key, tempo: tempo, bending: own.bending)
         } else {
             next = Rhythm.exercise(ratio!, turns, bars: own.bars, alone: nil, on: on, key: key, tempo: tempo)
         }
@@ -1521,7 +1524,7 @@ final class SightReader {
         guard let skill = skills.popLast() else { return nil }
         var hands = own.hands
         if own.accompanied, let alone = hands.alone { hands = alone == 0 ? .beatLeft : .beatRight }
-        var next = Rhythm.exercise(skill, with: chosen, in: own.metres.isEmpty ? skill.metres : Array(own.metres), bars: own.bars, hands, on: own.on, key: key, tempo: tempo)
+        var next = Rhythm.exercise(skill, with: chosen, in: own.metres.isEmpty ? skill.metres : Array(own.metres), bars: own.bars, hands, on: own.on, key: key, tempo: tempo, bending: own.bending)
         if own.accompanied, let alone = own.hands.alone { (next.hand, next.isAccompanied) = (alone, true) }
         return (next, nil, settings.listens)
     }
@@ -1530,7 +1533,7 @@ final class SightReader {
     private func pickPiece() -> (RhythmExercise, String?, Bool)? {
         let own = settings.rhythm
         if things.isEmpty { things = own.inPieces.there.shuffled() }
-        guard let thing = things.popLast(), var next = Rhythm.exercise("\(thing):\(Rhythm.piece)", level: own.level == 0 ? course.pieceLevel : Double(own.level), in: own.keys, hand: own.chosenHands.alone, metres: own.kind == .against ? [] : own.metres, not: lastPiece, tempo: Double(own.tempo), isExact: true) else { return nil }
+        guard let thing = things.popLast(), var next = Rhythm.exercise("\(thing):\(Rhythm.piece)", level: own.level == 0 ? course.pieceLevel : Double(own.level), in: own.keys, hand: own.chosenHands.alone, metres: own.kind == .against ? [] : own.metres, not: lastPiece, tempo: Double(own.tempo), isExact: true, bending: own.bending) else { return nil }
         lastPiece = next.piece?.id
         if let key = next.piece?.key, !own.keys.contains(key), let near = own.keys.filter({ $0.isMinor == key.isMinor }).min(by: { abs($0.sharps - key.sharps) < abs($1.sharps - key.sharps) }) { next.piece!.key = near }
         return (next, nil, settings.listens)
@@ -1722,7 +1725,9 @@ final class SightReader {
     /// The next one of those in a row.
     private func inRow(_ next: Passage) -> Passage {
         series.left -= 1
-        common = Common(metre: "\(next.piece.beats)/\(next.piece.unit)", pace: next.pace, isBook: next.grade != nil, swing: next.piece.lastSwing / 8)
+        // Where the metre changes the next one goes on in that of the last bar.
+        let last = next.piece.bar(at: next.piece.ticks).metre
+        common = Common(metre: "\(last.beats)/\(last.unit)", pace: next.pace, isBook: next.grade != nil, swing: next.piece.lastSwing / 8)
         return next
     }
 
@@ -1776,7 +1781,7 @@ final class SightReader {
             guard let index = shelf.pop(style, key: key, level: level, slack: slack, search) else { return nil }
             if let step, step.isLine, !shelf.library.isLine(index, hand.map { [$0] } ?? [0, 1], inPlace: step.kind == .five) { continue }
             do {
-                let (piece, shade) = shaded(isAlone ? try shelf.library.sheet(index, in: key, alone: hand).engraved(shelf.library.engraver!, exercise: index).piece : try shelf.library.piece(index, in: key), hand), own = shelf.library.level(index, sharps: key.sharps)
+                let (piece, shade) = shaded(isAlone ? try shelf.library.sheet(index, in: key, alone: hand).engraved(shelf.library.engraver!, exercise: index, flows: true).piece : try shelf.library.piece(index, in: key), hand), own = shelf.library.level(index, sharps: key.sharps)
                 // Some extracts leave one hand hardly anything, or lead it over to the other staff.
                 if isAlone, piece.notes.count(where: { $0.staff == hand && $0.key > 0 }) < 5 || piece.notes.contains(where: { $0.staff != hand && $0.key > 0 }) { continue }
                 // Transposed, it is as hard to read as in the key that is played.
@@ -2162,7 +2167,8 @@ final class SightReader {
     /// tempo, other hands or a part for the app is counted off in any case, and also what begins within a bar that the last one does not leave open.
     private func isOnePiece(_ passage: Passage, after last: Passage) -> Bool {
         let piece = passage.piece, before = last.piece
-        guard !stops(last), piece.key.sharps == before.key.sharps, piece.beats == before.beats, piece.unit == before.unit, piece.metre == before.metre, (before.ticks - before.upbeat + piece.upbeat) % piece.bar == 0 else { return false }
+        let end = before.bar(at: before.ticks), begin = end.number == 0 ? before.upbeat : before.begins[end.number]
+        guard !stops(last), piece.key.sharps == before.key.sharps, piece.metre == (before.counted.isEmpty ? before.metre : end.metre), (before.ticks - begin + piece.upbeat) % piece.bar == 0 else { return false }
         // The next line of a page.
         if passage.follows { return passage.pace == last.pace && !passage.comesLate }
         return settings.gapSame == 0 && settings.options.look == 0 && !passage.comesLate && passage.told == nil && !passage.isPractice && !last.isPractice && !isFree && passage.pace == last.pace && passage.beat == last.beat && passage.hand == last.hand

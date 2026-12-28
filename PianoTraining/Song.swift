@@ -103,6 +103,39 @@ extension Tune.Extract {
         }
     }
 
+    /// The same music in a metre that the styles have (`Style.counted`): two bars of 2/4 as one of 4/4, a bar of 6/4 or 12/8 as two of 3/4 or 6/8.
+    var counted: Tune.Extract {
+        let other = Style.counted(time), from = 1920 * time[0] / time[1], to = 1920 * other[0] / other[1]
+        guard from != to else { return self }
+        if from < to {
+            // An upbeat stays before the first beat. What is missing at the end is a rest.
+            let rest = Tune.Bar(n: [[-1, 0, 2, 0, 1, 1, 0]], c: []), early = bars[0].c.first?.tick == 0 ? [] : [rest], late = (early.count + bars.count) % 2 == 1 ? [rest] : []
+            let all = early + bars + late
+            let joined = stride(from: 0, to: all.count, by: 2).map { bar in Tune.Bar(n: all[bar].n + all[bar + 1].n, c: all[bar].c + all[bar + 1].c.map { $0.moved(to: $0.tick + from) }) }
+            return Tune.Extract(time: other, sharps: sharps, bars: joined, level: level, number: number, swing: swing?.map { [$0[0] == 0 ? 0 : $0[0] + early.count * from, $0[1]] })
+        }
+        let halves = bars.flatMap { bar -> [Tune.Bar] in
+            var at = 0, parts: [[[Int]]] = [[], []]
+            for n in bar.n {
+                let end = at + Int(Sheet.Length(type: n[2], dots: n[3], actual: n[4], normal: n[5]).ticks.rounded())
+                if at < to, end > to {
+                    // A note over the middle is two, tied.
+                    for (part, ticks) in [(0, to - at), (1, end - to)] {
+                        var left = ticks
+                        while left >= 30 {
+                            let own = Sheet.Length.filling(left)
+                            left -= Int(own.plain)
+                            parts[part].append([n[0], n[1], own.type, own.dots, 1, 1, n[0] < 0 ? 0 : part == 1 && left < 30 ? n[6] : 1])
+                        }
+                    }
+                } else { parts[at < to ? 0 : 1].append(n) }
+                at = end
+            }
+            return [0, 1].map { part in Tune.Bar(n: parts[part], c: bar.c.filter { $0.tick / to == part }.map { $0.moved(to: $0.tick - part * to) }) }
+        }
+        return Tune.Extract(time: other, sharps: sharps, bars: halves, level: level, number: number, swing: swing)
+    }
+
     /// The same bars several times, each time after two bars of rest, swung or not.
     func rounds(_ swung: [Bool]) -> Tune.Extract {
         // A rest for the whole bar in its metre.

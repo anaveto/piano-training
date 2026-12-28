@@ -32,7 +32,7 @@ final class Library {
         let marks: Int
         /// 0 for notes as they are written, 1 for swung eighths, 2 for sixteenths, 3 where that changes inside.
         let swing: Int
-        /// The metre changes inside: only for Rhythm, which gives each bar its own beats.
+        /// The metre changes inside; `metre` is that of the first bar.
         let changes: Bool
         fileprivate let levels: Int
         /// Music for four voices comes on two staves, then on three and four.
@@ -48,7 +48,7 @@ final class Library {
 
     private(set) var works: [Work] = []
     private(set) var extracts: [Extract] = []
-    /// The extracts of each style, by their number, those with one metre.
+    /// The extracts of each style, by their number.
     private(set) var styles: [String: [Int]] = [:]
     private var files: [Data] = [], levels: [UInt8] = []
     /// Those in 4/4 that their page counts in halves, made by tools/sight-reading/halves.py.
@@ -68,7 +68,7 @@ final class Library {
         for url in files {
             do { try read(url) } catch { log.error("extracts not read: \(url.lastPathComponent, privacy: .public) \(error, privacy: .public)") }
         }
-        styles = Dictionary(grouping: extracts.indices.filter { !extracts[$0].changes }) { works[extracts[$0].work].style }
+        styles = Dictionary(grouping: extracts.indices) { works[extracts[$0].work].style }
         log.notice("\(self.extracts.count) extracts of \(self.works.count) pieces in \(Int(1000 * (ProcessInfo.processInfo.systemUptime - began))) ms")
     }
 
@@ -113,9 +113,9 @@ final class Library {
 
     func work(_ index: Int) -> Work { works[extracts[index].work] }
 
-    /// The extracts that go on after this one without a gap, so many at most.
+    /// The extracts that go on after this one without a gap and in one metre, so many at most.
     func following(_ index: Int, most: Int) -> [Int] {
-        let own = extracts[index], all = styles[works[own.work].style]?.filter { extracts[$0].work == own.work && extracts[$0].layout == own.layout } ?? []
+        let own = extracts[index], all = styles[works[own.work].style]?.filter { extracts[$0].work == own.work && extracts[$0].layout == own.layout && !own.changes && !extracts[$0].changes } ?? []
         var out: [Int] = [], bar = own.bar + own.bars
         while out.count < most, let next = all.first(where: { extracts[$0].bar == bar }) {
             out.append(next)
@@ -206,9 +206,12 @@ extension Reading {
     }
     @MainActor var isBookAlone: Bool { chosen == [Self.book] && hasBook || Library.shared.extracts.isEmpty }
 
+    /// Among the metres to choose from: it changes inside.
+    static let changing = "changing metre"
+
     func takes(_ index: Int, of library: Library, places: Set<Int>, bits: Int) -> Bool {
         let extract = library.extracts[index]
-        return places.contains(extract.work) && (metres.isEmpty || metres.contains(extract.metre)) && (bits == 0 || extract.marks & bits != 0)
+        return places.contains(extract.work) && (metres.isEmpty || metres.contains(extract.changes ? Self.changing : extract.metre)) && (bits == 0 || extract.marks & bits != 0)
     }
 
     /// Nothing is left of what was chosen.
@@ -244,7 +247,7 @@ struct Shelf {
     private var last: Int?
     /// Automatic: what the reader's own results add to the levels.
     var fit: Fit?
-    /// Only extracts of this metre, and with this swing.
+    /// Only extracts that begin in this metre, and with this swing.
     var metre: String?, swing: Int?
     /// Half of the extracts have one of these difficulties, where there are such.
     private var favoured = 0
@@ -261,15 +264,15 @@ struct Shelf {
         self.shares = shares
     }
 
-    /// For a step of Leaving notes out: piano music that has the tune, songs with a singer, voices on four staves, or music for an orchestra and the stage. Where the chosen
-    /// kind has nothing for the step, as opera on four staves, all of it.
+    /// For a step of Leaving notes out, which has beats of one length: piano music that has the tune, songs with a singer, voices on four staves, or music for an orchestra and the stage.
+    /// Where the chosen kind has nothing for the step, as opera on four staves, all of it.
     init(_ step: SpareStep, _ library: Library, _ music: SpareMusic = .all, seen: Set<String>) {
         (self.library, self.seen) = (library, seen)
         let bits = step == .octaves ? 1 << Library.difficulties.firstIndex(of: "octaves")! : 0
         func takes(_ music: SpareMusic) -> [String: [Int]] {
             let works = library.works.map { (step == .singer ? $0.isSong : step == .choir || (step == .stage ? $0.isStage : !$0.isSong || $0.tune == true)) && (music == .all || $0.isTheatre) }
             return library.styles.mapValues {
-                $0.filter { works[library.extracts[$0].work] && library.extracts[$0].layout == (step == .choir ? .four : .two) && (bits == 0 || library.extracts[$0].marks & bits != 0) }
+                $0.filter { works[library.extracts[$0].work] && !library.extracts[$0].changes && library.extracts[$0].layout == (step == .choir ? .four : .two) && (bits == 0 || library.extracts[$0].marks & bits != 0) }
             }.filter { !$0.value.isEmpty }
         }
         let own = takes(music)

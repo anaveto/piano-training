@@ -104,6 +104,8 @@ struct EarRow {
 
     /// What has several notes at once, by the beginning of its items.
     static let together = ["p": "Pairs in a row", "m": "Notes and chords in one hand", "b": "Both hands at once", "r": "Bars of pieces"]
+    /// Beside them, by hand: notes one after the other.
+    static let single = "x"
     static func isTogether(_ item: String) -> Bool { together[String(item.prefix { $0 != ":" })] != nil }
 
     /// What has to be firm before it comes in: so many notes, items of Ear, and items of Playing by ear, where such things are learned one by one.
@@ -155,34 +157,46 @@ struct EarRow {
         guard parts.count == 3, let count = Int(parts[2]), pool.count > 4 else { return nil }
         // The left hand below middle C, or in the lower half.
         let sorted = known.sorted(), split = sorted.filter { $0 < 60 }.count > 4 && sorted.last! > 64 ? 60 : sorted[sorted.count / 2]
-        for _ in 0..<600 {
+        for go in 0..<600 {
             let sharps = Int.random(in: -5...6), tonic = (7 * sharps % 12 + 12) % 12, scale = (12...119).filter { [0, 2, 4, 5, 7, 9, 11].contains(($0 - tonic + 12) % 12) }
             /// So many letters above a note of the scale.
             func above(_ key: Int, _ letters: Int) -> Int { scale[min(scale.count - 1, max(0, scale.firstIndex(of: key)! + letters))] }
             let open = scale.filter(known.contains)
             guard open.count > 4 else { continue }
-            func line(_ count: Int) -> [Int] { Steps.row(count, from: open) }
-            /// The triads with this note on top.
-            func triad(under top: Int) -> [Int] { [[above(top, -4), above(top, -2), top], [above(top, -5), above(top, -3), top], [above(top, -5), above(top, -2), top]].randomElement()! }
+            // Long rows in a small range: where chance does not find one, only from notes that have what goes with them, and only that.
+            func fitting(_ all: [[Int]]) -> [[Int]] { go < 300 ? all : all.filter { $0.allSatisfy(known.contains) } }
+            func line(_ count: Int, _ with: (Int) -> [[Int]]) -> [Int] {
+                let own = go < 300 ? open : open.filter { !fitting(with($0)).isEmpty }
+                return own.isEmpty ? [] : Steps.row(count, from: own)
+            }
+            /// The triads with this note on top, and the pairs.
+            func triads(_ top: Int) -> [[Int]] { [[above(top, -4), above(top, -2), top], [above(top, -5), above(top, -3), top], [above(top, -5), above(top, -2), top]] }
+            func pairs(_ top: Int) -> [[Int]] { [-2, -2, -5].map { [above(top, $0), top] } }
             var moments: [[Int]] = []
             switch parts[0] {
             case "p":
                 let wide = ["third": [2], "octave": [7], "sixth": [5]][parts[1]]
+                func wider(_ low: Int) -> [[Int]] { (wide ?? [7, 2, 4, 5, 3]).map { [low, above(low, $0)] } }
                 // At once an octave sounds most often, then thirds, fifths, sixths and fourths.
-                moments = line(count).map { [$0, above($0, wide?[0] ?? Steps.draw([7, 2, 4, 5, 3]) { [7: 32, 2: 29, 4: 12, 5: 13, 3: 8][$0]! }!)] }
+                moments = line(count, wider).map { low in Steps.draw((wide ?? [7, 2, 4, 5, 3]).filter { !fitting([[low, above(low, $0)]]).isEmpty }) { [7: 32, 2: 29, 4: 12, 5: 13, 3: 8][$0]! }.map { [low, above(low, $0)] } ?? [low] }
                 if wide == nil, Set(moments.map { $0[1] - $0[0] }).count < 2 { continue }
             case "m":
-                let own = (count == 3 ? ["211", "211", "121", "121", "112", "112", "212", "122", "221"] : count == 4 ? ["2111", "1112", "1121", "1211", "2121", "1212"] : ["211211", "112112", "121121", "212121"]).randomElement()!
-                moments = zip(line(count), own).map { top, size in size == "1" ? [top] : parts[1] == "chord" ? triad(under: top) : [above(top, [-2, -2, -5].randomElement()!), top] }
+                let own = (count == 1 ? ["2"] : count == 2 ? ["21", "12"] : count == 3 ? ["211", "211", "121", "121", "112", "112", "212", "122", "221"] : count == 4 ? ["2111", "1112", "1121", "1211", "2121", "1212"]
+                    : ["211", "112", "121", "2121"].map { String(repeating: $0, count: count / 3 + 1) }).randomElement()!
+                let with = parts[1] == "chord" ? triads : pairs
+                moments = zip(line(count, with), own).map { top, size in size == "1" ? [top] : fitting(with(top)).randomElement() ?? [top] }
             default:
                 let sizes = parts[1].compactMap(\.wholeNumberValue), low = scale.filter { $0 < split && known.contains($0) }, high = scale.filter { $0 >= split && known.contains($0) }
                 guard !low.isEmpty, !high.isEmpty else { continue }
-                let turned = Bool.random()
-                for bass in Steps.row(count, from: low) {
-                    let left = turned ? sizes[1] : sizes[0], right = turned ? sizes[0] : sizes[1]
-                    let lower = left == 1 ? [bass] : left == 3 ? [bass, above(bass, 2), above(bass, 4)] : [bass, above(bass, Steps.draw([7, 2, 4]) { [7: 43, 2: 20, 4: 18][$0]! }!)]
-                    // Of the triad on the bass note, the right hand takes neighbours.
-                    let tones = high.filter { [0, 2, 4].contains(((scale.firstIndex(of: $0)! - scale.firstIndex(of: bass)!) % 7 + 7) % 7) && $0 > lower.last! }
+                let turned = Bool.random(), left = turned ? sizes[1] : sizes[0], right = turned ? sizes[0] : sizes[1]
+                func lower(_ bass: Int, _ wide: Int) -> [Int] { left == 1 ? [bass] : left == 3 ? [bass, above(bass, 2), above(bass, 4)] : [bass, above(bass, wide)] }
+                // Of the triad on the bass note, the right hand takes neighbours.
+                func upper(_ lower: [Int]) -> [Int] { high.filter { [0, 2, 4].contains(((scale.firstIndex(of: $0)! - scale.firstIndex(of: lower[0])!) % 7 + 7) % 7) && $0 > lower.last! } }
+                func wides(_ bass: Int) -> [Int] { [7, 2, 4].filter { go < 300 || !fitting([lower(bass, $0)]).isEmpty && upper(lower(bass, $0)).count >= right } }
+                let basses = low.filter { !wides($0).isEmpty }
+                guard !basses.isEmpty else { continue }
+                for bass in Steps.row(count, from: basses) {
+                    let lower = lower(bass, Steps.draw(wides(bass)) { [7: 43, 2: 20, 4: 18][$0]! }!), tones = upper(lower)
                     guard tones.count >= right else { break }
                     let from = Int.random(in: 0...tones.count - right)
                     moments.append(lower + tones[from..<from + right])

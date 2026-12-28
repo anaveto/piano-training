@@ -12,7 +12,10 @@ struct LeadView: View {
     }
 
     private var own: Leads { settings.leads }
-    private var hasExercises: Bool { settings.autoLeads ? !LeadBook.shared.takes(own, whole: own.whole && own.chosen).isEmpty : own.list.contains { !LeadBook.shared.takes(own, whole: own.isWhole($0.way, automatic: false)).isEmpty } }
+    private var hasExercises: Bool {
+        settings.autoLeads ? !LeadBook.shared.takes(own, whole: own.whole && own.chosen).isEmpty && !own.items.isEmpty
+            : !own.keys.isEmpty && own.plays.contains { !LeadBook.shared.takes(own, $0.way, $0.style, whole: own.isWhole($0.way, automatic: false)).isEmpty }
+    }
 
     var body: some View {
         SetUpPage(player, statistics, course, $settings, errorsBy: "way of playing", isEmpty: !hasExercises) {
@@ -65,7 +68,7 @@ struct LeadView: View {
                 }
             }
         }
-        Section { StylesPage.link($settings.leads.rhythms) } footer: { Text("The app plays the tune and the drums, you accompany in the rhythm of the style. Each style has songs of its own.") }
+        Section { StylesPage.link($settings.leads.rhythms) } footer: { Text("The app plays the tune and the drums, you accompany in the rhythm of the style. Each style has songs of its own; tunes that you choose under “Tunes” come instead, each in the styles of its metre. “One song, three styles” takes the styles that are on here first, and adds others where you chose fewer than three. A tune in 3/4 has two styles for it, one in 6/8 has one.") }
         Section {
             Signatures(keys: $settings.leads.keys)
         } header: { Text("Keys") } footer: { Text("By their signs: a tune in minor comes in the minor key.") }

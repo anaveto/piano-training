@@ -27,6 +27,8 @@ struct Finding: Codable, Equatable {
         var asksKind: Bool { self >= .what }
         /// One hand plays.
         var isOneHand: Bool { self <= .what }
+        /// One hand has no other one to cover, and what is asked for by its place alone has to have one.
+        func has(_ kind: Kind) -> Bool { !(isOneHand && kind == .covered) && (kind.hasPlace || !asksPlace || asksKind) }
         /// Bars at most, and how hard the music is to read at first.
         var bars: Int { self <= .hands ? 2 : 4 }
         var level: Double { switch self { case .which: 1.5; case .place: 2; case .what: 2.5; case .hands: 3; case .played, .alone, .heart: 3.5; case .hard, .own: 4.5 } }
@@ -103,9 +105,37 @@ struct Finding: Codable, Equatable {
     var fix = 4.0
     /// The first time with a kind of mistake the answer stands there from the beginning, and nothing counts.
     var showNew = true
-    /// Without the automatic mode: the steps that are asked, all where none is chosen, and the hardest music, by its level.
-    var chosen: Set<String> = []
-    var level = 4
+    /// Without the automatic mode: the steps and the kinds of mistakes that are asked, all where none is chosen.
+    var chosen: Set<String> = [], kinds: Set<String> = []
+    /// The music between two levels, in tenths of the own measure; its bars at most, 0: as the step has them; and its keys, with all of them each passage in its own.
+    var levelLow = 0, levelHigh = 40
+    var bars = 0
+    var keys = Finding.everyKey
+    static let everyKey = MusicKey.major.union(MusicKey.minor)
 
-    var list: [String] { chosen.isEmpty ? Self.all : Self.all.filter { chosen.contains($0.prefix { $0 != ":" }.description) } }
+    /// Where "Your own playing" looks, how many days back, today the first of them, and how many mistakes a passage may have.
+    enum Source: String, CaseIterable {
+        case reading, pieces, takes
+        var about: String {
+            switch self {
+            case .reading: "Exercises that were played in time."
+            case .pieces: "Four bars at a time, played in time."
+            case .takes: "Four bars at a time, where the music did not stop."
+            }
+        }
+        var name: String { switch self { case .reading: Subject.keys.title; case .pieces: Subject.passages.title; case .takes: Subject.performing.title } }
+    }
+    var sources: Set<String> = [Source.reading.rawValue]
+    var days = 1, most = 3
+
+    var levels: ClosedRange<Double> { Double(levelLow) / 10...Double(max(levelLow, levelHigh)) / 10 }
+
+    /// With kinds chosen each one by itself, in the steps that can have it.
+    var list: [String] {
+        let steps = Step.allCases.filter { chosen.isEmpty || chosen.contains($0.rawValue) }, kinds = Kind.allCases.filter { self.kinds.contains($0.rawValue) }
+        guard !kinds.isEmpty else { return Self.all.filter { item in steps.contains { item.hasPrefix($0.rawValue + ":") } } }
+        return steps.flatMap { step in step == .own ? chosen.isEmpty ? [] : [Self.own] : kinds.filter(step.has).map { "\(step.rawValue):\($0.rawValue)" } }
+    }
+    /// Nothing of it can be asked.
+    var isEmpty: Bool { list.isEmpty || keys.isEmpty && list != [Self.own] }
 }

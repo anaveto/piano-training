@@ -193,12 +193,12 @@ struct Skill: Identifiable, Hashable {
     func fits(_ metre: Metre) -> Bool { bars.isEmpty ? figures.contains { figure in metre.plain.parts.contains { $0 <= figure.ticks && (figure.ticks % $0 == 0) && ($0 == 720) == Self.isThree(figure) } } : metres.contains(metre) }
 
     /// How the tempo changes over so many bars of so many ticks, and the words for it; nothing where it stays.
-    func bends(_ bars: Int, of bar: Int) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
+    func bends(_ bars: Int, of bar: Int, _ bending: Bending = Bending()) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
         guard group == .tempo else { return ([], []) }
         let kind = id == "alone" ? ["slower", "faster", "atempo", "waves"].randomElement()! : id, half = bars / 2
         // Shorter than four beats, or a small change within a bar or two, is not heard.
         let short = max(1, half / 2), long = kind == "waves" || short * bar < 1920 ? half : kind == "atempo" ? short : [half, short].randomElement()!, isLong = long * bar >= 3840
-        let slow = (isLong ? [0.5, 0.6, 0.7, 0.8] : [0.5, 0.6, 0.7]).randomElement()!, fast = (isLong ? [1.25, 1.4, 1.6, 1.8] : [1.4, 1.6, 1.8]).randomElement()!
+        let slow = bending.near(isFaster: false, isLong: isLong).randomElement()!, fast = bending.near(isFaster: true, isLong: isLong).randomElement()!
         switch kind {
         case "slower", "faster":
             let first = bar * (bars - long), to = kind == "slower" ? slow : fast
@@ -217,6 +217,20 @@ struct Skill: Identifiable, Hashable {
 
     /// Fills a beat of three eighths.
     static func isThree(_ figure: Figure) -> Bool { figure.ticks % 720 == 0 && figure.ticks % 480 != 0 }
+}
+
+/// How far a ritardando and an accelerando go, per cent of the tempo: within a bar, and over two bars or more.
+struct Bending: Codable, Equatable {
+    var slowShort = 70, slowLong = 60, fastShort = 140, fastLong = 160
+
+    /// In real pieces, whose words give only the direction.
+    func end(isFaster: Bool, isLong: Bool) -> Double { Double(isFaster ? isLong ? fastLong : fastShort : isLong ? slowLong : slowShort) / 100 }
+
+    /// On notes that the app makes it is another number each time: that one, and some beside it; within a bar only further ones, as less is hardly heard there.
+    func near(isFaster: Bool, isLong: Bool) -> [Double] {
+        let most = end(isFaster: isFaster, isLong: isLong) - 1, shares = isLong ? isFaster ? [5.0 / 12, 2.0 / 3, 1, 4.0 / 3] : [1.25, 1, 0.75, 0.5] : isFaster ? [1, 1.5, 2] : [5.0 / 3, 4.0 / 3, 1]
+        return shares.map { max(0.3, min(2, (100 * (1 + most * $0)).rounded() / 100)) }
+    }
 }
 
 /// So many notes of the right hand against so many of the left, over some beats.
@@ -292,6 +306,8 @@ struct Rhythm: Codable, Equatable {
     var split = 60
     /// Per cent of a beat that the first of two swing eighths has.
     var swing = 67
+
+    var bending = Bending()
 
     /// The automatic mode: only what is chosen; before a new one; the tempo at the most; per cent by which it changes, and of the firm ones that come on notes
     /// or with another ratio.
