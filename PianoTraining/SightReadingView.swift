@@ -197,6 +197,7 @@ struct SightReadingView: View {
                         LazyVStack(spacing: 0) { ForEach(reader.rows) { line($0, width) } }.frame(maxWidth: .infinity).padding(.bottom, max(0, page.size.height - 200))
                     }
                     .onAppear { scroll.scrollTo(reader.current, anchor: .top) }
+                    .onChange(of: reader.current) { scroll.scrollTo(reader.current, anchor: .top) }
                 }
             }
         }
@@ -242,7 +243,7 @@ struct SightReadingView: View {
             }
             if case .counted(let beats) = ending {
                 CountOff(row: row, reader: reader, beats: beats)
-                    .overlay(alignment: .trailing) { if canHear(row.passage), isBare(row.passage) { HStack(spacing: 24) { again(row.passage) }.padding(.leading, 12).background(Color.paper) } }
+                    .overlay(alignment: .trailing) { if hasButtons(row.passage), isBare(row.passage) { again(row.passage).padding(.leading, 12).background(Color.paper) } }
             }
         }
         .frame(width: width)
@@ -286,24 +287,26 @@ struct SightReadingView: View {
     /// What an exercise is; in a break also what plays it again.
     @ViewBuilder private func heading(_ passage: Passage) -> some View {
         let isCounted = if case .counted = reader.rows.last(where: { $0.passage === passage }).flatMap(reader.ending) { true } else { false }
-        let canHear = canHear(passage) && !(isBare(passage) && isCounted)
-        if passage.caption != nil || passage.target != nil || canHear {
+        let hasButtons = hasButtons(passage) && !(isBare(passage) && isCounted)
+        if passage.caption != nil || passage.target != nil || hasButtons {
             // In one line where the words need no other line for it.
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 24) {
                     words(passage).fixedSize()
                     Spacer(minLength: 0)
-                    if canHear { again(passage) }
+                    if hasButtons { again(passage) }
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     words(passage)
-                    if canHear { HStack(spacing: 24) { again(passage) } }
+                    if hasButtons { again(passage) }
                 }
             }
         }
     }
 
     private func canHear(_ passage: Passage) -> Bool { reader.phase != .playing && reader.phase != .ready && passage.heard.count > 3 }
+    private func isAtHand(_ passage: Passage) -> Bool { reader.canSkip && reader.rows.indices.contains(reader.current) && reader.rows[reader.current].passage === passage }
+    private func hasButtons(_ passage: Passage) -> Bool { canHear(passage) || isAtHand(passage) || reader.canRepeat(passage) }
     /// Nothing stands above it: what plays it again would push the music down there, and stands at the count-off after it.
     private func isBare(_ passage: Passage) -> Bool { passage.caption == nil && passage.target == nil && !passage.isPractice }
 
@@ -320,12 +323,24 @@ struct SightReadingView: View {
         }
     }
 
-    /// What can be done with an exercise in a break.
-    @ViewBuilder private func again(_ passage: Passage) -> some View {
-        hear("As you played it", passage, false)
-        hear("As written", passage, true)
+    /// What can be done with an exercise in a break, over two lines where one is too narrow.
+    private func again(_ passage: Passage) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 24) { sounds(passage); OnButtons(reader: reader, passage: passage, isAtHand: isAtHand(passage)) }
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 24) { sounds(passage) }
+                HStack(spacing: 24) { OnButtons(reader: reader, passage: passage, isAtHand: isAtHand(passage)) }
+            }
+        }
+    }
+
+    @ViewBuilder private func sounds(_ passage: Passage) -> some View {
+        if canHear(passage) {
+            hear("As you played it", passage, false)
+            hear("As written", passage, true)
+        }
         // That there is one says that something went wrong.
-        if passage.isWithheld {} else if let made = passage.made {
+        if !canHear(passage) || passage.isWithheld {} else if let made = passage.made {
             Label("In “Learn a piece”: \(made)", systemImage: "checkmark").font(.title3).foregroundStyle(.secondary).fixedSize()
         } else if passage.music.flatMap({ passage.stumbled(in: $0.sheet) }) != nil {
             Button("Make an exercise", systemImage: "plus") { passage.makeExercise() }.font(.title3).fixedSize()
@@ -335,6 +350,25 @@ struct SightReadingView: View {
     private func hear(_ title: String, _ passage: Passage, _ asWritten: Bool) -> some View {
         let isOn = reader.hearing.map { $0.passage === passage && $0.asWritten == asWritten } ?? false
         return Button(title, systemImage: isOn ? "stop.circle" : "play.circle") { reader.hear(passage, asWritten: asWritten) }.font(.title3).fixedSize()
+    }
+}
+
+/// In a break: the exercise once more from its beginning, and the next one in place of what is at hand.
+private struct OnButtons: View {
+    @Environment(\.goOn) private var goOn
+    let reader: SightReader, passage: Passage, isAtHand: Bool
+
+    var body: some View {
+        if reader.canRepeat(passage) { button("Once more", "arrow.counterclockwise") { reader.onceMore(passage) } }
+        if isAtHand { button("Next", "forward.end") { reader.skip() } }
+    }
+
+    private func button(_ title: String, _ image: String, _ action: @escaping () -> Void) -> some View {
+        Button(title, systemImage: image) {
+            action()
+            goOn()
+        }
+        .font(.title3).fixedSize()
     }
 }
 

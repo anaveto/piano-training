@@ -28,6 +28,14 @@ final class Soloist {
     private(set) var faults: [Int: Mark] = [:]
     var accuracy: Double? { count == 0 ? nil : points / Double(count) }
 
+    private typealias Own = (exercise: SoloExercise, item: String?, tempo: Int, shows: Bool)
+    private var own: Own? { exercise.map { ($0, item, tempo, shows) } }
+    /// The key that was over last, and the one that waits while that is played once more.
+    private var last: Own?
+    @ObservationIgnored private var waiting: Own?
+    /// Something of what is at hand was played, or heard.
+    private var isBegun = false
+
     @ObservationIgnored private var item: String?
     @ObservationIgnored private var hits: [SoloExercise.Hit] = []
     @ObservationIgnored private var struck: [(time: Double, key: Int, velocity: Int, lasted: Double, end: Double?)] = []
@@ -69,11 +77,47 @@ final class Soloist {
     func toggle() {
         guard phase != .stopped else { return }
         if phase == .ready { return play() }
-        if phase == .playing, beat >= from { from = 4 * (beat / 4).rounded(.down) }
+        if phase == .playing, beat >= from { (from, isBegun) = (4 * (beat / 4).rounded(.down), true) }
         struck.indices.filter { struck[$0].end == nil }.forEach { release($0, at: now) }
         log.notice("improvisation stopped by the pedal, goes on at beat \(self.from)")
         halt()
         phase = .ready
+    }
+
+    // MARK: What the player chooses in a break
+
+    /// What "Once more" brings: the key at hand, or the one before where nothing of it was played yet.
+    var repeated: SoloExercise? { phase != .ready ? nil : isBegun ? exercise : last?.exercise }
+
+    /// From its beginning. One that was over is judged once more, and changes nothing of what comes next.
+    func onceMore() {
+        guard repeated != nil else { return }
+        if !isBegun, let last {
+            waiting = own
+            take((last.exercise, nil, last.tempo, last.shows))
+        }
+        anew()
+        log.notice("improvisation once more: \(self.exercise?.progression.id ?? "", privacy: .public) in \(self.exercise?.key.name ?? "", privacy: .public)")
+    }
+
+    /// In a check-up "I can't play this" stands for it.
+    var canSkip: Bool { phase == .ready && !(settings.autoSolo && course.isPlacing) }
+
+    /// "Next": what is at hand is left, and counts for nothing.
+    func skip() {
+        guard canSkip else { return }
+        log.notice("improvisation: left for the next one")
+        if isOver?() == true { return stop() }
+        choose()
+        anew()
+    }
+
+    private func take(_ own: Own) { (exercise, item, tempo, shows) = (own.exercise, own.item, own.tempo, own.shows) }
+
+    private func anew() {
+        (hits, struck, faults, isPast, isBegun) = ([], [], [:], false, false)
+        from = exercise?.first ?? 0
+        (beat, left) = (from - 4, nil)
     }
 
     var guide: Guide? { exercise.flatMap { Guide.of(.solo, "\($0.progression.id):\($0.way.rawValue)", settings, .init(shown: shows ? .notes : .symbols, isCheckUp: settings.autoSolo && course.isPlacing)) } }
@@ -126,7 +170,12 @@ final class Soloist {
     private func choose() {
         let own = settings.solo
         turn += 1
-        (faults, isPast) = ([:], false)
+        (faults, isPast, isBegun) = ([:], false, false)
+        if let own = waiting {
+            waiting = nil
+            take(own)
+            return from = own.exercise.first
+        }
         var chosen: (progression: Progression, way: SoloWay, key: MusicKey)?
         if settings.autoSolo {
             let next = course.next(not: item)
@@ -201,16 +250,17 @@ final class Soloist {
     private func goOn() {
         guard let exercise else { return stop() }
         if isOver?() == true { return stop() }
-        let last = exercise.key.sharps
+        last = own
         choose()
-        play(after: settings.beats(isSame: self.exercise?.key.sharps == last, bar: 4))
+        play(after: settings.beats(isSame: self.exercise?.key.sharps == exercise.key.sharps, bar: 4))
     }
 
     /// "I can't play this", in a check-up: the next one comes.
     func pass() {
-        guard phase != .stopped, !verdict.isOpen, course.isPlacing, let item else { return }
+        guard phase != .stopped, !verdict.isOpen, course.isPlacing else { return }
         halt()
-        course.pass(item)
+        // One that is played once more was answered already.
+        if let item { course.pass(item) }
         if isOver?() == true { return stop() }
         choose()
         play()

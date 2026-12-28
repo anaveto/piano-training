@@ -201,6 +201,22 @@ final class Passage {
         return own
     }
 
+    /// The player asked for it: it is judged as the first time was, and changes nothing of what comes next.
+    @ObservationIgnored private(set) var isRepeated = false
+    private let heart: Double
+
+    /// The same once more, below the first time.
+    func again() -> Passage {
+        var settings = settings, plays = tapping
+        (settings.options.transposes, settings.options.shift) = (shift != 0, shift)
+        // It is moved to the other key anew.
+        if let bass = plays?.bass { plays!.bass = bass.map { ($0.key - shift, $0.start, $0.end) } }
+        let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: caption.map { $0.components(separatedBy: " · ").dropLast(words.count).joined(separator: " · ") }.flatMap { $0.isEmpty ? nil : $0 }, item: item,
+                          extract: grade == nil ? (id, style ?? "", level ?? 0) : nil, strict: strict, accent: accent, shade: shade, tapping: plays, heart: heart, isStepwise: isStepwise, isByHand: isByHand, swing: share)
+        (own.isRepeated, own.isPractice, own.isFree, own.keepsSecret, own.bars, own.source, own.difficulties) = (true, isPractice, isFree, keepsSecret, bars, source, difficulties)
+        return own
+    }
+
     init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, strict: Strict? = nil, accent: Int = 0, shade: Shade? = nil, tapping: Tapping? = nil, heart: Double = 0, isStepwise: Bool = false, isByHand: Bool = false, swing: Double = 0.5) {
         let options = settings.options, shift = options.moved(piece)
         var tapping = tapping
@@ -208,6 +224,7 @@ final class Passage {
         if shift != 0, let bass = tapping?.bass { tapping!.bass = bass.map { ($0.key + shift, $0.start, $0.end) } }
         (self.piece, self.shift, beats) = (piece, shift, Beats(piece))
         (self.tapping, self.strict, self.accent, self.shade, self.isStepwise, self.isByHand) = (tapping, strict, accent, shade, isStepwise, isByHand)
+        self.heart = heart
         secret = heart > 0 ? piece.secret(heart, hand, rests: settings.judgeRests) : tapping?.secret ?? []
         self.settings = settings
         self.grade = extract == nil ? grade ?? settings.grade : nil

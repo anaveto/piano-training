@@ -75,6 +75,8 @@ extension EnvironmentValues {
     /// While the work waits for the pedal: the sign for it; while it waits for the player's own verdict: the panel for that. Each page has a place at its
     /// lower end where nothing else stands then.
     @Entry var sign: PedalSign?
+    /// What was chosen in a break begins, unless the pedal is waited for.
+    @Entry var goOn: () -> Void = {}
 }
 
 /// The page around the work of a training, alone and in Automatic practice: the pedal and the button that start and pause it, the sign that
@@ -134,6 +136,7 @@ struct WorkPage: ViewModifier {
                 if settings.showsTask, !repeats, !(engine is any Asking) { ZStack { TaskLine(guide: engine.guide(settings)) }.padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40).background(Color.paper) }
             }
             .environment(\.sign, sign)
+            .environment(\.goOn) { if running { start(false) } else if !isOn, !settings.waitForPedal { toggle() } }
             .overlay {
                 if lacksKeys { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
             }

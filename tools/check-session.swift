@@ -1597,6 +1597,121 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     expect("chord notation: right after a mistake, and after a pause\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
 }
 
+/// "Once more" and "Next" in the break of every training from sheet music: what is at hand begins anew and counts as if it had only now begun; one that is over comes once more, is judged, and changes nothing of
+/// what the course knows; the next one is another one, and what was left counts for nothing.
+@MainActor func breaks() {
+    var work = piece(sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")]))
+    work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]; Pieces.shared.save(work)
+    for own in trainings where !own.part && (CommandLine.arguments.count < 3 || own.name.hasPrefix(CommandLine.arguments[2])) {
+        UserDefaults.standard.register(defaults: ["checkUp": own.isCheckUp])
+        var odd: [String] = [], done = 0
+        for way in ["the one at hand", "one that is over", "one before that", "the last one", "next", "next, five times"] {
+            Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
+            var settings = Settings(); own.set(&settings); settings.options.dynamics = .no
+            let (reader, _, _, hand) = session(own.subject, settings), course = reader.course
+            var plays = true, isOver = false, ended = 0
+            hand.change = { number, tick, key, hit in
+                let own = reader.passages[number], short = isShort(own, key, tick)
+                return plays ? [short ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit] : []
+            }
+            (reader.isOver, reader.onEnd) = ({ _ in isOver }, { ended += 1 })
+            reader.start(settings, waiting: false)
+            guard reader.phase == .playing else { odd.append("\(way): it does not begin"); continue }
+            func middle(_ own: Passage) { hand.go(Clock.now + 900) { reader.phase == .stopped || (own.isFree ? own.waiting ?? .max >= own.piece.ticks / 2 : own.isScheduled && Clock.now > (own.start + own.end) / 2) } }
+            /// What the course and the speeds know of an exercise.
+            func known(_ number: Int) -> String { "\(reader.item(of: number).map { "\(course[$0])" } ?? "") \(Speeds.shared.last) \(Speeds.shared.climbs) \(course.turnsDone) \(course.placement?.questions ?? -1)" }
+            let after = way == "one before that" ? 2 : way == "one that is over" ? 1 : 0
+            // So many graded ones were judged.
+            func judged() -> Int { reader.passages.prefix(reader.answered).filter { !$0.isBefore }.count }
+            if way == "the last one" {
+                isOver = true
+                hand.go(Clock.now + 9000) { reader.phase == .stopped }
+            } else {
+                hand.go(Clock.now + 3000) { reader.phase == .stopped || judged() >= after && reader.playing >= reader.answered && !reader.passages[reader.playing].isBefore && reader.passages[reader.playing].isScheduled }
+                if reader.phase == .stopped { if after < 2 { odd.append("\(way): it stopped") }; continue }
+                middle(reader.passages[reader.playing]); reader.pause()
+            }
+            let hands = reader.playing, atHand = reader.passages[hands], count = reader.passages.count, answered = reader.answered
+            if way.hasPrefix("next") {
+                if own.isCheckUp { if reader.canSkip { odd.append("next in a check-up") }; continue }
+                let before = known(hands)
+                var met = [ObjectIdentifier(atHand)], names = ["\(atHand.id) \(atHand.piece.key.name) \(atHand.piece.notes.map(\.key))"]
+                for _ in 0..<(way == "next" ? 1 : 5) where reader.canSkip {
+                    reader.skip()
+                    guard reader.phase != .stopped else { break }
+                    let next = reader.passages[reader.playing]
+                    if reader.phase != .ready || met.contains(ObjectIdentifier(next)) { odd.append("\(way): \(reader.phase), the same one stands there") }
+                    met.append(ObjectIdentifier(next)); names.append("\(next.id) \(next.piece.key.name) \(next.piece.notes.map(\.key))")
+                }
+                if zip(names, names.dropFirst()).contains(where: ==) { odd.append("\(way): the same music follows: \(names.map { $0.prefix(40) })") }
+                if known(hands) != before { odd.append("\(way): what was left counts") }
+                if reader.phase == .stopped { odd.append("\(way): it ends after \(met.count)"); continue }
+                let place = reader.playing
+                reader.resume(); hand.again(); hand.go(Clock.now + 900) { reader.phase == .stopped || reader.answered > place }
+                if reader.answered <= place || reader.passages[place].tapping?.isHeard != true && percent(reader.passages[place]) < 90 && !reader.passages[place].isPractice { odd.append("\(way): the next one is not played, \(reader.phase)") }
+                done += 1
+                reader.stop()
+                continue
+            }
+            let number = way == "the one at hand" ? hands : reader.passages.prefix(answered).indices.filter { !reader.passages[$0].isBefore }.suffix(after == 2 ? 2 : 1).first ?? -1
+            guard number >= 0, case let first = reader.passages[number], reader.canRepeat(first) else { odd.append("\(way): not offered at \(number)"); continue }
+            reader.onceMore(first)
+            let place = reader.playing, again = reader.passages[place], isSame = number == hands && way == "the one at hand"
+            if reader.phase != .ready || reader.from != 0 || (again === first) != isSame || again.id != first.id || again.piece.key != first.piece.key { odd.append("\(way): \(reader.phase) at \(reader.from), \(again.id) for \(first.id)") }
+            if reader.passages.count != count + (isSame ? 0 : 1) || way != "the last one" && reader.passages[place + (isSame ? 0 : 1)] !== atHand { odd.append("\(way): what was at hand is gone") }
+            if reader.rows.map(\.id) != Array(reader.rows.indices) || reader.rows[reader.current].passage !== again { odd.append("\(way): the rows are out of order") }
+            let before = known(number)
+            (hand.done, hand.queue) = ([], [])
+            reader.resume()
+            hand.go(Clock.now + 900) { reader.phase == .stopped || reader.answered > place }
+            if reader.answered != place + 1 || percent(again) < 90 { odd.append("\(way): judged \(reader.answered) of \(place + 1), \(percent(again)) %") }
+            if !isSame, known(number) != before { odd.append("\(way): it changes what the course knows") }
+            if way == "the last one" { hand.go(Clock.now + 60) { reader.phase == .stopped }; if reader.phase != .stopped || ended != 2 { odd.append("\(way): \(reader.phase), ended \(ended) times") } } else {
+                // What was at hand has its turn after it.
+                hand.go(Clock.now + 900) { reader.phase == .stopped || reader.answered > place + 1 }
+                if reader.answered < place + 2 { odd.append("\(way): it does not go on after it, \(reader.phase)") }
+            }
+            done += 1
+            reader.stop()
+            if !course.skipped.isEmpty { odd.append("\(way): something stays left out") }
+        }
+        expect("\(own.name): once more and next, \(done) breaks\(odd.isEmpty ? "" : ": \(odd.count) \(odd.prefix(5))")", odd.isEmpty)
+    }
+    UserDefaults.standard.register(defaults: ["checkUp": false])
+}
+
+/// The same in Improvisation.
+@MainActor func soloBreaks() {
+    for automatic in [true, false] {
+        var settings = Settings(); (settings.autoSolo, settings.solo.bars, settings.solo.tempo, settings.gap, settings.gapSame, settings.countdown) = (automatic, 4, 300, 4, 4, 4)
+        let (reader, player, statistics, _) = session(.solo, settings), trainer = Soloist(player, statistics, reader.course)
+        var odd: [String] = []
+        func name() -> String { trainer.exercise.map { "\($0.progression.id) \($0.way) \($0.key.name)" } ?? "-" }
+        func ready(_ what: String) { if trainer.phase != .ready || trainer.from != trainer.exercise?.first { odd.append("\(what): \(trainer.phase) at \(trainer.from)") } }
+        trainer.course.settled([]); trainer.enter(); trainer.start(settings, waiting: true)
+        if trainer.repeated != nil || !trainer.canSkip { odd.append("before the start") }
+        trainer.toggle(); wait(90) { trainer.beat >= 6 }; trainer.toggle()
+        let first = name()
+        if trainer.repeated == nil { odd.append("in the middle it is not offered") }
+        trainer.onceMore(); ready("once more"); if name() != first { odd.append("once more: another one") }
+        trainer.skip(); ready("next"); if name() == first { odd.append("next: the same one") }
+        // One goes by to its end, with a key or two; in the count-off of the next one it is asked for once more.
+        let second = name()
+        trainer.toggle(); wait(90) { trainer.beat >= 0 }
+        (60..<72).forEach { trainer.key($0, true, at: SightReader.now); trainer.key($0, false, at: SightReader.now) }
+        wait(120) { trainer.phase == .said }; trainer.toggle()
+        let third = name(), known = "\(Solo.items(of: trainer.course))"
+        if trainer.repeated?.key.name != second.split(separator: " ").last.map(String.init) { odd.append("between two: \(trainer.repeated?.key.name ?? "none") for \(second)") }
+        trainer.onceMore(); ready("the one before"); if name() != second { odd.append("the one before: \(name()) for \(second)") }
+        trainer.toggle(); wait(120) { trainer.phase == .said }; trainer.toggle()
+        if name() != third { odd.append("after it: \(name()) for \(third)") }
+        if "\(Solo.items(of: trainer.course))" != known { odd.append("it changes what the course knows") }
+        trainer.stop()
+        expect("improvisation, \(automatic ? "by itself" : "by hand"): once more and next\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
+    }
+}
+extension Solo { @MainActor static func items(of course: Course) -> [String] { course.path.filter { course[$0].steps > 0 || course[$0].stage != .waiting }.map { "\($0) \(course[$0].steps) \(course.tempo(harmony: Harmony.group($0)))" } } }
+
 /// Improvisation: after a pause the same key and progression begin anew, and between two of them the one that stands there.
 @MainActor func solos() {
     for isCheckUp in [false, true] {
@@ -1894,7 +2009,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("marks", marks), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("tapped", tapped), ("skipped", skipped), ("changed", changed), ("solos", solos), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("tapped", tapped), ("skipped", skipped), ("changed", changed), ("breaks", breaks), ("soloBreaks", soloBreaks), ("solos", solos), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")

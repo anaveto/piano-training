@@ -5423,6 +5423,49 @@ final class UITests: XCTestCase {
         }
     }
 
+    /// "Once more" and "Next" in the break of sheet music and of Improvisation: they wait for the pedal, or begin at once where nothing waits for it.
+    func testOnceMoreAndNext() {
+        for waits in [true, false] {
+            app.terminate()
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"waitForPedal\":\(waits),\"options\":{}}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A", "perfect"] { step(name) }
+            see("Connected")
+            for title in ["Sight reading", "Rhythm", "Scales and exercises", "Progressions", "Improvisation"] {
+                let name = "\(title)\(waits ? "" : ", without the pedal")", button = app.buttons[title].firstMatch
+                for _ in 0..<4 where !button.isHittable { app.swipeUp(velocity: 500) }
+                button.tap()
+                XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10), name)
+                app.buttons["Start"].tap()
+                if waits { app.buttons["Begin"].tap() }
+                XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 20), name)
+                sleep(14)
+                app.buttons["Pause"].tap()
+                let again = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Once more'")).firstMatch, next = app.buttons["Next"].firstMatch
+                XCTAssertTrue(again.waitForExistence(timeout: 5) && next.exists, name)
+                shot("\(name), a break")
+                for (what, choice) in [("once more", again), ("next", next)] {
+                    XCTAssertTrue(choice.isHittable, "\(name), \(what)")
+                    choice.tap()
+                    if waits {
+                        see(sign, 5)
+                        shot("\(name), \(what)")
+                        app.buttons["Continue"].tap()
+                    }
+                    XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "\(name), \(what) does not begin")
+                    sleep(10)
+                    app.buttons["Pause"].tap()
+                    XCTAssertTrue(next.waitForExistence(timeout: 5), name)
+                }
+                shot("\(name), after both")
+                app.navigationBars.buttons.firstMatch.tap()
+                XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5), name)
+                app.navigationBars.buttons.firstMatch.tap()
+                XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 5), name)
+            }
+        }
+    }
+
     /// The pedal starts, pauses and goes on in every training, with one sign that says so; in Automatic practice, too.
     func testPedal() {
         step("silent")

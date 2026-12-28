@@ -334,8 +334,9 @@ final class SightReader {
         var next = number + 1
         while passages[next - 1].isBefore, next < passages.count { next += 1 }
         if passages[next - 1].tapping?.isHeard == true { heard = nil }
-        var stays: [Int] = []
-        if let own {
+        // One that is played once more was answered already.
+        var stays = passages[number].isRepeated ? Array(next..<passages.count) : []
+        if let own, !passages[number].isRepeated {
             let question = questions[number] ?? .init(item: own)
             stays = (next..<passages.count).filter { number in questions[number].map { !course.takes(question, $0) } ?? false }
             (course.answers, course.waiting) = (question, stays.filter { !passages[$0].isBefore }.compactMap { questions[$0] })
@@ -346,17 +347,7 @@ final class SightReader {
         }
         // What is of the same kind, or no easier, goes too; the others move up.
         if let last = passages.indices.last, !stays.contains(last) { heard = nil }
-        let left = stays.map { passages[$0] }
-        func move<Value>(_ all: inout [Int: Value]) {
-            let old = all
-            all = all.filter { $0.key < next }
-            for (index, number) in stays.enumerated() { all[next + index] = old[number] }
-        }
-        move(&beaten); move(&voiced); move(&led); move(&played); move(&facts); move(&questions); move(&practices)
-        rows.removeAll { row in passages[next...].contains { $0 === row.passage } }
-        log.notice("off the page: \(self.passages[next...].filter { passage in !left.contains { $0 === passage } }.map(\.id), privacy: .public); it stays: \(left.map(\.id), privacy: .public)")
-        passages.removeSubrange(next...)
-        left.forEach(write)
+        keep(stays, from: next)
         (answered, isWaiting, isLast) = (next, false, false)
         ask()
         course.closeCheckUp()
@@ -376,6 +367,87 @@ final class SightReader {
         if !waits { run() }
     }
 
+    /// Of the exercises from the number `next` on only these stay on the page; `first` comes before them.
+    private func keep(_ stays: [Int], from next: Int, after first: Passage? = nil) {
+        let left = stays.map { passages[$0] }, start = first == nil ? next : next + 1
+        func move<Value>(_ all: inout [Int: Value]) {
+            let old = all
+            all = all.filter { $0.key < next }
+            for (index, number) in stays.enumerated() { all[start + index] = old[number] }
+        }
+        move(&beaten); move(&voiced); move(&led); move(&played); move(&facts); move(&questions); move(&practices); move(&parts); move(&turns)
+        rows.removeAll { row in passages[next...].contains { $0 === row.passage } }
+        log.notice("off the page: \(self.passages[next...].filter { passage in !left.contains { $0 === passage } }.map(\.id), privacy: .public); it stays: \(left.map(\.id), privacy: .public)")
+        passages.removeSubrange(next...)
+        if let first { write(first) }
+        left.forEach(write)
+    }
+
+    // MARK: What the player chooses in a break
+
+    /// What is at hand and was begun, and each one that is over. A piece by itself has only the first.
+    func canRepeat(_ passage: Passage) -> Bool {
+        guard phase == .paused || phase == .stopped, !verdict.isAsking, let number = passages.firstIndex(where: { $0 === passage }) else { return false }
+        return number < answered ? part == nil : number == playing && (from > 0 || !passage.heard.isEmpty)
+    }
+
+    /// "Once more": what is at hand begins anew. One that is over comes before that, and counts for nothing but the time and the errors.
+    func onceMore(_ passage: Passage) {
+        guard canRepeat(passage), let number = passages.firstIndex(where: { $0 === passage }) else { return }
+        log.notice("once more: \(passage.id, privacy: .public)")
+        silence()
+        verdict.drop()
+        let place = number < answered ? max(playing, answered) : number
+        if number < answered {
+            keep(Array(place..<passages.count), from: place, after: passage.again())
+            func same<Value>(_ all: inout [Int: Value]) { all[place] = all[number] }
+            same(&beaten); same(&voiced); same(&led); same(&played); same(&facts); same(&parts)
+        }
+        (playing, from, hidden, isBetween, asked, phase) = (place, 0, 0, false, nil, .ready)
+        sounding = sounding.filter { $0 < place }
+        // A practice round in free tempo would go on where it stood.
+        if passages[place].isFree {
+            passages[place].free()
+            report(passages[place], from: 0)
+        }
+        (current, top) = (row(at: 0), row(at: 0))
+        tellClimb()
+    }
+
+    /// In a check-up "I can't play this" stands for it, and a piece by itself has no next one.
+    var canSkip: Bool { (phase == .paused || phase == .ready) && part == nil && !(isAutomatic && course.isPlacing) && !verdict.isOpen }
+
+    /// "Next": what is at hand is left as it stands and counts for nothing. Of an exercise that is pushed another key comes; without one it does not come again in this session.
+    func skip() {
+        guard canSkip, passages.indices.contains(playing) else { return }
+        log.notice("left for the next one: \(self.passages[self.playing].id, privacy: .public)")
+        silence()
+        while answered < playing { answer() }
+        if answered == playing {
+            if !passages[playing].isRepeated {
+                // What was to be heard or read first goes with what was to be played then.
+                while passages[playing].isBefore, playing + 1 < passages.count { playing += 1 }
+                if passages[playing].tapping?.isHeard == true { heard = nil }
+                let own = turns[playing], climb = own.map { runs[$0.run].climb }, other = climb?.queue.first { $0 != own!.key }
+                var stays = Array((playing + 1)..<passages.count)
+                if isAutomatic, [.rhythm, .harmony].contains(course.subject), let item = item(of: playing) {
+                    course.skipped.insert(item)
+                    stays.removeAll { self.item(of: $0) == item }
+                }
+                if let own, let climb, !climb.isOver {
+                    if let other { runs[own.run].climb = climb.standing(other, settings.push).climb } else { course.skipped.insert(runs[own.run].id) }
+                    stays = other == nil ? stays.filter { turns[$0]?.run != own.run } : Array(stays.drop { turns[$0]?.run == own.run && turns[$0]?.key == own.key })
+                }
+                if stays.count < passages.count - playing - 1 { keep(stays, from: playing + 1) }
+            }
+            answered = playing + 1
+        }
+        (isWaiting, isLast, isBetween) = (false, false, false)
+        settle()
+        next(runs: false)
+        if phase == .stopped { report = "There is no other exercise now" }
+    }
+
     func stop() {
         guard phase != .stopped else { return }
         record()
@@ -387,7 +459,7 @@ final class SightReader {
         // Of a piece also the bars that were reached count.
         if part != nil, answered < passages.count { answer() }
         log.notice("\(self.course.subject.rawValue) stops after \(self.answered) exercises")
-        course.waiting = []
+        (course.waiting, course.skipped) = ([], [])
         if isAutomatic { course.closeCheckUp() }
         phase = .stopped
         end()
@@ -557,11 +629,11 @@ final class SightReader {
         if heard != nil { return append() }
         guard !isLast, !isWaiting else { return false }
         // The first that is not put away when all on the page is clean; else another one begins.
-        going = runs.indices.first { !runs[$0].way.isOver } ?? (part?.repeats == true ? runs.indices.last : nil)
+        going = runs.indices.first { !runs[$0].way.isOver && !course.skipped.contains(runs[$0].id) } ?? (part?.repeats == true ? runs.indices.last : nil)
         let own = going.map { runs[$0] }
         (pace, pushed, climbing, beating, altered) = (own.map { ($0.way, $0.id) }, own?.pushed, own?.climbing, own?.beating ?? "", own?.altered)
         ask()
-        let isPlacing = isAutomatic && course.isPlacing, open = runs.filter { !$0.climb.isOver }
+        let isPlacing = isAutomatic && course.isPlacing, open = runs.filter { !$0.climb.isOver && !course.skipped.contains($0.id) }
         course.leaving = Dictionary(open.map { run in (run.id, run.climbing.map { course.part(of: $0.item($0.keys[0])) } ?? "") }) { $1 }
         defer { course.leaving = [:] }
         // Asked only between two that are pushed: each takes as long as it takes.
@@ -1645,6 +1717,10 @@ final class SightReader {
         statistics.notes.add(NoteLog.Exercise(kind: move != nil ? "transposed" : beat != nil ? "rhythm" : chords != nil ? "progression" : sheet != nil ? "lead" : own != nil ? "technique" : part == nil ? isFree ? "free" : "reading" : part!.item == nil ? "piece" : "passage", exercise: passage.id, key: passage.piece.key.rawValue, tempo: passage.tempo,
                                               beat: Int((1 / passage.pace * 60 / Double(passage.tempo)).rounded()), hand: passage.hand, share: share(score), notes: passage.played,
                                               wrong: passage.extras.map { [Int($0.tick), $0.key, $0.staff] }, uneven: passage.evenly?.problems, even: passage.evenShare, figures: move == nil ? passage.figures() : nil, shade: passage.shade?.id ?? (loud == nil ? nil : "signs"), shaded: loud, automatic: isAutomatic))
+        if passage.isRepeated {
+            report = own.map { reported(passage, $0.drill, share(score)) } ?? [share(score).formatted(.percent.precision(.fractionLength(0))) + " right", passage.loss, expression.text].compactMap { $0 }.joined(separator: " · ")
+            return log.notice("report \(self.report!, privacy: .public), once more")
+        }
         if let part {
             let shares = passage.shares(part.bars), slow = self.part?.isFree == true ? passage.hesitations(part.bars) : shares.map { _ in false }
             // In its own key each bar's result is kept with the piece; bars that were not reached say nothing.
@@ -2002,7 +2078,7 @@ final class SightReader {
     private func next(runs: Bool = true) {
         asked = nil
         if isFree {
-            guard part != nil || !again.isEmpty || isOver?(open) != true, append() else { return finish() }
+            guard part != nil || !again.isEmpty || isOver?(open) != true, append() || playing + 1 < passages.count else { return finish() }
         } else if playing + 1 == passages.count, isLast || !more() { return finish() }
         (playing, from, phase) = (playing + 1, 0, .ready)
         (current, top) = (row(at: 0), row(at: 0))
@@ -2015,7 +2091,7 @@ final class SightReader {
     private func finish() {
         record()
         answer()
-        course.waiting = []
+        (course.waiting, course.skipped) = ([], [])
         log.notice("\(self.course.subject.rawValue) stops after \(self.answered) exercises: the last one is over")
         phase = .stopped
         end()

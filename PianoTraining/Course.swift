@@ -109,6 +109,8 @@ final class Course {
     private var inKeys: [String: [String]] = [:]
     /// Items that do not come yet, because others have to come before them (Together.swift). Automatic practice sets them, anew before anything is brought in, and leaves none behind.
     @ObservationIgnored var later: Set<String> = []
+    /// What the player went past: it does not come again in this session.
+    @ObservationIgnored var skipped: Set<String> = []
     /// Of Lead sheets in automatic practice: the chords that are firm in Chord notation. Tunes with others come later.
     @ObservationIgnored var reads: Set<String>?
     @ObservationIgnored var arrange: (() -> Void)?
@@ -316,7 +318,7 @@ final class Course {
     /// It was learned and comes back. A known question between new ones, before its day, is no more than that: nobody can tell then what comes.
     private func isBack(_ item: String) -> Bool { !isPlacing && self[item].stage == .known && (subject.isPlayed || self[item].due <= today()) }
 
-    private func isInTurn(_ item: String) -> Bool { (focus.map { part(of: item) == $0 } ?? !isElsewhere(part(of: item))) && !isPutAway(item) && !later.contains(item) }
+    private func isInTurn(_ item: String) -> Bool { (focus.map { part(of: item) == $0 } ?? !isElsewhere(part(of: item))) && !isPutAway(item) && !later.contains(item) && !skipped.contains(item) }
 
     /// An exercise that was made in Technique: Pieces leaves it out, on its page and in a session of its own.
     private func isElsewhere(_ part: String) -> Bool { subject == .passages && Pieces.shared.isExercise(part) }

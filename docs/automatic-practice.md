@@ -49,6 +49,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 - In every training the middle pedal starts, pauses and goes on, or another pedal that is chosen. The page says so while it waits. The same question or exercise waits, too, also while a setting is changed that does not touch it.
 - Every page opens without a keyboard, with its settings and results. What needs keys says "Keyboard disconnected" and begins once there is one. Questions that are answered by a tap run without one.
 - Sheet music goes on where it was paused, and Improvisation with the bar in which it was paused. Both count off before it.
+- In a break "Once more" begins the exercise anew, and "Next" leaves it for another one, which counts for nothing. In a check-up "I can't play this" stands in place of "Next".
 - The right pedal, if it is chosen, does not pause where it is part of the playing: sheet music and Improvisation. The Pause button does it there.
 - The next exercises stand on the page before they are needed.
 
