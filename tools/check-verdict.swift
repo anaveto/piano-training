@@ -17,13 +17,14 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
 }
 
 /// Exercises one after the other: exact, with a wrong key, with a late note, one that was left alone.
-@MainActor func music(_ subject: Subject, isAutomatic: Bool, isCheckUp: Bool, tempo: Int, isFree: Bool = false, part: SightReader.Part? = nil) {
+@MainActor func music(_ subject: Subject, isAutomatic: Bool, isCheckUp: Bool, tempo: Int, isFree: Bool = false, part: SightReader.Part? = nil, isJazz: Bool = false) {
     UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); Speeds.shared = Speeds(isKept: false); Shades.shared = Shades(isKept: false)
     var settings = Settings()
     (settings.verdictEverywhere, settings.tempo, settings.options.dynamics) = (true, tempo, .no)
     (settings.autoKeys, settings.autoRhythm, settings.autoTechnique, settings.autoHarmony, settings.autoLeads, settings.autoTransposing) = (isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic)
     settings.readsFree = isFree
-    let name = "\(subject.title), \(isCheckUp ? "check-up" : isAutomatic ? "automatic" : "chosen")\(part == nil ? "" : ", a piece by itself")\(isFree || part?.isFree == true ? ", free tempo" : "") at \(tempo)"
+    if isJazz { (settings.reading.chosen, settings.levelHigh) = (Set(Library.shared.works.filter { $0.style == "Jazz and blues" }.map(\.place)), 50) }
+    let name = "\(subject.title)\(isJazz ? ", jazz" : ""), \(isCheckUp ? "check-up" : isAutomatic ? "automatic" : "chosen")\(part == nil ? "" : ", a piece by itself")\(isFree || part?.isFree == true ? ", free tempo" : "") at \(tempo)"
     let isFree = isFree || part?.isFree == true
     let (r, _, _, hand) = session(subject, settings), own = r.verdict
     var odd: [String] = [], ways: [String] = [], shown = 0
@@ -75,9 +76,9 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         if way == "wrong", let wrong {
             own.act(.left)
             if own.stage != .marking { odd.append("Incorrect does not ask where") }
-            // By the piano: the key as it is written, as often as it takes to come to its note.
+            // By the piano: the key as it is written, as often as it takes to come to its note. With swing that note sounds later than it is written.
             var steps = 0
-            repeat { own.key(wrong.key); steps += 1 } while steps < 60 && !own.marks.contains { $0.tick == wrong.tick }
+            repeat { own.key(wrong.key); steps += 1 } while steps < 60 && !own.marks.contains { abs(asked.sounds($0.tick) - Double(wrong.tick)) < 1 }
             if own.marks.count != 1 { odd.append("\(own.marks.count) marks by the piano") }
             own.act(.confirm)
         } else { own.act(.right) }
@@ -87,7 +88,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         if way == "exact", !judged.isCorrect { odd.append("exact, and the app says incorrect: \(asked.reasons.flatMap(\.info))") }
         if way == "wrong", judged.isCorrect || OwnVerdict.found(own.marks, judged, .beat) < 1 { odd.append("the wrong key was not found: \(own.said ?? "") \(own.marks) \(judged.mistakes)") }
         if asked.reasons.isEmpty != (judged.isCorrect && !judged.hasMore) { odd.append("reasons and verdict do not agree") }
-        ways.append("\(way) → \(own.said!)")
+        ways.append("\(way)\(asked.piece.lastSwing == 0 ? "" : ", swung") → \(own.said!)")
         let now = Clock.now
         own.act(.confirm)
         if r.phase == .stopped { ways.append("over"); break }
@@ -372,6 +373,7 @@ MainActor.assumeIsolated {
         for tempo in subject == .keys ? [20, 60, 200] : [60] where only.isEmpty || only == "\(tempo)" { music(subject, isAutomatic: true, isCheckUp: false, tempo: tempo) }
         if only.isEmpty || only == "check-up" { music(subject, isAutomatic: true, isCheckUp: true, tempo: 60) }
         if only.isEmpty || only == "chosen" { music(subject, isAutomatic: false, isCheckUp: false, tempo: 60) }
+        if subject == .keys, only.isEmpty || only == "jazz" { for _ in 0..<5 { music(.keys, isAutomatic: false, isCheckUp: false, tempo: 60, isJazz: true) } }
         if subject == .keys, only.isEmpty || only.hasPrefix("free") { music(.keys, isAutomatic: false, isCheckUp: false, tempo: 60, isFree: true) }
     }
 }
