@@ -2717,7 +2717,7 @@ final class UITests: XCTestCase {
     @discardableResult func photo(line: UInt = #line) -> Int {
         app.buttons["Photo or screenshot"].tap()
         let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '")).firstMatch
-        XCTAssertTrue(photo.waitForExistence(timeout: 30), line: line)
+        XCTAssertTrue(photo.waitForExistence(timeout: 120), "the photo library", line: line)
         sleep(2)
         photo.tap()
         return 2
@@ -2729,10 +2729,10 @@ final class UITests: XCTestCase {
         XCTAssertTrue(bar(1).waitForExistence(timeout: 60), "the bars of the picture", line: line)
         sleep(1)
         shot("\(name), the picture")
-        for own in [first, last] {
-            for _ in 0..<8 where !bar(own).isHittable { app.swipeUp(velocity: 300) }
+        for (tap, own) in [first, last].enumerated() {
+            for _ in 0..<12 where !bar(own).isHittable { app.swipeUp(velocity: 300) }
             bar(own).coordinate(withNormalizedOffset: place).tap()
-            if own == first { XCTAssertTrue(app.staticTexts["Tap the last bar. For one bar alone tap it again."].waitForExistence(timeout: 5), line: line); shot("\(name), the first bar") }
+            if tap == 0 { XCTAssertTrue(app.staticTexts["Tap the last bar. For one bar alone tap it again."].waitForExistence(timeout: 5), line: line); shot("\(name), the first bar") }
         }
         let began = Date.now
         shot("\(name), the last bar")
@@ -2769,7 +2769,7 @@ final class UITests: XCTestCase {
         app.buttons["Undo"].tap()
         app.buttons["Done"].tap()
         XCTAssertTrue(title("Your exercises").waitForExistence(timeout: 10))
-        let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start 5 bars, photo of '")).firstMatch
+        let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start Photo of '")).firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         XCTAssertTrue(start.isEnabled)
         shot("kept")
@@ -2777,7 +2777,11 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(3)
         shot("Technique, across")
-        var taps = photo() + bars(7, 8, at: CGVector(dx: 0.2, dy: 0.1), "across")
+        var taps = photo()
+        // Of two pages one far down, else the second line.
+        XCTAssertTrue(app.descendants(matching: .any)["Bar 1 in the picture"].firstMatch.waitForExistence(timeout: 60))
+        let first = app.descendants(matching: .any)["Bar 40 in the picture"].firstMatch.exists ? 40 : 7
+        taps += bars(first, first + 1, at: CGVector(dx: 0.2, dy: 0.1), "across")
         app.buttons["Practise"].tap()
         taps += 1
         XCTAssertTrue(app.buttons["Begin"].waitForExistence(timeout: 20))
@@ -2804,7 +2808,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Write by hand"].waitForExistence(timeout: 10))
         sleep(1)
         shot("Pieces")
-        XCTAssertFalse(any(" bars, photo of ").exists, "no piece was added")
+        XCTAssertFalse(any("Photo of ").exists, "no piece was added")
         XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' bars'")).firstMatch.exists, "no piece was added")
     }
 

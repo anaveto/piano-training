@@ -123,6 +123,8 @@ func draw(_ found: PictureBars, on image: CGImage, to path: String) {
         check(Set(parts) == Set(wanted) && Set(course.areas(new: 9, most: 9).map(\.area.part)).isSubset(of: wanted), "without \(off.isEmpty ? "nothing" : off.sorted().joined(separator: " and ")): \(parts)")
     }
     settings.practiceWithout = ["passages"]
+    // No block that an earlier run left open.
+    UserDefaults.standard.removeObject(forKey: "openBlock")
     var now = Date.now
     let practice = Practice([.passages: course], statistics, settings)
     practice.now = { now }
@@ -134,6 +136,7 @@ func draw(_ found: PictureBars, on image: CGImage, to path: String) {
     check(statistics.today(.technique, now: now) > 50 && statistics.today(.passages, now: now) == 0, "its minutes: Technique \(Int(statistics.today(.technique, now: now))) s, Pieces \(Int(statistics.today(.passages, now: now))) s")
     practice.leaveOut()
     check(practice.without == [.technique], "not today: \(practice.without.map(\.rawValue))")
+    practice.end()
     UserDefaults.standard.removeObject(forKey: "notToday")
 
     // Bars that are added belong to it.
@@ -174,21 +177,26 @@ for line in lines {
     }
     // One line cut out of the page: written for the reader, or, when its reading is there, held against that of the whole page.
     if let folder = ProcessInfo.processInfo.environment["CUTS"], !found.lines.isEmpty {
-        let line2 = min(2, found.lines.count - 1), first = found.lines[..<line2].reduce(0) { $0 + $1.bars.count }, chosen = first..<first + found.lines[line2].bars.count
-        let cut = found.cut(chosen, in: page.size), scale = min(1, 2600 / cut.width)
+        let third = min(2, found.lines.count - 1), first = found.lines[..<third].reduce(0) { $0 + $1.bars.count }, chosen = first..<first + found.lines[third].bars.count
+        let cut = found.cut(chosen, in: page.size), scale = min(1, 2600 / cut.width), begin = found.head(for: chosen, in: page.size), head = ((begin?.height ?? 0) * scale).rounded()
         if let file = FileManager.default.contents(atPath: "\(folder)/\(line[0]).musicxml"), var part = try? Sheet(file: file) {
             part.repairRhythm()
             var whole = sheet
             whole.repairRhythm()
-            let read = found.read(chosen, of: part, from: cut.origin, scale: scale), before = found.read(chosen, of: whole, from: .zero, scale: 1)
+            let read = found.read(chosen, of: part, from: cut.origin, scale: scale, below: head), before = found.read(chosen, of: whole, from: .zero, scale: 1)
             func keys(_ sheet: Sheet, _ bar: Int) -> [Int] { sheet.bars[bar].voices.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } }.sorted() }
             if let read, let before {
                 let alike = read.count == before.count ? zip(read, before).count { keys(part, $0) == keys(whole, $1) } : 0
                 print("       cut \(line[0]): \(read.count) of \(part.bars.count) bars, \(before.count) on the page, \(alike) with the same keys; metre \(part.time(at: read.lowerBound).beats)/\(part.time(at: read.lowerBound).unit), on the page \(whole.time(at: before.lowerBound).beats)/\(whole.time(at: before.lowerBound).unit); do not fit \(read.count { part.excess($0) != 0 || part.bars[$0].isRepaired }), on the page \(before.count { whole.excess($0) != 0 || whole.bars[$0].isRepaired }); signature \(part.sharps(at: read.lowerBound)), \(whole.sharps(at: before.lowerBound))")
             } else { print("       cut \(line[0]): nothing read, \(part.bars.count) bars") }
-        } else if let own = image.cropping(to: cut) {
+        } else {
+            let size = CGSize(width: (cut.width * scale).rounded(), height: (cut.height * scale).rounded() + head)
+            let context = CGContext(data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+            context.setFillColor(gray: 1, alpha: 1)
+            context.fill(CGRect(origin: .zero, size: size))
+            for (part, top) in [(begin, 0), (cut, head)] { if let part, let own = image.cropping(to: part) { context.draw(own, in: CGRect(x: 0, y: size.height - top - part.height * scale, width: part.width * scale, height: part.height * scale)) } }
             let out = CGImageDestinationCreateWithURL(URL(fileURLWithPath: "\(folder)/\(line[0]).png") as CFURL, UTType.png.identifier as CFString, 1, nil)!
-            CGImageDestinationAddImage(out, scaled(own, scale), nil)
+            CGImageDestinationAddImage(out, context.makeImage()!, nil)
             CGImageDestinationFinalize(out)
         }
     }

@@ -40,6 +40,13 @@ struct PictureBars: Equatable {
         return box.insetBy(dx: -margin, dy: 0).intersection(CGRect(origin: .zero, size: size)).integral
     }
 
+    /// The metre stands only at the beginning of the page: its first bar goes to the reader above lines that come after the first one.
+    func head(for bars: Range<Int>, in size: CGSize) -> CGRect? {
+        guard places[bars.lowerBound].line > 0 else { return nil }
+        let own = box(0), margin = 3 * lines[0].space
+        return CGRect(x: own.minX - margin, y: own.minY, width: own.width + 1.3 * margin, height: own.height).intersection(CGRect(origin: .zero, size: size)).integral
+    }
+
     func scaled(by scale: CGFloat) -> PictureBars {
         PictureBars(lines: lines.map { line in
             Line(frame: CGRect(x: line.frame.minX * scale, y: line.frame.minY * scale, width: line.frame.width * scale, height: line.frame.height * scale), bars: line.bars.map { $0.lowerBound * scale...$0.upperBound * scale }, space: line.space * scale)
@@ -127,8 +134,8 @@ struct PictureBars: Equatable {
         kept = kept.map { $0 + faint(beside: $0, ink, light) }.map { $0.sorted { $0.x < $1.x } }
         return kept.indices.compactMap { index in
             let group = kept[index], top = group.map(\.top).min()!, bottom = group.map(\.bottom).max()!
-            // A line begins and ends where those beside it do.
-            let beside = [index - 1, index + 1].filter(kept.indices.contains).map { kept[$0] }, first = beside.map { $0[0].left }.min(), end = beside.map { $0[$0.count - 1].right }.max()
+            // A line begins where the others do, and ends where those beside it do: at the right a page may lean, or have the holes of a binding.
+            let first = kept.map { $0[0].left }.min()!, end = [index - 1, index + 1].filter(kept.indices.contains).map { kept[$0][kept[$0].count - 1].right }.max()
             /// Whether notes stand there, on the upper staff: more than the lines of the staves, the brace or a name before the first line.
             func hasNotes(_ from: Double, _ to: Double) -> Bool {
                 ink.spots.filter { $0.x > from && $0.x < to && $0.y > top && $0.y < top + 5 * u && Double($0.width) < 8 * u }.reduce(0) { $0 + $1.area } > Int(1.5 * u * u)
@@ -137,7 +144,7 @@ struct PictureBars: Equatable {
             // A double line, or one with the dots of a repeat, is one end.
             for post in group { if let last = ends.last, post.left - last.upperBound < 2 * u { ends[ends.count - 1] = last.lowerBound...max(last.upperBound, post.right) } else { ends.append(post.left...post.right) } }
             // The line that begins the staves, or a bar line, may be out of the picture or too faint.
-            if let first, first < ends[0].lowerBound - 6 * u, hasNotes(first, ends[0].lowerBound - u) { ends.insert(first...first, at: 0) }
+            if first < ends[0].lowerBound - 6 * u, hasNotes(first, ends[0].lowerBound - u) { ends.insert(first...first, at: 0) }
             if let end, end > ends[ends.count - 1].upperBound + 6 * u, hasNotes(ends[ends.count - 1].upperBound + u, end) { ends.append(end...end) }
             return line(ends, top, bottom, u)
         }
@@ -204,11 +211,12 @@ struct PictureBars: Equatable {
 
     // MARK: What was chosen
 
-    /// Of a reading of the lines on which they stand: the bars most of whose notes are in the chosen ones. `down`: where the reading's picture begins in this one.
-    func read(_ chosen: Range<Int>, of sheet: Sheet, from corner: CGPoint, scale: CGFloat) -> Range<Int>? {
+    /// Of a reading of the lines on which they stand: the bars most of whose notes are in the chosen ones. `corner`: where the reading's picture begins in this one;
+    /// `head`: so much of its top is the first bar of the page.
+    func read(_ chosen: Range<Int>, of sheet: Sheet, from corner: CGPoint, scale: CGFloat, below head: CGFloat = 0) -> Range<Int>? {
         var last = 0, own: [Int] = []
         for bar in sheet.bars.indices {
-            let places = Dictionary(grouping: sheet.bars[bar].spots.compactMap { self.bar(at: CGPoint(x: corner.x + $0.x / scale, y: corner.y + $0.y / scale)) }) { $0 }
+            let places = Dictionary(grouping: sheet.bars[bar].spots.filter { $0.y >= head }.compactMap { self.bar(at: CGPoint(x: corner.x + $0.x / scale, y: corner.y + ($0.y - head) / scale)) }) { $0 }
             // One that goes back in the picture was read twice.
             guard let place = places.max(by: { ($0.value.count, $1.key) < ($1.value.count, $0.key) })?.key, place >= last else { continue }
             last = place

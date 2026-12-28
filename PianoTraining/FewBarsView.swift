@@ -6,10 +6,12 @@ struct FewBars: View {
     enum Source: Identifiable {
         case picture(UIImage), pieces, draft(Draft)
         var id: String { switch self { case .picture(let picture): "picture \(ObjectIdentifier(picture).hashValue)"; case .pieces: "pieces"; case .draft(let draft): draft.id } }
+        /// "28 December, 02:55": two of one day have two names.
+        static var day: String { Date.now.formatted(.dateTime.day().month(.wide).hour(.twoDigits(amPM: .omitted)).minute().locale(Locale(identifier: "en_GB"))).replacing(" at ", with: ", ") }
         /// Notes that are written by hand, or played.
         @MainActor static var hand: Source {
             var sheet = Sheet()
-            sheet.title = "Written on \(Date.now.formatted(.dateTime.day().month(.wide)))"
+            sheet.title = "Written on \(day)"
             sheet.bars = [Sheet.Bar(clefs: [.treble, .bass], time: Sheet.Time(), sharps: 0)]
             return .draft(Draft(Work(id: Pieces.newID(), sheet: sheet, source: .hand, isExercise: true), isNew: true))
         }
@@ -193,20 +195,20 @@ private struct PageBars: View {
     private func read(_ own: Range<Int>) {
         guard let bars, let page else { return }
         progress = 0
-        let cut = bars.cut(own, in: page.size), picture = picture
+        let cut = bars.cut(own, in: page.size), first = bars.head(for: own, in: page.size), picture = picture
         reading = Task {
             do {
-                let (part, scale) = await Task.detached(priority: .userInitiated) { Self.part(cut, of: picture, shown: page.size) }.value
+                let (part, scale, head) = await Task.detached(priority: .userInitiated) { Self.part(cut, below: first, of: picture, shown: page.size) }.value
                 let (all, found) = try await PhotoReader.read(part) { share in
                     Task { @MainActor in if progress != nil, chosen == own { progress = share } }
                     return !Task.isCancelled
                 }
                 guard !Task.isCancelled else { return }
-                guard let few = bars.read(own, of: all, from: cut.origin, scale: scale) else { throw Sheet.Unfit("No notes were found in these bars.") }
+                guard let few = bars.read(own, of: all, from: cut.origin, scale: scale, below: head) else { throw Sheet.Unfit("No notes were found in these bars.") }
                 log.notice("\(own.count) bars chosen, \(few.count) of \(all.bars.count) read are kept")
                 var (sheet, fixes) = all.few(few, found)
-                if sheet.title.isEmpty { sheet.title = "\(own.count) bar\(own.count == 1 ? "" : "s"), photo of \(Date.now.formatted(.dateTime.day().month(.wide)))" }
-                let kept = await Task.detached(priority: .userInitiated) { Self.covered(part, cut, bars, own, scale) }.value
+                if sheet.title.isEmpty { sheet.title = "Photo of \(FewBars.Source.day)" }
+                let kept = await Task.detached(priority: .userInitiated) { Self.covered(part, cut, bars, own, scale, head) }.value
                 again()
                 read(Draft(Work(id: Pieces.newID(), sheet: sheet, source: .picture, isExercise: true), picture: kept, fixes: fixes, isNew: true))
             } catch {
@@ -218,28 +220,36 @@ private struct PageBars: View {
         }
     }
 
-    /// A part of the picture from its own points, at most as wide as the reader takes it.
-    private nonisolated static func part(_ cut: CGRect, of picture: UIImage, shown: CGSize) -> (UIImage, CGFloat) {
-        let sharp = picture.size.width * picture.scale / shown.width, scale = min(sharp, max(1, 2600 / cut.width)), size = CGSize(width: (cut.width * scale).rounded(), height: (cut.height * scale).rounded())
+    /// A part of the picture from its own points, at most as wide as the reader takes it; above it the first bar of the page, and how high that is.
+    private nonisolated static func part(_ cut: CGRect, below first: CGRect?, of picture: UIImage, shown: CGSize) -> (picture: UIImage, scale: CGFloat, head: CGFloat) {
+        let sharp = picture.size.width * picture.scale / shown.width, scale = min(sharp, max(1, 2600 / cut.width)), head = ((first?.height ?? 0) * scale).rounded(), size = CGSize(width: (cut.width * scale).rounded(), height: (cut.height * scale).rounded() + head)
         let format = UIGraphicsImageRendererFormat()
         (format.scale, format.opaque) = (1, true)
         return (UIGraphicsImageRenderer(size: size, format: format).image { context in
             UIColor.white.setFill()
             context.fill(CGRect(origin: .zero, size: size))
-            picture.draw(in: CGRect(x: -cut.minX * scale, y: -cut.minY * scale, width: shown.width * scale, height: shown.height * scale))
-        }, scale)
+            for (part, top) in [(first, 0), (cut, head)] {
+                guard let part else { continue }
+                context.cgContext.saveGState()
+                context.clip(to: CGRect(x: 0, y: top, width: part.width * scale, height: part.height * scale))
+                // Its left edge stands over that of the lines below.
+                picture.draw(in: CGRect(x: -part.minX * scale, y: top - part.minY * scale, width: shown.width * scale, height: shown.height * scale))
+                context.cgContext.restoreGState()
+            }
+        }, scale, head)
     }
 
-    /// Paper over the bars of these lines that were not chosen.
-    private nonisolated static func covered(_ part: UIImage, _ cut: CGRect, _ bars: PictureBars, _ own: Range<Int>, _ scale: CGFloat) -> UIImage {
+    /// Paper over the bars that were not chosen.
+    private nonisolated static func covered(_ part: UIImage, _ cut: CGRect, _ bars: PictureBars, _ own: Range<Int>, _ scale: CGFloat, _ head: CGFloat) -> UIImage {
         let others = (0..<bars.count).filter { !own.contains($0) }.map(bars.box).filter { $0.midY > cut.minY && $0.midY < cut.maxY }
-        guard !others.isEmpty else { return part }
+        guard !others.isEmpty || head > 0 else { return part }
         let format = UIGraphicsImageRendererFormat()
         (format.scale, format.opaque) = (1, true)
         return UIGraphicsImageRenderer(size: part.size, format: format).image { context in
             part.draw(at: .zero)
             UIColor.white.setFill()
-            for box in others { context.fill(CGRect(x: (box.minX - cut.minX) * scale, y: (box.minY - cut.minY) * scale, width: box.width * scale, height: box.height * scale)) }
+            context.fill(CGRect(x: 0, y: 0, width: part.size.width, height: head))
+            for box in others { context.fill(CGRect(x: (box.minX - cut.minX) * scale, y: head + (box.minY - cut.minY) * scale, width: box.width * scale, height: box.height * scale)) }
         }
     }
 }
