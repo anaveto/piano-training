@@ -1017,8 +1017,12 @@ final class SightReader {
         sounding.insert(number)
         log.notice("the app plays \(own.count + bass.count) notes of \(passage.id, privacy: .public) at \(passage.start)")
         do {
-            let all = own.map { (notes[$0].key + passage.shift, notes[$0].start, notes[$0].end) } + bass, from = passage.sounds(tick)
-            try player.perform(all.map { Sheet.Sounding(key: $0.0, on: (passage.sounds($0.1) - from) * passage.tick, off: (passage.sounds($0.2) - from) * passage.tick) }, at: passage.start + from * passage.tick, follows: follows)
+            let from = passage.sounds(tick), isSung = passage.tapping == nil
+            func sounding(_ key: Int, _ start: Int, _ end: Int, isSung: Bool = false) -> Sheet.Sounding {
+                Sheet.Sounding(key: key, on: (passage.sounds(start) - from) * passage.tick, off: (passage.sounds(end) - from) * passage.tick, isSung: isSung)
+            }
+            try player.perform(own.map { sounding(notes[$0].key + passage.shift, notes[$0].start, notes[$0].end) } + bass.map { sounding($0.key, $0.start, $0.end, isSung: isSung) },
+                               at: passage.start + from * passage.tick, follows: follows)
         } catch { log.error("sound failed: \(error, privacy: .public)") }
     }
 
@@ -1131,7 +1135,7 @@ final class SightReader {
         guard let climb else { return nil }
         if climb.isFalling { return "slower until it is perfect" }
         if let attempt = climb.attempt { return "\(climb.keys.count > 1 ? "\(climb.keys.count) keys, " : "")try \(attempt) of \(climb.tries!)" }
-        if climb.keys.count == 1, climb.walls.isEmpty { return climb.missed?[climb.key].map { "before the limit of \(climb.say($0))" } ?? "faster until the first mistake" }
+        if climb.keys.count == 1, climb.walls.isEmpty { return climb.missed?[climb.key].map { "below the limit of \(climb.say($0))" } ?? "faster until the first mistake" }
         return climb.isAlone ? "by itself, up to \(climb.say(climb.top!))" : "\(climb.keys.count) keys, faster until the first mistake"
     }
 
@@ -1410,7 +1414,7 @@ final class SightReader {
         let stood = turns[number], isDone = stood.map { runs[$0.run].climb.isOver } ?? false
         if let stood {
             let id = runs[stood.run].id, climbing = runs[stood.run].climbing
-            if passage.isBrokenOff { turn = "broken off: \(passage.tempo) again" } else {
+            if passage.isBrokenOff { turn = "stopped: \(passage.tempo) again" } else {
                 // The first time of all is no record.
                 let exercise = runs[stood.run].pushed, wasPlayed = Speeds.shared.best["\(id):\(stood.key)"] != nil
                 turn = runs[stood.run].climb.count(passage.isClean ? .clean : .mistake, of: stood.key, at: stood.tempo, settings.push) { exercise?.name($0) ?? "" }
@@ -1448,7 +1452,7 @@ final class SightReader {
             let weak = shares.indices.filter { shares[$0].map { $0 < 0.9 } ?? false || slow[$0] }.map { "\(Pieces.shared[part.piece]?.sheet.number(part.first + $0) ?? part.first + $0 + 1)" }
             let stood = !weak.isEmpty && shares.indices.allSatisfy { shares[$0].map { $0 >= 0.9 } ?? true }
             report = ["\(share(score).formatted(.percent.precision(.fractionLength(0)))) right", self.part?.isFree == true ? passage.ownTempo.map(passage.piece.tempo) : verdict(passage),
-                      expression.text, weak.isEmpty ? nil : "bar\(weak.count == 1 ? "" : "s") \(weak.prefix(12).joined(separator: ", ")) again" + (stood ? ": it stood still there" : "")].compactMap { $0 }.joined(separator: " · ")
+                      expression.text, weak.isEmpty ? nil : "bar\(weak.count == 1 ? "" : "s") \(weak.prefix(12).joined(separator: ", ")) again" + (stood ? ": you stopped there" : "")].compactMap { $0 }.joined(separator: " · ")
             log.notice("report \(self.report!, privacy: .public)")
             return
         }
@@ -1635,7 +1639,7 @@ final class SightReader {
 
     private func goOn() {
         phase = .playing
-        player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)
+        player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100, sings: settings.options.sings)
         task = Task {
             while !Task.isCancelled {
                 let time = Self.now
