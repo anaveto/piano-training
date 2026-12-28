@@ -113,6 +113,8 @@ struct WorkPage: ViewModifier {
 
     private var isAway: Bool { midi.connected == nil || scenePhase != .active }
     private var runs: Bool { isOn && !isAway && !isCovered && !isGuided && !isEmpty }
+    /// Something stands above the page.
+    private var isAbove: Bool { isCovered || isGuided }
     private var isOver: Bool { isReady && engine.isAtEnd }
     private var name: String { engine.course.subject.rawValue }
     private var canStart: Bool { !isAway && !isEmpty && (!isOver || repeats) }
@@ -156,8 +158,8 @@ struct WorkPage: ViewModifier {
             .onChange(of: [runs, isAway, isEmpty], initial: true) { update() }
             .onChange(of: isOver) { if isOver { isOn = false } }
             // While a page stands above, the settings may still be changing, and back again.
-            .onChange(of: settings) { if !isCovered, !isGuided { engine.adopt(settings) } }
-            .onChange(of: isCovered || isGuided) { if !isCovered, !isGuided { engine.adopt(settings) } }
+            .onChange(of: settings) { if !isAbove { engine.adopt(settings) } }
+            .onChange(of: isAbove) { if !isAbove { engine.adopt(settings) } }
             .task(id: running) {
                 while running, !Task.isCancelled {
                     if engine.isAttended { practised() }
