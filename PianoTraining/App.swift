@@ -33,6 +33,7 @@ struct PianoTrainingApp: App {
                 .toggleStyle(SwitchToggleStyle(tint: .on))
                 .onOpenURL { Inbox.shared.file = $0 }
         }
+        .commands { MenuBar() }
     }
 }
 
