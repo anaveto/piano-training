@@ -296,8 +296,8 @@ private struct WorkOn: View {
                 toggle(.sight)
                 Menu("In the notes") { ForEach(Trained.allCases, id: \.self) { area in Toggle(area.name, nil, isOn: Binding { wish.focus.contains(area) } set: { if $0 { wish.focus.insert(area) } else { wish.focus.remove(area) } }) } }
                 Menu("In the playing") { toggle(.rubato); toggle(.cantabile) }
-                Menu("Styles") { ForEach(Aim.styles.filter(kinds.contains), id: \.self) { toggle(.kind($0)) } }
-                Menu("Kinds of pieces") { ForEach(kinds.filter { !Aim.styles.contains($0) }, id: \.self) { toggle(.kind($0)) } }
+                Menu("Styles") { ForEach(PieceAim.styles.filter(kinds.contains), id: \.self) { toggle(.kind($0)) } }
+                Menu("Kinds of pieces") { ForEach(kinds.filter { !PieceAim.styles.contains($0) }, id: \.self) { toggle(.kind($0)) } }
             }
             // The app's own switch would stand there as grey rows that cannot be chosen.
             .toggleStyle(.automatic)
@@ -305,7 +305,7 @@ private struct WorkOn: View {
         }
     }
 
-    private func toggle(_ aim: Aim) -> some View {
+    private func toggle(_ aim: PieceAim) -> some View {
         Toggle(aim.name, nil, isOn: Binding { wish.aims?.contains(aim.id) ?? false } set: { on in
             var aims = wish.aims ?? []
             if on { aims.insert(aim.id) } else { aims.remove(aim.id) }
@@ -314,7 +314,7 @@ private struct WorkOn: View {
     }
 
     private var said: String {
-        let names = Trained.allCases.filter(wish.focus.contains).map(\.name) + (wish.aims ?? []).compactMap(Aim.init(id:)).map(\.name).sorted()
+        let names = Trained.allCases.filter(wish.focus.contains).map(\.name) + (wish.aims ?? []).compactMap(PieceAim.init(id:)).map(\.name).sorted()
         return names.isEmpty ? "Your weakest areas" : names.joined(separator: ", ")
     }
 }

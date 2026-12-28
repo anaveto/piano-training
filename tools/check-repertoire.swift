@@ -120,7 +120,7 @@ func check(_ right: Bool, _ what: String) {
         check(all.reduce(0) { $0 + $1.count } == all.reduce(Set()) { $0.union($1) }.count, "no piece stands at two levels")
     }
     // Everything else that can be worked on: the manners, sight reading, and each kind.
-    for aim in [Aim.rubato, .cantabile] + list.kinds.map(Aim.kind) {
+    for aim in [PieceAim.rubato, .cantabile] + list.kinds.map(PieceAim.kind) {
         var wish = NextPieces.Wish()
         wish.aims = [aim.id]
         let picks = next.picks(wish)
@@ -128,13 +128,13 @@ func check(_ right: Bool, _ what: String) {
     }
     do {
         var wish = NextPieces.Wish()
-        wish.aims = [Aim.sight.id]
+        wish.aims = [PieceAim.sight.id]
         let picks = next.picks(wish)
         check(picks.count == 5 && picks.allSatisfy(\.isSight) && Set(picks.map(\.work.id)).count == 5, "sight reading alone: " + picks.map { "\($0.work.title) \($0.work.read ?? 0)" }.joined(separator: " · "))
-        wish.aims = [Aim.kind("jazz").id, Aim.sight.id]
+        wish.aims = [PieceAim.kind("jazz").id, PieceAim.sight.id]
         wish.focus = [.octaves]
         let mixed = next.picks(wish)
-        check(mixed.contains { $0.isSight } && mixed.contains { $0.area == .octaves } && mixed.contains { Aim.kind("jazz").holds($0.work) }, "jazz, octaves and sight reading together")
+        check(mixed.contains { $0.isSight } && mixed.contains { $0.area == .octaves } && mixed.contains { PieceAim.kind("jazz").holds($0.work) }, "jazz, octaves and sight reading together")
     }
     // Ratings: without one nothing changes; what needs work leads with them, too; a tag can be left out.
     do {

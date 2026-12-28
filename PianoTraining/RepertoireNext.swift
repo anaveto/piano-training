@@ -8,7 +8,7 @@ struct NextPieces {
         var shift = 0
         /// The areas to work on; none: the weakest ones by the record.
         var focus: Set<Trained> = []
-        /// Beside the areas: reading at sight, a manner of playing, styles and kinds (`Aim`, by its id).
+        /// Beside the areas: reading at sight, a manner of playing, styles and kinds (`PieceAim`, by its id).
         var aims: Set<String>?
         var eras: Set<Int> = []
         var stay = Stay.weeks
@@ -22,7 +22,7 @@ struct NextPieces {
     }
     struct Pick: Identifiable { let work: ListedPiece, area: Trained?, reason: String; var isSight = false; var id: String { work.id } }
     /// What a piece is looked for: an area that is counted in the notes, or an aim.
-    private struct Goal: Hashable { var area: Trained?, aim: Aim?
+    private struct Goal: Hashable { var area: Trained?, aim: PieceAim?
         var name: String { area?.name ?? aim?.name ?? "" }
         func strength(_ work: ListedPiece) -> Int { area.map(work.strength) ?? (aim!.holds(work) ? 60 : 0) }
     }
@@ -65,7 +65,7 @@ struct NextPieces {
 
     func picks(_ wish: Wish = Wish()) -> [Pick] {
         let centre = min(11.5, max(0.3, centre + 0.9 * Double(wish.shift) + wish.stay.shift)), known = Set(own.map(\.id)).union(unwanted), sets = Set(own.compactMap { list[$0.id]?.of })
-        let aims = (wish.aims ?? []).compactMap(Aim.init(id:)), reading = aims.contains(.sight), others = aims.filter { $0 != .sight }.sorted { $0.name < $1.name }
+        let aims = (wish.aims ?? []).compactMap(PieceAim.init(id:)), reading = aims.contains(.sight), others = aims.filter { $0 != .sight }.sorted { $0.name < $1.name }
         // Reading at sight alone: several pieces for it, each by another composer.
         if reading, wish.focus.isEmpty, others.isEmpty {
             var out: [Pick] = [], left = known.union(seen)

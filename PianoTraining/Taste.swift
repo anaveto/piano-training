@@ -100,7 +100,7 @@ struct Liking {
 }
 
 /// What Next pieces can be set to beside the areas that are counted in the notes: reading at sight, a manner of playing, a style or a kind of piece.
-enum Aim: Hashable, Identifiable {
+enum PieceAim: Hashable, Identifiable {
     case sight, rubato, cantabile
     /// A kind of piece from the list's own words: jazz, blues, waltz, fugue.
     case kind(String)
