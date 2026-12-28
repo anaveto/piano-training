@@ -33,6 +33,8 @@ extension Engine {
 @MainActor protocol Asking: Engine {
     var score: Score { get }
     var isOver: (() -> Bool)? { get set }
+    /// Said where the page says what to do: of a question that went with a change of the settings.
+    var gone: String? { get }
     func enter()
     /// Begins, or asks again what stood open.
     func start(_ settings: Settings)

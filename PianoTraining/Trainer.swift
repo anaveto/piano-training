@@ -31,6 +31,8 @@ final class Trainer {
     /// The new note was tried by ear: from then on it stands on the staff with its name.
     private(set) var isNamed = false
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
+    /// What to say of a question that stood open and went, as the settings no longer ask for it; until the next key.
+    private(set) var gone: String?
     @ObservationIgnored private var kept: (question: [Int], isNew: Bool, isNamed: Bool, isCounted: Bool)?
     /// When the keyboard's turn began; nothing once the first answer to the question was given.
     @ObservationIgnored private var asked: Double?
@@ -73,6 +75,7 @@ final class Trainer {
     private func take(_ settings: Settings) {
         if let own = kept, settings != self.settings, !fits(own.question, settings) {
             log.notice("the open question \(own.question, privacy: .public) goes: \(settings.changes(since: self.settings), privacy: .public)")
+            gone = "“\(own.question.map { course.name("\($0)") }.joined(separator: " "))” is gone: the new settings ask for something else."
             kept = nil
         }
         self.settings = settings
@@ -132,6 +135,7 @@ final class Trainer {
             if down { log.notice("no effect \(note): notes is \("\(self.phase)", privacy: .public)") }
             return
         }
+        if gone != nil { gone = nil }
         if played.isEmpty {
             // An answer need not wait for the replay of a question that was heard before.
             task?.cancel()
@@ -269,6 +273,8 @@ final class ChordTrainer {
     @ObservationIgnored private var counted = false
     /// It runs. Stopped with a chord that stands open, this one comes once more, and what was counted of it stays.
     private var isOn = false
+    /// What to say of a question that stood open and went, as the settings no longer ask for it; until the next key.
+    private(set) var gone: String?
     @ObservationIgnored private var kept: (chord: Chord, symbol: String, isNew: Bool, newWriting: String?, help: [Written], isCounted: Bool)?
     /// Keys still down from the chord before that the new one does not have; they are no answer to it.
     @ObservationIgnored private var left: Set<Int> = []
@@ -303,16 +309,15 @@ final class ChordTrainer {
     func adopt(_ settings: Settings) {
         guard settings != self.settings else { return }
         course.adopt(settings)
-        let stays = chord.map { fits($0, settings) } ?? true
-        if isOn, !stays {
-            stop()
-            return start(settings)
-        }
+        let runs = isOn && chord.map { fits($0, settings) } == false
+        if runs { stop() }
         if let own = kept, !fits(own.chord, settings) {
             log.notice("the open chord \(own.symbol, privacy: .public) goes: \(settings.changes(since: self.settings), privacy: .public)")
+            gone = "“\(own.symbol)” is gone: the new settings ask for something else."
             (kept, chord, help) = (nil, nil, [])
         }
         self.settings = settings
+        if runs { start(settings) }
     }
 
     private func fits(_ chord: Chord, _ new: Settings) -> Bool {
@@ -348,6 +353,7 @@ final class ChordTrainer {
         // A key goes up: the chord was meant as it stood.
         if !down, let pending, pending.judgement == .right, !pending.rest { right() }
         if down {
+            if gone != nil { gone = nil }
             if held.isEmpty, correct == false, answer.isEmpty { (correct, isTurned) = (nil, false) }
             held.insert(note)
             pressed = true

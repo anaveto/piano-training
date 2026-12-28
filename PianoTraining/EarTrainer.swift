@@ -60,6 +60,7 @@ final class EarTrainer: Asking {
         if runs { start(settings) }
     }
 
+    var gone: String? { current.gone }
     func stop() { current.stop() }
     func key(_ note: Int, _ down: Bool) { current.key(note, down) }
     func guide(_ settings: Settings) -> Guide? { current.guide(settings) }

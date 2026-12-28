@@ -25,6 +25,8 @@ final class Asker {
     private var attempt: Attempt?
     private var misses = 0
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
+    /// What to say of a question that stood open and went, as the settings no longer ask for it; until the next key.
+    private(set) var gone: String?
     @ObservationIgnored private var kept: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)?
     /// When the keyboard's turn began; nothing once the first answer was given. And when a key came down last.
     @ObservationIgnored private var asked: Double?
@@ -71,6 +73,7 @@ final class Asker {
         let before = own.list
         if let old = kept, settings != self.settings, !fits(old.question, settings) {
             log.notice("the open question \(old.question.item, privacy: .public) goes: \(settings.changes(since: self.settings), privacy: .public)")
+            gone = "“\(course.name(old.question.item))” is gone: the new settings ask for something else."
             (kept, question) = (nil, nil)
         }
         self.settings = settings
@@ -143,6 +146,7 @@ final class Asker {
         // A key goes up: the chord was meant as it stood.
         if !down, let pending, pending.verdict == .complete, !pending.rest, attempt?.isNew(note) != false { goOn() }
         guard phase == .answering, attempt != nil else { return }
+        if down, gone != nil { gone = nil }
         if down, attempt!.played.isEmpty {
             // An answer need not wait for the end of what was heard before.
             if !searches { task?.cancel() }

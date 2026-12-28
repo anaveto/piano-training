@@ -173,17 +173,17 @@ part("questions") {
     let notes = Trainer(Player(), st, Course(.notes, settings, folder.appending(path: "n"))), chords = ChordTrainer(Player(), st, Course(.chords, settings, folder.appending(path: "c")))
     (notes.kept, notes.settings) = (([64], false, false, true), settings); settings.theoryErrors = 7; notes.adopt(settings)
     expect("notes: the open question stays with its misses", notes.kept?.question == [64] && notes.kept?.isCounted == true)
-    settings.keys = [0]; notes.adopt(settings); expect("notes: E goes where only C is chosen", notes.kept == nil)
+    settings.keys = [0]; notes.adopt(settings); expect("notes: E goes where only C is chosen: \(notes.gone ?? "nothing said")", notes.kept == nil && notes.gone != nil)
     settings.autoByEar = false
     let asker = Asker(Player(), st, Course(.byEar, settings, folder.appending(path: "b"))); asker.settings = settings
     if let item = settings.byEar.list.first, let key = settings.byEar.keys(for: item, all: false).first, let own = Question(item, in: key, tempo: 90, given: true, bass: 72, upper: 40) {
         asker.kept = (own, false, false, 2, true); settings.chordErrors = 8; asker.adopt(settings)
-        expect("by ear: \(item) stays with its 2 misses", asker.kept?.misses == 2 && asker.kept?.isCounted == true)
-        settings.byEar.keys.remove(key); asker.adopt(settings); expect("by ear: \(key.name) is no longer chosen, its question goes", asker.kept == nil)
+        expect("by ear: \(item) stays with its 2 misses", asker.gone == nil && asker.kept?.misses == 2 && asker.kept?.isCounted == true)
+        settings.byEar.keys.remove(key); asker.adopt(settings); expect("by ear: \(key.name) is no longer chosen, its question goes: \(asker.gone ?? "nothing said")", asker.kept == nil && asker.gone != nil)
     } else { expect("a question by ear is made", false) }
     chords.start(settings); let first = chords.chord?.id; chords.stop(); settings.chordSpacing = 2; chords.adopt(settings); chords.start(settings)
     expect("chords: \(first ?? "none") stays", first != nil && chords.chord?.id == first)
-    settings.roots = [(chords.chord!.root + 1) % 12]; chords.adopt(settings); expect("chords: another root", chords.chord != nil && chords.chord?.id != first); chords.stop()
+    settings.roots = [(chords.chord!.root + 1) % 12]; chords.adopt(settings); expect("chords: another root: \(chords.gone ?? "nothing said")", chords.gone != nil && chords.chord != nil && chords.chord?.id != first); chords.stop()
 }
 part("improvisation") {
     var settings = Settings(); settings.autoSolo = false
