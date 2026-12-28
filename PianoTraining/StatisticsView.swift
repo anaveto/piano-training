@@ -86,7 +86,7 @@ struct ProgressSheet: View {
 
     var body: some View {
         let ranked = subject.ranked(statistics.allTime(subject))
-        let total = ranked.filter { chosen == nil || $0.name == chosen }.reduce(Tally()) { $0 + $1.tally }
+        let total = sum(statistics.allTime(subject))
         NavigationStack {
             PaperList {
                 Section {
@@ -98,15 +98,9 @@ struct ProgressSheet: View {
                     Text("Right by day" + (chosen.map { ": \($0)" } ?? "")).textCase(chosen == nil ? .uppercase : nil)
                 }
                 if let course, subject == .keys, !course.curve.isEmpty { ReadingLevels(course: course) }
-                Section("Most errors, all time") {
-                    ForEach(ranked, id: \.name) { row in
-                        Button { chosen = chosen == row.name ? nil : row.name } label: {
-                            TallyRow(name: row.name, tally: row.tally, color: color, hasLongNames: subject.hasLongNames(ranked.map(\.name)), most: ranked.map(\.tally.count).max()!).padding(.vertical, 4)
-                        }
-                        .buttonStyle(.plain)
-                        .listRowBackground(chosen == row.name ? Color.button.opacity(0.4) : Color.card)
-                    }
-                }
+                let parts = subject == .theory ? Quiz.Kind.Part.allCases.map { (name: $0.rawValue, tally: sum(statistics.allTime(subject), of: $0.rawValue)) }.filter { $0.tally.count > 0 } : []
+                if !parts.isEmpty { Section("By what is asked") { rows(parts) } }
+                Section("Most errors, all time") { rows(ranked) }
             }
             .font(.title3)
             .navigationTitle(subject.title)
@@ -115,9 +109,26 @@ struct ProgressSheet: View {
         }
     }
 
+    /// What one row counts; all of them without one. A part of Theory has the questions of several.
+    private func sum(_ tallies: [String: Tally], of name: String? = nil) -> Tally {
+        let name = name ?? chosen
+        if let part = name.flatMap(Quiz.Kind.Part.init) { return tallies.filter { Quiz.kind($0.key)?.part == part }.values.reduce(Tally(), +) }
+        return subject.ranked(tallies).filter { name == nil || $0.name == name }.reduce(Tally()) { $0 + $1.tally }
+    }
+
+    private func rows(_ ranked: [(name: String, tally: Tally)]) -> some View {
+        ForEach(ranked, id: \.name) { row in
+            Button { chosen = chosen == row.name ? nil : row.name } label: {
+                TallyRow(name: row.name, tally: row.tally, color: color, hasLongNames: subject.hasLongNames(ranked.map(\.name)), most: ranked.map(\.tally.count).max()!).padding(.vertical, 4)
+            }
+            .buttonStyle(.plain)
+            .listRowBackground(chosen == row.name ? Color.button.opacity(0.4) : Color.card)
+        }
+    }
+
     private var chart: some View {
         let points: [(day: Date, share: Double)] = statistics.history(subject).compactMap { day, tallies in
-            let sum = subject.ranked(tallies).filter { chosen == nil || $0.name == chosen }.reduce(Tally()) { $0 + $1.tally }
+            let sum = self.sum(tallies)
             return sum.count == 0 ? nil : (day, sum.points / Double(sum.count))
         }
         let now = Calendar.current.startOfDay(for: .practice), week = Calendar.current.date(byAdding: .day, value: -6, to: now)!

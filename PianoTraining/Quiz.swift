@@ -16,6 +16,9 @@ struct Quiz: Codable, Equatable {
         var isExample: Bool { [.made, .leads, .home, .ending, .foreign, .moved].contains(self) }
         /// What is short is heard in Notes and chords by ear, a tune in Playing by ear.
         var place: Place { isTheory ? .theory : self == .melody ? .byEar : .notes }
+        /// The three things that Theory asks, which are learned and judged apart.
+        enum Part: String, CaseIterable { case play = "Play what is named", find = "Find it in real pieces", lead = "Lead it on" }
+        var part: Part? { !isTheory ? nil : [.made, .home, .ending, .foreign, .moved].contains(self) ? .find : [.leads, .tune].contains(self) ? .lead : .play }
         var title: String { ["side": "Higher or lower", "voices": "Two voices at once", "mode": "Scales and modes", "name": "Names of the keys", "staff": "Notes on the staff", "interval": "Intervals", "degree": "Scale degrees", "chord": "Chords", "melody": "Melodies", "bass": "Bass lines", "progression": "Progressions",
                                     "signature": "Key signatures", "above": "Intervals above and below a note", "place": "Scale degrees", "numeral": "Roman numerals", "scale": "Scales and modes", "cadence": "Cadences",
                                     "tones": "Guide tones, relatives, substitutes", "figures": "Figured bass", "tune": "Harmonising tunes",

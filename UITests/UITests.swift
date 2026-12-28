@@ -730,6 +730,14 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["What to ask"].waitForExistence(timeout: 5))
         shot("choose")
         app.buttons["Done"].tap()
+        // What is asked by its name, found in real pieces and led on has a sum each.
+        app.buttons["Progress"].tap()
+        let part = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Play what is named: '")).firstMatch
+        XCTAssertTrue(part.waitForExistence(timeout: 5))
+        shot("progress")
+        part.tap()
+        XCTAssertTrue(app.staticTexts["Right by day: Play what is named"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
 
         for (kind, item, title, answer) in [
             ("signature", "signature:tonic3", "Play the tonic of the major key", "A♭ major"),
