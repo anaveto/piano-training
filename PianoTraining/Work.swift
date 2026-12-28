@@ -344,6 +344,7 @@ struct PedalRows: View {
 
 /// Below the settings of a training: begins it, by the pedal too.
 struct StartButton: View {
+    @Environment(Midi.self) private var midi
     let settings: Settings
     var isDisabled = false
     /// Another page stands above this one.
@@ -355,7 +356,11 @@ struct StartButton: View {
             Button { start(false) } label: { Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12) }
                 .buttonStyle(.main)
                 .disabled(isDisabled)
-            PedalSign(settings: settings).opacity(isDisabled ? 0 : 1).accessibilityHidden(isDisabled)
+            ZStack {
+                PedalSign(settings: settings).opacity(isDisabled ? 0 : 1).accessibilityHidden(isDisabled)
+                // Why it cannot begin; what else keeps it stands on the page.
+                if isDisabled, midi.connected == nil { Text("Keyboard disconnected").font(.title3).foregroundStyle(.secondary) }
+            }
         }
         .padding(.bottom, 24)
         .onPedal { if !isDisabled, !isCovered { start(true) } }

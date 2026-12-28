@@ -392,3 +392,10 @@ extension Words {
     static let book = Words("Bach exercises, level to read", "How hard they are to read. The book's own number is in brackets.")
     static let range = Words("Range", "The lowest and the highest note that is asked.")
 }
+
+/// The arrow of a row that unfolds in its place: down while it is closed, up while it is open. The grey one to the right belongs to a row that opens a page.
+struct UnfoldSign: View {
+    let isOpen: Bool
+
+    var body: some View { Image(systemName: "chevron.down").font(.footnote.bold()).foregroundStyle(Color.accentColor).rotationEffect(.degrees(isOpen ? 180 : 0)) }
+}

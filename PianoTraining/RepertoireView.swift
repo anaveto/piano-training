@@ -43,7 +43,7 @@ struct RepertoireView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if PieceList.isThere { NavigationLink { BooksView(player: player, statistics: statistics, course: courses.passages) } label: { Text("My books") } }
-            Menu("Files", systemImage: "square.and.arrow.up.on.square") {
+            Menu("More", systemImage: "ellipsis.circle") {
                 Button("Import a file", systemImage: "square.and.arrow.down") { takes = true }
                 Button("Save everything", systemImage: "doc") { give(whole: true) }
                 Button("Save as a table", systemImage: "tablecells") { give(whole: false) }

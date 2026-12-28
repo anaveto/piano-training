@@ -202,8 +202,7 @@ struct KeyboardRow: View {
     var body: some View {
         let selected = keyboard.id == midi.selectedID
         HStack(spacing: 12) {
-            Image(systemName: selected && keyboard.online ? "checkmark.circle.fill" : "circle")
-                .foregroundStyle(selected && keyboard.online ? Color.good : Color.secondary)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.good).opacity(selected && keyboard.online ? 1 : 0)
             Text(keyboard.name).foregroundStyle(Color.primary)
             Spacer()
             if selected {
@@ -337,9 +336,10 @@ struct HomeChoice: View {
                 ForEach(Category.allCases) { category in
                     CategoryName(category)
                     ForEach(category.places) { place in
-                        Toggle(place.title, nil, isOn: Binding { !settings.hidden.contains(place.id) } set: { isOn in
-                            if isOn { settings.hidden.remove(place.id) } else if place == .repertoire || Subject.there.contains(where: { $0 != place.subject && !settings.hidden.contains($0.rawValue) }) { settings.hidden.insert(place.id) }
-                        })
+                        let isOn = !settings.hidden.contains(place.id)
+                        Toggle(place.title, nil, isOn: Binding { isOn } set: { if $0 { settings.hidden.remove(place.id) } else { settings.hidden.insert(place.id) } })
+                            // One is needed.
+                            .disabled(isOn && place != .repertoire && Subject.there.allSatisfy { $0 == place.subject || settings.hidden.contains($0.rawValue) })
                     }
                 }
             } header: {
@@ -363,7 +363,7 @@ struct HomeChoice: View {
             }
         }
         .font(.title3)
-        .navigationTitle("Home screen")
+        .navigationTitle("Home screen and daily targets")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

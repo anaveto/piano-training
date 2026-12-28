@@ -78,11 +78,11 @@ struct ReadingView: View {
             .accessibilityLabel(row.title)
             .accessibilityValue(on == 0 ? "off" : on < row.places.count ? "partly on" : "on")
             Button {
-                if row.opens { withAnimation(Settings.load().moving) { open.formSymmetricDifference([row.id]) } }
+                if row.opens { withAnimation(Settings.load().moving) { open.formSymmetricDifference([row.id]) } } else { toggle(row, on: on < row.places.count) }
             } label: {
                 HStack {
                     Text(row.title)
-                    if row.opens { Image(systemName: open.contains(row.id) ? "chevron.down" : "chevron.right").font(.footnote).foregroundStyle(.secondary) }
+                    if row.opens { UnfoldSign(isOpen: open.contains(row.id)) }
                     Spacer()
                     if row.all > 0 {
                         Text("\(row.unread) unread, \(row.near) near your level").font(.callout).foregroundStyle(.secondary).monospacedDigit()
@@ -91,7 +91,8 @@ struct ReadingView: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(row.opens ? "Open \(row.title)" : row.title)
+            .accessibilityLabel(row.title)
+            .accessibilityValue(row.opens ? open.contains(row.id) ? "expanded" : "collapsed" : "")
             Button("Only this") { settings.reading.chosen = row.places }.buttonStyle(.tall).accessibilityLabel("Only \(row.title)")
         }
         .padding(.leading, CGFloat(row.depth) * 36)
