@@ -118,7 +118,7 @@ struct OthersExercise {
 
     // MARK: From a piece
 
-    init?(_ step: OthersStep, _ stage: Int, _ piece: Duet, _ cut: Duet.Cut, _ music: (own: Sheet, other: Sheet), curves: [[Double]], turn: Int, tempo share: Double) {
+    init?(_ step: OthersStep, _ stage: Int, _ piece: DuetPiece, _ cut: DuetPiece.Cut, _ music: (own: Sheet, other: Sheet), curves: [[Double]], turn: Int, tempo share: Double) {
         let count = min(music.own.bars.count, music.other.bars.count), bars = cut.bars.clamped(to: 0..<count)
         guard bars.count > 1 else { return nil }
         // Bars that the partner has before the user comes in stand before the page.
