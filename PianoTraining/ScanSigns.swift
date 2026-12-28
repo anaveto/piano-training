@@ -1071,16 +1071,19 @@ enum ScanTurn {
     /// What there is of staves in one position.
     struct Look: CustomStringConvertible {
         var staves = 0, clefs = 0, space = 0.0, isPale = false, edge = 0.0
-        /// Its edges are soft; pale lines alone are a worn print. A few bars taken from close by have wide edges, too.
+        /// Its edges are soft; pale lines alone are a worn print. A few bars taken from close by have wide edges, too, and so has much that is no music.
         var isBlurred = false
-        var description: String { staves == 0 ? "no staff seen" : "\(staves) staves seen, \(clefs) with a clef, lines \(String(format: "%.1f", space)) points apart\(isPale ? ", pale" : "")" + ", edges \(String(format: "%.1f", edge)) points wide\(isBlurred ? ": blurred" : "")" }
+        var description: String {
+            (staves == 0 ? "no staff seen" : "\(staves) staves seen, \(clefs) with a clef, lines \(String(format: "%.1f", space)) points apart\(isPale ? ", pale" : "")")
+                + (edge > 0 ? ", edges \(String(format: "%.1f", edge)) points wide" : "") + (isBlurred ? ": blurred" : "")
+        }
     }
 
     /// The quarter turns to the right after which its clefs stand at the left.
     static func needed(_ picture: CGImage) -> (turns: Int, look: Look) {
         func look(_ turns: Int) -> Look {
             guard let own = turned(picture, turns, most: 2000).flatMap(ScanInk.init) else { return Look() }
-            return Look(staves: own.staves.count, clefs: own.staves.count { staff in staff.clefs.contains { $0.x < staff.left + 0.3 * (staff.right - staff.left) } }, space: own.space * max(1, Double(max(picture.width, picture.height)) / 2000), isPale: own.isPale, edge: turns == 0 ? own.edge : 0, isBlurred: turns == 0 && own.edge > (own.staves.contains { !$0.clefs.isEmpty } ? max(4.3, 0.2 * own.space) : 4.3))
+            return Look(staves: own.staves.count, clefs: own.staves.count { staff in staff.clefs.contains { $0.x < staff.left + 0.3 * (staff.right - staff.left) } }, space: own.space * max(1, Double(max(picture.width, picture.height)) / 2000), isPale: own.isPale, edge: turns == 0 ? own.edge : 0, isBlurred: turns == 0 && !own.staves.isEmpty && own.edge > (own.staves.contains { !$0.clefs.isEmpty } ? max(4.3, 0.2 * own.space) : 4.3))
         }
         let own = look(0)
         if own.clefs > 0, 3 * own.clefs >= own.staves { return (0, own) }

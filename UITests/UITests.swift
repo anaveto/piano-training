@@ -2740,7 +2740,7 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Step by step"].waitForExistence(timeout: 10))
         app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(any("Scans at IMSLP").waitForExistence(timeout: 5))
+        XCTAssertTrue(any("Get it from IMSLP").waitForExistence(timeout: 5))
         shot("learning")
         // One that only scans hold: the page says so and offers what there is.
         app.navigationBars.buttons.firstMatch.tap()
@@ -2750,7 +2750,7 @@ final class UITests: XCTestCase {
         let bare = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'in C-sharp minor' AND label CONTAINS 'Moscow'")).firstMatch
         XCTAssertTrue(bare.waitForExistence(timeout: 10))
         bare.tap()
-        XCTAssertTrue(any("cannot read them from a scan").waitForExistence(timeout: 10))
+        XCTAssertTrue(any("reads them from the pages at IMSLP").waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Work on it"].exists)
         shot("only a scan")
         // A sonata leads to its movements.
@@ -3203,10 +3203,7 @@ final class UITests: XCTestCase {
         sleep(6)
         app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
-        app.buttons["Photo or screenshot"].tap()
-        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
-        sleep(3)
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.36, dy: 0.3)).tap()
+        photo()
         whole()
         // A blurred page is read as it is.
         if app.buttons["Read it as it is"].waitForExistence(timeout: 15) { app.buttons["Read it as it is"].tap() }
@@ -3640,6 +3637,27 @@ final class UITests: XCTestCase {
         shot("scrolled on at the edge")
         app.buttons["All bars"].tap()
         expect("none", nil)
+        // On its side: a finger that comes down close to the upper edge and goes sideways chooses in its line, and the page stays.
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        let high = page.frame.minY + 35
+        func isThere(_ number: Int) -> Bool { bar(number).exists && bar(number).frame.minY < high - 8 && bar(number).frame.maxY > high + 8 }
+        func pair() -> Int? { page.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Bar '")).allElementsBoundByIndex.compactMap { Int($0.label.dropFirst(4)) }.sorted().first { isThere($0) && isThere($0 + 1) } }
+        var own = pair()
+        for _ in 0..<10 where own == nil {
+            let from = origin.withOffset(CGVector(dx: page.frame.midX, dy: page.frame.midY))
+            from.press(forDuration: 0.01, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -45)))
+            sleep(1)
+            own = pair()
+        }
+        let number = try XCTUnwrap(own, "two bars at the upper edge")
+        func place(_ number: Int) -> XCUICoordinate { origin.withOffset(CGVector(dx: bar(number).frame.midX, dy: high)) }
+        let height = bar(number).frame.minY
+        place(number).press(forDuration: 0.6, thenDragTo: place(number + 1), withVelocity: .default, thenHoldForDuration: 2)
+        expect("at the upper edge and sideways", number...number + 1)
+        XCTAssertEqual(bar(number).frame.minY, height, accuracy: 2, "the page stays")
+        shot("on its side, at the upper edge")
+        XCUIDevice.shared.orientation = .portrait
     }
 
     /// A page from the photo library that is corrected, confirmed, played and judged like any other piece.
@@ -4476,6 +4494,63 @@ final class UITests: XCTestCase {
         }
     }
 
+    /// "Confirm" with an empty last bar in which the cursor stands, or which is chosen: it goes, and the piece opens with all its others. In a photo a bar is written by hand; then "Change notes" adds one and leaves it empty. $PICTURE: a page in 2/4.
+    func testConfirm() throws {
+        step("add A")
+        see("Connected")
+        step("picture")
+        sleep(8)
+        step("exact")
+        app.buttons["Pieces"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        photo()
+        whole()
+        if app.buttons["Read it as it is"].waitForExistence(timeout: 15) { app.buttons["Read it as it is"].tap() }
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 400))
+        XCTAssertTrue(line(1).waitForExistence(timeout: 30))
+        /// The number of the last bar, at the end of the page.
+        func last() -> Int {
+            for _ in 0..<4 { app.scrollViews.firstMatch.swipeUp(velocity: .fast) }
+            sleep(1)
+            return app.scrollViews.firstMatch.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Bar '")).allElementsBoundByIndex.compactMap { Int($0.label.dropFirst(4)) }.max() ?? 0
+        }
+        let read = last()
+        XCTAssertGreaterThan(read, 1)
+        app.buttons["Bars"].firstMatch.tap()
+        app.buttons["Add a bar after it"].tap()
+        XCTAssertEqual(last(), read + 1)
+        choose(read + 1)
+        app.buttons["Keyboard"].tap()
+        app.buttons["Keys write on"].tap()
+        step("keys 60 62")
+        XCTAssertTrue(app.staticTexts["Bar \(read + 2), press the next notes"].waitForExistence(timeout: 10), app.staticTexts["State"].label)
+        shot("a bar written by hand")
+        app.buttons["Confirm"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 15), "the app is still there")
+        let piece = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", " \(read + 1) bars")).firstMatch
+        for _ in 0..<6 where !piece.isHittable { app.swipeUp(velocity: 400) }
+        print("PIECE \(piece.label)")
+        piece.tap()
+        XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 10))
+        XCTAssertTrue(line(1).waitForExistence(timeout: 20))
+        XCTAssertEqual(last(), read + 1, "all its bars")
+        shot("the piece")
+        // One more, left empty and chosen.
+        app.buttons["Change notes"].tap()
+        XCTAssertTrue(app.buttons["Bars"].firstMatch.waitForExistence(timeout: 15))
+        XCTAssertEqual(last(), read + 1)
+        app.buttons["Bars"].firstMatch.tap()
+        app.buttons["Add a bar after it"].tap()
+        XCTAssertEqual(last(), read + 2)
+        choose(read + 2)
+        shot("an empty bar chosen")
+        app.buttons["Confirm"].tap()
+        XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 15), "the app is still there")
+        XCTAssertTrue(line(1).waitForExistence(timeout: 20) || line(2).exists)
+        XCTAssertEqual(last(), read + 1, "all its bars, without the empty one")
+        shot("the piece again")
+    }
+
     /// Bars that were chosen and are gone after "Change notes": the page goes on with what is there.
     func testBarsGone() {
         step("add A")
@@ -4494,6 +4569,8 @@ final class UITests: XCTestCase {
         print("PIECE \(piece.label)")
         piece.tap()
         XCTAssertTrue(line(1).waitForExistence(timeout: 10))
+        // The empty bar in which the next note would have come is not kept.
+        XCTAssertTrue(bar(3).exists && !bar(4).exists, "three bars")
         choose(3)
         shot("last bar chosen")
         app.buttons["Change notes"].tap()
