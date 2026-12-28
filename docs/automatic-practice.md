@@ -11,6 +11,7 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 - **Another key.** Transposing by ear begins when the first melodies go well in Playing by ear.
 - **Chord symbols.** Progressions, Lead sheets and Improvisation begin when the symbols of major and minor chords can be read. A tune of Lead sheets and a whole song in Improvisation come when all their chords are firm in Chord notation.
 - **Leaving notes out** and **Playing with others** begin after the check-up and the first steps of Sight reading.
+- **Progressions in real songs.** A progression that is firm in Progressions comes in a real song of Lead sheets, the newest one first: the app plays the tune, and the player the chords. First come eight bars, then the whole song. It stands in the key in which the progression is firm, or in another one where no tune with firm chords has it there. Its name is over the music: “I V vi IV in G”.
 - The settings show how firm each area is, and each can be left out.
 - The day ends at four in the morning, unless it is set otherwise. Who plays on past midnight is still in the same day.
 

@@ -341,7 +341,7 @@ struct QuizPicker: View {
                 }
             } header: { Text("Kinds") } footer: { if !limits { Text("Everything of each kind is asked, or only what you choose below.") } }
             Section("Keys") { SightKeyPicker(keys: $own.keys) }
-            if own.isTheory { Section { NavigationLink("The signs of a score and what they mean") { SignsPage() } } }
+            if own.place == .theory { Section { NavigationLink("The signs of a score and what they mean") { SignsPage() } } }
             if !limits { ForEach(kinds.filter(own.kinds.contains)) { kind in items(kind) } }
         }
         .font(.title3)
