@@ -264,20 +264,23 @@ struct Shelf {
         self.shares = shares
     }
 
-    /// For a step of Leaving notes out, which has beats of one length: piano music that has the tune, songs with a singer, voices on four staves, or music for an orchestra and the stage.
-    /// Where the chosen kind has nothing for the step, as opera on four staves, all of it.
-    init(_ step: SpareStep, _ library: Library, _ music: SpareMusic = .all, seen: Set<String>) {
+    /// For a step of Leaving notes out: piano music that has the tune, songs with a singer, voices on four staves, or music for an orchestra and the stage. Of what is chosen,
+    /// in the modes of the chosen keys; where that has nothing for the step, of everything.
+    init(_ step: SpareStep, _ library: Library, _ reading: Reading = Reading(), _ keys: Set<MusicKey> = [], _ music: SpareMusic = .all, seen: Set<String>) {
         (self.library, self.seen) = (library, seen)
+        let works = library.works.map { step == .singer ? $0.isSong : step == .choir || (step == .stage ? $0.isStage : !$0.isSong || $0.tune == true) }, theatre = library.works.map(\.isTheatre)
         let bits = step == .octaves ? 1 << Library.difficulties.firstIndex(of: "octaves")! : 0
-        func takes(_ music: SpareMusic) -> [String: [Int]] {
-            let works = library.works.map { (step == .singer ? $0.isSong : step == .choir || (step == .stage ? $0.isStage : !$0.isSong || $0.tune == true)) && (music == .all || $0.isTheatre) }
-            return library.styles.mapValues {
-                $0.filter { works[library.extracts[$0].work] && !library.extracts[$0].changes && library.extracts[$0].layout == (step == .choir ? .four : .two) && (bits == 0 || library.extracts[$0].marks & bits != 0) }
-            }.filter { !$0.value.isEmpty }
+        let modes = keys.isEmpty ? [true, false] : Set(keys.map(\.isMinor))
+        func fits(_ index: Int) -> Bool {
+            let own = library.extracts[index]
+            return works[own.work] && !own.changes && own.layout == (step == .choir ? .four : .two) && (bits == 0 || own.marks & bits != 0) && modes.contains(own.isMinor)
         }
-        let own = takes(music)
-        extracts = own.isEmpty ? takes(.all) : own
-        shares = extracts.mapValues { _ in 1 }
+        func takes(_ all: [String: [Int]], _ music: SpareMusic) -> [String: [Int]] {
+            all.mapValues { $0.filter { fits($0) && (music == .all || theatre[library.extracts[$0].work]) } }.filter { !$0.value.isEmpty }
+        }
+        let chosen = reading == Reading() ? library.styles : reading.extracts(of: library), own = takes(chosen, music)
+        extracts = own.isEmpty ? takes(library.styles, .all) : own
+        shares = extracts.mapValues { reading.byAmount ? max(1, $0.count / 50) : 1 }
     }
 
     /// The extracts that a step of Transposition takes.
@@ -288,6 +291,8 @@ struct Shelf {
     }
 
     var isEmpty: Bool { shares.isEmpty }
+    /// It has music in this mode.
+    func has(isMinor: Bool) -> Bool { extracts.values.contains { $0.contains { library.extracts[$0].isMinor == isMinor } } }
 
     mutating func favour(_ gaps: [Ability]) {
         let names = ["score": "four staves", "ledger": "ledger lines", "leap": "leaps", "chords": "chords", "triplets": "triplets", "accidentals": "accidentals", "offbeat": "notes off the beat", "syncopes": "notes off the beat"]

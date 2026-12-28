@@ -114,7 +114,9 @@ A page is good when all of this holds. The numbers can be changed in the setting
 - **What counts is there:** 80% of the bass notes, the tune and the one more note of each chord together, and two of three bass notes.
 - **Few wrong keys:** at most 1 in 20, and one slip is always allowed. A key is wrong when it is neither on the page at that beat nor in its chord.
 
-These cost nothing: a gray note, played or not; a bass note or a note of the chord in another octave or with the other hand; one more note of the same chord; a note of a broken chord that comes on the beat already. How long and how loud a note is does not count.
+These cost nothing: a gray note, played or not; a bass note or a note of the chord in another octave or with the other hand; one more note of the same chord; a note of a broken chord that comes on the beat already. How long a note is does not count. How loud it is counts only where the options of the training say so.
+
+In free tempo there is no beat to keep. The app says what share of the notes that count was there, and which keys were wrong, but no page is good or bad.
 
 ## Playing with others
 

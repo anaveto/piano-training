@@ -24,11 +24,11 @@ enum SpareStep: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    /// Between the staves and the keys: what to do, in a line.
-    var task: String {
+    /// Between the staves and the keys: what to do, in a line. `isAlone`: the app plays nothing with it. `sings`: it sings the singer's part.
+    func task(isAlone: Bool = false, sings: Bool = true) -> String {
         switch self {
-        case .first: "Play only the lowest note of each bar, on its first beat. The app plays the grey notes."
-        case .strong: "Play only the lowest note on each strong beat. The app plays the grey notes."
+        case .first: "Play only the lowest note of each bar, on its first beat." + (isAlone ? "" : " The app plays the grey notes.")
+        case .strong: "Play only the lowest note on each strong beat." + (isAlone ? "" : " The app plays the grey notes.")
         case .outer: "Play the lowest note and the tune, but only on the strong beats."
         case .tune: "Play the whole tune, and the lowest note on the strong beats."
         case .chord: "Play the tune, the bass and one more note of each chord."
@@ -37,9 +37,9 @@ enum SpareStep: String, Codable, CaseIterable, Identifiable {
         case .figures: "Leave out the grey notes between the beats. You need the tune, the bass and one note of each chord."
         case .inner: "Leave out the grey notes inside the chords. You need the tune, the bass and one note of each chord."
         case .own: "Choose what to leave out: the grey disappears on the first beat. You need the tune, the bass and one note of each chord."
-        case .singer: "The app sings. Play the bass and the chords, and the tune only where nobody sings."
+        case .singer: (sings && !isAlone ? "The app sings. " : "") + "Play the bass and the chords, and the tune only where \(sings && !isAlone ? "nobody sings" : "the singer has a rest")."
         case .choir: "Play the highest and the lowest voice, and as much of the others as you can."
-        case .stage: "Play the tune, the bass and one note of each chord, and as much more as you can. In an opera the app sings, and you need the tune only where nobody sings."
+        case .stage: "Play the tune, the bass and one note of each chord, and as much more as you can. In an opera " + (sings && !isAlone ? "the app sings, and you need the tune only where nobody sings." : "you need the tune only where the singers have a rest.")
         }
     }
 
@@ -92,6 +92,20 @@ struct Sparing: Codable, Equatable {
     /// Per cent of the strong beats on which a note that counts has to come, and of the keys that may be wrong.
     var beats = 90
     var wrong = 5
+    /// After a stop comes an easier page, with the strong beats alone.
+    var easier = true
+    /// The music that its pages come from, and the keys, one drawn for each page.
+    var reading = Reading()
+    var keys = MusicKey.major.union(MusicKey.minor)
+    /// The app plays each page before it is played; and no beat, the music waits for the notes that count.
+    var listens = false
+    var isFree = false
+    /// How loud a note is comes after the beat. The app sings in songs.
+    var options: Options = {
+        var own = Options()
+        (own.dynamics, own.sings) = (.no, true)
+        return own
+    }()
 
     /// So many strong beats may be missed: never two in a row.
     func missed(of beats: Int) -> Int { Int((Double(beats * (100 - self.beats)) / 100).rounded()) }
@@ -134,6 +148,8 @@ struct Spare {
     private struct Stroke: Hashable { let key: Int, start: Int }
 
     let step: SpareStep
+    /// The line that was named as the tune.
+    let line: TuneLine?
     /// By the number of the note: what counts, and what may be left out.
     private(set) var parts: [Int: Part] = [:]
     private(set) var kinds: [Int: Kind] = [:]
@@ -160,7 +176,7 @@ struct Spare {
 
     /// `line`: where the tune is, if not at the top of the right hand.
     init(_ piece: Piece, _ step: SpareStep, line: TuneLine? = nil) {
-        self.step = step
+        (self.step, self.line) = (step, line)
         beat = piece.isCompound ? 3 * piece.beat : Piece.quarter
         origin = piece.upbeat % beat == 0 ? 0 : piece.upbeat % beat - beat
         let notes = piece.notes, struck = notes.indices.filter { notes[$0].key > 0 && notes[$0].end > notes[$0].start && notes[$0].touch != .grace }
