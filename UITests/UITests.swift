@@ -3061,6 +3061,12 @@ final class UITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Next piece'")).firstMatch.tap()
         XCTAssertFalse(app.navigationBars["Blue Monk"].waitForExistence(timeout: 2))
         shot("next tune")
+        app.buttons["Rename"].tap()
+        let name = app.alerts.textFields.firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.typeText(" again")
+        app.alerts.buttons["Save"].tap()
+        XCTAssertTrue(app.navigationBars.matching(NSPredicate(format: "identifier ENDSWITH ' again'")).firstMatch.waitForExistence(timeout: 5))
     }
     func testSideBySide() throws {
         step("add A")

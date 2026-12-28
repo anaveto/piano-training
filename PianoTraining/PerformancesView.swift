@@ -1,5 +1,20 @@
 import SwiftUI
 
+/// Names that the user gave to tunes: a program took them from the titles of the videos, now and then wrongly.
+@MainActor @Observable
+final class TuneNames {
+    static let shared = TuneNames()
+    private var own = UserDefaults.standard.dictionary(forKey: "tuneNames") as? [String: String] ?? [:]
+
+    func title(_ one: Performance) -> String { own[Performances.tune(one.style ?? "", one.piece)] ?? one.piece }
+    /// Without a name it has its first one again.
+    func rename(_ one: Performance, _ name: String) {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        own[Performances.tune(one.style ?? "", one.piece)] = name.isEmpty || name == one.piece ? nil : name
+        UserDefaults.standard.set(own, forKey: "tuneNames")
+    }
+}
+
 /// All that can be laid beside one's own playing, from easy to hard, and the recordings without a score by their tunes.
 struct PerformancesView: View {
     let player: Player
@@ -36,8 +51,8 @@ struct PerformancesView: View {
         var rows: [Row] = []
         if let style {
             rows = (store.tunes[style] ?? []).compactMap { tune in
-                let id = Performances.tune(style, tune), all = store.solos[id] ?? []
-                return fits(tune, "", all) ? Row(id: id, title: tune, more: all.map(\.player).joined(separator: ", ")) : nil
+                let id = Performances.tune(style, tune), all = store.solos[id] ?? [], title = all.first.map(TuneNames.shared.title) ?? tune
+                return fits(title, title == tune ? "" : tune, all) ? Row(id: id, title: title, more: all.map(\.player).joined(separator: ", ")) : nil
             }
         } else {
             var titles: [String: Row] = [:]

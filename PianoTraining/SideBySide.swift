@@ -46,7 +46,7 @@ final class SideBySide {
         self.init("solo-" + solo.id, solo.piece, "", nil, Ground(strokes), [solo] + all.filter { $0.ground == solo.id }, folder)
         tune = all
     }
-    static let folder = URL.applicationSupportDirectory.appending(path: "takes")
+    nonisolated static let folder = URL.applicationSupportDirectory.appending(path: "takes")
 
     private init(_ id: String, _ title: String, _ composer: String, _ sheet: Sheet?, _ ground: Ground, _ performances: [Performance], _ folder: URL) {
         (self.id, self.title, self.composer, self.sheet, self.ground, self.performances) = (id, title, composer, sheet, ground, performances)

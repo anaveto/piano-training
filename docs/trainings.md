@@ -160,7 +160,7 @@ Pianists play a piece, and the player plays after them. There is no mark and no 
 - **What there is:** pieces with a score, and classical pieces, jazz and pop recordings without one, each from easy to hard. The best known pianists come first; the page opens eight and the rest on a tap.
 - **The way:** the player's own playing first, then one pianist after the other in the video, each with a playing after it, and the own way again at the end. Then comes the next harder piece.
 - **Side by side:** the app finds the passage that was played and shows time and loudness of both over the bars. It names every place where the difference is larger than what writing down a recording gets wrong, the largest first; the page opens eight and the rest on a tap. Each can be heard from both, one after the other, on the same piano sound, or in the video.
-- **Without a score** the recording takes its place: a passage is learned from it note for note, and places are named by the time in it.
+- **Without a score** the recording takes its place: a passage is learned from it note for note, and places are named by the time in it. The names of pop and jazz tunes come from the titles of the videos; a wrong one is put right with Rename.
 
 The recordings are not in this repository; see [music-files.md](music-files.md).
 
