@@ -146,8 +146,8 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     for bar in 0..<3 { full.bars[bar].voices[1].events = [.init(pitches: [.init(step: 21, alter: 0, isTied: bar < 2)], length: .init(type: 1))] }
     full.bars[1].voices[0].events[10].slurBegins = 1; full.bars[1].voices[0].events[100].slurEnds = 1
     let packed = try full.engraved(engraver), low = packed.piece.notes.filter { $0.key == 48 }, heads = packed.piece.lines.reduce(0) { $0 + $1.heads.count }
-    check(packed.lines.map(\.lowerBound) == [0, 1, 1, 2, 2] && heads == 4 + 128 + 92 + 3 && packed.unread.isEmpty, "very full bars go over several lines, with every note: bars \(packed.lines.map { $0.lowerBound + 1 }), \(heads) heads")
-    check(low.map { [$0.start, $0.end, $0.last ?? $0.start] }.first == [0, 1920, 3840], "a note sounds on over the lines of its bar: \(low.map { [$0.start, $0.end, $0.last ?? -1] })")
+    check(packed.lines.map(\.lowerBound) == [0, 1, 1, 2, 2] && heads == 4 + 128 + 92 + 3 && packed.piece.ticks == 5760 && packed.unread.isEmpty, "very full bars go over several lines, with every note: bars \(packed.lines.map { $0.lowerBound + 1 }), \(heads) heads")
+    check(low.map { [$0.start, $0.end, $0.last ?? $0.start] }.first == [0, 5760, 3840], "a note sounds on over the lines of its bar: \(low.map { [$0.start, $0.end, $0.last ?? -1] })")
     check(packed.piece.notes.filter { $0.start >= 1920 && $0.start < 3840 && $0.touch == .legato }.count == 90, "a slur goes on over them: \(packed.piece.notes.filter { $0.touch == .legato }.count) notes")
 
     // Playing in time: what is written down is what was meant.

@@ -1,7 +1,8 @@
 // Every score of a list, opened and drawn whole as the page of Pieces does it: which bars stay empty, which go over several lines.
 //   check-drawn LIST PART PARTS     LIST: a file with one path to a MusicXML file on each line
 // A line for each score: NAME, bars, the empty ones, why, those over several lines with their number, those that are not read back and why,
-// the lines on which notes stand closer than their heads are wide, with the least distance in spaces, and those with small notes left of the note before them.
+// the lines on which notes stand closer than their heads are wide, with the least distance in spaces, those with small notes left of the note before them,
+// and how many ticks the drawing is longer than the score.
 import Foundation
 import os
 
@@ -40,7 +41,7 @@ for (number, path) in paths.enumerated() where number % parts == part {
                     zip(made.lines, made.piece.lines).map { ($0, least($1, made.piece)) }.filter { $0.1 < bound }.map { "\($0.0.lowerBound + 1)-\($0.0.upperBound):\(String(format: "%.2f", $0.1))" }.joined(separator: " ")
                 }
                 print([name, "\(sheet.bars.count)", made.missing.sorted().map { String($0 + 1) }.joined(separator: " "), list(made.reasons), over.sorted { $0.key < $1.key }.map { "\($0.key + 1):\($0.value)" }.joined(separator: " "),
-                       list(made.unread), close(least, 1), close(small, 0)].joined(separator: "\t"))
+                       list(made.unread), close(least, 1), close(small, 0), made.piece.ticks == sheet.begins.last ? "" : "\(made.piece.ticks - (sheet.begins.last ?? 0))"].joined(separator: "\t"))
             } catch { print("\(name)\t\(sheet.bars.count)\tnot shown\t\(error)") }
         } catch { print("\(name)\t0\tnot opened\t\(error)") }
     }

@@ -457,7 +457,7 @@ extension Sheet {
                 if turns[voice.staff] || !isFile { go(to: 0) }
                 for (e, written) in events.enumerated() where written.gap == nil {
                     let event = written
-                    let start = starts[e], ticks = event.isGrace ? 0 : min(starts[e + 1], max(whole, start + 1)) - start
+                    let start = event.isGrace ? min(starts[e], whole) : starts[e], ticks = event.isGrace ? 0 : min(starts[e + 1], max(whole, start + 1)) - start
                     if start >= whole, !event.isGrace { throw Unfit("bar \(number + 1) is too long") }
                     for clef in changes where clef.staff == voice.staff && clef.tick <= start && (isFile || homes[clef.staff] == v) {
                         wait(to: clef.tick, name, voice.staff)
