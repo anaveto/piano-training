@@ -32,16 +32,14 @@ func small(_ line: Piece.Line, _ piece: Piece) -> Double {
 }
 
 /// Small notes and tremolos that the file prints and the page does not have; nothing where a file has more than one part.
-func lost(_ data: Data, _ sheet: Sheet, _ made: Engraving) -> String {
+func lost(_ data: Data, _ sheet: Sheet) -> String {
     guard let root = (try? Zip.score(data)).flatMap(Node.read), root.all("part").count == 1 else { return "" }
     let notes = root.every("note").filter { $0.attributes["print-object"] != "no" && $0.first("pitch") != nil }
     func signs(_ type: String) -> Int { notes.filter { $0.all("notations/ornaments/tremolo").contains { ($0.attributes["type"] ?? "single") == type } }.count }
     let events = sheet.bars.flatMap(\.voices).map(\.events)
     let single = events.joined().filter { $0.marks.contains { $0.hasPrefix("tremolo-") && !$0.contains("to") } }.count
-    let pairs = events.reduce(0) { sum, own in
-        sum + zip(own, own.dropFirst()).filter { a, b in a.marks.contains { $0.hasPrefix("tremolo-to-") } && !a.isGrace && !a.pitches.isEmpty && a.length.type > 1 && !a.length.isTuplet && a.length == b.length && !b.isGrace && !b.pitches.isEmpty }.count
-    }
-    let left = [("small", notes.filter { $0.first("grace") != nil }.count - made.piece.notes.filter { $0.touch == .grace }.count), ("tremolo", signs("single") - single), ("tremolo to", signs("start") - pairs)]
+    let pairs = events.reduce(0) { $0 + zip($1, $1.dropFirst()).filter(Sheet.areTurned).count }
+    let left = [("small", notes.filter { $0.first("grace") != nil }.count - events.joined().filter(\.isGrace).reduce(0) { $0 + $1.pitches.count }), ("tremolo", signs("single") - single), ("tremolo to", signs("start") - pairs)]
     return left.filter { $0.1 != 0 }.map { "\($0.0) \($0.1)" }.joined(separator: ", ")
 }
 
@@ -58,7 +56,7 @@ for (number, path) in paths.enumerated() where number % parts == part {
                     zip(made.lines, made.piece.lines).map { ($0, least($1, made.piece)) }.filter { $0.1 < bound }.map { "\($0.0.lowerBound + 1)-\($0.0.upperBound):\(String(format: "%.2f", $0.1))" }.joined(separator: " ")
                 }
                 print([name, "\(sheet.bars.count)", made.missing.sorted().map { String($0 + 1) }.joined(separator: " "), list(made.reasons), over.sorted { $0.key < $1.key }.map { "\($0.key + 1):\($0.value)" }.joined(separator: " "),
-                       list(made.unread), close(least, 1), close(small, 0), made.piece.ticks == sheet.begins.last ? "" : "\(made.piece.ticks - (sheet.begins.last ?? 0))", lost(data, sheet, made)].joined(separator: "\t"))
+                       list(made.unread), close(least, 1), close(small, 0), made.piece.ticks == sheet.begins.last ? "" : "\(made.piece.ticks - (sheet.begins.last ?? 0))", lost(data, sheet)].joined(separator: "\t"))
             } catch { print("\(name)\t\(sheet.bars.count)\tnot shown\t\(error)") }
         } catch { print("\(name)\t0\tnot opened\t\(error)") }
     }

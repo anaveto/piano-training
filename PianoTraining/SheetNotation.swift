@@ -484,7 +484,10 @@ extension Sheet {
                         marks += (glides[v] ?? []).map { Node($0, ["type": "stop", "number": "1"]) }
                         glides[v] = ahead ? ["glissando", "slide"].filter(event.marks.contains) : nil
                     }
-                    if let kind = tuplets.marks[e] { marks += kind.map { Node("tuplet", ["type": $0, "bracket": tuplets.isOpen(e, beams) ? "yes" : "no"]) } }
+                    if let kind = tuplets.marks[e] { marks += kind.map { type in
+                        // Without the 2 of a tremolo.
+                        Node("tuplet", ["type": type, "bracket": tuplets.isOpen(e, beams) ? "yes" : "no"], type == "start" && pairs[e] != nil ? [("tuplet-actual", event.length.actual), ("tuplet-normal", event.length.normal)].map { Node($0, [:], [Node("tuplet-number", text: "\($1)")]) } : [])
+                    } }
                     for p in event.pitches.isEmpty ? [nil] : event.pitches.indices.map(Optional.some) {
                         let spot = Engraving.Spot(bar: number, voice: v, event: e, pitch: p), note = Node("note")
                         spots.append(spot)
@@ -515,7 +518,7 @@ extension Sheet {
                         if event.length.type > 0 {
                             note.children.append(Node("type", text: Self.names[pairs[e] == nil ? event.length.type : event.length.type / 2] ?? "quarter"))
                             note.children += (0..<event.length.dots).map { _ in Node("dot") }
-                            if pairs[e] != nil { note.children.append(Node("time-modification", [:], [Node("actual-notes", text: "2"), Node("normal-notes", text: "1")])) }
+                            if pairs[e] != nil { note.children.append(Node("time-modification", [:], [Node("actual-notes", text: "\(2 * event.length.actual)"), Node("normal-notes", text: "\(event.length.normal)")])) }
                             else if event.length.isTuplet { note.children.append(Node("time-modification", [:], [Node("actual-notes", text: "\(event.length.actual)"), Node("normal-notes", text: "\(event.length.normal)")])) }
                         }
                         note.children.append(Node("staff", text: "\(staff + 1)"))
@@ -596,11 +599,10 @@ extension Sheet {
         return out
     }
 
-    /// Two neighbours that are played in turn, as one tremolo.
     private static func pairs(_ events: [Event]) -> [Int: (type: String, strokes: String)] {
         var out: [Int: (type: String, strokes: String)] = [:]
-        for (index, event) in events.enumerated().dropLast() where out[index] == nil && !event.isGrace && !event.pitches.isEmpty && event.length.type > 1 && !event.length.isTuplet {
-            guard let mark = event.marks.first(where: { $0.hasPrefix("tremolo-to-") }), events[index + 1].length == event.length, !events[index + 1].isGrace, !events[index + 1].pitches.isEmpty else { continue }
+        for (index, event) in events.enumerated().dropLast() where out[index] == nil && areTurned(event, events[index + 1]) {
+            let mark = event.marks.first { $0.hasPrefix("tremolo-to-") }!
             (out[index], out[index + 1]) = (("start", String(mark.last!)), ("stop", String(mark.last!)))
         }
         return out
@@ -626,6 +628,7 @@ extension Sheet {
         func isOpen(_ event: Int, _ beams: [[String]]) -> Bool { all.first { $0.contains(event) }?.contains { beams[$0].isEmpty } ?? false }
 
         init(_ events: [Event]) {
+            let pairs = Sheet.pairs(events)
             var first: Int?, last = 0, sum = 0.0, unit = 0.0
             /// One that lacks a note has its number, too, or nobody sees why the bar does not add up.
             func close() {
@@ -642,7 +645,7 @@ extension Sheet {
                 last = index
                 sum += event.length.plain
                 unit = min(unit, 1920 / Double(event.length.type))
-                if (sum / unit).truncatingRemainder(dividingBy: Double(event.length.actual)) == 0, first != index {
+                if (sum / unit).truncatingRemainder(dividingBy: Double(event.length.actual)) == 0, first != index, pairs[index]?.type != "start" {
                     marks[first!, default: []].append("start")
                     marks[index, default: []].append("stop")
                     all.append(first!...index)
@@ -694,6 +697,8 @@ extension Sheet {
 
     /// The beams of each event, from the outer one: within a beat, a quarter in 2/2 too, plain eighths in two quarters of 4/4 and 2/2, three in 6/8.
     private func beams(_ events: [Event], _ starts: [Int], _ bar: Int, _ tuplets: Tuplets, _ metre: Metre) -> [[String]] {
+        // A tremolo has its own beams.
+        let pairs = Self.pairs(events), events = events.enumerated().map { index, event in var own = event; if pairs[index] != nil { own.length.type = min(4, own.length.type) }; return own }
         var out = [[String]](repeating: [], count: events.count), group: [Int] = []
         let time = time(at: bar), isCompound = time.unit >= 8 && time.beats % 3 == 0, beat = isCompound ? 3 * 1920 / time.unit : 480
         // An upbeat ends with the bar.

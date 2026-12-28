@@ -480,8 +480,13 @@ extension Sheet {
                                                                              actual: e.number("time-modification/actual-notes") ?? 1, normal: e.number("time-modification/normal-notes") ?? 1)
                             // Groups in groups by mistake, 6561 in the time of 256: Verovio does not count with such numbers.
                             if event.length.actual > 1000, length > 0 { (event.length.actual, event.length.normal) = (max(1, Int((event.length.plain / length).rounded())), 1) }
-                            // Two chords in tremolo are each written as long as both together.
-                            if event.length.actual == 2 * event.length.normal, event.length.type > 0 { (event.length.type, event.length.actual, event.length.normal) = (2 * event.length.type, 1, 1) }
+                            // Two chords in tremolo are each written as long as both together, also within a triplet: 6 in the time of 2 are then 3 in the time of 2.
+                            let isTurned = e.all("notations/ornaments/tremolo").contains { ["start", "stop"].contains($0.attributes["type"]) }
+                            if event.length.type > 0, event.length.actual == 2 * event.length.normal || isTurned && event.length.actual > 2 * event.length.normal {
+                                func common(_ a: Int, _ b: Int) -> Int { b == 0 ? a : common(b, a % b) }
+                                let actual = event.length.actual, normal = 2 * event.length.normal, own = common(actual, normal)
+                                event.length = Length(type: 2 * event.length.type, dots: event.length.dots, actual: actual / own, normal: normal / own)
+                            }
                             // The time that the file gives it counts, where the way of writing says another.
                             if !isGrace, !isWhole, abs(event.length.ticks - length) > 1.5 {
                                 event.length = Self.length(for: length, like: event.length)
