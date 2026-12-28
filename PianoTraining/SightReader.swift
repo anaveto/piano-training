@@ -249,7 +249,7 @@ final class SightReader {
         (facts.isCheckUp, facts.isPractice) = (isAutomatic && course.isPlacing, passage.isPractice)
         (facts.waits, facts.pushes, facts.isPiece) = (isFree || passage.isFree, isAutomatic || !runs.isEmpty, part != nil)
         (facts.hasKeys, facts.loudness, facts.key) = (passage.tapping?.split == nil, passage.shade?.name, passage.target?.name)
-        facts.isSwung = !isFree && passage.piece.swings.contains { $0.unit > 0 }
+        (facts.isSwung, facts.isEither) = (!isFree && passage.piece.swings.contains { $0.unit > 0 }, !isFree && passage.isEither)
         return Guide.of(course.subject, passage.item ?? "", settings, facts)
     }
 
