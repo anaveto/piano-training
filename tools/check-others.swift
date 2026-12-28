@@ -215,6 +215,19 @@ if let engraver = Engraver(fonts: URL(fileURLWithPath: "data")) {
     ok(broken.values.reduce(0, +) * 20 <= max(1, drawn), "nineteen of twenty pages have the partner's staff")
 }
 if let place = CommandLine.arguments.dropFirst().first {
+    // To look at: the first lines of a page of each step.
+    MainActor.assumeIsolated {
+        for step in OthersStep.allCases {
+            guard let own = all[step]?.last(where: { step == .band || $0.above != nil }) else { continue }
+            guard let plate = try? Plate(own.sheet, above: own.above) else { print("no picture of \(step.name)"); continue }
+            let renderer = ImageRenderer(content: VStack(alignment: .leading) {
+                Text("\(step.name) \(own.stage): \(own.title)")
+                ForEach(0..<min(2, plate.engraving.lines.count), id: \.self) { SheetLine(plate: plate, number: $0).frame(width: 1100) }
+            }.padding().background(.white).foregroundStyle(.black))
+            guard let image = renderer.cgImage, let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { print("no picture of \(step.name)"); continue }
+            try? data.write(to: URL(fileURLWithPath: "\(place)/others-\(step.rawValue).png"))
+        }
+    }
     try? JSONSerialization.data(withJSONObject: ["bad": bad]).write(to: URL(fileURLWithPath: place + "/others.json"))
 }
 print(bad == 0 ? "check-others: all right" : "check-others: \(bad) BAD")
