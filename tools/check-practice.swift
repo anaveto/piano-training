@@ -255,7 +255,7 @@ struct Report {
                         // Each way of playing gets easier with every time, in all keys and with harder tunes; a key not met yet takes a tenth, a level of the tune a twentieth.
                         let item = course.next(), group = Leads.group(item), tempo = course.tempo(harmony: group); clock += 34
                         let skill = min(2.5, (plays[group] ?? player.speed / 250 * worse("\(block.subject.rawValue).\(course.part(of: item))")) * 1.02); plays[group] = skill
-                        result = attempt(tempo, 60 * Leads.pace(group) * skill * (course[item].shown ? 1 : 0.9) * pow(0.95, course.tuneLevel - 1))
+                        result = attempt(tempo, 60 * Leads.pace(group) * skill * (course[item].shown ? 1 : 0.9) * pow(0.95, course.tuneLevel(for: item) - 1))
                         course.played(harmony: item, share: result)
                     }
                     practice.practise()

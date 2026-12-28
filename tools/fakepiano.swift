@@ -75,7 +75,8 @@ func read(_ line: String) {
     let moments = Set(notes.map { $0[1] }).sorted()
     for (place, group) in Dictionary(grouping: notes, by: { [$0[0], $0[1]] }) {
         let next = notes.filter { $0[0] == place[0] && $0[1] > place[1] }.map { $0[1] }.min() ?? .max
-        let end = min(group.map { $0[2] }.max()!, next), key = UInt32(place[0]) << 8
+        let isBass = misses && group[0][3] == 1 && !notes.contains { $0[3] == 1 && $0[1] == place[1] && $0[0] < place[0] }
+        let end = min(group.map { $0[2] }.max()!, next), key = UInt32(isBass ? place[0] - 1 : place[0]) << 8
         // A key that was struck again since stays down: the exercise played late may reach into the next one.
         var strike = 0
         let number = moments.firstIndex(of: place[1])!, off = uneven ? [0, 0.016, -0.014, 0][number % 4] : 0
@@ -177,6 +178,8 @@ var lastQuestion: [Int] = []
 /// Sight reading: plays only this staff, all of it right, or both without a mistake.
 var staff: Int?
 var exact = false
+/// The lowest note of the lower staff is each time a half step too low.
+var misses = false
 /// Of four notes the second one late and the third one early, and the tenth note far too loud.
 var uneven = false
 /// All as loud as each other, whatever the signs ask for.
@@ -324,6 +327,7 @@ func command(_ line: String) {
     case "flat": flat = true
     case "shaded": flat = false
     case "even": uneven = false
+    case "bass": misses = true
     case "turned": turned = true
     case "silent": silent = true
     case "loud": silent = false

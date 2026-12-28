@@ -1162,6 +1162,73 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     UserDefaults.standard.register(defaults: ["checkUp": false])
 }
 
+/// Lead sheets with a free left hand, through the reader: a whole tune after an upbeat without a chord, right, with a wrong bass note to each symbol, broken over
+/// the pedal, and stopped in the middle; a short one from memory until all of it is hidden; and as the automatic mode brings them.
+@MainActor func yours() {
+    let book = LeadBook.shared
+    guard let long = book.songs.first(where: { place in let own = book.music(place); return own.bars.count == 33 && own.bars[0].c.isEmpty && own.time == [4, 4] }),
+          let short = book.songs.min(by: { book.music($0).bars.count < book.music($1).bars.count }) else { return print("    no whole tunes to play") }
+    func begin(_ way: LeadWay, _ place: LeadBook.Place, _ sharps: Int) -> (r: SightReader, hand: Hand) {
+        Clock.now = 2000
+        var settings = Settings(); (settings.autoLeads, settings.options.dynamics, settings.gap, settings.gapSame) = (false, .no, 0, 0)
+        (settings.leads.ways, settings.leads.keys, settings.leads.tunes, settings.leads.tempo) = ([way], [sharps], [book.tunes[place.tune].id], 120)
+        let (reader, _, _, hand) = session(.leads, settings); reader.start(settings, waiting: false)
+        return (reader, hand)
+    }
+    /// The chord notes that are seen though their time is not over and nothing was judged.
+    func told(_ own: Passage) -> Int { own.piece.notes.indices.filter { own.piece.notes[$0].staff == 1 && own.piece.notes[$0].key > 0 && own.marks[$0] == nil && own.isSeen($0) }.count }
+    func lowest(_ own: Passage, _ tick: Int, _ key: Int) -> Bool { own.piece.notes.filter { $0.staff == 1 && $0.start == tick && $0.key > 0 }.map(\.key).min() == key }
+    for (name, pages) in [("right", 100), ("a wrong bass note to each symbol", 0), ("broken, over the pedal", 100), ("paused in the middle", 100)] {
+        let (reader, hand) = begin(.whole, long, 3), own = reader.passages[0], unders = own.tapping!.unders
+        var early = told(own), downs = 0
+        hand.change = { number, tick, key, hit in
+            guard number == 0, own.piece.notes.contains(where: { $0.staff == 1 && $0.start == tick && $0.key == key }) else { return [hit] }
+            let isLow = lowest(own, tick, key)
+            if pages == 0 { return [Hit(key: isLow ? key - 1 : key, on: hit.on, off: hit.off)] }
+            guard name.hasPrefix("broken") else { return [hit] }
+            return [Hit(key: key, on: hit.on + (isLow ? 0 : 0.25), off: hit.on + (isLow ? 0.2 : 0.45))]
+        }
+        // A new pedal just after each symbol, while its bass note is still held.
+        if name.hasPrefix("broken") {
+            for under in unders {
+                hand.go(own.start + Double(under.from) * own.tick + 0.02); reader.pedal(false, Clock.now)
+                hand.go(Clock.now + 0.1); reader.pedal(true, Clock.now); (downs, early) = (downs + 1, early + told(own))
+            }
+        }
+        for part in 1...8 where downs == 0 {
+            let until = own.start + Double(part) / 8 * (own.end - own.start)
+            hand.go(until); early += told(own)
+            if name.hasPrefix("paused"), part == 4 { reader.pause(); hand.go(Clock.now + 20); reader.resume(); hand.again() }
+        }
+        hand.go(own.end + 1.5) { reader.answered > 0 }
+        // The key beside it was struck instead of each bass note, and that is what the sign says.
+        let words = own.reasons.filter { $0.staff == 1 && $0.info.contains { $0.contains("instead of") || $0.contains("before the next symbol") } }.count, right = percent(own)
+        let told = own.reasons.prefix(3).flatMap(\.info)
+        expect("a whole tune, \(own.piece.lines.count) lines, first symbol at tick \(unders[0].from), \(name): \(right) %, \(own.extras.count) wrong keys, \(words) of \(unders.count) bass notes missing, \(early) told too early\(downs > 0 ? ", \(downs) pedals" : ""), \(told)",
+               early == 0 && (pages == 100 ? own.extras.isEmpty && words == 0 : right < 100 && words == unders.count)
+               // The tune is judged as in every other way: what the pedal holds past its end is yellow. The left hand is right.
+               && (downs > 0 ? own.reasons.allSatisfy { $0.staff == 0 && $0.info.allSatisfy { $0.contains("the pedal holds it on") } } : pages == 0 || right == 100))
+        reader.stop()
+    }
+    // From memory: the same tune again and again.
+    let (reader, hand) = begin(.heart, short, 0)
+    hand.go(Clock.now + 900) { reader.answered >= 6 }
+    let all = reader.passages.prefix(6), shares = all.map { own in own.caption!.components(separatedBy: " · ").first { $0.contains("hidden") } ?? "nothing" }
+    expect("from memory: \(shares), \(all.map(percent)) %", shares == ["25% hidden", "50% hidden", "75% hidden", "all of it hidden", "all of it hidden", "all of it hidden"] && all.allSatisfy { percent($0) == 100 && $0.extras.isEmpty })
+    reader.stop()
+    // The automatic mode, from the first eight bars to a tune from memory.
+    Clock.now = 2000
+    var settings = Settings(); (settings.options.dynamics, settings.gap, settings.gapSame, settings.leads.chosen, settings.leads.ways) = (.no, 0, 0, true, [.yours, .whole, .heart])
+    let (own, _, _, other) = session(.leads, settings); own.start(settings, waiting: false)
+    var day = 0
+    while own.answered < 60 { let next = own.answered + 6; other.go(Clock.now + 3000) { own.answered >= next }; if own.answered < next { break }; day += 1; let now = day; own.course.today = { 1000 + now } }
+    let ways = own.passages.prefix(own.answered).map { passage in LeadWay.allCases.last { passage.caption!.contains($0.name.prefix(1).lowercased() + $0.name.dropFirst()) && $0.group == .yours }! }
+    // This hand lets a key go 5 ms before it strikes it again, too short for a sixteenth of a fast tune.
+    let bad = own.passages.prefix(own.answered).filter { !$0.extras.isEmpty || $0.reasons.contains { $0.staff == 1 || $0.info.contains { !$0.contains(" short, held ") } } }, firsts = [LeadWay.yours, .whole, .heart].map { ways.firstIndex(of: $0) ?? -1 }
+    expect("automatic: \(own.answered) exercises, eight bars, whole tunes and from memory first as number \(firsts), \(bad.count) not right \(bad.prefix(3).map { "\(percent($0)) % \($0.caption!) \($0.reasons.prefix(3).flatMap(\.info)) \($0.extras.prefix(3).map(\.key))" })", own.answered >= 60 && bad.isEmpty && firsts[0] == 0 && firsts[1] > 0 && firsts[2] > firsts[1])
+    own.stop()
+}
+
 /// Music that says that it is swung: the exercises in a row in one key are all swung alike or all straight, and only those are played through; the ticks
 /// between slow beats go along; a piece from the shelf has its word, also one that was opened before the app read it.
 @MainActor func swings() {
@@ -1229,7 +1296,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("solos", solos)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("solos", solos), ("yours", yours)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")

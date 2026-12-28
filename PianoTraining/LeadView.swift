@@ -16,7 +16,7 @@ struct LeadView: View {
     }
 
     private var own: Leads { settings.leads }
-    private var hasExercises: Bool { (settings.autoLeads || !own.list.isEmpty) && !LeadBook.shared.takes(own).isEmpty }
+    private var hasExercises: Bool { settings.autoLeads ? !LeadBook.shared.takes(own).isEmpty : own.list.contains { !LeadBook.shared.takes(own, whole: $0.way.isWhole).isEmpty } }
 
     var body: some View {
         VStack(spacing: 24) {
@@ -29,7 +29,7 @@ struct LeadView: View {
                         Toggle("Only what is chosen", isOn: $settings.leads.chosen).padding(.vertical, 6)
                     }
                 } footer: {
-                    Text(settings.autoLeads ? "Eight bars of a tune with its chord symbols, in all keys. In a new key the notes of the chords stand there; then they appear once they are played. Tempo and tunes get harder with what is right."
+                    Text(settings.autoLeads ? "Eight bars of a tune with its chord symbols, in all keys. In a new key the notes of the chords stand there; then they appear once they are played. When tune and chords go well the left hand is yours, first in eight bars, then in whole tunes, then from memory. Tempo and tunes get harder with what is right."
                          : "Every chosen way in every chosen key. Tunes come by chance; chosen ones from beginning to end.")
                 }
                 tunes
@@ -75,7 +75,8 @@ struct LeadView: View {
     }
 
     @ViewBuilder private var tunes: some View {
-        let takes = LeadBook.shared.takes(own), count = takes.count, tunes = Set(takes.map { LeadBook.shared.all[$0].tune }).count
+        let takes = LeadBook.shared.takes(own), count = takes.count, tunes = Set(takes.map(\.tune)).count
+        let ways = settings.autoLeads && (!own.chosen || own.ways.isEmpty) ? Set(LeadWay.allCases) : own.ways, whole = ways.contains(where: \.isWhole) ? LeadBook.shared.takes(own, whole: true).count : 0
         Section {
             NavigationLink {
                 TunesPage(settings: $settings)
@@ -89,7 +90,7 @@ struct LeadView: View {
                     Number("To", $settings.leads.highest, own.lowest...10) { "\($0)" }.padding(.vertical, 6)
                 }
             }
-        } footer: { Text("\(count) exercise\(count == 1 ? "" : "s") from \(tunes) tune\(tunes == 1 ? "" : "s") to choose from") }
+        } footer: { Text("\(count) exercise\(count == 1 ? "" : "s") from \(tunes) tune\(tunes == 1 ? "" : "s")\(whole == 0 ? "" : " and \(whole) whole tune\(whole == 1 ? "" : "s")") to choose from") }
     }
 
     @ViewBuilder private var ways: some View {

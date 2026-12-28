@@ -1,6 +1,6 @@
 import Foundation
 
-/// Chords and progressions by one measure, so that a common progression can come before a rare chord: of a thousand songs and of a thousand
+/// Chords, progressions and tunes by one measure, so that a common progression can come before a rare chord: of a thousand songs and of a thousand
 /// jazz standards, so many have it (SongOrder.swift).
 enum Together {
     private typealias Shares = [String: (songs: Double, jazz: Double)]
@@ -53,6 +53,36 @@ enum Together {
         let path = Set(chords.path)
         return harmony.path.contains { place($0)?.chords.allSatisfy { !path.contains($0) || chords.isFirm($0) } ?? false }
     }
+
+    // MARK: Lead sheets
+
+    /// Whether a chord is firm, by its name in Chord notation. One that is not in the path, since it was not chosen, holds up nothing; of one with another bass
+    /// note the chord itself is asked for then.
+    @MainActor static func knows(_ chords: Course) -> (String) -> Bool {
+        let path = Set(chords.path)
+        return { id in
+            let own = path.contains(id) ? id : String(id.prefix { $0 != "|" })
+            return !path.contains(own) || chords.isFirm(own)
+        }
+    }
+
+    /// The signatures in which there is a tune all of whose chords are firm, and those with a whole one: found anew when the chords or the chosen tunes change.
+    @MainActor private static var ready: (open: Set<String>, tunes: Leads, some: Set<Int>, whole: Set<Int>)?
+
+    /// What Automatic practice leaves for later in Lead sheets: the keys in which no tune can come yet.
+    @MainActor static func later(_ chords: Course, leads: Course) -> Set<String> {
+        let book = LeadBook.shared, own = leads.settings.leads
+        guard !book.all.isEmpty else { return [] }
+        let open = Set(chords.path.filter { !chords.isFirm($0) })
+        if ready?.open != open || ready?.tunes != own {
+            let knows = knows(chords), some = book.takes(own), whole = book.takes(own, whole: true)
+            func keys(_ places: [LeadBook.Place]) -> Set<Int> { Set((-7...7).filter { !book.known(places, sharps: $0, knows).isEmpty }) }
+            ready = (open, own, keys(some), keys(whole))
+        }
+        return Set(leads.path.filter { item in Leads.split(item).map { !($0.way.isWhole ? ready!.whole : ready!.some).contains($0.sharps) } ?? false })
+    }
+
+    // MARK: What comes later
 
     /// What Automatic practice leaves for later in each of the two: a progression waits for its chords, and a chord for the progressions that more songs
     /// have, as soon as all chords of theirs are firm.

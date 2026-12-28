@@ -422,7 +422,7 @@ struct SettingsSheet: View {
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("Of the chords only the first one is written out. The tempo and the difficulty of the tunes follow what is right.")
+            Text("Of the chords only the first one is written out, and none where the left hand is yours. The tempo and the difficulty of the tunes follow what is right.")
         }
         Section {
             Number("Right up to", $settings.leads.timing, 10...300, step: 10) { "\($0) ms early or late" }

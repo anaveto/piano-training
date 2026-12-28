@@ -313,12 +313,15 @@ extension Piece {
     /// Rests go with the last of them.
     func secret(_ share: Double, _ hand: Int?, rests: Bool) -> Set<Int> {
         let own = notes.indices.filter { (notes[$0].key > 0 || rests && share >= 1) && ![.grace, .ornament].contains(notes[$0].touch) && (hand == nil || notes[$0].staff == hand) }
-        func order(_ index: Int) -> UInt64 {
-            let note = notes[index], begin = note.start == 0 ? UInt64(1) << 63 : 0
-            return begin | (UInt64(note.start / 10 * 2 + note.staff + 1) &* 0x9E37_79B9_7F4A_7C15) >> 1
-        }
-        let moments = Dictionary(grouping: own, by: order).sorted { $0.key < $1.key }
+        let moments = Dictionary(grouping: own) { Self.order(notes[$0].start, notes[$0].staff) }.sorted { $0.key < $1.key }
         return Set(moments.prefix(Int((share * Double(moments.count)).rounded())).flatMap(\.value))
+    }
+    /// The same share of the chord symbols that stand at these ticks, one mostly with the note under it.
+    static func secret(_ share: Double, of ticks: [Int]) -> Set<Int> {
+        Set(ticks.sorted { order($0, 0) < order($1, 0) }.prefix(Int((share * Double(ticks.count)).rounded())))
+    }
+    private static func order(_ start: Int, _ staff: Int) -> UInt64 {
+        (start == 0 ? UInt64(1) << 63 : 0) | (UInt64(start / 10 * 2 + staff + 1) &* 0x9E37_79B9_7F4A_7C15) >> 1
     }
 
     /// The first of the notes that a beam or slur is over, if all of them are hidden: it comes up with that one.

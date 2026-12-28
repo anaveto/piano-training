@@ -1,6 +1,6 @@
 import Foundation
 
-/// A whole tune as it is played, with its repeats, endings and jumps (tools/sight-reading/make-songs.py). 768 of the 909 tunes have one.
+/// A whole tune as it is played, with its repeats, endings and jumps (tools/sight-reading/make-songs.py). 755 of the 902 tunes have one.
 struct Song: Decodable {
     /// `bars`: those that differ. `order`: the way through them. `phrases`: the ticks at which one begins, that of the first note among them.
     let time: [Int], sharps: Int, bars: [Tune.Bar], order: [Int], phrases: [Int]
