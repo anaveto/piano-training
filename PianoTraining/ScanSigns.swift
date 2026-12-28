@@ -907,8 +907,8 @@ struct ScanSigns {
             let likes = Self.drawnOrnaments.map { sign in (name: sign.name, like: Double(zip(own, sign.values).reduce(0) { $0 + $1.0 * $1.1 }) - 0.4 * abs(Foundation.log(w / h / sign.wide))) }.sorted { $0.like > $1.like }
             let best = likes[0], other = likes.first { $0.name != best.name }!, off = (x - columns[i].x) / u
             Self.trace("ornament \(best.name) \(String(format: "%.2f", best.like)) then \(other.name) \(String(format: "%.2f", other.like)) at \(x) \(y) off \(String(format: "%.1f", off)) bar \(columns[i].bar + 1) staff \(columns[i].staff) tick \(columns[i].tick)")
-            // A blurred one is less like the drawn one, but like no other.
-            guard best.like > 0.6 && best.like - other.like > 0.03 || best.like > 0.45 && best.like - other.like > 0.3, names.contains(best.name) else { continue }
+            // A blurred one is less like the drawn one, but like no other. The thumb's + of old prints is a little like a mordent.
+            guard best.like > 0.6 && best.like - other.like > 0.03 || best.like > 0.45 && best.like - other.like > (best.name.hasSuffix("turn") ? 0.25 : 0.3), names.contains(best.name) else { continue }
             let isAfter = off > 1.6
             guard !isAfter || best.name.hasSuffix("turn") else { continue }
             found.append((isAfter ? "delayed-" + best.name : best.name, i, x))
@@ -1062,6 +1062,8 @@ struct ScanSigns {
                 let isAbove = y < top(line, x), isBelow = y > top(line + 1, x) + 4 * gap(line + 1)
                 guard x > self.start(line) - 6 * u, off(line) < (isAbove ? 9 : 7) * u, let at = time(line, x + u) else { why = "far from the notes"; continue }
                 let begins = columns.filter { $0.line == line }.map(\.bar).min().map { $0 == 0 || sheet.bars[$0].time != nil || sheet.bars[$0 - 1].edge != nil } ?? false, isFirst = isAbove && begins && x < self.start(line) + 16 * u && text.first!.isUppercase
+                // The name of the piece may stand below the page, too.
+                if text.range(of: #"\b[Oo]p(us)?[.:]? ?\d"#, options: .regularExpression) != nil { why = "a name"; continue }
                 // The heading of the page, over its first line: title, composer.
                 if isAbove, !isFirst, line == lines[0], off(line) > 4.5 * u, !Sheet.Sign.isTempo(text) { why = "heading"; continue }
                 let name = isFirst ? Sheet.Sign.isTempo(text) ? "tempo" : "movement" : Sheet.Sign.isJump(text) ? "jump" : isAbove && Sheet.Sign.isTempo(text) ? "tempo" : "words", place = isFirst ? (bar: columns.filter { $0.line == line }.map(\.bar).min()!, tick: 0) : at
