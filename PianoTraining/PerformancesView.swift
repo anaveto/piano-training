@@ -10,6 +10,7 @@ struct PerformancesView: View {
     @State private var solo: Performance?
     @State private var adds = false
     @State private var recordings = Recordings.shared
+    @State private var leaving: String?
     private let store = Performances.shared
 
     var body: some View {
@@ -24,7 +25,7 @@ struct PerformancesView: View {
             if style == Recordings.style {
                 Section {
                     ForEach(recordings.all.reversed()) { one in
-                        row(one.title, one.player) { open(one) }.swipeActions { Button("Delete", role: .destructive) { recordings.delete(one.id) }.tint(.badText) }
+                        row(one.title, one.player) { open(one) }.deletes(one.title, "The app keeps no other copy of its notes.", id: one.id, leaving: $leaving) { recordings.delete(one.id) }
                     }
                     Button("Add a recording", systemImage: "plus") { adds = true }
                 }
