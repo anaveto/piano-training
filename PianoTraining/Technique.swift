@@ -828,8 +828,8 @@ struct Technique: Codable, Equatable {
     var varied = 50
     /// Per cent of its last tempo at which leaps have to be clean in every key before wider ones, or those of more notes, come in.
     var opens = 60
-    /// In so many of its keys an exercise of the automatic mode comes on one day, all as a rule; the others have their turn on the next days.
-    var keysADay = 15
+    /// In so many of its keys an exercise of the automatic mode comes on one day; the others have their turn on the next days.
+    var keysADay = KeysADay.asItGoes
     /// Real pieces that have the pattern of an exercise: by hand in its place; in the automatic mode after it, once its slowest key is clean at so many per cent of its goal.
     var inPieces = false
     var pieces = true

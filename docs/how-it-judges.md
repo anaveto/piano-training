@@ -39,8 +39,15 @@ Signs and colors can be switched off.
 - **The same key again.** Before it, 0.4 seconds are free to lift the finger.
 - **Long.** A note is long when it is held on for more than half of its length, a long note for more than half a second.
 - **Staccato** is green up to three quarters of the length.
+- **Tenuto** has to last for 60% of the length, whatever stands beside it.
+- **Portato**, dots under a slur or a dot with a line, is green from a fifth of the length up to where the next note begins.
+- **Fermata.** The beat waits for the next key, for 5 seconds at most. The note before it may be held as long as one likes.
 - This holds from 10 to 300 beats a minute.
 - **The pedal** can hold a note as well as the hand. What counts is the sound. In Scales and exercises the fingers have to hold it.
+
+## Accents
+
+How much louder the notes with an accent were than those beside them is told after the exercise, and changes no color: pianists play one accent in four no louder.
 
 ## Swing
 
@@ -93,7 +100,7 @@ A whole tune by ear counts as right when it can be recognised and no part of it 
 
 A take is compared with the page as a whole after it is over. There is no beat. What is said of it comes in this order:
 
-1. **Whether the end was reached.**
+1. **Whether the end was reached,** or the end of the bars that were chosen.
 2. **Stops:** more than 2 seconds longer than the music asks for. At a fermata, a rest and the end of a section it is 5 seconds.
 3. **What came after a slip:** on with the next note, farther on, or back. From three chords on that come again or are left out it counts as going back or leaving out. A repeat may be played or not.
 4. **How many of the notes came.** 90 of 100 are good.

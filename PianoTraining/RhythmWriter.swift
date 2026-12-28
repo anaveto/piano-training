@@ -18,14 +18,14 @@ struct RhythmExercise {
     var bends: [Bend] = [], words: [(tick: Int, name: String, part: Double?)] = []
     /// Beats a minute that make so many quarter notes.
     var share = 1.0
-    /// An extract of the library in place of the sheet, which has only its tempo. `byUnit`: what its metre counts is the beat, eighths in 9/8.
-    var piece: (extract: Int, id: String, key: MusicKey, byUnit: Bool)?
+    /// An extract of the library in place of the sheet, which has only its tempo. `single`: the only hand that has the rhythm there.
+    var piece: (extract: Int, id: String, key: MusicKey)?, single: Int?
     var swings: Bool { Rhythm.split(item)?.skill?.swings ?? false }
 }
 
 extension Rhythm {
     /// A rhythm of the skill, mixed with others. `tempo`: beats a minute, in 6/8 dotted quarters.
-    static func exercise(_ skill: Skill, with others: [Skill], in chosen: [Metre], bars count: Int, _ hands: Hands, on: On, key: MusicKey, tempo: Double) -> RhythmExercise {
+    static func exercise(_ skill: Skill, with others: [Skill], in chosen: [Metre], bars count: Int, _ hands: Hands, on: On, key: MusicKey, tempo: Double, bending: Bending = Bending()) -> RhythmExercise {
         let open = chosen.filter(skill.fits), metres = open.isEmpty ? skill.metres : open, first = metres.randomElement()!
         // A pattern takes turns with itself only. The bossa nova clave begins with either of its bars.
         let size = max(1, skill.bars.count), number = skill.group == .tempo ? max(4, count) : skill.bars.isEmpty ? count : max(size, (count + size - 1) / size * size)
@@ -65,7 +65,7 @@ extension Rhythm {
         sheet.tempo = max(10, Int((isThree ? 1.5 * tempo : tempo).rounded()))
         put(&sheet, on, key)
         let way = hands.alone != nil ? 1 : hands == .both && skill.bars.isEmpty ? 3 : 2, item = "\(skill.id):\(way)"
-        let (bends, words) = skill.bends(number, of: first.ticks)
+        let (bends, words) = skill.bends(number, of: first.ticks, bending)
         return RhythmExercise(item: item, title: name(item)!, details: [skill.id == "changing" ? "" : first.name, metre.tempo(sheet.tempo)].filter { !$0.isEmpty },
                               sheet: sheet, hand: hands.alone, on: on, level: skill.level, metre: metre, bends: bends, words: words, share: isThree ? 1.5 : 1)
     }
@@ -206,7 +206,7 @@ extension Rhythm {
         // The hands never share a key.
         let base = staff == 0 ? 28 + letter + (on == .one && letter < 3 ? 7 : 0) : 21 + letter - (letter > 2 || on == .scale || on == .broken ? 7 : 0)
         let degree = switch on {
-        case .tap, .one: 0
+        case .tap, .one, .pieces: 0
         case .five: [0, 1, 2, 3, 4, 3, 2, 1][number % 8]
         // Up through the chord, as many notes as a round has; more of them up and down.
         case .broken: round <= 4 ? [0, 2, 4, 7][number % round] : [0, 2, 4, 7, 4, 2][number % 6]

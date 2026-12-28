@@ -109,8 +109,8 @@ private struct PageBars: View {
     }
 
     /// Where a page is wider than this, nothing more of its bar lines is seen; two pages one below the other have the same width.
-    private static let wide = 2000.0
-    private static func upright(_ picture: UIImage, _ wide: Double) -> UIImage { PhotoReader.upright(picture, most: wide * max(1, picture.size.height / max(1, picture.size.width))) }
+    private nonisolated static let wide = 2000.0
+    private nonisolated static func upright(_ picture: UIImage, _ wide: Double) -> UIImage { PhotoReader.upright(picture, most: wide * max(1, picture.size.height / max(1, picture.size.width))) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -338,10 +338,10 @@ private struct PieceChoice: View {
 
     var body: some View {
         let all = Pieces.shared.listed
-        if all.count == 1 { PieceBars(piece: all[0], done: done) } else {
+        if all.count == 1 { page(all[0]) } else {
             PaperList {
                 ForEach(search.isEmpty ? all : all.filter { ($0.title + " " + $0.sheet.composer).localizedStandardContains(search) }) { piece in
-                    NavigationLink { PieceBars(piece: piece, done: done) } label: {
+                    NavigationLink { page(piece) } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(piece.title)
                             Text([piece.sheet.composer, counted(piece.sheet.bars.count, "bar")].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
@@ -355,15 +355,20 @@ private struct PieceChoice: View {
             .navigationBarTitleDisplayMode(.inline)
         }
     }
+
+    private func page(_ piece: Work) -> some View { PieceBars(piece) { bars in if let bars { KeepButtons(isReady: true) { done(piece.exercise(bars), $0) } } } }
 }
 
-private struct PieceBars: View {
+/// The notes of a piece, in which bars are chosen. Below them stands which, and what is done with them.
+struct PieceBars<Buttons: View>: View {
     let piece: Work
-    let done: (Work, Bool) -> Void
+    let buttons: (Range<Int>?) -> Buttons
     @State private var plate: Plate?
     @State private var isBad = false
     @State private var places = BarPlaces()
     @State private var chosen: Range<Int>?
+
+    init(_ piece: Work, chosen: Range<Int>? = nil, @ViewBuilder buttons: @escaping (Range<Int>?) -> Buttons) { (self.piece, self.buttons, _chosen) = (piece, buttons, State(initialValue: chosen)) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -381,7 +386,7 @@ private struct PieceBars: View {
             Divider()
             HStack(spacing: 16) {
                 Text(chosen.map { piece.sheet.name($0).capitalizedFirst } ?? "Tap a bar. For several, rest your finger on the first one and draw to the last one.").frame(maxWidth: .infinity, alignment: chosen == nil ? .center : .leading)
-                if let chosen { KeepButtons(isReady: true) { done(piece.exercise(chosen), $0) } }
+                buttons(chosen)
             }
             .font(.title3).frame(minHeight: 56).padding(.horizontal, 20).padding(.vertical, 12).background(Color.card)
         }

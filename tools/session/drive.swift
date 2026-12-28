@@ -57,11 +57,11 @@ import Foundation
     func again() { queue = []; done = done.filter { let w = $0.split(separator: " "); return Int(w[0])! < r.playing || Int(w[0])! == r.playing && Int(w[1])! < r.from } }
 }
 /// `folder`: that of a session before, which it goes on from.
-@MainActor func session(_ subject: Subject, _ settings: Settings, in folder: URL? = nil) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {
+@MainActor func session(_ subject: Subject, _ settings: Settings, in folder: URL? = nil, for sequences: [Together.Sequence] = []) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {
     let tmp = folder ?? URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)
     let st = Statistics(tmp.appending(path: "statistics")), player = Player(), course = Course(subject, settings, tmp.appending(path: "course"))
     // Leaving notes out goes by the level of Sight reading.
     if subject == .spare { course.reading = Course(.keys, settings, tmp.appending(path: "course")) }
-    let r = SightReader(player, st, course)
+    let r = SightReader(player, st, course, for: sequences)
     return (r, player, st, Hand(r, st))
 }

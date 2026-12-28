@@ -29,7 +29,8 @@ def bars(root):
                     else: on=t; last=t; t+=d
                     end=max(end,t)
                     p=e.find('pitch')
-                    if p is not None:
+                    # Small notes beside the piece are not to be played.
+                    if p is not None and e.find('cue') is None:
                         mid=12*(int(p.findtext('octave'))+1)+STEP[p.findtext('step')]+int(float(p.findtext('alter') or 0))
                         tie=any(x.get('type')=='stop' for x in e.findall('tie'))
                         ns.append((on,d,mid,(pi*2)+int(e.findtext('staff') or 1),e.find('accidental') is not None,g,tie))

@@ -35,8 +35,9 @@ final class Takes {
         var struck: Int?
         /// The piece that the user chose for a day.
         var chosen: String?, chosenOn: Int?
-        /// Played by heart; up to which bar it is played, where the user set that.
+        /// Played by heart; from which bar up to which one it is played, where the user set that.
         var hearts: Set<String> = []
+        var begins: [String: Int]?
         var ends: [String: Int] = [:]
         /// The user's own programme, and short pieces that were played.
         var programme: [String] = []
@@ -107,12 +108,19 @@ final class Takes {
     func isHeart(_ work: String) -> Bool { saved.hearts.contains(work) }
     func turnHeart(_ work: String) { saved.hearts.formSymmetricDifference([work]); save() }
 
-    /// The bars that are performed: as far as the user set it, else what is known.
+    /// The bars that are performed: those that the user chose, else what is known.
     func bars(_ work: Work) -> Range<Int> {
-        if let end = saved.ends[work.id], end > 0, end <= work.sheet.bars.count { return 0..<end }
+        if let end = saved.ends[work.id], end > 0, end <= work.sheet.bars.count { return min(saved.begins?[work.id] ?? 0, end - 1)..<end }
         return Repertoire.shared.all.contains { $0.work == work.id && $0.state == .can } ? 0..<work.sheet.bars.count : work.known
     }
-    func setEnd(_ end: Int?, of work: String) { saved.ends[work] = end; save() }
+    /// Nothing: what is known.
+    func setBars(_ bars: Range<Int>?, of work: String) {
+        saved.begins = saved.begins ?? [:]
+        saved.begins?[work] = bars?.lowerBound
+        saved.ends[work] = bars?.upperBound
+        save()
+    }
+    func hasBars(_ work: String) -> Bool { saved.ends[work] != nil }
 
     // MARK: What is added
 
@@ -146,6 +154,7 @@ final class Takes {
         let gone = of(work).map(\.id)
         saved.all.removeAll { $0.work == work }
         saved.hearts.remove(work)
+        saved.begins?[work] = nil
         saved.ends[work] = nil
         saved.programme.removeAll { $0 == work }
         save()
@@ -209,10 +218,16 @@ final class Takes {
         return Array(Set(work.starts(limits.places) + broken)).sorted()
     }
 
+    /// Those among the bars that are performed; where there is none, the first of these.
+    func places(_ work: Work, _ limits: Performing) -> [Int] {
+        let bars = bars(work), all = starts(work, limits).filter(bars.contains)
+        return all.isEmpty ? [bars.lowerBound] : all
+    }
+
     /// The bars in which cold takes stopped or went back on so many days.
     func breaks(_ work: Work, _ limits: Performing) -> [Int] {
         var days: [Int: Set<Int>] = [:]
-        for own in of(work.id) where own.isCold { for slip in own.verdict.slips { days[(own.bars?.lowerBound ?? 0) + slip.bar, default: []].insert(own.day) } }
+        for own in of(work.id) where own.isCold { for slip in own.verdict.slips { days[slip.bar, default: []].insert(own.day) } }
         return days.filter { $0.value.count >= limits.breaks }.keys.sorted()
     }
 }

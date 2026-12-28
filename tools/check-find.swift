@@ -87,6 +87,20 @@ func found(_ own: Slipped) -> String {
     }
     expect("what is hardly noticeable is smaller than what stands out", ["missed", "wrong"].allSatisfy { plains["hard:\($0) 0"]! < plains["place:\($0) 0"]! })
     expect("the music gets harder with the steps, and with what was right", levels["which:missed 0"]! < levels["hands:missed 0"]! && levels["hands:missed 0"]! < levels["hard:missed 0"]! && Finding.all.dropLast().filter { levels["\($0) 4"]! >= levels["\($0) 0"]! - 0.2 }.count >= 25)
+    // By hand each step can be asked with each kind that it can have.
+    var own = Finding(), few: [String: Int] = [:]
+    own.kinds = Set(Finding.Kind.allCases.map(\.rawValue))
+    for item in own.list {
+        var seen: Set<String> = [], count = 0
+        for _ in 0..<8 { if let one = Slipped.new(item, level: own.levels, done: 3, tempo: 90, seen: seen) { seen.insert("find " + one.id); count += 1; if !one.mistakes.allSatisfy({ item.hasSuffix(":" + $0.kind.rawValue) }) { count = -100 } } }
+        if count < 8 { few[item] = count }
+    }
+    expect("\(own.list.count) questions of a step with a kind: each can be made 8 times", few.isEmpty, "\(few)")
+    for (bars, keys) in [(1, Finding.everyKey), (2, [MusicKey(rawValue: 0)]), (4, [MusicKey(rawValue: 29)])] as [(Int, Set<MusicKey>)] {
+        let begin = Date(), made = (0..<20).compactMap { _ in Slipped.new("hands:wrong", level: 0...10, done: 3, tempo: 90, seen: [], bars: bars, keys: keys) }
+        expect(String(format: "\(counted(bars, "bar")) at most in \(keys.count == 1 ? keys.first!.name : "any key"): \(made.count) of 20, %.0f ms each", Date().timeIntervalSince(begin) * 50),
+               made.count == 20 && made.allSatisfy { $0.piece.ticks <= $0.piece.upbeat + bars * $0.piece.bar && keys.contains($0.piece.key) })
+    }
     // Two versions differ by the mistake alone: not by how evenly they are played.
     let same = (0..<30).compactMap { _ in Slipped.new("hands:missed", level: 1...4, done: 2, tempo: 90, seen: []) }.allSatisfy { own in own.played.allSatisfy { one in own.right.contains(one) } }
     expect("but for the mistake both versions are the same", same)
@@ -154,7 +168,7 @@ func found(_ own: Slipped) -> String {
         return Slips(piece, hand: nil, tempo: 60) != nil && piece.notes.filter { $0.key > 0 && $0.end > $0.start }.count > 12
     }
     func playing() -> OwnPlaying { let own = OwnPlaying(folder); own.today = { "2026-12-28" }; return own }
-    expect("nothing was played: nothing comes", playing().next(besides: []) == nil)
+    expect("nothing was played: nothing comes", playing().next(Finding(), besides: []) == nil)
     let a = take(library, some[0], at: 1000) { notes, _ in notes[4][3] = 0; notes[4][4] = -9999 }
     let b = take(library, some[1], at: 2000) { notes, wrong in notes[5][3] = 0; notes[5][4] = -9999; wrong.append([notes[5][0], notes[5][1] + 1, notes[5][2]]); wrong.append([notes[9][0], 100, 0]) }
     let c = take(library, some[2], at: 3000) { notes, _ in notes[6][3] = 0; notes[6][4] = 180 }
@@ -162,13 +176,24 @@ func found(_ own: Slipped) -> String {
     try! Data("{\"kind\":\"ear\",\"at\":1}\n\(a)\(b)\(c)\(clean)\(many){\"kind\":\"reading\",\"broken".utf8).write(to: file)
     let player = playing()
     var seen: Set<String> = [], kinds: [[String]] = []
-    while let next = player.next(besides: seen) { seen.insert(next.name); kinds.append(Slipped.own(next)?.mistakes.map(\.kind.rawValue) ?? ["-"]) }
+    while let next = player.next(Finding(), besides: seen) { seen.insert(next.name); kinds.append(Slipped.own(next)?.mistakes.map(\.kind.rawValue) ?? ["-"]) }
     expect("the last one first, with what was wrong in it; neither a clean one nor one with six mistakes", kinds == [["length"], ["wrong", "extra"], ["missed"]] || kinds == [["length"], ["extra", "wrong"], ["missed"]], "\(kinds)")
     // Played once more since, and right.
     let handle = try! FileHandle(forWritingTo: file); try! handle.truncate(atOffset: UInt64(try! Data(contentsOf: file).count - "{\"kind\":\"reading\",\"broken".utf8.count)); try! handle.seekToEnd()
     try! handle.write(contentsOf: Data(take(library, some[2], at: 6000) { _, _ in }.utf8)); try! handle.close()
-    expect("played again and right: it does not come", playing().next(besides: [])?.at == 2000)
-    if let next = playing().next(besides: []), let question = Slipped.own(next) {
+    expect("played again and right: it does not come", playing().next(Finding(), besides: [])?.at == 2000)
+    // On the days after: c was played again and right, b and a are left.
+    let days = [1, 2, 3].map { count -> [Double] in
+        let own = OwnPlaying(folder); own.today = { "2026-12-30" }
+        var limits = Finding(), seen: Set<String> = [], out: [Double] = []
+        limits.days = count
+        while let next = own.next(limits, besides: seen) { seen.insert(next.name); out.append(next.at) }
+        return out
+    }
+    expect("two days later it comes where three days are chosen", days == [[], [], [2000, 1000]], "\(days)")
+    var six = Finding(); six.most = 6
+    expect("one with six mistakes comes where six are chosen", playing().next(six, besides: ["take 6000"])?.at == 5000)
+    if let next = playing().next(Finding(), besides: []), let question = Slipped.own(next) {
         let marks = question.mistakes.map { Slipped.Mark(place: $0.places[0], kind: $0.kind) }
         expect("all of its mistakes are asked for", question.isRight(0, marks, .beat) && !question.isRight(0, [marks[0]], .beat) && !question.isRight(1, [], .beat))
     }
@@ -186,8 +211,14 @@ func found(_ own: Slipped) -> String {
     for day in days {
         let own = OwnPlaying(day.deletingLastPathComponent()); own.today = { day.deletingPathExtension().lastPathComponent }
         var seen: Set<String> = []
-        while let next = own.next(besides: seen) { seen.insert(next.name); all += 1; if let question = Slipped.own(next) { made += 1; question.mistakes.forEach { heard[$0.kind.rawValue, default: 0] += 1 } } }
+        while let next = own.next(Finding(), besides: seen) { seen.insert(next.name); all += 1; if let question = Slipped.own(next) { made += 1; question.mistakes.forEach { heard[$0.kind.rawValue, default: 0] += 1 } } }
     }
+    let own = OwnPlaying(record.appending(path: "Application Support/notes")), begin = Date()
+    own.today = { days.map { $0.deletingPathExtension().lastPathComponent }.max() ?? "2026-12-28" }
+    var limits = Finding(), back: Set<String> = []
+    limits.days = 60
+    while let next = own.next(limits, besides: back) { back.insert(next.name) }
+    print(String(format: "     with 60 days: \(back.count) exercises, read in %.0f ms", Date().timeIntervalSince(begin) * 1000))
     print("     the record: \(all) exercises with one to three mistakes on \(days.count) days, \(made) can be asked, \(heard)")
 }
 
