@@ -74,6 +74,11 @@ final class LeadBook {
         return "\(tune.id)/\(tune.extracts[place].number ?? place + 1)"
     }
     func level(_ index: Int) -> Double { tunes[all[index].tune].extracts[all[index].extract].level }
+    /// How many of its chords are not among these, "0:m7", in the key with so many sharps.
+    func unread(_ index: Int, sharps: Int, _ reads: Set<String>) -> Int {
+        let tune = tunes[all[index].tune], key = sharps * 7 + (tune.minor ? 9 : 0) + 84
+        return Set(tune.extracts[all[index].extract].bars.flatMap(\.c).map { "\((key + $0.semitones) % 12):\($0.type.rawValue)" }).subtracting(reads).count
+    }
 
     /// The extracts that were played right: their tune in Lead sheets, a phrase of it by ear, or as they are written in Transposition.
     static var known: Set<String> { Set(UserDefaults.standard.stringArray(forKey: "knownTunes") ?? []) }
@@ -174,7 +179,7 @@ struct Leads: Codable, Equatable {
     var items: [String] {
         var all: [(level: Double, item: String)] = []
         for way in LeadWay.allCases where !chosen || ways.isEmpty || ways.contains(way) {
-            for sharps in chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey(rawValue: sharps + 7).place, "\(way.rawValue):\(sharps)")) }
+            for sharps in chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey.place(signs: sharps), "\(way.rawValue):\(sharps)")) }
         }
         return all.sorted { ($0.level, $0.item) < ($1.level, $1.item) }.map(\.item)
     }

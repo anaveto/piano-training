@@ -8,7 +8,7 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 - **The weakest first.** The weakest area comes first, for one short turn a day, then the next weakest, until all were trained. When a day is too short for all weak areas, they take turns, so that none is left out for long. An exercise that goes through many keys takes longer, so it comes less often; the keys that failed in it come first on the next day. Which new one begins first follows from the check-ups.
 - **Without end.** When all areas had their turn, what never runs out goes on: Sight reading, Lead sheets, Transposing at sight, Improvisation and the melodies of Playing by ear, longer and harder the better they go.
 - **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes first in the training that helps with it.
-- **Chord symbols.** Progressions, Lead sheets and Improvisation begin when the symbols of major and minor chords can be read.
+- **Chord symbols.** Progressions, Lead sheets and Improvisation begin as soon as the chords of their first exercise can be read. For `V I` in C these are two chords.
 - The settings show how firm each area is, and each can be left out.
 - The day ends at four in the morning, unless it is set otherwise. Who plays on past midnight is still in the same day.
 
@@ -32,6 +32,8 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 ## The automatic mode of one training
 
 - New items come one by one, the most frequent or the easiest first. Each is asked again at growing distances until it is known.
+- **Keys** come in the order in which music uses them. In Progressions, Lead sheets and Improvisation a second key comes once the first one was clean at the first tempo.
+- **What is known comes back** after longer and longer times, without a longest one. In all trainings together it takes at most 15% of the practice of a day; what does not fit waits for the next days.
 - What a check-up finds known counts as such after a right answer on each of two later days.
 
 ## Check-ups

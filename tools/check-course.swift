@@ -1,5 +1,5 @@
 // Runs the automatic mode (Course.swift) with made-up answers and checks its rules; no app needed.
-//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,Notices,NoteLog,OwnVerdict,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead,Transposing,RhythmPieces,RhythmOrder,Areas,Practice,Ticks,Scale,Together,WorkTime}.swift; check-course EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,Notices,NoteLog,OwnVerdict,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead,Transposing,RhythmPieces,RhythmOrder,Areas,Practice,Ticks,Scale,Together,WorkTime,Returning}.swift; check-course EMPTY_FOLDER
 import Foundation
 import os
 
@@ -9,6 +9,7 @@ UserDefaults.standard.register(defaults: ["checkUp": false])
 var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 @MainActor func go() {
+    Returning.shared = Returning(isKept: false)
     let root = URL(fileURLWithPath: CommandLine.arguments[1])
     var day = 100, number = 0
     func course(_ subject: Subject, _ settings: Settings = Settings()) -> Course {
@@ -50,7 +51,9 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("answered again on the same day: due as before", one[g].due == day + 2 && one[g].gap == 2)
     var gaps: [Int] = []
     for _ in 0..<6 { day = one[g].due; one.answer(chord: g, right: true, seconds: 1); gaps.append(one[g].due - day) }
-    expect("comes back after 4, 8, 16, 32, 32 days: \(gaps)", gaps == [4, 8, 16, 32, 32, 32])
+    expect("comes back after 4, 8, 16, 32, 64 days, without end: \(gaps)", gaps == [4, 8, 16, 32, 64, 128])
+    day = one[g].due + 32; one.answer(chord: g, right: true, seconds: 1)
+    expect("right 32 days late after 128: half of the 32 counts, twice 144 days", one[g].due - day == 288)
     day = one[g].due; one.answer(chord: g, right: true, seconds: 100)
     expect("slow: again the next day, still known", one[g].due == day + 1 && one[g].stage == .known)
     one.answer(chord: g, right: false, seconds: 1)
@@ -117,7 +120,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     let atOnce = single[g].stage
     single.answer(chord: g, right: false, seconds: 1); for _ in 0..<4 { single.answer(chord: "none", right: true, seconds: 1) }; single.answer(chord: g, right: true, seconds: 1)
     expect("1: known at once, and again after a miss", atOnce == .known && single[g].stage == .known)
-    let back = course(.chords, set { $0.chordRule.loss = 1; $0.chordRule.distance = 0; $0.chordRule.nextDay = false; $0.chordRule.slips = 2; $0.chordRule.days = 5; $0.chordRule.dayGrowth = 3; $0.chordRule.mostDays = 20 })
+    let back = course(.chords, set { $0.chordRule.loss = 1; $0.chordRule.distance = 0; $0.chordRule.nextDay = false; $0.chordRule.slips = 2; $0.chordRule.days = 5; $0.chordRule.dayGrowth = 3 })
     for _ in 0..<4 { back.answer(chord: g, right: true, seconds: 1) }
     back.answer(chord: g, right: false, seconds: 1)
     expect("a miss takes back one step", back[g].steps == 3)
@@ -126,7 +129,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("known: back after 5 days", back[g].stage == .known && due == since + 5)
     day = due; back.answer(chord: g, right: true, seconds: 1)
     let second = back[g].due - day; day = back[g].due; back.answer(chord: g, right: true, seconds: 1)
-    expect("then after 15, at most 20: \(second), \(back[g].due - day)", second == 15 && back[g].due == day + 20)
+    expect("then after 15 and 45: \(second), \(back[g].due - day)", second == 15 && back[g].due == day + 45)
     back.answer(chord: g, right: false, seconds: 1)
     let still = back[g].stage; back.answer(chord: g, right: false, seconds: 1)
     expect("two misses in a row until it is learned again", still == .known && back[g].stage == .learning && back[g].steps == 6)
@@ -564,6 +567,47 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         let mean = shares.dropFirst(40).reduce(0, +) / 360
         expect("\(name): \(Int(100 * mean)) % right, first 40: \(Int(100 * shares.prefix(40).reduce(0, +) / 40)) %, tempo \(tempi.dropFirst(40).min()!) to \(tempi.max()!), \(it.items(.known).count) known, at last \(it.learning.first.map(it.name) ?? "-")", name.hasPrefix("good") || (0.74...0.88).contains(mean))
     }
+    // A further key waits until one of the keys went clean at the first tempo.
+    func keyed(_ subject: Subject, _ group: (String) -> String) {
+        let own = course(subject), first = own.learning[0], name = group(first)
+        let rest = own.path.filter { group($0) == name && $0 != first }
+        func met(_ it: Course) -> [String: Int] { Dictionary(grouping: it.path.filter { it[$0].stage != .waiting }, by: group).mapValues(\.count) }
+        expect("\(subject.title): one key of each at the start: \(met(own).count) begun", met(own).values.allSatisfy { $0 == 1 } && !rest.contains(where: own.hasKey))
+        for _ in 0..<2 { own.played(harmony: first, share: 0.3) }
+        expect("not clean: no further key", !rest.contains(where: own.hasKey))
+        let quick = course(subject)
+        quick.played(harmony: first, share: 1)
+        expect("clean at the first tempo: the others can come on the same day", rest.allSatisfy(quick.hasKey))
+        let slow = course(subject)
+        for _ in 0..<8 { slow.played(harmony: first, share: 0.3) }
+        slow.played(harmony: first, share: 1)
+        expect("clean at \(Int(slow.tempo(harmony: name))) only: none yet", !rest.contains(where: slow.hasKey))
+    }
+    keyed(.harmony, Harmony.group); keyed(.solo, Harmony.group); keyed(.leads, Leads.group)
+
+    // What was learned and comes back: at most 15 of 100 of a day, the first one at once.
+    do {
+        let share = Returning(isKept: false)
+        Returning.shared = share
+        let mixed = course(.chords, set { $0.chordRule.known = 1; $0.chordRule.start = 12; $0.chordRule.few = 1 })
+        for item in mixed.path.prefix(10) { mixed.answer(chord: item, right: true, seconds: 1) }
+        day += 2
+        expect("ten are due, and there is time for the first one", mixed.due.count == 10 && share.isOpen)
+        var (old, all) = (0.0, 0.0)
+        for _ in 0..<150 {
+            let item = mixed.next(), isBack = mixed[item].stage == .known && mixed[item].due <= day
+            share.practised(4, day: "a"); all += 4; if isBack { old += 4 }
+            mixed.answer(chord: item, right: isBack, seconds: 1)
+        }
+        expect("\(Int(old)) of \(Int(all)) s went to what came back, \(mixed.due.count) wait", old > 0 && old <= 0.15 * all + 4 && old >= 0.05 * all)
+        share.practised(100, day: "b"); share.count(isBack: false)
+        let left = share.left
+        share.practised(300, day: "b"); share.count(isBack: true)
+        let debt = share.left
+        share.practised(20, day: "c"); share.count(isBack: false)
+        expect("a new day begins with no more than its own time: \(left); five minutes at once are taken off the next days: \(debt), \(share.left)", left == 15 && debt == 15 + 45 - 300 && share.left == debt + 3 && !share.isOpen)
+    }
+
     for it in [notes, chords, keys, one, ear, mix, read] { it.flush() }
 }
 MainActor.assumeIsolated { go() }
