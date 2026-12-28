@@ -1607,10 +1607,36 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     ["check", "settings"].forEach { UserDefaults.standard.removeObject(forKey: $0) }
 }
 
+/// An exercise that is left alone is left out of the percentage and of the statistics, in the middle and as the last one before the page is left; what was
+/// played of the others counts as before.
+@MainActor func leftAlone() {
+    for (name, subject, own) in [("sight reading", Subject.keys, false), ("sight reading with the player's own verdict", .keys, true), ("rhythm", .rhythm, false), ("technique", .technique, false)] {
+        Clock.now = 1000
+        var settings = Settings(); (settings.autoKeys, settings.autoRhythm, settings.autoTechnique, settings.verdictEverywhere) = (false, false, false, own)
+        let (reader, _, statistics, hand) = session(subject, settings)
+        // The second and the fourth are left alone; in the third the first key is wrong.
+        hand.change = { number, tick, _, hit in
+            var hit = hit
+            if number == 2, tick == 0 { hit.key += 1 }
+            return number % 2 == 1 ? [] : [hit]
+        }
+        reader.start(settings, waiting: false)
+        for _ in 0..<40 where reader.answered < 4 {
+            hand.go(Clock.now + 60) { reader.answered >= 4 || reader.verdict.isOpen }
+            if reader.verdict.isOpen { reader.verdict.act(.right); reader.verdict.act(.confirm) }
+        }
+        reader.stop()
+        let scores = [0, 2].map { reader.passages[$0].score }, points = scores[0].points + scores[1].points, count = scores[0].count + scores[1].count
+        let all = statistics.allTime(subject).values.reduce((points: 0.0, count: 0)) { ($0.points + $1.points, $0.count + $1.count) }
+        expect("\(name), two of four left alone: \(reader.accuracy.map { "\(Int(($0 * 100).rounded())) %" } ?? "-") at the top, \(Int(all.points)) of \(all.count) in the statistics, \(Int(points)) of \(count) in the two that were played",
+               reader.answered == 4 && points < Double(count) && all.count == count && abs(all.points - points) < 0.01 && abs((reader.accuracy ?? 0) - points / Double(count)) < 0.001)
+    }
+}
+
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("solos", solos), ("logged", logged), ("transposed", transposed)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("solos", solos), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")
