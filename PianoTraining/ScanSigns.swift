@@ -1030,9 +1030,10 @@ struct ScanSigns {
             nonisolated(unsafe) let out = out
             DispatchQueue.concurrentPerform(iterations: places.count) { [self] in out[$0] = texts(places[$0]).sorted { $0.from < $1.from } }
         }
-        for read in reads {
+        for (read, place) in zip(reads, places) {
             count += 1
             let before = said.count
+            if read.isEmpty { dropped.append("nothing read at \(Int(place.midX)), \(Int(place.midY)) of the picture") }
             var why = "not sure"
             defer { if said.count == before, read.contains(where: { $0.text.contains(where: \.isLetter) }) { dropped.append(read.map { "\"\($0.text)\" \(String(format: "%.1f", $0.sure))" }.joined(separator: " ") + ": " + why) } }
             read.forEach { Self.trace("text \($0)") }
