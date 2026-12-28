@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Automatic practice: what is weakest comes first. Each area (Areas.swift) is worked on in one short block a day, since what was practised
+/// Automatic practice: what is weakest, and waited longest for how weak it is, comes first. Each area (Areas.swift) is worked on in one short block a day, since what was practised
 /// settles in sleep; when the weakest have had theirs, the next weakest follow, until all were trained. What time is left goes to what can be
 /// practised without end, as reading new music. The daily targets play no part in it.
 @MainActor @Observable
@@ -121,16 +121,16 @@ final class Practice {
         return chords.awaitsPlacement || !chords.readsChords
     }
 
-    /// All that waits for its turn today: first the check-ups, without which nobody knows what is weak, then the areas, the weakest first.
+    /// All that waits for its turn today: first the check-ups, without which nobody knows what is weak, then the areas by their rank (Areas.swift).
     /// `all`: also those that were left out for today, for what waits for them.
     static func needs(_ courses: [Subject: Course], all: [Subject: Course]? = nil) -> [Need] {
-        let open = order.filter { !waits($0, all ?? courses) }.compactMap { courses[$0] }
+        let open = order.filter { !waits($0, all ?? courses) }.compactMap { courses[$0] }, placed = open.filter { !$0.awaitsPlacement }
+        let first = (all ?? courses).values.compactMap(\.firstDay).min()
+        let areas = placed.flatMap { course in course.areas(new: course.settings.practiceNew, most: course.settings.practiceOpen, since: first).map { (course, $0) } }
         return open.filter(\.awaitsPlacement).map { Need(subject: $0.subject, part: nil, kind: .checkUp, strength: 0, reason: "Check-up: finds where to begin") }
-            + open.filter { !$0.awaitsPlacement }.flatMap { course in
-                course.areas(new: course.settings.practiceNew, most: course.settings.practiceOpen).map { area, strength, isNew, rank in
-                    Need(subject: course.subject, part: area.part, kind: .area, strength: strength,
-                         reason: course.call(area.part).map { "Goes wrong in music: \($0.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent($0.share)) right" } ?? (strength < 0.005 ? "New: not learned yet" : (isNew ? "New, and among the weakest: " : "Among the weakest: ") + "\(SkillReport.percent(strength)) learned"), rank: rank)
-                }
+            + areas.map { course, own in
+                Need(subject: course.subject, part: own.area.part, kind: .area, strength: own.strength,
+                     reason: course.call(own.area.part).map { "Goes wrong in music: \($0.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent($0.share)) right" } ?? (own.strength < 0.005 ? "New: not learned yet" : (own.isNew ? "New, and among the weakest: " : own.strength < Course.weak ? "Among the weakest: " : "") + "\(SkillReport.percent(own.strength)) learned" + (own.waited > 1 && !own.isNew ? ", last worked on \(own.waited) days ago" : "")), rank: own.rank)
             }.sorted { $0.rank < $1.rank }
     }
 
@@ -146,9 +146,9 @@ final class Practice {
         return needs(courses).first { !without.contains($0.subject) } ?? free(courses.filter { !without.contains($0.key) }, 0, all: courses)
     }
 
-    /// So many areas, the one that comes first at the top; those that had their turn today stand after all that still waits.
+    /// So many areas, the weakest at the top; those that had their turn today stand after all that still waits.
     static func weakest(_ courses: [Subject: Course], _ count: Int) -> [Need] {
-        let without = notToday, waiting = needs(courses).filter { !without.contains($0.subject) }
+        let without = notToday, waiting = needs(courses).filter { !without.contains($0.subject) }.sorted { ($0.kind == .checkUp ? 0 : 1, $0.strength) < ($1.kind == .checkUp ? 0 : 1, $1.strength) }
         let had = courses.values.filter { !$0.awaitsPlacement }.flatMap { course in
             course.parts.filter { course.isTrained($0) && !course.settings.practiceWithoutAreas.contains(Area(subject: course.subject, part: $0).id) }.map {
                 Need(subject: course.subject, part: $0, kind: .area, strength: course.strength($0), reason: "\(SkillReport.percent(course.strength($0))) learned; it had its turn today")
@@ -169,7 +169,7 @@ final class Practice {
         return Need(subject: subject, part: part, kind: .free, strength: courses[subject]!.strength, reason: "All areas had their turn today; this can go on without end")
     }
 
-    /// The weakest, and not the same training twice in a row while another one waits.
+    /// The first in line, and not the same training twice in a row while another one waits.
     private func choose() -> Need? {
         let open = courses.filter { !without.contains($0.key) }, all = Self.needs(open, all: courses)
         if let next = all.first(where: { $0.kind == .checkUp }) ?? all.first(where: { $0.subject != block?.subject }) ?? all.first { return next }
@@ -348,7 +348,10 @@ final class Practice {
     func end() {
         // Broken off in the middle of a block by "End".
         rest()
-        if stage == .training, let block { write("end", reason: "the session was ended", seconds: block.seconds) }
+        if stage == .training, let block {
+            if block.kind == .area, block.seconds >= Double(settings.practiceShort) * 60 { courses[block.subject]?.breakOff(block.part ?? "") }
+            write("end", reason: "the session was ended", seconds: block.seconds)
+        }
         if stage == .card, !blocks.isEmpty { blocks.removeLast() }
         courses.values.forEach {
             $0.steer(nil)
