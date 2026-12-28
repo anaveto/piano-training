@@ -7,7 +7,7 @@ import CoreML
 struct NoteWriter {
     static let isThere = Bundle.main.url(forResource: "Transcriber", withExtension: "mlmodelc") != nil
     /// Windows of ten seconds, `margin` frames of which are left out at each end, where the network does not hear what comes before or after.
-    static let rate = 16000, window = 160_000, frames = 1000, margin = 100, hop = (frames - 2 * margin) * 160, perSecond = 100.0, most = 3600
+    static let rate = 16000, window = 160_000, frames = 1000, margin = 100, hop = (frames - 2 * margin) * 160, perSecond = 100.0
     private static let curves = ["reg_onset_output", "reg_offset_output", "frame_output", "velocity_output"]
     private let model: MLModel
 
@@ -19,14 +19,22 @@ struct NoteWriter {
         self.model = model
     }
 
-    /// The strokes of a sound at 16,000 samples a second, one channel. `progress`: 0 to 1.
-    func strokes(_ sound: [Float], progress: (Double) -> Void = { _ in }) async throws -> [Stroke] {
-        // A quarter of an hour at a time: the curves of an hour take 500 MB.
-        let long = 120 * Self.hop
+    /// Sound at 16,000 samples a second, one channel; it lies in a file, as an hour takes 230 MB.
+    struct Sound { let samples: Data, loudest: Float; var count: Int { samples.count / 4 } }
+
+    /// The strokes of a sound, however long. `progress`: 0 to 1.
+    func strokes(_ sound: Sound, progress: (Double) -> Void = { _ in }) async throws -> [Stroke] {
+        // A quarter of an hour at a time: the curves of an hour take 500 MB. Eight seconds before and after are heard as well, so that no note is cut.
+        let lap = Self.hop, long = 120 * lap, count = sound.count
         var out: [Stroke] = []
-        for begin in stride(from: 0, to: max(1, sound.count), by: long) {
-            let end = min(sound.count, begin + long), shift = Double(begin) / Double(Self.rate)
-            out += try await part(Array(sound[begin..<end])) { progress((Double(begin) + $0 * Double(end - begin)) / Double(max(1, sound.count))) }.map { Stroke(key: $0.key, on: $0.on + shift, off: $0.off + shift, velocity: $0.velocity) }
+        for begin in stride(from: 0, to: count, by: long) {
+            let end = min(count, begin + long), from = max(0, begin - lap), shift = Double(from) / Double(Self.rate)
+            var own = sound.samples.withUnsafeBytes { Array($0.bindMemory(to: Float.self)[from..<min(count, end + lap)]) }
+            // Two channels as one can go above full scale, and the network cuts off what is there.
+            if sound.loudest > 1 { own = vDSP.divide(own, sound.loudest) }
+            out += try await part(own) { progress((Double(begin) + $0 * Double(end - begin)) / Double(count)) }
+                .map { Stroke(key: $0.key, on: $0.on + shift, off: $0.off + shift, velocity: $0.velocity) }
+                .filter { ($0.on >= Double(begin) / Double(Self.rate) || begin == 0) && ($0.on < Double(end) / Double(Self.rate) || end == count) }
         }
         return out
     }
@@ -91,25 +99,30 @@ struct NoteWriter {
         return out
     }
 
-    /// The sound of a file, also of a film, as the network needs it: its first hour.
-    static func sound(_ url: URL) async throws -> [Float] {
+    /// The sound of a file, also of a film, as the network needs it.
+    static func sound(_ url: URL) async throws -> Sound {
         let asset = AVURLAsset(url: url)
         guard let track = try await asset.loadTracks(withMediaType: .audio).first else { throw CocoaError(.fileReadCorruptFile) }
         let reader = try AVAssetReader(asset: asset)
         let out = AVAssetReaderTrackOutput(track: track, outputSettings: [AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: rate, AVNumberOfChannelsKey: 1, AVLinearPCMBitDepthKey: 32, AVLinearPCMIsFloatKey: true, AVLinearPCMIsNonInterleaved: false, AVLinearPCMIsBigEndianKey: false])
         reader.add(out)
         reader.startReading()
-        var sound: [Float] = []
-        while sound.count < most * rate, let part = out.copyNextSampleBuffer() {
+        let place = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        // What was read stays there for as long as somebody holds it.
+        defer { try? FileManager.default.removeItem(at: place) }
+        guard FileManager.default.createFile(atPath: place.path, contents: nil) else { throw CocoaError(.fileWriteUnknown) }
+        let file = try FileHandle(forWritingTo: place)
+        var loudest: Float = 0
+        while let part = out.copyNextSampleBuffer() {
             try Task.checkCancellation()
             guard let block = CMSampleBufferGetDataBuffer(part) else { continue }
-            let old = sound.count, count = CMBlockBufferGetDataLength(block) / 4
-            sound += [Float](repeating: 0, count: count)
-            sound.withUnsafeMutableBytes { _ = CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: count * 4, destination: $0.baseAddress! + old * 4) }
+            var own = [Float](repeating: 0, count: CMBlockBufferGetDataLength(block) / 4)
+            own.withUnsafeMutableBytes { _ = CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: $0.count, destination: $0.baseAddress!) }
+            loudest = max(loudest, vDSP.maximumMagnitude(own))
+            try own.withUnsafeBytes { try file.write(contentsOf: $0) }
         }
+        try file.close()
         if let problem = reader.error { throw problem }
-        // Two channels as one can go above full scale, and the network cuts off what is there.
-        let loudest = vDSP.maximumMagnitude(sound)
-        return loudest > 1 ? vDSP.divide(sound, loudest) : sound
+        return Sound(samples: try Data(contentsOf: place, options: .alwaysMapped), loudest: loudest)
     }
 }

@@ -3696,7 +3696,8 @@ final class UITests: XCTestCase {
         step("add A")
         see("Connected")
         try XCTSkipUnless(app.buttons["Great performances"].waitForExistence(timeout: 5), "this copy of the app has none")
-        step("sound chopin-op28-7 1 45 45")
+        // Another piece comes before it, as in a concert.
+        step("sound chopin-op28-10+chopin-op28-7 1 45 45")
         app.buttons["Great performances"].tap()
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
         try XCTSkipUnless(app.buttons["My recordings"].exists, "this copy of the app writes no notes down")
@@ -3732,6 +3733,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: 180))
         name.tap()
         name.typeText("My teacher")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'was found at'")).firstMatch.exists)
         shot("written down")
         app.buttons["Add"].tap()
         XCTAssertTrue(app.buttons["pianist My teacher"].waitForExistence(timeout: 10))

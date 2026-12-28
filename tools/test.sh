@@ -247,8 +247,10 @@ PY
       ;;
       # Somebody plays after a pianist: "STEP play PIECE NUMBER FROM TO" (a tune with _ for its spaces), the pianist's notes with those seconds louder, up to 20 s after them.
       "STEP play"*) played ${=line#STEP play } > "$out/$test.playing"; print "play $out/$test.playing" >&3;;
-      # The same as a sound file under On My iPad: "STEP sound PIECE NUMBER FROM TO".
-      "STEP sound"*) played ${=line#STEP sound } > "$out/$test.sounding"; xcrun -sdk macosx swiftc "$here/sound.swift" -o "$out/sound"
+      # The same as a sound file under On My iPad: "STEP sound PIECE NUMBER FROM TO", PIECE+PIECE for a concert with five seconds between them.
+      "STEP sound"*) own=(${=line#STEP sound }); at=0; : > "$out/$test.sounding"
+                     for piece in ${(s:+:)own[1]}; do played $piece $own[2,-1] | awk -v at=$at '{ $1 += at; print }' >> "$out/$test.sounding"; at=$(awk '$1 + $4 > end { end = $1 + $4 } END { print end + 5 }' "$out/$test.sounding"); done
+                     xcrun -sdk macosx swiftc "$here/sound.swift" -o "$out/sound"
                      for group in ~/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/*/; do
                        [[ "$(plutil -extract MCMMetadataIdentifier raw "$group/.com.apple.mobile_container_manager.metadata.plist")" == group.com.apple.FileProvider.LocalStorage ]] || continue
                        mkdir -p "$group/File Provider Storage"; "$out/sound" "$here/../PianoTraining/Piano.sf2" "$out/$test.sounding" "$group/File Provider Storage/Recording.wav" >> "$out/$test.log" 2>&1
