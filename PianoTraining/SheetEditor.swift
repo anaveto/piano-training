@@ -60,10 +60,9 @@ struct SheetEditor: View {
     @State private var adds = false
     /// The note that was chosen before this one, a finger that rests on the notes, and where the lines are for it.
     @State private var earlier: Spot?
-    /// One bar was chosen and nothing done with it yet: the next one is the last of all.
-    @State private var isChoosing = false
     @State private var holding: Hold?
-    @State private var places = Places()
+    @State private var places = BarPlaces()
+    @State private var lines = Lines()
     /// A sign that goes from the chosen note to the one that is tapped next.
     @State private var span: (id: String, from: Spot)?
     @State private var group: NoteSign.Group? = .notes
@@ -100,8 +99,8 @@ struct SheetEditor: View {
     @State private var isAcross = false
     private var isBeside: Bool { isAcross ? besideAcross : besideUpright }
 
-    private struct Hold { let spot: Spot?, bar: Int, before: Spot?; var isMoved = false }
-    private final class Places { var lines: [Int: CGRect] = [:] }
+    private struct Hold { let spot: Spot, before: Spot?; var isMoved = false }
+    private final class Lines { var frames: [Int: CGRect] = [:] }
     private struct Moment { let sheet: Sheet, pick: Pick, cursor: Spot?, fixes: ScanFixes }
 
     private var odd: [Int] { sheet.bars.indices.filter { sheet.excess($0) != 0 && !(sheet.bars[$0].ticks != nil) || sheet.bars[$0].isRepaired } }
@@ -264,7 +263,6 @@ struct SheetEditor: View {
         said = text
         guard new != sheet else { return }
         remember()
-        isChoosing = false
         fixes.follow(from: sheet, to: new)
         sheet = new
         if let chosen { pick = chosen }
@@ -423,8 +421,7 @@ struct SheetEditor: View {
                     if let page { ForEach(page.rows.indices, id: \.self) { number in row(page, page.rows[number], isBeside).id(number) } }
                 }
                 .padding(12)
-                .coordinateSpace(.named("notes"))
-                .gesture(Holding { hold($0, $1) })
+                .choosesBars(Binding { keys == .change ? pick.bars : nil } set: { choose($0) }, places, name: { sheet.name($0..<$0 + 1).capitalizedFirst }, other: hold)
             }
             .onChange(of: [goal ?? -1, page == nil ? 0 : 1]) {
                 guard let bar = goal, let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
@@ -461,8 +458,8 @@ struct SheetEditor: View {
         let own = sheetLine(plate, number)
         return VStack(spacing: 0) {
             SwingMarks(plate.engraving.piece, plate.engraving.piece.lines[number], width: SheetLine.width - Drawing.margin)
-            SheetLine.Numbers(line: own, chosen: keys == .change ? pick.bars : nil, name: { sheet.number($0) }) { choose($0) }
-            own.overlay { names(plate, number) }.onGeometryChange(for: CGRect.self) { $0.frame(in: .named("notes")) } action: { places.lines[number] = $0 }
+            SheetLine.Numbers(line: own, chosen: keys == .change ? pick.bars : nil, name: { sheet.number($0) }) { choose(.tapped($0, pick.bars)) }
+            own.stands(in: places).overlay { names(plate, number) }.onGeometryChange(for: CGRect.self) { $0.frame(in: .named(BarPlaces.space)) } action: { lines.frames[number] = $0 }
         }
     }
 
@@ -488,29 +485,29 @@ struct SheetEditor: View {
                   handle: keys == .change && pick.bars == nil && pick.notes.count == 1 && !adds && span == nil ? pick.notes.first : nil, drag: drag)
     }
 
-    /// A finger that rests on a note chooses from there to where it goes; without moving, from the note that was chosen before. On the numbers it chooses bars.
-    private func hold(_ point: CGPoint, _ phase: Holding.Phase) {
-        guard keys == .change, let page, let place = places.lines.filter({ page.plate.engraving.lines.indices.contains($0.key) }).min(by: { far($0.value, point) < far($1.value, point) }) else { return }
-        let line = sheetLine(page.plate, place.key), at = CGPoint(x: point.x - place.value.minX, y: point.y - place.value.minY)
-        let isNumber = at.y < 0, hit = line.hit(at, width: place.value.width, reach: phase == .began ? 3 : 12)
+    /// A finger that rests on a note chooses from there to where it goes; without moving, from the note that was chosen before. Elsewhere it chooses bars.
+    private func hold(_ point: CGPoint, _ phase: Pull.Phase) -> Bool {
+        func far(_ frame: CGRect) -> Double { max(0, frame.minY - point.y, point.y - frame.maxY) }
+        guard keys == .change, let page, let place = lines.frames.filter({ page.plate.engraving.lines.indices.contains($0.key) }).min(by: { far($0.value) < far($1.value) }) else { return false }
+        let at = CGPoint(x: point.x - place.value.minX, y: point.y - place.value.minY)
+        let line = sheetLine(page.plate, place.key), hit = line.hit(at, width: place.value.width, reach: phase == .began ? 2.5 : 12)
         switch phase {
         case .began:
-            // Not on the picture, and not while a note is moved.
-            guard dragged == nil, at.x >= 0, at.x <= place.value.width, at.y >= -SheetLine.Numbers.height, at.y <= place.value.height else { return }
+            // A note that is being moved keeps the finger.
+            if dragged != nil { return true }
+            // In a chosen bar only right on a note: beside it the bars are meant.
+            guard place.value.contains(point), let spot = pick.bars?.contains(hit.bar) == true ? line.hit(at, width: place.value.width, reach: 1.2).spot : hit.spot else { return false }
             (said, fingered, span) = (nil, 0, nil)
-            holding = Hold(spot: isNumber ? nil : hit.spot, bar: hit.bar, before: pick.bars == nil && pick.notes.count == 1 ? pick.notes.first : nil)
+            holding = Hold(spot: spot, before: pick.bars == nil && pick.notes.count == 1 ? pick.notes.first : nil)
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            pick = isNumber || hit.spot == nil ? Pick(bars: hit.bar..<hit.bar + 1, hand: hand) : Pick([hit.spot!])
-        case .moved:
-            guard let own = holding else { return }
-            if let from = own.spot { if let to = hit.spot, to != from { holding?.isMoved = true; pick = sheet.choice(from: from, to: to) } }
-            else { pick = Pick(bars: min(own.bar, hit.bar)..<max(own.bar, hit.bar) + 1, hand: hand) }
+            pick = Pick([spot])
+        case .moved: if let own = holding, let to = hit.spot, to != own.spot { holding?.isMoved = true; pick = sheet.choice(from: own.spot, to: to) }
         case .ended:
-            if let own = holding, !own.isMoved, let to = own.spot, let from = own.before, from.place != to.place { pick = sheet.choice(from: from, to: to) }
+            if let own = holding, !own.isMoved, let from = own.before, from.place != own.spot.place { pick = sheet.choice(from: from, to: own.spot) }
             (holding, earlier) = (nil, nil)
         }
+        return true
     }
-    private func far(_ frame: CGRect, _ point: CGPoint) -> Double { max(0, frame.minY - SheetLine.Numbers.height - point.y, point.y - frame.maxY) }
 
     private func marked(_ plate: Plate) -> Set<Int> {
         let all = keys == .write ? Pick(Set([cursor].compactMap { $0 })) : pick
@@ -534,7 +531,7 @@ struct SheetEditor: View {
     private func tap(_ spot: Spot?, _ bar: Int) {
         (said, fingered) = (nil, 0)
         if keys == .write { if let spot { cursor = spot }; return }
-        guard let spot else { return choose(bar) }
+        guard let spot else { return choose(.tapped(bar, pick.bars)) }
         if let span {
             pick = sheet.choice(from: span.from, to: spot)
             self.span = nil
@@ -550,11 +547,11 @@ struct SheetEditor: View {
         }
     }
 
-    /// A whole bar; after it another one: all from the first to the last.
-    private func choose(_ bar: Int) {
+    /// Whole bars, of the hand that was last asked for; none: nothing is chosen.
+    private func choose(_ bars: Range<Int>?) {
         if keys == .write { keys = .change }
         (said, fingered, span, earlier) = (nil, 0, nil, nil)
-        if isChoosing, let own = pick.bars, own.count == 1, own.lowerBound != bar { (isChoosing, pick) = (false, Pick(bars: min(own.lowerBound, bar)..<max(own.upperBound, bar + 1), hand: hand)) } else { (isChoosing, pick) = (true, Pick(bars: bar..<bar + 1, hand: hand)) }
+        pick = bars.map { Pick(bars: $0, hand: hand) } ?? Pick()
     }
 
     @State private var dragged: (spot: Spot, sheet: Sheet)?
