@@ -346,6 +346,13 @@ final class UITests: XCTestCase {
         sleep(4)
     }
 
+    /// Writes into the search field, once it has the keyboard: on iPadOS 27 the first tap may only open it.
+    func write(_ text: String) {
+        let field = app.searchFields.firstMatch
+        for _ in 0..<4 where field.value(forKey: "hasKeyboardFocus") as? Bool != true { field.tap(); sleep(1) }
+        field.typeText(text)
+    }
+
     func line(_ number: Int) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Line \(number), ")).firstMatch
     }
@@ -1878,8 +1885,7 @@ final class UITests: XCTestCase {
         app.buttons["Studies"].tap()
         XCTAssertTrue(app.staticTexts["Hermann Berens"].waitForExistence(timeout: 5))
         shot("studies")
-        app.searchFields.firstMatch.tap()
-        app.searchFields.firstMatch.typeText("arabesque")
+        write("arabesque")
         let study = app.staticTexts["L'arabesque, Op. 100 No. 2, 25 Easy Studies"].firstMatch
         study.tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
@@ -1996,9 +2002,8 @@ final class UITests: XCTestCase {
         manual()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tunes'")).firstMatch.tap()
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
-        app.searchFields.firstMatch.tap()
         // Swing or even: as the tune is known, and turned round by a tap, which chooses no tune.
-        app.searchFields.firstMatch.typeText("Autumn")
+        write("Autumn")
         let swing = app.buttons["Swing, Autumn Leaves"], even = app.buttons["Swing, Autumn In New York"]
         XCTAssertTrue(swing.waitForExistence(timeout: 5) && even.exists)
         XCTAssertTrue(swing.isSelected && !even.isSelected)
@@ -2010,7 +2015,7 @@ final class UITests: XCTestCase {
         even.tap()
         XCTAssertTrue(swing.isSelected && !even.isSelected)
         app.searchFields.firstMatch.buttons.firstMatch.tap()
-        app.searchFields.firstMatch.typeText("America the")
+        write("America the")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'America the Beautiful'")).firstMatch.tap()
         shot("tunes")
         endSearch()
@@ -2760,8 +2765,7 @@ final class UITests: XCTestCase {
         step("perfect")
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
         app.buttons["Repertoire"].tap()
-        app.searchFields.firstMatch.tap()
-        app.searchFields.firstMatch.typeText("chopin op 28 no 7")
+        write("chopin op 28 no 7")
         let prelude = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Prelude in A major'")).firstMatch
         XCTAssertTrue(prelude.waitForExistence(timeout: 10))
         prelude.tap()
@@ -2866,8 +2870,7 @@ final class UITests: XCTestCase {
         scroll(to: title("Can play"))
         shot("after a new start")
         // A score that the app has opens in Pieces.
-        app.searchFields.firstMatch.tap()
-        app.searchFields.firstMatch.typeText("chopin op 28 no 4")
+        write("chopin op 28 no 4")
         let prelude = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Prelude in E minor'")).firstMatch
         XCTAssertTrue(prelude.waitForExistence(timeout: 10))
         prelude.tap()
@@ -3093,8 +3096,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["My scores"].waitForExistence(timeout: 5), "this copy of the app has none")
         app.buttons["My scores"].tap()
-        app.searchFields.firstMatch.tap()
-        app.searchFields.firstMatch.typeText("autumn leaves")
+        write("autumn leaves")
         shot("search")
         app.staticTexts["Autumn Leaves Jazz Piano"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Autumn Leaves Jazz Piano"].firstMatch.waitForExistence(timeout: 10))
@@ -4524,8 +4526,7 @@ final class UITests: XCTestCase {
         for _ in 0..<16 where !app.buttons["Order"].isHittable { app.swipeUp(velocity: 400) }
         app.buttons["Order"].tap()
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
-        app.searchFields.firstMatch.tap()
-        app.searchFields.firstMatch.typeText("Bb7#9")
+        write("Bb7#9")
         XCTAssertTrue(app.buttons["B♭7♯9 next"].waitForExistence(timeout: 5))
         shot("found in the order")
         app.buttons["B♭7♯9 next"].tap()
