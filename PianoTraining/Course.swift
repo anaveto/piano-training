@@ -986,7 +986,8 @@ extension Course {
             saved.tried = (saved.tried ?? [:]).merging([group: 1], uniquingKeysWith: +)
             once = item
             log.notice("tempo of \(item, privacy: .public) stays at \(old): \(share), once more")
-            save()
+            // It is one of the times that it may come on a day.
+            count(of: item, isClean: false)
             return true
         }
         let level = variation.map { ("~" + $0, min(1.2, new / tempo(harmony: group))) } ?? (group, new)
