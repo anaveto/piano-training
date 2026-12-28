@@ -137,6 +137,19 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     let shown = try two.engraved(engraver, empty: true), plain = try two.engraved(engraver)
     check(shown.spots.contains { $0.voice == two.bars[0].voices.count - 1 } && !plain.spots.contains { $0.voice == two.bars[0].voices.count - 1 }, "a new voice shows its rest in the editor: \(shown.spots.count) signs, elsewhere \(plain.spots.count)")
 
+    // More notes than a line has room for: the bar goes over several lines, whole.
+    func run(_ count: Int, _ type: Int, isGrace: Bool = false) -> [Sheet.Event] { (0..<count).map { .init(pitches: [.init(step: 35 + $0 % 8, alter: 0)], length: .init(type: type), isGrace: isGrace) } }
+    var full = empty(); full.bars += [Sheet.Bar(), Sheet.Bar()]
+    full.bars[0].voices[0].events = run(4, 4)
+    full.bars[1].voices[0].events = run(128, 128)
+    full.bars[2].voices[0].events = run(1, 2) + run(1, 2) + run(90, 16, isGrace: true)
+    for bar in 0..<3 { full.bars[bar].voices[1].events = [.init(pitches: [.init(step: 21, alter: 0, isTied: bar < 2)], length: .init(type: 1))] }
+    full.bars[1].voices[0].events[10].slurBegins = 1; full.bars[1].voices[0].events[100].slurEnds = 1
+    let packed = try full.engraved(engraver), low = packed.piece.notes.filter { $0.key == 48 }, heads = packed.piece.lines.reduce(0) { $0 + $1.heads.count }
+    check(packed.lines.map(\.lowerBound) == [0, 1, 1, 2, 2] && heads == 4 + 128 + 92 + 3 && packed.unread.isEmpty, "very full bars go over several lines, with every note: bars \(packed.lines.map { $0.lowerBound + 1 }), \(heads) heads")
+    check(low.map { [$0.start, $0.end, $0.last ?? $0.start] }.first == [0, 1920, 3840], "a note sounds on over the lines of its bar: \(low.map { [$0.start, $0.end, $0.last ?? -1] })")
+    check(packed.piece.notes.filter { $0.start >= 1920 && $0.start < 3840 && $0.touch == .legato }.count == 90, "a slur goes on over them: \(packed.piece.notes.filter { $0.touch == .legato }.count) notes")
+
     // Playing in time: what is written down is what was meant.
     for file in files where !file.lastPathComponent.hasPrefix("read-") {
         guard var own = try? Sheet(file: Data(contentsOf: file)) else { continue }

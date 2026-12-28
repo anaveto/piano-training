@@ -17,65 +17,161 @@ struct Engraving {
     var missing: Set<Int> = []
     /// Why each of them cannot be drawn, for the log.
     var reasons: [Int: String] = [:]
+    /// Bars that are drawn, but not as the engraver should have done it, and why, for the log.
+    var unread: [Int: String] = [:]
 }
 
 extension Sheet {
-    /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line. `tolerant`: a bar that
-    /// cannot be drawn stays empty, in place of an error, and a line that cannot is broken. `flows`: the metre may change within a line.
-    /// `empty`: also the rests of a voice that has nothing else, beside another one. `stops`: bars that begin a line in any case.
+    /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line. A bar with more notes than
+    /// a line has room for goes over several. `tolerant`: so does one that cannot be drawn on one line, in place of an error.
+    /// `flows`: the metre may change within a line. `empty`: also the rests of a voice that has nothing else, beside another one. `stops`: bars that begin a line in any case.
     func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false, flows: Bool = false, empty: Bool = false, stops: Set<Int> = []) throws -> Engraving {
-        var sheet = self, reasons: [Int: String] = [:], stops = stops
+        var sheet = self, reasons: [Int: String] = [:]
         while true {
             do {
-                var out = try sheet.engrave(engraver, most, exercise, flows, empty, stops)
+                var out = try sheet.engrave(engraver, most, exercise, tolerant, flows, empty, stops)
                 (out.missing, out.reasons) = (Set(reasons.keys), reasons)
+                if !out.unread.isEmpty { log.error("\(self.title, privacy: .public): drawn without being read back: \(out.unread.sorted { $0.key < $1.key }.map { "bar \($0.key + 1), \($0.value)" }.joined(separator: "; "), privacy: .public)") }
                 return out
-            } catch let error as Broken where tolerant {
-                // The bars that do not even stand alone. If each does, the line is broken in two; a bar that fails only in its place is empty, too.
-                let held = sheet.ties(), alone = error.bars.filter { bar in
-                    do {
-                        _ = try engraver.engrave(sheet.music(bar..<bar + 1, ties: held, empty: empty).0, exercise: 0, key: sheet.key(at: bar), keeps: empty)
-                        return false
-                    } catch { return true }
-                }
-                if alone.isEmpty, error.bars.count > 1 {
-                    stops.insert(error.bars.lowerBound + error.bars.count / 2)
-                    continue
-                }
-                let bad = Set(alone.isEmpty ? Array(error.bars) : alone).subtracting(reasons.keys)
-                guard !bad.isEmpty else { throw error.reason }
-                for bar in bad {
-                    let plain = sheet.plain(bar)
-                    if plain != sheet.bars[bar] {
-                        log.notice("\(self.title, privacy: .public), bar \(bar + 1) without its small notes and tremolos: \(String(describing: error.reason), privacy: .public)")
-                        sheet.bars[bar] = plain
-                    } else { (sheet.bars[bar].voices, reasons[bar]) = (Bar().voices, "\(error.reason)") }
-                }
-            } catch let error as Broken { throw error.reason }
-        }
-    }
-
-    /// A bar without the small notes beside the piece and without tremolos between two notes: they do not always fit into its time, or under a new clef.
-    private func plain(_ bar: Int) -> Bar {
-        var own = bars[bar]
-        for v in own.voices.indices {
-            let starts = Self.starts(own.voices[v].events, bar: ticks(of: bar))
-            for e in own.voices[v].events.indices {
-                if own.voices[v].events[e].marks.contains("cue") { own.voices[v].events[e] = Event(gap: starts[e + 1] - starts[e]) }
-                own.voices[v].events[e].marks = own.voices[v].events[e].marks.filter { !$0.hasPrefix("tremolo-to-") }
+            } catch let error as Broken {
+                guard tolerant, reasons[error.bar] == nil else { throw error.reason }
+                (sheet.bars[error.bar].voices, reasons[error.bar]) = (Bar().voices, "\(error.reason)")
             }
         }
-        return own
     }
 
-    /// A line that cannot be drawn.
-    private struct Broken: Error { let bars: Range<Int>, reason: Error }
+    // MARK: A bar over several lines
 
-    private func engrave(_ engraver: Engraver, _ most: Int, _ exercise: Int, _ flows: Bool, _ empty: Bool, _ stops: Set<Int>) throws -> Engraving {
+    /// Where in its bar each event of a voice stands: a long run of small notes takes the time between the notes around it.
+    private static func places(_ events: [Event], bar whole: Int) -> [Int] {
+        var out = starts(events, bar: whole), run: [Int] = [], from = 0
+        func spread(to end: Int) {
+            if run.count >= 16 { for (number, event) in run.enumerated() { out[event] = from + (end - from) * (number + 1) / (run.count + 1) } }
+            run = []
+        }
+        for (index, event) in events.enumerated() {
+            if event.isGrace { run.append(index); continue }
+            spread(to: out[index])
+            from = out[index]
+        }
+        spread(to: whole)
+        return out
+    }
+
+    /// The times in a bar at which notes stand, with the number of places that they take there: small notes stand before one another.
+    private func moments(_ bar: Int) -> [(tick: Int, places: Int)] {
+        let whole = ticks(of: bar)
+        var out: [Int: Int] = [:]
+        for voice in bars[bar].voices {
+            var own: [Int: Int] = [:], last = 0
+            for (event, place) in zip(voice.events, Self.places(voice.events, bar: whole)) where event.gap == nil {
+                // Small notes at the bar's end stand after its last note.
+                if place < whole { last = place }
+                own[last, default: 0] += 1
+            }
+            out.merge(own) { max($0, $1) }
+        }
+        return out.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
+    }
+
+    /// Over how many lines a bar goes, so that its notes stand clear of one another.
+    private func crowd(_ bar: Int) -> Int { max(1, (moments(bar).reduce(0) { $0 + $1.places } + 63) / 64) }
+
+    /// Where the lines of a bar end, all filled alike, on a beat if there is one near.
+    private func breaks(_ bar: Int, _ parts: Int) -> [Int] {
+        let moments = moments(bar), sum = moments.reduce(0) { $0 + $1.places }
+        if parts >= moments.count { return moments.dropFirst().map(\.tick) }
+        var out: [Int] = [], before: [(tick: Int, count: Int)] = [], count = 0
+        for own in moments { before.append((own.tick, count)); count += own.places }
+        for part in 1..<max(1, parts) {
+            func cost(_ own: (tick: Int, count: Int)) -> Double { abs(Double(own.count) - Double(sum * part) / Double(parts)) + (own.tick % 480 == 0 ? 0 : 0.2 * Double(sum) / Double(parts)) }
+            if let best = before.filter({ $0.tick > out.last ?? 0 }).min(by: { cost($0) < cost($1) }) { out.append(best.tick) }
+        }
+        return out
+    }
+
+    /// The part of a bar between two times, as if it were the bar. What stands outside is silence, so that every event keeps its number.
+    private func part(_ bar: Int, _ from: Int, _ to: Int) -> Sheet {
+        var out = self
+        let whole = ticks(of: bar), isLast = to >= whole
+        for v in bars[bar].voices.indices {
+            let starts = Self.starts(bars[bar].voices[v].events, bar: whole), places = Self.places(bars[bar].voices[v].events, bar: whole)
+            for (e, event) in bars[bar].voices[v].events.enumerated() where event.gap != nil || places[e] < from || places[e] >= to && !isLast {
+                out.bars[bar].voices[v].events[e] = Event(gap: event.isGrace ? 0 : max(0, min(starts[e + 1], to) - max(starts[e], from)))
+            }
+        }
+        let clefs = bars[bar].clefs, signs = bars[bar].signs ?? []
+        out.bars[bar].clefs = (0...1).map { staff in var own = clefs.last { $0.staff == staff && $0.tick <= from } ?? clef(staff, at: bar); own.tick = 0; return own }
+            + clefs.filter { from < $0.tick && $0.tick < to }.map { var own = $0; own.tick -= from; return own }
+        // A hairpin that is open goes on, one that has ended does not begin again.
+        let hairpins = Dictionary(signs.filter { $0.isHairpin && $0.tick < from }.map { ($0.number, $0) }) { $1 }.values.sorted { $0.number < $1.number }
+        out.bars[bar].signs = (hairpins + signs.filter { $0.tick >= from && ($0.tick < to || isLast) }).map { var own = $0; own.tick = max(0, own.tick - from); return own }
+        out.bars[bar].octaves = bars[bar].octaves?.compactMap { own in
+            let end = min(own.to ?? whole, to)
+            return max(own.from, from) < end ? Octaves(staff: own.staff, from: max(own.from, from) - from, to: end < to ? end - from : nil, up: own.up) : nil
+        }
+        out.bars[bar].ticks = to - from
+        if from > 0 { out.bars[bar].opens = nil }
+        if !isLast { (out.bars[bar].closes, out.bars[bar].edge) = (nil, "none") }
+        return out
+    }
+
+    /// The slurs of a bar for one of its parts: over the edge they begin or end with the first or last note there of their voice.
+    private func slurs(_ all: [Slur], of bar: Int, from: Int, in part: Sheet) -> [Slur] {
+        func isIn(_ place: Place) -> Bool { !part.bars[bar].voices[place.voice].events[place.event].pitches.isEmpty }
+        func isBefore(_ place: Place) -> Bool { place.bar < bar || place.bar == bar && !isIn(place) && Self.places(bars[bar].voices[place.voice].events, bar: ticks(of: bar))[place.event] < from }
+        func edge(_ place: Place, first: Bool) -> Place? {
+            let events = part.bars[bar].voices[place.voice].events, all = events.indices.filter { !events[$0].pitches.isEmpty }, plain = all.filter { !events[$0].isGrace }, notes = plain.isEmpty ? all : plain
+            return (first ? notes.first : notes.last).map { Place(bar: bar, voice: place.voice, event: $0) }
+        }
+        return all.compactMap { own in
+            guard own.from.bar <= bar, own.to.bar >= bar, !isBefore(own.to), own.from.bar < bar || isIn(own.from) || isBefore(own.from) else { return nil }
+            let begin = own.from.bar < bar || isIn(own.from) ? own.from : edge(own.from, first: true), end = own.to.bar > bar || isIn(own.to) ? own.to : edge(own.to, first: false)
+            guard let begin, let end, begin != end else { return nil }
+            return Slur(from: begin, to: end)
+        }
+    }
+
+    /// A bar that cannot be drawn.
+    private struct Broken: Error { let bar: Int, reason: Error }
+
+    private func engrave(_ engraver: Engraver, _ most: Int, _ exercise: Int, _ tolerant: Bool, _ flows: Bool, _ empty: Bool, _ stops: Set<Int>) throws -> Engraving {
         var pieces: [Piece] = [], spots: [Engraving.Spot] = [], lines: [Range<Int>] = [], broken: [(line: Int, spot: Engraving.Spot, next: Engraving.Spot)] = []
-        var first = 0, full = 0
-        let held = self.ties(), slurs = self.slurs
+        var first = 0, full = 0, rows: [Engraving.Spot: Int] = [:], split: Set<Int> = [], unread: [Int: String] = [:]
+        let held = self.ties(), slurs = self.slurs, crowds = bars.indices.map(crowd), stops = stops.union(bars.indices.filter { crowds[$0] > 1 }.flatMap { [$0, $0 + 1] })
+
+        /// A bar over so many lines.
+        func parts(_ bar: Int, _ count: Int, checks: Bool) throws -> [(Piece, [Engraving.Spot])] {
+            let edges = [0] + breaks(bar, count) + [ticks(of: bar)]
+            return try zip(edges, edges.dropFirst()).map { from, to in
+                let own = part(bar, from, to)
+                func isIn(_ spot: Engraving.Spot) -> Bool { spot.bar == bar && !own.bars[bar].voices[spot.voice].events[spot.event].pitches.isEmpty }
+                let (music, notes) = try own.music(bar..<bar + 1, ties: held.filter { isIn($0.key) && isIn($0.value) }, slurs: self.slurs(slurs, of: bar, from: from, in: own), empty: empty, continues: from > 0)
+                return (try engraver.engrave(music, exercise: exercise, key: key(at: bar), keeps: empty, checks: checks), notes)
+            }
+        }
+        /// A bar that has no room on one line, or cannot be drawn there: over more lines, at last without a look at what is drawn.
+        func alone(_ bar: Int, _ reason: Error?) throws {
+            var reason = reason, own: [(Piece, [Engraving.Spot])]?
+            for checks in tolerant ? [true, false] : [true] {
+                for count in tolerant ? [1, 2, 4].map({ $0 * crowds[bar] }) : [crowds[bar]] where own == nil && (reason == nil || !checks || count > 1) {
+                    do { own = try parts(bar, count, checks: checks) } catch { reason = reason ?? error }
+                }
+                if own != nil, !checks { unread[bar] = reason.map { "\($0)" } }
+            }
+            guard let own else { throw Broken(bar: bar, reason: reason!) }
+            for (piece, notes) in own {
+                pieces.append(piece)
+                for spot in notes { rows[spot] = lines.count }
+                spots += notes
+                lines.append(bar..<bar + 1)
+            }
+            if own.count > 1 { split.insert(bar) }
+            full = max(full, ticks(of: bar))
+            first = bar + 1
+        }
         while first < bars.count {
+            if crowds[first] > 1 { try alone(first, nil); continue }
             // The one beat after a passage stands on its last line.
             let most = first + most + 1 == bars.count && ticks(of: bars.count - 1) < time(at: bars.count - 1).ticks ? most + 1 : most
             let end = (first + 1..<min(bars.count, first + most) + 1).first { $0 == bars.count || stops.contains($0) || bars[$0].sharps.map { $0 != sharps(at: first) } ?? false || !flows && bars[$0].time.map { $0 != time(at: first) } ?? false || bars[$0].signs?.contains { $0.name == "movement" && $0.tick == 0 } == true } ?? min(bars.count, first + most)
@@ -91,19 +187,33 @@ extension Sheet {
                     }
                     pieces.append(try piece ?? engraver.engrave(music, exercise: exercise, key: key(at: first), keeps: empty))
                     full = max(full, here)
+                    for spot in own { rows[spot] = lines.count }
                     spots += own
+                    lines.append(first..<first + number)
+                    first += number
                     break
-                } catch is Engraver.Wide where number > 1 { number -= 1 } catch { throw Broken(bars: first..<first + number, reason: error) }
+                } catch is Engraver.Wide where number > 1 { number -= 1 } catch {
+                    if number > 1, tolerant { number = (number + 1) / 2 } else {
+                        try alone(first, error)
+                        break
+                    }
+                }
             }
-            lines.append(first..<first + number)
-            first += number
         }
-        for (from, to) in held where lines.first(where: { $0.contains(from.bar) })?.contains(to.bar) == false { broken.append((lines.firstIndex { $0.contains(from.bar) }!, from, to)) }
+        for (from, to) in held { if let row = rows[from], let next = rows[to], row != next { broken.append((row, from, to)) } }
         // A bar shorter than its metre at the beginning is an upbeat.
         let time = time(at: 0), upbeat = ticks(of: 0) < time.ticks ? ticks(of: 0) : 0
         var piece = Piece(lines: pieces)
-        // Under a slur that goes on in the next line, a line's last note is no end.
         var notes = piece.notes
+        // Over the end of a line within its bar a note sounds on, and under a slur a line's last note is no end.
+        for index in spots.indices where split.contains(spots[index].bar) && spots[index].pitch != nil && notes[index].touch != .grace {
+            let spot = spots[index], own = notes[index], edge = piece.lines[rows[spot]!].end, end = begins[spot.bar] + Self.starts(bars[spot.bar].voices[spot.voice].events, bar: ticks(of: spot.bar))[spot.event + 1]
+            func change(_ index: Int, end: Int? = nil, touch: Piece.Touch? = nil) { let own = notes[index]; notes[index] = Piece.Note(key: own.key, start: own.start, end: end ?? own.end, staff: own.staff, voice: own.voice, touch: touch ?? own.touch, row: own.row, last: own.last) }
+            // One that is tied to the note before it has no time of its own.
+            if end > edge, let long = own.end > own.start ? index : notes.indices.first(where: { notes[$0].key == own.key && notes[$0].start < own.start && notes[$0].end == edge }), notes[long].end == edge { change(long, end: end) }
+            if own.touch == .plain, own.end > own.start, slurs.contains(where: { ($0.from.bar, $0.from.event) <= (spot.bar, spot.event) && (spot.bar, spot.event) < ($0.to.bar, $0.to.event) && lane($0.from.bar, $0.from.voice) == lane(spot.bar, spot.voice) }) { change(index, touch: .legato) }
+        }
+        // Under a slur that goes on in the next line, a line's last note is no end.
         for line in lines.dropLast() {
             for own in slurs where own.from.bar < line.upperBound && own.to.bar >= line.upperBound {
                 let lane = lane(own.from.bar, own.from.voice)
@@ -123,13 +233,13 @@ extension Sheet {
         // Where a line has one note alone of a slur, there is a short curve beside it.
         piece = piece.slurred(lines.enumerated().flatMap { number, line in
             slurs.compactMap { own in
-                guard own.from.bar < line.lowerBound || own.to.bar >= line.upperBound, let part = clipped(own, to: line), part.from == part.to else { return nil }
+                guard !split.contains(line.lowerBound), own.from.bar < line.lowerBound || own.to.bar >= line.upperBound, let part = clipped(own, to: line), part.from == part.to else { return nil }
                 return (number, Set(spots.indices.filter { spots[$0].place == part.from && spots[$0].pitch != nil }), own.from.bar < line.lowerBound)
             }
         })
         piece.extras = extras
         piece.counted = zip(begins, metres).map { ($0, $1) }
-        return Engraving(piece: piece, spots: spots, lines: lines)
+        return Engraving(piece: piece, spots: spots, lines: lines, unread: unread)
     }
 
     /// Each tied note with the one that holds it on: in the same voice, or in another one of the staff.
@@ -169,7 +279,7 @@ extension Sheet {
     }
 
     /// Bars as MusicXML for one line, and what each of its notes is here. `isFile`: for other programs, and for this one to read again.
-    private func music(_ range: Range<Int>, ties: [Engraving.Spot: Engraving.Spot], slurs all: [Slur]? = nil, empty: Bool = false, isFile: Bool = false) throws -> (Music, [Engraving.Spot]) {
+    private func music(_ range: Range<Int>, ties: [Engraving.Spot: Engraving.Spot], slurs all: [Slur]? = nil, empty: Bool = false, isFile: Bool = false, continues: Bool = false) throws -> (Music, [Engraving.Spot]) {
         let part = Node("part", ["id": "P1"]), root = Node("score-partwise", ["version": "4.0"], [Node("part-list", [:], [Node("score-part", ["id": "P1"], [Node("part-name")])]), part])
         var spots: [Engraving.Spot] = [], octaves: [Int] = [], begun = 0, open: Set<Int> = []
         let metres = metres
@@ -203,7 +313,7 @@ extension Sheet {
                 now = tick
             }
             if number == range.lowerBound {
-                let time = time(at: number), isNew = number == 0 || bar.time != nil && bar.time != self.time(at: number - 1)
+                let time = time(at: number), isNew = !continues && (number == 0 || bar.time != nil && bar.time != self.time(at: number - 1))
                 measure.children.append(Node("attributes", [:], [
                     Node("divisions", text: "480"), Node("key", [:], [Node("fifths", text: "\(sharps)")] + (isFile ? [Node("mode", text: isMinor ? "minor" : "major")] : [])),
                     Node("time", (isNew ? [:] : ["print-object": "no"]).merging(time.sign) { a, _ in a }, [Node("beats", text: "\(time.beats)"), Node("beat-type", text: "\(time.unit)")]), Node("staves", text: "2"),
@@ -438,6 +548,7 @@ extension Sheet {
             first = end
         }
         if !isFile { root.attributes["tempo"] = "shown" }
+        if continues { root.attributes["continues"] = "yes" }
         if !octaves.isEmpty { root.attributes["octaves"] = octaves.map(String.init).joined(separator: " ") }
         return (Music(root: root), spots)
     }
