@@ -56,6 +56,8 @@ The app plays something, and the player plays it back, in every key. The first n
 - scales and modes;
 - two voices at once, in 6 levels.
 
+What has a beat (several notes in a row, bass lines, progressions, scales, two voices) is counted off and played back in the same beat, as in Playing by ear. Of a bass line the lower staff is played, of a progression the chords.
+
 Single notes and the other questions take turns. With "Automatic" off, one of the two is chosen.
 
 ### Playing by ear

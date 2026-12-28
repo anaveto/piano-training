@@ -838,10 +838,18 @@ final class UITests: XCTestCase {
             ("degree", #""kinds":["degree"],"chosen":["degree:major4","degree:minor3"]"#, "Note in .*", ".*3 in .*: .*"),
             ("interval", #""kinds":["interval"],"chosen":["interval:t9","interval:d3"]"#, "Interval", "M(ajor|inor) (sixth together|third down): .* – .*")] {
             begin(own, ["perfect"])
-            said(title)
-            said("Play .*")
-            shot("\(name) asked")
-            said(answer)
+            // What has a beat is heard, counted off and played in the same beat.
+            if ["progression", "bass", "mode", "voices"].contains(where: own.contains) {
+                said("(?s)Listen: .*")
+                shot("\(name) asked")
+                said("(?s)Your turn: .*")
+                said("\(answer) · .*% right.*")
+            } else {
+                said(title)
+                said("Play .*")
+                shot("\(name) asked")
+                said(answer)
+            }
             shot("\(name) right")
             XCTAssertEqual(score().last, 100, name)
         }
