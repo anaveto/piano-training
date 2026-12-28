@@ -151,8 +151,10 @@ struct Piece {
     static let quarter = 480
 
     /// Legato: under a slur, with a note of the slur after it. A grace note is shown and not judged; of an ornament and of a
-    /// rolled chord only the beginning is.
-    enum Touch: Int { case plain, legato, staccato, grace, ornament, rolled }
+    /// rolled chord only the beginning is. Portato: dots under a slur, or a dot with a line.
+    enum Touch: Int { case plain, legato, staccato, grace, ornament, rolled, tenuto, portato }
+    /// What else the page says of a note.
+    struct Marks: OptionSet { let rawValue: Int; static let accent = Marks(rawValue: 1), fermata = Marks(rawValue: 2) }
     /// `key` is 0 for a rest. A note tied to the one before has no length of its own.
     /// `staff`: 0 for the right hand, 1 for the left one. `row`: the staff on which it stands, where there are more than two.
     struct Note {
@@ -160,6 +162,7 @@ struct Piece {
         var row: Int?
         /// Where the last of the notes begins that are tied to it.
         var last: Int?
+        var marks: Marks = []
         var place: Int { row ?? staff }
     }
     struct Column { let tick: Int, x: Int }

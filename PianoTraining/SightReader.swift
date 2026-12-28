@@ -420,6 +420,7 @@ final class SightReader {
             }
             return
         }
+        if down { stand(time, isStruck: true) }
         advance(to: time)
         if passages[playing].isFree {
             let own = passages[playing], before = playing > 0 && !passages[playing - 1].isFree ? passages[playing - 1] : nil
@@ -1708,6 +1709,7 @@ final class SightReader {
             current = self.row(at: 0)
             return
         }
+        stand(time)
         // The next exercise has its turn from the end of the last bar on: the cursor goes there, and the beats between them are counted.
         while playing + 1 < passages.count, time >= passages[playing].end {
             playing += 1
@@ -1747,6 +1749,14 @@ final class SightReader {
         hide(time)
         reckon()
         sound(until: time + 0.5)
+    }
+
+    /// After a fermata the beat waits for the next key, and what comes later with it.
+    private func stand(_ time: Double, isStruck: Bool = false) {
+        guard passages[playing].stand(at: time, isStruck: isStruck) else { return }
+        for number in passages.indices.dropFirst(playing + 1) where passages[number].isScheduled && !passages[number].isFree {
+            passages[number].move(to: beginning(of: passages[number], after: passages[number - 1]))
+        }
     }
 
     /// The last exercise is over.
@@ -1805,15 +1815,15 @@ final class SightReader {
                 click = (click.passage + 1, -gap(before: passages[click.passage + 1], after: passage))
                 continue
             }
-            let at = passage.start + passage.sounds(tick) * passage.tick
-            guard at < time else { return }
+            let at = passage.start + passage.sounds(tick) * passage.tick, stop = passage.fermatas.first ?? .max
+            guard at < time, tick < stop else { return }
             let before = tick < (click.passage == playing ? from : 0), bars = settings.options.clickBars + settings.options.silentBars
             let silent = settings.options.silentBars > 0 && tick >= piece.upbeat && (tick - piece.upbeat) / piece.bar % bars >= settings.options.clickBars
             let isLeft = !beat.isStrong && passage.tapping.map { own in own.isSparse && own.bends.contains { tick > $0.start && tick < $0.end } } ?? false
             // Those between two exercises that passed while the first one was judged are left out.
             if before || settings.metronome && !silent && !isLeft, !passage.comesLate || at > time - 0.5 {
                 player.click(at: at, strong: beat.isStrong)
-                for own in passage.ticks(after: click.beat, settings) { player.click(at: passage.start + passage.sounds(own) * passage.tick, strong: false, between: true) }
+                for own in passage.ticks(after: click.beat, settings) where own < stop { player.click(at: passage.start + passage.sounds(own) * passage.tick, strong: false, between: true) }
             }
             click.beat += 1
         }

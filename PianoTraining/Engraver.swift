@@ -364,7 +364,7 @@ final class Engraver {
         var drawing = Reader(notes: notes, starts: score.order.map(\.start), tied: score.order.map { Timed.tie($0.note, "stop") }, sharps: music.sharps, rows: hands.count, showsTempo: showsTempo)
         let line = try drawing.read(svg, total: score.total, octaveLines: stride(from: 0, to: octaves.count, by: 4).map { Array(octaves[$0..<$0 + 4]) }, margin: Self.margin)
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: score.bars[0].length == full ? 0 : score.bars[0].length,
-                     ticks: score.total, notes: hands.count == 2 ? notes : notes.map { .init(key: $0.key, start: $0.start, end: $0.end, staff: hands[$0.staff], voice: $0.voice, touch: $0.touch, row: $0.staff, last: $0.last) }, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung, swings: swings, counted: score.bars.map { [metre = time.attributes["symbol"] == "cut" ? Metre(beats, unit).halved : score.metre(beats, unit)] in ($0.start, metre) })
+                     ticks: score.total, notes: hands.count == 2 ? notes : notes.map { .init(key: $0.key, start: $0.start, end: $0.end, staff: hands[$0.staff], voice: $0.voice, touch: $0.touch, row: $0.staff, last: $0.last, marks: $0.marks) }, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung, swings: swings, counted: score.bars.map { [metre = time.attributes["symbol"] == "cut" ? Metre(beats, unit).halved : score.metre(beats, unit)] in ($0.start, metre) })
     }
 }
 
@@ -451,9 +451,14 @@ private struct Timed {
                 }
             }
         }
-        var dots: Set<Spot> = [], rolled: Set<Key> = [], tied: [Key: [Int]] = [:]
+        var dots: Set<Spot> = [], lines: Set<Spot> = [], between: Set<Spot> = [], accents: Set<Spot> = [], rolled: Set<Key> = [], tied: [Key: [Int]] = [:]
         for (index, entry) in order.enumerated() {
-            if ["staccato", "staccatissimo", "spiccato"].contains(where: { has(entry.note, "articulations/" + $0) }) { dots.insert(Spot(place: places[index], start: entry.start)) }
+            func bears(_ names: String...) -> Bool { names.contains { has(entry.note, "articulations/" + $0) } }
+            let spot = Spot(place: places[index], start: entry.start)
+            if bears("staccato", "staccatissimo", "spiccato") { dots.insert(spot) }
+            if bears("tenuto") { lines.insert(spot) }
+            if bears("detached-legato") { between.insert(spot) }
+            if bears("accent", "strong-accent") { accents.insert(spot) }
             if has(entry.note, "arpeggiate") { rolled.insert(Key(key: places[index].staff, start: entry.start)) }
             if Self.tie(entry.note, "stop") { tied[Key(key: keys[index], start: entry.start), default: []].append(index) }
         }
@@ -463,6 +468,7 @@ private struct Timed {
             var end = start + entry.length
             func set(_ i: Int, _ start: Int, _ end: Int, _ touch: Piece.Touch) {
                 notes[i] = Piece.Note(key: keys[i], start: start, end: end, staff: places[i].staff, voice: places[i].voice, touch: touch)
+                if has(order[i].note, "fermata") { notes[i]!.marks.insert(.fermata) }
             }
             if entry.note.first("grace") != nil { set(index, start, start, .grace); continue }
             // Beside the piece: not judged either, but it has its time.
@@ -480,10 +486,12 @@ private struct Timed {
             for i in chain { set(i, start, start, .plain) }
             let slurred = slurs.contains { $0.voice == place.voice && $0.start <= start && start < $0.end && end <= $0.end }
             let last = slurs.contains { $0.voice == place.voice && start == $0.end && dots.contains(Spot(place: place, start: $0.start)) }
-            let dotted = dots.contains(Spot(place: place, start: start))
+            let spot = Spot(place: place, start: start), dotted = dots.contains(spot), lined = lines.contains(spot)
             set(index, start, end, has(entry.note, "ornaments") ? .ornament : rolled.contains(Key(key: place.staff, start: start)) ? .rolled
-                : dotted && (slurred || last) ? .plain : slurred ? .legato : dotted ? .staccato : .plain)
+                : dotted && (slurred || last || lined) || between.contains(spot) ? .portato : slurred ? .legato : dotted ? .staccato : lined ? .tenuto : .plain)
+            if accents.contains(spot) { notes[index]!.marks.insert(.accent) }
             if !chain.isEmpty { notes[index]!.last = order[at].start }
+            if chain.contains(where: { notes[$0]!.marks.contains(.fermata) }) { notes[index]!.marks.insert(.fermata) }
         }
         return notes.map { $0! }
     }
