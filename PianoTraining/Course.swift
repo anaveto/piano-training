@@ -688,6 +688,9 @@ final class Course {
     /// Waits until all is on the disk.
     func flush() { queue.sync {} }
 
+    /// Its name where several stand in one line.
+    func short(_ item: String) -> String { subject == .keys ? Self.key(item).map { "\($0.key.name), level \(Self.title($0.grade))" } ?? item : name(item) }
+
     func name(_ item: String) -> String {
         switch subject {
         case .notes: return Int(item).map { "\(keyNames[$0 % 12])\($0 / 12 - 1)" } ?? Quiz.name(item) ?? "\(item.dropFirst()) notes in a row"

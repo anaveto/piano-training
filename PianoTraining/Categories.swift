@@ -65,6 +65,8 @@ struct CategoryCards: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // Else the highest card of a column gives way to the others, with large text.
+        .fixedSize(horizontal: false, vertical: true)
         .background(Color.card, in: .rect(cornerRadius: 16))
     }
 }
@@ -131,9 +133,7 @@ struct CategoryPage: View {
         }
     }
 
-    private var choice: some View {
-        Picker("Training", nil, selection: $place) { ForEach(places) { Text($0.title).tag($0) } }.pickerStyle(.segmented).labelsHidden().fixedSize()
-    }
+    private var choice: some View { Names(names: places.map(\.title), chosen: Binding { places.firstIndex(of: place) ?? 0 } set: { place = places[$0] }).fixedSize() }
 
     private var menu: some View {
         Menu {
@@ -163,4 +163,21 @@ struct CategoryPage: View {
         case .repertoire: RepertoireView(player: player, statistics: statistics, courses: courses)
         }
     }
+}
+
+/// The system's switch, each name as wide as it needs to be: five fit beside each other upright. SwiftUI's own makes all as wide as the longest.
+private struct Names: UIViewRepresentable {
+    let names: [String]
+    @Binding var chosen: Int
+
+    func makeUIView(context: Context) -> UISegmentedControl {
+        let view = UISegmentedControl(items: names)
+        view.apportionsSegmentWidthsByContent = true
+        view.addAction(UIAction { [weak view] _ in if let view { chosen = view.selectedSegmentIndex } }, for: .valueChanged)
+        return view
+    }
+
+    func updateUIView(_ view: UISegmentedControl, context: Context) { view.selectedSegmentIndex = chosen }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UISegmentedControl, context: Context) -> CGSize? { uiView.intrinsicContentSize }
 }
