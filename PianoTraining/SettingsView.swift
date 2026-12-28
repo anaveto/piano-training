@@ -607,15 +607,15 @@ struct FirstTime: View {
     var body: some View {
         Section("Practice round") {
             VStack(alignment: .leading, spacing: 6) {
-                let words = Words("Practice round before a new exercise", "The first time an exercise comes, you only read it. This round is not graded; the graded ones follow. In free tempo the music waits for each note.")
+                let words = Words("Practice round before a new exercise", "The first time through a new exercise is not graded. In free tempo the music waits for each note.")
                 Text(words.name)
                 Explanation(about: words.about)
                 Picker(words, selection: $settings[practice: subject]) { ForEach(PracticeRound.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).labelsHidden()
             }
             .padding(.vertical, 4)
-            Number("First tempo", "Of the first graded round, as the tempo stands above the music. A piece that is slower than that begins at its own tempo. The same value in Rhythm, Technique, Pieces and Progressions.",
+            Number("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in Rhythm, Technique, Pieces and Progressions.",
                    usual: Settings.first.push.firstTempo, $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most), step: 5) { "\($0) beats a minute" }
-            Number("Tries at the first tempo", "Only when the last of them has a mistake, the exercise comes slower. Each key has its own. The same value in Rhythm, Technique, Pieces and Progressions.",
+            Number("Tries at the first tempo", "A new exercise gets slower only if the last try has a mistake. Each key has its own tries, but after three failed keys all get slower. Used in Rhythm, Technique, Pieces and Progressions.",
                    usual: Settings.first.push.tries, $settings.push.tries, 1...5) { "\($0)" }
         }
     }
