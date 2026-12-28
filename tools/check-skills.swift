@@ -42,10 +42,9 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
         while course.isPlacing, questions < 200 {
             questions += 1
             if subject == .notes {
-                let (question, _) = course.question(after: previous)
-                let item = question.count > 1 ? "x\(question.count)" : "\(question[0])", knows = course.path.firstIndex(of: item)! < known
+                let row = course.question(after: previous), question = row.notes, item = row.item, knows = course.path.firstIndex(of: item)! < known
                 let right = Double.random(in: 0..<1) < (knows ? 0.96 : 0.25)
-                course.answer(question, right ? question : question.map { $0 + 1 }, seconds: 1)
+                course.answer(row, right ? question : question.map { $0 + 1 }, isRight: right, seconds: 1)
                 previous = question
                 continue
             }
@@ -132,7 +131,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
     func kind(_ course: Course, _ item: String) -> String {
         switch course.subject {
         case .chords: String(item.drop { $0 != ":" })
-        case .notes: item.hasPrefix("x") ? "x" : ["1", "3", "6", "8", "10"].contains("\(Int(item)! % 12)") ? "black keys" : "white keys"
+        case .notes: Int(item) == nil ? "x" : ["1", "3", "6", "8", "10"].contains("\(Int(item)! % 12)") ? "black keys" : "white keys"
         default: course.part(of: item)
         }
     }
@@ -158,8 +157,8 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
                     }
                     questions += 1
                     if subject == .notes {
-                        let (question, _) = course.question(after: previous), knows = gap == "x" ? question.count == 1 : question.allSatisfy { ![1, 3, 6, 8, 10].contains($0 % 12) }
-                        course.answer(question, knows ? question : question.map { $0 + 1 }, seconds: 1)
+                        let row = course.question(after: previous), question = row.notes, knows = gap == "x" ? question.count == 1 : question.allSatisfy { ![1, 3, 6, 8, 10].contains($0 % 12) }
+                        course.answer(row, knows ? question : question.map { $0 + 1 }, isRight: knows, seconds: 1)
                         previous = question
                         continue
                     }

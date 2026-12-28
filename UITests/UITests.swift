@@ -971,7 +971,7 @@ final class UITests: XCTestCase {
         XCTAssertFalse(app.buttons["Keys, None"].exists || app.staticTexts["Range"].exists)
         XCTAssertEqual(app.steppers.count, 2)
         XCTAssertEqual(standing("Learning ").map { String($0.prefix(11)) }, ["Learning C4", "Learning E4", "Learning G4"])
-        XCTAssertEqual(standing("Known: "), ["Known: 0 of 12 notes"])
+        XCTAssertEqual(standing("Known: "), ["Known: 0 of 13 notes"])
         see("Incorrect")
         // Playing a new note that stands there is no answer.
         XCTAssertEqual(score(), [])
@@ -979,7 +979,7 @@ final class UITests: XCTestCase {
         sleep(25)
         shot("goes on")
         let learning = standing("Learning ")
-        // Of 12 or, once the octaves come in, of 36.
+        // Of 13 or, once the octaves come in, of 36.
         func known() -> String { standing("Known: ")[0].components(separatedBy: " ")[1] }
         XCTAssertEqual(known(), "0")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'and [0-9]+ more'")).firstMatch.exists)
@@ -1009,6 +1009,47 @@ final class UITests: XCTestCase {
         XCTAssertEqual(app.steppers.count, 3)
         XCTAssertTrue(standing("Learning ").isEmpty)
         shot("off")
+    }
+
+    /// Ear beyond single notes: pairs, notes and chords in one hand, both hands and a bar of a piece; first wrong, then right, on its side and upright.
+    func testEarTogether() {
+        func begin(_ item: String, _ steps: [String]) {
+            app.terminate()
+            outside("ear \(item)")
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"spacing\":1.2,\"noteRule\":{\"fresh\":0}}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A"] + steps { step(name) }
+            see("Connected")
+            enter(app.buttons["Ear"])
+        }
+        func text(_ pattern: String) -> XCUIElement { app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", pattern)).firstMatch }
+        let tasks = [("p:third:3", "Play the 3 pairs"), ("m:chord:3", "Play notes and chords"), ("b:12:2", "Play with both hands"), ("r:1", "Play the bar with both hands")]
+        for perfect in [false, true] {
+            for way in [UIDeviceOrientation.landscapeLeft, .portrait] {
+                XCUIDevice.shared.orientation = way
+                let name = way == .portrait ? "upright" : "on its side"
+                for (item, task) in tasks {
+                    if perfect {
+                        begin(item, ["loud", "perfect"])
+                        see("Correct", 20)
+                        XCTAssertEqual(score().last, 100)
+                        shot("\(item) right at once \(name)")
+                        continue
+                    }
+                    begin(item, ["silent"])
+                    XCTAssertTrue(text(task + ", the first note stands there: 0 of [0-9]+ notes").waitForExistence(timeout: 20), task)
+                    shot("\(item) asked \(name)")
+                    // Of a bar one wrong note may be let go (tools/check-course.swift).
+                    guard item != "r:1" else { continue }
+                    begin(item, ["loud"])
+                    see("Incorrect", 20)
+                    shot("\(item) wrong \(name)")
+                    see("Correct", 20)
+                    shot("\(item) right \(name)")
+                    XCTAssertEqual(score().last, 0)
+                }
+            }
+        }
     }
 
     /// Down the page until this switch is there.

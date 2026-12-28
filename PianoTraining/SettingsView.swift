@@ -18,6 +18,7 @@ extension Settings {
         switch subject {
         case .notes:
             (noteRule, autoLow, autoHigh, autoCount) = (first.noteRule, first.autoLow, first.autoHigh, first.autoCount)
+            autoTogether = first.autoTogether
             (showNew, askMistaken, mistakenWithin, firstWait) = (first.showNew, first.askMistaken, first.mistakenWithin, first.firstWait)
             (noteOrder, noteErrors, staffSize) = (first.noteOrder, first.noteErrors, first.staffSize)
         case .chords:
@@ -253,6 +254,7 @@ struct SettingsSheet: View {
                 .fixedSize()
             }
             Number("Notes in a row, at most", $settings.autoCount, 1...20) { "\($0)" }
+            Toggle("Several notes at once, two hands, bars of pieces", isOn: $settings.autoTogether)
             Toggle("Show a new note before it is asked", isOn: $settings.showNew)
             Toggle("After a miss, also ask the note that was played", isOn: $settings.askMistaken)
             if settings.askMistaken { Number("It comes after", $settings.mistakenWithin, 1...20) { $0 == 1 ? "1 other question" : "1 to \($0) other questions" } }

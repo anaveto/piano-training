@@ -237,6 +237,8 @@ struct Settings: Codable, Equatable {
     var autoLow = 48
     var autoHigh = 83
     var autoCount = 8
+    /// Pairs, chords, two hands and bars of pieces, too.
+    var autoTogether = true
     /// A new note stands on the staff before it is asked; a note that was played for another one comes back with it.
     var showNew = true
     var askMistaken = true
@@ -502,22 +504,47 @@ struct Settings: Codable, Equatable {
     }
 }
 
-/// A random question in which no note follows itself, also not the last note of the previous question, and which is
-/// not the previous question. With too few notes to choose from, the rules give way in that order.
-func nextQuestion(from notes: [Int], count: Int, after previous: [Int]) -> [Int] {
-    func draw(after last: Int?) -> [Int] {
-        var question: [Int] = []
-        for _ in 0..<count {
-            let before = question.last ?? last
-            question.append(notes.filter { $0 != before }.randomElement() ?? notes[0])
-        }
-        return question
+/// How a row of notes goes on that is made up.
+enum Steps {
+    /// How often a tune goes on by so many half steps, in per cent: the same note once more, a half step ... an octave; what goes further is rare.
+    static let shares: [Double] = [14, 16, 26, 11, 7, 8, 1, 5, 2, 3, 1, 0.3, 3]
+    private static func weight(_ from: Int, _ to: Int) -> Double { abs(to - from) < shares.count ? shares[abs(to - from)] : 0.05 }
+
+    static func draw(_ notes: [Int], _ weight: (Int) -> Double) -> Int? {
+        let weights = notes.map(weight), sum = weights.reduce(0, +)
+        guard sum > 0 else { return notes.randomElement() }
+        var place = Double.random(in: 0..<sum)
+        for (note, own) in zip(notes, weights) { place -= own; if place < 0 { return note } }
+        return notes.last
     }
+
+    /// A row that goes on by steps as often as tunes do. `note` is in it, wherever; those of `favoured` come more often. It does not begin with the last note of the question before.
+    static func row(_ count: Int, from pool: [Int], with note: Int? = nil, after last: Int? = nil, favoured: Set<Int> = []) -> [Int] {
+        guard count > 1, Set(pool).count > 1 else { return (0..<count).map { _ in note ?? pool.filter { $0 != last }.randomElement() ?? pool[0] } }
+        func next(_ own: Int) -> Int {
+            // The same note as often as in tunes, however few others there are.
+            Double.random(in: 0..<100) < shares[0] ? own : draw(pool.filter { $0 != own }) { weight(own, $0) * (favoured.contains($0) ? 4 : 1) } ?? own
+        }
+        var row: [Int] = []
+        for _ in 0..<100 {
+            let place = note == nil ? 0 : Int.random(in: 0..<count)
+            row = [note ?? pool.randomElement()!]
+            for _ in 0..<place { row.insert(next(row[0]), at: 0) }
+            while row.count < count { row.append(next(row.last!)) }
+            if row.first != last, count < 3 || Set(row).count > 1 { return row }
+        }
+        return row
+    }
+}
+
+/// A random question that goes on by steps as often as tunes do, and does not begin with the last note of the previous question. With too few notes to choose from,
+/// it is at least another question.
+func nextQuestion(from notes: [Int], count: Int, after previous: [Int]) -> [Int] {
     for last in [previous.last, nil] {
         for _ in 0..<20 {
-            let question = draw(after: last)
-            if question != previous { return question }
+            let question = Steps.row(count, from: notes, after: last)
+            if question != previous, question.first != last { return question }
         }
     }
-    return draw(after: nil)
+    return Steps.row(count, from: notes)
 }

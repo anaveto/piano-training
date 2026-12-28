@@ -149,9 +149,9 @@ struct Guide: Equatable {
                 "What helps": "Look at signature, metre and the hardest bar while it counts. Keep the eyes ahead of the hands."])
         case .notes:
             return Guide("Ear", "Notes sound: play the same ones.", [
-                "What to do": "Listen, find the note on the piano, and play it, in the same octave. The first answer to a question counts, in the number at the top and for how soon the note comes again. The button with the loudspeaker plays the question again.",
+                "What to do": "Listen, find the note on the piano, and play it, in the same octave. What sounds together is played together. Of bars of a piece it is enough to play most notes, in any rhythm. The first answer to a question counts, in the number at the top and for how soon the note comes again. The button with the loudspeaker plays the question again.",
                 "What helps": "Sing the note before you play it. New notes come one by one among those that are known already.",
-                "From easy to hard": "One note after the other, more octaves, then two and more notes in a row."])
+                "From easy to hard": "One note after the other, then rows of them, by the steps that tunes take most. Then pairs, notes and chords in one hand, both hands, and bars of real pieces. The first time the first note stands there, and at first all sounds twice."])
         case .chords:
             return Guide("Chord notation", "Play the chord that the symbol names, in any octave.", [
                 "What to do": "All notes of the chord, in one hand or in both, in any position. Only a letter behind a stroke, as in C/E, asks for that bass note.",

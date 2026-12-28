@@ -105,6 +105,8 @@ final class Course {
     /// Items that do not come yet, because others have to come before them (Together.swift). Automatic practice sets them, anew before anything is brought in, and leaves none behind.
     @ObservationIgnored var later: Set<String> = []
     @ObservationIgnored var arrange: (() -> Void)?
+    /// Of Ear: the course of Playing by ear, where some of what its rows are made of is learned.
+    @ObservationIgnored weak var beside: Course?
     /// Automatic practice trains one part at a time.
     private(set) var focus: String?
     /// Of Sight reading the area in free tempo.
@@ -296,7 +298,7 @@ final class Course {
 
     /// A passage is learnt by heart once it is known in its own key, which stands before it in the list of its piece.
     private func isOpen(_ item: String) -> Bool {
-        guard isInTurn(item) else { return false }
+        guard isInTurn(item), !waits(item) else { return false }
         guard item.hasSuffix(":heart"), let (piece, excerpt, _) = Pieces.shared.find(item) else { return true }
         return self[Pieces.shared.items(of: excerpt, piece)[0]].stage == .known
     }
@@ -630,7 +632,7 @@ final class Course {
 
     func name(_ item: String) -> String {
         switch subject {
-        case .notes: return Int(item).map { "\(keyNames[$0 % 12])\($0 / 12 - 1)" } ?? "\(item.dropFirst()) notes in a row"
+        case .notes: return EarRow.name(item)
         case .chords: return subject.name(item) ?? item
         case .keys: return Self.key(item).map { "\($0.key.name), grade \($0.grade)" } ?? item
         case .byEar, .theory: return Quiz.name(item) ?? item
@@ -649,22 +651,34 @@ final class Course {
         if subject == .chords, known > 0 { return "\(known) of \(path.count), \(settings.coverage(of: items(.known)).formatted(.percent.precision(.fractionLength(0)))) of all written ones" }
         guard subject == .notes else { return "\(known) of \(path.count)" }
         // The octaves below and above count when the first one is through.
-        let notes = path.compactMap { Int($0) }, first = notes.filter { $0 / 12 == notes[0] / 12 }.count
-        let reached = notes.contains { $0 / 12 != notes[0] / 12 && self["\($0)"].stage != .waiting }
-        return "\(notes.filter { self["\($0)"].stage == .known }.count) of \(reached ? notes.count : first) notes" + (longest > 1 ? ", \(longest) in a row" : "")
+        let notes = path.compactMap { Int($0) }, first = firstNotes
+        let reached = notes.contains { !first.contains($0) && self["\($0)"].stage != .waiting }, more = path.filter { $0.contains(":") && self[$0].stage == .known }.count
+        return "\(notes.filter { self["\($0)"].stage == .known }.count) of \(reached ? notes.count : first.count) notes" + (longest > 1 ? ", \(longest) in a row" : "") + (more > 0 ? ", \(more) with more at once" : "")
     }
 }
 
 // MARK: Ear training
 
 extension Course {
-    /// White keys of the middle octave, its black ones, two in a row, the octaves below and above, then more in a row.
     private static func notes(_ settings: Settings) -> [String] {
-        let octaves = [60, 48, 72, 36, 84, 24, 96, 12, 108].map { first in
-            [0, 4, 7, 2, 9, 5, 11, 6, 10, 3, 8, 1].map { first + $0 }.filter { $0 >= settings.autoLow && $0 <= settings.autoHigh }
-        }.filter { !$0.isEmpty }
-        func rows(_ counts: ClosedRange<Int>) -> [String] { counts.filter { $0 <= settings.autoCount }.map { "x\($0)" } }
-        return octaves[0].map(String.init) + rows(2...2) + octaves.dropFirst().joined().map(String.init) + rows(3...99)
+        EarRow.path(settings.autoLow...max(settings.autoLow, settings.autoHigh), most: settings.autoCount, together: settings.autoTogether, isPiece: Library.isThere || EarMusic.shared.library != nil)
+    }
+
+    /// Those that come first: C4 to C5, or the octave where this range begins.
+    private var firstNotes: [Int] {
+        let notes = path.compactMap { Int($0) }, first = notes.filter((60...72).contains)
+        return first.isEmpty ? notes.filter { $0 / 12 == notes[0] / 12 } : first
+    }
+
+    /// Nothing of this comes in yet: what it is made of is not firm, here or in Playing by ear. What was begun goes on. A kind that is switched off there, and a training
+    /// that has had no check-up, hold nothing up.
+    func waits(_ item: String) -> Bool {
+        guard subject == .notes, !isPlacing, self[item].stage == .waiting else { return false }
+        let needs = EarRow.needs(item), notes = path.filter { Int($0) != nil }
+        if needs.notes > 0, notes.filter(isFirm).count < min(needs.notes, notes.count) { return true }
+        if needs.own.contains(where: { place[$0] != nil && !isFirm($0) }) { return true }
+        guard let beside, !beside.isUntouched, !beside.awaitsPlacement, !settings.practiceWithout.contains(beside.subject.rawValue) else { return false }
+        return needs.heard.contains { beside.place[$0] != nil && !beside.isFirm($0) && !settings.practiceWithoutAreas.contains(Area(subject: beside.subject, part: beside.part(of: $0)).id) }
     }
 
     private func inRow(_ fits: (Item) -> Bool) -> Int { path.filter { $0.hasPrefix("x") && fits(self[$0]) }.compactMap { Int($0.dropFirst()) }.max() ?? 1 }
@@ -674,27 +688,49 @@ extension Course {
 
     /// All that can be asked now, for the staves. Never less than one octave.
     var room: [Int] {
-        let notes = path.compactMap { Int($0) }
+        let notes = path.compactMap { Int($0) }, first = firstNotes
         // The check-up asks for any of them.
-        return isPlacing ? notes : notes.prefix(12) + notes.dropFirst(12).filter { self["\($0)"].stage != .waiting }
+        return isPlacing ? notes : notes.filter { first.contains($0) || self["\($0)"].stage != .waiting }
     }
 
-    /// The next question, and whether it is a new note: that one is seen and heard first. A note stands alone while it is
-    /// being learned; known ones come in as many in a row as are known.
-    func question(after previous: [Int]) -> (notes: [Int], new: Bool) {
+    /// Something with several notes at once is being learned, or comes next: it takes extracts of pieces.
+    var wantsPieces: Bool { subject == .notes && (isPlacing || upcoming?.contains(":") == true || saved.items.contains { $0.key.contains(":") && $0.value.stage != .waiting }) }
+
+    /// Looks for extracts for those that are learned now, the next one, and some that are known.
+    func lookAhead() {
+        let some = { (items: [String]) in items.filter { $0.contains(":") } }, next = some(upcoming.map { [$0] } ?? [])
+        EarMusic.shared.refill((some(learning).prefix(5) + next + some(items(.known)).shuffled().prefix(2)).map { ($0, most($0)) }, from: pool)
+    }
+
+    /// Bars of a piece have more notes with each step.
+    private func most(_ item: String) -> Int {
+        let count = Int(item.dropFirst(2)) ?? 1
+        return 4 + 4 * count + (isPlacing ? 4 : (1 + count) * self[item].steps)
+    }
+
+    /// The next question. A new note is seen and heard first. A note stands alone while it is being learned; known ones come in as many in a row as are known.
+    /// What is made of several notes is at first heard twice, and its first note stands there.
+    func question(after previous: [Int]) -> EarRow {
         let item = next(not: previous.last.map { "\($0)" }), state = self[item]
-        guard let note = Int(item) else { return (sequence(Int(item.dropFirst())!, with: [], after: previous), false) }
-        if isPlacing { return ([note], false) }
-        if isNew(item), settings.showNew { return ([note], true) }
+        guard let note = Int(item) else {
+            var row = item.contains(":") ? EarMusic.shared.row(item, from: pool, most: most(item)) ?? sequence(2, with: nil, after: previous) : sequence(Int(item.dropFirst())!, with: nil, after: previous)
+            row.item = item
+            if !isPlacing, state.stage == .learning { (row.isGiven, row.isTwice) = (state.steps == 0, state.steps < 2) }
+            return row
+        }
+        if isPlacing { return EarRow([note], item: item) }
+        if isNew(item), settings.showNew { return EarRow([note], item: item, isNew: true) }
         // Too easy: the longest row that was begun, as soon as the note was right once. Else the longest that is known, or as good as.
         let row = pace == .harder ? stretch() : pace == .easier ? 1 : inRow { $0.stage == .known || $0.steps >= max(1, needed - 1) }
-        return (row > 1 && (state.stage == .known || pace == .harder && state.steps > 0) ? sequence(row, with: [note], after: previous) : [note], false)
+        var own = row > 1 && (state.stage == .known || pace == .harder && state.steps > 0) ? sequence(row, with: note, after: previous) : EarRow([note])
+        own.item = item
+        return own
     }
 
     /// The longest row that was begun, and one more note once that one is firm.
     private func stretch() -> Int {
         let rows = path.filter { $0.hasPrefix("x") }, begun = rows.filter { self[$0].stage != .waiting }
-        if begun.allSatisfy(isFirm), let next = rows.first(where: { self[$0].stage == .waiting }), path.filter({ !$0.hasPrefix("x") && isFirm($0) }).count > 2 { bring(next) }
+        if begun.allSatisfy(isFirm), let next = rows.first(where: { self[$0].stage == .waiting && !waits($0) }), path.filter({ !$0.hasPrefix("x") && isFirm($0) }).count > 2 { bring(next) }
         return inRow { $0.stage != .waiting }
     }
 
@@ -704,13 +740,13 @@ extension Course {
     }
 
     /// Counts the first answer to a question: each note for itself, and a sequence also as a whole. In a sequence a note
-    /// takes less time than alone, so that only single notes tell the usual time.
-    func answer(_ question: [Int], _ played: [Int], seconds: Double) {
+    /// takes less time than alone, so that only single notes tell the usual time. `isGiven`: the first one stood there.
+    func answer(_ question: [Int], _ played: [Int], seconds: Double, isGiven: Bool = false) {
         let count = question.count, each = seconds / Double(count)
         if isPlacing { return placed(count > 1 ? "x\(count)" : "\(question[0])", question == played && each <= 5 ? 1 : 0) }
         self.count(of: "\(question[0])")
         self.note(question == played)
-        for (note, key) in zip(question, played) {
+        for (note, key) in zip(question, played).dropFirst(isGiven && count > 1 ? 1 : 0) {
             answer("\(note)", right: note == key, seconds: each, usual: count == 1)
             // The note that it was taken for comes back beside it.
             if settings.askMistaken, note != key, self["\(key)"].stage != .waiting { back["\(key)"] = saved.asked + Int.random(in: 1...max(1, settings.mistakenWithin)) }
@@ -718,19 +754,28 @@ extension Course {
         if count > 1 { answer("x\(count)", right: question == played, seconds: each, usual: false) }
     }
 
-    /// Notes that are known or nearly so, those that are due first; none follows itself.
-    private func sequence(_ count: Int, with notes: [Int], after previous: [Int]) -> [Int] {
-        let met = path.filter { self[$0].shown && !$0.hasPrefix("x") }, firm = met.filter { !isDrilled($0) }
-        let begun = path.filter { self[$0].stage != .waiting && !$0.hasPrefix("x") }
-        let pool = ([firm, met, begun].first { $0.count > 2 } ?? Array(path.filter { !$0.hasPrefix("x") }.prefix(12))).compactMap { Int($0) }
-        let due = due.compactMap { Int($0) }.filter { !notes.contains($0) }
-        for _ in 0..<100 {
-            var chosen = Array((notes + due.shuffled()).prefix(count))
-            while chosen.count < count { chosen.append(pool.randomElement()!) }
-            chosen.shuffle()
-            if chosen.first != previous.last, zip(chosen, chosen.dropFirst()).allSatisfy({ $0 != $1 }) { return chosen }
-        }
-        return nextQuestion(from: pool, count: count, after: previous)
+    /// The same for what was no row of single notes: it counts as a whole.
+    func answer(_ row: EarRow, _ played: [Int], isRight: Bool, seconds: Double) {
+        guard !row.isLine || row.item.contains(":") else { return answer(row.notes, played, seconds: seconds, isGiven: row.isGiven) }
+        let each = seconds / Double(max(1, row.notes.count))
+        if isPlacing { return placed(row.item, isRight && each <= 5 ? 1 : 0) }
+        count(of: row.item)
+        note(isRight)
+        answer(row.item, right: isRight, seconds: each, usual: false)
+    }
+
+    /// The notes that rows are made of: known or nearly so, else those that were met. In the check-up those of the octaves that went well.
+    private var pool: [Int] {
+        let notes = path.filter { Int($0) != nil }, met = notes.filter { self[$0].shown }, firm = met.filter { !isDrilled($0) }, begun = notes.filter { self[$0].stage != .waiting }
+        let placed = isPlacing ? notes.filter { placement?.kinds?[kind(of: $0)]?.verdict ?? 0 > 0 } : []
+        return ([placed, firm, met, begun].first { $0.count > 2 } ?? notes.filter { firstNotes.contains(Int($0)!) }).compactMap { Int($0) }
+    }
+
+    /// From a tune where one has the note, else made up; notes that are due come more often.
+    private func sequence(_ count: Int, with note: Int?, after previous: [Int]) -> EarRow {
+        let pool = pool, due = due.compactMap { Int($0) }
+        if let own = EarMusic.shared.row(count, from: pool, with: note ?? due.randomElement(), after: previous.last) { return own }
+        return EarRow(Steps.row(count, from: pool, with: note ?? due.randomElement(), after: previous.last, favoured: Set(due)))
     }
 }
 
