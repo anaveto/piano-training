@@ -2690,7 +2690,8 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Record more"].waitForExistence(timeout: 90))
         shot("found")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'Likely'")).firstMatch.exists)
-        let first = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Elise'")).firstMatch
+        // The row, not the line at the top that says what was done.
+        let first = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Für Elise'")).firstMatch
         XCTAssertTrue(first.exists)
         app.buttons["Play"].firstMatch.tap()
         sleep(1)
