@@ -132,6 +132,18 @@ func check(_ right: Bool, _ what: String) {
         let picks = next.picks(.init(stay: stay)).filter { $0.area != nil }
         check(!picks.isEmpty && picks.allSatisfy { $0.work.bars.map(stay.bars.contains) ?? (stay == .weeks) }, "to learn in \(stay.rawValue): " + picks.map { "\($0.work.title), \($0.work.bars ?? 0) bars" }.joined(separator: " · "))
     }
+    // The level as a number of the user's own stands over what the pieces say.
+    for level in [0.5, 4, 8.5, 11.5] {
+        for stay in NextPieces.Stay.allCases {
+            var wish = NextPieces.Wish(stay: stay)
+            wish.level = level
+            let picks = next.picks(wish).filter { !$0.isSight }
+            // Hardly any beginner's piece is long enough for months: then nothing comes, not something else.
+            let isThere = list.works.contains { $0.trains != nil && $0.play.map { abs($0 - level) <= 1.7 } ?? false && $0.bars.map(stay.bars.contains) ?? (stay == .weeks) }
+            check(wish.aim(next.centre) == level && picks.isEmpty != isThere && picks.allSatisfy { abs($0.work.play! - level) <= 3 }, "level \(level), \(stay.rawValue): " + picks.map { "\($0.work.title) \($0.work.play ?? 0)" }.joined(separator: " · "))
+        }
+    }
+    check(NextPieces.Wish(shift: 1).aim(5) == 5.9 && NextPieces.Wish(stay: .months).aim(5) == 6.5, "without a number of the user's it goes by the pieces")
     // Pieces of which it is not known what they train come when they are asked for, beside the others.
     for stay in NextPieces.Stay.allCases {
         for focus in [Set<Trained>(), [.leaps]] {

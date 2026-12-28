@@ -163,3 +163,27 @@ struct KeepReady: View {
         }
     }
 }
+
+/// How hard the next pieces are, as a number: by the user's pieces, or set.
+struct AimLevel: View {
+    @Binding var wish: NextPieces.Wish
+    let centre: Double
+
+    var body: some View {
+        func said(_ level: Double) -> String { level.formatted(.number.precision(.fractionLength(1))) }
+        Labeled("Level", "About how hard the next pieces are to play, on the scale of the whole app: 12 is the hardest.") {
+            Stepper(said(wish.aim(centre)), value: Binding { wish.aim(centre) } set: { set((2 * $0).rounded() / 2) }, in: 0.5...11.5, step: 0.5).fixedSize().accessibilityLabel("Level")
+        }
+        if wish.level != nil {
+            let own = NextPieces.Wish(stay: wish.stay).aim(centre)
+            Said("Set by you. By your pieces: \(said(own))", "By your pieces") { set(nil) }
+        }
+    }
+
+    /// The number is what counts: the steps to easier or harder begin at it again.
+    private func set(_ level: Double?) {
+        var new = wish
+        (new.level, new.shift) = (level, 0)
+        wish = new
+    }
+}

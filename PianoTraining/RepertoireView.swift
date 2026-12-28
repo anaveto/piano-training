@@ -135,6 +135,7 @@ struct RepertoireView: View {
             Number("Easier or harder", "The app looks for pieces that you can learn soon. One step makes them about one level easier or harder.", usual: nil, $wish.shift, -5...5) {
                 $0 == 0 ? "as it suits you" : "\(abs($0)) step\(abs($0) == 1 ? "" : "s") \($0 < 0 ? "easier" : "harder")"
             }
+            if let centre { AimLevel(wish: $wish, centre: centre) }
             Picker("To learn in", "How long one piece may take you. Days: short, easier pieces. Months: long, harder ones.", selection: $wish.stay) { ForEach(NextPieces.Stay.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu)
             WorkOn(wish: $wish, kinds: list.kinds)
             Toggle("Also pieces without this", "Of most pieces it is not known what they train, and often not how long they are. On: some of these come too, about as hard as the others.", isOn: Binding { wish.unknown ?? false } set: { wish.unknown = $0 ? true : nil })
@@ -157,7 +158,7 @@ struct RepertoireView: View {
             let new = await Task.detached(priority: .userInitiated) { next.picks(wish) }.value
             guard !Task.isCancelled else { return }
             if new.map(\.id) != picks.map(\.id) {
-                log.notice("next pieces around level \(next.centre.formatted(.number.precision(.fractionLength(1)))), reads \(reads?.formatted(.number.precision(.fractionLength(1))) ?? "nothing yet", privacy: .public), wish \(wish.shift) \(wish.stay.rawValue, privacy: .public) \((wish.focus.map(\.rawValue) + (wish.aims ?? [])).joined(separator: "+"), privacy: .public); weakest \(next.weak.prefix(5).map { "\($0.area.rawValue) \($0.share.map { "\(Int(100 * $0))%" } ?? "unknown")" }.joined(separator: ", "), privacy: .public)")
+                log.notice("next pieces around level \(wish.aim(next.centre).formatted(.number.precision(.fractionLength(1)))), reads \(reads?.formatted(.number.precision(.fractionLength(1))) ?? "nothing yet", privacy: .public), wish \(wish.shift) \(wish.stay.rawValue, privacy: .public) \((wish.focus.map(\.rawValue) + (wish.aims ?? [])).joined(separator: "+"), privacy: .public); weakest \(next.weak.prefix(5).map { "\($0.area.rawValue) \($0.share.map { "\(Int(100 * $0))%" } ?? "unknown")" }.joined(separator: ", "), privacy: .public)")
                 for pick in new { log.notice("  \(pick.id, privacy: .public) for \(pick.area?.rawValue ?? "sight reading", privacy: .public), play \(pick.work.play ?? 0), read \(pick.work.read ?? 0), trains it \(pick.area.map(pick.work.strength) ?? 0)") }
             }
             withAnimation(moves ? .default : nil) { (picks, isChosen, centre) = (new, true, next.centre) }

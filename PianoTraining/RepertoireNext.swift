@@ -16,6 +16,11 @@ struct NextPieces {
         var fromBooks: Bool?
         /// Also pieces of which the list does not know what they train.
         var unknown: Bool?
+        /// How hard the pieces are to be; nothing: by the user's own pieces.
+        var level: Double?
+
+        /// Where the pieces are looked for, `centre` being the level by the user's own ones.
+        func aim(_ centre: Double) -> Double { min(11.5, max(0.3, (level ?? centre + stay.shift) + 0.9 * Double(shift))) }
     }
     /// How long a piece may take: by its bars, and by how far it lies above the others.
     enum Stay: String, Codable, CaseIterable { case days = "Days", weeks = "Weeks", months = "Months"
@@ -74,7 +79,7 @@ struct NextPieces {
     }
 
     func picks(_ wish: Wish = Wish()) -> [Pick] {
-        let centre = min(11.5, max(0.3, centre + 0.9 * Double(wish.shift) + wish.stay.shift)), known = Set(own.map(\.id)).union(unwanted), sets = Set(own.compactMap { list[$0.id]?.of })
+        let centre = wish.aim(centre), known = Set(own.map(\.id)).union(unwanted), sets = Set(own.compactMap { list[$0.id]?.of })
         let aims = (wish.aims ?? []).compactMap(PieceAim.init(id:)), reading = aims.contains(.sight), others = aims.filter { $0 != .sight }.sorted { $0.name < $1.name }
         // Reading at sight alone: several pieces for it, each by another composer.
         if reading, wish.focus.isEmpty, others.isEmpty {
@@ -126,7 +131,7 @@ struct NextPieces {
 
     /// A short, easy piece that is read once or twice and never learned; another one after it, and each day.
     private func sight(_ wish: Wish, _ known: Set<String>, _ composers: Set<Int>) -> Pick? {
-        let level = max(0, (reads ?? max(1, centre - 2)) + 0.5 * Double(wish.shift))
+        let level = max(0, (reads ?? max(1, (wish.level ?? centre) - 2)) + 0.5 * Double(wish.shift))
         // Of the ones that lie nearest, and none that is much harder.
         let near = works.filter { work in
             guard let read = work.read, read - level <= 1, (work.play ?? 0) - level <= 2.5, within?.contains(work.id) ?? work.isTyped, !known.contains(work.id), !composers.contains(work.c), !liking.hides(work, list) else { return false }
