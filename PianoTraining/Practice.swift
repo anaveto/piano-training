@@ -220,7 +220,7 @@ final class Practice {
         for subject in [Subject.chords, .harmony, .leads, .solo] { courses[subject]?.arrange = { [weak self] in self.map { Self.arrange($0.courses, $0.without) } } }
         Self.arrange(courses, without)
         guard !over, let next = choose() else {
-            log.notice("no further block: \(over ? "the time is over" : "nothing waits", privacy: .public); \(Int(self.total)) s of \(settings.practiceLength) min, left out \(self.without.map(\.rawValue).sorted(), privacy: .public)")
+            log.notice("no further block: \(over ? "the time is over" : "nothing waits", privacy: .public); \(Int(self.total)) s of \(self.settings.practiceLength) min, left out \(self.without.map(\.rawValue).sorted(), privacy: .public)")
             return end()
         }
         blocks.append(Block(id: blocks.count, subject: next.subject, part: next.part, kind: next.kind, reason: next.reason))

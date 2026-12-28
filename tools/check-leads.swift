@@ -158,7 +158,7 @@ for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(w
 
 /// `secret`: the notes of the chords are hidden, and are played an octave lower.
 @MainActor func playedExactly(_ piece: Piece, _ settings: Settings, secret: Set<Int> = []) -> (Double, Int) {
-    var tapping = Passage.Tapping(share: 100, pulse: 480)
+    var tapping = Passage.Tapping(share: 100)
     (tapping.secret, tapping.isAnywhere) = (secret, !secret.isEmpty)
     let passage = Passage(piece, settings, tempo: 80, extract: ("check", "", 0), tapping: tapping)
     passage.schedule(start: 100, tick: passage.pace)
@@ -177,7 +177,7 @@ for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(w
 /// A free left hand: plays the tune as it is written, and under it what `left` makes of each symbol. Returns the share that was right, wrong keys, and how many of the
 /// bass notes and of the others were right.
 @MainActor func freely(_ it: LeadExercise, _ piece: Piece, _ settings: Settings, _ left: (Under, [Int], (Int) -> Double) -> [Press]) -> (share: Double, extras: Int, low: Int, others: Int, count: Int) {
-    var tapping = Passage.Tapping(share: 100, pulse: 480)
+    var tapping = Passage.Tapping(share: 100)
     (tapping.unders, tapping.tensions, tapping.secret) = (it.unders, it.tensions, Set(piece.notes.indices.filter { it.isChord(staff: piece.notes[$0].staff, start: piece.notes[$0].start, key: piece.notes[$0].key) }))
     let passage = Passage(piece, settings, tempo: 80, extract: ("check", "", 0), tapping: tapping)
     passage.schedule(start: 100, tick: passage.pace)
@@ -265,7 +265,7 @@ MainActor.assumeIsolated {
             let line = piece.notes.indices.filter { piece.notes[$0].staff == 0 && piece.notes[$0].key > 0 }, chords = Set(piece.notes.indices.filter { it.isChord(staff: piece.notes[$0].staff, start: piece.notes[$0].start, key: piece.notes[$0].key) })
             var last: (notes: Set<Int>, symbols: Set<Int>) = ([], [])
             for turn in 1...7 {
-                var tapping = Passage.Tapping(share: 100, pulse: 480)
+                var tapping = Passage.Tapping(share: 100)
                 let own = piece.secret(Double(turn) / 7, 0, rests: true)
                 (tapping.unders, tapping.tensions, tapping.symbols) = (it.unders, it.tensions, it.symbols.map { ($0.tick, $0.name, $0.form) })
                 (tapping.secret, tapping.hidden) = (chords.union(own), Piece.secret(Double(turn) / 7, of: it.symbols.map(\.tick)))

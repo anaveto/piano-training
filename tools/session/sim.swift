@@ -1,6 +1,6 @@
 import Foundation
 struct Hit { var key: Int, on: Double, off: Double, vel = 60 }
-/// "C4:4 r:4 E4+G4:8 C4:4~ C4:8. | ..." staff 0 bars and staff 1 bars. length: number, dots, t for triplet; suffix ' staccato, ~ tie, ( slur begin, ) slur end
+/// "C4:4 r:4 E4+G4:8 C4:4~ C4:8. | ..." staff 0 bars and staff 1 bars. length: number, dots, t for triplet, s for seven in the time of four; suffix ' staccato, ~ tie, ( slur begin, ) slur end
 func pitch(_ s: String) -> Sheet.Pitch {
     let l = ["C":0,"D":1,"E":2,"F":3,"G":4,"A":5,"B":6][String(s.prefix(1))]!, a = s.contains("#") ? 1 : s.contains("b") ? -1 : 0
     return Sheet.Pitch(step: Int(String(s.last!))! * 7 + l, alter: a)
@@ -9,7 +9,7 @@ func events(_ bar: String) -> [Sheet.Event] {
     bar.split(separator: " ").map { w in
         let p = w.split(separator: ":"), names = String(p[0]), len = String(p[1])
         var e = Sheet.Event()
-        e.length = Sheet.Length(type: Int(len.prefix { $0.isNumber })!, dots: len.contains(".") ? 1 : 0, actual: len.contains("t") ? 3 : 1, normal: len.contains("t") ? 2 : 1)
+        e.length = Sheet.Length(type: Int(len.prefix { $0.isNumber })!, dots: len.contains(".") ? 1 : 0, actual: len.contains("t") ? 3 : len.contains("s") ? 7 : 1, normal: len.contains("t") ? 2 : len.contains("s") ? 4 : 1)
         if names != "r" { e.pitches = names.split(separator: "+").map { var q = pitch(String($0)); q.isTied = len.contains("~"); return q } }
         if len.contains("'") { e.marks = ["staccato"] }
         if len.contains("(") { e.slurBegins = 1 }

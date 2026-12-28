@@ -31,7 +31,7 @@ struct RhythmView: View {
                             LabeledContent("Your tempo", value: course.levels.sorted { $0.value > $1.value }.compactMap { item, tempo in Rhythm.name(item).map { "\($0) \(Int(tempo))" } }.prefix(4).joined(separator: " · "))
                                 .padding(.vertical, 6)
                         }
-                        LabeledContent("Target", value: "perfect, up to \(own.most) beats a minute").padding(.vertical, 6)
+                        LabeledContent("Target", value: "perfect, up to \(own.most) quarter notes a minute").padding(.vertical, 6)
                         Toggle(.chosen, isOn: $settings.rhythm.chosen).padding(.vertical, 6)
                     } else {
                         Choice("Exercise", "Read: play what is written. Echo: listen, then play the same. Polyrhythm: two rhythms at once, one in each hand.", Rhythm.Kind.allCases, $settings.rhythm.kind, \.rawValue)
@@ -51,7 +51,7 @@ struct RhythmView: View {
                     }
                 }
                 Section("Beat") {
-                    if !settings.autoRhythm { Number(.tempo, usual: nil, $settings.rhythm.tempo, 20...300, step: 2) { "\($0) beats a minute" }.padding(.vertical, 6) }
+                    if !settings.autoRhythm { Number(Words.tempo.name, "In 6/8, 9/8 and 12/8: dotted quarter notes.", usual: nil, $settings.rhythm.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     Number(.swing, usual: nil, $settings.rhythm.swing, 52...75) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
                     Number("Bars of an exercise", nil, usual: nil, $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)

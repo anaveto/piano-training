@@ -34,14 +34,14 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             if sheet.bars[bar].voices.allSatisfy({ $0.events.allSatisfy { $0.pitches.isEmpty } }) { empty += 1 }
         }
         do {
-            let began = Date(), piece = try exercise.piece.map { try Library.shared.piece($0.extract, in: $0.key) } ?? sheet.engraved(engraver, flows: true).piece
+            let began = Date(), (_, piece) = try exercise.engraved(engraver)
             slowest = max(slowest, Date().timeIntervalSince(began))
             let ticks = sheet.bars.indices.reduce(0) { $0 + sheet.ticks(of: $1) }
             if exercise.piece == nil, piece.ticks != ticks { failed["\(name): \(piece.ticks) of \(ticks) ticks", default: 0] += 1 }
             guard play else { return }
             // Exactly in time, then every note 40 ms late with a second one of the other hand.
             for (late, right) in [(0.0, 1.0), (0.015, 1.0)] {
-                var tapping = Passage.Tapping(split: exercise.on == .tap ? 60 : nil, share: 35, pulse: exercise.pulse, strong: exercise.strong)
+                var tapping = Passage.Tapping(split: exercise.on == .tap ? 60 : nil, share: 35)
                 tapping.bends = exercise.bends
                 let passage = Passage(piece, settings, tempo: sheet.tempo, hand: exercise.hand, extract: ("x", "Rhythm", 1), tapping: tapping)
                 passage.schedule(start: 10, tick: passage.pace)
@@ -80,7 +80,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         var wrong: [String] = [], shapes: Set<String> = []
         for _ in 0..<60 {
             let bars = [4, 5, 8].randomElement()!, own = Rhythm.exercise(skill, with: [], in: skill.metres, bars: bars, .right, on: .tap, key: keys[7], tempo: 80), piece = try! own.sheet.engraved(engraver, flows: true).piece
-            var tapping = Passage.Tapping(split: 60, share: 35, pulse: own.pulse, strong: own.strong)
+            var tapping = Passage.Tapping(split: 60, share: 35)
             tapping.bends = own.bends
             let passage = Passage(piece, settings, tempo: own.sheet.tempo, hand: 0, extract: ("x", "Rhythm", 1), tapping: tapping)
             passage.schedule(start: 0, tick: passage.pace)
@@ -169,11 +169,16 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     var odd: [String] = []
     for index in changing {
         guard let piece = try? Library.shared.piece(index, in: MusicKey(rawValue: 7)) else { odd.append("\(Library.shared.id(index)) not drawn"); continue }
-        if piece.starts.count != Library.shared.extracts[index].bars || Set(zip(piece.begins, piece.begins.dropFirst()).map { $1 - $0 }).count < 2 && piece.starts.isEmpty { odd.append("\(Library.shared.id(index)): \(piece.begins)") }
+        if piece.counted.count != Library.shared.extracts[index].bars || Set(piece.counted.map(\.metre)).count < 2 || zip(piece.counted, zip(piece.begins, piece.begins.dropFirst())).dropFirst().contains(where: { $0.metre.ticks < $1.1 - $1.0 }) { odd.append("\(Library.shared.id(index)): \(piece.begins) \(piece.counted.map(\.metre.name))") }
     }
     expect("\(changing.count) extracts change their metre, each with its bars \(odd.prefix(4)); Sight reading, which counts one metre, has none of them", odd.isEmpty && read.isDisjoint(with: changing) && (changing.isEmpty || rhythmsInPieces.contains("changing")))
     let twos = RhythmBook.shared.all("uneven").filter { Library.shared.extracts[$0.extract].metre == "9/8" }
-    expect("9/8 as 2+2+2+3 is counted in eighths: \(twos.map(\.id))", !twos.isEmpty && twos.allSatisfy { $0.pulse == 240 })
+    let beats = twos.map { row -> Set<Int> in
+        var own = Rhythm.exercise("uneven:4", level: 1, tempo: 60)!
+        own.piece = (row.extract, row.id, row.key, row.pulse > 0)
+        return (try? own.engraved(engraver)).map { own, piece -> Set<Int> in let all = Beats(piece); return Set((0..<9).map { all[$0].length } + [Int(own.metre.quarters * 480)]) } ?? []
+    }
+    expect("9/8 as 2+2+2+3 is counted in eighths: \(twos.map(\.id)) \(beats.filter { $0 != [240] })", !twos.isEmpty && beats.allSatisfy { $0 == [240] })
 
     let broken = Rhythm.exercise(Ratio(right: 3, left: 2), bars: 1, alone: nil, on: .broken, key: keys[7], tempo: 60), hands = broken.sheet.bars[0].voices[0...1].map { $0.events.map { "CDEFGAB".map(String.init)[$0.pitches[0].step % 7] }.joined() }
     expect("3 against 2 on broken chords: \(hands)", hands == ["CEGCEG", "CECE"] && broken.item == "3v2:1")
@@ -192,7 +197,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     // MARK: Taps
     let three = Rhythm.exercise(Ratio(right: 4, left: 3), bars: 2, alone: nil, on: .tap, key: keys[7], tempo: 30), piece = try! three.sheet.engraved(engraver).piece
     func played(_ change: (Int, Double) -> [(key: Int, time: Double)]) -> Double {
-        let passage = Passage(piece, settings, tempo: 30, extract: ("x", "Rhythm", 1), tapping: .init(split: 60, share: 35, pulse: 480, strong: []))
+        let passage = Passage(piece, settings, tempo: 30, extract: ("x", "Rhythm", 1), tapping: .init(split: 60, share: 35))
         passage.schedule(start: 0, tick: passage.pace)
         let notes = piece.notes.filter { $0.key > 0 && $0.end > $0.start }
         for (key, time) in notes.flatMap({ change($0.staff, Double($0.start) * passage.pace) }).sorted(by: { $0.time < $1.time }) {

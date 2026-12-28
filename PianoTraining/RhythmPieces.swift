@@ -3,7 +3,7 @@ import Foundation
 /// Extracts of real pieces with a rhythm in it, or with one number of notes against another: tools/make-rhythm.py finds them.
 struct RhythmBook {
     /// `isPlain`: nothing stands beside it that music has less often.
-    /// `density`: how many notes one hand has in a beat at most. `pulse`: what is counted, in ticks, where it is not what the metre says; `changes`: where the tempo changes, "rit.", "accel."
+    /// `density`: how many notes one hand has in a beat at most. `pulse`: 240 where eighths are counted, and not what the metre says; `changes`: where the tempo changes, "rit.", "accel."
     /// or "a tempo", and at last the end of the extract.
     struct Row { let id: String, extract: Int, level: Double, isPlain: Bool, key: MusicKey, density: Int, pulse: Int, changes: [(tick: Int, name: String)] }
 
@@ -62,13 +62,12 @@ extension Rhythm {
         guard let (skill, ratio, _) = split(item), let row = book.row(skill?.id ?? ratio!.id, level, in: keys, not: last) else { return nil }
         let extract = library.extracts[row.extract], metre = extract.metre.split(separator: "/").compactMap { Int($0) }
         guard metre.count == 2 else { return nil }
-        let isThree = metre[1] >= 8 && metre[0] % 3 == 0, pulse = row.pulse > 0 ? row.pulse : isThree ? 3 * 1920 / metre[1] : metre[1] < 8 ? 480 : 1920 / metre[1]
-        let share = Double(pulse) / 480, tempo = tempo * min(1, max(0.5, 3.2 / Double(row.density))), unit = pulse == 240 ? "eighths" : pulse == 120 ? "sixteenths" : pulse == 360 ? "dotted eighths" : pulse == 720 ? "dotted quarters" : "quarter notes"
+        // As on simple notes: quarters, but dotted ones in 6/8, also where a page is counted in halves or in eighths.
+        let share = row.pulse > 0 ? 1 : Piece.quarters(metre[0], metre[1]), tempo = tempo * min(1, max(0.5, 3.2 / Double(row.density)))
         var sheet = Sheet()
         sheet.tempo = max(10, Int((share * tempo).rounded()))
-        var next = RhythmExercise(item: item, title: name(item)!, details: [library.title(row.extract), "\(Int(tempo.rounded())) \(unit) a minute"],
-                                  sheet: sheet, hand: nil, on: .one, level: row.level, pulse: pulse, strong: [], share: share)
-        next.piece = (row.extract, row.id, row.key)
+        var next = RhythmExercise(item: item, title: name(item)!, details: [library.title(row.extract)], sheet: sheet, hand: nil, on: .one, level: row.level, metre: Metre(metre[0], metre[1]), share: share)
+        next.piece = (row.extract, row.id, row.key, row.pulse > 0)
         (next.bends, next.words) = bends(row.changes)
         return next
     }
@@ -83,5 +82,17 @@ extension Rhythm {
             now = to
         }
         return (bends, words)
+    }
+}
+
+extension RhythmExercise {
+    /// With its page. How a real piece is counted its notes tell; that and the tempo it gets here.
+    func engraved(_ engraver: Engraver, _ library: Library = .shared) throws -> (exercise: RhythmExercise, piece: Piece) {
+        guard let own = piece else { return (self, try sheet.engraved(engraver, flows: true).piece) }
+        var page = try library.piece(own.extract, in: own.key), next = self
+        if own.byUnit { page.counted = page.counted.map { ($0.start, Metre([$0.metre.beats], $0.metre.unit)) } }
+        next.metre = Set(page.counted.map(\.metre.quarters)).count == 1 ? page.metre : Metre([4], 4)
+        next.details.append(next.metre.tempo(sheet.tempo))
+        return (next, page)
     }
 }
