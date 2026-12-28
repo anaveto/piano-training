@@ -98,7 +98,7 @@ start = len(text); text += f"xref\n0 {len(parts) + 1}\n0000000000 65535 f \n" + 
 PY
                         xcrun simctl addmedia "$sim" "$out/$test.photo.png"
                         for group in "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*; do
-                          grep -q "FileProvider.LocalStorage" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null && mkdir -p "$group/File Provider Storage" && cp "$out/No music.pdf" "$group/File Provider Storage/"
+                          [[ "$(/usr/libexec/PlistBuddy -c "Print MCMMetadataIdentifier" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null)" == group.com.apple.FileProvider.LocalStorage ]] && mkdir -p "$group/File Provider Storage" && cp "$out/No music.pdf" "$group/File Provider Storage/"
                         done;;
       # Pieces that the app has already, each as it keeps them: NUMBER.json and its picture NUMBER.jpg in the folder of the test in $PICTURES, else in $PIECES. The app is closed meanwhile.
       "STEP stored pieces"*) stored="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support/pieces"
