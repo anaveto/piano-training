@@ -20,3 +20,5 @@ target/
 *.pieces
 *.list
 *.notes
+# Notes of pianists, for private use only (tools/performances).
+*.data

@@ -421,6 +421,16 @@ func command(_ line: String) {
         MIDIEndpointDispose(inputs.removeValue(forKey: words[1])!)
         say("remove \(words[1])")
     case "keys": strike(Array(words.dropFirst()), every: 0.4)
+    // A whole playing from a file: "second key velocity seconds" in each line.
+    case "play":
+        guard let source = sources.first(where: { $0.name == selected })?.ref, let text = try? String(contentsOfFile: words[1], encoding: .utf8) else { return say("no file to play") }
+        let now = Double(mach_absolute_time()) * Double(timebase.numer) / Double(timebase.denom) / 1e9 + 0.5
+        for line in text.split(separator: "\n") {
+            let own = line.split(separator: " ").compactMap { Double($0) }, key = UInt32(own[1]) << 8
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 + own[0]) { send([0x20900000 | key | UInt32(own[2])], source, at: now + own[0]) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 + own[0] + own[3]) { send([0x20900000 | key], source, at: now + own[0] + own[3]) }
+        }
+        say("plays \(words[1])")
     case "perfect": perfect = true
     case "leave": leave()
     case "again": rightChord.forEach { press($0, held: 0.8) }

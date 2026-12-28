@@ -11,7 +11,7 @@
 #                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPracticeRound, testPieces,
 #                                        testMyScores, testPicture, testScanEditor, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testRhythmPieces, testSkills, testHarmony, testLeads, testTransposition, testLeadsYours,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar, testTransposingByEar, testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart,
-#                                        testImprovisation, testImitation, testImprovisationSongs, testAutomaticImprovisation, testEvenness, testShading, testTurns, testEarTogether, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps,
+#                                        testImprovisation, testImitation, testImprovisationSongs, testAutomaticImprovisation, testEvenness, testShading, testTurns, testEarTogether, testSmallerPart, testFreeReading, testMakeExercise, testSideBySide, testSideBySideJazz, testTriads, testLeaps,
 #                                        testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testLeavingOut, testStaves, testDontKnow,
 #                                        testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique,
 #                                        testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt,
@@ -208,6 +208,20 @@ for key, value in ("records", records), ("lastSpeeds", last), ("spots", spots): 
 print("goes wrong at one place:", list(records))
 PY
       ;;
+      # Somebody plays after a pianist: "STEP play PIECE NUMBER FROM TO" (a tune with _ for its spaces), the pianist's notes with those seconds louder, up to 20 s after them.
+      "STEP play"*) python3 -I - "$here/../PianoTraining/Performances.data" ${=line#STEP play } > "$out/$test.playing" <<'PY'
+import json, lzma, struct, sys
+data = open(sys.argv[1], "rb").read(); size = struct.unpack("<I", data[4:8])[0]; own = [p for p in json.loads(data[8:8 + size])["performances"] if p["piece"].replace(" ", "_") == sys.argv[2]][int(sys.argv[3])]
+raw = lzma.decompress(data[own["offset"]:own["offset"] + own["length"]]); n = len(raw) // 6; word = lambda i: int.from_bytes(raw[2 * i:2 * i + 2], "little"); a, b = float(sys.argv[4]), float(sys.argv[5]); time = 0; first = None; ends = {}; rows = []
+for i in range(n):
+    time += word(i); at = time / 1000; first = at if first is None else first
+    if at < b + 20: rows.append([at - first, raw[4 * n + i], min(127, raw[5 * n + i] + (25 if a <= at < b else 0)), max(0.05, 4 * word(n + i) / 1000)])
+for i, row in enumerate(rows):   # a key that is struck again went up before
+    later = next((r[0] for r in rows[i + 1:] if r[1] == row[1]), None)
+    if later is not None: row[3] = max(0.02, min(row[3], later - row[0] - 0.02))
+print("\n".join("%.3f %d %d %.3f" % tuple(row) for row in rows))
+PY
+        print "play $out/$test.playing" >&3;;
       # A day goes by for what the app saved: all that is due comes a day nearer.
       "STEP tomorrow"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import glob, json, sys

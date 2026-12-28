@@ -2661,16 +2661,17 @@ final class UITests: XCTestCase {
     }
 
     /// The six cards of the home screen with what stands on them.
-    private let cards = [("Reading", ["Sight reading", "Leaving notes out", "Lead sheets"]), ("Listening", ["Notes and chords by ear", "Playing by ear", "Transposing by ear", "Finding mistakes"]), ("Theory", ["Chord notation", "Progressions", "Keys, intervals, analysis"]),
-                         ("Technique", ["Scales and exercises", "Rhythm"]), ("Making music", ["Improvisation"]), ("Pieces", ["Learn a piece", "Repertoire"])]
+    private let cards = [("Reading", ["Sight reading", "Leaving notes out", "Lead sheets", "Transposing at sight"]), ("Listening", ["Notes and chords by ear", "Playing by ear", "Transposing by ear", "Finding mistakes"]), ("Theory", ["Chord notation", "Progressions", "Keys, intervals, analysis"]),
+                         ("Technique", ["Scales and exercises", "Rhythm"]), ("Making music", ["Improvisation"]), ("Pieces", ["Learn a piece", "Repertoire", "Great performances"])]
+    /// Two of them have their line where the app has their files.
+    private let lists = ["Repertoire", "Great performances"]
 
     /// Each training stands under the name of its category and no other, nothing lies over anything or beyond the edge.
     private func columns(_ way: String) {
         let heads = cards.reduce(into: [String: CGRect]()) { all, card in all[card.0] = app.staticTexts.matching(NSPredicate(format: "label == %@", card.0)).allElementsBoundByIndex.map(\.frame).min { $0.minY < $1.minY } }
         var all: [(String, CGRect)] = []
         for (card, names) in cards {
-            // The repertoire has its line where the app has its list.
-            for name in names where name != "Repertoire" || app.buttons[name].exists {
+            for name in names where !lists.contains(name) || app.buttons[name].exists {
                 let frame = app.buttons[name].frame
                 // Its heading: the lowest one above it in the same column.
                 let own = heads.filter { $0.value.maxY <= frame.minY + 1 && $0.value.minX >= frame.minX - 2 && $0.value.minX < frame.maxX }.max { $0.value.maxY < $1.value.maxY }?.key
@@ -2711,11 +2712,11 @@ final class UITests: XCTestCase {
             // One step back is the home screen, however many were opened.
             app.navigationBars.buttons.firstMatch.tap()
             XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 5))
-            for (first, others) in [("Sight reading", ["Leaving notes out", "Lead sheets"]), ("Chord notation", ["Progressions", "Keys, intervals, analysis"]), ("Scales and exercises", ["Rhythm"]), ("Learn a piece", ["Repertoire"])] {
+            for (first, others) in [("Sight reading", ["Leaving notes out", "Lead sheets", "Transposing at sight"]), ("Chord notation", ["Progressions", "Keys, intervals, analysis"]), ("Scales and exercises", ["Rhythm"]), ("Learn a piece", ["Repertoire", "Great performances"])] {
                 app.buttons[first].tap()
-                if first != "Learn a piece" || app.buttons["Repertoire"].exists { chosen(first) }
+                if first != "Learn a piece" || lists.contains(where: { app.buttons[$0].exists }) { chosen(first) }
                 shot("\(first), \(way)")
-                for name in others where name != "Repertoire" || app.buttons[name].exists {
+                for name in others where !lists.contains(name) || app.buttons[name].exists {
                     app.buttons[name].tap()
                     chosen(name)
                     sleep(1)
@@ -3443,6 +3444,84 @@ final class UITests: XCTestCase {
         shot("hands")
         XCTAssertGreaterThan(accuracy(), 80)
         XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// A pianist and the player side by side: the piece is found from easy to hard, the playing by itself, and the louder bars first on the list.
+    /// A recording without a score, learned from it note for note.
+    func testSideBySideJazz() throws {
+        step("add A")
+        see("Connected")
+        try XCTSkipUnless(app.buttons["Great performances"].waitForExistence(timeout: 5), "this copy of the app has none")
+        app.buttons["Great performances"].tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
+        app.buttons["Pop"].tap()
+        shot("pop")
+        app.buttons["Jazz"].tap()
+        shot("jazz")
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("Blue Monk")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Blue Monk,'")).firstMatch.tap()
+        let pianists = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'pianist '"))
+        XCTAssertTrue(pianists.firstMatch.waitForExistence(timeout: 20))
+        sleep(5)
+        shot("the recording")
+        step("play Blue_Monk 0 8 12")
+        let place = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'louder here than'")).firstMatch
+        XCTAssertTrue(place.waitForExistence(timeout: 90))
+        shot("compared")
+        // Its own notes were played with one place louder: that place alone is left.
+        XCTAssertLessThan(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'place '")).count, 3)
+        app.swipeUp()
+        app.buttons["In the video"].firstMatch.tap()
+        sleep(6)
+        shot("the passage in the video")
+        app.swipeDown()
+        app.swipeUp()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Next piece'")).firstMatch.tap()
+        XCTAssertFalse(app.navigationBars["Blue Monk"].waitForExistence(timeout: 2))
+        shot("next tune")
+    }
+    func testSideBySide() throws {
+        step("add A")
+        see("Connected")
+        try XCTSkipUnless(app.buttons["Great performances"].waitForExistence(timeout: 5), "this copy of the app has none")
+        app.buttons["Great performances"].tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
+        shot("from easy to hard")
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("Op. 28 No. 7")
+        shot("search")
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Op. 28 No. 7'")).firstMatch.tap()
+        let pianists = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'pianist '"))
+        XCTAssertTrue(pianists.firstMatch.waitForExistence(timeout: 20))
+        XCTAssertGreaterThan(pianists.count, 1)
+        sleep(8)
+        shot("before playing")
+        step("play chopin-op28-7 1 12 17")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Playing: '")).firstMatch.waitForExistence(timeout: 10))
+        shot("playing")
+        let places = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'place '"))
+        XCTAssertTrue(places.firstMatch.waitForExistence(timeout: 90))
+        shot("compared")
+        app.swipeUp()
+        sleep(1)
+        shot("compared below")
+        places.element(boundBy: 1).tap()
+        app.buttons["hear first"].firstMatch.tap()
+        sleep(3)
+        shot("hearing")
+        app.swipeDown()
+        // The second pianist, whose own notes were played with one place louder: that place alone is left.
+        pianists.element(boundBy: 1).tap()
+        sleep(4)
+        shot("the one played after")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'louder here than'")).firstMatch.exists)
+        XCTAssertLessThan(places.count, 3)
+        if app.buttons["In the video"].firstMatch.exists { app.buttons["In the video"].firstMatch.tap(); sleep(6) }
+        shot("video")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Next'")).firstMatch.tap()
+        sleep(2)
+        shot("next")
     }
 
     /// Finger exercises of Brahms and Liszt among the studies: found by name, drawn, and played in free tempo.
