@@ -49,6 +49,16 @@ struct Song: Decodable {
     }
 }
 
+extension Tune.Extract {
+    /// The same bars several times, each time after two bars of rest, swung or not.
+    func rounds(_ swung: [Bool]) -> Tune.Extract {
+        // A rest for the whole bar in its metre.
+        let whole = 1920 * time[0] / time[1], rest = Tune.Bar(n: [[-1, 0, whole == 1920 ? 1 : 2, whole == 1440 ? 1 : 0, 1, 1, 0]], c: [])
+        return Tune.Extract(time: time, sharps: sharps, bars: swung.flatMap { _ in [rest, rest] + bars }, level: level, number: number,
+                            swing: swung.indices.filter { $0 == 0 ? swung[0] : swung[$0] != swung[$0 - 1] }.map { [$0 * (bars.count + 2) * whole, swung[$0] ? 8 : 0] })
+    }
+}
+
 extension Tune {
     /// As hard as its parts are on the average.
     var level: Double { extracts.map(\.level).reduce(0, +) / Double(max(1, extracts.count)) }

@@ -19,9 +19,9 @@ struct Area: Hashable, Identifiable {
         case .chords, .keys, .transposing: subject.title
         case .notes, .byEar, .shift, .theory: Quiz.Kind(rawValue: part)?.title ?? part
         case .rhythm: Skill.named[part]?.name ?? Ratio(part)?.name ?? part
-        case .harmony: Voicing(rawValue: part)?.name ?? part
+        case .harmony: Voicing(rawValue: part)?.name ?? Style.Step(part: part)?.name ?? part
         case .solo: SoloWay(rawValue: part)?.name ?? part
-        case .leads: LeadWay(rawValue: part)?.name ?? part
+        case .leads: LeadWay(rawValue: part)?.name ?? Style.Step(part: part)?.name ?? part
         case .spare: SpareStep(rawValue: part)?.name ?? part
         case .mistakes: Finding.Step(rawValue: part)?.name ?? part
         case .technique: part
@@ -41,11 +41,15 @@ extension Course {
         switch subject {
         case .chords, .keys, .transposing: ""
         case .notes: Quiz.kind(item)?.rawValue ?? ""
-        case .byEar, .shift, .theory, .rhythm, .leads, .passages, .spare, .mistakes: String(item.prefix { $0 != ":" })
-        case .harmony, .solo: item.split(separator: ":").dropFirst().first.map(String.init) ?? ""
+        case .leads: Self.part(way: Leads.group(item))
+        case .byEar, .shift, .theory, .rhythm, .passages, .spare, .mistakes: String(item.prefix { $0 != ":" })
+        case .harmony, .solo: item.split(separator: ":").dropFirst().first.map(String.init).map(Self.part(way:)) ?? ""
         case .technique: Drill.split(item).flatMap { Drill($0.group)?.family.rawValue } ?? ""
         }
     }
+
+    /// The rhythms of a style have one part together.
+    private static func part(way: String) -> String { Style.named[way]?.step.part ?? way }
 
     /// What the check-up asks about one by one: a kind of chord, or all of them over another bass note; notes by their octave, the first one, up to C5, by
     /// its colour; what sounds together in one hand, in two, and bars of pieces; all ratios of the two hands; else the area.

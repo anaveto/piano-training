@@ -45,6 +45,7 @@ struct LeadView: View {
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     Toggle(.tune, isOn: $settings.leads.tune).padding(.vertical, 6)
                     Toggle(.bass, isOn: $settings.leads.bass).padding(.vertical, 6)
+                    Drums(settings: $settings)
                     Toggle(.listen, isOn: $settings.leads.listens).padding(.vertical, 6)
                     Waits(settings: $settings)
                 } header: { Text("Beat") }
@@ -77,7 +78,7 @@ struct LeadView: View {
 
     @ViewBuilder private var tunes: some View {
         let takes = LeadBook.shared.takes(own), count = takes.count, tunes = Set(takes.map(\.tune)).count
-        let ways = settings.autoLeads && (!own.chosen || own.ways.isEmpty) ? Set(LeadWay.allCases) : own.ways, whole = ways.contains(where: \.isWhole) ? LeadBook.shared.takes(own, whole: true).count : 0
+        let ways = settings.autoLeads && (!own.chosen || own.ways.isEmpty && own.rhythms.isEmpty) ? Set(LeadWay.allCases) : own.ways, whole = ways.contains(where: \.isWhole) ? LeadBook.shared.takes(own, whole: true).count : 0
         Section {
             NavigationLink {
                 TunesPage(settings: $settings)
@@ -99,6 +100,7 @@ struct LeadView: View {
                 }
             }
         }
+        Section { StylesPage.link($settings.leads.rhythms) } footer: { Text("The app plays the tune and the drums, you accompany in the rhythm of the style. Each style has songs of its own.") }
         Section {
             HStack(spacing: 24) {
                 Button("All") { settings.leads.keys = Set(-7...7) }

@@ -31,6 +31,21 @@ struct Guide: Equatable {
     private static let byClef = "A third by another clef: the treble staff read as if it were the bass staff, only two octaves up, gives a third up. The bass staff read as if it were the treble staff, two octaves down, gives a third down. The signs are those of the key that is played."
     private static let stepsUp = "First a tune that you know, under five fingers, then new ones; one line; a tune over the notes I and V, then over the chords I, ii, IV and V; a line in each hand; tunes over chords; lead sheets; hymns; accompaniments; parts for wind instruments. In each of them first a whole step away, then a half step, then thirds, and first the keys that most music is in."
 
+    /// The styles in their order.
+    private static let order = "Chords held; the ballad; rock and pop; sixteenths, and three beats in a bar; chords between the beats; swing and blues; gospel, soul and funk; Latin."
+
+    /// What the app plays in a style.
+    private static func band(_ style: Style, _ hasBass: Bool, _ settings: Settings, _ facts: Facts, tune: Bool) -> String? {
+        guard !facts.waits else { return nil }
+        let all = [tune ? "the tune" : nil, hasBass && !style.hasBass ? "the bass" : nil, settings.harmony.drums && !style.drums.isEmpty ? "the drums" : nil].compactMap { $0 }
+        let own = all.isEmpty ? "Only the metronome." : (all.count < 3 ? all.joined(separator: " and ") : all.dropLast().joined(separator: ", ") + " and " + all.last!) + "."
+        return own.prefix(1).uppercased() + own.dropFirst() + (style.hasBass ? "" : " If you like, play bass notes with the left hand, below C3: they do not count.")
+    }
+
+    private static func counts(_ style: Style, _ octave: String) -> String {
+        "All notes of each chord\(octave), and the bass note, in the rhythm of the style. The same chord at another moment is wrong. " + (style.isDry ? "The notes with a dot are short: let go at once. " : "How long you hold them does not count, so you may use the pedal. ") + colours
+    }
+
     /// How an exercise begins that was never played.
     private static func new(_ subject: Subject, _ settings: Settings) -> String {
         let practice = settings[practice: subject], tries = settings.push.tries
@@ -82,6 +97,17 @@ struct Guide: Equatable {
         switch subject {
         case .harmony:
             guard let (progression, voicing) = Harmony.split(item) else { return nil }
+            if let style = Harmony.style(item) {
+                return Guide("Progressions: \(style.name)", style.task, [
+                    "On the page": facts.shown == .notes ? "The notes, with the chord symbols above them." : (facts.shown == .symbols ? "Chord symbols" : settings.harmony.numbers ? "The chords as numbers" : "The chords as Roman numerals") + " over empty bars. The beginning is written out, to show the rhythm. It goes on in every bar." + later,
+                    "The rhythm": style.task + " Count along: 1 and 2 and 3 and 4 and.",
+                    "What the app plays": band(style, settings.harmony.bass, settings, facts, tune: false),
+                    "Chord symbols": symbols,
+                    "“Swing” over the music": style.isSwung ? swing : nil,
+                    "What counts": counts(style, octave(settings.harmony.exact)),
+                    "What helps": "Say the rhythm aloud, then clap it. Then play it on one chord until your hands do it by themselves.",
+                    "From easy to hard": order + " Each style comes on one chord first, then on progressions that its songs are made of, then in the songs themselves, in Lead sheets."])
+            }
             let plays = settings.harmony.bass && voicing.needsBass && !facts.waits, way = switch facts.pattern {
             case .held: ""
             case .quarters: " On every beat."
@@ -102,7 +128,40 @@ struct Guide: Equatable {
                 "What counts": "The right keys\(octave(settings.harmony.exact)), on the beat, and held for their full length. " + colours,
                 "From easy to hard": "One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh."])
         case .leads:
+            if let style = Leads.style(item) {
+                return Guide("Lead sheets: \(style.name)", style.task, [
+                    "On the page": "The chord symbols" + (facts.shown == .notes ? " and the notes." : " over empty bars. The beginning is written out, to show the rhythm. It goes on in every bar." + later) + (settings.leads.tune ? " The tune is not there: the app plays it." : ""),
+                    "The rhythm": style.task + " Where a chord begins in the middle of a bar, the same rhythm goes on with the new chord.",
+                    "What the app plays": band(style, settings.leads.bass, settings, facts, tune: settings.leads.tune),
+                    "Chord symbols": symbols + further,
+                    "“Swing” over the music": style.isSwung ? swing : nil,
+                    "What counts": counts(style, octave(settings.leads.exact)),
+                    "From easy to hard": order + " In the end you choose the style yourself."])
+            }
             guard let way = LeadWay(rawValue: parts[0]) else { return nil }
+            if way == .chart {
+                return Guide("Lead sheets: number chart", way.task + (settings.leads.tune ? " The app plays the tune." : ""), [
+                    "What a number chart is": "Bands in Nashville write songs like this. Each number is a chord, by its place in the key: 1 is the chord on the first note of the key, 5 the one on the fifth. So one page is good for every key.",
+                    "On the page": "The whole song, four bars to a line, one number for each bar. Two numbers with a line under them share a bar. The key stands above it until the music begins: remember it.",
+                    "What the signs mean": "A dash is a minor chord: 6-. ° is a diminished one. 5/7 is the chord 5 with the note 7 at the bottom. In minor the home chord is 6-. What stands after a number means the same as in a chord symbol.",
+                    "What to play": way.task + " Hold it until the next number.",
+                    "What the app plays": facts.waits ? nil : settings.leads.tune ? "The tune." : "Only the metronome.",
+                    "What counts": "The right keys\(octave(settings.leads.exact)), on the beat. A bar gets green when all its notes were right, yellow when some were, red when most were not. Then the chords are named under the numbers.",
+                    "What helps": "Before you begin, play 1, 4, 5 and 6- of the key once: most songs need little more."])
+            }
+            if way.group == .styles {
+                let known = Style.Kind.heard.map { $0 == .pop ? "Pop with chords held or on every beat" : $0.rawValue }.joined(separator: ", ")
+                return Guide("Lead sheets: \(way == .named ? "one song, three styles" : "your own style")", way.task, [
+                    "On the page": "The tune with its chord symbols. No rhythm is written for you.",
+                    "What to play": way.task + (way == .named ? " Keep the style until the drums stop. After that comes the same music in another style." : ""),
+                    "What the app plays": facts.waits ? nil : way == .named ? "The tune and the drums. They begin two bars before you: they show the tempo and the style." : "The tune.",
+                    "The styles that the app knows": known + ". You learned their rhythms in the steps before; other common ones of each style are right, too.",
+                    "Chord symbols": symbols + further,
+                    "“Swing” over the music": facts.isSwung ? swing : nil,
+                    "What counts": "Two things. The rhythm: when you strike bass and chords is compared with the rhythms of the style, bar by bar. And the chords: to each symbol its bass note, and the third or the seventh, at any time before the next symbol. " + (way == .choice ? "The second half has to be in another style than the first. " : "") + colours,
+                    "What is never wrong": "Every other note of the chord, its ninth, and over a seventh chord on the way home its thirteenth; in the last beat before a new symbol also a step to its bass note.",
+                    "What helps": way == .named ? "Listen to the two bars of drums. Where are bass drum and snare drum? The left hand goes with the bass drum." : "Look at the tempo and at the words of the title: a slow song can be a ballad or gospel, a fast one country or samba. There is no wrong choice."])
+            }
             let voicing = way.voicing, tune = way.group == .accompany && settings.leads.tune, bass = settings.leads.bass && voicing?.needsBass == true && way != .left
             let plays = tune || bass ? "The app plays the " + (tune ? bass ? "tune and the bass." : "tune." : "bass.") : nil
             let task = pattern.map { "Right hand the tune, \($0)" } ?? [way.task, plays].compactMap { $0 }.joined(separator: " ")
@@ -364,6 +423,9 @@ extension LeadWay {
         case .fills: "Where the tune pauses, the right hand fills in with the written notes of the chord. Left hand each chord."
         case .yours, .whole: "Right hand the tune. Left hand as you like: to each symbol its bass note and the third or seventh."
         case .heart: "From memory: right hand the tune, left hand as you like, to each symbol its bass note and the third or seventh."
+        case .chart: "A chord for each number: left hand the root, or the number after the stroke; right hand the chord."
+        case .named: "The app names a style and plays two bars of drums. Then accompany the tune in that style: bass left, chords right."
+        case .choice: "Accompany the song in a style that you choose, bass left, chords right. From the middle on take another one."
         }
     }
 }

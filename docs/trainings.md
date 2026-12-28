@@ -57,6 +57,8 @@ Eight bars of a tune with chord symbols, or a whole tune, in every key and in ti
 - Tunes whose chords occur most come first.
 - The notes of the chords appear when they are played.
 - Jazz standards that are known as swing are counted and judged as swing, also where their score does not say so. In the list of tunes "Swing" can be turned on or off for each.
+- 24 rhythms to accompany a song with, from chords on 1 and 3 to the montuno of salsa: see [Styles](#styles).
+- A whole song can come as a number chart: `1 5 6- 4`, four bars to a line, in any key. The key is said only before the start.
 - Tempo and difficulty follow what is right.
 
 ### Transposing at sight
@@ -147,6 +149,31 @@ Chords one after the other, in every key and in time.
 - The most frequent come first, each in the keys in which most songs have it. A progression opens once its chords can be read.
 - They are read from notes, from chord symbols, from numerals, or from numbers (`1 5 6- 4`). Without notes, each chord appears on the staff after its beat, and any octave is right.
 - The app can play the bass, and it can play each progression first.
+
+### Styles
+
+How to accompany a song in the way of its style. Each one comes on a single chord first, then on progressions that its songs are made of (in Progressions), then in the songs themselves (in Lead sheets), where the app plays the tune.
+
+| Step | Rhythms |
+|---|---|
+| 1 | chords on 1 and 3; on every beat |
+| 2 | ballad: the left hand plays root, fifth and octave in eighths, later up to the tenth |
+| 3 | rock and pop: all eighths; 1 and the "and" after 2; the same with 4 |
+| 4 | broken sixteenths; waltz; broken chords in 3/4; 6/8 |
+| 5 | country, with the chord on 2 and 4; reggae, with the chord between the beats, first with the app's bass |
+| 6 | swing over the app's walking bass; blues shuffle; walking bass and chords |
+| 7 | gospel, slow and fast; soul; funk |
+| 8 | bossa nova; samba; montuno over the clave |
+| 9 | one song, three styles: the app names a style and plays two bars of drums, and nothing is written |
+| 10 | a whole song in a style of the player's choice, and in another one from the middle on |
+
+- The app plays the drums, and the bass where the left hand has none.
+- The first bars are written out. After that the page shows only the symbols.
+- Up to step 8 all notes of the chord and the bass note count, in the rhythm of the style. The same chord at another moment is wrong.
+- In steps 9 and 10 any rhythm of the style is right, and bass note and third or seventh are enough for each chord. The app compares each bar with 59 rhythms of 13 styles.
+- A style comes in Lead sheets once one of its progressions goes well.
+- The order of the first steps goes by how many songs have the rhythm. For gospel, soul, funk and Latin nobody has counted it: they come in the order of the teachers.
+- The strokes of the drums follow the [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) where it has enough grooves of a style (347 in all). Bossa nova, reggae, country, gospel and salsa, with three or fewer, follow what teachers write.
 
 ### Keys, intervals, analysis
 

@@ -46,7 +46,7 @@ func text(_ piece: Piece, _ from: Int = 0) -> String {
     var met: Set<String> = []
     for group in Harmony().items.map(Harmony.group) where met.insert(group).inserted {
         let (own, voicing) = Harmony.split(group)!
-        guard let exercise = HarmonyExercise(own, voicing, in: first(own), tempo: 80, pattern: .allCases[0], start: 0) else { continue }
+        guard let exercise = Harmony.style(group).map({ HarmonyExercise(own, $0, in: first(own), tempo: 80) }) ?? HarmonyExercise(own, voicing, in: first(own), tempo: 80, pattern: .allCases[0], start: 0) else { continue }
         chords.append((group, text(try exercise.sheet.engraved(engraver, flows: true).piece)))
     }
     same("Progressions", chords)

@@ -55,6 +55,14 @@ final class Passage {
         var tensions: [(tick: Int, keys: Set<Int>)] = []
         /// A left hand that is free: what it has to play to each symbol. The notes on its staff only show how it could.
         var unders: [Under] = []
+        /// In a style each stroke has its place: a tone of the chord at another moment is wrong. Below this key, where the app has the bass, it is not.
+        var isRhythm = false, low = 0
+        /// The drums that the app plays with it, and how loud.
+        var drums: [Style.Beat] = [], drumming = 60
+        /// Where the rhythm is free: the style that it has to have, from tick to tick.
+        var feels: [Feel] = []
+        /// A page of numbers in place of the staves (ChartView.swift): each bar with its chords, also by their names.
+        var chart: [(tick: Int, names: [String], chords: [String])] = []
         /// From memory: the ticks of the symbols that are hidden until their chord was due.
         var hidden: Set<Int> = []
         /// The part of a beat that the first of two eighths has.
@@ -197,6 +205,7 @@ final class Passage {
             plays?.plays = nil
             plays?.isAccompanied = false
             plays?.bends = []
+            plays?.drums = []
         }
         // Without the words that it gets anew.
         let head = caption.map { $0.components(separatedBy: " · ").dropLast(words.count).joined(separator: " · ") }
@@ -364,7 +373,7 @@ final class Passage {
     }
 
     /// The app plays something: all of it, the other hand, or notes of its own.
-    var isPerformed: Bool { tapping.map { $0.isHeard || $0.isAccompanied || !$0.bass.isEmpty } ?? (settings.options.accompanied && hand != nil || !sung.isEmpty || spare?.step.sounds == true) }
+    var isPerformed: Bool { tapping.map { $0.isHeard || $0.isAccompanied || !$0.bass.isEmpty || !$0.drums.isEmpty || !$0.feels.isEmpty } ?? (settings.options.accompanied && hand != nil || !sung.isEmpty || spare?.step.sounds == true) }
     /// What of it the app plays, in words.
     var plays: String? {
         if tapping?.isHeard == true { return "The app plays it" }
@@ -398,6 +407,7 @@ final class Passage {
         let key = pressed - shift
         if spare != nil { return meant(key, at: time) }
         if tapping?.isAnywhere == true {
+            if let low = tapping?.low, key < low, step >= steps.count { return key }
             // Where the music waits it is one of those that are due.
             if step < steps.count { return steps[step].map { dues[$0] }.filter { $0.state == .waiting && isAnywhere($0) && ($0.key - key) % 12 == 0 }.min { abs($0.key - key) < abs($1.key - key) }?.key ?? key }
             return dues.filter { isAnywhere($0) || $0.key == key }.filter { $0.state == .waiting && ($0.key - key) % 12 == 0 && $0.on - time <= $0.early && time - $0.on <= $0.late }.min { (abs($0.on - time), abs($0.key - key)) < (abs($1.on - time), abs($1.key - key)) }?.key ?? key
@@ -777,10 +787,56 @@ final class Passage {
     func judge() {
         findStraight()
         excuseLengths()
+        feel()
         guard let strict else { return }
         let own = strokes, even = Evenness(own, strict, timing: Double(settings.timing) / 1000)
         blame(even, own)
         evenly = even
+    }
+
+    // MARK: The style of a rhythm that is free
+
+    /// `kind`: the style that was asked for; none where the player chooses. `isOther`: it has to be another one than before.
+    struct Feel { let from: Int, to: Int; var kind: Style.Kind?, isOther = false }
+    /// What was heard there: the style that comes nearest, whether it is the one that is right, and the bars that were in it.
+    struct Felt { let asked: Style.Kind?, heard: Style.Kind?, isRight: Bool, right: Int, count: Int }
+    @ObservationIgnored private(set) var felt: [Felt] = []
+
+    /// Each bar in which something is due counts once more for its rhythm, as much as its notes.
+    private func feel() {
+        guard let feels = tapping?.feels, !feels.isEmpty, tick > 0 else { return }
+        (felt, expressed) = ([], Expression.Result())
+        let second = 1 / tick, slack = max(60, min(110, Double(settings.timing) / 1000 * second)), swing = Piece.Swing.share(Double(tempo))
+        for feel in feels {
+            let begins = bars.filter { $0 >= feel.from && $0 < feel.to }, ends = begins.map { begin in bars.first { $0 > begin } ?? piece.ticks }
+            // A bar has the strokes from a little before it on.
+            let struck = zip(begins, ends).map { from, to in
+                let own = heard.filter { $0.on >= sounds(from) - slack && $0.on < sounds(to) - slack }.map { (key: $0.key, on: $0.on - sounds(from)) }
+                return Style.moments(own, second: second)
+            }
+            let asked = zip(begins, ends).map { from, to in dues.filter { begin($0) < to && begin($0) >= from }.count }
+            // Before the first chord nothing has to be played, and a chord that goes on has a rhythm, too.
+            let first = asked.firstIndex { $0 > 0 } ?? 0, open = Array(struck.indices.dropFirst(first)), near = Style.heard(open.map { struck[$0] }, swing: swing, slack: slack)
+            let best = near.max { $0.value.whole < $1.value.whole }, before = felt.last?.heard
+            let own = feel.kind.flatMap { near[$0] } ?? best?.value, name = feel.kind ?? best?.key
+            let isNearest = feel.kind == nil || (best?.value.whole ?? 0) - (own?.whole ?? 0) < Style.margin, isNew = !feel.isOther || name != before
+            let isRight = (own?.whole ?? 0) >= Style.least && isNearest && isNew
+            let right = isRight ? own!.bars.filter { $0 >= Style.least - 0.1 }.count : 0
+            felt.append(Felt(asked: feel.kind, heard: best.flatMap { $0.value.whole >= Style.least ? $0.key : nil }, isRight: isRight, right: right, count: open.count))
+            let weight = 2
+            (expressed.right, expressed.count) = (expressed.right + weight * right, expressed.count + weight * open.count)
+        }
+    }
+
+    /// What is said of it: "Rock right · Country: that was more like Rock".
+    var feeling: String? {
+        guard !felt.isEmpty else { return nil }
+        return felt.enumerated().map { number, own in
+            if let asked = own.asked { return asked.rawValue + (own.isRight ? own.right == own.count ? " right" : " right in \(own.right) of \(own.count) bars" : own.heard.map { $0 == asked ? ": not steady" : ": more like \($0.rawValue)" } ?? ": not heard") }
+            let place = number == 0 ? "First half" : "Second half"
+            guard let heard = own.heard else { return place + ": no style that the app knows" }
+            return place + ": \(heard.rawValue)" + (own.isRight || number == 0 ? "" : " again, it has to be another one")
+        }.joined(separator: " · ")
     }
 
     /// The part of the notes that were compared and even.
@@ -919,7 +975,7 @@ final class Passage {
         let rules = [!steps.isEmpty ? "no beat" : settings.judgeTiming ? "timing within \(settings.timing) ms" + (tapping.map { ", \($0.share) % of the way to the next note" } ?? "") : "timing not judged", settings.judgeLength ? nil : "length not judged",
                      settings.judgeWrongKeys ? nil : "other keys not counted", options.rhythmOnly ? "any key" : nil, options.transposes ? "\(shift) half steps from the page" : nil].compactMap { $0 }
         let faults = isClean ? ["clean"] : [next == nil ? nil : "not to its end", wrong == 0 ? nil : "\(wrong) wrong", count(.off) == 0 ? nil : "\(count(.off)) of \(dues.count) yellow, \(settings.strict.offs) % allowed",
-                                            expressed.right == expressed.count ? nil : "loudness and pedal \(expressed.right) of \(expressed.count)", evenly?.isClean == false ? "uneven: " + evenly!.problems.joined(separator: ", ") : nil].compactMap { $0 }
+                                            expressed.right == expressed.count ? nil : "\(felt.isEmpty ? "loudness and pedal" : "rhythm") \(expressed.right) of \(expressed.count)", evenly?.isClean == false ? "uneven: " + evenly!.problems.joined(separator: ", ") : nil].compactMap { $0 }
         return "\(count(.right)) green, \(count(.off)) yellow, \(count(.wrong)) red of \(dues.count), \(extras.count) other keys; \(rules.joined(separator: ", ")); \(faults.joined(separator: ", "))"
             + all.map { "; \($0.mark == .off ? "yellow" : "red") at \(Int($0.tick)) staff \($0.staff): \($0.info.joined(separator: ", "))" }.joined()
     }
@@ -1211,7 +1267,7 @@ final class Passage {
         }
         if tapping?.unders.isEmpty == false { under.append(Struck(key: key, on: time)) }
         // A tone of the chord once more, in another octave, is no mistake.
-        if tapping?.isAnywhere == true, dues.contains(where: { isAnywhere($0) && ($0.key - key) % 12 == 0 && time > $0.on - reach && time < $0.off }) { return pass(key, "a tone of the chord in another octave") }
+        if tapping?.isAnywhere == true, dues.contains(where: { isAnywhere($0) && ($0.key - key) % 12 == 0 && time > $0.on - reach && time < $0.off && (tapping?.isRhythm != true || key < tapping!.low || abs(time - $0.on) <= max(0.06, $0.exact)) }) { return pass(key, "a tone of the chord in another octave") }
         if let tensions = tapping?.tensions, !tensions.isEmpty {
             // Of the chord that sounds, or of the next one just before it.
             let now = written((time - start) / tick), next = written((time + reach - start) / tick)

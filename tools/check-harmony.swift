@@ -1,7 +1,7 @@
 // Progressions: every one with every voicing in every key has notes of its chords, in reach of the hands and near to each other; engraved,
 // and played exactly, each one is right.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-harmony check-harmony.swift(as main.swift) player.swift
-//   no-passages.swift ../PianoTraining/{Harmony,Voicing,Quiz,Finding,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Sheet,SheetSigns,Signs,SheetEdit,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Lead,Transposing,Sparing}.swift; check-harmony PART PARTS
+//   no-passages.swift ../PianoTraining/{Harmony,Styles,Voicing,Quiz,Finding,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Sheet,SheetSigns,Signs,SheetEdit,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Lead,Transposing,Sparing}.swift; check-harmony PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os
@@ -119,7 +119,8 @@ MainActor.assumeIsolated {
     let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
     var settings = Settings(), played = 0, added = 0
     settings.judgeRests = false
-    let all = Harmony().items.enumerated().filter { $0.offset % parts == part }.map(\.element)
+    // The styles have a check of their own (check-styles.swift).
+    let all = Harmony().items.filter { Harmony.style($0) == nil }.enumerated().filter { $0.offset % parts == part }.map(\.element)
     for (index, item) in all.enumerated() {
         let (progression, voicing) = Harmony.split(item)!, pattern = Harmony.Pattern.allCases[index % 4]
         do {

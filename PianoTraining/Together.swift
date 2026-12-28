@@ -69,8 +69,9 @@ enum Together {
     /// The signatures in which there is a tune all of whose chords are firm, and those with a whole one: found anew when the chords or the chosen tunes change.
     @MainActor private static var ready: (open: Set<String>, tunes: Leads, some: Set<Int>, whole: Set<Int>)?
 
-    /// What Automatic practice leaves for later in Lead sheets: the keys in which no tune can come yet.
-    @MainActor static func later(_ chords: Course, leads: Course) -> Set<String> {
+    /// What Automatic practice leaves for later in Lead sheets: the keys in which no tune can come yet, and the styles in which no progression goes well yet, as long as
+    /// Progressions brings them.
+    @MainActor static func later(_ chords: Course, leads: Course, harmony: Course? = nil) -> Set<String> {
         let book = LeadBook.shared, own = leads.settings.leads
         guard !book.all.isEmpty else { return [] }
         let open = Set(chords.path.filter { !chords.isFirm($0) })
@@ -79,7 +80,8 @@ enum Together {
             func keys(_ places: [LeadBook.Place]) -> Set<Int> { Set((-7...7).filter { !book.known(places, sharps: $0, knows).isEmpty }) }
             ready = (open, own, keys(some), keys(whole))
         }
-        return Set(leads.path.filter { item in Leads.split(item).map { !($0.way.isWhole ? ready!.whole : ready!.some).contains($0.sharps) } ?? false })
+        let styles = Dictionary(grouping: harmony?.path.filter { Harmony.style($0) != nil } ?? []) { Harmony.style($0)!.id }, waiting = Set(styles.filter { !$0.value.contains(where: harmony!.isFirm) }.keys)
+        return Set(leads.path.filter { item in waiting.contains(Leads.group(item)) || Leads.split(item).map { !($0.way.isWhole ? ready!.whole : ready!.some).contains($0.sharps) } ?? false })
     }
 
     // MARK: What comes later
