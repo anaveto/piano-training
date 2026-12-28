@@ -1012,6 +1012,11 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         (WorkTime.alone(240, today: 240, target: 600), "4 min spent · 6 min left · 40% done · 4 min today"),
         (WorkTime.alone(240, today: 840, target: 600), "4 min spent · 100% done · 14 min today")]
     for (own, words) in lines { expect("the line of time: \(own.words)", own.words == words) }
+    let odd = (30..<570).filter { second in
+        let parts = WorkTime.block(Double(second), limit: 600, word: "", today: 0).words.components(separatedBy: " · ").prefix(2).map { Int($0.prefix { $0.isNumber }) ?? -99 }
+        return parts.reduce(0, +) != 10
+    }
+    expect("what is spent and what is left are 10 minutes together, at every second; not at \(odd.prefix(5))", odd.isEmpty)
 }
 
 @MainActor func wait(_ seconds: Double, until isDone: () -> Bool = { false }) {
