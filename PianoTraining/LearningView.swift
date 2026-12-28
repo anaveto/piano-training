@@ -29,7 +29,7 @@ struct LearningView: View {
                 Section {
                     ForEach(piece.sections, id: \.self) { section in
                         row(piece.sheet.name(section).capitalizedFirst, said(piece.hold(section)) + rest(section), next == .section(section), hold: piece.hold(section)) { go(.section(section)) }
-                        if let join = piece.joins.first(where: { $0.lowerBound == section.upperBound - 1 }), piece.hold(section) >= .firm {
+                        if let join = piece.joins.first(where: { $0.lowerBound == section.upperBound - 1 }) {
                             row("Into the next section, \(piece.sheet.name(join))", said(piece.hold(join)) + rest(join), next == .join(join), hold: piece.hold(join)) { go(.join(join)) }
                         }
                     }
