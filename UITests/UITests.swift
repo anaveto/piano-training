@@ -2147,6 +2147,7 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(accuracy(), 80)
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        step("leave")
         // A bar with a broken chord in the left hand.
         app.buttons["Write by hand"].tap()
         XCTAssertTrue(app.staticTexts["Bar 1, press the next notes"].waitForExistence(timeout: 10))
