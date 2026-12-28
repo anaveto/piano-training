@@ -24,7 +24,7 @@ parts=("$here/no-passages.swift" "$here/no-tunes.swift" "$here/../PianoTraining/
 # The keyboard is built again only when something in it is newer.
 if [[ ! -x "$out/fakepiano" || -n "$(find "$here/fakepiano.swift" "$here/fakepiano.plist" $parts -newer "$out/fakepiano")" ]]; then
   cp "$here/fakepiano.swift" "$out/main.swift"
-  { print 'import Foundation'; sed -n '/^enum Subject/,/^}/p' "$here/../PianoTraining/Statistics.swift"; } > "$out/subject.swift"
+  { print 'import Foundation'; sed -n '/^enum Subject/,/^}/p' "$here/../PianoTraining/Statistics.swift" | sed '/static let there = /d'; } > "$out/subject.swift"
   xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
     -o "$out/fakepiano.new" "$out/main.swift" "$out/subject.swift" $parts \
     -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" && mv "$out/fakepiano.new" "$out/fakepiano" || exit 1
