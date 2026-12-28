@@ -956,7 +956,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         func go(_ until: Double) {
             hand.go(until) {
                 let heard = reader.passages.reduce(0) { $0 + $1.heard.count }
-                if heard > signs { signs = heard; practice.practise() }
+                // A key that was struck just before the pause does not end it.
+                if heard > signs { signs = heard; if !isPaused { practice.practise() } }
                 if Clock.now >= second + 1 { second = Clock.now; if !isPaused, reader.isAttended { practice.practise() } }
                 return false
             }
@@ -969,7 +970,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         go(reader.passages[0].start - 0.1)
         agree("the count-off", Clock.now - 3000)
         while reader.passages.count < 3 { go(Clock.now + 0.5) }
-        go(reader.passages[2].start + 3)
+        // A fast one is over in less than three seconds. The pause comes before its last note, or the next one would come after it.
+        let own = reader.passages[2], last = own.piece.notes.indices.filter(own.isPlayed).map { own.piece.notes[$0].start }.max()!
+        go(own.start + min(3, own.sounds(last) * own.tick / 2))
         agree("two exercises and the count-offs", Clock.now - 3000)
         let before = Clock.now - 3000
         reader.pause(); isPaused = true; practice.rest(); go(Clock.now + 5); agree("a pause of 5 s", before)
@@ -988,15 +991,17 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         expect("\(name), gone without a pause for \(Int(Clock.now - left)) s: \((more * 10).rounded() / 10) s count, the count-off is \((first * 10).rounded() / 10) s", more <= first + 4 * beat + 2 && more >= first - 1)
         reader.stop(); practice.leave(settings)
     }
-    // A practice round in free tempo: from key to key, and with nobody at the piano no longer than without a key.
+    // A practice round in free tempo: from key to key, and with nobody at the piano no longer than without a key. No loudness was asked before:
+    // the area Dynamics would come first, with an exercise that needs no practice round.
     do {
-        UserDefaults.standard.register(defaults: ["checkUp": false]); UserDefaults.standard.removeObject(forKey: "openBlock"); Clock.now = 4000; Speeds.shared = Speeds(isKept: false)
+        UserDefaults.standard.register(defaults: ["checkUp": false]); UserDefaults.standard.removeObject(forKey: "openBlock"); Clock.now = 4000; Speeds.shared = Speeds(isKept: false); Shades.shared = Shades(isKept: false)
         let run = First(.technique, Settings(), FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)), reader = run.reader, idle = Double(reader.statistics.idle)
         func spent() -> Double { run.practice.block!.seconds + reader.statistics.waited(.technique, now: run.practice.now()) }
         reader.start(Settings(), waiting: false); run.practice.practise()
         run.go { reader.passages[0].next.map { $0 >= reader.passages[0].piece.ticks / 2 } ?? true }
         let half = spent(), all = Clock.now - 4000
-        run.hand.due = .infinity
+        // Where the music waits, the hand asks only when its next note is due.
+        (run.hand.change, run.hand.due) = ({ _, _, _, _ in [] }, .infinity)
         let left = Clock.now
         run.go { Clock.now >= left + 600 }
         let gone = spent() - half
