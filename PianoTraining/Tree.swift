@@ -407,16 +407,15 @@ struct PageView<Content: View>: View {
     @ViewBuilder let content: () -> Content
     @State private var typed = ""
     @State private var light: String?
-    @FocusState private var isTyping: Bool
+    @State private var isSearching = false
 
     var body: some View {
         ScrollViewReader { scroll in
             if searches {
                 Group { if typed.isEmpty { content() } else { results } }
-                    .searchable(text: $typed, placement: .navigationBarDrawer(displayMode: .always), prompt: "All settings")
-                    .searchFocused($isTyping)
+                    .searchable(text: $typed, isPresented: $isSearching, placement: .navigationBarDrawer(displayMode: .always), prompt: "All settings")
                     .autocorrectionDisabled().textInputAutocapitalization(.never)
-                    .background { Button("Search") { isTyping = true }.keyboardShortcut("f").hidden() }
+                    .background { Button("Search") { isSearching = true }.keyboardShortcut("f").hidden() }
                     .modifier(Led(place: place, light: $light, scroll: scroll))
             } else { content().modifier(Led(place: place, light: $light, scroll: scroll)) }
         }
@@ -434,7 +433,8 @@ struct PageView<Content: View>: View {
             if desk.finder == nil { ProgressView() } else if found.isEmpty { Text("Nothing found for “\(typed)”.").foregroundStyle(.secondary) }
             ForEach(found) { node in
                 Button {
-                    (typed, isTyping) = ("", false)
+                    // The search ends with it: one that only loses the keyboard takes the first tap on the page for its end.
+                    (typed, isSearching) = ("", false)
                     desk.go(to: node)
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
