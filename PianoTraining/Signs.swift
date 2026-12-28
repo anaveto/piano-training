@@ -18,7 +18,7 @@ struct NoteSign: Identifiable, Hashable {
     let meaning: String, judged: Judged
 
     /// What the switch "Correct plain cases by itself" does.
-    static let correcting = "While a page is read, the app looks at the picture once more. Octave lines that were missed, ran on too long or were none, clefs within a bar, and double sharps and flats that were taken for naturals are put right by themselves. Each change is marked in green, and one tap takes it back. Where the app is not sure, nothing is changed: the place is marked for you."
+    static let correcting = "While a page is read, the app looks at the picture once more. Octave lines that were missed, that ran on too long or that were none, changes of clef that were missed, double sharps and flats that were taken for naturals, and turns are put right by themselves. Each change is marked in green, and one tap takes it back. Where the app is not sure, nothing is changed: the place is marked for you."
 
     static let all: [NoteSign] = [
         // Notes.

@@ -206,10 +206,21 @@ extension Sheet {
                 }
             }
             // A hairpin that goes on in the next line ends with this one.
+            // In a file an octave line begins right before its first note and ends right after its last: some programs go by the order there, not by the time.
+            var ends: [(tick: Int, staff: Int, node: Node)] = []
             for own in isFile ? shifts : [] {
-                func shift(_ type: String, _ tick: Int) { go(to: tick); measure.children.append(Node("direction", [:], [Node("direction-type", [:], [Node("octave-shift", ["type": type, "size": "\(7 * abs(own.up) + 1)", "number": "\(own.staff + 1)"])]), Node("staff", text: "\(own.staff + 1)")])) }
-                if !(own.from == 0 && number > 0 && bars[number - 1].octaves?.contains { $0.staff == own.staff && $0.to == nil && $0.up == own.up } == true) { shift(own.up > 0 ? "down" : "up", own.from) }
-                if own.to < whole || !(number + 1 < bars.count && bars[number + 1].octaves?.contains { $0.staff == own.staff && $0.from == 0 && $0.up == own.up } == true) { shift("stop", own.to) }
+                func shift(_ type: String) -> Node { Node("direction", [:], [Node("direction-type", [:], [Node("octave-shift", ["type": type, "size": "\(7 * abs(own.up) + 1)", "number": "\(own.staff + 1)"])]), Node("staff", text: "\(own.staff + 1)")]) }
+                if !(own.from == 0 && number > 0 && bars[number - 1].octaves?.contains { $0.staff == own.staff && $0.to == nil && $0.up == own.up } == true) {
+                    if own.from == 0 { measure.children.append(shift(own.up > 0 ? "down" : "up")) } else { ends.append((own.from, own.staff, shift(own.up > 0 ? "down" : "up"))) }
+                }
+                if own.to < whole || !(number + 1 < bars.count && bars[number + 1].octaves?.contains { $0.staff == own.staff && $0.from == 0 && $0.up == own.up } == true) { ends.append((own.to, own.staff, shift("stop"))) }
+            }
+            func shift(to tick: Int, _ staff: Int?) {
+                for own in ends where own.tick <= tick && (staff == nil || own.staff == staff) {
+                    go(to: own.tick)
+                    measure.children.append(own.node)
+                }
+                ends.removeAll { $0.tick <= tick && (staff == nil || $0.staff == staff) }
             }
             // One between the staves has its room from a hairpin that is not drawn (Engraver.swift).
             for (index, own) in drawn.enumerated() where own.up.signum() == (own.staff == 0 ? -1 : 1) {
@@ -275,6 +286,7 @@ extension Sheet {
                         measure.children.append(Node("attributes", [:], [text(clef)]))
                         changes.removeAll { $0 == clef }
                     }
+                    if !ends.isEmpty { shift(to: start, voice.staff) }
                     wait(to: start, name, voice.staff)
                     // The slurs that this event begins and ends, by number.
                     var marks: [Node] = [], open = slurs[v] ?? []
@@ -331,7 +343,9 @@ extension Sheet {
                     if !event.isGrace { now = start + ticks }
                 }
                 if turns[voice.staff], now < whole { wait(to: whole, name, voice.staff) }
+                if !ends.isEmpty { shift(to: whole - 1, voice.staff) }
             }
+            shift(to: whole, nil)
             for clef in changes {
                 go(to: clef.tick)
                 measure.children.append(Node("attributes", [:], [text(clef)]))

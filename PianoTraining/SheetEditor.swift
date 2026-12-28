@@ -33,7 +33,6 @@ struct Draft: Identifiable {
 struct SheetEditor: View {
     typealias Spot = Engraving.Spot
     enum Keys: String, CaseIterable { case change = "Keys change the note", write = "Keys write on" }
-    private enum Place: String { case auto, beside, above }
     /// What is written with letters: its sign, and the text at first.
     private struct Entry: Identifiable { let id: String; var text = "" }
     /// The music as it was engraved, and its lines by the lines of the picture.
@@ -84,7 +83,11 @@ struct SheetEditor: View {
     @State private var fixes = ScanFixes()
     @State private var looked = 0
     @State private var correctsScans = Settings.load().correctsScans
-    @AppStorage("editorPlace") private var place = Place.auto
+    /// The picture stands beside the notes, not above them: on its side, and upright.
+    @AppStorage("editorBesideAcross") private var besideAcross = true
+    @AppStorage("editorBesideUpright") private var besideUpright = false
+    @State private var isAcross = false
+    private var isBeside: Bool { isAcross ? besideAcross : besideUpright }
 
     private struct Moment { let sheet: Sheet, pick: Pick, cursor: Spot?, fixes: ScanFixes }
 
@@ -103,11 +106,12 @@ struct SheetEditor: View {
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
-                        notes(isBeside: isScan && (place == .beside || place == .auto && area.size.width >= 1000))
+                        notes(isBeside: isScan && isBeside)
                         Divider()
                         tools.disabled(recorder != nil)
                     }
                 }
+                .onChange(of: area.size, initial: true) { isAcross = area.size.width > area.size.height }
             }
             .background(Color.paper)
             .background { typed }
@@ -123,7 +127,7 @@ struct SheetEditor: View {
                     if progress == nil {
                         Button("What the signs mean", systemImage: "info.circle") { showsSigns = true }
                         if isScan {
-                            Button(place == .above ? "Picture beside the notes" : "Picture above the notes", systemImage: place == .above ? "rectangle.split.2x1" : "rectangle.split.1x2") { place = place == .above ? .beside : .above }
+                            Button(isBeside ? "Picture above the notes" : "Picture beside the notes", systemImage: isBeside ? "rectangle.split.1x2" : "rectangle.split.2x1") { if isAcross { besideAcross.toggle() } else { besideUpright.toggle() } }
                         }
                         Button("Title, key, metre") { showsFacts = true }
                         Button(listening == nil && recorder == nil ? "Listen" : "Stop", systemImage: listening == nil && recorder == nil ? "speaker.wave.2.fill" : "stop.fill") { recorder != nil ? stopRecording() : listening == nil ? listen() : hush() }

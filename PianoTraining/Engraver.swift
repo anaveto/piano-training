@@ -312,7 +312,7 @@ final class Engraver {
         enableLog(false)
         let options = """
             {"pageWidth": \(Self.page(1)), "pageHeight": 6000, "scale": 40, "adjustPageHeight": true, "breaks": "auto", "header": "none", \
-            "footer": "none", "svgViewBox": true, "font": "Bravura", "minLastJustification": 0.0, "mnumInterval": 0, "staffLineWidth": 0.22}
+            "footer": "none", "svgViewBox": true, "font": "Bravura", "minLastJustification": 0.0, "mnumInterval": 0, "staffLineWidth": 0.22, "fingeringScale": 1.0}
             """
         guard vrvToolkit_setOptions(toolkit, options) else { return nil }
     }
