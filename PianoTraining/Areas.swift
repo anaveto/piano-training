@@ -78,7 +78,7 @@ extension Course {
         if subject == .keys, part == Area.free { return (freeLevel - 1) / 9 * pow(0.98, Double(max(0, today() - (trained[part] ?? today()) - 1))) }
         if subject == .keys { return levels.isEmpty ? Self.weighed(path.map(share)) : max(0, levels.values.reduce(0, +) / Double(levels.count) - 1) / 9 }
         if subject == .technique, part == Area.dynamics { return Self.weighed(Shades.all.map { min(1, Double(Shades.shared.marks[$0.id]?.streak ?? 0) / 3) }) }
-        let share = climbs ? Self.weighed(exercises(in: part).filter { !$0.isOnce }.map(strength)) : Self.weighed((members[part] ?? []).map(share))
+        let share = climbs ? Self.weighed(exercises(in: part).filter { !$0.isOnce }.map(strength)) : Self.weighed((members[part] ?? []).prefix(isEndless(part) ? 40 : .max).map(share))
         var own = share * pow(0.98, Double(max(0, today() - (trained[part] ?? today()) - 1)))
         // What goes wrong in music is weak, however firm it is by itself.
         if call(part) != nil { own = min(own, Self.weak - 0.01) }
@@ -86,6 +86,9 @@ extension Course {
         guard subject == .rhythm, isRatio(part), !isPlayed(part) else { return own }
         return min(own, parts.filter { isRatio($0) && isPlayed($0) }.map(strength).min() ?? own)
     }
+
+    /// Whole tunes by ear: hundreds, of which the first forty are a repertoire.
+    private func isEndless(_ part: String) -> Bool { subject == .byEar && Quiz.isWhole(part) }
 
     private func isRatio(_ part: String) -> Bool { members[part]?.first.flatMap(Rhythm.split)?.ratio != nil }
     private func isPlayed(_ part: String) -> Bool { members[part]?.contains(where: wasPlayed) ?? false }
@@ -106,7 +109,7 @@ extension Course {
     func hasWork(_ part: String) -> Bool {
         if subject == .technique && part == Area.dynamics || subject == .keys && part == Area.free { return true }
         if climbs { return exercises(in: part).contains { isOpen($0) || smaller($0).map(isOpen) ?? false } }
-        return (members[part] ?? []).contains { !isPutAway($0) && !later.contains($0) && (self[$0].stage != .known || self[$0].due <= today()) }
+        return (members[part] ?? []).contains { !isPutAway($0) && !later.contains($0) && isReached($0) && (self[$0].stage != .known || self[$0].due <= today()) }
     }
 
     /// The areas that can come now. Those at work that were not trained today, each by itself; and the weakest of those that were not begun, `new` a day,
@@ -123,8 +126,8 @@ extension Course {
         let wanted = parts.filter { !settings.practiceWithoutAreas.contains(Area(subject: subject, part: $0).id) }, open = wanted.filter { !isTrained($0) && hasWork($0) }
         let work = open.filter { isAtWork($0) || call($0) != nil }.map { (Area(subject: subject, part: $0), strength($0), false) }
         let fresh = begunToday < new ? open.filter { !isAtWork($0) && call($0) == nil } : []
-        // The exercises of Technique take months: after five days others are begun beside them. The loudness stands beside all of it, and so do single notes.
-        func isInTheWay(_ part: String) -> Bool { isAtWork(part) && strength(part) < Self.weak && !(subject == .notes && part.isEmpty) && !(subject == .technique && (turns(part) >= 5 || part == Area.dynamics)) }
+        // The exercises of Technique and whole tunes take months: after five days others are begun beside them. The loudness stands beside all of it, and so do single notes.
+        func isInTheWay(_ part: String) -> Bool { isAtWork(part) && strength(part) < Self.weak && !(subject == .notes && part.isEmpty) && !((subject == .technique || isEndless(part)) && (turns(part) >= 5 || part == Area.dynamics)) }
         guard let first = fresh.first, wanted.filter(isInTheWay).count < most else { return work }
         // Where it goes item by item, nothing was shown of these yet.
         let next = climbs || subject == .keys ? fresh.map { (part: $0, strength: strength($0)) }.min { ($0.strength * 100).rounded() < ($1.strength * 100).rounded() }! : (part: first, strength: 0)

@@ -59,7 +59,13 @@ Single notes and the other questions take turns. With "Automatic" off, one of th
 
 ### Playing by ear
 
-The app plays a phrase of a tune, and the player plays it back, in every key, in 12 levels.
+The app plays a phrase of a tune, and the player plays it back, in every key, in 12 levels. After that come:
+
+- whole tunes, phrase by phrase, two and four phrases in a row, and finally all of it from memory;
+- the same tunes with their bass, then with chords of the player's own;
+- one to four bars of real pieces for both hands.
+
+The whole tunes need a file for Lead sheets, the bars of real pieces one for Sight reading; see [music-files.md](music-files.md).
 
 ## Theory
 

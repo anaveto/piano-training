@@ -86,8 +86,12 @@ final class Course {
         var doubts: [String: Int]?
         /// What had its practice round; and of Progressions the first tries that were not good enough and changed nothing.
         var practised: Set<String>?
+        /// Whole tunes by ear: the key of each, and how far it was built up.
+        var walks: [String: Walk]?
         var tried: [String: Int]?
     }
+
+    struct Walk: Codable, Equatable { var key: Int, step = 0 }
 
     /// What was played today: how often each part and each exercise, and the exercises that are put away until tomorrow.
     struct Day: Codable { var day: Int, parts: [String: Int] = [:], tries: [String: Int] = [:], done: Set<String> = [] }
@@ -267,15 +271,18 @@ final class Course {
 
     /// Progressions, improvisations and rhythms: clean once, or tried so many times, and it rests until tomorrow.
     private var isDaily: Bool { [.harmony, .solo, .rhythm].contains(subject) }
+    /// So does a whole tune by ear.
+    private func isDaily(_ item: String) -> Bool { isDaily || subject == .byEar && Quiz.isWhole(item) }
+    private var isAtWholes: Bool { subject == .byEar && focus.map(Quiz.isWhole) == true }
     func isPutAway(_ item: String) -> Bool {
-        guard isDaily, !isPlacing else { return false }
+        guard isDaily(item), !isPlacing else { return false }
         // A rhythm that is stuck rests for some days.
         if subject == .rhythm, let due = Speeds.shared.records[Self.id(rhythm: item)]?.due, due > today() { return true }
         return day.done.contains(item) || day.tries[item] ?? 0 >= settings.tries
     }
 
     /// Nothing that could still come today.
-    var isSpent: Bool { isDaily && !isPlacing && !path.contains { isInTurn($0) && (self[$0].stage != .known || self[$0].due <= today()) } }
+    var isSpent: Bool { (isDaily || isAtWholes) && !isPlacing && !path.contains { isInTurn($0) && (self[$0].stage != .known || self[$0].due <= today()) } }
 
     /// Counts what was played or answered of an item. A part that was trained by itself for a while has had its turn, too.
     func count(of item: String, isClean: Bool? = nil) {
@@ -283,7 +290,7 @@ final class Course {
         let part = part(of: item)
         var day = day
         day.parts[part, default: 0] += 1
-        if isDaily, let isClean {
+        if isDaily(item), let isClean {
             day.tries[item, default: 0] += 1
             if isClean { day.done.insert(item) }
         }
@@ -292,7 +299,7 @@ final class Course {
         save()
     }
 
-    private func isInTurn(_ item: String) -> Bool { (focus == nil || part(of: item) == focus) && !isPutAway(item) && !later.contains(item) }
+    private func isInTurn(_ item: String) -> Bool { (focus == nil || part(of: item) == focus) && !isPutAway(item) && !later.contains(item) && isReached(item) }
 
     var rule: Rule {
         switch subject {
@@ -654,6 +661,8 @@ final class Course {
 
     /// The keys with few signs first: more of them with each step.
     func signs(for item: String) -> Int {
+        // A tune keeps its key: here they come with the tunes that are known.
+        if Quiz.isWhole(item) { return min(7, 2 + items(.known).filter(Quiz.isWhole).count / 3) }
         // Whoever learns to read the staff has no signs before that.
         let isFirst = Quiz.kind(item) == .staff
         return isPlacing && isFirst ? 0 : isPlacing || self[item].stage == .known ? 7 : min(7, (isFirst ? 0 : 2) + 2 * self[item].steps)
@@ -666,7 +675,7 @@ final class Course {
         arrange?()
         // What is put away until tomorrow is still being learned; when nothing else is left, a new one comes all the same.
         func open() -> Int { items(.learning).filter { isDrilled($0) && (focus == nil || part(of: $0) == focus) && !later.contains($0) }.count }
-        while open() < rule.few || isDaily && learning.isEmpty && due.isEmpty || path.count - items(.waiting).count < rule.start, let item = upcoming { bring(item) }
+        while open() < rule.few || (isDaily || isAtWholes) && learning.isEmpty && due.isEmpty || path.count - items(.waiting).count < rule.start, let item = upcoming { bring(item) }
     }
 
     private func bring(_ item: String) {
@@ -710,6 +719,12 @@ final class Course {
     var standing: String {
         let all = items(.known), known = all.count
         if subject == .chords, known > 0 { return "\(known) of \(path.count), \(settings.coverage(of: items(.known)).formatted(.percent.precision(.fractionLength(0)))) of all written ones" }
+        // The tunes have no end.
+        let tunes = subject == .byEar ? path.filter(Quiz.isWhole).count : 0
+        if tunes > 0 {
+            let whole = items(.known).filter(Quiz.isWhole).count
+            return "\(known - whole) of \(path.count - tunes), \(whole) whole tune\(whole == 1 ? "" : "s")"
+        }
         guard subject == .notes else { return "\(known) of \(path.count)" }
         // The octaves below and above count when the first one is through.
         let notes = path.compactMap { Int($0) }, first = notes.filter { $0 / 12 == notes[0] / 12 }.count
@@ -717,6 +732,39 @@ final class Course {
         let others = path.filter { Quiz.kind($0) != nil }.count
         return [notes.isEmpty ? nil : "\(notes.filter { self["\($0)"].stage == .known }.count) of \(reached ? notes.count : first) notes" + (longest > 1 ? ", \(longest) in a row" : ""),
                 others == 0 ? nil : "\(all.filter { Quiz.kind($0) != nil }.count) of \(others)" + (notes.isEmpty ? "" : " others")].compactMap { $0 }.joined(separator: ", ")
+    }
+}
+
+// MARK: Whole tunes by ear
+
+extension Course {
+    /// The key in which it is learned, and the steps of `WholeTune.walk` that are done.
+    func walk(_ item: String) -> Walk? { saved.walks?[item] }
+    func walk(_ item: String, _ walk: Walk) {
+        saved.walks = (saved.walks ?? [:]).merging([item: walk]) { $1 }
+        save()
+    }
+    /// All steps that were done: what the block gained.
+    var walked: Int { saved.walks?.values.reduce(0) { $0 + $1.step } ?? 0 }
+
+    /// It was built up and played once: from now on it comes from memory.
+    func isBuilt(_ item: String) -> Bool { self[item].stage == .known || self[item].steps > 0 }
+
+    /// A tune comes when phrases go well that are not much easier than its own, its bass when the tune itself was right once, and its chords after that. What the settings leave out holds nothing up.
+    func isReached(_ item: String) -> Bool {
+        guard subject == .byEar, self[item].stage == .waiting, let kind = Quiz.kind(item), kind.isWhole else { return true }
+        let id = Quiz.rest(item)
+        for before in [Quiz.Kind.roots, .whole] where kind != .whole && before != kind && place["\(before.rawValue):\(id)"] != nil { return isBuilt("\(before.rawValue):\(id)") }
+        let levels = (1...Phrase.levels).filter { place["melody:\($0)"] != nil }
+        return levels.isEmpty || WholeTunes.phrases[id] ?? Phrase.levels <= (levels.last { isFirm("melody:\($0)") } ?? 0) + 4
+    }
+
+    /// Counts the whole tune, played from memory. Right is enough for today: it comes back on another day, and is known when it is right then. `isAlone`: without hearing it before.
+    func answer(whole item: String, right: Bool, isAlone: Bool) {
+        count(of: item, isClean: right)
+        note(right)
+        // Its first time through is worth all the steps but the last one.
+        answer(item, right: right, quick: isAlone || !isBuilt(item), steps: isBuilt(item) ? 1 : max(1, needed - 1))
     }
 }
 

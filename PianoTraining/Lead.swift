@@ -14,6 +14,9 @@ struct Tune: Decodable {
             self.type = type
             bass = parts.isAtEnd ? nil : (try parts.decode(Int.self), try parts.decode(Int.self))
         }
+
+        private init(_ other: Change, _ tick: Int) { (self.tick, letter, semitones, type, bass) = (tick, other.letter, other.semitones, other.type, other.bass) }
+        func moved(to tick: Int) -> Change { Change(self, tick) }
     }
     struct Bar: Decodable {
         /// Step, sign, type, dots, two numbers of a triplet, tied to the next; step -1 for a rest.
@@ -24,6 +27,7 @@ struct Tune: Decodable {
     struct Extract: Decodable { let time: [Int], sharps: Int, bars: [Bar], level: Double, number: Int?, swing: [[Int]]? }
 
     let id: String, title: String, by: String, year: String?, styles: [String], from: String, minor: Bool, extracts: [Extract]
+    let song: Song?
 }
 
 /// All tunes in the app: every file NAME.leads.
@@ -32,6 +36,7 @@ final class LeadBook {
     /// The public repository has none.
     static let isThere = Bundle.main.url(forResource: nil, withExtension: "leads") != nil
     let tunes: [Tune]
+    private(set) lazy var named = Dictionary(tunes.map { ($0.id, $0) }) { first, _ in first }
     /// Each extract: which tune, which of its extracts.
     let all: [(tune: Int, extract: Int)]
     let styles: [String]
@@ -279,7 +284,12 @@ struct LeadExercise {
     }
 
     init?(_ tune: Tune, _ number: Int, _ way: LeadWay, sharps: Int, tempo: Int, own accompaniment: Accompaniment? = nil, start: Int = 0) {
-        let own = tune.extracts[number], time = Sheet.Time(beats: own.time[0], unit: own.time[1]), whole = time.ticks
+        self.init(tune, tune.extracts[number], way, sharps: sharps, tempo: tempo, own: accompaniment, start: start)
+    }
+
+    /// Any bars of it, also those of the whole song.
+    init?(_ tune: Tune, _ own: Tune.Extract, _ way: LeadWay, sharps: Int, tempo: Int, own accompaniment: Accompaniment? = nil, start: Int = 0) {
+        let time = Sheet.Time(beats: own.time[0], unit: own.time[1]), whole = time.ticks
         (self.tune, self.way, key) = (tune, way, MusicKey(rawValue: sharps + (tune.minor ? 22 : 7)))
         var plain = Sheet()
         (plain.title, plain.composer, plain.tempo, plain.isMinor) = (tune.title, tune.by, tempo, tune.minor)

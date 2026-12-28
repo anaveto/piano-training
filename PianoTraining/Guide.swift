@@ -162,7 +162,7 @@ struct Guide: Equatable {
             guard let kind = Quiz.kind(item) else { return nil }
             var own = Guide(kind.title, kind.task, [
                 "What to do": kind.help,
-                "What counts": kind == .side ? "Only the direction: any key above or below the first note, or the same key." : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the written octave." : (subject == .theory ? settings.theory : subject == .notes ? settings.heard : settings.byEar).exact ? ", in the right octave." : ", in any octave.") + (subject != .theory ? " The first try counts. The speaker button plays the question again." : "")])
+                "What counts": kind == .side ? "Only the direction: any key above or below the first note, or the same key." : kind.isWhole || kind == .hands ? Self.recalled(kind) : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the written octave." : (subject == .theory ? settings.theory : subject == .notes ? settings.heard : settings.byEar).exact ? ", in the right octave." : ", in any octave.") + (subject != .theory ? " The first try counts. The speaker button plays the question again." : "")])
             // What the very item means, unless that would be the answer.
             if facts.isOpen || !Quiz.isAnswer(item), let text = Quiz.explained(item, besides: facts.isOpen ? nil : facts.asked) { own.rows.insert(Row(head: Quiz.name(item) ?? kind.title, text: text), at: 0) }
             return own
@@ -281,6 +281,14 @@ extension SoloWay {
     }
 }
 
+extension Guide {
+    /// What is played in one's own way.
+    fileprivate static func recalled(_ kind: Quiz.Kind) -> String {
+        "One phrase by itself: the right notes, in any octave. More than that: the tune can be recognised and no part of it is missing. " + (kind == .hands ? "The bass, too. " : kind == .whole ? "" : "Three of four chords have what is asked for. ")
+            + "A changed note, another rhythm, another tempo are no mistakes. It counts when the hands rest."
+    }
+}
+
 extension Quiz.Kind {
     var task: String {
         switch self {
@@ -293,6 +301,10 @@ extension Quiz.Kind {
         case .mode: "Play the scale you hear, from its lowest note up to the octave."
         case .chord: "Play the chord you hear, with the same note at the bottom."
         case .melody: "Play the phrase you hear."
+        case .whole: "Learn a whole tune by ear: play each phrase you hear, then more and more of them in a row."
+        case .roots: "Add the bass to a tune that you already play by ear."
+        case .backed: "Add chords to a tune that you already play by ear."
+        case .hands: "Play back some bars of a real piece with both hands, in your own way."
         case .bass: "Play the lowest notes of the progression, one after the other."
         case .progression: "Play the chords of the progression, in any position."
         case .signature: "Play the tonic of the signature, or the sharps or flats of a key in order, then its tonic."
@@ -326,6 +338,10 @@ extension Quiz.Kind {
         case .degree: "The chords tell you which note is home. Hear how far the last note is from it: 1 is home, 5 the fifth note of the scale."
         case .chord: "The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord?"
         case .melody: "The first note is on the staff. Keep the whole phrase in your ear, then play it; the rhythm does not count."
+        case .whole: "You hear the whole tune first; press a key when that is enough. Then it comes phrase by phrase, two in a row, four, and finally all of it. On another day you get only its name, in the same key: play it before you hear it. The speaker button plays it, but then it does not count as known by heart."
+        case .roots: "The bass notes of a phrase come first, one after the other. Then play with both hands: the tune as you know it, and under each new chord its bass note. When you play it, and how often, is up to you."
+        case .backed: "The chords of a phrase come first, in any position. Then play with both hands: under each new chord its bass note, and its third or seventh in either hand. Broken chords, blocks, a style: the left hand is your own."
+        case .hands: "The first notes are on the staff. Follow the upper line, then the bass; what lies between them does not count."
         case .bass, .progression: "The first chord is on the staff. Listen to the lowest notes first: they carry the progression."
         case .signature: "The last sharp is the note below the tonic of a major key; the last flat but one is the tonic itself, and a single flat is F major. No signs at all: C major. The minor key with the same signs is three half steps lower: A minor for C major. Sharps come as F C G D A E B, flats the other way round."
         case .above: "Count the letters first, including the written one: a sixth from D is B. Then add a sharp or flat if the half steps need it."

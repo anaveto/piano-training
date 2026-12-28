@@ -43,9 +43,10 @@ struct AskedView: View {
         VStack(spacing: 14) {
             Text(title).font(.title.bold()).lineLimit(1).minimumScaleFactor(0.6)
             if let explained { Text(explained).font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(4).minimumScaleFactor(0.7).frame(maxWidth: 820).padding(.horizontal, 20) }
-            if let question = trainer.question, let example = question.example {
+            if let part = trainer.question?.part { PhrasesView(part: part, lost: trainer.heard.map { heard in heard.lost.map { $0 + part.phrases.lowerBound } } ?? [], color: settings.color(.wrong)) }
+            if let question = trainer.question, let example = question.example, question.kind != .hands || isOpen {
                 ExampleView(example: example, isOpen: isOpen).frame(maxHeight: .infinity)
-                if question.choices.isEmpty { NotationView(moments: shown, room: room, signature: 0, clef: nil, size: 0.6 * Double(settings.staffSize) / 100).frame(height: 150) } else {
+                if question.kind == .hands { EmptyView() } else if question.choices.isEmpty { NotationView(moments: shown, room: room, signature: 0, clef: nil, size: 0.6 * Double(settings.staffSize) / 100).frame(height: 150) } else {
                     ChoicesView(choices: question.choices, right: isOpen ? question.answer[0][0].key : nil, choose: trainer.choose)
                 }
             } else if let tune = trainer.question?.tune {
@@ -82,6 +83,7 @@ struct AskedView: View {
     private var title: String {
         guard let question = trainer.question else { return " " }
         // The answer stands there; a written question says what it is.
+        if let part = question.part { return part.title }
         if trainer.isNew { return "New: \(question.asks ?? trainer.course.name(question.item))" }
         switch question.kind {
         case .side: return "Higher, lower or the same?"
@@ -92,6 +94,7 @@ struct AskedView: View {
         case .melody: return "Melody in \(question.key.name)"
         case .bass: return "Bass line in \(question.key.name)"
         case .progression: return "Progression in \(question.key.name)"
+        case .hands: return "Both hands in \(question.key.name)"
         default: return question.asks ?? ""
         }
     }
@@ -99,6 +102,10 @@ struct AskedView: View {
     private var shown: [[Written]] {
         guard let question = trainer.question else { return [] }
         if question.side != nil { return question.given + (isOpen ? question.answer : []) }
+        if let part = question.part, question.want != nil {
+            // Of what is played in one's own way the notes stand there when it was lost, as many as can be read.
+            return trainer.phase == .shown && trainer.incorrect || trainer.helps ? Array(question.answer.prefix(18)) : part.form == .free ? question.given : []
+        }
         return isOpen ? question.answer : trainer.done >= question.given.count ? Array(question.answer.prefix(trainer.done)) : question.given
     }
 
@@ -124,6 +131,7 @@ struct AskedView: View {
         guard let question = trainer.question else { return !settings[quiz: trainer.course.subject].list.isEmpty || settings[autoQuiz: trainer.course.subject] ? " " : "Nothing is chosen" }
         if trainer.isTurned { return "The notes are right, the lowest one is not" }
         let check = settings[autoQuiz: trainer.course.subject] && trainer.course.isPlacing ? "\(trainer.course.placingText): " : ""
+        if question.want != nil || question.part?.form == .listen { return check + recalled(question) }
         switch trainer.phase {
         // The tune's own chords stand above, unless the user found others.
         case .shown where question.tune != nil && (trainer.found.count != question.answer.count || trainer.found.map(\.name) == question.names): return question.tune!.title
@@ -139,6 +147,52 @@ struct AskedView: View {
         case .stopped: return " "
         case .playing: return check + "Listen"
         }
+    }
+}
+
+extension AskedView {
+    /// What is played in one's own way: what to do, and what it lacked.
+    private func recalled(_ question: Question) -> String {
+        let hands = question.kind == .whole ? "" : " with both hands"
+        switch trainer.phase {
+        case .stopped: return " "
+        case .playing: return question.part?.form == .listen ? "Listen to all of it, or play a key when that is enough" : "Listen"
+        case .answering where trainer.done > 0: return "It counts when the hands rest"
+        case .answering: return question.part?.isFromMemory == true ? "Play all of it from memory\(hands), in \(question.key.name)" : "Play it\(question.kind == .hands ? " with both hands" : hands), in your own way"
+        case .shown:
+            guard trainer.incorrect, let heard = trainer.heard, let want = question.want else { return question.says.isEmpty ? " " : question.says }
+            let chords = 4 * heard.off.count > want.chords.count ? heard.off.map { want.chords[$0].name } : []
+            let part = question.part, lost = heard.lost.map { "\($0 + 1 + (part?.phrases.lowerBound ?? 0))" }
+            if part != nil, !lost.isEmpty { return "Not found: phrase\(lost.count == 1 ? "" : "s") \(lost.prefix(6).joined(separator: ", "))\(lost.count > 6 ? " and more" : "")" }
+            if !chords.isEmpty { return "The tune is there. Without their bass note\(question.kind == .backed ? " or third" : ""): \(chords.prefix(6).joined(separator: ", "))\(chords.count > 6 ? " and \(chords.count - 6) more" : "")" }
+            return heard.share < Recall.bound(want.bars) ? "\(SkillReport.percent(heard.share)) of the tune was there, \(SkillReport.percent(Recall.bound(want.bars))) is enough" : "The upper line is there, the bass is not"
+        }
+    }
+}
+
+/// The phrases of a tune, those that are asked for now in colour, and what they are.
+struct PhrasesView: View {
+    let part: Question.Part
+    let lost: [Int], color: Color
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text(name).font(.title3).foregroundStyle(.secondary)
+            HStack(spacing: part.count > 40 ? 2 : 5) {
+                ForEach(0..<part.count, id: \.self) { number in
+                    Capsule().fill(lost.contains(number) ? color : part.phrases.contains(number) ? Color.accentColor : Color.track).frame(maxWidth: 44).frame(height: 8)
+                }
+            }
+            .frame(maxWidth: 820).padding(.horizontal, 20)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private var name: String {
+        let (first, last) = (part.phrases.lowerBound + 1, part.phrases.upperBound)
+        if part.form == .listen { return "The whole tune" }
+        let what = last - first + 1 == part.count && part.count > 1 ? "The whole tune" : first == last ? "Phrase \(first) of \(part.count)" : "Phrases \(first) to \(last) of \(part.count)"
+        return what + (part.form == .bass ? ": its bass notes" : part.form == .chords ? ": its chords" : part.isFromMemory ? " from memory" : "")
     }
 }
 
@@ -274,6 +328,19 @@ struct QuizPicker: View {
     }
 
     private func items(_ kind: Quiz.Kind) -> some View {
+        if kind.isWhole { return AnyView(tunes(kind)) }
+        return AnyView(single(kind))
+    }
+
+    /// Hundreds: a list by itself, with a search.
+    private func tunes(_ kind: Quiz.Kind) -> some View {
+        let all = own.all.filter { Quiz.kind($0) == kind }, chosen = own.chosen.intersection(all).count
+        return Section(kind.title) {
+            NavigationLink { WholeTunesPage(own: $own, kind: kind, all: all) } label: { LabeledContent("Tunes", value: chosen == 0 ? "All" : "\(chosen) chosen") }
+        }
+    }
+
+    private func single(_ kind: Quiz.Kind) -> some View {
         let all = own.all.filter { Quiz.kind($0) == kind }, columns = [.bass, .progression, .signature, .tones, .cadence, .made, .leads, .home, .ending, .foreign, .moved].contains(kind) ? 2 : 4
         return Section {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: columns), spacing: 6) {
@@ -297,5 +364,40 @@ struct QuizPicker: View {
     private func title(_ item: String, _ kind: Quiz.Kind) -> String {
         let name = Quiz.name(item) ?? item
         return kind == .bass ? name.replacingOccurrences(of: "Bass line of ", with: "") : kind == .melody ? name.replacingOccurrences(of: "Melodies, about", with: "About") : name
+    }
+}
+
+/// Which whole tunes come, the easy ones first; all where none is chosen.
+struct WholeTunesPage: View {
+    @Binding var own: Quiz
+    let kind: Quiz.Kind
+    let all: [String]
+    @State private var search = ""
+
+    var body: some View {
+        let tunes = all.compactMap { item in LeadBook.shared.named[Quiz.rest(item)].map { (item: item, tune: $0) } }
+        let found = tunes.filter { search.isEmpty || $0.tune.title.localizedStandardContains(search) || $0.tune.by.localizedStandardContains(search) }
+        PaperList {
+            Section {
+                if !own.chosen.isDisjoint(with: all) { Button("Choose none, so that all come") { own.chosen.subtract(all) }.padding(.vertical, 6) }
+                ForEach(found, id: \.item) { item, tune in
+                    Button { own.chosen.formSymmetricDifference([item]) } label: {
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text(tune.title).foregroundStyle(Color.primary)
+                                Text("\(tune.by.isEmpty ? "" : tune.by + ", ")\(tune.song?.count ?? 0) bars").font(.callout).foregroundStyle(Color.secondary)
+                            }
+                            Spacer()
+                            if own.chosen.contains(item) { Image(systemName: "checkmark").bold() }
+                        }
+                    }
+                    .accessibilityAddTraits(own.chosen.contains(item) ? .isSelected : [])
+                }
+            } header: { Text("\(found.count) tune\(found.count == 1 ? "" : "s"), the easy ones first") }
+        }
+        .font(.title3)
+        .navigationTitle(kind.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or composer")
     }
 }
