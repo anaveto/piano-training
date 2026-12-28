@@ -2792,7 +2792,8 @@ final class UITests: XCTestCase {
     func testReturn() throws {
         step("add A")
         see("Connected")
-        step("perfect")
+        // Every key right from the first exercise on.
+        step("exact")
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
         func open() {
             app.buttons["Repertoire"].tap()
@@ -2850,7 +2851,8 @@ final class UITests: XCTestCase {
         let found = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'to play about' AND label CONTAINS 'swisscovery'")).firstMatch
         XCTAssertTrue(found.exists)
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'The words of your search went to'")).firstMatch.exists)
-        app.buttons.matching(identifier: "Add").allElementsBoundByIndex.last!.tap()
+        // The lowest one on the page: the rows do not come in their order.
+        app.buttons.matching(identifier: "Add").allElementsBoundByIndex.max { $0.frame.minY < $1.frame.minY }!.tap()
         app.buttons["Cancel"].firstMatch.tap()
         // The own list stands below the next pieces.
         scroll(to: title("Want to play"))
@@ -3016,6 +3018,7 @@ final class UITests: XCTestCase {
         shot("your taste")
         app.buttons["Set another word"].tap()
         XCTAssertTrue(app.navigationBars["Words"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Dance: By your ratings"].waitForExistence(timeout: 10))
         shot("words")
         for (word, choice) in [("Dance", "Not for now"), ("Leaps", "Never")] {
             let row = app.buttons["\(word): By your ratings"]
