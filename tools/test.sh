@@ -9,7 +9,7 @@
 #                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
 #                                        testOrder, testPage, testPractice, testChordSymbols, testAutomaticPractice,
 #                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPracticeRound, testPieces,
-#                                        testMyScores, testPicture, testScanEditor, testShare, testRhythm, testSkills, testHarmony, testLeads,
+#                                        testMyScores, testPicture, testScanEditor, testReadPicture, testReadPDF, testShare, testRhythm, testSkills, testHarmony, testLeads,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
 #                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock
@@ -20,7 +20,7 @@ export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj")"
 cp "$here/fakepiano.swift" "$out/main.swift"
 xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
-  -o "$out/fakepiano" "$out/main.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead,Sheet,Engraver}.swift \
+  -o "$out/fakepiano" "$out/main.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead,Sheet,SheetSigns,Engraver}.swift \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" || exit 1
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
 xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||

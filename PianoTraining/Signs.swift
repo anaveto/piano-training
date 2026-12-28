@@ -124,9 +124,6 @@ struct NoteSign: Identifiable, Hashable {
 // MARK: - What is played besides the notes
 
 extension Piece {
-    /// Keys that belong to a sign from one tick to another, though the notes of that time do not name them.
-    struct Extra: Equatable { let keys: Set<Int>, start: Int, end: Int }
-
     /// Whether a key is no mistake at this time: it belongs to a tremolo between two chords, or to a glissando. `slack`: ticks before and after it.
     func belongs(_ key: Int, at tick: Double, slack: Double = 0) -> Bool {
         extras.contains { $0.keys.contains(key) && tick >= Double($0.start) - slack && tick <= Double($0.end) + slack }

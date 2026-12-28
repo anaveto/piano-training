@@ -1,3 +1,4 @@
+import PDFKit
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
@@ -20,6 +21,9 @@ struct PiecesView: View {
     @State private var showsChords = false
     @State private var photo: PhotosPickerItem?
     @State private var draft: Draft?
+    /// A PDF whose pages are read.
+    private struct Pages: Identifiable { let name: String, document: PDFDocument; var id: String { name } }
+    @State private var pages: Pages?
     @State private var problem: String?
     @State private var leaving: Work?
 
@@ -69,7 +73,7 @@ struct PiecesView: View {
             }
             .font(.title3)
             if isDone { Text("All of it is put away until tomorrow.").font(.title3).foregroundStyle(.secondary) }
-            StartButton(settings: settings, isDisabled: course.path.isEmpty || isDone || midi.connected == nil, isCovered: draft != nil || showsSettings || showsProgress || shelf != nil || showsFiles || showsCamera || showsChords) { (byPedal, started) = ($0, true) }
+            StartButton(settings: settings, isDisabled: course.path.isEmpty || isDone || midi.connected == nil, isCovered: draft != nil || pages != nil || showsSettings || showsProgress || shelf != nil || showsFiles || showsCamera || showsChords) { (byPedal, started) = ($0, true) }
         }
         .background(Color.paper)
         .navigationTitle("Pieces")
@@ -81,6 +85,7 @@ struct PiecesView: View {
         .fullScreenCover(isPresented: $showsCamera) { Scanner { picture in read(picture) }.ignoresSafeArea() }
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .fullScreenCover(isPresented: $showsChords, onDismiss: { course.adopt(settings) }) { ChordsView(player: player) }
+        .fullScreenCover(item: $pages, onDismiss: { course.adopt(settings) }) { ScoreFinder(title: $0.name, composer: "", place: .file($0.document), isAlone: true, player: player) { _ in } }
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
             do { take(try result.get()) } catch { problem = "The file was not opened: \(error.localizedDescription)" }
         }
@@ -122,7 +127,7 @@ struct PiecesView: View {
         }
     }
 
-    static let types: [UTType] = [.image, .xml, .zip] + ["musicxml", "mxl"].compactMap { UTType(filenameExtension: $0) }
+    static let types: [UTType] = [.image, .pdf, .xml, .zip] + ["musicxml", "mxl"].compactMap { UTType(filenameExtension: $0) }
 
     @ViewBuilder private var new: some View {
         LazyVGrid(columns: Array(repeating: GridItem(spacing: 12), count: 3), spacing: 12) {
@@ -196,6 +201,10 @@ struct PiecesView: View {
         do {
             let data = try Data(contentsOf: url)
             if let picture = UIImage(data: data) { return read(picture) }
+            if let own = PDFDocument(data: data), own.pageCount > 0 {
+                guard PhotoReader.isThere else { return problem = "This copy of the app has no reader of pages." }
+                return pages = Pages(name: url.deletingPathExtension().lastPathComponent, document: own)
+            }
             var sheet = try Sheet(file: data)
             if sheet.title.isEmpty { sheet.title = url.deletingPathExtension().lastPathComponent }
             let piece = Work(id: Pieces.newID(), sheet: sheet, source: .file)
@@ -462,6 +471,9 @@ struct PieceView: View {
                     }
                 }
                 .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            if let bar = chosen?.lowerBound, first == nil, let page = UIImage(contentsOfFile: pieces.picture(id).path) {
+                Button("Compare with the page", systemImage: "doc.viewfinder") { draft = Draft(piece, picture: page, bar: bar, isNew: false) }.buttonStyle(.bordered)
             }
             if chosen?.count == 1, let bar = chosen?.lowerBound, let own = Accompaniment(piece.sheet, bar: bar, id: "\(id)/\(bar)"), !settings.harmony.own.contains(where: { $0.id == own.id }) {
                 Button("Use the left hand under other chords", systemImage: "pianokeys") { use(own) }.buttonStyle(.bordered)

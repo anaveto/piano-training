@@ -5,14 +5,16 @@ import WebKit
 /// The way to a score that is not in the app: the page that has it opens, the user taps Download there, and the app takes the file.
 struct ScoreFinder: View {
     enum Place: Identifiable {
-        case imslp(String), museScore(String?)
-        var id: String { switch self { case .imslp(let page): page; case .museScore(let page): page ?? "MuseScore" } }
-        var name: String { switch self { case .imslp: "IMSLP"; case .museScore: "MuseScore" } }
+        /// `file`: pages that are there already.
+        case imslp(String), museScore(String?), file(PDFDocument)
+        var id: String { switch self { case .imslp(let page): page; case .museScore(let page): page ?? "MuseScore"; case .file: "file" } }
+        var name: String { switch self { case .imslp: "IMSLP"; case .museScore: "MuseScore"; case .file: "Files" } }
+        fileprivate var isFile: Bool { if case .file = self { true } else { false } }
     }
 
     @Environment(\.dismiss) private var dismiss
     /// Pages are read only together with the note editor that shows them beside the reading and has a button for each sign.
-    static let readsScans = false
+    static let readsScans = true
     static func address(_ page: String) -> URL { URL(string: "https://imslp.org/wiki/" + (page.replacingOccurrences(of: " ", with: "_").addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "")) ?? URL(string: "https://imslp.org")! }
 
     let title: String, composer: String, place: Place
@@ -33,6 +35,7 @@ struct ScoreFinder: View {
     private var address: URL {
         switch place {
         case .imslp(let page): return Self.address(page)
+        case .file: return URL(string: "about:blank")!
         case .museScore(let page):
             if let page, let url = URL(string: page) { return url }
             // Piano alone, what is rated most first.
@@ -45,7 +48,7 @@ struct ScoreFinder: View {
     var body: some View {
         NavigationStack {
             Group {
-                if let progress { wait(progress) } else if let pages { choice(pages) } else {
+                if let progress { wait(progress) } else if let pages { choice(pages) } else if place.isFile { Color.clear } else {
                     VStack(spacing: 0) {
                         Text(hint).font(.body).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.vertical, 10).background(Color.card)
                         Browser(address: address) { take($0) } failed: { problem = $0 }
@@ -59,19 +62,24 @@ struct ScoreFinder: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(progress == nil && pages != nil ? "Back" : "Cancel") {
                         reading?.cancel()
-                        if progress != nil { progress = nil } else if pages != nil { pages = nil } else { dismiss() }
+                        if place.isFile, progress == nil || pages == nil { dismiss() } else if progress != nil { progress = nil } else if pages != nil { pages = nil } else { dismiss() }
                     }
                 }
             }
             .alert("Not taken in", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
         }
         .interactiveDismissDisabled(progress != nil)
+        .task {
+            guard case .file(let own) = place, pages == nil, progress == nil, read.isEmpty else { return }
+            open(own)
+        }
         .fullScreenCover(item: $draft, onDismiss: { if let work = Pieces.shared[read] { done(work); dismiss() } }) { SheetEditor(player: player, draft: $0) }
     }
 
     private var hint: String {
         switch place {
         case .imslp: "Tap the arrow beside an edition, if there is one an urtext edition. Some files come only after 15 seconds. The app then reads the notes from the pages."
+        case .file: ""
         case .museScore: "Choose a version for piano, tap Download, then MusicXML. That needs a MuseScore subscription that includes downloads. If MuseScore refuses, try another version, or play the piece from your book."
         }
     }
@@ -86,16 +94,19 @@ struct ScoreFinder: View {
                 guard Self.readsScans else { throw Sheet.Unfit("this is a PDF; choose MusicXML at Download") }
                 guard PhotoReader.isThere else { throw Sheet.Unfit("this copy of the app has no reader of pages") }
                 guard let own = PDFDocument(data: data), own.pageCount > 0 else { throw Sheet.Unfit("the pages cannot be opened") }
-                chosen = 0...(own.pageCount <= 16 ? own.pageCount - 1 : 0)
-                // Only a volume, or a page with several pieces, needs a choice.
-                if isAlone, own.pageCount <= 16 { return read(own) }
-                pages = own
-                return
+                return open(own)
             }
             var sheet = try Sheet(file: data)
             (sheet.title, sheet.composer) = (title, composer)
             finish(Work(id: Pieces.newID(), sheet: sheet, source: .file))
         } catch { problem = ["mscz", "mid", "mp3"].contains(file.pathExtension) ? "This is a file for \(file.pathExtension == "mscz" ? "the program MuseScore" : "listening"). Choose MusicXML at Download." : (error as? Sheet.Unfit)?.description ?? error.localizedDescription }
+    }
+
+    private func open(_ own: PDFDocument) {
+        chosen = 0...(own.pageCount <= 16 ? own.pageCount - 1 : 0)
+        // Only a volume, or a page with several pieces, needs a choice.
+        if isAlone, own.pageCount <= 16 { return read(own) }
+        pages = own
     }
 
     /// Which pages are the piece: a file may hold a whole volume.

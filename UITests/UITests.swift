@@ -2806,6 +2806,117 @@ final class UITests: XCTestCase {
         shot("changed again")
     }
 
+    /// A page from the photo library that is corrected, confirmed, played and judged like any other piece.
+    func testReadPicture() throws {
+        step("add A")
+        see("Connected")
+        step("picture")
+        sleep(8)
+        step("exact")
+        app.buttons["Pieces"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        app.buttons["Photo or screenshot"].tap()
+        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '")).firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 30))
+        sleep(2)
+        photo.tap()
+        graded()
+    }
+
+    /// The same with a PDF of two pages in Files, called "Two pages".
+    func testReadPDF() throws {
+        step("add A")
+        see("Connected")
+        step("exact")
+        app.buttons["Pieces"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        app.buttons["From Files"].tap()
+        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Two pages'")).firstMatch
+        if !file.waitForExistence(timeout: 10) { print("FILES \(app.debugDescription)") }
+        file.tap()
+        graded()
+    }
+
+    /// Reads, corrects one bar, plays it; then the bar as if it had been read wrong, played as the paper has it, and put right.
+    func graded() {
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 400))
+        XCTAssertTrue(line(1).waitForExistence(timeout: 30))
+        sleep(2)
+        shot("read")
+        let state = app.staticTexts["State"]
+        // The first bar of the right hand stands in the bass clef on the page; where it was read so, another sign is put in.
+        app.descendants(matching: .any)["Bar number 1"].firstMatch.tap()
+        app.buttons["Right"].firstMatch.tap()
+        app.buttons["Bass clef"].tap()
+        sleep(1)
+        print("CORRECTED \(state.label)")
+        if !app.buttons["Undo"].isEnabled {
+            app.buttons["Touch"].tap()
+            app.buttons["Tenuto"].tap()
+            sleep(1)
+            print("CORRECTED Tenuto \(app.buttons["Tenuto"].isSelected)")
+        }
+        XCTAssertTrue(app.buttons["Undo"].isEnabled)
+        shot("corrected")
+        app.buttons["Confirm"].tap()
+        let piece = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' bars'")).firstMatch
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
+        for _ in 0..<6 where !piece.isHittable { app.swipeUp(velocity: 400) }
+        piece.tap()
+        XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 10))
+        XCTAssertTrue(line(1).waitForExistence(timeout: 20))
+        // Bars 1 and 2.
+        line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
+        sleep(1)
+        line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.5)).tap()
+        sleep(1)
+        shot("bars chosen")
+        app.buttons["Free tempo"].tap()
+        app.buttons["Play"].tap()
+        let report = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right'")).firstMatch
+        XCTAssertTrue(report.waitForExistence(timeout: 60))
+        print("REPORT \(report.label)")
+        shot("graded")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Compare with the page"].waitForExistence(timeout: 10))
+        shot("how it went")
+        // As if the left hand of the first bar had been read a step too high.
+        app.buttons["Compare with the page"].tap()
+        XCTAssertTrue(line(1).waitForExistence(timeout: 20))
+        XCTAssertTrue(app.descendants(matching: .any)["Picture"].firstMatch.exists)
+        app.descendants(matching: .any)["Bar number 1"].firstMatch.tap()
+        app.buttons["Left"].firstMatch.tap()
+        app.buttons["Notes"].firstMatch.tap()
+        app.buttons["Higher"].tap()
+        sleep(1)
+        shot("read wrong")
+        app.buttons["Confirm"].tap()
+        XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 10))
+        sleep(2)
+        for _ in 0..<2 { line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap(); sleep(1) }
+        app.buttons["Left"].firstMatch.tap()
+        app.buttons["Free tempo"].tap()
+        // The keys of the paper, a scale step below those that the app waits for.
+        step("silent")
+        app.buttons["Play"].tap()
+        sleep(4)
+        step("keys 44 49")
+        sleep(4)
+        shot("played as on paper")
+        print("AS ON PAPER \(app.staticTexts.allElementsBoundByIndex.map(\.label).prefix(12))")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Compare with the page"].waitForExistence(timeout: 10))
+        shot("after it")
+        app.buttons["Compare with the page"].tap()
+        XCTAssertTrue(line(1).waitForExistence(timeout: 20))
+        app.buttons["Left"].firstMatch.tap()
+        app.buttons["Lower"].tap()
+        sleep(1)
+        shot("put right")
+        app.buttons["Confirm"].tap()
+        XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 10))
+    }
+
     /// Technique by itself: the easiest first, and faster after exercises without a mistake.
     func testAutomaticTechnique() {
         step("add A")

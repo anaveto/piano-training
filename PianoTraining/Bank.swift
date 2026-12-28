@@ -251,6 +251,7 @@ struct Piece {
     /// Where the page asks for swing, in the order of time.
     var swings: [Swing] = []
     /// Keys that a sign asks for besides the notes, from tick to tick (Signs.swift).
+    struct Extra: Equatable { let keys: Set<Int>, start: Int, end: Int }
     var extras: [Extra] = []
 
     /// What the metre counts, and a bar.

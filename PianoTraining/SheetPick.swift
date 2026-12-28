@@ -562,7 +562,8 @@ extension Sheet {
             return all.reduce(into: []) { out, spot in if out.last.map({ $0.bar != spot.bar || $0.voice != spot.voice || $0.event + 1 != spot.event }) ?? true { out.append(spot) } }
         }
         if id == "glissando" {
-            let all = spots.filter { follower($0) != nil && !event($0)!.isGrace }
+            // Over keys that lie between the two.
+            let all = spots.filter { spot in !event(spot)!.isGrace && (follower(spot).map { abs(event($0)!.pitches.last!.step - (event(spot)!.pitches.last?.step ?? 0)) > 1 } ?? false) }
             return runs(all).compactMap(\.first)
         }
         return spots
@@ -571,7 +572,7 @@ extension Sheet {
     private mutating func each(_ id: String, _ spots: [Spot]) throws -> String? {
         let fitting = fitting(id, spots)
         if fitting.isEmpty {
-            throw Pick.Refusal(id == "non-arpeggiate" ? "Choose a chord." : id.hasPrefix("arpeggiate") ? "A rolled chord needs two notes or more: choose all of its notes." : id == "glissando" ? "A glissando needs a note to go to."
+            throw Pick.Refusal(id == "non-arpeggiate" ? "Choose a chord." : id.hasPrefix("arpeggiate") ? "A rolled chord needs two notes or more: choose all of its notes." : id == "glissando" ? "A glissando needs a note after it that is more than one step away."
                                  : "This tremolo needs two neighbours of the same length, shorter than a whole note, in one bar.")
         }
         for spot in fitting { change(spot) { $0.marks = $0.marks.subtracting(Self.rivals(id)).union([id]) } }

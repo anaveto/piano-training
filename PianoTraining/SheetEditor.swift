@@ -6,10 +6,12 @@ struct Draft: Identifiable {
     var picture: UIImage?
     /// What the app corrected in the reading.
     var fixes = ScanFixes()
+    /// The bar at which it opens.
+    var bar: Int?
     let isNew: Bool
     var id: String { work.id }
 
-    init(_ work: Work, picture: UIImage? = nil, fixes: ScanFixes = ScanFixes(), isNew: Bool) { (self.work, self.picture, self.fixes, self.isNew) = (work, picture, fixes, isNew) }
+    init(_ work: Work, picture: UIImage? = nil, fixes: ScanFixes = ScanFixes(), bar: Int? = nil, isNew: Bool) { (self.work, self.picture, self.fixes, self.bar, self.isNew) = (work, picture, fixes, bar, isNew) }
 
     // The system may end the app while it is in the background: what was not confirmed yet comes back when Pieces opens.
     private struct Unsaved: Codable { let work: Work, isNew: Bool }
@@ -170,6 +172,7 @@ struct SheetEditor: View {
         isReady = true
         picture = draft.picture
         (sheet, fixes) = (draft.work.sheet, draft.fixes)
+        if let bar = draft.bar { (pick, goal) = (Pick(bars: bar..<bar + 1), bar) }
         if draft.work.source == .hand, draft.isNew { (keys, cursor) = (.write, Spot(bar: 0, voice: 0, event: 0, pitch: nil)) }
         midi.onKey = { key, down, time, _ in
             if let recorder { recorder.key(key, down, time) } else if down { press(key, time) }
@@ -374,7 +377,7 @@ struct SheetEditor: View {
                 .padding(12)
             }
             .scrollDisabled(framedFrom != nil)
-            .onChange(of: goal) {
+            .onChange(of: [goal ?? -1, page == nil ? 0 : 1]) {
                 guard let bar = goal, let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
                 withAnimation(Settings.load().moving) { scroll.scrollTo(row, anchor: .center) }
                 goal = nil

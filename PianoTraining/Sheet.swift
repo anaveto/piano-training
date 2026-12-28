@@ -82,6 +82,8 @@ struct Sheet: Codable, Equatable {
         var octaves: [Octaves]?
         /// A repeat begins with it, or ends with it and is played so many times; it belongs to the first or second ending; its bar line, by the name in MusicXML.
         var opens: Bool?, closes: Int?, ending: String?, edge: String?
+        /// Its keys and their lengths, without the signs.
+        var notes: [[String]] { voices.map { $0.events.map { "\($0.pitches.map(\.key).sorted()) \($0.length) \($0.isGrace) \($0.gap ?? 0)" } } }
         /// Nothing but rests stands in it.
         var isBare: Bool { voices.allSatisfy { $0.events.allSatisfy(\.pitches.isEmpty) } && [signs?.isEmpty, octaves?.isEmpty].allSatisfy { $0 != false } && opens != true && closes == nil && ending == nil && edge == nil }
         /// The page asks for swing from here on: 8 for eighths, 16 for sixteenths, 0 for straight ones.

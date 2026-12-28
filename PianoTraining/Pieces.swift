@@ -54,7 +54,8 @@ struct Work: Codable, Equatable, Identifiable {
     /// changed ones between two such bars follow in their order.
     mutating func take(_ new: Sheet) {
         let old = sheet.bars, place = Self.places(from: old, to: new.bars)
-        plays = Dictionary(uniqueKeysWithValues: plays.compactMap { bar, own in place.indices.contains(bar) ? place[bar].map { ($0, own) } : nil })
+        // What was played in a bar counts for its notes: with other ones it begins anew.
+        plays = Dictionary(uniqueKeysWithValues: plays.compactMap { bar, own in place.indices.contains(bar) ? place[bar].flatMap { new.bars[$0].notes == old[bar].notes ? ($0, own) : nil } : nil })
         excerpts = excerpts.compactMap { excerpt in
             let own = excerpt.bars.clamped(to: 0..<old.count).compactMap { place[$0] }
             guard let first = own.first, let last = own.last else { return nil }
