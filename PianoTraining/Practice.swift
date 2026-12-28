@@ -45,7 +45,9 @@ final class Practice {
     private(set) var more = 0.0
     @ObservationIgnored private let courses: [Subject: Course]
     @ObservationIgnored private let statistics: Statistics
-    @ObservationIgnored private(set) var settings: Settings
+    private(set) var settings: Settings
+    /// The user switched the area of the block off while it runs.
+    @ObservationIgnored private var isLeft = false
     /// What the block is for, what was firm before it, and when something was gained last, in its seconds.
     @ObservationIgnored private var aims: Set<String> = []
     @ObservationIgnored private var firm: Set<String> = []
@@ -88,6 +90,18 @@ final class Practice {
         guard stage == .training, let block else { return UserDefaults.standard.removeObject(forKey: "openBlock") }
         let open = Open(day: Statistics.name(.practice), subject: block.subject.rawValue, part: block.part, isFree: block.kind == .free, isCheckUp: block.kind == .checkUp, seconds: block.seconds)
         Kept.set(open, "openBlock")
+    }
+
+    /// The user changed the settings while the session runs: they hold at once, steered as before. The block, its time and what is reached in it stay.
+    func adopt(_ settings: Settings) {
+        let old = self.settings, new = Self.steered(settings)
+        guard new != old else { return }
+        self.settings = new
+        guard stage == .training, let block, let course = courses[block.subject] else { return }
+        course.steer(Double(new.practiceLow) / 100...Double(new.practiceHigh) / 100, gently: blocks.count == 1)
+        let area = Area(subject: block.subject, part: block.part ?? "")
+        isLeft = area.isOff(new) && (isLeft || !area.isOff(old))
+        log.notice("the settings of the session: \(new.changes(since: old), privacy: .public)\(self.isLeft ? "; this area ends with what stands open" : "", privacy: .public)")
     }
 
     /// The settings of a session: every training by itself, and the band in place of the target of sight reading.
@@ -236,6 +250,7 @@ final class Practice {
         course.steer(Double(settings.practiceLow) / 100...Double(settings.practiceHigh) / 100, gently: blocks.count == 1)
         aims = course.readsFree ? [] : Set(course.drilled + course.due.prefix(20))
         firm = Set(course.path.filter(course.isFirm))
+        isLeft = false
         (gain, more, turns, ending, climb) = ((steps(course), 0), 0, course.turnsDone, nil, nil)
         stage = .training
         keep()
@@ -261,6 +276,7 @@ final class Practice {
     /// `after`: so many seconds later, for what comes after exercises that stand on the page.
     func isOver(after: Double = 0) -> Bool {
         guard stage == .training, let block, let course = courses[block.subject] else { return true }
+        if over(isLeft, "it was switched off") { return true }
         if block.kind == .checkUp { return over(!course.awaitsPlacement, "the check-up is done") || over(isLate(block, after), "the time of a check-up is over") }
         let long = longest(block), short = min(long, Double(settings.practiceShort) * 60 + more)
         if course.climbs, block.part != Area.dynamics {
