@@ -34,6 +34,8 @@ struct Quiz: Codable, Equatable {
 
     var place = Place.byEar
     var kinds = Set(Kind.all(in: .byEar))
+    /// The kinds that there were when this was saved.
+    var met = Set(Kind.all(in: .byEar))
     /// Without the automatic mode: only these items; of a kind that none is chosen of, all.
     var chosen: Set<String> = []
     var keys = MusicKey.major.union(MusicKey.minor)
@@ -55,7 +57,7 @@ struct Quiz: Codable, Equatable {
     var limited = false
 
     init(_ place: Place = .byEar) {
-        (self.place, kinds) = (place, Set(Kind.all(in: place)))
+        (self.place, kinds, met) = (place, Set(Kind.all(in: place)), Set(Kind.all(in: place)))
         if place == .theory { (spacing, help, repeats, showNew) = (1.2, 1, true, false) }
     }
 

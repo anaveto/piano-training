@@ -127,6 +127,11 @@ func items(_ file: URL) -> [String: Plain] { json(file)["items"] as? [String: Pl
     expect("settings: only melodies, or none: the others stay out of the practice", tune.practiceWithoutAreas == areas && short.practiceWithoutAreas == ["byEar.melody"] && short.heard.path.allSatisfy { $0.hasPrefix("interval") })
     let order = read(["noteOrder": ["66"] + Settings().noteItems.filter { $0 != "66" }, "byEarOrder": ["chord:m7:0"] + Quiz.items.filter { $0 != "chord:m7:0" }]), path = Course(.notes, order, root.appending(path: "order")).path
     expect("settings: the user's own orders, in turns", path.prefix(3) == ["66", "chord:m7:0", "60"] && Set(path) == Set(Course(.notes, Settings(), root.appending(path: "order")).path) && order.byEarOrder.allSatisfy { !isShort($0) })
+    let before = Quiz.Kind.theory.filter { !$0.isExample }.map(\.rawValue), all = read(["theory": ["kinds": before]]), few = read(["theory": ["kinds": ["name", "staff"]]])
+    expect("settings: who had chosen all kinds of Theory has the questions on real pieces, too; who had chosen some keeps them", all.theory.kinds == Set(Quiz.Kind.theory) && few.theory.kinds == [.name, .staff])
+    var without = all
+    without.theory.kinds.remove(.made)
+    expect("settings: a kind that is taken out stays out", try! Settings(saved: JSONEncoder().encode(without)).theory.kinds == without.theory.kinds)
 }
 MainActor.assumeIsolated { go() }
 print(bad == 0 ? "all checks passed" : "\(bad) BAD")
