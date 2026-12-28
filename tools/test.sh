@@ -14,8 +14,8 @@
 #                                        testTransposingByEar, testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testImitation, testImprovisationSongs, testAutomaticImprovisation, testEvenness,
 #                                        testShading, testTurns, testEarTogether, testSmallerPart, testFreeReading, testMakeExercise, testSideBySide, testSideBySideJazz, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign,
 #                                        testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testLeavingOut, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock,
-#                                        testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testVerdictPieces, testVerdictPractice, testVerdictOthers, testMessages,
-#                                        testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt, testFindingMistakes, testWithOthers
+#                                        testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testVerdictPieces, testVerdictPractice, testVerdictPracticeReading,
+#                                        testVerdictPracticeDrills, testVerdictAround, testVerdictOthers, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt, testFindingMistakes, testWithOthers
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
