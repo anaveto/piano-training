@@ -1,5 +1,8 @@
 import SwiftUI
 
+/// What was touched last in the editor, for its log.
+@MainActor enum Touched { static var name = "" }
+
 /// A button that shows its sign as it looks on the page, or a word or a picture.
 struct SignButton: View {
     let name: String
@@ -11,7 +14,7 @@ struct SignButton: View {
     init(_ sign: NoteSign, isOn: Bool = false, go: @escaping () -> Void) { self.init(sign.name, glyphs: sign.glyphs, text: sign.text, isOn: isOn, go: go) }
 
     var body: some View {
-        Button(action: go) {
+        Button { Touched.name = name; go() } label: {
             Group {
                 if !glyphs.isEmpty { SignPicture(glyphs: glyphs).padding(.horizontal, 4) } else if let image { Image(systemName: image) } else { Text(text ?? name).font(.callout).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.6).padding(.horizontal, 3) }
             }
@@ -60,13 +63,15 @@ struct SignsPage: View {
     var body: some View {
         PaperList {
             if showsWays {
-                Section("How to use the editor") {
-                    ForEach([NoteSign.ways[0], (NoteSign.fixing.name, NoteSign.fixing.text)] + NoteSign.ways.dropFirst(), id: \.0) { name, text in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(name)
-                            Text(text).font(.body).foregroundStyle(.secondary)
+                ForEach(EditorWays.all, id: \.title) { part in
+                    Section(part.title) {
+                        ForEach(part.ways, id: \.self) { way in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(way.name)
+                                Text(way.text).font(.body).foregroundStyle(.secondary)
+                            }
+                            .accessibilityElement(children: .combine)
                         }
-                        .accessibilityElement(children: .combine)
                     }
                 }
             }

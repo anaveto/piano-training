@@ -33,6 +33,17 @@ struct ScanFixes: Equatable {
         items += other.items.map { var own = $0; own.id += first; own.change = own.change.moved(down: down) { $0 + bars }!; return own }
     }
 
+    /// Those that come after the others, made in the sheet.
+    mutating func add(_ changes: [ScanRepair.Change], to sheet: inout Sheet) {
+        for change in changes {
+            items.append(Item(change: change, isMade: false, isDoubt: false, id: change.id))
+            toggle(items.count - 1, in: &sheet)
+        }
+    }
+
+    /// Places where the user decides.
+    mutating func add(doubts: [ScanRepair.Change]) { items += doubts.map { Item(change: $0, isMade: false, isDoubt: true, id: $0.id) } }
+
     /// After bars have come or gone; what belonged to a bar that is gone goes with it.
     mutating func follow(from old: Sheet, to new: Sheet) {
         guard !items.isEmpty, old.bars.count != new.bars.count else { return }
@@ -60,7 +71,7 @@ extension ScanRepair.Change {
     fileprivate func moved(down: CGFloat, _ bar: (Int) -> Int?) -> ScanRepair.Change? {
         guard let first = bar(bars.lowerBound), let last = bar(bars.upperBound), first <= last else { return nil }
         let notes = notes.compactMap { note in bar(note.bar).map { Note(bar: $0, voice: note.voice, spot: CGPoint(x: note.spot.x, y: note.spot.y + down), rank: note.rank, steps: note.steps, was: note.was, now: note.now) } }
-        return ScanRepair.Change(id: id, kind: kind, bars: first...last, staff: staff, text: text, notes: notes, clef: clef, mark: mark)
+        return ScanRepair.Change(id: id, kind: kind, bars: first...last, staff: staff, text: text, notes: notes, clef: clef, mark: mark, swap: swap)
     }
 }
 

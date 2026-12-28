@@ -23,7 +23,7 @@ extension Sheet {
     var notesAlone: Sheet {
         var out = self
         for bar in out.bars.indices {
-            out.bars[bar].signs = out.bars[bar].signs?.filter { $0.isHairpin || $0.name.hasPrefix("pedal ") || Piece.Sign.levels[$0.name] != nil }.map { var own = $0; own.isAbove = nil; return own }
+            out.bars[bar].signs = out.bars[bar].signs?.filter { $0.isHairpin || $0.name.hasPrefix("pedal ") || Piece.Sign.level($0.name) != nil }.map { var own = $0; own.isAbove = nil; return own }
             (out.bars[bar].octaves, out.bars[bar].opens, out.bars[bar].closes, out.bars[bar].ending, out.bars[bar].edge) = (nil, nil, nil, nil, nil)
             out.bars[bar].sortSigns()
             for voice in out.bars[bar].voices.indices {
@@ -38,13 +38,25 @@ extension Sheet {
     }
 }
 
+extension Sheet {
+    /// What stands at an ending: its words where they name other times than one, "1., 2." or "1.-3.", else the number.
+    static func ending(_ number: String, _ text: String) -> String {
+        let words = text.trimmingCharacters(in: .whitespaces), times = passes(words)
+        return times.count > 1 && times == passes(number) ? words : passes(number).count > 1 ? passes(number).map { "\($0)." }.joined(separator: ", ") : passes(number).first.map(String.init) ?? "1"
+    }
+}
+
 extension Sheet.Sign {
     /// Dynamics that strike one note or chord harder, in the order of their frequency.
-    static let accents = ["sf", "sfz", "fz", "rfz", "rf", "sfp", "sffz", "sfpp", "pf"]
+    static let accents = ["sf", "sfz", "fz", "rfz", "rf", "sfp", "sffz", "sfpp", "pf", "sfzp"]
+    /// The ones that MusicXML has a name for; any others are letters.
+    private static let named: Set = Set(["p", "pp", "ppp", "pppp", "ppppp", "pppppp", "mp", "mf", "f", "ff", "fff", "ffff", "fffff", "ffffff", "fp"] + accents)
+    /// Letters of loudness in any number and order, such as "mfp" or "sff"; one that rests on no such letters is a word.
+    static func isLoudness(_ text: String) -> Bool { !text.isEmpty && text.count <= 8 && text.allSatisfy { "pmfszr".contains($0) } && text.contains { "pf".contains($0) } }
     private static let tempi = ["allegr", "andant", "adagi", "larg", "lent", "moderato", "vivac", "vivo", "presto", "prestissimo", "grave", "tempo", "rit", "rall", "accel", "string", "più mosso", "meno mosso", "sostenuto", "slow", "fast", "swing", "lively"]
     private static let above: Set = ["tempo", "metronome", "rehearsal", "segno", "coda", "jump", "harmony", "movement"]
 
-    var isLoudness: Bool { isHairpin || Piece.Sign.levels[name] != nil || Self.accents.contains(name) }
+    var isLoudness: Bool { isHairpin || Self.isLoudness(name) }
     /// Whether it stands above its staff, unless the page says otherwise.
     var stands: Bool { isAbove ?? Self.above.contains(name) }
 
@@ -69,7 +81,7 @@ extension Sheet.Sign {
             let type = kind.attributes["type"] ?? ""
             switch kind.name {
             case "dynamics":
-                for own in kind.children { if own.name == "other-dynamics" { words += " " + own.text } else if Piece.Sign.levels[own.name] != nil || accents.contains(own.name) { add(own.name) } }
+                for own in kind.children { let name = own.name == "other-dynamics" ? own.text.filter { !$0.isWhitespace } : own.name; if isLoudness(name) { add(name) } else if own.name == "other-dynamics" { words += " " + own.text } }
             case "wedge" where ["crescendo", "diminuendo", "stop"].contains(type): add(type, Int(kind.attributes["number"] ?? "") ?? 1)
             case "pedal" where ["start", "stop", "change"].contains(type): add("pedal " + type)
             case "words", "other-direction":
@@ -126,7 +138,7 @@ extension Sheet.Sign {
         case "metronome":
             let unit = (text ?? "quarter").filter { $0 != "." }, dots = (text ?? "").filter { $0 == "." }.count
             kind = Node("metronome", [:], [Node("beat-unit", text: unit)] + (0..<dots).map { _ in Node("beat-unit-dot") } + [Node("per-minute", text: "\(number)")])
-        default: kind = name.hasPrefix("pedal ") ? Node("pedal", ["type": String(name.dropFirst(6)), "line": "no", "sign": "yes"]) : Node("dynamics", [:], [Node(name)])
+        default: kind = name.hasPrefix("pedal ") ? Node("pedal", ["type": String(name.dropFirst(6)), "line": "no", "sign": "yes"]) : Node("dynamics", [:], [Self.named.contains(name) ? Node(name) : Node("other-dynamics", text: name)])
         }
         if let id { kind.attributes["id"] = id }
         return Node("direction", ["placement": stands ? "above" : "below"], [Node("direction-type", [:], [kind]), Node("staff", text: "\(staff + 1)")] + (sound.map { [$0] } ?? []))
@@ -152,6 +164,7 @@ extension Sheet {
             default: if articulations.contains(own.name) || ornaments.contains(own.name) { out.insert(own.name) }
             }
         }
+        if e.first("cue") != nil { out.insert("cue") }
         if let grace = e.first("grace") {
             if grace.attributes["slash"] == "yes" { out.insert("slash") }
             if grace.attributes["steal-time-following"] != nil { out.insert("long") }

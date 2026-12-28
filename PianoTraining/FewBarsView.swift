@@ -8,8 +8,12 @@ struct FewBars: View {
         var id: String { switch self { case .picture(let picture): "picture \(ObjectIdentifier(picture).hashValue)"; case .pieces: "pieces"; case .draft(let draft): draft.id } }
         /// "Photo of 28 December", and the next one of that day "Photo of 28 December, 2".
         @MainActor static func name(_ kind: String) -> String {
-            let day = "\(kind) \(Date.now.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "en_GB"))))", names = Set(Pieces.shared.exercises.map(\.title))
-            return names.contains(day) ? (2...).lazy.map { "\(day), \($0)" }.first { !names.contains($0) }! : day
+            alone("\(kind) \(Date.now.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "en_GB"))))")
+        }
+        /// Two exercises from one page have two names.
+        @MainActor static func alone(_ name: String) -> String {
+            let names = Set(Pieces.shared.exercises.map(\.title))
+            return names.contains(name) ? (2...).lazy.map { "\(name), \($0)" }.first { !names.contains($0) }! : name
         }
         /// Notes that are written by hand, or played.
         @MainActor static var hand: Source {
@@ -67,6 +71,9 @@ private struct PageBars: View {
     let picture: UIImage
     var whole: (() -> Void)?
     let read: (Draft) -> Void
+    /// The picture upright, as sharp as it is, and what the words over its music may name.
+    @State private var sharp: UIImage?
+    @State private var names: [KnownPiece.Name] = []
     /// The picture as it is shown, and in it the bars; nothing while they are looked for.
     @State private var page: UIImage?
     @State private var bars: PictureBars?
@@ -158,7 +165,7 @@ private struct PageBars: View {
             }
         } else if bars?.count == 0 {
             HStack(spacing: 20) {
-                Text("No bars were found in this picture. Try one from closer by, with more light.").frame(maxWidth: .infinity, alignment: .leading)
+                Text(SheetEditor.nothingRead).frame(maxWidth: .infinity, alignment: .leading)
                 if let whole { Button("The whole piece", action: whole).buttonStyle(.tall) }
                 Button("Write them by hand") { if case .draft(let own) = FewBars.Source.hand { read(own) } }.buttonStyle(.tall)
             }
@@ -181,19 +188,26 @@ private struct PageBars: View {
 
     private func look() async {
         guard page == nil else { return }
-        let picture = picture, shown = await Task.detached(priority: .userInitiated) { Self.upright(picture, Self.wide) }.value
-        page = shown
+        let own = picture, (picture, shown) = await Task.detached(priority: .userInitiated) { () -> (UIImage, UIImage) in
+            let shown = Self.upright(own, Self.wide)
+            // The camera may hand over a page on its side.
+            guard let image = shown.cgImage, case let turns = ScanTurn.needed(image).turns, turns > 0, let all = PhotoReader.upright(own, most: 6000).cgImage, let turned = ScanTurn.turned(all, turns) else { return (own, shown) }
+            log.notice("the page is turned by \(turns) quarters")
+            return (UIImage(cgImage: turned), Self.upright(UIImage(cgImage: turned), Self.wide))
+        }.value
+        (sharp, page) = (picture, shown)
+        Task { names = KnownPiece.names([], await PieceSearch.words(shown), .shared) }
         let began = SightReader.now, found = await Task.detached(priority: .userInitiated) { shown.cgImage.map(PictureBars.init) ?? PictureBars() }.value
         log.notice("\(found.count) bars in \(found.lines.count) lines found in the picture in \(SightReader.now - began) s")
         if found.count > 0 { return bars = found }
         // The lines alone do not tell them: the notes do, after some seconds.
         progress = 0
         do {
-            let (sheet, _) = try await PhotoReader.read(shown) { share in
+            let found = try await PhotoReader.read(1, from: "a page whose bars are looked for", knows: false, progress: { _, share in
                 Task { @MainActor in if progress != nil { progress = share } }
-                return !Task.isCancelled
-            }
-            bars = PictureBars(sheet, in: shown.size)
+                return true
+            }, page: { _ in shown })
+            bars = PictureBars(found.sheet, in: shown.size)
         } catch {
             log.error("no bars: \(error, privacy: .public)")
             bars = PictureBars()
@@ -225,25 +239,26 @@ private struct PageBars: View {
 
     /// Only the lines on which they stand are read, as sharp as the photo is, and of these only the chosen bars are kept.
     private func read(_ own: Range<Int>) {
-        guard let bars, let page else { return }
+        guard let bars, let page, let picture = sharp else { return }
         progress = 0
         let stop = Stop()
-        let cut = bars.cut(own, in: page.size), first = bars.head(for: own, in: page.size), picture = picture
+        let cut = bars.cut(own, in: page.size), first = bars.head(for: own, in: page.size)
         reading = (Task {
             do {
                 let (part, scale, head) = await Task.detached(priority: .userInitiated) { Self.part(cut, below: first, of: picture, shown: page.size) }.value
-                let (all, found) = try await PhotoReader.read(part) { share in
+                let found = try await PhotoReader.read(1, from: "\(counted(own.count, "bar")) of a page", knows: false, progress: { _, share in
                     Task { @MainActor in if chosen == own, !stop.isSet { progress = share } }
                     return !stop.isSet
-                }
+                }, page: { _ in part })
+                let all = found.sheet
                 guard !stop.isSet else { return }
-                guard let few = bars.read(own, of: all, from: cut.origin, scale: scale, below: head) else { throw Sheet.Unfit("No notes were found in these bars.") }
+                guard let few = bars.read(own, of: all, from: cut.origin, scale: scale, below: head) else { throw Sheet.Unfit("no notes in these bars") }
                 log.notice("\(own.count) bars chosen, \(few.count) of \(all.bars.count) read are kept")
-                var (sheet, fixes) = all.few(few, found)
-                if sheet.title.isEmpty { sheet.title = FewBars.Source.name("Photo of") }
+                var (sheet, fixes) = all.few(few, found.fixes)
+                (sheet.title, sheet.composer) = (names.first.map { FewBars.Source.alone($0.title) } ?? FewBars.Source.name("Photo of"), names.first?.composer ?? "")
                 let kept = await Task.detached(priority: .userInitiated) { Self.covered(part, cut, bars, own, scale, head) }.value
                 guard !stop.isSet else { return }
-                draft = Draft(Work(id: Pieces.newID(), sheet: sheet, source: .picture, isExercise: true), picture: kept, fixes: fixes, isNew: true)
+                draft = Draft(Work(id: Pieces.newID(), sheet: sheet, source: .picture, isExercise: true), picture: kept, fixes: fixes, names: names, photo: found.number, isNew: true)
                 show()
             } catch {
                 guard !stop.isSet else { return }
@@ -251,7 +266,7 @@ private struct PageBars: View {
                 let wasAsked = isAsked
                 self.stop()
                 // Nobody has asked yet: it is tried again then.
-                if wasAsked { problem = (error as? Sheet.Unfit)?.description ?? "No music was found in it." }
+                if wasAsked { problem = SheetEditor.nothingRead }
             }
         }, stop)
     }

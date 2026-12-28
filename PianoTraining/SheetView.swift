@@ -1,4 +1,11 @@
+import os
 import SwiftUI
+
+/// What the log said last of bars that could not be drawn.
+private enum Undrawn {
+    private static let last = OSAllocatedUnfairLock(initialState: "")
+    static func isNew(_ bars: String) -> Bool { last.withLock { old in defer { old = bars }; return old != bars } }
+}
 
 /// An engraved sheet with its drawings, made once.
 struct Plate {
@@ -14,6 +21,10 @@ struct Plate {
         let own = try sheet.engraved(engraver, most: most, tolerant: tolerant, flows: true, empty: empty, stops: stops)
         (engraving, begins, drawings) = (own, sheet.begins, own.piece.lines.map { Drawing($0, of: own.piece) })
         edges = own.piece.lines.map(\.edges)
+        guard !own.reasons.isEmpty else { return }
+        let bars = own.reasons.sorted { $0.key < $1.key }.map { "\(sheet.name($0.key..<$0.key + 1)): \($0.value)" }.joined(separator: "; ")
+        // Once for the same bars: the page is made anew with each change.
+        if Undrawn.isNew(bars) { log.error("not drawn, \(bars), \((try? JSONEncoder().encode(sheet)).map { log.keep($0, "sheet.json") } ?? "not kept")") }
     }
 
     /// The notes of the drawing that stand for a note, or a chord, of the sheet.

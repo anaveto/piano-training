@@ -16,7 +16,11 @@ extension Sheet.Length {
 
 extension Sheet {
     mutating func repairRhythm() {
-        for bar in bars.indices { bars[bar].ticks = nil }
+        for bar in bars.indices {
+            bars[bar].ticks = nil
+            // The reader has one word for all double bar lines with a thick one.
+            if bars[bar].edge == "heavy-heavy" { bars[bar].edge = "light-heavy" }
+        }
         repairMetre()
         for bar in bars.indices where excess(bar) != 0 || tooEarly(bar) {
             let before = bars[bar]
@@ -81,6 +85,13 @@ extension Sheet {
         return lengths.count == 2 ? first : nil
     }
 
+    /// The length that the notes of one staff and the written rests of the other fill together.
+    private func full(_ bar: Int) -> Int? {
+        let lengths = (0...1).compactMap { staff in bars[bar].voices.filter { $0.staff == staff && $0.events.allSatisfy { $0.length.type != 0 } }.map { Self.starts($0.events, bar: 0).last! }.max() }
+        guard lengths.count == 2, lengths[0] == lengths[1], lengths[0] >= 240, lengths[0] % 120 == 0, !bars[bar].isBare else { return nil }
+        return lengths[0]
+    }
+
     private static func time(of ticks: Int, like time: Time) -> Time {
         if ticks % (1920 / time.unit) == 0 { return Time(beats: ticks / (1920 / time.unit), unit: time.unit) }
         return ticks % 480 == 0 ? Time(beats: ticks / 480, unit: 4) : ticks % 240 == 0 ? Time(beats: ticks / 240, unit: 8) : Time(beats: ticks / 120, unit: 16)
@@ -100,9 +111,16 @@ extension Sheet {
         }
         // Single bars of another length: an upbeat, the end after it, or a change of metre that was not seen.
         let metres = bars.indices.map { time(at: $0) }
+        // At a repeat, a double bar line or a new metre a bar may be cut in two, as at the ends of a piece.
+        func isCut(before bar: Int) -> Bool {
+            guard bar > 0, bar < bars.count else { return true }
+            return bars[bar].opens == true || bars[bar].time != nil || bars[bar - 1].closes != nil || bars[bar - 1].edge != nil
+        }
+        let cut = bars.indices.map { isCut(before: $0) || isCut(before: $0 + 1) }
         for bar in bars.indices {
+            if cut[bar], let own = full(bar), own < metres[bar].ticks { bars[bar].ticks = own; continue }
             guard let own = agreed(bar), own != metres[bar].ticks else { continue }
-            if bar == 0 || bar == bars.count - 1, own < metres[bar].ticks { bars[bar].ticks = own } else if own % 480 == 0 || metres[bar].unit == 8 {
+            if cut[bar], own < metres[bar].ticks { bars[bar].ticks = own } else if own % 480 == 0 || metres[bar].unit == 8 {
                 bars[bar].time = Self.time(of: own, like: metres[bar])
                 if bar + 1 < bars.count, bars[bar + 1].time == nil { bars[bar + 1].time = metres[bar + 1] }
             }

@@ -102,6 +102,17 @@ final class Identifier: @unchecked Sendable {
         queue.waitUntilAllOperationsAreFinished()
     }
 
+    /// For the log: the figures of a match and what it is.
+    func line(_ match: Match) -> String {
+        guard match.piece >= 0 else { return String(format: "%.2f named by the user, ", match.worth) + "\(-match.piece)" }
+        let piece = pieces[match.piece]
+        return String(format: "%.2f ", match.worth) + (piece.id ?? "\(piece.composer): \(piece.title)") + " (\(piece.source), item \(match.item))"
+    }
+    /// Its times are those of a score, in quarters.
+    func isTyped(_ item: Int) -> Bool { 0..<typed ~= item }
+    /// All of an item.
+    func notes(of item: Int) -> [Note] { notes(Match(piece: items[item].piece, score: 1, unevenness: 0, item: item, range: 0..<items[item].events, shift: 0)) }
+
     // MARK: What is looked for
 
     /// Notes as chords: `starts` in `keys`, the lowest first.

@@ -2805,7 +2805,8 @@ final class UITests: XCTestCase {
         app.buttons["Undo"].tap()
         app.buttons["Done"].tap()
         XCTAssertTrue(title("Your exercises").waitForExistence(timeout: 10))
-        let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start Photo of '")).firstMatch
+        // Its name comes from the heading of the page.
+        let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Start Sonatina'")).firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         XCTAssertTrue(start.isEnabled)
         shot("kept")
@@ -2844,7 +2845,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Write by hand"].waitForExistence(timeout: 10))
         sleep(1)
         shot("Pieces")
-        XCTAssertFalse(any("Photo of ").exists, "no piece was added")
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'Sonatina'")).firstMatch.exists, "no piece was added")
         XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' bars'")).firstMatch.exists, "no piece was added")
     }
 
@@ -2965,6 +2966,36 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// A photo of a page gets its name by itself; a tap on the name offers others. The photo library has the page as its newest picture.
+    func testPhotoName() throws {
+        step("picture")
+        sleep(6)
+        app.buttons["Pieces"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        app.buttons["Photo or screenshot"].tap()
+        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
+        sleep(3)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.36, dy: 0.3)).tap()
+        // A blurred page is read as it is.
+        if app.buttons["Read it as it is"].waitForExistence(timeout: 15) { app.buttons["Read it as it is"].tap() }
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 400))
+        sleep(2)
+        shot("named")
+        XCTAssertFalse(app.navigationBars["New piece"].exists)
+        app.buttons["Name of the piece"].tap()
+        XCTAssertTrue(app.buttons["Another name"].waitForExistence(timeout: 5))
+        shot("other names")
+        app.buttons["Another name"].tap()
+        XCTAssertTrue(app.textFields["Title"].waitForExistence(timeout: 5))
+        shot("written by hand")
+        app.buttons["Done"].firstMatch.tap()
+        app.buttons["Confirm"].tap()
+        XCTAssertTrue(app.buttons["Photo or screenshot"].waitForExistence(timeout: 10))
+        sleep(1)
+        XCTAssertFalse(app.staticTexts["Without a name"].exists)
+        shot("saved")
+    }
+
     /// A scanned page beside its reading: notes chosen by a finger drawn over them, whole bars by their numbers, one tap for a sign, and Undo. The photo library has the page as its newest picture.
     func testScanEditor() throws {
         step("picture")
@@ -3052,6 +3083,7 @@ final class UITests: XCTestCase {
         app.buttons["Picture beside the notes"].tap()
         app.buttons["What the signs mean"].tap()
         XCTAssertTrue(app.staticTexts["Signs"].waitForExistence(timeout: 5))
+        XCTAssertTrue(any("Rest your finger, then draw").exists, "the gestures are explained")
         shot("signs")
         app.buttons["Done"].tap()
         XCUIDevice.shared.orientation = .portrait
@@ -3137,8 +3169,7 @@ final class UITests: XCTestCase {
         // Small notes.
         hand.tap(1, "right", 2); hand.tap("Short grace note")
         hand.fixed("a small note with its stroke", hand.on("Short grace note"))
-        hand.tap(1, "right", 2); hand.tap("All like this")
-        if !hand.on("Short grace note") { hand.tap("Short grace note") }
+        hand.tap(1, "right", 2); hand.tap("Stroke at all small notes")
         hand.fixed("all small notes with their stroke", hand.on("Short grace note"))
         // Signs before a note, on and off.
         hand.tap(3, "right", 3)
@@ -3163,13 +3194,20 @@ final class UITests: XCTestCase {
         hand.fixed("a finger", app.staticTexts["Said"].exists)
         hand.tap(17, "right", 1); hand.open("Words"); hand.tap("dolce")
         hand.fixed("dolce", hand.on("dolce") || !hand.here("“dolce”").isEmpty)
-        hand.tap(21, "right", 1); hand.open("Words"); hand.tap("poco cresc.")
+        // Words that no button has.
+        hand.tap(21, "right", 1); hand.tap("Words of your own")
+        app.typeText("poco cresc.")
+        hand.tap("Write")
         hand.fixed("poco cresc.", !hand.here("“poco cresc.”").isEmpty)
         // Bars.
         hand.tap(bar: 9); if !hand.on("Repeat begins") { hand.tap("Repeat begins") }
         hand.fixed("repeat begins", hand.on("Repeat begins"))
         hand.tap(bar: 24); if !hand.on("Repeat ends") { hand.tap("Repeat ends") }
         hand.fixed("repeat ends", hand.on("Repeat ends"))
+        // A whole block with one tap: draw over its bars, then the button.
+        hand.tap(bar: 9); hand.draw(bars: 9, to: 16); hand.tap("Repeat these bars")
+        hand.fixed("a block repeated", hand.on("Repeat these bars") && hand.on("Repeat begins") && hand.on("Repeat ends") && state.label == "Bars 9 to 16")
+        undo.tap()
         hand.tap(bar: 28); if !hand.on("Final bar line") { hand.tap("Final bar line") }
         hand.fixed("final bar line", hand.on("Final bar line"))
         hand.tap(bar: 1); hand.tap("Tempo word")
@@ -3208,6 +3246,9 @@ final class UITests: XCTestCase {
         hand.tap("Undo")
         XCTAssertTrue(hand.here("Slur A–B").isEmpty, "\(hand.here("Slur"))")
         hand.begin()
+        // Each correction stands in the log, with what was there and what came.
+        print("LOGGED \(hand.logged.count) of \(hand.corrections)")
+        XCTAssertEqual(hand.logged.count, hand.corrections, "every correction is in the log")
         // What was confirmed is there when the piece is opened again.
         app.buttons["Confirm"].tap()
         XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 10))
@@ -3283,6 +3324,17 @@ final class UITests: XCTestCase {
         // Two small notes under one beam.
         hand.draw(67, "right", 3, 4); hand.tap("Short grace note")
         hand.fixed("two small notes", hand.on("Short grace note"))
+        // What has no button of its own is typed; the return key ends it.
+        hand.tap(49, "right", 1); hand.open("Loudness"); hand.tap("Other loudness")
+        app.typeText("mfp\n")
+        hand.fixed("a loudness that is typed", hand.here("mfp").count == 1)
+        hand.tap(bar: 52); hand.open("Repeats"); hand.tap("Other ending")
+        app.typeText("1.-3.\n")
+        hand.fixed("an ending for three times", hand.here("Ending 1.-3.").count == 1)
+        hand.draw(56, "right", 1, 3); hand.open("Ornaments"); hand.tap("Small notes beside the piece")
+        hand.fixed("notes beside the piece", hand.on("Small notes beside the piece"))
+        print("LOGGED \(hand.logged.count) of \(hand.corrections)")
+        XCTAssertEqual(hand.logged.count, hand.corrections, "every correction is in the log")
         app.buttons["Confirm"].tap()
         XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 15))
         sleep(3)
@@ -3371,6 +3423,67 @@ final class UITests: XCTestCase {
         photo.tap()
         whole()
         graded()
+    }
+
+    /// A picture without music: the app says what to do, and the picture, what the reader wrote and each step lie beside the log, for the time when somebody asks why.
+    func testFailedPhoto() throws {
+        step("add A")
+        see("Connected")
+        step("no music")
+        sleep(8)
+        app.buttons["Pieces"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        app.buttons["Photo or screenshot"].tap()
+        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '")).firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 30))
+        sleep(2)
+        photo.tap()
+        let said = app.alerts["The picture was not read"]
+        XCTAssertTrue(said.waitForExistence(timeout: 400))
+        shot("not read")
+        print("SAID \(said.staticTexts.allElementsBoundByIndex.map(\.label))")
+        XCTAssertTrue(said.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Take each page by itself'")).firstMatch.exists, "what to do")
+        said.buttons["Cancel"].tap()
+        step("kept picture")
+        // The same page from a file, as two pages.
+        app.buttons["From Files"].tap()
+        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'No music'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
+        if here.waitForExistence(timeout: 20) { here.tap() }
+        XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
+        file.tap()
+        XCTAssertTrue(app.staticTexts["No notes were found on these pages."].waitForExistence(timeout: 400))
+        shot("file not read")
+        step("kept file")
+        sleep(5)
+    }
+
+    /// Why a photo was read as it was stands in the log and beside it: $PICTURE is a page on its side, or a blurred one, at which the app asks first.
+    func testPhotoLog() throws {
+        step("add A")
+        see("Connected")
+        step("picture")
+        sleep(8)
+        app.buttons["Pieces"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        app.buttons["Photo or screenshot"].tap()
+        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '")).firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 30))
+        sleep(2)
+        photo.tap()
+        let blurred = app.alerts["Page 1 is blurred"], read = app.buttons["Confirm"]
+        for _ in 0..<200 where !blurred.exists && !read.exists { sleep(2) }
+        if blurred.exists {
+            shot("blurred")
+            print("SAID \(blurred.staticTexts.allElementsBoundByIndex.map(\.label))")
+            blurred.buttons["Read it as it is"].tap()
+        }
+        XCTAssertTrue(read.waitForExistence(timeout: 600))
+        sleep(3)
+        shot("read")
+        read.tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 20))
+        step("kept picture")
+        sleep(5)
     }
 
     /// The same with a PDF of two pages in Files, called "Two pages".
@@ -4591,7 +4704,17 @@ final class Corrections {
     init(_ test: UITests) { (self.test, app) = (test, test.app) }
 
     /// What came before is no part of the next correction.
-    func begin() { taps = 0 }
+    func begin() { (taps, seen) = (0, lines.count) }
+
+    /// The app's own log of today: on a simulator it lies beside the folder of the tests.
+    private(set) var logged: [String] = [], corrections = 0
+    private var seen = 0
+    private var lines: [String] {
+        let all = FileManager.default, root = URL(fileURLWithPath: NSHomeDirectory()).deletingLastPathComponent()
+        let logs = ((try? all.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []).flatMap { (try? all.contentsOfDirectory(at: $0.appending(path: "Library/Logs"), includingPropertiesForKeys: [.contentModificationDateKey])) ?? [] }.filter { $0.pathExtension == "log" }
+        func time(_ file: URL) -> Date { (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast }
+        return logs.max { time($0) < time($1) }.flatMap { try? String(contentsOf: $0, encoding: .utf8) }?.components(separatedBy: "\n").filter { $0.contains(" editor ") } ?? []
+    }
     /// Where a note or a number stands, looked up in one go: a query for each would ask the app for every note of the page. Scrolling is no tap.
     func find(_ text: String, _ number: Int, line: UInt) -> XCUICoordinate {
         func search(_ own: XCUIElementSnapshot) -> CGRect? {
@@ -4602,7 +4725,7 @@ final class Corrections {
         let area = page.frame, origin = app.coordinate(withNormalizedOffset: .zero)
         for turn in 0..<40 {
             let frame = (try? page.snapshot()).flatMap(search)
-            if let frame, frame.minY > area.minY + 50, frame.maxY < area.maxY - 30 {
+            if let frame, frame.midY > area.minY + 50, frame.midY < area.maxY - 50 {
                 bar = number
                 return origin.withOffset(CGVector(dx: frame.midX, dy: frame.midY))
             }
@@ -4617,8 +4740,10 @@ final class Corrections {
     func tap(_ number: Int, _ hand: String, _ index: Int, line: UInt = #line) { note(number, hand, index, line: line).tap(); taps += 1; usleep(500_000) }
     func tap(bar number: Int, line: UInt = #line) { find("Bar \(number)", number, line: line).tap(); taps += 1; usleep(500_000) }
     func tap(_ name: String, line: UInt = #line) {
-        XCTAssertTrue(app.buttons[name].firstMatch.waitForExistence(timeout: 5), "no button \(name)", line: line)
-        app.buttons[name].firstMatch.tap()
+        // A switch in the form of a button is of another kind.
+        let button = app.buttons[name].firstMatch, own = button.waitForExistence(timeout: 2) ? button : app.descendants(matching: .any)[name].firstMatch
+        XCTAssertTrue(own.waitForExistence(timeout: 5), "no button \(name)", line: line)
+        own.tap()
         taps += 1
         usleep(500_000)
     }
@@ -4650,10 +4775,20 @@ final class Corrections {
         from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -height)))
         taps += 1
     }
+    /// All bars from the chosen one to another.
+    func draw(bars first: Int, to last: Int, line: UInt = #line) {
+        find("Bar \(first)", first, line: line).press(forDuration: 0.6, thenDragTo: find("Bar \(last)", last, line: line))
+        taps += 1
+        usleep(500_000)
+    }
     func here(_ start: String) -> [String] { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Take away: \(start)")).allElementsBoundByIndex.map(\.label) }
     func fixed(_ what: String, _ isRight: Bool, line: UInt = #line) {
         print("TAPS \(taps) \(isRight ? "" : "WRONG ")\(what) | \(state.label) | \(here(""))")
         test.shot(what)
+        corrections += 1
+        let all = lines, new = all.dropFirst(seen).filter { $0.contains("→") || $0.contains(": + ") || $0.contains(": - ") || $0.contains("+ slur") || $0.contains("- slur") || $0.contains(" did nothing, ") }
+        seen = all.count
+        if let last = new.last { logged.append(last); print("LOG \(last)") } else { print("LOG missing for \(what)") }
         XCTAssertTrue(isRight, "\(what): \(state.label) \(here(""))", line: line)
         XCTAssertLessThanOrEqual(taps, 3, what, line: line)
         taps = 0

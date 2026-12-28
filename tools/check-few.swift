@@ -160,6 +160,8 @@ for line in lines {
     times.append(Double(clock() - start) / Double(CLOCKS_PER_SEC))
     if ProcessInfo.processInfo.environment["LINES"] != nil, let ink = ScanInk(scale < 1 ? scaled(image, scale) : image) { print("       space \(ink.space), staves \(ink.staves.map { "\(Int($0.left)) to \(Int($0.right)) at \(Int($0.middle))" })") }
     if CommandLine.arguments.count > 3 { draw(found, on: image, to: CommandLine.arguments[3] + "/" + line[0] + ".png") }
+    // A page that lies as it should is not turned, nor is one line of it that goes to the reader.
+    if let folder = ProcessInfo.processInfo.environment["CUTS"] { for own in [image, picture("\(folder)/\(line[0]).png")].compactMap({ $0 }) where ScanTurn.needed(own).turns != 0 { check(false, "\(line[0]): \(own.width) x \(own.height) would be turned") } }
     // Any place in a bar is that bar, and each bar lies on the picture.
     let page = CGRect(x: 0, y: 0, width: image.width, height: image.height)
     for bar in 0..<found.count {

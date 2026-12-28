@@ -67,6 +67,8 @@ private struct ChoosesBars: ViewModifier {
     /// Where the page's own measure begins on the screen, and what scrolls it under a finger on a handle.
     @State private var origin = CGPoint.zero
     @State private var edge = PageEdge()
+    /// A finger is on a handle; false again also when the system takes it away.
+    @GestureState private var isPulled = false
 
     func body(content: Content) -> some View {
         content
@@ -77,6 +79,11 @@ private struct ChoosesBars: ViewModifier {
                 if isOther { if phase != .began { _ = other?(place, phase) } } else { pull(place, phase) { places.bar(at: place, reach: 60) } }
             })
             .overlay(alignment: .topLeading) { ends }
+            .onChange(of: isPulled) {
+                guard !isPulled else { return }
+                edge.end()
+                fixed = nil
+            }
             .coordinateSpace(.named(BarPlaces.space))
     }
 
@@ -123,10 +130,7 @@ private struct ChoosesBars: ViewModifier {
                                     edge.move(finger, at: value.location)
                                     pull(value.location, .moved) { nil }
                                 }
-                            }.onEnded { value in
-                                edge.end()
-                                pull(value.location, .ended) { nil }
-                            })
+                            }.updating($isPulled) { _, isPulled, _ in isPulled = true })
                             .position(x: isEnd ? frame.maxX : frame.minX, y: frame.midY)
                     }
                 }
@@ -167,9 +171,10 @@ private struct BarHandle: View {
     private weak var page: UIScrollView?
 
     /// `finger`: on the screen; `place`: in the page's own measure, which is what `moved` gets as the page goes on.
-    func begin(_ finger: CGPoint, at place: CGPoint, moved: @escaping (CGPoint) -> Void) {
+    func begin(_ finger: CGPoint, at place: CGPoint, in view: UIView? = nil, moved: @escaping (CGPoint) -> Void) {
         end()
-        (self.finger, self.place, self.moved, page) = (finger, place, moved, Self.page(under: finger))
+        (self.finger, self.place, self.moved, page) = (finger, place, moved, Self.page(around: view) ?? Self.page(under: finger))
+        log.detail("bars: a finger at \(Int(finger.y)) on the screen, \(page.map { "the page there goes from \(Int($0.convert($0.bounds, to: nil).minY)) to \(Int($0.convert($0.bounds, to: nil).maxY)), \(Int($0.contentSize.height)) high" } ?? "no page there that scrolls")")
         link = CADisplayLink(target: self, selector: #selector(step))
         link?.add(to: .main, forMode: .common)
     }
@@ -177,6 +182,15 @@ private struct BarHandle: View {
     func end() {
         link?.invalidate()
         (link, moved) = (nil, nil)
+    }
+
+    private static func page(around view: UIView?) -> UIScrollView? {
+        var own = view
+        while let next = own {
+            if let page = next as? UIScrollView, page.contentSize.height > page.bounds.height + 1 { return page }
+            own = next.superview
+        }
+        return nil
     }
 
     /// The page that scrolls there.
@@ -198,7 +212,7 @@ private struct BarHandle: View {
         let old = page.contentOffset.y, top = -page.adjustedContentInset.top
         let new = min(max(old + 14 * max(-1, min(1, speed)), top), max(top, page.contentSize.height + page.adjustedContentInset.bottom - page.bounds.height))
         guard new != old else { return }
-        page.contentOffset.y = new
+        page.setContentOffset(CGPoint(x: page.contentOffset.x, y: new), animated: false)
         place.y += new - old
         moved?(place)
     }
@@ -220,7 +234,7 @@ struct Pull: UIGestureRecognizerRepresentable {
         let place = context.converter.location(in: .named(BarPlaces.space)), finger = recognizer.location(in: nil)
         switch recognizer.state {
         case .began:
-            context.coordinator.begin(finger, at: place) { pulled($0, .moved) }
+            context.coordinator.begin(finger, at: place, in: recognizer.view) { pulled($0, .moved) }
             pulled(place, .began)
         case .changed:
             context.coordinator.move(finger, at: place)

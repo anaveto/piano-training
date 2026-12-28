@@ -33,6 +33,8 @@ struct Work: Codable, Equatable, Identifiable {
     var made: Int?
     /// How it was read the first times, and what is chosen on the way to learning it (Learning.swift).
     var way: Way?
+    /// The number of the photo that it was read from, as the log and the kept pictures have it.
+    var photo: Int?
     /// Where the page asks for swing was read; nothing in pieces from before the app did so.
     var readsSwing: Bool?
     /// Made in Technique from a few bars: no piece, and in no list of them (FewBars.swift).
@@ -135,7 +137,7 @@ final class Pieces {
             (self.id, self.title, self.entries, self.file) = (id, title, entries, file)
         }
 
-        fileprivate func text(_ entry: Entry) throws -> Data { try (Data(file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data }
+        func text(_ entry: Entry) throws -> Data { try (Data(file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data }
 
         /// The composers as they stand in the file, each once.
         var composers: [String] { entries.reduce(into: []) { if $0.last != $1.composer, !$0.contains($1.composer) { $0.append($1.composer) } } }
