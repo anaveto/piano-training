@@ -32,14 +32,14 @@ extension Piece {
 struct Swung {
     /// From one tick on, two notes together last so many ticks, and the first one has this part of them; 0 where the notes are even. `origin`: where such a pair begins.
     struct Pairs { let from: Int, origin: Int, length: Int, share: Double }
-    let pairs: [Pairs]
+    private(set) var pairs: [Pairs]
     /// Where pairs begin that hold shorter notes: these are played even, as they are written. In those with three notes the off-beat of the other hand comes with the last of them.
     private let even: Set<Int>, threes: Set<Int>
 
     /// `share`: the one that Rhythm and Technique ask for; else the page says where it is swung, and the tempo how much. `pace`: seconds of a tick. `times`: where notes begin and end.
     init(_ swings: [Piece.Swing], share: Double = 0.5, upbeat: Int, pace: Double, times: [Int]) {
         var pairs = share == 0.5 ? swings.map { own in
-            Pairs(from: own.tick, origin: own.tick == 0 ? upbeat : own.tick, length: own.pair, share: own.unit == 0 ? 0.5 : Piece.Swing.share(60 / (Double(own.pair) * pace)))
+            Pairs(from: own.tick, origin: own.tick == 0 ? upbeat : own.tick, length: own.pair, share: Self.share(own.pair, pace))
         } : [Pairs(from: 0, origin: upbeat, length: Piece.quarter, share: share)]
         if let first = pairs.first, first.from > 0 { pairs.insert(Pairs(from: 0, origin: 0, length: 0, share: 0.5), at: 0) }
         self.pairs = pairs
@@ -56,6 +56,15 @@ struct Swung {
         }
         even = Set(inside.filter { !$0.isThree }.map(\.begin) + cut)
         threes = Set(inside.map(\.begin)).subtracting(even)
+    }
+
+    /// By the tempo; a half where there are no pairs.
+    private static func share(_ length: Int, _ pace: Double) -> Double { length == 0 ? 0.5 : Piece.Swing.share(60 / (Double(length) * pace)) }
+    /// The same page at another tempo.
+    func at(_ pace: Double) -> Swung {
+        var own = self
+        own.pairs = pairs.map { Pairs(from: $0.from, origin: $0.origin, length: $0.length, share: Self.share($0.length, pace)) }
+        return own
     }
 
     /// The pair that a moment lies in, and where its parts sound; nothing where the notes are even.

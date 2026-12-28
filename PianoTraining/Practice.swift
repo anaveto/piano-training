@@ -109,6 +109,7 @@ final class Practice {
         let strength: Double, reason: String
         var rank = 0.0
         @MainActor var title: String { Block(id: 0, subject: subject, part: part, reason: "").title }
+        var id: String { "\(subject.rawValue).\(part ?? "")" }
     }
 
     /// The trainings in the order in which they have their check-up.
@@ -143,6 +144,17 @@ final class Practice {
     static func needed(_ courses: [Subject: Course]) -> Need? {
         let without = notToday
         return needs(courses).first { !without.contains($0.subject) } ?? free(courses.filter { !without.contains($0.key) }, 0, all: courses)
+    }
+
+    /// So many areas, the one that comes first at the top; those that had their turn today stand after all that still waits.
+    static func weakest(_ courses: [Subject: Course], _ count: Int) -> [Need] {
+        let without = notToday, waiting = needs(courses).filter { !without.contains($0.subject) }
+        let had = courses.values.filter { !$0.awaitsPlacement }.flatMap { course in
+            course.parts.filter { course.isTrained($0) && !course.settings.practiceWithoutAreas.contains(Area(subject: course.subject, part: $0).id) }.map {
+                Need(subject: course.subject, part: $0, kind: .area, strength: course.strength($0), reason: "\(SkillReport.percent(course.strength($0))) learned; it had its turn today")
+            }
+        }
+        return Array((waiting + had.sorted { ($0.strength, $0.id) < ($1.strength, $1.id) }).prefix(count))
     }
 
     private static func free(_ courses: [Subject: Course], _ turn: Int, all: [Subject: Course]) -> Need? {

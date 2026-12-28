@@ -381,6 +381,9 @@ struct Settings: Codable, Equatable {
     var stuckDays = 1
     /// Trainings that the home screen does not show.
     var hidden: Set<String> = []
+    /// The cards of the home screen that stand open, and the seconds in which parts of a page open, close and move.
+    var homeOpen: Set<String> = []
+    var motion = 0.2
 
     /// Beats counted down, exercises ready ahead, and how loud the metronome is, per cent.
     var countdown = 4
@@ -441,12 +444,6 @@ struct Settings: Codable, Equatable {
     var wrongColor = [0.88, 0.55, 0.51]
 
     static let allChords = 100_000
-
-    /// Before a new exercise of this training; off where reading is what is trained.
-    subscript(practice subject: Subject) -> PracticeRound {
-        get { switch subject { case .rhythm: rhythm.practice; case .technique: technique.practice; case .passages: playing.practice; case .harmony: harmony.practice; default: .off } }
-        set { switch subject { case .rhythm: rhythm.practice = newValue; case .technique: technique.practice = newValue; case .passages: playing.practice = newValue; case .harmony: harmony.practice = newValue; default: break } }
-    }
 
     var notes: [Int] { (low...high).filter { keys.contains($0 % 12) } }
 

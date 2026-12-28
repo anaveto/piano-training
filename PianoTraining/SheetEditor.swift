@@ -238,7 +238,7 @@ struct SheetEditor: View {
                     }
             }
             .gesture(MagnifyGesture().onChanged { zoom = min(6, max(1, zoom * (1 + ($0.magnification - 1) / 12))) })
-            .onChange(of: chosen) { if chosen.flatMap({ sheet.event($0)?.spot }) != nil { withAnimation { scroll.scrollTo("spot", anchor: .center) } } }
+            .onChange(of: chosen) { if chosen.flatMap({ sheet.event($0)?.spot }) != nil { withAnimation(Settings.load().moving) { scroll.scrollTo("spot", anchor: .center) } } }
             .accessibilityLabel("Picture")
         }
     }
@@ -262,7 +262,7 @@ struct SheetEditor: View {
             }
             .onChange(of: chosen?.bar) {
                 guard let bar = chosen?.bar, let line = plate?.engraving.lines.firstIndex(where: { $0.contains(bar) }) else { return }
-                withAnimation { scroll.scrollTo(line, anchor: .center) }
+                withAnimation(Settings.load().moving) { scroll.scrollTo(line, anchor: .center) }
             }
         }
     }
