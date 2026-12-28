@@ -12,11 +12,11 @@ struct PerformancesView: View {
 
     var body: some View {
         PaperList {
-            SwiftUI.Picker("", selection: $style) {
+            Picker("Kind of music", nil, selection: $style) {
                 Text("With a score").tag(String?.none)
                 ForEach(store.tunes.keys.sorted(), id: \.self) { Text($0.capitalizedFirst).tag(Optional($0)) }
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.segmented).labelsHidden()
             if style != nil { Text("The recording takes the place of the score: learn a passage from it note for note and play it.").foregroundStyle(Color.reading) }
             ForEach(levels, id: \.0) { level, own in
                 Section("Level \(level)") { ForEach(own) { one in row(one.title, one.more) { open(one.id) } } }
