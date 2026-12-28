@@ -156,14 +156,12 @@ struct PiecesView: View {
                 Text("\(known) of \(items.count) known · \(clean == 0 ? "not clean yet" : "clean at \(Int((clean * 100).rounded()))% of the tempo")" + (keys == 15 ? "" : keys == 0 ? " · off the keyboard" : " · in \(keys) of 15 keys: the others would leave the keyboard")).font(.body).foregroundStyle(.secondary)
             }
         }
-        .swipeActions {
-            Button("Delete", role: .destructive) {
-                var piece = piece
-                piece.excerpts.removeAll { $0.id == excerpt.id }
-                pieces.save(piece)
-                course.forget(passages: [excerpt.id + ":"])
-                course.adopt(settings)
-            }
+        .deletes(piece.name(excerpt), "Its progress goes with it.", id: excerpt.id, leaving: $leaving) {
+            var piece = piece
+            piece.excerpts.removeAll { $0.id == excerpt.id }
+            pieces.save(piece)
+            course.forget(passages: [excerpt.id + ":"])
+            course.adopt(settings)
         }
     }
 
@@ -264,7 +262,7 @@ private struct ShelfView: View {
                 }
             }
             .font(.title3)
-            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or composer")
+            .searchable(text: $search, prompt: "Title or composer")
             .navigationTitle(shelf.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
@@ -507,7 +505,7 @@ struct PieceView: View {
             if let best = Speeds.shared.best[part(at: tempo).speed + ":0"] { Text("Fastest clean: \(shown(best.tempo)), \(best.at.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.secondary) }
             HStack(spacing: 16) {
                 Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
-                Button { play() } label: { Label(rests ? "Rests until tomorrow" : midi.connected == nil ? "Keyboard disconnected" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests)
+                Button { play() } label: { Label(rests ? "Rests until tomorrow" : midi.connected == nil ? "Keyboard disconnected" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests || midi.connected == nil)
                 Button { practise(piece) } label: { Label(isPractised(piece) ? "Practised in every key" : "Practise in every key", systemImage: isPractised(piece) ? "checkmark" : "plus").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).disabled(isPractised(piece))
                 Menu {
