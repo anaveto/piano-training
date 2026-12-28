@@ -222,8 +222,8 @@ private struct Thumb: View {
     let page: PDFPage?
     @State private var picture: UIImage?
     var body: some View {
-        Group { if let picture { Image(uiImage: picture).resizable().scaledToFit() } else { Color.white } }
-            .aspectRatio(0.72, contentMode: .fit).background(.white).clipShape(.rect(cornerRadius: 6))
+        Group { if let picture { Image(uiImage: picture).resizable().scaledToFit() } else { Color.paper } }
+            .aspectRatio(0.72, contentMode: .fit).background(Color.paper).clipShape(.rect(cornerRadius: 6))
             .task { picture = page?.thumbnail(of: CGSize(width: 360, height: 500), for: .cropBox) }
     }
 }

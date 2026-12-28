@@ -414,7 +414,7 @@ final class UITests: XCTestCase {
         app.buttons["Sight reading"].tap()
         book()
         manual()
-        app.buttons["Grade 10"].tap()
+        app.buttons["5.5 (grade 10)"].tap()
         app.buttons["None"].tap()
         XCTAssertFalse(app.buttons["Start"].isEnabled)
         app.buttons["Minor"].tap()
@@ -448,8 +448,8 @@ final class UITests: XCTestCase {
         app.launch()
         see("Connected")
         app.buttons["Sight reading"].tap()
-        XCTAssertTrue(app.buttons["Grade 10"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Grade 10"].isSelected)
+        XCTAssertTrue(app.buttons["5.5 (grade 10)"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["5.5 (grade 10)"].isSelected)
         XCTAssertFalse(app.buttons["C"].isSelected)
         XCTAssertTrue(app.buttons["Cm"].isSelected)
         app.buttons["Settings"].tap()
@@ -1305,7 +1305,10 @@ final class UITests: XCTestCase {
         shot("home")
         app.buttons["Technique"].tap()
         manual()
-        for name in ["Harmonic minor", "Dorian", "Major triad"] { app.buttons[name].firstMatch.tap() }
+        for name in ["Harmonic minor", "Dorian", "Major triad"] {
+            for _ in 0..<4 where !app.buttons[name].firstMatch.isHittable { app.swipeUp(velocity: 400) }
+            app.buttons[name].firstMatch.tap()
+        }
         shot("notes")
         for _ in 0..<8 where !app.buttons["Block chords"].isHittable { app.swipeUp(velocity: 400) }
         for _ in 0..<4 where !app.buttons["None"].firstMatch.isHittable { app.swipeUp(velocity: 400) }
@@ -1499,7 +1502,7 @@ final class UITests: XCTestCase {
         scroll(row: "Fastest clean")
         shot("pushed")
         // The day after, from 60% of the limit of 120, in larger steps than usual.
-        let today = Calendar.current.dateComponents([.day], from: DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!, to: .now).day!
+        let today = Calendar.current.dateComponents([.day], from: DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!, to: .now - 4 * 3600).day!
         push("{\"faster\":20}", ["-lastSpeeds", "{\"major:run:2o4:7\":{\"tempo\":111,\"limit\":120,\"isOver\":true,\"day\":\(today - 1)}}"], how: "even")
         XCTAssertTrue(app.buttons["Start"].isEnabled)
         step("pedal")
@@ -1819,6 +1822,7 @@ final class UITests: XCTestCase {
             ("staff", "Theory", #"{"autoTheory":false,"theory":{"isTheory":true,"kinds":["staff"],"chosen":["staff:bass:2"],"spacing":2.5}}"#, "Play the note, bass clef", "B.?2")] {
             begin(settings.replacingOccurrences(of: "MOVING", with: "I-IV-V-I-vi-II7-V*2"), page)
             step("perfect")
+            step("pedal")
             said(title)
             shot("\(name) asked")
             said(answer)
@@ -2147,6 +2151,7 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(accuracy(), 80)
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        step("leave")
         // A bar with a broken chord in the left hand.
         app.buttons["Write by hand"].tap()
         XCTAssertTrue(app.staticTexts["Bar 1, press the next notes"].waitForExistence(timeout: 10))
@@ -2439,7 +2444,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(title("Want to play").waitForExistence(timeout: 5))
         shot("list")
         app.steppers.firstMatch.buttons.element(boundBy: 1).tap()
-        XCTAssertTrue(app.staticTexts["1 step harder"].waitForExistence(timeout: 5))
+        XCTAssertTrue(stepper("1 step harder").waitForExistence(timeout: 5))
         sleep(1)
         shot("harder")
         app.buttons.matching(NSPredicate(format: "label CONTAINS 'hardly practised yet'")).firstMatch.tap()
@@ -3351,11 +3356,11 @@ final class UITests: XCTestCase {
         step("loud")
         app.navigationBars.buttons.firstMatch.tap()
         enter(app.buttons["Chord notation"])
-        // The same one is still there; it was shown and counted before, so that playing it now counts nothing.
+        // Leaving the page has ended the session: the count begins anew, with the other one.
         see("Incorrect")
         shot("after a wrong answer")
         see("Correct")
-        XCTAssertEqual(score(), [])
+        XCTAssertEqual(score(), [0, 1, 0])
         step("perfect")
         app.navigationBars.buttons.firstMatch.tap()
         enter(app.buttons["Chord notation"])
@@ -4233,8 +4238,8 @@ final class UITests: XCTestCase {
         app.buttons["Sight reading"].tap()
         book()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Grade 10"].exists || app.buttons["Major"].exists)
-        XCTAssertEqual(standing("Learning "), ["Learning C, grade 2: 0 of 4", "Learning Am, grade 2: 0 of 4"])
+        XCTAssertFalse(app.buttons["5.5 (grade 10)"].exists || app.buttons["Major"].exists)
+        XCTAssertEqual(standing("Learning "), ["C", "Am"].map { "Learning \($0), level 1.0 to read (the book's grade 2): 0 of 4" })
         XCTAssertEqual(standing("Known: "), ["Known: 0 of 150"])
         shot("setup")
         stepper("2 in a row").buttons.element(boundBy: 0).tap()
@@ -4246,7 +4251,7 @@ final class UITests: XCTestCase {
         }
         let first = captions()
         XCTAssertEqual(first.count, 2)
-        XCTAssertEqual(Set(first), ["C · grade 2 · 60 quarter notes a minute · new", "Am · grade 2 · 60 quarter notes a minute · new"])
+        XCTAssertEqual(Set(first), Set(["C", "Am"].map { "\($0) · level 1.0 to read (the book's grade 2) · 60 quarter notes a minute · new" }))
         shot("count")
         sleep(12)
         shot("first exercise")
