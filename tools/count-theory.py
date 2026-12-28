@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """The order of Theory: every question with its use, how many of 1,000 pieces hold what it asks for. Writes PianoTraining/TheoryOrder.swift.
-  count-theory.py COUNTS Theory.passages OUT.swift
+  count-theory.py COUNTS Theory.passages Songs.passages OUT.swift
 COUNTS is the folder with the counts (work/learning-paths/counts): theory-use.json (one folder up: 6,814 pieces of all styles: notes, signatures, intervals, degrees),
 theory-songs.json (67,938 songs of Chordonomicon) and theory-jazz.json (1,186 standards of iRb): numerals, dominants of other chords, cadences; the experts'
-labels of 693 piano movements (harmony.py); theory-old.txt: the questions of version 33, all of which stay.
+labels of 693 piano movements (harmony.py); theory-tunes.json: what the tunes of the lead sheets hold (make-song-passages.py); theory-old.txt: the questions of version 33, all of which stay.
 Numerals, cadences and passages take the mean of piano pieces, songs and standards. What a frequent thing needs comes before it."""
 import sys, os, json, lzma, collections, re
 C = sys.argv[1]; sys.path.insert(0, C)
 import importlib; harmony = importlib.import_module('theory-cover-counts')
 use = json.load(open(C + '/../theory-use.json')); songs = json.load(open(C + '/theory-songs.json')); jazz = json.load(open(C + '/theory-jazz.json')); piano = harmony.count()
-P = json.loads(lzma.open(sys.argv[2]).read()); old = open(C + '/theory-old.txt').read().split()
+P = json.loads(lzma.open(sys.argv[2]).read()); T = json.loads(lzma.open(sys.argv[3]).read()); tunes = json.load(open(C + '/theory-tunes.json')); old = open(C + '/theory-old.txt').read().split()
 fifths = lambda number: number % 15 - 7
 # A chord on another note of the key that is the dominant of the next: one question for both names.
 SAME = {'major:V/V': 'II', 'major:V7/V': 'II7', 'major:V/vi': 'III', 'major:V7/vi': 'III7', 'major:V/ii': 'VI', 'major:V7/ii': 'VI7', 'major:V/iii': 'VII', 'major:V7/iii': 'VII7', 'minor:V/V': 'II', 'minor:V7/V': 'II7',
@@ -56,7 +56,7 @@ def family(t):
     """'V6/5/V' -> 'V7/V', 'vii°6' -> 'vii°'."""
     head, _, goal = t.rpartition('/') if re.search('/[♭♯]?[ivIV]+$', t) else (t, '', ''); m = re.fullmatch('([♭♯]?[ivIV]+(?:°|ø|maj)?)(6/5|4/3|4/2|6/4|6|7|)', head)
     return m and m[1] + ('7' if m[2] in ('7', '6/5', '4/3', '4/2') else '') + ('/' + goal if goal else '')
-for mode, text in many((('minor' if r[13] else 'major'), family(r[8])) for r in P['lead']):
+for mode, text in many((('minor' if r[13] else 'major'), family(r[8])) for r in P['lead'] + T['lead']):
     if text and not text.startswith('vii7') and not re.search('/(II|III|VI|VII|♭ii|♭iii)$', text): rows[f'leads:{mode}:{text}'] = numeral(mode, text) - .015
 for mode, away in many((('minor' if r[7] else 'major'), r[8]) for r in P['key']): rows[f"home:{mode}{':away' if away else ''}"] = (piano['away'] if away else use['place:major0'] if mode == 'major' else use['place:minor0']) - .01
 END = dict(PAC='perfect', IAC='imperfect', HC='half', DC='deceptive', PC='plagal')
@@ -64,6 +64,18 @@ for e in many(r[8] for r in P['cadence']): rows['ending:' + END[e]] = piano['end
 for f in many(r[5] for r in P['note']): rows['foreign:' + f] = harmony.foreign(P)[f] - .01
 for g in many((((r[5] - r[9]) % 7, (r[6] - r[10]) % 12, r[11], r[7])) for r in P['move']): rows['moved:' + harmony.goal(*g)] = piano.get('move:' + harmony.goal(*g), 0) - .01
 for n, needed in enumerate(('V7', 'vi', 'ii7', 'V7/ii', 'V7/vi'), 1): rows[f'tune:{n}'] = numeral('major', needed) - .02
+# Of tunes with chord symbols. A chord is met by its numeral first, then in a song; the scale comes after that.
+MODE_OF = ('major', 'minor')
+for mode, text in many((MODE_OF[r[2]], r[8]) for r in T['chart']): rows[f'chart:{mode}:{text}'] = numeral(mode, text) - .01
+for mode, text in many((MODE_OF[r[2]], r[8]) for r in T['suits']): rows[f'suits:{mode}:{text}'] = numeral(mode, text) - .02
+# ii–V to I is counted in all three; to another chord it is as much rarer as in the tunes.
+for mode, goal in many((MODE_OF[r[2]], r[8]) for r in T['aims']): rows[f'aims:{mode}:{goal}'] = base(f'cadence:{mode}:two') * tunes[f'aims:{mode}:{goal}'] / tunes[f"aims:{mode}:{'i' if mode == 'minor' else 'I'}"] - .01
+# The form: 83 % of 739 hits have a chorus, 37 % a bridge (McGill Billboard); of 1,186 standards 44 % go A A B A, 11 % A B A C (iRb).
+FORM = dict(first=(830 + 550) / 3, bridge=(370 + 440) / 3, chorus=830 / 3)
+for g in many((r[5] for r in T['returns'])): rows['returns:' + g] = FORM[g]
+STANDARDS = dict(AABA=440, ABAC=110, AABC=21, ABCD=14, ABAB=6, blues=32)
+for g in many((r[5] for r in T['built']), 6): rows['built:' + g] = STANDARDS.get(g, 0) / 3
+for g in many(r[5] for r in T['part']): rows['section:' + g] = FORM['bridge'] - .01
 # What a frequent thing needs comes before it; of the signatures the five that occur most.
 OFTEN = {m: sorted(range(a, a + 15), key=lambda n: -use.get(f'signature:{n % 15 - 7}:{m}', 0))[:5] for m, a in (('major', 0), ('minor', 15))}
 def needs(i):
@@ -71,6 +83,12 @@ def needs(i):
     if kind in ('made', 'leads', 'home', 'numeral', 'cadence'): yield 'scale:' + mode; yield from (f'signature:tonic{n}' for n in OFTEN[mode])
     if kind == 'numeral': yield 'made:' + rest
     if kind == 'leads': yield 'numeral:' + rest
+    if kind == 'chart': yield 'numeral:' + rest
+    if kind == 'suits': yield 'chart:' + rest
+    if kind == 'aims': yield f'cadence:{mode}:two'; yield f"leads:{mode}:V7{'' if text in ('I', 'i') else '/' + text}"
+    if kind == 'section': yield 'returns:first'; yield 'returns:bridge'
+    if kind == 'built': yield 'returns:first'
+    if kind == 'returns' and rest != 'first': yield 'returns:first'
     if kind in ('home', 'made'): yield from (f'staff:{c}:{n}' for c in ('treble', 'bass') for n in range(9))
     if kind in ('made', 'numeral') and text in ('V', 'V7'): yield f'{kind}:{mode}:' + ('i' if mode == 'minor' else 'I')
     if kind == 'home' and text: yield 'home:' + mode
@@ -97,6 +115,6 @@ for i in order:
     if len(line) + len(word) > 190: lines.append(line.rstrip()); line = ''
     line += word
 lines.append(line.rstrip('; '))
-open(sys.argv[3], 'w').write('/// Every question of Theory with its use: how many of 1,000 pieces hold what it asks for, the most frequent first. Counted in piano pieces of all\n/// styles, in the experts\' labels of 693 movements, in 67,938 songs and in 1,186 standards; numerals and cadences are the mean of the three.\n'
+open(sys.argv[4], 'w').write('/// Every question of Theory with its use: how many of 1,000 pieces hold what it asks for, the most frequent first. Counted in piano pieces of all\n/// styles, in the experts\' labels of 693 movements, in 67,938 songs and in 1,186 standards; numerals and cadences are the mean of the three.\n'
     '/// What a frequent thing needs comes before it: the signature and the scale before the chords of a key. Made by tools/count-theory.py.\nlet theoryUses = """\n    ' + '\n    '.join(lines) + '\n    """\n')
 print(len(order), 'questions,', len(extra), 'new numerals,', collections.Counter(i.split(':')[0] for i in order)); print('; '.join(f'{i} {rows[i]:.0f}' for i in order[:150])); print('...'); print('; '.join(f'{i} {rows[i]:.0f}' for i in order[150:]))

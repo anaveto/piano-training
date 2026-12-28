@@ -51,6 +51,17 @@ extension Quiz {
                                "suspension": "It belonged to the chord before, stays while the chord changes, and falls a step.", "appoggiatura": "It comes by a leap, on a strong beat, and leans on the note a step beside it.",
                                "anticipation": "It belongs to the next chord and is there a moment too early."][rest]
         case .moved: return "New signs in the bars tell it. A sharp that stays is often the 7 of the new key, a flat its 4. The new key is sure where its V goes to its I."
+        case .chart: return parts.count == 2 ? "Count from the tonic of the key to the root of the symbol." + (numeral("numeral:" + rest, parts[1], isMinor: parts[0] == "minor", besides: key).map { " " + $0 } ?? "") : nil
+        case .aims: return parts.count == 2 ? "Each of the three has its root a fifth below the one before, as Dm7, G7 and C. In front of \(parts[1]) the ii has a small third and the V a seventh, whichever key the tune is in." : nil
+        case .suits:
+            guard parts.count == 2 else { return nil }
+            return Quiz.parts(parts[1]).goal != nil ? "Keep the notes of the key; only those of the chord take the place of their neighbours. Where the tune leaves it open, ♭9 and 9 are both right, and ♭13 and 13."
+                : "The chord comes from outside the key: play its own notes, and between them those of the key as far as they are a step away. Where the tune leaves it open, both kinds of a note are right."
+        case .returns: return ["first": "Most tunes say their first part again, often with another ending. Look for the same first notes over the same chords.",
+                               "bridge": "The bridge is a part that was not there yet, mostly after the first part came twice. It often begins on another chord than I, and leads back to the first part.",
+                               "chorus": "The verse tells the story, each time with other words; the chorus comes back with the same ones, and mostly has the title. It begins where the tune starts something new after the verse has come to rest."][rest]
+        case .built: return rest == "blues" ? "Twelve bars: four on I, two on IV and two on I, then V or ii–V and home." : "Each letter is a part; the same letter is the same tune, though its last bars may differ. " + ["AABA": "B is the bridge.", "ABAC": "Two halves begin alike and end otherwise.", "ABAB": "Two halves are the same.", "AABC": "The first part comes twice, then two new ones.", "ABCD": "Nothing comes back."][rest, default: ""]
+        case .section: return ["again": "The same tune as at the beginning.", "bridge": "A new tune, in the middle, that leads back to the first part.", "last": "The tune of the beginning, after the bridge."][rest]
         case .side, .voices, .melody, .whole, .roots, .backed, .hands, .familiar, .phrase, .memory, .bassed, .chorded, .row, .both, .song, .staff, .far, .tune, nil: return nil
         }
     }

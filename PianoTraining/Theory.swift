@@ -39,6 +39,7 @@ extension Quiz {
     static let theory: [String] = theoryUses.split { ";\n".contains($0) }.compactMap { $0.split(separator: " ").first.map(String.init) }.filter { item in
         switch kind(item) {
         case .tune: LeadBook.isThere
+        case let kind? where kind.isSong: ExampleBook.hasSongs
         case let kind? where kind.isExample: ExampleBook.isThere
         default: true
         }
@@ -70,11 +71,12 @@ extension Quiz {
         // Where both notes are in the key.
         case .above: return distance(rest).map { Quiz.places($0.letters, $0.semitones).isMinor ? minor : major }
         case .far, .clef, .staff: return major
-        case .place, .numeral, .cadence, .made, .leads, .home, .moved: return rest.hasPrefix("minor") ? minor : major
+        case .place, .numeral, .cadence, .made, .leads, .home, .moved, .chart, .aims, .suits: return rest.hasPrefix("minor") ? minor : major
         case .scale: return Material.named[rest].map { $0.isMinor ? minor : major }
         case .tones: return rest == "relative:major" || rest.hasPrefix("m") && !rest.hasPrefix("maj") ? minor : major
         case .figures: return rest.contains("#") ? minor : rest == "6/4–5/3" ? major : major + minor
         case .tune, .ending, .foreign: return major + minor
+        case .returns, .built, .section: return major
         default: return nil
         }
     }
@@ -100,9 +102,20 @@ extension Quiz {
         case .ending: return ["perfect": "Endings on V–I, tonic on top", "imperfect": "Endings on V–I, another note on top", "half": "Endings on V", "deceptive": "Endings that avoid I", "plagal": "Endings on IV–I"][rest]
         case .foreign: return ["passing": "Passing notes", "neighbour": "Neighbour notes", "suspension": "Suspensions", "appoggiatura": "Appoggiaturas", "anticipation": "Anticipations"][rest]
         case .moved: return parts.count == 2 ? "From \(parts[0]) to the key of \(parts[1])" : nil
+        case .chart: return parts.count == 2 ? "\(parts[1]) in songs in \(parts[0])" : nil
+        case .aims: return parts.count == 2 ? "ii–V to \(parts[1]) in \(parts[0])" : nil
+        case .suits: return parts.count == 2 ? "The scale for \(parts[1]) in \(parts[0])" : nil
+        case .returns: return ["first": "Where the first part comes back", "bridge": "Where the bridge begins", "chorus": "Where the chorus begins"][rest]
+        case .built: return "Tunes built as \(form(rest))"
+        case .section: return sections.first { $0.id == rest }?.name
         default: return nil
         }
     }
+
+    /// How tunes are built, the most frequent first (tools/make-song-passages.py counts them in 1,193 standards).
+    static let forms: [(id: String, name: String)] = [("AABA", "A A B A"), ("ABAC", "A B A C"), ("AABC", "A A B C"), ("ABCD", "A B C D"), ("blues", "Twelve-bar blues"), ("ABAB", "A B A B")]
+    static func form(_ id: String) -> String { forms.first { $0.id == id }?.name ?? id }
+    static let sections = [(id: "first", name: "The first part, for the first time"), (id: "again", name: "The first part again, right after it"), (id: "bridge", name: "The bridge"), (id: "last", name: "The first part again, after the bridge")]
 
     /// "alto:3": the clef, and the note that stands so many places above its lowest line.
     static func place(_ rest: String) -> (Clef, Int)? {

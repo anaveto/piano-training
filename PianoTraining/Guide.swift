@@ -437,6 +437,12 @@ extension Quiz.Kind {
         case .ending: "How does the phrase come to rest? Tap the answer, or play its key."
         case .foreign: "What does the coloured note do? Tap the answer, or play its key."
         case .moved: "Play the tonic of the key in which the passage ends."
+        case .chart: "Which chord of the key is the coloured symbol, or in which bar is the one that is named? Tap the answer, or play its key."
+        case .aims: "The tune stops after the coloured chords. Play the chord that they lead to, in any position."
+        case .suits: "Play a scale that goes with the coloured chord, from its root up to the octave."
+        case .returns: "In which line does the part begin? Tap the answer, or play its key."
+        case .built: "Which parts of the tune are the same? Tap the answer, or play its key."
+        case .section: "Which part of the tune is coloured? Tap the answer, or play its key."
         }
     }
 
@@ -481,6 +487,12 @@ extension Quiz.Kind {
         case .ending: "Look at the last two chords and at the lowest notes: V to I closes, V alone leaves it open."
         case .foreign: "Look at the note before and the note after: steps or a leap, the same direction or back?"
         case .moved: "The passage begins in the key that is named. Look for signs that are new, and for the last V that goes to its I."
+        case .chart: "Name the root by its place in the key first, then the kind: a seventh chord on 2, 3, 6 or 7 with a major third is the dominant of the chord a fifth below."
+        case .aims: "Go down a fifth from the root of the second chord, or up a fourth: there the goal is. It is major or minor as the key has it."
+        case .suits: "Play the notes of the chord in your mind first, then fill the steps between them with notes of the key."
+        case .returns: "Compare the first notes of each line with those of the first one. A part is mostly eight bars long: two lines."
+        case .built: "Give the first eight bars the letter A. Then compare: the same tune has the same letter, a new one the next."
+        case .section: "Compare its first notes with the beginning of the tune."
         }
     }
 }

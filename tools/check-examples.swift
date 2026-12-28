@@ -13,6 +13,59 @@ let numbers = CommandLine.arguments.dropFirst().compactMap(Int.init), (part, par
 var bad = 0
 func expect(_ name: String, _ ok: Bool, _ more: @autoclosure () -> String = "") { print(ok ? "ok  " : "BAD ", name, ok ? "" : more()); if !ok { bad += 1 } }
 
+/// What is not so in a question on a tune: the symbol, the scale, what is seen, the parts by another measure (SameTune) than the one that found them.
+func strange(_ own: Question, _ example: Example, _ piece: Piece, _ song: SongPassage) -> [String] {
+    var odd: [String] = []
+    func note(_ text: String) { odd.append("\(own.item) \(example.id): \(text)") }
+    let changes = song.tune.song!.changes, begin = song.bars.lowerBound * song.whole, marked = example.marked ?? 0..<0
+    let there = changes.last { $0.from <= begin + marked.lowerBound }?.chord
+    func symbol(_ own: Tune.Change) -> String { Numeral(letter: own.letter, semitones: own.semitones, type: own.type).symbol(in: example.key) }
+    switch own.kind {
+    case .chart:
+        if there.map({ own.says.hasSuffix(": " + symbol($0)) }) != true { note("\(own.says), and \(there.map(symbol) ?? "nothing") stands there") }
+        if own.asks!.contains("In which bar"), Question.keys.firstIndex(of: own.answer[0][0].key) != marked.lowerBound / song.whole { note("another bar") }
+        if Set(own.choices).count != own.choices.count || own.choices.count < 3 { note("choices \(own.choices)") }
+    case .aims:
+        let next = piece.notes.filter { $0.start == example.stop! && $0.key > 0 }, tones = Set(own.answer[0].map { $0.key % 12 }).union(own.may[0])
+        if !next.contains(where: { $0.staff == 1 && tones.contains($0.key % 12) }) { note("another chord follows") }
+        if piece.notes.indices.contains(where: { piece.notes[$0].start >= example.stop! && !example.hidden.contains($0) }) { note("the answer is seen") }
+        if example.open == nil || example.open!.notes.count != piece.notes.count { note("not the same notes with the symbols") }
+        if changes.first(where: { $0.from == begin + example.stop! }).map({ own.says.hasSuffix(symbol($0.chord)) || symbol($0.chord).hasPrefix(String(own.says.split(separator: " ").last!.prefix(1))) }) != true { note(own.says) }
+    case .suits:
+        let all = Set(own.answer.map { $0[0].key % 12 } + own.others.values.joined().map { $0[0].key % 12 }), held = piece.notes.filter { $0.staff == 0 && $0.key > 0 && min($0.end, marked.upperBound) - max($0.start, marked.lowerBound) >= 480 }
+        if !held.allSatisfy({ all.contains($0.key % 12) }) { note("a long note of the tune is not in \(own.says)") }
+        if let there, !Numeral(letter: there.letter, semitones: there.semitones, type: there.type).type.intervals.allSatisfy({ step in own.answer.contains { ($0[0].key - own.answer[0][0].key - step.semitones) % 12 == 0 } }) { note("the chord is not in \(own.says)") }
+        let keys = own.answer.map { $0[0].key }
+        if zip(keys, keys.dropFirst()).contains(where: { !(1...3).contains($1 - $0) }) { note("no scale: \(keys)") }
+        // The others are right as well, and what is neither is not.
+        for (place, others) in own.others { for other in others {
+            var attempt = Attempt(own, exact: false), last = Attempt.Verdict.open
+            for (number, moment) in own.answer.enumerated() where last != .wrong { last = attempt.key(number == place ? other[0].key : moment[0].key, true) }
+            if last != .right { note("\(Chord.name(other[0])) is not taken") }
+        } }
+    case .returns, .built, .section:
+        if piece.lines.count != song.lines || Set(piece.notes.map(\.staff)) != [0] { note("\(piece.lines.count) lines, \(song.lines) asked for") }
+        // The parts by their notes: what is called the same is, what is not is not.
+        let first = song.first!, beats = Double(song.whole) / 480, line = song.tune.song!.line.map { SameTune.Note(beat: Double($0.start) / 480, key: $0.key, length: Double($0.end - $0.start) / 480) }
+        func isSame(_ a: Int, _ b: Int, _ bars: Int) -> Bool {
+            SameTune.likeness(SameTune.window(line, a..<a + bars, beats), SameTune.window(line, b..<b + bars, beats), bars: bars, beats: beats).isSame(bars: bars)
+        }
+        let name = Quiz.rest(own.item)
+        if own.kind == .returns, name != "chorus" {
+            let row = Int(own.choices[Question.keys.firstIndex(of: own.answer[0][0].key)!].dropFirst(5))! - 1
+            if isSame(first, first + 4 * row, 4) != (name == "first") { note("line \(row + 1) is \(name == "first" ? "not " : "")like the first one") }
+            if name == "first" { for other in own.choices.compactMap({ Int($0.dropFirst(5)) }).map({ $0 - 1 }) where other != row && isSame(first, first + 4 * other, 4) { note("line \(other + 1) is like the first one, too") } }
+        }
+        if own.kind == .built, name.count == 4, name != "blues" {
+            let size = (song.bars.count - first) / 16 * 4, letters = Array(name)
+            for a in 0..<4 { for b in a + 1..<4 where isSame(first + a * size, first + b * size, size) != (letters[a] == letters[b]) { note("parts \(a + 1) and \(b + 1) of \(name)") } }
+        }
+        if own.choices.count < 3 { note("choices \(own.choices)") }
+    default: break
+    }
+    return odd
+}
+
 let items = Quiz.theory.filter { Quiz.kind($0)!.isExample }, quiz = Quiz(.theory)
 // The app chooses among six.
 expect("there are passages for each of \(items.count) questions", items.count > 100 && items.allSatisfy { ExampleBook.shared.count($0) >= 6 }, "\(items.filter { ExampleBook.shared.count($0) < 6 })")
@@ -26,11 +79,12 @@ for (number, item) in items.enumerated() where number % parts == part {
         let from = Date(), isDrawn = own.engrave(tempo: 90)
         seconds.append(Date().timeIntervalSince(from))
         guard isDrawn, let example = own.example, let piece = example.piece else { undrawn.append("\(item) \(own.example?.id ?? "")"); continue }
-        levels.append(Library.shared.level(example.extract, sharps: example.key.sharps))
+        if let extract = example.extract { levels.append(Library.shared.level(extract, sharps: example.key.sharps)) }
+        if let song = example.song, own.kind != .leads { odd += strange(own, example, piece, song) }
         if own.sounds.isEmpty { odd.append("\(item) \(example.id): silent") }
         // The answer is right when it is played, and the tonic, the chord and the note fit what is coloured.
         var attempt = Attempt(own, exact: false), last = Attempt.Verdict.open
-        for note in own.answer[0] where last == .open { last = attempt.key(note.key, true); if last == .complete { last = attempt.advance() } }
+        for note in own.isLine ? own.answer.flatMap({ $0 }) : own.answer[0] where last == .open || last == .moment { last = attempt.key(note.key, true); if last == .complete { last = attempt.advance() } }
         if last != .right { wrong.append("\(item) in \(key.name): \(last)") }
         if own.kind == .leads {
             // Nothing of what comes next stands there, and one of its notes sounds there.
@@ -55,7 +109,7 @@ for (number, item) in items.enumerated() where number % parts == part {
             sought += 1
             let bar = Question.keys.firstIndex(of: own.answer[0][0].key)!, first = example.marked!.lowerBound
             // By the bars of the extract's own music.
-            let begins = (try? Sheet(Library.shared.music(example.extract).transposed(to: example.key.sharps).root).begins) ?? [], seen = (begins.lastIndex { $0 <= first } ?? -1)
+            let begins = (try? Sheet(Library.shared.music(example.extract!).transposed(to: example.key.sharps).root).begins) ?? [], seen = (begins.lastIndex { $0 <= first } ?? -1)
             if seen != bar { odd.append("\(own.says) \(example.id): stands in bar \(seen + 1), not \(bar + 1)") }
             if own.asks?.contains("In which bar") != true || own.choices.count < 3 { odd.append("\(own.says) \(example.id): \(own.asks ?? "")") }
         } else if own.kind == .made {

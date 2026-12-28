@@ -286,6 +286,14 @@ extension Music {
         }
     }
 
+    /// The upper staff, where nothing else is written.
+    func alone() -> Music {
+        let root = root.copy()
+        for e in root.every("attributes") { e.children.removeAll { $0.name == "staves" || $0.name == "clef" && $0.attributes["number"] == "2" } }
+        root.attributes["hands"] = "0"
+        return Music(root: root)
+    }
+
     /// Soprano, alto, tenor and bass, two on each staff, as a score with more staves.
     func opened(_ layout: Layout) throws -> Music {
         if layout == .two { return self }
