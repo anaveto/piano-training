@@ -2962,9 +2962,7 @@ final class UITests: XCTestCase {
         hand.fixed("another length", hand.on("Quarter"))
         undo.tap()
         hand.tap(3, "right", 1)
-        let from = hand.note(3, "right", 1)
-        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -30)))
-        taps += 1
+        hand.lift(3, "right", 1, 30)
         sleep(1)
         hand.fixed("a note dragged up", hand.here("Slur C–A").isEmpty && hand.here("Slur D–A").count == 1)
         undo.tap()
@@ -4327,6 +4325,12 @@ final class Corrections {
         from.press(forDuration: 0.6, thenDragTo: to)
         taps += 1
         usleep(500_000)
+    }
+    /// The chosen note goes up under the finger.
+    func lift(_ number: Int, _ hand: String, _ index: Int, _ height: Double) {
+        let from = note(number, hand, index)
+        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -height)))
+        taps += 1
     }
     func here(_ start: String) -> [String] { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Take away: \(start)")).allElementsBoundByIndex.map(\.label) }
     func fixed(_ what: String, _ isRight: Bool, line: UInt = #line) {
