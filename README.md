@@ -2,7 +2,7 @@
 
 Piano Training is an iPad app for people who learn or play the piano. The iPad is connected to a digital piano. The app shows or plays something, you play it on the piano, and the app shows which notes were right and what was wrong with the others.
 
-Its fourteen trainings cover reading music, rhythm, playing by ear, chords and harmony, technique, improvisation, and difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces. Beginners can start with the names of the keys.
+Its fourteen trainings go from the names of the keys to difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces.
 
 ![The home page: a large button "Automatic practice", below it the fourteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
@@ -11,24 +11,24 @@ This page describes version 35 (December 2026). The practice times and results i
 ## What you need
 
 - An iPad with iPadOS 18 or later.
-- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable. MIDI tells the app which key was pressed, when and how hard. The exercises are made for 88 keys. The app does not use the microphone, so an acoustic piano alone does not work.
+- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable, best with 88 keys. The app does not use the microphone, so an acoustic piano does not work.
 - A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you have to repeat this every 7 days; your progress stays.
-- For Sight reading, Lead sheets and Repertoire, files that are not in this repository, because part of the music is under copyright. You can [make those for the first two](docs/music-files.md) yourself. Everything else works without them.
+- For Sight reading, Leaving notes out, Lead sheets and Repertoire, files that are not in this repository, because part of the music is under copyright. You can [make them](docs/music-files.md) yourself, except those of Repertoire. Everything else works without them.
 
 ## The trainings
 
 **Reading**
 
-- **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key, with the metronome or at your own pace. For beginners it starts with one hand and three notes.
-- **Leaving notes out** (needs music files). Music that is too hard to read at sight, played in time all the same: you keep the bass, the tune and one note of each chord, and the rest may go.
-- **Lead sheets** (needs music files). You play a tune with chord symbols and add an accompaniment of your own, from single bass notes to walking bass, first to eight bars, then to whole songs, then from memory.
-- **Transposing at sight.** You read music in one key and play it in another, from tunes for five fingers to songs and hymns.
+- **Sight reading.** Extracts of real pieces and songs that are new to you, in every key. For beginners it starts with one hand and three notes.
+- **Leaving notes out.** Music that is too hard at sight, kept in time: bass, tune and one note of each chord stay.
+- **Lead sheets.** You add an accompaniment of your own to a tune with chord symbols, at last to whole songs from memory.
+- **Transposing at sight.** You read in one key and play in another, from tunes for five fingers to songs and hymns.
 
 **Listening**
 
-- **Notes and chords by ear.** The app plays a note, a few notes in a row, an interval, a chord, a scale, a bass line, a chord progression or a few bars of a real piece for both hands, and you find it.
-- **Playing by ear.** The app plays a phrase of a tune, and you play it back, in every key.
-- **Transposing by ear.** The app plays something in one key, and you play it in another.
+- **Notes and chords by ear.** The app plays a note, an interval, a chord, a scale, a progression or a few bars of a real piece, and you find it.
+- **Playing by ear.** The app plays a tune, first one phrase, later all of it, and you play it back, in every key.
+- **Transposing by ear.** You hear something in one key and play it in another.
 
 **Theory**
 
@@ -43,11 +43,11 @@ This page describes version 35 (December 2026). The practice times and results i
 
 **Making music**
 
-- **Improvisation.** The app plays a short idea over bass and chords. You copy it, change it, and later play your own, at last over whole songs.
+- **Improvisation.** You copy short ideas over bass and chords, change them, and later play your own, at last over whole songs.
 
 **Pieces**
 
-- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn a piece step by step, and the bars that go wrong become exercises.
+- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn it step by step, and bars that go wrong become exercises.
 
 | ![Sight reading: a line of music with green and yellow notes and small signs beside the yellow ones, the next lines below, and at the bottom the result, 93% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in G major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 77% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
@@ -57,9 +57,9 @@ This page describes version 35 (December 2026). The practice times and results i
 
 ## Automatic practice
 
-One tap on the home page, and the app leads you through the trainings.
+After one tap the app leads you through the trainings.
 
-- The first time, a training begins with a short check-up of what you know already.
+- The first time, a training begins with a short check-up.
 - Your weakest area comes first, for a few minutes, then the next.
 - A new exercise begins with an ungraded practice round.
 - Scales and exercises, rhythms and your pieces have to be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
@@ -73,7 +73,7 @@ One tap on the home page, and the app leads you through the trainings.
 
 ## Repertoire
 
-The Repertoire page needs files that are not in this repository and cannot be made with it. Without them, learning step by step and printing work with your own pieces.
+Repertoire needs files that cannot be made with this repository. Without them you can still learn and print your own pieces.
 
 - **Find.** 31,000 piano pieces with their level. The app suggests short ones for your weakest areas, or only from your own books.
 - **Learn and print.** 1,600 of them have a score in the app, to practice or print.
@@ -90,11 +90,10 @@ The Repertoire page needs files that are not in this repository and cannot be ma
 - Green is right, yellow is not quite right, red is wrong or missing.
 - A small sign beside a yellow or red note says why: early, late, too short, too long, missed, or which key was played instead. A tap shows by how much.
 - What counts is the key, the moment and the length of the note, in Scales and exercises also evenness and loudness.
-- You can set how strict the app is.
 
 [All signs and limits](docs/how-it-judges.md)
 
-What you play stays on the iPad. The app goes online only to look up books and to open scores at IMSLP and MuseScore.
+What you play stays on the iPad. The app goes online only for books and for scores at IMSLP and MuseScore.
 
 ## For builders
 
