@@ -20,11 +20,11 @@ struct PerformancesView: View {
                 if NoteWriter.isThere { Text("My recordings").tag(Optional(Recordings.style)) }
             }
             .pickerStyle(.segmented)
-            if style != nil { Text("The recording takes the place of the score: learn a passage from it note for note and play it.").foregroundStyle(Color.reading) }
+            if style != nil, style != Recordings.style { Text("The recording takes the place of the score: learn a passage from it note for note and play it.").foregroundStyle(Color.reading) }
             if style == Recordings.style {
                 Section {
-                    ForEach(recordings.solos) { one in
-                        row(one.piece, one.player) { solo = one }.swipeActions { Button("Delete", role: .destructive) { recordings.delete(one.id) }.tint(.badText) }
+                    ForEach(recordings.all.reversed()) { one in
+                        row(one.title, one.player) { open(one) }.swipeActions { Button("Delete", role: .destructive) { recordings.delete(one.id) }.tint(.badText) }
                     }
                     Button("Add a recording", systemImage: "plus") { adds = true }
                 }
@@ -35,7 +35,7 @@ struct PerformancesView: View {
         }
         .font(.title3)
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title, composer or pianist")
-        .sheet(isPresented: $adds) { RecordingView(piece: nil, title: "", ground: nil) { solo = $0.performance } }
+        .sheet(isPresented: $adds) { RecordingView(piece: nil, title: "", ground: nil, player: player) { solo = $0.performance } }
         .navigationTitle("Great performances")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $piece) { id in if let piece = Pieces.shared[id] { SideBySideView(piece, player: player) } }
@@ -69,7 +69,15 @@ struct PerformancesView: View {
     }
 
     private func open(_ name: String) {
-        if style != nil { return solo = store.solos[name]?.first }
+        if style != nil { solo = store.solos[name]?.first } else { openPiece(name) }
+    }
+
+    private func open(_ own: Recordings.Own) {
+        guard let name = own.piece else { return solo = own.performance }
+        if Pieces.shared[name] != nil { piece = name } else { openPiece(name) }
+    }
+
+    private func openPiece(_ name: String) {
         guard let (entry, shelf) = Performances.score(name) else { return }
         do { piece = try Pieces.shared.open(entry, of: shelf).id } catch { log.error("piece not opened: \(error, privacy: .public)") }
     }

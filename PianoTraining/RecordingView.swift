@@ -9,7 +9,6 @@ final class Listener {
     private(set) var level = 0.0
     @ObservationIgnored private var recorder: AVAudioRecorder?
     @ObservationIgnored private var watch: Task<Void, Never>?
-    static let most = 900.0
 
     /// Without the microphone's treatment of voices, which makes loud and soft alike.
     func begin() async throws {
@@ -20,7 +19,7 @@ final class Listener {
         let url = URL.temporaryDirectory.appending(path: "room.wav")
         let own = try AVAudioRecorder(url: url, settings: [AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 44100, AVNumberOfChannelsKey: 1, AVLinearPCMBitDepthKey: 16])
         own.isMeteringEnabled = true
-        guard own.record(forDuration: Self.most) else { throw Problem.noMicrophone }
+        guard own.record(forDuration: Double(NoteWriter.most)) else { throw Problem.noMicrophone }
         recorder = own
         watch = Task { [weak self] in
             while !Task.isCancelled, let self, let own = self.recorder {
@@ -50,7 +49,7 @@ final class Listener {
 /// Takes in a recording from a file or from the room, writes down its notes and gives it a name.
 struct RecordingView: View {
     /// The piece whose page asks, and its beats; nothing for a recording of its own.
-    let piece: String?, title: String, ground: Ground?
+    let piece: String?, title: String, ground: Ground?, player: Player
     let done: (Recordings.Own) -> Void
 
     private enum Step: Equatable { case choice, listening, writing(Double), naming, problem(String) }
@@ -58,7 +57,7 @@ struct RecordingView: View {
     @State private var listener = Listener()
     @State private var showsFiles = false
     @State private var strokes: [Stroke] = []
-    @State private var player = ""
+    @State private var pianist = ""
     @State private var name = ""
     @State private var work: Task<Void, Never>?
     @Environment(\.dismiss) private var dismiss
@@ -84,7 +83,9 @@ struct RecordingView: View {
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: [.audio, .mpeg4Movie, .quickTimeMovie]) { result in
             if case .success(let url) = result { write(url, name: url.deletingPathExtension().lastPathComponent) } else if case .failure(let error) = result { step = .problem("The file was not opened: \(error.localizedDescription)") }
         }
-        .onDisappear { work?.cancel(); listener.end() }
+        .onDisappear { work?.cancel(); if listener.end() != nil { player.rest(false) } }
+        .onChange(of: step == .choice || step == .naming) { _, waits in UIApplication.shared.isIdleTimerDisabled = !waits }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
     private var choice: some View {
@@ -95,7 +96,7 @@ struct RecordingView: View {
                 Button("Music in the room", systemImage: "mic") { listen() }
             }
             .buttonStyle(.main)
-            Text("The sound stays on the iPad and is deleted once its notes are written down.").foregroundStyle(Color.reading).multilineTextAlignment(.center)
+            Text("Of a long file the first hour counts. The app keeps the notes, not the sound.").foregroundStyle(Color.reading).multilineTextAlignment(.center)
         }
     }
 
@@ -104,7 +105,7 @@ struct RecordingView: View {
             Text(Duration.seconds(listener.seconds).formatted(.time(pattern: .minuteSecond))).font(.largeTitle).monospacedDigit()
             ProgressView(value: listener.level).tint(Color.button).frame(maxWidth: 420).accessibilityLabel("Loudness")
             Text("Put the iPad near the loudspeaker or the piano. Nobody speaks.").font(.title3).multilineTextAlignment(.center)
-            Button("Stop", systemImage: "stop.fill") { if let url = listener.end() { write(url, name: "") } }.buttonStyle(.main)
+            Button("Stop", systemImage: "stop.fill") { if let url = listener.end() { player.rest(false); write(url, name: "") } }.buttonStyle(.main)
         }
     }
 
@@ -112,15 +113,16 @@ struct RecordingView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("\(strokes.count) notes, \(Duration.seconds(strokes.last?.off ?? 0).formatted(.time(pattern: .minuteSecond)))").font(.title3)
             if ground == nil { TextField("Title", text: $name).textFieldStyle(.roundedBorder) }
-            TextField("Who plays", text: $player).textFieldStyle(.roundedBorder)
-            Button("Add") { add() }.buttonStyle(.main).disabled(player.isEmpty || ground == nil && name.isEmpty)
+            TextField("Who plays", text: $pianist).textFieldStyle(.roundedBorder)
+            Button("Add") { add() }.buttonStyle(.main).disabled(pianist.isEmpty || ground == nil && name.isEmpty)
         }
         .font(.title3).frame(maxWidth: 480)
     }
 
     private func listen() {
         work = Task {
-            do { try await listener.begin(); step = .listening } catch { log.error("microphone: \(error, privacy: .public)"); step = .problem(error.localizedDescription) }
+            player.rest(true)
+            do { try await listener.begin(); step = .listening } catch { player.rest(false); log.error("microphone: \(error, privacy: .public)"); step = .problem(error.localizedDescription) }
         }
     }
 
@@ -130,11 +132,11 @@ struct RecordingView: View {
         let ground = ground, isOurs = url.path.hasPrefix(URL.temporaryDirectory.path)
         work = Task {
             let (parts, tell) = AsyncStream<Double>.makeStream()
-            let writing = Task.detached(priority: .userInitiated) { () throws -> [Stroke] in
+            let writing = Task.detached(priority: .userInitiated) { () async throws -> [Stroke] in
                 let isOpen = url.startAccessingSecurityScopedResource()
                 defer { if isOpen { url.stopAccessingSecurityScopedResource() }; if isOurs { try? FileManager.default.removeItem(at: url) }; tell.finish() }
                 guard let writer = NoteWriter() else { throw CocoaError(.fileNoSuchFile) }
-                return try writer.strokes(NoteWriter.sound(url)) { tell.yield($0) }
+                return try await writer.strokes(NoteWriter.sound(url)) { tell.yield($0) }
             }
             await withTaskCancellationHandler {
                 for await part in parts { step = .writing(part) }
@@ -154,6 +156,6 @@ struct RecordingView: View {
     }
 
     private func add() {
-        do { done(try Recordings.shared.add(strokes, player: player, piece: piece, title: piece == nil ? name : title)); dismiss() } catch { step = .problem("The recording was not kept: \(error.localizedDescription)") }
+        do { done(try Recordings.shared.add(strokes, player: pianist, piece: piece, title: piece == nil ? name : title)); dismiss() } catch { step = .problem("The recording was not kept: \(error.localizedDescription)") }
     }
 }

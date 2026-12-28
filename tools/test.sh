@@ -12,7 +12,7 @@
 #                                        testMyScores, testPicture, testShare, testRhythm, testSkills, testHarmony, testLeads,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
-#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testSideBySide, testSideBySideJazz, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock
+#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testSideBySide, testSideBySideJazz, testOwnRecording, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
@@ -25,6 +25,22 @@ xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$her
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
 xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||
   { grep "error:" "$out/build.log"; exit 1; }
+
+# The notes of a pianist, "PIECE NUMBER FROM TO": the seconds from FROM to TO louder, up to 20 s after them.
+played() {
+  python3 -I - "$here/../PianoTraining/Performances.data" "$@" <<'PY'
+import json, lzma, struct, sys
+data = open(sys.argv[1], "rb").read(); size = struct.unpack("<I", data[4:8])[0]; own = [p for p in json.loads(data[8:8 + size])["performances"] if p["piece"].replace(" ", "_") == sys.argv[2]][int(sys.argv[3])]
+raw = lzma.decompress(data[own["offset"]:own["offset"] + own["length"]]); n = len(raw) // 6; word = lambda i: int.from_bytes(raw[2 * i:2 * i + 2], "little"); a, b = float(sys.argv[4]), float(sys.argv[5]); time = 0; first = None; ends = {}; rows = []
+for i in range(n):
+    time += word(i); at = time / 1000; first = at if first is None else first
+    if at < b + 20: rows.append([at - first, raw[4 * n + i], min(127, raw[5 * n + i] + (25 if a <= at < b else 0)), max(0.05, 4 * word(n + i) / 1000)])
+for i, row in enumerate(rows):   # a key that is struck again went up before
+    later = next((r[0] for r in rows[i + 1:] if r[1] == row[1]), None)
+    if later is not None: row[3] = max(0.02, min(row[3], later - row[0] - 0.02))
+print("\n".join("%.3f %d %d %.3f" % tuple(row) for row in rows))
+PY
+}
 
 run() {
   local test="$1" sim film fifo="$out/$1.fifo"
@@ -160,19 +176,13 @@ print("goes wrong at one place:", list(records))
 PY
       ;;
       # Somebody plays after a pianist: "STEP play PIECE NUMBER FROM TO" (a tune with _ for its spaces), the pianist's notes with those seconds louder, up to 20 s after them.
-      "STEP play"*) python3 -I - "$here/../PianoTraining/Performances.data" ${=line#STEP play } > "$out/$test.playing" <<'PY'
-import json, lzma, struct, sys
-data = open(sys.argv[1], "rb").read(); size = struct.unpack("<I", data[4:8])[0]; own = [p for p in json.loads(data[8:8 + size])["performances"] if p["piece"].replace(" ", "_") == sys.argv[2]][int(sys.argv[3])]
-raw = lzma.decompress(data[own["offset"]:own["offset"] + own["length"]]); n = len(raw) // 6; word = lambda i: int.from_bytes(raw[2 * i:2 * i + 2], "little"); a, b = float(sys.argv[4]), float(sys.argv[5]); time = 0; first = None; ends = {}; rows = []
-for i in range(n):
-    time += word(i); at = time / 1000; first = at if first is None else first
-    if at < b + 20: rows.append([at - first, raw[4 * n + i], min(127, raw[5 * n + i] + (25 if a <= at < b else 0)), max(0.05, 4 * word(n + i) / 1000)])
-for i, row in enumerate(rows):   # a key that is struck again went up before
-    later = next((r[0] for r in rows[i + 1:] if r[1] == row[1]), None)
-    if later is not None: row[3] = max(0.02, min(row[3], later - row[0] - 0.02))
-print("\n".join("%.3f %d %d %.3f" % tuple(row) for row in rows))
-PY
-        print "play $out/$test.playing" >&3;;
+      "STEP play"*) played ${=line#STEP play } > "$out/$test.playing"; print "play $out/$test.playing" >&3;;
+      # The same as a sound file under On My iPad: "STEP sound PIECE NUMBER FROM TO".
+      "STEP sound"*) played ${=line#STEP sound } > "$out/$test.sounding"; xcrun -sdk macosx swiftc "$here/sound.swift" -o "$out/sound"
+                     for group in ~/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/*/; do
+                       [[ "$(plutil -extract MCMMetadataIdentifier raw "$group/.com.apple.mobile_container_manager.metadata.plist")" == group.com.apple.FileProvider.LocalStorage ]] || continue
+                       mkdir -p "$group/File Provider Storage"; "$out/sound" "$here/../PianoTraining/Piano.sf2" "$out/$test.sounding" "$group/File Provider Storage/Recording.wav" >> "$out/$test.log" 2>&1
+                     done;;
       # A day goes by for what the app saved: all that is due comes a day nearer.
       "STEP tomorrow"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import glob, json, sys
