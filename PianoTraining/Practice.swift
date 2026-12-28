@@ -91,7 +91,7 @@ final class Practice {
     /// The settings of a session: every training by itself, and the band in place of the target of sight reading.
     private static func steered(_ settings: Settings) -> Settings {
         var settings = settings
-        (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads) = (true, true, true, true, true, true, true, true, true, true)
+        (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoShift, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads) = (true, true, true, true, true, true, true, true, true, true, true)
         (settings.readsFree, settings.leavesAreas) = (false, true)
         (settings.target, settings.margin) = ((settings.practiceLow + settings.practiceHigh) / 2, max(1, (settings.practiceHigh - settings.practiceLow) / 2))
         (settings.rhythmTarget, settings.rhythmMargin) = (settings.target, settings.margin)
@@ -113,10 +113,15 @@ final class Practice {
     }
 
     /// The trainings in the order in which they have their check-up.
-    private static let order: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .keys, .technique, .harmony, .leads, .solo, .passages]
+    private static let order: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .shift, .keys, .technique, .harmony, .leads, .solo, .passages]
 
     /// Nobody plays from chord symbols who cannot read them: these trainings come after the first chords of Chord notation.
     static func waits(_ subject: Subject, _ courses: [Subject: Course]) -> Bool {
+        // Nor plays in another key what cannot be found in its own.
+        if subject == .shift, let tunes = courses[.byEar] {
+            let phrases = tunes.path.filter { Quiz.kind($0) == .melody }
+            return tunes.awaitsPlacement || !phrases.isEmpty && !phrases.contains(where: tunes.isFirm)
+        }
         guard [.harmony, .leads, .solo].contains(subject), let chords = courses[.chords] else { return false }
         guard !chords.awaitsPlacement else { return true }
         guard subject == .harmony, let harmony = courses[.harmony] else { return !chords.readsChords }
@@ -137,8 +142,8 @@ final class Practice {
             }.sorted { $0.rank < $1.rank }
     }
 
-    /// Reading takes always other music, a lead sheet another tune, a melody by ear another phrase, and what is made up is never the same.
-    private static let endless: [(subject: Subject, part: String?)] = [(.keys, nil), (.keys, Area.free), (.leads, nil), (.byEar, Quiz.Kind.melody.rawValue), (.byEar, Quiz.Kind.whole.rawValue), (.solo, nil)]
+    /// Reading takes always other music, a lead sheet another tune, a melody by ear another phrase, in whatever key, and what is made up is never the same.
+    private static let endless: [(subject: Subject, part: String?)] = [(.keys, nil), (.keys, Area.free), (.leads, nil), (.byEar, Quiz.Kind.melody.rawValue), (.byEar, Quiz.Kind.whole.rawValue), (.shift, Quiz.Kind.phrase.rawValue), (.shift, Quiz.Kind.memory.rawValue), (.solo, nil)]
 
     /// What a session would begin with now.
     var needed: Need? { Self.needed(courses) }

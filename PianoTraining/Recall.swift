@@ -164,32 +164,38 @@ enum Recall {
 /// A whole tune that is learned by ear, in one key: phrase by phrase, then in a row, then all of it from memory.
 struct WholeTune {
     let tune: Tune, key: MusicKey
+    /// From this phrase on it goes on in another key.
+    let turn: (phrase: Int, key: MusicKey)?
     /// Ticks of a bar.
     let bar: Int
     let line: [(note: Written, start: Int, end: Int)]
     /// The ticks of each phrase, and the chords that begin in them.
     let parts: [Range<Int>]
-    let chords: [(from: Int, to: Int, chord: Numeral, bass: Written, name: String)]
+    let chords: [(from: Int, to: Int, chord: Numeral, bass: Written, name: String, key: MusicKey)]
 
     /// The app plays, and nothing is asked; the line of one phrase, its bass notes or its chords one after the other; or all of it in one's own way.
     enum Form { case listen, line, bass, chords, free }
     struct Step { let form: Form, phrases: Range<Int> }
 
-    init?(_ tune: Tune, in key: MusicKey) {
-        guard let song = tune.song, key.isMinor == tune.minor else { return nil }
-        let written = MusicKey(rawValue: song.sharps + (tune.minor ? 22 : 7))
-        (self.tune, self.key, bar, parts) = (tune, key, song.whole, song.parts)
+    /// `song`: a part of the tune in place of all of it. `isNumbered`: the chords are named by their place in the key.
+    init?(_ tune: Tune, _ song: Song? = nil, in key: MusicKey, turn: (phrase: Int, key: MusicKey)? = nil, isNumbered: Bool = false) {
+        guard let song = song ?? tune.song, key.isMinor == tune.minor else { return nil }
+        let written = MusicKey(rawValue: song.sharps + (tune.minor ? 22 : 7)), parts = song.parts
+        (self.tune, self.key, self.turn, bar, self.parts) = (tune, key, turn, song.whole, parts)
+        let place = turn.map { parts[$0.phrase].lowerBound } ?? .max
         let old = Question.tonic(written, from: 60), notes = song.written, middle = notes.map { $0.note.key - old.key }.reduce(0, +) / max(1, notes.count)
         var tonic = Question.tonic(key, from: 48)
         // It lies around the middle of the right hand.
         tonic.step += 7 * Int((Double(69 - tonic.key - middle) / 12).rounded())
-        line = notes.map { (Question.above(tonic, $0.note.step - old.step, $0.note.key - old.key), $0.start, $0.end) }
+        let other = turn.map { Question.tonic($0.key, from: tonic.key) } ?? tonic
+        line = notes.map { (Question.above($0.start < place ? tonic : other, $0.note.step - old.step, $0.note.key - old.key), $0.start, $0.end) }
         chords = song.changes.map { change in
+            let key = change.from < place ? key : turn!.key
             let chord = Numeral(letter: change.chord.letter, semitones: change.chord.semitones, type: change.chord.type)
             let low = change.chord.bass.map { chord.low($0.letter, $0.semitones, in: key) } ?? chord.root(in: key)
             var bass = Written(step: low.letter + 14, alter: low.alter)
             while bass.key < 40 { bass.step += 7 }
-            return (change.from, change.to, chord, bass, chord.symbol(in: key) + (change.chord.bass == nil ? "" : "/" + Numeral.name(low)))
+            return (change.from, change.to, chord, bass, isNumbered ? Shift.number(chord) : chord.symbol(in: key) + (change.chord.bass == nil ? "" : "/" + Numeral.name(low)), key)
         }
         guard line.allSatisfy({ (21...108).contains($0.note.key) }), !chords.isEmpty, !parts.isEmpty else { return nil }
     }
@@ -200,9 +206,9 @@ struct WholeTune {
         return line.filter { own.contains($0.start) }
     }
     /// The chords that begin in these phrases; the one that goes on where none does.
-    private func changes(_ phrases: Range<Int>) -> [(from: Int, to: Int, chord: Numeral, bass: Written, name: String)] {
+    private func changes(_ phrases: Range<Int>) -> [(from: Int, to: Int, chord: Numeral, bass: Written, name: String, key: MusicKey)] {
         let own = ticks(phrases), here = chords.filter { own.contains($0.from) }
-        return here.isEmpty ? chords.last { $0.from < own.lowerBound }.map { [(own.lowerBound, own.upperBound, $0.chord, $0.bass, $0.name)] } ?? [] : here
+        return here.isEmpty ? chords.last { $0.from < own.lowerBound }.map { [(own.lowerBound, own.upperBound, $0.chord, $0.bass, $0.name, $0.key)] } ?? [] : here
     }
 
     /// What two phrases have in common when they are the same to the ear.
@@ -213,10 +219,13 @@ struct WholeTune {
 
     /// Each phrase that is new, two in a row, four, eight, and at the end the whole. What sounds like something before is not asked again.
     func walk(_ kind: Quiz.Kind) -> [Step] {
-        var steps = kind == .whole ? [Step(form: .listen, phrases: 0..<parts.count)] : [], met: Set<String> = []
+        // In another key the tune under which the bass goes is a new one.
+        let isTune = kind == .bassed || kind == .song, kind = kind.base
+        var steps = kind == .whole || isTune ? [Step(form: .listen, phrases: 0..<parts.count)] : [], met: Set<String> = []
         for number in parts.indices {
             let own = number..<number + 1
             if met.insert(trace(own, hasChords: kind != .whole)).inserted {
+                if isTune, notes(own).count <= 12 { steps.append(Step(form: .line, phrases: own)) }
                 switch kind {
                 case .roots: steps += [Step(form: .bass, phrases: own), Step(form: .free, phrases: own)]
                 case .backed: steps += [Step(form: .chords, phrases: own), Step(form: .free, phrases: own)]
@@ -238,7 +247,7 @@ struct WholeTune {
     /// One phrase that was lost, by itself.
     func again(_ kind: Quiz.Kind, _ number: Int, isChord: Bool) -> Step {
         let own = number..<number + 1
-        return Step(form: isChord ? kind == .roots ? .bass : .chords : notes(own).count > 12 ? .free : .line, phrases: own)
+        return Step(form: isChord ? kind.base == .roots ? .bass : .chords : notes(own).count > 12 ? .free : .line, phrases: own)
     }
     /// The phrase in which a chord begins.
     func phrase(of chord: Int, in phrases: Range<Int>) -> Int? {
@@ -248,16 +257,16 @@ struct WholeTune {
 
     /// `asks`: what stands on the page of it.
     func question(_ item: String, _ step: Step, tempo: Int, given isGiven: Bool, upper: Int, low: Int, fromMemory: Bool = false) -> Question? {
-        guard let kind = Quiz.kind(item) else { return nil }
-        var question = Question(item: item, kind: kind, key: key)
-        let own = ticks(step.phrases), notes = notes(step.phrases), changes = changes(step.phrases)
+        guard let named = Quiz.kind(item) else { return nil }
+        var question = Question(item: item, kind: named, key: key)
+        let kind = named.base, own = ticks(step.phrases), notes = notes(step.phrases), changes = changes(step.phrases)
         guard !notes.isEmpty else { return nil }
         // It begins with what sounds first.
         let begin = min(notes[0].start, step.form == .line ? .max : changes.map(\.from).filter { $0 >= parts[step.phrases.lowerBound].lowerBound || step.phrases.lowerBound == 0 }.min() ?? .max), beat = 60 / Double(tempo)
         func second(_ tick: Int) -> Double { Double(max(0, tick - begin)) / 480 * beat }
         let isAccompanied = kind != .whole || step.form == .listen, asksChords = step.form == .bass || step.form == .chords
         question.sounds = notes.map { Sheet.Sounding(key: $0.note.key, on: second($0.start), off: second($0.end) - 0.03 * beat, velocity: asksChords ? upper : nil) }
-        let hands = Voicing.close.voiced(changes.map(\.chord), in: key) ?? []
+        let first = changes.prefix { $0.key == changes[0].key }, hands = [Array(first), Array(changes.dropFirst(first.count))].flatMap { own in own.first.flatMap { Voicing.close.voiced(own.map(\.chord), in: $0.key) } ?? [] }
         if isAccompanied {
             for (number, change) in changes.enumerated() {
                 let end = second(min(change.to, own.upperBound)) - 0.05 * beat
@@ -277,7 +286,7 @@ struct WholeTune {
         case .chords:
             guard !hands.isEmpty else { return nil }
             question.answer = hands.map { $0[0].map { Written(step: $0.step, alter: $0.alter) } }
-            question.may = changes.map { Voicing.tensions($0.chord, in: key) }
+            question.may = changes.map { Voicing.tensions($0.chord, in: $0.key) }
             question.names = changes.map(\.name)
         default:
             question.answer = notes.map { [$0.note] }
@@ -292,7 +301,7 @@ struct WholeTune {
         (want.bar, want.bars) = (bar, Double(own.upperBound - parts[step.phrases.lowerBound].lowerBound) / Double(bar))
         if kind != .whole {
             want.chords = changes.map { change in
-                let tones = Voicing.tones(change.chord, in: key), classes = { (degrees: [Int]) in Set(tones.filter { degrees.contains($0.degree) }.map { (Sheet.Pitch(step: $0.letter, alter: $0.alter).key % 12 + 12) % 12 }) }
+                let tones = Voicing.tones(change.chord, in: change.key), classes = { (degrees: [Int]) in Set(tones.filter { degrees.contains($0.degree) }.map { (Sheet.Pitch(step: $0.letter, alter: $0.alter).key % 12 + 12) % 12 }) }
                 // Third or seventh; of a suspended chord what stands for the third.
                 return (change.from, min(change.to, own.upperBound), change.name, change.bass.key % 12, kind == .backed ? classes([2, 6]).isEmpty ? classes([1, 3]) : classes([2, 6]) : [])
             }
@@ -327,7 +336,11 @@ extension Question {
     /// Some bars of a real piece for both hands, harder and longer from level to level. Its upper line and its bass are to be played back.
     static func hands(_ item: String, in key: MusicKey, tempo: Int, given isGiven: Bool, _ library: Library = .shared) -> Question? {
         guard let level = Int(Quiz.rest(item)), level >= 1 else { return nil }
-        let bars = level <= 4 ? 1 : level <= 8 ? 2 : 4, middle = 1 + 0.7 * Double(level - 1)
+        return hands(item, bars: level <= 4 ? 1 : level <= 8 ? 2 : 4, middle: 1 + 0.7 * Double(level - 1), most: 5 + 2 * level, in: key, tempo: tempo, given: isGiven, library)
+    }
+
+    /// `middle`: about as hard to read. `most`: moments in it.
+    static func hands(_ item: String, bars: Int, middle: Double, most: Int, in key: MusicKey, tempo: Int, given isGiven: Bool, _ library: Library) -> Question? {
         let near = library.extracts.indices.filter { index in
             let own = library.extracts[index]
             return own.layout == .two && own.isMinor == key.isMinor && own.bars >= bars && abs(library.level(index, sharps: key.sharps) - middle) <= 0.5
@@ -341,7 +354,7 @@ extension Question {
                 Dictionary(grouping: all.filter { $0.staff == staff }, by: \.start).map { at, own in (staff == 0 ? own.map(\.key).max()! : own.map(\.key).min()!, at) }.sorted { $0.at < $1.at }
             }
             let (high, low) = (line(0), line(1))
-            guard high.count > 2, low.count > (bars > 1 ? 2 : 0), Set(all.map(\.start)).count <= 5 + 2 * level else { continue }
+            guard high.count > 2, low.count > (bars > 1 ? 2 : 0), Set(all.map(\.start)).count <= most else { continue }
             // Of a longer extract only the beginning.
             example = Example(id: example.id, extract: index, key: key, marked: end < piece.ticks ? 0..<end : nil, isNote: false, end: end)
             guard let sounds = try? example.engrave(tempo: tempo) else { continue }

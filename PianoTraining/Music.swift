@@ -169,6 +169,7 @@ struct Settings: Codable, Equatable {
     /// The app chooses what to ask (Course.swift), in place of the range, the keys, the chords and the grade below.
     var autoNotes = true
     var autoByEar = true
+    var autoShift = true
     var autoTheory = true
     var autoSolo = true
     var autoChords = true
@@ -225,6 +226,7 @@ struct Settings: Codable, Equatable {
     var noteRule = Rule(known: 7, firm: 3, most: 4, start: 3, days: 2)
     var chordRule = Rule(known: 7, firm: 3, most: 4, start: 2, days: 2)
     var byEarRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
+    var shiftRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
     /// Of what Notes and chords by ear asks besides single notes.
     var heardRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
     var theoryRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
@@ -246,6 +248,7 @@ struct Settings: Codable, Equatable {
     /// The order in which the items come in, where the user changed it.
     var noteOrder: [String] = []
     var byEarOrder: [String] = []
+    var shiftOrder: [String] = []
     var theoryOrder: [String] = []
     var chordOrder: [String] = []
     var keyOrder: [String] = []
@@ -262,6 +265,9 @@ struct Settings: Codable, Equatable {
     var noteErrors = 5
     var byEarErrors = 5
     var byEar = Quiz()
+    /// Transposing by ear.
+    var shiftErrors = 5
+    var shifted = Quiz(.shift)
     var heard = Quiz(.notes)
     /// Notes and chords by ear without the automatic mode: single notes, or the other questions.
     var asksNotes = true
@@ -491,9 +497,11 @@ struct Settings: Codable, Equatable {
             push.firstTempo = min(max(20, changed ?? first.push.firstTempo), rhythm.most, harmony.most)
         }
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["heard"] == nil { part(hasQuiz: old["byEar"] != nil) }
+        // Whoever left tunes by ear out of Automatic practice does not get them there in other keys, either.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["shifted"] == nil, practiceWithout.contains("byEar") { practiceWithout.insert("shift") }
         // Who had chosen all kinds of question has those that came since, too; the questions on real pieces came before this was kept.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
-            for (name, quiz) in [("heard", \.heard), ("byEar", \.byEar), ("theory", \.theory)] as [(String, WritableKeyPath<Settings, Quiz>)] {
+            for (name, quiz) in [("heard", \.heard), ("byEar", \.byEar), ("shifted", \.shifted), ("theory", \.theory)] as [(String, WritableKeyPath<Settings, Quiz>)] {
                 let all = Set(Quiz.Kind.all(in: self[keyPath: quiz].place)), met = (old[name] as? [String: Any])?["met"] == nil ? all.filter { !$0.isExample } : self[keyPath: quiz].met
                 if self[keyPath: quiz].kinds.isSuperset(of: met) { self[keyPath: quiz].kinds = all }
                 self[keyPath: quiz].met = all

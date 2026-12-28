@@ -5,16 +5,16 @@ import os
 /// What is counted: the notes of ear training, the chords, the keys of sight reading, the exercises of Technique, and the
 /// passages of pieces.
 enum Subject: String, CaseIterable, Identifiable {
-    case notes, byEar, chords, harmony, leads, theory, keys, rhythm, technique, passages, solo
+    case notes, byEar, shift, chords, harmony, leads, theory, keys, rhythm, technique, passages, solo
 
     /// Those that this app has the material for, in the order of the categories.
     static let there = Category.allCases.flatMap(\.subjects).filter { $0 != .leads || LeadBook.isThere }
 
     var id: Self { self }
     /// As on the home screen.
-    var title: String { ["notes": "Notes and chords by ear", "byEar": "Playing by ear", "chords": "Chord notation", "harmony": "Progressions", "leads": "Lead sheets", "theory": "Keys, intervals, analysis", "keys": "Sight reading", "rhythm": "Rhythm", "technique": "Scales and exercises", "passages": "Learn a piece", "solo": "Improvisation"][rawValue]! }
+    var title: String { ["notes": "Notes and chords by ear", "byEar": "Playing by ear", "shift": "Transposing by ear", "chords": "Chord notation", "harmony": "Progressions", "leads": "Lead sheets", "theory": "Keys, intervals, analysis", "keys": "Sight reading", "rhythm": "Rhythm", "technique": "Scales and exercises", "passages": "Learn a piece", "solo": "Improvisation"][rawValue]! }
     /// Played from sheet music at a beat: how much of an exercise is right counts, not whether an answer is.
-    var isPlayed: Bool { ![.notes, .byEar, .chords, .theory].contains(self) }
+    var isPlayed: Bool { ![.notes, .byEar, .shift, .chords, .theory].contains(self) }
 }
 
 /// The six categories: a card of the home screen each, and the order of every list. A new training is one word in its line.
@@ -26,7 +26,7 @@ enum Category: String, CaseIterable, Identifiable {
     var subjects: [Subject] {
         switch self {
         case .reading: [.keys, .leads]
-        case .listening: [.notes, .byEar]
+        case .listening: [.notes, .byEar, .shift]
         case .theory: [.chords, .harmony, .theory]
         case .technique: [.technique, .rhythm]
         case .music: [.solo]
@@ -256,7 +256,7 @@ extension Subject {
     func name(_ item: String) -> String? {
         switch self {
         case .notes: return Int(item).map { keyNames[$0 % 12] } ?? Quiz.name(item)
-        case .byEar, .theory: return Quiz.name(item)
+        case .byEar, .shift, .theory: return Quiz.name(item)
         case .keys: return Int(item).map { MusicKey(rawValue: $0).name }
         case .chords:
             return Chord(id: item)?.symbol

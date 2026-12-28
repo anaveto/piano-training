@@ -648,6 +648,74 @@ final class UITests: XCTestCase {
         XCTAssertTrue(sheet.waitForExistence(timeout: 20))
     }
 
+    /// Transposing by ear, each kind chosen by hand: the page names both keys; after a mistake it is played where it was heard, then in the new key, and counts once. Then the automatic mode,
+    /// whose first tunes sound in both keys.
+    func testTransposingByEar() {
+        func begin(_ own: String?, _ steps: [String]) {
+            app.terminate()
+            app.launchArguments = ["-checkUp", "NO"] + (own.map { ["-settings", "<" + Data("{\"autoShift\":false,\"shifted\":{\($0)}}".utf8).map { String(format: "%02x", $0) }.joined() + ">"] } ?? [])
+            app.launch()
+            for name in ["leave", "add A"] + steps { step(name) }
+            see("Connected")
+            if own?.contains("phrase:5") == true { shot("home") }
+            enter(app.buttons["Transposing by ear"])
+        }
+        func said(_ text: String, _ seconds: Double = 40, line: UInt = #line) {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", text)).firstMatch.waitForExistence(timeout: seconds), text, line: line)
+        }
+        let keys = "Heard in .* (major|minor)\\. Play it in .* (major|minor)\\."
+        begin(#""kinds":["phrase"],"chosen":["phrase:5"],"spacing":2.5"#, [])
+        said(keys)
+        said("Play the .* notes: .*")
+        shot("phrase asked")
+        see("Incorrect")
+        shot("phrase wrong")
+        XCTAssertEqual(score(), [0, 1, 0])
+        said("First in .* (major|minor), as it was heard", 10)
+        shot("where it was heard")
+        said("Now in .* (major|minor)", 20)
+        shot("now in the new key")
+        see("Correct", 20)
+        said("“.*”")
+        shot("phrase right")
+        XCTAssertEqual(score(), [0, 1, 0])
+        app.buttons["Choose"].tap()
+        XCTAssertTrue(app.staticTexts["What to play back"].waitForExistence(timeout: 5))
+        shot("choose")
+        app.swipeUp()
+        shot("choose items")
+        app.buttons["Done"].tap()
+
+        // In each kind something is answered at once.
+        for (kind, item, title, answer) in [
+            ("familiar", "", keys, "“.*”"), ("row", #","chosen":["row:I-V-vi-IV"]"#, keys, "Four chords: .* – .* – .*m – .*"), ("both", #","chosen":["both:2"]"#, keys, "Play it with both hands, in your own way"),
+            ("bassed", "", keys, "The whole tune|Phrase 1 of 2.*"), ("chorded", "", keys, "Phrase 1 of 2: its chords"), ("memory", "", keys, "Phrase 1 of .*")] {
+            begin("\"kinds\":[\"\(kind)\"]\(item),\"spacing\":2,\"tempo\":160", ["perfect"])
+            said(title)
+            shot("\(kind) asked")
+            said(answer, 90)
+            shot("\(kind) further")
+        }
+        begin(#""kinds":["song"],"spacing":2,"tempo":160"#, ["perfect"])
+        said("Heard in .* (major|minor)\\. Play it an? .* (higher|lower)\\.")
+        shot("song asked")
+        app.buttons["What to do"].firstMatch.tap()
+        XCTAssertTrue(any("as much higher or lower as the page says").waitForExistence(timeout: 5))
+        shot("song, what to do")
+
+        begin(nil, ["perfect"])
+        said("New: “.*”")
+        said("Heard in C major\\. Play it in G major\\.")
+        shot("automatic, new")
+        for way in [UIDeviceOrientation.landscapeLeft, .portrait] {
+            XCUIDevice.shared.orientation = way
+            sleep(12)
+            shot("automatic, \(way == .portrait ? "upright" : "on its side")")
+        }
+        XCTAssertGreaterThan(score().first ?? 0, 0)
+        XCTAssertEqual(score().last, 100)
+    }
+
     /// Ear training by itself: C, E and G are shown, then asked until each is known; then the next notes come in.
     /// Playing by ear, chosen by hand: a chord, wrong at first; then a progression, a bass line, a melody and a degree of the scale.
     func testPlayingByEar() {
@@ -1222,7 +1290,7 @@ final class UITests: XCTestCase {
     /// plays: that bar comes once more, and where it happens again it becomes an exercise.
     func testFreeReading() {
         app.terminate()
-        let others = ["solo", "notes", "byEar", "chords", "theory", "harmony", "leads", "rhythm", "technique", "passages"].map { "\"\($0)\"" }.joined(separator: ",")
+        let others = ["solo", "notes", "byEar", "shift", "chords", "theory", "harmony", "leads", "rhythm", "technique", "passages"].map { "\"\($0)\"" }.joined(separator: ",")
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"practiceWithout\":[\(others)],\"practiceWithoutAreas\":[\"keys\"]}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
         step("add A")
@@ -2086,7 +2154,7 @@ final class UITests: XCTestCase {
     }
 
     /// The six cards of the home screen with what stands on them.
-    private let cards = [("Reading", ["Sight reading", "Lead sheets"]), ("Listening", ["Notes and chords by ear", "Playing by ear"]), ("Theory", ["Chord notation", "Progressions", "Keys, intervals, analysis"]),
+    private let cards = [("Reading", ["Sight reading", "Lead sheets"]), ("Listening", ["Notes and chords by ear", "Playing by ear", "Transposing by ear"]), ("Theory", ["Chord notation", "Progressions", "Keys, intervals, analysis"]),
                          ("Technique", ["Scales and exercises", "Rhythm"]), ("Making music", ["Improvisation"]), ("Pieces", ["Learn a piece", "Repertoire"])]
 
     /// Each training stands under the name of its category and no other, nothing lies over anything or beyond the edge.
@@ -3486,7 +3554,7 @@ final class UITests: XCTestCase {
         XCTAssertEqual(label("7 days Scales and exercises"), "7 days Scales and exercises: 48 min")
         /// However much stands above them, each training can be tapped.
         func reach(_ way: String) {
-            for name in ["Sight reading", "Rhythm", "Notes and chords by ear", "Playing by ear", "Scales and exercises", "Chord notation", "Progressions", "Lead sheets", "Keys, intervals, analysis", "Learn a piece", "Improvisation"] {
+            for name in ["Sight reading", "Rhythm", "Notes and chords by ear", "Playing by ear", "Transposing by ear", "Scales and exercises", "Chord notation", "Progressions", "Lead sheets", "Keys, intervals, analysis", "Learn a piece", "Improvisation"] {
                 let button = app.buttons[name]
                 for _ in 0..<3 where !button.isHittable { app.swipeUp() }
                 XCTAssertTrue(button.isHittable, "\(name) cannot be reached, \(way)")
@@ -3545,7 +3613,7 @@ final class UITests: XCTestCase {
         see("Connected")
         app.terminate()
         // Major scales in no major key: nothing. With Theory beside it, then alone.
-        for others in [["solo", "notes", "byEar", "chords", "harmony", "leads", "keys", "rhythm", "passages"], ["solo", "notes", "byEar", "chords", "harmony", "leads", "keys", "rhythm", "passages", "theory"]] {
+        for others in [["solo", "notes", "byEar", "shift", "chords", "harmony", "leads", "keys", "rhythm", "passages"], ["solo", "notes", "byEar", "shift", "chords", "harmony", "leads", "keys", "rhythm", "passages", "theory"]] {
             app.launchArguments = ["-checkUp", "YES", "-settings", "<" + Data("{\"practiceWithout\":[\(others.map { "\"\($0)\"" }.joined(separator: ","))],\"technique\":{\"chosen\":true,\"materials\":[\"major\"],\"keys\":[15,16]}}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
             see("Connected")
@@ -3668,7 +3736,7 @@ final class UITests: XCTestCase {
     }
 
     /// In the check-up of each training there is a way out of guessing: the next question comes, and soon the check-up is over.
-    func testDontKnowQuestions() { dontKnow(["notes", "byEar", "chords", "theory"]) }
+    func testDontKnowQuestions() { dontKnow(["notes", "byEar", "shift", "chords", "theory"]) }
     func testDontKnowReading() { dontKnow(["keys", "rhythm", "technique"]) }
     func testDontKnowHarmony() { dontKnow(["harmony", "leads", "solo"]) }
 
@@ -3676,8 +3744,8 @@ final class UITests: XCTestCase {
         step("silent")
         step("add A")
         see("Connected")
-        let all = ["solo": "Improvisation", "notes": "Notes and chords by ear", "byEar": "Playing by ear", "chords": "Chord notation", "theory": "Keys, intervals, analysis", "harmony": "Progressions", "leads": "Lead sheets", "keys": "Sight reading",
-                   "rhythm": "Rhythm", "technique": "Scales and exercises"], questions: Set = ["notes", "byEar", "chords", "theory"]
+        let all = ["solo": "Improvisation", "notes": "Notes and chords by ear", "byEar": "Playing by ear", "shift": "Transposing by ear", "chords": "Chord notation", "theory": "Keys, intervals, analysis", "harmony": "Progressions", "leads": "Lead sheets", "keys": "Sight reading",
+                   "rhythm": "Rhythm", "technique": "Scales and exercises"], questions: Set = ["notes", "byEar", "shift", "chords", "theory"]
         for (own, title) in all.sorted(by: { $0.key < $1.key }) where trainings.contains(own) {
             app.terminate()
             let others = (all.keys + ["passages"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
@@ -3738,7 +3806,7 @@ final class UITests: XCTestCase {
                 XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "\(title) after the settings")
             }
         }
-        for title in ["Notes and chords by ear", "Playing by ear", "Chord notation", "Keys, intervals, analysis", "Sight reading", "Rhythm", "Scales and exercises", "Progressions", "Lead sheets", "Improvisation"] {
+        for title in ["Notes and chords by ear", "Playing by ear", "Transposing by ear", "Chord notation", "Keys, intervals, analysis", "Sight reading", "Rhythm", "Scales and exercises", "Progressions", "Lead sheets", "Improvisation"] {
             let button = app.buttons[title]
             if !button.isHittable { app.swipeUp() }
             button.tap()
@@ -3783,7 +3851,7 @@ final class UITests: XCTestCase {
         step("silent")
         step("add A")
         see("Connected")
-        let all = ["solo": "Improvisation", "notes": "Notes and chords by ear", "byEar": "Playing by ear", "chords": "Chord notation", "theory": "Keys, intervals, analysis", "harmony": "Progressions", "leads": "Lead sheets", "keys": "Sight reading", "rhythm": "Rhythm", "technique": "Scales and exercises"]
+        let all = ["solo": "Improvisation", "notes": "Notes and chords by ear", "byEar": "Playing by ear", "shift": "Transposing by ear", "chords": "Chord notation", "theory": "Keys, intervals, analysis", "harmony": "Progressions", "leads": "Lead sheets", "keys": "Sight reading", "rhythm": "Rhythm", "technique": "Scales and exercises"]
         for (own, title) in all.sorted(by: { $0.key > $1.key }) {
             app.terminate()
             let others = (all.keys + ["passages"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
@@ -3873,7 +3941,7 @@ final class UITests: XCTestCase {
         step("perfect")
         /// The training that the block at hand is.
         func current() -> String {
-            let names = ["Notes and chords by ear", "Playing by ear", "Keys, intervals, analysis", "Chord notation", "Progressions", "Lead sheets", "Sight reading", "Rhythm", "Scales and exercises", "Learn a piece", "Improvisation"]
+            let names = ["Notes and chords by ear", "Playing by ear", "Transposing by ear", "Keys, intervals, analysis", "Chord notation", "Progressions", "Lead sheets", "Sight reading", "Rhythm", "Scales and exercises", "Learn a piece", "Improvisation"]
             return names.first { app.staticTexts.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", $0, $0 + ": ")).firstMatch.exists } ?? "none"
         }
         var seen: [String] = []

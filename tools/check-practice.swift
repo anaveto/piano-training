@@ -144,7 +144,7 @@ struct Report {
                         if tries[item]! > settings.tries { report.often.append("day \(number) \(item) \(tries[item]!) times") }
                     }
                     var result = 0.0, new = false
-                    let asked = [.notes, .byEar, .theory].contains(block.subject) ? course.next(not: previous.last.map { "\($0)" }) : ""
+                    let asked = [.notes, .byEar, .shift, .theory].contains(block.subject) ? course.next(not: previous.last.map { "\($0)" }) : ""
                     switch block.subject {
                     case .notes where Quiz.kind(asked) == nil:
                         let (question, isNew) = course.question(asked, after: previous); previous = question; new = isNew
@@ -155,13 +155,14 @@ struct Report {
                             let played = question.map { note in Double.random(in: 0..<1) < hold * meet("n\(note)", .notes) ? note : note + 1 }
                             course.answer(question, played, seconds: 1); result = played == question ? 1 : 0
                         }
-                    case .notes, .byEar, .theory:
+                    case .notes, .byEar, .shift, .theory:
                         let item = asked, subject = block.subject; clock += 7
                         if let part = block.part, block.kind == .area, course.part(of: item) != part { report.often.append("day \(number) \(item) in \(part)") }
                         if course.isNew(item) { _ = meet("b" + item, subject); course.shown(item); new = true; break }
                         // The later in the path, the harder: from an octave to chords in every inversion and phrases over two octaves.
                         let right = Double.random(in: 0..<1) < meet("b" + item, subject, ease: 1 - 0.6 * Double(course.path.firstIndex(of: item)!) / Double(course.path.count))
-                        course.answer(heard: item, right: right, seconds: right ? 1.5 : 4); result = right ? 1 : 0
+                        if Quiz.isWhole(item) { course.answer(whole: item, right: right, isAlone: true) } else { course.answer(heard: item, right: right, seconds: right ? 1.5 : 4) }
+                        result = right ? 1 : 0
                     case .chords:
                         let item = course.next(); clock += 4
                         // The longer the symbol, the harder: G, Am7, B♭7♯9, F♯m7♭5/E.

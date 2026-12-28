@@ -157,11 +157,13 @@ struct Guide: Equatable {
                 "What to do": "All notes of the chord, in one hand or in both, in any position. Only a letter behind a stroke, as in C/E, asks for that bass note.",
                 "Chord symbols": symbols + further,
                 "From easy to hard": "Major and minor chords first, then sevenths, then all others, by how often they stand in music."])
-        case .notes, .byEar, .theory:
+        case .notes, .byEar, .shift, .theory:
             guard let kind = Quiz.kind(item) else { return nil }
             var own = Guide(kind.title, kind.task, [
                 "What to do": kind.help,
-                "What counts": kind == .side ? "Only the side: any key that is higher or lower than the first note, or the same key." : kind.isWhole || kind == .hands ? Self.recalled(kind) : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the octave in which they are written." : (subject == .theory ? settings.theory : subject == .notes ? settings.heard : settings.byEar).exact ? ", in the right octave." : ", in any octave.") + (subject == .byEar ? " The first try counts. The button with the loudspeaker plays the question again." : "")])
+                "What counts": kind == .side ? "Only the side: any key that is higher or lower than the first note, or the same key." : kind.isWhole || kind.base == .hands ? Self.recalled(kind) : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the octave in which they are written." : (subject == .theory ? settings.theory : subject == .notes ? settings.heard : subject == .shift ? settings.shifted : settings.byEar).exact ? ", in the right octave." : ", in any octave.") + (subject == .byEar ? " The first try counts. The button with the loudspeaker plays the question again." : subject == .shift ? " The first try counts." : ""),
+                "How often it sounds": kind.isShift && !kind.isWhole ? "Twice until it was right once, then once. An answer need not wait for the second time." : nil,
+                "After a mistake": kind.isShift && !kind.isWhole && kind.base != .hands ? "Play it where it was heard, then in the new key. That is help and does not count." : nil])
             // What the very item means, unless that would be the answer.
             if facts.isOpen || !Quiz.isAnswer(item), let text = Quiz.explained(item, besides: facts.isOpen ? nil : facts.asked) { own.rows.insert(Row(head: Quiz.name(item) ?? kind.title, text: text), at: 0) }
             return own
@@ -283,7 +285,7 @@ extension SoloWay {
 extension Guide {
     /// What is played in one's own way.
     fileprivate static func recalled(_ kind: Quiz.Kind) -> String {
-        "One phrase by itself: the right notes, in any octave. More than that: the tune can be recognised and no part of it is missing. " + (kind == .hands ? "The bass, too. " : kind == .whole ? "" : "Three of four chords have what is asked for. ")
+        "One phrase by itself: the right notes, in any octave. More than that: the tune can be recognised and no part of it is missing. " + (kind.base == .hands ? "The bass, too. " : kind.base == .whole ? "" : "Three of four chords have what is asked for. ")
             + "A changed note, another rhythm, another tempo are no mistakes. It counts when the hands rest."
     }
 }
@@ -304,6 +306,14 @@ extension Quiz.Kind {
         case .roots: "Put its bass under a tune that you play by ear already."
         case .backed: "Put chords under a tune that you play by ear already."
         case .hands: "Some bars of a real piece sound: play them back with both hands, in your own way."
+        case .familiar: "The beginning of a tune sounds in one key: play it in the other one, with the same five fingers."
+        case .phrase: "A phrase sounds in one key: play it in the other one."
+        case .memory: "A whole tune in another key than the one in which it is heard, phrase by phrase, then from memory."
+        case .bassed: "Eight bars sound in one key: play the tune in the other one, with its bass."
+        case .chorded: "Eight bars sound in one key: play the tune in the other one, with chords under it."
+        case .row: "Chords sound in one key: play them in the other one, in any position."
+        case .both: "Some bars of a real piece sound in one key: play them in the other one with both hands, in your own way."
+        case .song: "A song sounds: play it with its chords as much higher or lower as the page says."
         case .bass: "A progression sounds: play its lowest notes, one after the other."
         case .progression: "A progression sounds: play its chords, in any position."
         case .signature: "Play the tonic of the signature, or the sharps or flats of a key in their order, then its tonic."
@@ -341,6 +351,14 @@ extension Quiz.Kind {
         case .roots: "The bass notes of a phrase come by themselves, one after the other. Then play both hands: the tune as you know it, and under each new chord its bass note. When you strike it, and how often, is up to you."
         case .backed: "The chords of a phrase come by themselves, in any position. Then play both hands: under each new chord its bass note, and its third or its seventh in either hand. Broken, struck, in a style: the left hand is your own."
         case .hands: "The first notes stand on the staff. Follow the upper line, then the bass; what lies between them does not count."
+        case .familiar: "The first note in the new key stands on the staff. Put the hand there as it lay before: each finger does the same again. Only the black keys change."
+        case .phrase: "The first note in the new key stands on the staff. Think of the notes as numbers of the scale: 1 is home in both keys, and 5 leads to it in both."
+        case .memory: "The whole tune sounds first; play a key when that is enough. Then it comes phrase by phrase, two in a row, four, and at the end all of it. Another day it is asked by its name alone, in another key each time: play it before you hear it. The loudspeaker plays it, but then it does not count as known by heart."
+        case .bassed: "The eight bars sound first; play a key when that is enough. Of each half come the tune, its bass notes, then both together. The numbers name the chords by their place in the key: under I lies 1, under V lies 5, under IV lies 4, in every key."
+        case .chorded: "The chords of a half come by themselves, in any position. Then play both hands: the tune, and under each new chord its bass note and its third or its seventh. The numbers are the same in every key; find I, V and IV in the new one before you begin."
+        case .row: "The first chord in the new key stands on the staff. Name the chords by their numbers as they sound, such as I V I, then play these numbers in the new key."
+        case .both: "The first notes in the new key stand on the staff. Follow the upper line, then the bass; what lies between them does not count."
+        case .song: "It is asked as a singer asks for it: a whole step lower. Find the new tonic first; no note is given. The song comes phrase by phrase, the tune, its chords, then both hands. Once it is known, the key goes up in the middle of it, too."
         case .bass, .progression: "The first chord stands on the staff. Listen to the lowest notes first: they carry the progression."
         case .signature: "The last sharp is the note below the tonic of a major key; the last flat but one is the tonic itself, and one flat alone is F major. No sign at all: C major. The minor key with the same signs lies three half steps lower: A minor for C major. Sharps come as F C G D A E B, flats the other way round."
         case .above: "Count the letters first, the written one included: from D a sixth is B. Then set the sign so that the number of half steps is right."
@@ -422,7 +440,7 @@ extension Guide {
                 "How it goes": climb,
                 "The first time": new(.passages, settings),
                 "From sight reading": "A bar that goes wrong twice in free tempo comes here by itself."])
-        case .notes, .chords, .byEar, .theory:
+        case .notes, .chords, .byEar, .shift, .theory:
             return Guide(subject!.title, "", [:])
         }
     }
