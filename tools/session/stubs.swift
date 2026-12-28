@@ -20,6 +20,7 @@ struct Log: Sendable {
     func debug(_ l: Line) {}
     func error(_ l: Line) { print("LOG ERROR", l.text) }
     func detail(_ l: Line) {}
+    func keep(_ data: Data, _ name: String) -> String { name }
 }
 let log = Log()
 struct Drawing { init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []) {} }
