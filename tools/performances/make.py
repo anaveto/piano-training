@@ -93,12 +93,14 @@ def jazz(folder):
         for one in sorted(own, key=lambda one: one[5] == "live"): yield title, *one[1:5], one[6]
 
 # No solo of one song: accompaniments, medleys, hours of background music, lessons, several players.
-OTHER = re.compile(r"\bMR\b.*(?:반주|inst|악보)|반주|accompaniment|backing track|karaoke|medley|compilation|모음|연속재생|\d+ ?hours?\b|(?:music|piano|for|to) (?:relax|sleep|stud)|(?:relax|sleep|heal|study)ing (?:piano|music)|music (?:playlist|mix)|live ?stream|lesson|how to (?:play|compose)|\bduets?\b|\bduo\b|\b(?:4|four|3|three) hands|full orchestra|improvisation|mashup|mini album|beginner course|every .* song|\d+ songs|anime songs on|easy to|harder\b|the larger|impossible", re.I)
+OTHER = re.compile(r"\bMR\b.*(?:반주|inst|악보)|반주|accompaniment|backing track|karaoke|medley|collection|\btop ?\d+|tribute|mixture of|\d+ [\w ]{0,20}(?:songs|themes)\b|compilation|모음|연속재생|\d+ ?hours?\b|(?:music|piano|for|to) (?:relax|sleep|stud)|(?:relax|sleep|heal|study)ing (?:piano|music)|music (?:playlist|mix)|live ?stream|lesson|how to (?:play|compose)|\bduets?\b|\bduo\b|\b(?:4|four|3|three) hands|full orchestra|improvisation|mashup|mini album|beginner course|every .* song|\d+ songs|anime songs on|easy to|harder\b|the larger|impossible", re.I)
 CLASSICAL = re.compile(r"beethoven|\bbach\b|chopin|debussy|schubert|schumann|mozart|liszt|satie|brahms|haydn|mendelssohn|grieg|\bravel\b|scarlatti|tchaikovsky|clementi|burgm|rachmaninoff|pachelbel|vivaldi|handel|scriabin|czerny", re.I)
 def pop(folder, lost=collections.Counter()):
     """(style, (song, artist), how much it is heard, pianist, video, notes, id) of the recordings of PIAST that are one song by one player; no name where Deezer knows no song that the video's title names"""
     asked, tags = json.load(open(folder + "piast/titles.json")), {x["track_id"]: ", ".join(x["tag"]).lower() for x in json.load(open(folder + "piast/yt_text.json"))}
     found = {x["id"]: x["found"] for x in map(json.loads, open(folder + "songs.jsonl"))}
+    # A channel whose titles never name another musician, a film or a game plays its own pieces, under names that known songs have, too.
+    covering = {own[1] for video, own in asked.items() if own and (songs.song(own[0], found.get(video, []), own[1]) or [0] * 4)[3]}
     for video, own in sorted(asked.items()):
         path, tag = folder + "piast/midi/" + video + ".mid", tags.get(video, "")
         if not own: lost["video gone"] += 1; continue
@@ -107,7 +109,7 @@ def pop(folder, lost=collections.Counter()):
         a = strokes(open(path, "rb").read(), name="PIAST_" + video) if os.path.exists(path) else None
         if a is None: lost["no notes"] += 1; continue
         if len(a) < 50: lost["fewer than 50 notes"] += 1; continue
-        named = songs.song(own[0], found.get(video, []), own[1]); lost["asked"] += 1
+        named = songs.song(own[0], found.get(video, []), own[1], covers=own[1] in covering); lost["asked"] += 1
         if named:
             name, artist = (songs.LATIN.get(x, x) if x else x for x in named[:2]); far = named[0][0] > "\u2e80"
             # Deezer knows less of Korea and Japan: a fifth of the others' rank says as much there.
@@ -260,19 +262,32 @@ def main():
         for _, title in tunes_: much[("jazz", title)] = max([rank for name, _, _, rank in heard_.get(title, []) if songs.words(re.sub(r"\s*[\(\[].*", "", name)) == songs.words(title)], default=0)
         # Recordings with the same rows of notes are one song, whatever the videos are called, and those of the same name are one.
         out = collections.Counter(); all_ = list(pop(folder, out)); print("PIAST", dict(out)); rows = [grams(a) for *_, a, _ in all_]; where = collections.defaultdict(list); group = list(range(len(all_)))
+        # What a player begins or ends every video with is no part of the song.
+        by_player = collections.defaultdict(set)
+        for i, own in enumerate(rows):
+            if all_[i][1]: [by_player[(all_[i][3], g)].add(tuple(songs.words(all_[i][1][0]))) for g in own]
+        rows = [{g for g in own if len(by_player.get((all_[i][3], g), ())) < 3} for i, own in enumerate(rows)]; del by_player
         def root(i):
             while group[i] != i: i = group[i]
             return i
         for i, own in enumerate(rows): [where[g].append(i) for g in own]
+        links = []
         for i, own in enumerate(rows):
-            shared = collections.Counter(j for g in own for j in where[g] if j < i); j = next((j for j, n in shared.most_common(1) if n > 0.12 * min(len(own), len(rows[j]))), None)
-            if j is not None: group[root(i)] = root(j)
+            for j, n in collections.Counter(j for g in own for j in where[g] if j < i).items():
+                # Two names stay two songs, unless it is the same arrangement; one without a name belongs to the named one that it shares most with.
+                a, b = (j, i) if all_[i][1] else (i, j)
+                if all_[b][1] and n > (0.5 if all_[a][1] else 0.12) * max(20, min(len(own), len(rows[j]))): links.append((n, a, b))
+        joined = set()
+        for n, a, b in sorted(links, reverse=True):
+            if all_[a][1] or a not in joined: group[root(a)] = root(b); joined.add(a)
         same_name = {}
         for i, x in enumerate(all_):
-            if x[1]: name = (tuple(songs.words(x[1][0])), tuple(songs.words(x[1][1] or ""))); group[root(i)] = root(same_name.setdefault(name, i))
-        # A name without its singer is the most heard song of this name.
+            if x[1]: name = (tuple(songs.words(re.sub(r"^(?:the|an?) ", "", x[1][0], flags=re.I))), tuple(songs.words(x[1][1] or ""))); group[root(i)] = root(same_name.setdefault(name, i))
+        # A name without its singer is the most heard song of this name, if the title says no more: "Mario - Peaches" is another one.
+        titles = json.load(open(folder + "piast/titles.json"))
+        def is_bare(i): return len(songs.words(songs.asked(titles[all_[i][4]][0]))) <= len(songs.words(all_[i][1][0]))
         for (name, artist), i in same_name.items():
-            others = [(all_[j][2], j) for (n, singer), j in same_name.items() if n == name and singer] if not artist else []
+            others = [(all_[j][2], j) for (n, singer), j in same_name.items() if n == name and singer] if not artist and is_bare(i) else []
             if others: group[root(i)] = root(max(others)[1])
         members = collections.defaultdict(list)
         for i in range(len(all_)): members[root(i)].append(i)

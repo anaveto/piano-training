@@ -19,6 +19,8 @@ struct SideBySideView: View {
     @State private var isWhole = false
     @State private var isChoosing = false
     @State private var search = ""
+    @State private var isNaming = false
+    @State private var name = ""
 
     private struct Playing: Equatable { let who: SideBySide.Who, start: Double, from: Double, until: Double, bars: Range<Int> }
     private struct Web: Identifiable { let url: URL; var id: URL { url } }
@@ -46,9 +48,15 @@ struct SideBySideView: View {
             .padding(20)
         }
         .background(Color.paper)
-        .navigationTitle(page.title)
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adds) { RecordingView(piece: SideBySide.name(page.id), title: page.title, ground: page.ground, player: player) { page.add($0) } }
+        .toolbar { if page.sheet == nil { ToolbarItem { Button("Rename", systemImage: "pencil") { (name, isNaming) = (title, true) } } } }
+        .alert("Name of this tune", isPresented: $isNaming) {
+            TextField("Name", text: $name)
+            Button("Save") { page.performances.first.map { TuneNames.shared.rename($0, name) } }
+            Button("Cancel", role: .cancel) {}
+        }
         .sheet(item: $web) { Safari(url: $0.url).ignoresSafeArea() }
         .sheet(isPresented: $isChoosing) { everybody }
         .navigationDestination(item: $next) { id in if let piece = Pieces.shared[id] { SideBySideView(piece, player: player) } }
@@ -72,6 +80,8 @@ struct SideBySideView: View {
         .onChange(of: video.isPlaying) { if video.isPlaying { page.began(page.second); page.drop() } }
         .onChange(of: page.first) { if case .own = page.first { chosen = page.differences.first; passage = chosen?.bars } }
     }
+
+    private var title: String { page.sheet == nil ? page.performances.first.map(TuneNames.shared.title) ?? page.title : page.title }
 
     // MARK: The pianists
 
@@ -122,7 +132,7 @@ struct SideBySideView: View {
             }
             .font(.title3)
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Pianist")
-            .navigationTitle(page.title)
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { isChoosing = false } } }
         }
@@ -171,7 +181,7 @@ struct SideBySideView: View {
 
     private func search(_ one: Performance) {
         var address = URLComponents(string: "https://www.youtube.com/results")!
-        address.queryItems = [URLQueryItem(name: "search_query", value: "\(one.isNamed == false ? "" : one.player) \(page.composer) \(page.title)")]
+        address.queryItems = [URLQueryItem(name: "search_query", value: "\(one.isNamed == false ? "" : one.player) \(page.composer) \(title)")]
         if let url = address.url { page.began(page.second); web = Web(url: url) }
     }
 
@@ -192,7 +202,7 @@ struct SideBySideView: View {
     private var forward: some View {
         HStack(spacing: 14) {
             if let one = page.following { Button("Next: \(one.player)", systemImage: "arrow.right") { choose(one) }.buttonStyle(.main) }
-            if let tune = page.nextTune() { Button("Next piece: \(tune.piece)", systemImage: "arrow.right") { hush(); if let new = SideBySide(tune) { page = new; show() } }.buttonStyle(.bordered) }
+            if let tune = page.nextTune() { Button("Next piece: \(TuneNames.shared.title(tune))", systemImage: "arrow.right") { hush(); if let new = SideBySide(tune) { page = new; show() } }.buttonStyle(.bordered) }
             if let id = Performances.shared.next(after: page.id.hasPrefix("repertoire-") ? String(page.id.dropFirst("repertoire-".count)) : page.id), let (entry, shelf) = Performances.score(id) {
                 if page.following == nil { Button("Next piece: \(entry.title)", systemImage: "arrow.right") { go(entry, shelf) }.buttonStyle(.main) } else { Button("Next piece: \(entry.title)") { go(entry, shelf) }.buttonStyle(.bordered) }
             }
