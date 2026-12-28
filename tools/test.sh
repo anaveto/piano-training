@@ -253,6 +253,15 @@ PY
                        [[ "$(plutil -extract MCMMetadataIdentifier raw "$group/.com.apple.mobile_container_manager.metadata.plist")" == group.com.apple.FileProvider.LocalStorage ]] || continue
                        mkdir -p "$group/File Provider Storage"; "$out/sound" "$here/../PianoTraining/Piano.sf2" "$out/$test.sounding" "$group/File Provider Storage/Recording.wav" >> "$out/$test.log" 2>&1
                      done;;
+      # What was played today was played yesterday, and the sixth note of each piece was left out.
+      "STEP yesterday"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
+import datetime, json, os, sys
+folder = sys.argv[1] + "/Library/Application Support/notes"; today = (datetime.datetime.now() - datetime.timedelta(hours=4)).date(); lines = [json.loads(line) for line in open(f"{folder}/{today}.jsonl")]
+for own in lines:
+    if own["kind"] == "piece": note = sorted(own["notes"])[5]; note[3:7] = [0, -9999, -1, -1]; print("left out:", note, "of", own["exercise"])
+open(f"{folder}/{today - datetime.timedelta(1)}.jsonl", "w").write("".join(json.dumps(own) + "\n" for own in lines)); os.remove(f"{folder}/{today}.jsonl")
+PY
+      ;;
       # A day goes by for what the app saved: all that is due comes a day nearer.
       "STEP tomorrow"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import glob, json, sys

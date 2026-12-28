@@ -1386,6 +1386,55 @@ final class UITests: XCTestCase {
             shot("\(name) right")
             XCTAssertEqual(score().last, 100, name)
         }
+
+        // The kinds of mistakes and the keys are chosen; the answer comes before the end; and a question is left, which counts as a miss.
+        begin(hand("heart"), ["silent"])
+        see("Is it as it is written?")
+        app.buttons["Choose"].tap()
+        XCTAssertTrue(app.navigationBars["What to find"].waitForExistence(timeout: 5))
+        app.buttons["Loud note"].tap()
+        shot("choices")
+        scroll(to: app.buttons["None"])
+        app.buttons["None"].tap()
+        app.buttons["D"].tap()
+        shot("choices, keys")
+        app.buttons["Done"].tap()
+        see("Without the page, Loud note")
+        see("As it is written")
+        app.buttons["Incorrect"].tap()
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 3))
+        shot("before the end")
+        app.buttons["I don’t know"].tap()
+        answered(3)
+        shot("left")
+        XCTAssertEqual(Array(score().prefix(2)), [0, 1])
+
+        // A piece that was played yesterday, with a note left out: it comes where pieces and two days are chosen.
+        app.terminate()
+        app.launchArguments = ["-checkUp", "NO"]
+        app.launch()
+        for name in ["leave", "add A", "exact"] { step(name) }
+        see("Connected")
+        app.buttons["Learn a piece"].tap()
+        app.buttons["Write by hand"].tap()
+        see("Bar 1, press the next notes")
+        step("keys 60 62 64 65 67 65 64 62 60 64 67 72 71 67 65 62")
+        see("Bar 5, press the next notes")
+        app.buttons["Done"].tap()
+        for _ in 0..<6 where !app.staticTexts["C · 4 bars"].isHittable { app.swipeUp(velocity: 400) }
+        app.staticTexts["C · 4 bars"].tap()
+        XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 10))
+        app.buttons["Play"].tap()
+        XCTAssertTrue(app.buttons["Again"].waitForExistence(timeout: 60))
+        app.terminate()
+        outside("yesterday")
+        begin("\"autoFinding\":false,\"finding\":{\"chosen\":[\"own\"],\"tempo\":120,\"sources\":[\"pieces\"],\"days\":2}", ["perfect", "loud"])
+        see("You played this yourself. What went wrong?")
+        shot("own piece")
+        see("Bar 2: F was missing", 30)
+        shot("own piece, found")
+        XCTAssertEqual(score().last, 100)
+
         XCUIDevice.shared.orientation = .landscapeLeft
         begin(hand("played"), ["silent"])
         see("Which one is wrong, where, and what is it?")
@@ -1400,6 +1449,8 @@ final class UITests: XCTestCase {
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
         shot("settings")
+        scroll(to: stepper("Mistakes at most"))
+        shot("settings, own playing")
         app.buttons["Done"].tap()
 
         begin("\"finding\":{\"tempo\":120}", ["perfect", "loud"], checkUp: true)

@@ -124,9 +124,10 @@ The tunes, songs and bars need the same files as Playing by ear. Without them th
 A passage of real music sounds twice, once with a mistake as players make it. The player says which one is wrong, where, and what it is. It takes the extracts of Sight reading; see [music-files.md](music-files.md).
 
 - **The mistakes:** a missing note, an extra note, a wrong key, a note too early or too late, a stop; later a loud note, a tune covered by the left hand, the pedal and the tempo. Those that players make most often come first.
-- **The steps:** which one; where; what it is; two hands; how it is played; mistakes that are hard to notice; one version alone, with no, one or several mistakes; without the page; the player's own playing of that day.
-- **The answer** is given on the page or without leaving the piano: the left and right pedals take the first or the second version, a tap or a key marks the note, and the pedals go along the kinds of mistakes.
-- Version, place and kind count together. How near the place has to be is set: the note, the beat or the bar.
+- **The steps:** which one; where; what it is; two hands; how it is played; mistakes that are hard to notice; one version alone, with no, one or several mistakes; without the page; the player's own playing of that day. Its settings add earlier days, pieces and takes.
+- With Automatic off the steps, the kinds of mistakes, the level, the length and the keys are chosen.
+- **The answer** can come while the music sounds. It is given on the page or without leaving the piano: the left and right pedals take the first or the second version, a tap or a key marks the note, and the pedals go along the kinds of mistakes.
+- Version, place and kind count together. How near the place has to be is set: the note, the beat or the bar. "I don't know" counts as a wrong answer.
 - After the answer the place sounds once more, with the mistake and as it is written, and the beat can be played as it should be.
 
 ## Theory

@@ -61,6 +61,7 @@ struct Courses {
     init() {
         // How hard its pages are hangs on what is read in Sight reading.
         spare.reading = keys
+        OwnPlaying.performed = OwnTakes.of
     }
 
     subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .shift: shift; case .chords: chords; case .harmony: harmony; case .leads: leads; case .transposing: transposing; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo; case .spare: spare; case .mistakes: mistakes; case .performing: performing } }
@@ -775,24 +776,24 @@ struct TrainingView<Question: View, Controls: View>: View {
     }
 }
 
-/// Whether it was right, what to do now, and "I don't know" in a check-up. They give their place to the sign of the pedal.
+/// Whether it was right, what to do now, and "I don't know" in a check-up, or wherever a question can be left (`canPass`). They give their place to the sign of the pedal.
 struct Prompt: View {
     @Environment(\.sign) private var sign
     let text: String
     let correct: Bool?
     let course: Course
-    let isAutomatic: Bool
+    let isAutomatic: Bool, canPass: Bool
     let pass: () -> Void
 
-    init(_ text: String, _ correct: Bool?, _ course: Course, isAutomatic: Bool, pass: @escaping () -> Void) {
-        (self.text, self.correct, self.course, self.isAutomatic, self.pass) = (text, correct, course, isAutomatic, pass)
+    init(_ text: String, _ correct: Bool?, _ course: Course, isAutomatic: Bool, canPass: Bool = false, pass: @escaping () -> Void) {
+        (self.text, self.correct, self.course, self.isAutomatic, self.canPass, self.pass) = (text, correct, course, isAutomatic, canPass, pass)
     }
 
     var body: some View {
         VStack(spacing: 16) {
             Verdict(correct: correct)
             Text(text).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
-            if isAutomatic { PassButton(course: course, action: pass) }
+            if isAutomatic || canPass { PassButton(course: course, isOpen: canPass, action: pass) }
         }
         // As high as the panel for the player's own verdict with a line above it, so that it covers no notes.
         .frame(maxWidth: .infinity, minHeight: sign?.verdict == nil ? nil : 104)
