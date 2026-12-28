@@ -146,6 +146,8 @@ struct Spare {
     /// `line`: where the tune is, if not at the top of the right hand.
     init(_ piece: Piece, _ step: SpareStep, line: TuneLine? = nil) {
         self.step = step
+        beat = piece.isCompound ? 3 * piece.beat : Piece.quarter
+        origin = piece.upbeat % beat == 0 ? 0 : piece.upbeat % beat - beat
         let notes = piece.notes, struck = notes.indices.filter { notes[$0].key > 0 && notes[$0].end > notes[$0].start && notes[$0].touch != .grace }
         let first = piece.upbeat > 0 ? piece.upbeat - piece.bar : 0
         let beats = stride(from: first, to: piece.ticks, by: piece.bar).flatMap { bar in (step == .first ? [0] : Self.strong(piece.beats, piece.unit)).map { bar + $0 } }.filter { $0 >= 0 && $0 < piece.ticks }
@@ -184,8 +186,6 @@ struct Spare {
         let named = Dictionary(parts.map { (Stroke(key: notes[$0].key, start: notes[$0].start), $1) }) { first, _ in first }
         for note in struck where parts[note] == nil { parts[note] = named[Stroke(key: notes[note].key, start: notes[note].start)] }
 
-        beat = piece.isCompound ? 3 * piece.beat : Piece.quarter
-        origin = piece.upbeat % beat == 0 ? 0 : piece.upbeat % beat - beat
         for note in notes.indices where parts[note] == nil && notes[note].key > 0 {
             let own = notes[note], same = struck.filter { $0 != note && (notes[$0].key - own.key) % 12 == 0 }
             let isDoubled = same.contains { notes[$0].start == own.start && notes[$0].key != own.key && (parts[$0] != nil || notes[$0].key < own.key) }
