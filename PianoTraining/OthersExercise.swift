@@ -105,8 +105,10 @@ struct OthersExercise {
     /// How much of the distance that the stage allows the settings give.
     var loose = 1.0
     var limit: Int { Int((Double(step.limits[stage - 1]) * loose).rounded()) }
-    /// The drums tick on each beat.
-    var hasDrums: Bool { step == .band }
+    /// The strokes of the band's drums, and the style that they are from.
+    var strokes: [Style.Beat] = [], groove = "", isSwung = false
+    /// Seconds of a beat at a tick. The band keeps its tempo; where it swings, the halves of a beat are not equally long.
+    func pulse(_ tick: Double) -> Double { step == .band ? beat / 8 / tempo : beat * plan.pace(tick) }
     var showsBreath: Bool { !breaths.isEmpty && !(step == .entries && stage == 3) }
 
     func leads(at tick: Double) -> Bool { leads.contains { $0.contains(tick) } }
@@ -326,8 +328,9 @@ struct OthersExercise {
     // MARK: With a band
 
     /// Chords without their root over the bass and the drums; the app plays the tune.
-    init?(band tune: Tune, extract: Int, stage: Int, tempo: Double, turn: Int) {
-        guard let made = LeadExercise(tune, extract, .spread, sharps: tune.extracts[extract].sharps, tempo: Int(tempo)) else { return nil }
+    /// `swings`: whether it is swung, where the user says it.
+    init?(band tune: Tune, extract: Int, stage: Int, tempo: Double, turn: Int, swings: Bool? = nil) {
+        guard let made = LeadExercise(tune, extract, .spread, sharps: tune.extracts[extract].sharps, tempo: Int(tempo), swings: swings) else { return nil }
         let metre = made.sheet.time(at: 0), whole = metre.ticks, count = made.sheet.bars.count, own = Double(whole)
         guard metre.unit == 4, metre.beats >= 3, count >= 4 else { return nil }
         (step, self.stage, title, partner, mark) = (.band, stage, "\(tune.by.isEmpty ? "" : tune.by + ": ")\(tune.title)", "the band", "w:\(tune.id):\(extract)")
@@ -346,11 +349,12 @@ struct OthersExercise {
         guard chords.count > 1 else { return nil }
         // Each chord sounds until the next one; four bars are the user's own; a push comes half a beat early; after a stop the band is silent to the end of the bar.
         let solo = stage == 3 ? stride(from: 4, to: count, by: 8).map { $0..<min(count, $0 + 4) } : [], stops = stage == 2 ? stride(from: 3, to: count - 1, by: 4).map { $0 } : []
-        var played: [(from: Int, to: Int, hands: [[Sheet.Pitch]])] = []
+        var played: [(from: Int, to: Int, hands: [[Sheet.Pitch]])] = [], pushes: Set<Int> = []
         for (at, chord) in chords.enumerated() {
             let bar = chord.tick / whole, end = min(at + 1 < chords.count ? chords[at + 1].tick : count * whole, (bar + 1) * whole)
             if solo.contains(where: { $0.contains(bar) }) || stops.contains(bar) && chord.tick % whole != 0 { continue }
             let isPushed = stage == 2 && chord.tick > 0 && chord.tick % whole == 0 && (bar + turn) % 2 == 0 && !stops.contains(bar - 1) && !stops.contains(bar), from = chord.tick - (isPushed ? 240 : 0)
+            if isPushed { pushes.insert(from) }
             if isPushed, let last = played.indices.last, played[last].to > from { played[last].to = from }
             played.append((from, stops.contains(bar) ? chord.tick + 480 : end, chord.hands))
         }
@@ -383,23 +387,42 @@ struct OthersExercise {
         lines = (0...count).map { (Double($0 * whole), $0 * whole) }
         func isStopped(_ tick: Int) -> Bool { stops.contains(tick / whole) && tick % whole >= 480 }
         func cutOff(_ start: Int, _ end: Int) -> Int { stops.contains(start / whole) ? min(end, start / whole * whole + 480) : end }
-        // In the user's four bars there is only the bass.
+        // In the user's four bars there are only bass and drums.
         notes = made.line.filter { note in !isStopped(note.start) && !solo.contains { $0.contains(note.start / whole) } }.map { Note(key: $0.key, on: Double($0.start), off: Double(cutOff($0.start, $0.end)), force: 0.85) }
         // A root on each chord, and its fifth or the root once more on the third beat.
         for (at, note) in made.bass.enumerated() where !isStopped(note.start) {
             let end = at + 1 < made.bass.count ? made.bass[at + 1].start : note.end, half = note.start + 960
-            let first = end - note.start > 960 && metre.beats == 4 ? half : end, isEarly = played.contains { $0.from == note.start - 240 }, on = note.start - (isEarly ? 240 : 0)
+            let first = end - note.start > 960 && metre.beats == 4 ? half : end, isEarly = pushes.contains(note.start - 240), on = note.start - (isEarly ? 240 : 0)
             notes.append(Note(key: note.key, on: Double(on), off: Double(cutOff(note.start, first)), force: 0.95))
             if first == half, !isStopped(half) { notes.append(Note(key: note.key + 7 <= 55 ? note.key + 7 : note.key - 5, on: Double(half), off: Double(end), force: 0.85)) }
         }
         notes.sort { ($0.on, $0.key) < ($1.on, $1.key) }
         solos = solo.map { Double($0.lowerBound * whole)..<Double($0.upperBound * whole) }
+        isSwung = made.sheet.swings.contains { $0.unit > 0 }
         words = solo.flatMap { [Word(tick: $0.lowerBound * whole, text: "your own")] + ($0.upperBound < count ? [Word(tick: $0.upperBound * whole, text: "chords")] : []) } + stops.map { Word(tick: $0 * whole, text: "stop") }
-        plan = Timeline(from: 0, to: total, tempo: tempo)
+        if isSwung { words.insert(Word(tick: 0, text: "Swing"), at: 0) }
+        // Swing moves all of the band, as it does in Lead sheets.
+        let swung = Swung(made.sheet.swings, upbeat: 0, pace: 1 / 8 / tempo, times: made.line.flatMap { [$0.start, $0.end] })
+        let points: [(tick: Double, time: Double)] = stride(from: -whole, through: (count + 1) * whole, by: 40).map { (Double($0), swung.sounds(Double($0)) / 8 / tempo) }
+        plan = isSwung ? Timeline(points) : Timeline(from: 0, to: total, tempo: tempo)
+        if let style = Style.drummed(tune, [metre.beats, metre.unit], isSwung: isSwung) {
+            // At a stop the bass drum has the one stroke with all, and it comes early with a chord that does. Before the bars change hands the last beat says so.
+            let turns = solo.flatMap { [$0.lowerBound * whole, $0.upperBound * whole] }.filter { $0 < count * whole }
+            groove = style.id
+            strokes = style.beats(count).filter { beat in
+                let into = beat.tick % whole, next = beat.tick - into + whole
+                if stops.contains(beat.tick / whole), into > 0 || beat.key == 36 { return false }
+                if beat.key == 36, pushes.contains(beat.tick) || pushes.contains(beat.tick - 240) { return false }
+                return !turns.contains(next) || into < whole - 480 || [42, 44, 51].contains(beat.key)
+            }
+            for tick in stops.map({ $0 * whole }) + pushes { strokes.append(Style.Beat(key: 36, tick: tick, force: 1)) }
+            for tick in turns { strokes += [Style.Beat(key: 38, tick: tick - 480, force: 1), Style.Beat(key: 45, tick: tick - 240, force: 1)] }
+            strokes.sort { ($0.tick, $0.key) < ($1.tick, $1.key) }
+        }
         guard !moments.isEmpty else { return nil }
     }
 
-    /// The drums: a beat of each bar, but for what follows a stop.
+    /// Where the metronome is silent, too: what follows a stop.
     func isStop(_ tick: Double) -> Bool {
         guard step == .band, stage == 2, let line = lines.last(where: { $0.tick <= tick }) else { return false }
         return words.contains { $0.text == "stop" && Double($0.tick) == line.tick } && tick - line.tick >= beat

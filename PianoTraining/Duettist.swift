@@ -93,7 +93,7 @@ final class Duettist {
         (countdown, bar, breath, surprise, pressed, isLeading, waiting) = (nil, 0, nil, nil, [:], false, nil)
     }
 
-    var guide: Guide? { exercise.flatMap { Guide.of(.others, "\($0.step.rawValue):\($0.stage)", settings, .init(isPractice: isTrial, isCheckUp: settings.autoOthers && course.isPlacing)) } }
+    var guide: Guide? { exercise.flatMap { Guide.of(.others, "\($0.step.rawValue):\($0.stage)", settings, .init(isPractice: isTrial, isCheckUp: settings.autoOthers && course.isPlacing, isSwung: $0.isSwung)) } }
     /// The partner plays, and the user counts or waits for it.
     var isAttended: Bool { phase == .playing && (countdown != nil || run.map { !$0.waitsForStart } ?? false) }
 
@@ -143,7 +143,7 @@ final class Duettist {
                 let tunes = LeadBook.shared.tunes, all = tunes.indices.flatMap { tune in tunes[tune].extracts.indices.filter { tunes[tune].extracts[$0].bars.count >= 8 && tunes[tune].extracts[$0].time == [4, 4] }.map { (tune, $0) } }
                 guard !all.isEmpty else { break }
                 let open = all.filter { !course.isSeen("w:\(tunes[$0.0].id):\($0.1)") }, (tune, extract) = (open.isEmpty ? all : open)[Int.random(in: 0..<max(1, open.isEmpty ? all.count : open.count))]
-                if let made = OthersExercise(band: tunes[tune], extract: extract, stage: stage, tempo: (100 * share).rounded(), turn: turn) { return made }
+                if let made = OthersExercise(band: tunes[tune], extract: extract, stage: stage, tempo: (100 * share).rounded(), turn: turn, swings: settings.leads.swings[tunes[tune].id]) { return made }
                 continue
             }
             guard let (piece, cut) = Duets.shared.choose(step, stage, level: level, turn: turn, isSeen: course.isSeen) else { break }
@@ -170,7 +170,7 @@ final class Duettist {
         run = OthersRun(own)
         let base = Double(player.velocity * settings.others.loud) / 100
         player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100, sings: exercise.notes.contains(where: \.isSung))
-        log.notice("others \(exercise.step.rawValue, privacy: .public):\(exercise.stage) \(exercise.mark, privacy: .public) level=\(exercise.level) tempo=\(exercise.tempo) from=\(exercise.from) to=\(exercise.total) moments=\(exercise.moments.count) notes=\(exercise.notes.count) trial=\(self.isTrial) again=\(self.tried)")
+        log.notice("others \(exercise.step.rawValue, privacy: .public):\(exercise.stage) \(exercise.mark, privacy: .public) level=\(exercise.level) tempo=\(exercise.tempo) from=\(exercise.from) to=\(exercise.total) moments=\(exercise.moments.count) notes=\(exercise.notes.count) drums=\(exercise.groove, privacy: .public):\(exercise.strokes.count) trial=\(self.isTrial) again=\(self.tried)")
         task = Task { do { try await go(exercise, base) } catch is CancellationError {} catch { log.error("sound failed: \(error, privacy: .public)") } }
     }
 
@@ -180,7 +180,7 @@ final class Duettist {
 
     private func go(_ exercise: OthersExercise, _ base: Double) async throws {
         // One bar is counted off, or its half where it is long, at the tempo in which it begins.
-        let plan = exercise.plan, pulse = exercise.beat * plan.pace(exercise.from + 1), bar = exercise.lines.count > 1 ? exercise.lines[1].tick - exercise.lines[0].tick : 1920
+        let plan = exercise.plan, pulse = exercise.pulse(exercise.from + 1), bar = exercise.lines.count > 1 ? exercise.lines[1].tick - exercise.lines[0].tick : 1920
         // Before an upbeat so much less.
         let full = Int((Double(exercise.sheet.time(at: 0).ticks) / exercise.beat).rounded()), upbeat = exercise.from == 0 && bar < Double(full) * exercise.beat ? Int((bar / exercise.beat).rounded()) : 0
         let beats = full - upbeat < 2 ? 2 * full - upbeat : full - upbeat, waits = exercise.cues.contains(exercise.moments.first?.tick ?? -1), begin = now + 0.6 + Double(beats) * pulse
@@ -190,12 +190,17 @@ final class Duettist {
         if !waits {
             run!.begin(at: zero)
             if !run!.follows {
-                let all = run!.due(begin, until: .infinity)
-                let start = (all.map(\.on).min() ?? begin)
-                try player.perform(sounding(all, base, from: start), at: start)
+                let all = run!.due(begin, until: .infinity), own = run!
+                let drums: [(beat: Style.Beat, time: Double)] = settings.harmony.drums ? exercise.strokes.map { ($0, own.time(Double($0.tick))) } : []
+                let start = (all.map(\.on) + drums.map(\.time)).min() ?? begin
+                // A stroke ends by itself.
+                try player.perform(sounding(all, base, from: start) + drums.map { beat, time in
+                    Sheet.Sounding(key: beat.key, on: time - start, off: time - start + 0.05, velocity: Int((127 * beat.force * Double(settings.harmony.drumming) / 100).rounded()), isDrum: true)
+                }, at: start)
             }
         } else { player.stop() }
-        if exercise.hasDrums || settings.others.clicks, !run!.follows { drum(exercise) }
+        let isBand = exercise.step == .band && !settings.harmony.drums
+        if isBand || settings.others.clicks, !run!.follows { tick(exercise, halves: isBand) }
         // For the stand-in keyboard of the page tests: when it begins, and each moment in seconds from there.
         let first = exercise.moments.first.map { waits ? plan.time($0.tick) : 0 } ?? 0, start = waits ? begin : zero
         log.debug("duet begin=\(start)")
@@ -245,7 +250,7 @@ final class Duettist {
         guard let exercise else { return stop() }
         if isOver?() == true { return stop() }
         clear()
-        let pulse = exercise.beat * exercise.plan.pace(exercise.from + 1)
+        let pulse = exercise.pulse(exercise.from + 1)
         choose()
         try await pause(max(3, Double(settings.gap) * pulse))
         play()
@@ -289,15 +294,15 @@ final class Duettist {
         finish(own.run, own.result)
     }
 
-    /// The beat, by the drums of the band or the metronome.
-    private func drum(_ exercise: OthersExercise) {
+    /// The beat by the metronome; with a band whose drums are off its halves, too.
+    private func tick(_ exercise: OthersExercise, halves: Bool) {
         guard let run else { return }
         var tick = 0.0
         while tick < exercise.total {
             let line = exercise.lines.last { $0.tick <= tick }?.tick ?? 0, isFirst = tick == line
             if !exercise.isStop(tick) {
                 player.click(at: run.time(tick), strong: isFirst)
-                if exercise.hasDrums, tick + exercise.beat / 2 < exercise.total, !exercise.isStop(tick + exercise.beat / 2) { player.click(at: run.time(tick + exercise.beat / 2), strong: false, between: true) }
+                if halves, tick + exercise.beat / 2 < exercise.total, !exercise.isStop(tick + exercise.beat / 2) { player.click(at: run.time(tick + exercise.beat / 2), strong: false, between: true) }
             }
             tick += exercise.beat
         }

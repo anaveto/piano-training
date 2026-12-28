@@ -347,6 +347,13 @@ extension Style {
         let more = own + fitting.filter { !songs.contains(book.tunes[$0.tune].title) && !tags.isDisjoint(with: book.tunes[$0.tune].styles) }
         return Set(more.map(\.tune)).count >= 5 ? more : fitting
     }
+
+    /// The style whose drums a band has for a tune: the one of which it is a song, else one under which it is filed; else swing, or where it is not swung pop,
+    /// because most of the standards that are not swung are ballads.
+    static func drummed(_ tune: Tune, _ time: [Int], isSwung: Bool) -> Style? {
+        let all = Style.all.filter { !$0.drums.isEmpty && $0.suits(time) }, own = all.filter { $0.isSwung == isSwung }
+        return own.first { $0.songs.contains(tune.title) } ?? own.first { !$0.tags.isDisjoint(with: tune.styles) } ?? own.first { $0.kind == (isSwung ? .swing : .pop) } ?? all.first
+    }
 }
 
 // MARK: Which style someone plays
