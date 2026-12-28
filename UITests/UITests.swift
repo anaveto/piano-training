@@ -4225,6 +4225,15 @@ final class UITests: XCTestCase {
         sleep(3)
         shot("hearing")
         app.swipeDown()
+        // At half its tempo a playing takes twice as long.
+        let hear = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Hear '")).firstMatch, tempo = app.steppers["Tempo"].firstMatch
+        XCTAssertTrue(tempo.exists)
+        for _ in 0..<10 { tempo.buttons.firstMatch.tap() }
+        XCTAssertTrue(app.staticTexts["50%"].exists)
+        hear.tap()
+        XCTAssertTrue(app.buttons["Stop"].waitForExistence(timeout: 5))
+        shot("at half the tempo")
+        app.buttons["Stop"].firstMatch.tap()
         // The second pianist, whose own notes were played with one place louder: that place alone is left.
         pianists.element(boundBy: 1).tap()
         sleep(4)
