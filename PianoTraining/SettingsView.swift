@@ -571,7 +571,7 @@ struct SettingsSheet: View {
             Number("The check-up begins at", "The check-up begins at this tempo and gets faster while it goes well.", usual: first.technique.first, $settings.technique.first, 20...own.most, step: 10) { "\($0) notes a minute" }
             Number(.goalScales, usual: first.technique.most, $settings.technique.most, own.first...1200, step: 20) { "\($0) notes a minute, sixteenths at \($0 / 4)" }
             Pushing(push: $settings.push)
-            Number("Keys a day", "As it goes: a new exercise begins in one key, and the next key comes once that one goes at the first tempo. When all 15 go, it comes in all of them. All: every key from the first day on.", usual: first.technique.keysADay, $settings.technique.keysADay, KeysADay.asItGoes...KeysADay.all, text: KeysADay.name)
+            Number("Keys a day", "As it goes: a new exercise begins in one key, and the next key comes once that one goes at the first tempo. When all 15 go, as many come on a day as fit into one turn of Automatic practice. All: all 15 every day.", usual: first.technique.keysADay, $settings.technique.keysADay, KeysADay.asItGoes...KeysADay.all, text: KeysADay.name)
             Number("Wider leaps come when these are clean at", "When the present leaps are perfect at this share of their goal tempo, wider ones come in. Lower: sooner.", usual: first.technique.opens, $settings.technique.opens, 20...100, step: 5) { "\($0)% of the goal tempo" }
             Number("Done ones that come back in another way", "How often an exercise that is done comes back with another touch, with accents, in triplets or in contrary motion.", usual: first.technique.varied, $settings.technique.varied, 0...100, step: 5) { "\($0)%" }
             leastPlayed
@@ -673,7 +673,7 @@ struct FirstTime: View {
                 Picker(words, selection: $settings[practice: subject]) { ForEach(PracticeRound.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).labelsHidden()
             }
             .padding(.vertical, 4)
-            Number("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”. In 6/8, 9/8 and 12/8: dotted quarter notes.",
+            Number("First tempo", "The tempo of the first graded round. After a fast check-up a new exercise begins faster, at \(settings.push.begins)% of the tempo that was found. Slow pieces begin at their own tempo. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”. In 6/8, 9/8 and 12/8: dotted quarter notes.",
                    usual: Settings.first.push.firstTempo, $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most), step: 5) { "\($0) quarter notes a minute" }
             Number("Tries at the first tempo", "A new exercise gets slower only if the last try has a mistake. Each key has its own tries, but after three failed keys all get slower. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”.",
                    usual: Settings.first.push.tries, $settings.push.tries, 1...5) { "\($0)" }

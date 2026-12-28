@@ -1060,13 +1060,13 @@ extension Course {
     func wasPlayed(rhythm item: String) -> Bool { saved.levels?[item] != nil }
 
     /// Quarter notes a minute at which a progression comes, "I-V-vi-IV:close", or a way of playing a lead sheet, in all keys the same, or a step of Transposition: at first
-    /// somewhat slower than those played before; a progression at the first tempo that is set, whatever a check-up found.
+    /// somewhat slower than those played before; a progression at the first tempo that is set, or a faster one (`Push.first`).
     /// With only the numerals, or in another pattern, a share of that, the same for all.
     func tempo(harmony group: String, _ variation: String? = nil) -> Double {
         if let variation { return max(20, tempo(harmony: group) * (saved.levels?["~" + variation] ?? 0.85)) }
         let own = beat, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / own.pace($0) }.sorted()
-        if subject == .harmony, !isPlacing, isUnplayed(group) { return Double(min(own.first, own.most)) }
         let tempo = saved.levels?[group] ?? own.pace(group) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
+        if subject == .harmony, !isPlacing, isUnplayed(group) { return min(Double(own.most), settings.push.first(Double(own.first), expected: tempo)) }
         return min(Double(max(own.first, own.most)), max(20, tempo))
     }
 

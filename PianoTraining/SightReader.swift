@@ -1274,7 +1274,7 @@ final class SightReader {
     private func pushing(_ climb: Climb?) -> String? {
         guard let climb else { return nil }
         if climb.isFalling { return "slower until it is perfect" }
-        if let attempt = climb.attempt { return "\(climb.opens != nil ? "a new key, " : climb.keys.count > 1 ? "\(climb.keys.count) keys, " : "")try \(attempt) of \(climb.tries!)" }
+        if let attempt = climb.attempt { return "\(climb.opens == true ? "a new key, " : climb.keys.count > 1 ? "\(climb.keys.count) keys, " : "")try \(attempt) of \(climb.tries!)" }
         if climb.keys.count == 1, climb.walls.isEmpty { return climb.missed?[climb.key].map { "below the limit of \(climb.say($0))" } ?? "faster until the first mistake" }
         return climb.isAlone ? "by itself, up to \(climb.say(climb.top!))" : "\(climb.keys.count) keys, faster until the first mistake"
     }

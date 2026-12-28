@@ -24,7 +24,7 @@ struct Guide: Equatable {
     /// Of Technique: how many of the keys come on a day.
     private static func keys(_ settings: Settings) -> String {
         switch settings.technique.keysADay {
-        case KeysADay.asItGoes: " A new exercise begins in one key. When that one goes at \(settings.push.firstTempo) beats a minute, the next key comes. When all keys go, you play it in all of them."
+        case KeysADay.asItGoes: " A new exercise begins in one key. When that one goes at the first tempo, the next key comes. When all keys go, as many come on a day as fit into a short turn, and the others on the next days."
         case KeysADay.all: ""
         case let some: " You play an exercise in \(counted(some, "key")) a day; the other keys have their turn on the next days."
         }
@@ -41,7 +41,7 @@ struct Guide: Equatable {
     /// How an exercise begins that was never played.
     private static func new(_ subject: Subject, _ settings: Settings) -> String {
         let practice = settings[practice: subject], tries = settings.push.tries
-        return (practice == .off ? "It" : "It starts with a practice round, \(practice == .free ? "in free tempo" : "with the metronome"), which is not graded. Then it") + " begins at \(settings.push.firstTempo) quarter notes a minute"
+        return (practice == .off ? "It" : "It starts with a practice round, \(practice == .free ? "in free tempo" : "with the metronome"), which is not graded. Then it") + " begins at \(settings.push.firstTempo) quarter notes a minute" + (subject == .passages ? "" : ", or faster after a fast check-up")
             + (tries > 1 ? ". It gets slower only if \(tries) tries go wrong there." : ".") + " The gear on this page changes that."
     }
 
