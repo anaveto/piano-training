@@ -62,7 +62,7 @@ final class SightReader {
     @ObservationIgnored private var played: [Int: (drill: Drill, item: String, variation: String?)] = [:]
     /// Of Rhythm: the chosen ones still to come, the one that was heard and is played next, what each exercise is, which of them the app has begun
     /// to play, and when each hand struck last.
-    @ObservationIgnored private var skills: [Skill] = []
+    @ObservationIgnored private var skills: [Skill] = [], things: [String] = []
     @ObservationIgnored private var heard: Passage?
     /// The extract that Rhythm took last.
     @ObservationIgnored private var lastPiece: String?
@@ -240,7 +240,7 @@ final class SightReader {
             runs = [Run(climb: climb, way: climb, id: part.speed)]
         }
         exercises = pushesTechnique ? settings.technique.exercises.reversed() : []
-        (skills, heard, beaten, sounding, struck) = ([], nil, [:], [], [:])
+        (skills, things, heard, beaten, sounding, struck) = ([], [], nil, [:], [], [:])
         (chords, voiced, facts, shelves, move) = ([], [:], [:], [:], nil)
         while passages.count < ahead, more() {}
         guard !passages.isEmpty else { return log.notice("\(self.course.subject.rawValue, privacy: .public) does not begin: no exercise") }
@@ -1090,8 +1090,10 @@ final class SightReader {
             guard course.leaving[Course.id(rhythm: item)] == nil, let climb = course.climb(rhythm: item) else { return nil }
             (pace, beating) = ((climb, Course.id(rhythm: item)), item)
         }
-        if isReal, let next = Rhythm.exercise(item, level: course.pieceLevel(for: item), in: own.keys, not: lastPiece, tempo: course.tempo(rhythm: item)) {
+        if isReal, var next = Rhythm.exercise(item, level: course.pieceLevel(for: item), in: own.keys, not: lastPiece, tempo: course.tempo(rhythm: item)) {
             lastPiece = next.piece?.id
+            // Where even the easiest are hard, the hand that has the rhythm begins, and the app plays the other one; once that was right, both play.
+            if !course.isPlacing, course[item].steps == 0, next.level >= course.pieceLevel(for: item) + 1, let single = next.single { (next.hand, next.isAccompanied) = (single, true) }
             return (next, nil, own.listens)
         }
         let alone = way == 1 ? Int.random(in: 0...1) : nil, every = own.keys.isEmpty ? MusicKey.major.union(MusicKey.minor) : own.keys
@@ -1121,6 +1123,7 @@ final class SightReader {
     private func pickRhythm() -> (RhythmExercise, String?, Bool)? {
         let own = settings.rhythm, tempo = Double(own.tempo), chosen = Skill.all.filter { own.skills.contains($0.id) }
         guard let key = (own.on == .tap ? [MusicKey(rawValue: 7)] : own.keys).randomElement() else { return nil }
+        if own.on == .pieces { return pickPiece() }
         if own.kind == .against {
             // The app plays the other hand, so both are written.
             var next = Rhythm.exercise(own.ratio, own.switches ? Ratio(right: own.other.right, left: own.other.left, beats: own.ratio.beats) : nil, bars: own.bars, alone: own.accompanied ? nil : own.pair.alone,
@@ -1134,6 +1137,16 @@ final class SightReader {
         if own.accompanied, let alone = hands.alone { hands = alone == 0 ? .beatLeft : .beatRight }
         var next = Rhythm.exercise(skill, with: chosen, in: own.metres.isEmpty ? skill.metres : Array(own.metres), bars: own.bars, hands, on: own.on, key: key, tempo: tempo)
         if own.accompanied, let alone = own.hands.alone { (next.hand, next.isAccompanied) = (alone, true) }
+        return (next, nil, own.listens)
+    }
+
+    /// A real piece with one of the chosen rhythms, or with the ratio: for both hands, or for one while the app plays the other. In one of the chosen keys, also where it was written in none of them.
+    private func pickPiece() -> (RhythmExercise, String?, Bool)? {
+        let own = settings.rhythm
+        if things.isEmpty { things = own.inPieces.there.shuffled() }
+        guard let thing = things.popLast(), var next = Rhythm.exercise("\(thing):\(Rhythm.piece)", level: Double(own.level), in: own.keys, hand: own.chosenHands.alone, metres: own.kind == .against ? [] : own.metres, not: lastPiece, tempo: Double(own.tempo), isExact: true) else { return nil }
+        lastPiece = next.piece?.id
+        if let key = next.piece?.key, !own.keys.contains(key), let near = own.keys.filter({ $0.isMinor == key.isMinor }).min(by: { abs($0.sharps - key.sharps) < abs($1.sharps - key.sharps) }) { next.piece!.key = near }
         return (next, nil, own.listens)
     }
 

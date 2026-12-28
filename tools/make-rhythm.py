@@ -6,7 +6,7 @@
   make-rhythm.py find SOURCES.json OUT.json         the bars of whole pieces that have seven to a beat, a hand with 5 to 11 notes against the other one, or another metre than the
                                                     bar before: sources for tools/sight-reading/make-extracts.py, which leaves out by its own rules what cannot be cut
 Counted by work/learning-paths/counts/rhythm.py, without hymns and music for four voices. The file: JSON, LZMA. {"triplets": [...], "3v2": [...]}, each entry [extract id, level 1 to 10,
-hands that have it (1 right, 2 left), plain, signature (sharps, or flats below 0), notes of one hand in a beat at most, 240 where eighths are counted and not what the metre says, else 0, changes of the tempo]: plain is 1 when nothing
+hands that have it (1 right, 2 left), plain, signature (sharps, or flats below 0), notes of one hand in a beat at most, 240 where 9/8 has beats of two and of three eighths, else 0, changes of the tempo]: plain is 1 when nothing
 stands beside it that occurs less often; the changes are [[tick, "rit.", "accel." or "a tempo"], ..., [ticks of the extract]], only for the changes of tempo.
 A ratio is named by the right hand first. At most 30 for each thing, step of difficulty and plain or not, from as many pieces and styles as there are."""
 import sys, json, lzma, collections, os, random, re
@@ -45,7 +45,7 @@ def count(part, parts, out):
                 for h in hs: h['swing' + word] = h.get('eighths', 0); h['swingoff' + word] = h.get('offbeats', 0) + h.get('syncopes', 0)
             if len({b[2:] for b in bars}) > 1:
                 for h in hs: h['changing'] = 2
-            # 9/8 as 2+2+2+3 is counted in eighths, also where a bar of three beats ends it.
+            # 9/8 as 2+2+2+3, also where a bar of three beats ends it: its tempo is that of the quarters.
             pulse = 240 if len(twos) > 1 else 0
             if len(twos) > 1:
                 for h in hs:
@@ -65,7 +65,7 @@ def find(sources, out):
         if score is None: continue
         inside, bars, place = collections.defaultdict(list), collections.defaultdict(list, piece.get('bars', {})), {b['start']: i for i, b in enumerate(score.bars)}
         for i in score.items:
-            if i.sounds and not i.grace: inside[place[score.bar(i.start)['start']]] += [(i.start, i.end, extracts.midi(n), int(n.findtext('staff') or 1) - 1) for n in i.notes]
+            if i.sounds and not i.grace and not i.notes[0].get('small'): inside[place[score.bar(i.start)['start']]] += [(i.start, i.end, extracts.midi(n), int(n.findtext('staff') or 1) - 1) for n in i.notes]
         for number, ns in inside.items():
             bar = score.bars[number]; own = [(bar['start'], bar['length'], *bar['metre'])]
             for h in (0, 1): bars['sevens'] += [number] * hand([n for n in ns if n[3] == h], own)['sevens']
@@ -155,7 +155,7 @@ def make(files, out, order):
         if len(line) + len(w) > 170: lines.append(line.rstrip()); line = ''
         line += w + '; '
     open(order, 'w').write(f"/// How many of 1,000 pieces have a rhythm, or so many notes of the right hand against so many of the left: counted in {len(all_):,} pieces of the app by\n/// tools/make-rhythm.py, the changes of tempo in 722 movements.\n"
-        'let rhythmUses = """\n    ' + '\n    '.join(lines + [line.rstrip('; ')]) + '\n    """\n\n/// What there are extracts of real pieces for.\nlet rhythmsInPieces: Set<String> = [' + ', '.join(f'"{k}"' for k in sorted(real, key=lambda k: -use[k])) + ']\n')
+        'let rhythmUses = """\n    ' + '\n    '.join(lines + [line.rstrip('; ')]) + '\n    """\n\n/// What there are extracts of real pieces for.\nlet rhythmsInPieces: Set<String> = [' + ', '.join(f'"{k}"' for k in sorted(real, key=lambda k: -use[k])) + ']\n/// Those that only one hand has there: 0 the right one, 1 the left one.\nlet rhythmsOfOneHand: [String: Int] = [' + (', '.join(f'"{k}": {own.pop() - 1}' for k in sorted(real, key=lambda k: -use[k]) if len(own := {r[2] for r in real[k]}) == 1 and own != {3}) or ':') + ']\n')
     print(len(rows), 'extracts,', len(all_), 'pieces,', os.path.getsize(out), 'bytes'); print({k: (round(use[k]), len(v), sum(r[3] for r in v), v[0][1], v[-1][1]) for k, v in sorted(real.items(), key=lambda o: -use[o[0]])})
 if sys.argv[1] == 'count': count(int(sys.argv[2]), int(sys.argv[3]), sys.argv[4])
 elif sys.argv[1] in ('find', 'words'): (find if sys.argv[1] == 'find' else words)(*sys.argv[2:4])

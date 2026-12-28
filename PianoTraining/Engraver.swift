@@ -365,30 +365,33 @@ final class Engraver {
     }
     deinit { vrvToolkit_destructor(toolkit) }
 
+    /// How close the notes stand: as usual, and where a bar is wider than the page.
+    private static let spacing = [false: (0.25, 0.6), true: (0.1, 0.45)]
     private static func page(_ share: Double) -> Int { (Int(Double(width * space) * share) + 2 * margin) / 10 }
     /// How much of the page's width the music takes.
-    private var share = 1.0
+    private var share = 1.0, isClose = false
 
     /// Lines of the note editor as they were made: a change in one bar engraves its line alone anew.
     private var made: [String: Result<Piece, Error>] = [:]
 
     /// Throws `Wide` for what does not fit on the line, and `Music.Unfit` for what the app cannot show or judge.
-    /// `share`: how much of the width it takes. `keeps`: the same music comes again soon.
-    func engrave(_ music: Music, exercise: Int, key: MusicKey, share: Double = 1, keeps: Bool = false) throws -> Piece {
+    /// `share`: how much of the width it takes. `isClose`: with less room between the notes. `keeps`: the same music comes again soon.
+    func engrave(_ music: Music, exercise: Int, key: MusicKey, share: Double = 1, isClose: Bool = false, keeps: Bool = false) throws -> Piece {
         turn.lock()
         defer { turn.unlock() }
-        guard keeps else { return try make(music, exercise: exercise, key: key, share: share) }
-        let name = "\(share) \(key.rawValue) \(exercise) " + music.root.xml
+        guard keeps else { return try make(music, exercise: exercise, key: key, share: share, isClose: isClose) }
+        let name = "\(share) \(isClose) \(key.rawValue) \(exercise) " + music.root.xml
         if let own = made[name] { return try own.get() }
-        let new = Result { try make(music, exercise: exercise, key: key, share: share) }
+        let new = Result { try make(music, exercise: exercise, key: key, share: share, isClose: isClose) }
         // Some pages of music; an old one is not worth a list of its own.
         if made.count > 400 { made = [:] }
         made[name] = new
         return try new.get()
     }
 
-    private func make(_ music: Music, exercise: Int, key: MusicKey, share: Double) throws -> Piece {
+    private func make(_ music: Music, exercise: Int, key: MusicKey, share: Double, isClose: Bool) throws -> Piece {
         if share != self.share, vrvToolkit_setOptions(toolkit, "{\"pageWidth\": \(Self.page(share))}") { self.share = share }
+        if isClose != self.isClose, let own = Self.spacing[isClose], vrvToolkit_setOptions(toolkit, "{\"spacingLinear\": \(own.0), \"spacingNonLinear\": \(own.1)}") { self.isClose = isClose }
         let root = music.root.copy(), score = Timed(root)
         if score.total > 32767 { throw Music.Unfit("too long") }
         if root.every("key").count > 1 { throw Music.Unfit("change of key") }
@@ -462,33 +465,36 @@ private struct Timed {
         }
     }
 
-    /// How each bar is counted: in the groups that are written, else by the notes, rests and beams of all bars with its metre.
+    /// How each bar is counted: in the groups that are written, else by the notes, rests and beams of all bars with its metre, and by its own where they take turns.
     func counted() -> [(start: Int, metre: Metre)] {
-        let kinds = times.map { [$0.number("beats")!, $0.number("beat-type")!] }
-        var found: [[Int]: Metre] = [:]
+        let kinds = times.map { [$0.number("beats")!, $0.number("beat-type")!] }, spans = spans(kinds)
+        var found: [[Int]: [Int: Metre]] = [:]
         return bars.indices.map { bar in
             let kind = kinds[bar]
             if let groups = times[bar].attributes["groups"] { return (bars[bar].start, Metre(groups.split(separator: "+").compactMap { Int($0) }, kind[1])) }
-            let metre = found[kind] ?? self.metre(kind[0], kind[1], in: Set(bars.indices.filter { kinds[$0] == kind }))
-            found[kind] = metre
+            if found[kind] == nil {
+                let own = bars.indices.filter { kinds[$0] == kind }.map { ($0, spans[$0]) }
+                found[kind] = Dictionary(uniqueKeysWithValues: zip(own.map(\.0), Metre(kind[0], kind[1], notes: own.flatMap(\.1)).each(own.map(\.1))))
+            }
+            let metre = found[kind]![bar]!
             return (bars[bar].start, times[bar].attributes["symbol"] == "cut" ? metre.halved : metre)
         }
     }
-    private func metre(_ beats: Int, _ unit: Int, in own: Set<Int>) -> Metre {
-        let whole = beats * 4 * Piece.quarter / unit
-        var spans: [Range<Int>] = [], open: [String: Int] = [:], bar = 0
+    /// From where to where in its bar each note, rest and beam goes.
+    private func spans(_ kinds: [[Int]]) -> [[Range<Int>]] {
+        var spans: [[Range<Int>]] = Array(repeating: [], count: bars.count), open: [String: Int] = [:], bar = 0
         for (start, length, note) in order where note.first("grace") == nil {
             while bar + 1 < bars.count, start >= bars[bar + 1].start { bar += 1 }
-            guard own.contains(bar) else { continue }
+            let whole = kinds[bar][0] * 4 * Piece.quarter / kinds[bar][1]
             // An upbeat is the end of a bar.
             let into = start - bars[bar].start + (bar == 0 ? max(0, whole - bars[0].length) : 0), voice = note.text("voice") ?? "1"
-            if length < whole || note.first("pitch") != nil { spans.append(into..<into + length) }
+            if length < whole || note.first("pitch") != nil { spans[bar].append(into..<into + length) }
             guard note.first("chord") == nil else { continue }
             for beam in note.all("beam") where beam.attributes["number"] ?? "1" == "1" {
-                if beam.text == "begin" { open[voice] = into } else if beam.text == "end", let begun = open.removeValue(forKey: voice), begun < into { spans.append(begun..<into + length) }
+                if beam.text == "begin" { open[voice] = into } else if beam.text == "end", let begun = open.removeValue(forKey: voice), begun < into { spans[bar].append(begun..<into + length) }
             }
         }
-        return Metre(beats, unit, notes: spans)
+        return spans
     }
 
     static func tie(_ note: Node, _ kind: String) -> Bool { note.all("tie").contains { $0.attributes["type"] == kind } }

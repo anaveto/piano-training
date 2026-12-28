@@ -141,7 +141,7 @@ class Score:
                     if e.find('chord') is not None: begin = last.begin if last else clock.now
                     elif not grace: clock.on(e, length)
                     longest = max(longest, clock.now)
-                    # Small notes: `cut` leaves out the extracts that have them.
+                    # Small notes: they are not to be played, and most extracts have none (`cut`).
                     if not grace and (e.find('cue') is not None or e.find('type') is not None and e.find('type').get('size') in ('cue', 'grace-cue')): e.set('small', 'yes')
                     seen, own = e.get('print-object') != 'no', (e, e.findtext('voice') or '1', place(e, clock.now), tick(start + begin))
                     if not seen: slurs.read(*own, None); continue
@@ -286,8 +286,8 @@ class Score:
 
     # An extract
 
-    def cut(self, a, b):
-        """The music from a to b as a score of its own; raises Unfit for what the app cannot judge."""
+    def cut(self, a, b, every=False):
+        """The music from a to b as a score of its own; raises Unfit for what the app cannot judge. `every`: also where small notes stand beside the piece, or one hand has little to play or nothing."""
         items = self.items[bisect.bisect_left(self.starting, a):bisect.bisect_left(self.starting, b)]
         ticks = lambda t: t - a
         bars = self.inside(a, b)
@@ -295,14 +295,14 @@ class Score:
             if item.end > b: raise Unfit('note over the end')
             for note in item.notes:
                 if note.find('notations/ornaments/tremolo') is not None: raise Unfit('tremolo')
-                if note.get('small'): raise Unfit('small notes')
-        sound = [i for i in items if i.sounds and not i.grace]
+                if note.get('small') and not every: raise Unfit('small notes')
+        sound = [i for i in items if i.sounds and not i.grace and not i.notes[0].get('small')]
         for staff in (1, 2):
             spans = sorted((i.start, i.end) for i in sound for n in i.notes if int(n.findtext('staff') or 1) == staff)
             filled, last = 0, a
             for x, y in spans:
                 if y > last: filled += y - max(x, last); last = y
-            if filled * 2 < b - a: raise Unfit('one hand empty')
+            if filled * 2 < b - a and not every: raise Unfit('one hand empty')
             chords = {}
             for i in sound:
                 for n in i.notes:
@@ -319,6 +319,7 @@ class Score:
         for item in items:
             for note in item.notes:
                 n = copy.deepcopy(note); copies[id(note)] = n
+                if note.get('small') and n.find('cue') is None: n.insert(0, ET.Element('cue'))
                 for key in list(n.attrib): del n.attrib[key]
                 for e in list(n):
                     if e.tag in ('lyric', 'accidental', 'play', 'listen', 'instrument', 'footnote', 'level', 'tie', 'notehead', 'notehead-text'): n.remove(e)
@@ -431,6 +432,11 @@ class Score:
                 for time, staff, clef in turns:
                     if time > now: move(time)
                     self.clef(ET.SubElement(measure, 'attributes'), clef, staff)
+            # A hand that has nothing in a bar, not even a rest that is seen, gets one.
+            for staff in (1, 2) if every else ():
+                if any(int(n.findtext('staff') or 1) == staff for i in items if begin <= i.start < end for n in i.notes): continue
+                move(begin); note = ET.SubElement(measure, 'note'); ET.SubElement(note, 'rest', measure='yes'); now = end
+                for tag, value in (('duration', ticks(end) - ticks(begin)), ('voice', 20 + staff), ('staff', staff)): ET.SubElement(note, tag).text = str(value)
             for time, staff, kind, placement in marks:
                 if not (begin < time <= end if kind.get('type') in ('stop', 'discontinue') else begin <= time < end): continue
                 move(time)

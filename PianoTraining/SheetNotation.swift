@@ -55,6 +55,15 @@ extension Sheet {
         }
     }
 
+    /// An extract on one line, or on two where it is too wide.
+    static func engraved(_ music: Music, _ layout: Music.Layout = .two, _ engraver: Engraver, exercise: Int = 0, key: MusicKey) throws -> Piece {
+        do { return try engraver.engrave(try music.opened(layout), exercise: exercise, key: key) } catch is Engraver.Wide where layout == .two {
+            var sheet = try Sheet(music.root)
+            sheet.isMinor = key.isMinor
+            return try sheet.engraved(engraver, most: (sheet.bars.count + 1) / 2, exercise: exercise, flows: true).piece
+        }
+    }
+
     /// A bar without the small notes beside the piece and without tremolos between two notes: they do not always fit into its time, or under a new clef.
     private func plain(_ bar: Int) -> Bar {
         var own = bars[bar]
@@ -89,7 +98,12 @@ extension Sheet {
                     for share in number == end - first ? [share, 1.35 * share] : [] where piece == nil && share < 0.8 {
                         do { piece = try engraver.engrave(music, exercise: exercise, key: key(at: first), share: share, keeps: empty) } catch {}
                     }
-                    pieces.append(try piece ?? engraver.engrave(music, exercise: exercise, key: key(at: first), keeps: empty))
+                    if piece == nil {
+                        do { piece = try engraver.engrave(music, exercise: exercise, key: key(at: first), keeps: empty) } catch is Engraver.Wide where number == 1 {
+                            piece = try engraver.engrave(music, exercise: exercise, key: key(at: first), isClose: true, keeps: empty)
+                        }
+                    }
+                    pieces.append(piece!)
                     full = max(full, here)
                     spots += own
                     break
