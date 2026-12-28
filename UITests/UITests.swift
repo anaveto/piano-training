@@ -792,6 +792,14 @@ final class UITests: XCTestCase {
             XCTAssertTrue(app.descendants(matching: .any)["Line 1, bars 1 to 4"].firstMatch.waitForExistence(timeout: 5) || app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Line 1, bars 1 to'")).firstMatch.exists, item)
             sleep(1)
             shot("\(item) asked")
+            // The passage can be read: it goes over most of the page, on its side and upright.
+            func width() -> Double { app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Line 1, bars 1 to'")).firstMatch.frame.width }
+            XCTAssertGreaterThan(width(), 600, item)
+            XCUIDevice.shared.orientation = .landscapeLeft
+            sleep(2)
+            shot("\(item) on its side")
+            XCTAssertGreaterThan(width(), 600, item)
+            XCUIDevice.shared.orientation = .portrait
             XCTAssertFalse(app.staticTexts["Correct"].exists, item)
             if isTapped { app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'It is held over'")).firstMatch.tap() } else {
                 step("loud")
