@@ -14,6 +14,78 @@ final class UITests: XCTestCase {
         XCTAssertTrue(training.waitForExistence(timeout: 20))
     }
 
+    /// Every page that opens from the first one, with its settings, upright and on its side: no button covers another one or hangs over the edge. The pictures
+    /// show the rest.
+    func testEveryPageUpright() throws { try everyPage(.portrait) }
+    func testEveryPageAcross() throws { try everyPage(.landscapeLeft) }
+
+    private func everyPage(_ way: UIDeviceOrientation) throws {
+        step("silent")
+        step("add A")
+        see("Connected")
+        XCUIDevice.shared.orientation = way
+        sleep(2)
+        var odd: [String] = [], looks = 0
+        /// What can be tapped, as far as its list shows it. What scrolls under a bar is no fault.
+        func look(_ page: String) throws {
+            sleep(1)
+            let edge = app.frame, kinds: Set<XCUIElement.ElementType> = [.button, .switch, .stepper, .textField, .searchField, .slider, .segmentedControl, .link, .menuButton, .popUpButton]
+            var all: [(name: String, frame: CGRect, path: [Int], isInBar: Bool)] = []
+            func walk(_ one: XCUIElementSnapshot, _ path: [Int], _ room: CGRect, _ isInBar: Bool) {
+                if one.elementType == .keyboard || one.elementType == .statusBar { return }
+                let scrolls = [.scrollView, .collectionView, .table].contains(one.elementType), room = scrolls ? room.intersection(one.frame) : room, frame = one.frame.intersection(room)
+                if kinds.contains(one.elementType), !frame.isNull, frame.width > 8, frame.height > 8 { all.append((one.label.isEmpty ? one.identifier : one.label, frame, path, isInBar)) }
+                for (number, child) in one.children.enumerated() { walk(child, path + [number], room, isInBar || one.elementType == .navigationBar || one.elementType == .toolbar) }
+            }
+            walk(try app.snapshot(), [], edge, false)
+            looks += 1
+            for (number, one) in all.enumerated() {
+                if one.frame.minX < edge.minX - 1 || one.frame.maxX > edge.maxX + 1 { odd.append("\(page): \(one.name) hangs over the edge") }
+                for other in all[(number + 1)...] where one.isInBar == other.isInBar && !other.path.starts(with: one.path) && !one.path.starts(with: other.path) {
+                    let both = one.frame.intersection(other.frame)
+                    if !both.isNull, both.width > 3, both.height > 3 { odd.append("\(page): \"\(one.name.prefix(50))\" and \"\(other.name.prefix(50))\" cover each other by \(Int(both.width)) x \(Int(both.height))") }
+                }
+            }
+        }
+        /// The page from its top to its end, at most so many screens.
+        func through(_ page: String, _ most: Int) throws {
+            var last = Data()
+            for screen in 1...most {
+                try look("\(page), screen \(screen)")
+                shot("\(page) \(screen)")
+                app.swipeUp(velocity: 900)
+                sleep(1)
+                let now = app.screenshot().pngRepresentation
+                if now == last { break }
+                last = now
+            }
+        }
+        func settings(_ page: String, _ most: Int) throws {
+            guard app.navigationBars.buttons["Settings"].firstMatch.exists || app.buttons["Settings"].firstMatch.exists else { return }
+            app.buttons["Settings"].firstMatch.tap()
+            guard app.buttons["Done"].waitForExistence(timeout: 5) else { return odd.append("\(page): its settings do not open") }
+            try through("\(page), settings", most)
+            app.buttons["Done"].firstMatch.tap()
+            sleep(1)
+        }
+        try through("home", 2)
+        app.swipeDown(velocity: 2000)
+        try settings("home", 6)
+        for title in ["Sight reading", "Lead sheets", "Notes and chords by ear", "Playing by ear", "Chord notation", "Progressions", "Keys, intervals, analysis", "Scales and exercises", "Rhythm", "Improvisation", "Learn a piece", "Repertoire"] {
+            let button = app.buttons[title].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 10), title)
+            button.tap()
+            sleep(1)
+            try through(title, 4)
+            try settings(title, 8)
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 10), "back from \(title)")
+        }
+        odd.forEach { print("ODD \($0)") }
+        print("LOOKED at \(looks) screens")
+        XCTAssertTrue(odd.isEmpty, "\(odd.count): \(odd.prefix(12).joined(separator: "; "))")
+    }
+
     /// It has begun. The count itself is over while a search through a full page still runs, and that search holds up the app.
     var begun: Bool { app.buttons["Pause"].waitForExistence(timeout: 60) }
     /// Which pedal starts and pauses: before the start and in every pause.
