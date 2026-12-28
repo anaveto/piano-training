@@ -2,9 +2,9 @@
 
 Piano Training is an iPad app for people who learn or play the piano. The iPad is connected to a digital piano. The app shows or plays something, you play it on the piano, and the app shows which notes were right and what was wrong with the others.
 
-Its fourteen trainings cover reading music, rhythm, playing by ear, chords and harmony, technique, improvisation, and difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces. Beginners can start with the names of the keys.
+Its fifteen trainings cover reading music, rhythm, playing by ear, chords and harmony, technique, improvisation, and difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces. Beginners can start with the names of the keys.
 
-![The home page: a large button "Automatic practice", below it the fourteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
+![The home page: a large button "Automatic practice", below it the fifteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
 This page describes version 35 (December 2026). The practice times and results in the pictures are made up.
 
@@ -13,7 +13,7 @@ This page describes version 35 (December 2026). The practice times and results i
 - An iPad with iPadOS 18 or later.
 - A digital piano or keyboard with MIDI, connected by Bluetooth or by cable. MIDI tells the app which key was pressed, when and how hard. The exercises are made for 88 keys. The app does not use the microphone, so an acoustic piano alone does not work.
 - A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you have to repeat this every 7 days; your progress stays.
-- For Sight reading, Lead sheets, Leaving notes out, Finding mistakes and Repertoire, files that are not in this repository, because part of the music is under copyright. All but those for Repertoire you can [make yourself](docs/music-files.md), with some work. Everything else works without them.
+- For Sight reading, Lead sheets, Leaving notes out, Finding mistakes, Playing with others and Repertoire, files that are not in this repository, because part of the music is under copyright. All but those for Repertoire you can [make yourself](docs/music-files.md), with some work. Everything else works without them.
 
 ## The trainings
 
@@ -44,6 +44,7 @@ This page describes version 35 (December 2026). The practice times and results i
 **Making music**
 
 - **Improvisation.** The app plays a short idea over bass and chords. You copy it, change it, and later play your own, at last over whole songs.
+- **Playing with others.** The app sings or plays the other part. You stay together, follow, lead, and find your way back after a slip.
 
 **Pieces**
 
@@ -131,6 +132,7 @@ In this repository or in the app that it builds:
 - Photo reader: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
 - Type on printed pages: Libre Bodoni, SIL Open Font License (`PianoTraining/LibreBodoni-OFL.txt`).
+- The partner that follows (`PianoTraining/OthersRun.swift`): after the rule of [ACCompanion](https://github.com/CPJKU/accompanion) by the Institute of Computational Perception, Johannes Kepler University Linz, Apache-2.0; changed and written anew in Swift.
 - Voicings (`PianoTraining/Voicing.swift`): after the voicing dictionary of [tonal](https://github.com/tonaljs/tonal), MIT.
 - Frequencies of chords (`PianoTraining/ChordOrder.swift`) and progressions (`PianoTraining/Harmony.swift`), counted from:
   - [Chordonomicon](https://huggingface.co/datasets/Musictheory94/Chordonomicon) (arXiv 2410.22046), CC BY-NC 4.0
@@ -143,6 +145,7 @@ In the author's own copy of the app only; the files are not in this repository:
 - Songs with their singer's line: [OpenScore Lieder Corpus](https://github.com/OpenScore/Lieder), CC0.
 - Pieces for piano: [PDMX](https://github.com/pnlong/PDMX), of which only what is in the public domain or CC0 is taken, and masses by Palestrina from the corpus of [music21](https://github.com/cuthbertLab/music21).
 - Hymns and chorales: [Open Hymnal Project](http://openhymnal.org), public domain; [Bach_chorale_FB](https://github.com/juyaolongpaul/Bach_chorale_FB) by Yaolong Ju and others, CC BY 4.0.
+- Playing with others: the songs, hymns and chorales above, pieces for four hands and duets from PDMX, and the bar times of nine recordings of *Winterreise* from the [Schubert Winterreise Dataset](https://zenodo.org/records/10839767) by Christof Weiß and others, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 - Tunes of Lead sheets: [OpenEWLD](https://github.com/00sapo/OpenEWLD), lead sheets in the public domain; and jazz standards typed by users of [MuseScore](https://musescore.com), taken where their chords are those of the iRealPro Corpus (above).
 - Scores of Repertoire: [first editions of Chopin](https://github.com/pl-wnifc/humdrum-chopin-first-editions) of the Chopin Institute, CC BY 4.0; [DCML](https://github.com/DCMLab), Lausanne, CC BY-NC-SA 4.0 where stated; encodings by [Craig Sapp](https://github.com/craigsapp), Stanford, part of them CC BY-NC-SA 4.0; the [Digital Interactive Mozart Edition](https://dme.mozarteum.at/movi/en), CC BY-NC-SA 4.0; [TROMPA](https://github.com/trompamusic-encodings), CC BY 4.0; and free files by users of MuseScore. The app names the source of each score.
 - "What is this piece?" (`Identify.notes`): the notes of typed scores (DCML, PDMX, Humdrum and MEI collections) and of recordings ([Aria-MIDI](https://huggingface.co/datasets/loubb/aria-midi)); parts of them are under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

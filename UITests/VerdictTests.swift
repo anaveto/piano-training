@@ -175,7 +175,7 @@ extension UITests {
 
     /// In Automatic practice between two areas, with the first settings but for the times.
     func testMessageBetweenAreas() {
-        fresh(#"{"practiceBreak":1,"practiceShort":1,"practiceBlock":1,"waitForPedal":false,"practiceWithout":["keys","rhythm","technique","harmony","leads","passages","solo"],"options":{}}"#, nil, ["perfect"])
+        fresh(#"{"practiceBreak":1,"practiceShort":1,"practiceBlock":1,"waitForPedal":false,"practiceWithout":["keys","rhythm","technique","harmony","leads","passages","solo","others"],"options":{}}"#, nil, ["perfect"])
         app.buttons["Automatic practice"].tap()
         XCTAssertTrue(message.waitForExistence(timeout: 240), "no message between two areas")
         XCTAssertTrue(app.staticTexts["Next"].exists, "on the card between two areas")

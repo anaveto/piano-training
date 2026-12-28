@@ -1,6 +1,6 @@
 # Music files
 
-The app has room for music that is not in this repository: part of it is under copyright, and part of the files may not be passed on. Without them the app runs. Sight reading, Lead sheets and Repertoire need such files. Everything else works without them.
+The app has room for music that is not in this repository: part of it is under copyright, and part of the files may not be passed on. Without them the app runs. Sight reading, Lead sheets, Playing with others and Repertoire need such files. Everything else works without them.
 
 All files go to `PianoTraining/` before the app is built. The first lines of each tool say what it takes, what it needs and what it writes.
 
@@ -15,6 +15,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `Whole.songs`, `Tunes.ideas` | Improvisation | it has no whole songs; the app makes up the ideas to copy |
 | `Repertoire.list` | the list of Repertoire | the home page has no Repertoire |
 | `Repertoire.pieces` | scores in Repertoire | no piece of the list has a score in the app |
+| `Others.duets` | Playing with others | the home page has no Playing with others |
 | `Books.list` | My books | every book is looked up on the internet |
 | `Identify.notes` | "What is this piece?" | the button is not there |
 
@@ -46,6 +47,16 @@ Sight reading takes both kinds, each by itself or both together.
 
       python3 -I tools/sight-reading/order-songs.py PianoTraining
       python3 -I tools/sight-reading/make-ideas.py PianoTraining
+
+## Music for Playing with others: Others.duets
+
+- Whole pieces with one part for the app and one for the player, the places where the written tempo changes, and the bars that suit each step.
+- `tools/make-duets.py` makes it, and gives each part of a piece a level as in Sight reading:
+
+      python3 -I tools/make-duets.py PianoTraining/Others.duets --songs LIEDER SONGS.json.gz Songs.scores --hymns PARTS PARTS.json.gz Parts.scores --duets FOLDER DUETS.json --timing RECORDINGS
+
+- `--songs` takes the OpenScore Lieder Corpus, `--hymns` hymns and chorales in four voices, `--duets` any MusicXML files with two parts, such as pieces for four hands. Each can be left out.
+- `--timing` takes the bar times of the [Schubert Winterreise Dataset](https://zenodo.org/records/10839767). The free singer goes by them.
 
 ## Questions on real pieces: NAME.passages
 

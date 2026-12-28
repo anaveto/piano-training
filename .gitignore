@@ -7,6 +7,7 @@
 *.passages
 *.rhythms
 *.figures
+*.duets
 # Made by tools/verovio/make.sh.
 /Verovio/
 build/

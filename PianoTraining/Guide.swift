@@ -173,6 +173,35 @@ struct Guide: Equatable {
                 "What the app plays": facts.waits ? nil : own.sings ? "In songs, the singer's part." : own.accompanied ? "The other hand." : "Only the metronome.",
                 "What counts": facts.waits ? "The right keys. " + colours : "The right keys, on the beat, held as long as written. " + colours,
                 "What helps": "While it counts, look at signature, metre and the hardest bar. Keep your eyes ahead of your hands."])
+        case .others:
+            guard let (step, stage) = OthersStep.split(item) else { return nil }
+            let limit = Int((Double(step.limits[stage - 1]) * Double(settings.others.close) / 100).rounded()), own = settings.others
+            let task = switch step {
+            case .strict: "Stay exactly with the other part. It does not wait for you, and it does not hurry."
+            case .goesOn: "Stop playing where the bars are grey, and come back in on time after them."
+            case .entries: "Come in, or let the singer come in, at exactly the right time."
+            case .changes: "Slow down and speed up with the singer where the page says so."
+            case .free: "Go with the singer, who takes time without a sign on the page."
+            case .balance: "Stay softer than the singer, and get softer and louder together."
+            case .leads: "You give the tempo. The app follows you."
+            case .turns: "Lead in your phrases, and follow in the others."
+            case .band: "Play the chords with bass and drums."
+            case .trouble: "Keep listening: the singer will make a mistake. Find each other again."
+            }
+            return Guide("\(Subject.others.title): \(step.name.lowercased())", task, [
+                "On the page": step == .band ? "Your chords in notes, with their symbols above. The third and the seventh are in the left hand; the root is missing, because the bass plays it."
+                    : "Your part on two staves." + (own.voice && step != .leads ? " The staff above them is the singer’s, or what the violin has." : own.voice ? " In hymns the tune stands above them." : ""),
+                "What the app plays": step == .band ? "The tune, the bass and the drums." : "The other part: a singer’s line, a violin’s, or the part of the second player at the piano." + (step == .entries ? " Before some entries it plays your part, too, until you come in." : ""),
+                "The breath": own.breath && [.entries, .changes, .free, .balance, .strict, .goesOn].contains(step) && !(step == .entries && stage == 3) ? "The circle beside the text fills in the beat before the singer comes in. A singer breathes in for about a beat: watch and listen for that when you play with people." : nil,
+                "How to follow": [.changes, .free, .turns].contains(step) ? "Listen to the words’ length, not to a beat in your head. Before a long note ends you hear where the next one will be. If you are not sure, wait a moment with the bass and come in with the next strong beat." : nil,
+                "How to lead": [.leads, .turns].contains(step) ? "Show the tempo in the notes before: slow down over several notes, not on one. Give an entry with a small breath of your own. The app follows, but it has a tempo of its own, as people do." : nil,
+                "Getting back in": [.goesOn, .trouble].contains(step) ? "Do not repair what is gone. Keep counting, look at the next bar, and come in there with the bass or with one hand." : nil,
+                "Pushes and stops": step == .band && stage == 2 ? "A push is a chord half a beat before the bar: it is tied over. At a stop all play one short chord and are silent until the next bar." : nil,
+                "Your own four bars": step == .band && stage == 3 ? "In the green bars only the bass goes on. Play what you like, and be back with the chords on the first beat after them." : nil,
+                "What counts": step == .trouble ? "A bar after the singer’s mistake you are together again. Then most notes come in time." : "The distance between two notes that belong together: here \(limit) thousandths of a second or less, on average. Enough of your notes come in time. After a slip you are back in the next bar."
+                    + (step == .balance ? " And your keys go down more softly than the singer’s, softer still where the singer is soft." : step == .leads ? " And you do what the page asks: slow down, hold." : ""),
+                "What costs nothing": "A wrong note, or one left out, as long as you go on.",
+                "How it goes on": "Two good ones in a row, and the next step comes. Each step comes back later with less help and a smaller distance."])
         case .spare:
             guard let step = SpareStep(rawValue: parts[0]) else { return nil }
             let help = step.kind != nil ? "Only the notes that this step is about are grey. You may leave out black notes, too, except the tune, the bass and one note of each chord."
@@ -533,6 +562,15 @@ extension Guide {
                 "How hard": "The pages are up to three levels harder than what you read in Sight reading. " + share(settings.spareTarget),
                 "From easy to hard": "First only the bass on the first beat of each bar, then on every strong beat, then bass and tune, then one more note for the chord. After that the page shows less and less of what you may leave out. Finally songs with a singer, music for a choir, symphonies and operas.",
                 "What counts": "The beat goes on: you play a note that counts on \(settings.spare.beats)% of the strong beats and never miss two of them in a row. You also need two of three bass notes, and few wrong keys.",
+                "By hand": own])
+        case .others:
+            return Guide(Subject.others.title, "The app plays the other part, as a singer, a second player or a band would.", [
+                "What it is good for": "Playing with people: hearing them while you play, going on after a slip, coming in at the right time, following, leading.",
+                "What counts": "How far apart two notes are that belong together, in thousandths of a second. Good players manage about 30. The steps in strict time ask for 80, then 50, then 30; those with a free tempo for 100, 70 and 50.",
+                "From easy to hard": "In strict time; going on after bars that you leave out; entries; written changes of tempo; a free singer; staying softer; leading; leading in turns; a band; and things that go wrong. Each step comes in three stages, between the others.",
+                "Which music comes": "Songs with piano, hymns and chorales, pieces for two at the piano, sonatas with violin, and tunes with chords. The music is easier than what you read in Sight reading, because your ears have to be with the other one. It gets harder when your notes come in time.",
+                "The free singer": "How long the bars take comes from nine recordings of Schubert’s “Winterreise”.",
+                "The same music again": "A piece comes again until it is good, at most \(settings.others.tries) times.",
                 "By hand": own])
         case .solo:
             return Guide("Improvisation", "Making up a line while the chords go by.", [
