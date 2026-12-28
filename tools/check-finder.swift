@@ -251,6 +251,11 @@ func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { failed +
     let high = ["C5", "D5", "E5", "F5", "G5", "A5", "B5"], low = ["C3", "D3", "E3", "F3", "G3", "A3"]
     let music = sheet([(0, (0..<16).map { _ in (0..<4).map { _ in high[next(7)] + ":4" }.joined(separator: " ") }.joined(separator: " | ")), (1, (0..<16).map { _ in low[next(6)] + ":1" }.joined(separator: " | "))], title: "Own piece")
     Pieces.shared.save(Work(id: "p1", sheet: music, source: .own))
+    // Eight bars, the first four of them twice.
+    var twice = music
+    (twice.title, twice.bars) = ("Repeats", Array(music.bars[..<8]))
+    twice.bars[3].closes = 2
+    Pieces.shared.save(Work(id: "p2", sheet: twice, source: .own))
     /// What comes, the last one first: its title and its mistakes, each with its quarter note.
     func found(_ playing: OwnPlaying, _ change: (inout Finding) -> Void) -> [String] {
         var own = Finding(), seen: Set<String> = [], out: [String] = []
@@ -263,17 +268,17 @@ func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { failed +
         own.today = { day }
         return own
     }
-    /// Bars 5 to 12: a note left out in bar 6, another key in bar 10, and each a little late.
-    func play(_ sharps: Int?, isFree: Bool = false) -> URL {
+    /// Bars 5 to 12, a note left out in bar 6 and another key in bar 10; or all bars with the repeat, a note left out in bar 2 the second time. Each key is a little late.
+    func play(_ sharps: Int?, isFree: Bool = false, repeats: Bool = false) -> URL {
         let folder = home.appending(path: UUID().uuidString), (reader, _, statistics, hand) = session(.passages, Settings(), in: folder)
         hand.change = { _, tick, key, hit in
             var hit = hit
             (hit.on, hit.off) = (hit.on + 0.01, hit.off + 0.01)
-            if tick == 1920 + 480, key > 67 { return [] }
-            if tick == 5 * 1920 + 960, key > 67 { hit.key -= 1 }
+            if tick == (repeats ? 5 : 1) * 1920 + 480, key > 67 { return [] }
+            if tick == 5 * 1920 + 960, key > 67, !repeats { hit.key -= 1 }
             return [hit]
         }
-        reader.start(Settings(), waiting: false, part: .init(id: "p1", bars: 4..<12, tempo: 100, sharps: sharps, isFree: isFree))
+        reader.start(Settings(), waiting: false, part: repeats ? .init(id: "p2", bars: 0..<8, tempo: 100, asPrinted: true) : .init(id: "p1", bars: 4..<12, tempo: 100, sharps: sharps, isFree: isFree))
         // There no note is left out, and one key too many comes.
         if isFree { hand.go(Clock.now + 6); reader.key(100, true, Clock.now); reader.key(100, false, Clock.now) }
         hand.go(Clock.now + 90) { reader.phase == .stopped }
@@ -286,6 +291,8 @@ func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { failed +
     expect("where it is chosen it comes four bars at a time, with what was wrong there", pieces == both, "\(pieces)")
     let moved = found(playing(play(2))) { $0.sources = ["pieces"] }
     expect("  in another key, too", moved == both, "\(moved)")
+    let again = found(playing(play(nil, repeats: true))) { $0.sources = ["pieces"] }
+    expect("  with its repeats, too: the last time counts", again == ["Repeats, bars 1 to 4: missed 5"], "\(again)")
     let free = play(nil, isFree: true), line = (try? String(contentsOf: free.appending(path: Statistics.name(.practice) + ".jsonl"), encoding: .utf8)) ?? ""
     expect("  not in free tempo", line.contains("\"wrong\":[[") && found(playing(free)) { $0.sources = ["pieces"] }.isEmpty, line)
     let days = (1...3).map { count in found(playing(folder, later: 1)) { ($0.sources, $0.days) = (["pieces"], count) }.count }

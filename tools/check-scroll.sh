@@ -10,7 +10,7 @@ root=${0:A:h:h}; app=$root/PianoTraining; build=$(mktemp -d); trap 'rm -r $build
   sed -n '/^enum Glyph/,$p' $app/Notation.swift; sed -n '/^\/\/\/ In a check-up nobody/,/^}/p' $app/SettingsView.swift } > $build/Page.swift
 sed '/^struct Drawing/d; /^extension Color/d; s/^enum Clock .*/enum Clock { static var now: Double { ProcessInfo.processInfo.systemUptime } }/' $root/tools/session/stubs.swift > $build/stubs.swift
 # The page around the work, without the trainings that ask questions.
-sed -E '/^extension .*\{\}$/d; /^extension (Trainer|ChordTrainer|Soloist)/,/^}/d; s/UIApplication.shared.isIdleTimerDisabled = (true|false)//' $app/Work.swift > $build/Work.swift
+sed -E '/^extension .*\{\}$/d; /^extension Soloist/,/^}/d; s/UIApplication.shared.isIdleTimerDisabled = (true|false)//' $app/Work.swift > $build/Work.swift
 sed '/toolbarBackground/d' $app/Palette.swift > $build/Palette.swift
 cp $root/tools/check-scroll.swift $build/main.swift
 parts=(${(f)"$(grep -LE '@main|: View \{|: View, |^import (CoreMIDI|CoreBluetooth|UIKit|VisionKit|Vision|PhotosUI)|class (Player|Soloist)\b' $app/*.swift | grep -v Palette.swift)"} $app/{Guide,Reasons,Rows,WorkTime}.swift)

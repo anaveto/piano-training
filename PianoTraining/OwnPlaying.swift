@@ -56,7 +56,7 @@ final class OwnPlaying {
         if takes[day] == nil, day != self.day { takes[day] = (try? Data(contentsOf: folder.appending(path: day + ".jsonl"))).map { Self.lines($0) } ?? [] }
         let own = takes[day] ?? [], has = { (source: Finding.Source) in sources.contains(source.rawValue) }
         let pieces = !has(.pieces) ? [] : own.filter { $0.kind != "reading" }.flatMap { take -> [Take] in
-            if parts[take.name] == nil { parts[take.name] = Self.parts(of: take) }
+            if parts[take.name] == nil { parts[take.name] = Self.cut(take) }
             return parts[take.name]!
         }
         return ((has(.reading) ? own.filter { $0.kind == "reading" } : []) + pieces + (has(.takes) ? Self.performed(day) : [])).sorted { ($0.at, $0.bars?.lowerBound ?? 0) < ($1.at, $1.bars?.lowerBound ?? 0) }
@@ -82,9 +82,18 @@ final class OwnPlaying {
     nonisolated static let length = 4
 
     /// What was played of a piece, a few bars each. The record does not say which bars they were, but their notes do. Nothing in free tempo, where no note has a time, nor in another rhythm.
-    private static func parts(of take: Take) -> [Take] {
+    private static func cut(_ take: Take) -> [Take] {
         let work = take.kind == "piece" ? take.exercise : take.exercise.lastIndex(of: "/").map { String(take.exercise[..<$0]) } ?? ""
         guard let sheet = Pieces.shared[work]?.sheet, take.notes.contains(where: { $0.count > 6 && $0[4] != 0 && $0[4] != -9999 }) else { return [] }
+        let once = cut(take, work, sheet, Array(sheet.bars.indices))
+        guard sheet.hasRepeats else { return once }
+        // Played with its repeats.
+        let own = sheet.writtenOut, all = cut(take, work, own.sheet, own.bars)
+        return all.count > once.count ? all : once
+    }
+
+    /// `page`: which bar of the piece each bar of the sheet is.
+    private static func cut(_ take: Take, _ work: String, _ sheet: Sheet, _ page: [Int]) -> [Take] {
         let begins = sheet.begins, key = MusicKey(rawValue: take.key)
         func bars(_ notes: [[Int]], from: Int) -> [Set<[Int]>] {
             var out = [Set<[Int]>](repeating: [], count: sheet.bars.count - from), bar = from
@@ -107,18 +116,18 @@ final class OwnPlaying {
             return all[start] ? (shift, all) : nil
         }
         // First the bars that begin like it.
-        let near = (take.notes.map { $0[0] }.min() ?? 0) + 2 * (sheet.bars.indices.map(sheet.ticks).max() ?? 0), few = take.notes.filter { $0[0] < near }
+        let near = (take.notes.map { $0[0] }.min() ?? 0) + 2 * (sheet.bars.indices.map { sheet.ticks(of: $0) }.max() ?? 0), few = take.notes.filter { $0[0] < near }
         guard let (first, found) = sheet.bars.indices.filter({ same($0, few) != nil }).compactMap({ first in same(first, take.notes).map { (first, $0) } }).max(by: { $0.1.bars.count(where: \.self) < $1.1.bars.count(where: \.self) }) else { return [] }
         return stride(from: 0, to: found.bars.count, by: length).compactMap { from -> Take? in
             // A chord to end on is no bar.
             guard let last = found.bars[from..<min(from + length, found.bars.count)].lastIndex(of: true), found.bars[from...last].allSatisfy(\.self) else { return nil }
             let own = first + from..<first + last + 1, sharps = sheet.sharps(at: own.lowerBound) + (found.shift == 0 ? 0 : key.sharps - sheet.sharps(at: first))
-            guard -7...7 ~= sharps else { return nil }
+            guard -7...7 ~= sharps, zip(page[own], page[own].dropFirst()).allSatisfy({ $1 == $0 + 1 }) else { return nil }
             func moved(_ notes: [[Int]]) -> [[Int]] {
                 let begin = begins[own.lowerBound] - begins[first], end = begins[own.upperBound] - begins[first]
                 return notes.filter { $0[0] >= begin && $0[0] < end }.map { [$0[0] - begin] + $0.dropFirst() }
             }
-            return Take(at: take.at, kind: take.kind, exercise: take.exercise, key: sharps + 7 + (sheet.isMinor ? 15 : 0), tempo: take.tempo, beat: take.beat, hand: take.hand, notes: moved(take.notes), wrong: moved(take.wrong), work: work, bars: own)
+            return Take(at: take.at, kind: take.kind, exercise: take.exercise, key: sharps + 7 + (sheet.isMinor ? 15 : 0), tempo: take.tempo, beat: take.beat, hand: take.hand, notes: moved(take.notes), wrong: moved(take.wrong), work: work, bars: page[own.lowerBound]..<page[own.lowerBound] + own.count)
         }
     }
 }
