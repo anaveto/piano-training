@@ -2532,7 +2532,7 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Step by step"].waitForExistence(timeout: 10))
         app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(any("Scans at IMSLP").waitForExistence(timeout: 5))
+        XCTAssertTrue(any("Get it from IMSLP").waitForExistence(timeout: 5))
         shot("learning")
         // One that only scans hold: the page says so and offers what there is.
         app.navigationBars.buttons.firstMatch.tap()
@@ -2542,7 +2542,7 @@ final class UITests: XCTestCase {
         let bare = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'in C-sharp minor' AND label CONTAINS 'Moscow'")).firstMatch
         XCTAssertTrue(bare.waitForExistence(timeout: 10))
         bare.tap()
-        XCTAssertTrue(any("cannot read them from a scan").waitForExistence(timeout: 10))
+        XCTAssertTrue(any("reads them from the pages at IMSLP").waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Work on it"].exists)
         shot("only a scan")
         // A sonata leads to its movements.
@@ -2995,10 +2995,7 @@ final class UITests: XCTestCase {
         sleep(6)
         app.buttons["Pieces"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
-        app.buttons["Photo or screenshot"].tap()
-        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
-        sleep(3)
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.36, dy: 0.3)).tap()
+        photo()
         whole()
         // A blurred page is read as it is.
         if app.buttons["Read it as it is"].waitForExistence(timeout: 15) { app.buttons["Read it as it is"].tap() }
@@ -3432,6 +3429,27 @@ final class UITests: XCTestCase {
         shot("scrolled on at the edge")
         app.buttons["All bars"].tap()
         expect("none", nil)
+        // On its side: a finger that comes down close to the upper edge and goes sideways chooses in its line, and the page stays.
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        let high = page.frame.minY + 35
+        func isThere(_ number: Int) -> Bool { bar(number).exists && bar(number).frame.minY < high - 8 && bar(number).frame.maxY > high + 8 }
+        func pair() -> Int? { page.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Bar '")).allElementsBoundByIndex.compactMap { Int($0.label.dropFirst(4)) }.sorted().first { isThere($0) && isThere($0 + 1) } }
+        var own = pair()
+        for _ in 0..<10 where own == nil {
+            let from = origin.withOffset(CGVector(dx: page.frame.midX, dy: page.frame.midY))
+            from.press(forDuration: 0.01, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -45)))
+            sleep(1)
+            own = pair()
+        }
+        let number = try XCTUnwrap(own, "two bars at the upper edge")
+        func place(_ number: Int) -> XCUICoordinate { origin.withOffset(CGVector(dx: bar(number).frame.midX, dy: high)) }
+        let height = bar(number).frame.minY
+        place(number).press(forDuration: 0.6, thenDragTo: place(number + 1), withVelocity: .default, thenHoldForDuration: 2)
+        expect("at the upper edge and sideways", number...number + 1)
+        XCTAssertEqual(bar(number).frame.minY, height, accuracy: 2, "the page stays")
+        shot("on its side, at the upper edge")
+        XCUIDevice.shared.orientation = .portrait
     }
 
     /// A page from the photo library that is corrected, confirmed, played and judged like any other piece.
