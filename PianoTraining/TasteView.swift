@@ -95,9 +95,9 @@ struct TasteView: View {
         let known = Set(learned.filter { abs($0.value) >= Taste.clear }.keys).union(mine.taste.choices.keys.compactMap(PieceTag.init(id:)))
         PaperList {
             Section {
-                Toggle("Follow your ratings", isOn: $mine.taste.isOn)
-                Picker("How much they count", selection: $mine.taste.weight) { ForEach(Taste.Weight.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu).disabled(!mine.taste.isOn)
-            } footer: { Text("Next pieces stays with what needs work. Among the pieces that train it, those come first that are like the ones you rated well. What you rate badly still comes when it is needed, with its reason in red.") }
+                Toggle("Follow your ratings", "Among the pieces that train what needs work, those come first that are like the ones you rated well. Off: your ratings are kept and change nothing.", isOn: $mine.taste.isOn)
+                Picker("How much they count", "A little: your ratings decide between pieces that train nearly the same. Much: a piece that you would like can come before one that trains somewhat more.", selection: $mine.taste.weight) { ForEach(Taste.Weight.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu).disabled(!mine.taste.isOn)
+            } footer: { Text("Next pieces stays with what needs work. What you rate badly still comes when it is needed, with its reason in red.") }
             Section {
                 ForEach(known.sorted { ($0.group.rawValue, $0.name) < ($1.group.rawValue, $1.name) }) { tag in row(tag) }
                 if known.isEmpty { Text("No ratings yet. Rate a piece on its page, or set a word by hand.").foregroundStyle(.secondary) }

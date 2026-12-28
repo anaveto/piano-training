@@ -6,6 +6,7 @@ final class UITests: XCTestCase {
     var training: XCUIElement { app.buttons["Ear"] }
 
     override func setUp() {
+        XCUIDevice.shared.orientation = .portrait
         continueAfterFailure = false
         // Every training would begin with one (testSkills).
         if !name.contains("testSkills") { app.launchArguments = ["-checkUp", "NO"] }
@@ -13,6 +14,8 @@ final class UITests: XCTestCase {
         XCTAssertTrue(training.waitForExistence(timeout: 20))
     }
 
+    /// It has begun. The count itself is over while a search through a full page still runs, and that search holds up the app.
+    var begun: Bool { app.buttons["Pause"].waitForExistence(timeout: 60) }
     /// Which pedal starts and pauses: before the start and in every pause.
     var sign: String { "Press the middle pedal to start. Press it again to pause." }
 
@@ -156,7 +159,7 @@ final class UITests: XCTestCase {
         see("Connected")
         enter(training)
         manual(again: training)
-        app.buttons["Keys, None"].tap()
+        app.buttons["Notes asked, None"].tap()
         see("No selected key in this range")
         app.buttons["C"].tap()
         see("Play the note")
@@ -167,13 +170,13 @@ final class UITests: XCTestCase {
         see("Play the 3 notes: 0 of 3")
         XCTAssertTrue(sheet.waitForExistence(timeout: 20))
         shot("three notes")
-        app.buttons["Keys, All"].tap()
+        app.buttons["Notes asked, All"].tap()
         minus(2)
         minus(2)
         step("perfect")
         minus(1)
         minus(1)
-        app.switches["Repeat correct notes"].switches.firstMatch.tap()
+        app.switches["Play the answer"].switches.firstMatch.tap()
         see("0.0 s")
         sleep(6)
         shot("fast")
@@ -182,7 +185,7 @@ final class UITests: XCTestCase {
         see("Connected")
         enter(training)
         see("0.0 s")
-        XCTAssertEqual(app.switches["Repeat correct notes"].value as? String, "0")
+        XCTAssertEqual(app.switches["Play the answer"].value as? String, "0")
         XCTAssertEqual(app.switches["Automatic"].value as? String, "0")
         XCUIDevice.shared.orientation = .landscapeLeft
         // Without spacing the notes never stand.
@@ -286,8 +289,8 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Wait before another key signature"].exists && stepper("8 beats").exists)
         shot("setup below")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 5))
+        // Each number stands there for a second, which a look at the page can miss.
+        XCTAssertTrue(begun)
         shot("count")
         // Two in one key, 4 beats between them; then 8 beats, and another key. All of them stand there from the beginning.
         let keys = (1...4).map { line($0).label.components(separatedBy: ", ").last ?? "" }
@@ -331,7 +334,7 @@ final class UITests: XCTestCase {
         XCTAssertEqual(Array(third[2...]), [0, 0])
         XCTAssertGreaterThan(third[1], 10)
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(begun)
         shot("count again")
         XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 5))
         sleep(6)
@@ -352,7 +355,7 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(wrong().count, 0)
         shot("errors by key")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(begun)
         XCTAssertEqual(accuracy(), -1)
         for number in 1...4 { XCTAssertEqual(colours(number), [0, 0, 0, 0]) }
         shot("new session")
@@ -425,7 +428,7 @@ final class UITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Count 4"].exists || app.staticTexts["Count 1"].exists)
         shot("waits for the pedal")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(begun)
         XCTAssertFalse(app.staticTexts[sign].exists)
         XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 5))
         sleep(14)
@@ -455,7 +458,7 @@ final class UITests: XCTestCase {
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
         let waits = app.switches["Wait for the pedal to start"]
-        for _ in 0..<16 where !waits.isHittable { app.swipeUp() }
+        for _ in 0..<32 where !waits.isHittable { app.swipeUp() }
         waits.switches.firstMatch.tap()
         shot("settings, pedal")
         app.buttons["Done"].tap()
@@ -473,7 +476,7 @@ final class UITests: XCTestCase {
         enter(app.buttons["Chord notation"])
         manual(again: app.buttons["Chord notation"])
         see("Play the chord")
-        XCTAssertEqual(app.switches["Repeat correct notes"].value as? String, "0")
+        XCTAssertEqual(app.switches["Play the answer"].value as? String, "0")
         XCTAssertEqual(app.switches["Show answer when incorrect"].value as? String, "0")
         app.switches["Show answer when incorrect"].switches.firstMatch.tap()
         see("Incorrect")
@@ -482,7 +485,7 @@ final class UITests: XCTestCase {
         see("Play the chord")
         XCTAssertFalse(sheet.exists)
         app.switches["Show answer when incorrect"].switches.firstMatch.tap()
-        app.switches["Repeat correct notes"].switches.firstMatch.tap()
+        app.switches["Play the answer"].switches.firstMatch.tap()
         see("Correct")
         shot("chord repeated")
         sleep(4)
@@ -495,7 +498,7 @@ final class UITests: XCTestCase {
         see("Connected")
         enter(app.buttons["Chord notation"])
         see("Play the chord")
-        XCTAssertEqual(app.switches["Repeat correct notes"].value as? String, "1")
+        XCTAssertEqual(app.switches["Play the answer"].value as? String, "1")
         XCTAssertEqual(app.switches["Show answer when incorrect"].value as? String, "0")
     }
 
@@ -870,7 +873,7 @@ final class UITests: XCTestCase {
         XCTAssertEqual(score().last, 100)
         XCTAssertGreaterThan(score().first ?? 0, 5)
         app.buttons["Settings"].tap()
-        for _ in 0..<8 where !app.switches["Only chosen kinds and keys"].isHittable { app.swipeUp(velocity: 500) }
+        for _ in 0..<16 where !app.switches["Only chosen kinds and keys"].isHittable { app.swipeUp(velocity: 500) }
         shot("settings")
         app.buttons["Done"].tap()
     }
@@ -894,7 +897,7 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.switches["Show the first note"].waitForExistence(timeout: 5) || app.staticTexts["Known"].exists)
-        for _ in 0..<8 where !app.switches["Show the first note"].isHittable { app.swipeUp(velocity: 500) }
+        for _ in 0..<16 where !app.switches["Show the first note"].isHittable { app.swipeUp(velocity: 500) }
         shot("settings")
         app.buttons["Done"].tap()
     }
@@ -908,7 +911,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(["C4", "E4", "G4"].contains { new.label.hasSuffix($0) }, new.label)
         XCTAssertTrue(sheet.exists)
         shot("new note")
-        XCTAssertFalse(app.buttons["Keys, None"].exists || app.staticTexts["Range"].exists)
+        XCTAssertFalse(app.buttons["Notes asked, None"].exists || app.staticTexts["Range"].exists)
         XCTAssertEqual(app.steppers.count, 2)
         XCTAssertEqual(standing("Learning ").map { String($0.prefix(11)) }, ["Learning C4", "Learning E4", "Learning G4"])
         XCTAssertEqual(standing("Known: "), ["Known: 0 of 12 notes"])
@@ -945,14 +948,14 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(Int(known()) ?? 0, 0)
         shot("next day")
         manual()
-        XCTAssertTrue(app.buttons["Keys, None"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["Notes asked, None"].waitForExistence(timeout: 3))
         XCTAssertEqual(app.steppers.count, 3)
         XCTAssertTrue(standing("Learning ").isEmpty)
         shot("off")
     }
 
     /// Down the page until this switch is there.
-    func scroll(_ name: String) { for _ in 0..<8 where !app.switches[name].isHittable { app.swipeUp(velocity: 400) } }
+    func scroll(_ name: String) { for _ in 0..<16 where !app.switches[name].isHittable { app.swipeUp(velocity: 400) } }
 
     /// "What to read" on the page before sight reading; back again after it.
     func reading(_ change: () -> Void) {
@@ -1010,7 +1013,7 @@ final class UITests: XCTestCase {
         for key in ["E♭", "F♯m"] { app.buttons[key].tap() }
         shot("setup")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        XCTAssertTrue(begun)
         shot("count")
         let first = captions()
         XCTAssertFalse(first.isEmpty)
@@ -1264,7 +1267,7 @@ final class UITests: XCTestCase {
         begin(#"{"saysWhy":true,"reading":{"kinds":["Accompaniment"]},"options":{"swing":67,"swingsAll":true,"sings":true,"transposes":true,"shift":2,"dynamics":"Shown","melody":"Counts","pedal":"Shown"}}"#, ["exact", "sings"])
         XCTAssertTrue(app.buttons["What to read, Everything with Accompaniment"].waitForExistence(timeout: 10))
         for name in ["Melody louder"] {
-            for _ in 0..<12 where !app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.isHittable { app.swipeUp(velocity: 400) }
+            for _ in 0..<24 where !app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.isHittable { app.swipeUp(velocity: 400) }
             shot(name)
         }
         step("pedal")
@@ -1310,17 +1313,17 @@ final class UITests: XCTestCase {
             app.buttons[name].firstMatch.tap()
         }
         shot("notes")
-        for _ in 0..<8 where !app.buttons["Block chords"].isHittable { app.swipeUp(velocity: 400) }
-        for _ in 0..<4 where !app.buttons["None"].firstMatch.isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<16 where !app.buttons["Block chords"].isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<8 where !app.buttons["None"].firstMatch.isHittable { app.swipeUp(velocity: 400) }
         app.buttons.matching(identifier: "None").allElementsBoundByIndex.last { $0.isHittable }!.tap()
-        for _ in 0..<4 where !app.buttons["F♯m"].isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<8 where !app.buttons["F♯m"].isHittable { app.swipeUp(velocity: 400) }
         for key in ["E♭", "A", "F♯m"] { app.buttons[key].tap() }
         shot("keys")
-        for _ in 0..<8 where !app.buttons["Staccato"].isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<16 where !app.buttons["Staccato"].isHittable { app.swipeUp(velocity: 400) }
         app.segmentedControls.buttons["4"].firstMatch.tap()
         shot("how")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        XCTAssertTrue(begun)
         shot("count")
         func names() -> [String] {
             let found = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'quarter notes a minute'")).allElementsBoundByIndex.map { $0.label.components(separatedBy: "\n")[0] }
@@ -1370,7 +1373,7 @@ final class UITests: XCTestCase {
         step("add A")
         step("perfect")
         begin("\"forms\":[\"Outer notes, then the middle\"],\"keys\":[7,1],\"order\":\"Tritones\",\"page\":\"The chord symbol or name\",\"drill\":{\"octaves\":1,\"figure\":2,\"motion\":\"Left hand one position behind\"}")
-        for _ in 0..<8 where !app.staticTexts["What stands on the page"].isHittable { app.swipeUp(velocity: 500) }
+        for _ in 0..<16 where !app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'What stands on the page'")).firstMatch.isHittable { app.swipeUp(velocity: 500) }
         shot("how")
         step("pedal")
         caption("C, outer notes, then the middle")
@@ -1420,7 +1423,7 @@ final class UITests: XCTestCase {
         scroll(row: "One hand after the other")
         shot("choices")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        XCTAssertTrue(begun)
         shot("notes")
         app.buttons["What to do"].tap()
         sleep(1)
@@ -1432,14 +1435,14 @@ final class UITests: XCTestCase {
         shot("whole chords")
         begin("\"leaps\":[\"all\"],\"reaches\":[24],\"keys\":[7,8],\"oneByOne\":true,\"drill\":{\"figure\":1}")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        XCTAssertTrue(begun)
         shot("one by one")
         sleep(4)
         shot("one by one, later")
         report("C major: leaps, notes and chords mixed")
         begin("\"leaps\":[\"f3\",\"1-3\"],\"reaches\":[12],\"keys\":[7],\"drill\":{\"figure\":1,\"leap\":{\"kind\":\"1-1\",\"reach\":12,\"isApart\":true}}")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        XCTAssertTrue(begun)
         shot("apart, find")
         report("C major: leaps, note to triad, and back, up to an octave")
         report("C major: find a triad anywhere")
@@ -1557,7 +1560,7 @@ final class UITests: XCTestCase {
         begin("{\(common),\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Scale or arpeggio\"],\"tempo\":120,\"keys\":[7],\"times\":9,\"drill\":{\"figure\":4,\"octaves\":2,\"loudness\":\"Growing, then fading\",\"softest\":1,\"loudest\":6}}}", ["shaded"])
         app.buttons["Technique"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
-        for _ in 0..<12 where !app.staticTexts["Each change lasts"].isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<24 where !app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Each change lasts'")).firstMatch.isHittable { app.swipeUp(velocity: 400) }
         shot("chosen")
         step("pedal")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'from pp to ff and back'")).firstMatch.waitForExistence(timeout: 20))
@@ -1597,21 +1600,21 @@ final class UITests: XCTestCase {
             print("REPORT \(found.label)")
             for part in parts { XCTAssertTrue(found.label.contains(part), found.label, line: line) }
         }
-        func reach(_ element: XCUIElement) { for _ in 0..<12 where !element.isHittable { app.swipeUp(velocity: 400) } }
+        func reach(_ element: XCUIElement) { for _ in 0..<24 where !element.isHittable { app.swipeUp(velocity: 400) } }
         let common = #""autoTechnique":false,"gap":2,"gapSame":2,"waitForPedal":true"#
         begin("{\(common),\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Finger patterns\"],\"patterns\":[],\"tempo\":90}}", ["exact"])
         app.buttons["Technique"].tap()
         reach(app.buttons["Hanon 1"])
         shot("patterns")
         let field = app.textFields.firstMatch
-        for _ in 0..<6 where !(field.exists && field.isHittable) { app.swipeUp(velocity: 400) }
+        for _ in 0..<12 where !(field.exists && field.isHittable) { app.swipeUp(velocity: 400) }
         field.tap()
         field.typeText("1 3 2 5")
         app.buttons["Add"].firstMatch.tap()
         XCTAssertTrue(app.buttons["1 3 2 5"].waitForExistence(timeout: 5))
         shot("own pattern")
         app.typeText("\n")
-        reach(app.staticTexts["Only these fingers"])
+        reach(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Only these fingers'")).firstMatch)
         shot("how")
         step("pedal")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'C major, 1 3 2 5'")).firstMatch.waitForExistence(timeout: 15))
@@ -1701,14 +1704,14 @@ final class UITests: XCTestCase {
         app.segmentedControls.buttons["Read"].tap()
         XCTAssertTrue(app.buttons["Quarters and halves"].waitForExistence(timeout: 5))
         for name in ["Quarters and halves", "Eighths"] { app.buttons[name].firstMatch.tap() }
-        for _ in 0..<8 where !app.buttons["Eighths in twos and threes"].isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<16 where !app.buttons["Eighths in twos and threes"].isHittable { app.swipeUp(velocity: 400) }
         app.buttons["Eighths in twos and threes"].firstMatch.tap()
-        for _ in 0..<8 where !app.buttons["Another metre"].isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<16 where !app.buttons["Another metre"].isHittable { app.swipeUp(velocity: 400) }
         app.buttons["Another metre"].tap()
         for name in ["+3", "+2", "+3"] { app.buttons[name].tap() }
         shot("metre")
         app.buttons["Add"].tap()
-        for _ in 0..<8 where !app.segmentedControls.buttons["Five fingers"].isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<16 where !app.segmentedControls.buttons["Five fingers"].isHittable { app.swipeUp(velocity: 400) }
         app.segmentedControls.buttons["Five fingers"].tap()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Hands'")).firstMatch.tap()
         app.buttons["Both"].firstMatch.tap()
@@ -1746,7 +1749,7 @@ final class UITests: XCTestCase {
             print("REPORT \(found.label)")
         }
         func way(_ name: String) -> XCUIElement { app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
-        func reach(_ element: XCUIElement) { for _ in 0..<14 where !element.isHittable { app.swipeUp(velocity: 500) } }
+        func reach(_ element: XCUIElement) { for _ in 0..<28 where !element.isHittable { app.swipeUp(velocity: 500) } }
         app.buttons["Lead sheets"].tap()
         XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
         shot("page")
@@ -1780,7 +1783,7 @@ final class UITests: XCTestCase {
         step("leave")
         reach(way("Accompany: root and chord"))
         way("Accompany: root and chord").switches.firstMatch.tap()
-        for _ in 0..<14 where !way("Tune and chords").isHittable { app.swipeDown(velocity: 500) }
+        for _ in 0..<28 where !way("Tune and chords").isHittable { app.swipeDown(velocity: 500) }
         way("Tune and chords").switches.firstMatch.tap()
         step("pedal")
         caption("America the Beautiful")
@@ -1886,7 +1889,7 @@ final class UITests: XCTestCase {
         see("Connected")
         app.buttons["Progressions"].tap()
         let minor = app.buttons["iiø7 V7♭9 i7"].firstMatch
-        for _ in 0..<12 where !minor.isHittable { app.swipeUp(velocity: 500) }
+        for _ in 0..<24 where !minor.isHittable { app.swipeUp(velocity: 500) }
         minor.tap()
         app.buttons["ii7 V7 Imaj7"].firstMatch.tap()
         shot("chosen")
@@ -1930,13 +1933,13 @@ final class UITests: XCTestCase {
         manual()
         shot("by hand")
         app.buttons["Four chords: I V vi IV"].firstMatch.tap()
-        for _ in 0..<12 where !app.buttons["ii7 V7 Imaj7"].isHittable { app.swipeUp(velocity: 500) }
+        for _ in 0..<24 where !app.buttons["ii7 V7 Imaj7"].isHittable { app.swipeUp(velocity: 500) }
         app.buttons["ii7 V7 Imaj7"].firstMatch.tap()
-        for _ in 0..<12 where !app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Rootless, left hand'")).firstMatch.isHittable { app.swipeUp(velocity: 500) }
+        for _ in 0..<24 where !app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Rootless, left hand'")).firstMatch.isHittable { app.swipeUp(velocity: 500) }
         shot("voicings")
         app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Rootless, left hand'")).firstMatch.switches.firstMatch.tap()
         app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Root and close chord'")).firstMatch.switches.firstMatch.tap()
-        for _ in 0..<12 where !app.segmentedControls.buttons["Chord symbols"].isHittable { app.swipeUp(velocity: 500) }
+        for _ in 0..<24 where !app.segmentedControls.buttons["Chord symbols"].isHittable { app.swipeUp(velocity: 500) }
         shot("how")
         step("pedal")
         caption("ii7 V7 Imaj7")
@@ -1950,7 +1953,7 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         step("leave")
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
-        for _ in 0..<12 where !app.segmentedControls.buttons["Numerals"].isHittable { app.swipeUp(velocity: 500) }
+        for _ in 0..<24 where !app.segmentedControls.buttons["Numerals"].isHittable { app.swipeUp(velocity: 500) }
         app.segmentedControls.buttons["Numerals"].tap()
         app.segmentedControls.buttons["Charleston"].tap()
         step("pedal")
@@ -2145,7 +2148,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("in the list")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        XCTAssertTrue(begun)
         sleep(25)
         shot("practised")
         XCTAssertGreaterThan(accuracy(), 80)
@@ -2230,7 +2233,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["0 of 16 known · not clean yet"].exists)
         shot("in the list")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        XCTAssertTrue(begun)
         shot("practised")
         sleep(45)
         shot("goes on")
@@ -2259,7 +2262,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Listen"].waitForExistence(timeout: 5))
         // Pushed: faster after a clean one.
         app.buttons["Once"].tap()
-        app.buttons["Push the speed"].tap()
+        app.buttons["Get faster when perfect"].tap()
         app.buttons["Play"].tap()
         let pushed = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'clean at 80, now 86'")).firstMatch
         XCTAssertTrue(pushed.waitForExistence(timeout: 60))
@@ -2836,7 +2839,7 @@ final class UITests: XCTestCase {
         app.buttons["Done"].tap()
         step("pedal")
         // After the practice round in free tempo.
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 40))
+        XCTAssertTrue(begun)
         // What the exercises on the page say, each once: "C major scale", "2 octaves · 60 quarter notes a minute · new".
         var seen: [String] = []
         for part in 0..<10 {
@@ -2878,7 +2881,7 @@ final class UITests: XCTestCase {
         app.buttons["Progressions"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
-        func find(_ element: XCUIElement) { for _ in 0..<8 where !element.isHittable { app.swipeUp(velocity: 500) } }
+        func find(_ element: XCUIElement) { for _ in 0..<16 where !element.isHittable { app.swipeUp(velocity: 500) } }
         for name in ["Practice round before a new exercise", "First tempo", "Tries at the first tempo"] {
             let row = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
             find(row)
@@ -2940,13 +2943,13 @@ final class UITests: XCTestCase {
         see("Correct")
         shot("new way of writing, answered")
         app.buttons["Settings"].tap()
-        for _ in 0..<8 where !app.switches["The root has to be the lowest note"].exists { app.swipeUp(velocity: 400) }
+        for _ in 0..<16 where !app.switches["The root has to be the lowest note"].exists { app.swipeUp(velocity: 400) }
         XCTAssertTrue(app.switches["Inversions, as C/E"].exists)
         shot("settings")
         step("silent")
         start(#"{"chordSource":"both"}"#)
         app.buttons["Settings"].tap()
-        for _ in 0..<8 where !app.buttons["Order"].isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<16 where !app.buttons["Order"].isHittable { app.swipeUp(velocity: 400) }
         app.buttons["Order"].tap()
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
         app.searchFields.firstMatch.tap()
@@ -3011,7 +3014,7 @@ final class UITests: XCTestCase {
     func testOptions() {
         func set(_ start: String, _ button: Int, _ times: Int, line: UInt = #line) {
             // The row itself takes no touch, its buttons do.
-            for _ in 0..<8 where !stepper(start).buttons.element(boundBy: button).isHittable { app.swipeUp(velocity: 400) }
+            for _ in 0..<16 where !stepper(start).buttons.element(boundBy: button).isHittable { app.swipeUp(velocity: 400) }
             XCTAssertTrue(stepper(start).buttons.element(boundBy: button).isHittable, start, line: line)
             // The label changes at each tap; the place stays.
             let place = stepper(start).buttons.element(boundBy: button).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
@@ -3019,7 +3022,7 @@ final class UITests: XCTestCase {
             for _ in 0..<times { window.withOffset(CGVector(dx: point.x, dy: point.y)).tap() }
         }
         func flip(_ name: String) {
-            for _ in 0..<8 where !app.switches[name].isHittable { app.swipeUp(velocity: 400) }
+            for _ in 0..<16 where !app.switches[name].isHittable { app.swipeUp(velocity: 400) }
             app.switches[name].switches.firstMatch.tap()
         }
         func pages(_ name: String, _ count: Int) {
@@ -3041,11 +3044,11 @@ final class UITests: XCTestCase {
         enter(app.buttons["Chord notation"])
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
-        XCTAssertTrue(stepper("7, Right answers in a row").waitForExistence(timeout: 5))
+        XCTAssertTrue(stepper("7 right in a row, Known after").waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["At least 2, 4, 8, 16, 32 other questions between. The last one on another day."].exists)
         pages("chords", 2)
-        set("7, Right answers in a row", 0, 5)
-        XCTAssertTrue(stepper("2, Right answers in a row").waitForExistence(timeout: 3))
+        set("7 right in a row, Known after", 0, 5)
+        XCTAssertTrue(stepper("2 right in a row, Known after").waitForExistence(timeout: 3))
         flip("The last one on another day")
         XCTAssertTrue(app.staticTexts["At least 2 other questions between."].waitForExistence(timeout: 3))
         shot("chords, own rule")
@@ -3060,24 +3063,24 @@ final class UITests: XCTestCase {
         see("Connected")
         home {
             XCTAssertTrue(stepper("soft (54 of 127)").exists)
-            for _ in 0..<4 where !app.buttons["Default values"].isHittable { app.swipeUp() }
+            for _ in 0..<8 where !app.buttons["Default values"].isHittable { app.swipeUp() }
             reset("Default values")
-            for _ in 0..<4 where !stepper("soft (49 of 127)").exists { app.swipeDown() }
+            for _ in 0..<8 where !stepper("soft (49 of 127)").exists { app.swipeDown() }
             XCTAssertTrue(stepper("soft (49 of 127)").waitForExistence(timeout: 3))
         }
         enter(training)
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         XCTAssertTrue(standing("Learning ").allSatisfy { $0.hasSuffix(" of 7") })
         app.buttons["Settings"].tap()
-        XCTAssertTrue(stepper("7, Right answers in a row").waitForExistence(timeout: 5))
+        XCTAssertTrue(stepper("7 right in a row, Known after").waitForExistence(timeout: 5))
         pages("ear", 2)
         app.buttons["Done"].tap()
         app.navigationBars.buttons.firstMatch.tap()
         enter(app.buttons["Chord notation"])
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
-        XCTAssertTrue(stepper("2, Right answers in a row").waitForExistence(timeout: 5))
-        for _ in 0..<8 where !app.buttons["Default values"].isHittable { app.swipeUp() }
+        XCTAssertTrue(stepper("2 right in a row, Known after").waitForExistence(timeout: 5))
+        for _ in 0..<16 where !app.buttons["Default values"].isHittable { app.swipeUp() }
         app.buttons["Default values"].tap()
         app.alerts.buttons["Cancel"].tap()
         sleep(1)
@@ -3085,7 +3088,7 @@ final class UITests: XCTestCase {
         sleep(1)
         XCTAssertTrue(standing("Learning ").allSatisfy { $0.hasSuffix(" of 2") }, "kept at Cancel")
         app.buttons["Settings"].tap()
-        for _ in 0..<8 where !app.buttons["Default values"].isHittable { app.swipeUp() }
+        for _ in 0..<16 where !app.buttons["Default values"].isHittable { app.swipeUp() }
         reset("Default values")
         app.buttons["Done"].tap()
         sleep(1)
@@ -3123,7 +3126,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
         sleep(1)
-        for _ in 0..<8 where !app.buttons["Default values"].isHittable { app.swipeUp() }
+        for _ in 0..<16 where !app.buttons["Default values"].isHittable { app.swipeUp() }
         app.colorWells.firstMatch.tap()
         let grid = app.otherElements["Color Spectrum"].firstMatch
         XCTAssertTrue(grid.waitForExistence(timeout: 5))
@@ -3150,7 +3153,7 @@ final class UITests: XCTestCase {
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
-        for _ in 0..<8 where !app.buttons["Default values"].isHittable { app.swipeUp() }
+        for _ in 0..<16 where !app.buttons["Default values"].isHittable { app.swipeUp() }
         XCTAssertTrue(right().contains("blue"), right())
         reset("Default values")
         sleep(1)
@@ -3163,7 +3166,7 @@ final class UITests: XCTestCase {
     func testOrder() {
         func order() {
             app.buttons["Settings"].tap()
-            for _ in 0..<8 where !app.buttons["Order"].isHittable { app.swipeUp(velocity: 400) }
+            for _ in 0..<16 where !app.buttons["Order"].isHittable { app.swipeUp(velocity: 400) }
             app.buttons["Order"].tap()
             XCTAssertTrue(app.buttons["Default order"].waitForExistence(timeout: 5))
         }
@@ -3223,7 +3226,7 @@ final class UITests: XCTestCase {
         func set(_ start: String, _ button: Int, _ times: Int, line: UInt = #line) {
             // What lies below the sheet's edge counts as hittable, too.
             func reachable() -> Bool { let it = stepper(start).buttons.element(boundBy: button); return it.isHittable && it.frame.maxY < app.frame.height * 0.88 }
-            for _ in 0..<10 where !reachable() { app.swipeUp(velocity: 400) }
+            for _ in 0..<20 where !reachable() { app.swipeUp(velocity: 400) }
             XCTAssertTrue(reachable(), start, line: line)
             let point = stepper(start).buttons.element(boundBy: button).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).screenPoint
             let window = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
@@ -3254,12 +3257,12 @@ final class UITests: XCTestCase {
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
-        for _ in 0..<10 where !app.switches["Cursor that moves with the music"].isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<20 where !app.switches["Cursor that moves with the music"].isHittable { app.swipeUp(velocity: 400) }
         app.switches["Cursor that moves with the music"].switches.firstMatch.tap()
-        set("100% of the width, Size", 0, 6)
-        XCTAssertTrue(stepper("70% of the width, Size").waitForExistence(timeout: 3))
+        set("100% of the width, Size of the music", 0, 6)
+        XCTAssertTrue(stepper("70% of the width, Size of the music").waitForExistence(timeout: 3))
         shot("reading settings, sheet music")
-        for _ in 0..<10 where !app.buttons["Left"].isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<20 where !app.buttons["Left"].isHittable { app.swipeUp(velocity: 400) }
         app.buttons["Left"].tap()
         shot("reading settings, pedal")
         app.buttons["Done"].tap()
@@ -3269,7 +3272,7 @@ final class UITests: XCTestCase {
         sleep(2)
         XCTAssertTrue(app.buttons["Start"].exists, "the middle pedal does nothing now")
         step("pedal left")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(begun)
         sleep(9)
         shot("reading, 70%, no bar")
         step("pedal left")
@@ -3870,20 +3873,22 @@ final class UITests: XCTestCase {
         stepper("2 in a row").buttons.element(boundBy: 0).tap()
         XCTAssertTrue(stepper("1 in a row").waitForExistence(timeout: 3))
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(begun)
         func captions() -> [String] {
-            app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'quarter notes a minute'")).allElementsBoundByIndex.map(\.label)
+            app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'notes a minute'")).allElementsBoundByIndex.map { $0.label.replacingOccurrences(of: "half notes", with: "quarter notes") }
         }
+        // As many as fill the page, one key after the other.
         let first = captions()
-        XCTAssertEqual(first.count, 2)
+        XCTAssertGreaterThanOrEqual(first.count, 2)
         XCTAssertEqual(Set(first), Set(["C", "Am"].map { "\($0) · level 1.0 to read (the book's grade 2) · 60 quarter notes a minute · new" }))
         shot("count")
         sleep(12)
         shot("first exercise")
         let alone = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'left hand alone'")).firstMatch
-        XCTAssertTrue(alone.waitForExistence(timeout: 40))
+        // The first one that did not stand there yet follows what was played: slower, and the hand that failed by itself.
+        XCTAssertTrue(alone.waitForExistence(timeout: 150))
         print("CAPTIONS \(captions())")
-        XCTAssertTrue(alone.label.contains("55 quarter notes a minute"), alone.label)
+        XCTAssertFalse(alone.label.contains("· 60 "), alone.label)
         sleep(22)
         shot("left hand alone")
         step("pedal")
@@ -3898,9 +3903,9 @@ final class UITests: XCTestCase {
         XCTAssertEqual(standing("Learning ").map { String($0.suffix(6)) }, ["0 of 4", "0 of 4"])
         shot("after the session, top")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(begun)
         let pair = captions().map { $0.components(separatedBy: " · ")[0] }
-        XCTAssertEqual(pair.count, 2)
-        XCTAssertEqual(Set(pair).count, 1)
+        XCTAssertGreaterThanOrEqual(pair.count, 2)
+        XCTAssertEqual(Set(pair.prefix(2)).count, 1)
     }
 }

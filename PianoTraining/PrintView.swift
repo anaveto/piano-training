@@ -79,12 +79,16 @@ struct PrintSheet: View, Identifiable {
         }
     }
 
+    private let staff = Words("Staff", "How high the five lines are together. Larger is easier to read and takes more pages.")
+    private let fingerings = Words("Write fingerings", "Tap a note and choose its finger. The numbers stay with the piece and are printed.")
+
     private var controls: some View {
         VStack(spacing: 10) {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 28) { choices }
                 VStack(spacing: 10) { choices }
             }
+            VStack(alignment: .leading, spacing: 4) { ForEach([staff, fingerings], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") } }
             HStack(spacing: 10) {
                 Text(note).foregroundStyle(.secondary)
                 if isMaking, score != nil { ProgressView() }
@@ -99,9 +103,9 @@ struct PrintSheet: View, Identifiable {
     }
 
     @ViewBuilder private var choices: some View {
-        Picker("Paper", selection: $paper) { ForEach(PrintedScore.Paper.allCases) { Text($0.rawValue).tag($0) } }.pickerStyle(.segmented).fixedSize()
-        Stepper("Staff \(size.formatted(.number.precision(.fractionLength(1)))) mm", value: $size, in: PrintedScore.sizes, step: 0.5).fixedSize()
-        Toggle("Write fingerings", isOn: $writes).fixedSize().onChange(of: writes) { chosen = nil }
+        Picker("Paper", nil, selection: $paper) { ForEach(PrintedScore.Paper.allCases) { Text($0.rawValue).tag($0) } }.pickerStyle(.segmented).fixedSize()
+        BareNumber(staff.name, nil, $size, PrintedScore.sizes, step: 0.5) { "Staff \($0.formatted(.number.precision(.fractionLength(1)))) mm" }
+        Toggle(fingerings.name, nil, isOn: $writes).fixedSize().onChange(of: writes) { chosen = nil }
     }
 
     private var note: String {

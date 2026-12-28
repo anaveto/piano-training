@@ -230,13 +230,8 @@ struct PedalRows: View {
 
     var body: some View {
         Section {
-            Toggle("Wait for the pedal to start", isOn: $settings.waitForPedal)
-            LabeledContent("Pedal that starts and pauses") {
-                Picker("Pedal that starts and pauses", selection: $settings.pedal) {
-                    ForEach([67, 66, 64], id: \.self) { Text(pedalNames[$0]!.capitalized) }
-                }
-                .pickerStyle(.segmented).fixedSize()
-            }
+            Toggle("Wait for the pedal to start", "Nothing begins before you press the pedal. Off: the music begins by itself.", isOn: $settings.waitForPedal)
+            Choice("Pedal that starts and pauses", "One press starts, the next one pauses. The right pedal only starts in trainings where it belongs to the music.", [67, 66, 64], $settings.pedal) { pedalNames[$0]!.capitalized }
         } header: { Text("Pedal") } footer: { Text("The same in every training and in Automatic practice.") }
         .onChange(of: settings.pedal) { midi.pedal = settings.pedal }
     }
