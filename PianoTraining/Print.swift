@@ -37,7 +37,7 @@ struct PrintedScore: @unchecked Sendable {
         try await Task.detached(priority: .userInitiated) { try PrintedScore(file, title: title, composer: composer, source: source, paper: paper, size: size, fingers: fingers).pdf() }.value
     }
 
-    init(_ file: Data, title: String, composer: String, source: String = "", paper: Paper = .a4, size: Double = size, fingers: [String: String] = [:]) throws {
+    init(_ file: Data, title: String, composer: String, source: String = "", paper: Paper = .a4, size: Double = size, fingers: [String: String] = [:], numbers: BarNumbers = .lines) throws {
         let score = try Printable(file, fingers), (name, below, number) = Self.names(title.isEmpty ? score.title : title)
         self.paper = paper
         // The file's own second title, where it says more than the first one.
@@ -47,7 +47,7 @@ struct PrintedScore: @unchecked Sendable {
         places = Dictionary(score.notes.filter { !$0.place.isEmpty }.map { ($0.id, $0.place) }) { first, _ in first }
         foot = [source.isEmpty ? score.source : source, score.rights].filter { !$0.isEmpty }.joined(separator: " · ")
         let width = (paper.page.width - 2 * Self.side) * 100
-        lines = try PrintEngraver.shared.lines(score, width: width, size: size)
+        lines = try PrintEngraver.shared.lines(score, width: width, size: size, numbers: numbers)
         let drawn = Set(lines.flatMap(\.notes)), drawnBars = lines.reduce(0) { $0 + $1.bars.count }
         missing = drawnBars != score.count ? Array(0..<score.count) : Array(Set(score.notes.filter { $0.bar >= 0 && !drawn.contains($0.id) }.map(\.bar))).sorted()
         for line in lines.indices { lines[line].fit(width, size) }
@@ -251,7 +251,15 @@ struct Printable {
         }
         root.children.removeAll { ["credit", "defaults"].contains($0.name) }
         name()
-        for part in root.all("part") { clean(part) }
+        // The app counts the bars, as on the page of the piece.
+        let first = (try? Sheet(root))?.number(0) ?? 1
+        for part in root.all("part") {
+            clean(part)
+            for (bar, measure) in part.all("measure").enumerated() {
+                measure.attributes["number"] = "\(first + bar)"
+                measure.attributes["implicit"] = first + bar > 0 ? nil : "yes"
+            }
+        }
         rests = Self.rests(root)
         for part in root.all("part") {
             for (bar, note, tick) in Self.notes(part) {
@@ -821,7 +829,7 @@ final class PrintEngraver {
         return own
     }()
 
-    func lines(_ score: Printable, width: Double, size: Double) throws -> [Line] {
+    func lines(_ score: Printable, width: Double, size: Double, numbers: BarNumbers) throws -> [Line] {
         turn.lock()
         defer { turn.unlock() }
         guard let toolkit else { throw PrintedScore.Unprintable(description: "no engraver") }
@@ -830,7 +838,7 @@ final class PrintEngraver {
         func lay(_ xml: String, _ breaks: String, isLoose: Bool) throws -> [Line] {
             let options = """
                 {"pageWidth": \(Int(width / 10)), "pageHeight": 60000, "pageMarginTop": 0, "pageMarginBottom": 0, "pageMarginLeft": 0, "pageMarginRight": 0, "scale": 100, "unit": \(1.25 * size), \
-                "adjustPageHeight": true, "header": "none", "footer": "none", "svgViewBox": true, "font": "Bravura", "fontText": "Libre Bodoni", "mnumInterval": 0, "breaks": "\(breaks)", \
+                "adjustPageHeight": true, "header": "none", "footer": "none", "svgViewBox": true, "font": "Bravura", "fontText": "Libre Bodoni", "mnumInterval": \(numbers == .bars ? 1 : 0), "breaks": "\(breaks)", \
                 "noJustification": \(isLoose), "minLastJustification": 0.0, "justifyVertically": false, "mdivAll": true}
                 """
             guard vrvToolkit_setOptions(toolkit, options) else { throw PrintedScore.Unprintable(description: "no such settings") }
@@ -838,7 +846,7 @@ final class PrintEngraver {
             return try (1...max(1, vrvToolkit_getPageCount(toolkit))).flatMap { page in
                 try autoreleasepool {
                     guard let text = vrvToolkit_renderToSVG(toolkit, page, false), let svg = Node.read(Data(bytes: text, count: strlen(text))) else { throw PrintedScore.Unprintable(description: "no drawing") }
-                    var reader = LineReader()
+                    var reader = LineReader(hidden: numbers == .none ? "mNum" : nil)
                     return reader.read(svg)
                 }
             }
@@ -880,6 +888,10 @@ final class PrintEngraver {
 /// Verovio's drawing, taken apart into lines.
 private struct LineReader {
     private var lines: [Line] = [], signs: [String: Node] = [:]
+    /// What is not taken over.
+    private let hidden: Substring?
+
+    init(hidden: Substring?) { self.hidden = hidden }
 
     mutating func read(_ svg: Node) -> [Line] {
         for node in svg.all("defs").flatMap(\.children) { if let id = node.attributes["id"] { signs[id] = node } }
@@ -942,7 +954,7 @@ private struct LineReader {
 
     private mutating func walk(_ node: Node, _ outer: CGAffineTransform, _ outerGroup: Int?) {
         let kinds = (node.attributes["class"] ?? "").split(separator: " ")
-        if node.name == "desc" || node.name == "style" || node.attributes["opacity"].flatMap(Double.init) == 0 || kinds.contains("placeholder") || kinds.contains("bounding-box") { return }
+        if node.name == "desc" || node.name == "style" || node.attributes["opacity"].flatMap(Double.init) == 0 || kinds.contains("placeholder") || kinds.contains("bounding-box") || hidden != nil && kinds.first == hidden { return }
         let own = node.name == "use" ? outer : Self.transform(node.attributes["transform"]).concatenating(outer)
         var group = outerGroup
         func value(_ key: String) -> CGFloat { CGFloat(Double(node.attributes[key] ?? "") ?? 0) }
