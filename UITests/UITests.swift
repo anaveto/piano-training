@@ -5191,6 +5191,68 @@ final class UITests: XCTestCase {
         shot("changed from another training")
     }
 
+    /// The gear where no exercise stands: before a keyboard is there, at the pieces, at one piece, in Repertoire; and in a check-up.
+    func testSettingsFromElsewhere() {
+        func gear(_ name: String, top: Bool = true, line: UInt = #line) {
+            XCTAssertTrue(app.buttons["Settings"].firstMatch.waitForExistence(timeout: 10), "\(name): no gear", line: line)
+            app.buttons["Settings"].firstMatch.tap()
+            let bar = app.navigationBars[name].buttons
+            XCTAssertTrue(bar["Done"].waitForExistence(timeout: 5), "\(name): the menu does not open at it", line: line)
+            shot("menu at \(name)")
+            if top {
+                bar.firstMatch.tap()
+                XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "\(name): no way up", line: line)
+            }
+            app.buttons["Done"].firstMatch.tap()
+            sleep(1)
+        }
+        enter(app.buttons["Rhythm"])
+        gear("Rhythm")
+        app.navigationBars.buttons.firstMatch.tap()
+        step("add A")
+        see("Connected")
+        app.buttons["Learn a piece"].tap()
+        gear("Learn a piece")
+        app.buttons["Write by hand"].tap()
+        XCTAssertTrue(app.staticTexts["Bar 1, press the next notes"].waitForExistence(timeout: 10))
+        step("keys 60 62 64 65")
+        XCTAssertTrue(app.staticTexts["Bar 2, press the next notes"].waitForExistence(timeout: 10))
+        app.buttons["Title, key, metre"].tap()
+        app.textFields["Title"].tap()
+        app.textFields["Title"].typeText("Little tune")
+        app.buttons["Done"].tap()
+        app.buttons["Confirm"].tap()
+        XCTAssertTrue(app.staticTexts["Little tune"].firstMatch.waitForExistence(timeout: 5))
+        let row = app.staticTexts["C · 1 bar"]
+        for _ in 0..<6 where !row.isHittable { app.swipeUp(velocity: 400) }
+        row.tap()
+        XCTAssertTrue(line(1).waitForExistence(timeout: 10))
+        shot("page of a piece")
+        gear("Learn a piece")
+        XCTAssertTrue(line(1).waitForExistence(timeout: 5), "the piece is gone after the menu")
+        app.navigationBars.buttons.firstMatch.tap()
+        sleep(1)
+        app.navigationBars.buttons.firstMatch.tap()
+        if app.buttons["Repertoire"].waitForExistence(timeout: 5) {
+            app.buttons["Repertoire"].tap()
+            XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 10))
+            gear("Repertoire")
+        }
+        // The first time in a training: its check-up is held while the menu is open.
+        app.terminate()
+        app.launchArguments = []
+        app.launch()
+        see("Connected")
+        enter(training)
+        let question = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Check-up, question'")).firstMatch
+        XCTAssertTrue(question.waitForExistence(timeout: 10))
+        let asked = question.label
+        gear("Notes and chords by ear", top: false)
+        XCTAssertTrue(question.waitForExistence(timeout: 5), "the check-up is gone after the menu")
+        XCTAssertEqual(question.label, asked)
+        shot("check-up after the menu")
+    }
+
     /// The search: a name, a part of one, another word, a mistyped one, nothing; what it finds is changed where it leads to.
     func testSettingsSearch() {
         step("add A")

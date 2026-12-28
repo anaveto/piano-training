@@ -13,6 +13,8 @@ struct Leaf: Identifiable {
     /// The section, where a page has the same name in several.
     var section: String?
     var needs: Needs?
+    /// What the section and the page say of all their rows: a search has it where a row has no explanation of its own.
+    var around: String?
     /// A page: what stands on it, given its own place.
     var open: (@MainActor ([String]) -> AnyView)?
 
@@ -25,12 +27,20 @@ struct Leaf: Identifiable {
     /// Where its row is marked with `spot`.
     var key: String { told.dropFirst(place.count).joined() + words.name }
     var id: String { (told + [words.name]).joined(separator: " › ") }
-    var findable: Findable { Findable(id: id, name: words.name, about: words.about, place: told, also: also) }
+    var findable: Findable { Findable(id: id, name: words.name, about: words.about ?? around, place: told, also: also) }
 
     /// Shown only at another choice on the same page.
     func needing(_ name: String, _ how: String) -> Leaf {
         var node = self
         node.needs = Needs(name: name, how: how)
+        return node
+    }
+
+    /// On a page or in a section of which `about` is said. What stands on a page below has the words of that one.
+    fileprivate func within(_ about: String?) -> Leaf {
+        guard let about, place.isEmpty else { return self }
+        var node = self
+        node.around = [around, about].compactMap { $0 }.joined(separator: " ")
         return node
     }
 
@@ -145,15 +155,19 @@ struct Titled<Content: Part>: Part {
 /// The section of a page of settings; there it is called `Section`.
 struct Block<Header: View, Content: Part, Footer: View>: Part {
     let header: Header, content: Content, footer: Footer
+    private var title: String?
 
     init(@Tree _ content: () -> Content, @ViewBuilder header: () -> Header, @ViewBuilder footer: () -> Footer) { (self.header, self.content, self.footer) = (header(), content(), footer()) }
     init(@Tree _ content: () -> Content, @ViewBuilder header: () -> Header) where Footer == EmptyView { self.init(content, header: header) { EmptyView() } }
     init(@Tree _ content: () -> Content, @ViewBuilder footer: () -> Footer) where Header == EmptyView { self.init(content, header: { EmptyView() }, footer: footer) }
     init(@Tree _ content: () -> Content) where Header == EmptyView, Footer == EmptyView { self.init(content, header: { EmptyView() }) { EmptyView() } }
-    init(_ title: String, @Tree _ content: () -> Content) where Header == Text, Footer == EmptyView { self.init(content, header: { Text(title) }) { EmptyView() } }
+    init(_ title: String, @Tree _ content: () -> Content) where Header == Text, Footer == EmptyView {
+        self.init(content, header: { Text(title) }) { EmptyView() }
+        self.title = title
+    }
 
     var body: some View { SwiftUI.Section { content } header: { header } footer: { footer } }
-    var nodes: [Leaf] { content.nodes }
+    var nodes: [Leaf] { title.map { title in content.nodes.map { $0.within(title + ".") } } ?? content.nodes }
 }
 
 /// Rows that are shown only while a switch is on. A search finds them all the same and leads to the switch, which stands on the same page.
@@ -216,7 +230,7 @@ struct Page<Content: Part>: Part {
     init(_ name: String, _ about: String?, detail: String? = nil, @Tree _ content: @escaping () -> Content) {
         (words, self.detail) = (Words(name, about), detail)
         open = { place in AnyView(PageView(place: place) { PaperForm { content() } }) }
-        inside = { content().nodes }
+        inside = { content().nodes.map { $0.within(about) } }
     }
     /// `entries` are lit where they have their `spot`. `searches`: the list has a field of its own.
     init<Shown: View>(_ name: String, _ about: String?, detail: String? = nil, searches: Bool = false, entries: @escaping @MainActor () -> [Leaf], @ViewBuilder list: @escaping () -> Shown) where Content == Parts< > {
@@ -501,7 +515,7 @@ extension SettingsPages {
         _ = timed("with all entries, the first time") { all }
         let nodes = timed("with all entries, again") { all }
         timed("a change taken over by all trainings") { Courses.shared.adopt(settings) }
-        let lines = nodes.map { Line(id: $0.id, name: $0.words.name, about: $0.words.about, place: $0.told, also: $0.also, condition: $0.needs.map { "\($0.name) \($0.how)" }) }, coder = JSONEncoder()
+        let lines = nodes.map { Line(id: $0.id, name: $0.words.name, about: $0.findable.about, place: $0.told, also: $0.also, condition: $0.needs.map { "\($0.name) \($0.how)" }) }, coder = JSONEncoder()
         coder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         do { try coder.encode(lines).write(to: file) } catch { log.error("settings not listed: \(error, privacy: .public)") }
     }
