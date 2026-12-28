@@ -138,7 +138,7 @@ extension UITests {
         let all = ["keys": "Sight reading", "rhythm": "Rhythm", "technique": "Scales and exercises", "harmony": "Progressions", "leads": "Lead sheets", "transposing": "Transposing at sight", "notes": "Notes and chords by ear", "byEar": "Playing by ear", "chords": "Chord notation", "theory": "Keys, intervals, analysis", "solo": "Improvisation"]
         for own in trainings {
             let title = all[own]!
-            let others = (all.keys + ["passages"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
+            let others = (all.keys + ["passages", "shift", "spare", "mistakes", "fingers"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
             fresh("{\"heard\":{},\"verdictEverywhere\":true,\"waitForPedal\":false,\"practiceWithout\":[\(others)],\"options\":{}}", nil, ["exact"], checkUp: true)
             app.buttons["Automatic practice"].tap()
             XCTAssertTrue(question.waitForExistence(timeout: 180), "\(title): not asked")
@@ -248,7 +248,7 @@ extension UITests {
         XCTAssertTrue(told.label.hasPrefix("You: incorrect."), told.label)
 
         // Skipped while it is open: the answer counts in what the session says at its end.
-        fresh(#"{"verdictEverywhere":true,"waitForPedal":false,"practiceWithout":["keys","rhythm","technique","harmony","leads","transposing","passages","solo","byEar","chords","theory"],"options":{}}"#, nil, ["loud", "perfect"])
+        fresh(#"{"verdictEverywhere":true,"waitForPedal":false,"practiceWithout":["keys","rhythm","technique","harmony","leads","transposing","passages","solo","byEar","chords","theory","shift","spare","mistakes","others","fingers"],"options":{}}"#, nil, ["loud", "perfect"])
         app.buttons["Automatic practice"].tap()
         XCTAssertTrue(question.waitForExistence(timeout: 180), "not asked")
         app.buttons["Skip"].tap()
