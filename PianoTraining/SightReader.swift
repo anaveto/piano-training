@@ -1493,10 +1493,12 @@ final class SightReader {
                 }
                 return
             }
-            let weak = shares.indices.filter { shares[$0].map { $0 < 0.9 } ?? false || slow[$0] }.map { bar in order.map { $0.indices.contains(bar) ? $0[bar] : bar } ?? part.first + bar }.reduce(into: [Int]()) { if !$0.contains($1) { $0.append($1) } }.map { "\(Pieces.shared[part.piece]?.sheet.number($0) ?? $0 + 1)" }
+            let weak = shares.indices.filter { shares[$0].map { $0 < 0.9 } ?? false || slow[$0] }.map { bar in order.map { $0.indices.contains(bar) ? $0[bar] : bar } ?? part.first + bar }.reduce(into: [Int]()) { if !$0.contains($1) { $0.append($1) } }.map { Pieces.shared[part.piece]?.sheet.number($0) ?? $0 + 1 }
+            // An upbeat has no number.
+            let numbers = weak.filter { $0 > 0 }.prefix(12).map(String.init), named = [weak.contains(0) ? "upbeat" : nil, numbers.isEmpty ? nil : "bar\(numbers.count == 1 ? "" : "s") \(numbers.joined(separator: ", "))"].compactMap { $0 }.joined(separator: " and ")
             let stood = !weak.isEmpty && shares.indices.allSatisfy { shares[$0].map { $0 >= 0.9 } ?? true }
             report = ["\(share(score).formatted(.percent.precision(.fractionLength(0)))) right", self.part?.isFree == true ? passage.ownTempo.map(passage.piece.tempo) : verdict(passage),
-                      expression.text, weak.isEmpty ? nil : "bar\(weak.count == 1 ? "" : "s") \(weak.prefix(12).joined(separator: ", ")) again" + (stood ? ": you stopped there" : "")].compactMap { $0 }.joined(separator: " · ")
+                      expression.text, weak.isEmpty ? nil : "\(named) again" + (stood ? ": you stopped there" : "")].compactMap { $0 }.joined(separator: " · ")
             log.notice("report \(self.report!, privacy: .public)")
             return
         }

@@ -420,11 +420,12 @@ struct PieceView: View {
     private func controls(_ piece: Work) -> some View {
         VStack(spacing: 10) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 28) { how; what(piece) }
+                HStack(spacing: 28) { how(piece); what(piece) }
                 VStack(spacing: 10) {
-                    HStack(spacing: 28) { how }
+                    HStack(spacing: 28) { how(piece) }
                     HStack(spacing: 28) { what(piece) }
                 }
+                Flow(gap: 12) { how(piece); what(piece) }
             }
             VStack(alignment: .leading, spacing: 4) {
                 ForEach([Words.free, .pushes], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") }
@@ -434,7 +435,7 @@ struct PieceView: View {
         .padding(.horizontal, 20).padding(.vertical, 10)
     }
 
-    @ViewBuilder private var how: some View {
+    @ViewBuilder private func how(_ piece: Work) -> some View {
         Picker("Beat", nil, selection: $settings.playing.isFree) {
             Text("Metronome").tag(false)
             Text("Free tempo").tag(true)
@@ -442,6 +443,8 @@ struct PieceView: View {
         .pickerStyle(.segmented).fixedSize()
         // Its place stays, so that nothing beside it moves.
         BareNumber("Tempo", nil, $settings.playing.tempo, 20...150, step: 5) { "\($0)% (\(shown(tempo).prefix { $0 != " " }))" }.opacity(settings.playing.isFree ? 0 : 1).disabled(settings.playing.isFree)
+        // Only the whole piece has them.
+        if piece.sheet.hasRepeats { Toggle("Repeats as printed", nil, isOn: $settings.playing.asPrinted).fixedSize().opacity(chosen == nil ? 1 : 0).disabled(chosen != nil) }
     }
 
     @ViewBuilder private func what(_ piece: Work) -> some View {
@@ -463,8 +466,6 @@ struct PieceView: View {
             Picker("How often", nil, selection: times) { ForEach(Times.allCases, id: \.self) { Text($0.rawValue) } }
         } label: { Label(times.wrappedValue.rawValue, systemImage: "repeat").frame(minWidth: 244, alignment: .leading) }
             .fixedSize()
-        // Only the whole piece has them.
-        if chosen == nil, piece.sheet.hasRepeats { Toggle("Repeats as printed", nil, isOn: $settings.playing.asPrinted).fixedSize() }
     }
 
     private enum Times: String, CaseIterable { case once = "Once", again = "Again and again", faster = "Get faster when perfect" }

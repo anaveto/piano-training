@@ -2979,6 +2979,8 @@ final class UITests: XCTestCase {
         app.buttons["Work on it"].tap()
         XCTAssertTrue(line(1).waitForExistence(timeout: 30))
         shot("own score")
+        let page = app.windows.firstMatch.frame.insetBy(dx: 8, dy: 0)
+        for own in [app.switches["Repeats as printed"], app.buttons["Both"]] { XCTAssertTrue(own.exists && page.contains(own.frame), "\(own) stands on the page") }
     }
 
     /// A piece is rated and given its reasons; the suggestions show them, and a word is left out.
