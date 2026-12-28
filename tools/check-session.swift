@@ -375,6 +375,10 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         expect("\(name) at \(tempo): \(heading), beats \(beats), ticks \(((gaps.min()! * 100).rounded()) / 100) to \(((gaps.max()! * 100).rounded()) / 100) s apart\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
         reader.stop()
     } }
+    // A few notes across the beat are no other metre: 3 of 105 in 9/8, and none at all in 12/8.
+    func groups(_ beats: Int, _ plain: Int, _ across: Int) -> [Int] { Metre(beats, 8, notes: Array(repeating: 0..<240, count: plain) + Array(repeating: 480..<960, count: across)).groups }
+    let found = [groups(9, 102, 3), groups(9, 97, 4), groups(9, 78, 9), groups(12, 13, 5), groups(9, 0, 0)]
+    expect("notes across the beat, 3 of 105, 4 of 101, 9 of 87 in 9/8, 5 of 18 in 12/8: \(found)", found == [[3, 3, 3], [3, 3, 3], [2, 2, 2, 3], [3, 3, 3, 3], [3, 3, 3]])
     // A piece that changes its metre: the beat changes with it, and eighths tick where beats of two lengths meet.
     Clock.now = 1000; Speeds.shared = Speeds(isKept: false)
     var mixed = sheet([(0, "C5:4 D5:4 E5:4 F5:4 | C5:4 D5:4 E5:4 F5:4 | C5:4. D5:4. | C5:4. D5:4. | C5:2 D5:2")])
