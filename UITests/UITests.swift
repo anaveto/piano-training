@@ -3149,10 +3149,12 @@ final class UITests: XCTestCase {
         newest.tap()
         sleep(1)
         app.buttons["Add"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 600))
+        // "Done" where nothing is left to look at.
+        let end = app.buttons.matching(NSPredicate(format: "label IN {'Confirm', 'Done'}")).firstMatch
+        XCTAssertTrue(end.waitForExistence(timeout: 600))
         XCTAssertTrue(any("Squirrels at Play").exists, "the piece's own name")
         shot("read")
-        app.buttons["Confirm"].tap()
+        end.tap()
         XCTAssertTrue(line(1).waitForExistence(timeout: 30))
         shot("the piece")
         app.navigationBars.buttons.firstMatch.tap()
