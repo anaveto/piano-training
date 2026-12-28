@@ -79,7 +79,10 @@ final class SightReader {
     @ObservationIgnored private var facts: [Int: Guide.Facts] = [:]
     @ObservationIgnored private var voiced: [Int: (exercise: HarmonyExercise, item: String, variation: String?)] = [:]
     /// Of Lead sheets: the same, the tunes that came last, and with chosen ones which comes next.
-    @ObservationIgnored private var sheets: [(way: LeadWay, sharps: Int, tune: LeadBook.Place?)] = []
+    @ObservationIgnored private var sheets: [(way: LeadWay, sharps: Int, tune: LeadBook.Place?, turn: Together.Turn?)] = []
+    /// The progressions that the tunes are for: "In a song" on the page of Progressions.
+    @ObservationIgnored private let sequences: [Together.Sequence]
+    @ObservationIgnored private var sung = 0
     @ObservationIgnored private var led: [Int: (exercise: LeadExercise, item: String, turn: Together.Turn?)] = [:]
     @ObservationIgnored private var recent: [LeadBook.Place] = []
     /// Of Leaving notes out: what each exercise is, `item` the step that it counts for; what still follows of a page, and how its first lines went; and the music of each step.
@@ -200,7 +203,8 @@ final class SightReader {
     @ObservationIgnored var onClimb: ((Practice.Left) -> Void)?
     @ObservationIgnored private var isLast = false
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course) {
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, for sequences: [Together.Sequence] = []) {
+        self.sequences = sequences
         (self.player, self.statistics, self.course) = (player, statistics, course)
     }
 
@@ -1050,11 +1054,15 @@ final class SightReader {
                 showsNotes = settings.showsNew && course[item].steps == 0 && !course.isPlacing && way.group != .yours
             } else {
                 // Chosen tunes come from their beginning to their end, all others by chance.
-                if sheets.isEmpty { sheets = own.list.flatMap { next in own.tunes.isEmpty ? [(next.way, next.sharps, nil)] : book.takes(own, whole: own.isWhole(next.way, automatic: false)).map { (next.way, next.sharps, $0) } }.reversed() }
+                if sheets.isEmpty, !sequences.isEmpty {
+                    sheets = Together.songs(for: sequences[sung % sequences.count], course, not: recent).map { ($0.sequence.way, $0.sharps, $0.place, $0) }.reversed()
+                    sung += 1
+                } else if sheets.isEmpty { sheets = own.list.flatMap { next in own.tunes.isEmpty ? [(next.way, next.sharps, nil, nil)] : book.takes(own, whole: own.isWhole(next.way, automatic: false)).map { (next.way, next.sharps, $0, nil) } }.reversed() }
                 guard let next = sheets.popLast() else { return nil }
                 guard let tune = next.tune ?? any(next.way, next.sharps, nil) else { continue }
                 (way, sharps, place) = (next.way, next.sharps, tune)
-                (item, tempo, listens, showsNotes, turn) = ("\(way.rawValue):\(sharps)", own.tempo, settings.listens, own.showsNotes && way.group != .yours, nil)
+                (item, tempo, listens, turn) = ("\(way.rawValue):\(sharps)", own.tempo, settings.listens, next.turn)
+                showsNotes = way.group != .yours && (own.showsNotes || turn != nil && settings.showsNew && course[item].steps == 0)
             }
             recent = (recent + [place]).suffix(60)
             let tune = book.tunes[place.tune], music = book.music(place)

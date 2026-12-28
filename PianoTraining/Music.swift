@@ -589,8 +589,6 @@ struct Settings: Codable, Equatable {
             push.firstTempo = min(max(20, changed ?? first.push.firstTempo), rhythm.most, harmony.most)
         }
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["heard"] == nil { part(hasQuiz: old["byEar"] != nil) }
-        // Whoever left tunes by ear out of Automatic practice does not get them there in other keys, either.
-        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["shifted"] == nil, practiceWithout.contains("byEar") { practiceWithout.insert("shift") }
         // Who had chosen all kinds of question has those that came since, too; the questions on real pieces came before this was kept.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
             for (name, quiz) in [("heard", \.heard), ("byEar", \.byEar), ("shifted", \.shifted), ("theory", \.theory)] as [(String, WritableKeyPath<Settings, Quiz>)] {

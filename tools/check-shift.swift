@@ -256,9 +256,9 @@ do {
     expect("settings from before it: what was set stays, this one has its own first values", settings.errors == 7 && settings.hidden == ["byEar"] && settings.practiceWithout == ["leads"] && settings.shifted == Settings().shifted && settings.shifted.help == 3 && settings.shifted.kinds == Set(kinds) && settings.autoShift)
     plain["practiceWithout"] = ["byEar"]
     let without = try! Settings(saved: JSONSerialization.data(withJSONObject: plain))
-    var back = without
-    back.practiceWithout.remove("shift")
-    expect("whoever left Playing by ear out of Automatic practice does not get this one there, until it is switched on", without.practiceWithout == ["byEar", "shift"] && (try! Settings(saved: JSONEncoder().encode(back))).practiceWithout == ["byEar"])
+    var off = without
+    off.practiceWithout = ["shift"]
+    expect("in Automatic practice each of the two has its own switch", without.practiceWithout == ["byEar"] && (try! Settings(saved: JSONEncoder().encode(without))).practiceWithout == ["byEar"] && (try! Settings(saved: JSONEncoder().encode(off))).practiceWithout == ["shift"])
     // It waits for the first phrases of Playing by ear.
     UserDefaults.standard.register(defaults: ["checkUp": true])
     let tunes = Course(.byEar, Settings(), root.appending(path: "wait")), own = Course(.shift, Settings(), root.appending(path: "wait"))

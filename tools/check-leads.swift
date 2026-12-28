@@ -61,7 +61,7 @@ if part == 0 {
     if longest > 16 { fail("a symbol that never ends", "\(longest) bars") }
     print("\(wholes) whole tunes with a free left hand (\(book.songs.count) of \(songs) in 5 keys), \(upbeats) with an upbeat without a chord; \(asked) symbols, the longest over \(longest) bars, \(alone) with room for the bass note alone")
     // Progressions in tunes: where one was found, the symbols of the tune name its roots in a row, major or minor as it says.
-    var stands = 0, without: [String] = [], some = 0, begin = Date(); _ = book.places(of: Progression.all[1]); let once = Date().timeIntervalSince(begin)
+    var stands = 0, without: [String] = [], some = 0, wholes = 0, begin = Date(); _ = book.places(of: Progression.all[1]); let once = Date().timeIntervalSince(begin)
     func merged(_ all: [String]) -> [String] { all.reduce(into: []) { if $0.last != $1 { $0.append($1) } } }
     func plain(_ root: Int, _ type: String) -> String { "\(root % 12)" + (type.hasPrefix("m") && !type.hasPrefix("maj") || type.hasPrefix("dim") ? "m" : "") }
     begin = Date()
@@ -70,8 +70,8 @@ if part == 0 {
     for (own, places) in having {
         let eight = places.filter { $0.key.extract != nil }, tunes = Set(eight.keys.map(\.tune)), whole = Set(places.filter { $0.key.extract == nil }.keys.map(\.tune))
         print("   \(own.group.rawValue): \(own.label): eight bars of \(tunes.count) tunes, \(whole.count) whole tunes")
-        if eight.isEmpty { without.append(own.title) }
-        some += eight.isEmpty ? 0 : 1
+        if places.isEmpty { without.append(own.title) }
+        (some, wholes) = (some + (eight.isEmpty ? 0 : 1), wholes + (eight.isEmpty && !whole.isEmpty ? 1 : 0))
         for (place, shifts) in places.sorted(by: { ($0.key.tune, $0.key.extract ?? -1) < ($1.key.tune, $1.key.extract ?? -1) }).enumerated().filter({ $0.offset % max(1, places.count / 12) == 0 }).map(\.element) {
             let sharps = place.tune % 11 - 5
             guard let it = LeadExercise(book.tunes[place.tune], book.music(place), .position, sharps: sharps, tempo: 80) else { fail("a progression without chords to play", "\(book.tunes[place.tune].title) \(own.title)"); continue }
@@ -86,7 +86,7 @@ if part == 0 {
             }
         }
     }
-    print("\(some) of \(having.count) progressions stand in eight bars of a tune, \(stands) places looked at; in none: \(without.joined(separator: ", "))")
+    print("\(some) of \(having.count) progressions stand in eight bars of a tune, \(wholes) more in a whole one, \(stands) places looked at; in none: \(without.joined(separator: ", "))")
     // A whole tune with chords under it, while the app plays the tune.
     var under = 0
     for (number, place) in book.songs.enumerated() {

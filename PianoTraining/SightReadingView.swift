@@ -177,8 +177,8 @@ struct SightReadingView: View {
     /// A piece by itself.
     private let part: SightReader.Part?
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil) {
-        _reader = State(initialValue: SightReader(player, statistics, course))
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil, for sequences: [Together.Sequence] = []) {
+        _reader = State(initialValue: SightReader(player, statistics, course, for: sequences))
         (self.settings, self.waiting, self.practice, self.part) = (settings, waiting, practice, part)
     }
 
