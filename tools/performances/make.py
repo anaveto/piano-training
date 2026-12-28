@@ -7,6 +7,8 @@ FOLDER holds candidates.json, heard.jsonl, names.json, shares.tsv, levels.json a
 import collections, csv, glob, json, lzma, os, re, struct, sys, unicodedata, zipfile
 import numpy as np
 from symusic import Score
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
+import songs
 # Where a source names the composer as the player, it does not know the player.
 COMPOSERS = "Ludwig van Beethoven, Johann Sebastian Bach, Frédéric Chopin, Claude Debussy, Franz Schubert, Robert Schumann, Wolfgang Amadeus Mozart, Franz Liszt, Erik Satie, Johannes Brahms, Joseph Haydn, Felix Mendelssohn, Edvard Grieg, Maurice Ravel, Domenico Scarlatti, Pyotr Ilyich Tchaikovsky, Muzio Clementi, Friedrich Burgmüller, Antonín Dvořák, George Frideric Handel, Gabriel Fauré, Isaac Albéniz, Modest Mussorgsky, Alexander Scriabin".split(", ")
 KINDS = {"piano_teacher": "teacher", "virtuoso": "concert pianist", "child_professional": "young pianist"}
@@ -50,42 +52,28 @@ def jazz(folder):
 # No solo of one song: accompaniments, medleys, hours of background music, lessons, several players.
 OTHER = re.compile(r"\bMR\b.*(?:반주|inst|악보)|반주|accompaniment|backing track|karaoke|medley|compilation|모음|연속재생|\d+ ?hours?\b|(?:music|piano|for|to) (?:relax|sleep|stud)|(?:relax|sleep|heal|study)ing (?:piano|music)|music (?:playlist|mix)|live ?stream|lesson|how to (?:play|compose)|\bduets?\b|\bduo\b|\b(?:4|four|3|three) hands|full orchestra|improvisation|mashup|mini album|beginner course|every .* song|\d+ songs|anime songs on|easy to|harder\b|the larger|impossible", re.I)
 CLASSICAL = re.compile(r"beethoven|\bbach\b|chopin|debussy|schubert|schumann|mozart|liszt|satie|brahms|haydn|mendelssohn|grieg|\bravel\b|scarlatti|tchaikovsky|clementi|burgm|rachmaninoff|pachelbel|vivaldi|handel|scriabin|czerny", re.I)
-def song(title):
-    """the name of the song in the title of a video"""
-    title = re.sub(r"[\(\[【「][^\)\]】」]*(?:cover|piano|tutorial|sheet|arr|official|video|audio|live|solo|synthesia|version|ver|4k|hd|midi|music|악보|피아노)[^\)\]】」]*[\)\]】」]", " ", title, flags=re.I)
-    title = re.sub(r"#\S+", " ", title)
-    title = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF]", " ", title); parts = [x.strip(" -–|:~/_\"'“”‘’,.") for x in re.split(r"\s[|ㅣ/]+\s?|ㅣ|\s//\s|\s~\s", title)]
-    parts = [x for x in parts if x and not re.fullmatch(r"(?:the |easy |solo |advanced |beautiful |intermediate |full |free |\+|&|and |by |on |with |w/ ?)*(?:piano|cover|tutorial|sheet|music|sheets|version|solo|performance|arrangement|pdf|score|midi|synthesia|\s|\+|&|w/)+(?: by .*)?", x, re.I)]
-    out = []
-    for part in parts[:2]:
-        part = re.sub(r"\s*[-–:]?\s*\b(?:(?:easy|advanced|beautiful|solo|slow|epic|scary) )*piano (?:cover|tutorial|version|solo|arrangement|performance|sheet).*$|\s*[-–:]?\s*\b(?:cover|tutorial) (?:by|w/|with|\+).*$|^\[full\]|^piano cover\b", "", part, flags=re.I).strip(" -–|:~/_,.")
-        if part.count('"') % 2: part = (part + '"' if '"' in part[:-1] and not part.endswith('"') else part.replace('"', "")).strip()
-        if len(re.findall(r"[A-Za-z]", part)) > 2 and not re.search(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]", part) and not re.match(r"by\b", part, re.I): out.append(re.sub(r"\s+", " ", part))
-    return ", ".join(out)
-
 def pop(folder, lost=collections.Counter()):
-    """(style, title, pianist, video, notes, id) of the recordings of PIAST that are one song by one player, of a length that can be learned; the title is None where the video gives no name in Latin letters"""
+    """(style, (song, artist), how much it is heard, pianist, video, notes, id) of the recordings of PIAST that are one song by one player, of a length that can be learned; no name where Deezer knows no song that the video's title names"""
     asked, tags = json.load(open(folder + "piast/titles.json")), {x["track_id"]: ", ".join(x["tag"]).lower() for x in json.load(open(folder + "piast/yt_text.json"))}
+    found = {x["id"]: x["found"] for x in map(json.loads, open(folder + "songs.jsonl"))}
     for video, own in sorted(asked.items()):
         path, tag = folder + "piast/midi/" + video + ".mid", tags.get(video, "")
         if not own: lost["video gone"] += 1; continue
         if OTHER.search(own[0]): lost["accompaniment, medley, lesson, hours of music, several players"] += 1; continue
         if CLASSICAL.search(own[0]): lost["classical piece"] += 1; continue
-        # What stands in another script goes, if a name in Latin letters is left.
-        title = song(own[0]); plain = song(re.sub(r"[\u1100-\u11ff\u3000-\u30ff\u3130-\u318f\u3400-\u9fff\uac00-\ud7af\uff00-\uffef\u0400-\u04ff\u0590-\u0fff]+", " ", own[0])) if not title else title
-        plain = re.sub(r"^\W+|\(\s*\)|\[\s*\]", "", plain).strip(); player = re.sub(r" - Topic$|VEVO$", "", own[1]).strip()
-        for left, right in ("()", "[]"):
-            if plain.count(left) != plain.count(right): plain = re.sub(r"\s+", " ", plain.replace(left, " ").replace(right, " "))
-        plain = re.sub(r"\s+([,)])|(\()\s+", r"\1\2", re.sub(r"^[\W\d]+(?=[A-Za-z]{3})", "", plain)).strip(" -,/")
-        words = [w for w in re.findall(r"[A-Za-z']{2,}", plain) if w.lower() not in ("ost", "op", "ed", "piano", "ver", "bgm", "cover", "solo", "part", "easy", "feat", "by", "sheet", "music")]
-        if sum(map(len, words)) < 4: plain = None   # its name may come from another recording with the same notes
         a = strokes(open(path, "rb").read()) if os.path.exists(path) else None
         if a is None: lost["no notes"] += 1; continue
         if len(a) <= 150 or not 45 < a[-1, 0] < 480: lost["shorter than 45 s or longer than 8 min"] += 1; continue
-        lost["taken"] += 1; yield ("jazz" if re.search(r"jazz|ragtime|swing|bossa|stride|blues", tag) and not re.search(r"\bpop\b|k-pop|anime|soundtrack", tag) else "pop"), plain, player, video, a, "PIAST_" + video
+        named = songs.song(own[0], found.get(video, []), own[1]); lost["asked"] += 1
+        if named:
+            name, artist = (songs.LATIN.get(x, x) if x else x for x in named[:2]); far = named[0][0] > "\u2e80"
+            # Deezer knows less of Korea and Japan: a fifth of the others' rank says as much there.
+            named = (name.strip(), artist and artist.strip(), named[2] * (5 if far else 1)) if name else None
+            if named and re.search(r"[\u2e80-\uffef]", named[0]): lost["song without a name in Latin letters"] += 1; named = None
+        yield "jazz" if re.search(r"jazz|ragtime|swing|bossa|stride|blues", tag) and not re.search(r"\bpop\b|k-pop|anime|soundtrack", tag) else "pop", named and named[:2], named[2] if named else 0, re.sub(r" - Topic$|VEVO$", "", own[1]).strip(), video, a, "PIAST_" + video
 
 def main():
-    what, folder = sys.argv[1], sys.argv[2] + "/"; only = sys.argv[3] if len(sys.argv) > 3 else ""
+    what, folder = sys.argv[1], sys.argv[2] + "/"; only = part = sys.argv[3] if len(sys.argv) > 3 else ""   # the beginning of the pieces' names, or of the recordings' as id:...
     candidates = json.load(open(folder + "candidates.json")); heard = {}
     # Recordings of the user's own scores, found by their notes: nameless ones of Aria-MIDI, and those of PIAST with player and video.
     if os.path.exists(folder + "own.json"):
@@ -93,6 +81,13 @@ def main():
         for name, all_ in json.load(open(folder + "own.json")).items():
             known = titles.get(name[6:]) if name.startswith("PIAST_") else None
             for piece in all_: candidates.append(dict(piece="own-" + piece, id=name, player=re.sub(r" - Topic$|VEVO$", "", known[1]).strip() if known else "", video=name[6:] if known else None, year=None, seconds=0, path=None, double=None, refined=True, file=folder + ("piast/midi/" + name[6:] if name.startswith("PIAST_") else "aria/" + name[5:]) + ".mid"))
+    # Pieces inside long videos, found by their notes (long.py).
+    inner = [json.loads(line) for line in open(folder + "long.jsonl")] if os.path.exists(folder + "long.jsonl") else []
+    candidates += [dict(piece=x["piece"], id=x["id"], player=x["player"], video=x["video"], start=x["start"], year=None, seconds=0, path=None, double=None, refined=True, file=folder + "piast/cut/" + x["id"] + ".npy") for x in inner if not x["style"]]
+    gone = {v for f in ("videos.json", "piast/titles.json") if os.path.exists(folder + f) for v, own in json.load(open(folder + f)).items() if own is None}
+    for c in candidates:
+        if c["video"] in gone: c["video"] = None
+    if only.startswith("id:"): candidates = [c for c in candidates if c["id"].startswith(only[3:])]; only = ""
     for line in open(folder + "heard.jsonl"): r = json.loads(line); heard["PERiScoPe_" + r["id"]] = r
     names = json.load(open(folder + "names.json")) if os.path.exists(folder + "names.json") else {}
     levels = json.load(open(folder + "levels.json")); fans = json.load(open(folder + "fans.json")) if os.path.exists(folder + "fans.json") else {}
@@ -145,7 +140,7 @@ def main():
             if t.get("file"): data = open(t["file"], "rb").read() if os.path.exists(t["file"]) else None
             elif t["id"].startswith("MAJEPPA_"): data = open(majeppa[t["id"][8:]], "rb").read() if t["id"][8:] in majeppa else None
             else: data = raw.read(inside[t["path"]]) if t["path"] in inside else None
-            try: a = strokes(data) if data else None
+            try: a = np.load(t["file"]) if t.get("file", "").endswith(".npy") else strokes(data) if data else None
             except Exception: a = None
             if a is None or len(a) < 20: lost["no notes"] += 1; continue
             blob = packed(a, 0); entry = dict(piece=piece, id=t["id"], player=t["player"] or KINDS.get(t.get("level"), ""), seconds=round(float((a[:, 0] + a[:, 3]).max()), 1), offset=at, length=len(blob))
@@ -156,39 +151,68 @@ def main():
     count = collections.Counter(e["piece"] for e in head); order = sorted((p for p in count if count[p] > 1), key=lambda p: (levels.get(p, 99), p))
     tunes = {}
     if what == "chosen":
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import hard
+        import hard
         reckon = hard.learn(*hard.known(folder + "Candidates.data", levels, shares)[:2]); level = lambda a: round(float(reckon(hard.features(a))[0]), 1)
         for piece in order:
             if piece.startswith("own-"): levels[piece] = level(first[piece])
-        def add(style, title, player, video, a, name, **more):
+        def add(style, title, player, video, a, name, start=0, **more):
             nonlocal at
-            blob = packed(a, 0); head.append(dict(piece=title, id=name, player=player, seconds=round(float((a[:, 0] + a[:, 3]).max()), 1), offset=at, length=len(blob), style=style, **(dict(video=video, start=0) if video else {}), **more)); blobs.append(blob); at += len(blob)
-        songs = collections.defaultdict(list)
+            blob = packed(a, 0); head.append(dict(piece=title, id=name, player=player, seconds=round(float((a[:, 0] + a[:, 3]).max()), 1), offset=at, length=len(blob), style=style, **(dict(video=video, start=start) if video else {}), **more)); blobs.append(blob); at += len(blob)
+        tunes_, much = collections.defaultdict(list), collections.Counter()
         for title, player, video, start, path, number in jazz(folder):
             a = strokes(open(path, "rb").read())
             if a is not None: a = a[a[:, 0] > start - 0.5]   # its notes count from the video's beginning; before the start somebody speaks or claps
             if a is None or len(a) < 100: lost["jazz without notes"] += 1; continue
-            songs[("jazz", title)].append((level(a), player, video, a, "PiJAMA_" + number))
-        # Pop recordings with the same rows of notes are one song, whatever the videos are called.
-        out = collections.Counter(); all_, group = list(pop(folder, out)), {}; print("PIAST left out", dict(out)); rows = [grams(a) for *_, a, _ in all_]; where = collections.defaultdict(list)
+            tunes_[("jazz", title)].append((level(a), player, None if video in gone else video, a, "PiJAMA_" + number, 0))
+        standard = {tuple(songs.words(title)): title for _, title in tunes_}; heard_ = {x["id"]: x["found"] for x in map(json.loads, open(folder + "standards.jsonl"))} if os.path.exists(folder + "standards.jsonl") else {}
+        for _, title in tunes_: much[("jazz", title)] = max([rank for name, _, _, rank in heard_.get(title, []) if songs.words(re.sub(r"\s*[\(\[].*", "", name)) == songs.words(title)], default=0)
+        # Recordings with the same rows of notes are one song, whatever the videos are called, and those of the same name are one.
+        out = collections.Counter(); all_ = list(pop(folder, out)); print("PIAST", dict(out)); rows = [grams(a) for *_, a, _ in all_]; where = collections.defaultdict(list); group = list(range(len(all_)))
+        def root(i):
+            while group[i] != i: i = group[i]
+            return i
         for i, own in enumerate(rows): [where[g].append(i) for g in own]
         for i, own in enumerate(rows):
-            shared = collections.Counter(j for g in own for j in where[g] if j < i); j = next((j for j, n in shared.most_common(1) if n > 0.12 * min(len(own), len(rows[j]))), None); group[i] = group[j] if j is not None else i
-        known = {key(title): title for _, title in songs}; names_ = collections.defaultdict(list); styles = collections.defaultdict(collections.Counter)
-        for j in group: styles[group[j]][all_[j][0]] += 1
-        for j in group:
-            if all_[j][1]: names_[group[j]].append(all_[j][1])
-        print("of these without a name in Latin letters", sum(not x[1] for x in all_), "named by another recording with the same notes", sum(not x[1] and group[i] in names_ for i, x in enumerate(all_)))
-        for i, (style, title, player, video, a, name) in enumerate(all_):
-            if group[i] not in names_: continue
-            title = min(names_[group[i]], key=len); style = max(("pop", "jazz"), key=lambda s: styles[group[i]][s])
-            if style == "jazz": title = known.get(key(title), title)
-            songs[(style, title)].append((level(a), player, video, a, name))
+            shared = collections.Counter(j for g in own for j in where[g] if j < i); j = next((j for j, n in shared.most_common(1) if n > 0.12 * min(len(own), len(rows[j]))), None)
+            if j is not None: group[root(i)] = root(j)
+        same_name = {}
+        for i, x in enumerate(all_):
+            if x[1]: name = (tuple(songs.words(x[1][0])), tuple(songs.words(x[1][1] or ""))); group[root(i)] = root(same_name.setdefault(name, i))
+        # A name without its singer is the most heard song of this name.
+        for (name, artist), i in same_name.items():
+            others = [(all_[j][2], j) for (n, singer), j in same_name.items() if n == name and singer] if not artist else []
+            if others: group[root(i)] = root(max(others)[1])
+        members = collections.defaultdict(list)
+        for i in range(len(all_)): members[root(i)].append(i)
+        for own in members.values():
+            named = collections.Counter(all_[i][1] for i in own if all_[i][1])
+            if not named: out["no known song"] += len(own); continue
+            out["named by another recording with the same notes"] += sum(not all_[i][1] for i in own)
+            style = max(("pop", "jazz"), key=lambda s: sum(all_[i][0] == s for i in own)); name, artist = max(named, key=lambda n: (named[n], n[1] is not None, max(all_[i][2] for i in own if all_[i][1] == n)))
+            # The words ask for the most viewed. Deezer's rank stands in for that; it knows less of jazz.
+            if max(all_[i][2] for i in own if all_[i][1]) < (20000 if style == "jazz" else 100000): out["a song that is hardly heard"] += len(own); continue
+            title = name + (", " + artist if artist else "")
+            tune = standard.get(tuple(songs.words(name))) if style == "jazz" else None
+            title = tune or title
+            if title in {t for s, t in tunes_ if s != style}: title += " (" + style + ")"
+            much[(style, title)] = max([much[(style, title)]] + [all_[i][2] for i in own if all_[i][1]])
+            for i in own: tunes_[(style, title)].append((level(all_[i][5]), all_[i][3], all_[i][4], all_[i][5], all_[i][6], 0))
+        tune_of = {own[4]: tune for tune, all_own in tunes_.items() for own in all_own}
+        for x in inner:
+            tune = tune_of.get(x["like"])
+            if tune and x["video"] not in gone and x["player"] not in {own[1] for own in tunes_[tune]}:
+                a = np.load(folder + "piast/cut/" + x["id"] + ".npy"); tunes_[tune].append((level(a), x["player"], x["video"], a, x["id"], x["start"])); out["found in long videos"] += 1
+        print("PIAST", {k: out[k] for k in ("no known song", "a song that is hardly heard", "named by another recording with the same notes", "found in long videos")})
+        left = out
         more = json.load(open(folder + "same.json")) if os.path.exists(folder + "same.json") else {}
-        for (style, title), own in songs.items():
-            own.sort(key=lambda x: x[0]); tunes.setdefault(style, []).append((own[0][0], title)); levels[style + "/" + title] = own[0][0]
-            for lv, player, video, a, name in own[:8]:
-                add(style, title, player, video, a, name)
+        for (style, title), own in tunes_.items():
+            # Of each player one recording, the easiest; pop from the easiest arrangement on, jazz from the best known pianist on.
+            own.sort(key=lambda x: x[0]); once = set(); own = [x for x in own if not (x[1] in once or once.add(x[1]))]
+            if style == "jazz": own.sort(key=lambda x: -fans.get(x[1], 0))
+            out["more than eight, or the same player again"] += len(tunes_[(style, title)]) - len(own[:8])
+            tunes.setdefault(style, []).append((int(own[0][0]), -much[(style, title)], title)); levels[style + "/" + title] = own[0][0]
+            for lv, player, video, a, name, start in own[:8]:
+                add(style, title, player, video, a, name, start)
                 for number, file in enumerate(more.get(name, [])[:4]):
                     b = strokes(open(folder + "aria/" + file + ".mid", "rb").read())
                     if b is not None: add(style, title, "Pianist " + "ABCD"[number], None, b, "Aria_" + file, ground=name, isNamed=False)
@@ -198,12 +222,13 @@ def main():
         for p in sorted(same, key=lambda p: (-len(same[p]), p)):
             if any(len(same[p] & same[q]) >= 0.5 * len(same[p]) for q in taken): order.remove(p)
             else: taken.append(p)
-    rest = dict(order=order, levels={p: levels.get(p, 0) for p in order} | {p: level for p, level in levels.items() if "/" in p}, tunes={style: [title for _, title in sorted(own)] for style, own in tunes.items()})
+        print("more than eight, or the same player again", left["more than eight, or the same player again"])
+    rest = dict(order=order, levels={p: levels.get(p, 0) for p in order} | {p: level for p, level in levels.items() if "/" in p}, tunes={style: [title for *_, title in sorted(own)] for style, own in tunes.items()})
     top = json.dumps(dict(performances=head, **rest), ensure_ascii=False, separators=(",", ":")).encode(); base = 8 + len(top)
     for _ in range(3):   # the places in the file depend on the length of the head
         top = json.dumps(dict(performances=[dict(e, offset=e["offset"] + base) for e in head], **rest), ensure_ascii=False, separators=(",", ":")).encode(); base = 8 + len(top)
     top = json.dumps(dict(performances=[dict(e, offset=e["offset"] + base) for e in head], **rest), ensure_ascii=False, separators=(",", ":")).encode()
     assert 8 + len(top) == base
-    with open(folder + ("Candidates" + only + ".data" if what == "all" else "Performances.data"), "wb") as out: out.write(b"PRF1" + struct.pack("<I", len(top)) + top); [out.write(b) for b in blobs]
+    with open(folder + ("Candidates" + part.replace("id:", "") + ".data" if what == "all" else "Performances.data"), "wb") as out: out.write(b"PRF1" + struct.pack("<I", len(top)) + top); [out.write(b) for b in blobs]
     print(what, len(head), "performances of", len(count), "pieces and", {s: (len(v), sum(e.get("style") == s for e in head)) for s, v in tunes.items()}, "tunes and recordings without a score,", len(order), "with two or more,", sum(e.get("video") is not None for e in head), "with a video,", (base + at) // 1000, "kB; left out", dict(lost))
-main()
+if __name__ == "__main__": main()
