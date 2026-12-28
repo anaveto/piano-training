@@ -240,7 +240,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     let again = days[0].first { Drill($0.group)!.family != .leaps }!
     drills.focus(on: Drill(again.group)!.family.rawValue)
     // Until the walls are passed, then in each key on so many days at the tempo that is wanted; a few keys come on a day.
-    let round = 5, times = (settings.goalDays - 1) * round + 1
+    let round = (15 + settings.technique.keysADay - 1) / settings.technique.keysADay, times = (settings.goalDays - 1) * round + 1
     var daily: [String?] = [], atGoal: [Int] = []
     for _ in 0..<60 where Speeds.shared.records[again.id]?.isDone != true { day += 1; daily.append(climb({ own, _ in own.goal + 9 })?.id); atGoal.append(Speeds.shared.records[again.id]?.atGoal ?? 0) }
     expect("in one group: this one again every day, and done when each key was clean at its tempo on \(settings.goalDays) days: \(atGoal)",

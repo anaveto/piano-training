@@ -23,8 +23,7 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 
 An exercise of Technique, a rhythm and a passage have to be perfect.
 
-- An exercise of Technique comes in three keys a day, the others on the next days. The settings say in how many.
-- It is worked at one tempo through these keys, faster until the first mistakes. Then only the keys that failed come, from slower up to just before that tempo. Then it rests until the next day.
+- It is worked at one tempo through its keys, faster until the first mistakes. Then only the keys that failed come, from slower up to just before that tempo. Then it rests until the next day.
 - It comes a little every day until it was perfect at its full tempo on three days. Leaps take turns, and wider ones come in before that.
 - If it brings no gain for some days, only the notes or bars where it goes wrong come, until they are faster than the whole was.
 

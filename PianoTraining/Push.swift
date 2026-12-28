@@ -1,10 +1,10 @@
 import Foundation
 import Observation
 
-/// How the speed of an exercise is pushed. It begins slowly and goes through its keys of the day at one tempo; while all are clean it comes
+/// How the speed of an exercise is pushed. It begins slowly and goes through all its keys at one tempo; while all are clean it comes
 /// faster. The first tempo with a mistake is the limit of the day, a wall. The keys that had one are then played by themselves, from a
 /// slower tempo back up to the one before the wall. After that the exercise rests until the next day. On the days that follow it is only
-/// these keys, until each of them is clean at its wall; then the others come back, to find the next one. A mistake at a tempo that was clean before
+/// these keys, until each of them is clean at its wall; then all keys come back, to find the next one. A mistake at a tempo that was clean before
 /// ends the day too, but it is a slip and no limit, unless many come in a row. Where already the first tempo is too fast, it falls step by step
 /// to one that is clean, and stays there. An exercise that was never played has more than one try at its first tempo.
 struct Push: Codable, Equatable {
@@ -269,7 +269,7 @@ struct Climb: Codable, Equatable {
             isOver = true
             // Tomorrow it is only about the keys whose wall stands.
             let stand = keys.count > 1 || !walls.isEmpty ? keys.filter { self.stand[$0] != nil } : []
-            return text + (keys.count == 1 && walls.isEmpty ? missed?[key].map { ", below the limit of \(say($0))" } ?? "" : "") + ": rests until tomorrow" + (stand.isEmpty ? walls.isEmpty ? "" : ", then the other keys again" : ", then \(Self.list(stand.map(name))) again")
+            return text + (keys.count == 1 && walls.isEmpty ? missed?[key].map { ", below the limit of \(say($0))" } ?? "" : "") + ": rests until tomorrow" + (stand.isEmpty ? walls.isEmpty ? "" : ", then all keys again" : ", then \(Self.list(stand.map(name))) again")
         }
         begin(push)
         return "\(text); \(name(next)) alone now, " + (fallen == nil ? "from \(say(tempo)) up to \(say(top!))" : "\(say(tempo))")

@@ -813,8 +813,8 @@ struct Technique: Codable, Equatable {
     var varied = 50
     /// Per cent of its last tempo at which leaps have to be clean in every key before wider ones, or those of more notes, come in.
     var opens = 60
-    /// In so many of its keys an exercise of the automatic mode comes on one day; the others have their turn on the next days.
-    var keysADay = 3
+    /// In so many of its keys an exercise of the automatic mode comes on one day, all as a rule; the others have their turn on the next days.
+    var keysADay = 15
 
     /// The hands one after the other or together is chosen with the hands.
     private var chosenLeaps: [Leap] {

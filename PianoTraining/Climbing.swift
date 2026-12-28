@@ -1,6 +1,6 @@
 import Foundation
 
-/// The automatic mode of Technique and Pieces: one exercise at a time goes through its keys of the day (Push.swift), once a day, until it is
+/// The automatic mode of Technique and Pieces: one exercise at a time goes through all its keys, or some of them a day (Push.swift), once a day, until it is
 /// clean in all of them at the tempo that is wanted.
 extension Course {
     struct Exercise {
@@ -57,8 +57,8 @@ extension Course {
         return (apart ? ["right", "left"] : []).map { one($0, Array(keys.prefix(1))) } + [one("own", Array(keys.prefix(1))), one(nil, keys)] + (items.contains(excerpt + ":in") ? [one("in", [99])] : []) + (items.contains(excerpt + ":heart") ? [one("heart", keys)] : [])
     }
 
-    /// An exercise of Technique in the keys of today: those at their wall, or else so many as are set, the ones that waited longest. Each goes all the way to its limit and
-    /// back; the others have their turn on the next days. In all fifteen at once it would take the time of several groups.
+    /// An exercise of Technique in the keys of today: those at their wall, or else so many as are set, all as a rule, or the ones that waited longest. Each goes all the way
+    /// to its limit and back; the others have their turn on the next days.
     private func some(_ exercise: Exercise) -> Exercise {
         guard subject == .technique, exercise.variation != "part" else { return exercise }
         let speeds = Speeds.shared, walls = speeds.walls[exercise.id] ?? [:]
@@ -157,7 +157,7 @@ extension Course {
         guard let enough = enough(exercise) else { return false }
         // Of the keys that came last, as many as come on a day: the first ones, from when it was new, have to wait until all others had their turn.
         let keys = min(settings.technique.keysADay, exercise.keys.count), last = exercise.keys.compactMap { Speeds.shared.last["\(exercise.id):\($0)"] }.sorted { $0.day > $1.day }.prefix(keys)
-        return last.count == keys && 5 * last.filter { $0.tempo >= enough }.count >= 4 * keys
+        return 5 * last.filter { $0.tempo >= enough }.count >= 4 * keys
     }
 
     /// Leaps that were clean enough on their very first day: so are some of the next ones, more of them each time in a row. They take turns with the others until they are done.
@@ -275,7 +275,7 @@ extension Course {
         }
         if exercise.variation == "part" { return 0.75 * Double(exercise.goal) / 1.17 }
         // In keys that it was not in yet it begins as one of the days before: the others tell the limit.
-        if exercise.variation == nil, isBegun(exercise) { return Double(settings.push.begins) / 100 * speed(exercise.group) }
+        if exercise.variation == nil, settings.technique.keysADay < exercise.keys.count, isBegun(exercise) { return Double(settings.push.begins) / 100 * speed(exercise.group) }
         // Another way of playing it begins where the pattern itself stands.
         return 0.75 * (exercise.variation == nil ? speed(exercise.group) : 0.85 * max(speed(exercise.group), reached(exercise.group) ?? 0))
     }
@@ -293,7 +293,7 @@ extension Course {
             // Clean up to there, and the whole of it comes back; no better either, and it rests.
             let isStuck = speeds.records[exercise.id]!.gap == settings.stuckDays && !speeds.records[exercise.id]!.isDone
             if speeds.records[exercise.id]!.isDone { speeds.lengthen(exercise.group) } else if isStuck { speeds.lengthen(exercise.group, after: settings.stuckDays) }
-            // While some keys stand at a wall they alone come: past it the others come back, not a part of them.
+            // While some keys stand at a wall they alone come: past it all keys come back, not a part of them.
         } else if exercise.variation == nil, speeds.walls[exercise.id] != nil, speeds.isStuck(exercise.id, settings.partTurns, rounds), speeds.spot(exercise.id) != nil, canBeSmaller(exercise) { speeds.shorten(exercise.id) }
         for key in exercise.keys where !exercise.isOnce && exercise.variation != "part" && (exercise.variation == nil || subject == .passages) {
             guard let tempo = speeds.last["\(exercise.id):\(key)"]?.tempo else { continue }
