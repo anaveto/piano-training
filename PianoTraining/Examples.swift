@@ -30,7 +30,7 @@ struct Example {
     /// Its title, where it is a passage of a whole piece, and the bars that begin a line in any case.
     var named: String?, stops: Set<Int> = []
 
-    var title: String { extract.map { Library.shared.title($0) } ?? song.map { "“\($0.tune.title)”, \($0.tune.by)" } ?? named ?? "" }
+    var title: String { extract.map { Library.shared.title($0) } ?? song.map { "“\($0.tune.title)”\($0.tune.by.isEmpty ? "" : ", " + $0.tune.by)" } ?? named ?? "" }
 
     /// With another part of it marked.
     func moved(to part: Range<Int>) -> Example {
