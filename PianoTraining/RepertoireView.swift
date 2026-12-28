@@ -1,3 +1,5 @@
+import PDFKit
+import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -11,8 +13,15 @@ struct RepertoireView: View {
     @State private var picks: [NextPieces.Pick] = []
     @State private var choosing: Task<Void, Never>?
     @State private var isChosen = false
+    @State private var centre: Double?
+    /// Likes and dislikes as the suggestions were made with them, and weak areas that the user left out.
+    @State private var liking = Liking()
+    @State private var leftOut: [Trained] = []
     @State private var text = ""
-    @State private var found: (works: [ListedPiece], bare: [PieceList.Bare]) = ([], [])
+    @State private var found: (works: [ListedPiece], bare: [PieceList.Bare], isSure: Bool) = ([], [], false)
+    /// What the libraries know of a search for which the list has nothing; no answer yet while they are asked.
+    @State private var online: PieceLookup.Answer?
+    @State private var isAsking = false
     @State private var takes = false
     @State private var gives: Paper?
     @State private var message: String?
@@ -24,9 +33,17 @@ struct RepertoireView: View {
         PaperList {
             if !text.isEmpty { results } else {
                 if PieceSearch.isThere { NavigationLink("What is this piece?") { IdentifyView(player: player, statistics: statistics, courses: courses) } }
-                if PieceList.isThere { next }
+                if PieceList.isThere {
+                    next
+                    NavigationLink { MostListedView(player: player, statistics: statistics, courses: courses, centre: centre) } label: { Named(Words("Most listed pieces", "What exam boards and teachers name most often, level by level.")) }
+                }
                 if !mine.due.isEmpty {
-                    Section { ForEach(mine.due) { row($0) } } header: { Text("To play again today") } footer: { Text("Pieces you want to keep ready. Each time, they come back later.") }
+                    // One at a time, and only while the day has room for what comes back.
+                    let now = Returning.shared.isOpen ? Array(mine.due.prefix(1)) : [], rest = mine.due.count - now.count
+                    Section {
+                        ForEach(now) { row($0) }
+                        if rest > 0 { Text(now.isEmpty ? "\(counted(rest, "piece")) kept ready can wait: what comes back has had its share of today." : "\(counted(rest, "more piece")) after that, as far as the day's share goes.").foregroundStyle(.secondary) }
+                    } header: { Text("To play again") } footer: { Text("Pieces you want to keep ready, the longest overdue first. “Step by step” begins with the hardest bars, then comes the whole piece. Each time, they come back later.") }
                 }
                 ForEach([OwnPiece.State.learning, .want, .can, .once]) { state in
                     let own = mine.all.filter { $0.state == state }.sorted { ($0.composer, $0.title) < ($1.composer, $1.title) }
@@ -56,6 +73,7 @@ struct RepertoireView: View {
         .alert(message ?? "", isPresented: Binding { message != nil } set: { if !$0 { message = nil } }) {}
         .sheet(isPresented: Binding { !unclear.isEmpty } set: { if !$0 { unclear = [] } }) { UnclearView(lines: $unclear) }
         .task(id: text) {
+            (online, isAsking) = (nil, false)
             // Not at each letter while typing fast.
             try? await Task.sleep(for: .milliseconds(120))
             guard !Task.isCancelled else { return }
@@ -64,6 +82,7 @@ struct RepertoireView: View {
             guard !Task.isCancelled else { return }
             self.found = found
             if !text.isEmpty { log.notice("repertoire search “\(text, privacy: .public)”: \(found.works.count) pieces, \(found.bare.count) bare titles; first \(found.works.prefix(3).map(\.id).joined(separator: ", "), privacy: .public)") }
+            await look(text)
         }
         .onAppear { choose() }
         .onChange(of: wish) {
@@ -72,6 +91,7 @@ struct RepertoireView: View {
         }
         .onChange(of: SkillMap.shared.isRead) { choose() }
         .onChange(of: Books.shared.pieces) { choose() }
+        .onChange(of: mine.taste) { choose() }
     }
 
     // MARK: Next pieces
@@ -79,24 +99,42 @@ struct RepertoireView: View {
     private var next: some View {
         Section {
             ForEach(picks) { pick in
-                NavigationLink { page(pick.work.id, isSight: pick.area == nil) } label: {
+                NavigationLink { page(pick.work.id, isSight: pick.isSight) } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(pick.work.title)
                         Text([list.composer(pick.work), pick.work.levels, Books.shared.names(with: pick.id)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                         Text(pick.reason).font(.body).foregroundStyle(.goodText)
+                        let marks = liking.marks(pick.work, list)
+                        if !marks.isEmpty { Flow(gap: 6) { ForEach(marks.prefix(5), id: \.tag) { TagMark(name: $0.tag.name, likes: $0.likes) } }.padding(.top, 2) }
                     }
                 }
                 // Without the role `.destructive`: the list would take the row away by itself, and the next ones, coming in the middle of that, would leave a hole.
                 .swipeActions { Button("Not this one") { mine.refuse(pick.id); choose(moves: true) }.tint(.badText) }
             }
             if picks.isEmpty { Text(isChosen ? wish.fromBooks ?? false ? "Nothing in your books fits what is chosen here." : "Nothing fits what is chosen here." : "Looking…").foregroundStyle(.secondary) }
+            // What needs work is said also where the user left it out.
+            ForEach(leftOut, id: \.self) { area in
+                HStack {
+                    Text("\(area.name) needs work, but you left it out.").foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Bring it back") { mine.taste.choices[PieceTag(.trains, area.rawValue).id] = nil }.buttonStyle(.borderless)
+                }
+            }
+            let paused = mine.taste.choices.filter { $0.value == .paused }.keys.compactMap(PieceTag.init(id:)).filter { tag in !leftOut.contains { $0.rawValue == tag.value && tag.group == .trains } }.sorted { $0.name < $1.name }
+            if !paused.isEmpty {
+                Flow {
+                    Text("Not for now:").foregroundStyle(.secondary).padding(.vertical, 4)
+                    ForEach(paused) { tag in Button { mine.taste.choices[tag.id] = nil } label: { Label(tag.name, systemImage: "xmark").font(.callout).padding(.horizontal, 10).padding(.vertical, 5).background(Color.track.opacity(0.5), in: .capsule) }.buttonStyle(.plain).accessibilityLabel("Bring back \(tag.name)") }
+                }
+            }
             Number("Easier or harder", "The app looks for pieces that you can learn soon. One step makes them about one level easier or harder.", usual: nil, $wish.shift, -5...5) {
                 $0 == 0 ? "as it suits you" : "\(abs($0)) step\(abs($0) == 1 ? "" : "s") \($0 < 0 ? "easier" : "harder")"
             }
             Picker("To learn in", "How long one piece may take you. Days: short, easier pieces. Months: long, harder ones.", selection: $wish.stay) { ForEach(NextPieces.Stay.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu)
-            Chosen("Work on", "What the pieces train. “Your weakest areas”: where the least was right so far.", Trained.allCases, $wish.focus, none: "Your weakest areas") { $0.name }
+            WorkOn(wish: $wish, kinds: list.kinds)
             if !Books.shared.all.isEmpty { Toggle("Only from my books", "Only pieces in the books under “My books” come. Off: any piece of the list.", isOn: Binding { wish.fromBooks ?? false } set: { wish.fromBooks = $0 }) }
             Chosen("Period", nil, ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
+            NavigationLink { TasteView() } label: { LabeledContent { Text(mine.taste.isOn ? mine.ratings.isEmpty ? "No ratings yet" : "\(mine.ratings.count) rated" : "Off") } label: { Named(Words("Your taste", "What you like and dislike, from your ratings or set by hand. Pieces that you would like come first; what needs work stays.")) } }
         } header: { Text("Next pieces") } footer: { Text("Short pieces that train your weakest areas, easy enough to learn soon. Swipe a piece away and it does not come back.") }
     }
 
@@ -104,16 +142,18 @@ struct RepertoireView: View {
     private func choose(moves: Bool = false) {
         guard PieceList.isThere else { return }
         let keys = courses.keys.levels.values, reads = keys.isEmpty ? nil : Scale.reading.level(keys.reduce(0, +) / Double(keys.count))
-        let next = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, seen: mine.seen, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001), within: wish.fromBooks ?? false && !Books.shared.all.isEmpty ? Books.shared.pieces : nil), wish = wish
+        let next = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, seen: mine.seen, liking: mine.liking, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001), shifts: OwnLevels(mine.all, list, .shared), within: wish.fromBooks ?? false && !Books.shared.all.isEmpty ? Books.shared.pieces : nil), wish = wish
+        liking = next.liking
+        leftOut = wish.focus.isEmpty && wish.aims == nil ? next.weak.prefix(4).map(\.area).filter { next.liking.hidden.contains(PieceTag(.trains, $0.rawValue)) } : []
         choosing?.cancel()
         choosing = Task {
             let new = await Task.detached(priority: .userInitiated) { next.picks(wish) }.value
             guard !Task.isCancelled else { return }
             if new.map(\.id) != picks.map(\.id) {
-                log.notice("next pieces around level \(next.centre.formatted(.number.precision(.fractionLength(1)))), reads \(reads?.formatted(.number.precision(.fractionLength(1))) ?? "nothing yet", privacy: .public), wish \(wish.shift) \(wish.stay.rawValue, privacy: .public) \(wish.focus.map(\.rawValue).joined(separator: "+"), privacy: .public); weakest \(next.weak.prefix(5).map { "\($0.area.rawValue) \($0.share.map { "\(Int(100 * $0))%" } ?? "unknown")" }.joined(separator: ", "), privacy: .public)")
+                log.notice("next pieces around level \(next.centre.formatted(.number.precision(.fractionLength(1)))), reads \(reads?.formatted(.number.precision(.fractionLength(1))) ?? "nothing yet", privacy: .public), wish \(wish.shift) \(wish.stay.rawValue, privacy: .public) \((wish.focus.map(\.rawValue) + (wish.aims ?? [])).joined(separator: "+"), privacy: .public); weakest \(next.weak.prefix(5).map { "\($0.area.rawValue) \($0.share.map { "\(Int(100 * $0))%" } ?? "unknown")" }.joined(separator: ", "), privacy: .public)")
                 for pick in new { log.notice("  \(pick.id, privacy: .public) for \(pick.area?.rawValue ?? "sight reading", privacy: .public), play \(pick.work.play ?? 0), read \(pick.work.read ?? 0), trains it \(pick.area.map(pick.work.strength) ?? 0)") }
             }
-            withAnimation(moves ? .default : nil) { (picks, isChosen) = (new, true) }
+            withAnimation(moves ? .default : nil) { (picks, isChosen, centre) = (new, true, next.centre) }
         }
     }
 
@@ -124,7 +164,7 @@ struct RepertoireView: View {
         NavigationLink { page(own.id) } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(own.title)
-                Text([own.composer, list[own.id]?.levels ?? own.level.map { "to play \($0.formatted(.number.precision(.fractionLength(1))))" } ?? "", own.played.max().map { "played \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "", own.book]
+                Text([own.composer, list[own.id]?.levels ?? own.level.map { own.isGuessed == true ? "to play about \(Int($0.rounded()))" : "to play \($0.formatted(.number.precision(.fractionLength(1))))" } ?? "", own.played.max().map { "played \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "", own.book]
                     .filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
             }
         }
@@ -134,7 +174,7 @@ struct RepertoireView: View {
     @ViewBuilder private var results: some View {
         if found.works.isEmpty, found.bare.isEmpty {
             Section {
-                Text("Nothing found.").foregroundStyle(.secondary)
+                if !isAsking, online?.pieces.isEmpty ?? true { Text(nothing).foregroundStyle(.secondary) }
                 Button("Add “\(text)” by hand") { hand(text, "") }
             }
         }
@@ -162,20 +202,53 @@ struct RepertoireView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(one.title)
-                            Text(list.name(one.c)).font(.body).foregroundStyle(.secondary)
+                            Text([list.name(one.c), one.level.map { "to play about \(Int($0.rounded()))" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        AddButton { hand(one.title, list.name(one.c)) }
+                        AddButton { hand(one.title, list.name(one.c), one.level) }
                     }
                 }
-            } header: { Text("Without a level") }
+            } header: { Text("Not graded by anyone") }
         }
+        if isAsking { Section { HStack { Text("Looking online …"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } }
+        if let online, !online.pieces.isEmpty {
+            Section {
+                ForEach(online.pieces) { one in
+                    let level = list.guess(one.title, by: one.composer)
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(one.title)
+                            Text([one.composer, level.map { "to play about \(Int($0.rounded()))" } ?? "", one.book.isEmpty ? "" : "in “\(one.book)”", one.library].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        AddButton { hand(one.title, one.composer, level) }
+                    }
+                }
+            } header: { Text("Found online") } footer: { Text("These pieces are not in the app's own list. The words of your search went to \(PieceLookup.names), nothing else.") }
+        }
+    }
+
+    private var nothing: String {
+        guard let online else { return "Nothing found." }
+        return online.silent.count == PieceLookup.open.count ? "Nothing found here. No library answered: is the iPad online?" : "Nothing found, here or online."
+    }
+
+    /// Where the list has no piece with all the words, the libraries are asked once the typing has ended.
+    private func look(_ text: String) async {
+        guard !found.isSure, !PieceLookup.words(text).isEmpty else { return }
+        isAsking = true
+        try? await Task.sleep(for: .milliseconds(700))
+        guard !Task.isCancelled else { return }
+        let began = Date(), answer = await PieceLookup.shared.pieces(text)
+        guard !Task.isCancelled else { return }
+        log.notice("online search “\(text, privacy: .public)”: \(answer.pieces.count) pieces in \(Int(1000 * Date().timeIntervalSince(began))) ms, silent: \(answer.silent.joined(separator: ", "), privacy: .public); first \(answer.pieces.prefix(3).map(\.id).joined(separator: ", "), privacy: .public)")
+        (online, isAsking) = (answer, false)
     }
 
     private func page(_ id: String, isSight: Bool = false) -> some View { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, isSight: isSight) }
 
-    private func hand(_ title: String, _ composer: String) {
-        mine.put(OwnPiece(id: "own-" + Pieces.newID(), title: title, composer: composer))
+    private func hand(_ title: String, _ composer: String, _ level: Double? = nil) {
+        mine.put(OwnPiece(id: "own-" + Pieces.newID(), title: title, composer: composer, level: level, isGuessed: level == nil ? nil : true))
         text = ""
     }
 
@@ -213,8 +286,43 @@ struct RepertoireView: View {
     }
 }
 
+/// What Next pieces is set to: the weakest areas, or any of the areas, manners, styles and kinds.
+private struct WorkOn: View {
+    @Binding var wish: NextPieces.Wish
+    let kinds: [String]
+
+    var body: some View {
+        Labeled("Work on", "What the pieces train. “Your weakest areas”: where the least was right so far. Or what you choose: several at once, also rubato and cantabile, which go by the kind of piece, and any style.") {
+            Menu(said) {
+                Button("Your weakest areas") { (wish.focus, wish.aims) = ([], nil) }
+                toggle(.sight)
+                Menu("In the notes") { ForEach(Trained.allCases, id: \.self) { area in Toggle(area.name, nil, isOn: Binding { wish.focus.contains(area) } set: { if $0 { wish.focus.insert(area) } else { wish.focus.remove(area) } }) } }
+                Menu("In the playing") { toggle(.rubato); toggle(.cantabile) }
+                Menu("Styles") { ForEach(PieceAim.styles.filter(kinds.contains), id: \.self) { toggle(.kind($0)) } }
+                Menu("Kinds of pieces") { ForEach(kinds.filter { !PieceAim.styles.contains($0) }, id: \.self) { toggle(.kind($0)) } }
+            }
+            // The app's own switch would stand there as grey rows that cannot be chosen.
+            .toggleStyle(.automatic)
+            .menuActionDismissBehavior(.disabled)
+        }
+    }
+
+    private func toggle(_ aim: PieceAim) -> some View {
+        Toggle(aim.name, nil, isOn: Binding { wish.aims?.contains(aim.id) ?? false } set: { on in
+            var aims = wish.aims ?? []
+            if on { aims.insert(aim.id) } else { aims.remove(aim.id) }
+            wish.aims = aims.isEmpty ? nil : aims
+        })
+    }
+
+    private var said: String {
+        let names = Trained.allCases.filter(wish.focus.contains).map(\.name) + (wish.aims ?? []).compactMap(PieceAim.init(id:)).map(\.name).sorted()
+        return names.isEmpty ? "Your weakest areas" : names.joined(separator: ", ")
+    }
+}
+
 /// Several of a few, chosen in a menu that stays open.
-private struct Chosen<Value: Hashable>: View {
+struct Chosen<Value: Hashable>: View {
     let words: Words, all: [Value], none: String, name: (Value) -> String
     @Binding var chosen: Set<Value>
 
@@ -234,6 +342,24 @@ private struct Chosen<Value: Hashable>: View {
             // The app's own switch would stand there as grey rows that cannot be chosen.
             .toggleStyle(.automatic)
             .menuActionDismissBehavior(.disabled)
+        }
+    }
+}
+
+/// The time that a piece kept ready takes, once it has come back, belongs to the day's share for what comes back.
+struct ReturnCount: ViewModifier {
+    let work: String, isPlayed: Bool
+    @State private var isBack = false
+
+    func body(content: Content) -> some View {
+        content.onChange(of: isPlayed) {
+            if isPlayed {
+                isBack = Repertoire.shared.isDue(work: work)
+                if isBack { Returning.shared.count(isBack: false) }
+            } else if isBack {
+                isBack = false
+                Returning.shared.count(isBack: true)
+            }
         }
     }
 }
@@ -291,6 +417,11 @@ struct RepertoirePiece: View {
     @State private var opened: String?
     @State private var problem: String?
     @State private var finder: ScoreFinder.Place?
+    /// The pages of the user's own book: from the camera, from pictures, from a file.
+    @State private var showsCamera = false
+    @State private var photos: [PhotosPickerItem] = []
+    @State private var showsFiles = false
+    @State private var isPhotographed = false
     /// Easier (-1), alike and harder pieces.
     @State private var like: [Int: [ListedPiece]] = [:]
     @State private var printed: PrintSheet?
@@ -310,6 +441,9 @@ struct RepertoirePiece: View {
                     Text([composer, work?.of ?? "", work?.era?.name ?? "", work?.bars.map { "\($0) bars" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary)
                 }
                 if let level = work?.playing { LabeledContent("Level to play", value: level) }
+                if let play = work?.play, let shift = OwnLevels(mine.all, mine.list, .shared).shift[id] {
+                    LabeledContent { Text("about \((play + shift).formatted(.number.precision(.fractionLength(1))))") } label: { Named(Words("For you", shift > 0 ? "It took you more practice than other pieces of its level. Next pieces counts with it." : "It took you less practice than other pieces of its level. Next pieces counts with it.")) }
+                }
                 if let level = work?.reading { LabeledContent("Level to read", value: level) }
                 if let work {
                     let trains = Trained.allCases.filter { work.strength($0) >= 75 }.sorted { work.strength($0) > work.strength($1) }
@@ -326,18 +460,20 @@ struct RepertoirePiece: View {
                     Button("Played today") { mine.played(id) }.disabled(own.played.contains { Calendar.current.isDate($0, inSameDayAs: .practice) })
                     if let last = own.played.max() { LabeledContent("Last played", value: last.formatted(date: .long, time: .omitted)) }
                     if own.state == .can {
-                        Toggle("Keep it ready", "The piece comes back to be played again: first after 7 days, then after twice as long each time, up to 120 days.", isOn: Binding { own.pause != nil } set: { on in change { $0.pause = on ? 7 : nil } })
+                        Toggle("Keep it ready", "The piece comes back to be played again: first after 7 days, then after twice as long each time.", isOn: Binding { own.pause != nil } set: { on in change { $0.pause = on ? 7 : nil } })
                         if let due = own.due { LabeledContent("Comes back", value: due.formatted(date: .long, time: .omitted)) }
                     }
                     if work == nil {
                         TextField("Title", text: text(\.title), prompt: Text("Title").foregroundStyle(.secondary))
                         TextField("Composer", text: text(\.composer), prompt: Text("Composer").foregroundStyle(.secondary))
-                        OwnLevel("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest. It helps the app to choose the next ones.", Binding { own.level } set: { new in change { $0.level = new } })
+                        OwnLevel("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest. It helps the app to choose the next ones.", Binding { own.level } set: { new in change { ($0.level, $0.isGuessed) = (new, false) } })
+                        if own.isGuessed == true { Text("The app's estimate, from the composer and the title. Set it if you know better.").font(.body).foregroundStyle(.secondary) }
                     }
                     TextField("Book", text: text(\.book), prompt: Text("Book").foregroundStyle(.secondary))
                     TextField("Remarks", text: text(\.note), prompt: Text("Remarks").foregroundStyle(.secondary), axis: .vertical)
                 }
             }
+            if let work { RatingSection(work: work) }
             Section {
                 if work?.isTyped ?? false || own?.work.flatMap({ Pieces.shared[$0] }) != nil {
                     Button("Work on it", systemImage: "music.note") { open() }
@@ -345,6 +481,11 @@ struct RepertoirePiece: View {
                 }
                 if let page = work?.page {
                     if ScoreFinder.readsScans { Button("Get it from IMSLP", systemImage: "doc.richtext") { finder = .imslp(page) } } else { Link(destination: ScoreFinder.address(page)) { Label("Scans at IMSLP, to look at or print", systemImage: "doc.richtext") } }
+                }
+                if !hasNotes, PhotoReader.isThere {
+                    if Scanner.isThere { Button("Photograph the pages", systemImage: "camera") { showsCamera = true } }
+                    PhotosPicker(selection: $photos, matching: .images) { Label("Choose pictures of them", systemImage: "photo.on.rectangle") }
+                    Button("Open a file", systemImage: "folder") { showsFiles = true }
                 }
                 // By hand, so only where nothing else has it.
                 if !hasNotes, !parts.contains(where: \.isTyped), work?.page == nil || !ScoreFinder.readsScans, work?.museScore != "" {
@@ -391,12 +532,25 @@ struct RepertoirePiece: View {
             like = await Task.detached { Dictionary(uniqueKeysWithValues: [-1, 0, 1].map { ($0, list.like(work, $0)) }) }.value
         }
         .sheet(item: $finder) { place in
-            ScoreFinder(title: title, composer: composer, place: place, isAlone: !mine.list.works.contains { $0.id != id && $0.page != nil && $0.page == work?.page }, player: player) { new in
-                if own == nil, let work { mine.add(work, .learning) }
-                change { $0.work = new.id }
-                opened = new.id
-            }
+            ScoreFinder(title: title, composer: composer, place: place, isAlone: isPhotographed || !mine.list.works.contains { $0.id != id && $0.page != nil && $0.page == work?.page }, isKnown: true, player: player) { tie($0) }
             .presentationSizing(.page)
+        }
+        .fullScreenCover(isPresented: $showsCamera) { Scanner(take: { _ in }, takeEach: { read($0) }).ignoresSafeArea() }
+        .onChange(of: photos) {
+            guard !photos.isEmpty else { return }
+            let chosen = photos
+            photos = []
+            Task {
+                var pages: [UIImage] = []
+                for one in chosen { if let data = try? await one.loadTransferable(type: Data.self), let page = UIImage(data: data) { pages.append(page) } }
+                read(pages)
+            }
+        }
+        .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
+            switch result {
+            case .success(let file): take(file)
+            case .failure(let error): problem = error.localizedDescription
+            }
         }
         .sheet(item: $printed) { $0 }
         .navigationDestination(item: $opened) { PieceView(player: player, statistics: statistics, course: course, id: $0) }
@@ -408,8 +562,44 @@ struct RepertoirePiece: View {
     private var without: String {
         if parts.contains(where: \.isTyped) { return "The scores are with its parts below." }
         if work?.page != nil, ScoreFinder.readsScans { return "The app has no notes of this piece. It reads them from the pages at IMSLP." }
-        return (work?.page != nil ? "The app has no notes of this piece, and this version cannot read them from a scan. Print the scan and play from it" : "The app has no notes of this piece. Play it from your book")
+        return "The app has no notes of this piece" + (PhotoReader.isThere ? ". It reads them from your book, from pictures of the pages or from a file" : work?.page != nil ? ", and this version cannot read them from a scan. Print the scan and play from it" : ". Play it from your book")
             + (work?.museScore == nil ? ". Whether MuseScore has it is not known: the button searches there." : work?.museScore == "" ? ". It was not found at MuseScore." : ", or take the file from MuseScore.")
+    }
+
+    /// The score that came in belongs to this piece from now on.
+    private func tie(_ new: Work) {
+        if own == nil, let work { mine.add(work, .learning) }
+        change { $0.work = new.id }
+        opened = new.id
+    }
+
+    /// The pages of a book, all of them this piece.
+    private func read(_ pages: [UIImage]) {
+        showsCamera = false
+        let all = PDFDocument()
+        for page in pages { if let page = PDFPage(image: PhotoReader.upright(page, most: 2600)) { all.insert(page, at: all.pageCount) } }
+        guard all.pageCount > 0 else { return problem = "The pictures cannot be opened." }
+        log.notice("repertoire: \(all.pageCount) pictures of pages for \(id, privacy: .public)")
+        (isPhotographed, finder) = (true, .file(all))
+    }
+
+    private func take(_ file: URL) {
+        let secured = file.startAccessingSecurityScopedResource()
+        defer { if secured { file.stopAccessingSecurityScopedResource() } }
+        do {
+            let data = try Data(contentsOf: file)
+            log.notice("repertoire: file \(file.lastPathComponent), \(data.count) bytes, for \(id, privacy: .public)")
+            if let picture = UIImage(data: data) { return read([picture]) }
+            if let pages = PDFDocument(data: data), pages.pageCount > 0 { return (isPhotographed, finder) = (false, .file(pages)) }
+            var sheet = try Sheet(file: data)
+            (sheet.title, sheet.composer) = (title, composer)
+            let new = Work(id: Pieces.newID(), sheet: sheet, source: .file)
+            Pieces.shared.save(new)
+            tie(new)
+        } catch {
+            log.error("repertoire: file \(file.lastPathComponent) not taken in: \(error)")
+            problem = "\(file.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)"
+        }
     }
 
     private func change(_ how: (inout OwnPiece) -> Void) {

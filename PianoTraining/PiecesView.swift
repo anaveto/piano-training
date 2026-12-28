@@ -11,10 +11,8 @@ struct PiecesView: View {
     let course: Course
     @State private var settings = Settings.load()
     @State private var pieces = Pieces.shared
-    @State private var started = false
-    @State private var byPedal = false
-    @State private var showsSettings = false
-    @State private var showsProgress = false
+    /// How often a new exercise was begun at once.
+    @State private var calls = 0
     @State private var showsFiles = false
     @State private var shelf: Pieces.Shelf?
     @State private var showsCamera = false
@@ -36,58 +34,45 @@ struct PiecesView: View {
     private var isDone: Bool { !course.own.isEmpty && !course.own.contains(where: course.hasWork) }
 
     var body: some View {
-        VStack(spacing: 24) {
-            PaperList {
-                Section { new } header: { Text("New") } footer: { Text(made.map { "“\($0)” is kept in Scales and exercises, under “Your exercises”." } ?? "Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key.") }
-                if !course.own.isEmpty {
-                    Section("Practised in every key") {
-                        CourseView(course: course).padding(.vertical, 6)
-                        ForEach(pieces.listed) { piece in ForEach(piece.excerpts) { row($0, of: piece) } }
-                    }
-                } else if pieces.listed.contains(where: { !$0.excerpts.isEmpty }) {
-                    Section("Practised in every key") { ForEach(pieces.listed) { piece in ForEach(piece.excerpts) { row($0, of: piece) } } }
+        SetUpPage(player, statistics, course, $settings, errorsBy: "passage", isEmpty: course.own.isEmpty || isDone || midi.connected == nil,
+                  isCovered: draft != nil || page != nil || pages != nil || shelf != nil || showsFiles || showsCamera || showsChords, note: isDone ? "Everything rests until tomorrow." : nil, calls: calls) {
+            Section { new } header: { Text("New") } footer: { Text(made.map { "“\($0)” is kept in Scales and exercises, under “Your exercises”." } ?? "Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key.") }
+            if !course.own.isEmpty {
+                Section("Practised in every key") {
+                    CourseView(course: course).padding(.vertical, 6)
+                    ForEach(pieces.listed) { piece in ForEach(piece.excerpts) { row($0, of: piece) } }
                 }
-                if !pieces.listed.isEmpty {
-                    Section("Pieces") {
-                        ForEach(pieces.listed) { piece in
-                            NavigationLink { PieceView(player: player, statistics: statistics, course: course, id: piece.id) } label: {
-                                HStack {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(piece.title)
-                                        Text([piece.sheet.composer, piece.sheet.key(at: 0).name, "\(piece.sheet.bars.count) bar\(piece.sheet.bars.count == 1 ? "" : "s")"].filter { !$0.isEmpty }.joined(separator: " · "))
-                                            .font(.body).foregroundStyle(.secondary)
-                                    }
-                                    Spacer()
-                                    if !piece.weak.isEmpty { Text("\(piece.weak.reduce(0) { $0 + $1.count }) weak").foregroundStyle(.fairText) }
+            } else if pieces.listed.contains(where: { !$0.excerpts.isEmpty }) {
+                Section("Practised in every key") { ForEach(pieces.listed) { piece in ForEach(piece.excerpts) { row($0, of: piece) } } }
+            }
+            if !pieces.listed.isEmpty {
+                Section("Pieces") {
+                    ForEach(pieces.listed) { piece in
+                        NavigationLink { PieceView(player: player, statistics: statistics, course: course, id: piece.id) } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(piece.title)
+                                    Text([piece.sheet.composer, piece.sheet.key(at: 0).name, "\(piece.sheet.bars.count) bar\(piece.sheet.bars.count == 1 ? "" : "s")"].filter { !$0.isEmpty }.joined(separator: " · "))
+                                        .font(.body).foregroundStyle(.secondary)
                                 }
+                                Spacer()
+                                if !piece.weak.isEmpty { Text("\(piece.weak.reduce(0) { $0 + $1.count }) weak").foregroundStyle(.fairText) }
                             }
-                            .deletes(piece.title, "Its passages and their progress go with it.", id: piece.id, leaving: $leaving) {
-                                pieces.delete(piece.id)
-                                course.forget(passages: [piece.id + "/"])
-                                course.adopt(settings)
-                            }
+                        }
+                        .deletes(piece.title, "Its passages and their progress go with it.", id: piece.id, leaving: $leaving) {
+                            pieces.delete(piece.id)
+                            course.forget(passages: [piece.id + "/"])
+                            course.adopt(settings)
                         }
                     }
                 }
-                if !pieces.listed.isEmpty {
-                    Section {
-                        NavigationLink("Options while playing") { OptionsPage(settings: $settings) }.padding(.vertical, 6)
-                    } footer: { Text("Bars that disappear, the other hand by the app, another key, dynamics, melody and pedal.") }
-                }
-                if !statistics.allTime(.passages).isEmpty {
-                    Section("Errors by passage") { ErrorsView(subject: .passages, rows: settings.passageErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6) }
-                }
             }
-            .font(.title3)
-            if isDone { Text("Everything rests until tomorrow.").font(.title3).foregroundStyle(.secondary) }
-            StartButton(settings: settings, isDisabled: course.own.isEmpty || isDone || midi.connected == nil, isCovered: draft != nil || page != nil || pages != nil || showsSettings || showsProgress || shelf != nil || showsFiles || showsCamera || showsChords) { (byPedal, started) = ($0, true) }
+            if !pieces.listed.isEmpty {
+                Section {
+                    NavigationLink("Options while playing") { OptionsPage(settings: $settings) }.padding(.vertical, 6)
+                } footer: { Text("Bars that disappear, the other hand by the app, another key, dynamics, melody and pedal.") }
+            }
         }
-        .background(Color.paper)
-        .navigationTitle(Subject.passages.title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar { AboutButton(.passages, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .passages, color: settings.color(.wrong)) }
         .sheet(item: $shelf) { shelf in ShelfView(shelf: shelf) { open($0, of: shelf) } }
         .fullScreenCover(isPresented: $showsCamera) { Scanner { picture in read(picture) }.ignoresSafeArea() }
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
@@ -101,11 +86,6 @@ struct PiecesView: View {
             }
         }
         .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
-        .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
-        .onChange(of: settings) {
-            settings.save()
-            course.adopt(settings)
-        }
         .onChange(of: photo) {
             guard let photo else { return }
             Task {
@@ -122,8 +102,7 @@ struct PiecesView: View {
             take(file)
         }
         .onAppear {
-            settings = .load()
-            course.adopt(settings)
+            course.adopt(.load())
             course.focus(on: nil)
             if draft == nil, page == nil, let left = Draft.kept, left.work.isExercise != true { draft = left }
             Inbox.shared.isOpen = true
@@ -243,7 +222,7 @@ struct PiecesView: View {
         // The page above has to be gone first.
         Task {
             try? await Task.sleep(for: .seconds(0.6))
-            (byPedal, started) = (false, true)
+            calls += 1
         }
     }
 }
@@ -390,6 +369,7 @@ struct PieceView: View {
         }
         .sheet(isPresented: $prints) { if let piece { PrintSheet(piece) } }
         .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
+        .modifier(ReturnCount(work: id, isPlayed: part != nil))
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .task(id: piece?.sheet) { await engrave() }
         .onChange(of: settings) { settings.save() }
@@ -415,21 +395,27 @@ struct PieceView: View {
     private func controls(_ piece: Work) -> some View {
         VStack(spacing: 10) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 28) { how; what(piece) }
+                HStack(spacing: 28) { how(piece); what(piece); swing(piece) }
                 VStack(spacing: 10) {
-                    HStack(spacing: 28) { how }
+                    HStack(spacing: 28) { how(piece); swing(piece) }
                     HStack(spacing: 28) { what(piece) }
                 }
+                VStack(spacing: 10) {
+                    HStack(spacing: 28) { how(piece) }
+                    HStack(spacing: 28) { what(piece) }
+                    swing(piece)
+                }
+                Flow(gap: 12) { how(piece); what(piece); swing(piece) }
             }
             VStack(alignment: .leading, spacing: 4) {
-                ForEach([Words.free, .pushes], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") }
+                ForEach([Words.free, .pushes] + (piece.canSwing ? [.swung] : []), id: \.name) { Explanation(about: "\($0.name): \($0.about!)") }
             }
         }
         .font(.title3)
         .padding(.horizontal, 20).padding(.vertical, 10)
     }
 
-    @ViewBuilder private var how: some View {
+    @ViewBuilder private func how(_ piece: Work) -> some View {
         Picker("Beat", nil, selection: $settings.playing.isFree) {
             Text("Metronome").tag(false)
             Text("Free tempo").tag(true)
@@ -437,6 +423,19 @@ struct PieceView: View {
         .pickerStyle(.segmented).fixedSize()
         // Its place stays, so that nothing beside it moves.
         BareNumber("Tempo", nil, $settings.playing.tempo, 20...150, step: 5) { "\($0)% (\(shown(tempo).prefix { $0 != " " }))" }.opacity(settings.playing.isFree ? 0 : 1).disabled(settings.playing.isFree)
+        // Only the whole piece has them.
+        if piece.sheet.hasRepeats { Toggle("Repeats as printed", nil, isOn: $settings.playing.asPrinted).fixedSize().opacity(chosen == nil ? 1 : 0).disabled(chosen != nil) }
+    }
+
+    @ViewBuilder private func swing(_ piece: Work) -> some View {
+        if piece.canSwing {
+            Chip(title: Words.swung.name, on: piece.isSwung) {
+                var piece = piece
+                piece.turnSwing()
+                pieces.save(piece)
+            }
+            .frame(width: 84)
+        }
     }
 
     @ViewBuilder private func what(_ piece: Work) -> some View {
@@ -472,7 +471,7 @@ struct PieceView: View {
     private func shown(_ tempo: Int) -> String { (piece?.sheet.metres[bars.lowerBound].tempo(tempo)) ?? "\(tempo) quarter notes a minute" }
 
     private func part(at tempo: Int) -> SightReader.Part {
-        SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats, pushes: settings.playing.pushes)
+        SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats, pushes: settings.playing.pushes, asPrinted: settings.playing.asPrinted)
     }
 
     /// It was pushed to its limit today.

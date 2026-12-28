@@ -20,19 +20,23 @@ final class Library {
         let marks: Int
         /// 0 for notes as they are written, 1 for swung eighths, 2 for sixteenths, 3 where that changes inside.
         let swing: Int
+        /// The metre changes inside: only for Rhythm, which gives each bar its own beats.
+        let changes: Bool
         fileprivate let levels: Int
         /// Music for four voices comes on two staves, then on three and four.
         var layout = Music.Layout.two
     }
 
     static let difficulties = ["ledger lines", "leaps", "chords", "triplets", "accidentals", "notes off the beat", "ornaments", "octaves", "two parts in one hand", "changes of clef", "three staves", "four staves", "alto and tenor clefs"]
+    /// Several of them, as the marks of an extract have them.
+    static func bits(_ names: Set<String>) -> Int { difficulties.enumerated().reduce(0) { names.contains($1.element) ? $0 | 1 << $1.offset : $0 } }
     static let shared = Library()
     /// There are extracts to read, found without reading them.
     static let isThere = Bundle.main.urls(forResourcesWithExtension: "scores", subdirectory: nil)?.isEmpty == false
 
     private(set) var works: [Work] = []
     private(set) var extracts: [Extract] = []
-    /// The extracts of each style, by their number.
+    /// The extracts of each style, by their number, those with one metre.
     private(set) var styles: [String: [Int]] = [:]
     private var files: [Data] = [], levels: [UInt8] = []
     /// Those in 4/4 that their page counts in halves, made by tools/sight-reading/halves.py.
@@ -52,7 +56,7 @@ final class Library {
         for url in files {
             do { try read(url) } catch { log.error("extracts not read: \(url.lastPathComponent, privacy: .public) \(error, privacy: .public)") }
         }
-        styles = Dictionary(grouping: extracts.indices) { works[extracts[$0].work].style }
+        styles = Dictionary(grouping: extracts.indices.filter { !extracts[$0].changes }) { works[extracts[$0].work].style }
         log.notice("\(self.extracts.count) extracts of \(self.works.count) pieces in \(Int(1000 * (ProcessInfo.processInfo.systemUptime - began))) ms")
     }
 
@@ -69,7 +73,7 @@ final class Library {
                 let at = 16 + 28 * index
                 func short(_ offset: Int) -> Int { Int(UInt16(littleEndian: bytes.loadUnaligned(fromByteOffset: at + offset, as: UInt16.self))) }
                 extracts.append(Extract(file: file, work: first + short(0), line: short(6), bar: short(2), bars: Int(bytes[at + 8]), isMinor: bytes[at + 9] == 1,
-                                        metre: "\(bytes[at + 11])/\(bytes[at + 12])", marks: short(4) & 0x1FFF, swing: short(4) >> 13, levels: levels.count))
+                                        metre: "\(bytes[at + 11])/\(bytes[at + 12])", marks: short(4) & 0x1FFF, swing: short(4) >> 13 & 3, changes: short(4) >> 15 == 1, levels: levels.count))
                 levels += bytes[at + 13..<at + 28]
             }
         }
@@ -78,7 +82,7 @@ final class Library {
             for layout in Music.Layout.allCases.dropFirst() {
                 let own = extracts[index]
                 extracts.append(Extract(file: own.file, work: own.work, line: own.line, bar: own.bar, bars: own.bars, isMinor: own.isMinor, metre: own.metre,
-                                        marks: own.marks | 1 << (9 + layout.rawValue), swing: own.swing, levels: own.levels, layout: layout))
+                                        marks: own.marks | 1 << (9 + layout.rawValue), swing: own.swing, changes: own.changes, levels: own.levels, layout: layout))
             }
         }
     }
@@ -119,12 +123,36 @@ final class Library {
         }
         guard let root = Node.read(Data(texts[extract.work]![extract.line].utf8)) else { throw Music.Unfit("not read") }
         if halves.contains("\(work.id):\(extract.bar)-\(extract.bars)") { root.every("time").forEach { $0.attributes["symbol"] = "cut" } }
+        Music.numberTuplets(root)
         return Music(root: root)
     }
 
     func piece(_ index: Int, in key: MusicKey) throws -> Piece {
         guard let engraver else { throw Music.Unfit("no engraver") }
         return try engraver.engrave(try music(index).transposed(to: key.sharps).opened(extracts[index].layout), exercise: index, key: key)
+    }
+
+    /// Its notes, to be changed; with `hand` those of one hand, and the other staff empty.
+    func sheet(_ index: Int, in key: MusicKey, alone hand: Int? = nil) throws -> Sheet {
+        var sheet = try Sheet(music(index).transposed(to: key.sharps).root)
+        sheet.isMinor = key.isMinor
+        for bar in sheet.bars.indices where hand != nil {
+            sheet.bars[bar].voices = sheet.bars[bar].voices.filter { $0.staff == hand } + [Sheet.Voice(staff: 1 - hand!)]
+            sheet.bars[bar].voices.sort { $0.staff < $1.staff }
+            sheet.bars[bar].signs?.removeAll { $0.staff != hand }
+        }
+        return sheet
+    }
+
+    /// Each of these hands has one note at a time; `inPlace`: all of them within a fifth, so that the fingers stay where they are. The marks name only what is hard:
+    /// two notes together now and then are not among them.
+    func isLine(_ index: Int, _ hands: [Int], inPlace: Bool) -> Bool {
+        guard let notes = (try? music(index))?.root.every("note").filter({ $0.first("pitch") != nil }) else { return false }
+        return hands.allSatisfy { hand in
+            let own = notes.filter { ($0.number("staff") ?? 1) - 1 == hand }, keys = own.compactMap { $0.attributes["key"].flatMap(Int.init) }
+            guard keys.count >= 5, Set(own.map { $0.text("voice") ?? "1" }).count == 1, own.allSatisfy({ $0.first("chord") == nil }) else { return false }
+            return !inPlace || keys.max()! - keys.min()! <= 7 && Set(keys).count >= 3 && own.allSatisfy { $0.first("grace") == nil }
+        }
     }
 }
 
@@ -166,7 +194,7 @@ extension Reading {
     /// The extracts chosen, by style.
     func extracts(of library: Library) -> [String: [Int]] {
         let places = Set(library.works.indices.filter { takes(library.works[$0].place) && (kinds.isEmpty || kinds.contains(library.works[$0].kind)) })
-        let bits = Library.difficulties.enumerated().reduce(0) { marks.contains($1.element) ? $0 | 1 << $1.offset : $0 }
+        let bits = Library.bits(marks)
         return library.styles.mapValues { $0.filter { takes($0, of: library, places: places, bits: bits) } }.filter { !$0.value.isEmpty }
     }
 }
@@ -201,12 +229,19 @@ struct Shelf {
         self.shares = shares
     }
 
+    /// The extracts that a step of Transposition takes.
+    init(_ step: Transposing.Step, _ library: Library, seen: Set<String>) {
+        (self.library, self.seen) = (library, seen)
+        extracts = library.styles.mapValues { $0.filter { step.takes($0, of: library) } }.filter { !$0.value.isEmpty }
+        shares = extracts.mapValues { _ in 1 }
+    }
+
     var isEmpty: Bool { shares.isEmpty }
 
     mutating func favour(_ gaps: [Ability]) {
         let names = ["score": "four staves", "ledger": "ledger lines", "leap": "leaps", "chords": "chords", "triplets": "triplets", "accidentals": "accidentals", "offbeat": "notes off the beat", "syncopes": "notes off the beat"]
         let wanted = Set(gaps.compactMap { names[String($0.id.split(separator: ".").dropFirst().first ?? "")] })
-        favoured = Library.difficulties.enumerated().reduce(0) { wanted.contains($1.element) ? $0 | 1 << $1.offset : $0 }
+        favoured = Library.bits(wanted)
     }
 
     var hasOnlyBook: Bool { extracts.isEmpty }
@@ -247,4 +282,37 @@ struct Shelf {
         }
         return nil
     }
+}
+
+// MARK: - Transposition
+
+extension Transposing.Kind {
+    /// The public repository has no music but the tunes that the app makes.
+    static let there = allCases.filter { $0 == .five || ([.leads, .chords].contains($0) ? LeadBook.isThere : Library.isThere) }
+}
+
+extension Transposing.Step {
+    /// Whether an extract is of this kind; whether a hand has one note at a time, and under five fingers, only its notes tell.
+    func takes(_ index: Int, of library: Library) -> Bool {
+        let extract = library.extracts[index]
+        guard extract.layout == .two, levels.contains(library.level(index, sharps: 0)), hasAccidentals.map({ $0 == (extract.marks & Self.accidentals != 0) }) != false else { return false }
+        let style = library.work(index).style, isHymn = style == "Hymns" || style == Library.fourParts, isSong = library.work(index).kind == "Accompaniment"
+        switch kind {
+        case .five, .all: return true
+        case .line, .lines, .parts: return extract.marks & Self.chords == 0
+        case .tunes: return extract.marks & Self.chords != 0 && !isHymn && !isSong
+        case .hymns: return isHymn
+        case .songs: return isSong
+        case .leads, .chords: return false
+        }
+    }
+    private static let accidentals = Library.bits(["accidentals"]), chords = Library.bits(["chords", "octaves", "two parts in one hand"])
+}
+
+extension Transposing {
+    /// The steps of the automatic mode.
+    var items: [String] { Self.steps.enumerated().filter { Kind.there.contains($1.kind) && !moves($1, isLimited: chosen).isEmpty }.map { "\($1.kind.rawValue):\($0 + 1)" } }
+
+    /// The music chosen by hand that has a key and a distance.
+    var list: [String] { Kind.there.filter { kind in step("\(kind.rawValue):0").map { !moves($0, isLimited: true).isEmpty } == true }.map { "\($0.rawValue):0" } }
 }

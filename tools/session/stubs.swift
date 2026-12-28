@@ -33,12 +33,14 @@ struct Drawing { init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []
         performed.append((time, notes))
         return time ?? Clock.now
     }
-    func play(_ moments: [[Int]], duration: Double, spacing: Double) throws {}
+    /// The questions of Ear and the chords.
+    var played: [[Int]] = []
+    func play(_ moments: [[Int]], duration: Double, spacing: Double) throws { played.append(moments.flatMap { $0 }) }
     func times(_ count: Int, duration: Double, spacing: Double) -> (lastStart: Double, end: Double) { let s = Double(count - 1) * (duration + spacing); return (s, s + duration) }
     func stop() { stops += 1 }
     /// The ticks between the beats.
     var between: [Double] = []
-    func startClicks(_ level: Float, weak: Float, between: Float, sings: Bool = false) {}
+    func startClicks(_ settings: Settings, sings: Bool = false) {}
     func click(at time: Double, strong: Bool, between isBetween: Bool = false) { if isBetween { between.append(time) } else { clicks.append((time, strong)) } }
     func stopClicks() {}
 }

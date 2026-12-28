@@ -151,8 +151,10 @@ struct Piece {
     static let quarter = 480
 
     /// Legato: under a slur, with a note of the slur after it. A grace note is shown and not judged; of an ornament and of a
-    /// rolled chord only the beginning is.
-    enum Touch: Int { case plain, legato, staccato, grace, ornament, rolled }
+    /// rolled chord only the beginning is. Portato: dots under a slur, or a dot with a line.
+    enum Touch: Int { case plain, legato, staccato, grace, ornament, rolled, tenuto, portato }
+    /// What else the page says of a note.
+    struct Marks: OptionSet { let rawValue: Int; static let accent = Marks(rawValue: 1), fermata = Marks(rawValue: 2) }
     /// `key` is 0 for a rest. A note tied to the one before has no length of its own.
     /// `staff`: 0 for the right hand, 1 for the left one. `row`: the staff on which it stands, where there are more than two.
     struct Note {
@@ -160,6 +162,7 @@ struct Piece {
         var row: Int?
         /// Where the last of the notes begins that are tied to it.
         var last: Int?
+        var marks: Marks = []
         var place: Int { row ?? staff }
     }
     struct Column { let tick: Int, x: Int }
@@ -258,6 +261,8 @@ struct Piece {
     var sung: [(key: Int, start: Int, end: Int)] = []
     /// Where the page asks for swing, in the order of time.
     var swings: [Swing] = []
+    /// The page is even, and swung eighths are as right: a ballad is played both ways.
+    var isEither = false
     /// Keys that a sign asks for besides the notes, from tick to tick (Signs.swift).
     struct Extra: Equatable { let keys: Set<Int>, start: Int, end: Int }
     var extras: [Extra] = []
@@ -265,6 +270,8 @@ struct Piece {
     var counted: [(start: Int, metre: Metre)] = []
     var metre: Metre { counted.first?.metre ?? Metre(beats, unit) }
 
+    /// Where its bars begin, and its end.
+    var begins: [Int] { counted.isEmpty ? [0] + stride(from: upbeat > 0 ? upbeat : bar, to: ticks, by: bar) + [ticks] : counted.map(\.start) + [ticks] }
     /// What the metre counts, and a bar.
     var beat: Int { 4 * Self.quarter / unit }
     var bar: Int { beats * beat }
@@ -290,6 +297,8 @@ struct MusicKey: Hashable, Codable, RawRepresentable {
     var sharps: Int { rawValue % 15 - 7 }
     /// Of the other mode with the same signature.
     var relative: MusicKey { MusicKey(rawValue: (rawValue + 15) % 30) }
+    /// The key so many half steps above, from five flats to six sharps.
+    func moved(by shift: Int) -> MusicKey { MusicKey(rawValue: ((sharps + 7 * shift + 5) % 12 + 12) % 12 + 2 + (isMinor ? 15 : 0)) }
 
     var name: String {
         let place = sharps + (isMinor ? 4 : 1)

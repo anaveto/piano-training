@@ -1,6 +1,6 @@
 # The trainings in detail
 
-[README](../README.md) names the eleven trainings in short. This page says what each of them holds.
+[README](../README.md) names the twelve trainings in short. This page says what each of them holds.
 
 - Every training has an automatic mode, in which the app chooses what comes next and how hard it is, and the choice by hand: with "Automatic" off, everything on the training's first page can be set.
 - The info button on a first page says what the training is good for. The info button of an exercise says what is asked.
@@ -41,6 +41,17 @@ Eight bars of a tune with chord symbols, in every key and in time. The tunes are
 - Jazz standards that are known as swing are counted and judged as swing, also where their score does not say so. In the list of tunes "Swing" can be turned on or off for each.
 - Tempo and difficulty follow what is right.
 
+### Transposing at sight
+
+The page stays in its key, and the player plays it in another one, whose name stands above it. The music comes from the files of Sight reading and Lead sheets; without them there are tunes for five fingers, which the app makes.
+
+- It begins with a tune that was played before, or that comes as it is written first, and that five fingers take to another place as a whole.
+- Then come new tunes for five fingers, single lines, tunes over I and V, then over I, ii, IV and V, a line in each hand, tunes with chords, lead sheets, hymns, accompaniments, and parts for clarinet, horn and saxophone: 26 steps.
+- Each kind of music comes a whole step away first, then a half step, then a third, and first in the keys that most music is in.
+- From the second step on the music is new each time.
+- A wrong key is named as it was played, with the note that is written. In a pause an exercise that went wrong stands there once more in the key that was to be played.
+- Music, distances, signs, hands and tempo can be chosen. The option in Sight reading goes its own way.
+
 ## Listening
 
 ### Notes and chords by ear
@@ -69,7 +80,8 @@ The app plays a phrase of a tune, and the player plays it back, in every key, in
 The app shows a chord symbol, and the player plays the chord.
 
 - 80 kinds of chords on 12 roots, with inversions, other bass notes and other ways of writing.
-- 2,508 chords, in the order of how often they are written in songs and jazz.
+- 2,508 chords, in the order of how often they are written in songs and jazz. A progression that more songs have comes before a rare chord.
+- **The level** is that of the tunes whose symbols the player can read: in four of five of them at least nine symbols of ten are known.
 
 ### Progressions
 
@@ -78,7 +90,8 @@ Chords one after the other, in every key and in time.
 - One chord, then two chords, then the 54 most frequent progressions of songs, blues and jazz.
 - Thirteen with a moving bass, such as V over its third, and nine that lead into another key and end there.
 - Twelve voicings: the root alone, the chord on its root, close, open, shell, guide tones, rootless, fourths, drop 2, upper structures and others. A 9, 11 or 13 that a symbol names is in the hand above the root.
-- They are read from notes, from chord symbols or from numerals. Without notes, each chord appears on the staff after its beat, and any octave is right.
+- The most frequent come first, each in the keys in which most songs have it. A progression opens once its chords can be read.
+- They are read from notes, from chord symbols, from numerals, or from numbers (`1 5 6- 4`). Without notes, each chord appears on the staff after its beat, and any octave is right.
 - The app can play the bass, and it can play each progression first.
 
 ### Keys, intervals, analysis
@@ -105,7 +118,7 @@ The questions come in the order in which music needs them most often. The first 
 Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-and-exercises) is stricter than elsewhere.
 
 - **What is played:** scales, modes, pentatonics, arpeggios, seventh and ninth chords.
-- **In which form:** five fingers in one place, runs, chords, broken chords, octaves, thirds, fourths, sixths, trills, turns, one key with changing fingers, tremolo, locked hands. Chords also without their middle note, broken against the direction, or in two parts one after the other.
+- **In which form:** five fingers in one place, runs, chords, broken chords, octaves, octaves with held notes inside, thirds, fourths, sixths, trills, turns, one key with changing fingers, tremolo, locked hands. Chords also without their middle note, broken against the direction, or in two parts one after the other.
 - **Fingers:** the first 30 patterns of Hanon and patterns of one's own; the thumb passing under each finger; trills with each pair of fingers; one finger that holds its key while the others play.
 - **Voices and pedal:** the highest or the lowest note of each chord louder than the rest; the right pedal over chord changes, judged by when it comes up.
 - **Left hand:** patterns over chord changes, from Alberti bass to stride and walking bass.
@@ -122,7 +135,8 @@ In the automatic mode the tempo follows how well it goes, and the groups (scales
 
 Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes in every key.
 
-- 44 kinds, from quarter notes to clave patterns, among them uneven and changing metres, and getting slower and faster within the exercise.
+- 44 kinds, from quarter notes to clave patterns, among them uneven and changing metres, and getting slower and faster within the exercise. What music has most often comes first.
+- A rhythm is tapped alone first, then with the beat in the other hand, then on simple notes: one note, five fingers, broken chords, a scale. After that it comes in extracts of real pieces that have it, easy ones first, with a ritardando or an accelerando where the composer wrote one. These need a music file, see [music-files.md](music-files.md).
 - Metres of one's own.
 - Any 1 to 24 notes of one hand against 1 to 24 of the other.
 - The metronome ticks the beat of the metre, here and in every other training: halves in 2/2, dotted quarters in 6/8, dotted halves in 6/4, groups of two and three eighths in 5/8 and 7/8.

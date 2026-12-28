@@ -115,6 +115,8 @@ struct Swung {
 }
 
 extension Music {
+    /// "either" in its place: even on the page, and as right when it is swung.
+    static func isEither(_ root: Node) -> Bool { root.attributes["swing"] == "either" }
     /// Where an extract is swung (tools/sight-reading/swing.py): "0:8 1920:0".
     static func swings(_ root: Node) -> [Piece.Swing] {
         (root.attributes["swing"] ?? "").split(separator: " ").compactMap { word in

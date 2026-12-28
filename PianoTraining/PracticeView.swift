@@ -260,8 +260,7 @@ struct WeekView: View {
                 }
             }
             .chartXScale(domain: days.map(Statistics.name))
-            .chartYScale(domain: 0...max(10, most / 60 * 1.12))
-            .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4)) { mark in AxisGridLine(); AxisValueLabel { if let minutes = mark.as(Int.self) { Text("\(minutes) min") } } } }
+            .minutes(upTo: max(10, most / 60 * 1.12))
             .chartXAxis {
                 AxisMarks { mark in
                     AxisValueLabel(centered: true) {
@@ -423,21 +422,28 @@ struct StatisticsPage: View {
 
     private func chart(_ parts: [(start: Date, days: [Date])]) -> some View {
         let most = parts.map { part in Subject.there.reduce(0) { $0 + seconds($1, part.days) } / 60 }.max() ?? 0
-        let step = [1.0, 5, 10, 15, 30, 60, 120, 300, 600, 1200].first { most / $0 <= 5 } ?? 3000
         return Chart(parts.flatMap { part in Subject.there.map { BarPart(start: part.start, subject: $0, seconds: seconds($0, part.days)) } }) { part in
             BarMark(x: .value("Day", part.start, unit: byMonth ? .month : .day), y: .value("Minutes", part.seconds / 60))
                 .foregroundStyle(by: .value("Training", part.subject.title))
         }
         .chartForegroundStyleScale(domain: Subject.there.map(\.title), range: Subject.there.map(\.color))
-        .chartYScale(domain: 0...max(5, most))
-        .chartYAxis { AxisMarks(values: .stride(by: step)) { mark in AxisGridLine(); AxisValueLabel { if let minutes = mark.as(Double.self) { Text(spoken(minutes * 60)) } } } }
+        .minutes(upTo: max(5, most))
         .chartXAxis {
             AxisMarks(values: byMonth ? .stride(by: .month, count: max(1, parts.count / 12)) : .stride(by: .day, count: span == .week ? 1 : 5)) {
                 AxisGridLine()
                 AxisValueLabel(format: byMonth ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated), centered: span != .month)
             }
         }
-        // All eleven names do not fit in one row: they stand above.
+        // All the names do not fit in one row: they stand above.
         .chartLegend(.hidden)
+    }
+}
+
+private extension View {
+    /// The axis of a chart of minutes, with five lines at most.
+    func minutes(upTo most: Double) -> some View {
+        let step = [1.0, 5, 10, 15, 30, 60, 120, 300, 600, 1200].first { most / $0 <= 5 } ?? 3000
+        return chartYScale(domain: 0...most)
+            .chartYAxis { AxisMarks(values: .stride(by: step)) { mark in AxisGridLine(); AxisValueLabel { if let minutes = mark.as(Double.self) { Text(spoken(minutes * 60)) } } } }
     }
 }
