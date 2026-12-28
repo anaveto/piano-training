@@ -75,14 +75,15 @@ if part == 0 {
         for (place, shifts) in places.sorted(by: { ($0.key.tune, $0.key.extract ?? -1) < ($1.key.tune, $1.key.extract ?? -1) }).enumerated().filter({ $0.offset % max(1, places.count / 12) == 0 }).map(\.element) {
             let sharps = place.tune % 11 - 5
             guard let it = LeadExercise(book.tunes[place.tune], book.music(place), .position, sharps: sharps, tempo: 80) else { fail("a progression without chords to play", "\(book.tunes[place.tune].title) \(own.title)"); continue }
-            let names = merged(it.symbols.map { symbol in
+            let read = it.symbols.map { symbol in
                 let name = symbol.name, signs = name.dropFirst().prefix { "♯♭".contains($0) }, root = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11][name.first!]!
-                return plain(root + signs.map { $0 == "♯" ? 1 : 11 }.reduce(0, +), String(name.dropFirst(1 + signs.count)))
-            })
+                return (root: (root + signs.map { $0 == "♯" ? 1 : 11 }.reduce(0, +)) % 12, type: String(name.dropFirst(1 + signs.count)))
+            }, names = merged(read.map { plain($0.root, $0.type) })
             for shift in shifts {
                 stands += 1
                 let home = Together.tonic(it.key) + shift, looked = merged(own.chords.prefix(own.group == .blues ? own.chords.lastIndex { $0.semitones == 0 }! + 1 : 99).map { plain(home + $0.semitones, $0.type.rawValue) })
                 if !names.indices.contains(where: { names[$0...].starts(with: looked) }) { fail("a progression that is not there", "\(book.tunes[place.tune].title) in \(it.key.name), \(own.title) \(shift) above: \(looked) in \(names)") }
+                if own.group == .blues, !looked[0].hasSuffix("m"), !read.contains(where: { $0.root == (home + 5) % 12 && ["7", "9", "1"].contains($0.type.prefix(1)) }) { fail("a blues without a seventh on IV", "\(book.tunes[place.tune].title) in \(it.key.name), \(own.title)") }
             }
         }
     }
