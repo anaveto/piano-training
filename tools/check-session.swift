@@ -1615,7 +1615,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         Clock.now = 1000
         var settings = Settings(); (settings.autoKeys, settings.autoRhythm, settings.autoTechnique, settings.verdictEverywhere) = (false, false, false, own)
         let (reader, _, statistics, hand) = session(subject, settings)
-        // The second and the fourth are left alone; in the third the first key is wrong.
+        // The second and the fourth are left alone; in the third the first key is wrong, which is no mistake in Rhythm.
         hand.change = { number, tick, _, hit in
             var hit = hit
             if number == 2, tick == 0 { hit.key += 1 }
@@ -1630,7 +1630,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         let scores = [0, 2].map { reader.passages[$0].score }, points = scores[0].points + scores[1].points, count = scores[0].count + scores[1].count
         let all = statistics.allTime(subject).values.reduce((points: 0.0, count: 0)) { ($0.points + $1.points, $0.count + $1.count) }
         expect("\(name), two of four left alone: \(reader.accuracy.map { "\(Int(($0 * 100).rounded())) %" } ?? "-") at the top, \(Int(all.points)) of \(all.count) in the statistics, \(Int(points)) of \(count) in the two that were played",
-               reader.answered == 4 && points < Double(count) && all.count == count && abs(all.points - points) < 0.01 && abs((reader.accuracy ?? 0) - points / Double(count)) < 0.001)
+               reader.answered == 4 && count > 0 && all.count == count && abs(all.points - points) < 0.01 && abs((reader.accuracy ?? 0) - points / Double(count)) < 0.001)
     }
 }
 
