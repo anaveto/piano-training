@@ -3449,6 +3449,40 @@ final class UITests: XCTestCase {
             XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5))
         }
         XCUIDevice.shared.orientation = .portrait
+        // By hand: the music, the key, the hand, listened to first, without a beat; behind the gear what comes after a stop.
+        func flip(_ name: String) {
+            let toggle = app.switches[name], inner = toggle.switches.firstMatch
+            for _ in 0..<40 where !toggle.isHittable { app.swipeUp(velocity: 400) }
+            (inner.exists ? inner : toggle).tap()
+        }
+        begin("{\(common),\"spare\":{\"step\":\"chord\",\"levelLow\":40,\"levelHigh\":60}}", "Leaving notes out")
+        reading { app.buttons["Only Romantic"].tap() }
+        XCTAssertTrue(app.buttons["What to read, Romantic"].exists)
+        for _ in 0..<8 where !app.buttons["None"].isHittable { app.swipeUp(velocity: 400) }
+        app.buttons["None"].tap()
+        XCTAssertFalse(app.buttons["Start"].isEnabled)
+        app.buttons["E♭"].tap()
+        XCTAssertTrue(app.buttons["Start"].isEnabled)
+        shot("music and key by hand")
+        for _ in 0..<16 where !app.buttons["Free tempo"].isHittable { app.swipeUp(velocity: 400) }
+        app.buttons["Free tempo"].tap()
+        flip("Listen first")
+        shot("free tempo, heard first")
+        for _ in 0..<16 where !app.buttons["Right"].isHittable { app.swipeUp(velocity: 400) }
+        app.buttons["Right"].tap()
+        shot("while reading")
+        app.buttons["Settings"].tap()
+        flip("Easier page after a stop")
+        XCTAssertEqual(app.switches["Easier page after a stop"].value as? String, "0")
+        shot("no easier page")
+        app.buttons["Done"].tap()
+        sleep(1)
+        step("pedal")
+        said("(?s).*The chord · E♭ · .*in free tempo · right hand alone · Listen", 20)
+        shot("heard first")
+        said("(?s).*The chord · E♭ · .*in free tempo · right hand alone · Your turn", 20)
+        report("100% of what counts")
+        shot("without a beat")
     }
 
     /// A check-up of Sight reading begins with one hand.
@@ -4399,7 +4433,8 @@ final class UITests: XCTestCase {
         shot("periods")
         for name in ["Baroque", "Romantic"] { XCTAssertTrue(app.buttons[name].firstMatch.isEnabled, "\(name) can be chosen"); app.buttons[name].firstMatch.tap() }
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.14)).tap()
-        XCTAssertTrue(any("Baroque, Romantic").waitForExistence(timeout: 5))
+        // More suggestions push the row down.
+        scroll(to: any("Baroque, Romantic"))
         shot("two periods")
     }
 
@@ -4681,6 +4716,7 @@ final class UITests: XCTestCase {
         shot("a refused book")
         scroll(to: app.buttons["Remove this book"])
         app.buttons["Remove this book"].tap()
+        app.buttons["Remove"].firstMatch.tap()
         XCTAssertTrue(title("\(all - 1) books").waitForExistence(timeout: 5))
         app.terminate()
         open()

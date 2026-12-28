@@ -94,7 +94,7 @@ final class Practice {
     private static func steered(_ settings: Settings) -> Settings {
         var settings = settings
         (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoShift, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads, settings.autoFingers, settings.autoSpare, settings.autoTransposing) = (true, true, true, true, true, true, true, true, true, true, true, true, true, true)
-        (settings.autoFinding, settings.autoOthers, settings.readsFree, settings.leavesAreas) = (true, true, false, true)
+        (settings.autoFinding, settings.autoOthers, settings.readsFree, settings.spare.isFree, settings.leavesAreas) = (true, true, false, false, true)
         return settings
     }
 

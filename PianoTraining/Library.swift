@@ -6,13 +6,19 @@ final class Library {
     struct Work: Decodable {
         let id: String, title: String, composer: String, style: String, collection: String, kind: String, source: String, licence: String
         let offset: Int, length: Int
+        /// Of a song or an opera: the piano has the singers' tune, too.
+        var tune: Bool?
         /// Where it stands under "What to read".
         var place: String { "\(style)/\(composer)/\(collection)" }
         /// A singer has a line of its own above the piano, whose tune is often not in the piano.
         var isSong: Bool { kind == "Accompaniment" }
+        /// From an opera or a musical: by its style, or by the title of a piece for piano alone.
+        var isTheatre: Bool {
+            ["Opera", "Musicals"].contains(style) || title.range(of: "\\bopera\\b|carmen|lohengrin|tannhäuser|parsifal|tristan and|don giovanni|prince igor|zauberfl", options: [.regularExpression, .caseInsensitive]) != nil
+        }
         /// Written for an orchestra or the stage, by its title.
         var isStage: Bool {
-            style == "Musicals" || title.range(of: "symphon|sinfoni|concerto|ouvert|overture|\\bopera\\b|ballet|oratori", options: [.regularExpression, .caseInsensitive]) != nil && title.range(of: "[eé]tude", options: [.regularExpression, .caseInsensitive]) == nil
+            isTheatre || title.range(of: "symphon|sinfoni|concerto|ouvert|overture|ballet|oratori", options: [.regularExpression, .caseInsensitive]) != nil && title.range(of: "[eé]tude", options: [.regularExpression, .caseInsensitive]) == nil
         }
     }
 
@@ -258,15 +264,23 @@ struct Shelf {
         self.shares = shares
     }
 
-    /// For a step of Leaving notes out, which has beats of one length: piano music that has the tune, songs with a singer, voices on four staves, or music for an orchestra and the stage.
-    init(_ step: SpareStep, _ library: Library, seen: Set<String>) {
+    /// For a step of Leaving notes out: piano music that has the tune, songs with a singer, voices on four staves, or music for an orchestra and the stage. Of what is chosen,
+    /// in the modes of the chosen keys; where that has nothing for the step, of everything.
+    init(_ step: SpareStep, _ library: Library, _ reading: Reading = Reading(), _ keys: Set<MusicKey> = [], _ music: SpareMusic = .all, seen: Set<String>) {
         (self.library, self.seen) = (library, seen)
-        let works = library.works.map { step == .singer ? $0.isSong : step == .choir || (step == .stage ? $0.isStage : !$0.isSong) }
+        let works = library.works.map { step == .singer ? $0.isSong : step == .choir || (step == .stage ? $0.isStage : !$0.isSong || $0.tune == true) }, theatre = library.works.map(\.isTheatre)
         let bits = step == .octaves ? 1 << Library.difficulties.firstIndex(of: "octaves")! : 0
-        extracts = library.styles.mapValues {
-            $0.filter { works[library.extracts[$0].work] && !library.extracts[$0].changes && library.extracts[$0].layout == (step == .choir ? .four : .two) && (bits == 0 || library.extracts[$0].marks & bits != 0) }
-        }.filter { !$0.value.isEmpty }
-        shares = extracts.mapValues { _ in 1 }
+        let modes = keys.isEmpty ? [true, false] : Set(keys.map(\.isMinor))
+        func fits(_ index: Int) -> Bool {
+            let own = library.extracts[index]
+            return works[own.work] && !own.changes && own.layout == (step == .choir ? .four : .two) && (bits == 0 || own.marks & bits != 0) && modes.contains(own.isMinor)
+        }
+        func takes(_ all: [String: [Int]], _ music: SpareMusic) -> [String: [Int]] {
+            all.mapValues { $0.filter { fits($0) && (music == .all || theatre[library.extracts[$0].work]) } }.filter { !$0.value.isEmpty }
+        }
+        let chosen = reading == Reading() ? library.styles : reading.extracts(of: library), own = takes(chosen, music)
+        extracts = own.isEmpty ? takes(library.styles, .all) : own
+        shares = extracts.mapValues { reading.byAmount ? max(1, $0.count / 50) : 1 }
     }
 
     /// The extracts that a step of Transposition takes.
@@ -277,6 +291,8 @@ struct Shelf {
     }
 
     var isEmpty: Bool { shares.isEmpty }
+    /// It has music in this mode.
+    func has(isMinor: Bool) -> Bool { extracts.values.contains { $0.contains { library.extracts[$0].isMinor == isMinor } } }
 
     mutating func favour(_ gaps: [Ability]) {
         let names = ["score": "four staves", "ledger": "ledger lines", "leap": "leaps", "chords": "chords", "triplets": "triplets", "accidentals": "accidentals", "offbeat": "notes off the beat", "syncopes": "notes off the beat"]

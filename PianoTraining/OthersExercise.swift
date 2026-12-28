@@ -78,7 +78,10 @@ struct OthersExercise {
     /// The page asks the leader for something.
     struct Ask { enum Kind { case slower, hold }; let kind: Kind, from: Double, to: Double }
 
-    let step: OthersStep, stage: Int, title: String, partner: String, mark: String, level: Double, tempo: Double
+    let step: OthersStep, stage: Int, title: String, partner: String, mark: String, level: Double
+    private(set) var tempo: Double
+    /// Slower than the app would have it, by the user's own choice: the step does not get known by it.
+    private(set) var isSlow = false
     /// The page: the user's part, and the partner's staff above it.
     let sheet: Sheet
     var above: Sheet?
@@ -120,7 +123,8 @@ struct OthersExercise {
 
     // MARK: From a piece
 
-    init?(_ step: OthersStep, _ stage: Int, _ piece: DuetPiece, _ cut: DuetPiece.Cut, _ music: (own: Sheet, other: Sheet, more: [Sheet]), curves: [[Double]], turn: Int, tempo share: Double) {
+    /// `speed`: a share of the tempo of the piece. `set`: the tempo that the user chose, in quarter notes a minute.
+    init?(_ step: OthersStep, _ stage: Int, _ piece: DuetPiece, _ cut: DuetPiece.Cut, _ music: (own: Sheet, other: Sheet, more: [Sheet]), curves: [[Double]], turn: Int, tempo speed: Double, at set: Double? = nil) {
         let count = min(music.own.bars.count, music.other.bars.count), bars = cut.bars.clamped(to: 0..<count)
         guard bars.count > 1 else { return nil }
         // Bars that the partner has before the user comes in stand before the page.
@@ -130,7 +134,8 @@ struct OthersExercise {
         (self.step, self.stage, level, mark, partner) = (step, stage, cut.level, Duets.mark(piece, cut), piece.partner)
         title = piece.name + (shown.count == count ? "" : ", bars \(shown.lowerBound + 1) to \(shown.upperBound)")
         beat = metre.unit >= 8 && metre.beats % 3 == 0 && metre.beats > 3 ? 3 * 1920 / Double(metre.unit) : 1920 / Double(metre.unit)
-        tempo = max(20, Double(piece.tempo) * share)
+        tempo = set ?? max(20, Double(piece.tempo) * speed)
+        isSlow = tempo < 0.95 * max(20, Double(piece.tempo) * speed)
         sheet = music.own.excerpt(shown)
         above = piece.isSung ? music.other.excerpt(shown) : nil
         total = Double(begins[shown.upperBound] - zero)
@@ -197,8 +202,11 @@ struct OthersExercise {
             if !all.isEmpty {
                 let row = all[turn % all.count], here = Array(row[min(shown.lowerBound, max(0, row.count - 1))..<min(row.count, shown.upperBound)])
                 guard here.count > 1 else { return nil }
-                whole = Double(here.sorted()[here.count / 2]) / 100
-                parts = here.map { Double($0) / 100 / whole }
+                // The singer's own tempo, and as much of it as is asked for.
+                let sung = Double(here.sorted()[here.count / 2]) / 100
+                parts = here.map { Double($0) / 100 / sung }
+                if set == nil { whole = sung / speed }
+                (self.tempo, isSlow) = (long / 8 / whole, whole > sung / speed / 0.95)
             } else {
                 guard !curves.isEmpty else { return nil }
                 // A phrase begins where one began there: at a multiple of four bars.
@@ -328,7 +336,7 @@ struct OthersExercise {
     // MARK: With a band
 
     /// A tune for the band, of those that the user's choices leave, and first one that was not played yet.
-    static func band(_ stage: Int, _ own: Others, of book: LeadBook, tempo: Double, turn: Int, swings: [String: Bool] = [:], isSeen: (String) -> Bool) -> OthersExercise? {
+    static func band(_ stage: Int, _ own: Others, of book: LeadBook, tempo: Double, turn: Int, swings: [String: Bool] = [:], at set: Double? = nil, isSeen: (String) -> Bool) -> OthersExercise? {
         typealias Place = (tune: Int, extract: Int)
         let style = own.style.flatMap { kind in Others.styles.first { $0.kind == kind } }, isOpen = own.tunes.isEmpty
         let all = book.tunes.indices.filter { isOpen || own.tunes.contains(book.tunes[$0].id) }.flatMap { tune in
@@ -350,7 +358,10 @@ struct OthersExercise {
                 played = song.extract(from..<from + count, level: tune.level)
             }
             let key = own.takes(played.sharps) ? played.sharps : keys[abs(turn) % keys.count]
-            if let made = OthersExercise(band: tune, played, "\(place.extract)", sharps: key, stage: stage, tempo: tempo, turn: turn, swings: swings[tune.id], style: style, hasTune: own.part == .tune) { return made }
+            if var made = OthersExercise(band: tune, played, "\(place.extract)", sharps: key, stage: stage, tempo: set ?? tempo, turn: turn, swings: swings[tune.id], style: style, hasTune: own.part == .tune) {
+                made.isSlow = made.tempo < 0.95 * tempo
+                return made
+            }
         }
         return nil
     }

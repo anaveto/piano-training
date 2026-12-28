@@ -1,7 +1,8 @@
 """make-extracts.py SOURCES.json LEVELS.pkl CHECK DATA OUT.scores [parts]: extracts of real pieces, as one file for the app, which engraves them in any key.
 
 Needs scikit-learn and pandas (pip). SOURCES.json: a list of pieces, {path, id, title, composer, style, collection, kind,
-source, licence}, `most` where harder extracts are not wanted, `least` where easier ones are not, and `sings` for a song: only extracts with singing, whose notes go along. `bars`: only extracts around these bars, {thing: a bar
+source, licence}, `most` where harder extracts are not wanted, `least` where easier ones are not, and `sings` for a song: only extracts with singing, whose notes go along,
+or "partly" for opera: also those where nobody sings. `tune`: the piano has the singers' tune, too; it goes into the file. `bars`: only extracts around these bars, {thing: a bar
 from 0 for each time that it comes}, with one of the things twice, also with small notes, with a hand that has little to play, and on two lines; `had`: the extracts of the piece that are there, [first bar, bars] (tools/make-rhythm.py). LEVELS.pkl: the model for the level of an extract (levels.py). CHECK: check-extracts.swift, built; DATA: Verovio's
 data. An extract goes in when it can be engraved on one line and read back note by note in all 15 keys; what is too wide in
 one of them gets three or two bars. With `parts` (music for four voices, parts.py) also on three and on four staves.
@@ -90,7 +91,7 @@ def one(job):
         if any(x < b and a < y for x, y in taken): continue
         try:
             root = score.cut(a, b, 'bars' in piece)
-            if piece.get('sings') and len((root.get('sung') or '').split()) < 3: raise extracts.Unfit('no singing')
+            if piece.get('sings') is True and len((root.get('sung') or '').split()) < 3: raise extracts.Unfit('no singing')
             keys = [extracts.in_key(root, sharps) for sharps in range(-7, 8)]
             written = [features.feats(features.bars(k)) for k in keys]
             if None in written: raise extracts.Unfit('few notes')

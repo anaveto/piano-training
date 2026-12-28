@@ -1415,7 +1415,7 @@ extension Course {
     }
 
     /// Counts a page. Three good ones in a row, or as many as are set, are firm: then comes the next step, with less help, and the pages get harder. After a stop come the
-    /// strong beats alone, on an easier page; `isLow`: this was such a one, and says nothing about its step.
+    /// strong beats alone, on an easier page, if that is set; `isLow`: this was such a one, and says nothing about its step.
     func played(spare item: String, ids: [String], _ result: Spare.Result, isLow: Bool) {
         // One that is judged once more counts anew.
         if let before = judged, before.ids == ids { (saved, hasStopped) = (before.saved, false) }
@@ -1424,9 +1424,10 @@ extension Course {
         let isGood = isGood(result)
         if isPlacing { return placed(item, isGood ? 1 : min(0.6, result.share)) }
         note(isGood)
-        if result.isStopped { hasStopped = true }
+        let isEased = result.isStopped && settings.spare.easier
+        if isEased { hasStopped = true }
         count(of: item, isClean: isGood)
-        let old = saved.levels?["~more"] ?? 0, step = result.isStopped ? -1 : !isGood ? -0.25 : isLow ? 0 : result.share > easy ? 0.25 : 0.1
+        let old = saved.levels?["~more"] ?? 0, step = isEased ? -1 : !isGood ? -0.25 : isLow ? 0 : result.share > easy ? 0.25 : 0.1
         saved.levels = (saved.levels ?? [:]).merging(["~more": max(-2, min(1, old + step))]) { $1 }
         log.notice("page of \(item, privacy: .public)\(isLow ? ", strong beats alone" : "", privacy: .public) \(isGood ? "good" : result.isStopped ? "stopped" : "not good", privacy: .public): \(result.words, privacy: .public); level \(old) to \(max(-2, min(1, old + step)))")
         if isLow { save() } else { answer(item, right: isGood, quick: true) }
@@ -1442,8 +1443,9 @@ extension Course {
     }
 
     /// Counts what was played with a partner. `isGood`: near enough together, with enough of the notes, and back after each slip. Two good ones in a row, or as
-    /// many as are set, are firm. `notes`: how much of the user's part came in time, by which the music gets harder or easier.
-    func played(others item: String, mark: String, level given: Double, isGood: Bool, notes: Double, together: Double) {
+    /// many as are set, are firm. `notes`: how much of the user's part came in time, by which the music gets harder or easier. `isSlow`: at a tempo that the user
+    /// set and that is slower than the one that the step has by itself, which the last step to being known needs.
+    func played(others item: String, mark: String, level given: Double, isGood: Bool, notes: Double, together: Double, isSlow: Bool = false) {
         see(pages: [mark])
         if isPlacing { return placed(item, isGood ? 1 : min(0.6, notes * together)) }
         note(isGood)
@@ -1453,7 +1455,7 @@ extension Course {
         let new = min(10, max(1, own + (step > 0 && given < own - 1 || step < 0 && given > own + 1 ? step / 2 : step)))
         saved.levels = (saved.levels ?? [:]).merging(["~others": new]) { $1 }
         log.notice("with others \(item, privacy: .public) \(isGood ? "good" : "not good", privacy: .public) at level \(given); level \(own) to \(new)")
-        answer(item, right: isGood, quick: true)
+        answer(item, right: isGood, quick: !isSlow || self[item].steps + 1 < needed - 1)
     }
 
     // MARK: The first time

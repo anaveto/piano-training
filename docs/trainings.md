@@ -32,7 +32,7 @@ Sheet music with a metronome, in every key: extracts of at most four bars from r
 
 ### Leaving notes out
 
-Real piano music that is too hard to read at sight, played in time with fewer notes, as with a singer or an orchestra, where nobody waits. The music is that of Sight reading: all of it, in every key, and each page comes once.
+Real piano music that is too hard to read at sight, played in time with fewer notes, as with a singer or an orchestra, where nobody waits. The music is that of Sight reading: all of it, or only operas and musicals, in every key, and each page comes once.
 
 - **What stays:** the beat, the bass, the tune, and one more note of each chord. These notes are black, and what may go is gray. What counts as a good page: [how-it-judges.md](how-it-judges.md#leaving-notes-out).
 - **Thirteen steps**, each with less help and harder music:
@@ -41,9 +41,12 @@ Real piano music that is too hard to read at sight, played in time with fewer no
     - without octaves, without repeated notes, without figures, without inner notes, with only these notes in gray;
     - the player's own choice, with the gray only until the first beat;
     - songs, where the app sings, and music for a choir on four staves;
-    - music for orchestra and stage, in pages of up to 16 bars, without any help.
+    - music for orchestra and stage, in pages of up to 16 bars, without any help. In an opera the app sings.
 - **The level** follows the one in Sight reading. The pages are up to three levels above it.
-- **After three good pages** in a row the next step begins. After a stop an easier page comes, with only the bass on the strong beats.
+- **After three good pages** in a row the next step begins. After a stop an easier page comes, with only the bass on the strong beats. This page can be turned off in the settings of the training.
+- **By hand,** also with the automatic mode on: the keys, the music to read as in Sight reading, one hand alone, and the options while reading. Where the chosen music has nothing for a step, that step takes its pages from all of it.
+- **Listen first.** The app plays the whole page, then the player does.
+- **Free tempo.** The music waits for each note that counts. The app plays nothing with it, and these pages do not count for the next step.
 - **The tune** is taken to be the top line of the right hand. Where it is elsewhere, a tap on one of its notes in a break says so, and the app remembers it.
 
 ### Lead sheets
@@ -289,7 +292,7 @@ Each of the ten comes in three stages, with less help and a closer limit each ti
 - **The sign for a breath:** a circle beside the music fills in the beat before an entry, as a singer breathes in before the first note. It can be switched off.
 - **What counts:** how far apart two notes are that belong together, see [How it judges](how-it-judges.md#playing-with-others). Nobody stops: after a slip the player goes on.
 - **After each try** the page says how far apart the notes were, who was first, and how much was in time. The same music comes up to three times, until it is good.
-- The tempo is 80% of the usual one in the first stage, 90% in the second and 100% in the third.
+- The tempo is 80% of the usual one in the first stage, 90% in the second and 100% in the third. With "Automatic" on, a tempo can be set in the settings, for the band and for one player: level and steps go on, and a step is known only at the tempo that it has by itself.
 - **By hand:** single pieces and songs, tunes for the band, the length, the player's part, who plays with the player, the keys and the band's style can be chosen at any time; without "Automatic" also the step, its stage, the level and the tempo. Where too little music stands in a chosen key, other music is moved into it. With "The tune" the player has the singer's part, and the app is at the piano.
 - **"Once more" and "Next"** stand under the music, but for the check-up: the same music from its beginning, in the pause the one that is just over, or the next one at once.
 - The check-up, the level of the music, the steps, the distance that is allowed, the partner's staff and loudness, a metronome and a bar that moves with the music are in the settings. The check-up, too, asks first for the player's own verdict where that is on.
