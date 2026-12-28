@@ -9,19 +9,25 @@
 #                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
 #                                        testOrder, testPage, testPractice, testChordSymbols, testAutomaticPractice,
 #                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPracticeRound, testPieces,
-#                                        testMyScores, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross, testEditorRows, testBarChoice, testConfirm, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testSkills, testHarmony, testLeads,
+#                                        testMyScores, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross, testEditorRows, testBarChoice, testConfirm, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testRhythmPieces, testSkills, testHarmony, testLeads, testTransposition,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
-#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique
+#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique,
+#                                        testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj")"
-cp "$here/fakepiano.swift" "$out/main.swift"
-xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
-  -o "$out/fakepiano" "$out/main.swift" "$here/no-passages.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,SheetSigns,SheetNotation,SheetEdit,Signs,TechniqueNotation,Engraver}.swift \
-  -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" || exit 1
+parts=("$here/no-passages.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Transposing,Sheet,SheetSigns,SheetNotation,SheetEdit,Signs,TechniqueNotation,Engraver}.swift)
+# The keyboard is built again only when something in it is newer.
+if [[ ! -x "$out/fakepiano" || -n "$(find "$here/fakepiano.swift" "$here/fakepiano.plist" $parts -newer "$out/fakepiano")" ]]; then
+  cp "$here/fakepiano.swift" "$out/main.swift"
+  { print 'import Foundation'; sed -n '/^enum Subject/,/^}/p' "$here/../PianoTraining/Statistics.swift"; } > "$out/subject.swift"
+  xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
+    -o "$out/fakepiano.new" "$out/main.swift" "$out/subject.swift" $parts \
+    -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" && mv "$out/fakepiano.new" "$out/fakepiano" || exit 1
+fi
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
 xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||
   { grep "error:" "$out/build.log"; exit 1; }
@@ -58,7 +64,9 @@ run() {
       "STEP perfect"*) print "perfect" >&3;;
       "STEP eager"*) print "eager" >&3;;
       "STEP leave"*) print "leave" >&3;;
+      "STEP again"*) print "again" >&3;;
       "STEP pedal left"*) print "pedal 67" >&3;;
+      "STEP pedal right"*) print "pedal 64" >&3;;
       "STEP pedal"*) print "pedal" >&3;;
       "STEP upper"*) print "upper" >&3;;
       "STEP exact"*) print "exact" >&3;;
@@ -72,6 +80,8 @@ run() {
       "STEP picture"*) own="$(awk -v t="$test" -v n="${TURN:-1}" '$1 == t && ++k == n {sub(/^[^ ]+ /, ""); print}' "${PICTURES:-/dev/null}")"; own="${own:-${PICTURE:-}}"
                        [[ -n "$own" ]] && cp "$own" "$out/$test.photo.png" || xcrun simctl io "$sim" screenshot "$out/$test.photo.png" 2>/dev/null
                        xcrun simctl addmedia "$sim" "$out/$test.photo.png";;
+      # The progress of one training, by its name inside the app.
+      "STEP forget "*) rm -f "$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support/course/${line#STEP forget }.json";;
       # A page with lines of grey bars and no staff: as the newest photo, and as a file of two pages in Files.
       "STEP no music"*) python3 -I - "$out/$test.photo.png" "$out/No music.pdf" <<'PY'
 import struct, sys, zlib
@@ -130,7 +140,7 @@ import datetime, json, os, sys
 name = sys.argv[1] + "/Library/Application Support/times.json"; os.makedirs(os.path.dirname(name), exist_ok=True); saved = json.load(open(name)) if os.path.exists(name) else {}; today = (datetime.datetime.now() - datetime.timedelta(hours=4)).date()
 for back in range(7):
     day = saved.setdefault(str(today - datetime.timedelta(back)), {})
-    for place, subject in enumerate(["byEar", "harmony", "leads", "theory", "rhythm", "technique", "passages", "solo"]):
+    for place, subject in enumerate(["byEar", "harmony", "leads", "transposing", "theory", "rhythm", "technique", "passages", "solo"]):
         if (back + place) % 4: day[subject] = day.get(subject, 0) + 60 * (4 + (3 * back + 5 * place) % 9)
 json.dump(saved, open(name, "w"))
 PY

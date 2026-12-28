@@ -10,7 +10,7 @@ struct PianoTrainingApp: App {
     init() {
         Watch.shared.begin()
         let midi = Midi()
-        midi.pedal = Settings.load().pedal
+        midi.acts = Settings.load().acts
         _midi = State(initialValue: midi)
         _player = State(initialValue: Player(midi))
         // White otherwise, or almost.
@@ -29,6 +29,7 @@ struct PianoTrainingApp: App {
     var body: some Scene {
         WindowGroup {
             HomeView(courses: courses).environment(midi).environment(player).environment(statistics)
+                .overlay { NoticeView() }
                 .toggleStyle(SwitchToggleStyle(tint: .on))
                 .onOpenURL { Inbox.shared.file = $0 }
         }
@@ -43,11 +44,12 @@ struct Courses {
     let byEar = Course(.byEar, .load())
     let theory = Course(.theory, .load())
     let leads = Course(.leads, .load())
+    let transposing = Course(.transposing, .load())
     let solo = Course(.solo, .load())
     let rhythm = Course(.rhythm, .load())
     let passages = Course(.passages, .load())
 
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .chords: chords; case .harmony: harmony; case .leads: leads; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo } }
+    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .chords: chords; case .harmony: harmony; case .leads: leads; case .transposing: transposing; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo } }
 
     /// Those whose selection holds nothing that could be played: they would show an empty page.
     func empty(_ settings: Settings) -> [Subject] {
@@ -59,7 +61,7 @@ struct Courses {
 
     /// Those that automatic practice leads through. Sight reading needs its exercises, and Pieces a passage.
     func all(_ settings: Settings) -> [Subject: Course] {
-        var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo]
+        var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo, .transposing: transposing]
         if LeadBook.isThere { all[.leads] = leads }
         if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
         let empty = empty(settings)
@@ -247,6 +249,8 @@ struct HomeSettings: View {
                     Seconds("Animations", "How long parts of a page take to open, close or move. 0: at once. The scroll of the music has its own setting, behind the gear of each training.",
                             usual: Settings.first.motion, $settings.motion, least: 0, most: 1)
                 }
+                NoticeRows(settings: $settings)
+                VerdictRows(settings: $settings)
                 Section {
                     let words = Words("Sound", "Where the app's notes and your keys sound. With everything on the keyboard a Kawai piano can play the metronome, too.")
                     Explanation(about: words.about)
@@ -284,7 +288,7 @@ struct HomeSettings: View {
                     }
                 }
                 Section {
-                    ResetButton(title: "Default values", loss: "The trainings on the home screen, the daily targets, the pause, automatic practice, the sound and its loudness go back to their first values. The settings of each training, behind the gear on its page, stay, and so do answers and progress.") {
+                    ResetButton(title: "Default values", loss: "The trainings on the home screen, the daily targets, the pause, breaks and messages, your own verdict, automatic practice, the sound and its loudness go back to their first values. The settings of each training, behind the gear on its page, stay, and so do answers and progress.") {
                         let first = Settings()
                         (settings.practiceLow, settings.practiceHigh, settings.practiceShort) = (first.practiceLow, first.practiceHigh, first.practiceShort)
                         (settings.practiceBlock, settings.practiceLength, settings.practiceWithout) = (first.practiceBlock, first.practiceLength, first.practiceWithout)
@@ -295,6 +299,8 @@ struct HomeSettings: View {
                         (settings.technique.most, settings.rhythm.most) = (first.technique.most, first.rhythm.most)
                         UserDefaults.standard.removeObject(forKey: "checkUp")
                         (settings.hidden, settings.homeOpen, settings.motion) = ([], [], first.motion)
+                        (settings.otherBreak, settings.breakLength, settings.noticeHolds, settings.noticeSeconds) = (first.otherBreak, first.breakLength, first.noticeHolds, first.noticeSeconds)
+                        (settings.verdictEverywhere, settings.verdictIn, settings.verdictNear) = (first.verdictEverywhere, first.verdictIn, first.verdictNear)
                         UserDefaults.standard.removeObject(forKey: "dayBegins")
                         (statistics.targets, statistics.idle) = ([:], 30)
                         (player.output, player.velocity, player.fading, player.clicksOnKeyboard) = (.separate, 49, 20, true)
@@ -464,7 +470,7 @@ struct PracticeSettings: View {
             } header: {
                 Text("Target for reading, ear, theory and chords")
             } footer: {
-                Text("It holds for the answers in “Notes and chords by ear”, “Playing by ear”, “Chord notation” and “Keys, intervals, analysis”, and for the notes in “Sight reading”, “Lead sheets”, “Progressions” and “Improvisation”.")
+                Text("It holds for the answers in “Notes and chords by ear”, “Playing by ear”, “Chord notation” and “Keys, intervals, analysis”, and for the notes in “Sight reading”, “Transposing at sight”, “Lead sheets”, “Progressions” and “Improvisation”.")
             }
             Section {
                 Number(.goalScales, usual: first.technique.most / 4, Binding { settings.technique.most / 4 } set: { settings.technique.most = 4 * $0 }, 30...300, step: 5) { "sixteenths at \($0) beats a minute" }
@@ -487,18 +493,18 @@ struct PracticeSettings: View {
                 Number("Next area without progress for", "When you have learned nothing new for this long, the next area comes earlier. The least time of an area is kept.", usual: first.practiceStall, $settings.practiceStall, 1...30) { "\($0) min" }
                 Number("What comes next is announced for", "How long the name of the next area is shown before it opens.", usual: first.practiceCard, $settings.practiceCard, 1...30) { "\($0) s" }
                 Number("A new day begins at", "Practice after midnight still counts for the day before, until this hour.", usual: 4, $dayBegins, 0...8) { "\($0):00" }
-                Number("Suggests a break after", "After this much practice the app suggests a short break and waits until you go on.", usual: first.practiceBreak, $settings.practiceBreak, 0...120, step: 5) { $0 == 0 ? "never" : "\($0) min" }
+                Number("Suggests a break after", "After this much practice a message suggests a short break, before the next area. It stops nothing, unless you want messages to wait: in the settings of the home screen.", usual: first.practiceBreak, $settings.practiceBreak, 0...120, step: 5) { $0 == 0 ? "never" : "\($0) min" }
                 Number("A session ends after", "Automatic practice ends by itself after this time, when the present area is over. “No time”: you end it yourself.", usual: nil, $settings.practiceLength, 0...180, step: 5) { $0 == 0 ? "no time" : "\($0) min" }
             } header: {
                 Text("Turns")
             } footer: {
-                Text("What is weakest comes first, for one short turn a day; then the next weakest, until everything was trained. When a day is too short for all weak areas, they take turns, so that none is left out for long. After that comes what never runs out: sight reading, lead sheets, melodies by ear, improvisation. Progressions, Lead sheets and Improvisation wait until you can read the first major and minor chords. Only the time in which an exercise or a question is open counts for a turn and for a check-up: no count-off, no wait, no pause.")
+                Text("What is weakest comes first, for one short turn a day; then the next weakest, until everything was trained. When a day is too short for all weak areas, they take turns, so that none is left out for long. After that comes what never runs out: sight reading, transposing at sight, lead sheets, melodies by ear, improvisation. Progressions, Lead sheets and Improvisation wait until you can read the first major and minor chords. Only the time in which an exercise or a question is open counts for a turn and for a check-up: no count-off, no wait, no pause.")
             }
             Section {
                 Toggle("Check-up at the very start of a training", "The first time, exercises from easy to hard find out where to begin. Off: every training begins with the easiest.", isOn: $checksUp)
                 Number("A check-up takes at most", "The longest a check-up takes. Then the training begins with what was found until then.", usual: first.placeMinutes, $settings.placeMinutes, 3...60) { "\($0) min" }
                 Number("Questions in a check-up, at most", "The most questions in a check-up of “Notes and chords by ear”, “Playing by ear”, “Chord notation” or “Keys, intervals, analysis”. Most end before.", usual: first.placeQuestions, $settings.placeQuestions, 10...300, step: 10) { "\($0)" }
-                Number("Exercises in a check-up, at most", "The most exercises in a check-up of Rhythm, Progressions, Lead sheets or Improvisation. Sight reading ends after 10 at the latest.", usual: first.placeExercises, $settings.placeExercises, 4...60) { "\($0)" }
+                Number("Exercises in a check-up, at most", "The most exercises in a check-up of Rhythm, Transposing at sight, Progressions, Lead sheets or Improvisation. Sight reading ends after 10 at the latest.", usual: first.placeExercises, $settings.placeExercises, 4...60) { "\($0)" }
                 Number("Check-up: harder from", "In a check-up, an exercise with this much right counts as known, and a harder one follows.", usual: first.placeShare, $settings.placeShare, 50...100, step: 5) { "\($0)% right" }
                 Number("Check-up of “Scales and exercises”: faster from", "In the check-up, an exercise with this much right comes again, faster. With less, the training begins at the last tempo that went well. Leaps have a limit of their own, 85%.", usual: first.clean, $settings.clean, 80...100) { "\($0)% right" }
             } footer: {

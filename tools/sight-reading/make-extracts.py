@@ -1,7 +1,8 @@
 """make-extracts.py SOURCES.json LEVELS.pkl CHECK DATA OUT.scores [parts]: extracts of real pieces, as one file for the app, which engraves them in any key.
 
 Needs scikit-learn and pandas (pip). SOURCES.json: a list of pieces, {path, id, title, composer, style, collection, kind,
-source, licence}, `most` where harder extracts are not wanted, `least` where easier ones are not, and `sings` for a song: only extracts with singing, whose notes go along. LEVELS.pkl: the model for the level of an extract (levels.py). CHECK: check-extracts.swift, built; DATA: Verovio's
+source, licence}, `most` where harder extracts are not wanted, `least` where easier ones are not, and `sings` for a song: only extracts with singing, whose notes go along. `bars`: only extracts around these bars, {thing: a bar
+from 0 for each time that it comes}, with one of the things twice; `had`: the extracts of the piece that are there, [first bar, bars] (tools/make-rhythm.py). LEVELS.pkl: the model for the level of an extract (levels.py). CHECK: check-extracts.swift, built; DATA: Verovio's
 data. An extract goes in when it can be engraved on one line and read back note by note in all 15 keys; what is too wide in
 one of them gets three or two bars. With `parts` (music for four voices, parts.py) also on three and on four staves.
 
@@ -18,6 +19,8 @@ sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import extracts, features, titles
 
 DIFFICULTIES = ['ledger lines', 'leaps', 'chords', 'triplets', 'accidentals', 'off the beat', 'ornaments', 'octaves', 'two parts in one hand', 'change of clef']
+# Beside the bits of these and of swing.py: the metre changes inside.
+CHANGES = 1 << 15
 MAJOR = (6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88)     # Krumhansl and Kessler
 MINOR = (6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17)
 checker = None
@@ -76,12 +79,15 @@ def difficulties(root, notes):
 def one(job):
     """All extracts of one piece."""
     index, piece = job; out, why = [], collections.Counter()
-    try: score = extracts.Score(piece['path'], piece.get('sings', False), 'parts' in sys.argv); windows = score.windows()
+    try:
+        score = extracts.Score(piece['path'], piece.get('sings', False), 'parts' in sys.argv)
+        windows = score.around(piece['bars'], piece.get('had', ())) if 'bars' in piece else [(a, b, 4) for a, b in score.windows()]
     except extracts.Unfit as e: return index, out, collections.Counter({'piece left out: ' + str(e): 1})
     except Exception as e: return index, out, collections.Counter({f'piece not read: {type(e).__name__} {str(e)[:40]}': 1})
-    stack = [(a, b, 4) for a, b in reversed(windows)]
+    stack, taken = windows[::-1], []
     while stack:
         a, b, bars = stack.pop()
+        if any(x < b and a < y for x, y in taken): continue
         try:
             root = score.cut(a, b)
             if piece.get('sings') and len((root.get('sung') or '').split()) < 3: raise extracts.Unfit('no singing')
@@ -93,14 +99,16 @@ def one(job):
         text = ET.tostring(root, encoding='unicode'); answer = check(text)
         if answer == 'wide':
             full = score.bar(a)['full']; why['too wide'] += 1
+            # Around chosen bars the shorter ones stand in the list.
+            if 'bars' in piece: continue
             # Three bars where they fit on the line, else two and two.
             if bars == 4: stack.append((a, a + 3 * full, 3))
             elif bars == 3: stack += [(a + 2 * full, a + 4 * full, 2), (a, a + 2 * full, 2)]
             continue
         if answer != 'ok': why[answer[:60]] += 1; continue
         notes, total = sounding(root); sharps = int(root.findtext('.//key/fifths')); low = min(n[0] for n in notes)
-        first = next(i for i, bar in enumerate(score.bars) if bar['start'] >= a); number = score.bars[first]['number'] or ''
-        out.append(dict(text=text, features=written, minor=is_minor(notes, sharps), bar=int(number) if number.isdigit() else first + 1, bars=bars, flags=difficulties(root, notes),
+        first = next(i for i, bar in enumerate(score.bars) if bar['start'] >= a); taken.append((a, b))
+        out.append(dict(text=text, features=written, minor=is_minor(notes, sharps), bar=score.number(first), bars=bars, flags=difficulties(root, notes) | CHANGES * (len({(x.findtext('beats'), x.findtext('beat-type')) for x in root.iter('time')}) > 1),
                         density=len(notes) * extracts.QUARTER / total, metre=(int(root.findtext('.//time/beats')), int(root.findtext('.//time/beat-type'))),
                         same=tuple(sorted((k - low, x, y) for k, x, y, *_ in notes))))
         why['good'] += 1
@@ -133,7 +141,7 @@ if __name__ == '__main__':
     names, body, used = [], [], {}; offset = 16 + 28 * len(kept)
     for index in sorted(texts):
         block = lzma.compress('\n'.join(texts[index]).encode(), preset=6); used[index] = len(names)
-        names.append({**{k: v for k, v in pieces[index].items() if k not in ('path', 'most', 'sings')}, 'title': titles.clean(pieces[index]['title'], pieces[index]['composer']), 'offset': offset, 'length': len(block)}); body.append(block); offset += len(block)
+        names.append({**{k: v for k, v in pieces[index].items() if k not in ('path', 'most', 'sings', 'bars', 'had')}, 'title': titles.clean(pieces[index]['title'], pieces[index]['composer']), 'offset': offset, 'length': len(block)}); body.append(block); offset += len(block)
     end = lzma.compress(json.dumps(names, ensure_ascii=False).encode(), preset=6)
     with open(target, 'wb') as f:
         f.write(b'SRB3' + struct.pack('<III', len(kept), offset, len(end)))

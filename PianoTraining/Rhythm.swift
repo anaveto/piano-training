@@ -240,7 +240,7 @@ struct Rhythm: Codable, Equatable {
         /// The one that plays alone.
         var alone: Int? { self == .right ? 0 : self == .left ? 1 : nil }
     }
-    enum On: String, Codable, CaseIterable { case tap = "Any key", one = "One note", five = "Five fingers", scale = "Scales" }
+    enum On: String, Codable, CaseIterable { case tap = "Any key", one = "One note", five = "Five fingers", broken = "Broken chords", scale = "Scales" }
 
     var kind = Kind.read
     var skills: Set = ["quarters", "eighths"]
@@ -287,13 +287,16 @@ struct Rhythm: Codable, Equatable {
     /// The hands of the kind that is chosen.
     var chosenHands: Hands { kind == .against ? pair : hands }
 
-    /// "eighths:1": 1 one hand, 2 with the beat in the other one, 3 both hands; "3v2:0". The easy ones first.
+    /// "eighths:1": 1 one hand, 2 with the beat in the other one, 5 the same on simple notes, 4 in real pieces, or 3 both hands where there are no pieces for it; "3v2:0" on any key, 1 on
+    /// simple notes, 4 in real pieces. What music has most often comes first; what is not counted, the easy ones first, at last.
     var items: [String] {
         let skills = chosen ? Skill.all.filter { self.skills.contains($0.id) } : Skill.all, ratios = chosen ? Ratio.ready.filter { against.contains($0.id) } : Ratio.ready
-        var all = skills.flatMap { skill in (skill.bars.isEmpty ? [1, 2, 3] : [1, 2]).map { (skill.level + [0, 0, 0.7, 2.5][$0], "\(skill.id):\($0)") } }
-        all += ratios.map { ($0.level, "\($0.id):0") }
-        if all.isEmpty { all = [(1, "quarters:1")] }
-        return all.enumerated().sorted { ($0.element.0, $0.offset) < ($1.element.0, $1.offset) }.map(\.element.1)
+        func isReal(_ id: String) -> Bool { RhythmBook.things.contains(id) }
+        var all = skills.map { skill in (id: skill.id, level: skill.level, ways: [1, 2, Self.notes] + (isReal(skill.id) ? [Self.piece] : skill.bars.isEmpty ? [3] : [])) }
+        all += ratios.map { ($0.id, $0.level, [0, 1] + (isReal($0.id) ? [Self.piece] : [])) }
+        if all.isEmpty { all = [("quarters", 1, [1])] }
+        return all.enumerated().sorted { (-(Self.uses[$0.element.id] ?? 0), $0.element.level, $0.offset) < (-(Self.uses[$1.element.id] ?? 0), $1.element.level, $1.offset) }
+            .flatMap { own in own.element.ways.map { "\(own.element.id):\($0)" } }
     }
 
     static func split(_ item: String) -> (skill: Skill?, ratio: Ratio?, way: Int)? {
@@ -305,7 +308,7 @@ struct Rhythm: Codable, Equatable {
 
     static func name(_ item: String) -> String? {
         guard let (skill, ratio, way) = split(item) else { return nil }
-        return skill.map { $0.name + ["", "", ", beat in the other hand", ", both hands"][min(3, way)] } ?? ratio?.name
+        return (skill?.name ?? ratio!.name) + (way == piece ? ", in real pieces" : ratio != nil ? ["", ", on simple notes"][min(1, way)] : ["", "", ", beat in the other hand", ", both hands", "", ", on simple notes"][min(5, way)])
     }
 
     /// The share of the tempo at which it begins: what has more notes comes slower.
@@ -313,8 +316,10 @@ struct Rhythm: Codable, Equatable {
     static func ease(_ item: String) -> Double { min(1, 1.25 * pace(item)) }
     static func pace(_ item: String) -> Double {
         guard let (skill, ratio, way) = split(item) else { return 1 }
+        // An extract with many notes in a beat comes slower by itself.
+        if way == piece { return 0.7 }
         if let ratio { return min(1, 160 / Double(ratio.moments) / 60) }
         let most = (skill!.figures + skill!.bars).map { Double($0.signs.count) / (Double($0.ticks) / (Skill.isThree($0) ? 720 : 480)) }.max() ?? 1
-        return min(1, 3.2 / max(3.2, most)) * (way == 3 ? 0.85 : 1)
+        return min(1, 3.2 / max(3.2, most)) * (way == 3 || way == notes ? 0.85 : 1)
     }
 }
