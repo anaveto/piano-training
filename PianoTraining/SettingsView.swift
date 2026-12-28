@@ -80,7 +80,7 @@ extension Settings {
             (rhythmRule, rhythmOrder) = (first.rhythmRule, first.rhythmOrder)
             (rhythm.practice, rhythm.most, rhythm.step, rhythm.varied) = (first.rhythm.practice, first.rhythm.most, first.rhythm.step, first.rhythm.varied)
             (push.firstTempo, push.tries) = (first.push.firstTempo, first.push.tries)
-            (rhythm.share, rhythm.split, rhythm.judgesEvenness) = (first.rhythm.share, first.rhythm.split, first.rhythm.judgesEvenness)
+            (rhythm.share, rhythm.split, rhythm.judgesEvenness, rhythm.bending) = (first.rhythm.share, first.rhythm.split, first.rhythm.judgesEvenness, first.rhythm.bending)
             weakHand = first.weakHand
             resetJudging()
         case .passages:
@@ -556,6 +556,17 @@ struct SettingsSheet: View {
             Text("Automatic mode")
         } footer: {
             Text("A rhythm gets faster while it is perfect, in other bars each time, until the first mistake. Then it goes back to just below that tempo and rests until the next day. It is known when it was perfect at its goal tempo on \(counted(settings.goalDays, "day")). How large the steps are stands in the settings of “Scales and exercises”.")
+        }
+        Section {
+            let usual = first.rhythm.bending, end = { (share: Int) in "to \(share)% of the tempo" }
+            Number("A ritardando within a bar", "How slow the music is at its end.", usual: usual.slowShort, $settings.rhythm.bending.slowShort, 40...90, step: 5, text: end)
+            Number("A ritardando over two bars or more", nil, usual: usual.slowLong, $settings.rhythm.bending.slowLong, 40...90, step: 5, text: end)
+            Number("An accelerando within a bar", "How fast the music is at its end.", usual: usual.fastShort, $settings.rhythm.bending.fastShort, 110...200, step: 5, text: end)
+            Number("An accelerando over two bars or more", nil, usual: usual.fastLong, $settings.rhythm.bending.fastLong, 110...200, step: 5, text: end)
+        } header: {
+            Text(Skill.Group.tempo.rawValue)
+        } footer: {
+            Text("So it is in real pieces, whose words give only the direction. On other notes it is another number each time, near these. The number stands above the staves.")
         }
         Section {
             Number("Timing of fast notes", "Where notes follow fast, the leeway for timing is no more than this, so that a late note is not taken for the next one.", usual: first.rhythm.share, $settings.rhythm.share, 5...50, step: 5) { "\($0)% of the time to the next note" }
