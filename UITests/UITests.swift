@@ -2641,6 +2641,52 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// A pianist and the player side by side: the piece is found from easy to hard, the playing by itself, and the louder bars first on the list.
+    func testSideBySide() throws {
+        step("add A")
+        see("Connected")
+        app.buttons["Pieces"].tap()
+        try XCTSkipUnless(app.buttons["Great performances"].waitForExistence(timeout: 5), "this copy of the app has none")
+        app.buttons["Great performances"].tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
+        shot("from easy to hard")
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("Op. 28 No. 7")
+        shot("search")
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Op. 28 No. 7'")).firstMatch.tap()
+        let pianists = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'pianist '"))
+        XCTAssertTrue(pianists.firstMatch.waitForExistence(timeout: 20))
+        XCTAssertGreaterThan(pianists.count, 1)
+        sleep(8)
+        shot("before playing")
+        step("play chopin-op28-7 1 12 17")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Playing: '")).firstMatch.waitForExistence(timeout: 10))
+        shot("playing")
+        let places = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'place '"))
+        XCTAssertTrue(places.firstMatch.waitForExistence(timeout: 90))
+        shot("compared")
+        app.swipeUp()
+        sleep(1)
+        shot("compared below")
+        places.element(boundBy: 1).tap()
+        app.buttons["hear first"].firstMatch.tap()
+        sleep(3)
+        shot("hearing")
+        app.swipeDown()
+        // The second pianist, whose own notes were played with one place louder: that place alone is left.
+        pianists.element(boundBy: 1).tap()
+        sleep(4)
+        shot("the one played after")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'louder here than'")).firstMatch.exists)
+        XCTAssertLessThan(places.count, 3)
+        app.buttons["In the video"].firstMatch.tap()
+        sleep(6)
+        shot("video")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Next'")).firstMatch.tap()
+        sleep(2)
+        shot("next")
+    }
+
     /// Finger exercises of Brahms and Liszt among the studies: found by name, drawn, and played in free tempo.
     func testStudies() throws {
         step("add A")

@@ -44,6 +44,8 @@ Lead sheets needs a file `NAME.leads`, also in `PianoTraining/`: eight or four b
 
 Pieces can open two collections of ready scores, `PianoTraining/Own.pieces` ("My scores") and `PianoTraining/Studies.pieces` ("Studies", by composer): `tools/make-pieces.py` makes them from MusicXML files.
 
+"Great performances" in Pieces lays the user's playing beside that of pianists (`Alike.swift`, `Differences.swift`), with the video in YouTube's own player. It needs `PianoTraining/Performances.data`, the notes of the recordings, made with `tools/performances/`: `candidates.py` finds which recordings belong to which score, `fans.py` how well known each pianist is, `make.py` packs them; `tools/lay-performances.swift` leaves out what does not fit its score. Without the file the page does not appear.
+
 "What is this piece?" on Repertoire searches in `PianoTraining/Identify.notes`: the notes of typed scores (DCML, PDMX, Humdrum and MEI collections) and of recordings ([Aria-MIDI](https://huggingface.co/datasets/loubb/aria-midi)). Parts of them are under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), so the file is not here. Without it the button is not there.
 
 ## Tests

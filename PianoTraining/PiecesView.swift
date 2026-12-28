@@ -32,6 +32,9 @@ struct PiecesView: View {
         VStack(spacing: 24) {
             PaperList {
                 Section { new } header: { Text("New") } footer: { Text("Add a piece and mark the bars that go wrong: they are practised here, and in Automatic practice, in every key.") }
+                if !Performances.shared.order.isEmpty {
+                    Section { NavigationLink("Great performances") { PerformancesView(player: player) } } footer: { Text("Pianists play a piece, you play after them, and the places that differ are seen and heard side by side.") }
+                }
                 if !course.path.isEmpty {
                     Section("Practised in every key") {
                         CourseView(course: course).padding(.vertical, 6)
@@ -475,6 +478,7 @@ struct PieceView: View {
             HStack(spacing: 16) {
                 Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
                 Button { play() } label: { Label(rests ? "Put away until tomorrow" : midi.connected == nil ? "Keyboard disconnected" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests)
+                NavigationLink { SideBySideView(piece, player: player) } label: { Label("Side by side", systemImage: "person.2").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
                 Button { practise(piece) } label: { Label(isPractised(piece) ? "Practised in every key" : "Practise in every key", systemImage: isPractised(piece) ? "checkmark" : "plus").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).disabled(isPractised(piece))
                 Menu {

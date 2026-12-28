@@ -1,0 +1,326 @@
+import SafariServices
+import SwiftUI
+
+/// Pianists play a piece, the user plays it after them, and where the two differ is seen and heard side by side.
+struct SideBySideView: View {
+    @Environment(Midi.self) private var midi
+    let player: Player
+    @State private var page: SideBySide
+    @State private var video = Video()
+    @State private var plate: Plate?
+    @State private var chosen: Difference?
+    /// The bars that the two buttons play.
+    @State private var passage: Range<Int>?
+    @State private var playing: Playing?
+    @State private var web: Web?
+    @State private var next: String?
+
+    private struct Playing: Equatable { let who: SideBySide.Who, start: Double, from: Double, until: Double, bars: Range<Int> }
+    private struct Web: Identifiable { let url: URL; var id: URL { url } }
+
+    static let firstColor = Color(hex: 0x4F8FB8), secondColor = Color(hex: 0xD08A45)
+
+    init(_ piece: Work, player: Player) {
+        self.player = player
+        _page = State(initialValue: SideBySide(piece))
+    }
+    init(_ page: SideBySide, player: Player) {
+        self.player = player
+        _page = State(initialValue: page)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                pianists
+                watching
+                Text(advice).font(.title3).fixedSize(horizontal: false, vertical: true)
+                if page.first != nil, page.takes[page.first!] != nil { comparison }
+                forward
+            }
+            .padding(20)
+        }
+        .background(Color.paper)
+        .navigationTitle(page.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $web) { Safari(url: $0.url).ignoresSafeArea() }
+        .navigationDestination(item: $next) { id in if let piece = Pieces.shared[id] { SideBySideView(piece, player: player) } }
+        .task(id: [page.first, page.second, .pianist(page.id)]) { await page.load(); chosen = page.differences.first; passage = chosen?.bars }
+        .task { guard let sheet = page.sheet?.fitted else { return }; plate = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(200))
+                let now = SightReader.now
+                if let playing, now > playing.until { self.playing = nil }
+                if playing == nil, !video.isPlaying { page.look(at: now) }
+            }
+        }
+        .onAppear {
+            show()
+            midi.onKey = { key, down, time, velocity in if playing == nil, !video.isPlaying { page.key(key, down, time, velocity) } }
+            midi.onSustain = { down, time in page.sustain(down, time) }
+        }
+        .onDisappear { hush(); midi.onKey = nil; midi.onSustain = nil }
+        .onChange(of: page.second) { show() }
+        .onChange(of: page.first) { if case .own = page.first { chosen = page.differences.first; passage = chosen?.bars } }
+    }
+
+    // MARK: The pianists
+
+    private var pianists: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                ForEach(page.sheet == nil ? page.tune : page.performances) { one in
+                    let isOn = page.second == .pianist(one.id)
+                    Button { choose(one) } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(one.player).bold()
+                            Text([one.year.map { "\($0)" }, Duration.seconds(one.seconds).formatted(.time(pattern: .minuteSecond)), one.video == nil ? "without video" : nil].compactMap { $0 }.joined(separator: ", ")).font(.subheadline).foregroundStyle(Color.reading)
+                        }
+                        .padding(.horizontal, 14).padding(.vertical, 8)
+                        .background(isOn ? Color.button : Color.card, in: .rect(cornerRadius: 10))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("pianist \(one.player)")
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                }
+            }
+        }
+    }
+
+    private func choose(_ one: Performance) {
+        hush()
+        if page.performances.contains(one) { page.second = .pianist(one.id) } else if let new = SideBySide(page.tune.first { $0.id == one.ground } ?? one) {
+            page = new
+            page.second = .pianist(one.id)
+            show()
+        }
+    }
+
+    @ViewBuilder private var watching: some View {
+        if let one = page.performance(page.second) {
+            if one.video != nil {
+                VideoView(video: video).aspectRatio(16 / 9, contentMode: .fit).frame(maxHeight: 360).clipShape(.rect(cornerRadius: 10)).frame(maxWidth: .infinity)
+                if let problem = video.problem { Text(problem).foregroundStyle(Color.reading) }
+            }
+            HStack(spacing: 14) {
+                Button(playing?.who == page.second && playing?.bars == whole ? "Stop" : "Hear \(one.player) from the notes", systemImage: playing?.who == page.second && playing?.bars == whole ? "stop.fill" : "pianokeys") {
+                    if playing != nil { hush() } else { play([page.second!], whole) }
+                }
+                .buttonStyle(.bordered)
+                if one.video == nil || video.problem != nil { Button("Look for the video on YouTube", systemImage: "magnifyingglass") { search(one) }.buttonStyle(.bordered) }
+            }
+            .lineLimit(1).minimumScaleFactor(0.7)
+        }
+    }
+
+    private var whole: Range<Int> { page.second.flatMap { page.takes[$0] }?.bars(page.ground) ?? 0..<page.ground.begins.count - 1 }
+
+    private func show() { if let one = page.performance(page.second), let id = one.video { video.show(id, at: one.start ?? 0) } }
+
+    private func search(_ one: Performance) {
+        var address = URLComponents(string: "https://www.youtube.com/results")!
+        address.queryItems = [URLQueryItem(name: "search_query", value: "\(one.isNamed == false ? "" : one.player) \(page.composer) \(page.title)")]
+        if let url = address.url { page.began(page.second); web = Web(url: url) }
+    }
+
+    // MARK: What comes next
+
+    private var advice: String {
+        if page.count > 0 { return "Playing: \(page.count) notes. It is compared \(Int(SideBySide.rest)) seconds after the last one." }
+        if page.isLost { return "These notes are not found in the piece. Play at least one or two bars of it." }
+        switch page.step {
+        case .playFirst: return "Play the piece or a passage in your own way first, before you hear anybody."
+        case .hear(let name): return "Watch \(name) now. Listen for one thing at a time: first the loudness, then where the time goes."
+        case .imitate(let name): return "Play the same passage as \(name) does. It is compared by itself when you stop."
+        case .look: return page.differences.isEmpty ? "No place differs by more than two pianists usually do." : "These places differ most. Hear both, and play again if you like."
+        case .next(let name): return "Next: \(name)"
+        case .ownWay: return "Now play it in your own way again, with nobody in the ear."
+        }
+    }
+
+    private var forward: some View {
+        HStack(spacing: 14) {
+            if let one = page.following { Button("Next: \(one.player)", systemImage: "arrow.right") { choose(one) }.buttonStyle(.main) }
+            if let id = Performances.shared.next(after: page.id.hasPrefix("repertoire-") ? String(page.id.dropFirst("repertoire-".count)) : page.id), let (entry, shelf) = Performances.score(id) {
+                if page.following == nil { Button("Next piece: \(entry.title)", systemImage: "arrow.right") { go(entry, shelf) }.buttonStyle(.main) } else { Button("Next piece: \(entry.title)") { go(entry, shelf) }.buttonStyle(.bordered) }
+            }
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
+    }
+
+    private func go(_ entry: Pieces.Shelf.Entry, _ shelf: Pieces.Shelf) {
+        hush()
+        do { next = try Pieces.shared.open(entry, of: shelf).id } catch { log.error("piece not opened: \(error, privacy: .public)") }
+    }
+
+    // MARK: Side by side
+
+    @ViewBuilder private var comparison: some View {
+        HStack(spacing: 12) {
+            choice($page.first, Self.firstColor)
+            Text("and")
+            choice($page.second, Self.secondColor)
+            Spacer()
+            Text(page.name(page.bars).capitalizedFirst).foregroundStyle(Color.reading)
+        }
+        .font(.title3)
+        if let a = page.first.flatMap({ page.takes[$0] }), let b = page.second.flatMap({ page.takes[$0] }) {
+            Strips(a: a.shape, b: b.shape, ground: page.ground, bars: page.bars, differences: page.differences, chosen: passage) { bar in pick(bar) }
+            if !page.differences.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(page.differences) { one in
+                        Button { chosen = one; passage = one.bars } label: {
+                            HStack { Text(page.name(one.bars).capitalizedFirst).bold().frame(width: 150, alignment: .leading); Text(one.text(page.title(page.first), page.title(page.second))); Spacer() }
+                                .padding(.horizontal, 14).padding(.vertical, 8)
+                                .background(chosen == one ? Color.button : Color.card, in: .rect(cornerRadius: 10))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("place \(one.id)")
+                    }
+                }
+            }
+            if let passage { listening(passage) }
+        }
+        if let plate { sheet(plate) }
+    }
+
+    private func choice(_ who: Binding<SideBySide.Who?>, _ color: Color) -> some View {
+        Menu {
+            ForEach(page.own, id: \.self) { date in Button("You, \(date.formatted(date: .abbreviated, time: .shortened))") { hush(); who.wrappedValue = .own(date) } }
+            ForEach(page.performances) { one in Button(one.player) { hush(); who.wrappedValue = .pianist(one.id) } }
+        } label: {
+            HStack(spacing: 8) { Circle().fill(color).frame(width: 14, height: 14); Text(page.title(who.wrappedValue)).bold(); Image(systemName: "chevron.down").font(.footnote) }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func listening(_ bars: Range<Int>) -> some View {
+        HStack(spacing: 14) {
+            Text(page.name(bars).capitalizedFirst).bold()
+            if let a = page.first { Button(page.title(a), systemImage: "speaker.wave.2.fill") { play([a], bars) }.accessibilityIdentifier("hear first") }
+            if let b = page.second { Button(page.title(b), systemImage: "speaker.wave.2.fill") { play([b], bars) }.accessibilityIdentifier("hear second") }
+            if let a = page.first, let b = page.second { Button("One after the other", systemImage: "arrow.left.arrow.right") { play([b, a], bars) } }
+            if let one = page.performance(page.second), one.video != nil, let take = page.takes[page.second!] {
+                Button("In the video", systemImage: "play.rectangle") {
+                    hush(); page.began(page.second)
+                    let own = take.passage(bars, page.ground), start = one.start ?? 0
+                    video.play(from: start + own.from, to: start + own.to)
+                }
+            }
+            if playing != nil || video.isPlaying { Button("Stop", systemImage: "stop.fill") { hush() } }
+        }
+        .buttonStyle(.bordered).lineLimit(1).minimumScaleFactor(0.6)
+    }
+
+    private func sheet(_ plate: Plate) -> some View {
+        LazyVStack(spacing: 16) {
+            ForEach(plate.engraving.lines.indices.filter { plate.engraving.lines[$0].overlaps(passage ?? page.bars) }, id: \.self) { number in
+                SheetLine(plate: plate, number: number, tint: { bar in passage?.contains(bar) == true ? Color.button.opacity(0.45) : page.differences.contains { $0.bars.contains(bar) } ? Color.card : nil }, position: playing == nil ? nil : { position($0, plate) }, tap: { _, bar in pick(bar) })
+            }
+        }
+    }
+
+    private func pick(_ bar: Int) {
+        guard page.bars.contains(bar) else { return }
+        chosen = page.differences.first { $0.bars.contains(bar) }
+        passage = chosen?.bars ?? bar..<bar + 1
+    }
+
+    // MARK: Sound
+
+    /// The same piano for all, so that only the playing differs.
+    private func play(_ all: [SideBySide.Who], _ bars: Range<Int>) {
+        hush()
+        page.drop()
+        Task {
+            for who in all {
+                guard let take = page.takes[who] else { continue }
+                let own = take.passage(bars, page.ground)
+                do {
+                    let start = try player.perform(own.strokes), until = start + own.to - own.from + 0.6
+                    page.began(who)
+                    playing = Playing(who: who, start: start + 0.08, from: own.from, until: until, bars: bars)
+                    let mine = playing
+                    try? await Task.sleep(for: .seconds(until - SightReader.now))
+                    guard playing == mine || playing == nil else { return }
+                } catch { log.error("not played: \(error, privacy: .public)"); return }
+            }
+            playing = nil
+        }
+    }
+    private func hush() {
+        if playing != nil { playing = nil; player.stop() }
+        video.pause()
+    }
+
+    /// Where in the score the one that sounds is.
+    private func position(_ date: Date, _ plate: Plate) -> Double? {
+        guard let playing, let take = page.takes[playing.who] else { return nil }
+        let place = take.laid.place(at: playing.from + SightReader.now - playing.start) * 480
+        return place >= 0 && place < Double(plate.begins.last!) ? place : nil
+    }
+}
+
+/// Two lines over the bars, one above the other for time and for loudness; up is faster and louder. Without numbers: the middle of each is its own.
+private struct Strips: View {
+    let a: Shape, b: Shape, ground: Ground, bars: Range<Int>, differences: [Difference], chosen: Range<Int>?
+    let tap: (Int) -> Void
+
+    private var beats: [Int] { ground.bars.indices.filter { bars.contains(ground.bars[$0]) } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            strip(.tempo, "Time", "moves on", "takes time", 1.0)
+            strip(.loudness, "Loudness", "louder", "softer", 36)
+        }
+    }
+
+    private func strip(_ side: Shape.Side, _ name: String, _ up: String, _ down: String, _ span: Double) -> some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading) { Text(up); Spacer(); Text(name).bold().foregroundStyle(.primary); Spacer(); Text(down) }
+                .font(.subheadline).foregroundStyle(Color.reading).frame(width: 84, height: 120, alignment: .leading)
+            GeometryReader { space in
+                let own = beats, width = space.size.width / Double(max(1, bars.count))
+                Canvas { context, size in
+                    for one in differences where one.side == side {
+                        let part = one.bars.clamped(to: bars)
+                        context.fill(Path(CGRect(x: Double(part.lowerBound - bars.lowerBound) * width, y: 0, width: Double(part.count) * width, height: size.height)), with: .color(Color.card))
+                    }
+                    if let chosen = chosen?.clamped(to: bars), !chosen.isEmpty {
+                        context.stroke(Path(roundedRect: CGRect(x: Double(chosen.lowerBound - bars.lowerBound) * width + 1, y: 1, width: Double(chosen.count) * width - 2, height: size.height - 2), cornerRadius: 6), with: .color(Color.button), lineWidth: 2)
+                    }
+                    context.stroke(Path { $0.move(to: CGPoint(x: 0, y: size.height / 2)); $0.addLine(to: CGPoint(x: size.width, y: size.height / 2)) }, with: .color(Color.track), lineWidth: 1)
+                    for (shape, color) in [(b, SideBySideView.secondColor), (a, SideBySideView.firstColor)] {
+                        var path = Path(), isDown = false
+                        for beat in own {
+                            guard let value = smooth(shape, side, beat) else { isDown = false; continue }
+                            let bar = ground.bars[beat], all = ground.begins[bar + 1] - ground.begins[bar], x = (Double(bar - bars.lowerBound) + ((ground.beats[beat] + ground.beats[beat + 1]) / 2 - ground.begins[bar]) / max(0.01, all)) * width
+                            let point = CGPoint(x: x, y: size.height * (0.5 - max(-0.5, min(0.5, value / span)) * 0.94))
+                            if isDown { path.addLine(to: point) } else { path.move(to: point); isDown = true }
+                        }
+                        context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                    }
+                }
+                .contentShape(.rect)
+                .onTapGesture { tap(bars.lowerBound + min(bars.count - 1, max(0, Int($0.x / width)))) }
+            }
+            .frame(height: 120)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(name) of both over the bars")
+    }
+
+    /// Over three beats, so that the line shows the shaping and not every note.
+    private func smooth(_ shape: Shape, _ side: Shape.Side, _ beat: Int) -> Double? {
+        guard shape.off(side, beat) != nil else { return nil }
+        let near = (max(0, beat - 1)...min(ground.bars.count - 1, beat + 1)).compactMap { shape.off(side, $0) }
+        return near.reduce(0, +) / Double(near.count)
+    }
+}
+
+private struct Safari: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> SFSafariViewController { SFSafariViewController(url: url) }
+    func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
+}
