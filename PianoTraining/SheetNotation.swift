@@ -127,7 +127,7 @@ extension Sheet {
                 }
             }
         }
-        piece = Piece(exercise: exercise, key: key(at: 0), beats: time.beats, unit: time.unit, upbeat: upbeat, ticks: piece.ticks, notes: notes, lines: piece.lines, signs: piece.signs, swings: swings)
+        piece = Piece(exercise: exercise, key: key(at: 0), beats: time.beats, unit: time.unit, upbeat: upbeat, ticks: piece.ticks, notes: notes, lines: piece.lines, signs: piece.signs, swings: swings, isEither: either == true && swings.isEmpty)
         piece = piece.tied(broken.compactMap { tie in
             guard let a = spots.firstIndex(of: tie.spot), let b = spots.firstIndex(of: tie.next) else { return nil }
             return (tie.line, a, b)
@@ -591,7 +591,7 @@ extension Piece {
     private func with(_ notes: [Note], _ curves: [Int: [Shape]]) -> Piece {
         Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: notes, lines: lines.enumerated().map { index, line in
             Line(start: line.start, end: line.end, height: line.height, staves: line.staves, columns: line.columns, glyphs: line.glyphs, strokes: line.strokes, shapes: line.shapes + (curves[index] ?? []), words: line.words)
-        }, signs: signs, swings: swings)
+        }, signs: signs, swings: swings, isEither: isEither)
     }
 
     private static func curve(_ x1: CGFloat, _ x2: CGFloat, _ y: CGFloat, _ note: Int, down: Bool = false) -> Shape {

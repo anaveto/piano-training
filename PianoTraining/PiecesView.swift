@@ -392,14 +392,19 @@ struct PieceView: View {
     private func controls(_ piece: Work) -> some View {
         VStack(spacing: 10) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 28) { how; what(piece) }
+                HStack(spacing: 28) { how; what(piece); swing(piece) }
+                VStack(spacing: 10) {
+                    HStack(spacing: 28) { how; swing(piece) }
+                    HStack(spacing: 28) { what(piece) }
+                }
                 VStack(spacing: 10) {
                     HStack(spacing: 28) { how }
                     HStack(spacing: 28) { what(piece) }
+                    swing(piece)
                 }
             }
             VStack(alignment: .leading, spacing: 4) {
-                ForEach([Words.free, .pushes], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") }
+                ForEach([Words.free, .pushes] + (piece.canSwing ? [.swung] : []), id: \.name) { Explanation(about: "\($0.name): \($0.about!)") }
             }
         }
         .font(.title3)
@@ -414,6 +419,17 @@ struct PieceView: View {
         .pickerStyle(.segmented).fixedSize()
         // Its place stays, so that nothing beside it moves.
         BareNumber("Tempo", nil, $settings.playing.tempo, 20...150, step: 5) { "\($0)% (\(shown(tempo).prefix { $0 != " " }))" }.opacity(settings.playing.isFree ? 0 : 1).disabled(settings.playing.isFree)
+    }
+
+    @ViewBuilder private func swing(_ piece: Work) -> some View {
+        if piece.canSwing {
+            Chip(title: Words.swung.name, on: piece.isSwung) {
+                var piece = piece
+                piece.turnSwing()
+                pieces.save(piece)
+            }
+            .frame(width: 84)
+        }
     }
 
     @ViewBuilder private func what(_ piece: Work) -> some View {

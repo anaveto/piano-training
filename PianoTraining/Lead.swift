@@ -24,6 +24,8 @@ struct Tune: Decodable {
     struct Extract: Decodable { let time: [Int], sharps: Int, bars: [Bar], level: Double, number: Int?, swing: [[Int]]? }
 
     let id: String, title: String, by: String, year: String?, styles: [String], from: String, minor: Bool, extracts: [Extract]
+    /// It is played even and swung, as ballads are: both are right (tools/sight-reading/swing.py).
+    let either: Bool?
 
     var isSwung: Bool { extracts.contains { $0.swing?.contains { $0[1] > 0 } == true } }
     /// Two eighths are a beat of it.
@@ -34,6 +36,7 @@ struct Tune: Decodable {
         let swing = swings.map { $0 ? [[0, 8]] : [] } ?? own.swing ?? [], time = Sheet.Time(beats: own.time[0], unit: own.time[1])
         var plain = Sheet()
         (plain.title, plain.composer, plain.tempo, plain.isMinor) = (title, by, tempo, minor)
+        if either == true, swings == nil, swing.isEmpty, time.unit < 8 { plain.either = true }
         plain.bars = own.bars.enumerated().map { index, bar in
             let events = bar.n.map { n in
                 Sheet.Event(pitches: n[0] < 0 ? [] : [Sheet.Pitch(step: n[0], alter: n[1], isTied: n[6] == 1)], length: Sheet.Length(type: n[2], dots: n[3], actual: n[4], normal: n[5]))
@@ -200,6 +203,8 @@ struct Leads: Codable, Equatable {
 struct LeadExercise {
     let tune: Tune, way: LeadWay, key: MusicKey
     let sheet: Sheet
+    /// Even and swung eighths are both right.
+    var isEither: Bool { sheet.either == true }
     let symbols: [(tick: Int, name: String, form: String)], tensions: [(tick: Int, keys: Set<Int>)]
     /// What the app plays: the tune where the user accompanies it, and the bass where the voicing has none.
     let line: [(key: Int, start: Int, end: Int)], bass: [(key: Int, start: Int, end: Int)]
