@@ -88,6 +88,14 @@ func check(_ right: Bool, _ what: String) {
         let picks = next.picks(.init(stay: stay)).filter { $0.area != nil }
         check(!picks.isEmpty && picks.allSatisfy { $0.work.bars.map(stay.bars.contains) ?? (stay == .weeks) }, "to learn in \(stay.rawValue): " + picks.map { "\($0.work.title), \($0.work.bars ?? 0) bars" }.joined(separator: " · "))
     }
+    // What a piece took corrects its level for the user.
+    do {
+        let even = OwnLevels(tries: ["a": (3, 8), "b": (5, 16), "c": (4, 11.3), "d": (6, 22.6)])
+        check(even.shift.isEmpty, "pieces that took what their level says: nothing changes")
+        let one = OwnLevels(tries: ["a": (3, 8), "b": (5, 16), "c": (4, 11.3), "d": (6, 22.6), "e": (4, 34), "f": (5, 6)])
+        check(one.shift.keys.sorted() == ["e", "f"] && one.shift["e"]! > 0.9 && one.shift["f"]! < -0.9, "three times the practice: a level harder; a third of it: a level easier \(one.shift)")
+        check(OwnLevels(tries: ["a": (3, 8), "e": (4, 34), "f": (5, 6)]).shift.isEmpty, "three pieces are too few to compare")
+    }
     // The most listed pieces, level by level.
     for level in [PieceList.Most.own] + Array(0...11) {
         var most = PieceList.Most()

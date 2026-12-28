@@ -39,6 +39,8 @@ struct NextPieces {
     let reads: Double?
     /// The days since 2001: another piece to read each day.
     let day: Int
+    /// What was harder or easier for the user than its level says.
+    var shifts = OwnLevels()
     /// The pieces that may be chosen; all without it.
     var within: Set<String>? = nil
 
@@ -54,7 +56,7 @@ struct NextPieces {
 
     /// Where the pieces to learn lie: about two thirds of the hardest that were played, so that each is learned in a short time. How long the last ones took moves it.
     var centre: Double {
-        let levels = own.filter { [.can, .once].contains($0.state) }.compactMap { list[$0.id]?.play ?? $0.level }.sorted()
+        let levels = own.filter { [.can, .once].contains($0.state) }.compactMap { one in (list[one.id]?.play ?? one.level).map { $0 + (shifts.shift[one.id] ?? 0) } }.sorted()
         var level = levels.isEmpty ? min(8, (reads ?? 2) + 1) : max(1, levels[min(levels.count - 1, levels.count * 9 / 10)] * 0.62)
         let days = own.compactMap { one in one.begun.flatMap { begun in one.learned.map { $0.timeIntervalSince(begun) / 86400 } } }.suffix(5)
         if days.count >= 2 { level += days.reduce(0) { $0 + ($1 < 10 ? 0.3 : $1 > 45 ? -0.3 : 0) } }
