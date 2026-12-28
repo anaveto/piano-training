@@ -2476,6 +2476,38 @@ final class UITests: XCTestCase {
         shot("then the whole")
     }
 
+    /// A piece that the list does not hold: the libraries are asked by themselves, and "Add" puts it on the user's list with an estimated level.
+    func testLookUp() throws {
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 10))
+        let search = app.searchFields.firstMatch
+        search.tap()
+        // What the list has is not looked up.
+        search.typeText("debussy clair de lune")
+        XCTAssertTrue(app.buttons["Add"].firstMatch.waitForExistence(timeout: 5))
+        sleep(3)
+        XCTAssertFalse(title("Found online").exists || app.staticTexts["Looking online …"].exists)
+        app.buttons["Clear text"].firstMatch.tap()
+        search.typeText("koyama kagome")
+        XCTAssertTrue(title("Found online").waitForExistence(timeout: 40))
+        shot("found online")
+        let found = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'to play about' AND label CONTAINS 'swisscovery'")).firstMatch
+        XCTAssertTrue(found.exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'The words of your search went to'")).firstMatch.exists)
+        app.buttons.matching(identifier: "Add").allElementsBoundByIndex.last!.tap()
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(title("Want to play").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'to play about'")).firstMatch.waitForExistence(timeout: 5))
+        shot("on the list")
+        // Nowhere to be found: it can be added by hand.
+        search.tap()
+        search.typeText("xqzwv kjhgf")
+        XCTAssertTrue(app.staticTexts["Nothing found, here or online."].waitForExistence(timeout: 40))
+        shot("nowhere")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'by hand'")).firstMatch.exists)
+    }
+
     /// The page of the repertoire, without a keyboard: search with slips, the own list, next pieces, a piece, its files.
     func testRepertoire() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")

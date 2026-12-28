@@ -85,7 +85,7 @@ The Repertoire page needs files that are not in this repository and cannot be ma
 
 [All signs and limits](docs/how-it-judges.md)
 
-What you play stays on the iPad. The app goes online only to look up books and to open scores at IMSLP and MuseScore.
+What you play stays on the iPad. The app goes online only to look up books and pieces that it does not know, and to open scores at IMSLP and MuseScore.
 
 ## For builders
 
