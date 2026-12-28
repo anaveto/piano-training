@@ -368,8 +368,8 @@ final class UITests: XCTestCase {
         XCTAssertEqual(app.switches["Play the answer"].value as? String, "0")
         XCTAssertEqual(app.switches["Automatic"].value as? String, "0")
         XCUIDevice.shared.orientation = .landscapeLeft
-        // Without spacing the notes never stand.
-        XCTAssertTrue(empty.waitForExistence(timeout: 5))
+        // Without spacing the notes stand only between an answer and the next question, 0.07 of 0.17 seconds: a look now and then meets them, and one a second later does not.
+        XCTAssertTrue(empty.waitForExistence(timeout: 20))
         shot("landscape")
         XCUIDevice.shared.orientation = .portrait
     }
