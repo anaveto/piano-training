@@ -2182,18 +2182,26 @@ final class SightReader {
         own.open(to: own.piece.ticks)
         (from, hidden, isBetween, asked) = (0, 0, false, own)
         (current, top) = (row(at: 0), row(at: 0))
-        func judge() {
+        guard own.isPlayed, !own.isBrokenOff else {
             own.isWithheld = false
             answer()
             reckon()
-        }
-        guard own.isPlayed, !own.isBrokenOff else {
-            judge()
             return next(runs: goesOn)
         }
-        verdict.ask(course.subject, settings, .init(places: own.places) {
-            judge()
-            return own.judged
+        verdict.ask(course.subject, settings, .init(places: own.places) { [self] in
+            own.isWithheld = false
+            own.judge()
+            let text = own.express(touch: touch).text, score = own.score, share = score.count == 0 ? 1 : score.points / Double(score.count)
+            (report, figures) = ([share.formatted(.percent.precision(.fractionLength(0))) + " right", own.loss, text].compactMap { $0 }.joined(separator: " · "), nil)
+            var judged = own.judged
+            judged.count = { [weak self] mine in
+                guard let self, answered == playing, asked === own else { return }
+                if let mine { own.overrule(mine) }
+                answer()
+                reckon()
+                if mine != nil { record() }
+            }
+            return judged
         } goOn: { [weak self] in self?.next() })
     }
 
