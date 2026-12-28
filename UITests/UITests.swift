@@ -3294,6 +3294,46 @@ final class UITests: XCTestCase {
         XCTAssertTrue(title("\(all) books").waitForExistence(timeout: 5))
     }
 
+    /// The numbers of the bars on the page of a piece: at each line, at every bar and none, also in print; with the fingers of both hands and pedals that change.
+    func testBarNumbers() throws {
+        app.buttons["Learn a piece"].tap()
+        try XCTSkipUnless(app.buttons["My scores"].waitForExistence(timeout: 5), "this copy of the app has none")
+        app.buttons["My scores"].tap()
+        write("nocturne op 9")
+        let name = app.staticTexts["Chopin - Nocturne Op 9 No 2 (E Flat Major)"].firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        name.tap()
+        sleep(2)
+        XCTAssertTrue(name.waitForExistence(timeout: 20))
+        name.tap()
+        XCTAssertTrue(line(2).waitForExistence(timeout: 30))
+        let numbers = app.descendants(matching: .any).matching(identifier: "bar numbers")
+        func shown(_ kind: String) -> [String] {
+            app.navigationBars.buttons["Options"].tap()
+            XCTAssertTrue(app.buttons[kind].firstMatch.waitForExistence(timeout: 5))
+            app.buttons[kind].firstMatch.tap()
+            shot("options " + kind)
+            app.buttons["Done"].firstMatch.tap()
+            XCTAssertTrue(line(2).waitForExistence(timeout: 30))
+            sleep(1)
+            shot(kind)
+            return numbers.allElementsBoundByIndex.map(\.label)
+        }
+        shot("each line")
+        // The first line needs none; each other one has the number of its first bar.
+        let lines = numbers.allElementsBoundByIndex.map(\.label)
+        XCTAssertFalse(lines.isEmpty)
+        XCTAssertTrue(lines.allSatisfy { Int($0).map { $0 > 1 } == true }, "\(lines)")
+        let bars = shown("Every bar")
+        XCTAssertTrue(bars.first?.hasPrefix("1") == true && bars.contains { $0.split { !$0.isNumber }.count > 1 }, "\(bars)")
+        XCTAssertEqual(shown("None"), [])
+        XCTAssertEqual(shown("Each line").first, lines.first)
+        app.navigationBars.buttons["Print"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["Page 1"].firstMatch.waitForExistence(timeout: 60))
+        sleep(2)
+        shot("print")
+    }
+
     func testMyScores() throws {
         step("add A")
         see("Connected")
