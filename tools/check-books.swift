@@ -44,7 +44,7 @@ func printed(_ words: [(String, Double, Double)], slant: Double = 0) -> CGImage 
     var start = Date()
     let list = PieceList(URL(fileURLWithPath: arguments[1])); print(list.works.count, "works in \(Int(Date().timeIntervalSince(start) * 1000)) ms"); start = Date()
     let table = BookTable(URL(fileURLWithPath: arguments[2])); print(table.books.count, "books in \(Int(Date().timeIntervalSince(start) * 1000)) ms")
-    let reader = BookReader(list)
+    let reader = BookReader(list, table)
     func ids(_ composer: String, _ title: String, _ lines: [String] = []) -> Set<String> { Set(reader.read(Book(id: "x", title: title, composer: composer, lines: lines)).flatMap { $0.works.map(\.id) }) }
 
     // Rules at their first and last number, and one before and after.
@@ -65,6 +65,12 @@ func printed(_ words: [(String, Double, Double)], slant: Double = 0) -> CGImage 
     check(ids("Köhler, Louis", "Sonatina Album", ["J. S. Bach: Prelude in C Major, BWV 846", "Clementi: Sonatina in C Major, Op. 36, No. 1", "Kuhlau: Sonatina in C Major, Op. 20, No. 1"]).isSuperset(of: ["clementi-op36-1", "kuhlau-op20-1"]), "an album under the name of its compiler")
     check(ids("Köhler, Louis", "Studies", ["Op. 190 No. 27"]).allSatisfy { $0.hasPrefix("kohler") || $0.hasPrefix("koehler") }, "and his own pieces")
     check(ids("Somebody", "Clementi -- Six Sonatinas, Op. 36").contains("clementi-op36-1"), "the composer in the title, under the name of an editor")
+    // A title alone is no piece of the same name by somebody else.
+    for (composer, line, has) in [("", "EASY LIVING", ""), ("", "Young at heart", ""), ("", "Ebb Tide", ""), ("", "Walkin' the Dog", ""), ("", "Rondo alla Turca", ""), ("", "Robin & Rainger: EASY LIVING", ""), ("", "Wayne Shorter: BEAUTY AND THE BEAST", ""), ("Rousse, Valérie", "Calypso cool", ""), ("Kilpinen, Yrjö", "Mein Herz ist leer op. 60", ""), ("Schneider, Friedrich", "Sonata in f-Moll, Op. 27", ""), ("", "Miles Davis: Blue in Green", ""),
+                                  ("", "Over the rainbow", "arlen"), ("", "Beauty and the beast", "menken"), ("Hal Leonard Corp", "Satin doll", "ellington"), ("", "Fisher & Segal: WHEN SUNNY GETS BLUE", "fisher"), ("", "Knecht Ruprecht", "schumann"), ("Skrâbin, Aleksandr Nikolaevič", "Vers la flamme op. 72", "scriabin"), ("Rahmaninov, Sergej Vasilʹevič", "Oriental sketch", "rachmaninoff"), ("Haendel, Georg Friedrich", "Sonatina (B dur)", "handel")] {
+        let found = reader.read(Book(id: "x", title: "Album", composer: composer, lines: [line])).flatMap(\.works)
+        check(has.isEmpty ? found.isEmpty : !found.isEmpty && found.allSatisfy { list.name($0.c).lowercased().contains(has) }, "“\(line)”, a book of “\(composer)”: \(found.map { "\(list.name($0.c)), \($0.t)" })")
+    }
     for (line, has) in [("Arabesque, Op. 100, No. 2", "burgmuller-op100-2"), ("Écossaise in G Major, WoO 23", "beethoven-woo23"), ("Franz Joseph Haydn: Sonatina in G Major, H. XVI No. 8", "haydn-hobxvi-8")] { check(reader.line(line).contains { $0.id.hasPrefix(has) } && reader.line(line).allSatisfy { $0.id.hasPrefix(has.split(separator: "-")[0]) }, "“\(line)”: \(reader.line(line).map(\.id))") }
     for line in ["Autumn Leaves", "Dearly Beloved", "Chelsea Bridge", "Brahms, J.: Hungarian dance", "Mozart: Minuet in B-flat Major, K. 15pp", "Beethoven: Sonata"] { check(reader.line(line).isEmpty, "“\(line)” does not say which piece") }
 
@@ -79,6 +85,10 @@ func printed(_ words: [(String, Double, Double)], slant: Double = 0) -> CGImage 
         check(count >= least, "\(number) \(book.name) | \(book.detail): \(count) pieces, \(lines.filter { $0.works.isEmpty }.count) of \(lines.count) lines without one, \(Int(Date().timeIntervalSince(start) * 1000)) ms")
     }
     check(books.contents(books["9780634060380"]!).count >= 390, "the Real Book has its titles: \(books.contents(books["9780634060380"]!).count)")
+    for title in ["EASY LIVING", "BEAUTY AND THE BEAST", "YOUNG AT HEART"] {
+        let line = books.contents(books["9780634060380"]!).first { $0.text.hasSuffix(title) }
+        check(line?.works.isEmpty == true, "in the Real Book, without a piece: \(line?.text ?? "not there")")
+    }
     if let one = table.search("HN 371").first { books.put(one); check(BookReader.shown(books.contents(one).flatMap(\.works)).count == 1, "a book with one piece: \(one.name)") }
     check(books.add(number: "nothing") == nil && books.add(number: "0073999830590") == nil, "no number, no book")
     check(table.search("hn 185").first?.edition == "HN 185" && !table.search("chopin noct").isEmpty && table.search("").isEmpty && table.search("xqzwv").isEmpty, "typed: a number, words begun, nothing")
