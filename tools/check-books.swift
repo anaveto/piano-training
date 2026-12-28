@@ -1,5 +1,5 @@
 // Checks the user's books: numbers, what a title or a line of contents names, the table, the catalogues' answers, and the choice from the books only.
-// Compiled with Books, ContentsPage, Repertoire, RepertoireNext, Taste, Kept, Day and the record (SkillMap).
+// Compiled with Books, ContentsPage, Repertoire, RepertoireNext, RepertoireChoices, Taste, Kept, Day and the record (SkillMap).
 //   check-books LIST BOOKS FOLDER [net]     LIST: Repertoire.list; BOOKS: Books.list; FOLDER: empty; net: asks the real catalogues too.
 import CoreText
 import Foundation
