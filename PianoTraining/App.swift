@@ -508,21 +508,31 @@ struct PracticeSettings: View {
 }
 
 struct EarTrainingView: View {
-    @Environment(Midi.self) private var midi
-    @State private var trainer: Trainer
+    @State private var trainer: EarTrainer
     @State private var settings = Settings.load()
+    @State private var chooses = false
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
-        _trainer = State(initialValue: Trainer(player, statistics, course))
+        _trainer = State(initialValue: EarTrainer(player, statistics, course))
     }
 
     var body: some View {
-        TrainingView(title: Subject.notes.title, trainer: trainer, settings: $settings, isEmpty: !settings.autoNotes && settings.notes.isEmpty) {
-            EarQuestion(trainer: trainer, settings: settings)
+        TrainingView(title: trainer.course.subject.title, trainer: trainer, settings: $settings, isCovered: chooses,
+                     isEmpty: !settings.autoNotes && (settings.asksNotes ? settings.notes.isEmpty : settings.heard.list.isEmpty)) {
+            HeardView(trainer: trainer, settings: settings)
         } controls: {
-            SoundSettings(settings: $settings, course: trainer.course)
+            SoundSettings(settings: $settings, course: trainer.course, chooses: $chooses)
         }
+        .sheet(isPresented: $chooses) { QuizChoice(settings: $settings, subject: .notes, chooses: $chooses) }
     }
+}
+
+/// Single notes, or one of the other questions.
+struct HeardView: View {
+    let trainer: EarTrainer
+    let settings: Settings
+
+    var body: some View { if trainer.isNotes { EarQuestion(trainer: trainer.notes, settings: settings) } else { AskedView(trainer: trainer.short, settings: settings) } }
 }
 
 struct EarQuestion: View {
@@ -818,18 +828,18 @@ struct CourseView: View {
                 let right = course[item].steps
                 HStack(spacing: 10) {
                     Text(course.name(item)).bold()
-                    if course.needed > 8 {
-                        Text("\(right) of \(course.needed)").foregroundStyle(.secondary).monospacedDigit()
+                    if course.needed(item) > 8 {
+                        Text("\(right) of \(course.needed(item))").foregroundStyle(.secondary).monospacedDigit()
                     } else {
                         HStack(spacing: 5) {
-                            ForEach(0..<course.needed, id: \.self) {
+                            ForEach(0..<course.needed(item), id: \.self) {
                                 Circle().fill($0 < right ? Color.accentColor : Color.track).frame(width: 11, height: 11)
                             }
                         }
                     }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Learning \(course.name(item)): \(right) of \(course.needed)")
+                .accessibilityLabel("Learning \(course.name(item)): \(right) of \(course.needed(item))")
             }
             if count == 0 { Text("Nothing new").foregroundStyle(.secondary) }
             if learning.count > count, count > 0 { Text("and \(learning.count - count) more").foregroundStyle(.secondary) }
@@ -850,10 +860,22 @@ struct CourseView: View {
 struct SoundSettings: View {
     @Binding var settings: Settings
     let course: Course
+    @Binding var chooses: Bool
+    /// In the automatic mode both come, and what stands below is of the one or of the other.
+    @State private var isNotes = true
 
     var body: some View {
         Toggle(.automatic, isOn: $settings.autoNotes)
         if settings.autoNotes { CourseView(course: course) }
+        Picker(settings.autoNotes ? "Settings of" : "What is asked", nil, selection: settings.autoNotes ? $isNotes : $settings.asksNotes) {
+            Text("Single notes").tag(true)
+            Text("Intervals, chords and more").tag(false)
+        }
+        .pickerStyle(.segmented)
+        if settings.autoNotes ? isNotes : settings.asksNotes { notes } else { QuizRows(settings: $settings, subject: .notes, chooses: $chooses) }
+    }
+
+    @ViewBuilder private var notes: some View {
         HStack(alignment: .top, spacing: 32) {
             Seconds("Length of each note", "How long each note of a question sounds. Shorter is harder.", usual: Settings.first.duration, $settings.duration, least: 0.1)
             Seconds("Silence after each note", "The silence between the notes of a question, and before the next question. Shorter is harder.", usual: Settings.first.spacing, $settings.spacing, least: 0)

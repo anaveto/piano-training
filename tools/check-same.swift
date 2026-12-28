@@ -58,7 +58,7 @@ func text(_ piece: Piece, _ from: Int = 0) -> String {
         return (item, own.sounds.map { "\($0.key - low) \(Int(100 * $0.on)) \(Int(100 * $0.off))" }.sorted().joined(separator: ",") + " \(own.answer.map { $0.map { $0.key - low } })")
     })
     same("Theory", Quiz.theory.compactMap { item in
-        let key = one(item, Quiz(isTheory: true))
+        let key = one(item, Quiz(.theory))
         guard let own = Question.theory(item, in: key, tempo: 90), own.tune == nil else { return nil }
         let home = Question.tonic(key, from: 57).key, kind = Quiz.kind(item)!
         return (item, "\(kind) \(key.isMinor) \(own.clef.map { "\($0)" } ?? "") \(own.asks ?? "") \(own.figures ?? "") \(own.given.map { $0.map { $0.key - home } }) \(own.answer.map { $0.map { $0.key - home } }) \(kind == .signature ? item : "")")

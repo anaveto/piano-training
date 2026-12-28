@@ -32,11 +32,16 @@ struct ErrorsView: View {
                 .accessibilityLabel("Progress")
             }
             if ranked.isEmpty { Text("No errors yet").font(.subheadline).foregroundStyle(.secondary) }
-            ForEach(ranked, id: \.name) { TallyRow(name: $0.name, tally: $0.tally, color: color, hasLongNames: ![.notes, .chords, .keys].contains(subject), most: ranked.map(\.tally.count).max()!) }
+            ForEach(ranked, id: \.name) { TallyRow(name: $0.name, tally: $0.tally, color: color, hasLongNames: subject.hasLongNames(ranked.map(\.name)), most: ranked.map(\.tally.count).max()!) }
         }
         .frame(height: 36 + 28 * Double(rows), alignment: .top)
         .onAppear { if fallsBack { all = statistics.session(subject).isEmpty } }
     }
+}
+
+private extension Subject {
+    /// Notes, chords and keys have short ones; Notes and chords by ear has both.
+    func hasLongNames(_ names: [String]) -> Bool { self == .notes ? names.contains { $0.count > 3 } : ![.chords, .keys].contains(self) }
 }
 
 /// A bar as long as the number of answers, its red part the wrong ones.
@@ -96,7 +101,7 @@ struct ProgressSheet: View {
                 Section("Most errors, all time") {
                     ForEach(ranked, id: \.name) { row in
                         Button { chosen = chosen == row.name ? nil : row.name } label: {
-                            TallyRow(name: row.name, tally: row.tally, color: color, hasLongNames: ![.notes, .chords, .keys].contains(subject), most: ranked.map(\.tally.count).max()!).padding(.vertical, 4)
+                            TallyRow(name: row.name, tally: row.tally, color: color, hasLongNames: subject.hasLongNames(ranked.map(\.name)), most: ranked.map(\.tally.count).max()!).padding(.vertical, 4)
                         }
                         .buttonStyle(.plain)
                         .listRowBackground(chosen == row.name ? Color.button.opacity(0.4) : Color.card)

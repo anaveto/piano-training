@@ -86,8 +86,14 @@ final class Statistics {
         if let old = Kept.read([String: [String: Double]].self, timesFile, "Times") { times = old }
         for file in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] where file.pathExtension == "json" {
             let day = file.deletingPathExtension().lastPathComponent
-            if let own = Kept.read([String: Tally].self, file, "Statistics of " + day) { days[day] = own }
+            if let own = Kept.read([String: Tally].self, file, "Statistics of " + day) { days[day] = Dictionary(own.map { (Self.moved($0), $1) }, uniquingKeysWith: +) }
         }
+    }
+
+    /// Until version 34 the kinds of question besides single notes were counted for Playing by ear.
+    private static func moved(_ name: String) -> String {
+        guard name.hasPrefix("byEar "), Quiz.kind(String(name.dropFirst(6)))?.place == .notes else { return name }
+        return "notes " + name.dropFirst(6)
     }
 
     /// `now`: the checks set another day.
@@ -249,7 +255,7 @@ extension Subject {
     /// Notes count by their name, in whichever octave.
     func name(_ item: String) -> String? {
         switch self {
-        case .notes: return Int(item).map { keyNames[$0 % 12] }
+        case .notes: return Int(item).map { keyNames[$0 % 12] } ?? Quiz.name(item)
         case .byEar, .theory: return Quiz.name(item)
         case .keys: return Int(item).map { MusicKey(rawValue: $0).name }
         case .chords:
