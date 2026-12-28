@@ -68,6 +68,16 @@ struct PictureBars: Equatable {
         lines = Self.lines(of: Self.posts(ink), ink, Self.light(picture))
     }
 
+    /// Several pages in one go, one below the other: each is looked at by itself, for no two are photographed from the same distance.
+    init(_ picture: CGImage, pages: [CGRect]) {
+        self.init()
+        if pages.count < 2 { self = PictureBars(picture) }
+        for page in pages where pages.count > 1 {
+            guard let own = picture.cropping(to: page.integral) else { continue }
+            lines += PictureBars(own).lines.map { Line(frame: $0.frame.offsetBy(dx: 0, dy: page.integral.minY), bars: $0.bars, space: $0.space) }
+        }
+    }
+
     /// An upright line: where it stands at its middle, and from where to where it goes.
     private struct Post { var x: Double, lean: Double, top: Double, bottom: Double, left: Double, right: Double; var middle: Double { (top + bottom) / 2 } }
 

@@ -33,6 +33,8 @@ struct FewBars: View {
     let done: (Work, _ starts: Bool) -> Void
     /// What the editor shows.
     @State private var draft: Draft?
+    /// What was found in the picture: who comes back from the editor sees it at once.
+    @State private var seen = SeenPage()
 
     init(player: Player, from: Source, hasWhole: Bool = false, done: @escaping (Work, _ starts: Bool) -> Void) {
         (self.player, self.from, self.hasWhole, self.done) = (player, from, hasWhole, done)
@@ -49,7 +51,7 @@ struct FewBars: View {
             NavigationStack {
                 Group {
                     switch from {
-                    case .picture(let picture): PageBars(picture: picture, whole: hasWhole ? { draft = Draft(Work(id: Pieces.newID(), sheet: Sheet(), source: .picture), picture: picture, isNew: true) } : nil) { draft = $0 }
+                    case .picture(let picture): PageBars(picture: picture, seen: $seen, whole: hasWhole ? { draft = Draft(Work(id: Pieces.newID(), sheet: Sheet(), source: .picture), picture: picture, isNew: true) } : nil) { draft = $0 }
                     case .pieces: PieceChoice { Pieces.shared.save($0); finish($0, $1) }
                     case .draft: Color.clear
                     }
@@ -67,19 +69,25 @@ struct FewBars: View {
     }
 }
 
+private struct SeenPage {
+    /// The picture upright, as sharp as it is, and its words.
+    var sharp: UIImage?
+    var words: [KnownPiece.Line] = []
+    /// The picture as it is shown, and in it the bars; nothing while they are looked for.
+    var page: UIImage?
+    var bars: PictureBars?
+    /// The numbers of the pages without any.
+    var empty: [Int] = []
+}
+
 /// A page in its picture, with its bars.
 private struct PageBars: View {
     let picture: UIImage
+    @Binding var seen: SeenPage
     var whole: (() -> Void)?
     let read: (Draft) -> Void
-    /// The picture upright, as sharp as it is, and what the words over its music may name.
-    @State private var sharp: UIImage?
-    @State private var names: [KnownPiece.Name] = []
-    /// The picture as it is shown, and in it the bars; nothing while they are looked for.
-    @State private var page: UIImage?
-    @State private var bars: PictureBars?
-    /// The numbers of the pages without any.
-    @State private var empty: [Int] = []
+    private var page: UIImage? { seen.page }
+    private var bars: PictureBars? { seen.bars }
     @State private var places = BarPlaces()
     @State private var chosen: Range<Int>?
     /// How far the reading is, of the bars or, where the drawing does not tell them, of the page.
@@ -110,7 +118,7 @@ private struct PageBars: View {
                 if let page { Image(uiImage: page).resizable().aspectRatio(contentMode: .fit).accessibilityLabel("Picture").overlay { marks(page.size) } }
             }
             Divider()
-            if !empty.isEmpty { Text("No notes were found on page \(empty.map(String.init).joined(separator: ", ")).").font(.title3).frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.top, 12).background(Color.card) }
+            if !seen.empty.isEmpty { Text("No notes were found on page \(seen.empty.map(String.init).joined(separator: ", ")).").font(.title3).frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.top, 12).background(Color.card) }
             state.font(.title3).frame(maxWidth: .infinity, minHeight: 56).padding(.horizontal, 20).padding(.vertical, 12).background(Color.card)
         }
         .navigationTitle(whole == nil || isFew ? "Choose the bars" : "The photo")
@@ -191,7 +199,7 @@ private struct PageBars: View {
     }
 
     private func look() async {
-        guard page == nil else { return }
+        guard seen.bars == nil else { return }
         let own = picture, (picture, shown) = await Task.detached(priority: .userInitiated) { () -> (UIImage, UIImage) in
             // The camera may hand over a page on its side, and several in one go.
             let pages = own.pageBoxes.isEmpty ? [own] : PhotoReader.pages(of: own), turned = pages.enumerated().map { number, page in
@@ -202,13 +210,14 @@ private struct PageBars: View {
             let all = PhotoReader.joined(turned)
             return (all, Self.upright(all, Self.wide))
         }.value
-        (sharp, page) = (picture, shown)
-        Task { names = KnownPiece.names([], await PieceSearch.words(shown), .shared) }
-        let began = SightReader.now, found = await Task.detached(priority: .userInitiated) { shown.cgImage.map(PictureBars.init) ?? PictureBars() }.value
+        (seen.sharp, seen.page) = (picture, shown)
+        Task { seen.words = await PieceSearch.words(shown) }
+        let pages = picture.pageBoxes.map { $0.applying(CGAffineTransform(scaleX: shown.size.width / picture.size.width, y: shown.size.height / picture.size.height)) }
+        let began = SightReader.now, found = await Task.detached(priority: .userInitiated) { shown.cgImage.map { PictureBars($0, pages: pages) } ?? PictureBars() }.value
         log.notice("\(found.count) bars in \(found.lines.count) lines found in the picture in \(SightReader.now - began) s")
         if found.count > 0 {
-            empty = found.empty(of: picture.pageBoxes.map { $0.applying(CGAffineTransform(scaleX: shown.size.width / picture.size.width, y: shown.size.height / picture.size.height)) })
-            return bars = found
+            seen.empty = found.empty(of: pages)
+            return seen.bars = found
         }
         // The lines alone do not tell them: the notes do, after some seconds.
         progress = 0
@@ -217,10 +226,10 @@ private struct PageBars: View {
                 Task { @MainActor in if progress != nil { progress = share } }
                 return true
             }, page: { _ in shown })
-            bars = PictureBars(found.sheet, in: shown.size)
+            seen.bars = PictureBars(found.sheet, in: shown.size)
         } catch {
             log.error("no bars: \(error, privacy: .public)")
-            bars = PictureBars()
+            seen.bars = PictureBars()
         }
         progress = nil
     }
@@ -249,7 +258,7 @@ private struct PageBars: View {
 
     /// Only the lines on which they stand are read, as sharp as the photo is, and of these only the chosen bars are kept.
     private func read(_ own: Range<Int>) {
-        guard let bars, let page, let picture = sharp else { return }
+        guard let bars, let page, let picture = seen.sharp else { return }
         progress = 0
         let stop = Stop()
         let cut = bars.cut(own, in: page.size), first = bars.head(for: own, in: page.size)
@@ -265,6 +274,8 @@ private struct PageBars: View {
                 guard let few = bars.read(own, of: all, from: cut.origin, scale: scale, below: head) else { throw Sheet.Unfit("no notes in these bars") }
                 log.notice("\(own.count) bars chosen, \(few.count) of \(all.bars.count) read are kept")
                 var (sheet, fixes) = all.few(few, found.fixes)
+                // A title stands over the music, not in it.
+                let names = KnownPiece.names([], seen.words.filter { $0.y * page.size.height < bars.lines[0].frame.minY }, .shared)
                 (sheet.title, sheet.composer) = (names.first.map { FewBars.Source.alone($0.title) } ?? FewBars.Source.name("Photo of"), names.first?.composer ?? "")
                 let kept = await Task.detached(priority: .userInitiated) { Self.covered(part, cut, bars, own, scale, head) }.value
                 guard !stop.isSet else { return }
