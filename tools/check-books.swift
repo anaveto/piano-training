@@ -264,6 +264,20 @@ func printed(_ words: [(String, Double, Double)], slant: Double = 0) -> CGImage 
     check(anew.pieces == photographed.pieces && !anew.isReading, "it stays so after a new start, which waits \(time) ms for it")
     if let sonata = table.search("HN 1").first { photographed.put(sonata); photographed.takeOut(sonata.id, list["mozart-k279"]!); check(!photographed.pieces.contains { $0.hasPrefix("mozart-k279") } && photographed.pieces.contains("mozart-k280-m1"), "a sonata goes with its movements") }
 
+    // What was taken out is named, stays out of new pictures, and comes back.
+    do {
+        let line = photographed[unknown]!.lines.last!, count = photographed[unknown]!.lines.count
+        photographed.takeOut(unknown, line: line)
+        let again = await photographed.read(unknown, kinds.map { printed($0.1) }), out = photographed.takenOut(of: photographed[unknown]!)
+        check(again == 0 && out.works.map(\.id) == ["chopin-op28-4"] && out.lines == [line] && photographed[unknown]!.lines.count == count - 1, "taken out: \(out.works.map(\.title)), \(out.lines)")
+        photographed.bringBack(unknown, line: line)
+        photographed.bringBack(unknown, list["chopin-op28-4"]!)
+        check(photographed[unknown]!.lines.count == count && photographed.books(with: "chopin-op28-4").contains { $0.id == unknown } && photographed.takenOut(of: photographed[unknown]!) == ([], []), "both are back")
+        photographed.takeOut(unknown, list["chopin-op28-4"]!)
+        photographed.change(unknown, list["chopin-op28-4"]!)
+        check(photographed[unknown]!.byHand.isEmpty && photographed.books(with: "chopin-op28-4").contains { $0.id == unknown }, "or by the search, where it stood")
+    }
+
     // Everything in one file, and back.
     Repertoire.shared = Repertoire(folder, list)
     let whole = try Repertoire.shared.whole(), before = Books.shared.all

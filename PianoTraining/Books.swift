@@ -15,6 +15,8 @@ struct Book: Codable, Identifiable, Equatable {
     var byHand: [String] = []
     /// Pieces that a source or a picture named, and the user took out.
     var without: [String]?
+    /// Lines that the user took out, for pieces that the list does not have.
+    var withoutLines: [String]?
     var added = Date()
     /// When all catalogues answered last.
     var asked: Date?
@@ -1087,7 +1089,7 @@ final class Books {
                 guard own.isChosen != true || entry.title == own.title else { continue }
                 if own.isChosen != true { book.unsure = entry.unsure }
                 (book.title, book.composer, book.publisher, book.edition) = (entry.title, entry.composer, entry.publisher, entry.edition)
-                if !entry.lines.isEmpty { book.lines = entry.lines }
+                if !entry.lines.isEmpty { book.lines = entry.lines.filter { !(own.withoutLines ?? []).contains($0) } }
             } else { book = reader.tidy(own) }
             guard book != own else { continue }
             (all[place], read[own.id]) = (book, reader.read(book))
@@ -1154,7 +1156,11 @@ final class Books {
     /// Puts a piece into the book, or takes it out again.
     func change(_ id: String, _ work: ListedPiece) {
         guard var book = self[id] else { return }
-        if book.byHand.contains(work.id) { book.byHand.removeAll { $0 == work.id } } else { book.byHand.append(work.id) }
+        if book.byHand.contains(work.id) { book.byHand.removeAll { $0 == work.id } } else {
+            // One that was taken out is back where it stood.
+            book.without = book.without.map { $0.filter { $0 != work.id } }
+            if !reader.read(book).contains(where: { $0.works.contains(work) }) { book.byHand.append(work.id) }
+        }
         put(book)
     }
 
@@ -1168,6 +1174,20 @@ final class Books {
     func takeOut(_ id: String, line: String) {
         guard var book = self[id] else { return }
         book.lines.removeAll { $0 == line }
+        book.withoutLines = (book.withoutLines ?? []) + [line]
+        put(book)
+    }
+    /// What was taken out of it.
+    func takenOut(of book: Book) -> (works: [ListedPiece], lines: [String]) { ((book.without ?? []).compactMap { reader.list[$0] }, book.withoutLines ?? []) }
+    func bringBack(_ id: String, _ work: ListedPiece) {
+        guard var book = self[id] else { return }
+        book.without = book.without.map { $0.filter { reader.list[$0]?.id != work.id } }
+        put(book)
+    }
+    func bringBack(_ id: String, line: String) {
+        guard var book = self[id] else { return }
+        book.withoutLines = book.withoutLines.map { $0.filter { $0 != line } }
+        book.lines.append(line)
         put(book)
     }
 
@@ -1183,7 +1203,7 @@ final class Books {
             })
         }.value
         guard var now = self[id] else { return 0 }
-        let new = lines.filter { !now.lines.contains($0) }
+        let new = lines.filter { !now.lines.contains($0) && !(now.withoutLines ?? []).contains($0) }
         now.lines += new
         put(now)
         log.notice("book \(id, privacy: .public): \(pages.count) contents pages read in \(Int(1000 * Date().timeIntervalSince(began))) ms, \(new.count) lines, \(self.contents(now).filter { !$0.works.isEmpty }.count) with a piece")
@@ -1256,6 +1276,8 @@ final class Books {
         if best.title.isEmpty { best = own }
         log.notice("book \(number, privacy: .public): \(found.map { "\($0.publisher) “\($0.title)”, \($0.lines.count) lines" }, privacy: .public)\(answer.isWhole ? "" : ", not every catalogue answered", privacy: .public); taken “\(best.title, privacy: .public)”, \(self.reader.read(best).flatMap(\.works).count) pieces")
         (best.byHand, best.added, best.asked, best.isChosen) = (own.byHand, own.added, answer.isWhole ? .now : own.asked, own.isChosen)
+        (best.without, best.withoutLines) = (own.without, own.withoutLines)
+        best.lines.removeAll { (own.withoutLines ?? []).contains($0) }
         put(best)
     }
 

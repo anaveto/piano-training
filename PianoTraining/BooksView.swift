@@ -190,7 +190,14 @@ struct BookPage: View {
                             }
                         }
                     }
-                    if !unknown.isEmpty { Section("Also in the book, not in the list of pieces") { ForEach(Array(unknown.enumerated()), id: \.offset) { unlisted($0.element, book) } } }
+                    if !unknown.isEmpty { Section("Also in the book, not in the list of pieces") { ForEach(Array(unknown.enumerated()), id: \.offset) { one in unlisted(one.element, book).swipeActions { Button("Take out") { books.takeOut(id, line: one.element) }.tint(.badText) } } } }
+                    let out = books.takenOut(of: book)
+                    if !out.works.isEmpty || !out.lines.isEmpty {
+                        Section("Taken out") {
+                            ForEach(out.works) { work in Said(mine.shown(work).title, "Bring back") { books.bringBack(id, work) } }
+                            ForEach(out.lines, id: \.self) { line in Said(line, "Bring back") { books.bringBack(id, line: line) } }
+                        }
+                    }
                     if !books.asked.contains(id), !books.isOpen(book) { Section { pictures } footer: { Text("Is something missing? Pictures of the contents pages add what they name.") } }
                     Section {
                         Button("Remove this book", role: .destructive) { leaves = true }.foregroundStyle(.badText)
