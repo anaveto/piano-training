@@ -443,6 +443,19 @@ extension Quiz.Kind {
         case .ending: "How does the phrase come to rest? Tap the answer, or play its key."
         case .foreign: "What does the coloured note do? Tap the answer, or play its key."
         case .moved: "Play the tonic of the key in which the passage ends."
+        case .chart: "Which chord of the key is the coloured symbol, or in which bar is the one that is named? Tap the answer, or play its key."
+        case .aims: "The tune stops after the coloured chords. Play the chord that they lead to, in any position."
+        case .suits: "Play a scale that goes with the coloured chord, from its root up to the octave."
+        case .returns: "In which line does the part begin? Tap the answer, or play its key."
+        case .built: "Which parts of the tune are the same? Tap the answer, or play its key."
+        case .section: "Which part of the tune is coloured? Tap the answer, or play its key."
+        case .goes: "The music stops after the coloured note. Play the note that it wants to go to, in any octave."
+        case .ornament: "Play the notes of the ornament one after the other, as slowly as you like, in any octave."
+        case .sign: "What does the sign at the coloured note ask for? Tap the answer, or play its key. Under 8va play the note where it sounds."
+        case .word: "What does the word over the coloured notes ask for? Tap the answer, or play its key."
+        case .onward: "The tune stops after the coloured chord. Play the next chords, which are named by their places in the key, in any position."
+        case .between: "Play three chords in any position: the coloured one, the dominant of the chord after it, and that chord."
+        case .repeats: "The coloured bar is played for the first or the second time. Play the first note of the bar that comes next."
         }
     }
 
@@ -487,6 +500,19 @@ extension Quiz.Kind {
         case .ending: "Look at the last two chords and at the lowest notes: V to I closes, V alone leaves it open."
         case .foreign: "Look at the note before and the note after: steps or a leap, the same direction or back?"
         case .moved: "The passage begins in the key that is named. Look for signs that are new, and for the last V that goes to its I."
+        case .chart: "Name the root by its place in the key first, then the kind: a seventh chord on 2, 3, 6 or 7 with a major third is the dominant of the chord a fifth below."
+        case .aims: "Go down a fifth from the root of the second chord, or up a fourth: there the goal is. It is major or minor as the key has it."
+        case .suits: "Play the notes of the chord in your mind first, then fill the steps between them with notes of the key."
+        case .returns: "Compare the first notes of each line with those of the first one. A part is mostly eight bars long: two lines."
+        case .built: "Give the first eight bars the letter A. Then compare: the same tune has the same letter, a new one the next."
+        case .section: "Compare its first notes with the beginning of the tune."
+        case .goes: "Name the chord first. Its third goes up a half step, its seventh goes down a step."
+        case .ornament: "The note above and the one below are those of the key, unless a sign stands at the ornament or before it in the bar."
+        case .sign: "Listen after the answer: the app plays the sign as well."
+        case .word: "Most of the words are Italian: rit. comes from ritardando, becoming slower, and dolce is sweet."
+        case .onward: "Find the root of each chord first, then hear how each one wants to go to the next."
+        case .between: "Go up a fifth from the root of the chord after it, and play a major chord with a small seventh there."
+        case .repeats: "Follow the page with a finger: back at the dots, over the first ending the second time, and after D.C. or D.S. without the repeats."
         }
     }
 }

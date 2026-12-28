@@ -157,6 +157,8 @@ final class Course {
     @ObservationIgnored private var judged: (ids: [String], saved: Saved)?
     /// It comes again as soon as it is not on the page.
     @ObservationIgnored private var once: String?
+    /// The last one came because it is much like the one before it: a third of that kind would be a row of one thing.
+    @ObservationIgnored private var isTwin = false
     /// Automatic practice keeps the share of right answers in here; nothing in a training by itself.
     @ObservationIgnored private var band: ClosedRange<Double>?
     /// The last answers since then, 1 for a right one.
@@ -686,12 +688,13 @@ final class Course {
         let taken = free(inPath(back.filter { $0.value <= saved.asked && self[$0.key].stage != .waiting }.keys))
         let weak = gaps.isEmpty || Bool.random() ? [] : (known + old).filter { item in gaps.contains { $0.trains(item) } }
         let mixed = Int.random(in: 0..<100) < rule.fresh ? overdue ?? (pace == .harder ? nil : weak.randomElement() ?? (comesBack || !subject.isPlayed ? known.filter { comesBack || !isBack($0) }.randomElement() : nil) ?? (subject.isPlayed && learning.contains(where: isNew) ? nil : old.randomElement())) : nil
-        let item = taken.first ?? mixed ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
+        // What is easily taken for the one before comes right after it, when its turn is near: side by side the difference shows.
+        let twin = subject != .theory || isTwin ? nil : last.flatMap { last in (ready + due + (Int.random(in: 0..<3) == 0 ? known + old : [])).first { Quiz.isAlike($0, last) } }
+        let item = taken.first ?? twin ?? mixed ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
             ?? longest(old) ?? self.any
-        let why = item == taken.first ? "it comes back" : item == mixed ? "one that is known, between the others" : ready.contains(item) ? "its turn" : learning.contains { $0 == item && isNew($0) } ? "new" : due.contains(item) ? "due" : known.contains(item) ? "known, as nothing waits" : old.contains(item) ? "before its turn, as nothing waits" : "nothing else is left"
+        let why = item == taken.first ? "it comes back" : item == twin ? "much like the one before" : item == mixed ? "one that is known, between the others" : ready.contains(item) ? "its turn" : learning.contains { $0 == item && isNew($0) } ? "new" : due.contains(item) ? "due" : known.contains(item) ? "known, as nothing waits" : old.contains(item) ? "before its turn, as nothing waits" : "nothing else is left"
         log.notice("next \(self.name(item), privacy: .public): \(why, privacy: .public); \(ready.count) of \(learning.count) being learned have their turn, \(due.count) due, \(known.count) known, \(self.pending.count) on the page, pace \("\(self.pace)", privacy: .public), the last was \(self.last ?? "none", privacy: .public)")
-        back[item] = nil
-        last = item
+        (back[item], isTwin, last) = (nil, item == twin, item)
         return item
     }
 

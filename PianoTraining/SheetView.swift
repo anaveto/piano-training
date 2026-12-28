@@ -80,7 +80,7 @@ struct SheetLine: View {
                 context.translateBy(x: Drawing.margin, y: 0)
                 for bar in bars {
                     guard let color = tint(bar) else { continue }
-                    let span = span(bar), top = Double(line.staves[0]) - 2 * Drawing.space, bottom = Double(line.staves[1]) + 6 * Drawing.space
+                    let span = span(bar), top = Double(line.staves[0]) - 2 * Drawing.space, bottom = Double(line.staves.last!) + 6 * Drawing.space
                     context.fill(Path(roundedRect: CGRect(x: span.lowerBound, y: top, width: span.upperBound - span.lowerBound, height: bottom - top), cornerRadius: Drawing.space / 2), with: .color(color))
                 }
                 plate.drawings[number].draw(in: context) { hidden.contains($0) ? nil : chosen.contains($0) ? .color(.accentColor) : .foreground }
@@ -120,7 +120,7 @@ struct SheetLine: View {
 
     /// A line whose bars can be chosen (BarChoice.swift): each from above the upper staff to below the lower one.
     func stands(in places: BarPlaces) -> some View {
-        let top = Double(line.staves[0]) - 2 * Drawing.space, bottom = Double(line.staves[1]) + 6 * Drawing.space
+        let top = Double(line.staves[0]) - 2 * Drawing.space, bottom = Double(line.staves.last!) + 6 * Drawing.space
         return stands(in: places, Dictionary(uniqueKeysWithValues: bars.map { bar in
             let span = span(bar)
             return (bar, CGRect(x: (span.lowerBound + Drawing.margin) / Self.width, y: top / Self.width, width: (span.upperBound - span.lowerBound) / Self.width, height: (bottom - top) / Self.width))
