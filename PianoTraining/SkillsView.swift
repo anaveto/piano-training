@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The weakest area, the one that Automatic practice takes first; opened, the five weakest, and why each of them is one.
+/// The weakest area; opened, the five weakest, and why each of them is one.
 struct WeakestView: View {
     let courses: Courses
     let settings: Settings

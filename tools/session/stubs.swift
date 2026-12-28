@@ -18,8 +18,9 @@ struct Log: Sendable {
     func put(_ l: Line) { if Log.on { Log.lines.append(String(format: "%.3f ", Clock.now) + l.text) } }
     func notice(_ l: Line) { put(l) }
     func debug(_ l: Line) {}
-    func error(_ l: Line) { print("LOG ERROR", l.text) }
+    func error(_ l: Line) { put(Line(stringLiteral: "ERROR " + l.text)); print("LOG ERROR", l.text) }
     func detail(_ l: Line) {}
+    func keep(_ data: Data, _ name: String) -> String { name }
 }
 let log = Log()
 struct Drawing { init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []) {} }
@@ -32,7 +33,9 @@ struct Drawing { init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []
         performed.append((time, notes))
         return time ?? Clock.now
     }
-    func play(_ moments: [[Int]], duration: Double, spacing: Double) throws {}
+    /// The questions of Ear and the chords.
+    var played: [[Int]] = []
+    func play(_ moments: [[Int]], duration: Double, spacing: Double) throws { played.append(moments.flatMap { $0 }) }
     func times(_ count: Int, duration: Double, spacing: Double) -> (lastStart: Double, end: Double) { let s = Double(count - 1) * (duration + spacing); return (s, s + duration) }
     func stop() { stops += 1 }
     /// Applause and coughs.
@@ -40,7 +43,7 @@ struct Drawing { init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []
     func play(sound name: String, _ level: Float) throws { sounds.append(name) }
     /// The ticks between the beats.
     var between: [Double] = []
-    func startClicks(_ level: Float, weak: Float, between: Float) {}
+    func startClicks(_ level: Float, weak: Float, between: Float, sings: Bool = false) {}
     func click(at time: Double, strong: Bool, between isBetween: Bool = false) { if isBetween { between.append(time) } else { clicks.append((time, strong)) } }
     func stopClicks() {}
 }

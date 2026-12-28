@@ -29,7 +29,7 @@ struct Outcome: Codable, Equatable {
 }
 
 /// A sheet to be followed: its chords in quarter notes, and what may happen between them without being a slip.
-struct Ground {
+struct Terrain {
     struct Chord {
         var at = 0.0, low: UInt64 = 0, high: UInt64 = 0, count: Float = 0
         /// The keys around a note with a trill or a turn.
@@ -56,7 +56,7 @@ struct Ground {
     /// `end`: so many bars are to be played; `sections`: the first bars of the sections; `jumps`: from the end of a bar to the beginning of another one; `fine`: the last bar after a da capo.
     init(_ sheet: Sheet, to end: Int? = nil, sections: some Sequence<Int> = [], jumps: [Jump] = [], fine: Int? = nil) {
         self.sheet = sheet
-        notes = sheet.sounding(tempo: 60).sorted { ($0.on, $0.key) < ($1.on, $1.key) }
+        notes = sheet.sounding(tempo: 60, .plain).sorted { ($0.on, $0.key) < ($1.on, $1.key) }
         bars = sheet.begins.map { Double($0) / 480 }
         var chords: [Chord] = [], firsts: [Int] = []
         for (index, note) in notes.enumerated() {
@@ -77,8 +77,8 @@ struct Ground {
                 for (index, event) in voice.events.enumerated() where event.gap == nil {
                     let from = bars[number] + Double(starts[index]) / 480, to = bars[number] + Double(starts[index + 1]) / 480
                     if !event.pitches.isEmpty { ends.append((from, to)) }
-                    if event.marks.contains("fermata"), let first = chord(from) { for own in first..<chords.count where own == first || chords[own].at < to - 0.01 { loose.insert(own) } }
-                    if !event.marks.isDisjoint(with: ["trill-mark", "turn", "inverted-turn", "mordent", "inverted-mordent"]), let own = chord(from) {
+                    if !event.marks.isDisjoint(with: ["fermata", "caesura"]), let first = chord(from) { for own in first..<chords.count where own == first || chords[own].at < to - 0.01 { loose.insert(own) } }
+                    if !event.marks.isDisjoint(with: ["trill-mark", "wavy-line", "turn", "inverted-turn", "delayed-turn", "delayed-inverted-turn", "mordent", "inverted-mordent", "schleifer"]), let own = chord(from) {
                         for pitch in event.pitches { for key in pitch.key - 2...pitch.key + 2 {
                             var both = Chord()
                             both.add(key)
@@ -126,7 +126,7 @@ private extension Array {
 struct Route {
     struct Heard { var time: Double, low: UInt64 = 0, high: UInt64 = 0, count: Float = 0, strokes: Range<Int> }
 
-    private let ground: Ground
+    private let ground: Terrain
     private(set) var heard: [Heard] = []
     /// Points for being at each chord, the first place before all of them; the same before the last one that was heard.
     private var row: [Float], before: [Float]
@@ -137,7 +137,7 @@ struct Route {
     private static let jump: Float = 3, far: Float = 0.5, gap: Float = 0.5
     private static let leap: UInt8 = 255, link: UInt8 = 200
 
-    init(_ ground: Ground) {
+    init(_ ground: Terrain) {
         self.ground = ground
         row = [0] + Array(repeating: -.infinity, count: ground.chords.count)
         before = row
@@ -149,7 +149,7 @@ struct Route {
 
     mutating func hear(_ key: Int, at time: Double) {
         let number = heard.last?.strokes.upperBound ?? 0
-        var own = Ground.Chord()
+        var own = Terrain.Chord()
         own.add(key)
         if let last = heard.last, time - last.time < 0.045, last.low & own.low == 0, last.high & own.high == 0 {
             // One more key of the same chord.
@@ -222,7 +222,7 @@ struct Route {
 }
 
 /// A take as it was heard: its runs through the sheet one after the other, when each chord was played, and what there is to say of it.
-struct Take {
+struct Judge {
     /// Chords of the sheet that followed each other, and how the run came after the one before it: by the page's own will (nothing), or elsewhere.
     struct Run { var chords: ClosedRange<Int>, heard: ClosedRange<Int>, way: Outcome.Way?, isFirst = false }
 
@@ -230,15 +230,15 @@ struct Take {
     /// When which chord was played, one after the other.
     let moments: [(chord: Int, time: Double, run: Int)]
     let verdict: Outcome
-    private let ground: Ground
+    private let ground: Terrain
 
     /// `strokes` by their beginning, in seconds.
-    init(_ strokes: [Stroke], on ground: Ground, _ limits: Performing = Performing()) {
+    init(_ strokes: [Stroke], on ground: Terrain, _ limits: Performing = Performing()) {
         self.ground = ground
         (runs, moments, verdict) = Self.judge(strokes, ground, limits)
     }
 
-    private static func judge(_ strokes: [Stroke], _ ground: Ground, _ limits: Performing) -> (runs: [Run], moments: [(chord: Int, time: Double, run: Int)], verdict: Outcome) {
+    private static func judge(_ strokes: [Stroke], _ ground: Terrain, _ limits: Performing) -> (runs: [Run], moments: [(chord: Int, time: Double, run: Int)], verdict: Outcome) {
         var verdict = Outcome(), runs: [Run] = [], moments: [(chord: Int, time: Double, run: Int)] = []
         guard let begin = strokes.first?.on, !ground.chords.isEmpty else { return (runs, moments, verdict) }
         verdict.seconds = (strokes.map(\.off).max() ?? begin) - begin
@@ -348,7 +348,7 @@ struct Take {
     }
 }
 
-private extension Ground {
+private extension Terrain {
     func chord(at place: Double) -> Int { max(0, chords.partitioningPlace { $0.at > place + 0.01 } - 1) }
 }
 

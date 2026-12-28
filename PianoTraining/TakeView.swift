@@ -41,8 +41,12 @@ struct TakePage: View {
             }
             if let practice { Button("End") { practice.end() } }
         }
-        // The pedals are played with: none of them pauses. What came of a take is put away by the usual one.
-        .onPedal { if practice != nil, performer?.phase == .over { finish() } }
+        // The pedals and all keys are played with: none of them pauses. What came of a take is put away by the usual one.
+        .onAct { act in
+            guard act == .confirm, practice != nil, performer?.phase == .over else { return false }
+            finish()
+            return true
+        }
         .navigationDestination(item: $part) { SightReadingView(player, statistics, courses.passages, settings, waiting: false, part: $0) }
         .task(id: performer?.music.id) { await engrave() }
         .task(id: performer?.phase) {
@@ -67,7 +71,12 @@ struct TakePage: View {
     private func make() {
         performer?.leave()
         let levels = courses.keys.levels, level = levels.isEmpty ? courses.keys.level("") : levels.values.reduce(0, +) / Double(levels.count)
-        let music = Takes.shared.music(step, limits, own: own, level: level, days: step.map { courses.performing[$0.rawValue].steps } ?? 0)
+        let music = Takes.shared.music(step, limits, own: own, level: level, days: step.map { courses.performing[$0.rawValue].steps } ?? 0).map { own -> Performer.Music in
+            guard let work = own.work else { return own }
+            // The repeats and letters of a piece from before the app kept them.
+            Pieces.shared.complete(work.id)
+            return Pieces.shared[work.id].map { Performer.Music($0, isHeart: own.isHeart) } ?? own
+        }
         guard !music.isEmpty else {
             log.error("take: no music")
             return practice?.finish(share: nil, isEmpty: true) ?? dismiss()
@@ -75,6 +84,8 @@ struct TakePage: View {
         let new = Performer(step, music, limits, courses.performing, statistics, player)
         performer = new
         added = []
+        // One that still stands there from before is no part of a performance; new ones wait for the next exercise elsewhere.
+        Notices.shared.dismiss()
         listen(true)
         new.open()
         new.isOver = { listen(false) }
@@ -109,7 +120,7 @@ struct TakePage: View {
     /// The name of the piece: a tap on it changes the piece and how it is played, until the first key.
     private func ways(_ performer: Performer) -> some View {
         Menu {
-            let work = Takes.shared.inWork(limits), others = Pieces.shared.all.filter { piece in !work.contains { $0.id == piece.id } }
+            let work = Takes.shared.inWork(limits), others = Pieces.shared.listed.filter { piece in !work.contains { $0.id == piece.id } }
             Section("Another piece") { ForEach(work) { choice($0) } }
             if !others.isEmpty { Menu("More pieces") { ForEach(others) { choice($0) } } }
             if let piece = performer.music.work {
@@ -153,8 +164,7 @@ struct TakePage: View {
     private func title(_ performer: Performer) -> String {
         if performer.step == .start {
             guard let place = performer.place else { return "Hands off the keys" }
-            let work = performer.music.work, marks = work.map(Takes.shared.marks) ?? Marks()
-            return "Begin in \(performer.music.sheet.name(place.bar..<place.bar + 1))" + (performer.music.sheet.landmark(place.bar, marks).map { ": \($0)" } ?? "")
+            return "Begin in \(performer.music.sheet.name(place.bar..<place.bar + 1))" + (performer.music.sheet.landmark(place.bar).map { ": \($0)" } ?? "")
         }
         let end = performer.music.bars.upperBound
         return performer.music.title + (end < performer.music.sheet.bars.count ? ", to the end of \(performer.music.sheet.name(end - 1..<end))" : "")

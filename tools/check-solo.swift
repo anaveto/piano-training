@@ -1,7 +1,8 @@
 // Improvisation: every progression with every way of improvising in every key: the notes that fit hold the chord's own, the app plays only those,
 // at the right time and in reach of the keyboard, and what is played by the rules is 100 % right, what is not is less.
+// Then whole songs: tunes that are varied and choruses over all of a song, each song, each length; beside the check the .leads files and Whole.songs.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-solo check-solo.swift(as main.swift)
-//   ../PianoTraining/Solo.swift and those of check-quiz.swift
+//   ../PianoTraining/{Solo,SoloSong,Ideas,SameTune,Song}.swift and those of check-quiz.swift
 import Foundation
 import os
 
@@ -36,6 +37,7 @@ func exact(_ own: SoloExercise) -> [Hit] {
             }
             return out
         }
+    case .half, .varied, .chorus: return []
     }
 }
 
@@ -84,9 +86,9 @@ for progression in Progression.all {
 }
 let clock = Date(); _ = Solo().items; print("listing the items: \(Int(Date().timeIntervalSince(clock) * 1000)) ms")
 print("\(count) exercises, \(Solo().items.count) items, notes of a scale \(sizes.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", ")); the app's keys \(lowest) to \(highest)")
-for way in SoloWay.allCases { let all = random[way]!.sorted(); print("\(way.name): notes at random \(Int(100 * all[all.count / 2])) % right, \(Int(100 * all.first!)) to \(Int(100 * all.last!))") }
+for way in SoloWay.allCases where !way.isOnSongs { let all = random[way]!.sorted(); print("\(way.name): notes at random \(Int(100 * all[all.count / 2])) % right, \(Int(100 * all.first!)) to \(Int(100 * all.last!))") }
 if Set(Solo().items).count != Solo().items.count { fail("items twice") }
-for item in Solo().items where Solo.split(item) == nil || Harmony.key(item) == nil || Solo.name(item) == nil { fail(item) }
+for item in Solo().items where Solo.split(item) == nil && Songs.split(item) == nil || Harmony.key(item) == nil || Solo.name(item) == nil { fail(item) }
 
 // A line to copy, then one's own: written, within reach, of notes that fit; exact all is right, and each part counts by itself.
 var lines = 0
@@ -148,6 +150,129 @@ func show(_ id: String, _ sharps: Int, _ isMinor: Bool) {
     let own = SoloExercise(progression, .scale, in: key)
     print("\(id) in \(key.name): " + own.moments.prefix(progression.chords.count).map { "\($0.symbol) = \(list($0.scale))" }.joined(separator: " | "))
 }
+songs()
 print(Solo().items.prefix(24).map { Solo.name($0)! }.joined(separator: "; "))
+
+/// Whole songs.
+func songs() {
+    let book = LeadBook.shared.tunes.filter { $0.song != nil }, all = Songs.all
+    func say(_ name: String, _ ok: Bool) { if ok { print("ok   \(name)") } else { fail(name) } }
+    guard !book.isEmpty else { return print("no songs beside the check: nothing of them was looked at") }
+    say("\(all.count) songs in the list, each once, all of the tunes that have one", Set(all.map(\.id)) == Set(book.map(\.id)) && all.count == book.count)
+
+    /// A line of one's own over the chords, a note on each beat, as far from the tune as it comes.
+    func own(_ exercise: SoloExercise, _ part: Range<Double>) -> [Hit] {
+        stride(from: part.lowerBound, to: part.upperBound, by: 1).enumerated().map { index, beat in Hit(key: near(exercise.moments[exercise.moment(at: beat)].scale, 70 + 2 * (index % 4)), beat: beat, end: min(beat + 1, part.upperBound)) }
+    }
+    func tune(_ exercise: SoloExercise, _ part: Range<Double>) -> [Hit] { exercise.line.filter { part.contains($0.on) }.map { Hit(key: $0.key, beat: $0.on, end: $0.off) } }
+    /// Of ten notes so many wrong: moved up to three half steps, half a beat early or late, or left out (own-music, align.py).
+    func slips(_ hits: [Hit], _ wrong: Int) -> [Hit] {
+        hits.compactMap { hit in
+            guard chance(20) >= wrong else { return nil }
+            return Hit(key: hit.key + (chance(10) < wrong ? [-3, -2, -1, 1, 2, 3][chance(6)] : 0), beat: max(0, hit.beat + (chance(10) < wrong ? [-0.5, 0.5][chance(2)] : 0) + Double(chance(11) - 5) / 100), end: hit.end)
+        }.sorted { $0.beat < $1.beat }
+    }
+    /// Its first bars, or the tune, as they are played back before.
+    func model(_ exercise: SoloExercise) -> [Hit] { tune(exercise, 0..<max(0.01, exercise.modelled)).filter { _ in exercise.modelled > 0 }.map { Hit(key: $0.key, beat: $0.beat - exercise.modelled, end: $0.end! - exercise.modelled) } }
+    func share(_ exercise: SoloExercise, _ hits: [Hit], after: Bool = true) -> Double { let result = exercise.judged((after ? model(exercise) : []) + hits); return result.right / Double(result.count) }
+    var lines = 0, sizes: [Int: Int] = [:], fits = (0, 0), known: [Int: (Int, Int)] = [:], strange = (0, 0), changed: [Int: (Int, Int)] = [:], random: [Double] = [], models: [Int: Int] = [:], swung = 0, times: [String: Int] = [:]
+    for tuneOf in book {
+        guard let entry = Songs.named[tuneOf.id], let song = tuneOf.song else { continue }
+        times["\(song.time[0])/\(song.time[1])", default: 0] += 1
+        for way in SoloWay.onSongs where way == .chorus || entry.varies {
+            for length in way == .chorus ? [0] : [8, 16, 0] {
+                let name = "\(entry.title) (\(entry.id)) \(way) \(length)"
+                guard let exercise = SoloExercise(tuneOf, way, bars: length) else { fail("\(name): no exercise"); continue }
+                lines += 1
+                sizes[exercise.bars, default: 0] += 1
+                if exercise.isSwung { swung += 1 }
+                if exercise.key != entry.key || length == 0 && exercise.bars != entry.bars { fail("\(name): \(exercise.key.name) \(exercise.bars) bars, not \(entry.key.name) \(entry.bars)") }
+                let home = Together.tonic(exercise.key)
+                if length == 0, Set(exercise.progression.chords.map { "\((home + $0.semitones) % 12):\($0.type.rawValue)" }) != Set(entry.chords) { fail("\(name): other chords than in the list") }
+                if exercise.moments[0].from != 0 || exercise.moments.last!.to != exercise.beats || zip(exercise.moments, exercise.moments.dropFirst()).contains(where: { $0.to != $1.from }) { fail("\(name): the chords leave a hole") }
+                if exercise.backing.isEmpty || exercise.backing.contains(where: { $0.on < -exercise.listened - exercise.modelled - 0.01 || $0.off <= $0.on || $0.off > exercise.beats + 0.01 || !(28...84).contains($0.key) }) { fail("\(name): what the app plays: \(exercise.backing.first { $0.off <= $0.on || !(28...84).contains($0.key) }.map { "\($0)" } ?? "")") }
+                // The chords run on through every bar.
+                for bar in 0..<exercise.bars where !exercise.backing.contains(where: { $0.on < exercise.bar * Double(bar + 1) && $0.off > exercise.bar * Double(bar) }) { fail("\(name): bar \(bar + 1) is silent") }
+                if exercise.phrases.contains(where: { $0.on >= 0 || $0.on < -exercise.lead || !(40...100).contains($0.key) }) { fail("\(name): the tune sounds where it should not") }
+                if exercise.lead - exercise.listened - exercise.modelled < 2.99 { fail("\(name): \(exercise.lead - exercise.listened - exercise.modelled) beats are counted") }
+                if exercise.phrases.contains(where: { $0.off > -exercise.modelled + 0.01 }) { fail("\(name): it sounds while it is played back") }
+                let heard = Int(exercise.modelled / exercise.bar)
+                if way == .chorus { models[heard, default: 0] += 1; if model(exercise).count < 4 { fail("\(name): its first bars have \(model(exercise).count) notes") } }
+                if exercise.modelled != (way == .chorus ? (heard == 8 ? 8 : 4) * exercise.bar : way == .varied && exercise.bars <= 16 ? exercise.beats : 0) { fail("\(name): \(exercise.modelled) beats are played back") }
+                if way == .chorus { if exercise.written != nil || exercise.listened != exercise.modelled { fail("\(name): a tune on the staff") } } else {
+                    guard let sheet = exercise.written, sheet.bars.count == exercise.bars else { fail("\(name): not on the staff"); continue }
+                    for bar in sheet.bars.indices where sheet.excess(bar) != 0 { fail("\(name): bar \(bar + 1) \(sheet.excess(bar))") }
+                    let four = exercise.half / exercise.bar
+                    if way == .half, four < 4 || four.truncatingRemainder(dividingBy: 4) != 0 || exercise.half > exercise.beats / 2 { fail("\(name): its second half begins with bar \(four + 1)") }
+                }
+                let end = exercise.beats, half = exercise.half, right: [Hit]
+                switch way {
+                case .half:
+                    right = tune(exercise, 0..<half) + own(exercise, half..<end)
+                    let copy = share(exercise, tune(exercise, 0..<end)), other = share(exercise, own(exercise, 0..<end)), half = share(exercise, tune(exercise, 0..<half))
+                    if copy > 0.501 { fail("\(name): a plain copy is \(copy)") }
+                    if other > 0.76 { strange.0 += 1 }
+                    if half > 0.5 { fail("\(name): half of it is \(half)") }
+                    strange.1 += 1
+                    // Slips in the tune, and how many notes have to be others in the second half.
+                    if length < 1 || length == 8 { for wrong in 1...4 {
+                        let text = exercise.judged(slips(tune(exercise, 0..<exercise.half), wrong) + own(exercise, exercise.half..<end)).text
+                        known[wrong + (length == 8 ? 0 : 10), default: (0, 0)].0 += text.hasPrefix("the first half is the tune \u{b7}") ? 1 : 0; known[wrong + (length == 8 ? 0 : 10)]!.1 += 1
+                    } }
+                    if length == 8 { for wrong in 0...4 {
+                        var hits = tune(exercise, 0..<end)
+                        for index in hits.indices where hits[index].beat >= exercise.half - 0.01 && chance(10) < wrong { hits[index] = Hit(key: hits[index].key + [-4, -3, 3, 4][chance(4)], beat: hits[index].beat, end: hits[index].end) }
+                        changed[wrong, default: (0, 0)].0 += exercise.judged(hits).text.contains("the second is changed") ? 1 : 0; changed[wrong]!.1 += 1
+                    } }
+                case .varied:
+                    right = own(exercise, 0..<end)
+                    let copy = share(exercise, tune(exercise, 0..<end)), partly = share(exercise, tune(exercise, 0..<end / 2) + own(exercise, end / 2..<end))
+                    if copy > 0.501 { fail("\(name): a plain copy is \(copy)") }
+                    if partly > 0.76 { fail("\(name): one half as it was is \(partly)") }
+                default:
+                    right = own(exercise, 0..<end)
+                    let part = share(exercise, own(exercise, 0..<end / 2))
+                    if part > 0.76 { fail("\(name): half of the song is \(part)") }
+                    random.append(share(exercise, stride(from: 0.0, to: end, by: 1).map { Hit(key: 60 + chance(24), beat: $0, end: $0 + 1) }))
+                    // How well the scales suit real tunes.
+                    for note in exercise.line { fits.1 += 1; if exercise.moments[exercise.moment(at: note.on)].scale.contains(note.key % 12) { fits.0 += 1 } }
+                }
+                let result = share(exercise, right)
+                if exercise.modelled > 0, case let hidden = share(exercise, right, after: false), hidden > 0.76 { fail("\(name): without its first bars \(hidden)") }
+                if result < 0.999 { fail("\(name): by the rules \(result), \(exercise.judged(model(exercise) + right).text)") }
+                if share(exercise, []) != 0 || !exercise.isPlayed(right) { fail("\(name): nothing, or all of it, is not seen") }
+            }
+        }
+    }
+    func rate(_ own: (Int, Int)?) -> String { own.map { "\($0.0) of \($0.1)" } ?? "none" }
+    print("\(lines) exercises over songs, \(swung) swung, \(sizes.keys.min()!) to \(sizes.keys.max()!) bars, in \(times.sorted { $0.value > $1.value }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))")
+    print("before a chorus so many bars are played back: \(models.sorted { $0.key < $1.key }.map { "\($0.key) in \($0.value) songs" }.joined(separator: ", "))")
+    print("notes of the tunes themselves that the scales allow: \(100 * fits.0 / max(1, fits.1)) % of \(fits.1)")
+    for wrong in 1...4 { print("the first half with \(wrong) of 10 notes wrong is known: of 4 bars \(rate(known[wrong])), of the whole song \(rate(known[wrong + 10]))") }
+    print("a line of one's own in its place is taken for the tune: \(rate(strange))")
+    for wrong in 0...4 { print("the second half with \(wrong) of 10 notes changed counts as changed: \(rate(changed[wrong]))") }
+    random.sort(); print("a chorus of notes at random: \(Int(100 * random[random.count / 2])) % right, \(Int(100 * random[0])) to \(Int(100 * random.last!))")
+    say("two slips of ten leave 19 of 20 first halves the tune, three of ten six of seven", known[2].map { 20 * $0.0 >= 19 * $0.1 } ?? false && known[3].map { 7 * $0.0 >= 6 * $0.1 } ?? false)
+    let passed = random.filter { $0 >= 0.8 }.count
+    say("notes at random pass for a chorus \(passed) times of \(random.count), one of twenty at most", 20 * passed <= random.count)
+    say("another line passes for it in one of thirty at most", 30 * strange.0 <= strange.1)
+    say("a copy is no change, four notes of ten are one", changed[0]?.0 == 0 && changed[4].map { 10 * $0.0 >= 9 * $0.1 } ?? false)
+
+    // The order, and what an item says.
+    let items = Solo().items, first = items.firstIndex { Songs.split($0) != nil }!
+    say("the songs come after the scales of the first whole progression: item \(first + 1) of \(items.count), after \(Solo.name(items[first - 1]) ?? "none")", Solo.way(items[first - 1]) == .scale)
+    let songs = items.indices.filter { Songs.split(items[$0]) != nil }
+    say("from there on every third item is a song", zip(songs, songs.dropFirst()).allSatisfy { $1 - $0 == 3 })
+    for source in ChordSource.allCases { print("choruses, \(source.title): \(Songs.order(.chorus, source).prefix(8).map { "\($0.title) \($0.bars)" }.joined(separator: ", "))") }
+    print("tunes: \(Songs.order(.half, .both).prefix(12).map { "\($0.title) \($0.level)" }.joined(separator: ", "))")
+    var settings = Solo(); (settings.ways, settings.keys, settings.songs) = ([.chorus], [MusicKey(rawValue: 7)], [])
+    say("by hand: a chorus in C, \(settings.list.count) songs", settings.list.count == all.filter { [7, 22].contains($0.key.rawValue) }.count)
+    settings.songs = Set(all.prefix(3).map(\.id)); settings.keys = MusicKey.major.union(MusicKey.minor)
+    say("three songs that were chosen", settings.list == all.prefix(3).map { $0.item(.chorus) })
+    settings.chosen = true
+    say("only what is chosen in the automatic mode", Set(settings.items) == Set(settings.list))
+    say("names: \(Solo.name(items[first]) ?? "none")", Solo.name(items[first])?.contains(", a tune, its second half changed") == true)
+}
+
 print(bad == 0 ? "all passed" : "\(bad) bad")
 exit(bad == 0 ? 0 : 1)

@@ -813,6 +813,12 @@ struct Technique: Codable, Equatable {
     var varied = 50
     /// Per cent of its last tempo at which leaps have to be clean in every key before wider ones, or those of more notes, come in.
     var opens = 60
+    /// In so many of its keys an exercise of the automatic mode comes on one day, all as a rule; the others have their turn on the next days.
+    var keysADay = 15
+    /// Real pieces that have the pattern of an exercise: by hand in its place; in the automatic mode after it, once its slowest key is clean at so many per cent of its goal.
+    var inPieces = false
+    var pieces = true
+    var piecesFrom = 40
 
     /// The hands one after the other or together is chosen with the hands.
     private var chosenLeaps: [Leap] {
@@ -896,6 +902,8 @@ struct Technique: Codable, Equatable {
 
 extension Drill.Form {
     var short: String { "\(self)" }
+    /// By that name; to look through all of them for each exercise took most of the time in which the weakest area is found.
+    fileprivate static let named = Dictionary(uniqueKeysWithValues: allCases.map { ($0.short, $0) })
     /// How much harder than the scale it is, and how many notes or chords of it are played in the time of one note of that.
     private var measure: (level: Double, pace: Double) {
         switch self {
@@ -968,7 +976,7 @@ extension Drill {
         let parts = group.split(separator: ":").map(String.init)
         guard parts.count > 1, Material.named[parts[0]] != nil else { return nil }
         material = parts[0]
-        if let form = Form.allCases.first(where: { $0.short == parts[1] }) { self.form = form } else if let own = Self.fingered.first(where: { $0.id == parts[1] }) { (form, given, holder) = (own.form, own.given, own.holder) } else if Pattern.named(parts[1]) != nil { (form, pattern) = (.pattern, parts[1]) } else if let own = Leap(id: parts[1]) { (form, leap) = (.reach, own) } else { return nil }
+        if let form = Form.named[parts[1]] { self.form = form } else if let own = Self.fingered.first(where: { $0.id == parts[1] }) { (form, given, holder) = (own.form, own.given, own.holder) } else if Pattern.named(parts[1]) != nil { (form, pattern) = (.pattern, parts[1]) } else if let own = Leap(id: parts[1]) { (form, leap) = (.reach, own) } else { return nil }
     }
 
     static func split(_ item: String) -> (group: String, key: MusicKey)? {

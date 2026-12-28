@@ -5,6 +5,10 @@ struct TechniqueView: View {
     let player: Player
     let statistics: Statistics
     let course: Course
+    /// Among which the exercises from the user's own music are practised (FewBarsView.swift).
+    let passages: Course
+    @Environment(Midi.self) private var midi
+    @State private var made = OwnExercises()
     @State private var showsProgress = false
     @State private var showsSettings = false
     @State private var started = false
@@ -13,8 +17,8 @@ struct TechniqueView: View {
     /// A finger pattern of one's own, as it is typed.
     @State private var typed = ""
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course) {
-        (self.player, self.statistics, self.course) = (player, statistics, course)
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ passages: Course) {
+        (self.player, self.statistics, self.course, self.passages) = (player, statistics, course, passages)
     }
 
     private var own: Technique { settings.technique }
@@ -23,8 +27,14 @@ struct TechniqueView: View {
         let best = own.exercises.flatMap { own in own.keys.compactMap { key in Speeds.shared.best["\(own.id):\(key.rawValue)"].map { (name: own.drill.title(in: key), tempo: $0.tempo) } } }.sorted { $0.tempo > $1.tempo }
         return best.prefix(3).map { "\($0.name) \($0.tempo)" }.joined(separator: " · ") + (best.count > 3 ? " · and \(best.count - 3) more" : "")
     }
+    /// What is chosen and stands in no piece of the app.
+    private var missing: [String] {
+        var out: [String] = []
+        for group in own.groups where Figures.name(group) == nil { if let name = Drill(group)?.name, !out.contains(name) { out.append(name) } }
+        return out
+    }
     private var pushed: [Technique.Exercise] { settings.autoTechnique || !own.pushes ? [] : own.exercises }
-    private var hasExercises: Bool { settings.autoTechnique || (own.pushes ? pushed.contains { $0.climb(own.tempo, settings.push) != nil } : !own.list.isEmpty) }
+    private var hasExercises: Bool { settings.autoTechnique || own.inPieces && own.groups.contains { Figures.name($0) != nil } || !own.inPieces && (own.pushes ? pushed.contains { $0.climb(own.tempo, settings.push) != nil } : !own.list.isEmpty) }
     /// How many of what is chosen are put away until tomorrow.
     private var resting: Int { pushed.filter { $0.climb(own.tempo, settings.push) == nil }.count }
     /// The keys that are still at their wall.
@@ -39,6 +49,7 @@ struct TechniqueView: View {
     var body: some View {
         VStack(spacing: 24) {
             PaperList {
+                OwnExercisesRows(own: made, course: passages)
                 Section {
                     Toggle(.automatic, isOn: $settings.autoTechnique).padding(.vertical, 6)
                     if settings.autoTechnique {
@@ -49,6 +60,11 @@ struct TechniqueView: View {
                         }
                         Toggle(.chosen, isOn: $settings.technique.chosen).padding(.vertical, 6)
                     }
+                }
+                if !settings.autoTechnique, !figuresInPieces.isEmpty {
+                    Section {
+                        Toggle("In real pieces", "In place of the exercises, bars of real pieces that have them. Easy ones first, harder ones as they go well.", isOn: $settings.technique.inPieces).padding(.vertical, 6)
+                    } footer: { if own.inPieces, !missing.isEmpty { Text("No pieces with: \(missing.joined(separator: ", ")).") } }
                 }
                 if !settings.autoTechnique || own.chosen { material }
                 if !settings.autoTechnique { how }
@@ -79,7 +95,7 @@ struct TechniqueView: View {
             }
             .font(.title3)
             if resting > 0 { Text(hasExercises ? "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow" : "Everything rests until tomorrow.").font(.title3).foregroundStyle(.secondary) }
-            StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
+            StartButton(settings: settings, isDisabled: !hasExercises || midi.connected == nil, isCovered: showsProgress || showsSettings || made.isCovered) { (byPedal, started) = ($0, true) }
         }
         .background(Color.paper)
         .navigationTitle(Subject.technique.title)
@@ -92,6 +108,7 @@ struct TechniqueView: View {
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .technique, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
+        .modifier(OwnExercisesPages(own: made, player: player, statistics: statistics, course: passages, settings: settings))
         .onAppear {
             // Another training may have changed them since this page was made.
             settings = .load()
@@ -174,7 +191,7 @@ struct TechniqueView: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 Text("Up to").foregroundStyle(.secondary)
-                HStack(spacing: 8) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 125), spacing: 8)], spacing: 8) {
                     ForEach(Leap.reaches, id: \.self) { reach in
                         let name = Leap.name(reach)
                         Chip(title: name.prefix(1).uppercased() + name.dropFirst(), on: own.reaches.contains(reach)) { settings.technique.reaches.formSymmetricDifference([reach]) }

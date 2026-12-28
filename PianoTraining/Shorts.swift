@@ -10,10 +10,10 @@ import Foundation
     private let library: Library
     init(_ library: Library = .shared) { self.library = library }
 
-    /// The extracts of each piece, on two staves and without swing.
+    /// The extracts of each piece, on two staves, without swing and in one metre.
     private lazy var works: [Int: [Int]] = {
         var all: [Int: [Int]] = [:]
-        for (index, own) in library.extracts.enumerated() where own.layout == .two && own.swing == 0 { all[own.work, default: []].append(index) }
+        for (index, own) in library.extracts.enumerated() where own.layout == .two && own.swing == 0 && !own.changes { all[own.work, default: []].append(index) }
         return all
     }()
 
@@ -64,7 +64,7 @@ import Foundation
         for index in own.extracts {
             do {
                 let next = try Sheet(library.music(index).root)
-                if out == nil { out = next } else { out!.append(next) }
+                if out == nil { out = next } else { out!.join(next) }
             } catch { log.error("\(self.library.id(index), privacy: .public): \(error, privacy: .public)"); return nil }
         }
         let work = library.work(own.extracts[0])
@@ -76,7 +76,7 @@ import Foundation
 
 extension Sheet {
     /// Puts other music after it. What holds already is not written once more.
-    mutating func append(_ other: Sheet) {
+    mutating func join(_ other: Sheet) {
         guard !bars.isEmpty else { return self = other }
         for var bar in other.bars {
             let last = bars.count - 1

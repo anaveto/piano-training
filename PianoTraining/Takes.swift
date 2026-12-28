@@ -47,7 +47,6 @@ final class Takes {
     private var saved = Saved()
     @ObservationIgnored private let folder: URL
     @ObservationIgnored private let queue = DispatchQueue(label: "takes")
-    @ObservationIgnored private var marks: [String: Marks] = [:]
     /// The number of today; the checks set another.
     @ObservationIgnored var today: () -> Int = { Date.days(since: 2026) }
 
@@ -93,7 +92,7 @@ final class Takes {
 
     /// The pieces that are in work: those of the last days, else the one that was played last, else the newest.
     func inWork(_ limits: Performing) -> [Work] {
-        let all = Pieces.shared.all.filter { !$0.sheet.bars.isEmpty }, days = Dictionary(uniqueKeysWithValues: all.map { ($0.id, last($0) ?? .min) })
+        let all = Pieces.shared.listed.filter { !$0.sheet.bars.isEmpty }, days = Dictionary(uniqueKeysWithValues: all.map { ($0.id, last($0) ?? .min) })
         let recent = all.filter { days[$0.id]! >= today() - limits.recent }.sorted { days[$0.id]! > days[$1.id]! }
         return recent.isEmpty ? Array(all.sorted { days[$0.id]! > days[$1.id]! }.prefix(1)) : recent
     }
@@ -166,7 +165,7 @@ final class Takes {
     var finished: [Work] {
         let can = Set(Repertoire.shared.all.filter { $0.state == .can }.compactMap(\.work))
         let whole = Set(saved.all.filter { own in own.isRight && own.bars.map { $0.lowerBound == 0 && $0.upperBound == own.work.flatMap { Pieces.shared[$0] }?.sheet.bars.count } == true }.compactMap(\.work))
-        return Pieces.shared.all.filter { piece in can.contains(piece.id) || whole.contains(piece.id) || (piece.way.map { ($0.wholes + $0.frees).contains { $0.share >= 0.95 } } ?? false) }
+        return Pieces.shared.listed.filter { piece in can.contains(piece.id) || whole.contains(piece.id) || (piece.way.map { ($0.wholes + $0.frees).contains { $0.share >= 0.95 } } ?? false) }
     }
 
     /// Of those the ones that were not performed for longest, so many at least and so many minutes.
@@ -203,19 +202,11 @@ final class Takes {
 
     // MARK: Signs in the score
 
-    /// Repeats, double bars and letters, from the file that a piece was read from.
-    func marks(_ work: Work) -> Marks {
-        if let own = marks[work.id] { return own }
-        let own = Pieces.shared.kept(work.id, "musicxml").flatMap { try? Marks($0, bars: work.sheet.bars.count) } ?? Marks()
-        marks[work.id] = own
-        return own
-    }
-
     /// The places from which the piece can be begun: those that the user set, else proposed ones, with those where cold takes broke again and again.
     func starts(_ work: Work, _ limits: Performing) -> [Int] {
         if let own = work.way?.starts { return own.filter { $0 < work.sheet.bars.count }.sorted() }
         let begins = work.sections.map(\.lowerBound), broken = breaks(work, limits).map { bar in begins.last { $0 <= bar } ?? 0 }
-        return Array(Set(work.starts(limits.places, marks(work)) + broken)).sorted()
+        return Array(Set(work.starts(limits.places) + broken)).sorted()
     }
 
     /// The bars in which cold takes stopped or went back on so many days.
@@ -226,48 +217,26 @@ final class Takes {
     }
 }
 
-/// What a score says besides its notes about where it is repeated and where something new begins. Bars from 0.
+/// What a sheet says besides its notes about where it is repeated and where something new begins. Bars from 0.
 struct Marks: Equatable {
     var doubles: Set<Int> = [], letters: [Int: String] = [:]
-    var jumps: [Ground.Jump] = []
+    var jumps: [Terrain.Jump] = []
     /// The last bar where it goes back to the beginning, or to a sign, and ends there.
     var fine: Int?
 
-    init() {}
-
-    init(_ data: Data, bars: Int) throws {
-        let all = try Sheet.root(file: data).all("part"), part = all.first { $0.every("staves").contains { Int($0.text) == 2 } } ?? all.first
-        let measures = part?.all("measure") ?? []
-        // Bars that the sheet left out at its end change nothing; any other number means that it is no longer the same music.
-        guard measures.count >= bars, measures.count <= bars + 2 else { return }
-        var from = 0, first: Int?, segno: Int?, coda: Int?, toCoda: Int?, back: (bar: Int, to: String)?
-        for (bar, measure) in measures.enumerated() where bar < bars {
-            for line in measure.all("barline") {
-                let isLeft = line.attributes["location"] == "left", way = line.first("repeat")?.attributes["direction"]
-                if ["light-light", "light-heavy", "heavy-light"].contains(line.text("bar-style") ?? "") || way != nil { doubles.insert(isLeft ? bar : bar + 1) }
-                if way == "forward" { (from, first) = (bar, nil) }
-                if let ending = line.first("ending"), ending.attributes["type"] == "start", first == nil { first = bar }
-                if way == "backward" {
-                    jumps.append(.init(from: bar, to: from))
-                    // The second time what stands under the first bracket is left out.
-                    if let own = first, own > 0, bar + 1 < bars { jumps.append(.init(from: own - 1, to: bar + 1)) }
-                    (from, first) = (bar + 1, nil)
-                }
-            }
-            for sound in measure.all("sound") + measure.all("direction").flatMap({ $0.all("sound") }) {
-                let own = sound.attributes
-                if own["segno"] != nil { segno = bar }
-                if own["coda"] != nil { coda = bar }
-                if own["tocoda"] != nil { toCoda = bar }
-                if own["fine"] != nil { fine = bar }
-                if own["dacapo"] == "yes" { back = (bar, "capo") }
-                if own["dalsegno"] != nil { back = (bar, "segno") }
-            }
-            if let letter = measure.all("direction").lazy.flatMap({ $0.all("direction-type") }).compactMap({ $0.text("rehearsal") }).first { letters[bar] = letter }
+    init(_ sheet: Sheet) {
+        let bars = sheet.bars, order = sheet.order
+        for bar in bars.indices {
+            if bars[bar].opens == true { doubles.insert(bar) }
+            if bars[bar].closes != nil || ["light-light", "light-heavy", "heavy-light"].contains(bars[bar].edge ?? "") { doubles.insert(bar + 1) }
+            if let letter = bars[bar].signs?.first(where: { $0.name == "rehearsal" })?.text { letters[bar] = letter }
         }
-        if let back { jumps.append(.init(from: back.bar, to: back.to == "capo" ? 0 : segno ?? 0)) } else { fine = nil }
-        if let coda, let toCoda { jumps.append(.init(from: toCoda, to: coda)) }
-        doubles = doubles.filter { $0 > 0 && $0 < bars }
+        doubles = doubles.filter { $0 > 0 && $0 < bars.count }
+        for (bar, next) in zip(order, order.dropFirst()) where next != bar + 1 {
+            let jump = Terrain.Jump(from: bar, to: next)
+            if !jumps.contains(jump) { jumps.append(jump) }
+        }
+        if let last = order.last, last + 1 < bars.count { fine = last }
     }
 }
 
@@ -276,9 +245,10 @@ extension Sheet {
     var seconds: Double { Double(begins.last ?? 0) / 480 * 60 / Double(max(10, tempo)) }
 
     /// What is new in a bar, to know it by: "in E♭ major", "after a rest", "softer". Nothing where the number has to do.
-    func landmark(_ bar: Int, _ marks: Marks = Marks()) -> String? {
+    func landmark(_ bar: Int) -> String? {
         guard bar > 0, bar < bars.count else { return "the beginning" }
         var out: [String] = []
+        let marks = Marks(self)
         if let letter = marks.letters[bar] { out.append("letter \(letter)") }
         if let sharps = bars[bar].sharps, sharps != self.sharps(at: bar - 1) { out.append("new key signature") }
         if let time = bars[bar].time, time != self.time(at: bar - 1) { out.append("\(time.beats)/\(time.unit)") }
@@ -312,8 +282,8 @@ extension Work {
     }
 
     /// The best places to begin at, about so many and never closer than four bars: the beginning, then what the page shows most clearly.
-    func starts(_ most: Int, _ marks: Marks) -> [Int] {
-        let count = sheet.bars.count, begins = Set(sections.map(\.lowerBound))
+    func starts(_ most: Int) -> [Int] {
+        let count = sheet.bars.count, marks = Marks(sheet), begins = Set(sections.map(\.lowerBound))
         var points: [(bar: Int, points: Double)] = []
         for bar in 1..<max(2, count - 1) where bar < count - 1 {
             var sum = begins.contains(bar) ? min(6, ends(after: bar - 1)) / 2 + 1 : 0

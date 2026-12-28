@@ -127,7 +127,7 @@ private struct StepPage: View {
 
     private var limits: Performing { settings.performing }
     private var days: Int { courses.performing[step.rawValue].steps }
-    private var pieces: [Work] { step == .heart ? takes.finished : Pieces.shared.all }
+    private var pieces: [Work] { step == .heart ? takes.finished : Pieces.shared.listed }
     private var music: [Work] { step == .take ? [] : (step.isProgramme || own == nil ? takes.music(step, limits, level: 0, days: days).compactMap(\.work) : own.flatMap { Pieces.shared[$0] }.map { [$0] } ?? []) }
     private var isEmpty: Bool { step != .take && music.isEmpty }
 
@@ -153,7 +153,7 @@ private struct StepPage: View {
                 if step == .start, let piece = music.first {
                     Section {
                         ForEach(takes.starts(piece, limits), id: \.self) { bar in
-                            LabeledContent(piece.sheet.name(bar..<bar + 1).capitalizedFirst, value: piece.sheet.landmark(bar, takes.marks(piece)) ?? "")
+                            LabeledContent(piece.sheet.name(bar..<bar + 1).capitalizedFirst, value: piece.sheet.landmark(bar) ?? "")
                         }
                         Button("Change the places") { changes = true }
                     } header: { Text("Places") } footer: { Text("Where something new begins: a double bar, another key, a long rest, a phrase. A bar in which your cold start broke on \(limits.breaks) days is added by itself.") }
@@ -171,6 +171,7 @@ private struct StepPage: View {
         .navigationDestination(isPresented: $started) { TakePage(step: step, player: player, courses: courses, own: own) }
         .sheet(isPresented: $changes) { if let piece = music.first { StartsView(id: piece.id, limits: limits) } }
         .onChange(of: settings) { settings.save() }
+        .onChange(of: own, initial: true) { self.music.forEach { Pieces.shared.complete($0.id) } }
         .onAppear { settings = .load() }
     }
 

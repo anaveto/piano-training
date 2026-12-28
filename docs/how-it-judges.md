@@ -44,7 +44,7 @@ Signs and colors can be switched off.
 
 ## Swing
 
-Music that is marked "swing" is judged as swung, in Sight reading, Learn a piece and Lead sheets.
+Music that is marked "swing" is judged as swung, in Sight reading, Learn a piece and Lead sheets. Many lead sheets of jazz standards have no mark. There the style of the tune decides: swing, up-tempo and jazz waltz are swung; ballads, bossa nova, Latin, funk and tunes in even eighths are not. A mark in the score comes first, and "Swing" beside each tune turns it on or off.
 
 - How much is expected follows the tempo: 2 to 1 up to 100 beats a minute, 61 to 39 at 180, nearly even at 300.
 - In slow swing even eighths are yellow. Above 140 beats a minute even and swung ones are both green, because jazz pianists play so near to even there that no limit tells them apart.
@@ -59,18 +59,28 @@ Each stroke is judged by its exact moment and against those around it. The app s
 - After each exercise the app names what was uneven, such as "4th of 4 early by 18 ms" or "2 beats uneven", and where the notes were on the metronome as a whole.
 - One beat that is slightly uneven counts as a mistake.
 
-### Push the speed
+### Faster when perfect
 
-"Push the speed" finds the fastest tempo at which an exercise is clean, and moves it.
+"Get faster when perfect" finds the fastest tempo at which an exercise is clean, and moves it.
 
 1. It begins slowly and takes the exercise through all chosen keys at one tempo, faster each time all of them are clean, until the first mistakes. That is the wall of the day.
 2. Only the keys that had a mistake are then played alone, from slower back up to the tempo before the wall. Then the exercise is put away until the next day.
 3. On the next days it is only these keys, until each is clean at the wall. Then all keys come back, to find the next one.
-
-A mistake at a tempo that was clean on the day before ends the climb of the day, but it counts as a slip: the next day begins as if it had not happened. Six slips in a row in one key count as too fast.
 4. Each day begins at 60% of the limit of the day before. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there for four more.
 
+A mistake at a tempo that was clean on the day before ends the climb of the day, but it counts as a slip: the next day begins as if it had not happened. Six slips in a row in one key count as too fast.
+
 The app keeps the fastest clean tempo.
+
+## Leaving notes out
+
+A page is good when all of this holds. The numbers can be changed in the settings of the training.
+
+- **The beat goes on:** a note that counts comes on 9 of 10 strong beats, and never do two of them in a row pass without one. The strong beats are 1 and 3 in 4/4, both beats in 6/8, and 1 in 2/4 and 3/4.
+- **What counts is there:** 80% of the bass notes, the tune and the one more note of each chord together, and two of three bass notes.
+- **Few wrong keys:** at most 1 in 20, and one slip is always allowed. A key is wrong when it is neither on the page at that beat nor in its chord.
+
+These cost nothing: a gray note, played or not; a bass note or a note of the chord in another octave or with the other hand; one more note of the same chord; a note of a broken chord that comes on the beat already. How long and how loud a note is does not count.
 
 ## Questions
 
@@ -90,6 +100,14 @@ A take is compared with the page as a whole after it is over. There is no beat. 
 
 The app says it in words, without a grade, and it changes nothing in the other trainings. How well this works was measured with made-up playings of real pieces (`tools/check-perform.swift`).
 
+## Your own verdict first
+
+The player's own verdict can come before the app's, in every training or in some; it is off at first. Finding mistakes does not have it, as it asks for nothing else.
+
+- An exercise or answer then ends without a color or a word. The player says whether it was right, and if not, marks where: with a tap on the note, in Improvisation on the chord, or with its key on the piano.
+- Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
+- Levels, tempo and Automatic practice go by the app's verdict alone.
+
 ## What is not judged
 
-In Improvisation the app says how many notes fit the chords, and gives no marks for taste.
+In Improvisation the app says how much of a copy was right, whether an idea or a tune can still be recognised, and how many notes fit the chords. It gives no marks for taste.

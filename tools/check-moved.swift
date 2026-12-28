@@ -62,6 +62,12 @@ func items(_ file: URL) -> [String: Plain] { json(file)["items"] as? [String: Pl
         expect("the record: the skills know both trainings by their answers\(files.fileExists(atPath: log.path) ? "" : " (no log)")", map.report.lines.allSatisfy { !$0.id.hasPrefix("b.") || $0.id.hasPrefix("b.keys") || $0.id.hasPrefix("b.kind.melody") })
         print("     skills by ear: \(map.report.lines.filter { "eb".contains($0.id.first!) }.map { "\($0.ability.subject.title): \($0.ability.name) \(Int(100 * $0.share)) %" }.prefix(12).joined(separator: "; "))")
         check("the record", copy.appending(path: "course"), settings)
+        // Several notes at once are new since version 37.
+        let on = Course(.notes, settings, copy.appending(path: "course")), known = on.items(.known), met = on.items(.learning)
+        on.begin()
+        expect("the record: \(known.count) known and \(met.count) being learned stay so, no check-up; of what is new nothing is taken as learned", on.items(.known) == known && met.allSatisfy(on.items(.learning).contains) && !on.isPlacing
+               && on.path.filter(EarRow.isTogether).allSatisfy { on[$0].steps == 0 && on[$0].stage != .known })
+        print("     new: \(on.items(.learning).filter { !met.contains($0) }.map(on.name)); \(on.path.filter { EarRow.isTogether($0) && on.waits($0) }.count) of \(on.path.filter(EarRow.isTogether).count) with several notes wait")
         // What Automatic practice would begin with.
         let courses = Dictionary(uniqueKeysWithValues: Subject.there.map { ($0, Course($0, settings, copy.appending(path: "course"))) })
         print("     weakest areas: \(Practice.weakest(courses, 8).map(\.title).joined(separator: "; "))")
@@ -72,10 +78,10 @@ func items(_ file: URL) -> [String: Plain] { json(file)["items"] as? [String: Pl
         let folder = root.appending(path: name)
         try! files.createDirectory(at: folder, withIntermediateDirectories: true)
         func state(_ steps: Int, _ when: Int) -> Plain { ["stage": steps > 4 ? "known" : "learning", "steps": steps, "when": when, "due": 370, "gap": 2, "misses": 0, "since": when - 5, "shown": true] }
-        var notes: Plain = ["version": 2, "asked": 400, "times": [1.5], "seen": [], "isPlaced": true, "ladder": 3, "trained": ["": 360], "turns": ["": 4],
+        var notes: Plain = ["version": 2, "asked": 400, "times": [1.5], "seen": [], "isPlaced": true, "ladder": 3, "trained": ["": 360], "broken": ["": 4],
                             "items": Dictionary(uniqueKeysWithValues: Settings().noteItems.prefix(14).enumerated().map { ($1, state($0 % 8, 390 + $0)) })]
         var byEar: Plain = ["version": 2, "asked": 900, "times": [], "seen": [], "isPlaced": true, "ladder": 3, "trained": ["interval": 361, "melody": 360], "began": ["interval": 350, "melody": 351],
-                            "turns": ["interval": 6, "melody": 5], "doubts": ["interval": 1, "melody": 1], "day": ["day": 361, "parts": ["interval": 30, "melody": 12], "tries": [String: Int](), "done": [String]()] as Plain,
+                            "broken": ["interval": 6, "melody": 5], "doubts": ["interval": 1, "melody": 1], "day": ["day": 361, "parts": ["interval": 30, "melody": 12], "tries": [String: Int](), "done": [String]()] as Plain,
                             "items": Dictionary(uniqueKeysWithValues: Quiz.items.prefix(60).enumerated().map { ($1, state($0 % 6, 880 + $0)) })]
         change(&notes, &byEar)
         for (subject, own) in [("notes", notes), ("byEar", byEar)] where !own.isEmpty { try! JSONSerialization.data(withJSONObject: own).write(to: folder.appending(path: subject + ".json")) }
@@ -85,7 +91,7 @@ func items(_ file: URL) -> [String: Plain] { json(file)["items"] as? [String: Pl
     check("made up", both, Settings())
     let moved = json(both.appending(path: "notes.json")), stayed = json(both.appending(path: "byEar.json"))
     func numbers(_ all: Plain, _ key: String) -> [String: Int] { all[key] as? [String: Int] ?? [:] }
-    expect("made up: the turns of each area go with it", numbers(moved, "trained") == ["": 360, "interval": 361] && numbers(moved, "turns") == ["": 4, "interval": 6] && numbers(moved, "doubts") == ["interval": 1]
+    expect("made up: the days of each area go with it", numbers(moved, "trained") == ["": 360, "interval": 361] && numbers(moved, "broken") == ["": 4, "interval": 6] && numbers(moved, "doubts") == ["interval": 1]
            && numbers(stayed, "trained") == ["melody": 360] && numbers(stayed, "began") == ["melody": 351])
     // Broken off after the first of the two files.
     let half = make("half") { _, _ in }
@@ -105,6 +111,7 @@ func items(_ file: URL) -> [String: Plain] { json(file)["items"] as? [String: Pl
     func read(_ change: Plain) -> Settings {
         var all = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(Settings())) as! Plain
         for key in ["heard", "heardRule", "asksNotes"] { all[key] = nil }
+        for key in ["byEar", "theory"] { var own = all[key] as! Plain; own["met"] = nil; all[key] = own }
         for (key, value) in change { if let value = value as? Plain, let old = all[key] as? Plain { all[key] = old.merging(value) { $1 } } else { all[key] = value } }
         return try! Settings(saved: JSONSerialization.data(withJSONObject: all))
     }
@@ -114,9 +121,9 @@ func items(_ file: URL) -> [String: Plain] { json(file)["items"] as? [String: Pl
            && plain.practiceWithoutAreas.isEmpty)
     expect("settings: single areas that are off stay off", read(["practiceWithoutAreas": ["byEar.interval", "byEar.melody", "theory.scale"]]).practiceWithoutAreas == ["notes.interval", "byEar.melody", "theory.scale"])
     let noEar = read(["practiceWithout": ["byEar"]]), noNotes = read(["practiceWithout": ["notes", "keys"]]), none = read(["practiceWithout": ["notes", "byEar"]])
-    expect("settings: Playing by ear left out of the practice: its questions stay out", noEar.practiceWithout == ["byEar"] && noEar.practiceWithoutAreas == areas)
+    expect("settings: Playing by ear left out of the practice: its questions stay out, Transposing by ear too", noEar.practiceWithout == ["byEar", "shift"] && noEar.practiceWithoutAreas == areas)
     expect("settings: single notes left out: they stay out, the others come", noNotes.practiceWithout == ["keys"] && noNotes.practiceWithoutAreas == ["notes"])
-    expect("settings: both left out: both stay out", none.practiceWithout == ["notes", "byEar"])
+    expect("settings: both left out: both stay out", none.practiceWithout == ["notes", "byEar", "shift"])
     var practice = noNotes; practice.leavesAreas = true
     let only = Course(.notes, practice, root.appending(path: "only")); practice = noEar; practice.leavesAreas = true; let alone = Course(.notes, practice, root.appending(path: "alone"))
     expect("then the practice has the others alone, or single notes alone", only.path.allSatisfy(isShort) && !only.path.isEmpty && alone.path.allSatisfy { !isShort($0) } && !alone.path.isEmpty)

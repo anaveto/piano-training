@@ -5,10 +5,13 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 ## What comes next
 
 - **Areas.** Each training is made of areas, about 150 in all: a kind of question, a rhythm such as 3 against 2, a way of playing progressions, a group of Scales and exercises, a passage of the player's own.
-- **The weakest first.** The weakest area comes first, for one short turn a day, then the next weakest, until all were trained. Which new one begins first follows from the check-ups.
-- **Without end.** When all areas had their turn, what never runs out goes on: Sight reading, Lead sheets, Improvisation and the melodies of Playing by ear, longer and harder the better they go.
+- **The weakest first.** The weakest area comes first, for one short turn a day, then the next weakest, until all were trained. When a day is too short for all weak areas, they take turns, so that none is left out for long. Which new one begins first follows from the check-ups. No progression comes before its chords, and no rare chord before a progression that more songs have.
+- **Without end.** When all areas had their turn, what never runs out goes on: Sight reading, Leaving notes out, Lead sheets, Transposing at sight, Improvisation, the melodies of Playing by ear and the phrases and whole tunes of Transposing by ear, and Finding mistakes, longer and harder the better they go.
 - **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes first in the training that helps with it.
-- **Chord symbols.** Progressions, Lead sheets and Improvisation begin when the symbols of major and minor chords can be read.
+- **Another key.** Transposing by ear begins when the first melodies go well in Playing by ear.
+- **Chord symbols.** Progressions, Lead sheets and Improvisation begin when the symbols of major and minor chords can be read. A tune of Lead sheets and a whole song in Improvisation come when all their chords are firm in Chord notation.
+- **Leaving notes out** begins after the check-up and the first steps of Sight reading.
+- **Progressions in real songs.** A progression that is firm in Progressions comes in a real song of Lead sheets, the newest one first: the app plays the tune, and the player the chords. First come eight bars, then the whole song. It stands in the key in which the progression is firm, or in another one where no tune with firm chords has it there. Its name is over the music: “I V vi IV in G”.
 - **Performing** comes with one step a day, the next one after a good take. The cold start stands on the home page instead; a setting puts it at the beginning of Automatic practice.
 - The settings show how firm each area is, and each can be left out.
 - The day ends at four in the morning, unless it is set otherwise. Who plays on past midnight is still in the same day.
@@ -47,6 +50,12 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 - The right pedal, if it is chosen, does not pause where it is part of the playing: sheet music and Improvisation. The Pause button does it there.
 - The next exercises stand on the page before they are needed.
 
+## Breaks and messages
+
+- After 30 minutes of practice Automatic practice suggests a short break, between two areas. The same reminder can be had in every training, where it is off at first.
+- A message comes only where the next exercise is counted off or the next question asked. It stops nothing and goes with the first key. If it is set so, it waits for the player, and the music waits with it. The middle pedal takes it away.
+- Where two buttons stand on the page, the left pedal presses the left one and the right pedal the right one. Each of the three can have other pedals and any keys of the piano, also several.
+
 ## Time
 
 - A line at the top of every area shows the time spent, the time left, the per cent done and the total of the day.
@@ -54,7 +63,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 
 ## The home page, Skills and Statistics
 
-- **Home page.** The trainings stand in columns, by what they train. Below them: "Today", the time of today; "Weakest area", the one that Automatic practice takes first; "Past 7 days", the minutes of each day. A tap opens each: the time of each training against a daily target, the five weakest areas with their reasons, and a chart of the week.
+- **Home page.** The trainings stand in columns, by what they train. Below them: "Today", the time of today; "Weakest area", the one that is least firm; "Past 7 days", the minutes of each day. A tap opens each: the time of each training against a daily target, the five weakest areas with their reasons, and a chart of the week.
 - **Skills** shows what the notes and answers say about the player: ledger lines, leaps, accidentals, each interval and kind of chord, each hand, each note value and more, with a share of right ones and its margin. At its top stands what needs attention: what is clearly weaker than the rest, what fell in the past week, and what does not move. The automatic modes then ask more of it.
 - **Statistics** show the time and the results of each training over 7 days, 30 days, 12 months or all time, and in Sight reading the level that is read, day by day.
 

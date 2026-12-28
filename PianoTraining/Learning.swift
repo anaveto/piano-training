@@ -35,8 +35,8 @@ extension Work {
             guard let last = events.last else { continue }
             if last.pitches.isEmpty { points += 1.2 * weight } else if last.pitches.contains(where: \.isTied) { points -= 2 * weight } else if last.length.ticks * 3 >= Double(ticks) { points += 1 * weight }
             // Slurs that are still open go over the bar line.
-            let open = voice.events.reduce(0) { $0 + $1.slurBegins - $1.slurEnds }
-            if open > 0 { points -= 1.5 * weight } else if last.slurEnds > 0 { points += 1.2 * weight }
+            let open = voice.events.reduce(0) { $0 + $1.slurBegins - $1.slurEnds + ($1.slurs ?? []).reduce(0) { $0 + ($1.begins ? 1 : -1) } }
+            if open > 0 { points -= 1.5 * weight } else if last.slurEnds > 0 || last.slurs?.contains(where: { !$0.begins }) == true { points += 1.2 * weight }
         }
         return points
     }

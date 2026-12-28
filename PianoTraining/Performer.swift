@@ -14,16 +14,16 @@ final class Performer {
         /// Only this much of it is known.
         let bars: Range<Int>
         let isHeart: Bool
-        let ground: Ground
+        let ground: Terrain
 
         @MainActor init(_ work: Work, isHeart: Bool) {
-            let marks = Takes.shared.marks(work), bars = Takes.shared.bars(work)
+            let marks = Marks(work.sheet), bars = Takes.shared.bars(work)
             (id, title, sheet, self.work, self.bars, self.isHeart) = (work.id, work.title, work.sheet, work, bars, isHeart)
-            ground = Ground(work.sheet, to: bars.upperBound, sections: Set(work.sections.map(\.lowerBound)).union(marks.doubles), jumps: marks.jumps, fine: marks.fine)
+            ground = Terrain(work.sheet, to: bars.upperBound, sections: Set(work.sections.map(\.lowerBound)).union(marks.doubles), jumps: marks.jumps, fine: marks.fine)
         }
         init(short id: String, _ title: String, _ sheet: Sheet) {
             (self.id, self.title, self.sheet, work, bars, isHeart) = (id, title, sheet, nil, 0..<sheet.bars.count, false)
-            ground = Ground(sheet)
+            ground = Terrain(sheet)
         }
     }
 
@@ -139,7 +139,7 @@ final class Performer {
         helps += 1
         let all = music.work.map { Takes.shared.starts($0, limits) } ?? Array(stride(from: 0, to: music.sheet.bars.count, by: 4)), now = route.place.map(music.ground.bar) ?? 0
         guard let next = all.first(where: { $0 > now }) else { return landmark = "To the end from \(music.sheet.name(now..<now + 1))" }
-        landmark = music.sheet.name(next..<next + 1).capitalizedFirst + (music.sheet.landmark(next, music.work.map(Takes.shared.marks) ?? Marks()).map { ", \($0)" } ?? "")
+        landmark = music.sheet.name(next..<next + 1).capitalizedFirst + (music.sheet.landmark(next).map { ", \($0)" } ?? "")
         bar = next
         log.notice("take: help, \(self.landmark ?? "", privacy: .public)")
     }
@@ -212,13 +212,13 @@ final class Performer {
         (isDark, landmark, near, isPast) = (false, nil, -1, false)
         let own = Array(strokes[before...]), ground = music.ground, limits = limits
         Task {
-            let take = await Task.detached(priority: .userInitiated) { Take(own, on: ground, limits) }.value
+            let take = await Task.detached(priority: .userInitiated) { Judge(own, on: ground, limits) }.value
             if step == .start { judge(take) } else { keep(take) }
         }
     }
 
     /// A piece was played: the next one of the programme, or the end.
-    private func keep(_ take: Take) {
+    private func keep(_ take: Judge) {
         let verdict = take.verdict
         var isRight = step.map { $0.isRight([verdict]) } ?? (verdict.isReached && !verdict.wentBack), more = music.sheet.more(verdict, limits)
         if step == .on {
@@ -258,7 +258,7 @@ final class Performer {
     }
 
     /// One place of Starting anywhere: begun there and in time, and the bars after it without a stop.
-    private func judge(_ take: Take) {
+    private func judge(_ take: Judge) {
         var own = starts[turn]
         let verdict = take.verdict, wrong = take.start(in: own.bar, after: own.begun ?? 0, to: music.bars.upperBound, limits)
         (own.isGood, own.text) = (wrong == nil, wrong ?? "")
@@ -277,7 +277,7 @@ final class Performer {
     @ObservationIgnored private var shares: [Double] = []
 }
 
-extension Ground {
+extension Terrain {
     /// The keys of a chord.
     func keys(_ chord: Int) -> [Int] { Array(Set(notes[firsts[chord]..<firsts[chord + 1]].map(\.key))).sorted() }
 }
@@ -300,7 +300,7 @@ extension Takes {
         case .take:
             let shorts = Shorts.shared
             if let short = shorts.next(level: level - limits.below, bars: limits.shortest...max(limits.shortest, limits.longest), not: self.shorts), let sheet = shorts.sheet(short) { return [.init(short: shorts.id(short), shorts.title(short), sheet)] }
-            return one(Pieces.shared.all.min { $0.sheet.bars.count < $1.sheet.bars.count })
+            return one(Pieces.shared.listed.min { $0.sheet.bars.count < $1.sheet.bars.count })
         case .cold, nil: return one(own ?? piece(limits))
         // A safe one: what can be played already comes before what is learned.
         case .on: return one(own ?? finished.max { (last($0) ?? -1) < (last($1) ?? -1) } ?? inWork(limits).first { bars($0).count > limits.bars })

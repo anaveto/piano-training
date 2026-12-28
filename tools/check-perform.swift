@@ -17,7 +17,7 @@ struct Pianist {
     static let beginner = Pianist(left: 0.06, wrong: 0.04, added: 0.05, spread: 0.035, waver: 0.05)
 
     /// Chords in the order in which they are played, and seconds that pass before each besides its own.
-    func play(_ ground: Ground, _ order: [(chord: Int, wait: Double)], tempo: Double) -> [Stroke] {
+    func play(_ ground: Terrain, _ order: [(chord: Int, wait: Double)], tempo: Double) -> [Stroke] {
         var out: [Stroke] = [], now = 0.5, pace = 60 / tempo, last: Int?
         for (chord, wait) in order {
             if let last {
@@ -45,7 +45,8 @@ struct Pianist {
     guard let shelf = pieces.scores else { return expect("Repertoire.pieces beside the check", false) }
     for entry in shelf.entries.shuffled() where music.count < 60 {
         guard let file = try? pieces.file(entry, of: shelf), let sheet = try? Sheet(file: file), sheet.bars.count >= 12, sheet.bars.count <= 160 else { continue }
-        if let marks = try? Marks(file, bars: sheet.bars.count), !marks.jumps.isEmpty { repeated.append((entry.title, sheet, marks)) }
+        let marks = Marks(sheet)
+        if !marks.jumps.isEmpty { repeated.append((entry.title, sheet, marks)) }
         music.append((entry.title, sheet, Work(id: "x", sheet: sheet, source: .own).sections.map(\.lowerBound)))
     }
     let whole = music.count, shorts = Shorts(library)
@@ -55,7 +56,7 @@ struct Pianist {
         guard let own = shorts.next(level: Double.random(in: 1...5), bars: 8...16, not: []), let sheet = shorts.sheet(own) else { continue }
         music.append((shorts.title(own), sheet, Work(id: "x", sheet: sheet, source: .own).sections.map(\.lowerBound)))
     }
-    let grounds = music.map { Ground($0.sheet, sections: $0.sections) }
+    let grounds = music.map { Terrain($0.sheet, sections: $0.sections) }
     func bars(_ part: some Sequence<(name: String, sheet: Sheet, sections: [Int])>) -> String { let all = part.map(\.sheet.bars.count); return "\(all.min() ?? 0) to \(all.max() ?? 0) bars" }
     expect("music", whole >= 40 && music.count >= whole + 40, "\(whole) pieces of \(bars(music[..<whole])), \(music.count - whole) extracts of \(bars(music[whole...])) in \(tries) tries")
     print("     fermatas in \(music.filter { $0.sheet.bars.contains { $0.voices.contains { $0.events.contains { $0.marks.contains("fermata") } } } }.count) of them")
@@ -107,12 +108,12 @@ struct Pianist {
                 case .other:
                     // Neither the end nor nearly all of the notes may come out of it.
                     let other = (pick + Int.random(in: 1..<music.count)) % music.count
-                    let verdict = Take(player.play(grounds[other], (0..<grounds[other].chords.count).map { ($0, 0) }, tempo: 90), on: ground).verdict
+                    let verdict = Judge(player.play(grounds[other], (0..<grounds[other].chords.count).map { ($0, 0) }, tempo: 90), on: ground).verdict
                     all += 1
                     if !verdict.isRight || verdict.share < 0.9 { right += 1 }
                     continue
                 }
-                let verdict = Take(player.play(ground, order, tempo: tempo), on: ground).verdict
+                let verdict = Judge(player.play(ground, order, tempo: tempo), on: ground).verdict
                 all += 1
                 let near = wanted.way == .on ? 0 : 1
                 let isEnd = verdict.isReached == (kind != .early) && abs(verdict.last - wanted.last) <= (kind == .early ? 1 : 0)
@@ -127,27 +128,13 @@ struct Pianist {
     }
 
     // MARK: Written repeats
-    /// The bars as the page asks for: each jump once, the brackets by their time.
-    func order(_ own: (name: String, sheet: Sheet, marks: Marks)) -> [Int] {
-        var out: [Int] = [], bar = 0, used = Set<Int>()
-        while bar < own.sheet.bars.count, out.count < 2000 {
-            out.append(bar)
-            if let fine = own.marks.fine, bar == fine, out.max()! > fine { break }
-            let from = own.marks.jumps.enumerated().filter { $0.element.from == bar && !used.contains($0.offset) }
-            // Back first; over the first bracket only the second time.
-            if let back = from.first(where: { $0.element.to <= bar }) { used.insert(back.offset); bar = back.element.to; continue }
-            if let over = from.first(where: { $0.element.to > bar }), own.marks.jumps.enumerated().contains(where: { $0.element.to <= bar && $0.element.from < over.element.to && $0.element.from >= bar && used.contains($0.offset) }) { used.insert(over.offset); bar = over.element.to; continue }
-            bar += 1
-        }
-        return out
-    }
     for isRepeated in [true, false] {
         var right = 0, all = 0, wrongs: [String] = []
         for own in repeated {
-            let ground = Ground(own.sheet, sections: own.marks.doubles, jumps: own.marks.jumps, fine: own.marks.fine), chords = Dictionary(grouping: ground.chords.indices, by: ground.bar)
-            let bars = isRepeated ? order(own) : Array(own.sheet.bars.indices)
+            let ground = Terrain(own.sheet, sections: own.marks.doubles, jumps: own.marks.jumps, fine: own.marks.fine), chords = Dictionary(grouping: ground.chords.indices, by: ground.bar)
+            let bars = isRepeated ? own.sheet.order : Array(own.sheet.bars.indices)
             for _ in 0..<5 {
-                let verdict = Take(Pianist().play(ground, bars.flatMap { (chords[$0] ?? []).map { ($0, 0) } }, tempo: 90), on: ground).verdict
+                let verdict = Judge(Pianist().play(ground, bars.flatMap { (chords[$0] ?? []).map { ($0, 0) } }, tempo: 90), on: ground).verdict
                 all += 1
                 if verdict.isReached, verdict.slips.isEmpty { right += 1 } else if wrongs.count < 4 { wrongs.append("\(own.name): \(own.sheet.line(verdict)) jumps \(own.marks.jumps.map { "\($0.from + 1)>\($0.to + 1)" })") }
             }
@@ -172,7 +159,7 @@ struct Pianist {
                 order.insert(contentsOf: (to...place).map { ($0, 0) }, at: place + 1)
             }
             // The moment itself, from a playing without scatter.
-            let strokes = Pianist(left: 0.02, wrong: 0.01, added: 0.02, spread: 0.01, waver: 0.001).play(ground, order, tempo: tempo), take = Take(strokes, on: ground)
+            let strokes = Pianist(left: 0.02, wrong: 0.01, added: 0.02, spread: 0.01, waver: 0.001).play(ground, order, tempo: tempo), take = Judge(strokes, on: ground)
             guard let time = take.moments.first(where: { $0.chord >= place })?.time else { continue }
             all += 1
             if take.goesOn(after: time - 0.01, in: ground.bar(place), limits) == wanted { right += 1 }
@@ -183,7 +170,7 @@ struct Pianist {
         var right = 0, all = 0
         for _ in 0..<rounds {
             let pick = Int.random(in: 0..<whole), ground = grounds[pick], work = Work(id: "x", sheet: music[pick].sheet, source: .own)
-            guard let bar = work.starts(limits.places, Marks()).filter({ ground.bars.count - 1 - $0 >= limits.bars }).randomElement() else { continue }
+            guard let bar = work.starts(limits.places).filter({ ground.bars.count - 1 - $0 >= limits.bars }).randomElement() else { continue }
             let from = kind.hasSuffix("else") ? (bar + 6) % (ground.bars.count - 8) : bar
             if kind.hasSuffix("else"), abs(from - bar) < 2 { continue }
             var order = ground.chords.indices.filter { ground.bar($0) >= from && ground.bar($0) < from + (kind.hasPrefix("plays") ? 3 : limits.bars) }.map { (chord: $0, wait: 0.0) }
@@ -193,7 +180,7 @@ struct Pianist {
                 order[index].wait = 5
             }
             all += 1
-            if (Take(Pianist().play(ground, order, tempo: 80), on: ground).start(in: bar, after: kind.hasSuffix("seconds") ? 9 : 2, to: ground.bars.count - 1, limits) == nil) == wanted { right += 1 }
+            if (Judge(Pianist().play(ground, order, tempo: 80), on: ground).start(in: bar, after: kind.hasSuffix("seconds") ? 9 : 2, to: ground.bars.count - 1, limits) == nil) == wanted { right += 1 }
         }
         expect("a place: \(kind)", all > 0 && Double(right) >= 0.9 * Double(all), "\(right) of \(all)")
     }
@@ -260,13 +247,13 @@ struct Pianist {
     // MARK: Places
     var counts: [Int] = [], wrong = 0, near = 0
     for own in music[..<whole] {
-        let work = Work(id: "x", sheet: own.sheet, source: .own), starts = work.starts(limits.places, repeated.first { $0.sheet == own.sheet }?.marks ?? Marks())
+        let work = Work(id: "x", sheet: own.sheet, source: .own), starts = work.starts(limits.places)
         counts.append(starts.count)
         if starts.first != 0 || starts != starts.sorted() || starts.contains(where: { $0 >= own.sheet.bars.count }) { wrong += 1 }
         if zip(starts, starts.dropFirst()).contains(where: { $1 - $0 < 4 }) { near += 1 }
     }
     expect("places to begin at: in order, the beginning first, four bars apart", wrong == 0 && near == 0, "\(counts.min()!) to \(counts.max()!) in a piece")
-    let doubles = repeated.filter { !$0.marks.doubles.isEmpty }, taken = doubles.filter { own in !Set(Work(id: "x", sheet: own.sheet, source: .own).starts(limits.places, own.marks)).isDisjoint(with: own.marks.doubles) }
+    let doubles = repeated.filter { !$0.marks.doubles.isEmpty }, taken = doubles.filter { own in !Set(Work(id: "x", sheet: own.sheet, source: .own).starts(limits.places)).isDisjoint(with: own.marks.doubles) }
     expect("a double bar is one of them", taken.count == doubles.count, "in \(taken.count) of \(doubles.count) pieces")
 
     // MARK: The steps
