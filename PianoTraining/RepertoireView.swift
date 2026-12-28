@@ -11,6 +11,7 @@ struct RepertoireView: View {
     @State private var picks: [NextPieces.Pick] = []
     @State private var choosing: Task<Void, Never>?
     @State private var isChosen = false
+    @State private var centre: Double?
     /// Likes and dislikes as the suggestions were made with them, and weak areas that the user left out.
     @State private var liking = Liking()
     @State private var leftOut: [Trained] = []
@@ -27,7 +28,10 @@ struct RepertoireView: View {
         PaperList {
             if !text.isEmpty { results } else {
                 if PieceSearch.isThere { NavigationLink("What is this piece?") { IdentifyView(player: player, statistics: statistics, courses: courses) } }
-                if PieceList.isThere { next }
+                if PieceList.isThere {
+                    next
+                    NavigationLink { MostListedView(player: player, statistics: statistics, courses: courses, centre: centre) } label: { Named(Words("Most listed pieces", "What exam boards and teachers name most often, level by level.")) }
+                }
                 if !mine.due.isEmpty {
                     Section { ForEach(mine.due) { row($0) } } header: { Text("To play again today") } footer: { Text("Pieces that are to stay ready. \"Step by step\" begins with the hardest bars, then comes the whole piece. After each time they come back later.") }
                 }
@@ -135,7 +139,7 @@ struct RepertoireView: View {
                 log.notice("next pieces around level \(next.centre.formatted(.number.precision(.fractionLength(1)))), reads \(reads?.formatted(.number.precision(.fractionLength(1))) ?? "nothing yet", privacy: .public), wish \(wish.shift) \(wish.stay.rawValue, privacy: .public) \((wish.focus.map(\.rawValue) + (wish.aims ?? [])).joined(separator: "+"), privacy: .public); weakest \(next.weak.prefix(5).map { "\($0.area.rawValue) \($0.share.map { "\(Int(100 * $0))%" } ?? "unknown")" }.joined(separator: ", "), privacy: .public)")
                 for pick in new { log.notice("  \(pick.id, privacy: .public) for \(pick.area?.rawValue ?? "sight reading", privacy: .public), play \(pick.work.play ?? 0), read \(pick.work.read ?? 0), trains it \(pick.area.map(pick.work.strength) ?? 0)") }
             }
-            (picks, isChosen) = (new, true)
+            (picks, isChosen, centre) = (new, true, next.centre)
         }
     }
 
@@ -228,7 +232,6 @@ struct RepertoireView: View {
     }
 }
 
-/// Several of a few, chosen in a menu that stays open.
 /// What Next pieces is set to: the weakest areas, or any of the areas, manners, styles and kinds.
 private struct WorkOn: View {
     @Binding var wish: NextPieces.Wish
@@ -262,7 +265,8 @@ private struct WorkOn: View {
     }
 }
 
-private struct Chosen<Value: Hashable>: View {
+/// Several of a few, chosen in a menu that stays open.
+struct Chosen<Value: Hashable>: View {
     let words: Words, all: [Value], none: String, name: (Value) -> String
     @Binding var chosen: Set<Value>
 

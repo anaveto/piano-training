@@ -2425,6 +2425,40 @@ final class UITests: XCTestCase {
         shot("the tempo")
     }
 
+    /// A piece that was learned and rested for eight days: its hard spots come first, then the whole. The piece is put into the simulator by the script around the test.
+    func testReturn() throws {
+        step("add A")
+        see("Connected")
+        step("perfect")
+        app.buttons["Repertoire"].tap()
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("chopin op 28 no 7")
+        let prelude = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Prelude in A major'")).firstMatch
+        XCTAssertTrue(prelude.waitForExistence(timeout: 10))
+        prelude.tap()
+        XCTAssertTrue(app.buttons["Work on it"].waitForExistence(timeout: 15))
+        app.buttons["Work on it"].tap()
+        XCTAssertTrue(line(1).waitForExistence(timeout: 30))
+        app.buttons["Step by step"].tap()
+        try XCTSkipUnless(any("It comes back today").waitForExistence(timeout: 10), "no piece that comes back")
+        shot("it comes back")
+        func spot(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Bar' AND label CONTAINS %@", text)).firstMatch }
+        let first = spot("Once right, or three tries").label
+        XCTAssertTrue(first.hasPrefix("Bars 2 to 3"), first)
+        for _ in 0..<2 {
+            XCTAssertTrue(spot("Once right, or three tries").isSelected, "the next hard spot is the one to play")
+            spot("Once right, or three tries").tap()
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'right'")).firstMatch.waitForExistence(timeout: 120))
+            sleep(3)
+            shot("a hard spot")
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(spot("Played today").waitForExistence(timeout: 10))
+        }
+        let whole = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'The whole piece with the metronome'")).firstMatch
+        XCTAssertTrue(whole.isSelected, "then the whole piece")
+        shot("then the whole")
+    }
+
     /// The page of the repertoire, without a keyboard: search with slips, the own list, next pieces, a piece, its files.
     func testRepertoire() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
@@ -2551,7 +2585,7 @@ final class UITests: XCTestCase {
         search("chopin op 28 no 7", "Prelude in A major")
         XCTAssertTrue(app.buttons["5 stars"].waitForExistence(timeout: 10))
         app.buttons["5 stars"].tap()
-        for tag in ["Romantic", "Short", "Leaps"] { app.buttons[tag].firstMatch.tap(); XCTAssertTrue(app.buttons["\(tag), liked"].waitForExistence(timeout: 5), tag) }
+        for tag in ["Romantic", "Short", "Chords"] { app.buttons[tag].firstMatch.tap(); XCTAssertTrue(app.buttons["\(tag), liked"].waitForExistence(timeout: 5), tag) }
         app.buttons["Major"].firstMatch.tap()
         app.buttons["Major, liked"].tap()
         XCTAssertTrue(app.buttons["Major, not liked"].waitForExistence(timeout: 5))
@@ -2600,6 +2634,11 @@ final class UITests: XCTestCase {
         for _ in 0..<4 { app.swipeDown(velocity: 800) }
         XCTAssertTrue(any("Rubato").waitForExistence(timeout: 15))
         shot("next pieces for rubato")
+        for _ in 0..<6 where !any("Most listed pieces").isHittable { app.swipeUp(velocity: 500) }
+        any("Most listed pieces").tap()
+        XCTAssertTrue(app.navigationBars["Most listed pieces"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' lists'")).firstMatch.waitForExistence(timeout: 15))
+        shot("most listed")
     }
 
     /// The user's books, without a keyboard: by number and by title, one that nobody knows, pieces by hand, and what follows for the other pages. The camera is not in the simulator.

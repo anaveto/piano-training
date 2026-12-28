@@ -126,3 +126,22 @@ struct NextPieces {
         return nil
     }
 }
+
+extension PieceList {
+    /// What the page of the most listed pieces is set to.
+    struct Most: Codable, Equatable {
+        static let own = -1
+        /// From this level to the next one, or about the user's own.
+        var level = Most.own
+        var eras: Set<Int> = [], kinds: Set<String> = [], hidesOwn = false
+    }
+
+    /// The pieces that the most lists name, the most often named first. A set as a whole is no piece to learn.
+    func most(_ filter: Most, centre: Double?, without own: Set<String>) -> [ListedPiece] {
+        let range = filter.level != Most.own ? Double(filter.level)...Double(filter.level + 1) : centre.map { $0 - 1...$0 + 1 } ?? 0...12
+        return works.filter { work in
+            guard let play = work.play, range.contains(play), work.lists ?? 0 > 0, !(work.tags?.contains("set") ?? false), !own.contains(work.id) else { return false }
+            return (filter.eras.isEmpty || work.era.map { filter.eras.contains($0.rawValue) } ?? false) && (filter.kinds.isEmpty || !filter.kinds.isDisjoint(with: work.tags ?? []))
+        }.sorted { ($1.lists!, $0.rank ?? 99, $0.id) < ($0.lists!, $1.rank ?? 99, $1.id) }.prefix(200).map { $0 }
+    }
+}

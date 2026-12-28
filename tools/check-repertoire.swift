@@ -88,6 +88,13 @@ func check(_ right: Bool, _ what: String) {
         let picks = next.picks(.init(stay: stay)).filter { $0.area != nil }
         check(!picks.isEmpty && picks.allSatisfy { $0.work.bars.map(stay.bars.contains) ?? (stay == .weeks) }, "to learn in \(stay.rawValue): " + picks.map { "\($0.work.title), \($0.work.bars ?? 0) bars" }.joined(separator: " · "))
     }
+    // The most listed pieces, level by level.
+    for level in [PieceList.Most.own] + Array(0...11) {
+        var most = PieceList.Most()
+        most.level = level
+        let found = list.most(most, centre: 4.5, without: [])
+        check(!found.isEmpty && zip(found, found.dropFirst()).allSatisfy { $0.lists! >= $1.lists! }, "most listed, level \(level): " + found.prefix(4).map { "\(list.composer($0)) \($0.title) \($0.lists!)" }.joined(separator: " · "))
+    }
     // Everything else that can be worked on: the manners, sight reading, and each kind.
     for aim in [Aim.rubato, .cantabile] + list.kinds.map(Aim.kind) {
         var wish = NextPieces.Wish()
