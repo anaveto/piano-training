@@ -191,7 +191,7 @@ private struct SectionsView: View {
             .navigationTitle("Sections begin at the blue bars")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("As suggested") { change { $0.begins = nil } } }
+                ToolbarItem(placement: .bottomBar) { Button("As suggested") { change { $0.begins = nil } }.disabled(Pieces.shared[id]?.way?.begins == nil) }
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
