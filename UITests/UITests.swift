@@ -5640,13 +5640,15 @@ final class UITests: XCTestCase {
     /// Everything on the keyboard: the metronome and the singer sound from a piano that answers, else from the iPad (what the piano gets stands in the log of
     /// the test's keyboard), and the switch puts the metronome back on the iPad.
     func testPianoSounds() {
+        /// Further down on the page of the settings.
+        func below(_ element: XCUIElement) -> XCUIElement { for _ in 0..<16 where !(element.exists && element.isHittable) { app.swipeUp(velocity: 400) }; return element }
         func begin(_ keyboard: String, _ more: [String] = [], chooses: String? = nil) {
             app.terminate()
             let settings = #"{"tempo":100,"ahead":2,"reading":{"kinds":["Accompaniment"]},"options":{"sings":true}}"#
             app.launchArguments = ["-checkUp", "NO", "-output", "Everything on the keyboard", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"] + more
             app.launch()
             for name in ["leave", keyboard, "exact"] { step(name) }
-            if let chooses { home { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", chooses)).firstMatch.tap() } }
+            if let chooses { home { below(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", chooses)).firstMatch).tap() } }
             see("Connected")
             app.buttons["Sight reading"].tap()
             step("pedal")
@@ -5657,7 +5659,10 @@ final class UITests: XCTestCase {
         begin("add A")
         // From the music over the page before it to the first page.
         for _ in 0..<2 { app.navigationBars.buttons.firstMatch.tap(); sleep(1) }
-        home { shot("the switch"); XCTAssertTrue(app.switches["Metronome from the piano"].exists || app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Metronome from the piano'")).firstMatch.exists) }
+        home {
+            XCTAssertTrue(below(app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Metronome from the piano'")).firstMatch).exists)
+            shot("the switch")
+        }
         begin("add A", ["-clicksOnKeyboard", "NO"])
         begin("add B", chooses: "Piano-B")
     }
