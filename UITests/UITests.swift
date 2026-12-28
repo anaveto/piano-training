@@ -2788,22 +2788,31 @@ final class UITests: XCTestCase {
         shot("the tempo")
     }
 
-    /// A piece that was learned and rested for eight days: its hard spots come first, then the whole. The piece is put into the simulator by the script around the test.
+    /// A piece that was learned and rested for eight days: its hard spots come first, then the whole.
     func testReturn() throws {
         step("add A")
         see("Connected")
         step("perfect")
-        app.buttons["Repertoire"].tap()
-        app.searchFields.firstMatch.tap()
-        app.searchFields.firstMatch.typeText("chopin op 28 no 7")
-        let prelude = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Prelude in A major'")).firstMatch
-        XCTAssertTrue(prelude.waitForExistence(timeout: 10))
-        prelude.tap()
-        XCTAssertTrue(app.buttons["Work on it"].waitForExistence(timeout: 15))
-        app.buttons["Work on it"].tap()
-        XCTAssertTrue(line(1).waitForExistence(timeout: 30))
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        func open() {
+            app.buttons["Repertoire"].tap()
+            app.searchFields.firstMatch.tap()
+            app.searchFields.firstMatch.typeText("chopin op 28 no 7")
+            let prelude = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Prelude in A major'")).firstMatch
+            XCTAssertTrue(prelude.waitForExistence(timeout: 10))
+            prelude.tap()
+            XCTAssertTrue(app.buttons["Work on it"].waitForExistence(timeout: 15))
+            app.buttons["Work on it"].tap()
+            XCTAssertTrue(line(1).waitForExistence(timeout: 30))
+        }
+        open()
+        app.terminate()
+        outside("learned")
+        app.launch()
+        XCTAssertTrue(training.waitForExistence(timeout: 20))
+        open()
         app.buttons["Step by step"].tap()
-        try XCTSkipUnless(any("It comes back today").waitForExistence(timeout: 10), "no piece that comes back")
+        XCTAssertTrue(any("It comes back today").waitForExistence(timeout: 10))
         shot("it comes back")
         func spot(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Bar' AND label CONTAINS %@", text)).firstMatch }
         let first = spot("Once right, or three tries").label

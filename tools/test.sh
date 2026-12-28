@@ -12,7 +12,8 @@
 #                                        testMyScores, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross, testEditorRows, testBarChoice, testConfirm, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testSkills, testHarmony, testLeads,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
-#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique
+#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique,
+#                                        testEveryPageUpright, testEveryPageAcross, testCategories, testSplitScreen, testHomePage, testIdentify, testIdentifyPicture, testLearning, testReturn, testLookUp, testRepertoire, testTaste, testBookPages, testBooks, testPhotoName, testPedal, testPrint
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
@@ -194,6 +195,20 @@ for name in glob.glob(sys.argv[1] + "/Library/Application Support/pieces/*.json"
         records[own["id"] + "~own"] = {"turns": [], "isDone": True, "due": today + 3, "gap": 3}
 for key, value in ("records", records), ("lastSpeeds", last), ("spots", spots): subprocess.run(["xcrun", "simctl", "spawn", sys.argv[2], "defaults", "write", sys.argv[3], key, "-data", json.dumps(value).encode().hex()], check=True)
 print("goes wrong at one place:", list(records))
+PY
+      ;;
+      # The pieces of the app were learned eight days ago, with bars 2 to 3 and 9 as their hard spots.
+      "STEP learned"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
+import datetime, glob, json, sys
+day = ((datetime.datetime.now() - datetime.timedelta(hours=4)).date() - datetime.date(2026, 1, 1)).days - 8
+for name in glob.glob(sys.argv[1] + "/Library/Application Support/pieces/*.json"):
+    piece = json.load(open(name))
+    if "sheet" not in piece: continue
+    count = len(piece["sheet"]["bars"]); first = 1 if count == 17 else 0; hard = {first + 1, first + 2, first + 8}
+    plays = {bar: [{"share": 0.6 if bar in hard and turn < 4 else 1, "isSlow": False, "day": day} for turn in range(7)] for bar in range(count)}
+    piece["plays"] = {str(bar): turns for bar, turns in plays.items()}
+    piece["way"] = {**(piece.get("way") or {}), "readings": [{"day": day - 9, "share": 0.7, "slow": 3}, {"day": day - 9, "share": 0.8, "slow": 1}], "wholes": [{"day": day, "share": 0.97, "slow": 0}], "frees": []}
+    json.dump(piece, open(name, "w")); print("learned eight days ago:", piece["sheet"].get("title"), count, "bars")
 PY
       ;;
       # A day goes by for what the app saved: all that is due comes a day nearer.
