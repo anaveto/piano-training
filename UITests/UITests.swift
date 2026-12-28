@@ -3237,7 +3237,12 @@ final class UITests: XCTestCase {
         shot("one book")
         app.navigationBars.buttons.firstMatch.tap()
         row("Real Book").tap()
-        XCTAssertTrue(title("Also in the book, not in the list of pieces").waitForExistence(timeout: 5))
+        XCTAssertTrue(title("Pieces").waitForExistence(timeout: 5))
+        // "Easy Living" and "Beauty and the Beast" are by others than the pieces of that name in the list.
+        for own in ["Charlton", "Menken"] { XCTAssertFalse(any(own).exists, own) }
+        shot("the Real Book, its pieces")
+        scroll(to: title("Also in the book, not in the list of pieces"))
+        scroll(to: app.buttons["Add"].firstMatch)
         app.buttons["Add"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Want to play"].waitForExistence(timeout: 5))
         shot("the Real Book")
