@@ -2585,6 +2585,53 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// A book that no source knows: a picture of its contents page gives its pieces, and a tap takes away a wrong one.
+    func testBookPages() throws {
+        step("picture")
+        sleep(6)
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(app.buttons["My books"].waitForExistence(timeout: 20))
+        app.buttons["My books"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("9780000000002\n")
+        func row(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch }
+        XCTAssertTrue(row("978-0000000002").waitForExistence(timeout: 10))
+        for _ in 0..<40 where row("Looking it up").exists { sleep(1) }
+        row("978-0000000002").tap()
+        XCTAssertTrue(app.buttons["Choose pictures of them"].waitForExistence(timeout: 30))
+        shot("no contents")
+        app.buttons["Choose pictures of them"].tap()
+        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
+        sleep(4)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.36, dy: 0.3)).tap()
+        sleep(1)
+        shot("picker")
+        app.buttons["Add"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 90))
+        shot("read")
+        let first = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Take out '")).firstMatch, name = first.label
+        first.tap()
+        XCTAssertTrue(app.buttons[name].waitForNonExistence(timeout: 5), name)
+        shot("one taken out")
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Take out '")).firstMatch.waitForNonExistence(timeout: 5))
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("landscape")
+        XCUIDevice.shared.orientation = .portrait
+        app.terminate()
+        app.launch()
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(app.buttons["My books"].waitForExistence(timeout: 20))
+        app.buttons["My books"].tap()
+        XCTAssertTrue(row("978-0000000002").waitForExistence(timeout: 10))
+        XCTAssertTrue(row("pieces").exists)
+        shot("after a new start")
+    }
+
     /// The user's books, without a keyboard: by number and by title, one that nobody knows, pieces by hand, and what follows for the other pages. The camera is not in the simulator.
     func testBooks() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")

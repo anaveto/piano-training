@@ -84,6 +84,8 @@ private enum SystemClock { static func now() -> Double { Double(DispatchTime.now
 struct Scanner: UIViewControllerRepresentable {
     @Environment(\.dismiss) private var dismiss
     let take: (UIImage) -> Void
+    /// Each page by itself, where they are no music.
+    var takeEach: (([UIImage]) -> Void)?
 
     static var isThere: Bool { VNDocumentCameraViewController.isSupported }
 
@@ -106,6 +108,7 @@ struct Scanner: UIViewControllerRepresentable {
             let pages = (0..<scan.pageCount).map { scan.imageOfPage(at: $0) }
             owner.dismiss()
             guard let first = pages.first else { return }
+            if let each = owner.takeEach { return each(pages) }
             if pages.count == 1 { return owner.take(first) }
             let width = pages.map(\.size.width).max()!, height = pages.reduce(0) { $0 + $1.size.height }
             owner.take(UIGraphicsImageRenderer(size: CGSize(width: width, height: height)).image { _ in
