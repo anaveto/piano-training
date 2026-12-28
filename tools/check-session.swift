@@ -1382,13 +1382,14 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     var settings = Settings(); (settings.autoChords, settings.byFrequency, settings.chords, settings.otherWritings, settings.chordSpacing) = (false, false, [.init(rawValue: "m")!], 0, 5)
     var odd: [String] = []
     for way in ["at once", "the wrong key lifted", "the wrong key slides", "wrong twice", "paused", "paused after a mistake", "paused twice"] {
-        let (reader, player, statistics, _) = session(.chords, settings), trainer = ChordTrainer(player, statistics, reader.course)
-        trainer.enter(); trainer.start(settings)
-        guard let chord = trainer.chord else { odd.append("\(way): no chord"); continue }
+        let (reader, player, statistics, _) = session(.chords, settings), trainer = Asker(player, statistics, reader.course)
+        func begin() { trainer.start(settings); wait(5) { trainer.phase == .answering } }
+        trainer.enter(); begin()
+        guard let chord = trainer.question?.sign?.chord else { odd.append("\(way): no chord"); continue }
         let keys = chord.notes.map(\.key), wrong = keys.last! + 1
         func press(_ keys: [Int]) { keys.forEach { trainer.key($0, true) } }
         func lift(_ keys: [Int]) { keys.forEach { trainer.key($0, false) } }
-        func pause(_ seconds: Double = 0.1) { trainer.stop(); wait(seconds); trainer.start(settings) }
+        func pause(_ seconds: Double = 0.1) { trainer.stop(); wait(seconds); begin() }
         func mistake() { press(keys.dropLast() + [wrong]) }
         switch way {
         case "at once": mistake(); lift(keys.dropLast() + [wrong]); press(keys)
@@ -1400,7 +1401,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         default: pause(0.02); pause()
         }
         let isPaused = way.hasPrefix("paused"), isClean = isPaused && way != "paused after a mistake"
-        if isPaused { if trainer.chord?.id != chord.id { odd.append("\(way): another chord") }; press(keys) }
+        if isPaused { if trainer.question?.item != chord.id { odd.append("\(way): another chord") }; press(keys) }
         wait(0.5) { trainer.correct == true }
         if trainer.correct != true || trainer.score.answers != 1 || trainer.score.right != (isClean ? 1 : 0) { odd.append("\(way): \(trainer.correct.map { "\($0)" } ?? "open"), \(trainer.score.right) of \(trainer.score.answers)") }
         trainer.stop()

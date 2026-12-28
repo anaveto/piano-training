@@ -70,21 +70,23 @@ func masked(_ text: String) -> String { text.replacingOccurrences(of: "-?[0-9]+\
                     }
                     trainer.stop()
                 case .chords:
-                    let trainer = ChordTrainer(player, statistics, course)
+                    let trainer = Asker(player, statistics, course)
                     trainer.enter(); trainer.start(settings)
                     for step in 0..<8 {
-                        wait(20) { trainer.answer.isEmpty && trainer.chord != nil }
-                        guard let chord = trainer.chord else { break }
-                        say("\(chord.id) \(trainer.symbol)\(trainer.isNew ? " new" : "")")
+                        wait(20) { trainer.phase == .answering }
+                        guard let sign = trainer.question?.sign else { break }
+                        let chord = sign.chord
+                        say("\(chord.id) \(sign.symbol)\(sign.isNew ? " new" : "")")
                         func play(_ keys: [Int]) { keys.forEach { trainer.key($0, true) }; keys.forEach { trainer.key($0, false) } }
                         var keys = chord.notes.map(\.key)
                         if step % 4 == 1 {
                             play(keys + [(keys.min()!...).first { chord.written([$0]).isEmpty }!])
-                            say("wrong: \(trainer.correct as Any) \(trainer.help.count) \(trainer.answer.count)")
-                            wait(20) { trainer.answer.isEmpty && trainer.chord != nil }
-                            keys = trainer.chord!.notes.map(\.key)
+                            let count = trainer.question!.notes.count, isShown = trainer.phase == .shown
+                            say("wrong: \(trainer.correct as Any) \(trainer.helps ? count : 0) \(isShown ? count : 0)")
+                            wait(20) { trainer.phase == .answering }
+                            keys = trainer.question!.sign!.chord.notes.map(\.key)
                         }
-                        if step % 4 == 2 { trainer.stop(); trainer.start(settings); say("again \(trainer.chord?.id == chord.id)") }
+                        if step % 4 == 2 { trainer.stop(); trainer.start(settings); wait(20) { trainer.phase == .answering }; say("again \(trainer.question?.item == chord.id)") }
                         if step % 4 == 3, course.isPlacing { trainer.pass() } else { play(keys) }
                         say("\(trainer.correct as Any) \(trainer.score)")
                     }
@@ -230,37 +232,36 @@ func taking() {
 
 /// One training with its page, as far as that takes part: keys go to the verdict while it is open.
 @MainActor final class Rig {
-    let subject: Subject, player: Player, statistics: Statistics, course: Course, folder: URL, trainer: any Asking
+    let subject: Subject, player: Player, statistics: Statistics, course: Course, folder: URL, trainer: Asker
     var settings: Settings
-    var chords: ChordTrainer? { trainer as? ChordTrainer }
-    var asker: Asker? { trainer as? Asker }
+    var question: Question? { trainer.question }
     var verdict: OwnVerdict { trainer.verdict }
 
     init(_ subject: Subject, _ settings: Settings) {
         (self.subject, self.settings) = (subject, settings)
         (player, statistics, course, folder) = session(subject, settings)
-        trainer = switch subject { case .chords: ChordTrainer(player, statistics, course); default: Asker(player, statistics, course) }
+        trainer = Asker(player, statistics, course)
         trainer.enter(); trainer.start(settings)
     }
 
-    var isOpen: Bool { asker.map { $0.phase == .answering } ?? (chords!.chord != nil && chords!.answer.isEmpty) }
+    var isOpen: Bool { trainer.phase == .answering }
     /// Its notes stand there, or nothing is right or wrong.
-    var isShown: Bool { asker.map { $0.isNew || $0.isMet || $0.helps || $0.question?.tune != nil } ?? !chords!.help.isEmpty }
-    var id: String { asker.map { "\($0.question?.item ?? "-") \($0.question?.key.name ?? "-") \($0.question?.notes ?? [])" } ?? "\(chords!.chord?.id ?? "-") \(chords!.symbol)" }
-    var given: PlayedAnswer? { asker.map(\.given) ?? chords!.given }
+    var isShown: Bool { trainer.isNew || trainer.isMet || trainer.helps || question?.tune != nil }
+    var id: String { "\(question?.item ?? "-") \(question?.sign?.symbol ?? "\(question?.key.name ?? "-") \(question?.notes ?? [])")" }
+    var given: PlayedAnswer? { trainer.given }
     /// All that could tell whether it was right: what the page shows, what is counted, what sounds.
     var told: String {
-        let page = asker.map { "\($0.phase) \($0.incorrect) \($0.isTurned) \($0.judged != nil) \($0.done) \($0.helps)" } ?? "\(chords!.correct as Any) \(chords!.isTurned) \(chords!.answer.count) \(chords!.help.count)"
+        let page = "\(trainer.phase) \(trainer.incorrect) \(trainer.isTurned) \(trainer.judged != nil) \(trainer.done) \(trainer.helps)"
         return "\(page) \(trainer.score) \(answers(statistics, folder).count) \(player.performed.count + player.played.count) \(given?.moments.joined().contains { $0.isRight != nil || $0.place == nil } ?? false)"
     }
     var log: Int { answers(statistics, folder).count }
 
-    var right: [[Int]] { asker.map { $0.question!.answer.map { $0.map(\.key) } } ?? [chords!.chord!.notes.map(\.key)] }
+    var right: [[Int]] { question!.answer.map { $0.map(\.key) } }
     /// One key wrong, and which.
     var wrong: (moments: [[Int]], key: Int) {
         var all = right
         let place = all.count / 2, last = all[place].count - 1
-        let key = asker.map { strange($0.question!, place, all[place][last], not: all[place])! } ?? chords.map { own in (all[0].max()!...).first { own.chord!.written([$0]).isEmpty }! } ?? all[place][last] + 1
+        let key = question!.sign.map { own in (all[0].max()!...).first { own.chord.written([$0]).isEmpty }! } ?? strange(question!, place, all[place][last], not: all[place])!
         all[place][last] = key
         return (all, key)
     }
@@ -282,7 +283,7 @@ func taking() {
                 if told != before { leak = leak ?? "\(before!) became \(told) at \(key) \(isDown)" }
             }
         }
-        if asker?.question?.hidesCount == true { wait(20) { verdict.isOpen } }
+        if question?.hidesCount == true { wait(20) { verdict.isOpen } }
         if told != before { leak = leak ?? "\(before!) became \(told) at the end" }
         return leak
     }
@@ -312,7 +313,7 @@ func taking() {
         guard rig.isOpen else { wrong("no question"); break }
         if rig.isShown {
             // Without a verdict, as ever.
-            if rig.asker?.question?.tune != nil { break }
+            if rig.question?.tune != nil { break }
             let moments = rig.right
             for moment in moments { moment.forEach { rig.key($0, true) }; moment.forEach { rig.key($0, false) } }
             if rig.verdict.isOpen { wrong("a verdict on what only stands there") }
@@ -324,7 +325,7 @@ func taking() {
         let id = rig.id, score = rig.trainer.score, log = rig.log, isRight = way.hasPrefix("right"), (moments, key) = isRight ? (rig.right, 0) : rig.wrong, sounds = rig.player.performed.count + rig.player.played.count
         if way == "wrong, too few keys" {
             let all = moments.count > 1 ? Array(moments.dropLast()) : [Array(moments[0].prefix(1))]
-            guard moments.joined().count > 1, rig.asker?.question?.hidesCount != true else { continue }
+            guard moments.joined().count > 1, rig.question?.hidesCount != true else { continue }
             if let leak = rig.play(all) { wrong(leak) }
             if rig.verdict.isOpen { wrong("a verdict too early") }
             rig.leave(); rig.trainer.start(rig.settings); wait(30) { rig.isOpen }
@@ -385,16 +386,16 @@ func taking() {
         }
         guard rig.verdict.stage == .told, let judged = rig.verdict.judged else { wrong("not told"); break }
         counted("told")
-        let isTold = rig.asker.map { $0.phase == .shown || $0.helps } ?? !(rig.chords!.answer.isEmpty && rig.chords!.help.isEmpty)
+        let isTold = rig.trainer.phase == .shown || rig.trainer.helps
         let own = rig.given!, behind = own.moments.joined().contains { $0.place == nil }
         if judged.isCorrect != isRight || isRight != judged.mistakes.isEmpty { wrong("judged \(judged.isCorrect), \(judged.mistakes)") }
         if !isRight, own.moments.joined().filter({ $0.isRight == false }).map(\.written.key) != [key] { wrong("the wrong notes: \(own)") }
         if behind != (!isRight && isTold) { wrong("the right answer behind it: \(behind)") }
         if !isRight, !isOne, way.contains("says wrong"), rig.verdict.said?.contains("Found 1 of 1.") != true { wrong(rig.verdict.said ?? "nothing said") }
         let isHeard = rig.player.performed.count + rig.player.played.count > sounds
-        let should = rig.asker.map { $0.phase == .shown && (!isRight || rig.settings[quiz: rig.subject].repeats) } ?? (!rig.chords!.answer.isEmpty && (!isRight || rig.settings.chordRepeat))
+        let should = rig.trainer.phase == .shown && (!isRight || (rig.subject == .chords ? rig.settings.chordRepeat : rig.settings[quiz: rig.subject].repeats))
         if isHeard != should { wrong("the answer sounds: \(isHeard)") }
-        let isOver = rig.asker.map { $0.phase == .shown } ?? !rig.chords!.answer.isEmpty
+        let isOver = rig.trainer.phase == .shown
         if way.contains("message") {
             Notices.shared.settings = rig.settings
             Notices.shared.settings.noticeHolds = true
@@ -402,7 +403,7 @@ func taking() {
             if Notices.shared.open != nil { wrong("a message while the verdict stands") }
             rig.verdict.act(.confirm)
             wait(isOver ? 20 : 0.3) { Notices.shared.holds }
-            if Notices.shared.holds != isOver || Notices.shared.holds && rig.isOpen && rig.chords == nil { wrong("the message: \(Notices.shared.holds), a question \(rig.isOpen)") }
+            if Notices.shared.holds != isOver || Notices.shared.holds && rig.isOpen { wrong("the message: \(Notices.shared.holds), a question \(rig.isOpen)") }
             if isOver {
                 rig.trainer.stop(); Notices.shared.dismiss(); rig.trainer.start(rig.settings)
                 wait(30) { rig.isOpen }
@@ -514,7 +515,7 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
     own = next()
     let turned = Array(own.dropFirst()) + [own[0] + 12]
     turned.forEach { chord.key($0, true) }; turned.forEach { chord.key($0, false) }
-    expect(chord.chords?.isTurned == false, "chord: the lowest note is not told before the verdict")
+    expect(!chord.trainer.isTurned, "chord: the lowest note is not told before the verdict")
     let other = judged()
     expect(other?.isCorrect == false && other?.mistakes == [.init(note: 0)] , "chord: the lowest note is the mistake, \(other as Any)")
     own = next()
@@ -530,13 +531,13 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
     wait(20) { new.isOpen }
     let whole = new.right[0]
     whole.forEach { new.key($0, true) }; wait(1)
-    expect(new.chords?.help.isEmpty == true && !new.verdict.isOpen && new.trainer.score.answers == 0, "chord: help while its keys are down, \(new.trainer.score)")
+    expect(!new.trainer.helps && !new.verdict.isOpen && new.trainer.score.answers == 0, "chord: help while its keys are down, \(new.trainer.score)")
     whole.forEach { new.key($0, false) }; new.verdict.act(.right)
     expect(new.verdict.judged?.isCorrect == true && new.trainer.score.right == 1 && new.trainer.score.answers == 1, "chord: held longer than the help waits, \(new.trainer.score)")
     new.verdict.act(.confirm); new.next()
     let two = new.right[0].prefix(2)
-    two.forEach { new.key($0, true) }; wait(1); expect(new.chords?.help.isEmpty == true, "chord: help during a search")
-    two.forEach { new.key($0, false) }; wait(1); expect(new.chords?.help.isEmpty == false && !new.verdict.isOpen, "chord: no help after a search")
+    two.forEach { new.key($0, true) }; wait(1); expect(!new.trainer.helps, "chord: help during a search")
+    two.forEach { new.key($0, false) }; wait(1); expect(new.trainer.helps && !new.verdict.isOpen, "chord: no help after a search")
     new.leave()
     UserDefaults.standard.register(defaults: ["checkUp": false])
 

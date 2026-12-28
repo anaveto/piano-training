@@ -579,7 +579,7 @@ struct EarQuestion: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Play again")
             }
-            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown ? true : nil, trainer.course, isAutomatic: settings.autoNotes, pass: trainer.pass)
+            Prompt(prompt, trainer.correct, trainer.course, isAutomatic: settings.autoNotes, pass: trainer.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -619,12 +619,12 @@ struct EarQuestion: View {
 
 struct ChordTrainingView: View {
     @Environment(Midi.self) private var midi
-    @State private var trainer: ChordTrainer
+    @State private var trainer: Asker
     @State private var settings = Settings.load()
     @State private var chooses = false
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
-        _trainer = State(initialValue: ChordTrainer(player, statistics, course))
+        _trainer = State(initialValue: Asker(player, statistics, course))
     }
 
     var body: some View {
@@ -651,8 +651,12 @@ extension EnvironmentValues {
 struct ChordQuestion: View {
     @Environment(Midi.self) private var midi
     @Environment(\.isAcross) private var isAcross
-    let trainer: ChordTrainer
+    let trainer: Asker
     let settings: Settings
+
+    private var sign: ChordSign? { trainer.question?.sign }
+    /// The answer, or the notes that help.
+    private var notes: [Written] { trainer.phase == .shown || trainer.helps ? trainer.question?.answer.first ?? [] : [] }
 
     var body: some View {
         VStack(spacing: 16) {
@@ -661,14 +665,13 @@ struct ChordQuestion: View {
                 let layout = isAcross ?? (area.size.width > 2 * area.size.height) || area.size.height < 330 ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 16))
                 layout {
                     VStack(spacing: 4) {
-                        Text(trainer.chord == nil ? " " : trainer.symbol).font(.system(size: 96, weight: .medium))
+                        Text(sign?.symbol ?? " ").font(.system(size: 96, weight: .medium))
                             .lineLimit(1).minimumScaleFactor(0.4)
                         // Once there is an answer, the usual way of writing it.
                         Text(usual ?? " ").font(.title).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity)
                     Group {
-                        let notes = trainer.answer.isEmpty ? trainer.help : trainer.answer
                         if let given = trainer.given { PlayedView(answer: given, verdict: trainer.verdict, settings: settings) } else if notes.isEmpty { Color.clear } else { NotationView(moments: [notes], size: Double(settings.staffSize) / 100) }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -680,17 +683,17 @@ struct ChordQuestion: View {
     }
 
     private var prompt: String {
-        if trainer.chord == nil { return "No chord is chosen" }
+        guard let sign else { return "No chord is chosen" }
         if trainer.isTurned { return "The notes are right, the lowest one is not" }
         if let given = trainer.given { return given.isIncomplete ? "The chord was not complete" : " " }
-        return !trainer.answer.isEmpty ? " " : !trainer.help.isEmpty ? "Play these notes" : settings.autoChords && trainer.course.isPlacing ? "\(trainer.course.placingText): Play the chord" : trainer.isNew ? "New chord"
-            : trainer.newWriting != nil ? "New way of writing" : "Play the chord"
+        return trainer.phase == .shown ? " " : trainer.helps ? "Play these notes" : settings.autoChords && trainer.course.isPlacing ? "\(trainer.course.placingText): Play the chord" : sign.isNew ? "New chord"
+            : sign.newWriting != nil ? "New way of writing" : "Play the chord"
     }
 
     private var usual: String? {
-        guard let chord = trainer.chord, !trainer.answer.isEmpty || !trainer.help.isEmpty else { return nil }
-        let name = Chord(root: chord.root, type: chord.type, bass: chord.bass).symbol
-        return name == trainer.symbol ? nil : "= \(name)"
+        guard let sign, !notes.isEmpty else { return nil }
+        let name = Chord(root: sign.chord.root, type: sign.chord.type, bass: sign.chord.bass).symbol
+        return name == sign.symbol ? nil : "= \(name)"
     }
 }
 
