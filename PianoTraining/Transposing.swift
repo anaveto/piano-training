@@ -4,15 +4,16 @@ import Foundation
 struct Transposing: Codable, Equatable {
     /// What stands on the page. A check-up goes from one to the next.
     enum Kind: String, Codable, CaseIterable, Identifiable {
-        case five, line, chords, lines, tunes, leads, hymns, songs, parts, all
+        case five, line, chords, lines, tunes, own, leads, hymns, songs, parts, all
 
         var id: String { rawValue }
         var name: String {
-            ["five": "Five fingers", "line": "One line", "chords": "A tune with the main chords", "lines": "A line in each hand", "tunes": "A tune over chords", "leads": "A lead sheet", "hymns": "A hymn", "songs": "A song’s accompaniment", "parts": "A part for a wind instrument",
+            ["five": "Five fingers", "line": "One line", "chords": "A tune with the main chords", "lines": "A line in each hand", "tunes": "A tune over chords", "own": "Your own chords under a tune", "leads": "A lead sheet", "hymns": "A hymn", "songs": "A song’s accompaniment", "parts": "A part for a wind instrument",
              "all": "Music of all kinds"][rawValue]!
         }
         var details: String {
             ["five": "Each finger has its key, and your hand moves to another place as a whole.", "line": "A tune for one hand.", "chords": "The left hand has the chords on I, ii, IV and V under the tune, all written out.", "lines": "One note at a time in each hand.", "tunes": "A tune with chords that are written out.",
+             "own": "Four bars of a tune with the chords that you found for it in “Harmonising tunes”, a part of “Keys, intervals, analysis”.",
              "leads": "A tune with chord symbols above it. You move the symbols to the other key in your head, too.", "hymns": "Four voices.", "songs": "What the piano plays under a singer, for a voice that wants it higher or lower.",
              "parts": "For clarinet, trumpet, horn or saxophone. It sounds lower than it is written, and you play it as it sounds.", "all": "Every style, both hands."][rawValue]!
         }
@@ -23,6 +24,8 @@ struct Transposing: Codable, Equatable {
     /// By hand, and in the automatic mode if `chosen`: the music, the distances in half steps, which way, and the most sharps or flats of the written and of the other key.
     var music = Set(Kind.allCases), far = Set(1...9), way = Way.both, signs = 6
     var chosen = false
+    /// By hand: how hard the music is to read in the key that is played, in tenths of the measure of the extracts.
+    var levelLow = 0, levelHigh = 50
     /// By hand.
     var hands = Hands.both
     var tempo = 60
@@ -64,6 +67,7 @@ struct Transposing: Codable, Equatable {
     }
 
     /// From the easiest music to the hardest, and in each kind first the distance that is needed most: a whole step, thirds, a half step (the count of keys in KeyOrder.swift).
+    /// The place of a step here is its name in what was learned: a new one stands at the end, and `order` says when it comes.
     static let steps: [Step] = {
         func both(_ far: Int...) -> [Int] { far.map { -$0 } + far }
         let position = both(2, 5, 7), half = both(1), whole = both(2), third = both(3, 4), near = both(1, 2)
@@ -97,8 +101,13 @@ struct Transposing: Codable, Equatable {
             Step(kind: .parts, by: [-2, -3], keys: 4, isAlone: true, levels: 1...5, name: "A part for clarinet or trumpet, a whole step or a third down"),
             Step(kind: .parts, by: [-7, -9], keys: 4, isAlone: true, levels: 1...5, name: "A part for horn or saxophone, a fifth or a sixth down"),
             Step(kind: .all, by: both(1, 2, 3, 4, 5, 6, 7), keys: 6, levels: 1...5, name: "Music of all kinds, up to a fifth up or down"),
+            Step(kind: .own, by: whole, keys: 3, name: "Your own chords under a tune, a whole step up or down"),
+            Step(kind: .own, by: third, keys: 4, name: "Your own chords under a tune, a third up or down"),
+            Step(kind: .own, by: half, keys: 6, keepsLetters: true, name: "Your own chords under a tune, a half step up or down"),
         ]
     }()
+    /// The steps as they come, one kind after the other.
+    static let order: [(item: String, step: Step)] = Kind.allCases.flatMap { kind in steps.enumerated().filter { $1.kind == kind }.map { ("\(kind.rawValue):\($0 + 1)", $1) } }
 
     /// An item is "line:5": the kind and the place among the steps, from 1 on; 0 is all that is chosen by hand.
     static func kind(_ item: String) -> Kind? { Kind(rawValue: String(item.prefix { $0 != ":" })) }
@@ -110,7 +119,7 @@ struct Transposing: Codable, Equatable {
         if let step = Self.step(item) { return step }
         guard let kind = Self.kind(item) else { return nil }
         let own = Self.steps.filter { $0.kind == kind }, last = own.last!
-        return Step(kind: kind, by: kind == .parts ? own.flatMap(\.by) : far.sorted().flatMap { [-$0, $0] }, keys: 7, isAlone: own.allSatisfy(\.isAlone), way: last.way, degrees: last.degrees, levels: own.map(\.levels.lowerBound).min()!...own.map(\.levels.upperBound).max()!, name: kind.name)
+        return Step(kind: kind, by: kind == .parts ? own.flatMap(\.by) : far.sorted().flatMap { [-$0, $0] }, keys: 7, isAlone: own.allSatisfy(\.isAlone), way: last.way, degrees: last.degrees, levels: 0...10, name: kind.name)
     }
 
     /// The written signatures and the distances that a step may have, `isLimited`: of those only what is chosen.

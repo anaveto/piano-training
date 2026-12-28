@@ -782,7 +782,10 @@ final class Asker {
     /// The answer to a chord symbol stands there as it was played, and a tune is heard with the chords that were found.
     private func stand(_ played: [Int]) {
         if let sign = question?.sign { question!.answer = [sign.chord.written(Set(played))] }
-        if let tune = question?.tune { question!.sounds = tune.sounds(found.map(\.notes), tempo: own.tempo) }
+        if let tune = question?.tune {
+            question!.sounds = tune.sounds(found.map(\.notes), tempo: own.tempo)
+            Harmonised.keep(tune, found)
+        }
     }
 
     /// The keys of the answer at hand.
