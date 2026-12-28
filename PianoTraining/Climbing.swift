@@ -351,7 +351,7 @@ extension Course {
         "M:solid": 1611, "m:solid": 288, "major:five": 1500, "major:leaps": 1365, "major:thirds": 667, "harmonic:thirds": 115, "major:sixths": 244, "harmonic:sixths": 19, "major:run": 1006, "harmonic:run": 212, "chromatic:run": 28,
         "M:run": 644, "m:run": 350, "m7:run": 123, "7:run": 115, "maj7:run": 86, "dim:run": 82, "dim7:run": 33, "m7b5:run": 28, "aug:run": 11,
         "M:broken": 503, "m:broken": 258, "maj7:broken": 177, "m7:broken": 138, "7:broken": 90, "dim:broken": 75, "m7b5:broken": 26, "dim7:broken": 13, "aug:broken": 13,
-        "major:octaves": 401, "harmonic:octaves": 139, "major:brokenOctaves": 107, "harmonic:brokenOctaves": 51, "M:tremolo": 169, "m:tremolo": 66, "major:trills": 51,
+        "major:octaves": 401, "harmonic:octaves": 139, "major:brokenOctaves": 107, "harmonic:brokenOctaves": 51, "major:heldOctaves": 12, "harmonic:heldOctaves": 5, "M:tremolo": 169, "m:tremolo": 66, "major:trills": 51,
         "cadence:alberti": 90, "cadenceMinor:alberti": 28, "cadence:tenths": 22, "cadenceMinor:tenths": 16]
 
     /// Easy ones first, and what stands in much music before what stands in little: ten times as often is worth two levels.
