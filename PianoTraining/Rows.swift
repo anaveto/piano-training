@@ -169,12 +169,21 @@ struct Levels: View {
     init(_ words: Words, _ scale: Scale, _ low: Binding<Int>, _ high: Binding<Int>) { (self.words, self.scale, _low, _high) = (words, scale, low, high) }
 
     var body: some View {
-        Labeled(words) {
-            HStack(spacing: 20) {
-                Stepper("from \(scale.half(low).formatted(.number.precision(.fractionLength(1))))", value: shown($low), in: scale.halves, step: 0.5).fixedSize()
-                Stepper("to \(scale.half(high).formatted(.number.precision(.fractionLength(1))))", value: shown($high), in: scale.halves, step: 0.5).fixedSize()
+        VStack(alignment: .leading, spacing: 2) {
+            // Where it is too narrow for one line, the numbers go below the name.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 20) { Text(words.name); Spacer(minLength: 0); limits }
+                VStack(alignment: .leading, spacing: 6) { Text(words.name); HStack(spacing: 20) { limits } }
+                VStack(alignment: .leading, spacing: 6) { Text(words.name); limits }
             }
+            Explanation(about: words.about)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private var limits: some View {
+        Stepper("from \(scale.half(low).formatted(.number.precision(.fractionLength(1))))", value: shown($low), in: scale.halves, step: 0.5).fixedSize()
+        Stepper("to \(scale.half(high).formatted(.number.precision(.fractionLength(1))))", value: shown($high), in: scale.halves, step: 0.5).fixedSize()
     }
 
     private func shown(_ own: Binding<Int>) -> Binding<Double> { Binding { scale.half(own.wrappedValue) } set: { own.wrappedValue = scale.tenths($0) } }
@@ -191,26 +200,6 @@ struct OwnLevel: View {
         Labeled(words) {
             Stepper(level?.formatted(.number.precision(.fractionLength(1))) ?? "not set", value: Binding { level ?? 0 } set: { level = $0 == 0 ? nil : $0 }, in: 0...12, step: 0.5)
                 .fixedSize().accessibilityLabel(words.name)
-        }
-    }
-}
-
-/// Several of a few, chosen in a menu that stays open.
-struct Several<Value: Hashable>: View {
-    let words: Words, all: [Value], none: String, name: (Value) -> String
-    @Binding var chosen: Set<Value>
-
-    init(_ title: String, _ about: String?, _ all: [Value], _ chosen: Binding<Set<Value>>, none: String, name: @escaping (Value) -> String) { (words, self.all, _chosen, self.none, self.name) = (Words(title, about), all, chosen, none, name) }
-
-    var body: some View {
-        Labeled(words) {
-            Menu(chosen.isEmpty ? none : all.filter(chosen.contains).map(name).joined(separator: ", ")) {
-                Button(none) { chosen = [] }
-                ForEach(all, id: \.self) { one in
-                    SwiftUI.Toggle(name(one), isOn: Binding { chosen.contains(one) } set: { if $0 { chosen.insert(one) } else { chosen.remove(one) } })
-                }
-            }
-            .menuActionDismissBehavior(.disabled)
         }
     }
 }
