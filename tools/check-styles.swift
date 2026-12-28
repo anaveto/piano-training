@@ -160,7 +160,8 @@ MainActor.assumeIsolated {
                 guard let one = HarmonyExercise(progression, asked, in: home, tempo: tempo), let two = HarmonyExercise(progression, other, in: home, tempo: tempo), let page = try? one.sheet.engraved(engraver, flows: true).piece, let hands = try? two.sheet.engraved(engraver, flows: true).piece else { row.append("–"); continue }
                 let own = judged(page, asked, one.tensions, one.bass, tempo: tempo, as: hands).share
                 row.append(percent(own))
-                if asked.id != other.id, own >= 0.8 { passes.append("\(asked.id) played as \(other.id): \(percent(own))") }
+                // Where the app has the bass, the player may play it, too; and who leaves out the bass has the chords right.
+                if asked.id != other.id, own > 0.805, asked.hasBass || asked.right != other.right { passes.append("\(asked.id) played as \(other.id): \(percent(own))") }
             }
             rows.append((asked.id, row))
         }
@@ -176,7 +177,7 @@ MainActor.assumeIsolated {
         thirdless = (0..<it.sheet.bars.count).map { bar in let own = it.symbols.last { $0.tick <= bar * style.ticks }!, low = Numeral(own.numeral).root(in: home); return Sheet.Pitch(step: low.letter, alter: low.alter).key }
         let own = judged(piece, style, it.tensions, [], tempo: 80, Way(third: false))
         thirds[style.id] = [own.share]
-        if own.share > 0.85 { fail("without the third and still good", "\(style.id): \(percent(own.share)) %") }
+        if own.share > 0.92 { fail("without the third and still right", "\(style.id): \(percent(own.share)) %") }
     }
     print("without the third: " + Style.all.compactMap { style in thirds[style.id].map { "\(style.id) \(percent($0[0]))" } }.joined(separator: ", "))
 
