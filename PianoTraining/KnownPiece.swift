@@ -6,7 +6,8 @@ import Foundation
 enum KnownPiece {
     /// Bars of the reading, and the piece that they are.
     /// `item`: the typed score in the collection that its notes were found in.
-    struct Part { let bars: Range<Int>, piece: Identifier.Piece; var index = -1, item: Int? }
+    /// `weight`: the notes of these bars, each as sure as the piece was found there.
+    struct Part { let bars: Range<Int>, piece: Identifier.Piece; var index = -1, item: Int?, weight = 0.0 }
 
     /// Two notes that stand in the same place, or one that only one of the two has.
     struct Difference {
@@ -561,8 +562,8 @@ enum KnownPiece {
             let found = identifier.find(window.notes, cores: cores), least = bound(window.notes)
             log.notice("known piece: bars \(window.bars.lowerBound + 1) to \(window.bars.upperBound), \(window.notes.count) notes, needs \(least): \(found.prefix(5).map { identifier.line($0) }.joined(separator: " | "), privacy: .public)")
             guard let best = found.first, best.worth >= least else { continue }
-            let piece = identifier.pieces[best.piece], item = identifier.isTyped(best.item) ? best.item : nil
-            if let last = out.last, last.piece.title == piece.title, last.piece.composer == piece.composer { out[out.count - 1] = Part(bars: last.bars.lowerBound..<window.bars.upperBound, piece: piece, index: best.piece, item: last.item ?? item) } else { out.append(Part(bars: window.bars, piece: piece, index: best.piece, item: item)) }
+            let piece = identifier.pieces[best.piece], item = identifier.isTyped(best.item) ? best.item : nil, weight = best.worth * Double(window.notes.count)
+            if let last = out.last, last.piece.title == piece.title, last.piece.composer == piece.composer { out[out.count - 1] = Part(bars: last.bars.lowerBound..<window.bars.upperBound, piece: piece, index: best.piece, item: last.item ?? item, weight: last.weight + weight) } else { out.append(Part(bars: window.bars, piece: piece, index: best.piece, item: item, weight: weight)) }
         }
         return out
     }
@@ -594,8 +595,12 @@ enum KnownPiece {
         }
         let checked = parts.filter { $0.piece.source == .checked }, works = checked.compactMap { $0.piece.id.flatMap { list[$0] } }
         var out: [Name] = []
-        // Pages of one work, and beside them what else was found on them.
-        for own in Dictionary(grouping: works.reduce(into: [ListedPiece]()) { if !$0.contains($1) { $0.append($1) } }, by: { whole($0.id) }).values.sorted(by: { $0.count > $1.count }) { if let name = name(own) { out.append(name) } }
+        // The work that has more of the page, and more surely, stands first; of two alike the one that begins first.
+        let weights = checked.reduce(into: [String: Double]()) { sums, part in if let work = part.piece.id.flatMap({ list[$0] }) { sums[whole(work.id), default: 0] += part.weight } }
+        let ids = works.map { whole($0.id) }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        for id in ids.enumerated().sorted(by: { (weights[$0.element] ?? 0, -$0.offset) > (weights[$1.element] ?? 0, -$1.offset) }).map(\.element) {
+            if let name = name(works.filter { whole($0.id) == id }.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }) { out.append(name) }
+        }
         // What the notes say stands first.
         if let numbered, !works.contains(where: { whole($0.id) == whole(numbered.id) }) { out.insert(name([numbered])!, at: min(1, out.count)) }
         /// What an uploader wrote is often a file's name. The list has the right one where composer and number are in it, or composer and a title of two words and more.
@@ -606,7 +611,7 @@ enum KnownPiece {
             let best = found.filter { $0.words.count == most }
             return best.count == 1 ? best[0].work : nil
         }
-        let others = parts.filter { $0.piece.source != .checked || $0.piece.id.flatMap { list[$0] } == nil }.map { part -> (name: Name, isListed: Bool) in
+        let others = parts.filter { $0.piece.source != .checked || $0.piece.id.flatMap { list[$0] } == nil }.enumerated().sorted { ($0.element.weight, -$0.offset) > ($1.element.weight, -$1.offset) }.map(\.element).map { part -> (name: Name, isListed: Bool) in
             if let own = (part.piece.id.flatMap { list[$0] } ?? listed(part.piece)).flatMap({ name([$0]) }) { return (own, true) }
             return (Name(title: part.piece.title, composer: part.piece.composer), false)
         }
