@@ -74,8 +74,8 @@ extension Sheet {
         return out.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
     }
 
-    /// Over how many lines a bar goes, so that its notes stand clear of one another.
-    private func crowd(_ bar: Int) -> Int { max(1, (moments(bar).reduce(0) { $0 + $1.places } + 63) / 64) }
+    /// So many places are clear of one another on a line.
+    private static let room = 64
 
     /// Where the lines of a bar end, all filled alike, on a beat if there is one near.
     private func breaks(_ bar: Int, _ parts: Int) -> [Int] {
@@ -138,7 +138,7 @@ extension Sheet {
     private func engrave(_ engraver: Engraver, _ most: Int, _ exercise: Int, _ tolerant: Bool, _ flows: Bool, _ empty: Bool, _ stops: Set<Int>) throws -> Engraving {
         var pieces: [Piece] = [], spots: [Engraving.Spot] = [], lines: [Range<Int>] = [], broken: [(line: Int, spot: Engraving.Spot, next: Engraving.Spot)] = []
         var first = 0, full = 0, rows: [Engraving.Spot: Int] = [:], split: Set<Int> = [], unread: [Int: String] = [:]
-        let held = self.ties(), slurs = self.slurs, crowds = bars.indices.map(crowd), stops = stops.union(bars.indices.filter { crowds[$0] > 1 }.flatMap { [$0, $0 + 1] })
+        let held = self.ties(), slurs = self.slurs, places = bars.indices.map { moments($0).reduce(0) { $0 + $1.places } }, crowds = places.map { max(1, ($0 + Self.room - 1) / Self.room) }, stops = stops.union(bars.indices.filter { crowds[$0] > 1 }.flatMap { [$0, $0 + 1] })
 
         /// A bar over so many lines.
         func parts(_ bar: Int, _ count: Int, checks: Bool) throws -> [(Piece, [Engraving.Spot])] {
@@ -182,7 +182,7 @@ extension Sheet {
                     // Fewer bars than on the lines before are as wide as those, and the rest of the line stays empty; so does half of it beside a single bar.
                     let here = (first..<first + number).reduce(0) { $0 + ticks(of: $1) }, share = full > 0 ? Double(here) / Double(full) : bars.count == 1 ? 0.5 : 1
                     var piece: Piece?
-                    for share in number == end - first ? [share, 1.35 * share] : [] where piece == nil && share < 0.8 {
+                    for share in number == end - first ? [share, 1.35 * share] : [] where piece == nil && share < 0.8 && (number > 1 || Double(places[first]) <= share * Double(Self.room)) {
                         do { piece = try engraver.engrave(music, exercise: exercise, key: key(at: first), share: share, keeps: empty) } catch {}
                     }
                     pieces.append(try piece ?? engraver.engrave(music, exercise: exercise, key: key(at: first), keeps: empty))
