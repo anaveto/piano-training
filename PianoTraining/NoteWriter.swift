@@ -5,43 +5,58 @@ import CoreML
 /// https://github.com/SimonChen026/Harmonia; the steps before and after it as there.
 struct NoteWriter {
     static let isThere = Bundle.main.url(forResource: "Transcriber", withExtension: "mlmodelc") != nil
-    static let rate = 16000, window = 160_000, hop = 80_000, perSecond = 100.0, most = 3600
+    /// Windows of ten seconds, `margin` frames of which are left out at each end, where the network does not hear what comes before or after.
+    static let rate = 16000, window = 160_000, frames = 1000, margin = 100, hop = (frames - 2 * margin) * 160, perSecond = 100.0, most = 3600
     private static let curves = ["reg_onset_output", "reg_offset_output", "frame_output", "velocity_output"]
     private let model: MLModel
 
     init?(_ url: URL? = Bundle.main.url(forResource: "Transcriber", withExtension: "mlmodelc")) {
-        guard let url, let model = try? MLModel(contentsOf: url) else { return nil }
+        // On the Neural Engine this network calls nearly every moment a new note.
+        let settings = MLModelConfiguration()
+        settings.computeUnits = .cpuOnly
+        guard let url, let model = try? MLModel(contentsOf: url, configuration: settings) else { return nil }
         self.model = model
     }
 
     /// The strokes of a sound at 16,000 samples a second, one channel. `progress`: 0 to 1.
-    func strokes(_ sound: [Float], progress: (Double) -> Void = { _ in }) throws -> [Stroke] {
-        // Ten minutes at a time: the curves of an hour take 500 MB.
+    func strokes(_ sound: [Float], progress: (Double) -> Void = { _ in }) async throws -> [Stroke] {
+        // A quarter of an hour at a time: the curves of an hour take 500 MB.
         let long = 120 * Self.hop
-        return try stride(from: 0, to: max(1, sound.count), by: long).flatMap { begin in
+        var out: [Stroke] = []
+        for begin in stride(from: 0, to: max(1, sound.count), by: long) {
             let end = min(sound.count, begin + long), shift = Double(begin) / Double(Self.rate)
-            return try part(Array(sound[begin..<end])) { progress((Double(begin) + $0 * Double(end - begin)) / Double(max(1, sound.count))) }.map { Stroke(key: $0.key, on: $0.on + shift, off: $0.off + shift, velocity: $0.velocity) }
+            out += try await part(Array(sound[begin..<end])) { progress((Double(begin) + $0 * Double(end - begin)) / Double(max(1, sound.count))) }.map { Stroke(key: $0.key, on: $0.on + shift, off: $0.off + shift, velocity: $0.velocity) }
         }
+        return out
     }
 
-    private func part(_ sound: [Float], progress: (Double) -> Void) throws -> [Stroke] {
-        let parts = max(1, (sound.count + Self.window - 1) / Self.window), padded = sound + [Float](repeating: 0, count: parts * Self.window - sound.count), starts = Array(stride(from: 0, through: padded.count - Self.window, by: Self.hop))
+    private func part(_ sound: [Float], progress: (Double) -> Void) async throws -> [Stroke] {
+        let count = max(0, sound.count - Self.window + Self.hop - 1) / Self.hop + 1, together = max(1, min(4, ProcessInfo.processInfo.activeProcessorCount - 1))
         var rows = [[Float]](repeating: [], count: 4)
-        for (index, start) in starts.enumerated() {
+        for first in stride(from: 0, to: count, by: together) {
             try Task.checkCancellation()
-            let input = try MLMultiArray(shape: [1, NSNumber(value: Self.window)], dataType: .float32)
-            padded.withUnsafeBufferPointer { input.dataPointer.assumingMemoryBound(to: Float.self).update(from: $0.baseAddress! + start, count: Self.window) }
-            let out = try model.prediction(from: MLDictionaryFeatureProvider(dictionary: ["audio": MLFeatureValue(multiArray: input)]))
-            for (place, name) in Self.curves.enumerated() {
-                guard let own = out.featureValue(for: name)?.multiArrayValue else { throw CocoaError(.coderInvalidValue) }
-                let values = MLShapedArray<Float>(converting: own).scalars
-                // Of windows that overlap by half, the middle of each counts.
-                let quarter = 250 * 88, first = index == 0 ? 0 : quarter, last = index == starts.count - 1 ? (starts.count == 1 ? values.count : 4 * quarter) : 3 * quarter
-                rows[place] += values[first..<last]
+            let windows = first..<min(count, first + together)
+            let parts = try await withThrowingTaskGroup(of: (Int, [[Float]]).self) { group in
+                for index in windows { group.addTask { (index, try await answer(sound, from: index * Self.hop)) } }
+                return try await group.reduce(into: [:]) { $0[$1.0] = $1.1 }
             }
-            progress(Double(index + 1) / Double(starts.count))
+            for index in windows {
+                let from = index == 0 ? 0 : Self.margin, to = index == count - 1 ? Self.frames : Self.frames - Self.margin
+                for place in rows.indices { rows[place] += parts[index]![place][from * 88..<to * 88] }
+            }
+            progress(Double(windows.upperBound) / Double(count))
         }
         return (0..<88).flatMap { key in Self.notes(key, rows.map { row in stride(from: key, to: row.count, by: 88).map { row[$0] } }) }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
+    }
+
+    /// The network's curves for the ten seconds from there on, 88 keys to a frame.
+    private func answer(_ sound: [Float], from start: Int) async throws -> [[Float]] {
+        let input = MLShapedArray<Float>(scalars: sound[min(start, sound.count)..<min(sound.count, start + Self.window)] + [Float](repeating: 0, count: max(0, start + Self.window - max(start, sound.count))), shape: [1, Self.window])
+        let out = try await model.prediction(from: MLDictionaryFeatureProvider(dictionary: ["audio": MLFeatureValue(multiArray: MLMultiArray(input))]))
+        return try Self.curves.map { name in
+            guard let own = out.featureValue(for: name)?.multiArrayValue else { throw CocoaError(.coderInvalidValue) }
+            return MLShapedArray<Float>(converting: own).scalars
+        }
     }
 
     /// Where a curve has a peak, and how far between two frames it lies.
