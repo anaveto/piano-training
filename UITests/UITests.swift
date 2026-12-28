@@ -2996,6 +2996,8 @@ final class UITests: XCTestCase {
     func period() throws {
         let menu = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Period' OR label == 'All'")).firstMatch
         scroll(to: menu)
+        // At the lower edge a tap goes to the system's bar.
+        if menu.frame.maxY > app.windows.firstMatch.frame.maxY - 80 { app.swipeUp(velocity: 300) }
         menu.tap()
         XCTAssertTrue(app.buttons["Baroque"].waitForExistence(timeout: 5))
         shot("periods")
