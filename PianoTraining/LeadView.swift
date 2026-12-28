@@ -140,7 +140,7 @@ struct TunesPage: View {
                     }
                 }
                 .padding(.vertical, 6)
-            } header: { Text("Styles") } footer: { Text("“Swing” is on where the score says so, or where the tune is known as swing. Tap it to have a tune played and graded the other way.") }
+            } header: { Text("Styles") } footer: { Text("“Swing” is on where the score says so, or where the tune is known as swing. Tap it to have a tune played and graded the other way. In ballads and some other tunes both ways are right while it is off.") }
             Section {
                 if !own.tunes.isEmpty { Button("Clear the choice: all come") { settings.leads.tunes = [] }.padding(.vertical, 6) }
                 ForEach(found, id: \.id) { tune in

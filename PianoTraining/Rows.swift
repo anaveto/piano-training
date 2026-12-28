@@ -370,6 +370,7 @@ extension Words {
     static let otherHand = Words("App plays the other hand", "If you play with one hand, the app plays the part of the other one.")
     static let free = Words("Free tempo", "The music waits until each note is right. Otherwise it goes on in time, whatever you play.")
     static let pushes = Words("Get faster when perfect", "After each perfect time it gets faster, until the first mistake. Then it goes back to just below that tempo.")
+    static let swung = Words("Swing", "On where the score says so. Tap it to have the piece played and graded the other way.")
     static let swing = Words("Swing", "The first of two eighths gets this share of the beat, the second the rest. 67 : 33 is triplet swing; fast swing is nearer to 50 : 50.")
     static let scroll = Words("Scroll to the next line", "How long the page takes to move up by a line. 0: at once.")
 

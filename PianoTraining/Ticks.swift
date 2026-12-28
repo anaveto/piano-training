@@ -119,6 +119,12 @@ extension Passage {
             let count = Ticks.parts(seconds, of: all, settings), begin = sounds(at)
             return (count == 2 ? [at + beat / 2] : (1..<count).map { Int(swung.written(begin + Double($0 * beat) / Double(count)).rounded()) }).filter { $0 < piece.ticks }
         }
+        // Even or swung: sixths have both places, and pull to neither. Below 60 beats a minute they are up to a fifth faster than the usual limit: halves would
+        // ask for even notes, thirds for swung ones.
+        if isEither, beat == Piece.quarter, 6 * 60 / seconds < 1.2 * Double(settings.divideMost) + 0.01 {
+            let count = 6 * 60 / seconds > Double(settings.divideLeast) - 0.01 ? 6 : 12
+            return (1..<count).map { at + $0 * beat / count }.filter { $0 < piece.ticks }
+        }
         // Where the notes and rests of each hand begin in each beat as long as this one.
         var starts: [Int: [Int: Set<Int>]] = [:]
         for (index, note) in piece.notes.enumerated() where note.end > note.start && note.touch != .grace && note.touch != .ornament && isPlayed(index) {
