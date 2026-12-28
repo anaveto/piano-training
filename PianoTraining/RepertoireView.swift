@@ -352,7 +352,6 @@ struct RepertoirePiece: View {
                     TextField("Remarks", text: text(\.note), prompt: Text("Remarks").foregroundStyle(.secondary), axis: .vertical)
                 }
             }
-            PieceScores(desk: desk, piece: piece, listed: work, hasParts: parts.contains(where: \.isTyped), own: own?.work, open: { open($0, works: $1) }) { work in change { $0.work = work } }
             if !parts.isEmpty {
                 Section("Its parts") { ForEach(parts) { part in
                     NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: course, id: part.id) } label: {
@@ -363,6 +362,7 @@ struct RepertoirePiece: View {
                     }
                 } }
             }
+            PieceScores(desk: desk, piece: piece, listed: work, hasParts: parts.contains(where: \.isTyped), own: own?.work, open: { open($0, works: $1) }) { work in change { $0.work = work } }
             let books = Books.shared.books(with: id)
             if !books.isEmpty { Section("In your books") { ForEach(books) { book in NavigationLink { BookPage(player: player, statistics: statistics, course: course, id: book.id) } label: { Text([book.name, book.detail].filter { !$0.isEmpty }.joined(separator: " · ")) } } } }
             if work != nil {

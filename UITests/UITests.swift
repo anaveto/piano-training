@@ -2921,8 +2921,8 @@ final class UITests: XCTestCase {
         let sonata = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Waldstein'")).firstMatch
         XCTAssertTrue(sonata.waitForExistence(timeout: 10))
         sonata.tap()
-        XCTAssertTrue(any("the scores that are with its parts below").waitForExistence(timeout: 10))
-        XCTAssertTrue(any("Allegro con brio").exists)
+        XCTAssertTrue(any("Allegro con brio").waitForExistence(timeout: 10))
+        scroll(to: any("the scores that are with its parts above"))
         shot("parts")
         // One of the user's own scores stands for its piece: it opens without a download.
         app.navigationBars.buttons.firstMatch.tap()

@@ -116,7 +116,7 @@ struct PieceScores: View {
     /// What the app takes for the best, and what each kind of file is good for.
     private var advice: String {
         let best = ready != nil ? "The app's pick is the score that is in the app: it needs no download, plays and prints."
-            : hasParts ? "The app's pick: the scores that are with its parts below."
+            : hasParts ? "The app's pick: the scores that are with its parts above."
             : piece.page != nil ? "The app's pick is IMSLP, an urtext edition there: it has what the composer wrote, and old complete editions are free."
             : !(piece.museScore ?? "").isEmpty ? "The app's pick is MuseScore: a version there was found to fit."
             : "The app knows no score of it for certain; the searches look by its name."
