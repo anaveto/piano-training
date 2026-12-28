@@ -66,11 +66,12 @@ extension Course {
         }
     }
 
-    /// How firm what stands at each place of a list is, with its beginning, which comes most often in music, weighing most.
-    static func weighed(_ shares: some Sequence<Double>) -> Double {
+    /// How firm what stands at each place of a list is, each weighing as much as it is `often` in music; where that was not counted, with the beginning, which comes
+    /// most often, weighing most.
+    static func weighed(_ shares: some Sequence<Double>, often: [Double] = []) -> Double {
         var sum = 0.0, all = 0.0
         for (place, share) in shares.enumerated() {
-            let weight = 1 / Double(place + 10)
+            let weight = often.isEmpty ? 1 / Double(place + 10) : often[place]
             (sum, all) = (sum + weight * share, all + weight)
         }
         return all == 0 ? 0 : sum / all
@@ -91,7 +92,8 @@ extension Course {
         if subject == .keys, part == Area.free { return (freeLevel - 1) / 9 * pow(0.98, Double(max(0, today() - (trained[part] ?? today()) - 1))) }
         if subject == .keys { return levels.isEmpty ? Self.weighed(path.map(share)) : max(0, levels.values.reduce(0, +) / Double(levels.count) - 1) / 9 }
         if subject == .technique, part == Area.dynamics { return Self.weighed(Shades.all.map { min(1, Double(Shades.shared.marks[$0.id]?.streak ?? 0) / 3) }) }
-        let share = climbs ? Self.weighed(exercises(in: part).filter { !$0.isOnce }.map(strength)) : Self.weighed((members[part] ?? []).prefix(isEndless(part) ? 40 : .max).map(share))
+        let ways = climbs ? exercises(in: part).filter { !$0.isOnce } : []
+        let share = climbs ? Self.weighed(ways.map(strength), often: ways.compactMap(often)) : Self.weighed((members[part] ?? []).prefix(isEndless(part) ? 40 : .max).map(share))
         var own = share * pow(0.98, Double(max(0, today() - (trained[part] ?? today()) - 1)))
         // What goes wrong in music is weak, however firm it is by itself.
         if call(part) != nil { own = min(own, Self.weak - 0.01) }
@@ -133,7 +135,7 @@ extension Course {
     func areas(new: Int, most: Int, since: Int? = nil) -> [(area: Area, strength: Double, isNew: Bool, waited: Int, rank: Double)] {
         open(new: new, most: most).map {
             let waited = waited($0.area.part, since: since)
-            return ($0.area, $0.strength, $0.isNew, waited, gap($0.strength) / Double(waited) + ($0.isNew || $0.strength < Self.weak ? 0 : 1000))
+            return ($0.area, $0.strength, $0.isNew, waited, isAtWall($0.area.part) ? 0 : gap($0.strength) * turns($0.area.part) / Double(waited) + ($0.isNew || $0.strength < Self.weak ? 0 : 1000))
         }
     }
 
@@ -141,6 +143,22 @@ extension Course {
     func waited(_ part: String, since: Int?) -> Int { max(1, today() - (last(part) ?? since.map { $0 - 1 } ?? today())) }
     /// Nothing learned: every day; at the border of the weak ones: so many days as are set; the firmer, the longer.
     func gap(_ strength: Double) -> Double { 1 + strength / Self.weak * Double(max(1, settings.practiceGap) - 1) }
+
+    /// How many turns of the usual length its next one takes: an exercise goes through all its keys, so it comes the more rarely, or it would leave no time for the others.
+    func turns(_ part: String) -> Double { max(1, ahead(part) / Double(max(1, settings.practiceBlock) * 60)) }
+
+    /// How many keys come next time for each one of today: those that failed come alone, and past their wall all come back.
+    func keysAhead(_ part: String) -> Double {
+        guard let (own, last) = lastClimb(part), subject == .technique else { return 1 }
+        return Double(Speeds.shared.walls[own]?.count ?? min(settings.technique.keysADay, keysOf[own]?.count ?? last.keys.count)) / Double(max(1, last.keys.count))
+    }
+    private func lastClimb(_ part: String) -> (String, Climb)? {
+        Speeds.shared.climbs.filter { id, climb in climb.day == today() && patterns[part]?.contains(id) == true }.max { $0.value.keys.count < $1.value.keys.count }.map { ($0.key, $0.value) }
+    }
+    /// Keys of one of its exercises failed: they come again the next day, before all others.
+    func isAtWall(_ part: String) -> Bool {
+        subject == .technique && exercises(in: part).contains { Speeds.shared.walls[$0.id]?.isEmpty == false && Speeds.shared.records[$0.id]?.isDone != true && (isOpen($0) || smaller($0).map(isOpen) ?? false) }
+    }
 
     private func open(new: Int, most: Int) -> [(area: Area, strength: Double, isNew: Bool)] {
         let wanted = parts.filter { !Area(subject: subject, part: $0).isOff(settings) }, open = wanted.filter { !isTrained($0) && hasWork($0) }
