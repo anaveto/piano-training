@@ -189,7 +189,6 @@ struct HomeView: View {
     }
 
     private var shown: [Subject] { Subject.there.filter { !settings.hidden.contains($0.rawValue) } }
-
 }
 
 struct KeyboardRow: View {
@@ -857,6 +856,17 @@ struct CourseView: View {
     }
 }
 
+/// Two settings beside each other; one under the other in a narrow window or with large text, where their words would break.
+struct Pair<Content: View>: View {
+    @Environment(\.horizontalSizeClass) private var size
+    @Environment(\.dynamicTypeSize) private var type
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        if size == .compact || type.isAccessibilitySize { VStack(spacing: 16) { content } } else { HStack(alignment: .top, spacing: 32) { content } }
+    }
+}
+
 struct SoundSettings: View {
     @Binding var settings: Settings
     let course: Course
@@ -876,19 +886,19 @@ struct SoundSettings: View {
     }
 
     @ViewBuilder private var notes: some View {
-        HStack(alignment: .top, spacing: 32) {
+        Pair {
             Seconds("Length of each note", "How long each note of a question sounds. Shorter is harder.", usual: Settings.first.duration, $settings.duration, least: 0.1)
             Seconds("Silence after each note", "The silence between the notes of a question, and before the next question. Shorter is harder.", usual: Settings.first.spacing, $settings.spacing, least: 0)
         }
         if !settings.autoNotes { material }
-        HStack(alignment: .top, spacing: 32) {
+        Pair {
             Toggle(.playAnswer, isOn: $settings.repeatCorrect)
             Toggle(.showAnswer, isOn: $settings.showAnswer)
         }
     }
 
     @ViewBuilder private var material: some View {
-        HStack(alignment: .top, spacing: 32) {
+        Pair {
             Labeled(.range) {
                 HStack(spacing: 6) {
                     NotePicker(title: "Lowest note", value: $settings.low, range: 21...settings.high)
@@ -909,12 +919,12 @@ struct ChordSettings: View {
     @Binding var chooses: Bool
 
     var body: some View {
-        HStack(alignment: .top, spacing: 32) {
+        Pair {
             Toggle(.automatic, isOn: $settings.autoChords)
             Seconds(.pause, usual: Settings.first.chordSpacing, $settings.chordSpacing, least: 0)
         }
         if settings.autoChords { CourseView(course: course) } else { material }
-        HStack(alignment: .top, spacing: 32) {
+        Pair {
             Toggle(.playAnswer, isOn: $settings.chordRepeat)
             Toggle(.showAnswer, isOn: $settings.chordShowAnswer)
         }

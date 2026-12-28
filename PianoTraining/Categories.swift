@@ -48,7 +48,7 @@ struct CategoryCards: View {
     private func card(_ category: Category) -> some View {
         let places = category.places(settings)
         return VStack(alignment: .leading, spacing: 0) {
-            Label(category.rawValue, systemImage: category.icon).font(.title3.bold()).padding(.horizontal, 16).frame(minHeight: 40).accessibilityAddTraits(.isHeader)
+            Label(category.rawValue, systemImage: category.icon).font(.title3.bold()).padding(.horizontal, 16).padding(.vertical, 8).frame(minHeight: 40).accessibilityAddTraits(.isHeader)
             ForEach(places) { place in
                 Divider().padding(.leading, 16)
                 NavigationLink { CategoryPage(places: places, courses: courses, place: place) } label: {

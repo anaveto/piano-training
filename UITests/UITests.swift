@@ -2081,6 +2081,52 @@ final class UITests: XCTestCase {
         XCTAssertFalse(app.buttons["Rhythm"].exists)
     }
 
+    /// Beside another app: two columns of cards, and the others of a category in a menu.
+    func testSplitScreen() {
+        step("add A")
+        see("Connected")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        // As with a finger: the three dots at the top, Split View, then the other app, by its place, since its icon says that it cannot be tapped.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 12)).tap()
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard"), split = board.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Split View'")).firstMatch
+        XCTAssertTrue(split.waitForExistence(timeout: 5))
+        split.tap()
+        sleep(3)
+        board.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 180, dy: 106)).tap()
+        sleep(5)
+        for way in ["on its side", "upright"] {
+            XCUIDevice.shared.orientation = way == "upright" ? .portrait : .landscapeLeft
+            sleep(3)
+            print("SPLIT \(way): \(app.frame)")
+            shot("beside another app, \(way)")
+            XCTAssertLessThan(app.frame.width, 700, "it has only a part of the screen")
+            columns("beside another app, \(way)")
+            for (first, next) in [("Notes and chords by ear", "Playing by ear"), ("Chord notation", "Keys, intervals, analysis"), ("Learn a piece", "Repertoire")] where next != "Repertoire" || app.buttons[next].exists {
+                app.buttons[first].tap()
+                let menu = app.navigationBars.buttons[first]
+                XCTAssertTrue(menu.waitForExistence(timeout: 5), first)
+                XCTAssertTrue(menu.frame.minX >= 0 && menu.frame.maxX <= app.frame.maxX, "\(first) is cut off, \(way)")
+                shot("\(first) beside another app, \(way)")
+                menu.tap()
+                XCTAssertTrue(app.buttons[next].waitForExistence(timeout: 5), next)
+                shot("menu of \(first), \(way)")
+                app.buttons[next].tap()
+                XCTAssertTrue(app.navigationBars.buttons[next].waitForExistence(timeout: 5), next)
+                sleep(1)
+                shot("\(next) beside another app, \(way)")
+                app.navigationBars.buttons.firstMatch.tap()
+                XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 5))
+            }
+            // What stands lower is reached by scrolling.
+            let week = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Past 7 days: '")).firstMatch
+            for _ in 0..<4 where !week.isHittable { app.swipeUp(velocity: 500) }
+            XCTAssertTrue(week.isHittable)
+            app.swipeDown()
+        }
+        XCUIDevice.shared.orientation = .portrait
+    }
+
     /// The home screen: a card for each category; the numbers closed at first, opened by a tap, and as they were left at the next start.
     func testHomePage() {
         step("add A")

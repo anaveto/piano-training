@@ -201,6 +201,7 @@ struct WeekView: View {
                             Spacer(minLength: 8)
                             Text(spoken(own.reduce(0) { all, subject in days.reduce(all) { $0 + statistics.seconds(subject, on: $1) } })).monospacedDigit()
                         }
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityElement(children: .combine)
                         .padding(.top, index < count ? 0 : 6)
                         ForEach(own) { sum($0, days) }

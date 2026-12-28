@@ -185,7 +185,7 @@ struct QuizRows: View {
     private var kinds: [Quiz.Kind] { Quiz.Kind.all(in: settings[quiz: subject].place) }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 32) {
+        Pair {
             Number(.tempo, usual: nil, own.tempo, 30...240, step: 5) { "\($0)" }
             Seconds(.pause, usual: Settings.first[quiz: subject].spacing, own.spacing, least: 0)
         }
@@ -196,7 +196,7 @@ struct QuizRows: View {
                 Button("Choose") { chooses = true }
             }
         }
-        HStack(alignment: .top, spacing: 32) {
+        Pair {
             Toggle(.playAnswer, isOn: own.repeats)
             Toggle(.showAnswer, isOn: own.shows)
         }
