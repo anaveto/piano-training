@@ -284,14 +284,14 @@ final class Asker {
             if !few.isEmpty { keys = few }
         }
         let key = self.keys.next(kind.rawValue, from: keys)
-        isNew = automatic && own.showNew && ![.melody, .voices, .side, .tune].contains(kind) && course.isNew(item)
+        isNew = automatic && own.showNew && ![.voices, .side, .tune].contains(kind) && course.isNew(item)
         isMet = isTheory && automatic && kind == .made && course.isNew(item)
-        // No phrase twice, as long as there are others.
+        // No passage twice, as long as there are others.
         for _ in 0..<30 {
             // Passages of real pieces are easy ones at first, and harder with each step.
             var next = isTheory ? .theory(item, in: key, tempo: own.tempo, met: isMet, most: isMet ? 3 : automatic && !course.isPlacing ? course[item].stage == .known ? 10 : 3 + 2 * Double(course[item].steps) : 6)
                 : Question(item, in: key, tempo: own.tempo, given: own.given, bass: own.bassLevel, upper: own.chordLevel)
-            if kind == .melody || next?.example != nil, next.map({ isFresh($0) }) != true { question = next?.example == nil ? next : nil; continue }
+            if let own = next, own.example != nil, !isFresh(own) { question = nil; continue }
             if next?.engrave(tempo: own.tempo) == false { continue }
             question = next
             break
@@ -316,9 +316,7 @@ final class Asker {
     }
 
     private func isFresh(_ question: Question) -> Bool {
-        if let example = question.example { return phrases.insert("\(example.id) \(example.marked?.lowerBound ?? 0) \(question.kind)").inserted }
-        let keys = question.notes
-        return phrases.insert("\(question.says) \(keys.map { $0 - keys[0] })").inserted
+        phrases.insert("\(question.example!.id) \(question.example!.marked?.lowerBound ?? 0) \(question.kind)").inserted
     }
 
     private func sound() {

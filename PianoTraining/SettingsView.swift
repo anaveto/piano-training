@@ -366,8 +366,8 @@ struct SettingsSheet: View {
         let own = $settings[dynamicMember: \.[quiz: subject]], first = first[quiz: subject]
         Section {
             if subject == .notes { Toggle("Show the first note", "The first note is shown; of a chord the lowest one, of a progression the first chord. Off: only your ear helps.", isOn: own.given) }
-            Toggle("Introduce something new", subject == .theory ? "A question of a new kind comes with its answer the first time." : "The first question of a new kind does not count. You hear it and try it, then it is shown with its name.", isOn: own.showNew)
-            Number("Show the notes after", "How many wrong answers it takes until the right notes are shown.", usual: first.help, own.help, 1...20) { $0 == 1 ? "1 miss" : "\($0) misses" }
+            if subject != .byEar { Toggle("Introduce something new", subject == .theory ? "A question of a new kind comes with its answer the first time." : "The first question of a new kind does not count. You hear it and try it, then it is shown with its name.", isOn: own.showNew) }
+            if subject != .byEar { Number("Show the notes after", "How many wrong answers it takes until the right notes are shown.", usual: first.help, own.help, 1...20) { $0 == 1 ? "1 miss" : "\($0) misses" } }
             Toggle(.octave, isOn: own.exact)
             Toggle("Only chosen kinds and keys", "The app keeps to the kinds and keys ticked below. Off: it goes through all, from easy to hard.", isOn: own.limited)
             if own.limited.wrappedValue { NavigationLink("Kinds and keys") { QuizPicker(own: own, limits: true).navigationTitle("Kinds and keys") } }
@@ -382,8 +382,10 @@ struct SettingsSheet: View {
         }
         if subject != .notes {
             Section("Page") {
-                Seconds(.firstWait, usual: Settings.first.firstWait, $settings.firstWait, least: 0)
-                staffSize
+                if subject == .theory {
+                    Seconds(.firstWait, usual: Settings.first.firstWait, $settings.firstWait, least: 0)
+                    staffSize
+                }
                 Number(.errors, usual: subject == .theory ? Settings.first.theoryErrors : Settings.first.byEarErrors, subject == .theory ? $settings.theoryErrors : $settings.byEarErrors, 1...10) { "\($0)" }
             }
         }

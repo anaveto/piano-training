@@ -150,7 +150,7 @@ struct CategoryPage: View {
     @ViewBuilder private func page(_ place: Place) -> some View {
         switch place {
         case .training(.notes): EarTrainingView(player, statistics, courses.notes)
-        case .training(.byEar): QuizView(player, statistics, courses.byEar)
+        case .training(.byEar): ByEarView(player, statistics, courses.byEar)
         case .training(.theory): QuizView(player, statistics, courses.theory)
         case .training(.chords): ChordTrainingView(player, statistics, courses.chords)
         case .training(.harmony): HarmonyView(player, statistics, courses.harmony)

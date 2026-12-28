@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Playing by ear and Theory: the question, and what is asked. Notes and chords by ear has the same questions on its page.
+/// Theory: the question, and what is asked. Notes and chords by ear has the same questions on its page.
 struct QuizView: View {
     @State private var trainer: Asker
     @State private var settings = Settings.load()
@@ -18,6 +18,63 @@ struct QuizView: View {
             QuizSettings(settings: $settings, course: trainer.course, chooses: $chooses)
         }
         .sheet(isPresented: $chooses) { QuizChoice(settings: $settings, subject: trainer.course.subject, chooses: $chooses) }
+    }
+}
+
+/// The page before Playing by ear: what is played back, and how strictly.
+struct ByEarView: View {
+    let player: Player
+    let statistics: Statistics
+    let course: Course
+    @State private var showsProgress = false
+    @State private var showsSettings = false
+    @State private var chooses = false
+    @State private var started = false
+    @State private var byPedal = false
+    @State private var settings = Settings.load()
+
+    init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
+
+    var body: some View {
+        VStack(spacing: 24) {
+            PaperList {
+                Section {
+                    Toggle(.automatic, isOn: $settings.autoByEar).padding(.vertical, 6)
+                    if settings.autoByEar { CourseView(course: course).padding(.vertical, 6) } else {
+                        LabeledContent("Levels and keys") { Button("Choose") { chooses = true }.buttonStyle(.borderless) }.padding(.vertical, 6)
+                    }
+                    Toggle("Show the first note", "Off: only your ear helps.", isOn: $settings.byEar.given).padding(.vertical, 6)
+                    Toggle(.octave, isOn: $settings.byEar.exact).padding(.vertical, 6)
+                } footer: { Text("Listen, then play the same in the same beat. The notes appear as you play.") }
+                if !statistics.allTime(.byEar).isEmpty {
+                    Section("Errors by level") { ErrorsView(subject: .byEar, rows: settings.byEarErrors, color: settings.color(.wrong), showsProgress: $showsProgress).padding(.vertical, 6) }
+                }
+                Section("Beat") {
+                    Number(.tempo, usual: nil, $settings.byEar.tempo, 30...240, step: 5) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+                    Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                    MetronomeVolume().padding(.vertical, 6)
+                    Waits(settings: $settings)
+                }
+                Strictness(settings: $settings)
+                Section("Sheet music") { NoteColors(settings: $settings) }
+            }
+            .font(.title3)
+            StartButton(settings: settings, isDisabled: !settings.autoByEar && settings.byEar.list.isEmpty, isCovered: showsProgress || showsSettings || chooses) { (byPedal, started) = ($0, true) }
+        }
+        .onPaper()
+        .navigationTitle(Subject.byEar.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: settings) {
+            settings.save()
+            course.adopt(settings)
+        }
+        .toolbar { AboutButton(.byEar, settings); SettingsButton(shows: $showsSettings) }
+        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
+        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .byEar, color: settings.color(.wrong)) }
+        .sheet(isPresented: $chooses) { QuizChoice(settings: $settings, subject: .byEar, chooses: $chooses) }
+        .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
+        // Another training may have changed them since this page was made.
+        .onAppear { settings = .load() }
     }
 }
 
@@ -96,7 +153,6 @@ struct AskedView: View {
         case .interval: return trainer.isNew ? "A new interval" : "Interval"
         case .chord: return trainer.isNew ? "A new chord" : "Chord"
         case .degree: return "\(trainer.isNew ? "A new note" : "Note") in \(question.key.name)"
-        case .melody: return "Melody in \(question.key.name)"
         case .bass: return "\(trainer.isNew ? "A new bass line" : "Bass line") in \(question.key.name)"
         case .progression: return "\(trainer.isNew ? "A new progression" : "Progression") in \(question.key.name)"
         default: return question.asks ?? ""

@@ -49,6 +49,8 @@ final class Passage {
         var symbols: [(tick: Int, name: String, more: String)] = [], bass: [(key: Int, start: Int, end: Int)] = [], plays: String?
         /// A chord may lie in any octave. Hidden notes are shown up to this tick from the beginning.
         var isAnywhere = false, shown = 0
+        /// All of it may lie in another octave: the first right key tells in which.
+        var isMovable = false
         /// The notes that are hidden until they are scored: of an echo or a progression all, of a lead sheet those of the chords. Only they may lie in any octave.
         var secret: Set<Int> = []
         /// From each tick on the tones, 0 to 11, that are neither asked for nor wrong: those of the symbol that the form leaves out.
@@ -228,6 +230,7 @@ final class Passage {
         marks = Array(repeating: nil, count: piece.notes.count)
         extras = []
         scored = 0
+        octave = nil
         (heard, pedals, expressed, faults, evenly, straight) = ([], [], Expression.Result(), [:], nil, [])
         func time(_ ticks: Int) -> Double { start + sounds(ticks) * tick }
         /// Seconds between two moments.
@@ -349,10 +352,28 @@ final class Passage {
             if step < steps.count { return steps[step].map { dues[$0] }.filter { $0.state == .waiting && isAnywhere($0) && ($0.key - key) % 12 == 0 }.min { abs($0.key - key) < abs($1.key - key) }?.key ?? key }
             return dues.filter { isAnywhere($0) || $0.key == key }.filter { $0.state == .waiting && ($0.key - key) % 12 == 0 && $0.on - time <= $0.early && time - $0.on <= $0.late }.min { (abs($0.on - time), abs($0.key - key)) < (abs($1.on - time), abs($1.key - key)) }?.key ?? key
         }
+        if tapping?.isMovable == true { return key - octave(of: key, at: time) }
         guard let split = tapping?.split else { return key }
         let staff = hand ?? (key >= split ? 0 : 1)
         return piece.notes.first { $0.staff == staff && $0.key > 0 }?.key ?? key
     }
+
+    /// So many half steps all of it is played above the page.
+    @ObservationIgnored private var octave: Int?
+    private func octave(of key: Int, at time: Double) -> Int {
+        if let octave { return octave }
+        let open = step < steps.count ? steps[step].map { dues[$0] } : dues.filter { $0.state == .waiting && $0.on - time <= $0.early && time - $0.on <= $0.late }
+        if let own = open.first(where: { (key - $0.key) % 12 == 0 }) {
+            octave = key - own.key
+            return key - own.key
+        }
+        // A wrong key says nothing: it stands as near as it can be.
+        let near = open.first ?? dues.min { abs($0.on - time) < abs($1.on - time) }
+        return near.map { 12 * Int((Double(key - $0.key) / 12).rounded()) } ?? 0
+    }
+
+    /// The music waits in it for the notes, and they are graded.
+    func waitForNotes() { isFree = true }
 
     /// It may be played in another octave.
     private func isAnywhere(_ due: Due) -> Bool { tapping?.isAnywhere == true && (tapping!.secret.isEmpty || due.notes.allSatisfy(tapping!.secret.contains)) }

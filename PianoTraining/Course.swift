@@ -87,6 +87,8 @@ final class Course {
         /// What had its practice round; and of Progressions the first tries that were not good enough and changed nothing.
         var practised: Set<String>?
         var tried: [String: Int]?
+        /// Playing by ear: a phrase was right, or the check-up was passed. Since then the rhythm counts everywhere.
+        var phrased: Bool?
     }
 
     /// What was played today: how often each part and each exercise, and the exercises that are put away until tomorrow.
@@ -482,6 +484,7 @@ final class Course {
             for item in path where !taken.contains(item) && self[item].stage == .learning && isFirm(item) && (isOld || self[item].isTaken == true) { saved.items[item] = nil }
         }
         saved.ladder = subject == .technique ? 5 : 3
+        if subject == .byEar, !passed.isEmpty { saved.phrased = true }
         if climbs {
             saved.isPlaced = true
             return save()
@@ -659,6 +662,14 @@ final class Course {
         answer(chord, right: right, seconds: seconds ?? .infinity, usual: true)
     }
 
+    /// Of the easiest phrases only the notes count, until one of any level was right.
+    func countsNotesAlone(_ item: String) -> Bool { item == "melody:1" && saved.phrased != true && !isPlacing }
+    func phraseWasRight() {
+        guard saved.phrased != true else { return }
+        saved.phrased = true
+        save()
+    }
+
     /// Counts the first answer to something that was heard, or asked in words.
     func answer(heard item: String, right: Bool, seconds: Double) {
         if isPlacing { return placed(item, right ? 1 : 0) }
@@ -821,7 +832,7 @@ extension Course {
     static func words(_ grade: Int) -> String { "\(Scale.reading.words(bookLevels[grade] ?? 1.7)) (the book's grade \(grade))" }
     static func title(_ grade: Int) -> String { "\(Scale.reading.number(bookLevels[grade] ?? 1.7)) (grade \(grade))" }
     /// Under the one share an exercise was too hard, over the other too easy, as is one without a mistake in any case.
-    private var hard: Double { band?.lowerBound ?? Double(max(0, goal.target - goal.margin)) / 100 }
+    var hard: Double { band?.lowerBound ?? Double(max(0, goal.target - goal.margin)) / 100 }
     private var easy: Double { band?.upperBound ?? min(0.999, Double(goal.target + goal.margin) / 100) }
     /// The check-up of Technique: from this share on an exercise is clean.
     var clean: Double { Double(settings.clean) / 100 }
