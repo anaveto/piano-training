@@ -266,6 +266,7 @@ struct Harmony: Codable, Equatable {
     /// The automatic mode: only what is chosen; before a new one; quarter notes a minute at the most;
     /// per cent by which that changes, and of the firm exercises that come with only the numerals or in another pattern.
     var chosen = false
+    var oneKey = true
     var practice = PracticeRound.beat
     var most = 200
     var step = 5

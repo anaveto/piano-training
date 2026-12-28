@@ -2,7 +2,7 @@
 """Takes out of the extracts what is there twice apart from its key.   same.py OUT_FOLDER FILE.scores... [FILE.leads...] [FILE.pieces...]
 
 Extracts: the same keys at the same beats in the same metre, moved by any interval, also where all bars of a shorter one stand in a longer one. The
-longer one stays; of two alike the one that also comes on more staves, that has a composer, whose style has fewer extracts. Those with quarter tones,
+longer one stays; of two alike the one with a singer, that also comes on more staves, that has a composer, whose style has fewer extracts. Those with quarter tones,
 which a piano does not have, go, too, and those with a bar that is longer than its metre: the metronome would count another bar than the printed one.
 Tunes (.leads): the same notes and chords; the one of the tune with more parts stays, and every part keeps its number.
 Pieces: the same keys at the same beats from the first bar to the last; the one with more signs stays. The files as given are only read."""
@@ -44,13 +44,13 @@ def form(bars):
 
 
 def forms(job):
-    """Of each extract of a piece the forms of all its runs of bars, {(first, bars): form}, and the quarters of its longest bar; None where it has quarter tones."""
+    """Of each extract of a piece the forms of all its runs of bars, {(first, bars): form}, the quarters of its longest bar, and whether somebody sings; None where it has quarter tones."""
     out = []
     for line in lzma.decompress(job).decode().split('\n'):
         root = ET.fromstring(line)
         if any(float(e.text or 0) % 1 for e in root.iter('alter')): out.append(None); continue
         read = bars(root); own = [notes for notes, _ in read]
-        out.append(({(a, b - a): form(own[a:b]) for a in range(len(own)) for b in range(a + 1, len(own) + 1)}, max((long for _, long in read), default=0)))
+        out.append(({(a, b - a): form(own[a:b]) for a in range(len(own)) for b in range(a + 1, len(own) + 1)}, max((long for _, long in read), default=0), 'sung' in root.attrib))
     return out
 
 
@@ -65,20 +65,20 @@ def scores(paths, out):
         for i, row in enumerate(rows):
             work, bar, _, line = struct.unpack('<HHHH', row[:8])
             if own[work][line] is None: quarter[f].add(i); continue
-            runs, longest = own[work][line]
+            runs, longest, sings = own[work][line]
             if longest > 4 * row[11] / row[12] + 0.01:
                 long[f].add(i)
                 if os.environ.get('LIST'): print('  ', os.path.basename(files[f][0]), works[work]['id'], bar, f'a bar of {longest:g} quarters in {row[11]}/{row[12]}')
                 continue
-            every.append((f, i, works[work], bar, (row[11], row[12]), runs))
+            every.append((f, i, works[work], bar, (row[11], row[12]), runs, sings))
     gone = collections.defaultdict(set, {f: quarter[f] | long[f] for f in range(len(files))})
     size = collections.Counter(x[2]['style'] for x in every); length = [max(n for _, n in x[5]) for x in every]
     def rank(k):
-        f, i, work, *_ = every[k]
-        return -length[k], work['style'] != 'Four parts', work['composer'] in ('Various', 'Traditional', ''), size[work['style']], os.path.basename(files[f][0]), i
+        f, i, work, *_, sings = every[k]
+        return -length[k], not sings, work['style'] != 'Four parts', work['composer'] in ('Various', 'Traditional', ''), size[work['style']], os.path.basename(files[f][0]), i
     kept, kinds = {}, collections.Counter()
     for k in sorted(range(len(every)), key=rank):
-        f, i, work, bar, metre, runs = every[k]; whole = runs[0, length[k]]
+        f, i, work, bar, metre, runs, _ = every[k]; whole = runs[0, length[k]]
         if whole and (metre, whole) in kept:
             j = kept[metre, whole]; gone[f].add(i)
             kinds['of the same length' if length[j] == length[k] else 'inside a longer one', 'one file' if every[j][0] == f else 'two files'] += 1

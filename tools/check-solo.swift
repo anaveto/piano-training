@@ -244,6 +244,30 @@ func songs() {
             }
         }
     }
+    // In every key: moved as a whole, on the staff as it sounds, and right by the rules there, too.
+    var moved = 0
+    for (number, tuneOf) in book.enumerated() where number % 12 == 0 {
+        guard let entry = Songs.named[tuneOf.id], let song = tuneOf.song else { continue }
+        for way in SoloWay.onSongs where way == .chorus || entry.varies {
+            guard let home = SoloExercise(tuneOf, way), !home.line.isEmpty else { continue }
+            for sharps in -7...7 {
+                let key = MusicKey(rawValue: sharps + (tuneOf.minor ? 22 : 7)), name = "\(entry.title) (\(entry.id)) \(way) in \(key.name)"
+                guard let there = SoloExercise(tuneOf, way, in: key), there.line.count == home.line.count else { fail("\(name): no exercise"); continue }
+                moved += 1
+                let shift = there.line[0].key - home.line[0].key, end = there.beats
+                if there.key != key || (shift - 7 * (sharps - song.sharps)) % 12 != 0 || zip(home.line, there.line).contains(where: { $1.key - $0.key != shift || $0.on != $1.on }) { fail("\(name): moved by \(shift)") }
+                if zip(home.moments, there.moments).contains(where: { ($1.root - $0.root - shift) % 12 != 0 || Set($0.tones.map { ($0 + shift + 24) % 12 }) != $1.tones }) { fail("\(name): other chords") }
+                if way != .chorus {
+                    guard let sheet = there.written, let range = sheet.range, let old = home.written?.range else { fail("\(name): not on the staff"); continue }
+                    for bar in sheet.bars.indices where sheet.excess(bar) != 0 { fail("\(name): bar \(bar + 1) \(sheet.excess(bar))") }
+                    if sheet.sharps(at: 0) != sharps || range.lowerBound - old.lowerBound != shift || range.upperBound - old.upperBound != shift { fail("\(name): on the staff \(range), \(sheet.sharps(at: 0)) sharps") }
+                }
+                let result = share(there, way == .half ? tune(there, 0..<there.half) + own(there, there.half..<end) : own(there, 0..<end))
+                if result < 0.999 { fail("\(name): by the rules \(result)") }
+            }
+        }
+    }
+    say("songs in every key: \(moved) exercises", moved > 0)
     func rate(_ own: (Int, Int)?) -> String { own.map { "\($0.0) of \($0.1)" } ?? "none" }
     print("\(lines) exercises over songs, \(swung) swung, \(sizes.keys.min()!) to \(sizes.keys.max()!) bars, in \(times.sorted { $0.value > $1.value }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))")
     print("before a chorus so many bars are played back: \(models.sorted { $0.key < $1.key }.map { "\($0.key) in \($0.value) songs" }.joined(separator: ", "))")
@@ -271,6 +295,26 @@ func songs() {
     say("three songs that were chosen", settings.list == all.prefix(3).map { $0.item(.chorus) })
     settings.chosen = true
     say("only what is chosen in the automatic mode", Set(settings.items()) == Set(settings.list))
+    // Keys of their own: each chosen song in each of them, whatever is chosen for the progressions.
+    func inKeys(_ songs: [Songs.Entry], _ keys: [Int]) -> [String] { songs.flatMap { song in keys.map { song.item(.chorus, in: MusicKey(rawValue: $0 + (song.key.isMinor ? 22 : 7))) } } }
+    (settings.chosen, settings.songKeys, settings.keys) = (false, [-3, 2], [MusicKey(rawValue: 7)])
+    say("by hand: three songs in two keys", Set(settings.list) == Set(inKeys(Array(all.prefix(3)), [-3, 2])) && settings.list.count == 6)
+    say("each in its name: \(Solo.name(settings.list[0]) ?? "none")", settings.list.allSatisfy { item in Songs.split(item)!.song.key == Harmony.key(item) || Solo.name(item)!.contains(" in \(Harmony.key(item)!.name), ") })
+    settings.chosen = true; settings.songKeys = Set(-7...7)
+    say("in the automatic mode, too, each in its own key first", Set(settings.items()) == Set(inKeys(Array(all.prefix(3)), Array(-7...7))) && settings.items().first.map { Harmony.key($0) == Songs.split($0)!.song.key } == true)
+    settings.songs = []; settings.ways = Set(SoloWay.onSongs)
+    let start = Date(), every = settings.items().count
+    print("all songs in all keys: \(every) items in \(Int(Date().timeIntervalSince(start) * 1000)) ms")
+    settings.chosen = false
+    say("without \u{201c}Only what is chosen\u{201d} each song comes in its own key", Set(settings.items()) == Set(items))
+    // Listen first.
+    for writes in [true, false] { for along in [true, false] { for step in SoloStep.allCases { for matches in [0, 1] {
+        var own = Solo(); (own.listens, own.writes, own.along, own.matches) = (false, writes, along, matches)
+        let hears = own.hears(step), isBlind = !writes && !along && (step != .own || matches > 0)
+        if hears != isBlind { fail("Listen first off, on a staff \(writes), played along \(along), \(step), copied \(matches) times: \(hears)") }
+        let exercise = SoloExercise(turnaround.progression, .scale, in: turnaround.key, plan: .init(listens: hears, matches: matches, along: along, writes: writes, step: step))
+        if (exercise.listened > 0) != hears || exercise.phrases.contains(where: { $0.on < 0 }) != hears { fail("Listen first off: \(exercise.listened) beats sound before, \(step)") }
+    } } } }
     say("names: \(Solo.name(items[first]) ?? "none")", Solo.name(items[first])?.contains(", a tune, its second half changed") == true)
 }
 

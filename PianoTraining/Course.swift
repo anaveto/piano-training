@@ -461,19 +461,22 @@ final class Course {
         return self[Pieces.shared.items(of: excerpt, piece)[0]].stage == .known
     }
 
-    /// All of a tune is changed once its second half was, and that is firm.
+    /// All of a tune is changed once its second half was in that key, and that is firm, unless only this was chosen.
     func isTooSoon(_ item: String) -> Bool {
         guard subject == .solo, let (song, way) = Songs.split(item) else { return false }
-        return !hasOwn || way == .varied && !isFirm(song.item(.half))
+        let half = song.item(.half, in: Harmony.key(item))
+        return !hasOwn || way == .varied && place[half] != nil && !isFirm(half)
     }
 
     // MARK: Improvisation: from copying to one's own
 
     /// What is done with an idea over this progression: copied, changed, then one like it. One's own comes once these went well there, in this key and this way of playing.
+    /// Always the same where the player says so.
     func step(solo item: String) -> SoloStep {
         guard let way = Solo.way(item), !way.isOnSongs else { return .own }
         let own = self[item]
         if isPlacing { return .manner }
+        if let always = settings.solo.always { return always }
         if own.stage != .known { return own.steps == 0 ? .copy : own.steps == 1 ? .change : .manner }
         return way == .few ? .manner : .own
     }
@@ -493,12 +496,13 @@ final class Course {
         return known
     }
 
-    /// A further key of a progression, of an improvisation or of a way of playing lead sheets waits until one of its keys went clean at the first tempo.
+    /// A further key of a progression, of an improvisation or of a way of playing lead sheets waits until one of its keys went clean at the first tempo, unless "One key first" is off.
     func hasKey(_ item: String) -> Bool {
-        guard [.harmony, .solo, .leads].contains(subject), !isPlacing, let all = inKeys[group(item)], item != all.first(where: { !isLater($0) && isReached($0) }) else { return true }
+        guard isOneKey, !isPlacing, let all = inKeys[group(item)], item != all.first(where: { !isLater($0) && isReached($0) }) else { return true }
         let own = beat, group = group(item)
         return all.contains { self[$0].stage == .known || self[$0].steps > 0 } && tempo(harmony: group) >= 0.95 * Double(min(own.first, own.most)) * own.pace(group)
     }
+    private var isOneKey: Bool { switch subject { case .harmony: settings.harmony.oneKey; case .solo: settings.solo.oneKey; case .leads: settings.leads.oneKey; default: false } }
     private func group(_ item: String) -> String { subject == .leads ? Leads.group(item) : subject == .transposing ? item : Harmony.group(item) }
 
     /// For someone to whom the next ones are too easy: the first chord of a kind that was not met yet, on whatever root; in turns with
@@ -1415,7 +1419,7 @@ extension Course {
     }
 
     /// Counts a page. Three good ones in a row, or as many as are set, are firm: then comes the next step, with less help, and the pages get harder. After a stop come the
-    /// strong beats alone, on an easier page; `isLow`: this was such a one, and says nothing about its step.
+    /// strong beats alone, on an easier page, if that is set; `isLow`: this was such a one, and says nothing about its step.
     func played(spare item: String, ids: [String], _ result: Spare.Result, isLow: Bool) {
         // One that is judged once more counts anew.
         if let before = judged, before.ids == ids { (saved, hasStopped) = (before.saved, false) }
@@ -1424,9 +1428,10 @@ extension Course {
         let isGood = isGood(result)
         if isPlacing { return placed(item, isGood ? 1 : min(0.6, result.share)) }
         note(isGood)
-        if result.isStopped { hasStopped = true }
+        let isEased = result.isStopped && settings.spare.easier
+        if isEased { hasStopped = true }
         count(of: item, isClean: isGood)
-        let old = saved.levels?["~more"] ?? 0, step = result.isStopped ? -1 : !isGood ? -0.25 : isLow ? 0 : result.share > easy ? 0.25 : 0.1
+        let old = saved.levels?["~more"] ?? 0, step = isEased ? -1 : !isGood ? -0.25 : isLow ? 0 : result.share > easy ? 0.25 : 0.1
         saved.levels = (saved.levels ?? [:]).merging(["~more": max(-2, min(1, old + step))]) { $1 }
         log.notice("page of \(item, privacy: .public)\(isLow ? ", strong beats alone" : "", privacy: .public) \(isGood ? "good" : result.isStopped ? "stopped" : "not good", privacy: .public): \(result.words, privacy: .public); level \(old) to \(max(-2, min(1, old + step)))")
         if isLow { save() } else { answer(item, right: isGood, quick: true) }

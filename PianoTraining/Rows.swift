@@ -374,6 +374,7 @@ extension Words {
     static let partnersTempo = Words("Tempo", "As it goes: 80, 90 or 100% of the usual tempo, by the stage. A tempo that you set stays, with the band and with one player. The music still gets harder and the steps go on, but no step is known at a slower tempo than it has as it goes.")
     static let setTempo = Words("Tempo", "As it goes: the app makes it faster or slower by how much is right. A tempo that you set stays as it is.")
     static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8. Off: only the count before the start ticks.")
+    static let oneKey = Words("One key first", "The next key comes once the first one was right at the first tempo. Off: the keys do not wait for each other.")
     static let listen = Words("Listen first", "The app plays the exercise, or the line to copy, once before you play it.")
     static let tune = Words("App plays the tune", "Where you only accompany, the app plays the tune. Off: you play the chords with the metronome alone.")
     static let bass = Words("App plays the bass", "Where the hands leave out the lowest note of a chord, the app plays it. You do not play that note.")

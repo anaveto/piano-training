@@ -13,7 +13,8 @@ enum Songs {
         /// "7:m7"; "I-V-vi-IV:7", the number the tonic.
         let chords: [String], progressions: [String]
 
-        func item(_ way: SoloWay) -> String { "\(id):\(way.rawValue):\(key.rawValue)" }
+        /// In its own key where none is given.
+        func item(_ way: SoloWay, in other: MusicKey? = nil) -> String { "\(id):\(way.rawValue):\((other ?? key).rawValue)" }
     }
 
     /// The checks set another file.
@@ -55,14 +56,14 @@ enum Songs {
 }
 
 extension SoloExercise {
-    /// A tune that is varied, or a chorus over the whole song. `bars`: so many of the tune, from its first chord on; 0 for all of them.
-    init?(_ tune: Tune, _ way: SoloWay, bars wanted: Int = 8, chords plays: Bool = true, bass low: Bool = true, plan: Plan = Plan()) {
+    /// A tune that is varied, or a chorus over the whole song. `bars`: so many of the tune, from its first chord on; 0 for all of them. `other`: another key than its own.
+    init?(_ tune: Tune, _ way: SoloWay, in other: MusicKey? = nil, bars wanted: Int = 8, chords plays: Bool = true, bass low: Bool = true, plan: Plan = Plan()) {
         guard let song = tune.song, way.isOnSongs, let first = song.changes.first else { return nil }
         let whole = song.whole, bar = Double(whole) / 480, begin = first.from / whole, all = song.count - begin
         // Of less than four bars that would be left the whole is played.
         let once = way == .chorus || wanted == 0 || all - wanted < 4 ? all : wanted, rounds = way == .chorus ? max(1, plan.frees) : 1, round = bar * Double(once)
         guard way == .chorus || once >= 8 else { return nil }
-        let key = MusicKey(rawValue: song.sharps + (tune.minor ? 22 : 7)), pulse = song.time[1] == 8 && song.time[0] % 3 == 0 ? 1.5 : 1
+        let key = other ?? MusicKey(rawValue: song.sharps + (tune.minor ? 22 : 7)), pulse = song.time[1] == 8 && song.time[0] % 3 == 0 ? 1.5 : 1
 
         // The chords, one that comes again as one; the first one from the beginning of its bar on.
         var changes: [(from: Double, to: Double, chord: Tune.Change)] = []
@@ -84,8 +85,25 @@ extension SoloExercise {
             }
         }
 
+        // The tune as it is written; in another key it moves up or down, to where it stands closer to the staff.
+        var sheet = Sheet()
+        sheet.isMinor = tune.minor
+        sheet.bars = (0..<once).map { number in
+            var events = song.bars[song.order[begin + number]].n.map { n in
+                Sheet.Event(pitches: n[0] < 0 ? [] : [Sheet.Pitch(step: n[0], alter: n[1], isTied: n[6] == 1)], length: Sheet.Length(type: n[2], dots: n[3], actual: n[4], normal: n[5]))
+            }
+            if number == once - 1, let last = events.indices.last, !events[last].pitches.isEmpty { events[last].pitches[0].isTied = false }
+            return Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: events), Sheet.Voice(staff: 1, events: [Sheet.Event(length: Sheet.Length(type: 0))])],
+                             time: number == 0 ? Sheet.Time(beats: song.time[0], unit: song.time[1]) : nil, sharps: number == 0 ? song.sharps : nil)
+        }
+        var shift = 0
+        if key.sharps != song.sharps {
+            guard let moved = try? sheet.transposed(to: key.sharps), let old = sheet.range, let new = moved.range else { return nil }
+            (sheet, shift) = (moved, new.lowerBound - old.lowerBound)
+        }
+
         // The tune, from its first bar with a chord on; the notes before it lead in.
-        let line = song.line.map { Note(key: $0.key, on: Double($0.start - begin * whole) / 480, off: Double($0.end - begin * whole) / 480, force: 1.25) }.filter { $0.on < round }
+        let line = song.line.map { Note(key: $0.key + shift, on: Double($0.start - begin * whole) / 480, off: Double($0.end - begin * whole) / 480, force: 1.25) }.filter { $0.on < round }
             .map { Note(key: $0.key, on: $0.on, off: min($0.off, round), force: $0.force) }
         // So many beats are counted, two bars of short ones; then the tune sounds, or its chords alone while it stands on the staff.
         let counted = bar / pulse < 3 ? 2 * bar : bar, heard = way == .chorus ? 0 : plan.listens ? max(1, plan.tunes) : plan.writes ? 1 : 0
@@ -107,18 +125,7 @@ extension SoloExercise {
         (self.tune, self.line, self.round, rest, listened, modelled, lead) = (tune, line.filter { $0.on >= 0 }, round, Double(plan.rest), before, model, model + before + counted)
         // The first half is of whole fours.
         if way == .half { half = bar * Double(max(4, once / 2 / 4 * 4)) }
-        guard way != .chorus else { return }
-        var sheet = Sheet()
-        sheet.isMinor = tune.minor
-        sheet.bars = (0..<once).map { number in
-            var events = song.bars[song.order[begin + number]].n.map { n in
-                Sheet.Event(pitches: n[0] < 0 ? [] : [Sheet.Pitch(step: n[0], alter: n[1], isTied: n[6] == 1)], length: Sheet.Length(type: n[2], dots: n[3], actual: n[4], normal: n[5]))
-            }
-            if number == once - 1, let last = events.indices.last, !events[last].pitches.isEmpty { events[last].pitches[0].isTied = false }
-            return Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: events), Sheet.Voice(staff: 1, events: [Sheet.Event(length: Sheet.Length(type: 0))])],
-                             time: number == 0 ? Sheet.Time(beats: song.time[0], unit: song.time[1]) : nil, sharps: number == 0 ? song.sharps : nil)
-        }
-        score = sheet
+        if way != .chorus { score = sheet }
     }
 
     // MARK: What is said of it

@@ -10,6 +10,7 @@ final class Video: NSObject, WKScriptMessageHandler {
     @ObservationIgnored let web: WKWebView
     @ObservationIgnored private var shown: String?
     @ObservationIgnored private var wanted: (from: Double, to: Double?)?
+    @ObservationIgnored private var pace = 1.0
     @ObservationIgnored var onEnd: (() -> Void)?
 
     /// In the simulator the Mac's speakers would play it.
@@ -42,6 +43,7 @@ final class Video: NSObject, WKScriptMessageHandler {
         function onYouTubeIframeAPIReady() { p = new YT.Player('v', {videoId: '\(id)', width: '100%', height: '100%', playerVars: {playsinline: 1, rel: 0, mute: \(Self.isMute ? 1 : 0), start: \(Int(start))},
           events: {onReady: () => say('ready', p.getDuration()), onStateChange: e => say('state', e.data), onError: e => say('error', e.data)}}); }
         setInterval(() => { if (end !== null && p && p.getCurrentTime && p.getCurrentTime() >= end) { end = null; p.pauseVideo(); say('end', p.getCurrentTime()); } }, 40);
+        function pace(r) { const all = p.getAvailablePlaybackRates(); p.setPlaybackRate(all.reduce((a, b) => Math.abs(b - r) < Math.abs(a - r) ? b : a)); }
         function passage(a, b) { end = null; p.seekTo(a, true); p.playVideo(); setTimeout(() => { end = b; say('at', p.getCurrentTime()); }, 400); }
         </script><script src="https://www.youtube.com/iframe_api" onerror="say('error', 0)"></script>
         """
@@ -53,6 +55,11 @@ final class Video: NSObject, WKScriptMessageHandler {
         guard isReady else { wanted = (from, to); return }
         web.evaluateJavaScript("passage(\(from), \(to.map { "\($0)" } ?? "null"))")
     }
+    /// Of its own tempo; YouTube has steps of its own, and the nearest is taken.
+    func pace(_ share: Double) {
+        pace = share
+        if isReady { web.evaluateJavaScript("pace(\(share))") }
+    }
     func pause() { wanted = nil; web.evaluateJavaScript("if (p && p.pauseVideo) { end = null; p.pauseVideo(); }") }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -62,6 +69,7 @@ final class Video: NSObject, WKScriptMessageHandler {
         switch what {
         case "ready":
             isReady = true
+            if pace != 1 { pace(pace) }
             if let own = wanted { wanted = nil; play(from: own.from, to: own.to) }
         case "state":
             let was = isPlaying

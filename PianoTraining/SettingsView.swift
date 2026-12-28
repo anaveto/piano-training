@@ -60,23 +60,23 @@ extension Settings {
             resetJudging()
         case .harmony:
             (harmonyRule, harmonyOrder) = (first.harmonyRule, first.harmonyOrder)
-            (harmony.practice, harmony.most, harmony.step, harmony.varied, chordSource) = (first.harmony.practice, first.harmony.most, first.harmony.step, first.harmony.varied, first.chordSource)
+            (harmony.practice, harmony.most, harmony.step, harmony.varied, harmony.oneKey, chordSource) = (first.harmony.practice, first.harmony.most, first.harmony.step, first.harmony.varied, first.harmony.oneKey, first.chordSource)
             (push.firstTempo, push.tries) = (first.push.firstTempo, first.push.tries)
             showsNew = first.showsNew
             (harmony.drums, harmony.drumming) = (first.harmony.drums, first.harmony.drumming)
             resetJudging()
         case .solo:
             (soloRule, soloOrder, chordSource, scroll, showsTask) = (first.soloRule, first.soloOrder, first.chordSource, first.scroll, first.showsTask)
-            (solo.first, solo.most, solo.step) = (first.solo.first, first.solo.most, first.solo.step)
+            (solo.first, solo.most, solo.step, solo.oneKey) = (first.solo.first, first.solo.most, first.solo.step, first.solo.oneKey)
             resetBeat()
         case .leads:
             (leadsRule, leadsOrder, showsNew) = (first.leadsRule, first.leadsOrder, first.showsNew)
-            (leads.first, leads.most, leads.step) = (first.leads.first, first.leads.most, first.leads.step)
+            (leads.first, leads.most, leads.step, leads.oneKey) = (first.leads.first, first.leads.most, first.leads.step, first.leads.oneKey)
             (harmony.drums, harmony.drumming) = (first.harmony.drums, first.harmony.drumming)
             resetJudging()
         case .spare:
             (spareRule, spareOrder) = (first.spareRule, first.spareOrder)
-            (spare.beats, spare.wrong, leastPlayed) = (first.spare.beats, first.spare.wrong, first.leastPlayed)
+            (spare.beats, spare.wrong, spare.easier, leastPlayed) = (first.spare.beats, first.spare.wrong, first.spare.easier, first.leastPlayed)
         case .transposing:
             (transposingRule, transposingOrder) = (first.transposingRule, first.transposingOrder)
             (transposing.first, transposing.most, transposing.step) = (first.transposing.first, first.transposing.most, first.transposing.step)
@@ -516,6 +516,7 @@ struct SettingsSheet: View {
             Number(.firstTempo, usual: first.solo.first, $settings.solo.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
             Number(.fastest, usual: first.solo.most, $settings.solo.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
             Number(.change, usual: first.solo.step, $settings.solo.step, 1...20) { "\($0)%" }
+            Toggle(.oneKey, isOn: $settings.solo.oneKey)
         } header: { Text("Automatic mode") } footer: { Text("The keyboard on the page shows what fits until a progression goes well. Then only its chord symbols are there.") }
         Section("Page") {
             scroll
@@ -562,6 +563,7 @@ struct SettingsSheet: View {
             Choice(.source, ChordSource.allCases, $settings.chordSource, \.title)
             Number(.fastest, usual: first.harmony.most, $settings.harmony.most, settings.push.firstTempo...300, step: 5) { "\($0) quarter notes a minute" }
             Number(.change, usual: first.harmony.step, $settings.harmony.step, 1...20) { "\($0)%" }
+            Toggle(.oneKey, isOn: $settings.harmony.oneKey)
             Toggle(.showsNew, isOn: $settings.showsNew)
             Number("Harder forms of what goes well", "How often a progression that goes well comes with numerals alone or in another rhythm; in Lead sheets with another left hand.", usual: first.harmony.varied, $settings.harmony.varied, 0...100, step: 5) { "\($0)%" }
         } header: {
@@ -581,6 +583,7 @@ struct SettingsSheet: View {
             Number(.firstTempo, usual: first.leads.first, $settings.leads.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
             Number(.fastest, usual: first.leads.most, $settings.leads.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
             Number(.change, usual: first.leads.step, $settings.leads.step, 1...20) { "\($0)%" }
+            Toggle(.oneKey, isOn: $settings.leads.oneKey)
             Toggle(.showsNew, isOn: $settings.showsNew)
         } header: {
             Text("Automatic mode")
@@ -595,10 +598,11 @@ struct SettingsSheet: View {
             Number("Strong beats that need a note", "On this many of the strong beats you have to play a note that counts, or the page is not good. Missing two in a row counts as a stop. You also need two of three bass notes. Lower is easier.", usual: first.spare.beats, $settings.spare.beats, 50...100, step: 5) { "\($0)%" }
             Number("Wrong keys, at most", "A key is wrong if it is neither on the page at that beat nor in its chord. One slip on each page is always allowed.", usual: first.spare.wrong, $settings.spare.wrong, 0...30) { "\($0)% of the keys" }
             leastPlayed
+            Toggle("Easier page after a stop", "The next page is easier, and you play only the bass on the strong beats. Off: the same step goes on.", isOn: $settings.spare.easier)
         } header: {
             Text("A good page")
         } footer: {
-            Text("After \(counted(settings.spareRule.firm, "good page")) in a row the next step begins, with less help and harder music. After a stop you get an easier page, where you play only the bass on the strong beats.")
+            Text("After \(counted(settings.spareRule.firm, "good page")) in a row the next step begins, with less help and harder music.")
         }
     }
 

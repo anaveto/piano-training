@@ -301,14 +301,19 @@ struct Guide: Equatable {
                     + (settings.autoOthers && own.fixed > 0 ? " Your tempo of \(own.fixed) quarter notes a minute stays. Where that is slower than the step has it by itself, the step does not count as known." : "")])
         case .spare:
             guard let step = SpareStep(rawValue: parts[0]) else { return nil }
+            let own = settings.options
             let help = step.kind != nil ? "Only the notes that this step is about are grey. You may leave out black notes, too, except the tune, the bass and one note of each chord."
                 : step == .stage ? "The page as it is printed. After each bar, the notes that you could have left out turn grey." : step.isOpen ? "The notes that you may leave out are grey until the first beat, and again after each bar." : "Black notes count. You may leave out the grey ones."
-            return Guide("Leaving notes out: \(step.name.prefix(1).lowercased() + step.name.dropFirst())", step.task + " Keep going.", [
+            let plays = step.sounds ? "The grey notes, and the metronome." : step == .singer && own.sings ? "The singer’s line." : own.accompanied && own.hands < 2 ? "The other hand." : "Only the metronome."
+            let counts = facts.waits ? "The notes that must be there. The music waits for each of them, and the page does not count for the next step. "
+                : "Above all that the beat goes on. Then the notes that must be there, on time. How long you hold them does not count. "
+            return Guide("Leaving notes out: \(step.name.prefix(1).lowercased() + step.name.dropFirst())", step.task(isAlone: facts.waits, sings: own.sings) + (facts.waits ? "" : " Keep going."), [
                 "On the page": "Real piano music, harder than what you can read at sight. " + help,
                 "The strong beats": "1 and 3 in 4/4, both beats in 6/8, 1 in 2/4 and 3/4.",
                 "One note of each chord": [.first, .strong, .outer, .tune, .choir].contains(step) ? nil : "If bass and tune do not have it, play the third above the bass: it makes the chord major or minor. If there is none, play the seventh. Any octave is right. You may play a note of a broken chord early, on the beat.",
-                "What the app plays": step.sounds ? "The grey notes, and the metronome." : step == .singer ? "The singer’s line." : "Only the metronome.",
-                "What counts": "Above all that the beat goes on. Then the notes that must be there, on time. How long you hold them does not count. " + colours,
+                "In another key": facts.key.map { "All notes move by the same distance: the piece sounds the same, only higher or lower. Think in \($0), and of the steps between the notes." },
+                "What the app plays": facts.waits ? nil : plays,
+                "What counts": counts + colours,
                 "What costs nothing": "Leaving out a grey note, or playing it. Playing the bass or a note of the chord in another octave or with the other hand. Adding a note of the same chord.",
                 "The wrong line": step.hasTune ? "The app takes the top line of the right hand for the tune. If the tune is somewhere else: stop, tap “The tune is another line”, then tap one of its notes. The app remembers it." : nil])
         case .notes where Quiz.kind(item) == nil:
@@ -355,8 +360,8 @@ struct Guide: Equatable {
             let step = facts.step, isOwn = step == .own
             return Guide("Improvisation: \(way.name.lowercased())", isOwn ? way.task : step.name + ".", [
                 "What it is": "Making up a line while the chords go by. You learn it like a language: first copy, then change what you copied, then speak.",
-                "1. Listen": isOwn && fours || !own.listens && !settings.autoSolo ? nil : "The app plays a short idea over the chords, once round, and counts you in.",
-                "2. Copy": isOwn && (fours || own.matches == 0) ? nil : "Play the same line" + (own.along ? " together with the app" : "") + ". Any octave will do." + (isOwn ? "" : " This time does not count yet."),
+                "1. Listen": isOwn && fours || !own.hears(step) ? nil : "The app plays a short idea over the chords, once round, and counts you in.",
+                "2. Copy": isOwn && (fours || own.matches == 0) ? nil : (own.hears(step) ? "Play the same line" : own.writes ? "Play the line on the staff" : "Play the line") + (own.along ? " together with the app" : "") + ". Any octave will do." + (isOwn ? "" : " This time does not count yet."),
                 "3. Alone": step == .copy ? "Once more, without the app." : nil,
                 "3. Change one thing": step == .change ? "The page says which: another rhythm for the same notes; another last bar; or the idea, which you heard over the first chord, moved so that it fits each of the others. Keep the rest, so that the idea is still there." : nil,
                 "3. One like it": step == .manner ? "A line of yours over the same chords: about as many notes as the idea, about as high, and not the idea itself." : nil,
@@ -368,7 +373,7 @@ struct Guide: Equatable {
                 "What counts": step == .copy ? "The right notes at the right time." : step == .change ? "That the idea is still there, that the one thing is new, that you keep going, and how many notes fit."
                     : step == .manner ? "That it is like the idea and no copy, that you keep going, and how many notes fit." : fours ? "How many notes fit." : "How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.",
                 "Where the ideas come from": Ideas.all.bars.isEmpty ? nil : "From the tunes of the app, those first that many tunes have.",
-                "From easy to hard": "Each progression in each key: copy, change, and twice one like it. Once that goes well, your own ideas come there, while the next progression begins with copying. Then tunes that are changed, and whole songs."])
+                "From easy to hard": "Each progression in each key: copy, change, and twice one like it. Once that goes well, your own ideas come there, while the next progression begins with copying. Then tunes that are changed, and whole songs. “What you do with an idea” on the page keeps to one of these."])
         case .fingers:
             guard let (stage, _) = Fingering.split(item) else { return nil }
             let own = settings.fingering

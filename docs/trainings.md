@@ -32,7 +32,7 @@ Sheet music with a metronome, in every key: extracts of at most four bars from r
 
 ### Leaving notes out
 
-Real piano music that is too hard to read at sight, played in time with fewer notes, as with a singer or an orchestra, where nobody waits. The music is that of Sight reading: all of it, in every key, and each page comes once.
+Real piano music that is too hard to read at sight, played in time with fewer notes, as with a singer or an orchestra, where nobody waits. The music is that of Sight reading: all of it, or only operas and musicals, in every key, and each page comes once.
 
 - **What stays:** the beat, the bass, the tune, and one more note of each chord. These notes are black, and what may go is gray. What counts as a good page: [how-it-judges.md](how-it-judges.md#leaving-notes-out).
 - **Thirteen steps**, each with less help and harder music:
@@ -41,9 +41,12 @@ Real piano music that is too hard to read at sight, played in time with fewer no
     - without octaves, without repeated notes, without figures, without inner notes, with only these notes in gray;
     - the player's own choice, with the gray only until the first beat;
     - songs, where the app sings, and music for a choir on four staves;
-    - music for orchestra and stage, in pages of up to 16 bars, without any help.
+    - music for orchestra and stage, in pages of up to 16 bars, without any help. In an opera the app sings.
 - **The level** follows the one in Sight reading. The pages are up to three levels above it.
-- **After three good pages** in a row the next step begins. After a stop an easier page comes, with only the bass on the strong beats.
+- **After three good pages** in a row the next step begins. After a stop an easier page comes, with only the bass on the strong beats. This page can be turned off in the settings of the training.
+- **By hand,** also with the automatic mode on: the keys, the music to read as in Sight reading, one hand alone, and the options while reading. Where the chosen music has nothing for a step, that step takes its pages from all of it.
+- **Listen first.** The app plays the whole page, then the player does.
+- **Free tempo.** The music waits for each note that counts. The app plays nothing with it, and these pages do not count for the next step.
 - **The tune** is taken to be the top line of the right hand. Where it is elsewhere, a tap on one of its notes in a break says so, and the app remembers it.
 
 ### Lead sheets
@@ -260,11 +263,12 @@ Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes
 By imitation first. The app plays bass and chords, and a short idea over them.
 
 - The player copies the idea, once together with the app and once alone. The next time one thing of it is changed: its rhythm, its last bar, or its place, so that it fits the other chords. Then comes a line that is like it.
-- Ideas of one's own come where imitation went well: over that progression, in that key and with those notes. The next progression begins with copying again.
+- Ideas of one's own come where imitation went well: over that progression, in that key and with those notes. The next progression begins with copying again. “What you do with an idea” keeps to one of these from the beginning on, also in the automatic mode.
+- The idea sounds before it is copied. Without “Listen first” it is copied from the staff, or together with the app.
 - The ideas come from the tunes of Lead sheets, those first that many tunes have. Without these files the app makes them up.
 - Ways to play: with two notes only; with the notes of each chord, over new chords one of them, then two, then all; with its scale; from third or seventh to third or seventh; in turn with the app every four bars; with a short motif that is carried through; or with altered scales over the chords that lead home.
 - From one chord up to all 81 progressions, in every key.
-- Then whole songs. The app plays a tune over its chords; the player plays its first half as it is and changes the second, later all of it. Or the player copies the first bars of a song and improvises a chorus to its end. The first one is a short song like those that the player plays, or a blues of twelve bars. Any song can be chosen.
+- Then whole songs. The app plays a tune over its chords; the player plays its first half as it is and changes the second, later all of it. Or the player copies the first bars of a song and improvises a chorus to its end. The first one is a short song like those that the player plays, or a blues of twelve bars. Any song can be chosen, in its own key or in others.
 - The app says how much of a copy was right, whether an idea is still there and what is new in it, whether the player kept going, and how many notes fit. It gives no marks for taste. A keyboard on the page shows the notes that fit, but not while an idea is copied.
 
 ### Playing with others
@@ -330,6 +334,7 @@ Pianists play a piece, and the player plays after them. There is no mark and no 
 - **What there is:** pieces with a score, and jazz and pop recordings without one, each from easy to hard.
 - **The way:** the player's own playing first, then one pianist after the other in the video, each with a playing after it, and the own way again at the end. Then comes the next harder piece.
 - **Side by side:** the app finds the passage that was played and shows time and loudness of both over the bars. It names at most eight places, those that differ most, and only where the difference is larger than what writing down a recording gets wrong. Each can be heard from both, one after the other, on the same piano sound, or in the video.
+- **Slower:** all that sounds on this page can be heard at 25 to 100% of its own tempo, the videos at the nearest speed that YouTube has.
 - **Without a score** the recording takes its place: a passage is learned from it note for note, and places are named by the time in it.
 - **A recording of your own choice:** a sound file or a film, or music in the room through the iPad's microphone. The app writes down its notes on the iPad and does not keep the sound. The recording stands beside the pianists of its piece, or on its own under My recordings. One piano alone is what the app can write down; from far away or with noise more notes are missed.
 
