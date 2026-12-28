@@ -59,7 +59,7 @@ struct SightSetupView: View {
                 Number("Exercises per key", "How many exercises follow each other in one key before the next key comes.", usual: Settings.first.perKey, $settings.perKey, 1...50) { "\($0) in a row" }.padding(.vertical, 6)
                 Waits(settings: $settings)
             }
-            OptionsSection(options: $settings.options, metronome: settings.metronome)
+            OptionsSection(options: $settings.options, metronome: settings.metronome, isFree: settings.readsFree)
             Strictness(settings: $settings, subject: .keys)
         }
     }

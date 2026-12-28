@@ -6,12 +6,15 @@ struct OptionsSection: View {
     let metronome: Bool
     /// Pieces have a choice of hands of their own.
     var hasHands = true
+    /// In free tempo, where some of them have no use.
+    var isFree = false
 
     var body: some View {
         Section(hasHands ? "While reading" : "While playing") {
-            Toggle("Bars disappear as they begin", "Each bar vanishes when it begins, so that your eyes have to be ahead of your hands.", isOn: $options.hidesPlayed).padding(.vertical, 6)
-            if options.hidesPlayed { Number("Bars disappear earlier by", "How long before its beginning a bar vanishes. Higher is harder.", usual: nil, $options.hideBeats, 0...16) { counted($0, "beat") }.padding(.vertical, 6) }
-            Number("Look at each exercise before it begins", "Quiet time before the beats are counted. 0: the count begins at once.", usual: nil, $options.look, 0...60, step: 5) { "\($0) s" }.padding(.vertical, 6)
+            if isFree { Explanation(about: "In free tempo the grey rows do nothing: they need the beat, or the app would have to play along.").padding(.vertical, 6) }
+            Toggle("Bars disappear as they begin", "Each bar vanishes when it begins, so that your eyes have to be ahead of your hands.", isOn: $options.hidesPlayed).disabled(isFree).padding(.vertical, 6)
+            if options.hidesPlayed, !isFree { Number("Bars disappear earlier by", "How long before its beginning a bar vanishes. Higher is harder.", usual: nil, $options.hideBeats, 0...16) { counted($0, "beat") }.padding(.vertical, 6) }
+            Number("Look at each exercise before it begins", "Quiet time before the beats are counted. 0: the count begins at once.", usual: nil, $options.look, 0...60, step: 5) { "\($0) s" }.disabled(isFree).padding(.vertical, 6)
             if metronome {
                 Number("Bars without the metronome", "How many bars the metronome falls silent for, again and again. You keep the beat without it.", usual: nil, $options.silentBars, 0...16) { $0 == 0 ? "none" : "\($0)" }.padding(.vertical, 6)
                 if options.silentBars > 0 { Number("Bars with the metronome", "How many bars tick before the silent ones come.", usual: Options().clickBars, $options.clickBars, 1...16) { "\($0)" }.padding(.vertical, 6) }
@@ -19,13 +22,13 @@ struct OptionsSection: View {
             if hasHands {
                 Choice("Hands", nil, [2, 0, 1], $options.hands) { ["Right", "Left", "Both"][$0] }
             }
-            Toggle(.otherHand, isOn: $options.accompanied).padding(.vertical, 6)
-            if hasHands { Toggle("App plays the singer's part", "In songs for voice and piano the app plays the voice along with your part. You do not play those notes.", isOn: $options.sings).padding(.vertical, 6) }
-            Toggle("Rhythm only: any key counts", "Only the moment at which each note begins is judged, not the key and not how long you hold it.", isOn: $options.rhythmOnly).padding(.vertical, 6)
+            Toggle(.otherHand, isOn: $options.accompanied).disabled(isFree).padding(.vertical, 6)
+            if hasHands { Toggle("App plays the singer's part", "In songs for voice and piano the app plays the voice along with your part. You do not play those notes.", isOn: $options.sings).disabled(isFree).padding(.vertical, 6) }
+            Toggle("Rhythm only: any key counts", "Only the moment at which each note begins is judged, not the key and not how long you hold it.", isOn: $options.rhythmOnly).disabled(isFree).padding(.vertical, 6)
         }
         Section {
-            Toggle("Transpose at sight", "The page stays in one key; the key to play in is above it. Off: the music still comes in every key, written out in it.", isOn: $options.transposes).padding(.vertical, 6)
-            if options.transposes { Number("Transpose by", "How many half steps higher or lower than written. “Changes each time”: up to five, by chance.", usual: nil, $options.shift, -6...6) { $0 == 0 ? "changes each time" : Options.steps($0) }.padding(.vertical, 6) }
+            Toggle("Transpose at sight", "The page stays in one key; the key to play in is above it. Off: the music still comes in every key, written out in it.", isOn: $options.transposes).disabled(isFree).padding(.vertical, 6)
+            if options.transposes, !isFree { Number("Transpose by", "How many half steps higher or lower than written. “Changes each time”: up to five, by chance.", usual: nil, $options.shift, -6...6) { $0 == 0 ? "changes each time" : Options.steps($0) }.padding(.vertical, 6) }
         }
         Section {
             choice("Dynamics", "Whether you follow the signs for loud and soft in the music. How much louder the accents are is told, not judged.", $options.dynamics)
