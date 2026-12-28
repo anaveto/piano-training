@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Finding,Slips,OwnPlaying,OwnVerdict,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Finding,Slips,OwnPlaying,OwnVerdict,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing,Notices}.swift; check-practice
 // Each player runs in a process of their own, all at the same time. The app keeps the open session in one place, which they share: it is not read here. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -136,7 +136,7 @@ struct Report {
                     let mine = all.first { $0.subject == block.subject && $0.part == block.part }?.strength ?? 0, weaker = all.filter { $0.kind == .area && $0.strength < mine - 0.01 }
                     report.order["turns", default: 0] += 1
                     if let least = weaker.filter({ $0.subject != before }).min(by: { $0.strength < $1.strength }) {
-                        let mark = course.trained[block.part ?? ""], other = courses[least.subject]!.trained[least.part ?? ""]
+                        let mark = course.last(block.part ?? ""), other = courses[least.subject]!.last(least.part ?? "")
                         report.order[mark == nil ? "first turn" : mark! < other ?? -1 ? "waited longer" : "no reason", default: 0] += 1
                         if mine >= 0.25, least.strength < 0.25, mark != nil { report.order["firm before weak", default: 0] += 1 }
                         if mark != nil, mark! >= other ?? -1 { report.passed.append("day \(number) \(own) \(Int((100 * mine).rounded())) % before \(least.id) \(Int((100 * least.strength).rounded())) %") }

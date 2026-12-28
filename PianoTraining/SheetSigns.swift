@@ -68,10 +68,12 @@ extension Sheet.Sign {
     /// Whether it stands above its staff, unless the page says otherwise.
     var stands: Bool { isAbove ?? Self.above.contains(name) }
 
+    /// "Fine", as pages print it: "Fine.", "FINE", "Fin", "Fine o da capo"; not "al Fine", which goes there.
+    static func isFine(_ text: String) -> Bool { ["fine", "fin"].contains(text.lowercased().split { !$0.isLetter }.first.map(String.init) ?? "") }
     /// "D.C. al Fine", "To Coda", "Fine": words that say where to go on.
     static func isJump(_ text: String) -> Bool {
         let own = text.lowercased().replacingOccurrences(of: " ", with: "")
-        return own == "fine" || ["d.c", "dacapo", "d.s", "dalsegno", "tocoda", "alcoda"].contains { own.contains($0) }
+        return isFine(text) || ["d.c", "dacapo", "d.s", "dalsegno", "tocoda", "alcoda"].contains { own.contains($0) }
     }
     static func isTempo(_ text: String) -> Bool { let own = text.lowercased(); return tempi.contains { own.hasPrefix($0) } }
 
@@ -84,7 +86,11 @@ extension Sheet.Sign {
             if let place = e.attributes["placement"], (place == "above") != own.stands { own.isAbove = place == "above" }
             out.append(own)
         }
-        func plain(_ text: String) -> String { String(String.UnicodeScalarView(text.unicodeScalars.filter { !(0xE000...0xF8FF).contains($0.value) })).split(whereSeparator: \.isWhitespace).joined(separator: " ") }
+        func plain(_ text: String) -> String {
+            // MuseScore leaves its letters' style in some words: "<b><font face="FreeSans"/>D.C.</b>".
+            let text = text.replacingOccurrences(of: "</?[A-Za-z][^<>]*>", with: "", options: .regularExpression)
+            return String(String.UnicodeScalarView(text.unicodeScalars.filter { !(0xE000...0xF8FF).contains($0.value) })).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        }
         for kind in e.all("direction-type").flatMap(\.children) {
             let type = kind.attributes["type"] ?? ""
             switch kind.name {
@@ -140,7 +146,7 @@ extension Sheet.Sign {
         case "jump":
             kind = Node("words", ["font-weight": "bold"], text: text ?? "")
             let own = (text ?? "").lowercased().replacingOccurrences(of: " ", with: "")
-            sound = Node("sound", own == "fine" ? ["fine": "yes"] : own.contains("tocoda") ? ["tocoda": "coda"] : own.contains("d.s") || own.contains("dalsegno") ? ["dalsegno": "segno"] : ["dacapo": "yes"])
+            sound = Node("sound", Self.isFine(text ?? "") && !own.contains("dacapo") ? ["fine": "yes"] : own.contains("tocoda") ? ["tocoda": "coda"] : own.contains("d.s") || own.contains("dalsegno") ? ["dalsegno": "segno"] : ["dacapo": "yes"])
         case "rehearsal": kind = Node("rehearsal", text: text ?? "")
         case "segno", "coda": kind = Node(name)
         case "metronome":

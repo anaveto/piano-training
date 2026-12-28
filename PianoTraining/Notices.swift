@@ -29,11 +29,14 @@ final class Notices {
     @ObservationIgnored private var last: Date?
     @ObservationIgnored private var task: Task<Void, Never>?
 
-    /// So much was practised, in whichever training. Who was away for a while has had a break.
+    /// So much was practised, in whichever training.
     func practised(_ seconds: Double, now: Date) {
-        if let last, now.timeIntervalSince(last) >= Double(60 * settings.breakLength) { practised = 0 }
+        rested(now)
         (practised, last) = (practised + seconds, now)
     }
+
+    /// Who was away for a while has had a break.
+    private func rested(_ now: Date) { if let last, now.timeIntervalSince(last) >= Double(60 * settings.breakLength) { practised = 0 } }
 
     /// Comes at the next place for it. One that waits already takes the new words.
     func add(_ notice: Notice) {
@@ -41,11 +44,12 @@ final class Notices {
     }
 
     /// Here an exercise is counted off next, or a question comes: every engine says so. `true`: the work waits first.
-    @discardableResult func gap(breakAfter minutes: Int? = nil) -> Bool {
+    @discardableResult func gap(breakAfter minutes: Int? = nil, now: Date = .now) -> Bool {
         if hasHeld {
             hasHeld = false
             return false
         }
+        rested(now)
         let minutes = minutes ?? breakAfter
         if minutes > 0, practised >= Double(60 * minutes) {
             waiting.removeAll { $0.id == "break" }
@@ -82,10 +86,14 @@ final class Notices {
     func act(_ act: Act) -> Bool {
         guard let open else { return false }
         switch act {
-        case .left: dismiss()
         // The right pedal may belong to the music that begins.
         case .right where !holds && (isAtWork || open.button == nil): return false
         case .right: if open.button == nil { dismiss() } else { accept() }
+        case .left:
+            // While the music is played, a key that is the left button elsewhere is a note, too.
+            let isUsed = holds || !isAtWork
+            dismiss()
+            return isUsed
         case .confirm:
             // On a page that waits for the pedal the same press begins it.
             let isUsed = holds || isAtWork

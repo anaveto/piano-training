@@ -284,7 +284,7 @@ final class SightReader {
         guard phase == .playing else { return }
         advance(to: Self.now)
         guard phase == .playing else { return }
-        if stops(passages[playing]), !isFree, Self.now > passages[playing].end { return halt() }
+        if judging, stops(passages[playing]), !isFree, Self.now > passages[playing].end { return halt(goesOn: false) }
         // One that is over is judged at once: during the pause the next one stands there, and its tempo.
         if judging, phase == .playing, !isFree, passages[answered].next == nil, Self.now > passages[answered].end, answered < playing ? !passages[answered + 1].hasTempo : isWaiting {
             log.notice("judged now, as it was over before the pause: \(self.passages[self.answered].id, privacy: .public)")
@@ -477,6 +477,8 @@ final class SightReader {
         if let best = matches.min(by: { abs($0.late) < abs($1.late) }) {
             best.passage.press(best.due, late: best.late, velocity: statistics.notes.velocities([key])[0])
             held[key] = (best.passage, best.due)
+        } else if stops(passages[playing]), time > passages[playing].end {
+            log.notice("no effect \(key): the exercise is over")
         } else if time > begin - passages[playing].reach {
             // For the exercise whose open note is the nearest: a first note may come before the last bar is over.
             let own = near.filter { $0 === passages[playing] || $0.isScheduled && !$0.isFree && time > $0.start - $0.reach }.min { $0.distance(at: time) < $1.distance(at: time) } ?? passages[playing]
@@ -1976,6 +1978,7 @@ final class SightReader {
             if phase == .stopped { phase = .ready }
             return
         }
+        silence()
         if isFree {
             // Goes on where it stood.
             if phase != .paused {
@@ -2055,6 +2058,7 @@ final class SightReader {
             passages[playing].free()
             report(passages[playing], from: 0)
             current = self.row(at: 0)
+            Notices.shared.gap()
             return
         }
         if stops(passages[playing]), time > passages[playing].end + max(Self.settling, stay(passages[playing])) {
@@ -2071,7 +2075,7 @@ final class SightReader {
             if passages[playing].isFree { wait() }
             tellClimb()
         }
-        for number in playing...min(playing + 1, passages.count - 1) where !sounding.contains(number) {
+        for number in playing...min(playing + 1, passages.count - 1) where !sounding.contains(number) && (number == playing || !stops(passages[playing])) {
             let start = number == playing ? from : 0
             if passages[number].isPerformed, passages[number].isScheduled, time > passages[number].start + passages[number].sounds(start) * passages[number].tick - 0.4 { perform(number, from: start) }
         }
@@ -2108,8 +2112,9 @@ final class SightReader {
         sound(until: time + 0.5)
     }
 
-    /// The exercise is over, and stops for the player's verdict; one that was left alone, or broken off, is not asked about.
-    private func halt() {
+    /// The exercise is over, and stops for the player's verdict; one that was left alone, or broken off, is not asked about: there the next one is counted
+    /// off, unless it was a pause that came.
+    private func halt(goesOn: Bool = true) {
         let own = passages[playing]
         record()
         while answered < playing { answer() }
@@ -2126,7 +2131,7 @@ final class SightReader {
         }
         guard own.isPlayed, !own.isBrokenOff else {
             judge()
-            return next()
+            return next(runs: goesOn)
         }
         verdict.ask(course.subject, settings, .init(places: own.places) {
             judge()
@@ -2135,16 +2140,16 @@ final class SightReader {
     }
 
     /// After a stop the next one is counted off as the first one was.
-    private func next() {
+    private func next(runs: Bool = true) {
         asked = nil
         if isFree {
-            guard part != nil || again != nil || isOver?(open) != true, append() else { return finish() }
+            guard part != nil || !again.isEmpty || isOver?(open) != true, append() else { return finish() }
         } else if playing + 1 == passages.count, isLast || !more() { return finish() }
         (playing, from, phase) = (playing + 1, 0, .ready)
         (current, top) = (row(at: 0), row(at: 0))
         tellClimb()
         fill()
-        run()
+        if runs { run() }
     }
 
     /// The last exercise is over.

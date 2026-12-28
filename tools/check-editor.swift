@@ -421,6 +421,56 @@ func fixes() {
     check(pages.items.map(\.id) == [0, 1, 2] && pages.items[1].change.bars == 21...23 && pages.items[1].change.notes[0].spot.y == 1100, "the second page: \(pages.items)")
 }
 
+/// What is chosen may be gone: the empty last bar that "Confirm" takes out, a bar that was deleted, bars that Undo takes back. Nothing ends the app then, and nothing changes.
+func gone() {
+    var long = sheet(["C5:4 D5:4 E5:4 F5:4", "G5:4 F5:4 E5:4 D5:4", "C5:1", "D5:1"], ["C3:1", "G3:1", "C3:1", "G3:1"]), empty = long
+    empty.insertBar(after: 3)
+    let one = sheet(["C5:1"], ["C3:1"])
+    func at(_ bar: Int) -> Spot { Spot(bar: bar, voice: 0, event: 0, pitch: nil) }
+    func ask(_ sheet: Sheet, _ choice: Pick, _ what: String, isGone: Bool) {
+        for sign in NoteSign.all {
+            var own = sheet
+            _ = own.has(sign.id, choice)
+            let isDone = (try? own.put(sign.id, on: choice)) != nil
+            if isGone { check(own == sheet, "\(what), \(sign.name): changes something") } else if isDone { _ = try! own.whole() }
+            for text in ["", "1.-3.", "mfp"] { var own = sheet; try? own.write(sign.id, text, on: choice); if isGone { check(own == sheet, "\(what), \(sign.name) “\(text)”: changes something") } }
+        }
+        for change in [{ try $0.move(choice, steps: 1) }, { _ = try $0.shift(choice, later: true) }, { $0.delete(choice) }, { $0.tuplet(3, 2, on: choice) }, { _ = $0.addNotes(choice) }, { $0.changeNotes(choice) { $1.finger = "1" } }] as [(inout Sheet) throws -> Void] {
+            var own = sheet
+            try? change(&own)
+            if isGone { check(own == sheet, "\(what): changes something") }
+        }
+        _ = (sheet.standing(choice), sheet.alike(choice), sheet.bars(of: choice), sheet.choice(from: at(0), to: choice.notes.first ?? at(choice.bars!.lowerBound)))
+        for bar in choice.bars ?? 0..<12 { var own = sheet; _ = (own.excess(bar), own.looseTuplets(bar), own.fit(bar)); if isGone, !sheet.bars.indices.contains(bar) { check(own == sheet, "\(what): a bar that is gone is made to fit") } }
+    }
+    for (sheet, what) in [(long, "four bars"), (one, "one bar")] {
+        let count = sheet.bars.count
+        ask(sheet, Pick(bars: count..<count + 1), what + ", the bar after the last", isGone: true)
+        ask(sheet, Pick(bars: 9..<12), what + ", bars far behind", isGone: true)
+        ask(sheet, Pick([at(count)]), what + ", a note after the last bar", isGone: true)
+        ask(sheet, Pick(bars: count - 1..<count + 3), what + ", bars of which some are gone", isGone: false)
+        ask(sheet, Pick(bars: count - 1..<count), what + ", the last bar", isGone: false)
+    }
+    // The empty last bar, chosen and then taken out, as by "Confirm".
+    ask(empty, Pick(bars: 4..<5), "the empty last bar", isGone: false)
+    ask(empty, Pick([at(4)]), "a rest in the empty last bar", isGone: false)
+    while empty.bars.last!.isBare { empty.bars.removeLast() }
+    check(empty.bars.count == 4, "the empty bar goes")
+    ask(empty, Pick(bars: 4..<5), "the empty last bar, taken out", isGone: true)
+    ask(empty, Pick([at(4)]), "its rest, taken out", isGone: true)
+    // The chosen bar deleted; and what Undo brings back.
+    let before = long
+    try! long.deleteBars(3..<4)
+    ask(long, Pick(bars: 3..<4), "a deleted bar", isGone: true)
+    ask(before, Pick(bars: 3..<4), "brought back", isGone: false)
+    var last = one
+    check((try? last.deleteBars(0..<1)) == nil && last == one, "the only bar stays")
+    // A repeat over a block whose end is gone.
+    var block = long
+    _ = try? block.put("repeat", on: Pick(bars: 1..<9))
+    check(block.bars[1].opens == true && block.bars[2].closes != nil, "a repeat to the last bar that is there")
+}
+
 /// The corrections of a page that was read badly, one after the other. FOLDER: two pieces as the app keeps them, which are not in the repository.
 func page(_ folder: String) {
     func load(_ name: String) -> Sheet {
@@ -627,7 +677,7 @@ func explained(_ source: String) {
     check(count > 30, "only \(count) buttons found")
 }
 
-if files.first == "-page" { page(files[1]) } else if files.first == "-ways" { explained(files[1]) } else if files.first == "-fixes" {
+if files.first == "-gone" { gone() } else if files.first == "-page" { page(files[1]) } else if files.first == "-ways" { explained(files[1]) } else if files.first == "-fixes" {
     // PICTURES READINGS: what the app corrects on each page, made, drawn, written and read, taken back one by one and all together.
     var pages = 0, made = 0, doubts = 0, kinds: [String: Int] = [:]
     for name in try! FileManager.default.contentsOfDirectory(atPath: files[1]).sorted() where name.hasPrefix("scan_") {
