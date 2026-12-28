@@ -239,7 +239,7 @@ let log = Logger(OSLog.disabled)
                 passage.advance(to: press.on)
                 let note = piece.notes.first { $0.key == press.key && abs(Double($0.start) * passage.pace + 1000 - press.on) < 0.01 }!
                 let level = middle + part * (asked(note.staff, note.start)! - middle)
-                if let match = passage.match(press.key, at: press.on) { passage.press(match.due, late: match.late, velocity: Int(level.rounded()) + (part == 1 ? Int.random(in: -3...3) : 0)); passage.release(match.due, at: press.off) }
+                if let match = passage.match(press.key, at: press.on) { passage.press(match.due, late: match.late, velocity: Int(level.rounded()) + (part == 1 ? Int.random(in: -2...2) : 0)); passage.release(match.due, at: press.off) }
             }
             passage.advance(to: passage.end + 1)
             passage.judge()

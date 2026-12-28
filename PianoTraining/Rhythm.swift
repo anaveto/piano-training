@@ -59,10 +59,10 @@ struct Metre: Codable, Hashable {
 
     /// As musicians count so many notes to a bar: by threes where three divides them, but for 3/4 and 3/2; else each note by itself, five and seven of them in
     /// groups, sixteenths by fours or twos. `notes`: from where to where in its bar each note, rest and beam goes. Where they lie much better in
-    /// other groups these hold: 6/4 as three halves, 9/8 as 2+2+2+3. 6/8 says itself what it is.
+    /// other groups these hold: 6/4 as three halves, 9/8 as 2+2+2+3. 6/8 and 12/8 say themselves what they are: there it is the rhythm that goes across the beat.
     init(_ beats: Int, _ unit: Int, notes: [Range<Int>] = []) {
         self.init(Self.usual(beats, unit), unit)
-        guard unit >= 4, (5...16).contains(beats), !(beats == 6 && unit > 4), beats % 3 == 0 || (unit == 4 ? beats < 8 : unit == 8 || beats % 4 != 0) else { return }
+        guard unit >= 4, (5...16).contains(beats), !(beats == 6 && unit > 4), !(beats == 12 && unit == 8), beats % 3 == 0 || (unit == 4 ? beats < 8 : unit == 8 || beats % 4 != 0) else { return }
         let all = [groups] + Self.parts(beats).filter { $0 != groups }
         /// Those that lie across a border without filling whole groups.
         let crossed = all.map { groups in
@@ -70,7 +70,8 @@ struct Metre: Codable, Hashable {
             return notes.filter { note in edges.contains { note.lowerBound < $0 && $0 < note.upperBound } && !(edges.contains(note.lowerBound) && edges.contains(note.upperBound)) }.count
         }
         let best = crossed.indices.min { crossed[$0] < crossed[$1] }!
-        if crossed[best] <= crossed[0] - 2, 2 * crossed[best] <= crossed[0] { groups = all[best] } else if unit < 8, !isEven, crossed.dropFirst().contains(where: { $0 <= crossed[0] }) { groups = [beats] }
+        // As few as 3 of 105 are the rhythm of a moment; from 4 in 100 on it is the metre.
+        if crossed[best] <= crossed[0] - 2, 2 * crossed[best] <= crossed[0], 25 * crossed[0] >= notes.count { groups = all[best] } else if unit < 8, !isEven, crossed.dropFirst().contains(where: { $0 <= crossed[0] }) { groups = [beats] }
     }
     /// Counted in halves, as the sign for it says.
     var halved: Metre { (beats, unit) == (4, 4) ? Metre([2, 2], 4) : self }
