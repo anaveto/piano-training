@@ -1,0 +1,43 @@
+# With each version: this page
+
+The page on GitHub says what the version on GitHub does. These steps go into the same push as the version.
+
+## 1. The text
+
+Go through the list of what the version changes. For each point:
+
+| What changed | Where it stands |
+| --- | --- |
+| the version itself | `README.md`, the line below the first picture |
+| a training, a page or a button is new, gone or renamed | `README.md`, "The trainings"; the short line below |
+| what a training holds | `docs/trainings.md` |
+| what comes when, pauses, time, check-ups, statistics | `README.md`, "Automatic practice"; `docs/automatic-practice.md` |
+| when a note is green, yellow or red; signs; limits | `README.md`, "How it judges"; `docs/how-it-judges.md` |
+| iPadOS, Xcode, a tool, a music file | `README.md`, "What you need" and "For builders"; `docs/music-files.md`; `docs/tests.md` |
+| code, fonts, sounds, music or data by others | `README.md`, "Credits and licenses" |
+
+`README.md` has at most 900 words before the part for builders. What is longer goes to `docs/`.
+
+## 2. The short line at the top of the repository
+
+    gh repo edit anaveto/piano-training --description "iPad app for piano practice with a MIDI piano: sight reading, rhythm, ear, chords and harmony, technique, improvisation and your own pieces, judged note by note"
+
+## 3. The pictures
+
+    tools/test.sh OUTPUT_DIR testHomePage testReadingOptions testPlayingByEar testWall testPractice
+    tools/release-page.sh OUTPUT_DIR
+
+The second command makes the pictures from the tests, counts the words, and names links that lead nowhere and pictures over 300 kB. Without a folder it only checks. It is enough to run the tests of the pages that changed.
+
+Then look at each picture. The repository is public:
+
+- The practice in it is made up: only pictures of the page tests, none of an iPad in use.
+- It shows no music under copyright, only what the table says. Sight reading takes other music each time: run its test again until all the music in the picture is by composers who died more than 70 years ago, and name them in the credits.
+
+| Picture | Test, and its name there | Music in it | Why it is free |
+| --- | --- | --- | --- |
+| `home.png` | testHomePage, "closed, on its side" | none | |
+| `sight-reading.png` | testReadingOptions, "said" | songs by Louise Reichardt (died 1826), George Butterworth (1916) and Ernest Chausson (1899) | composers dead for more than 70 years; files of the OpenScore Lieder Corpus, CC0 |
+| `technique.png` | testWall, "wall" | scales in G and D major | made by the app |
+| `question.png` | testPlayingByEar, "progression right" | the chords I V vi IV in D | made by the app |
+| `statistics.png` | testPractice, "statistics, 7 days" | none | |
