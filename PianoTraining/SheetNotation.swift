@@ -207,20 +207,20 @@ extension Sheet {
             }
             // A hairpin that goes on in the next line ends with this one.
             // In a file an octave line begins right before its first note and ends right after its last: some programs go by the order there, not by the time.
-            var ends: [(tick: Int, staff: Int, node: Node)] = []
+            var later: [(tick: Int, staff: Int, node: Node)] = []
             for own in isFile ? shifts : [] {
                 func shift(_ type: String) -> Node { Node("direction", [:], [Node("direction-type", [:], [Node("octave-shift", ["type": type, "size": "\(7 * abs(own.up) + 1)", "number": "\(own.staff + 1)"])]), Node("staff", text: "\(own.staff + 1)")]) }
                 if !(own.from == 0 && number > 0 && bars[number - 1].octaves?.contains { $0.staff == own.staff && $0.to == nil && $0.up == own.up } == true) {
-                    if own.from == 0 { measure.children.append(shift(own.up > 0 ? "down" : "up")) } else { ends.append((own.from, own.staff, shift(own.up > 0 ? "down" : "up"))) }
+                    if own.from == 0 { measure.children.append(shift(own.up > 0 ? "down" : "up")) } else { later.append((own.from, own.staff, shift(own.up > 0 ? "down" : "up"))) }
                 }
-                if own.to < whole || !(number + 1 < bars.count && bars[number + 1].octaves?.contains { $0.staff == own.staff && $0.from == 0 && $0.up == own.up } == true) { ends.append((own.to, own.staff, shift("stop"))) }
+                if own.to < whole || !(number + 1 < bars.count && bars[number + 1].octaves?.contains { $0.staff == own.staff && $0.from == 0 && $0.up == own.up } == true) { later.append((own.to, own.staff, shift("stop"))) }
             }
             func shift(to tick: Int, _ staff: Int?) {
-                for own in ends where own.tick <= tick && (staff == nil || own.staff == staff) {
+                for own in later where own.tick <= tick && (staff == nil || own.staff == staff) {
                     go(to: own.tick)
                     measure.children.append(own.node)
                 }
-                ends.removeAll { $0.tick <= tick && (staff == nil || $0.staff == staff) }
+                later.removeAll { $0.tick <= tick && (staff == nil || $0.staff == staff) }
             }
             // One between the staves has its room from a hairpin that is not drawn (Engraver.swift).
             for (index, own) in drawn.enumerated() where own.up.signum() == (own.staff == 0 ? -1 : 1) {
@@ -286,7 +286,7 @@ extension Sheet {
                         measure.children.append(Node("attributes", [:], [text(clef)]))
                         changes.removeAll { $0 == clef }
                     }
-                    if !ends.isEmpty { shift(to: start, voice.staff) }
+                    if !later.isEmpty { shift(to: start, voice.staff) }
                     wait(to: start, name, voice.staff)
                     // The slurs that this event begins and ends, by number.
                     var marks: [Node] = [], open = slurs[v] ?? []
@@ -343,7 +343,7 @@ extension Sheet {
                     if !event.isGrace { now = start + ticks }
                 }
                 if turns[voice.staff], now < whole { wait(to: whole, name, voice.staff) }
-                if !ends.isEmpty { shift(to: whole - 1, voice.staff) }
+                if !later.isEmpty { shift(to: whole - 1, voice.staff) }
             }
             shift(to: whole, nil)
             for clef in changes {
@@ -359,7 +359,7 @@ extension Sheet {
             part.children.append(measure)
             begun += whole
         }
-        closeSlurs(part, slurs.values.flatMap { $0 })
+        closeSlurs(part, slurs.values.flatMap { $0 }, isFile)
         // Accidentals by the signature of each part of it.
         var first = range.lowerBound
         while first < range.upperBound {
@@ -408,13 +408,13 @@ extension Sheet {
         return staff == 0 ? .treble : .bass
     }
 
-    /// A slur into the next line ends with this one.
-    private func closeSlurs(_ part: Node, _ open: [Int]) {
+    /// A slur into the next line ends with this one. In a file one that never ends is none.
+    private func closeSlurs(_ part: Node, _ open: [Int], _ isFile: Bool) {
         for number in open {
             let notes = part.every("note"), begins = { (note: Node) in note.all("notations/slur").contains { $0.attributes["number"] == "\(number)" && $0.attributes["type"] == "start" } }
             guard let first = notes.lastIndex(where: begins) else { continue }
             let voice = notes[first].text("voice"), last = notes.lastIndex { $0.text("voice") == voice && $0.first("pitch") != nil && $0.first("chord") == nil && $0.first("grace") == nil }
-            if let last, last > first {
+            if let last, last > first, !isFile {
                 let own = notes[last].first("notations") ?? { let new = Node("notations"); notes[last].children.append(new); return new }()
                 own.children.append(Node("slur", ["type": "stop", "number": "\(number)"]))
             } else { notes[first].first("notations")?.children.removeAll { $0.name == "slur" && $0.attributes["number"] == "\(number)" && $0.attributes["type"] == "start" } }

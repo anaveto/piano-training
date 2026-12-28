@@ -27,6 +27,22 @@ func plain(_ sheet: Sheet) -> Sheet {
     }
     return out
 }
+/// Slurs that a reader began and never ended, or ended without a beginning, are none in a file.
+func whole(_ sheet: Sheet) -> Sheet {
+    var out = sheet, open: [Int: [Spot]] = [:]
+    for bar in out.bars.indices {
+        for voice in out.bars[bar].voices.indices {
+            for event in out.bars[bar].voices[voice].events.indices {
+                let own = out.bars[bar].voices[voice].events[event], ends = min(own.slurEnds, open[voice]?.count ?? 0)
+                open[voice]?.removeLast(ends)
+                out.bars[bar].voices[voice].events[event].slurEnds = ends
+                open[voice, default: []] += Array(repeating: Spot(bar: bar, voice: voice, event: event, pitch: nil), count: own.slurBegins)
+            }
+        }
+    }
+    for spot in open.values.flatMap({ $0 }) { out.bars[spot.bar].voices[spot.voice].events[spot.event].slurBegins -= 1 }
+    return out
+}
 /// The first place where two sheets differ.
 func difference(_ a: Sheet, _ b: Sheet) -> String {
     if a.bars.count != b.bars.count { return "\(a.bars.count) and \(b.bars.count) bars" }
@@ -46,7 +62,7 @@ func difference(_ a: Sheet, _ b: Sheet) -> String {
 }
 func again(_ sheet: Sheet, _ what: String) {
     do {
-        let one = plain(sheet), other = plain(try Sheet(file: sheet.file()))
+        let one = plain(whole(sheet)), other = plain(try Sheet(file: sheet.file()))
         check(one == other, "\(what): not the same after a file: \(difference(one, other).prefix(700))")
     } catch { check(false, "\(what): no file: \(error)") }
 }
