@@ -174,7 +174,9 @@ final class Passage {
             plays?.isAccompanied = false
             plays?.bends = []
         }
-        var lines = (told?(tempo, nil, true).caption ?? caption ?? "").components(separatedBy: "\n")
+        // Without the words that it gets anew.
+        let head = caption.map { $0.components(separatedBy: " · ").dropLast(words.count).joined(separator: " · ") }
+        var lines = (told?(tempo, nil, true).caption ?? head ?? "").components(separatedBy: "\n")
         if isFree { lines[lines.count - 1] = lines.last!.components(separatedBy: " · ").map { $0.contains(" a minute") ? "in free tempo" : $0 }.joined(separator: " · ") }
         let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: lines.joined(separator: "\n"), item: item, extract: (id, style ?? "", level ?? 0), accent: accent, tapping: plays, heart: isStepwise ? 1 : 0, isStepwise: isStepwise, isByHand: isByHand, swing: share)
         (own.isPractice, own.isFree, own.keepsSecret, own.bars, own.source) = (true, isFree, keepsSecret, bars, source)

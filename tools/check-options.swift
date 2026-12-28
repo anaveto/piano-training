@@ -161,7 +161,11 @@ func with(_ piece: Piece, _ change: (inout Piece) -> Void) -> Piece { var piece 
             even.schedule(start: 1000, tick: even.pace)
             _ = perform(own, { own.schedule(start: 1000, tick: own.pace); return score(even) }())
             own.judge()
-            let offs = piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].end > piece.notes[$0].start && own.swung.place(piece.notes[$0].start)?.isOffBeat == true && piece.notes[$0].touch != .grace && piece.notes[$0].touch != .rolled }
+            // A key of a rolled chord may come at any time in reach, also where the other hand has it.
+            let offs = piece.notes.indices.filter { at in
+                let note = piece.notes[at]
+                return note.key > 0 && note.end > note.start && own.swung.place(note.start)?.isOffBeat == true && note.touch != .grace && !piece.notes.contains { $0.touch == .rolled && $0.key == note.key && $0.start == note.start }
+            }
             guard !offs.isEmpty else { continue }
             let said = own.reasons.filter { $0.words.contains(Passage.Slip.even.words) }.count, moments = Set(offs.map { piece.notes[$0].start }).count
             let count = offs.filter { own.marks[$0] == .right }.count, isTold = count == 0 && said > 0
