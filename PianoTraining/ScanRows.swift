@@ -38,26 +38,34 @@ extension Sheet {
     }
 
     /// A clef that was read wrong moves the notes; one that was only read too late does not: whether the chosen notes stand in the picture where they stand in the
-    /// reading (true), or where the new clef has their keys (false). The other notes of the line show which height is which; nothing where they are too few.
-    func keepsPlaces(_ choice: Pick, under sign: String, in size: CGSize) -> Bool? {
+    /// reading (true), or where the new clef has their keys (false). The lines of the staff in the picture tell it; without them the other notes of the line do, as
+    /// long as those were read right. Nothing where neither does.
+    func keepsPlaces(_ choice: Pick, under sign: String, in size: CGSize, picture: CGImage? = nil) -> Bool? {
         let own = chosen(choice), all = Set(own.map(\.spot)), begins = begins, new = Clef(staff: 0, sign: sign, line: sign == "G" ? 2 : 4).low
         guard let first = own.first, let row = rows(in: size).first(where: { $0.bars.contains(first.spot.bar) }) else { return nil }
-        /// Its place over the lowest line, its step and its height in the picture.
-        func seen(_ note: Chosen, _ staff: Int) -> (place: Double, step: Int, y: Double)? {
-            guard let event = event(note.spot), event.pitches.count == 1, let y = event.spot?.y, (event.pitches[0].isAcross ? 1 : 0) != (bars[note.spot.bar].voices[note.spot.voice].staff == staff ? 1 : 0) else { return nil }
-            let tick = note.start - begins[note.spot.bar], clef = bars[note.spot.bar].clefs.last { $0.staff == staff && $0.tick <= tick } ?? clef(staff, at: note.spot.bar)
-            return (Double(event.pitches[0].step - 7 * up(note.spot.bar, staff, tick) - clef.low), event.pitches[0].step - 7 * up(note.spot.bar, staff, tick), y)
+        /// Its place over the lowest line, its step, and where it is in the picture.
+        func seen(_ note: Chosen, _ staff: Int) -> (place: Double, step: Int, spot: CGPoint)? {
+            guard let event = event(note.spot), event.pitches.count == 1, let spot = event.spot, (event.pitches[0].isAcross ? 1 - bars[note.spot.bar].voices[note.spot.voice].staff : bars[note.spot.bar].voices[note.spot.voice].staff) == staff else { return nil }
+            let tick = note.start - begins[note.spot.bar], clef = bars[note.spot.bar].clefs.last { $0.staff == staff && $0.tick <= tick } ?? clef(staff, at: note.spot.bar), step = event.pitches[0].step - 7 * up(note.spot.bar, staff, tick)
+            return (Double(step - clef.low), step, spot)
         }
         func middle(_ all: [Double]) -> Double { all.sorted()[all.count / 2] }
+        let frame = row.frame?.integral, ink = frame.flatMap { picture?.cropping(to: $0) }.flatMap(ScanInk.init)
         for staff in 0...1 {
-            let mine = own.compactMap { seen($0, staff) }, others = chosen(Pick(bars: row.bars)).filter { !all.contains($0.spot) }.compactMap { seen($0, staff) }
-            guard !mine.isEmpty, others.count > 2 else { continue }
-            let place = others.reduce(0) { $0 + $1.place } / Double(others.count), y = others.reduce(0) { $0 + $1.y } / Double(others.count)
-            let wide = others.reduce(0) { $0 + ($1.place - place) * ($1.place - place) }, slope = others.reduce(0) { $0 + ($1.place - place) * ($1.y - y) } / max(wide, 0.001)
+            let mine = own.filter { row.bars.contains($0.spot.bar) }.compactMap { seen($0, staff) }
+            guard !mine.isEmpty else { continue }
+            if let ink, let frame, ink.staves.count == 2 {
+                let line = ink.staves.sorted { $0.middle < $1.middle }[staff], places = mine.map { (line.top(at: $0.spot.x - frame.minX) + 4 * ink.space - ($0.spot.y - frame.minY)) / (ink.space / 2) }
+                return middle(zip(mine, places).map { abs($0.place - $1) }) <= middle(zip(mine, places).map { abs(Double($0.step - new) - $1) })
+            }
+            let others = chosen(Pick(bars: row.bars)).filter { !all.contains($0.spot) }.compactMap { seen($0, staff) }
+            guard others.count > 2 else { continue }
+            let place = others.reduce(0) { $0 + $1.place } / Double(others.count), y = others.reduce(0) { $0 + $1.spot.y } / Double(others.count)
+            let wide = others.reduce(0) { $0 + ($1.place - place) * ($1.place - place) }, slope = others.reduce(0) { $0 + ($1.place - place) * ($1.spot.y - y) } / max(wide, 0.001)
             // Higher notes stand higher.
             guard wide > 3, slope < 0 else { continue }
             func off(_ at: Double, _ height: Double) -> Double { abs(height - y - slope * (at - place)) }
-            return middle(mine.map { off($0.place, $0.y) }) <= middle(mine.map { off(Double($0.step - new), $0.y) })
+            return middle(mine.map { off($0.place, $0.spot.y) }) <= middle(mine.map { off(Double($0.step - new), $0.spot.y) })
         }
         return nil
     }

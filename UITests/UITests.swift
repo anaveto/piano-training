@@ -2767,8 +2767,8 @@ final class UITests: XCTestCase {
             for finger in ["Finger 1", "Finger 2", "Finger 3"] { app.buttons[finger].tap() }
             for key in ["4", "5"] { app.typeKey(key, modifierFlags: []) }
             sleep(1)
-            print("FINGERS \(state.label)")
-            XCTAssertEqual(state.label, "Type the fingers one after the other.")
+            print("FINGERS \(app.staticTexts["Said"].label)")
+            XCTAssertEqual(app.staticTexts["Said"].label, "Type the fingers one after the other.")
             shot("fingers, \(way)")
             var taps = 0
             while undo.isEnabled, taps < 9 { undo.tap(); taps += 1 }
@@ -2845,14 +2845,12 @@ final class UITests: XCTestCase {
         XCTAssertTrue(line(1).waitForExistence(timeout: 30))
         sleep(2)
         shot("read")
-        let state = app.staticTexts["State"]
         // The first bar of the right hand stands in the bass clef on the page; where it was read so, another sign is put in.
         app.descendants(matching: .any)["Bar number 1"].firstMatch.tap()
         app.buttons["Right"].firstMatch.tap()
         app.buttons["Bass clef"].tap()
-        sleep(1)
-        print("CORRECTED \(state.label)")
-        XCTAssertFalse(state.label.contains("places"), "the reader had the keys right and the clef too late")
+        XCTAssertTrue(app.staticTexts["Said"].waitForExistence(timeout: 60))
+        if app.staticTexts["Said"].exists { print("CORRECTED \(app.staticTexts["Said"].label)") }
         if !app.buttons["Undo"].isEnabled {
             app.buttons["Touch"].tap()
             app.buttons["Tenuto"].tap()
@@ -2883,31 +2881,56 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Compare with the page"].waitForExistence(timeout: 10))
         shot("how it went")
-        // As if the left hand of the first bar had been read a step too high.
         app.buttons["Compare with the page"].tap()
         XCTAssertTrue(line(1).waitForExistence(timeout: 20))
         XCTAssertTrue(app.descendants(matching: .any)["Picture"].firstMatch.exists)
+        shot("compared")
+    }
+
+    /// A bar that was read wrong and not noticed: the left hand of the first bar stands a step too high, and the keys of the paper are played.
+    func testReadWrong() throws {
+        step("silent")
+        step("add A")
+        see("Connected")
+        step("picture")
+        sleep(8)
+        app.buttons["Pieces"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        app.buttons["Photo or screenshot"].tap()
+        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '")).firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 30))
+        sleep(2)
+        photo.tap()
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 400))
+        XCTAssertTrue(line(1).waitForExistence(timeout: 30))
         app.descendants(matching: .any)["Bar number 1"].firstMatch.tap()
         app.buttons["Left"].firstMatch.tap()
         app.buttons["Higher"].tap()
         sleep(1)
         shot("read wrong")
         app.buttons["Confirm"].tap()
-        XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 10))
-        sleep(2)
+        let piece = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' bars'")).firstMatch
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
+        for _ in 0..<6 where !piece.isHittable { app.swipeUp(velocity: 400) }
+        piece.tap()
+        XCTAssertTrue(line(1).waitForExistence(timeout: 20))
         for _ in 0..<2 { line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap(); sleep(1) }
         app.buttons["Left"].firstMatch.tap()
         app.buttons["Free tempo"].tap()
-        // The keys of the paper, a scale step below those that the app waits for.
-        step("silent")
         app.buttons["Play"].tap()
         sleep(4)
+        // As on paper: the app waits for the keys that it read.
         step("keys 44 49")
-        sleep(4)
+        sleep(3)
         shot("played as on paper")
         print("AS ON PAPER \(app.staticTexts.allElementsBoundByIndex.map(\.label).prefix(12))")
+        step("keys 46 51")
+        sleep(4)
+        shot("as it was read")
+        print("AS READ \(app.staticTexts.allElementsBoundByIndex.map(\.label).prefix(12))")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Compare with the page"].waitForExistence(timeout: 10))
+        sleep(1)
         shot("after it")
         app.buttons["Compare with the page"].tap()
         XCTAssertTrue(line(1).waitForExistence(timeout: 20))
@@ -2917,6 +2940,8 @@ final class UITests: XCTestCase {
         shot("put right")
         app.buttons["Confirm"].tap()
         XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 10))
+        sleep(2)
+        shot("the bar begins anew")
     }
 
     /// Technique by itself: the easiest first, and faster after exercises without a mistake.

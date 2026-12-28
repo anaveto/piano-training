@@ -112,6 +112,10 @@ struct SheetEditor: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
                         notes(isBeside: isScan && isBeside)
+                            .overlay(alignment: .bottom) {
+                                // What the last tap did, or why it did nothing.
+                                if let said { Text(said).padding(.horizontal, 16).padding(.vertical, 8).background(Color.card, in: .capsule).overlay { Capsule().stroke(Color.track) }.padding(.horizontal, 12).padding(.bottom, 8).allowsHitTesting(false).accessibilityIdentifier("Said") }
+                            }
                         Divider()
                         tools.disabled(recorder != nil)
                     }
@@ -282,11 +286,22 @@ struct SheetEditor: View {
 
     /// One tap on a sign.
     private func put(_ id: String) {
+        guard isScan, let sign = ["treble": "G", "bass": "F"][id], let picture else { return put(id, rereads: false) }
+        // Whether the notes move with the clef stands in the picture; one that holds there already changes nothing.
+        var other = sheet
+        if (try? other.put(id, on: target)) != nil, other == sheet { return said = "It is the \(id) clef there already." }
+        let own = sheet, on = target
+        Task {
+            let keeps = await Task.detached(priority: .userInitiated) { own.keepsPlaces(on, under: sign, in: picture.size, picture: picture.cgImage) }.value ?? true
+            if sheet == own, target == on { put(id, rereads: keeps, saying: keeps ? " The notes keep their places." : " The notes keep their keys.") }
+        }
+    }
+
+    private func put(_ id: String, rereads: Bool, saying more: String = "") {
         var new = sheet
         do {
-            let isClef = ["treble", "bass"].contains(id), rereads = isScan && (!isClef || sheet.keepsPlaces(target, under: id == "treble" ? "G" : "F", in: picture!.size) ?? true)
             let out = try new.put(id, on: target, rereads: rereads, onwards: isScan && keys == .change)
-            take(new, pick: keys == .change ? out.choice : nil, saying: out.text.map { isClef && isScan ? $0 + (rereads ? " The notes keep their places." : " The notes keep their keys.") : $0 })
+            take(new, pick: keys == .change ? out.choice : nil, saying: out.text.map { $0 + more })
         } catch { said = (error as? Pick.Refusal)?.text ?? "\(error)" }
     }
 
@@ -497,7 +512,7 @@ struct SheetEditor: View {
         VStack(spacing: 8) {
             if isScan, draft.isNew { corrected }
             HStack(spacing: 8) {
-                Text(said ?? state).lineLimit(2).minimumScaleFactor(0.6).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("State")
+                Text(state).lineLimit(2).minimumScaleFactor(0.6).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("State")
                 if keys == .change, pick.bars != nil {
                     Picker("Hands", selection: Binding { pick.hand } set: { (hand, pick.hand) = ($0, $0) }) {
                         Text("Both").tag(2)
