@@ -88,6 +88,49 @@ func check(_ right: Bool, _ what: String) {
         let picks = next.picks(.init(stay: stay)).filter { $0.area != nil }
         check(!picks.isEmpty && picks.allSatisfy { $0.work.bars.map(stay.bars.contains) ?? (stay == .weeks) }, "to learn in \(stay.rawValue): " + picks.map { "\($0.work.title), \($0.work.bars ?? 0) bars" }.joined(separator: " · "))
     }
+    // Ratings: without one nothing changes; what needs work leads with them, too; a tag can be left out.
+    do {
+        let plain = next.picks(), waltz = PieceTag(.kind, "waltz"), study = PieceTag(.kind, "study")
+        var none = next
+        none.liking = Liking(values: Taste().values([:]))
+        check(none.picks().map(\.work.id) == plain.map(\.work.id), "no rating: the suggestions are the same")
+        let waltzes = list.works.filter { $0.tags?.contains("waltz") ?? false }.prefix(3), studies = list.works.filter { $0.tags?.contains("study") ?? false }.prefix(2)
+        var ratings: [String: Rating] = [:]
+        for work in waltzes { ratings[work.id] = Rating(stars: 5, reasons: [waltz.id: 1]) }
+        for work in studies { ratings[work.id] = Rating(stars: 1, reasons: [study.id: -1]) }
+        let learned = Taste.learned(ratings, list), values = Taste().values(learned)
+        check(values[waltz]! >= Taste.clear && values[study]! <= -Taste.clear, "three waltzes liked, two studies not: \(values[waltz]!), \(values[study]!)")
+        var liked = next, waltzesBefore = 0, waltzesNow = 0, studiesBefore = 0, studiesNow = 0, areas = true
+        liked.liking = Liking(values: values, weight: Taste.Weight.much.points)
+        for shift in -2...3 {
+            let before = next.picks(.init(shift: shift)), now = liked.picks(.init(shift: shift))
+            areas = areas && before.filter { $0.area != nil }.count == now.filter { $0.area != nil }.count && Set(before.compactMap(\.area)) == Set(now.compactMap(\.area))
+            func count(_ picks: [NextPieces.Pick], _ tag: PieceTag) -> Int { picks.filter { list.tags(of: $0.work).contains(tag) }.count }
+            (waltzesBefore, waltzesNow, studiesBefore, studiesNow) = (waltzesBefore + count(before, waltz), waltzesNow + count(now, waltz), studiesBefore + count(before, study), studiesNow + count(now, study))
+        }
+        check(areas, "with ratings the same areas that need work come")
+        check(waltzesNow >= waltzesBefore && studiesNow <= studiesBefore && (waltzesNow > waltzesBefore || studiesNow < studiesBefore), "waltzes \(waltzesBefore) before, \(waltzesNow) now; studies \(studiesBefore) before, \(studiesNow) now")
+        var out = Taste()
+        out.isOn = false
+        out.choices = [study.id: .never, waltz.id: .paused, "Kind:rag": .like]
+        check(out.hidden == [study, waltz] && out.values(learned).isEmpty, "left out for good and for now, also with the ratings switched off")
+        var without = next
+        without.liking = Liking(hidden: out.hidden)
+        check((-2...3).allSatisfy { shift in without.picks(.init(shift: shift)).allSatisfy { !list.tags(of: $0.work).contains(study) && !list.tags(of: $0.work).contains(waltz) } }, "none of a tag that is left out")
+        without.liking = Liking(hidden: [PieceTag(.trains, weak[0].area.rawValue)])
+        check(without.picks().allSatisfy { $0.area != weak[0].area } && without.picks().count >= 4, "an area that is left out: another one comes in its place")
+        if let one = list.works.first(where: { ($0.tags ?? []).contains("waltz") && $0.era != nil }) {
+            let marks = liked.liking.marks(one, list)
+            check(marks.contains { $0.tag == waltz && $0.likes }, "its tag is marked as liked")
+        }
+        let kept = Repertoire(folder.appending(path: "taste"), list)
+        kept.rate("chopin-op28-7", Rating(stars: 4, reasons: [waltz.id: 1]))
+        kept.taste.choices[study.id] = .never
+        let later = Repertoire(folder.appending(path: "taste"), list)
+        check(later.ratings["chopin-op28-7"]?.stars == 4 && later.taste.choices[study.id] == .never, "kept after a new start")
+        later.rate("chopin-op28-7", nil)
+        check(later.ratings.isEmpty, "a rating taken away")
+    }
     for area in Trained.allCases {
         let picks = next.picks(.init(focus: [area]))
         check(picks.count == 1 && picks[0].work.strength(area) >= 25, "focus \(area.name): " + picks.map { "\(list.composer($0.work)): \($0.work.title), \($0.work.levels)" }.joined())

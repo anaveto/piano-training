@@ -2532,6 +2532,59 @@ final class UITests: XCTestCase {
         shot("own score")
     }
 
+    /// A piece is rated and given its reasons; the suggestions show them, and a word is left out.
+    func testTaste() throws {
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 20))
+        func search(_ text: String, _ title: String) {
+            app.searchFields.firstMatch.tap()
+            if app.buttons["Clear text"].exists { app.buttons["Clear text"].tap() }
+            app.searchFields.firstMatch.typeText(text)
+            let found = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+            XCTAssertTrue(found.waitForExistence(timeout: 10), title)
+            found.tap()
+        }
+        search("chopin op 28 no 7", "Prelude in A major")
+        XCTAssertTrue(app.buttons["5 stars"].waitForExistence(timeout: 10))
+        app.buttons["5 stars"].tap()
+        for tag in ["Romantic", "Short", "Leaps"] { app.buttons[tag].firstMatch.tap(); XCTAssertTrue(app.buttons["\(tag), liked"].waitForExistence(timeout: 5), tag) }
+        app.buttons["Major"].firstMatch.tap()
+        app.buttons["Major, liked"].tap()
+        XCTAssertTrue(app.buttons["Major, not liked"].waitForExistence(timeout: 5))
+        shot("rated")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 20))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ', liked' OR label CONTAINS ', not liked'")).firstMatch.waitForExistence(timeout: 15), "the suggestions carry the marks")
+        shot("suggestions")
+        let taste = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Your taste'")).firstMatch
+        for _ in 0..<4 where !taste.isHittable { app.swipeUp(velocity: 400) }
+        taste.tap()
+        XCTAssertTrue(app.navigationBars["Your taste"].waitForExistence(timeout: 5))
+        shot("your taste")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Leaps: '")).firstMatch.tap()
+        app.buttons["Never"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Leaps: Never"].waitForExistence(timeout: 5))
+        app.buttons["Set another word"].tap()
+        XCTAssertTrue(app.navigationBars["Words"].waitForExistence(timeout: 5))
+        shot("words")
+        app.buttons["Dance: By your ratings"].tap()
+        app.buttons["Not for now"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Dance: Not for now"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(any("Leaps needs work, but you left it out").waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Bring back Dance"].exists)
+        shot("left out")
+        app.buttons["Bring back Dance"].tap()
+        XCTAssertTrue(app.buttons["Bring back Dance"].waitForNonExistence(timeout: 5))
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("landscape")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
     /// The user's books, without a keyboard: by number and by title, one that nobody knows, pieces by hand, and what follows for the other pages. The camera is not in the simulator.
     func testBooks() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")

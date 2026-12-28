@@ -311,9 +311,12 @@ final class Repertoire {
     private(set) var unwanted: Set<String> = []
     /// Pieces that were read at sight: they are on no list, and another one comes.
     private(set) var seen: Set<String> = []
+    /// How pieces were liked, on the list or not, and what the user set for the suggestions.
+    private(set) var ratings: [String: Rating] = [:]
+    var taste = Taste() { didSet { if taste != oldValue { save() } } }
     @ObservationIgnored private let file: URL
     @ObservationIgnored let list: PieceList
-    private struct Saved: Codable { var version = 1, pieces: [OwnPiece], unwanted: Set<String>, books: [Book]? = nil, seen: Set<String>? = nil }
+    private struct Saved: Codable { var version = 1, pieces: [OwnPiece], unwanted: Set<String>, books: [Book]? = nil, seen: Set<String>? = nil, ratings: [String: Rating]? = nil, taste: Taste? = nil }
 
     init(_ root: URL = .applicationSupportDirectory, _ list: PieceList = .shared) {
         file = root.appending(path: "repertoire.json")
@@ -322,12 +325,14 @@ final class Repertoire {
         all = saved.pieces
         unwanted = saved.unwanted
         seen = saved.seen ?? []
+        ratings = saved.ratings ?? [:]
+        taste = saved.taste ?? Taste()
     }
 
     private func save() {
         do {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try Kept.write(JSONEncoder().encode(Saved(pieces: all, unwanted: unwanted, seen: seen)), to: file)
+            try Kept.write(JSONEncoder().encode(Saved(pieces: all, unwanted: unwanted, seen: seen, ratings: ratings, taste: taste)), to: file)
         } catch { log.error("repertoire not written: \(error, privacy: .public)") }
     }
 
@@ -359,6 +364,9 @@ final class Repertoire {
     func remove(_ id: String) { all.removeAll { $0.id == id }; save() }
     func refuse(_ id: String) { unwanted.insert(id); save() }
     func readAtSight(_ id: String) { seen.insert(id); save() }
+    func rate(_ id: String, _ rating: Rating?) { ratings[id] = rating; save() }
+    /// For the suggestions and the colours.
+    var liking: Liking { Liking(values: taste.values(Taste.learned(ratings, list)), hidden: taste.hidden, weight: taste.weight.points) }
 
     /// Played today; what is to stay ready comes back after a longer time than before when it was played from beginning to end.
     func played(_ id: String, isWhole: Bool = true) {
@@ -392,7 +400,7 @@ final class Repertoire {
         let rows = all.map { [$0.composer, $0.title, $0.state.rawValue, $0.level.map { String(format: "%.1f", $0) } ?? "", day($0.added), day($0.begun), day($0.learned), day($0.played.max()), $0.book, $0.note, $0.id] }
         return ([Self.heads] + rows).map { $0.map(cell).joined(separator: ",") }.joined(separator: "\r\n") + "\r\n"
     }
-    func whole() throws -> Data { try JSONEncoder().encode(Saved(pieces: all, unwanted: unwanted, books: Books.shared.all, seen: seen)) }
+    func whole() throws -> Data { try JSONEncoder().encode(Saved(pieces: all, unwanted: unwanted, books: Books.shared.all, seen: seen, ratings: ratings, taste: taste)) }
 
     /// A line of a file that fits several pieces or none.
     struct Unclear: Identifiable {
@@ -407,6 +415,9 @@ final class Repertoire {
             for piece in saved.pieces where self[piece.id] == nil { all.append(piece) }
             unwanted.formUnion(saved.unwanted)
             seen.formUnion(saved.seen ?? [])
+            // The later rating of a piece counts.
+            ratings.merge(saved.ratings ?? [:]) { $0.day > $1.day ? $0 : $1 }
+            if let other = saved.taste, taste == Taste() { taste = other }
             Books.shared.take(saved.books ?? [])
             save()
             return (saved.pieces.count, [])

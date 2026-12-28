@@ -26,6 +26,7 @@ struct NextPieces {
     let own: [OwnPiece], unwanted: Set<String>
     /// Read at sight before.
     var seen: Set<String> = []
+    var liking = Liking()
     let weak: [Weak]
     /// The level that is read, on the scale.
     let reads: Double?
@@ -55,12 +56,12 @@ struct NextPieces {
 
     func picks(_ wish: Wish = Wish()) -> [Pick] {
         let centre = min(11.5, max(0.3, centre + 0.9 * Double(wish.shift) + wish.stay.shift)), known = Set(own.map(\.id)).union(unwanted), sets = Set(own.compactMap { list[$0.id]?.of })
-        let areas = wish.focus.isEmpty ? Array(weak.prefix(4)).map(\.area) : weak.map(\.area).filter(wish.focus.contains) + Trained.allCases.filter { area in wish.focus.contains(area) && !weak.contains { $0.area == area } }
+        let areas = wish.focus.isEmpty ? Array(weak.filter { !liking.hidden.contains(PieceTag(.trains, $0.area.rawValue)) }.prefix(4)).map(\.area) : weak.map(\.area).filter(wish.focus.contains) + Trained.allCases.filter { area in wish.focus.contains(area) && !weak.contains { $0.area == area } }
         let met = Set(own.compactMap { list[$0.id]?.era })
         // The longer way at the ends of the scale, where few pieces are.
         for width in [1.0, 1.7, 3, 12] {
             let open = list.works.filter { work in
-                guard let play = work.play, play - centre <= min(width, 1.7), centre - play <= width, !known.contains(work.id), !(work.of.map(known.contains) ?? false), work.trains != nil, within?.contains(work.id) ?? true else { return false }
+                guard let play = work.play, play - centre <= min(width, 1.7), centre - play <= width, !known.contains(work.id), !(work.of.map(known.contains) ?? false), work.trains != nil, !liking.hides(work, list), within?.contains(work.id) ?? true else { return false }
                 return (wish.eras.isEmpty || work.era.map { wish.eras.contains($0.rawValue) } ?? false) && (work.bars.map(wish.stay.bars.contains) ?? (wish.stay == .weeks))
             }
             // An easy piece has no wide leaps as a hard one has them: what trains an area is what does so more than most of about the same level.
@@ -69,6 +70,7 @@ struct NextPieces {
                 return (area, all.isEmpty ? 100 : max(25, min(75, all[all.count * 4 / 5])))
             })
             func trains(_ work: ListedPiece, _ area: Trained) -> Bool { work.strength(area) >= bars[area]! }
+            let taste = liking.values.isEmpty ? [:] : Dictionary(uniqueKeysWithValues: open.map { ($0.id, liking.points($0, list)) })
             var out: [Pick] = [], left = areas, composers: Set<Int> = []
             while !left.isEmpty {
                 var best: (worth: Double, area: Trained, work: ListedPiece)?
@@ -76,7 +78,7 @@ struct NextPieces {
                     let base = min(12, 1.2 * Double(work.lists ?? 1)) + (work.rank == nil ? 0 : 8) - (wish.stay == .months ? 0 : Double(work.bars ?? 60) / 12) - 6 * abs(work.play! - centre) / width + (work.isTyped ? 4 : 0) - (sets.contains(work.of ?? "") ? 6 : 0)
                         + (work.era.map { met.contains($0) } ?? true ? 0 : 3) - (work.sure ?? 0 >= 3 ? 5 : 0)
                     for area in left where trains(work, area) {
-                        let others = areas.filter { $0 != area && trains(work, $0) }.count, worth = base + Double(work.strength(area)) + 7 * Double(others)
+                        let others = areas.filter { $0 != area && trains(work, $0) }.count, worth = base + Double(work.strength(area)) + 7 * Double(others) + (taste[work.id] ?? 0)
                         if best.map({ worth > $0.worth }) ?? true { best = (worth, area, work) }
                     }
                 }
@@ -96,10 +98,12 @@ struct NextPieces {
     private func sight(_ wish: Wish, _ known: Set<String>, _ composers: Set<Int>) -> Pick? {
         let level = max(0, (reads ?? max(1, centre - 2)) + 0.5 * Double(wish.shift))
         // Of the ones that lie nearest, and none that is much harder.
-        let open = list.works.filter { work in
-            guard let read = work.read, read - level <= 1, (work.play ?? 0) - level <= 2.5, within?.contains(work.id) ?? work.isTyped, !known.contains(work.id), !composers.contains(work.c) else { return false }
+        let near = list.works.filter { work in
+            guard let read = work.read, read - level <= 1, (work.play ?? 0) - level <= 2.5, within?.contains(work.id) ?? work.isTyped, !known.contains(work.id), !composers.contains(work.c), !liking.hides(work, list) else { return false }
             return work.bars.map { $0 <= 40 } ?? false
         }.sorted { (abs($0.read! - level), $0.id) < (abs($1.read! - level), $1.id) }.prefix(20)
+        // Of these the ones that are not disliked, where there are enough.
+        let fine = near.filter { liking.points($0, list) > -0.4 * liking.weight }, open = fine.count >= 5 ? fine : Array(near)
         if !open.isEmpty { return Pick(work: open[Int((UInt64(bitPattern: Int64(day)) &* 2654435761) % UInt64(open.count))], area: nil, reason: "Sight reading: read it once or twice, then comes another one") }
         return nil
     }

@@ -11,6 +11,9 @@ struct RepertoireView: View {
     @State private var picks: [NextPieces.Pick] = []
     @State private var choosing: Task<Void, Never>?
     @State private var isChosen = false
+    /// Likes and dislikes as the suggestions were made with them, and weak areas that the user left out.
+    @State private var liking = Liking()
+    @State private var leftOut: [Trained] = []
     @State private var text = ""
     @State private var found: (works: [ListedPiece], bare: [PieceList.Bare]) = ([], [])
     @State private var takes = false
@@ -70,6 +73,7 @@ struct RepertoireView: View {
         }
         .onChange(of: SkillMap.shared.isRead) { choose() }
         .onChange(of: Books.shared.pieces) { choose() }
+        .onChange(of: mine.taste) { choose() }
     }
 
     // MARK: Next pieces
@@ -82,11 +86,28 @@ struct RepertoireView: View {
                         Text(pick.work.title)
                         Text([list.composer(pick.work), pick.work.levels, Books.shared.names(with: pick.id)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                         Text(pick.reason).font(.body).foregroundStyle(.goodText)
+                        let marks = liking.marks(pick.work, list)
+                        if !marks.isEmpty { Flow(gap: 6) { ForEach(marks.prefix(5), id: \.tag) { TagMark(name: $0.tag.name, likes: $0.likes) } }.padding(.top, 2) }
                     }
                 }
                 .swipeActions { Button("Not this one", role: .destructive) { mine.refuse(pick.id); choose() } }
             }
             if picks.isEmpty { Text(isChosen ? wish.fromBooks ?? false ? "Nothing in your books fits what is chosen here." : "Nothing fits what is chosen here." : "Looking…").foregroundStyle(.secondary) }
+            // What needs work is said also where the user left it out.
+            ForEach(leftOut, id: \.self) { area in
+                HStack {
+                    Text("\(area.name) needs work, but you left it out.").foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Bring it back") { mine.taste.choices[PieceTag(.trains, area.rawValue).id] = nil }.buttonStyle(.borderless)
+                }
+            }
+            let paused = mine.taste.choices.filter { $0.value == .paused }.keys.compactMap(PieceTag.init(id:)).filter { tag in !leftOut.contains { $0.rawValue == tag.value && tag.group == .trains } }.sorted { $0.name < $1.name }
+            if !paused.isEmpty {
+                Flow {
+                    Text("Not for now:").foregroundStyle(.secondary).padding(.vertical, 4)
+                    ForEach(paused) { tag in Button { mine.taste.choices[tag.id] = nil } label: { Label(tag.name, systemImage: "xmark").font(.callout).padding(.horizontal, 10).padding(.vertical, 5).background(Color.track.opacity(0.5), in: .capsule) }.buttonStyle(.plain).accessibilityLabel("Bring back \(tag.name)") }
+                }
+            }
             LabeledContent("Easier or harder") {
                 Stepper(wish.shift == 0 ? "as it suits you" : "\(abs(wish.shift)) step\(abs(wish.shift) == 1 ? "" : "s") \(wish.shift < 0 ? "easier" : "harder")", value: $wish.shift, in: -5...5).fixedSize()
             }
@@ -94,13 +115,16 @@ struct RepertoireView: View {
             Chosen("Work on", Trained.allCases, $wish.focus, none: "Your weakest areas") { $0.name }
             if !Books.shared.all.isEmpty { Toggle("Only from my books", isOn: Binding { wish.fromBooks ?? false } set: { wish.fromBooks = $0 }) }
             Chosen("Period", ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
+            NavigationLink { TasteView() } label: { LabeledContent("Your taste", value: mine.taste.isOn ? mine.ratings.isEmpty ? "No ratings yet" : "\(mine.ratings.count) rated" : "Off") }
         } header: { Text("Next pieces") } footer: { Text("Short pieces that train what goes least well, easy enough to be learned soon. Swipe a piece away and it does not come again.") }
     }
 
     private func choose() {
         guard PieceList.isThere else { return }
         let keys = courses.keys.levels.values, reads = keys.isEmpty ? nil : Scale.reading.level(keys.reduce(0, +) / Double(keys.count))
-        let next = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, seen: mine.seen, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001), within: wish.fromBooks ?? false && !Books.shared.all.isEmpty ? Books.shared.pieces : nil), wish = wish
+        let next = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, seen: mine.seen, liking: mine.liking, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001), within: wish.fromBooks ?? false && !Books.shared.all.isEmpty ? Books.shared.pieces : nil), wish = wish
+        liking = next.liking
+        leftOut = wish.focus.isEmpty ? next.weak.prefix(4).map(\.area).filter { next.liking.hidden.contains(PieceTag(.trains, $0.rawValue)) } : []
         choosing?.cancel()
         choosing = Task {
             let new = await Task.detached(priority: .userInitiated) { next.picks(wish) }.value
@@ -309,6 +333,7 @@ struct RepertoirePiece: View {
                     TextField("Remarks", text: text(\.note), axis: .vertical)
                 }
             }
+            if let work { RatingSection(work: work) }
             Section {
                 if work?.isTyped ?? false || own?.work.flatMap({ Pieces.shared[$0] }) != nil {
                     Button("Work on it", systemImage: "music.note") { open() }
