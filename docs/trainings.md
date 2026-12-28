@@ -91,6 +91,7 @@ Single notes and the other questions take turns. With "Automatic" off, one of th
 - **Order of the notes.** First C4 to G4 on the white keys, then the rest of the octave and its black keys. The octave below comes next, with D5 and E5 among it, then the rest of the octave above. The far octaves come last.
 - **Rows** of three and more notes come from tunes as soon as five notes are known. The app moves a tune so that all its notes are known ones. Rows of two are made up. The steps that tunes take most often come most often.
 - **Several notes at once** wait until their parts are known: a row of thirds waits for its notes and for the third as an interval. A setting leaves these questions out.
+- **Chords of tunes known by ear** says how much of the chords in 911 tunes stands in the progressions that the player knows by ear, by root and third.
 - **Bars of real pieces** need the [extracts of Sight reading](music-files.md). 85% of the notes are enough, in any rhythm. Without the extracts there are none, and the other questions with several notes are made up.
 
 ### Playing by ear
