@@ -17,6 +17,7 @@ struct RepertoireView: View {
     @State private var gives: Paper?
     @State private var message: String?
     @State private var unclear: [Repertoire.Unclear] = []
+    @State private var leaving: String?
 
     private var list: PieceList { mine.list }
 
@@ -36,6 +37,7 @@ struct RepertoireView: View {
             }
         }
         .font(.title3)
+        // Below the bar: in it the field would push the names of the two pages aside, which stand in the middle on both.
         .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Composer, title or number")
         .autocorrectionDisabled()
         .background(Color.paper)
@@ -43,7 +45,7 @@ struct RepertoireView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if PieceList.isThere { NavigationLink { BooksView(player: player, statistics: statistics, course: courses.passages) } label: { Text("My books") } }
-            Menu("Files", systemImage: "square.and.arrow.up.on.square") {
+            Menu("More", systemImage: "ellipsis.circle") {
                 Button("Import a file", systemImage: "square.and.arrow.down") { takes = true }
                 Button("Save everything", systemImage: "doc") { give(whole: true) }
                 Button("Save as a table", systemImage: "tablecells") { give(whole: false) }
@@ -128,7 +130,7 @@ struct RepertoireView: View {
                     .filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
             }
         }
-        .swipeActions { Button("Remove", role: .destructive) { mine.remove(own.id) }.tint(.badText) }
+        .deletes(own.title, own.loss, word: "Remove", id: own.id, leaving: $leaving) { mine.remove(own.id) }
     }
 
     @ViewBuilder private var results: some View {
@@ -195,7 +197,11 @@ struct RepertoireView: View {
             let data = try Data(contentsOf: url), taken = mine.take(data)
             log.notice("list taken in: \(url.lastPathComponent), \(data.count) bytes, \(taken.count) pieces, unclear \(taken.unclear.map(\.line))\(taken.count > 0 && taken.unclear.isEmpty ? "" : ", kept as " + log.keep(data, url.lastPathComponent))")
             unclear = taken.unclear
-            if taken.unclear.isEmpty { message = taken.count == 0 ? "No piece was found in the file." : "\(taken.count) piece\(taken.count == 1 ? "" : "s") imported." }
+            if taken.unclear.isEmpty, taken.count == 0 { message = "No piece was found in the file." }
+            if taken.count > 0 {
+                Notices.shared.add(.init(id: "imported", text: "\(taken.count) piece\(taken.count == 1 ? "" : "s") imported", icon: "checkmark.circle"))
+                Notices.shared.gap(breakAfter: 0)
+            }
             choose()
         } catch {
             log.error("list not opened: \(error)")
@@ -238,6 +244,12 @@ private struct Chosen<Value: Hashable>: View {
     }
 }
 
+private extension OwnPiece {
+    /// The days on which it was played, the book and the remarks are kept nowhere else.
+    var isKept: Bool { !played.isEmpty || !book.isEmpty || !note.isEmpty }
+    var loss: String { isKept ? "The days on which you played it, its book and your remarks go with it." : "Nothing else goes with it." }
+}
+
 /// Puts a piece on the user's list.
 struct AddButton: View {
     let add: () -> Void
@@ -251,6 +263,7 @@ struct AddButton: View {
 private struct UnclearView: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var lines: [Repertoire.Unclear]
+    @State private var leaves = false
 
     var body: some View {
         NavigationStack {
@@ -271,9 +284,14 @@ private struct UnclearView: View {
             .font(.title3)
             .navigationTitle("Which piece is it?")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Done") { lines = []; dismiss() } }
+            .toolbar {
+                Button("Done") { leaves = true }
+                    .confirmationDialog("Leave out the other \(lines.count == 1 ? "line" : "\(lines.count) lines")?", isPresented: $leaves, titleVisibility: .visible) { Button("Leave out", role: .destructive) { lines = []; dismiss() } }
+            }
         }
         .presentationSizing(.page)
+        // Drawn down, it would lose the lines that are left.
+        .interactiveDismissDisabled()
     }
 
     private func done(_ line: Repertoire.Unclear) { lines.removeAll { $0.id == line.id } }
@@ -290,6 +308,7 @@ struct RepertoirePiece: View {
     @State private var mine = Repertoire.shared
     @State private var opened: String?
     @State private var problem: String?
+    @State private var leaves = false
     @State private var finder: ScoreFinder.Place?
     /// Easier (-1), alike and harder pieces.
     @State private var like: [Int: [ListedPiece]] = [:]
@@ -322,6 +341,7 @@ struct RepertoirePiece: View {
                     ForEach(OwnPiece.State.allCases) { Text($0.rawValue).tag(OwnPiece.State?.some($0)) }
                 }
                 .pickerStyle(.menu)
+                .confirmationDialog("Remove “\(title)” from your list?", isPresented: $leaves, titleVisibility: .visible) { Button("Remove", role: .destructive) { mine.remove(id) } } message: { Text(own?.loss ?? "") }
                 if let own {
                     Button("Played today") { mine.played(id) }.disabled(own.played.contains { Calendar.current.isDate($0, inSameDayAs: .practice) })
                     if let last = own.played.max() { LabeledContent("Last played", value: last.formatted(date: .long, time: .omitted)) }
@@ -420,7 +440,7 @@ struct RepertoirePiece: View {
     private func text(_ part: WritableKeyPath<OwnPiece, String>) -> Binding<String> { Binding { own?[keyPath: part] ?? "" } set: { new in change { $0[keyPath: part] = new } } }
 
     private func set(_ state: OwnPiece.State?) {
-        guard let state else { return mine.remove(id) }
+        guard let state else { return if own?.isKept == true { leaves = true } else { mine.remove(id) } }
         if let work { mine.add(work, state) } else { change { mine.move(&$0, state) } }
     }
 

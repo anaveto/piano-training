@@ -2,7 +2,7 @@
 //   check-drawn LIST PART PARTS     LIST: a file with one path to a MusicXML file on each line
 // A line for each score: NAME, bars, the empty ones, why, those over several lines with their number, those that are not read back and why,
 // the lines on which notes stand closer than their heads are wide, with the least distance in spaces, those with small notes left of the note before them,
-// and how many ticks the drawing is longer than the score.
+// how many ticks the drawing is longer than the score, and what the file has more than the page: small notes, tremolos on one note and between two.
 import Foundation
 import os
 
@@ -12,20 +12,27 @@ let paths = try! String(contentsOfFile: CommandLine.arguments[1], encoding: .utf
 let part = Int(CommandLine.arguments[2])!, parts = Int(CommandLine.arguments[3])!
 setvbuf(stdout, nil, _IOLBF, 0)
 
-/// The least distance between two notes of a staff that follow each other.
-func least(_ line: Piece.Line, _ piece: Piece) -> Double {
-    var least = Double.infinity
-    for staff in 0...1 {
-        let heads = Dictionary(grouping: line.heads.filter { piece.notes[$0.note].staff == staff && piece.notes[$0.note].touch != .grace }) { piece.notes[$0.note].start }.mapValues { $0.map(\.x).min()! }.sorted { $0.key < $1.key }
-        for (a, b) in zip(heads, heads.dropFirst()) { least = min(least, Double(b.value - a.value) / Double(Engraver.space)) }
-    }
-    return least
-}
+/// Those that are struck: one that is tied to the note before has no time of its own.
+func struck(_ note: Piece.Note) -> Bool { note.touch != .grace && note.end > note.start }
 
 /// How far right of the notes before it a small note stands, at least.
 func small(_ line: Piece.Line, _ piece: Piece) -> Double {
-    let heads = line.heads.map { (note: piece.notes[$0.note], x: $0.x) }, plain = heads.filter { $0.note.touch != .grace }
+    let heads = line.heads.map { (note: piece.notes[$0.note], x: $0.x) }, plain = heads.filter { struck($0.note) }
     return heads.filter { $0.note.touch == .grace }.compactMap { own in plain.filter { $0.note.staff == own.note.staff && $0.note.start < own.note.start }.map(\.x).max().map { Double(own.x - $0) / Double(Engraver.space) } }.min() ?? .infinity
+}
+
+/// Small notes and tremolos that the file prints and the page does not have.
+func lost(_ data: Data, _ sheet: Sheet) -> String {
+    guard let all = (try? Zip.score(data)).flatMap(Node.read)?.all("part") else { return "" }
+    // The part with two staves, else the first two.
+    let piano = all.first { $0.every("staves").contains { Int($0.text) == 2 } }
+    let notes = (piano.map { [$0] } ?? Array(all.prefix(2))).flatMap { $0.every("note") }.filter { $0.attributes["print-object"] != "no" && $0.first("pitch") != nil }
+    func signs(_ type: String) -> Int { notes.filter { $0.all("notations/ornaments/tremolo").contains { ($0.attributes["type"] ?? "single") == type } }.count }
+    let events = sheet.bars.flatMap(\.voices).map(\.events)
+    let single = events.joined().filter { $0.marks.contains { $0.hasPrefix("tremolo-") && !$0.contains("to") } }.count
+    let pairs = events.reduce(0) { $0 + zip($1, $1.dropFirst()).filter(Sheet.areTurned).count }
+    let left = [("small", notes.filter { $0.first("grace") != nil }.count - events.joined().filter(\.isGrace).reduce(0) { $0 + $1.pitches.count }), ("tremolo", signs("single") - single), ("tremolo to", signs("start") - pairs)]
+    return left.filter { $0.1 != 0 }.map { "\($0.0) \($0.1)" }.joined(separator: ", ")
 }
 
 for (number, path) in paths.enumerated() where number % parts == part {
@@ -41,7 +48,7 @@ for (number, path) in paths.enumerated() where number % parts == part {
                     zip(made.lines, made.piece.lines).map { ($0, least($1, made.piece)) }.filter { $0.1 < bound }.map { "\($0.0.lowerBound + 1)-\($0.0.upperBound):\(String(format: "%.2f", $0.1))" }.joined(separator: " ")
                 }
                 print([name, "\(sheet.bars.count)", made.missing.sorted().map { String($0 + 1) }.joined(separator: " "), list(made.reasons), over.sorted { $0.key < $1.key }.map { "\($0.key + 1):\($0.value)" }.joined(separator: " "),
-                       list(made.unread), close(least, 1), close(small, 0), made.piece.ticks == sheet.begins.last ? "" : "\(made.piece.ticks - (sheet.begins.last ?? 0))"].joined(separator: "\t"))
+                       list(made.unread), close({ $1.least($0) }, 1), close(small, 0), made.piece.ticks == sheet.begins.last ? "" : "\(made.piece.ticks - (sheet.begins.last ?? 0))", lost(data, sheet)].joined(separator: "\t"))
             } catch { print("\(name)\t\(sheet.bars.count)\tnot shown\t\(error)") }
         } catch { print("\(name)\t0\tnot opened\t\(error)") }
     }
