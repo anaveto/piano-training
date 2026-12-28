@@ -21,7 +21,7 @@ bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/
 cp "$here/fakepiano.swift" "$out/main.swift"
 { print 'import Foundation'; sed -n '/^enum Subject/,/^}/p' "$here/../PianoTraining/Statistics.swift"; } > "$out/subject.swift"
 xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
-  -o "$out/fakepiano" "$out/main.swift" "$out/subject.swift" "$here/no-passages.swift" "$here/../PianoTraining/"{Music,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Song,Lead,Sheet,Engraver}.swift \
+  -o "$out/fakepiano" "$out/main.swift" "$here/no-passages.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Song,Lead,Sheet,Engraver}.swift \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" || exit 1
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
 xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||
@@ -31,9 +31,12 @@ run() {
   local test="$1" sim film fifo="$out/$1.fifo"
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
   rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log" "$out/$test.steps"; mkfifo "$fifo"
-  xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
-  xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
-    --disabledJob=com.apple.audio.systemsoundserver-simd 2>/dev/null
+  # With KEEP set the simulator of the run before goes on: a start costs the Mac more than the test.
+  if [[ -z "${KEEP:-}" ]] || ! xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null; then
+    xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
+    xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
+      --disabledJob=com.apple.audio.systemsoundserver-simd 2>/dev/null
+  fi
   xcrun simctl bootstatus "$sim" >/dev/null
   xcrun simctl ui "$sim" appearance dark   # as the user's iPad; the app stays light
   xcrun simctl uninstall "$sim" "$bundle"
@@ -126,6 +129,16 @@ for number in range(200):
 json.dump(saved, open(name, "w")); print("levels of", len(saved["curve"]), "days")
 PY
       ;;
+      # The first chords are firm, and I V vi IV and I IV V I in G.
+      "STEP firm"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
+import json, os, sys
+folder = sys.argv[1] + "/Library/Application Support/course"; os.makedirs(folder, exist_ok=True)
+def keep(subject, items): json.dump({"version": 3, "items": {id: {"stage": "known", "steps": 9, "shown": True, "due": 99999, "gap": 30, "firm": place} for place, id in enumerate(items)}, "asked": 500, "times": [], "seen": [], "isPlaced": True, "ladder": 3}, open(f"{folder}/{subject}.json", "w"))
+keep("chords", [f"{root}:{kind}" for kind in ("", "m", "7", "m7", "maj7") for root in range(12)])
+keep("harmony", [f"{id}:{way}:8" for id in ("I-IV-V-I", "I-V-vi-IV") for way in ("root", "position")])
+print("firm: chords and two progressions in G")
+PY
+      ;;
       # The passages were put away yesterday, clean in every key at the tempo of the piece.
       "STEP every key"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" "$sim" "$bundle" <<'PY' >> "$out/$test.log" 2>&1
 import datetime, glob, json, subprocess, sys
@@ -172,7 +185,7 @@ PY
   done
   print quit >&3; exec 3>&-; kill $stream 2>/dev/null
   grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"
-  xcrun simctl shutdown "$sim"
+  [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"
 }
 sims=("iPad (10th generation)" "iPad Air 11-inch (M2)")
 for test in ${@:2}; do run "$test" "${sims[1]}" & shift sims; done

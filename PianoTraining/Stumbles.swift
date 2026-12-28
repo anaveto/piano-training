@@ -63,7 +63,7 @@ extension Passage {
         sheet.tempo = max(sheet.tempo, tempo)
         let id = Pieces.newID(), own = bars.lowerBound + music.first..<bars.upperBound + music.first, piece = Work(id: id, sheet: sheet, source: .own, excerpts: [Excerpt(id: id + "/1", bars: own)])
         Pieces.shared.save(piece)
-        made = Work.name(own)
+        made = piece.sheet.name(own)
         log.notice("exercise made of \(self.id, privacy: .public): \(self.made!, privacy: .public), \(id, privacy: .public)")
     }
 

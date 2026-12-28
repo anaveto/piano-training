@@ -51,6 +51,10 @@ final class LeadBook {
     /// The symbols of all tunes, each once, and which of them each place has.
     let marks: [Mark]
     private let has: [Place: [Int]]
+    private lazy var steps: [Place: Steps] = Dictionary(uniqueKeysWithValues: (all + songs).map { place in
+        let tune = tunes[place.tune], bars = place.extract.map { tune.extracts[$0].bars } ?? tune.song!.order.map { tune.song!.bars[$0] }
+        return (place, Steps(bars.flatMap(\.c).map { ($0.semitones, $0.type, (($0.bass?.semitones ?? $0.semitones) - $0.semitones + 24) % 12) }))
+    })
 
     init(_ files: [URL] = Bundle.main.urls(forResourcesWithExtension: "leads", subdirectory: nil) ?? []) {
         let tunes = files.sorted { $0.lastPathComponent < $1.lastPathComponent }.flatMap { url -> [Tune] in
@@ -92,7 +96,7 @@ final class LeadBook {
         (whole ? songs : all).filter { place in
             let tune = tunes[place.tune]
             return (settings.tunes.isEmpty || settings.tunes.contains(tune.id)) && (settings.styles.isEmpty || !settings.styles.isDisjoint(with: tune.styles))
-                && (!settings.byLevel || level(place) >= Double(settings.lowest) && level(place) <= Double(settings.highest))
+                && (!settings.byLevel || level(place) >= Double(settings.levelLow) / 10 && level(place) <= Double(settings.levelHigh) / 10)
         }
     }
 
@@ -117,6 +121,63 @@ final class LeadBook {
             let tonic = tonic(place, sharps), shares = has[place]!.map { Together.share(chord: marks[$0].id(tonic: tonic), source) }
             return (place, shares.min() ?? 0, shares.reduce(0, +) / Double(max(1, shares.count)))
         }.sorted { ($0.least, $0.all) > ($1.least, $1.all) }.map(\.place)
+    }
+
+    /// One of them near to a level, none of the `recent` ones, and of those one whose chords occur most.
+    func pick(_ places: [Place], near level: Double, not recent: [Place], sharps: Int, _ source: ChordSource) -> Place? {
+        let sorted = places.map { ($0, abs(self.level($0) - level)) }.sorted { $0.1 < $1.1 }, near = max(12, sorted.prefix { $0.1 < 0.6 }.count)
+        let some = sorted.prefix(near).map(\.0), new = some.filter { !recent.contains($0) }
+        return byChords(new.isEmpty ? some : new, sharps: sharps, source).prefix(12).randomElement()
+    }
+}
+
+// MARK: Progressions in tunes
+
+extension LeadBook {
+    /// A chord as a progression looks at it: root and lowest note in half steps above the tonic, and whether it is major (M), minor (m), dominant (7), half or wholly
+    /// diminished (h, d), augmented (+) or minor with a major seventh (x).
+    struct Step: Equatable { let place: Int, low: Int, kind: Character }
+    /// The chords of a tune one after the other, repeats of one as one: as they are, as triads, and as triads over their lowest notes.
+    struct Steps {
+        let full: [Step], plain: [Step], low: [Step]
+
+        init(_ chords: [(semitones: Int, type: ChordType, bass: Int)]) {
+            func merged(_ all: [Step]) -> [Step] { all.reduce(into: []) { if $0.last != $1 { $0.append($1) } } }
+            let all = chords.map { Step(place: $0.semitones % 12, low: ($0.semitones + $0.bass) % 12, kind: Self.kinds[$0.type]!) }
+            func triad(_ kind: Character) -> Character { ["7": "M", "h": "d", "x": "m"][kind] ?? kind }
+            full = merged(all.map { Step(place: $0.place, low: $0.place, kind: $0.kind) })
+            plain = merged(all.map { Step(place: $0.place, low: $0.place, kind: triad($0.kind)) })
+            low = merged(all.map { Step(place: $0.place, low: $0.low, kind: triad($0.kind)) })
+        }
+
+        private static let kinds = Dictionary(uniqueKeysWithValues: ChordType.allCases.map { type -> (ChordType, Character) in
+            func has(_ letters: Int, _ semitones: Int) -> Bool { type.intervals.contains { $0.letters == letters && $0.semitones == semitones } }
+            if has(2, 3) { return (type, has(4, 6) ? has(6, 10) ? "h" : "d" : has(6, 11) ? "x" : "m") }
+            return (type, has(6, 10) ? "7" : has(4, 8) ? "+" : "M")
+        })
+    }
+
+    /// The places that have a progression, each with the keys in which it stands there, in half steps above that of the tune. It is looked for as
+    /// tools/count-progressions.py counts it. Among triads a seventh or another added note makes no difference; else a sixth chord or a triad may stand for a major or
+    /// minor seventh, not for a dominant one; one with sevenths that ends on the tonic, and a blues, may stand in any key.
+    func places(of own: Progression) -> [Place: Set<Int>] {
+        let steps = Steps(own.chords.map { chord in
+            (chord.semitones, chord.type, chord.bass.flatMap { bass in chord.type.intervals.first { $0.letters + 1 == bass } ?? chord.type.intervals.last }?.semitones ?? 0)
+        })
+        let isBlues = own.group == .blues, isLow = own.group == .bass, isPlain = own.isTriads || isBlues, isAnywhere = isBlues || !isPlain && !isLow && steps.full.last!.place == 0
+        var looked = isLow ? steps.low : isPlain ? steps.plain : steps.full
+        // The turnaround at the end of a blues is played in many ways.
+        if isBlues, let last = looked.lastIndex(of: looked[0]) { looked = Array(looked[...last]) }
+        var out: [Place: Set<Int>] = [:]
+        for (place, all) in self.steps where isAnywhere || tunes[place.tune].minor == own.isMinor {
+            let chords = isLow ? all.low : isPlain ? all.plain : all.full
+            for first in 0..<max(0, chords.count - looked.count + 1) {
+                let shift = (chords[first].place - looked[0].place + 12) % 12
+                guard isAnywhere || shift == 0 else { continue }
+                if looked.indices.allSatisfy({ chords[first + $0] == Step(place: (looked[$0].place + shift) % 12, low: (looked[$0].low + shift) % 12, kind: looked[$0].kind) }) { out[place, default: []].insert(shift) }
+            }
+        }
+        return out
     }
 }
 
@@ -167,8 +228,9 @@ struct Leads: Codable, Equatable {
     /// Where none is chosen, all.
     var tunes: Set<String> = [], styles: Set<String> = []
     var byLevel = false
-    var lowest = 1
-    var highest = 10
+    /// In tenths of the measure of the extracts.
+    var levelLow = 0
+    var levelHigh = 100
     /// The notes of the chords stand there; else they come up after they were due.
     var showsNotes = false
     var tempo = 80

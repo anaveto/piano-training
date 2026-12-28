@@ -28,36 +28,23 @@ struct SightSetupView: View {
         VStack(spacing: 24) {
             PaperList {
                 Section {
-                    Toggle("Automatic", isOn: $settings.autoKeys).padding(.vertical, 6)
+                    Toggle(.automatic, isOn: $settings.autoKeys).padding(.vertical, 6)
                     NavigationLink { ReadingView(settings: $settings, course: course) } label: {
                         LabeledContent("What to read", value: settings.reading.name(settings.readings)).padding(.vertical, 6)
                     }
                     if settings.autoKeys {
                         CourseView(course: course).padding(.vertical, 6)
                         if !course.levels.isEmpty {
-                            LabeledContent("Your level", value: course.levels.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value.formatted(.number.precision(.fractionLength(1))))" }.joined(separator: " · ")).padding(.vertical, 6)
+                            LabeledContent("Your level to read", value: course.levels.sorted { $0.key < $1.key }.map { "\($0.key) \(Scale.reading.number($0.value))" }.joined(separator: " · ")).padding(.vertical, 6)
                         }
-                        Number("Target", $settings.target, 10...100) { "\($0)% right" }.padding(.vertical, 6)
+                        Number(.target, usual: Settings.first.target, $settings.target, 10...100) { "\($0)% right" }.padding(.vertical, 6)
                     } else {
                         // Each row only where its music was chosen.
                         if !settings.reading.isBookAlone {
-                            LabeledContent("Level of the extracts") {
-                                HStack(spacing: 20) {
-                                    Stepper("from \((Double(settings.levelLow) / 10).formatted(.number.precision(.fractionLength(1))))", value: $settings.levelLow, in: 0...100, step: 5).fixedSize()
-                                    Stepper("to \((Double(settings.levelHigh) / 10).formatted(.number.precision(.fractionLength(1))))", value: $settings.levelHigh, in: 0...100, step: 5).fixedSize()
-                                }
-                            }
-                            .padding(.vertical, 6)
+                            Levels(.levels, .reading, $settings.levelLow, $settings.levelHigh).padding(.vertical, 6)
                         }
                         if settings.reading.hasBook, Bank.isThere {
-                            LabeledContent("Difficulty of the Bach exercises") {
-                                Picker("Difficulty", selection: $settings.grade) {
-                                    ForEach(Course.grades, id: \.self) { Text("Grade \($0)") }
-                                }
-                                .pickerStyle(.segmented)
-                                .fixedSize()
-                            }
-                            .padding(.vertical, 6)
+                            Choice(.book, Course.grades, $settings.grade, Course.title)
                         }
                     }
                 }
@@ -68,24 +55,18 @@ struct SightSetupView: View {
                     }
                 }
                 Section("Beat") {
-                    Picker("Beat", selection: $settings.readsFree) {
+                    Picker("Beat", nil, selection: $settings.readsFree) {
                         Text("In time").tag(false)
                         Text("Free tempo").tag(true)
                     }
                     .pickerStyle(.segmented).padding(.vertical, 6)
-                    if settings.readsFree { Text("The music waits for the notes. Bars that went wrong come once more; wrong again, and they become an exercise in Pieces.").foregroundStyle(.secondary).padding(.vertical, 6) }
-                    LabeledContent(settings.autoKeys ? "Tempo, at most" : "Tempo") {
-                        Stepper("\(settings.tempo) beats a minute", value: $settings.tempo, in: 20...240, step: 2).fixedSize()
-                    }
-                    .padding(.vertical, 6)
+                    Explanation(about: "\(Words.free.name): \(Words.free.about!) Bars that went wrong come once more; wrong again, and they become an exercise in “Learn a piece”.").padding(.vertical, 6)
+                    Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) beats a minute" }.padding(.vertical, 6)
                     if settings.autoKeys, course.tempo(settings.tempo) < settings.tempo {
                         LabeledContent("Tempo now", value: "\(course.tempo(settings.tempo)) beats a minute").padding(.vertical, 6)
                     }
-                    Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
-                    LabeledContent("Exercises per key") {
-                        Stepper("\(settings.perKey) in a row", value: $settings.perKey, in: 1...50).fixedSize()
-                    }
-                    .padding(.vertical, 6)
+                    Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                    Number("Exercises per key", "How many exercises follow each other in one key before the next key comes.", usual: Settings.first.perKey, $settings.perKey, 1...50) { "\($0) in a row" }.padding(.vertical, 6)
                     Waits(settings: $settings)
                 }
                 OptionsSection(options: $settings.options, metronome: settings.metronome)
@@ -147,48 +128,49 @@ struct Strictness: View {
 
     var body: some View {
         Section("Strictness") {
-            Limit(title: "Timing", on: $settings.judgeTiming, value: $settings.timing, range: 25...300, step: 25) {
+            Limit(.timing, usual: Settings.first.timing, on: $settings.judgeTiming, $settings.timing, 25...300, step: 25) {
                 "up to \($0) ms early or late"
             }
-            Limit(title: "Note length", on: $settings.judgeLength, value: $settings.length, range: 5...100, step: 5) {
+            Limit(Words.noteLength.name, "\(Words.noteLength.about!) The number is for holding it too long. What is too short is set behind the gear.", usual: Settings.first.length, on: $settings.judgeLength, $settings.length, 5...100, step: 5) {
                 "held up to \(100 + $0)%"
             }
-            Toggle("Rests", isOn: $settings.judgeRests).padding(.vertical, 6)
-            Toggle("Wrong keys", isOn: $settings.judgeWrongKeys).padding(.vertical, 6)
+            Toggle("Rests", "A key that you strike in a rest, or hold into it, turns the rest red.", isOn: $settings.judgeRests).padding(.vertical, 6)
+            Toggle("Wrong keys", "A key that is not in the music counts as a mistake and shows red. Off: only the written notes count.", isOn: $settings.judgeWrongKeys).padding(.vertical, 6)
         }
     }
 }
 
-/// Whether the notes are coloured, and say why: the same wherever sheet music is judged.
+/// Whether the notes are colored, and say why: the same wherever sheet music is judged.
 struct NoteColors: View {
     @Binding var settings: Settings
 
     var body: some View {
-        Toggle("Note colors", isOn: $settings.noteColors).padding(.vertical, 6)
-        if settings.noteColors { Toggle("Say why a note is yellow or red", isOn: $settings.saysWhy).padding(.vertical, 6) }
+        Toggle("Note colors", "Each note is colored once you have played it: green right, yellow a little early, late, short or long, red wrong or missing.", isOn: $settings.noteColors).padding(.vertical, 6)
+        if settings.noteColors { Toggle("Say why a note is yellow or red", "A sign stands beside it: early, late, short, long, or the key that you played. Tap the sign and it says so in words.", isOn: $settings.saysWhy).padding(.vertical, 6) }
     }
 }
 
 /// How even each note has to be beside its neighbours, the same for Technique and Pieces.
 struct Evenly: View {
     @Binding var strict: Strict
+    private let first = Settings.first.strict
 
     var body: some View {
         Section {
-            Limit(title: "Uneven notes", on: $strict.judgesTime, value: $strict.share, range: 3...50, step: 1) { "up to \($0)% of a note" }
-            if strict.judgesTime { Number("In any case even up to", $strict.least, 3...50) { "\($0) ms" }.padding(.vertical, 6) }
-            Limit(title: "Off the metronome on the whole", on: $strict.judgesBeat, value: $strict.beatShare, range: 5...100, step: 5) { "up to \($0)% of a note" }
-            if strict.judgesBeat { Number("In any case on the beat up to", $strict.beatLeast, 5...100, step: 5) { "\($0) ms" }.padding(.vertical, 6) }
-            Limit(title: "Single notes too loud or too soft", on: $strict.judgesLoudness, value: $strict.loudness, range: 4...60, step: 1) { "up to \($0) of 127 steps" }
-            Number("Loudness asked for: up to", $strict.level, 5...30) { "\((Double($0) / 10).formatted()) level\($0 == 10 ? "" : "s") off" }.padding(.vertical, 6)
-            Number("A crescendo or diminuendo: at least", $strict.change, 10...100, step: 5) { "\($0)% of what is asked for" }.padding(.vertical, 6)
-            Number("One note of a chord louder than the others: by", $strict.voice, 3...40) { "\($0) of 127 at least" }.padding(.vertical, 6)
-            Number("Yellow notes in an exercise that is clean", $strict.offs, 0...50) { "up to \($0)%" }.padding(.vertical, 6)
-            Limit(title: "Hands and chords together", on: $strict.judgesHands, value: $strict.hands, range: 5...100, step: 5) { "up to \($0) ms apart" }
+            Limit("Uneven notes", "How far a note may be from its place between the notes around it, as a share of its length. Lower is stricter.", usual: first.share, on: $strict.judgesTime, $strict.share, 3...50, step: 1) { "up to \($0)% of a note" }
+            if strict.judgesTime { Number("In any case even up to", "A note is never uneven when it is off by less than this, however fast the music is.", usual: first.least, $strict.least, 3...50) { "\($0) ms" }.padding(.vertical, 6) }
+            Limit("Ahead of or behind the beat", "How far a whole run of notes may be ahead of the metronome or behind it, even if it is even. Lower is stricter.", usual: first.beatShare, on: $strict.judgesBeat, $strict.beatShare, 5...100, step: 5) { "up to \($0)% of a note" }
+            if strict.judgesBeat { Number("In any case on the beat up to", "Being ahead of or behind the metronome by less than this never counts.", usual: first.beatLeast, $strict.beatLeast, 5...100, step: 5) { "\($0) ms" }.padding(.vertical, 6) }
+            Limit("Single notes too loud or too soft", "How far a note may stand out from the ones around it, in 127 steps from softest to loudest. Lower is stricter.", usual: first.loudness, on: $strict.judgesLoudness, $strict.loudness, 4...60, step: 1) { "up to \($0) of 127 steps" }
+            Number("Loudness asked for: up to", "How far from the sign is still right. One step is from p to mp. Lower is stricter.", usual: first.level, $strict.level, 5...30) { "\((Double($0) / 10).formatted()) step\($0 == 10 ? "" : "s") off" }.padding(.vertical, 6)
+            Number("A crescendo or diminuendo: at least", "How much of the change that is asked for has to be heard. Higher is stricter.", usual: first.change, $strict.change, 10...100, step: 5) { "\($0)% of what is asked for" }.padding(.vertical, 6)
+            Number("One note of a chord louder than the others: by", "Where the highest or lowest note of each chord is to stand out: how much louder it has to be.", usual: first.voice, $strict.voice, 3...40) { "\($0) of 127 at least" }.padding(.vertical, 6)
+            Number("Yellow notes in a perfect exercise", "How many notes may be yellow in an exercise that still counts as perfect. With 0 every note has to be green.", usual: first.offs, $strict.offs, 0...50) { "up to \($0)%" }.padding(.vertical, 6)
+            Limit("Hands and chords together", "How far apart the two hands, or the notes of one chord, may sound. Lower is stricter.", usual: first.hands, on: $strict.judgesHands, $strict.hands, 5...100, step: 5) { "up to \($0) ms apart" }
         } header: {
             Text("Evenness")
         } footer: {
-            Text("Each note is compared with the four before and after it. An exercise is clean when nothing is wrong or left out, at most \(strict.offs)% of the notes are yellow for their time or their length, no beat is uneven, no place in the beat always early or late, and no note far too loud or too soft.")
+            Text("Each note is compared with the four before and after it. An exercise is perfect when nothing is wrong or left out, no more notes than that are yellow for their time or their length, no beat is uneven, no place in the beat always early or late, and no note far too loud or too soft.")
         }
     }
 }
@@ -196,34 +178,15 @@ struct Evenly: View {
 /// How a session pushes the speed.
 struct Pushing: View {
     @Binding var push: Push
-    static let about = "An exercise begins slowly, goes through all its keys and comes faster until the first mistake or uneven beat: that is the limit of the day. The keys with a mistake are then played alone, from slower back up to before the limit. Then it is put away until tomorrow. On the next days only these keys come, until they are clean at the limit; then all of them again. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there. The first time it begins at the tempo that is set."
+    static let about = "An exercise begins slowly, goes through all its keys and comes faster until the first mistake or uneven beat: that is the limit of the day. The keys with a mistake are then played alone, from slower back up to before the limit. Then it is put away until tomorrow. On the next days only these keys come, until they are perfect at the limit; then all of them again. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there. The first time it begins at the tempo that is set."
 
     var body: some View {
-        Number("The next day begins at", $push.begins, 30...100, step: 5) { "\($0)% of the last limit" }
-        Number("After a clean round", $push.faster, 1...30) { "\($0)% faster" }
-        Number("A key with a mistake begins by itself at", $push.alone, 30...100, step: 5) { "\($0)% of the limit" }
-        Number("Before the limit", $push.again, 1...10) { "\($0) clean" }
-        Number("After a start that was too fast", $push.fallen, 0...10) { "\($0) more at the first clean tempo" }
-    }
-}
-
-/// Something that is judged or not, and how far off is still green.
-struct Limit: View {
-    let title: String
-    @Binding var on: Bool
-    @Binding var value: Int
-    let range: ClosedRange<Int>
-    let step: Int
-    let text: (Int) -> String
-
-    var body: some View {
-        HStack(spacing: 16) {
-            Text(title)
-            Spacer()
-            if on { Stepper(text(value), value: $value, in: range, step: step).fixedSize() }
-            Toggle(title, isOn: $on).labelsHidden()
-        }
-        .padding(.vertical, 6)
+        let first = Settings.first.push
+        Number("The next day begins at", "How slowly an exercise begins, measured from the tempo of its last mistake. Lower is easier and takes longer.", usual: first.begins, $push.begins, 30...100, step: 5) { "\($0)% of the last limit" }
+        Number("Faster each time by", "How much faster an exercise comes after it was perfect. Below the tempo of the day before it is twice as much.", usual: first.faster, $push.faster, 1...30) { "\($0)% faster" }
+        Number("A key with a mistake begins again at", "That key is then played alone, from this share of the tempo at which the mistake came.", usual: first.alone, $push.alone, 30...100, step: 5) { "\($0)% of the limit" }
+        Number("Perfect times before it rests", "How often an exercise has to be perfect just below the tempo of its mistake. Then it rests until tomorrow.", usual: first.again, $push.again, 1...10) { "\($0)" }
+        Number("After a start that was too fast", "When even the first tempo was too fast, you play the exercise this many times more at the first tempo that was perfect.", usual: first.fallen, $push.fallen, 0...10) { "\($0) more" }
     }
 }
 
@@ -277,7 +240,7 @@ struct SightReadingView: View {
             provide()
         }
         .background(Color.paper)
-        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? "Grade \(settings.grade)" : "Sight reading")
+        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let accuracy = reader.accuracy {
@@ -383,7 +346,7 @@ struct SightReadingView: View {
         hear("As you played it", passage, false)
         hear("As written", passage, true)
         if let made = passage.made {
-            Label("In Pieces: \(made)", systemImage: "checkmark").font(.title3).foregroundStyle(.secondary).fixedSize()
+            Label("In “Learn a piece”: \(made)", systemImage: "checkmark").font(.title3).foregroundStyle(.secondary).fixedSize()
         } else if passage.music.flatMap({ passage.stumbled(in: $0.sheet) }) != nil {
             Button("Make an exercise", systemImage: "plus") { passage.makeExercise() }.font(.title3).fixedSize()
         }

@@ -151,6 +151,8 @@ struct Drill: Codable, Hashable {
         case free = "Free", level = "One level", growing = "Growing", fading = "Fading", arch = "Growing, then fading", bowl = "Fading, then growing", echo = "Loud and soft in turn"
         case right = "Right hand louder", left = "Left hand louder"
         case top = "Highest note of each chord louder", bottom = "Lowest note of each chord louder"
+        /// "Level" is what the app says of difficulty alone.
+        var name: String { self == .level ? "The same throughout" : rawValue }
         /// One voice against the others instead of signs on the page.
         var isVoice: Bool { self == .top || self == .bottom }
     }

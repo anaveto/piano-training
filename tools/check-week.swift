@@ -34,7 +34,7 @@ struct Home: View {
                 ScrollView {
                     VStack(spacing: 20) {
                         VStack { Text("Automatic practice") }
-                        WeekView(wrong: .red, courses: Courses(), subjects: Subject.allCases.filter { $0 != .passages }).frame(maxHeight: 480)
+                        WeekView(wrong: .red, courses: Courses(), subjects: Subject.there.filter { $0 != .passages }, isOpen: .constant(true)).frame(maxHeight: 480)
                     }
                     .padding(24).frame(minHeight: area.size.height)
                 }

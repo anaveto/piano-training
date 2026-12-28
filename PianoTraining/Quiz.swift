@@ -1,16 +1,21 @@
 import Foundation
 
-/// The settings of Playing by ear, where something is heard and played back, and of Theory (Theory.swift), where a written question is answered on the keys.
+/// The settings of Notes and chords by ear besides single notes, and of Playing by ear, where something is heard and played back, and of Theory (Theory.swift), where a written question is answered on the keys.
 struct Quiz: Codable, Equatable {
+    /// The training that asks, by its name in `Subject`.
+    enum Place: String, Codable { case notes, byEar, theory }
     enum Kind: String, Codable, CaseIterable, Identifiable {
         case side, interval, degree, chord, mode, melody, voices, bass, progression
         case name, staff, signature, above, place, numeral, scale, cadence, tones, figures, tune, far, clef
         // Of real pieces (Examples.swift).
         case made, leads, home, ending, foreign, moved
-        static let ear = Array(allCases.prefix(9)), theory = Array(allCases.dropFirst(9))
+        static let theory = Array(allCases.dropFirst(9))
+        static func all(in place: Place) -> [Kind] { allCases.filter { $0.place == place } }
         var id: String { rawValue }
         var isTheory: Bool { Self.theory.contains(self) }
         var isExample: Bool { [.made, .leads, .home, .ending, .foreign, .moved].contains(self) }
+        /// What is short is heard in Notes and chords by ear, a tune in Playing by ear.
+        var place: Place { isTheory ? .theory : self == .melody ? .byEar : .notes }
         var title: String { ["side": "Higher or lower", "voices": "Two voices at once", "mode": "Scales and modes", "name": "Names of the keys", "staff": "Notes on the staff", "interval": "Intervals", "degree": "Scale degrees", "chord": "Chords", "melody": "Melodies", "bass": "Bass lines", "progression": "Progressions",
                                     "signature": "Key signatures", "above": "Intervals above and below a note", "place": "Scale degrees", "numeral": "Roman numerals", "scale": "Scales and modes", "cadence": "Cadences",
                                     "tones": "Guide tones, relatives, substitutes", "figures": "Figured bass", "tune": "Harmonising tunes",
@@ -27,8 +32,8 @@ struct Quiz: Codable, Equatable {
         }
     }
 
-    var isTheory = false
-    var kinds = Set(Kind.ear)
+    var place = Place.byEar
+    var kinds = Set(Kind.all(in: .byEar))
     /// Without the automatic mode: only these items; of a kind that none is chosen of, all.
     var chosen: Set<String> = []
     var keys = MusicKey.major.union(MusicKey.minor)
@@ -49,12 +54,16 @@ struct Quiz: Codable, Equatable {
     var showNew = true
     var limited = false
 
-    init(isTheory: Bool = false) {
-        guard isTheory else { return }
-        (self.isTheory, kinds, spacing, help, repeats, showNew) = (true, Set(Kind.theory), 1.2, 1, true, false)
+    init(_ place: Place = .byEar) {
+        (self.place, kinds) = (place, Set(Kind.all(in: place)))
+        if place == .theory { (spacing, help, repeats, showNew) = (1.2, 1, true, false) }
     }
 
-    var all: [String] { isTheory ? Self.theory : Self.items }
+    var all: [String] { place == .theory ? Self.theory : place == .notes ? Self.short : Self.tunes }
+
+    /// What Notes and chords by ear asks besides single notes, and what Playing by ear does. Two declarations: of two closures in one the first stood for both.
+    private static let short = items.filter { kind($0)?.place == .notes }
+    private static let tunes = items.filter { kind($0)?.place == .byEar }
 
     /// All that can be asked, the easy things first.
     static let items: [String] = {
@@ -144,9 +153,9 @@ struct Quiz: Codable, Equatable {
             guard parts.count == 2, let turn = Int(parts[1]) else { return nil }
             return (["": "Major chord", "m": "Minor chord", "dim": "Diminished chord", "aug": "Augmented chord"][parts[0]] ?? "\(parts[0]) chord") + turned(turn)
         case .mode: return Material.named[rest].map { "\($0.name) scale" }
-        case .melody: return "Melodies, level \(rest)"
+        case .melody: return "Melodies, \(Scale.melody.words(Double(rest) ?? 1))"
         case .side: return Int(rest).flatMap { sizes.indices.contains($0) ? "Higher or lower, \(["a", "e", "i", "o"].contains(sizes[$0].prefix(1)) ? "an" : "a") \(sizes[$0]) apart" : nil }
-        case .voices: return "Two voices, level \(rest)"
+        case .voices: return "Two voices, \(Scale.voices.words(Double(rest) ?? 1))"
         case .bass: return Progression.named[rest].map { "Bass line of \($0.name ?? $0.title)" }
         case .progression: return Progression.named[rest].map { $0.name ?? $0.title }
         default: return theoryName(item)
