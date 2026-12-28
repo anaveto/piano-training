@@ -65,7 +65,16 @@ struct PerformancesView: View {
     }
 
     private func row(_ title: String, _ more: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) { HStack { Text(title).foregroundStyle(.primary); Spacer(); Text(more).foregroundStyle(.secondary).lineLimit(1) }.contentShape(.rect) }.buttonStyle(.plain)
+        Button(action: action) {
+            HStack {
+                Text(title).foregroundStyle(.primary)
+                Spacer()
+                Text(more).foregroundStyle(.secondary).lineLimit(1)
+                Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tertiary)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 
     private func open(_ name: String) {

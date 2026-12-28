@@ -23,7 +23,7 @@ struct PiecesView: View {
     private struct Pages: Identifiable { let name: String, document: PDFDocument; var id: String { name } }
     @State private var pages: Pages?
     @State private var problem: String?
-    @State private var leaving: Work?
+    @State private var leaving: String?
     /// A picture of which all bars are wanted, or only some; and the exercise that was made of these.
     @State private var page: FewBars.Source?
     @State private var made: String?
@@ -59,7 +59,12 @@ struct PiecesView: View {
                                 if !piece.weak.isEmpty { Text("\(piece.weak.reduce(0) { $0 + $1.count }) weak").foregroundStyle(.fairText) }
                             }
                         }
-                        .swipeActions { Button("Delete", role: .destructive) { leaving = piece }.tint(.badText) }
+                        .deletes(piece.title, "Its passages and their progress go with it.", id: piece.id, leaving: $leaving) {
+                            pieces.delete(piece.id)
+                            Takes.shared.forget(piece.id)
+                            course.forget(passages: [piece.id + "/"])
+                            course.adopt(settings)
+                        }
                     }
                 }
             }
@@ -82,16 +87,6 @@ struct PiecesView: View {
             }
         }
         .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
-        .confirmationDialog("Delete “\(leaving?.title ?? "")”?", isPresented: Binding { leaving != nil } set: { if !$0 { leaving = nil } }, titleVisibility: .visible) {
-            Button("Delete", role: .destructive) {
-                if let leaving {
-                    pieces.delete(leaving.id)
-                    Takes.shared.forget(leaving.id)
-                    course.forget(passages: [leaving.id + "/"])
-                }
-                course.adopt(settings)
-            }
-        } message: { Text("Its passages and their progress go with it.") }
         .onChange(of: photo) {
             guard let photo else { return }
             Task {
@@ -162,14 +157,12 @@ struct PiecesView: View {
                 Text("\(known) of \(items.count) known · \(clean == 0 ? "not clean yet" : "clean at \(Int((clean * 100).rounded()))% of the tempo")" + (keys == 15 ? "" : keys == 0 ? " · off the keyboard" : " · in \(keys) of 15 keys: the others would leave the keyboard")).font(.body).foregroundStyle(.secondary)
             }
         }
-        .swipeActions {
-            Button("Delete", role: .destructive) {
-                var piece = piece
-                piece.excerpts.removeAll { $0.id == excerpt.id }
-                pieces.save(piece)
-                course.forget(passages: [excerpt.id + ":"])
-                course.adopt(settings)
-            }
+        .deletes(piece.name(excerpt), "Its progress goes with it.", id: excerpt.id, leaving: $leaving) {
+            var piece = piece
+            piece.excerpts.removeAll { $0.id == excerpt.id }
+            pieces.save(piece)
+            course.forget(passages: [excerpt.id + ":"])
+            course.adopt(settings)
         }
     }
 
@@ -528,7 +521,7 @@ struct PieceView: View {
             if let best = Speeds.shared.best[part(at: tempo).speed + ":0"] { Text("Fastest clean: \(shown(best.tempo)), \(best.at.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.secondary) }
             HStack(spacing: 16) {
                 Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
-                Button { play() } label: { Label(rests ? "Rests until tomorrow" : midi.connected == nil ? "Keyboard disconnected" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests)
+                Button { play() } label: { Label(rests ? "Rests until tomorrow" : midi.connected == nil ? "Keyboard disconnected" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests || midi.connected == nil)
                 NavigationLink { SideBySideView(piece, player: player) } label: { Label("Side by side", systemImage: "person.2").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
                 Button { practise(piece) } label: { Label(isPractised(piece) ? "Practised in every key" : "Practise in every key", systemImage: isPractised(piece) ? "checkmark" : "plus").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).disabled(isPractised(piece))
