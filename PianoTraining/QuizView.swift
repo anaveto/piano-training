@@ -50,8 +50,7 @@ struct AskedView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Play again")
             }
-            Verdict(correct: trainer.incorrect ? false : trainer.phase == .shown ? true : nil)
-            Prompt(prompt, trainer.course, isAutomatic: settings[autoQuiz: trainer.course.subject], pass: trainer.pass)
+            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown ? true : nil, trainer.course, isAutomatic: settings[autoQuiz: trainer.course.subject], pass: trainer.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

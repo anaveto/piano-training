@@ -266,33 +266,14 @@ struct SightReadingView: View {
             reader.onClimb = { practice?.climb = $0 }
             reader.onEnd = { practice?.finish(share: reader.accuracy) }
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if settings.showsTask, part == nil, reader.phase != .stopped { TaskLine(guide: reader.guide).padding(.horizontal, 20).frame(height: 40).background(Color.paper) }
+        }
+        .safeAreaInset(edge: .bottom) { Foot(reader: reader) }
         .work(reader, settings, waiting: waiting, practice: practice, repeats: part != nil) { waits in
             reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part) : reader.resume()
             // At once, so that the page opens with all of them.
             provide()
-        }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if settings.showsTask, part == nil, reader.phase != .stopped { TaskLine(guide: reader.guide).padding(.horizontal, 20).frame(height: 40).background(Color.paper) }
-        }
-        .safeAreaInset(edge: .bottom) {
-            // Always as high, so that the music does not move; the count stands beside what was said last, and not over the music.
-            HStack(spacing: 20) {
-                ZStack {
-                    if let count = reader.count {
-                        Text("\(count)").font(.system(size: 44, weight: .bold)).monospacedDigit().frame(width: 64, height: 64).background(Color.accentColor.opacity(0.22), in: .circle)
-                            .accessibilityLabel("Count \(count)")
-                    }
-                }
-                .frame(width: 64)
-                // To be read from the piano: the figures come only with the pause.
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(reader.report ?? "").font(.title3).lineLimit(reader.phase == .playing || reader.figures == nil ? 2 : 1).minimumScaleFactor(0.8)
-                    if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7) }
-                }
-                .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
-                if reader.phase != .stopped { PassButton(course: reader.course, action: reader.pass) }
-            }
-            .padding(.horizontal, 20).frame(height: 72).background(Color.card)
         }
         .background(Color.paper)
         .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? "Grade \(settings.grade)" : "Sight reading")
@@ -402,6 +383,42 @@ struct SightReadingView: View {
     private func hear(_ title: String, _ passage: Passage, _ asWritten: Bool) -> some View {
         let isOn = reader.hearing.map { $0.passage === passage && $0.asWritten == asWritten } ?? false
         return Button(title, systemImage: isOn ? "stop.circle" : "play.circle") { reader.hear(passage, asWritten: asWritten) }.font(.title3).fixedSize()
+    }
+}
+
+/// Below the music: the count and what was said last, and under them the sign of the pedal, alone where nothing was said yet.
+private struct Foot: View {
+    @Environment(\.sign) private var sign
+    let reader: SightReader
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if sign == nil || reader.report != nil || reader.phase != .stopped && reader.course.isPlacing { said }
+            if let sign { sign.frame(height: 72) }
+        }
+        .frame(maxWidth: .infinity).background(Color.card)
+        // The music has always as much room, so that it does not move: with the sign less of it is seen.
+        .frame(height: 72, alignment: .bottom)
+    }
+
+    private var said: some View {
+        HStack(spacing: 20) {
+            ZStack {
+                if let count = reader.count {
+                    Text("\(count)").font(.system(size: 44, weight: .bold)).monospacedDigit().frame(width: 64, height: 64).background(Color.accentColor.opacity(0.22), in: .circle)
+                        .accessibilityLabel("Count \(count)")
+                }
+            }
+            .frame(width: 64)
+            // To be read from the piano: the figures come only with the pause.
+            VStack(alignment: .leading, spacing: 2) {
+                Text(reader.report ?? "").font(.title3).lineLimit(reader.phase == .playing || reader.figures == nil ? 2 : 1).minimumScaleFactor(0.8)
+                if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7) }
+            }
+            .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
+            if reader.phase != .stopped { PassButton(course: reader.course, action: reader.pass) }
+        }
+        .padding(.horizontal, 20).frame(height: 72)
     }
 }
 

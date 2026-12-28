@@ -576,8 +576,7 @@ struct EarQuestion: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Play again")
-            Verdict(correct: trainer.incorrect ? false : trainer.phase == .shown ? true : nil)
-            Prompt(prompt, trainer.course, isAutomatic: settings.autoNotes, pass: trainer.pass)
+            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown ? true : nil, trainer.course, isAutomatic: settings.autoNotes, pass: trainer.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -656,8 +655,7 @@ struct ChordQuestion: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            Verdict(correct: trainer.correct)
-            Prompt(prompt, trainer.course, isAutomatic: settings.autoChords, pass: trainer.pass)
+            Prompt(prompt, trainer.correct, trainer.course, isAutomatic: settings.autoChords, pass: trainer.pass)
         }
     }
 
@@ -733,22 +731,28 @@ struct TrainingView<Question: View, Controls: View>: View {
     }
 }
 
-/// What to do now, and "I don't know" in a check-up. Both give their place to the sign of the pedal.
+/// Whether it was right, what to do now, and "I don't know" in a check-up. They give their place to the sign of the pedal.
 struct Prompt: View {
-    @Environment(\.waits) private var waits
+    @Environment(\.sign) private var sign
     let text: String
+    let correct: Bool?
     let course: Course
     let isAutomatic: Bool
     let pass: () -> Void
 
-    init(_ text: String, _ course: Course, isAutomatic: Bool, pass: @escaping () -> Void) { (self.text, self.course, self.isAutomatic, self.pass) = (text, course, isAutomatic, pass) }
+    init(_ text: String, _ correct: Bool?, _ course: Course, isAutomatic: Bool, pass: @escaping () -> Void) {
+        (self.text, self.correct, self.course, self.isAutomatic, self.pass) = (text, correct, course, isAutomatic, pass)
+    }
 
     var body: some View {
-        Group {
+        VStack(spacing: 16) {
+            Verdict(correct: correct)
             Text(text).font(.title2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5)
             if isAutomatic { PassButton(course: course, action: pass) }
         }
-        .opacity(waits ? 0 : 1)
+        .frame(maxWidth: .infinity)
+        .opacity(sign == nil ? 1 : 0)
+        .overlay(alignment: .bottom) { sign }
     }
 }
 

@@ -64,8 +64,8 @@ extension SightReader: Engine {
 }
 
 extension EnvironmentValues {
-    /// The work waits for the pedal: the sign for it stands at the bottom of the page.
-    @Entry var waits = false
+    /// While the work waits for the pedal: the sign for it. Each page has a place at its lower end where nothing else stands then.
+    @Entry var sign: PedalSign?
 }
 
 /// The page around the work of a training, alone and in Automatic practice: the pedal and the button that start and pause it, the sign that
@@ -109,10 +109,7 @@ struct WorkPage: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .environment(\.waits, !isOn && canStart)
-            .overlay(alignment: .bottom) {
-                if !isOn, canStart { PedalSign(settings: settings, sparesRight: engine.usesRightPedal).padding(.bottom, 28) }
-            }
+            .environment(\.sign, !isOn && canStart ? PedalSign(settings: settings, sparesRight: engine.usesRightPedal) : nil)
             .overlay {
                 if midi.connected == nil { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
             }
@@ -221,7 +218,7 @@ struct PedalSign: View {
         Text("Press the \(pedalNames[settings.pedal] ?? "middle") pedal to start. " + (sparesRight && settings.pedal == 64 ? "The Pause button pauses." : "Press it again to pause."))
             .font(.title2).lineLimit(1).minimumScaleFactor(0.6)
             .padding(.horizontal, 24).padding(.vertical, 14)
-            .background(.regularMaterial, in: .capsule)
+            .background(Color.track, in: .capsule)
             .padding(.horizontal, 16)
     }
 }
