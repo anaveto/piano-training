@@ -585,7 +585,7 @@ final class SightReader {
             guard let next = lead() else { return false }
             passage = next
         } else if course.subject == .spare {
-            guard let next = page() else { return false }
+            guard let next = nextPage() else { return false }
             passage = next
         } else if course.subject == .technique {
             guard let next = exercise() else { return false }
@@ -1101,7 +1101,7 @@ final class SightReader {
     // MARK: Leaving notes out
 
     /// The next page, or the next line of the one that was begun. The course names the step. After a stop only the strong beats count, on an easier page.
-    private func page() -> Passage? {
+    private func nextPage() -> Passage? {
         while !following.isEmpty {
             let own = following.removeFirst()
             if let next = page(own.index, in: own.key, own.step) {
@@ -2112,7 +2112,10 @@ final class SightReader {
 
     /// By key, in Technique and for passages by what is played.
     private func count(_ number: Int, in tallies: inout [String: Tally]) {
-        let passage = passages[number], score = passage.score, item = pages[number]?.item ?? beaten[number]?.exercise.item ?? voiced[number].map { Harmony.group($0.item) } ?? led[number].map { Leads.group($0.item) } ?? played[number].map { "\($0.drill.material):\($0.drill.form.short)" } ?? pieced[number] ?? parts[number]?.name ?? "\(passage.piece.key.rawValue)"
+        let passage = passages[number], score = passage.score
+        let own: String? = pages[number]?.item ?? beaten[number]?.exercise.item ?? voiced[number].map { Harmony.group($0.item) } ?? led[number].map { Leads.group($0.item) }
+        let other: String? = own ?? played[number].map { "\($0.drill.material):\($0.drill.form.short)" } ?? pieced[number] ?? parts[number]?.name
+        let item = other ?? "\(passage.piece.key.rawValue)"
         if score.count > 0 { tallies[item] = tallies[item, default: Tally()] + Tally(points: score.points, count: score.count) }
     }
 
