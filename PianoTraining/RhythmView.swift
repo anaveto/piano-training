@@ -24,7 +24,7 @@ struct RhythmView: View {
         VStack(spacing: 24) {
             PaperList {
                 Section {
-                    Toggle("Automatic", isOn: $settings.autoRhythm).padding(.vertical, 6)
+                    Toggle(.automatic, isOn: $settings.autoRhythm).padding(.vertical, 6)
                     if settings.autoRhythm {
                         CourseView(course: course).padding(.vertical, 6)
                         if !course.levels.isEmpty {
@@ -32,13 +32,12 @@ struct RhythmView: View {
                                 .padding(.vertical, 6)
                         }
                         LabeledContent("Target", value: "perfect, up to \(own.most) beats a minute").padding(.vertical, 6)
-                        Toggle("Only what is chosen", isOn: $settings.rhythm.chosen).padding(.vertical, 6)
+                        Toggle(.chosen, isOn: $settings.rhythm.chosen).padding(.vertical, 6)
                     } else {
-                        Choice("Exercise", Rhythm.Kind.allCases, $settings.rhythm.kind, \.rawValue)
+                        Choice("Exercise", "Read: play what is written. Echo: listen, then play the same. Polyrhythm: two rhythms at once, one in each hand.", Rhythm.Kind.allCases, $settings.rhythm.kind, \.rawValue)
                     }
                 } footer: {
-                    Text(settings.autoRhythm ? "Play what is written. Any key counts: the right hand's keys begin at middle C."
-                        : own.kind == .read ? "Play what is written." : own.kind == .echo ? "Listen, then play the same. The notes appear as you play." : "Two rhythms at once, one in each hand.")
+                    if settings.autoRhythm { Text("Play what is written. Any key counts: the right hand's keys begin at \(keyNames[own.split % 12])\(own.split / 12 - 1).") } else if own.kind == .echo { Text("The notes appear as you play.") }
                 }
                 if settings.autoRhythm ? own.chosen : own.kind != .against { skills }
                 if settings.autoRhythm, own.chosen { ratios }
@@ -52,16 +51,16 @@ struct RhythmView: View {
                     }
                 }
                 Section("Beat") {
-                    if !settings.autoRhythm { Number("Tempo", $settings.rhythm.tempo, 20...300, step: 2) { "\($0) beats a minute" }.padding(.vertical, 6) }
-                    Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
-                    Number("Swing eighths", $settings.rhythm.swing, 52...75) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
-                    Number("Bars of an exercise", $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)
-                    if settings.autoRhythm || own.kind != .echo { Toggle("Listen to each exercise first", isOn: $settings.rhythm.listens).padding(.vertical, 6) }
+                    if !settings.autoRhythm { Number(.tempo, usual: nil, $settings.rhythm.tempo, 20...300, step: 2) { "\($0) beats a minute" }.padding(.vertical, 6) }
+                    Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                    Number(.swing, usual: nil, $settings.rhythm.swing, 52...75) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
+                    Number("Bars of an exercise", nil, usual: nil, $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)
+                    if settings.autoRhythm || own.kind != .echo { Toggle(.listen, isOn: $settings.rhythm.listens).padding(.vertical, 6) }
                     Waits(settings: $settings)
                 }
                 Section("Strictness") {
-                    Number("Right up to", $settings.rhythm.timing, 10...200, step: 5) { "\($0) ms early or late" }.padding(.vertical, 6)
-                    Toggle("Note length", isOn: $settings.rhythm.judgeLength).padding(.vertical, 6)
+                    Number(.timing, usual: Settings.first.rhythm.timing, $settings.rhythm.timing, 10...200, step: 5) { "\($0) ms early or late" }.padding(.vertical, 6)
+                    Toggle(.noteLength, isOn: $settings.rhythm.judgeLength).padding(.vertical, 6)
                 }
                 Section("Sheet music") { NoteColors(settings: $settings) }
             }
@@ -115,7 +114,7 @@ struct RhythmView: View {
                 HStack(spacing: 12) {
                     Text(metre.groups.isEmpty ? "Tap the groups" : metre.name).frame(minWidth: 200, alignment: .leading)
                     ForEach([2, 3, 4], id: \.self) { group in Button("+\(group)") { self.metre?.groups.append(group) }.buttonStyle(.tall).disabled(metre.beats > 20) }
-                    Picker("Each beat", selection: Binding { metre.unit } set: { self.metre?.unit = $0 }) { ForEach([4, 8, 16], id: \.self) { Text("/\($0)") } }.pickerStyle(.segmented).fixedSize()
+                    Picker("Each beat", nil, selection: Binding { metre.unit } set: { self.metre?.unit = $0 }) { ForEach([4, 8, 16], id: \.self) { Text("/\($0)") } }.pickerStyle(.segmented).fixedSize()
                     Spacer()
                     Button("Cancel") { self.metre = nil }.buttonStyle(.borderless)
                     Button("Add") {
@@ -138,21 +137,21 @@ struct RhythmView: View {
                 }
                 .buttonStyle(.borderless).padding(.vertical, 6)
             }
-        } header: { Text("Metres") } footer: { Text("With none chosen, each rhythm comes in the metres that it is usual in.") }
+        } header: { Text("Metres") } footer: { Text("With none chosen, each rhythm comes in its usual metres.") }
     }
 
     @ViewBuilder private var against: some View {
         Section {
             chips([(3, 2), (2, 3), (4, 3), (3, 4), (5, 3), (3, 5), (5, 4), (4, 5), (7, 4), (4, 7), (8, 3), (3, 8), (11, 12), (22, 12)].map { Ratio(right: $0, left: $1) }, width: 150, \.name,
                   on: { own.ratio.right == $0.right && own.ratio.left == $0.left }) { (settings.rhythm.ratio.right, settings.rhythm.ratio.left, settings.rhythm.ratio.beats) = ($0.right, $0.left, $0.right > 10 ? 4 : 1) }.padding(.vertical, 6)
-            Number("Right hand", $settings.rhythm.ratio.right, 1...24) { $0 == 1 ? "1 note" : "\($0) notes" }.padding(.vertical, 6)
-            Number("Left hand", $settings.rhythm.ratio.left, 1...24) { $0 == 1 ? "1 note" : "\($0) notes" }.padding(.vertical, 6)
-            Choice("Over", [1, 2, 3, 4], $settings.rhythm.ratio.beats) { counted($0, "beat") }
+            Number("Right hand", "How many even notes this hand plays against those of the other one.", usual: nil, $settings.rhythm.ratio.right, 1...24) { $0 == 1 ? "1 note" : "\($0) notes" }.padding(.vertical, 6)
+            Number("Left hand", "How many even notes this hand plays against those of the other one.", usual: nil, $settings.rhythm.ratio.left, 1...24) { $0 == 1 ? "1 note" : "\($0) notes" }.padding(.vertical, 6)
+            Choice("Together in", "The number of beats in which both hands play all their notes and meet again.", [1, 2, 3, 4], $settings.rhythm.ratio.beats) { counted($0, "beat") }
             if let grid = own.ratio.grid { LabeledContent("Together", value: grid).padding(.vertical, 6) }
-            Toggle("In turns with another one", isOn: $settings.rhythm.switches).padding(.vertical, 6)
+            Toggle("In turns with another one", "Two polyrhythms follow each other, such as 3 against 2 and 4 against 3.", isOn: $settings.rhythm.switches).padding(.vertical, 6)
             if own.switches {
-                Number("Its right hand", $settings.rhythm.other.right, 1...24) { "\($0) notes" }.padding(.vertical, 6)
-                Number("Its left hand", $settings.rhythm.other.left, 1...24) { "\($0) notes" }.padding(.vertical, 6)
+                Number("Its right hand", nil, usual: nil, $settings.rhythm.other.right, 1...24) { "\($0) notes" }.padding(.vertical, 6)
+                Number("Its left hand", nil, usual: nil, $settings.rhythm.other.left, 1...24) { "\($0) notes" }.padding(.vertical, 6)
             }
         } header: { Text("Right against left") } footer: { Text("B both hands, R right, L left, in equal parts of the time.") }
     }
@@ -160,14 +159,14 @@ struct RhythmView: View {
     @ViewBuilder private var how: some View {
         Section("How") {
             if own.kind == .against {
-                Choice("Hands", [Rhythm.Hands.right, .left, .both], $settings.rhythm.pair, \.rawValue)
+                Choice("Hands", nil, [Rhythm.Hands.right, .left, .both], $settings.rhythm.pair, \.rawValue)
             } else {
-                Picker("Hands", selection: $settings.rhythm.hands) { ForEach(Rhythm.Hands.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu).padding(.vertical, 6)
+                Menued("Hands", nil, Rhythm.Hands.allCases, $settings.rhythm.hands, \.rawValue)
             }
             if own.chosenHands.alone != nil {
-                Toggle(own.kind == .against ? "The app plays the other hand" : "The app plays the beat with the other hand", isOn: $settings.rhythm.accompanied).padding(.vertical, 6)
+                Toggle(own.kind == .against ? .otherHand : Words(Words.otherHand.name, "The app plays the beat with the hand that you do not use."), isOn: $settings.rhythm.accompanied).padding(.vertical, 6)
             }
-            Choice("Played on", Rhythm.On.allCases, $settings.rhythm.on, \.rawValue)
+            Choice("Played on", "Any key: only the rhythm counts. The others: the written notes have to be right, too.", Rhythm.On.allCases, $settings.rhythm.on, \.rawValue)
         }
         if own.on != .tap { Section("Keys") { SightKeyPicker(keys: $settings.rhythm.keys) } }
     }
@@ -176,21 +175,5 @@ struct RhythmView: View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: 8)], spacing: 8) {
             ForEach(items, id: \.self) { item in Chip(title: name(item), on: on(item)) { tap(item) } }
         }
-    }
-}
-
-/// One of a few values side by side.
-struct Choice<Value: Hashable>: View {
-    let title: String, values: [Value]
-    @Binding var chosen: Value
-    let name: (Value) -> String
-
-    init(_ title: String, _ values: [Value], _ chosen: Binding<Value>, _ name: @escaping (Value) -> String) { (self.title, self.values, _chosen, self.name) = (title, values, chosen, name) }
-
-    var body: some View {
-        LabeledContent(title) {
-            Picker(title, selection: $chosen) { ForEach(values, id: \.self) { Text(name($0)) } }.pickerStyle(.segmented).fixedSize()
-        }
-        .padding(.vertical, 6)
     }
 }

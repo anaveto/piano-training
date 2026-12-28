@@ -1,0 +1,395 @@
+import SwiftUI
+
+/// What a setting is called, and what it does where the name does not say it all. Every row asks for both: where there is nothing to explain, `nil` says so.
+struct Words {
+    let name: String, about: String?
+
+    init(_ name: String, _ about: String?) { (self.name, self.about) = (name, about) }
+
+    /// With the value that it begins with.
+    func usual(_ value: String?) -> Words { value.map { Words(name, [about, "Usual: \($0)."].compactMap { $0 }.joined(separator: " ")) } ?? self }
+}
+
+/// The name, and the explanation under it.
+struct Named: View {
+    let words: Words
+
+    init(_ words: Words) { self.words = words }
+
+    var body: some View {
+        Text(words.name)
+        if let about = words.about { Text(about).font(.callout).foregroundStyle(.secondary) }
+    }
+}
+
+/// The explanation by itself.
+struct Explanation: View {
+    let about: String?
+
+    var body: some View {
+        if let about { Text(about).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+    }
+}
+
+/// The switch of the app. It has the name of SwiftUI's own one, as `Picker` has: a row without a word about its explanation is not compiled.
+struct Toggle<Name: View>: View {
+    @Binding var isOn: Bool
+    let words: Words
+    let name: Name
+
+    init(_ words: Words, isOn: Binding<Bool>) where Name == Named { (_isOn, self.words, name) = (isOn, words, Named(words)) }
+    init(_ name: String, _ about: String?, isOn: Binding<Bool>) where Name == Named { self.init(Words(name, about), isOn: isOn) }
+    /// With more in the row than its name.
+    init(_ words: Words, isOn: Binding<Bool>, @ViewBuilder name: () -> Name) { (_isOn, self.words, self.name) = (isOn, words, name()) }
+
+    var body: some View {
+        // It is called by its name alone, and the rest is said after it.
+        if Name.self == Named.self { SwiftUI.Toggle(isOn: $isOn) { name }.accessibilityLabel(words.name).accessibilityHint(words.about ?? "") } else { SwiftUI.Toggle(isOn: $isOn) { name } }
+    }
+}
+
+struct Picker<Value: Hashable, Rows: View>: View {
+    let words: Words
+    @Binding var selection: Value
+    let rows: Rows
+
+    init(_ words: Words, selection: Binding<Value>, @ViewBuilder rows: () -> Rows) { (self.words, _selection, self.rows) = (words, selection, rows()) }
+    init(_ name: String, _ about: String?, selection: Binding<Value>, @ViewBuilder rows: () -> Rows) { self.init(Words(name, about), selection: selection, rows: rows) }
+
+    var body: some View { SwiftUI.Picker(selection: $selection) { rows } label: { Named(words) } }
+}
+
+/// One of several, in a menu, where they are too long for a row.
+struct Menued<Value: Hashable>: View {
+    let words: Words, values: [Value]
+    @Binding var chosen: Value
+    let name: (Value) -> String
+
+    init(_ words: Words, _ values: [Value], _ chosen: Binding<Value>, _ name: @escaping (Value) -> String) { (self.words, self.values, _chosen, self.name) = (words, values, chosen, name) }
+    init(_ title: String, _ about: String?, _ values: [Value], _ chosen: Binding<Value>, _ name: @escaping (Value) -> String) { self.init(Words(title, about), values, chosen, name) }
+
+    var body: some View {
+        Picker(words, selection: $chosen) { ForEach(values, id: \.self) { Text(name($0)) } }.pickerStyle(.menu).padding(.vertical, 6)
+    }
+}
+
+/// One of a few values side by side: beside the name, or under it where the explanation would have too little room.
+struct Choice<Value: Hashable>: View {
+    let words: Words, values: [Value]
+    @Binding var chosen: Value
+    let name: (Value) -> String
+
+    init(_ words: Words, _ values: [Value], _ chosen: Binding<Value>, _ name: @escaping (Value) -> String) { (self.words, self.values, _chosen, self.name) = (words, values, chosen, name) }
+    init(_ title: String, _ about: String?, _ values: [Value], _ chosen: Binding<Value>, _ name: @escaping (Value) -> String) { self.init(Words(title, about), values, chosen, name) }
+
+    var body: some View {
+        Group {
+            if words.about == nil { LabeledContent(words.name) { picker.fixedSize() } } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) {
+                        label.frame(minWidth: 300, idealWidth: 300, maxWidth: .infinity, alignment: .leading)
+                        picker.fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        label
+                        picker
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private var label: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(words.name)
+            Explanation(about: words.about)
+        }
+    }
+
+    private var picker: some View {
+        Picker(words.name, nil, selection: $chosen) { ForEach(values, id: \.self) { Text(name($0)) } }.pickerStyle(.segmented).labelsHidden()
+    }
+}
+
+/// A row with something else beside its name.
+struct Labeled<Content: View>: View {
+    let words: Words
+    let content: Content
+
+    init(_ words: Words, @ViewBuilder content: () -> Content) { (self.words, self.content) = (words, content()) }
+    init(_ name: String, _ about: String?, @ViewBuilder content: () -> Content) { self.init(Words(name, about), content: content) }
+
+    var body: some View { LabeledContent { content } label: { Named(words) } }
+}
+
+/// A whole number with its words. `usual`: the value that it begins with, where the explanation is to name it.
+struct Number: View {
+    let words: Words
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    let step: Int
+    let text: (Int) -> String
+
+    init(_ words: Words, usual: Int?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, text: @escaping (Int) -> String) {
+        (self.words, _value, self.range, self.step, self.text) = (words.usual(usual.map(text)), value, range, step, text)
+    }
+    init(_ name: String, _ about: String?, usual: Int?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, text: @escaping (Int) -> String) {
+        self.init(Words(name, about), usual: usual, value, range, step: step, text: text)
+    }
+
+    var body: some View {
+        // With two lines beside it the stepper would lose its name.
+        Labeled(words) { Stepper(text(value), value: $value, in: range, step: step).fixedSize().accessibilityLabel(words.name) }
+    }
+}
+
+/// The same in a bar where there is no room for its name.
+struct BareNumber<Value: Strideable>: View {
+    let words: Words
+    @Binding var value: Value
+    let range: ClosedRange<Value>
+    let step: Value.Stride
+    let text: (Value) -> String
+
+    init(_ name: String, _ about: String?, _ value: Binding<Value>, _ range: ClosedRange<Value>, step: Value.Stride = 1, text: @escaping (Value) -> String) {
+        (words, _value, self.range, self.step, self.text) = (Words(name, about), value, range, step, text)
+    }
+
+    var body: some View { Stepper(text(value), value: $value, in: range, step: step).fixedSize().accessibilityLabel(words.name).accessibilityHint(words.about ?? "") }
+}
+
+/// From one level to another, on the app's scale in steps of a half; kept in tenths of the own measure.
+struct Levels: View {
+    let words: Words
+    let scale: Scale
+    @Binding var low: Int
+    @Binding var high: Int
+
+    init(_ words: Words, _ scale: Scale, _ low: Binding<Int>, _ high: Binding<Int>) { (self.words, self.scale, _low, _high) = (words, scale, low, high) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            // Where it is too narrow for one line, the numbers go below the name.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 20) { Text(words.name); Spacer(minLength: 0); limits }
+                VStack(alignment: .leading, spacing: 6) { Text(words.name); HStack(spacing: 20) { limits } }
+                VStack(alignment: .leading, spacing: 6) { Text(words.name); limits }
+            }
+            Explanation(about: words.about)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private var limits: some View {
+        Stepper("from \(scale.half(low).formatted(.number.precision(.fractionLength(1))))", value: shown($low), in: scale.halves, step: 0.5).fixedSize()
+        Stepper("to \(scale.half(high).formatted(.number.precision(.fractionLength(1))))", value: shown($high), in: scale.halves, step: 0.5).fixedSize()
+    }
+
+    private func shown(_ own: Binding<Int>) -> Binding<Double> { Binding { scale.half(own.wrappedValue) } set: { own.wrappedValue = scale.tenths($0) } }
+}
+
+/// One level on the app's scale, or none.
+struct OwnLevel: View {
+    let words: Words
+    @Binding var level: Double?
+
+    init(_ name: String, _ about: String?, _ level: Binding<Double?>) { (words, _level) = (Words(name, about), level) }
+
+    var body: some View {
+        Labeled(words) {
+            Stepper(level?.formatted(.number.precision(.fractionLength(1))) ?? "not set", value: Binding { level ?? 0 } set: { level = $0 == 0 ? nil : $0 }, in: 0...12, step: 0.5)
+                .fixedSize().accessibilityLabel(words.name)
+        }
+    }
+}
+
+/// A number in steps of a half.
+struct Factor: View {
+    let words: Words
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    let text: (String) -> String
+
+    init(_ name: String, _ about: String?, usual: Double?, _ value: Binding<Double>, _ range: ClosedRange<Double>, text: @escaping (String) -> String) {
+        (words, _value, self.range, self.text) = (Words(name, about).usual(usual.map { text(Self.said($0)) }), value, range, text)
+    }
+
+    private static func said(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(0...1))) }
+
+    var body: some View {
+        Labeled(words) { Stepper(text(Self.said(value)), value: $value, in: range, step: 0.5).fixedSize().accessibilityLabel(words.name) }
+    }
+}
+
+struct Seconds: View {
+    let words: Words
+    @Binding var value: Double
+    let least: Double, most: Double
+
+    init(_ words: Words, usual: Double?, _ value: Binding<Double>, least: Double, most: Double = 10) { (self.words, _value, self.least, self.most) = (words.usual(usual.map(Self.said)), value, least, most) }
+    init(_ name: String, _ about: String?, usual: Double?, _ value: Binding<Double>, least: Double, most: Double = 10) { self.init(Words(name, about), usual: usual, value, least: least, most: most) }
+
+    private static func said(_ value: Double) -> String { "\(value.formatted(.number.precision(.fractionLength(1)))) s" }
+
+    var body: some View {
+        Labeled(words) {
+            Stepper(Self.said(value), value: Binding(get: { value }, set: { value = ($0 * 10).rounded() / 10 }), in: least...most, step: 0.1)
+                .fixedSize().accessibilityLabel(words.name)
+        }
+    }
+}
+
+/// Something that is judged or not, and how far off is still green.
+struct Limit: View {
+    let words: Words
+    @Binding var on: Bool
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    let step: Int
+    let text: (Int) -> String
+
+    init(_ words: Words, usual: Int?, on: Binding<Bool>, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int, text: @escaping (Int) -> String) {
+        (self.words, _on, _value, self.range, self.step, self.text) = (words.usual(usual.map(text)), on, value, range, step, text)
+    }
+    init(_ name: String, _ about: String?, usual: Int?, on: Binding<Bool>, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int, text: @escaping (Int) -> String) {
+        self.init(Words(name, about), usual: usual, on: on, value, range, step: step, text: text)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            // In large letters the number goes below the name.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) {
+                    name
+                    if on { stepper.fixedSize() }
+                    toggle
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 16) { name; toggle }
+                    if on { stepper }
+                }
+            }
+            Explanation(about: words.about)
+        }
+        .padding(.vertical, 6)
+    }
+
+    @ViewBuilder private var name: some View { Text(words.name); Spacer(minLength: 0) }
+    private var stepper: some View { Stepper(text(value), value: $value, in: range, step: step) }
+    private var toggle: some View { Toggle(words.name, nil, isOn: $on).labelsHidden() }
+}
+
+/// How many of the most frequent chords, and how much of all written chords they are. The steps grow with the number.
+struct ChordCount: View {
+    let words: Words
+    let settings: Settings
+    @Binding var count: Int
+
+    init(_ words: Words, settings: Settings, count: Binding<Int>) { (self.words, self.settings, _count) = (words, settings, count) }
+
+    var body: some View {
+        let all = settings.frequent.count, now = min(count, all)
+        Labeled(words) {
+            Stepper {
+                Text("\(now)\(now == all ? ", all" : ""): \(settings.coverage(now).formatted(.percent.precision(.fractionLength(now == all ? 0 : 1)))) of all written ones")
+            } onIncrement: {
+                set(now + step(now), all)
+            } onDecrement: {
+                set(now - step(now - 1), all)
+            }
+            .fixedSize()
+        }
+    }
+
+    private func step(_ number: Int) -> Int { number < 20 ? 1 : number < 100 ? 5 : number < 400 ? 20 : 100 }
+
+    /// All stays all, also when more chords are allowed later.
+    private func set(_ number: Int, _ all: Int) { count = number >= all ? Settings.allChords : max(1, number) }
+}
+
+/// A color, by its red, green and blue from 0 to 1.
+struct Tint: View {
+    let words: Words
+    @Binding var parts: [Double]
+
+    init(_ name: String, _ about: String?, _ parts: Binding<[Double]>) { (words, _parts) = (Words(name, about), parts) }
+
+    var body: some View { ColorPicker(selection: color, supportsOpacity: false) { Named(words) } }
+
+    private var color: Binding<CGColor> {
+        Binding {
+            CGColor(srgbRed: parts[0], green: parts[1], blue: parts[2], alpha: 1)
+        } set: { chosen in
+            let space = CGColorSpace(name: CGColorSpace.sRGB)!
+            guard let found = chosen.converted(to: space, intent: .defaultIntent, options: nil)?.components, found.count >= 3 else { return }
+            parts = found.prefix(3).map { min(1, max(0, Double($0))) }
+        }
+    }
+}
+
+/// Something to type, with its name in the empty field.
+struct Typed: View {
+    let words: Words
+    @Binding var text: String
+
+    init(_ name: String, _ about: String?, text: Binding<String>) { (words, _text) = (Words(name, about), text) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            TextField(words.name, text: $text, prompt: Text(words.name).foregroundStyle(.secondary))
+            Explanation(about: words.about)
+        }
+    }
+}
+
+extension Settings {
+    /// The values that the app begins with.
+    static let first = Settings()
+}
+
+/// Settings that stand on more than one page: the same words everywhere.
+extension Words {
+    static let automatic = Words("Automatic", "The app chooses what comes next, by what went right and wrong before. Off: only what is chosen on this page.")
+    static let chosen = Words("Only what is chosen", "The app keeps to what is ticked below. Off: it goes through everything, from easy to hard.")
+    static let target = Words("Target", "With fewer right notes than this the exercises get easier or slower, with more they get harder or faster. Automatic practice has its own numbers.")
+    static let leeway = Words("Leeway around the target", "How far the result may be from the target before anything changes. With 80 and 5, nothing changes from 75 to 85% right.")
+    static let counts = Words("An exercise counts from", "If you play fewer notes than this, for example because you stop early, the exercise is left out of the results.")
+    static let source = Words("Most frequent in", "Which music tells how frequent a chord or a progression is. The most frequent ones come first.")
+    static let firstTempo = Words("Tempo at the very start", "The tempo of the very first exercises. After that it follows how much is right.")
+    static let fastest = Words("Fastest", "When all goes well the tempo grows up to here, and no further.")
+    static let change = Words("Tempo change", "How much faster or slower the next exercise is after too many or too few right notes. Far from the target it is up to three times as much.")
+    static let goalScales = Words("Goal tempo for scales", "A scale gets faster up to here and is done when it is perfect at this tempo. Chords, octaves and leaps are done at less.")
+    static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures are done at less.")
+
+    static let tempo = Words("Tempo", nil)
+    static let metronome = Words("Metronome", "Ticks while you play. Off: only the count before the start ticks.")
+    static let listen = Words("Listen first", "The app plays the exercise, or the line to copy, once before you play it.")
+    static let bass = Words("App plays the bass", "Where the hands leave out the lowest note of a chord, the app plays it. You do not play that note.")
+    static let otherHand = Words("App plays the other hand", "If you play with one hand, the app plays the part of the other one.")
+    static let free = Words("Free tempo", "The music waits until each note is right. Otherwise it goes on in time, whatever you play.")
+    static let pushes = Words("Get faster when perfect", "After each perfect time it gets faster, until the first mistake. Then it goes back to just below that tempo.")
+    static let swing = Words("Swing", "The first of two eighths gets this share of the beat, the second the rest. 67 : 33 is triplet swing; fast swing is nearer to 50 : 50.")
+    static let scroll = Words("Scroll to the next line", "How long the page takes to move up by a line. 0: at once.")
+
+    static let timing = Words("Timing", "A note this much too early or too late is still green, beyond it yellow. Higher is easier. 100 ms is a tenth of a second.")
+    static let noteLength = Words("Note length", "A note that you let go too early or hold too long turns yellow.")
+    static let octave = Words("The octave has to be right", "An answer or a chord counts only in the right octave. Off: any octave is right, unless the notes are on the page.")
+    static let evenness = Words("Evenness", "Each note is compared with the ones around it, and uneven ones turn yellow.")
+
+    static let order = Words("From key to key", "Which key comes next. Fourths: C, F, B♭. Fifths: C, G, D. Half steps: C, D♭, D. Random: any.")
+    static let page = Words("What is on the page", "How much is written down: all notes, or only a symbol or a name. What is hidden appears after you play it.")
+    static let showsNew = Words("Show the notes of new exercises", "A new exercise has its chords written out until it was right once. Off: only the chord symbols from the start.")
+
+    static let pause = Words("Pause between questions", "How long the answer stays before the next question comes. Shorter is faster.")
+    static let playAnswer = Words("Play the answer", "After a right answer the app plays the notes, so that you hear them once more.")
+    static let showAnswer = Words("Show answer when incorrect", "The right answer is shown and the next question follows. Off: the same question stays until it is right.")
+    static let firstWait = Words("Wait before the first question", "The silence between the start and the first question.")
+    static let staffSize = Words("Size of the staff", "How large the notes are. The same in Ear, Playing by ear, Theory and Chord notation.")
+    static let errors = Words("Rows under “Most errors”", "How many lines the list of most errors has. Each training has its own number.")
+    static let frequent = Words("Most frequent chords", "How many of the most frequent chords are asked. The percentage: how much of all written chords they are.")
+    static let levels = Words("Level to read", "Only music between these two levels comes. The scale is the same in the whole app: 0 is the easiest, 12 the hardest.")
+    static let tunes = Words("Level to read", "Only tunes between these two levels come. The scale is the same in the whole app, from 0 to 12; the tunes here go up to 6.")
+    static let book = Words("Bach exercises, level to read", "How hard they are to read. The book's own number is in brackets.")
+    static let range = Words("Range", "The lowest and the highest note that is asked.")
+}

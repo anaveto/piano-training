@@ -9,7 +9,7 @@
 #                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
 #                                        testOrder, testPage, testPractice, testChordSymbols, testAutomaticPractice,
 #                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPracticeRound, testPieces,
-#                                        testMyScores, testPicture, testShare, testRhythm, testSkills, testHarmony, testLeads,
+#                                        testMyScores, testPicture, testScanEditor, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testSkills, testHarmony, testLeads,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
 #                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock
@@ -20,7 +20,7 @@ export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj")"
 cp "$here/fakepiano.swift" "$out/main.swift"
 xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
-  -o "$out/fakepiano" "$out/main.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead,Sheet,Engraver}.swift \
+  -o "$out/fakepiano" "$out/main.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead,Sheet,SheetSigns,SheetNotation,SheetEdit,Signs,TechniqueNotation,Engraver}.swift \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" || exit 1
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
 xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||
@@ -30,9 +30,12 @@ run() {
   local test="$1" sim film fifo="$out/$1.fifo"
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
   rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log" "$out/$test.steps"; mkfifo "$fifo"
-  xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
-  xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
-    --disabledJob=com.apple.audio.systemsoundserver-simd 2>/dev/null
+  # With KEEP set the simulator of the run before goes on: a start costs the Mac more than the test.
+  if [[ -z "${KEEP:-}" ]] || ! xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null; then
+    xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
+    xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
+      --disabledJob=com.apple.audio.systemsoundserver-simd 2>/dev/null
+  fi
   xcrun simctl bootstatus "$sim" >/dev/null
   xcrun simctl ui "$sim" appearance dark   # as the user's iPad; the app stays light
   xcrun simctl uninstall "$sim" "$bundle"
@@ -65,7 +68,33 @@ run() {
       # A picture for the photo library: $PICTURE, or what is on the screen now.
       "STEP picture"*) [[ -n "${PICTURE:-}" ]] && cp "$PICTURE" "$out/$test.photo.png" || xcrun simctl io "$sim" screenshot "$out/$test.photo.png" 2>/dev/null
                        xcrun simctl addmedia "$sim" "$out/$test.photo.png";;
+      # A page with lines of grey bars and no staff: as the newest photo, and as a file of two pages in Files.
+      "STEP no music"*) python3 -I - "$out/$test.photo.png" "$out/No music.pdf" <<'PY'
+import struct, sys, zlib
+w, h = 1500, 2000; rows = [bytes([0]) + bytes(250 if not (150 < y < 1850 and y % 60 < 22) else v for x in range(w) for v in [90 if 150 < x < 1200 + (y // 60 * 37) % 200 and x % 170 > 30 else 250]) for y in range(h)]
+def part(kind, data): return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+open(sys.argv[1], "wb").write(b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0)) + part(b"IDAT", zlib.compress(b"".join(rows))) + part(b"IEND", b""))
+marks = "0.4 g " + " ".join(f"{60 + x * 70} {700 - y * 25} 58 9 re f" for y in range(25) for x in range(6)); page = "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 5 0 R>>"
+parts = ["<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[3 0 R 4 0 R]/Count 2>>", page, page, f"<</Length {len(marks)}>>stream\n{marks}\nendstream"]; text = "%PDF-1.4\n"; at = []
+for number, own in enumerate(parts, 1): at.append(len(text)); text += f"{number} 0 obj{own}endobj\n"
+start = len(text); text += f"xref\n0 {len(parts) + 1}\n0000000000 65535 f \n" + "".join(f"{place:010d} 00000 n \n" for place in at) + f"trailer<</Size {len(parts) + 1}/Root 1 0 R>>\nstartxref\n{start}\n%%EOF"; open(sys.argv[2], "w").write(text)
+PY
+                        xcrun simctl addmedia "$sim" "$out/$test.photo.png"
+                        for group in "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*; do
+                          grep -q "FileProvider.LocalStorage" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null && mkdir -p "$group/File Provider Storage" && cp "$out/No music.pdf" "$group/File Provider Storage/"
+                        done;;
+      # What lies beside the log of the newest reading: each picture and what the reader wrote; and its steps in the log.
+      "STEP kept"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
+import glob, os, re, sys, time
+time.sleep(2); logs = sys.argv[1] + "/Library/Logs"; lines = [line for name in sorted(glob.glob(logs + "/*.log")) for line in open(name, errors="replace") if " photo " in line]; numbers = [int(own) for line in lines for own in re.findall(r" photo (\d+):", line)]
+number = max(numbers, default=0); steps = [line.strip() for line in lines if f" photo {number}:" in line]; files = {os.path.basename(name): os.path.getsize(name) for name in glob.glob(logs + "/kept/*/*") if f"-photo{number}-" in name}; pages = sum("turned by" in line for line in steps)
+print("KEPT", files); print("\n".join(steps)); whole = pages > 0 and all(any(name.endswith(f"-photo{number}-page{page}.{kind}") and size > 0 and any(name in step for step in steps) for name, size in files.items()) for page in range(1, pages + 1) for kind in ("jpg", "musicxml"))
+print("KEPT", "ok" if whole and ("failed" in steps[-1] or "became the piece" in steps[-1]) else "BAD", "reading", number, "with", pages, "pages")
+PY
+      ;;
       "STEP silent"*) print "silent" >&3;;
+      # It hears nothing more of the app and plays only "keys".
+      "STEP still"*) kill $stream 2>/dev/null;;
       "STEP film"*) xcrun simctl io "$sim" recordVideo --codec h264 --force "$out/$test.mp4" >/dev/null 2>&1 & film=$!;;
       "STEP cut"*) kill -INT "${film:-0}" 2>/dev/null; wait "${film:-0}" 2>/dev/null;;
       "STEP loud"*) print "loud" >&3;;
@@ -168,7 +197,7 @@ PY
   done
   print quit >&3; exec 3>&-; kill $stream 2>/dev/null
   grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"
-  xcrun simctl shutdown "$sim"
+  [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"
 }
 sims=("iPad (10th generation)" "iPad Air 11-inch (M2)")
 for test in ${@:2}; do run "$test" "${sims[1]}" & shift sims; done

@@ -22,6 +22,15 @@ struct LearningView: View {
             if let piece {
                 let next = piece.next, way = piece.way ?? Way()
                 if midi.connected == nil { Text("Connect the keyboard to begin.").foregroundStyle(.secondary) }
+                let today = Date.days(since: 2026)
+                if piece.isBack(on: today) {
+                    Section {
+                        ForEach(piece.spots, id: \.self) { spot in
+                            row(piece.sheet.name(spot).capitalizedFirst, piece.isOver(spot, on: today) ? "Played today" : "Once right, or three tries", next == .spot(spot), hold: piece.isOver(spot, on: today) ? .firm : nil) { go(.spot(spot)) }
+                        }
+                        row("The whole piece with the metronome", way.wholes.last.map { "The last time \(words($0))" } ?? "", next == .whole) { go(.whole) }
+                    } header: { Text("It comes back today") } footer: { Text("The bars that were the hardest come first, then the whole piece.") }
+                }
                 Section {
                     row("First reading", way.readings.first.map(words) ?? "Your own tempo: the music waits for you", next == .firstReading, hold: way.readings.isEmpty ? nil : .done) { go(.firstReading) }
                     row("Second reading", way.readings.count > 1 ? compared(way.readings) : "Once more, to compare with the first", next == .secondReading, hold: way.readings.count > 1 ? .done : nil) { go(.secondReading) }
@@ -34,12 +43,12 @@ struct LearningView: View {
                         }
                     }
                     Button("Change the sections") { changes = true }
-                } header: { Text("Section by section") } footer: { Text("With the metronome, faster when it is clean. A section is firm after three right times in a row, and done when the first try on a later day is right as well.") }
+                } header: { Text("Section by section") } footer: { Text("With the metronome, faster when it is clean. A section is secure after three right times in a row, and done when the first try on a later day is right too.") }
                 if !piece.weak.isEmpty {
-                    Section { ForEach(piece.weak, id: \.self) { bars in row(piece.sheet.name(bars).capitalizedFirst, bars.allSatisfy { (piece.plays[$0] ?? []).suffix(3).allSatisfy { $0.share >= 0.9 } } ? "The notes are right, but the music stands still there" : "Goes wrong again and again", false) { go(.section(bars)) } } } header: { Text("Hard spots") }
+                    Section { ForEach(piece.weak, id: \.self) { bars in row(piece.sheet.name(bars).capitalizedFirst, bars.allSatisfy { (piece.plays[$0] ?? []).suffix(3).allSatisfy { $0.share >= 0.9 } } ? "The notes are right, but you stop there" : "Goes wrong again and again", false) { go(.section(bars)) } } } header: { Text("Hard spots") }
                 }
                 Section {
-                    row("The whole piece with the metronome", way.wholes.last.map(words) ?? "When the sections are firm", next == .whole, hold: way.wholes.contains { $0.share >= 0.95 } ? .done : nil) { go(.whole) }
+                    row("The whole piece with the metronome", way.wholes.last.map(words) ?? "When the sections are secure", next == .whole, hold: way.wholes.contains { $0.share >= 0.95 } ? .done : nil) { go(.whole) }
                     row("The whole piece, free", way.frees.last.map(words) ?? "Without a beat: the music follows you", next == .free, hold: way.frees.isEmpty ? nil : .done) { go(.free) }
                     if let curve = way.curve, curve.compactMap(\.self).count > 2 { TempoCurve(tempos: curve, first: piece.sheet.number(0)) }
                 } header: { Text("All together") }
@@ -61,9 +70,10 @@ struct LearningView: View {
         Button(action: go) {
             HStack(spacing: 14) {
                 Image(systemName: hold == .done ? "checkmark.circle.fill" : hold == .firm ? "checkmark.circle" : isNext ? "play.circle.fill" : "circle")
+                    .opacity(midi.connected == nil ? 0.35 : 1)
                     .foregroundStyle(hold ?? .new >= .firm ? Color.good : isNext ? Color.accentColor : Color.track).font(.title2)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).foregroundStyle(Color.primary).bold(isNext)
+                    Text(title).foregroundStyle(midi.connected == nil ? Color.reading : .primary).bold(isNext)
                     Text(text).font(.body).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -71,13 +81,14 @@ struct LearningView: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .disabled(midi.connected == nil)
+        // `disabled` would dim the results, too.
+        .allowsHitTesting(midi.connected != nil)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isNext ? [.isButton, .isSelected] : .isButton)
     }
 
-    private func said(_ hold: Work.Hold) -> String { switch hold { case .new: "Not begun"; case .begun: "Begun"; case .firm: "Firm; play it again on another day"; case .done: "Done" } }
-    private func words(_ one: Way.Reading) -> String { "\(SkillReport.percent(one.share)) of the notes right" + (one.slow == 0 ? "" : ", stood still in \(one.slow) bar\(one.slow == 1 ? "" : "s")") }
+    private func said(_ hold: Work.Hold) -> String { switch hold { case .new: "Not begun"; case .begun: "Begun"; case .firm: "Secure; play it again another day"; case .done: "Done" } }
+    private func words(_ one: Way.Reading) -> String { "\(SkillReport.percent(one.share)) of the notes right" + (one.slow == 0 ? "" : ", stopped in \(one.slow) bar\(one.slow == 1 ? "" : "s")") }
     private func compared(_ all: [Way.Reading]) -> String { words(all.last!) + "; the first time \(words(all[0]))" }
 
     private func go(_ stage: Work.Stage) {
@@ -86,13 +97,14 @@ struct LearningView: View {
         switch stage {
         case .firstReading, .secondReading, .free: (bars, isFree, pushes) = (0..<piece.sheet.bars.count, true, false)
         case .section(let own), .join(let own): (bars, isFree, pushes) = (own, false, true)
+        case .spot(let own): (bars, isFree, pushes) = (own, false, false)
         case .whole: (bars, isFree, pushes) = (0..<piece.sheet.bars.count, false, false)
         }
         running = (stage, piece.plays)
         // A section begins well below the piece's tempo.
         let tempo = max(10, piece.sheet.tempo * (pushes ? 60 : 100) / 100)
         log.notice("step by step \(id, privacy: .public): \(String(describing: stage), privacy: .public), tempo \(tempo) of \(piece.sheet.tempo)")
-        part = SightReader.Part(id: id, bars: bars, tempo: tempo, isFree: isFree, repeats: false, pushes: pushes)
+        part = SightReader.Part(id: id, bars: bars, tempo: tempo, isFree: isFree, repeats: false, pushes: pushes, asPrinted: stage == .whole || stage == .free)
     }
 
     /// What the last step brought, once its page is closed.
@@ -119,7 +131,7 @@ struct LearningView: View {
         case .free:
             way.frees = (way.frees + [reading]).suffix(10)
             if let own = pieces.freely, own.id == id, own.first == 0 { way.curve = own.tempos }
-        case .section, .join: return
+        case .section, .join, .spot: return
         }
         piece.way = way
         pieces.save(piece)
@@ -145,7 +157,7 @@ private struct TempoCurve: View {
             .chartYAxis {
                 AxisMarks(values: [usual / 2, usual, usual * 2]) { mark in
                     AxisGridLine()
-                    AxisValueLabel { Text("\(Int((mark.as(Double.self) ?? usual).rounded()))") }
+                    AxisValueLabel { Text("\(Int((mark.as(Double.self) ?? usual).rounded()))").font(.footnote) }
                 }
             }
             .chartXScale(domain: first...first + max(1, tempos.count - 1))
@@ -186,10 +198,10 @@ private struct SectionsView: View {
             }
             .font(.title3)
             .background(Color.paper)
-            .navigationTitle("A section begins at the blue bars")
+            .navigationTitle("Sections begin at the blue bars")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("As proposed") { change { $0.begins = nil } } }
+                ToolbarItem(placement: .cancellationAction) { Button("As suggested") { change { $0.begins = nil } } }
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }

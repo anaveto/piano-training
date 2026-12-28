@@ -88,6 +88,37 @@ func check(_ right: Bool, _ what: String) {
         let picks = next.picks(.init(stay: stay)).filter { $0.area != nil }
         check(!picks.isEmpty && picks.allSatisfy { $0.work.bars.map(stay.bars.contains) ?? (stay == .weeks) }, "to learn in \(stay.rawValue): " + picks.map { "\($0.work.title), \($0.work.bars ?? 0) bars" }.joined(separator: " · "))
     }
+    // A level for pieces that nobody has graded, where the list brings it.
+    if list.bare.contains(where: { $0.level != nil }) {
+        check(list.bare.allSatisfy { $0.level.map { (0...11).contains($0) } ?? false }, "every bare title has a level")
+        for (title, composer, range) in [("Transcendental Étude no. 13", "Franz Liszt", 8.0...11.0), ("Little Waltz for Children", "Unknown Person", 0.0...4.5), ("chopin nocturne in c", "", 5.0...8.5)] {
+            let level = list.guess(title, by: composer)
+            check(level.map(range.contains) ?? false, "\(title), \(composer): about \(level.map { String(format: "%.1f", $0) } ?? "none")")
+        }
+    }
+    // What a piece took corrects its level for the user.
+    do {
+        let even = OwnLevels(tries: ["a": (3, 8), "b": (5, 16), "c": (4, 11.3), "d": (6, 22.6)])
+        check(even.shift.isEmpty, "pieces that took what their level says: nothing changes")
+        let one = OwnLevels(tries: ["a": (3, 8), "b": (5, 16), "c": (4, 11.3), "d": (6, 22.6), "e": (4, 34), "f": (5, 6)])
+        check(one.shift.keys.sorted() == ["e", "f"] && one.shift["e"]! > 0.9 && one.shift["f"]! < -0.9, "three times the practice: a level harder; a third of it: a level easier \(one.shift)")
+        check(OwnLevels(tries: ["a": (3, 8), "e": (4, 34), "f": (5, 6)]).shift.isEmpty, "three pieces are too few to compare")
+    }
+    // The most listed pieces, level by level.
+    for level in [PieceList.Most.own] + Array(0...11) {
+        var most = PieceList.Most()
+        most.level = level
+        let found = list.most(most, centre: 4.5, without: [])
+        check(!found.isEmpty && zip(found, found.dropFirst()).allSatisfy { $0.lists! >= $1.lists! }, "most listed, level \(level): " + found.prefix(4).map { "\(list.composer($0)) \($0.title) \($0.lists!)" }.joined(separator: " · "))
+    }
+    do {
+        let all = (0...11).map { level in
+            var most = PieceList.Most()
+            most.level = level
+            return Set(list.most(most, centre: nil, without: []).map(\.id))
+        }
+        check(all.reduce(0) { $0 + $1.count } == all.reduce(Set()) { $0.union($1) }.count, "no piece stands at two levels")
+    }
     // Everything else that can be worked on: the manners, sight reading, and each kind.
     for aim in [Aim.rubato, .cantabile] + list.kinds.map(Aim.kind) {
         var wish = NextPieces.Wish()

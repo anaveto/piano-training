@@ -39,6 +39,8 @@ struct NextPieces {
     let reads: Double?
     /// The days since 2001: another piece to read each day.
     let day: Int
+    /// What was harder or easier for the user than its level says.
+    var shifts = OwnLevels()
     /// The pieces that may be chosen; all without it.
     var within: Set<String>? = nil
 
@@ -54,7 +56,7 @@ struct NextPieces {
 
     /// Where the pieces to learn lie: about two thirds of the hardest that were played, so that each is learned in a short time. How long the last ones took moves it.
     var centre: Double {
-        let levels = own.filter { [.can, .once].contains($0.state) }.compactMap { list[$0.id]?.play ?? $0.level }.sorted()
+        let levels = own.filter { [.can, .once].contains($0.state) }.compactMap { one in (list[one.id]?.play ?? one.level).map { $0 + (shifts.shift[one.id] ?? 0) } }.sorted()
         var level = levels.isEmpty ? min(8, (reads ?? 2) + 1) : max(1, levels[min(levels.count - 1, levels.count * 9 / 10)] * 0.62)
         let days = own.compactMap { one in one.begun.flatMap { begun in one.learned.map { $0.timeIntervalSince(begun) / 86400 } } }.suffix(5)
         if days.count >= 2 { level += days.reduce(0) { $0 + ($1 < 10 ? 0.3 : $1 > 45 ? -0.3 : 0) } }
@@ -124,5 +126,25 @@ struct NextPieces {
         let fine = near.filter { liking.points($0, list) > -0.4 * liking.weight }, open = fine.count >= 5 ? fine : Array(near)
         if !open.isEmpty { return Pick(work: open[Int((UInt64(bitPattern: Int64(day)) &* 2654435761) % UInt64(open.count))], area: nil, reason: "Sight reading: read it once or twice, then comes another one", isSight: true) }
         return nil
+    }
+}
+
+extension PieceList {
+    /// What the page of the most listed pieces is set to.
+    struct Most: Codable, Equatable {
+        static let own = -1
+        /// From this level to the next one, or about the user's own.
+        var level = Most.own
+        var eras: Set<Int> = [], kinds: Set<String> = [], hidesOwn = false
+    }
+
+    /// The pieces that the most lists name, the most often named first. A set as a whole is no piece to learn.
+    func most(_ filter: Most, centre: Double?, without own: Set<String>) -> [ListedPiece] {
+        // A piece at the edge belongs to the level that begins there.
+        let range = filter.level != Most.own ? Double(filter.level)..<Double(filter.level + 1) : centre.map { $0 - 1..<$0 + 1 } ?? 0..<13
+        return works.filter { work in
+            guard let play = work.play, range.contains(play), work.lists ?? 0 > 0, !(work.tags?.contains("set") ?? false), !own.contains(work.id) else { return false }
+            return (filter.eras.isEmpty || work.era.map { filter.eras.contains($0.rawValue) } ?? false) && (filter.kinds.isEmpty || !filter.kinds.isDisjoint(with: work.tags ?? []))
+        }.sorted { ($1.lists!, $0.rank ?? 99, $0.id) < ($0.lists!, $1.rank ?? 99, $1.id) }.prefix(200).map { $0 }
     }
 }

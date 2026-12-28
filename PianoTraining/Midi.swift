@@ -49,16 +49,18 @@ final class Midi: NSObject {
     @ObservationIgnored private var channel: UInt8 = 0
     @ObservationIgnored private var central: CBCentralManager!
     @ObservationIgnored private var nearby: [String: CBPeripheral] = [:]
+    /// The log says once for each connection that nothing is sent.
+    @ObservationIgnored private var isTold = false
     @ObservationIgnored private let service = CBUUID(string: "03B80E5A-EDE8-4B33-A751-6CE34EC4C700")
     @ObservationIgnored private let characteristic = CBUUID(string: "7772E5DB-3868-4112-A1A9-F2669D106BF3")
 
     override init() {
         super.init()
-        MIDIClientCreateWithBlock("Piano Training" as CFString, &client) { [weak self] message in
+        let made = MIDIClientCreateWithBlock("Piano Training" as CFString, &client) { [weak self] message in
             guard message.pointee.messageID == .msgSetupChanged else { return }
             DispatchQueue.main.async { self?.refresh() }
         }
-        MIDIInputPortCreateWithProtocol(client, "Input" as CFString, ._1_0, &port) { [weak self, listener] list, _ in
+        let input = MIDIInputPortCreateWithProtocol(client, "Input" as CFString, ._1_0, &port) { [weak self, listener] list, _ in
             let messages = list.unsafeSequence().flatMap { voiceMessages(Array($0.words())) }
             listener.withLock { play in messages.forEach { play?($0[0] & 0xF0, $0[1], $0[2]) } }
             let stamp = list.pointee.packet.timeStamp, moment = mach_absolute_time()
@@ -78,7 +80,8 @@ final class Midi: NSObject {
                 keys.forEach { self?.onKey?($0.note, $0.down, time, Int($0.velocity)) }
             }
         }
-        MIDIOutputPortCreate(client, "Output" as CFString, &output)
+        let given = MIDIOutputPortCreate(client, "Output" as CFString, &output)
+        if [made, input, given] != [noErr, noErr, noErr] { log.error("no MIDI: client \(made), input \(input), output \(given)") }
         central = CBCentralManager(delegate: self, queue: nil)
         refresh()
     }
@@ -108,7 +111,7 @@ final class Midi: NSObject {
     }
 
     func scan(_ on: Bool) {
-        guard central.state == .poweredOn else { return }
+        guard central.state == .poweredOn else { return log.notice("no search for keyboards: Bluetooth is \(central.state.rawValue), 5 is on") }
         if on { central.scanForPeripherals(withServices: [service]) } else { central.stopScan() }
     }
 
@@ -150,6 +153,8 @@ final class Midi: NSObject {
             listening = source
             destination = source == 0 ? 0 : destination(of: source)
             receives = destination != 0
+            if source != 0, !receives { log.notice("\(selectedName) takes no notes: nothing can be sent to it, \(MIDIGetNumberOfDestinations()) outputs are there") }
+            isTold = false
             setLocalControl()
         }
 
@@ -171,7 +176,10 @@ final class Midi: NSObject {
 
     /// Sends one message (status without channel, two data bytes), now or later.
     func send(_ message: [UInt8], after seconds: Double = 0) {
-        guard destination != 0 else { return }
+        guard destination != 0 else {
+            if !isTold { log.notice("nothing is sent: \(listening == 0 ? "no keyboard is connected" : "\(selectedName) takes no notes")") }
+            return isTold = true
+        }
         let word = message.reduce(UInt32(0x20)) { $0 << 8 | UInt32($1) } | UInt32(channel) << 16
         var list = MIDIEventList()
         let packet = MIDIEventListInit(&list, ._1_0)
@@ -212,7 +220,7 @@ final class Midi: NSObject {
     private func updateBluetoothLink() {
         guard central?.state == .poweredOn, let id = selectedID, let uuid = UUID(uuidString: id) else { return }
         if nearby[id] == nil { nearby[id] = central.retrievePeripherals(withIdentifiers: [uuid]).first }
-        guard let peripheral = nearby[id] else { return }
+        guard let peripheral = nearby[id] else { return log.notice("no link asked: the iPad does not know \(selectedName) \(id) any more, it has to be found") }
         if listening != 0 {
             if peripheral.state == .connected || peripheral.state == .connecting {
                 central.cancelPeripheralConnection(peripheral)
@@ -267,13 +275,14 @@ extension Midi: @preconcurrency CBCentralManagerDelegate, @preconcurrency CBPeri
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
+        if error != nil || peripheral.services?.isEmpty != false { log.notice("no MIDI service at \(peripheral.name ?? "?"): \(String(describing: error))") }
         for found in peripheral.services ?? [] {
             peripheral.discoverCharacteristics([characteristic], for: found)
         }
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
-        guard service.characteristics?.isEmpty == false else { return }
+        guard service.characteristics?.isEmpty == false else { return log.notice("no MIDI at \(peripheral.name ?? "?"): \(String(describing: error))") }
         let status = MIDIBluetoothDriverActivateAllConnections()
         log.notice("activate status=\(status)")
         refresh()

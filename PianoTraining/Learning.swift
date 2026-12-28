@@ -33,8 +33,8 @@ extension Work {
             guard let last = events.last else { continue }
             if last.pitches.isEmpty { points += 1.2 * weight } else if last.pitches.contains(where: \.isTied) { points -= 2 * weight } else if last.length.ticks * 3 >= Double(ticks) { points += 1 * weight }
             // Slurs that are still open go over the bar line.
-            let open = voice.events.reduce(0) { $0 + $1.slurBegins - $1.slurEnds }
-            if open > 0 { points -= 1.5 * weight } else if last.slurEnds > 0 { points += 1.2 * weight }
+            let open = voice.events.reduce(0) { $0 + $1.slurBegins - $1.slurEnds + ($1.slurs ?? []).reduce(0) { $0 + ($1.begins ? 1 : -1) } }
+            if open > 0 { points -= 1.5 * weight } else if last.slurEnds > 0 || last.slurs?.contains(where: { !$0.begins }) == true { points += 1.2 * weight }
         }
         return points
     }
@@ -98,11 +98,44 @@ extension Work {
     /// Where two sections meet: the last bar of the one and the first of the next.
     var joins: [Range<Int>] { zip(sections, sections.dropFirst()).map { $0.upperBound - 1..<$1.lowerBound + 1 } }
 
-    enum Stage: Hashable { case firstReading, secondReading, section(Range<Int>), join(Range<Int>), whole, free }
+    enum Stage: Hashable { case firstReading, secondReading, section(Range<Int>), join(Range<Int>), spot(Range<Int>), whole, free }
+
+    /// How much trouble a bar was: the share of its tries that were not right, the last one counted three times.
+    private func trouble(_ bar: Int) -> Double {
+        let wrong = (plays[bar] ?? []).map { $0.share < 0.95 || $0.isSlow ? 1.0 : 0 }
+        guard let last = wrong.last else { return 0 }
+        return (wrong.reduce(0, +) + 2 * last) / Double(wrong.count + 2)
+    }
+
+    /// The spots that were the hardest, three at most and up to four bars long, in the order of the piece. A return begins with them.
+    var spots: [Range<Int>] {
+        let all = sheet.bars.indices.map(trouble), least = max(0.1, all.max().map { $0 / 3 } ?? 0)
+        let groups = all.indices.filter { all[$0] >= least }.reduce(into: [Range<Int>]()) { out, bar in
+            if let last = out.last, last.upperBound == bar, last.count < 4 { out[out.count - 1] = last.lowerBound..<bar + 1 } else { out.append(bar..<bar + 1) }
+        }
+        return groups.map { (worst: all[$0].max()!, bars: $0) }.sorted { ($1.worst, $0.bars.lowerBound) < ($0.worst, $1.bars.lowerBound) }.prefix(3).map(\.bars).sorted { $0.lowerBound < $1.lowerBound }
+    }
+
+    /// Learned, and for a week not all of it was played, on whichever page.
+    func isBack(on day: Int) -> Bool {
+        guard let way, way.wholes.contains(where: { $0.share >= 0.95 }), let last = plays.values.compactMap({ $0.last?.day }).min() else { return false }
+        return day - last >= 7
+    }
+
+    /// A hard spot is over for the day when it was right once, or after three tries.
+    func isOver(_ spot: Range<Int>, on day: Int) -> Bool {
+        spot.allSatisfy { bar in
+            let own = (plays[bar] ?? []).filter { $0.day == day }
+            return own.count >= 3 || own.last.map { $0.share >= 0.95 && !$0.isSlow } ?? false
+        }
+    }
 
     /// What comes next on the way: read twice, then the sections one after the other, each joined to the one before as soon as both are firm, at last the whole piece with the beat and without.
-    var next: Stage {
+    /// A piece that comes back begins with its hard spots, then comes the whole of it.
+    var next: Stage { next(on: Date.days(since: 2026)) }
+    func next(on day: Int) -> Stage {
         let way = way ?? Way(), sections = sections
+        if isBack(on: day) { return spots.first { !isOver($0, on: day) }.map(Stage.spot) ?? .whole }
         if way.readings.isEmpty { return .firstReading }
         if way.readings.count == 1 { return .secondReading }
         for (number, section) in sections.enumerated() {

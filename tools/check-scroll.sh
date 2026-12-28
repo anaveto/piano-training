@@ -13,7 +13,7 @@ sed '/^struct Drawing/d; /^extension Color/d; s/^enum Clock .*/enum Clock { stat
 sed -E '/^extension .*\{\}$/d; /^extension (Trainer|ChordTrainer|Soloist)/,/^}/d; s/UIApplication.shared.isIdleTimerDisabled = (true|false)//' $app/Work.swift > $build/Work.swift
 sed '/toolbarBackground/d' $app/Palette.swift > $build/Palette.swift
 cp $root/tools/check-scroll.swift $build/main.swift
-parts=(${(f)"$(grep -LE '@main|: View \{|: View, |^import (CoreMIDI|CoreBluetooth|UIKit|VisionKit|Vision|PhotosUI)|class (Player|Soloist)\b' $app/*.swift | grep -v Palette.swift)"} $app/{Guide,Reasons,WorkTime}.swift)
+parts=(${(f)"$(grep -LE '@main|: View \{|: View, |^import (CoreMIDI|CoreBluetooth|UIKit|VisionKit|Vision|PhotosUI)|class (Player|Soloist)\b' $app/*.swift | grep -v Palette.swift)"} $app/{Guide,Reasons,Rows,WorkTime}.swift)
 xcrun swiftc -Onone -swift-version 5 -target arm64-apple-macos15.0 -I $root/Verovio/include -L $root/Verovio/macosx -o $build/check-scroll $build/*.swift $root/tools/session/sim.swift $parts
 ln -s $app/*.(bank|scores|leads|pieces|otf) $root/Verovio/data $build
 # Three at a time.

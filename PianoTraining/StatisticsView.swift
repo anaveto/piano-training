@@ -19,16 +19,16 @@ struct ErrorsView: View {
             HStack(spacing: 16) {
                 Text("Most errors").font(.headline)
                 Spacer(minLength: 0)
-                Picker("Time", selection: $all) {
+                Picker("Time", nil, selection: $all) {
                     Text("Session").tag(false)
                     Text("All time").tag(true)
                 }
                 .pickerStyle(.segmented)
                 .fixedSize()
                 Button { showsProgress = true } label: {
-                    Image(systemName: "chart.line.uptrend.xyaxis").font(.title3).frame(width: 44, height: 32).contentShape(.rect)
+                    Image(systemName: "chart.line.uptrend.xyaxis").font(.title3).frame(width: 44, height: 44).contentShape(.rect)
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.borderless).padding(.vertical, -6)
                 .accessibilityLabel("Progress")
             }
             if ranked.isEmpty { Text("No errors yet").font(.subheadline).foregroundStyle(.secondary) }
@@ -50,9 +50,9 @@ struct TallyRow: View {
     var body: some View {
         let wrong = tally.errors.formatted(.number.precision(.fractionLength(0...1)))
         GeometryReader { area in
-            let words = hasLongNames ? max(72, area.size.width * 0.4) : 72, room = max(0, area.size.width - words - 120)
+            let words = hasLongNames ? max(96, area.size.width * 0.4) : 96, room = max(0, area.size.width - words - 120)
             HStack(spacing: 12) {
-                Text(name).bold().lineLimit(1).minimumScaleFactor(0.6).frame(width: words, alignment: .leading)
+                Text(name).bold().lineLimit(1).minimumScaleFactor(0.87).frame(width: words, alignment: .leading)
                 HStack(spacing: 0) {
                     color.frame(width: room * tally.errors / Double(most))
                     Color.track.frame(width: room * tally.points / Double(most))
@@ -120,13 +120,13 @@ struct ProgressSheet: View {
             LineMark(x: .value("Day", point.day), y: .value("Right", point.share))
             PointMark(x: .value("Day", point.day), y: .value("Right", point.share))
                 .annotation(position: .top) {
-                    if points.count <= 10 { Text(point.share, format: .percent.precision(.fractionLength(0))).font(.caption) }
+                    if points.count <= 10 { Text(point.share, format: .percent.precision(.fractionLength(0))).font(.footnote) }
                 }
         }
         .chartXScale(domain: min(points.first?.day ?? week, week)...now.addingTimeInterval(43200), range: .plotDimension(startPadding: 24, endPadding: 40))
         .chartYScale(domain: 0...1, range: .plotDimension(padding: 12))
-        .chartYAxis { AxisMarks(format: .percent.precision(.fractionLength(0)), values: [0, 0.25, 0.5, 0.75, 1]) }
-        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()) } }
+        .chartYAxis { AxisMarks(values: [0, 0.25, 0.5, 0.75, 1]) { AxisGridLine(); AxisValueLabel(format: FloatingPointFormatStyle<Double>.Percent().precision(.fractionLength(0))).font(.footnote) } }
+        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()).font(.footnote) } }
     }
 }
 
@@ -151,14 +151,14 @@ private struct ReadingLevels: View {
             Chart(points) { point in
                 LineMark(x: .value("Day", point.id), y: .value("Level", point.level))
                 PointMark(x: .value("Day", point.id), y: .value("Level", point.level))
-                    .annotation(position: .top) { if points.count <= 10 { Text(point.level, format: .number.precision(.fractionLength(1))).font(.caption) } }
+                    .annotation(position: .top) { if points.count <= 10 { Text(point.level, format: .number.precision(.fractionLength(1))).font(.footnote) } }
             }
             .chartXScale(domain: min(points.first?.id ?? week, week)...now.addingTimeInterval(43200), range: .plotDimension(startPadding: 24, endPadding: 40))
             .chartYScale(domain: Scale.reading.range, range: .plotDimension(padding: 12))
-            .chartYAxis { AxisMarks(values: .stride(by: 3)) }
-            .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()) } }
+            .chartYAxis { AxisMarks(values: .stride(by: 3)) { AxisGridLine(); AxisValueLabel().font(.footnote) } }
+            .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()).font(.footnote) } }
             .frame(height: 200).padding(.vertical, 8)
-            Picker("Style", selection: $style) {
+            Picker("Style", nil, selection: $style) {
                 Text("All, on average").tag(String?.none)
                 ForEach(course.levels.keys.sorted(), id: \.self) { own in Text("\(own), \(Scale.reading.number(course.levels[own]!))").tag(String?.some(own)) }
             }
@@ -170,9 +170,9 @@ private struct ReadingLevels: View {
                     LabeledContent(gap.name.capitalizedFirst, value: "\(abs(steps(gap.off)).formatted(.number.precision(.fractionLength(1)))) \(gap.off > 0 ? "harder" : "easier"), \(gap.count) extracts")
                 }
             } header: {
-                Text("Against the levels, by your own results")
+                Text("Harder or easier for you than their level")
             } footer: {
-                Text("In levels, from the last \(course.extractsRead) extracts. The automatic mode chooses by it.")
+                Text("In levels, from the last \(course.extractsRead) extracts. The automatic mode goes by this.")
             }
         }
     }

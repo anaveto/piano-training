@@ -90,18 +90,21 @@ struct ListedPiece: Decodable, Identifiable, Hashable {
 
 /// The list of piano pieces, and the search in it.
 final class PieceList: Sendable {
-    struct Composer: Decodable { let name: String, given: String?, born: Int?, died: Int?, also: [String]? }
-    /// A title that nobody has graded, known by name only.
-    struct Bare: Identifiable, Hashable { let c: Int, title: String; var id: String { "\(c) \(title)" } }
+    struct Composer: Decodable { let name: String, given: String?, born: Int?, died: Int?, also: [String]?
+        /// How hard the composer's pieces are beside others, by their kind and their opus: for a piece that nobody has graded (LevelGuess.swift).
+        let lv: Double?, lk: [String: Double]?, ls: [String: Double]?
+    }
+    /// A title that nobody has graded, known by name only; its level is an estimate.
+    struct Bare: Identifiable, Hashable { let c: Int, title: String, level: Double?; var id: String { "\(c) \(title)" } }
     private struct File: Decodable {
         let composers: [Composer], works: [ListedPiece], titles: [Title]?
         /// Entries that went into another one: an id that was kept somewhere still finds its piece.
         let joined: [String: String]?
         struct Title: Decodable {
-            let c: Int, t: String
+            let c: Int, t: String, level: Double?
             init(from decoder: Decoder) throws {
                 var parts = try decoder.unkeyedContainer()
-                (c, t) = (try parts.decode(Int.self), try parts.decode(String.self))
+                (c, t, level) = (try parts.decode(Int.self), try parts.decode(String.self), parts.isAtEnd ? nil : try parts.decode(Double.self))
             }
         }
     }
@@ -125,7 +128,7 @@ final class PieceList: Sendable {
         if let file {
             do { own = try JSONDecoder().decode(File.self, from: (Data(contentsOf: file) as NSData).decompressed(using: .lzma) as Data) } catch { log.error("the list of pieces: \(error, privacy: .public)") }
         }
-        (composers, works, bare) = (own.composers, own.works, (own.titles ?? []).map { Bare(c: $0.c, title: $0.t) })
+        (composers, works, bare) = (own.composers, own.works, (own.titles ?? []).map { Bare(c: $0.c, title: $0.t, level: $0.level) })
         var places = Dictionary(works.enumerated().map { ($0.element.id, $0.offset) }) { first, _ in first }
         for (old, new) in own.joined ?? [:] where places[old] == nil { places[old] = places[new] }
         self.places = places
@@ -142,6 +145,20 @@ final class PieceList: Sendable {
 
     subscript(_ id: String) -> ListedPiece? { places[id].map { works[$0] } }
     func composer(_ work: ListedPiece) -> String { name(work.c) }
+    /// The rule for a piece that is not in the list; nothing in the public copy.
+    private static let guess: LevelGuess? = Bundle.main.url(forResource: "Levels", withExtension: "list").flatMap { file in
+        do { return try JSONDecoder().decode(LevelGuess.self, from: (Data(contentsOf: file) as NSData).decompressed(using: .lzma) as Data) } catch { log.error("the rule for levels: \(error, privacy: .public)"); return nil }
+    }
+    /// About how hard a piece is that the user adds by its name.
+    func guess(_ title: String, by composer: String) -> Double? {
+        // Typed into the search in one go the composer stands in the title.
+        let names = Set(Self.split(composer.isEmpty ? title : composer)), place = names.isEmpty ? nil : composers.indices.filter { let own = Set(Self.split(composers[$0].name)); return !own.isEmpty && own.isSubset(of: names) && (!composer.isEmpty || composers[$0].lv != nil) }.max { a, b in
+            func fits(_ one: Int) -> Int { Set(Self.split(composers[one].given ?? "")).intersection(names).count }
+            return (fits(a), composers[a].lv == nil ? 0 : 1) < (fits(b), composers[b].lv == nil ? 0 : 1)
+        }
+        return Self.guess?.level(of: title, by: place.map { let one = composers[$0]; return LevelGuess.Person(born: one.born, lv: one.lv, lk: one.lk, ls: one.ls) } ?? LevelGuess.Person())
+    }
+
     func name(_ place: Int) -> String { [composers[place].given, composers[place].name].compactMap { $0 }.joined(separator: " ") }
 
     // MARK: Search
@@ -285,6 +302,8 @@ struct OwnPiece: Codable, Identifiable, Equatable {
     /// As written in by hand, or as it stood in the list when it was added.
     var title: String, composer: String
     var level: Double?
+    /// The level is the app's own estimate; what the user sets takes its place.
+    var isGuessed: Bool?
     var added = Date()
     var begun: Date?, learned: Date?
     /// The days on which it was played.
@@ -323,7 +342,7 @@ final class Repertoire {
         file = root.appending(path: "repertoire.json")
         self.list = list
         guard let saved = Kept.read(Saved.self, file, "Your repertoire") else { return }
-        all = saved.pieces
+        all = saved.pieces.map(levelled)
         unwanted = saved.unwanted
         seen = saved.seen ?? []
         ratings = saved.ratings ?? [:]
@@ -339,8 +358,17 @@ final class Repertoire {
 
     subscript(_ id: String) -> OwnPiece? { all.first { $0.id == id } }
 
+    /// With an estimate where a piece is not in the list and has no level. What the user took away stays away.
+    private func levelled(_ piece: OwnPiece) -> OwnPiece {
+        guard piece.level == nil, piece.isGuessed == nil, list[piece.id] == nil, let level = list.guess(piece.title, by: piece.composer) else { return piece }
+        var piece = piece
+        (piece.level, piece.isGuessed) = ((level * 10).rounded() / 10, true)
+        return piece
+    }
+
     /// Changes one of them, or adds it.
     func put(_ piece: OwnPiece) {
+        let piece = levelled(piece)
         if let place = all.firstIndex(where: { $0.id == piece.id }) { all[place] = piece } else { all.append(piece) }
         save()
     }

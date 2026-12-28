@@ -33,6 +33,8 @@ struct Work: Codable, Equatable, Identifiable {
     var made: Int?
     /// How it was read the first times, and what is chosen on the way to learning it (Learning.swift).
     var way: Way?
+    /// The number of the photo that it was read from, as the log and the kept pictures have it.
+    var photo: Int?
     /// Where the page asks for swing was read; nothing in pieces from before the app did so.
     var readsSwing: Bool?
 
@@ -53,18 +55,9 @@ struct Work: Codable, Equatable, Identifiable {
     /// Another version of the same sheet. What was practised moves along with its bars: a bar that stayed as it is finds its place again, and
     /// changed ones between two such bars follow in their order.
     mutating func take(_ new: Sheet) {
-        let old = sheet.bars, change = new.bars.difference(from: old)
-        var gone: Set<Int> = [], added: Set<Int> = []
-        for step in change { switch step { case .remove(let at, _, _): gone.insert(at); case .insert(let at, _, _): added.insert(at) } }
-        var place = [Int?](repeating: nil, count: old.count), from = 0, to = 0
-        for (a, b) in zip(old.indices.filter { !gone.contains($0) }, new.bars.indices.filter { !added.contains($0) }) + [(old.count, new.bars.count)] {
-            // Where bars went, the first ones did.
-            let less = max(0, (a - from) - (b - to))
-            for (one, other) in zip(from + less..<a, to..<b) { place[one] = other }
-            if a < old.count { place[a] = b }
-            (from, to) = (a + 1, b + 1)
-        }
-        plays = Dictionary(uniqueKeysWithValues: plays.compactMap { bar, own in place.indices.contains(bar) ? place[bar].map { ($0, own) } : nil })
+        let old = sheet.bars, place = Self.places(from: old, to: new.bars)
+        // What was played in a bar counts for its notes: with other ones it begins anew.
+        plays = Dictionary(uniqueKeysWithValues: plays.compactMap { bar, own in place.indices.contains(bar) ? place[bar].flatMap { new.bars[$0].notes == old[bar].notes ? ($0, own) : nil } : nil })
         excerpts = excerpts.compactMap { excerpt in
             let own = excerpt.bars.clamped(to: 0..<old.count).compactMap { place[$0] }
             guard let first = own.first, let last = own.last else { return nil }
@@ -73,6 +66,21 @@ struct Work: Codable, Equatable, Identifiable {
             return excerpt
         }
         sheet = new
+    }
+
+    /// Where each bar is in another version, nothing where it is gone.
+    static func places(from old: [Sheet.Bar], to new: [Sheet.Bar]) -> [Int?] {
+        var gone: Set<Int> = [], added: Set<Int> = []
+        for step in new.difference(from: old) { switch step { case .remove(let at, _, _): gone.insert(at); case .insert(let at, _, _): added.insert(at) } }
+        var place = [Int?](repeating: nil, count: old.count), from = 0, to = 0
+        for (a, b) in zip(old.indices.filter { !gone.contains($0) }, new.indices.filter { !added.contains($0) }) + [(old.count, new.count)] {
+            // Where bars went, the first ones did.
+            let less = max(0, (a - from) - (b - to))
+            for (one, other) in zip(from + less..<a, to..<b) { place[one] = other }
+            if a < old.count { place[a] = b }
+            (from, to) = (a + 1, b + 1)
+        }
+        return place
     }
 
     /// Whether these bars, or their theme in both hands so many octaves apart, lie on the keyboard.
@@ -110,13 +118,23 @@ final class Pieces {
         fileprivate let file: Data
 
         fileprivate init?(_ id: String, _ title: String) {
-            guard let file = Bundle.main.url(forResource: id, withExtension: "pieces").flatMap({ try? Data(contentsOf: $0, options: .mappedIfSafe) }), file.prefix(4) == Data("PCS1".utf8) else { return nil }
+            guard let url = Bundle.main.url(forResource: id, withExtension: "pieces") else {
+                log.notice("no shelf \(id, privacy: .public) in this copy of the app")
+                return nil
+            }
+            guard let file = try? Data(contentsOf: url, options: .mappedIfSafe), file.prefix(4) == Data("PCS1".utf8) else {
+                log.error("shelf \(id, privacy: .public) not read")
+                return nil
+            }
             let length = Int(UInt32(littleEndian: file.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }))
-            guard let entries = try? JSONDecoder().decode([Entry].self, from: file[8..<8 + length]) else { return nil }
+            guard let entries = try? JSONDecoder().decode([Entry].self, from: file[8..<8 + length]) else {
+                log.error("shelf \(id, privacy: .public): its list of \(length) bytes not read")
+                return nil
+            }
             (self.id, self.title, self.entries, self.file) = (id, title, entries, file)
         }
 
-        fileprivate func text(_ entry: Entry) throws -> Data { try (Data(file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data }
+        func text(_ entry: Entry) throws -> Data { try (Data(file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data }
 
         /// The composers as they stand in the file, each once.
         var composers: [String] { entries.reduce(into: []) { if $0.last != $1.composer, !$0.contains($1.composer) { $0.append($1.composer) } } }
@@ -331,9 +349,10 @@ extension Sheet {
             }
             var left = right
             left.staff = 1
+            for event in left.events.indices { left.events[event].slurs = left.events[event].slurs?.map { SlurEnd(id: $0.id + 1_000_000, begins: $0.begins) } }
             for event in left.events.indices { for note in left.events[event].pitches.indices { left.events[event].pitches[note].step -= 7 * octaves } }
             out.bars[index].voices = [right, left]
-            out.bars[index].clefs = []
+            (out.bars[index].clefs, out.bars[index].octaves) = ([], nil)
         }
         // A tie holds only where the line goes on with the same note.
         for staff in 0...1 {
@@ -365,7 +384,7 @@ extension Sheet {
                 if rhythm == .staccato {
                     for i in events.indices where !events[i].pitches.isEmpty && !events[i].isGrace {
                         events[i].marks.insert("staccato")
-                        (events[i].slurBegins, events[i].slurEnds) = (0, 0)
+                        (events[i].slurBegins, events[i].slurEnds, events[i].slurs) = (0, 0, nil)
                     }
                 } else {
                     var i = 0

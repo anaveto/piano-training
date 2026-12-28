@@ -163,9 +163,16 @@ struct Piece {
         var place: Int { row ?? staff }
     }
     struct Column { let tick: Int, x: Int }
-    struct Glyph { let note: Int, code: Int, x: Int, y: Int }
+    /// `upright`: added to the code of a sign that is turned to stand on its left end, as the wave of a rolled chord.
+    struct Glyph { let note: Int, code: Int, x: Int, y: Int; static let upright = 0x40000 }
     struct Stroke { let note: Int, x1: Int, y1: Int, x2: Int, y2: Int, width: Int }
     struct Shape { let note: Int, curved: Bool, points: [CGPoint] }
+    /// Text beside the notes, in parts of one style each; a part in the music font has its signs. `anchor`: 0 where it begins at x, 0.5 where its middle is there.
+    struct Word {
+        struct Part { var text: String, size: Double, isMusic = false, isBold = false, isItalic = false }
+        var x: Int, y: Int, anchor = 0.0, parts: [Part]
+        func moved(_ down: Int) -> Word { var own = self; own.y += down; return own }
+    }
     struct Line {
         let start: Int, end: Int, height: Int
         /// The top line of each staff.
@@ -174,6 +181,7 @@ struct Piece {
         let glyphs: [Glyph]
         let strokes: [Stroke]
         let shapes: [Shape]
+        var words: [Word] = []
 
         /// Where a time stands: between the notes before and after it.
         func x(_ tick: Double) -> Double {
@@ -197,7 +205,7 @@ struct Piece {
                 guard isBar(stroke), abs(stroke.x1 - thick.x1) < Engraver.space else { return stroke }
                 return stroke.width == thick.width ? nil : Stroke(note: stroke.note, x1: thick.x1, y1: stroke.y1, x2: thick.x1, y2: stroke.y2, width: stroke.width)
             }
-            return Line(start: start, end: end, height: height, staves: staves, columns: columns, glyphs: glyphs, strokes: plain, shapes: shapes)
+            return Line(start: start, end: end, height: height, staves: staves, columns: columns, glyphs: glyphs, strokes: plain, shapes: shapes, words: words)
         }
 
         /// Where the cursor stands at a moment, from the left end: on the beat or the bar that has begun, or between them, but never beyond the
@@ -237,12 +245,22 @@ struct Piece {
         enum Kind: Equatable { case level(Double), louder, softer, down, up }
         let kind: Kind, staff: Int, start: Int, end: Int
         static let levels = ["pppp": 0.0, "ppp": 0, "pp": 1, "p": 2, "mp": 3, "mf": 4, "f": 5, "ff": 6, "fff": 7, "ffff": 7, "fp": 2]
+        /// Also of more letters: from three on they are as soft or as loud as it goes, and after "mfp" or "ffp" it is soft.
+        static func level(_ name: String) -> Double? {
+            if let own = levels[name] { return own }
+            if name.count > 4, name.allSatisfy({ $0 == "p" }) { return 0 }
+            if name.count > 4, name.allSatisfy({ $0 == "f" }) { return 7 }
+            return ["mfp", "ffp", "fffp"].contains(name) ? 2 : nil
+        }
     }
     var signs: [Sign] = []
     /// What a singer has above it: played by the app, not printed.
     var sung: [(key: Int, start: Int, end: Int)] = []
     /// Where the page asks for swing, in the order of time.
     var swings: [Swing] = []
+    /// Keys that a sign asks for besides the notes, from tick to tick (Signs.swift).
+    struct Extra: Equatable { let keys: Set<Int>, start: Int, end: Int }
+    var extras: [Extra] = []
 
     /// What the metre counts, and a bar.
     var beat: Int { 4 * Self.quarter / unit }

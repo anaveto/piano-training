@@ -106,6 +106,8 @@ struct Playing: Codable, Equatable {
     var tempo = 100
     var isFree = false
     var repeats = false
+    /// The whole piece with the repeats, endings and jumps that the page prints; otherwise each bar once.
+    var asPrinted = true
     /// It comes again and again, faster when it is clean; and with a beat each note is judged against its neighbours.
     var pushes = false
     var isStrict = true
@@ -318,6 +320,8 @@ struct Settings: Codable, Equatable {
     var rhythm = Rhythm()
     /// And for passages.
     var playing = Playing()
+    /// Plain errors of a page that was read are corrected by the app itself (ScanRepair.swift).
+    var correctsScans = true
     var tempoStep = 5
     var slowest = 20
     /// Steps that an exercise above the target is worth.
@@ -502,7 +506,7 @@ struct Settings: Codable, Equatable {
     }
 
     func save() {
-        UserDefaults.standard.set(try? JSONEncoder().encode(self), forKey: "settings")
+        Kept.set(self, "settings")
     }
 }
 

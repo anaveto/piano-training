@@ -34,6 +34,34 @@ for part in ["Prelude in E minor, Op. 28 No. 4", "Für Elise", "K. 545, mvt 1", 
     if let (name, sheet) = all.first(where: { $0.0.contains(part) }) { print(name, "|", sheet.bars.count, "bars |", Work(id: "x", sheet: sheet, source: .own).sections.map { "\($0.lowerBound + 1)–\($0.upperBound)" }.joined(separator: " ")) }
 }
 
+// Whole pieces as they are printed: written out bar by bar with their repeats, and at the tempos of the page.
+do {
+    func bar(_ text: String? = nil, _ name: String = "words") -> Sheet.Bar { var own = Sheet.Bar(); own.signs = text.map { [Sheet.Sign(name: name, staff: 0, tick: 0, text: $0)] }; return own }
+    func order(_ title: String, _ first: String?, _ last: String) -> Int {
+        var sheet = all[0].1
+        (sheet.title, sheet.bars) = (title, [bar(first), bar(), bar(last, "jump")])
+        return sheet.order.count
+    }
+    for (title, first, last, back) in [("Bourrée II", nil, "[Bourrée I da capo]", false), ("Trio", nil, "Menuett da capo.", false), ("Menuet II", nil, "Menuet I da capo", false), ("Water Music", "Minuet", "play repeat signs after D.C.", false),
+                                       ("Sonata", "MENUETTO.", "Menuetto D.C.", true), ("Sonata", "Scherzo", "Scherzo D. C.", true), ("Menuet", nil, "Menuetto da capo", true), ("Mazurka", nil, "D.C.", true), ("Study", "Fine", "Minore D.C. al Fine", true), ("Minuetto", nil, "Da Capo il Maggiore", true)] as [(String, String?, String, Bool)] {
+        check((order(title, first, last) > 3) == back, "\(title), “\(last)”: \(back ? "goes back to the beginning" : "no jump on this page")")
+    }
+}
+var repeated = 0, bent = 0, longest = (0.0, "")
+for (name, sheet) in all {
+    let (written, order) = sheet.writtenOut, bends = sheet.bends(order)
+    repeated += sheet.hasRepeats ? 1 : 0
+    bent += bends.isEmpty ? 0 : 1
+    let share = Double(order.count) / Double(sheet.bars.count)
+    if share > longest.0 { longest = (share, name) }
+    check(written.bars.count == order.count && zip(written.bars, order).allSatisfy { new, bar in new.voices.map { $0.events.map { $0.pitches.map(\.key) } } == sheet.bars[bar].voices.map { $0.events.map { $0.pitches.map(\.key) } } }, "· \(name): written out, the notes of each bar stay")
+    check(order.indices.allSatisfy { written.ticks(of: $0) == sheet.ticks(of: order[$0]) && written.sharps(at: $0) == sheet.sharps(at: order[$0]) && written.time(at: $0) == sheet.time(at: order[$0]) }, "· \(name): written out, each bar keeps its length, key and metre")
+    check(order.first == 0 && order.last! == sheet.bars.count - 1 || sheet.bars.contains { $0.signs?.contains { $0.name == "jump" } == true } || sheet.bars.contains { $0.ending != nil }, "· \(name): begins and ends where the page does")
+    check(!written.hasRepeats, "· \(name): nothing is repeated any more")
+    check(zip(bends, bends.dropFirst()).allSatisfy { $0.end <= $1.start } && bends.allSatisfy { $0.start < $0.end }, "· \(name): places in another tempo follow each other")
+}
+print("\(repeated) of \(all.count) with repeats or jumps, \(bent) with changes of tempo; written out the longest is \(longest.0) times its page: \(longest.1)")
+
 // A piece of twelve bars, learned over three days.
 var piece = Work(id: "y", sheet: all.first { $0.1.bars.count == 12 }?.1 ?? all[0].1, source: .own)
 let bars = 0..<piece.sheet.bars.count
@@ -60,9 +88,27 @@ if piece.sections.count > 1 {
     check(piece.next == .join(piece.joins[0]) || piece.hold(piece.joins[0]) >= .firm, "then the two are joined")
 }
 for _ in 0..<3 { play(bars, 1, day: 5) }
-check(piece.next == .whole, "all firm: the whole piece with the beat")
+check(piece.next(on: 5) == .whole, "all firm: the whole piece with the beat")
 piece.way!.wholes = [.init(day: 5, share: 0.97, slow: 0)]
-check(piece.next == .free, "at last freely")
+check(piece.next(on: 6) == .free, "at last freely")
+// It comes back.
+check(!piece.isBack(on: 11) && piece.isBack(on: 12), "a week without it: it is back")
+let hard = piece.spots
+check(!hard.isEmpty && hard.count <= 3 && hard.allSatisfy { $0.count <= 4 } && hard.contains { $0.lowerBound == first.lowerBound }, "its hard spots are where it went wrong: \(hard)")
+var back = piece
+for spot in hard {
+    check(back.next(on: 12) == .spot(spot), "first the hard spot \(spot)")
+    for bar in spot { back.plays[bar]! += [Work.Play(share: 1, day: 12)] }
+}
+check(back.next(on: 12) == .whole, "then the whole piece")
+for bar in bars { back.plays[bar]! += [Work.Play(share: 0.9, day: 12)] }
+check(!back.isBack(on: 12) && !back.isBack(on: 18) && back.isBack(on: 19), "played as a whole: it rests for a week, however it went")
+var stuck = piece
+for _ in 0..<3 { for bar in hard[0] { stuck.plays[bar]! += [Work.Play(share: 0.5, day: 12)] } }
+check(stuck.next(on: 12) != .spot(hard[0]), "three wrong tries are enough for a day")
+var smooth = piece
+smooth.plays = Dictionary(uniqueKeysWithValues: bars.map { ($0, [Work.Play(share: 1, day: 1)]) })
+check(smooth.spots.isEmpty && smooth.next(on: 12) == .whole, "without a hard spot the whole piece comes at once")
 piece.way!.begins = [0, 3, 3, 99]
 check(piece.sections == [0..<3, 3..<piece.sheet.bars.count], "sections as the user sets them, wrong places left out")
 var one = piece
