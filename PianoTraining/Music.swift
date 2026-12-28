@@ -121,6 +121,8 @@ struct Playing: Codable, Equatable {
     var tempo = 100
     var isFree = false
     var repeats = false
+    /// The whole piece with the repeats, endings and jumps that the page prints; otherwise each bar once.
+    var asPrinted = true
     /// It comes again and again, faster when it is clean; and with a beat each note is judged against its neighbours.
     var pushes = false
     var isStrict = true
@@ -149,6 +151,8 @@ struct Options: Codable, Equatable {
     /// It is played so many half steps above what is written; 0: another distance each time.
     var transposes = false
     var shift = 0
+    /// The signature of the key to play in, where a training names it: six flats and six sharps are the same keys.
+    var into: Int?
 
     enum Judged: String, Codable, CaseIterable { case no = "Off", shown = "Shown", counted = "Counts" }
     /// The loudness that the signs ask for, the melody louder than the rest, and the right pedal.
@@ -166,7 +170,9 @@ struct Options: Codable, Equatable {
         guard transposes else { return 0 }
         let by = shift != 0 ? shift : [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].randomElement()!, keys = piece.notes.map(\.key).filter { $0 > 0 }
         guard let low = keys.min(), let high = keys.max() else { return by }
-        return high + by > 108 ? by - 12 : low + by < 21 ? by + 12 : by
+        // An octave goes the other way then.
+        let back = abs(by) == 12 ? 24 : 12
+        return high + by > 108 ? by - back : low + by < 21 ? by + back : by
     }
 
     /// By the number of half steps.
@@ -594,8 +600,6 @@ struct Settings: Codable, Equatable {
             push.firstTempo = min(max(20, changed ?? first.push.firstTempo), rhythm.most, harmony.most)
         }
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["heard"] == nil { part(hasQuiz: old["byEar"] != nil) }
-        // Whoever left tunes by ear out of Automatic practice does not get them there in other keys, either.
-        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["shifted"] == nil, practiceWithout.contains("byEar") { practiceWithout.insert("shift") }
         // Who had chosen all kinds of question has those that came since, too; the questions on real pieces came before this was kept.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
             for (name, quiz) in [("heard", \.heard), ("byEar", \.byEar), ("shifted", \.shifted), ("theory", \.theory)] as [(String, WritableKeyPath<Settings, Quiz>)] {

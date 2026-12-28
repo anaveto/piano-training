@@ -51,6 +51,30 @@ extension Quiz {
                                "suspension": "It belonged to the chord before, stays while the chord changes, and falls a step.", "appoggiatura": "It comes by a leap, on a strong beat, and leans on the note a step beside it.",
                                "anticipation": "It belongs to the next chord and is there a moment too early."][rest]
         case .moved: return "New signs in the bars tell it. A sharp that stays is often the 7 of the new key, a flat its 4. The new key is sure where its V goes to its I."
+        case .chart: return parts.count == 2 ? "Count from the tonic of the key to the root of the symbol." + (numeral("numeral:" + rest, parts[1], isMinor: parts[0] == "minor", besides: key).map { " " + $0 } ?? "") : nil
+        case .aims: return parts.count == 2 ? "Each of the three has its root a fifth below the one before, as Dm7, G7 and C. In front of \(parts[1]) the ii has a small third and the V a seventh, whichever key the tune is in." : nil
+        case .suits:
+            guard parts.count == 2 else { return nil }
+            return Quiz.parts(parts[1]).goal != nil ? "Keep the notes of the key; only those of the chord take the place of their neighbours. Where the tune leaves it open, ♭9 and 9 are both right, and ♭13 and 13."
+                : "The chord comes from outside the key: play its own notes, and between them those of the key as far as they are a step away. Where the tune leaves it open, both kinds of a note are right."
+        case .returns: return ["first": "Most tunes say their first part again, often with another ending. Look for the same first notes over the same chords.",
+                               "bridge": "The bridge is a part that was not there yet, mostly after the first part came twice. It often begins on another chord than I, and leads back to the first part.",
+                               "chorus": "The verse tells the story, each time with other words; the chorus comes back with the same ones, and mostly has the title. It begins where the tune starts something new after the verse has come to rest."][rest]
+        case .built: return rest == "blues" ? "Twelve bars: four on I, two on IV and two on I, then V or ii–V and home." : "Each letter is a part; the same letter is the same tune, though its last bars may differ. " + ["AABA": "B is the bridge.", "ABAC": "Two halves begin alike and end otherwise.", "ABAB": "Two halves are the same.", "AABC": "The first part comes twice, then two new ones.", "ABCD": "Nothing comes back."][rest, default: ""]
+        case .section: return ["again": "The same tune as at the beginning.", "bridge": "A new tune, in the middle, that leads back to the first part.", "last": "The tune of the beginning, after the bridge."][rest]
+        case .goes: return parts.count == 2 ? ["leading": "The third of a dominant lies a half step below the tonic of its chord, and pulls up to it.", "seventh": "The seventh of a chord wants to go down a step, mostly to the third of the next chord.",
+                                                "ninth": "The highest note of the diminished seventh chord lies a step above the fifth of the next chord, and goes down to it."][parts[1]].map { $0 + (parts[0] == "applied" ? " The key is for a moment that of the chord that follows." : "") } : nil
+        case .ornament: return ["trill": "The note and the one above it in quick turns, as long as the note lasts. Bach and his time begin on the note above; later pieces mostly on the note itself. Both are right here.",
+                                "short": "The wavy line without a stroke: the note, the one above it, and the note again. Bach begins on the note above. Both are right here.", "mordent": "The wavy line with a stroke: the note, the one below it, and the note again.",
+                                "turn": "Around the note: the one above, the note, the one below, the note.", "inverted-turn": "Around the note from below: the one below, the note, the one above, the note.", "delayed-turn": "The sign stands to the right of the note: first the note, then the turn.",
+                                "rolled": "The wavy line before a chord: its notes quickly one after the other, from the lowest up.", "crushed": "With a stroke through its stem: as short as possible, just before the beat.",
+                                "leaning": "Without a stroke, in older music: on the beat, and as long as half of the note after it.", "several": "Quickly one after the other, just before the note."][rest]
+        case .sign where rest.hasPrefix("8v"): return rest == "8va" ? "Everything under the line sounds an octave higher than it stands." : "Everything over the line sounds an octave lower than it stands."
+        case .sign, .word: return meanings.first { $0.ids.contains(rest) }.map { "\(theoryName(item)!): \($0.text.prefix(1).lowercased() + $0.text.dropFirst())." }
+        case .onward: return "Each chord by its place in the key, one after the other in time. Between ii, V and I each root lies a fifth below the one before."
+        case .between: return "Any chord can have its own dominant in front of it: the seventh chord whose root lies a fifth above. \(parts.last.map { "Before \($0) that is \($0.lowercased() == "i" ? "V7" : "V7/" + $0)." } ?? "")"
+        case .repeats: return ["back": "At the bar line with two dots on its left the music goes back to the one with the dots on its right, or to the beginning, once.", "ending": "The bars under 1. come the first time only; the second time those under 2. come in their place.",
+                               "capo": "Da capo: once more from the beginning, to the word Fine or to the coda, without the repeats.", "segno": "Dal segno: once more from the sign, an S with a stroke and two dots.", "coda": "After D.C. or D.S.: from “To Coda” to the sign of the coda, a circle with a cross."][rest]
         case .side, .voices, .melody, .whole, .roots, .backed, .hands, .familiar, .phrase, .memory, .bassed, .chorded, .row, .both, .song, .staff, .far, .tune, nil: return nil
         }
     }

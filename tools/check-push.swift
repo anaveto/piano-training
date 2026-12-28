@@ -412,6 +412,41 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
     say(passed.last["a:7"]!.limit! < 50 && passed.last["a:7"]!.tempo <= 40, "passed at 90 without being played, clean at \(real.plays.last!.tempo): that counts at once")
     say((try? JSONDecoder().decode(Speeds.Last.self, from: Data(#"{"tempo":70,"day":5,"isOver":true,"limit":76}"#.utf8))) == .init(tempo: 70, day: 5, isOver: true, limit: 76), "what an earlier version kept is read")
 
+    // At a wall the turns count, not the days between them: the same turns on every day, every second or third one, and with a holiday in between.
+    let rule = Wall.Rule(), stand = (0..<rule.turns + 1).map { _ in Wall.Turn(day: 0, clean: [60, 80, 90], missed: [[96, 5, 0]]) }
+    for (name, days) in [("every day", (0...rule.turns).map { $0 }), ("every second day", (0...rule.turns).map { 2 * $0 }), ("every third day", (0...rule.turns).map { 3 * $0 }), ("with four weeks off", (0...rule.turns).map { $0 + ($0 > 3 ? 28 : 0) })] {
+        let turns = zip(stand, days).map { turn, day in Wall.Turn(day: day, clean: turn.clean, missed: turn.missed) }, gap = Wall.gap(days)
+        let found = Wall.found(turns, goal: 120, rule), usual = days[1] - days[0]
+        var wall = Wall(key: 7, tempo: 90, place: 5, hand: 0, day: days.last!)
+        // Of four changes two come one after the other, and each of the others after a rest.
+        (wall.table, wall.answer) = ([Wall.Kind.turn, .black, .grouped, .fingers].map { .init(kind: $0) }, .place)
+        var way: [String] = [], now = days.last!
+        while way.count < 12, wall.step != .seldom {
+            wall.again(rule, now, gap: gap)
+            way.append(wall.step == .ways ? "\(wall.change + 1)" : "\(wall.step.rawValue) \(wall.away / gap)")
+            now = max(now, wall.due)
+        }
+        say(found?.tempo == 90 && found?.place == 5 && gap == usual && way == ["2", "rest \(rule.rest)", "3", "rest \(rule.rest)", "4", "rest \(rule.rest)", "seldom \(rule.turns)"] && wall.away == rule.turns * usual,
+            "\(rule.turns) turns \(name): a wall at 90; after the first change \(way.joined(separator: ", ")) turns, the last one \(wall.away) days")
+        say(Wall.found(Array(turns.dropLast(2)), goal: 120, rule) == nil, "two turns fewer \(name): none yet")
+    }
+    // Rhythms: of three places one comes more often than by chance, or it does not.
+    let days = (0...rule.turns).map { $0 }
+    func rhythm(_ places: [Int]) -> Wall? { Wall.found(days.map { Wall.Turn(day: $0, clean: [60, 80, 90], missed: [[96, places[$0 % places.count], 0]]) }, goal: 120, odds: .among(3), rule).map { Wall(key: 0, tempo: $0.tempo, place: $0.place, hand: $0.hand, day: 0) } }
+    say(rhythm([20])?.place == 20 && rhythm([0, 20, 40]) == nil && Wall.found(days.map { Wall.Turn(day: $0, clean: [60, 90], missed: [[96, 0, 0]]) }, goal: 120, odds: .among(1), rule) == nil, "a rhythm: always the same one of its three places is a wall, any of them is none, and one place alone tells nothing")
+    say(rhythm([20])!.most(120, rule) == 90 * rule.cap / 100, "meanwhile it comes at \(90 * rule.cap / 100) at most")
+    // Where all of it is changed: each change has a rest after it, and what helped at one place says nothing of another.
+    var all = Wall(key: 7, tempo: 90, place: 5, hand: 0, day: 0), steps: [String] = []
+    (all.table, all.answer) = ([Wall.Kind.grouped, .fingers].map { .init(kind: $0) }, .all)
+    for _ in 0..<2 { all.compared(isBetter: false, words: "new", 0); steps.append(all.step.rawValue); all.again(rule, 7, gap: 1); steps.append(all.step.rawValue); all.again(rule, 28, gap: 1); steps.append(all.step.rawValue) }
+    var one = Wall(key: 7, tempo: 90, place: 5, hand: 0, day: 0), other = one
+    (one.kept, one.answer) = (0, .place)
+    other = Wall(key: 7, tempo: 92, place: 12, hand: 0, day: 9)
+    say(steps == ["whole", "rest", "ways", "whole", "rest", "seldom"] && one.isElsewhere(other, near: 1) && !one.isElsewhere(Wall(key: 7, tempo: 92, place: 6, hand: 0, day: 9), near: 1), "a change in all of it: \(steps.joined(separator: ", "))")
+    // Four notes in any order: the steps between them, on the way up and turned over on the way down.
+    let four = Drill("major:orders")!.with(.init(order: 0, four: [1, 2, 3, 4])).fitted(in: MusicKey(rawValue: 7)), plain: Drill = { var own = four; own.isMixed = false; return own }()
+    say(Set(plain.shapes(0, in: MusicKey(rawValue: 7)).compactMap { $0 }) == [12, 23, 34, Drill.seam] && Set(four.shapes(0, in: MusicKey(rawValue: 7)).compactMap { $0 }).count > 5 && plain.marks(in: MusicKey(rawValue: 7)) == [112, 123, 134, 160], "1 2 3 4 has the steps \(plain.marks(in: MusicKey(rawValue: 7))), an order for each group \(four.marks(in: MusicKey(rawValue: 7)))")
+
     // A player whose keys get better by 2 % a night when they are played: how many days until all are clean at 120.
     let month = Speeds(isKept: false)
     month.today = { now }

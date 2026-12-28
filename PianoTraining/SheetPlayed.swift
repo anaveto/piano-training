@@ -31,8 +31,12 @@ extension Sheet {
         func has(_ bar: Int, _ name: String, _ test: (String) -> Bool = { _ in true }) -> Bool { bars[bar].signs?.contains { $0.name == name && test(($0.text ?? "").lowercased().replacingOccurrences(of: " ", with: "")) } == true }
         func passes(_ bar: Int) -> [Int] { Self.passes(bars[bar].ending ?? "") }
         func leads(_ bar: Int) -> Bool { bars[bar].signs?.contains { $0.name == "jump" && isHere($0.text ?? "") } ?? false }
+        // Without a Fine on the page the first part ends where its trio begins.
+        let trio = bars.contains { $0.signs?.contains { $0.name == "jump" && Sign.isFine($0.text ?? "") } == true } ? nil
+            : bars.indices.dropFirst().first { bars[$0].signs?.contains { ["words", "tempo", "movement"].contains($0.name) && Sign.isTrio($0.text ?? "") } == true }
         var out: [Int] = [], bar = 0, start = 0, time = 1, isBack = false, takesCoda = false
         while bar < bars.count, out.count < 20 * bars.count {
+            if isBack, let trio, bar >= trio { return out }
             if bars[bar].opens == true, start != bar { (start, time) = (bar, 1) }
             let own = passes(bar)
             // The other endings are left out; after a jump back it is the last one.
@@ -48,6 +52,47 @@ extension Sheet {
                 if has(bar, "jump", { $0.contains("d.s") || $0.contains("dalsegno") }), leads(bar), let segno = bars.indices.first(where: { has($0, "segno") }), segno <= bar { (takesCoda, isBack, bar) = (true, true, segno); continue }
             }
             bar += 1
+        }
+        return out
+    }
+
+    /// Whether the page is played in another order than bar after bar.
+    var hasRepeats: Bool { order != Array(bars.indices) }
+
+    /// The bars written out as they are played, one after the other, to be read and practised in one go; `bars`: which bar of the page each of them is.
+    var writtenOut: (sheet: Sheet, bars: [Int]) {
+        let order = order
+        guard var out = order.first.map({ excerpt($0..<$0 + 1) }) else { return (self, []) }
+        out.bars = []
+        // What follows on the page stays together: slurs and ties go on in it, and only where the music jumps it begins anew with its clefs, key and metre.
+        var from = 0
+        for to in 1...order.count where to == order.count || order[to] != order[to - 1] + 1 {
+            out.bars += excerpt(order[from]..<order[to - 1] + 1).bars
+            from = to
+        }
+        for bar in out.bars.indices {
+            (out.bars[bar].opens, out.bars[bar].closes, out.bars[bar].ending) = (nil, nil, nil)
+            out.bars[bar].signs?.removeAll { ["jump", "segno", "coda"].contains($0.name) }
+        }
+        return (out, order)
+    }
+
+    /// Where these bars of the page, played one after the other, go at another tempo than the first bar of the piece: as parts of it.
+    func bends(_ bars: [Int]) -> [Bend] {
+        var speeds: [Double] = [], now = Double(tempo)
+        for bar in self.bars.indices { speeds.append(now); for sign in self.bars[bar].signs ?? [] { if let own = sign.speed { now = own } } }
+        var out: [Bend] = [], at = 0
+        for bar in bars {
+            let whole = ticks(of: bar), changes = (self.bars[bar].signs ?? []).compactMap { sign in sign.speed.map { (tick: min(whole, sign.tick), speed: $0) } }.sorted { $0.tick < $1.tick }
+            var from = 0, speed = speeds[bar]
+            for next in changes + [(whole, 0)] {
+                let part = min(4, max(0.25, speed / Double(max(1, tempo))))
+                if next.tick > from, abs(part - 1) > 0.01 {
+                    if let last = out.last, last.end == at + from, last.to == part { out[out.count - 1] = Bend(start: last.start, end: at + next.tick, from: part, to: part) } else { out.append(Bend(start: at + from, end: at + next.tick, from: part, to: part)) }
+                }
+                (from, speed) = (next.tick, next.speed)
+            }
+            at += whole
         }
         return out
     }
@@ -147,7 +192,7 @@ extension Sheet {
                     if small.contains(where: { $0.marks.contains("long") }) { on += length / 2 }
                     let isShort = event.marks.contains("staccato") || event.marks.contains("staccatissimo") || event.marks.contains("spiccato")
                     let off = isShort ? on + (end - on) / (event.marks.contains("staccatissimo") ? 4 : 2) : event.marks.contains("breath-mark") ? on + (end - on) * 0.75 : end
-                    if !manner.isPlain, let notes = played(event, pitches, from: on, to: off, bar: bar, next: index + 1 < voice.events.count ? voice.events[index + 1] : nil, manner) {
+                    if !manner.isPlain, let notes = played(event, pitches, from: on, to: off, bar: bar, tick: starts[index], next: index + 1 < voice.events.count ? voice.events[index + 1] : nil, manner) {
                         all += notes.map { ($0.on, $0.off, $0.pitch, force, false) }
                         continue
                     }
@@ -175,13 +220,19 @@ extension Sheet {
         }
     }
 
-    /// An ornament, a tremolo or a glissando note by note; nothing where the note is struck once.
-    private func played(_ event: Event, _ pitches: [Pitch], from: Double, to: Double, bar: Int, next: Event?, _ manner: Manner) -> [(pitch: Pitch, on: Double, off: Double)]? {
-        let length = to - from, main = pitches.last!, rest = pitches.dropLast().map { (pitch: $0, on: from, off: to) }
-        func near(_ up: Bool) -> Pitch {
-            let step = main.step + (up ? 1 : -1), words = event.marks.first { $0.hasPrefix(up ? "above " : "below ") }?.components(separatedBy: " ")
-            return Pitch(step: max(0, step), alter: words.flatMap { Music.marks[$0[1]] } ?? key(at: bar).sign(ofStep: max(0, step)))
+    /// The note above one with an ornament, or below it: with the sign at the ornament, else with the one that holds there in the bar, else as the key has it.
+    func neighbour(of main: Pitch, _ up: Bool, _ event: Event, bar: Int, tick: Int) -> Pitch {
+        let step = max(0, main.step + (up ? 1 : -1)), sign = event.marks.first { $0.hasPrefix(up ? "above " : "below ") }?.components(separatedBy: " ")
+        let before = bars[bar].voices.flatMap { voice in
+            zip(voice.events, Self.starts(voice.events, bar: ticks(of: bar))).filter { $0.1 <= tick }.flatMap { event, start in event.pitches.filter { $0.step == step }.map { (start: start, alter: $0.alter) } }
         }
+        return Pitch(step: step, alter: sign.flatMap { Music.marks[$0[1]] } ?? before.max { $0.start < $1.start }?.alter ?? key(at: bar).sign(ofStep: step))
+    }
+
+    /// An ornament, a tremolo or a glissando note by note; nothing where the note is struck once.
+    private func played(_ event: Event, _ pitches: [Pitch], from: Double, to: Double, bar: Int, tick: Int, next: Event?, _ manner: Manner) -> [(pitch: Pitch, on: Double, off: Double)]? {
+        let length = to - from, main = pitches.last!, rest = pitches.dropLast().map { (pitch: $0, on: from, off: to) }
+        func near(_ up: Bool) -> Pitch { neighbour(of: main, up, event, bar: bar, tick: tick) }
         func turns(_ groups: [[Pitch]], _ count: Int) -> [(pitch: Pitch, on: Double, off: Double)] {
             let own = length / Double(count)
             return (0..<count).flatMap { place in groups[place % groups.count].map { ($0, from + Double(place) * own, from + Double(place + 1) * own) } }

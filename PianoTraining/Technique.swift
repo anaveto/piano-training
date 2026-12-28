@@ -179,6 +179,8 @@ struct Drill: Codable, Hashable {
     var pattern = "h1"
     var order = 0
     var four = [1, 2, 3, 5]
+    /// Each group of four has another order, for the trial of a wall.
+    var isMixed = false
     /// Of `reach`: what lies at both ends, and how far apart; other leaps for each number.
     var leap = Leap()
     var seed = 0
@@ -247,7 +249,7 @@ struct Drill: Codable, Hashable {
         case .trills, .turns: own.name + ", " + form.rawValue.lowercased()
         case .held: own.name + (holder == 1 ? ", one note held" : ", one note held by the \(holder)\(holder == 3 ? "rd" : "th") finger")
         case .pattern: own.name + ", " + (Pattern.named(pattern)?.name ?? pattern)
-        case .orders: own.name + ", " + ordered.map(String.init).joined(separator: " ")
+        case .orders: own.name + ", " + (isMixed ? "in another order each time" : ordered.map(String.init).joined(separator: " "))
         case .five: own.name + ", five fingers in one place"
         case .repeated: own.name + ", each key with changing fingers"
         case .reach: leap.name
@@ -303,7 +305,12 @@ struct Drill: Codable, Hashable {
     }
 
     /// The four notes in the order that is meant.
-    var ordered: [Int] { Pattern.orders[order % 24].map { four[$0 % four.count] } }
+    var ordered: [Int] { row(0, of: 2) }
+    /// The same of one group among all of them: turned over in the second half, on the way down.
+    func row(_ group: Int, of count: Int) -> [Int] {
+        let own = Pattern.orders[(order + (isMixed ? 5 * group : 0)) % 24].map { four[$0 % four.count] }, back = Pattern.turned(own)
+        return 2 * group < count ? own : back.map { $0 - back.min()! + 1 }
+    }
 
     /// The notes of the material upward from the tonic in this octave, `number` counting through the octaves.
     func tone(_ number: Int, _ sharps: Int, base: Int, down: Bool = false) -> Tone {
@@ -410,7 +417,8 @@ struct Drill: Codable, Hashable {
         case .pattern:
             let own = Pattern.named(pattern) ?? Pattern.ready[0]
             return moved(own.up, own.down)
-        case .orders: return moved(ordered, Pattern.turned(ordered).map { $0 - Pattern.turned(ordered).min()! + 1 })
+        case .orders:
+            return (0..<2 * top).flatMap { group in row(group, of: 2 * top).map { [at(sign * (min(group, 2 * top - 1 - group) + $0 - 1), (group < top) != upward)] } } + [[at(0, upward)]]
         case .alberti, .waltz, .stride, .boogie, .walking, .tenths, .joined, .spread, .sunk, .reach: return []
         case .run: return (there + back).map { [at($0.0, $0.1)] }
         case .octaves: return (there + back).map { [at($0.0, $0.1), at($0.0 + count, $0.1)] }
@@ -704,13 +712,15 @@ extension Drill {
             // From the outer hand's end on, a finger for each note, with one left out where a note is; the left hand's as in a mirror.
             var hand = [1]
             for index in places.indices.dropFirst() { hand.append(min(hand[index - 1] + places[index] - places[index - 1], 6 - places.count + index)) }
-            let down = form == .orders ? Pattern.turned(ordered).map { $0 - Pattern.turned(ordered).min()! + 1 } : Pattern.named(pattern)?.down ?? [], half = (line.count - 1) / 2
+            let down = Pattern.named(pattern)?.down ?? [], half = (line.count - 1) / 2
             func finger(_ note: Int, _ row: [Int]) -> Int {
                 let rank = Set(row).sorted().firstIndex(of: note)!
                 return left ? 6 - hand[rank] : hand[rank]
             }
             return line.indices.map { index in
-                index == line.count - 1 ? [left ? 5 : 1] : index < half ? [finger(own[index % own.count], own)] : [finger(down[(index - half) % down.count], down)]
+                if index == line.count - 1 { return [left ? 5 : 1] }
+                if form == .orders { let row = row(index / 4, of: line.count / 4); return [finger(row[index % 4], row)] }
+                return index < half ? [finger(own[index % own.count], own)] : [finger(down[(index - half) % down.count], down)]
             }
         case .tremolo, .leaps, .reach, .thirds, .fourths, .sixths, .alberti, .waltz, .stride, .boogie, .walking, .tenths, .joined, .spread, .sunk: return []
         case .solid: return line.map { Self.shape($0.map(\.key), left: left) }

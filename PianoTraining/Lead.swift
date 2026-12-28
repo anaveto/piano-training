@@ -107,7 +107,8 @@ final class LeadBook {
         return "\(tune.id)/" + (place.extract.map { "\(tune.extracts[$0].number ?? $0 + 1)" } ?? "song")
     }
     func level(_ place: Place) -> Double { place.extract.map { tunes[place.tune].extracts[$0].level } ?? tunes[place.tune].level }
-    func time(_ place: Place) -> [Int] { place.extract.map { tunes[place.tune].extracts[$0].time } ?? tunes[place.tune].song!.time }
+    /// The metre in which the styles have it.
+    func metre(_ place: Place) -> Style.Metre? { Style.Metre(Style.counted(place.extract.map { tunes[place.tune].extracts[$0].time } ?? tunes[place.tune].song!.time)) }
     /// Its bars.
     func music(_ place: Place) -> Tune.Extract {
         let tune = tunes[place.tune]
@@ -147,8 +148,8 @@ final class LeadBook {
     }
 
     /// Those of them that a way can take, or the style in its place: a style has its own metre, and where the rhythm is free the app has to know some for the metre.
-    func takes(_ settings: Leads, _ way: LeadWay, _ style: Style?) -> [Place] {
-        takes(settings, whole: way.isWhole).filter { place in style?.suits(time(place)) ?? (way.group != .styles || Style.Metre(time(place)) != nil) }
+    func takes(_ settings: Leads, _ way: LeadWay, _ style: Style?, whole: Bool) -> [Place] {
+        takes(settings, whole: whole).filter { place in style.map { metre(place) == $0.metre } ?? (way.group != .styles || metre(place) != nil) }
     }
 
     private func tonic(_ place: Place, _ sharps: Int) -> Int { Together.tonic(MusicKey(rawValue: sharps + (tunes[place.tune].minor ? 22 : 7))) }
@@ -195,12 +196,13 @@ extension LeadBook {
         init(_ chords: [(semitones: Int, type: ChordType, bass: Int)]) {
             func merged(_ all: [Step]) -> [Step] { all.reduce(into: []) { if $0.last != $1 { $0.append($1) } } }
             let all = chords.map { Step(place: $0.semitones % 12, low: ($0.semitones + $0.bass) % 12, kind: Self.kinds[$0.type]!) }
-            func triad(_ kind: Character) -> Character { ["7": "M", "h": "d", "x": "m"][kind] ?? kind }
             full = merged(all.map { Step(place: $0.place, low: $0.place, kind: $0.kind) })
-            plain = merged(all.map { Step(place: $0.place, low: $0.place, kind: triad($0.kind)) })
-            low = merged(all.map { Step(place: $0.place, low: $0.low, kind: triad($0.kind)) })
+            plain = merged(all.map { Step(place: $0.place, low: $0.place, kind: Self.triad($0.kind)) })
+            low = merged(all.map { Step(place: $0.place, low: $0.low, kind: Self.triad($0.kind)) })
         }
 
+        static func triad(_ kind: Character) -> Character { ["7": "M", "h": "d", "x": "m"][kind] ?? kind }
+        static func isMinor(_ type: ChordType) -> Bool { !["M", "7", "+"].contains(kinds[type]!) }
         private static let kinds = Dictionary(uniqueKeysWithValues: ChordType.allCases.map { type -> (ChordType, Character) in
             func has(_ letters: Int, _ semitones: Int) -> Bool { type.intervals.contains { $0.letters == letters && $0.semitones == semitones } }
             if has(2, 3) { return (type, has(4, 6) ? has(6, 10) ? "h" : "d" : has(6, 11) ? "x" : "m") }
@@ -210,7 +212,8 @@ extension LeadBook {
 
     /// The places that have a progression, each with the keys in which it stands there, in half steps above that of the tune. It is looked for as
     /// tools/count-progressions.py counts it. Among triads a seventh or another added note makes no difference; else a sixth chord or a triad may stand for a major or
-    /// minor seventh, not for a dominant one; one with sevenths that ends on the tonic, and a blues, may stand in any key.
+    /// minor seventh, not for a dominant one; one with sevenths that ends on the tonic, and a blues, may stand in any key. All others stand in the key of the tune, or in
+    /// the one with the same signature: many tunes in minor have a part in major, and the other way round.
     func places(of own: Progression) -> [Place: Set<Int>] {
         let steps = Steps(own.chords.map { chord in
             (chord.semitones, chord.type, chord.bass.flatMap { bass in chord.type.intervals.first { $0.letters + 1 == bass } ?? chord.type.intervals.last }?.semitones ?? 0)
@@ -219,13 +222,30 @@ extension LeadBook {
         var looked = isLow ? steps.low : isPlain ? steps.plain : steps.full
         // The turnaround at the end of a blues is played in many ways.
         if isBlues, let last = looked.lastIndex(of: looked[0]) { looked = Array(looked[...last]) }
+        // Among chords with sevenths a triad may be any chord on it, unless the next one on that root is what the sequence is about.
+        let isMixed = !isLow && !isPlain && zip(own.chords, own.chords.dropFirst()).allSatisfy { $0.semitones != $1.semitones }
+        let triads = looked.indices.map { isMixed && ["", "m", "dim"].contains(own.chords[$0].type.rawValue) }
+        func stands(in chords: [Step], at first: Int, _ shift: Int) -> Bool {
+            var next = first
+            for (step, isTriad) in zip(looked, triads) {
+                func fits() -> Bool {
+                    guard next < chords.count else { return false }
+                    return chords[next] == Step(place: (step.place + shift) % 12, low: (step.low + shift) % 12, kind: isTriad ? chords[next].kind : step.kind) && (!isTriad || Steps.triad(chords[next].kind) == step.kind)
+                }
+                guard fits() else { return false }
+                next += 1
+                while isTriad, fits() { next += 1 }
+            }
+            return true
+        }
+        // As its tonic says: one that begins on ii in major is none in minor.
+        let isMinor = own.chords.first { $0.semitones == 0 }.map { Steps.isMinor($0.type) } ?? own.isMinor
         var out: [Place: Set<Int>] = [:]
-        for (place, all) in self.steps where isAnywhere || tunes[place.tune].minor == own.isMinor {
-            let chords = isLow ? all.low : isPlain ? all.plain : all.full
+        for (place, all) in self.steps {
+            let chords = isLow ? all.low : isPlain ? all.plain : all.full, own = tunes[place.tune].minor == isMinor ? 0 : isMinor ? 9 : 3
             for first in 0..<max(0, chords.count - looked.count + 1) {
                 let shift = (chords[first].place - looked[0].place + 12) % 12
-                guard isAnywhere || shift == 0 else { continue }
-                if looked.indices.allSatisfy({ chords[first + $0] == Step(place: (looked[$0].place + shift) % 12, low: (looked[$0].low + shift) % 12, kind: looked[$0].kind) }) { out[place, default: []].insert(shift) }
+                if isAnywhere || shift == own, stands(in: chords, at: first, shift) { out[place, default: []].insert(shift) }
             }
         }
         return out
@@ -266,8 +286,8 @@ enum LeadWay: String, Codable, CaseIterable, Identifiable {
          "stride": "the left hand has the bass note on the strong beats and the chord on the others", "walking": "the left hand walks from chord to chord, a note on each beat; it is written out", "fills": "where the tune pauses, the right hand fills in with chord notes, written out; the left hand has the chords",
          "yours": "only the tune and the symbols stand there; to each symbol the left hand plays its bass note and the third or seventh, in whatever pattern",
          "whole": "the same from the first bar to the last, over as many pages as it takes", "heart": "notes and symbols disappear, more of them each time that it goes well, until none is left",
-         "chart": "a whole song as a page of numbers, 1 5 6- 4, four bars to a line; the key is said before the start, and you play root and chord", "named": "the app names a style and gives two bars of drums; you accompany eight bars in it, then the same bars in two other styles; those that you choose under “Styles” come first",
-         "choice": "you see the tune, the symbols and the tempo; you choose the style, and another one from the middle of the song on"][rawValue]!
+         "chart": "a whole song as a page of numbers, 1 5 6- 4, four bars to a line; the key is said before the start, each time another one, and you play root and chord", "named": "the app names a style and gives two bars of drums; you accompany eight bars in it, then the same bars in two other styles; those that you choose under “Styles” come first",
+         "choice": "you see the tune, the symbols and the tempo; you choose the style, and another one for the part between, or for the chorus: the app finds where the tune comes back"][rawValue]!
     }
     /// How much harder than the first one, in steps of the path, and how fast against it.
     var level: Double { [.bass: -2, .position: -1, .roots: 0, .left: 1, .block: 1.5, .shell: 2, .guide: 2.5, .under: 3.5, .rootless: 4.5, .spread: 5.5, .stride: 5, .walking: 6, .fills: 6.5, .yours: 1.2, .whole: 2.2, .heart: 3.2, .chart: 4, .named: 8.8, .choice: 9.4][self]! }
@@ -284,6 +304,8 @@ struct Leads: Codable, Equatable {
     var tunes: Set<String> = [], styles: Set<String> = []
     /// Tunes that are swung with this user, or even, against their file.
     var swings: [String: Bool] = [:]
+    /// Every way of playing goes through whole tunes, by hand and with "Only what is chosen".
+    var whole = false
     var byLevel = false
     /// In tenths of the measure of the extracts.
     var levelLow = 0
@@ -305,6 +327,8 @@ struct Leads: Codable, Equatable {
     /// The styles that were chosen (Styles.swift).
     var rhythms: Set<String> = []
 
+    func isWhole(_ way: LeadWay, automatic: Bool) -> Bool { way.isWhole || whole && (!automatic || chosen) }
+
     func isSwung(_ tune: Tune) -> Bool { swings[tune.id] ?? tune.isSwung }
     mutating func turnSwing(of tune: Tune) { swings[tune.id] = isSwung(tune) == tune.isSwung ? !tune.isSwung : nil }
 
@@ -315,12 +339,13 @@ struct Leads: Codable, Equatable {
         let isAll = !chosen || ways.isEmpty && rhythms.isEmpty
         // Of tunes that were chosen no style comes that has another metre.
         let isCut = LeadBook.isThere && !(tunes.isEmpty && styles.isEmpty && !byLevel)
-        func metres(whole: Bool) -> Set<Style.Metre> { isCut ? Set(LeadBook.shared.takes(self, whole: whole).compactMap { Style.Metre(LeadBook.shared.time($0)) }) : [.four, .three, .six] }
-        let parts = metres(whole: false), songs = metres(whole: true)
+        func metres(whole: Bool) -> Set<Style.Metre> { isCut ? Set(LeadBook.shared.takes(self, whole: whole).compactMap(LeadBook.shared.metre)) : [.four, .three, .six] }
+        let parts = metres(whole: isWhole(.block, automatic: true)), songs = metres(whole: true)
         let own = LeadWay.allCases.filter { way in (isAll || ways.contains(way)) && (hasSongs || !way.isWhole) && (way.group != .styles || !(way.isWhole ? songs : parts).isEmpty) }.map { (id: $0.rawValue, level: $0.level) }
         // The styles go on from the held chord.
         for way in own + Style.all.filter({ (isAll || rhythms.contains($0.id)) && parts.contains($0.metre) }).map({ (id: $0.id, level: LeadWay.block.level + $0.level) }) {
-            for sharps in chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey.place(signs: sharps), "\(way.id):\(sharps)")) }
+            // Number charts have another key each time (Course.chartKey), so they are one item.
+            for sharps in way.id == LeadWay.chart.rawValue ? [0] : chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey.place(signs: sharps), "\(way.id):\(sharps)")) }
         }
         return all.sorted { ($0.level, $0.item) < ($1.level, $1.item) }.map(\.item)
     }
@@ -343,7 +368,7 @@ struct Leads: Codable, Equatable {
     static func group(_ item: String) -> String { String(item.prefix { $0 != ":" }) }
     static func name(_ item: String) -> String? {
         guard let name = LeadWay(rawValue: group(item))?.name ?? style(item)?.name else { return nil }
-        return split(item).map { "\(name), \(signs($0.sharps))" } ?? name
+        return split(item).flatMap { $0.way == .chart ? nil : "\(name), \(signs($0.sharps))" } ?? name
     }
     static func pace(_ group: String) -> Double { LeadWay(rawValue: group)?.pace ?? Style.named[group]?.pace ?? 1 }
     /// Behind which style, or which other way, those come that go on from them.

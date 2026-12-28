@@ -67,7 +67,7 @@ extension Settings {
             resetJudging()
         case .solo:
             (soloRule, soloOrder, chordSource, scroll, showsTask) = (first.soloRule, first.soloOrder, first.chordSource, first.scroll, first.showsTask)
-            (solo.first, solo.most, solo.step, solo.toolProgressions, solo.toolKeys) = (first.solo.first, first.solo.most, first.solo.step, first.solo.toolProgressions, first.solo.toolKeys)
+            (solo.first, solo.most, solo.step) = (first.solo.first, first.solo.most, first.solo.step)
             resetBeat()
         case .leads:
             (leadsRule, leadsOrder, showsNew) = (first.leadsRule, first.leadsOrder, first.showsNew)
@@ -215,7 +215,7 @@ struct SettingsSheet: View {
                     rule($settings.passageRule, Settings.first.passageRule, of: "passages")
                     judging
                     look
-                case .performing: PerformRows(settings: $settings)
+                case .performing: PerformRows(course: course, settings: $settings)
                 case .harmony:
                     harmony
                     FirstTime(settings: $settings, subject: subject)
@@ -345,13 +345,7 @@ struct SettingsSheet: View {
     /// The times of answers are kept.
     private var isTimed: Bool { [.notes, .chords].contains(subject) }
 
-    private var orderLink: some View {
-        NavigationLink { OrderView(course: course, order: order) } label: {
-            Text("Order")
-            Explanation(about: "The order in which new ones come in. You can drag each to another place or put it next.")
-        }
-        .accessibilityLabel("Order")
-    }
+    private var orderLink: some View { OrderLink(course: course, order: order) }
 
     /// The days until something known comes once more.
     @ViewBuilder private func comesBack(_ rule: Binding<Rule>, _ first: Rule) -> some View {
@@ -515,10 +509,6 @@ struct SettingsSheet: View {
             Number(.fastest, usual: first.solo.most, $settings.solo.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
             Number(.change, usual: first.solo.step, $settings.solo.step, 1...20) { "\($0)%" }
         } header: { Text("Automatic mode") } footer: { Text("The keyboard on the page shows what fits until a progression goes well. Then only its chord symbols are there.") }
-        Section {
-            Number("Progressions that have to be known", "Your own ideas come once so many progressions go well, in each way of playing for itself. 0: from the beginning.", usual: first.solo.toolProgressions, $settings.solo.toolProgressions, 0...81) { $0 == 0 ? "none" : "\($0)" }
-            Number("Keys for each of them", "In so many keys each of these has to be known.", usual: first.solo.toolKeys, $settings.solo.toolKeys, 0...15) { $0 == 1 ? "1 key" : "\($0) keys" }
-        } header: { Text("Before you play your own ideas") } footer: { Text("Until then you copy an idea, change one thing of it, and play one like it. Tunes that you change and whole songs wait for the same.") }
         Section("Page") {
             scroll
             showsTask
@@ -531,7 +521,7 @@ struct SettingsSheet: View {
         Section {
             Number("Passages of each stage", "How many different passages come of each of the ten stages.", usual: usual.count, $settings.fingering.count, 1...30) { "\($0)" }
             Number("The next stage opens after", "So many passages of a stage have to be found before the next one begins. Less: it gets harder sooner.", usual: usual.opens, $settings.fingering.opens, 1...30) { $0 == 1 ? "1 passage" : "\($0) passages" }
-            Number("Done at", "A passage is done when it runs at this speed. Higher: you work longer on each.", usual: usual.goal, $settings.fingering.goal, 60...900, step: 20) { "\($0) notes a minute" }
+            Number("Done at", "This share of the speed at which your scales and pieces go by now: about \(Int((course.fastness().notes(.five) / 10).rounded()) * 10) notes a minute, less for chords and octaves. It grows as they get faster. Higher: you work longer on each passage.", usual: usual.share, $settings.fingering.share, 30...200, step: 5) { "\($0)% of it" }
             Number("But no faster than", "Passages with few notes would get too fast otherwise.", usual: usual.most, $settings.fingering.most, 40...240, step: 5) { "\($0) quarter notes a minute" }
             Toggle("A passage comes back without numbers", "On later days you play your fingers from memory, and a button shows them. Off: the numbers stay on the page.", isOn: $settings.fingering.hides)
             Pushing(push: $settings.push)
@@ -807,6 +797,20 @@ struct FirstTime: View {
     }
 }
 
+/// The way to the order of a training.
+struct OrderLink: View {
+    let course: Course
+    @Binding var order: [String]
+
+    var body: some View {
+        NavigationLink { OrderView(course: course, order: $order) } label: {
+            Text("Order")
+            Explanation(about: "The order in which new ones come in. You can drag each to another place or put it next.")
+        }
+        .accessibilityLabel("Order")
+    }
+}
+
 /// The items of a training in the order in which they come in: dragged to another place, or put next.
 struct OrderView: View {
     let course: Course
@@ -961,14 +965,13 @@ struct WallRules: View {
     var body: some View {
         PaperForm {
             Section {
-                Toggle("Look for the place where it stops", "It holds for “Scales and exercises”, “Fingering” and “Learn a piece”. The button “Where does it stop?” on the page of an exercise does the same at any time.", isOn: $rule.isOn)
+                Toggle("Look for the place where it stops", "It holds for “Scales and exercises”, “Fingering”, “Learn a piece”, “Rhythm” and “Progressions”. The button “Where does it stop?” on the page of an exercise does the same at any time.", isOn: $rule.isOn)
             }
             if rule.isOn {
                 Section {
-                    Number("Turns without a gain", "So many days with an exercise, one after the other, on which it got no faster.", usual: first.turns, $rule.turns, 3...30) { "\($0) turns" }
-                    Number("All of them within", nil, usual: first.within, $rule.within, 3...90) { counted($0, "day") }
+                    Number("Turns without a gain", "So many times with an exercise, one after the other, it got no faster. A turn is a day on which you play it, whether you play every day or twice a week.", usual: first.turns, $rule.turns, 3...30) { "\($0) turns" }
                     Number("A gain is at least", "How much faster than before it has to have been clean.", usual: first.gain, $rule.gain, 1...20) { "\($0)%" }
-                    Number("At the same place on", "On so many of these days it went wrong at the same place. Slips fall anywhere.", usual: first.days, $rule.days, 1...max(1, rule.turns)) { counted($0, "day") }
+                    Number("At the same place on", "In so many of these turns it went wrong at the same place. Slips fall anywhere.", usual: first.days, $rule.days, 1...max(1, rule.turns)) { counted($0, "turn") }
                     Number("Only mistakes near the limit", "What goes wrong slower than this does not count here.", usual: first.near, $rule.near, 50...100, step: 5) { "from \($0)% of it" }
                     Number("Clean below the limit", "Otherwise the exercise is not learned yet, and needs time.", usual: first.clean, $rule.clean, 50...100, step: 5) { "\($0) of 100 times" }
                     Number("Below the limit means", nil, usual: first.below, $rule.below, 50...100, step: 5) { "up to \($0)% of it" }
@@ -980,7 +983,7 @@ struct WallRules: View {
                     Number("Each way at each of three tempos", nil, usual: first.again, $rule.again, 1...10) { counted($0, "time") }
                     Number("The whole exercise meanwhile", "It goes on every day, but no faster than this, so that you do not practise mistakes.", usual: first.cap, $rule.cap, 50...100, step: 5) { "up to \($0)% of the limit" }
                     Number("The place has to be clean on", "Then the whole exercise gets faster again.", usual: first.sure, $rule.sure, 1...10) { counted($0, "day") }
-                    Number("Rest after two changes that did not help", nil, usual: first.rest, $rule.rest, 1...60) { counted($0, "day") }
+                    Number("Rest after changes that did not help", "So many of your turns are left out. If you play an exercise every day that is \(counted(rule.rest, "day")), if every third day \(counted(3 * rule.rest, "day")).", usual: first.rest, $rule.rest, 1...60) { counted($0, "turn") }
                 }
                 Section { ResetButton(title: "Default values", loss: "The numbers on this page go back to their first values.") { rule = first } }
             }

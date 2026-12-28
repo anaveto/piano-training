@@ -5,7 +5,7 @@ import Foundation
 @MainActor protocol Engine: AnyObject {}
 
 @MainActor final class Player {
-    func startClicks(_ loudness: Float, weak: Float, between: Float) {}
+    func startClicks(_ settings: Settings) {}
     func click(at: Double, strong: Bool, between: Bool = false) {}
     func stopClicks() {}
 }
@@ -75,6 +75,8 @@ var now: Double { time }
         var done: Set<[Int]> = []
         for press in score(passage) {
             let tick = notes.first { $0.key == press.key && abs(passage.start + passage.sounds($0.start) * passage.tick - press.on) < 0.001 }, place = tick.map { [$0.staff, $0.start] } ?? [], isWrong = slips.contains(place) && done.insert(place).inserted
+            // Where any key is right the stroke is left out.
+            if isWrong, passage.tapping?.split != nil { continue }
             let own = isWrong ? press.key + (notes.contains { $0.key == press.key + 1 && $0.start == place[1] } ? -1 : 1) : press.key
             Clock.at(press.on) { [key] in key(own, true, press.on) }
             Clock.at(max(press.on + 0.02, press.off - 0.01)) { [key] in key(own, false, max(press.on + 0.02, press.off - 0.01)) }

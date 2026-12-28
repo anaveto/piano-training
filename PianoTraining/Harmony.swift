@@ -335,6 +335,13 @@ struct Harmony: Codable, Equatable {
     static func style(_ item: String) -> Style? { item.split(separator: ":").dropFirst().first.flatMap { Style.named[String($0)] } }
     static func key(_ item: String) -> MusicKey? { item.split(separator: ":").dropFirst(2).first.flatMap { Int($0) }.map(MusicKey.init) }
     static func group(_ item: String) -> String { item.split(separator: ":").prefix(2).joined(separator: ":") }
+    /// Which chord of its round a progression has at a tick, twice its number, so that two of them are never neighbours. The way home at the end is one more.
+    static func place(_ item: String, _ tick: Int, rounds: Int) -> Int? {
+        guard let (progression, _) = split(item) else { return nil }
+        let whole = style(item)?.ticks ?? 1920, lengths = progression.chords.map { whole * $0.beats / 4 }, round = lengths.reduce(0, +)
+        guard round > 0, tick < round * (progression.bars <= 4 ? max(1, rounds) : 1) else { return 2 * lengths.count }
+        return 2 * (lengths.indices.last { lengths[..<$0].reduce(0, +) <= max(0, tick) % round } ?? 0)
+    }
 
     static func name(_ item: String) -> String? {
         guard let (progression, voicing) = split(item) else { return nil }

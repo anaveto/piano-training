@@ -12,11 +12,13 @@ struct Walls<Exercises: View>: View {
     /// Whether the page waits for the pedal: only the first one.
     @State private var waits: Bool
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, @ViewBuilder exercises: @escaping (_ waits: Bool, _ ask: @escaping StopButton.Ask) -> Exercises) {
+    /// `item`: the passage of Fingering that was chosen by hand.
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, item: String? = nil, @ViewBuilder exercises: @escaping (_ waits: Bool, _ ask: @escaping StopButton.Ask) -> Exercises) {
         (self.player, self.statistics, self.course, self.settings, self.practice, self.exercises) = (player, statistics, course, settings, practice, exercises)
         _waits = State(initialValue: waiting)
-        let isAutomatic = course.subject == .technique ? settings.autoTechnique : course.subject == .fingers ? settings.autoFingers : true
-        let due = isAutomatic ? course.wallTurn : nil, own = due.flatMap { course.walled($0.id, $0.wall) }
+        let isAutomatic = switch course.subject { case .technique: settings.autoTechnique; case .fingers: settings.autoFingers; case .rhythm: settings.autoRhythm; case .harmony: settings.autoHarmony; default: true }
+        let id = item.map(Course.id(fingers:)) ?? "", picked = Speeds.shared.stops[id].flatMap { settings.wall.isOn && $0.isDue(course.today()) ? (id: id, wall: $0) : nil }
+        let due = isAutomatic ? course.wallTurn : picked, own = due.flatMap { course.walled($0.id, $0.wall) }
         if let due, own == nil { log.error("wall without music: \(due.id, privacy: .public)") }
         _showing = State(initialValue: own.map { .wall(Stop(own: $0, wall: due!.wall, isAsked: false)) } ?? .exercises)
     }
@@ -102,7 +104,8 @@ struct WallStage: View {
         case .trial:
             if waller.isResting { return waller.report ?? " " }
             guard let trial = waller.trial, let next = trial.next else { return " " }
-            return next.hand.map { "Now this group with the \(Self.hands[$0]) hand alone." } ?? "Each group by itself, up to the first note of the next one, a little faster than your limit."
+            let each = waller.own.isLeap ? "Each leap by itself" : !waller.own.chords.isEmpty ? "Each change of chords by itself" : waller.own.bars != nil ? "Each group by itself, up to the next strong beat" : "Each group by itself, up to the first note of the next one"
+            return next.hand.map { "Now this group with the \(Self.hands[$0]) hand alone." } ?? each + ", a little faster than your limit."
         case .answer: return waller.answer
         case .tell: return "\(Self.hands[waller.hand].capitalized) hand: which fingers do you take there? Play them on C D E F G, \(waller.hand == 0 ? "the thumb" : "the little finger") on C."
         case .change: return waller.wall.change == 0 ? "Try it in another way" : "Something else to try"
@@ -117,7 +120,7 @@ struct WallStage: View {
     @ViewBuilder private var music: some View {
         if let plate = waller.plate {
             switch waller.phase {
-            case .answer: FingerSheet(line: line, plate: plate, numbers: waller.fingers, brackets: waller.wall.ticks == nil ? [] : brackets([waller.place]), arrows: waller.wall.ticks == nil ? [] : arrows)
+            case .answer: FingerSheet(line: line, plate: plate, numbers: waller.fingers, brackets: waller.wall.answer == .all ? [] : brackets([waller.place]), arrows: arrows)
             case .tell:
                 let telling = waller.telling, first = waller.moments.lowerBound
                 FingerSheet(line: line, plate: plate, numbers: told, chosen: telling?.now.map { [.init(waller.hand, first + $0)] } ?? [], brackets: brackets([waller.place])) { if $0.hand == waller.hand { waller.mend($0.moment) } }
@@ -159,14 +162,12 @@ struct WallStage: View {
     @ViewBuilder private var change: some View {
         if let change = waller.change {
             HStack(alignment: .top, spacing: 24) {
-                if change.kind != .together {
-                    HandDrawing(motion: .init(Array(line.moments[waller.hand][waller.moments]), drawn(change), waller.hand, at: (waller.wall.at ?? 0) - waller.moments.lowerBound, change.kind, tempo: Double(waller.tempo) / 2)).frame(width: 330, height: 250)
+                if change.kind.isDrawn {
+                    HandDrawing(motion: .init(Array(line.moments[waller.hand][waller.shown]), drawn(change), waller.hand, at: (waller.wall.at ?? 0) - waller.shown.lowerBound, change.kind, tempo: Double(waller.tempo) / 2)).frame(width: 330, height: 250)
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(change.fingers == nil ? change.kind.change : "Other fingers there: \(waller.words ?? ""). They stand on the page.").bold()
-                    Text("1. Only the movement, two notes long: on the closed lid, or in the air.")
-                    Text("2. The same two notes on the keys.")
-                    Text("3. The whole group, slowly. The movement may be larger than it will be later.")
+                    Text(change.fingers == nil ? (waller.wall.answer == .all ? "In all of it: " : "") + change.kind.change : "Other fingers there: \(waller.words ?? ""). They stand on the page.").bold()
+                    ForEach(Array(change.kind.steps.enumerated()), id: \.offset) { Text("\($0.offset + 1). \($0.element)") }
                     Text("You notice it yourself: " + change.kind.sign.prefix(1).lowercased() + change.kind.sign.dropFirst())
                     Text("The app hears the result, not the movement. If it hurts, stop and rest.").foregroundStyle(.secondary)
                     Link("Read more: Neil Stannard, pianotechniques.org", destination: change.kind.page).font(.callout)
@@ -176,9 +177,9 @@ struct WallStage: View {
         }
     }
     /// The hand is drawn with the fingers that are known, else with those that the app would take.
-    private func drawn(_ change: Waller.Change) -> [[Int]] {
-        let own = (change.fingers ?? waller.fingers)[waller.hand], way = own[waller.moments].joined().contains(0) ? settings.fingering.solve(line)[waller.hand] : own
-        return Array(way[waller.moments])
+    private func drawn(_ change: Wall.Change) -> [[Int]] {
+        let own = (change.fingers ?? waller.fingers)[waller.hand], way = own[waller.shown].joined().contains(0) ? settings.fingering.solve(line)[waller.hand] : own
+        return Array(way[waller.shown])
     }
 
     // MARK: The buttons
@@ -209,6 +210,9 @@ struct WallStage: View {
         case .change:
             Buttons {
                 Button("Play both ways") { waller.compare() }.buttonStyle(.main)
+                if !waller.choices.isEmpty {
+                    Menu { ForEach(waller.choices, id: \.index) { choice in Button(choice.name) { waller.choose(choice.index) } } } label: { Text("Something else").frame(minHeight: 30) }.menuStyle(.button).buttonStyle(.bordered)
+                }
                 Button("Not now") { waller.later() }.buttonStyle(.tall)
             }
         case .trial, .ways, .place:
@@ -228,7 +232,7 @@ struct WallStage: View {
     }
 
     private var counted: String {
-        let tempo = waller.next.map { "\(waller.own.say($0.tempo)) quarter notes a minute" }, number: String?
+        let tempo = waller.next.map { waller.own.named($0.tempo) }, number: String?
         switch waller.phase {
         case .trial: number = waller.trial.flatMap { trial in trial.next.map { "Group \($0.group + 1) of \(trial.groups.count)" } }
         case .ways: number = waller.both.map { "Round \(min($0.number + 1, $0.rounds.count)) of \($0.rounds.count)" }

@@ -4,7 +4,7 @@ import Foundation
 /// Which finger takes which note. The way of working it out is that of auto-fingering (https://github.com/sunstrikes/auto-fingering, Apache License 2.0,
 /// Fingers-LICENSE.txt), written anew in Swift: a small network that learned from printed scores says how likely each finger is, and the costs of
 /// reaching, crossing and moving decide between the ways that a hand can take. Of its weights those that came from a collection for academic use only are
-/// left out (`Weights`). Without: fingers that are fixed beforehand, and its texts and warnings.
+/// not in this repository (`Weights`). Without: fingers that are fixed beforehand, and its texts and warnings.
 enum Fingers {
     /// `size`: 1 is a hand in the middle, whose thumb and fifth finger lie 8.3 white keys apart at most. `most`: so many white keys it strikes at once; 7 is an octave.
     struct Hand: Hashable {
@@ -62,7 +62,8 @@ enum Fingers {
     // MARK: The weights
 
     /// What a movement costs. The names are those of the original. Ten of its values were found with a collection of fingerings that may be used for academic work only;
-    /// in their place stand those that the same source had set by hand before (https://github.com/shafranek-js/pianomotion-studio, `W_TEXTBOOK`).
+    /// in their place stand those that the same source had set by hand before (https://github.com/shafranek-js/pianomotion-studio, `W_TEXTBOOK`). A file NAME.fingering in the app
+    /// puts others there (docs/music-files.md).
     struct Weights: Codable {
         struct Vertical: Codable {
             var fingerSpacing = 1.8, spacingWeight = 1.0, depthSpan = 4.0, repeatDeviation = 6.0, doubleStopBase = 6.0, overSpanBase = 250.0, overSpanSlope = 120.0, overSpanTiebreaker = 0.01
@@ -82,10 +83,22 @@ enum Fingers {
         /// Only what is said to be as likely by the network counts, times this.
         var likely = 10.0
 
-        static let usual = Weights()
+        /// Those of a file beside the app, where it is there.
+        private static let given = Bundle.main.urls(forResourcesWithExtension: "fingering", subdirectory: nil)?.first.flatMap { try? Weights($0) }
+        static let usual = given ?? Weights(), isGiven = given != nil
+        /// The numbers that a file names, {"vertical": {"chordStretch": 1.6}}, and the usual ones for all others.
+        init(_ file: URL) throws {
+            func merge(_ own: Any, into all: Any) -> Any {
+                guard let own = own as? [String: Any], let all = all as? [String: Any] else { return own }
+                return all.merging(own) { merge($1, into: $0) }
+            }
+            let all = merge(try JSONSerialization.jsonObject(with: Data(contentsOf: file)), into: try JSONSerialization.jsonObject(with: JSONEncoder().encode(Weights())))
+            self = try JSONDecoder().decode(Weights.self, from: JSONSerialization.data(withJSONObject: all))
+        }
+        init() {}
         /// No stretching: opening the hand costs, moving it does not. The thumb and the fifth finger lie on black keys as on white ones, and octaves take 1 and 5.
         static let loose: Weights = {
-            var own = Weights()
+            var own = usual
             (own.vertical.thumbBlackLearned, own.vertical.thumbBlackAvoid, own.vertical.pinkyBlack, own.vertical.octave14SmallPenalty, own.vertical.octave14MediumPenalty) = (0, 0, 0, 400, 400)
             (own.horizontal.crossThumbBlackLearned, own.horizontal.crossThumbBlackAvoid, own.horizontal.doubleOctaveSameShapePenalty) = (0, 0, 0)
             (own.horizontal.stretchDeviation, own.horizontal.stretchLinear, own.horizontal.fastWideStretch, own.horizontal.shiftCost, own.likely) = (5, 1.5, 15, 0.6, 5)

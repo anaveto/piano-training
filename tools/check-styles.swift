@@ -188,7 +188,7 @@ MainActor.assumeIsolated {
         for (number, place) in places.enumerated() where number % max(1, places.count / 40) == 0 {
             let tune = book.tunes[place.tune], sharps = (number * 5) % 15 - 7
             tried[style.id, default: 0] += 1
-            guard let it = LeadExercise(tune, book.music(place), .block, sharps: sharps, tempo: 90, start: number % 4, style: style) else { none[style.id, default: 0] += 1; continue }
+            guard let it = LeadExercise(tune, book.music(place).counted, .block, sharps: sharps, tempo: 90, start: number % 4, style: style) else { none[style.id, default: 0] += 1; continue }
             made += 1
             if it.sheet.bars.indices.contains(where: { it.sheet.excess($0) != 0 }) { fail("bars not full", "\(style.id) \(tune.title) \(sharps)") }
             guard made % 6 == 0, let piece = try? it.sheet.engraved(engraver, flows: true).piece else { if made % 6 == 0 { fail("engraved", "\(style.id) \(tune.title)") }; continue }
@@ -214,6 +214,18 @@ MainActor.assumeIsolated {
     }
     print("\(charts) of \(book.songs.count) whole songs as number charts, \(bars) bars; most often \(signs.sorted { ($1.value, $0.key) < ($0.value, $1.key) }.prefix(16).map { "\($0.key) \($0.value)" }.joined(separator: ", "))")
     if charts < book.songs.count * 9 / 10 { fail("songs without a chart", "\(book.songs.count - charts)") }
+
+    // MARK: The part of a song that comes back
+    var turning: [Int: Int] = [:], middle = 0, turns: [String: [Int]] = [:]
+    for place in book.songs {
+        let own = book.music(place), all = own.turns, edges = [0] + all + [own.bars.count]
+        if zip(edges, edges.dropFirst()).contains(where: { $0 >= $1 }) { fail("a part without bars", "\(book.tunes[place.tune].title): \(all) of \(own.bars.count)") }
+        if all.count > 1 { turning[all.count, default: 0] += 1 } else { middle += 1 }
+        turns[book.tunes[place.tune].title] = all
+    }
+    print("\(book.songs.count - middle) of \(book.songs.count) whole songs have a part that comes back, with so many changes: \(turning.sorted { $0.key < $1.key }.map { "\($0.key) in \($0.value)" }.joined(separator: ", ")); the others change in the middle")
+    for (title, want) in ["Misty": [16, 24], "Satin Doll": [16, 24], "Blue Moon": [16, 24], "The Way You Look Tonight": [32, 48], "Embraceable You": [8, 16, 24], "'O sole mio": [16]] where turns[title] != want { fail("the part that comes back", "\(title): \(turns[title] ?? []), not \(want)") }
+    if turning.values.reduce(0, +) < book.songs.count * 2 / 5 { fail("few songs with a part that comes back", "\(turning)") }
 
     // MARK: Which style is heard
     // Each rhythm of each kind on eight bars, a chord a bar: exactly, by a person (each stroke up to 40 ms off, one in twenty left out), and without its bass or its chords.
@@ -285,7 +297,7 @@ MainActor.assumeIsolated {
     let easiest: Set = ["eighths", "country", "reggae"]
     let cases: [(ticked: Set<String>, firm: Set<String>, always: Set<String>, count: Int, time: [Int])] = [([], [], easiest, 3, [4, 4]), (["bossa", "funk", "samba"], ["country"], ["bossa", "funk", "samba"], 3, [4, 4]), (["halves", "tenths", "walking"], [], ["halves", "tenths", "walking"], 3, [2, 2]),
                                                  (["bossa"], ["soul", "ballad"], ["bossa", "soul"], 3, [4, 4]), (["bossa", "waltz"], [], ["bossa"], 3, [4, 4]), (["bossa"], [], ["waltz", "threes"], 2, [3, 4]), (["threes", "waltz"], [], ["waltz", "threes"], 2, [3, 4]),
-                                                 (["bossa"], [], ["six"], 1, [6, 8]), (["bossa"], [], [], 0, [2, 4])]
+                                                 (["bossa"], [], ["six"], 1, [6, 8]), (["bossa"], [], [], 0, [5, 4])]
     for (ticked, firm, always, count, time) in cases {
         for _ in 0..<50 {
             let own = Style.three(for: time, ticked: ticked, firm: firm), ids = Set(own.map(\.id))
@@ -299,24 +311,48 @@ MainActor.assumeIsolated {
     // MARK: Tunes that were chosen by hand
     // Each comes in the styles of its metre and in no other one.
     var plain = Leads()
-    for (time, metre) in [([4, 4], Style.Metre.four), ([3, 4], .three), ([6, 8], .six), ([2, 4], nil)] as [([Int], Style.Metre?)] {
+    for (time, metre) in [([4, 4], Style.Metre.four), ([3, 4], .three), ([6, 8], .six), ([2, 4], .four), ([6, 4], .three), ([12, 8], .six)] as [([Int], Style.Metre)] {
         guard let index = book.tunes.indices.first(where: { index in book.tunes[index].extracts.allSatisfy { $0.time == time } && book.songs.contains { $0.tune == index } }) else { fail("chosen tunes", "none in \(time)"); continue }
         plain.tunes = [book.tunes[index].id]
-        for style in Style.all where !book.takes(plain, .block, style).isEmpty != (style.metre == metre) { fail("chosen tunes", "\(style.id) with “\(book.tunes[index].title)” in \(time)") }
-        for way in [LeadWay.named, .choice] where !book.takes(plain, way, nil).isEmpty != (metre != nil) { fail("chosen tunes", "\(way) with “\(book.tunes[index].title)” in \(time)") }
-        if book.takes(plain, .roots, nil).count != book.tunes[index].extracts.count || book.takes(plain, .whole, nil).count != 1 { fail("chosen tunes", "the other ways, \(time)") }
-        print("  “\(book.tunes[index].title)” in \(time[0])/\(time[1]): \(Style.all.filter { !book.takes(plain, .block, $0).isEmpty }.count) styles, three styles \(Style.three(for: time, ticked: [], firm: []).map(\.id).sorted())")
+        for style in Style.all where !book.takes(plain, .block, style, whole: false).isEmpty != (style.metre == metre) { fail("chosen tunes", "\(style.id) with “\(book.tunes[index].title)” in \(time)") }
+        for way in [LeadWay.named, .choice] where book.takes(plain, way, nil, whole: way.isWhole).isEmpty { fail("chosen tunes", "\(way) with “\(book.tunes[index].title)” in \(time)") }
+        if book.takes(plain, .roots, nil, whole: false).count != book.tunes[index].extracts.count || book.takes(plain, .whole, nil, whole: true).count != 1 || book.takes(plain, .roots, nil, whole: true).count != 1 { fail("chosen tunes", "the other ways, \(time)") }
+        print("  “\(book.tunes[index].title)” in \(time[0])/\(time[1]): \(Style.all.filter { !book.takes(plain, .block, $0, whole: false).isEmpty }.count) styles, three styles \(Style.three(for: Style.counted(time), ticked: [], firm: []).map(\.id).sorted())")
     }
+
+    // MARK: Tunes in 2/4, 6/4 and 12/8, in the metre of the styles
+    // The same notes at the same distances, tied ones once; full bars, and no chord is lost.
+    func notes(_ own: Tune.Extract) -> [[Int]] {
+        var at = 0.0, out: [[Int]] = [], held: [Int]?
+        for n in own.bars.flatMap(\.n) {
+            if n[0] >= 0, held != [n[0], n[1]] { out.append([Int(at.rounded()), n[0], n[1]]) }
+            held = n[0] >= 0 && n[6] == 1 ? [n[0], n[1]] : nil
+            at += Sheet.Length(type: n[2], dots: n[3], actual: n[4], normal: n[5]).ticks
+        }
+        return out.map { [$0[0] - out[0][0], $0[1], $0[2]] }
+    }
+    var filled: [String: Int] = [:]
+    for place in book.all + book.songs {
+        let own = book.music(place), other = own.counted, title = book.tunes[place.tune].title
+        guard other.time != own.time else { continue }
+        filled["\(own.time[0])/\(own.time[1]) in \(other.time[0])/\(other.time[1])", default: 0] += 1
+        let sheet = book.tunes[place.tune].line(other, tempo: 90)
+        if sheet.bars.indices.contains(where: { sheet.excess($0) != 0 }) { fail("bars that are not full in another metre", "\(title), \(own.time)") }
+        if notes(own) != notes(other) { fail("other notes in another metre", "\(title), \(own.time)") }
+        if own.bars.flatMap(\.c).count != other.bars.flatMap(\.c).count { fail("a chord that is lost in another metre", "\(title), \(own.time)") }
+    }
+    print("in the metre of the styles: \(filled.sorted { $0.key < $1.key }.map { "\($0.value) times \($0.key)" }.joined(separator: ", "))")
+    if filled.count != 3 { fail("metres that are not filled", "\(filled)") }
 
     // MARK: One song, three styles, as the app judges it
     var settings = Settings(), judgedSongs = 0
     (settings.timing, settings.judgeLength, settings.judgeRests, settings.judgeWrongKeys) = (settings.leads.timing, false, false, true)
     let gentle: Set = ["halves", "tenths", "swing"], loud = Style.all.filter { $0.metre == .four && ![.pop, .ballad].contains($0.kind) }
     for (metre, songs) in [(Style.Metre.four, 24), (.three, 8), (.six, 4)] {
-        let places = book.all.filter { Style.Metre(book.time($0)) == metre }, each = max(1, places.count / songs)
+        let places = book.all.filter { book.metre($0) == metre }, each = max(1, places.count / songs)
         for (number, place) in places.enumerated() where number % each == 0 {
             // Every other song in 4/4 with held chords, a ballad without drums and swing, which are ticked; the others with three other ones.
-            let tune = book.tunes[place.tune], alone = book.music(place), isGentle = metre == .four && number / each % 2 == 1, sharps = number % 7 - 3
+            let tune = book.tunes[place.tune], alone = book.music(place).counted, isGentle = metre == .four && number / each % 2 == 1, sharps = number % 7 - 3
             let styles = Style.three(for: alone.time, ticked: isGentle ? gentle : Set(loud.shuffled().prefix(6).map(\.id)), firm: []), names = styles.map(\.kind.rawValue)
             if isGentle, Set(styles.map(\.id)) != gentle { fail("which three styles", "\(tune.title): \(names)") }
             guard let it = LeadExercise(tune, alone.rounds(styles.map(\.isSwung)), .named, sharps: sharps, tempo: 100), let piece = try? it.sheet.engraved(engraver, flows: true).piece else { fail("no three styles", tune.title); continue }
@@ -353,6 +389,37 @@ MainActor.assumeIsolated {
         }
     }
     print("\(judgedSongs) songs in three styles")
+
+    // MARK: A whole song in one's own styles, as the app judges it
+    var chosenSongs = 0
+    let some = book.songs.filter { Style.Metre(book.music($0).time) == .four && book.music($0).turns.count == 2 && book.music($0).bars.count <= 36 }
+    for (number, place) in some.enumerated() where number % max(1, some.count / 10) == 0 {
+        let tune = book.tunes[place.tune], alone = book.music(place), kinds = Array(marked.filter { $0 != .ballad && $0 != .pop && !Style.rhythms($0)[0].style.isSwung }.shuffled().prefix(3))
+        guard let it = LeadExercise(tune, alone, .choice, sharps: 0, tempo: 100, swings: false), let piece = try? it.sheet.engraved(engraver, flows: true).piece else { fail("no song for one's own style", tune.title); continue }
+        let whole = it.sheet.bars[0].time!.ticks, edges = ([0] + alone.turns + [alone.bars.count]).map { $0 * whole }
+        // Back in the first style; the same one all the time; a third one at the end.
+        for (name, plays, right) in [("back", [0, 1, 0], [true, true, true]), ("one style", [0, 0, 0], [true, false, true]), ("a third one", [0, 1, 2], [true, true, false])] {
+            var tapping = Passage.Tapping(share: 100)
+            (tapping.unders, tapping.tensions, tapping.secret) = (it.unders, it.tensions, Set(piece.notes.indices.filter { it.isChord(staff: piece.notes[$0].staff, start: piece.notes[$0].start, key: piece.notes[$0].key) }))
+            tapping.feels = zip(edges, edges.dropFirst()).enumerated().map { .init(from: $1.0, to: $1.1, isOther: $0 % 2 == 1) }
+            let passage = Passage(piece, settings, tempo: 100, hand: 1, extract: ("check", "", 0), tapping: tapping)
+            passage.schedule(start: 100, tick: passage.pace)
+            var presses: [Press] = []
+            for bar in 0..<alone.bars.count {
+                let from = bar * whole, part = edges.lastIndex { $0 <= from }!, rhythm = Style.rhythms(kinds[plays[part]])[0]
+                func due(_ tick: Int) -> Under? { it.unders.last { $0.from <= tick } }
+                func on(_ tick: Int) -> Double { passage.start + passage.sounds(tick) * passage.tick }
+                for own in Style.strokes(rhythm.right, bar: bar) { if let under = due(from + 120 * own.at) { for key in under.others { presses.append(Press(key: 60 + key % 12, on: on(from + 120 * own.at), off: on(from + 120 * (own.at + own.length)) - 0.02)) } } }
+                for own in Style.strokes(rhythm.left, bar: bar) { if let under = due(from + 120 * own.at) { presses.append(Press(key: 36 + under.bass, on: on(from + 120 * own.at), off: on(from + 120 * (own.at + own.length)) - 0.02)) } }
+            }
+            perform(passage, presses.sorted { ($0.on, $0.key) < ($1.on, $1.key) })
+            passage.score(at: passage.end + 1); passage.judge()
+            chosenSongs += 1
+            if number == 0 { print("  “\(tune.title)”, \(name): \(passage.feeling ?? "nothing said")") }
+            if passage.felt.map(\.isRight) != right { fail("one's own styles, \(name)", "\(tune.title) \(kinds.map(\.rawValue)): \(passage.feeling ?? "")") }
+        }
+    }
+    print("\(chosenSongs) songs in one's own styles")
 }
 print(bad.isEmpty ? "all checks passed" : "bad: \(bad.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))")
 exit(bad.isEmpty ? 0 : 1)
