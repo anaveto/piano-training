@@ -61,7 +61,7 @@ struct Timeline {
                 all.append((a.tick + long * x, (2 * x3 - 3 * x2 + 1) * a.time + (x3 - 2 * x2 + x) * long * ends[at] + (3 * x2 - 2 * x3) * b.time + (x3 - x2) * long * ends[at + 1]))
             }
         }
-        points = all + [lines.last!]
+        self.init(all + [lines.last!])
         let zero = self.time(0)
         points = points.map { ($0.tick, $0.time - zero) }
     }
