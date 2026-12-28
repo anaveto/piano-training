@@ -29,3 +29,35 @@ for path in paths.dropFirst() {
     for (kind, four) in counts.sorted(by: { $0.key < $1.key }) { print("    \(kind): \(four.map(String.init).joined(separator: ", ")) of \(four.reduce(0, +))") }
     print(misses.joined(separator: "\n"))
 }
+
+/// What must hold for any list that has these entries.
+func names(_ typed: String) -> [String] { finder.find(typed).map(\.name) }
+expect("every name, typed as it stands, is found first", all.allSatisfy { names($0.name).first == $0.name })
+for typed in ["xylophone", "banana", "qwrtz", "", " ", "?"] { expect("“\(typed)” finds nothing", names(typed).isEmpty) }
+for typed in ["loudness", "click", "beep", "metrnome volum"] { expect("“\(typed)” finds the metronome's volume among ten", names(typed).prefix(10).contains("Metronome volume")) }
+for (typed, name) in [("Bb", "B♭"), ("b flat", "B♭"), ("C#", "D♭"), ("half diminished", "m7♭5"), ("m7b5", "m7♭5"), ("-7", "m7"), ("maj7", "maj7"), ("M7", "maj7"), ("m7", "m7"), ("altered", "7alt"), ("stacatto", "Staccato: held for at most"), ("rhythm timing", "Timing"), ("colour of wrong notes", "Color of wrong notes"), ("wrong notes red", "Color of wrong notes")] {
+    expect("“\(typed)” finds \(name) first", names(typed).first == name)
+}
+expect("“speed” finds the tempo", names("speed").prefix(3).contains("Tempo"))
+expect("a word that nothing fits leaves what the other finds", names("asdf metronome").first == names("metronome").first)
+expect("no more than asked for", finder.find("e", limit: 7).count == 7)
+
+/// What a letter typed may take, in a list as long as all settings, chords and places in orders together; an iPad of 2018 is taken as five times slower than an M4 Pro.
+var many: [Findable] = []
+while many.count < 5000 {
+    let copy = many.count / all.count
+    many += all.map { Findable(id: "\(copy) \($0.id)", name: $0.name, about: $0.about, place: $0.place + (copy == 0 ? [] : ["Order \(copy)"]), also: $0.also) }
+}
+many = Array(many.prefix(5000))
+func seconds(_ work: () -> Void) -> Double { let start = DispatchTime.now().uptimeNanoseconds; work(); return Double(DispatchTime.now().uptimeNanoseconds - start) / 1e9 }
+var large = finder
+let making = (0..<5).map { _ in seconds { large = Finder(many) } }.min()!
+expect("made of 5000 entries in \(Int(making * 1000)) ms, less than 300", making < 0.3)
+var times: [(Double, String)] = []
+for text in ["metrnome volum", "how loud is the metronome", "half diminshed sevnth chrod", "b flat minor", "colour of misstakes", "practice in b flat minor"] {
+    for count in 1...text.count { let typed = String(text.prefix(count)); times.append(((0..<5).map { _ in seconds { _ = large.find(typed) } }.min()!, typed)) }
+}
+times.sort { $0.0 < $1.0 }
+func ms(_ time: Double) -> String { String(format: "%.1f", time * 1000) }
+expect("a letter typed takes \(ms(times[times.count / 2].0)) ms, at most \(ms(times.last!.0)) (“\(times.last!.1)”): five times that is less than 16", times.last!.0 * 5 < 0.016)
+exit(bad == 0 ? 0 : 1)
