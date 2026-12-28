@@ -62,6 +62,7 @@ struct SideBySideView: View {
         }
         .onDisappear { hush(); midi.onKey = nil; midi.onSustain = nil }
         .onChange(of: page.second) { show() }
+        .onChange(of: video.isPlaying) { if video.isPlaying { page.began(page.second); page.drop() } }
         .onChange(of: page.first) { if case .own = page.first { chosen = page.differences.first; passage = chosen?.bars } }
     }
 

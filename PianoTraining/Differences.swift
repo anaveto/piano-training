@@ -9,8 +9,8 @@ struct Difference: Identifiable, Equatable {
     let amount: Double
     var id: String { "\(bars.lowerBound)-\(bars.upperBound)-\(side.rawValue)" }
 
-    /// What two pianists differ by at an ordinary place, measured on ATEPP: tempo and length in powers of two, loudness and tune in steps of 127.
-    static let usual: [Shape.Side: Double] = [.tempo: 0.22, .loudness: 8, .length: 0.45, .tune: 9]
+    /// What two pianists differ by in three of four bars, measured on 123 pairs (tools/check-alike.swift): tempo and length in powers of two, loudness and tune in steps of 127.
+    static let usual: [Shape.Side: Double] = [.tempo: 0.19, .loudness: 9, .length: 0.59, .tune: 7.8]
 
     /// The places that differ most, the largest first; bars next to each other that differ in the same way are one. `beats`: the bar of each beat.
     static func find(_ a: Shape, _ b: Shape, bars beats: [Int], most: Int = 8) -> [Difference] {

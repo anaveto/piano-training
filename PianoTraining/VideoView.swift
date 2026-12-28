@@ -65,7 +65,7 @@ final class Video: NSObject, WKScriptMessageHandler {
             if let own = wanted { wanted = nil; play(from: own.from, to: own.to) }
         case "state":
             let was = isPlaying
-            isPlaying = more == 1 || more == 3
+            isPlaying = more == 1
             if was, !isPlaying, more == 0 { onEnd?() }
         case "end": isPlaying = false; onEnd?()
         case "error":

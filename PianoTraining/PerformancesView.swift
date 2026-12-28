@@ -17,12 +17,9 @@ struct PerformancesView: View {
                 ForEach(store.tunes.keys.sorted(), id: \.self) { Text($0.capitalizedFirst).tag(Optional($0)) }
             }
             .pickerStyle(.segmented)
-            if let style {
-                Section { ForEach(tunes(style), id: \.self) { tune in let all = own(style, tune); row(tune, all.map(\.player).joined(separator: ", ")) { solo = all.first } } } footer: { Text("From easy to hard. The recording takes the place of the score: learn a passage from it note for note and play it.") }
-            } else {
-                ForEach(levels, id: \.0) { level, own in
-                    Section("Level \(level)") { ForEach(own) { one in row(one.title, one.composer) { open(one.id) } } }
-                }
+            if style != nil { Text("The recording takes the place of the score: learn a passage from it note for note and play it.").foregroundStyle(Color.reading) }
+            ForEach(levels, id: \.0) { level, own in
+                Section("Level \(level)") { ForEach(own) { one in row(one.title, one.more) { open(one.id) } } }
             }
         }
         .font(.title3)
@@ -33,17 +30,22 @@ struct PerformancesView: View {
         .navigationDestination(item: $solo) { solo in if let page = SideBySide(solo) { SideBySideView(page, player: player) } }
     }
 
-    private func own(_ style: String, _ tune: String) -> [Performance] { store.solos[Performances.tune(style, tune)] ?? [] }
-    private func tunes(_ style: String) -> [String] { (store.tunes[style] ?? []).filter { fits($0, "", own(style, $0)) } }
-
-    private struct Row: Identifiable { let id: String, title: String, composer: String }
-    /// The pieces by level, in the order of the file.
+    private struct Row: Identifiable { let id: String, title: String, more: String }
+    /// The pieces, or the tunes of a style, by level in the order of the file.
     private var levels: [(Int, [Row])] {
-        var titles: [String: Row] = [:]
-        for entry in Pieces.shared.scores?.entries ?? [] { titles[entry.id] = Row(id: entry.id, title: entry.title, composer: entry.composer) }
-        for shelf in Pieces.shared.shelves { for entry in shelf.entries { let id = shelf.id.lowercased() + "-" + entry.id; titles[id] = Row(id: id, title: entry.title, composer: entry.composer) } }
-        let own = store.order.compactMap { titles[$0] }.filter { fits($0.title, $0.composer, store.all[$0.id] ?? []) }
-        return Dictionary(grouping: own) { Int(store.levels[$0.id] ?? 0) }.sorted { $0.key < $1.key }
+        var rows: [Row] = []
+        if let style {
+            rows = (store.tunes[style] ?? []).compactMap { tune in
+                let id = Performances.tune(style, tune), all = store.solos[id] ?? []
+                return fits(tune, "", all) ? Row(id: id, title: tune, more: all.map(\.player).joined(separator: ", ")) : nil
+            }
+        } else {
+            var titles: [String: Row] = [:]
+            for entry in Pieces.shared.scores?.entries ?? [] { titles[entry.id] = Row(id: entry.id, title: entry.title, more: entry.composer) }
+            for shelf in Pieces.shared.shelves { for entry in shelf.entries { let id = shelf.id.lowercased() + "-" + entry.id; titles[id] = Row(id: id, title: entry.title, more: entry.composer) } }
+            rows = store.order.compactMap { titles[$0] }.filter { fits($0.title, $0.more, store.all[$0.id] ?? []) }
+        }
+        return Dictionary(grouping: rows) { Int(store.levels[$0.id] ?? 0) }.sorted { $0.key < $1.key }
     }
 
     private func fits(_ title: String, _ composer: String, _ all: [Performance]) -> Bool {
@@ -55,6 +57,7 @@ struct PerformancesView: View {
     }
 
     private func open(_ name: String) {
+        if style != nil { return solo = store.solos[name]?.first }
         guard let (entry, shelf) = Performances.score(name) else { return }
         do { piece = try Pieces.shared.open(entry, of: shelf).id } catch { log.error("piece not opened: \(error, privacy: .public)") }
     }

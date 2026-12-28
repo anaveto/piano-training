@@ -122,7 +122,7 @@ final class SideBySide {
     }
 
     /// Asked again and again while the page is open: after a rest the playing is over.
-    func look(at now: Double) { if !strokes.isEmpty, open.count == held.count, now - last > Self.rest { end(at: now) } }
+    func look(at now: Double) { if !strokes.isEmpty, open.isEmpty, !pedal, now - last > Self.rest { end(at: now) } }
 
     func end(at now: Double) {
         for index in open.values { strokes[index].off = min(now, last + 1) }
