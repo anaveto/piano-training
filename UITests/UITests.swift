@@ -3251,7 +3251,9 @@ final class UITests: XCTestCase {
         XCTAssertTrue(said.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Take each page by itself'")).firstMatch.exists, "what to do")
         said.buttons["Cancel"].tap()
         step("kept picture")
-        // The same page from a file, as two pages.
+        // The same page from a file, as two pages. A tap while the page above still goes does not arrive.
+        XCTAssertTrue(app.buttons["Confirm"].waitForNonExistence(timeout: 10))
+        sleep(2)
         app.buttons["From Files"].tap()
         let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'No music'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
         if here.waitForExistence(timeout: 20) { here.tap() }
