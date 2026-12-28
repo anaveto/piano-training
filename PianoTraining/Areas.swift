@@ -59,11 +59,12 @@ extension Course {
         }
     }
 
-    /// How firm what stands at each place of a list is, with its beginning, which comes most often in music, weighing most.
-    static func weighed(_ shares: some Sequence<Double>) -> Double {
+    /// How firm what stands at each place of a list is, each weighing as much as it is `often` in music; where that was not counted, with the beginning, which comes
+    /// most often, weighing most.
+    static func weighed(_ shares: some Sequence<Double>, often: [Double] = []) -> Double {
         var sum = 0.0, all = 0.0
         for (place, share) in shares.enumerated() {
-            let weight = 1 / Double(place + 10)
+            let weight = often.isEmpty ? 1 / Double(place + 10) : often[place]
             (sum, all) = (sum + weight * share, all + weight)
         }
         return all == 0 ? 0 : sum / all
@@ -84,7 +85,8 @@ extension Course {
         if subject == .keys, part == Area.free { return (freeLevel - 1) / 9 * pow(0.98, Double(max(0, today() - (trained[part] ?? today()) - 1))) }
         if subject == .keys { return levels.isEmpty ? Self.weighed(path.map(share)) : max(0, levels.values.reduce(0, +) / Double(levels.count) - 1) / 9 }
         if subject == .technique, part == Area.dynamics { return Self.weighed(Shades.all.map { min(1, Double(Shades.shared.marks[$0.id]?.streak ?? 0) / 3) }) }
-        let share = climbs ? Self.weighed(exercises(in: part).filter { !$0.isOnce }.map(strength)) : Self.weighed((members[part] ?? []).map(share))
+        let ways = climbs ? exercises(in: part).filter { !$0.isOnce } : []
+        let share = climbs ? Self.weighed(ways.map(strength), often: ways.compactMap(often)) : Self.weighed((members[part] ?? []).map(share))
         var own = share * pow(0.98, Double(max(0, today() - (trained[part] ?? today()) - 1)))
         // What goes wrong in music is weak, however firm it is by itself.
         if call(part) != nil { own = min(own, Self.weak - 0.01) }

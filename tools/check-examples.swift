@@ -14,7 +14,8 @@ var bad = 0
 func expect(_ name: String, _ ok: Bool, _ more: @autoclosure () -> String = "") { print(ok ? "ok  " : "BAD ", name, ok ? "" : more()); if !ok { bad += 1 } }
 
 let items = Quiz.theory.filter { Quiz.kind($0)!.isExample }, quiz = Quiz(.theory)
-expect("there are passages for each of \(items.count) questions", items.count > 100 && items.allSatisfy { ExampleBook.shared.count($0) >= 12 }, "\(items.filter { ExampleBook.shared.count($0) < 12 })")
+// The app chooses among six.
+expect("there are passages for each of \(items.count) questions", items.count > 100 && items.allSatisfy { ExampleBook.shared.count($0) >= 6 }, "\(items.filter { ExampleBook.shared.count($0) < 6 })")
 var asked = 0, sought = 0, named = 0, none: [String] = [], undrawn: [String] = [], odd: [String] = [], wrong: [String] = [], seconds: [Double] = [], levels: [Double] = []
 for (number, item) in items.enumerated() where number % parts == part {
     // A chord also as it is met for the first time.
