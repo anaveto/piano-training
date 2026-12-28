@@ -520,7 +520,7 @@ struct SettingsSheet: View {
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("A rhythm gets faster while it is perfect, in other bars each time, until the first mistake. Then it goes back to just below that tempo and rests until the next day. It is known when it was perfect at its goal tempo on \(counted(settings.goalDays, "day")). How large the steps are stands in the settings of “Scales and exercises”.")
+            Text("A rhythm gets faster while it is perfect, in the same bars each time, until the first mistake. Then you play it some times in free tempo, and it comes back at the tempo that was perfect. Perfect there again, it rests until the next day. It is known when it was perfect at its goal tempo on \(counted(settings.goalDays, "day")). How large the steps are stands in the settings of “Scales and exercises”.")
         }
         Section {
             Number(.timing, usual: first.rhythm.timing, $settings.rhythm.timing, 10...200, step: 5) { "\($0) ms early or late" }

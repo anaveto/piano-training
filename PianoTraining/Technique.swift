@@ -822,8 +822,6 @@ struct Technique: Codable, Equatable {
     var varied = 50
     /// Per cent of its last tempo at which leaps have to be clean in every key before wider ones, or those of more notes, come in.
     var opens = 60
-    /// In so many of its keys an exercise of the automatic mode comes on one day, all as a rule; the others have their turn on the next days.
-    var keysADay = 15
 
     /// The hands one after the other or together is chosen with the hands.
     private var chosenLeaps: [Leap] {
@@ -877,7 +875,10 @@ struct Technique: Codable, Equatable {
             return own.id
         }
         func name(_ key: Int) -> String { String(drill.title(in: MusicKey(rawValue: key)).prefix { $0 != " " }) }
-        @MainActor func climb(_ start: Int, _ push: Push) -> Climb? { Speeds.shared.climb(id, keys.map(\.rawValue), start: start, push) }
+        /// Where it stands: from the tempo that is set up to the first mistake, or up to that tempo. Nothing when it is put away.
+        @MainActor func climb(_ own: Technique, _ push: Push) -> Climb? {
+            Speeds.shared.climb(id, keys.map(\.rawValue), start: own.pushes ? own.tempo : min(push.firstTempo, own.tempo), upTo: own.pushes ? 400 : own.tempo, push)
+        }
     }
 
     var exercises: [Exercise] {

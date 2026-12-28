@@ -287,6 +287,19 @@ struct Rhythm: Codable, Equatable {
     /// The hands of the kind that is chosen.
     var chosenHands: Hands { kind == .against ? pair : hands }
 
+    /// One of those that are chosen by hand, in the record of the speeds by all that its bars depend on.
+    struct Work {
+        let id: String, skill: Skill?, keys: [Int]
+        /// Where it stands on the way to the tempo that is set; nothing when it is put away.
+        @MainActor func climb(_ tempo: Int, _ push: Push) -> Climb? { Speeds.shared.climb(id, keys, start: min(push.firstTempo, tempo), upTo: tempo, push) }
+    }
+    var works: [Work] {
+        let own = keys.map(\.rawValue).sorted(), way = "\(on)/\(bars)\(accompanied ? "/with" : "")" + (on == .tap ? "" : "/" + own.map(String.init).joined(separator: "."))
+        guard kind != .against else { return [Work(id: "set/\(ratio.id)/\(switches ? other.id : "")/\(pair)/\(way)", skill: nil, keys: on == .tap ? [7] : own)] }
+        let metres = metres.map(\.name).sorted().joined(separator: ".")
+        return Skill.all.filter { skills.contains($0.id) }.map { Work(id: "set/\($0.id)/\(hands)/\(metres)/\(way)", skill: $0, keys: [0]) }
+    }
+
     /// "eighths:1": 1 one hand, 2 with the beat in the other one, 3 both hands; "3v2:0". The easy ones first.
     var items: [String] {
         let skills = chosen ? Skill.all.filter { self.skills.contains($0.id) } : Skill.all, ratios = chosen ? Ratio.ready.filter { against.contains($0.id) } : Ratio.ready

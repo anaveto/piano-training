@@ -72,6 +72,8 @@ struct Climb: Codable, Equatable {
     var round: Round { played < frees ? .free(played + 1, of: frees) : .graded(tempo) }
     var isNew: Bool { before == nil && clean.isEmpty }
     var fastest: Int? { clean.max() }
+    /// Put away as clean at the tempo that is wanted.
+    var isLearned: Bool { isOver && fastest ?? 0 >= most }
 
     /// For the log, as it begins.
     var account: String {
@@ -226,6 +228,13 @@ final class Speeds {
         return Climb(day: today(), key: key, start: max(start, (limits ?? 0) * push.begins / 100), before: tempo(id, key), old: own?.limit, tried: own?.tried, slips: own?.slips ?? [], most: most, per: per, reads: reads && limits == nil, push)
     }
 
+    /// The same for what is chosen by hand, up to the tempo `most` that is set. What was begun today for another one, or was clean there, begins anew.
+    func climb(_ id: String, _ keys: [Int], start: Int, upTo most: Int, _ push: Push) -> Climb? {
+        let other = keys.first { key in climbs["\(id):\(key)"].map { $0.day == today() && $0.most != most && (!$0.isOver || $0.isLearned) } ?? false }
+        guard let key = other, case let own = last["\(id):\(key)"] else { return climb(id, keys, start: start, most: most, push) }
+        return Climb(day: today(), key: key, start: start, before: tempo(id, key), old: own?.limit, tried: own?.tried, slips: own?.slips ?? [], most: most, reads: false, push)
+    }
+
     /// It was played before, in any key.
     func knows(_ id: String) -> Bool { records[id] != nil || last.keys.contains { $0.hasPrefix(id + ":") } || best.keys.contains { $0.hasPrefix(id + ":") } }
 
@@ -280,6 +289,15 @@ final class Speeds {
     func learned(bars item: String) {
         bars[item] = nil
         if isKept { Kept.set(bars, "bars") }
+    }
+
+    /// Bars that are chosen by hand and learned make room for others, which begin as anything new.
+    func renew(_ id: String, _ key: Int) {
+        let name = "\(id):\(key)"
+        (climbs[name], last[name], best[name]) = (nil, nil, nil)
+        learned(bars: id)
+        guard isKept else { return }
+        Kept.set(climbs, "climbs"); Kept.set(last, "lastSpeeds"); Kept.set(best, "speeds")
     }
 
     /// The check-up passed it at this tempo. It was not played there: the first mistake up to it is no slip.

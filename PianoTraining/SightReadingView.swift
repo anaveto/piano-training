@@ -176,6 +176,14 @@ struct Evenly: View {
     }
 }
 
+/// How many of the chosen exercises are put away until tomorrow.
+struct Resting: View {
+    let count: Int, isAll: Bool
+    var body: some View {
+        if count > 0 { Text(isAll ? "Everything rests until tomorrow." : "\(count) rest\(count == 1 ? "s" : "") until tomorrow").font(.title3).foregroundStyle(.secondary) }
+    }
+}
+
 /// How a session pushes the speed.
 struct Pushing: View {
     @Binding var push: Push
@@ -187,7 +195,7 @@ struct Pushing: View {
         Number("Faster each time by", "How much faster an exercise comes after it was perfect. Below the tempo of the day before it is twice as much.", usual: first.faster, $push.faster, 1...30) { "\($0)% faster" }
         Number("Rounds in free tempo after a mistake", "How often you play an exercise without a beat before it comes again in tempo.", usual: first.freeRounds, $push.freeRounds, 1...10) { "\($0)" }
         Number("Longest time for one exercise", "After so many minutes on one day the next mistake is the last: you play the exercise in free tempo, and it rests until tomorrow. While it is perfect, it goes on.", usual: first.minutes, $push.minutes, 0...60) { $0 == 0 ? "no limit" : "\($0) min a day" }
-        Number("Perfect times before it rests", "How often an exercise has to be perfect just below the tempo of its mistake. Then it rests until tomorrow.", usual: first.again, $push.again, 1...10) { "\($0)" }
+        Number("Perfect times before it rests", "How often an exercise has to be perfect at the tempo before its mistake. Then it rests until tomorrow.", usual: first.again, $push.again, 1...10) { "\($0)" }
         Number("Bad days before it gets slower", "A mistake at a tempo that you already played perfectly is taken as a slip: the next day begins as before. After this many slips in a row in one key, that key gets slower.", usual: first.slips, $push.slips, 1...20) { "\($0)" }
     }
 }

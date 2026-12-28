@@ -1047,9 +1047,7 @@ extension Course {
 
     /// Quarter notes a minute at which a progression comes, "I-V-vi-IV:close", or a way of playing a lead sheet, in all keys the same: at first
     /// somewhat slower than those played before; a progression at the first tempo that is set, whatever a check-up found.
-    /// With only the numerals, or in another pattern, a share of that, the same for all.
-    func tempo(harmony group: String, _ variation: String? = nil) -> Double {
-        if let variation { return max(20, tempo(harmony: group) * (saved.levels?["~" + variation] ?? 0.85)) }
+    func tempo(harmony group: String) -> Double {
         let own = beat, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / own.pace($0) }.sorted()
         if subject == .harmony, !isPlacing, isUnplayed(group) { return Double(min(own.first, own.most)) }
         let tempo = saved.levels?[group] ?? own.pace(group) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
@@ -1065,15 +1063,14 @@ extension Course {
         }
         if let climb {
             count(of: item, isClean: climb.isOver ? true : nil)
-            if climb.isOver { climbed(harmony: Harmony.group(item), climb) }
+            if climb.isOver { climbed(harmony: Harmony.group(item) + (variation.map { "~" + $0 } ?? ""), climb) }
             fill()
             return save()
         }
-        let group = subject == .leads ? Leads.group(item) : Harmony.group(item), old = tempo(harmony: group, variation), new = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
-        let level = variation.map { ("~" + $0, min(1.2, new / tempo(harmony: group))) } ?? (group, new)
-        saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }
+        let group = subject == .leads ? Leads.group(item) : Harmony.group(item), old = tempo(harmony: group), new = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
+        saved.levels = (saved.levels ?? [:]).merging([group: new]) { $1 }
         if subject == .leads { saved.levels!["~tune"] = min(10, max(1, tuneLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
-        log.notice("tempo of \(item, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.tempo(harmony: group, variation)): \(share)")
+        log.notice("tempo of \(item, privacy: .public) \(old) to \(self.tempo(harmony: group)): \(share)")
         let steps = steps(share)
         if isPlacing {
             placed(item, share)
@@ -1090,29 +1087,26 @@ extension Course {
         return max(-3, min(3, (share - middle) / max(0.01, half)))
     }
 
-    /// Beats a minute at which a rhythm comes: at first somewhat slower than those played before. On notes, or with another ratio in turns,
-    /// a share of that, the same for all.
-    func tempo(rhythm item: String, _ variation: String? = nil) -> Double {
-        if let variation { return max(20, tempo(rhythm: item) * (saved.levels?["~" + variation] ?? 0.85)) }
+    /// Beats a minute at which a rhythm comes: at first somewhat slower than those played before.
+    func tempo(rhythm item: String) -> Double {
         let first = settings.push.firstTempo, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / Rhythm.pace($0) }.sorted()
         let tempo = saved.levels?[item] ?? Rhythm.pace(item) * (others.isEmpty ? Double(first) : 0.9 * others[others.count / 2])
         return min(Double(max(first, settings.rhythm.most)), max(20, tempo))
     }
 
-    /// Counts an exercise of Rhythm. In the check-up, on notes and in turns with another one its tempo follows the result; else it is pushed (Climbing.swift),
-    /// `climb`: how far that is.
+    /// Counts an exercise of Rhythm. In the check-up its tempo follows the result; else it is pushed (Climbing.swift),
+    /// `climb`: how far that is, and `variation` the form in which it came.
     func played(rhythm item: String, _ variation: String? = nil, share: Double, staves: [Double], alone: Bool, climb: Climb? = nil) {
         guard let (_, _, way) = Rhythm.split(item), place[item] != nil, way == 1 || !alone else { return log.notice("not counted: \(item, privacy: .public)\(alone ? " with one hand" : " is not in what is trained now", privacy: .public)") }
         if let climb {
             count(of: item, isClean: climb.isOver ? true : nil)
-            if climb.isOver { climbed(rhythm: item, climb) }
+            if climb.isOver { climbed(rhythm: item + (variation.map { "~" + $0 } ?? ""), climb) }
             fill()
             return save()
         }
-        let old = tempo(rhythm: item, variation), new = old * pow(1 + Double(settings.rhythm.step) / 100, (isPlacing ? 2 : 1) * off(share))
-        let level = variation.map { ("~" + $0, min(1.2, new / tempo(rhythm: item))) } ?? (item, new)
-        saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }
-        log.notice("tempo of \(item, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.tempo(rhythm: item, variation)): \(share)")
+        let old = tempo(rhythm: item), new = old * pow(1 + Double(settings.rhythm.step) / 100, (isPlacing ? 2 : 1) * off(share))
+        saved.levels = (saved.levels ?? [:]).merging([item: new]) { $1 }
+        log.notice("tempo of \(item, privacy: .public) \(old) to \(self.tempo(rhythm: item)): \(share)")
         let steps = steps(share)
         if isPlacing { return placed(item, share) }
         note(share >= hard)

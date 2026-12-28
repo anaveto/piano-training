@@ -27,10 +27,10 @@ struct TechniqueView: View {
         let best = own.exercises.flatMap { own in own.keys.compactMap { key in Speeds.shared.best["\(own.id):\(key.rawValue)"].map { (name: own.drill.title(in: key), tempo: $0.tempo) } } }.sorted { $0.tempo > $1.tempo }
         return best.prefix(3).map { "\($0.name) \($0.tempo)" }.joined(separator: " · ") + (best.count > 3 ? " · and \(best.count - 3) more" : "")
     }
-    private var pushed: [Technique.Exercise] { settings.autoTechnique || !own.pushes ? [] : own.exercises }
-    private var hasExercises: Bool { settings.autoTechnique || (own.pushes ? pushed.contains { $0.climb(own.tempo, settings.push) != nil } : !own.list.isEmpty) }
+    private var pushed: [Technique.Exercise] { settings.autoTechnique || own.isFree ? [] : own.exercises }
+    private var hasExercises: Bool { settings.autoTechnique || (own.isFree ? !own.list.isEmpty : pushed.contains { $0.climb(own, settings.push) != nil }) }
     /// How many of what is chosen are put away until tomorrow.
-    private var resting: Int { pushed.filter { $0.climb(own.tempo, settings.push) == nil }.count }
+    private var resting: Int { pushed.filter { $0.climb(own, settings.push) == nil }.count }
 
     var body: some View {
         VStack(spacing: 24) {
@@ -59,13 +59,13 @@ struct TechniqueView: View {
                         Number(.tempo, usual: nil, $settings.technique.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
                         Toggle(.free, isOn: $settings.technique.isFree).padding(.vertical, 6)
                         Toggle(.pushes, isOn: $settings.technique.pushes).disabled(own.isFree).padding(.vertical, 6)
-                        if own.pushes, !own.isFree { Pushing(push: $settings.push).padding(.vertical, 6) }
+                        if !own.isFree { Pushing(push: $settings.push).padding(.vertical, 6) }
                         if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
                     }
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     MetronomeVolume().padding(.vertical, 6)
                     Waits(settings: $settings)
-                } header: { Text("Beat") } footer: { if !settings.autoTechnique, own.pushes, !own.isFree { Text(Pushing.about) } }
+                } header: { Text("Beat") } footer: { if !settings.autoTechnique, !own.isFree { Text(Pushing.about) } }
                 Strictness(settings: $settings)
                 Evenly(strict: $settings.strict)
                 Section("Sheet music") {
@@ -75,7 +75,7 @@ struct TechniqueView: View {
                 }
             }
             .font(.title3)
-            if resting > 0 { Text(hasExercises ? "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow" : "Everything rests until tomorrow.").font(.title3).foregroundStyle(.secondary) }
+            Resting(count: resting, isAll: !hasExercises)
             StartButton(settings: settings, isDisabled: !hasExercises || midi.connected == nil, isCovered: showsProgress || showsSettings || made.isCovered) { (byPedal, started) = ($0, true) }
         }
         .onPaper()
@@ -222,7 +222,7 @@ struct TechniqueView: View {
         Section {
             Menued(.order, Technique.Order.allCases, $settings.technique.order, \.rawValue)
             Menued(.page, Technique.Page.allCases, $settings.technique.page, \.rawValue)
-            Number("Times in each key", nil, usual: nil, $settings.technique.times, 1...20) { "\($0)" }.padding(.vertical, 6)
+            if settings.technique.isFree { Number("Times in each key", nil, usual: nil, $settings.technique.times, 1...20) { "\($0)" }.padding(.vertical, 6) }
         }
         Section("How") {
             Choice("Hands", nil, [2, 0, 1], $settings.technique.drill.hands) { ["Right", "Left", "Both"][$0] }
