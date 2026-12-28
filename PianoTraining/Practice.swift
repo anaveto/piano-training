@@ -127,6 +127,7 @@ final class Practice {
         if subject == .spare, let keys = courses[.keys] { return keys.awaitsPlacement || keys.ownLevel.map { $0 < FirstSteps.end } ?? false }
         guard [.harmony, .leads, .solo].contains(subject), let chords = courses[.chords] else { return false }
         guard !chords.awaitsPlacement else { return true }
+        if subject == .leads, let leads = courses[.leads], chords.readsChords { return leads.path.allSatisfy(Together.later(chords, leads: leads).contains) }
         guard subject == .harmony, let harmony = courses[.harmony] else { return !chords.readsChords }
         // A progression of the most frequent chords comes before the rare ones, sevenths as well as triads.
         return chords.path.lazy.filter(chords.isFirm).prefix(8).count < min(8, chords.path.count) || !Together.isReady(chords, harmony)
@@ -215,7 +216,7 @@ final class Practice {
         let over = settings.practiceLength > 0 && total >= Double(settings.practiceLength) * 60
         // Bars that went wrong a moment ago may have become an exercise.
         courses[.passages]?.adopt(settings)
-        for subject in [Subject.chords, .harmony] { courses[subject]?.arrange = { [weak self] in self.map { Self.arrange($0.courses, $0.without) } } }
+        for subject in [Subject.chords, .harmony, .leads] { courses[subject]?.arrange = { [weak self] in self.map { Self.arrange($0.courses, $0.without) } } }
         Self.arrange(courses, without)
         guard !over, let next = choose() else { return end() }
         blocks.append(Block(id: blocks.count, subject: next.subject, part: next.part, kind: next.kind, reason: next.reason))
@@ -225,17 +226,20 @@ final class Practice {
         write("choice", reason: next.reason, needs: Dictionary(all) { first, _ in first })
     }
 
-    /// A common progression comes before a rare chord, and no progression before its chords, while both trainings come today.
+    /// A common progression comes before a rare chord, and no progression before its chords, while both trainings come today. No tune comes before its chords
+    /// either, unless Chord notation is off or has its check-up still to come.
     private static func arrange(_ courses: [Subject: Course], _ without: Set<Subject>) {
-        guard let chords = courses[.chords], let harmony = courses[.harmony] else { return }
+        guard let chords = courses[.chords] else { return }
+        if let leads = courses[.leads] { (leads.later, leads.knows) = chords.awaitsPlacement ? ([], nil) : (Together.later(chords, leads: leads), Together.knows(chords)) }
+        guard let harmony = courses[.harmony] else { return }
         let isBoth = !without.contains(.chords) && !without.contains(.harmony) && !harmony.awaitsPlacement && !waits(.harmony, courses)
         (chords.later, harmony.later) = isBoth ? Together.later(chords, harmony) : ([], [])
     }
 
     /// The same for one question from outside of a session; what was set stays as it was.
     private static func arranged<Answer>(_ courses: [Subject: Course], _ without: Set<Subject>, _ answer: () -> Answer) -> Answer {
-        let before = courses.mapValues(\.later)
-        defer { before.forEach { courses[$0]?.later = $1 } }
+        let before = courses.mapValues { ($0.later, $0.knows) }
+        defer { for (subject, own) in before { if let course = courses[subject] { (course.later, course.knows) = own } } }
         arrange(courses, without)
         return answer()
     }
@@ -382,7 +386,7 @@ final class Practice {
             $0.steer(nil)
             $0.focus(on: nil)
         }
-        courses.values.forEach { ($0.arrange, $0.later) = (nil, []) }
+        courses.values.forEach { ($0.arrange, $0.later, $0.knows) = (nil, [], nil) }
         if stage != .done { write("over", seconds: total, strengths: strengths) }
         stage = .done
         keep()

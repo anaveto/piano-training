@@ -89,7 +89,10 @@ final class Course {
         /// Whole tunes by ear: the key of each, and how far it was built up.
         var walks: [String: Walk]?
         var tried: [String: Int]?
+        /// Of Lead sheets the whole tunes by their name and signature, "ID:3": how often one went well from memory, and on which day it was played last.
+        var learnt: [String: Learnt]?
     }
+    struct Learnt: Codable { var turns = 0, day = 0 }
 
     struct Walk: Codable, Equatable { var key: Int, step = 0 }
 
@@ -110,6 +113,8 @@ final class Course {
     /// Items that do not come yet, because others have to come before them (Together.swift). Automatic practice sets them, anew before anything is brought in, and leaves none behind.
     @ObservationIgnored var later: Set<String> = []
     @ObservationIgnored var arrange: (() -> Void)?
+    /// Of Lead sheets in Automatic practice: whether a chord is firm in Chord notation. Without it tunes come with all chords.
+    @ObservationIgnored var knows: ((String) -> Bool)?
     /// Automatic practice trains one part at a time.
     private(set) var focus: String?
     /// Of Sight reading the area in free tempo.
@@ -312,7 +317,14 @@ final class Course {
         save()
     }
 
-    private func isInTurn(_ item: String) -> Bool { (focus == nil || part(of: item) == focus) && !isPutAway(item) && !later.contains(item) && isReached(item) }
+    private func isInTurn(_ item: String) -> Bool { (focus == nil || part(of: item) == focus) && !isPutAway(item) && !isLater(item) && isReached(item) }
+
+    /// Others have to come before it: chords, or in Lead sheets the way of playing that it begins with.
+    func isLater(_ item: String) -> Bool {
+        if later.contains(item) { return true }
+        guard subject == .leads, self[item].stage == .waiting, let before = Leads.before(item) else { return false }
+        return place[before] != nil && !isFirm(before)
+    }
 
     var rule: Rule {
         switch subject {
@@ -386,7 +398,7 @@ final class Course {
         guard subject == .chords, Bool.random() else { return upcoming }
         func kind(_ item: String) -> Substring { item.drop { $0 != ":" } }
         let met = Set(saved.items.filter { $0.value.stage != .waiting }.keys.map(kind))
-        return path.first { self[$0].stage == .waiting && !met.contains(kind($0)) && !later.contains($0) } ?? upcoming
+        return path.first { self[$0].stage == .waiting && !met.contains(kind($0)) && !isLater($0) } ?? upcoming
     }
 
     /// The drill of it is over, or it is known.
@@ -701,7 +713,7 @@ final class Course {
         if climbs { return }
         arrange?()
         // What is put away until tomorrow is still being learned; when nothing else is left, a new one comes all the same.
-        func open() -> Int { items(.learning).filter { isDrilled($0) && (focus == nil || part(of: $0) == focus) && !later.contains($0) }.count }
+        func open() -> Int { items(.learning).filter { isDrilled($0) && (focus == nil || part(of: $0) == focus) && !isLater($0) }.count }
         while open() < rule.few || (isDaily || isAtWholes) && learning.isEmpty && due.isEmpty || path.count - items(.waiting).count < rule.start, let item = upcoming { bring(item) }
     }
 
@@ -1259,6 +1271,35 @@ extension Course {
 
     /// Of Lead sheets: how hard the tunes are, 1 to 10. It goes up and down with what is right, as the tempo does.
     var tuneLevel: Double { saved.levels?["~tune"] ?? 1 }
+    /// Where the left hand is free it begins anew with the easiest tunes, and a whole tune in a new key is easier than its parts would be.
+    func tuneLevel(for item: String) -> Double {
+        guard let way = Leads.split(item)?.way, way.group == .yours else { return tuneLevel }
+        return max(1, (saved.levels?["~yours"] ?? 1) - (!way.isWhole || isPlacing || self[item].stage == .known ? 0 : max(0, 1.5 - 0.5 * Double(self[item].steps))))
+    }
+
+    /// The share of a tune that is hidden the next time that it comes from memory: a step more after each time that went well, until it is all of it.
+    /// `ahead`: so many times stand on the page already.
+    func hidden(tune: String, _ sharps: Int, ahead: Int = 0) -> Double {
+        min(1, Double((saved.learnt?["\(tune):\(sharps)"]?.turns ?? 0) + ahead + 1) / Double(max(1, needed)))
+    }
+
+    /// The tune that comes next from memory in a key: the one that is furthest, or was played as a whole; and when the key comes back after days, one that
+    /// is known by heart, that which rested longest. None where a new one has its turn.
+    func tuneByHeart(_ sharps: Int, among all: Set<String>) -> String? {
+        let own = (saved.learnt ?? [:]).compactMap { name, state in name.hasSuffix(":\(sharps)") && all.contains(String(name.dropLast("\(sharps)".count + 1))) ? (id: String(name.dropLast("\(sharps)".count + 1)), state: state) : nil }
+        let state = self["\(LeadWay.heart.rawValue):\(sharps)"], isBack = state.stage == .known && state.due <= today()
+        let known = own.filter { $0.state.turns >= needed }.min { ($0.state.day, $0.id) < ($1.state.day, $1.id) }
+        return (isBack ? known : nil)?.id ?? own.filter { $0.state.turns < needed }.max { ($0.state.turns, $0.state.day, $0.id) < ($1.state.turns, $1.state.day, $1.id) }?.id
+    }
+
+    /// Counts a whole tune that was played: from the page it is one to learn by heart when it went well, from memory a step further.
+    func learn(_ tune: String, _ item: String, share: Double) {
+        guard let (way, sharps) = Leads.split(item), way.isWhole else { return }
+        let name = "\(tune):\(sharps)", old = saved.learnt?[name]
+        guard old != nil || way == .heart || share >= hard else { return }
+        saved.learnt = (saved.learnt ?? [:]).merging([name: Learnt(turns: (old?.turns ?? 0) + (way == .heart && share >= hard ? 1 : 0), day: today())]) { $1 }
+        save()
+    }
 
     /// A rhythm has a tempo of its own once it was played.
     func wasPlayed(rhythm item: String) -> Bool { saved.levels?[item] != nil }
@@ -1288,7 +1329,10 @@ extension Course {
         }
         let level = variation.map { ("~" + $0, min(1.2, new / tempo(harmony: group))) } ?? (group, new)
         saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }
-        if subject == .leads { saved.levels!["~tune"] = min(10, max(1, tuneLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
+        if subject == .leads {
+            let own = LeadWay(rawValue: group)?.group == .yours ? "~yours" : "~tune"
+            saved.levels![own] = min(10, max(1, (saved.levels![own] ?? 1) + (isPlacing ? 0.6 : 0.2) * off(share)))
+        }
         log.notice("tempo of \(item, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.tempo(harmony: group, variation)): \(share)")
         let steps = steps(share)
         if isPlacing {

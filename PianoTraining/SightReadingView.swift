@@ -528,20 +528,22 @@ struct SymbolsView: View {
     let width: Double
 
     /// The symbols of a line, where each begins and how much room it has before the next one.
-    private func places(_ line: Piece.Line, _ whole: Double) -> [(name: String, more: String, x: Double, room: Double)] {
+    private func places(_ line: Piece.Line, _ whole: Double) -> [(tick: Int, name: String, more: String, x: Double, room: Double)] {
         let own = symbols.filter { $0.tick >= line.start && $0.tick < line.end }, scale = whole / (Drawing.margin + width)
         let left = own.map { (Drawing.margin + line.x(Double($0.tick))) * scale }
-        return own.indices.map { (own[$0].name, own[$0].more, left[$0], max(20, ($0 + 1 < own.count ? left[$0 + 1] : whole) - left[$0] - 6)) }
+        return own.indices.map { (own[$0].tick, own[$0].name, own[$0].more, left[$0], max(20, ($0 + 1 < own.count ? left[$0 + 1] : whole) - left[$0] - 6)) }
     }
 
     var body: some View {
+        // From memory they come up when their chord was due.
+        let seen = Set(symbols.map(\.tick).filter { $0 >= row.line.start && $0 < row.line.end && row.passage.shows(symbol: $0) })
         Canvas { context, size in
             func text(_ name: String, _ size: Double, _ width: Font.Width = .standard) -> GraphicsContext.ResolvedText {
                 context.resolve(Text(name).font(.system(size: size, weight: .semibold).width(width)))
             }
             func wide(_ text: GraphicsContext.ResolvedText) -> Double { text.measure(in: CGSize(width: 1000, height: 100)).width }
             let one = min(30, max(21, row.passage.piece.lines.flatMap { places($0, size.width) }.map { 30 * $0.room / wide(text($0.name, 30)) }.min() ?? 30))
-            for symbol in places(row.line, size.width) {
+            for symbol in places(row.line, size.width) where seen.contains(symbol.tick) {
                 // One that is still too long takes the narrow letters, then the narrowest.
                 var name = text(symbol.name, one)
                 for width in [Font.Width.condensed, .compressed] where wide(name) > symbol.room { name = text(symbol.name, one, width) }
@@ -555,7 +557,7 @@ struct SymbolsView: View {
         }
         .frame(height: symbols.contains { !$0.more.isEmpty } ? 62 : 42)
         .accessibilityElement()
-        .accessibilityLabel("Chords " + places(row.line, 1).map(\.name).joined(separator: " "))
+        .accessibilityLabel("Chords " + places(row.line, 1).filter { seen.contains($0.tick) }.map(\.name).joined(separator: " "))
     }
 }
 

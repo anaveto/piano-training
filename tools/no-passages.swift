@@ -15,4 +15,6 @@ extension Rhythm {
 enum Together {
     static func share(_ own: Progression, in key: MusicKey, _ source: ChordSource) -> Double { 1 }
     static func spelled(_ key: MusicKey) -> Double { 1 }
+    static func share(chord: String, _ source: ChordSource) -> Double { 1 }
+    static func tonic(_ key: MusicKey) -> Int { 0 }
 }

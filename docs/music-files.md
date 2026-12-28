@@ -39,6 +39,8 @@ Sight reading takes both kinds, each by itself or both together.
 
       python3 -I tools/sight-reading/make-leads.py LIST.json PianoTraining/NAME.leads
 
+- `tools/sight-reading/make-songs.py` adds the whole tunes, which the ways with whole tunes need.
+
 ## Questions on real pieces: NAME.passages
 
 - Places in the extracts of a `.scores` file, with the chord, the key, the ending or the kind of note there.

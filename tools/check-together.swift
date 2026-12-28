@@ -97,7 +97,52 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         let spent = Double(clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID) - from) / 50e6
         print("   what waits for what: \((10 * spent).rounded() / 10) ms of the processor")
     }
+    if LeadBook.isThere { leadSheets(root.appending(path: "leads"), days) } else { print("no tunes here: Lead sheets are not checked") }
     print(bad == 0 ? "all checks passed" : "\(bad) BAD")
     exit(bad == 0 ? 0 : 1)
+}
+
+/// Chord notation and Lead sheets in Automatic practice: no key begins before it has a tune whose chords are firm. Without Chord notation nothing waits.
+@MainActor func leadSheets(_ root: URL, _ days: Int) {
+    for reads in [true, false] {
+        var settings = Settings(); settings.practiceLength = 40
+        var day = 200, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!
+        (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
+        Speeds.shared.today = { day }; Shades.shared.today = { day }
+        let folder = root.appending(path: "\(reads)"), statistics = Statistics(folder.appending(path: "statistics")), book = LeadBook.shared
+        var courses: [Subject: Course] = [:]
+        for subject in reads ? [Subject.chords, .leads] : [.leads] { courses[subject] = Course(subject, settings, folder.appending(path: "course")); courses[subject]!.today = { day } }
+        let leads = courses[.leads]!
+        var begun: [(item: String, day: Int, tunes: Int)] = [], early: [String] = [], loose = 0
+        for number in 0..<days {
+            let begin = clock, practice = Practice(courses, statistics, settings)
+            practice.now = { clock }; practice.start()
+            while practice.stage != .done, clock.timeIntervalSince(begin) < 7200, let block = practice.block, let course = courses[block.subject] {
+                clock += 4; practice.begin(); practice.practise(); course.begin()
+                var rounds = 0
+                while practice.stage == .training {
+                    rounds += 1
+                    if practice.isOver() || rounds > 3000 { practice.finish(share: nil); break }
+                    let item = course.next(), right = Double.random(in: 0..<1) > 0.05
+                    clock += block.subject == .chords ? 4 : 28
+                    if block.subject == .chords { course.answer(chord: item, right: right, seconds: 1.5) } else {
+                        let own = Leads.split(item)!, all = book.takes(settings.leads, whole: own.way.isWhole), some = course.knows.map { book.known(all, sharps: own.sharps, $0) } ?? all
+                        if reads, course.knows == nil { loose += 1 }
+                        if !begun.contains(where: { $0.item == item }) {
+                            begun.append((item, number + 1, some.count))
+                            if some.isEmpty { early.append(item) }
+                        }
+                        course.played(harmony: item, share: right ? 1 : 0.8)
+                    }
+                    practice.practise()
+                }
+            }
+            day += 1
+            clock = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: clock))! + 18 * 3600
+        }
+        print("   lead sheets \(reads ? "with" : "without") Chord notation: \(begun.count) begun in \(days) days:", begun.prefix(24).map { "\($0.item) (day \($0.day), \($0.tunes) tunes)" }.joined(separator: " | "))
+        expect("tunes \(reads ? "wait for their chords" : "come at once"): the first on day \(begun.first?.day ?? -1), none without a tune \(early.prefix(4)), \(loose) without a look at the chords", !begun.isEmpty && early.isEmpty && loose == 0 && (reads || begun[0].day == 1 && begun[0].tunes == book.all.count))
+        expect("nothing is held back outside of a session", leads.later.isEmpty && leads.knows == nil)
+    }
 }
 MainActor.assumeIsolated { go() }

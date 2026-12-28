@@ -37,10 +37,39 @@ if part == 0 {
     }
     print("\(songs) whole songs of \(lengths.min()!) to \(lengths.max()!) bars; \(sizes.count) phrases of \(sizes.min()!) to \(sizes.max()!) notes, \(sizes.sorted()[sizes.count / 2]) in the middle; \(unbuilt) of \(pieces) parts of eight bars without a chord at their beginning, or without a left hand")
     if ends > 0 { fail("a song goes on after its last bar", "\(ends)") }
+    // The left hand is free: each symbol asks for its bass note and one of the others, also over several bars and after an upbeat without a chord.
+    var wholes = 0, upbeats = 0, asked = 0, alone = 0, longest = 0
+    for place in book.songs {
+        let tune = book.tunes[place.tune], music = book.music(place), whole = tune.song!.whole
+        for sharps in [-6, -1, 0, 3, 5] {
+            guard let it = LeadExercise(tune, music, .whole, sharps: sharps, tempo: 80) else { fail("no whole tune", "\(tune.title) \(sharps)"); continue }
+            wholes += 1; upbeats += it.symbols[0].tick > 0 ? 1 : 0
+            if it.sheet.bars.count != tune.song!.count { fail("bars of a whole tune", tune.title) }
+            if it.sheet.bars.indices.contains(where: { it.sheet.excess($0) != 0 }) { fail("bars not full", "\(tune.title) whole \(sharps)") }
+            if it.unders.map(\.from) != it.symbols.map(\.tick) || it.unders.last!.to != tune.song!.count * whole || zip(it.unders, it.unders.dropFirst()).contains(where: { $0.to != $1.from }) { fail("what each symbol asks", tune.title) }
+            for own in it.unders {
+                asked += 1; longest = max(longest, (own.to - own.from + whole - 1) / whole)
+                let bar = it.sheet.bars[own.from / whole].voices.last!, begins = Sheet.starts(bar.events, bar: whole)
+                let keys = begins.firstIndex(of: own.from % whole).map { bar.events[$0].pitches.map(\.key) } ?? []
+                if keys.first.map({ $0 % 12 }) != own.bass { fail("the example's bass note", "\(tune.title) \(sharps) at \(own.from): \(keys)") }
+                if own.others.isEmpty || own.others.contains(own.bass) { fail("nothing but the bass note asked", "\(tune.title) at \(own.from)") }
+                if keys.count < 2 { alone += 1 } else if !Set(keys.dropFirst().map { $0 % 12 }).isSubset(of: own.others) { fail("the example's other notes", "\(tune.title) \(sharps) at \(own.from): \(keys), \(own.others)") }
+                guard let free = it.tensions.last(where: { $0.tick <= own.from })?.keys, free.contains(own.bass), own.others.isSubset(of: free) else { fail("its own notes are wrong", "\(tune.title) at \(own.from)"); continue }
+            }
+        }
+    }
+    if longest > 16 { fail("a symbol that never ends", "\(longest) bars") }
+    print("\(wholes) whole tunes with a free left hand (\(book.songs.count) of \(songs) in 5 keys), \(upbeats) with an upbeat without a chord; \(asked) symbols, the longest over \(longest) bars, \(alone) with room for the bass note alone")
+    // The order: the rarest chord of each tune occurs no more often than that of the one before.
+    for sharps in [0, 3, -5] {
+        let sorted = book.byChords(book.all, sharps: sharps, .both), some = book.known(book.all, sharps: sharps) { Together.share(chord: $0, .both) >= 300 }
+        print("   \(MusicKey(rawValue: sharps + 7).name): first \(sorted.prefix(3).map { "\(book.tunes[$0.tune].title) \(Set(LeadExercise(book.tunes[$0.tune], $0.extract!, .yours, sharps: sharps, tempo: 80)?.symbols.map(\.name) ?? []).sorted())" }); \(some.count) of \(sorted.count) with nothing but chords of 300 in 2,000")
+        if Set(sorted.prefix(some.count)) != Set(some) { fail("the order of the tunes", "\(sharps)") }
+    }
 }
 var built = 0, none: [LeadWay: Int] = [:], moves: [LeadWay: [Int]] = [:], lows: [LeadWay: (Int, Int)] = [:], some: [(Tune, Int, LeadWay, Int)] = []
 for index in book.all.indices where index % parts == part {
-    let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract), own = tune.extracts[extract], whole = 1920 * own.time[0] / own.time[1]
+    let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract!), own = tune.extracts[extract], whole = 1920 * own.time[0] / own.time[1]
     // A bass note that the symbol names is the right key, and as many letters from the root as it is written.
     for change in own.bars.flatMap(\.c) {
         guard let bass = change.bass else { continue }
@@ -77,7 +106,7 @@ for index in book.all.indices where index % parts == part {
                     }
                 }
             }
-            if (index / parts + sharps + 7 + LeadWay.allCases.firstIndex(of: way)! * 4) % 29 == 0 { some.append((tune, extract, way, sharps)) }
+            if way.group != .yours, (index / parts + sharps + 7 + LeadWay.allCases.firstIndex(of: way)! * 4) % 29 == 0 { some.append((tune, extract, way, sharps)) }
         }
     }
 }
@@ -89,7 +118,7 @@ func bass(of symbol: String) -> Int? {
 }
 var stroked = 0, cramped = 0, walked = 0, roots = 0, near = 0, filled = 0
 for index in book.all.indices where index % (parts * 5) == part {
-    let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract), whole = 1920 * tune.extracts[extract].time[0] / tune.extracts[extract].time[1]
+    let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract!), whole = 1920 * tune.extracts[extract].time[0] / tune.extracts[extract].time[1]
     if let it = LeadExercise(tune, extract, .walking, sharps: 0, tempo: 80) {
         let line = it.sheet.bars.enumerated().flatMap { number, bar in zip(bar.voices.last!.events, Sheet.starts(bar.voices.last!.events, bar: whole)).map { (at: number * whole + $1, key: $0.pitches.first?.key ?? 0) } }
         for symbol in it.symbols {
@@ -145,8 +174,123 @@ for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(w
     return (own.count == 0 ? 0 : own.points / Double(own.count), passage.extras.count)
 }
 
+/// A free left hand: plays the tune as it is written, and under it what `left` makes of each symbol. Returns the share that was right, wrong keys, and how many of the
+/// bass notes and of the others were right.
+@MainActor func freely(_ it: LeadExercise, _ piece: Piece, _ settings: Settings, _ left: (Under, [Int], (Int) -> Double) -> [Press]) -> (share: Double, extras: Int, low: Int, others: Int, count: Int) {
+    var tapping = Passage.Tapping(share: 100, pulse: 480)
+    (tapping.unders, tapping.tensions, tapping.secret) = (it.unders, it.tensions, Set(piece.notes.indices.filter { it.isChord(staff: piece.notes[$0].staff, start: piece.notes[$0].start, key: piece.notes[$0].key) }))
+    let passage = Passage(piece, settings, tempo: 80, extract: ("check", "", 0), tapping: tapping)
+    passage.schedule(start: 100, tick: passage.pace)
+    if tapping.secret.contains(where: passage.isSeen) { fail("hidden", "a chord is seen before it is played") }
+    func time(_ tick: Int) -> Double { passage.start + Double(tick) * passage.tick }
+    let tune = score(passage).filter { press in let tick = Int(((press.on - passage.start) / passage.tick).rounded()); return piece.notes.contains { $0.staff == 0 && $0.key == press.key && $0.start == tick } }
+    // Tied over a bar line one key has several notes.
+    func model(_ own: Under) -> [Int] { Set(piece.notes.filter { $0.staff == 1 && $0.start == own.from && $0.key > 0 }.map(\.key)).sorted() }
+    // What a chord asks for does not come up before it was played or its time is over.
+    let under = it.unders.flatMap { left($0, model($0), time) }
+    for own in it.unders.prefix(6) {
+        let notes = piece.notes.indices.filter { piece.notes[$0].staff == 1 && piece.notes[$0].start == own.from && piece.notes[$0].key > 0 }
+        let begin = under.filter { $0.on >= time(own.from) - 0.24 && $0.on < time(own.to) }.map(\.on).min() ?? time(own.to), before = Passage(piece, settings, tempo: 80, extract: ("check", "", 0), tapping: tapping)
+        before.schedule(start: 100, tick: before.pace)
+        perform(before, (tune + under).filter { $0.on < begin - 0.001 }, until: begin - 0.001)
+        before.score(at: begin - 0.001)
+        if own.from > 0, notes.contains(where: before.isSeen) { fail("hidden", "\(it.tune.title): a chord at \(own.from) is seen before it was due") }
+    }
+    perform(passage, tune + under)
+    passage.score(at: passage.end + 1)
+    let marks = it.unders.map { own in model(own).map { key -> Mark? in
+        let all = Set(piece.notes.indices.filter { piece.notes[$0].staff == 1 && piece.notes[$0].start == own.from && piece.notes[$0].key == key }.map { passage.marks[$0] })
+        if all.count > 1 { fail("one key judged twice", it.tune.title) }
+        return all.first!
+    } }
+    if marks.joined().contains(where: { $0 == nil }) { fail("not judged", it.tune.title) }
+    if !tapping.secret.allSatisfy(passage.isSeen) { fail("hidden", "a chord is hidden after it was due") }
+    let own = passage.score
+    return (own.count == 0 ? 0 : own.points / Double(own.count), passage.extras.count, marks.filter { $0.first == .right }.count, marks.filter { $0.count > 1 && $0[1] == .right }.count, marks.count)
+}
+
 MainActor.assumeIsolated {
     let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
+    do {
+        // Some extracts and whole tunes, each with other left hands.
+        var settings = Settings(), tried = 0, tunes = 0
+        (settings.judgeRests, settings.timing) = (false, 120)
+        let some = (book.all.enumerated().filter { $0.offset % (7 * parts) == 7 * part }.map(\.element) + book.songs.enumerated().filter { $0.offset % (3 * parts) == 3 * part }.map(\.element)).prefix(24)
+        for (number, place) in some.enumerated() {
+            let tune = book.tunes[place.tune], sharps = (number * 5) % 15 - 7
+            guard let it = LeadExercise(tune, book.music(place), place.extract == nil ? .whole : .yours, sharps: sharps, tempo: 80), let piece = try? it.sheet.engraved(engraver, flows: true).piece else { fail("no free left hand", tune.title); continue }
+            tunes += 1
+            let full = it.unders.filter { own in Set(piece.notes.filter { $0.staff == 1 && $0.start == own.from && $0.key > 0 }.map(\.key)).count > 1 }.count
+            func expect(_ name: String, _ got: (share: Double, extras: Int, low: Int, others: Int, count: Int), low: Int? = nil, others: Int? = nil) {
+                tried += 1
+                let isAll = low == nil && others == nil
+                if got.low != low ?? got.count || got.others != others ?? full || got.extras > 0 || isAll && got.share < 1 {
+                    fail(name, "\(book.id(place)) \(tune.title) \(sharps): \(got), \(full) with others")
+                }
+            }
+            func hold(_ keys: [Int], _ from: Double, _ to: Double) -> [Press] { keys.map { Press(key: $0, on: from, off: to - 0.02) } }
+            expect("as in the example", freely(it, piece, settings) { own, model, time in hold(model, time(own.from), time(own.to)) })
+            // Within the judge's reach, 0.24 s, a key that the tune has with the next symbol is the tune's, played too early.
+            expect("struck late, at the end of its time", freely(it, piece, settings) { own, model, time in hold(model, time(own.to) - 0.3, time(own.to)) })
+            expect("a little before the symbol", freely(it, piece, settings) { own, model, time in own.from == 0 ? hold(model, time(0), time(own.to)) : hold(model, time(own.from) - 0.1, time(own.to) - 0.15) })
+            expect("one after the other", freely(it, piece, settings) { own, model, time in
+                let step = (time(own.to) - time(own.from)) / Double(model.count + 1)
+                return model.enumerated().map { Press(key: $1, on: time(own.from) + Double($0) * step, off: time(own.from) + Double($0 + 1) * step + 0.03) }
+            })
+            expect("an octave lower, bass note below again", freely(it, piece, settings) { own, model, time in hold([model[0] - 12] + model.dropFirst().map { $0 - 12 }, time(own.from), time(own.to)) })
+            expect("bass note alone", freely(it, piece, settings) { own, model, time in hold([model[0]], time(own.from), time(own.to)) }, others: 0)
+            expect("no bass note", freely(it, piece, settings) { own, model, time in hold(Array(model.dropFirst()), time(own.from), time(own.to)) }, low: 0)
+            // The chord upside down: its bass note lies above another one.
+            expect("another note of the chord at the bottom", freely(it, piece, settings) { own, model, time in model.count < 2 ? [] : hold([model[1] - 12, model[0]] + model.dropFirst(), time(own.from), time(own.to)) }, low: 0)
+            expect("nothing", freely(it, piece, settings) { _, _, _ in [] }, low: 0, others: 0)
+            // A bass note a half step beside it is wrong, and counts once.
+            let beside = freely(it, piece, settings) { own, model, time in hold([model[0] - 1] + model.dropFirst(), time(own.from), time(own.to)) }
+            if beside.low > 0 || beside.others != full { fail("a wrong bass note", "\(tune.title) \(sharps): \(beside)") }
+            // What sounds on from the chord before does not have to be struck again.
+            var last: (keys: [Int], own: Under)?
+            expect("held on", freely(it, piece, settings) { own, model, time in
+                defer { last = (model, own) }
+                // Until the end of the last of the chords that are the same.
+                if let last, last.own.bass == own.bass, last.own.others == own.others { return [] }
+                let same = it.unders.drop { $0.from <= own.from }.prefix { $0.bass == own.bass && $0.others == own.others }.last ?? own
+                return hold(model, time(own.from), time(same.to))
+            })
+        }
+        print("a free left hand: \(tried) ways to play \(tunes) tunes")
+        // From memory: more of the notes and symbols is hidden each time, each comes up when it was played or its time is over.
+        var before = 0, counts: [String] = []
+        for place in book.songs.enumerated().filter({ $0.offset % (3 * parts) == 2 * part + 1 }).prefix(4).map(\.element) {
+            let tune = book.tunes[place.tune], name = tune.title
+            guard let it = LeadExercise(tune, book.music(place), .heart, sharps: 2, tempo: 80), let piece = try? it.sheet.engraved(engraver, flows: true).piece else { fail("no tune from memory", name); continue }
+            let line = piece.notes.indices.filter { piece.notes[$0].staff == 0 && piece.notes[$0].key > 0 }, chords = Set(piece.notes.indices.filter { it.isChord(staff: piece.notes[$0].staff, start: piece.notes[$0].start, key: piece.notes[$0].key) })
+            var last: (notes: Set<Int>, symbols: Set<Int>) = ([], [])
+            for turn in 1...7 {
+                var tapping = Passage.Tapping(share: 100, pulse: 480)
+                let own = piece.secret(Double(turn) / 7, 0, rests: true)
+                (tapping.unders, tapping.tensions, tapping.symbols) = (it.unders, it.tensions, it.symbols.map { ($0.tick, $0.name, $0.form) })
+                (tapping.secret, tapping.hidden) = (chords.union(own), Piece.secret(Double(turn) / 7, of: it.symbols.map(\.tick)))
+                if !last.notes.isSubset(of: own) || !last.symbols.isSubset(of: tapping.hidden) || own.count <= last.notes.count { fail("hidden from memory", "\(name), time \(turn): not more than before") }
+                last = (own, tapping.hidden)
+                let passage = Passage(piece, settings, tempo: 80, extract: ("check", "", 0), tapping: tapping)
+                passage.schedule(start: 100, tick: passage.pace)
+                if line.contains(where: { passage.isSeen($0) == own.contains($0) }) || it.symbols.contains(where: { passage.shows(symbol: $0.tick) == tapping.hidden.contains($0.tick) }) { fail("hidden from memory", "\(name), time \(turn): what stands there before the beginning") }
+                // Nothing played for the first half: what was due stands there in red, the rest is still hidden.
+                let half = Double(piece.ticks / 2) * passage.tick + 100
+                let silent = Passage(piece, settings, tempo: 80, extract: ("check", "", 0), tapping: tapping)
+                silent.schedule(start: 100, tick: silent.pace)
+                perform(silent, [], until: half); silent.advance(to: half); silent.score(at: half)
+                for own in it.unders where silent.shows(symbol: own.from) != (!tapping.hidden.contains(own.from) || 100 + Double(own.to) * silent.tick < half - 1) && abs(100 + Double(own.to) * silent.tick - half) > 5 { fail("hidden from memory", "\(name), time \(turn): the symbol at \(own.from) of \(own.to), half at \(piece.ticks / 2)") }
+                perform(passage, score(passage)); passage.score(at: passage.end + 1)
+                let result = passage.score
+                if result.points < Double(result.count) || !passage.extras.isEmpty { fail("from memory", "\(name), time \(turn): \(result), \(passage.extras.count) wrong keys") }
+                if !line.allSatisfy(passage.isSeen) || !it.symbols.allSatisfy({ passage.shows(symbol: $0.tick) }) { fail("hidden from memory", "\(name), time \(turn): not all there in the end") }
+                before += 1
+            }
+            if last.notes.isSuperset(of: line) == false || last.symbols.count != it.symbols.count { fail("hidden from memory", "\(name): not all of it the last time") }
+            counts.append("\(name): \(line.count) notes and \(it.symbols.count) symbols")
+        }
+        print("from memory: \(before) times, \(counts)")
+    }
     var settings = Settings(), played = 0, widest = 0, ledgers = 0
     settings.judgeRests = false
     for (tune, extract, way, sharps) in some {

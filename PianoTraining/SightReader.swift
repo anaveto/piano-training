@@ -70,9 +70,9 @@ final class SightReader {
     @ObservationIgnored private var facts: [Int: Guide.Facts] = [:]
     @ObservationIgnored private var voiced: [Int: (exercise: HarmonyExercise, item: String, variation: String?)] = [:]
     /// Of Lead sheets: the same, the tunes that came last, and with chosen ones which comes next.
-    @ObservationIgnored private var sheets: [(way: LeadWay, sharps: Int, tune: Int?)] = []
+    @ObservationIgnored private var sheets: [(way: LeadWay, sharps: Int, tune: LeadBook.Place?)] = []
     @ObservationIgnored private var led: [Int: (exercise: LeadExercise, item: String)] = [:]
-    @ObservationIgnored private var recent: [Int] = []
+    @ObservationIgnored private var recent: [LeadBook.Place] = []
     /// Of Leaving notes out: what each exercise is, `item` the step that it counts for; what still follows of a page, and how its first lines went; and the music of each step.
     private struct Page { let item: String, isLow: Bool, begins: Bool }
     @ObservationIgnored private var pages: [Int: Page] = [:]
@@ -457,7 +457,7 @@ final class SightReader {
 
     private func release(_ key: Int, _ time: Double) {
         guard let hold = held.removeValue(forKey: key) else { return }
-        if let due = hold.due { hold.passage.release(due, at: time, pedal: isPedalDown) }
+        if let due = hold.due { hold.passage.release(due, at: time, pedal: isPedalDown) } else { hold.passage.lift(key, at: time) }
     }
 
     /// The last note of a practice round in free tempo tells when what comes after it begins.
@@ -903,37 +903,43 @@ final class SightReader {
             heard = nil
             return next
         }
-        let own = settings.leads, book = LeadBook.shared, all = book.takes(own)
-        guard !all.isEmpty else { return nil }
+        let own = settings.leads, book = LeadBook.shared
         for _ in 0..<8 {
-            let way: LeadWay, sharps: Int, item: String, tempo: Int, index: Int, listens: Bool, showsNotes: Bool
-            /// By chance, but none of the last ones; with a level, of those near to it.
-            func any(_ level: Double?) -> Int {
-                let near = level.map { level in all.sorted { abs(book.level($0) - level) < abs(book.level($1) - level) }.prefix { abs(book.level($0) - level) < 0.6 } }.map(Array.init) ?? all
-                let some = near.count < 12 && level != nil ? Array(all.sorted { abs(book.level($0) - level!) < abs(book.level($1) - level!) }.prefix(12)) : near
-                return (some.filter { !recent.contains($0) }.randomElement() ?? some.randomElement())!
+            let way: LeadWay, sharps: Int, item: String, tempo: Int, place: LeadBook.Place, listens: Bool, showsNotes: Bool
+            /// None of the last ones. In the automatic mode one near to the level, and of those one whose chords occur most; in Automatic practice only of those
+            /// whose chords are firm in Chord notation. A whole tune in a new key is no longer than two pages.
+            func any(_ way: LeadWay, _ sharps: Int, _ item: String?) -> LeadBook.Place? {
+                let all = book.takes(own, whole: way.isWhole)
+                guard let item else { return all.filter { !recent.contains($0) }.randomElement() ?? all.randomElement() }
+                let known = course.knows.map { book.known(all, sharps: sharps, $0) } ?? all, open = known.isEmpty ? all : known, level = course.tuneLevel(for: item)
+                if way == .heart, let id = course.tuneByHeart(sharps, among: Set(open.map { book.tunes[$0.tune].id })) { return open.first { book.tunes[$0.tune].id == id } }
+                let short = way.isWhole && !course.isFirm(item) ? open.filter { book.tunes[$0.tune].song!.count <= 36 } : open
+                let sorted = (short.isEmpty ? open : short).map { ($0, abs(book.level($0) - level)) }.sorted { $0.1 < $1.1 }, near = max(12, sorted.prefix { $0.1 < 0.6 }.count)
+                let some = sorted.prefix(near).map(\.0), new = some.filter { !recent.contains($0) }
+                return book.byChords(new.isEmpty ? some : new, sharps: sharps, settings.chordSource).prefix(12).randomElement()
             }
             if settings.autoLeads {
                 item = course.next()
-                guard let next = Leads.split(item) else { return nil }
-                (way, sharps, index) = (next.way, next.sharps, any(course.tuneLevel))
+                guard let next = Leads.split(item), let tune = any(next.way, next.sharps, item) else { return nil }
+                (way, sharps, place) = (next.way, next.sharps, tune)
                 tempo = Int(course.tempo(harmony: way.rawValue).rounded())
                 listens = own.listens
-                showsNotes = own.showsNew && course[item].steps == 0 && !course.isPlacing
+                showsNotes = own.showsNew && course[item].steps == 0 && !course.isPlacing && way.group != .yours
             } else {
                 // Chosen tunes come from their beginning to their end, all others by chance.
-                if sheets.isEmpty { sheets = own.list.flatMap { next in own.tunes.isEmpty ? [(next.way, next.sharps, nil)] : all.map { (next.way, next.sharps, $0) } }.reversed() }
+                if sheets.isEmpty { sheets = own.list.flatMap { next in own.tunes.isEmpty ? [(next.way, next.sharps, nil)] : book.takes(own, whole: next.way.isWhole).map { (next.way, next.sharps, $0) } }.reversed() }
                 guard let next = sheets.popLast() else { return nil }
-                (way, sharps, index) = (next.way, next.sharps, next.tune ?? any(nil))
-                (item, tempo, listens, showsNotes) = ("\(way.rawValue):\(sharps)", own.tempo, own.listens, own.showsNotes)
+                guard let tune = next.tune ?? any(next.way, next.sharps, nil) else { continue }
+                (way, sharps, place) = (next.way, next.sharps, tune)
+                (item, tempo, listens, showsNotes) = ("\(way.rawValue):\(sharps)", own.tempo, own.listens, own.showsNotes && way.group != .yours)
             }
-            recent = (recent + [index]).suffix(60)
-            let (number, extract) = book.all[index], tune = book.tunes[number]
+            recent = (recent + [place]).suffix(60)
+            let tune = book.tunes[place.tune], music = book.music(place)
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-                let bar = Sheet.Time(beats: tune.extracts[extract].time[0], unit: tune.extracts[extract].time[1]).ticks, fits = settings.harmony.own.filter { $0.ticks == bar }
+                let bar = Sheet.Time(beats: music.time[0], unit: music.time[1]).ticks, fits = settings.harmony.own.filter { $0.ticks == bar }
                 let under = way != .left ? nil : settings.autoLeads ? course.isFirm(item) && Int.random(in: 0..<100) < settings.harmony.varied ? fits.randomElement() : nil : fits.first { $0.id == own.accompaniment }
-                guard let exercise = LeadExercise(tune, extract, way, sharps: sharps, tempo: tempo, own: under, start: Int.random(in: 0..<4)) else { throw Music.Unfit("no voicing") }
+                guard let exercise = LeadExercise(tune, music, way, sharps: sharps, tempo: tempo, own: under, start: Int.random(in: 0..<4)) else { throw Music.Unfit("no voicing") }
                 let piece = try exercise.sheet.engraved(engraver, flows: true).piece, time = exercise.sheet.bars[0].time!, first = exercise.symbols.dropFirst().first?.tick ?? 0
                 var tapping = Passage.Tapping(share: 100, pulse: time.unit == 8 && time.beats % 3 == 0 ? 3 * Piece.quarter / 2 : Piece.quarter, strong: Set((0...exercise.sheet.bars.count).map { $0 * time.ticks }))
                 (tapping.symbols, tapping.tensions) = (exercise.symbols.map { ($0.tick, $0.name, $0.form) }, exercise.tensions)
@@ -941,18 +947,28 @@ final class SightReader {
                 tapping.plays = exercise.line.isEmpty ? own.bass && !exercise.bass.isEmpty ? "the bass" : nil : own.bass && !exercise.bass.isEmpty ? "the tune and the bass" : "the tune"
                 let chords = piece.notes.indices.filter { exercise.isChord(staff: piece.notes[$0].staff, start: piece.notes[$0].start, key: piece.notes[$0].key) }
                 if !showsNotes { (tapping.secret, tapping.shown, tapping.isAnywhere) = (Set(chords), first, !own.exact) }
+                var hidden = 0.0
+                if way.group == .yours {
+                    // Nothing of the chords stands there before they were due. From memory more of the tune and of the symbols is hidden each time.
+                    (tapping.unders, tapping.shown, tapping.isAnywhere) = (exercise.unders, 0, false)
+                    if way == .heart {
+                        hidden = course.hidden(tune: tune.id, sharps, ahead: led.filter { $0.key >= answered && $0.value.item == item && $0.value.exercise.tune.id == tune.id }.count)
+                        tapping.secret.formUnion(piece.secret(hidden, 0, rests: true))
+                        tapping.hidden = Piece.secret(hidden, of: exercise.symbols.map(\.tick))
+                    }
+                }
                 var judged = settings
                 (judged.timing, judged.judgeTiming, judged.judgeLength, judged.judgeRests, judged.judgeWrongKeys) = (own.timing, true, own.judgeLength, false, true)
                 func passage(_ tapping: Passage.Tapping, _ word: String?) -> Passage {
                     let words = [word, tune.title + (tune.by.isEmpty ? "" : ", \(tune.by)")].compactMap { $0 }.joined(separator: ": ")
-                    let details = [exercise.key.name, way.name.prefix(1).lowercased() + way.name.dropFirst(), under.map { "left hand as in \($0.name)" }, piece.tempo(tempo), Scale.lead.words(book.level(index)),
+                    let details = [exercise.key.name, way.name.prefix(1).lowercased() + way.name.dropFirst(), under.map { "left hand as in \($0.name)" }, piece.tempo(tempo), Scale.lead.words(book.level(place)), hidden == 0 ? nil : hidden < 1 ? "\(Int((100 * hidden).rounded()))% hidden" : "all of it hidden",
                                    settings.autoLeads ? course.remark(item) : nil]
                     let next = Passage(piece, judged, tempo: tempo, caption: words + "\n" + details.compactMap { $0 }.joined(separator: " · "), item: item,
-                                       extract: ("\(way.rawValue):\(showsNotes ? "notes" : "symbols"):\(book.id(index))", course.subject.title, book.level(index)), tapping: tapping)
+                                       extract: ("\(way.rawValue):\(showsNotes ? "notes" : "symbols"):\(book.id(place))", course.subject.title, book.level(place)), tapping: tapping)
                     next.source = {
                         var sheet = exercise.sheet
                         (sheet.title, sheet.composer) = (tune.title, tune.by)
-                        return Passage.Score(sheet: sheet, chords: tune.extracts[extract].bars.map { $0.c.map(\.type) })
+                        return Passage.Score(sheet: sheet, chords: music.bars.map { $0.c.map(\.type) })
                     }
                     return next
                 }
@@ -960,10 +976,11 @@ final class SightReader {
                 facts[passages.count] = .init(under: under?.name, shown: showsNotes ? .notes : .symbols)
                 guard listens else { return passage(tapping, nil) }
                 heard = passage(tapping, "Your turn")
-                (tapping.isHeard, tapping.secret) = (true, [])
+                // What the left hand has to find is not told before.
+                (tapping.isHeard, tapping.secret) = (true, way.group == .yours ? tapping.secret : [])
                 return passage(tapping, "Listen")
             } catch {
-                log.error("lead sheet \(book.id(index), privacy: .public) \(item, privacy: .public): \(error, privacy: .public)")
+                log.error("lead sheet \(book.id(place), privacy: .public) \(item, privacy: .public): \(error, privacy: .public)")
             }
         }
         return nil
@@ -1620,6 +1637,7 @@ final class SightReader {
             report = reported(passage, "\(sheet.exercise.tune.title) in \(sheet.exercise.key.name)", share(score))
             log.notice("report \(self.report!, privacy: .public)")
             if settings.autoLeads { course.played(harmony: sheet.item, share: share(score)) }
+            course.learn(sheet.exercise.tune.id, sheet.item, share: share(score))
             return
         }
         if let own {

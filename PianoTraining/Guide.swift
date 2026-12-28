@@ -93,6 +93,20 @@ struct Guide: Equatable {
         case .leads:
             guard let way = LeadWay(rawValue: parts[0]) else { return nil }
             let voicing = way.voicing, task = pattern.map { "Right hand the tune, \($0)" } ?? way.task
+            if way.group == .yours {
+                let shown = settings.scoresBars ? "One way to play a chord comes up when its time is over and the next bar begins" : "One way to play a chord comes up when it was played or its time is over"
+                return Guide("Lead sheets", task, [
+                    "What a lead sheet is": "A tune with chord symbols above it, and no more: that is how songs stand in a songbook. What the left hand does with them is up to you.",
+                    "On the page": (way == .heart ? "The tune with its chord symbols. Each time that it goes well, more notes and symbols are hidden, in the end all of them. Each one appears when you have played it or its time is over." : "The tune with its chord symbols" + (way == .whole ? ", from the first bar to the last." : ".")) + " \(shown): it is an example, any other way is as good.",
+                    "What to play": task,
+                    "What the app plays": "Only the metronome.",
+                    "Chord symbols": symbols + further,
+                    "“Swing” over the music": facts.isSwung ? swing : nil,
+                    "What counts": "The tune as it is written. To each symbol two things, at any time before the next symbol, together or one after the other: its bass note, lower than all else that is struck with it or before it; and the third or the seventh, in any octave below the tune. The bass note is the root, or the note behind the stroke. Instead of the third a sus chord has the fourth or the second, and instead of the seventh a sixth chord has the sixth. A note that is held on from the chord before counts as well.",
+                    "What is never wrong": "Every other note of the chord, its ninth, and over a seventh chord on the way home its thirteenth; in the last beat before a new symbol also a step to its bass note. How often, how long and in what pattern the left hand plays is free.",
+                    "Patterns to begin with": "Bass note and chord together. Or the bass note on the first beat, the third and the seventh on the next. Then bass, fifth and third one after the other, over and over.",
+                    "From easy to hard": "Eight bars of easy tunes, as soon as “Tune and chords” goes well in the same key; then whole tunes; then the same tunes from memory. The tunes get harder, too. The colours: " + colours.prefix(1).lowercased() + colours.dropFirst()])
+            }
             return Guide("Lead sheets", task, [
                 "What a lead sheet is": "Just a tune with chord symbols above it. In sight reading every note is written; here you make the chords from the symbols.",
                 "On the page": (way.group == .accompany ? "The chord symbols\(facts.shown == .notes ? " and the notes" : " over empty bars"): the app plays the tune." : "The tune, with the chord symbols above it.") + (facts.shown == .notes ? " The chords are written out." : " Only the first chord is written out, to show where to begin." + later) + (way == .walking ? " The bass line is written." : way == .fills ? " The fills are written out." : ""),
@@ -101,7 +115,7 @@ struct Guide: Equatable {
                 "Chord symbols": symbols + further + ([.position, .left, .shell].contains(way) ? " Leave that bass note out here: a bass player would play it." : ""),
                 "“Swing” over the music": facts.isSwung ? swing : nil,
                 "What counts": "The right keys, those of the chords\(octave(settings.leads.exact).dropFirst()), on the beat, and held until the next chord. " + colours,
-                "From easy to hard": "Bass notes under a tune that the app plays; whole chords under it; the tune with bass notes, with chords, with shells; more notes under the tune; chords without their root; finally bass and chord in turn, a walking bass, and fills in the gaps of the tune. The tunes get harder, too."])
+                "From easy to hard": "Bass notes under a tune that the app plays; whole chords under it; the tune with bass notes, with chords, with shells; more notes under the tune; chords without their root; finally bass and chord in turn, a walking bass, and fills in the gaps of the tune. Once tune and chords go well, the left hand is free: you see only the tune and the symbols, first for eight bars, then for whole tunes, then you play from memory. The tunes get harder, too."])
         case .rhythm:
             guard let (skill, ratio, way) = Rhythm.split(item) else { return nil }
             let keys = facts.hasKeys ? "with the written notes." : "on any key.", split = "\(keyNames[settings.rhythm.split % 12])\(settings.rhythm.split / 12 - 1)"
@@ -277,6 +291,8 @@ extension LeadWay {
         case .stride: "Right hand the tune, left hand the bass note on the strong beats and the chord on the others."
         case .walking: "Right hand the tune, left hand the written bass line, in even steps."
         case .fills: "Where the tune pauses, the right hand fills in with the written notes of the chord. Left hand each chord."
+        case .yours, .whole: "Right hand the tune. Left hand as you like: to each symbol its bass note and the third or seventh."
+        case .heart: "From memory: right hand the tune, left hand as you like, to each symbol its bass note and the third or seventh."
         }
     }
 }
@@ -438,7 +454,8 @@ extension Guide {
             return Guide("Lead sheets", "Just a tune with chord symbols: you make up the rest.", [
                 "What it is good for": "Playing songs and jazz standards from a songbook, alone or with a singer.",
                 "How hard": share(settings.leadsTarget),
-                "From easy to hard": "Bass notes under a tune that the app plays, whole chords under it, then tune and chords together, and finally bass and chord in turn and a walking bass.",
+                "From easy to hard": "Bass notes under a tune that the app plays, whole chords under it, then tune and chords together, and finally bass and chord in turn and a walking bass. Beside that the left hand becomes free: eight bars with only the tune and the symbols, then whole tunes, then the same from memory.",
+                "Which tunes come first": "Those whose chords occur most, as in Chord notation, near your level. In Automatic practice only tunes whose chords are firm in Chord notation.",
                 "By hand": own])
         case .spare:
             return Guide(Subject.spare.title, "Music that is too hard to read at sight, played in time all the same, with fewer notes.", [

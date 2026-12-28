@@ -2019,6 +2019,61 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// The left hand of one's own. A whole tune over several pages, with an upbeat without a chord, upright and on its side, all right; from memory until all of it is
+    /// hidden; eight bars in the automatic mode; and with a wrong bass note to each chord.
+    func testLeadsYours() {
+        func play(_ way: String, _ tune: String, tempo: Int, _ caption: String) {
+            begin("{\"gap\":2,\"gapSame\":2,\"waitForPedal\":true,\"autoLeads\":false,\"leads\":{\"ways\":[\"\(way)\"],\"keys\":[0],\"tunes\":[\"\(tune)\"],\"tempo\":\(tempo)}}", "Lead sheets")
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+            step("pedal")
+            said("(?s)" + caption, 20)
+        }
+        for side in ["upright", "on its side"] {
+            XCUIDevice.shared.orientation = side == "upright" ? .portrait : .landscapeLeft
+            play("whole", "ewld-1110", tempo: 180, "Aloha Oe.*")
+            shot("whole, \(side), begins")
+            sleep(14)
+            shot("whole, \(side), played")
+            sleep(20)
+            shot("whole, \(side), further on")
+            said("(?s).*: 100 ?% right.*", 60)
+            shot("whole, \(side), judged")
+        }
+        XCUIDevice.shared.orientation = .portrait
+        play("heart", "ewld-1967", tempo: 200, ".*25 ?% hidden.*")
+        shot("from memory, the first time")
+        said("(?s).*75 ?% hidden.*", 90)
+        sleep(4)
+        shot("from memory, most of it")
+        said("(?s).*all of it hidden.*", 90)
+        sleep(4)
+        shot("from memory, all of it")
+        begin(#"{"gap":2,"gapSame":2,"waitForPedal":true,"leads":{"chosen":true,"ways":["yours"]}}"#, "Lead sheets")
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        shot("page, automatic")
+        let last = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Whole tune from memory'")).firstMatch
+        for _ in 0..<14 where !last.isHittable { app.swipeUp(velocity: 500) }
+        shot("the new ways")
+        app.buttons["What it is"].tap()
+        sleep(2)
+        shot("what it is")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.96)).tap()
+        sleep(1)
+        step("pedal")
+        said("(?s).*left hand yours.*", 20)
+        sleep(6)
+        shot("eight bars, automatic")
+        app.buttons["What to do"].tap()
+        sleep(2)
+        shot("what to do")
+        step("bass")
+        play("whole", "ewld-1110", tempo: 180, "Aloha Oe.*")
+        sleep(14)
+        shot("wrong bass notes")
+        said("(?s).*: [0-9]{1,2} ?% right.*", 90)
+        shot("wrong bass notes, judged")
+    }
+
     private func begin(_ settings: String, _ page: String, checkUp: Bool = false) {
         app.terminate()
         app.launchArguments = ["-checkUp", checkUp ? "YES" : "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]

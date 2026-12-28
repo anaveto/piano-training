@@ -58,8 +58,8 @@ extension Course {
     /// The kinds of the path in the order in which they come in, with their items, the easy ones first.
     private var kinds: [(name: String, items: [String])] {
         var order: [String] = [], all: [String: [String]] = [:]
-        // A whole tune takes too long for it, and comes by the phrases that go well.
-        for item in path where !(hasWholes && Quiz.isWhole(item)) {
+        // A whole tune takes too long for a check-up: it comes when its phrases, or its parts, go well.
+        for item in path where !(hasWholes && Quiz.isWhole(item)) && (subject != .leads || Leads.split(item)?.way.isWhole != true) {
             let own = kind(of: item)
             if all[own] == nil { order.append(own) }
             all[own, default: []].append(item)
