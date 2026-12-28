@@ -145,7 +145,14 @@ In the author's own copy of the app only; the files are not in this repository:
 - Songs with their singer's line: [OpenScore Lieder Corpus](https://github.com/OpenScore/Lieder), CC0.
 - Pieces for piano: [PDMX](https://github.com/pnlong/PDMX), of which only what is in the public domain or CC0 is taken, and masses by Palestrina from the corpus of [music21](https://github.com/cuthbertLab/music21).
 - Hymns and chorales: [Open Hymnal Project](http://openhymnal.org), public domain; [Bach_chorale_FB](https://github.com/juyaolongpaul/Bach_chorale_FB) by Yaolong Ju and others, CC BY 4.0.
-- Tunes of Lead sheets: [OpenEWLD](https://github.com/00sapo/OpenEWLD), lead sheets in the public domain; and jazz standards typed by users of [MuseScore](https://musescore.com), taken where their chords are those of the iRealPro Corpus (above).
+- Tunes of Lead sheets: [OpenEWLD](https://github.com/00sapo/OpenEWLD), lead sheets in the public domain; and jazz standards, taken where their chords are those of the iRealPro Corpus (above), from:
+  - users of [MuseScore](https://musescore.com), who typed them
+  - [OpenBook](https://github.com/veltzer/openbook) by its contributors, MIT, part of it from Wikifonia
+  - [PSjazzEval](https://github.com/florento/PSjazzEval), CC BY 4.0
+  - [JAZZMUS](https://huggingface.co/datasets/PRAIG/JAZZMUS), University of Alicante, CC BY-NC 4.0
+  - the [Omnibook](https://homepages.loria.fr/evincent/omnibook/) of Inria and Ircam, CC BY-NC-SA 2.0
+  - [Sheet Sage](https://github.com/chrisdonahue/sheetsage), from Hooktheory, CC BY-NC-SA 3.0
+  - [PDMX](https://github.com/pnlong/PDMX), CC0 or public domain by its uploaders
 - Which of them are swing: the names of styles in [JazzStandards](https://github.com/mikeoliphant/JazzStandards).
 - Scores of Repertoire: [first editions of Chopin](https://github.com/pl-wnifc/humdrum-chopin-first-editions) of the Chopin Institute, CC BY 4.0; [DCML](https://github.com/DCMLab), Lausanne, CC BY-NC-SA 4.0 where stated; encodings by [Craig Sapp](https://github.com/craigsapp), Stanford, part of them CC BY-NC-SA 4.0; the [Digital Interactive Mozart Edition](https://dme.mozarteum.at/movi/en), CC BY-NC-SA 4.0; [TROMPA](https://github.com/trompamusic-encodings), CC BY 4.0; and free files by users of MuseScore. The app names the source of each score.
 - "What is this piece?" (`Identify.notes`): the notes of typed scores (DCML, PDMX, Humdrum and MEI collections) and of recordings ([Aria-MIDI](https://huggingface.co/datasets/loubb/aria-midi)); parts of them are under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
