@@ -129,7 +129,7 @@ struct Strictness: View {
     var body: some View {
         Section("Strictness") {
             Limit(.timing, usual: Settings.first.timing, on: $settings.judgeTiming, $settings.timing, 25...300, step: 25) {
-                "up to \($0) ms early or late"
+                "\($0) ms early or late"
             }
             Limit(Words.noteLength.name, "\(Words.noteLength.about!) The number is for holding it too long. What is too short is set behind the gear.", usual: Settings.first.length, on: $settings.judgeLength, $settings.length, 5...100, step: 5) {
                 "held up to \(100 + $0)%"
@@ -146,7 +146,7 @@ struct NoteColors: View {
 
     var body: some View {
         Toggle("Note colors", "Each note is colored once you have played it: green right, yellow a little early, late, short or long, red wrong or missing.", isOn: $settings.noteColors).padding(.vertical, 6)
-        if settings.noteColors { Toggle("Say why a note is yellow or red", "A sign stands beside it: early, late, short, long, or the key that you played. Tap the sign and it says so in words.", isOn: $settings.saysWhy).padding(.vertical, 6) }
+        if settings.noteColors { Toggle("Say why a note is yellow or red", "A sign beside it: early, late, short, long, or the key you played instead. Tap the sign to read it in words.", isOn: $settings.saysWhy).padding(.vertical, 6) }
     }
 }
 
@@ -178,7 +178,7 @@ struct Evenly: View {
 /// How a session pushes the speed.
 struct Pushing: View {
     @Binding var push: Push
-    static let about = "An exercise begins slowly, goes through all its keys and comes faster until the first mistake or uneven beat: that is the limit of the day. The keys with a mistake are then played alone, from slower back up to before the limit. Then it is put away until tomorrow. On the next days only these keys come, until they are perfect at the limit; then all of them again. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there. The first time it begins at the tempo that is set."
+    static let about = "An exercise begins slowly, goes through all its keys and gets faster until the first mistake or uneven beat: that is the limit of the day. You then play the keys with a mistake alone, from slower up to just below the limit. Then it rests until tomorrow. On the next days only these keys come, until they are perfect at the limit; then all of them again. If even the first tempo is too fast, it gets slower step by step until it is perfect, and stays there. The first time it begins at the tempo that you set."
 
     var body: some View {
         let first = Settings.first.push
@@ -243,10 +243,12 @@ struct SightReadingView: View {
         .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if let accuracy = reader.accuracy {
-                Text(accuracy, format: .percent.precision(.fractionLength(0)))
-                    .font(.title2.bold()).monospacedDigit()
-                    .accessibilityLabel("Accuracy \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
+            ToolbarItem(placement: .topBarLeading) {
+                if let accuracy = reader.accuracy {
+                    Text(accuracy, format: .percent.precision(.fractionLength(0)))
+                        .font(.title2.bold()).monospacedDigit()
+                        .accessibilityLabel("Accuracy \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
+                }
             }
         }
     }
@@ -386,8 +388,8 @@ private struct Foot: View {
             // To be read from the piano: the figures come only with the pause.
             VStack(alignment: .leading, spacing: 2) {
                 Text(reader.report ?? "").font(.title3).lineLimit(2).minimumScaleFactor(0.8)
-                if reader.phase == .playing, let own = reader.verdict.said { Text(own).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7) }
-                if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7) }
+                if reader.phase == .playing, let own = reader.verdict.said { Text(own).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82) }
+                if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82) }
             }
             .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
             if reader.phase != .stopped, !reader.verdict.isOpen { PassButton(course: reader.course, action: reader.pass) }

@@ -437,7 +437,7 @@ struct StatisticsPage: View {
                 AxisValueLabel(format: byMonth ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated), centered: span != .month)
             }
         }
-        // All eleven names do not fit in one row: they stand above.
+        // All names do not fit in one row: they stand above.
         .chartLegend(.hidden)
     }
 }

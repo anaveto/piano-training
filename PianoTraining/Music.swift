@@ -543,6 +543,14 @@ struct Settings: Codable, Equatable {
             push.firstTempo = min(max(20, changed ?? first.push.firstTempo), rhythm.most, harmony.most)
         }
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["heard"] == nil { part(hasQuiz: old["byEar"] != nil) }
+        // Who had chosen all kinds of question has those that came since, too; the questions on real pieces came before this was kept.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            for (name, quiz) in [("heard", \.heard), ("byEar", \.byEar), ("theory", \.theory)] as [(String, WritableKeyPath<Settings, Quiz>)] {
+                let all = Set(Quiz.Kind.all(in: self[keyPath: quiz].place)), met = (old[name] as? [String: Any])?["met"] == nil ? all.filter { !$0.isExample } : self[keyPath: quiz].met
+                if self[keyPath: quiz].kinds.isSuperset(of: met) { self[keyPath: quiz].kinds = all }
+                self[keyPath: quiz].met = all
+            }
+        }
         // In songs the app played the singer before, unasked.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["saysWhy"] == nil {
             self.options.sings = false

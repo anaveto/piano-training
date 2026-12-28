@@ -1,0 +1,89 @@
+# How the app judges
+
+The app compares each key that is pressed with the written note: which key, when, how long, and in some trainings how loud. The numbers here are the first values. Most of them can be changed in the settings.
+
+## Colors
+
+- **Green:** right.
+- **Yellow:** the right key, but not quite: a little early or late, too short, too long, or uneven.
+- **Red:** wrong or missing.
+
+The colors come for a whole bar at a time, once the next bar begins. A note is green up to 100 ms before or after its beat. A key belongs to a note up to 300 ms before or after it.
+
+## Signs
+
+Beside each yellow or red note stands a small sign that says why. A tap near it says it in words, with what was measured, such as "G late by 90 ms".
+
+| Sign | Meaning |
+| --- | --- |
+| arrow to the left of a line | early |
+| arrow to the right of a line | late |
+| frame, partly filled | too short |
+| block with a tail | too long |
+| two equal bars | even, where it should swing |
+| ♮ ♯ ♭ | played natural, sharp or flat |
+| a letter, such as D or F♯ | this key was played in its place |
+| ∅ | missed |
+| rest, struck out | a key was still down in the rest |
+| + | a key too many |
+| ✕ | a wrong key that belongs to no single note |
+| two note heads apart | the notes of a chord, or the hands, not together |
+| *f* or *p* on a colored ground | louder or softer than its neighbors |
+| pedal line with an arrow | the pedal came down too late, or up too early or too late |
+
+Signs and colors can be switched off.
+
+## How long a note is held
+
+- **Short.** A note is short when it does not last clearly longer than the next shorter value: a quarter longer than an eighth, a half longer than a quarter. At 60 beats a minute a quarter is green from 0.58 to 1.4 seconds.
+- **The same key again.** Before it, 0.4 seconds are free to lift the finger.
+- **Long.** A note is long when it is held on for more than half of its length, a long note for more than half a second.
+- **Staccato** is green up to three quarters of the length.
+- This holds from 10 to 300 beats a minute.
+- **The pedal** can hold a note as well as the hand. What counts is the sound. In Scales and exercises the fingers have to hold it.
+
+## Swing
+
+Music that is marked "swing" is judged as swung, in Sight reading, Learn a piece and Lead sheets.
+
+- How much is expected follows the tempo: 2 to 1 up to 100 beats a minute, 61 to 39 at 180, nearly even at 300.
+- In slow swing even eighths are yellow. Above 140 beats a minute even and swung ones are both green, because jazz pianists play so near to even there that no limit tells them apart.
+
+## Rhythm
+
+Each stroke is judged by its exact moment and against those around it. The app says how early or late it was.
+
+## Scales and exercises
+
+- Each note is compared with its neighbors. A note that is early, late, too loud or too soft is marked.
+- After each exercise the app names what was uneven, such as "4th of 4 early by 18 ms" or "2 beats uneven", and where the notes were on the metronome as a whole.
+- One beat that is slightly uneven counts as a mistake.
+
+### Push the speed
+
+"Push the speed" finds the fastest tempo at which an exercise is clean, and moves it.
+
+1. It begins slowly and takes the exercise through all chosen keys at one tempo, faster each time all of them are clean, until the first mistakes. That is the wall of the day.
+2. Only the keys that had a mistake are then played alone, from slower back up to the tempo before the wall. Then the exercise is put away until the next day.
+3. On the next days it is only these keys, until each is clean at the wall. Then all keys come back, to find the next one.
+
+A mistake at a tempo that was clean on the day before ends the climb of the day, but it counts as a slip: the next day begins as if it had not happened. Six slips in a row in one key count as too fast.
+4. Each day begins at 60% of the limit of the day before. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there for four more.
+
+The app keeps the fastest clean tempo.
+
+## Questions
+
+In Notes and chords by ear, Playing by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.
+
+## Your own verdict first
+
+The player's own verdict can come before the app's, in every training or in some; it is off at first. Finding mistakes does not have it, as it asks for nothing else.
+
+- An exercise or answer then ends without a color or a word. The player says whether it was right, and if not, marks where: with a tap on the note, or with its key on the piano.
+- Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
+- Levels, tempo and Automatic practice go by the app's verdict alone.
+
+## What is not judged
+
+In Improvisation the app says how many notes fit the chords, and gives no marks for taste.

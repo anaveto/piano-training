@@ -1,95 +1,145 @@
 # Piano Training
 
-An iPad app for practice at a MIDI keyboard, over Bluetooth or USB. It has twelve trainings in six categories. The home screen has a card for each category, and at the top of a training's page the others of its category are one tap away:
+Piano Training is an iPad app for people who learn or play the piano. The iPad is connected to a digital piano. The app shows or plays something, you play it on the piano, and the app shows which notes were right and what was wrong with the others.
 
-Reading:
+Its twelve trainings cover reading music, rhythm, playing by ear, chords and harmony, technique, improvisation, and difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces. Beginners can start with the names of the keys.
 
-- **Sight reading**: sheet music with a metronome: extracts from real pieces, or exercises, in every key. Whoever begins to read starts with one hand that stays in its place, a finger for each of three and then five notes. You choose styles, composers, collections and difficulties, or everything. Each note turns green, yellow or red by its key, its beat and how long it sounds, by the hand or by the pedal, a whole bar at a time, once the next one begins. Beside each yellow or red one a small sign says why: early, late, short, long, or which key was played in its place; tapped, it says so in words, with what was measured. The cursor steps from note to note, by beats or by bars, or moves evenly. Options, each a switch: bars that disappear before you play them, a silent look at the music, bars without the metronome, transposing at sight, and one hand with the app at the other one. Music that is marked “swing” is judged as swung music, by as much as players swing at its tempo; the page shows the mark. In songs the app can play the singer. Hymns and chorales come on two staves, then on three and four, at last with alto and tenor clefs. After each exercise the app says what share was right and what cost most, such as wrong notes or notes let go too soon; it can also say how the dynamics, the melody above the rest and the pedal were, or count them. In a break you can hear each exercise as you played it and as it is written, and one button makes an exercise in every key of the bars that went wrong. In free tempo the music is harder and waits for you: the bars that went wrong, or in which you stopped, come once more, and what goes wrong again becomes an exercise.
-- **Lead sheets**: eight bars of a tune with chord symbols, in every key and in time. You play the tune with bass notes, chords, shells or rootless chords in the left hand, or with chords under it in the right hand, or you accompany the tune that the app plays. Where a symbol names another bass note, the left hand has it at the bottom. It begins with bass notes alone under a tune, and each step adds something, up to stride, a walking bass that is written out, and notes that fill the gaps of the tune. The notes of the chords appear when you play them. Tempo and difficulty follow what is right.
+![The home page: a large button "Automatic practice", below it the eleven trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
-Listening:
+This page describes version 35 (December 2026). The practice times and results in the pictures are made up.
 
-- **Notes and chords by ear**: the app plays something, and you play it back, in every key: a note or a sequence of notes; only whether a note is higher or lower than the one before; intervals up, down and together; degrees of the scale after a cadence; 35 kinds of chords, the frequent ones with their inversions; bass lines; progressions; scales and modes; and two voices at once in 6 levels. The first note stands on the staff, the others appear as you find them. The middle pedal plays it again.
-- **Playing by ear**: phrases of tunes, played back in every key, in 12 levels.
-- **Finding mistakes**: a passage of real music sounds twice, once with a mistake as players make it, and you say which one is wrong, where, and what it is: a missing or extra note, a wrong key, the rhythm, a stop, and later a loud note, a covered tune, the pedal or the tempo. The mistakes get harder to notice; then there is one version only, with no, one or several mistakes; then no page; and at last what you played yourself that day. It needs a `.scores` file (below).
+## What you need
 
-Theory:
+- An iPad with iPadOS 18 or later.
+- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable. MIDI tells the app which key was pressed, when and how hard. The exercises are made for 88 keys. An acoustic piano alone does not work: the app does not use the microphone.
+- A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you have to repeat this every 7 days; your progress stays.
+- For Sight reading, Lead sheets, Finding mistakes and Repertoire, files that are not in this repository, because part of the music is under copyright. Those for the first three you can [make yourself](docs/music-files.md), with some work. Everything else works without them.
 
-- **Chord notation**: the app shows a chord symbol, and you play the chord. It knows 80 kinds of chords on 12 roots, with inversions, other bass notes and other ways of writing: 2,508 chords in order of how often they are written.
-- **Progressions**: the 54 most frequent chord progressions of songs, blues and jazz, in every key and in time, before them one chord and two chords, thirteen with a moving bass such as V over its third, and nine that lead into another key and end there. Twelve voicings: the root alone, the chord on its root, close, open, shell, guide tones, rootless, fourths, drop 2, upper structures and others; a 9, 11 or 13 that a symbol names is in the hand above the root. You read them from notes, from chord symbols or from numerals; without notes, each chord appears on the staff after its beat, and any octave is right. The app can play the bass and can play each one to you first.
-- **Keys, intervals, analysis**: written questions, answered on the keys in every key: names of the keys, notes on the staff, key signatures, intervals above and below a note, by half steps and by name, degrees, Roman numerals with their inversions, secondary dominants and augmented sixths, scales and modes, cadences, guide tones and tritone substitutes, figured bass, notes far above and below the staves, the alto, tenor and soprano clefs, and tunes that need chords, where every chord that fits the notes is right. Passages of real pieces, in every key, ask for the chord that coloured notes make, the key, the ending of a phrase, what a note outside the chord does, and where the key goes. The questions come in the order in which music needs them most often.
+## The trainings
 
-Technique:
+**Reading**
 
-- **Scales and exercises**: scales, modes, pentatonics, arpeggios, seventh and ninth chords in every key, as five fingers in one place, runs, chords, broken chords, octaves, thirds, fourths, sixths, trills, turns, one key with changing fingers, tremolo or locked hands; chords also without their middle note, broken against the direction, or in two parts one after the other; the first 30 finger patterns of Hanon and patterns of your own; the thumb passing under each finger, trills with each pair of fingers, and one finger that holds its key while the others play; the highest or the lowest note of each chord louder than the rest; the right pedal over chord changes, judged by when it comes up; and left-hand patterns over chord changes, from Alberti bass to stride and walking bass. **Leaps** to play with the eyes on the notes: other ones each time, in major and minor, from a third to two octaves, from single notes to whole chords, each hand with its own; whoever plays them clean on the first day goes on in growing steps; and places to find with the hands off the keys. Hands alone, together, contrary or crossed, with the left hand one position behind, or with chords in the left hand; from the notes, from the chord symbol alone, or with only the next key to think of; with the metronome, or in free tempo, where the music waits for each note; 1 to 9 notes to a beat, dotted, swung or repeated; each hand with a touch and a loudness of its own; with fingerings. The judge is strict: each note is compared with its neighbours, and a note that is early, late, too loud or too soft is marked. After each exercise the app names what was uneven, such as “4th of 4 early by 18 ms” or “2 beats uneven”, also where the notes were on the metronome as a whole. “Get faster when perfect” begins slowly and takes an exercise through all chosen keys at one tempo, faster each time all of them are clean, until the first mistakes: that is the wall of the day. Only the keys that had one are then played alone, from slower back up to the tempo before the wall, and the exercise is put away until the next day. On the next days it is only these keys, until each is clean at the wall; then all keys come back, to find the next one. Each day begins at 60 % of the limit of the day before. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there for four more. One beat that is slightly uneven counts as a mistake. The app keeps the fastest clean tempo. In its automatic mode the tempo follows how well you play, and the groups (scales, arpeggios, chords, octaves, double notes, fingers, leaps, left hand) take turns from day to day.
-- **Rhythm**: rhythms to read, or to echo by ear, with one hand or two, on any key or on notes in every key. 39 kinds from quarter notes to clave patterns, uneven and changing metres, metres of your own, and any 1 to 24 notes of one hand against 1 to 24 of the other; also slower and faster within the exercise, with the metronome on some beats only. Slow beats, below 60 a minute, have ticks of a smaller, higher sound between them, here and in every other training with a beat. Each stroke is judged by its exact moment and against those around it, and the app says how early or late you are. A new rhythm comes as a practice round first, which is not graded. Then it begins at 60 beats a minute and gets faster while it is perfect, up to its first mistake; then it rests until the next day, up to 120 beats a minute.
+- **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key, with the metronome or at your own pace. For beginners it starts with one hand and three notes.
+- **Lead sheets** (needs music files). You play a tune with chord symbols and add an accompaniment of your own, from single bass notes to walking bass.
 
-Making music:
+**Listening**
 
-- **Improvisation**: the app plays bass and chords. First it plays a line over them while it counts you in, then you copy that line, then you play your own over the same chords; how often each of these comes can be set. Playing on without a gap counts first. You play with two notes only and a rhythm of your own, with the notes of each chord, with its scale, from third or seventh to third or seventh, in turn with the app every four bars, with a short motif that you carry through, or with altered scales over the chords that lead home. From one chord up to all 81 progressions, in every key. A keyboard on the page shows the notes that fit; the app says how many of yours did, and gives no marks for taste.
+- **Notes and chords by ear.** The app plays a note, a few notes in a row, an interval, a chord, a scale, a bass line or a chord progression, and you find it.
+- **Playing by ear.** The app plays a phrase of a tune, and you play it back, in every key.
+- **Finding mistakes** (needs music files). You hear a passage twice, once with a mistake, and say which one is wrong, where, and what it is.
 
-Pieces:
+**Theory**
 
-- **Learn a piece**: your own music. A photo, a screenshot, a MusicXML file, or notes written by hand with the keys become a piece in the app. The app reads a picture by itself, on the iPad, and shows the picture above and its reading below: every note can be changed before you confirm. Play a piece with the metronome, as strictly judged as “Scales and exercises” and with its “Get faster when perfect”, or in free tempo, where the music waits for you, and hear it. The app shows the bars that go wrong again and again. Choose the bars that trip you up, and they become an exercise in all 15 keys, slow at first and faster with each good round. Once it is known in its own key it also comes by heart: more of its notes are hidden each time, until all are. The theme of a passage can also become an exercise for both hands, one or two octaves apart. The app names what makes the chosen bars hard, such as thirds or broken octaves, and opens the exercise for it in “Scales and exercises”. The options of Sight reading are here too.
+- **Chord notation.** You play the chord that a symbol, such as Cm7, stands for. There are 80 kinds, the most frequent first.
+- **Progressions.** Chord sequences from songs, blues and jazz, in every key.
+- **Keys, intervals, analysis.** Written questions, answered on the piano, from the names of the keys to chords and keys in real pieces, what is needed most often first.
 
-**Dynamics** belong to “Scales and exercises”, “Learn a piece” and “Sight reading”: one level from pp to ff, crescendos and diminuendos over the whole exercise or over 2, 4 or 8 beats, waves, loud and soft in turn, or one hand louder. The app writes the signs into the notes, also where the music has none, and says whether the level was right and the change large enough. What goes wrong comes again soon, what goes well after some days. How loud each level is on your piano, and how strict the app is, can be set.
+**Technique**
 
-**Automatic practice** leads through all of them after one tap. Each training is made of areas, about 100 in all: a kind of question, a rhythm such as 3 against 2, a way of playing progressions, a group of exercises, a passage of your own. The weakest area comes first, for one short turn a day, then the next weakest, until all were trained; which new one begins first is decided by what the check-ups found; what time is left goes to what never runs out, such as sight reading. What goes wrong in music, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes first in the training that helps with it. The first time with a rhythm, a pattern of “Scales and exercises”, a passage or a progression is a practice round: it is only read, with the metronome or in free tempo, where the music waits for each note, and nothing of it is graded. The graded rounds begin at 60 beats a minute, and only a second one with a mistake there makes it slower. The settings change all three, or leave the practice round out. An exercise of “Scales and exercises”, a rhythm or a passage has to be perfect. It is worked at one tempo through its keys, faster until the first mistakes; then only the keys that failed come, from slower up to just before that tempo, and it rests until the next day. It comes a little every day until it was perfect at its full tempo on three days; leaps, of which wider ones come in before that, take turns. Who plays on past the end of the day, at four in the morning unless it is set otherwise, is still in the same one. If it brings no gain for some days, only the notes or bars where it goes wrong come, until they are faster than the whole was. In all other trainings 80 to 90 % are to be right: tempo and difficulty follow that. Playing by chord symbols begins when the symbols of major and minor chords can be read. The settings show how firm each area is, and each can be left out. A bar shows how much of the turn is left; only the time in which an exercise or a question is open uses it up. In every training the middle pedal starts, pauses and goes on, or the pedal you choose; the page says so while it waits, and the same question or exercise waits for you. The info button of each exercise explains what is asked, the one on the first page of a training what it is good for.
+- **Scales and exercises.** Scales, arpeggios, chords, octaves, trills, leaps, finger patterns and pedal, in every key.
+- **Rhythm.** Written rhythms for one hand or two, from quarter notes to clave patterns and 7 against 5.
 
-**Your own verdict** can come before the app's, in every training or in some; it is off at first. An exercise or answer then ends without a colour or a word. You say whether it was right, and if not, you mark where: with a tap on the note, or with its key on the piano. Then the app shows its own verdict beside yours, with its reasons and how many of the mistakes you found. Levels, tempo and Automatic practice go by the app's alone.
+**Making music**
 
-**Breaks and messages**: after 30 minutes of practice Automatic practice suggests a short break, between two areas. The same reminder can be had in every training, where it is off at first. A message comes only where the next exercise is counted off or the next question asked. It stops nothing and goes with the first key; or, if you prefer, it waits for you, and the music waits with it. The middle pedal takes it away. Where two buttons stand on the page, the left pedal presses the left one and the right pedal the right one. Each of the three can have other pedals and any keys of the piano, also several.
+- **Improvisation.** The app plays bass and chords, and you make up a line over them, first with two notes, later with scales.
 
-**Skills** shows what the notes and answers say about you: ledger lines, leaps, accidentals, each interval and kind of chord, each hand, each note value and more, with a share of right ones and its margin. At its top stands what needs attention: what is clearly weaker than the rest, what fell in the past week, and what does not move. The automatic modes then ask more of it. The home screen names the weakest area, the one that Automatic practice takes first; a tap opens the five weakest, each with its reason. A **check-up** at the very start of a training finds in a few minutes what someone knows, kind by kind: it begins with the easiest, two harder questions then tell of a whole kind of chord or question, and after a few unknown ones in a row it ends. So one kind that is missing is found among all that are known. It can be done again at any time.
+**Pieces**
 
-In the automatic mode of a single training the app chooses what comes next: new items one by one, the most frequent or easiest first, each asked again at growing distances until it is known. What a check-up finds known counts as such after a right answer on each of two later days. The home screen shows the trainings in columns, by what they train, and below them the time of today and of each of the past 7 days. A tap opens the time of each training, against a daily target, and a chart of the week. In Sight reading the level of an extract also follows your own results: whether leaps, accidentals or other things are harder or easier for you than for most. The statistics show the level that you read, day by day. Nearly every number can be changed in the app. Every answer and every note played is written to a file on the iPad, one for each day (`PianoTraining/NoteLog.swift`).
+- **Learn a piece.** Your own music, from a MusicXML file, from notes that you enter, or from a photo ([one more step](#build)). The app leads you through a piece step by step, and the bars that go wrong become exercises.
 
-## Build
+| ![Sight reading: a line of music with green and yellow notes and small signs beside the yellow ones, the next lines below, and at the bottom the result, 93% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in G major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 77% right, with what was uneven](docs/pictures/technique.png) |
+| --- | --- |
+| **Sight reading.** The piano part of a song; the app plays the singer's melody. Green notes were right, yellow ones held too long by the pedal. Here it is to be played a whole step higher. | **Scales and exercises.** An arrow to the left means early, to the right late, *f* too loud. "The wall" is the first tempo with mistakes. |
+
+[All trainings in detail](docs/trainings.md)
+
+## Automatic practice
+
+One tap on the home page, and the app leads you through the trainings. You can also open each training yourself.
+
+- The first time, a training begins with a short check-up of what you know already.
+- Your weakest area comes first, for a few minutes, then the next.
+- A new exercise begins with an ungraded practice round.
+- Scales and exercises, rhythms and your pieces have to be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
+- The middle pedal, another one, or a button on the screen starts and pauses.
+
+| ![Notes and chords by ear: four chords on a staff, named I, V, vi, IV, and below them the word Correct](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |
+| --- | --- |
+| **Notes and chords by ear.** The app played four chords; each appeared when played correctly. | **Statistics.** The practice time by day and training. |
+
+[Automatic practice, check-ups and statistics in detail](docs/automatic-practice.md)
+
+## Repertoire
+
+The Repertoire page needs files that are not in this repository and cannot be made with it. Without them, learning step by step and printing still work with your own pieces.
+
+- **Find.** 31,000 piano pieces with their level. The app suggests short ones for your weakest areas, or only from your own books.
+- **Learn and print.** 1,600 of them have a score in the app, to practice or print.
+- **What is this piece?** Play some of it or photograph a page, and the app looks for it.
+
+| ![The page of a piece, Chopin's Prelude in E minor: its level to play and to read, what it trains, its status "Learning", buttons to work on it and to print it, and easier pieces of the same kind](docs/pictures/repertoire.png) | ![The print page: buttons for paper and size, a switch for fingerings, and the first page of the prelude as it will be printed](docs/pictures/print.png) |
+| --- | --- |
+| **A piece.** Level 5 is about grade 5 of the ABRSM exams. | **Print.** The same prelude by Chopin, on A4. |
+
+[Repertoire, levels and printing in detail](docs/repertoire.md)
+
+## How it judges
+
+- Green is right, yellow is not quite right, red is wrong or missing.
+- A small sign beside a yellow or red note says why: early, late, too short, too long, missed, or which key was played instead. A tap shows by how much.
+- What counts is the key, the moment and the length of the note, in Scales and exercises also evenness and loudness.
+- You can set how strict the app is.
+
+[All signs and limits](docs/how-it-judges.md)
+
+What you play stays on the iPad. The app goes online only to look up books and to open scores at IMSLP and MuseScore.
+
+## For builders
+
+### Build
 
 Needs Xcode 27 and an iPad with iPadOS 18 or later.
 
 1. Run `tools/verovio/make.sh`. It builds [Verovio](https://www.verovio.org), which engraves the sheet music, into `Verovio/`. This takes about 2 minutes.
-2. Open `PianoTraining.xcodeproj`, choose your team and a bundle identifier of your own, and run.
+2. If you have [music files](docs/music-files.md), put them into `PianoTraining/`.
+3. Open `PianoTraining.xcodeproj`, choose your team and a bundle identifier of your own, and run.
 
-“Learn a piece” reads pictures only with a reader that is built apart: run `tools/photo-reader/make.sh`. It needs Rust and takes some minutes the first time. It writes the library into `PhotoScore/` and the models (160 MB) into `PianoTraining/`. Without it the app runs, and Pieces have no camera and no photos.
+To let Learn a piece read photos of sheet music, run `tools/photo-reader/make.sh` before step 3. It needs Rust and takes some minutes the first time. It writes a library into `PhotoScore/` and its models (160 MB) into `PianoTraining/`. Without it the app runs, but Learn a piece has no camera and no photos.
 
-## Exercises
+### Exercises
 
-Sight reading uses files that are not in this repository. Without them the app runs, and sight reading says "No exercises". It takes two kinds, each by itself or both together, in `PianoTraining/`:
+The music for Sight reading and Lead sheets and the files of Repertoire are not in this repository: part of them is under copyright. Without them the app runs, Sight reading says "No exercises", the home page has no Lead sheets, no Finding mistakes and no Repertoire, the melodies of Playing by ear are made up instead of cut from real tunes, and Pieces have no ready scores. [docs/music-files.md](docs/music-files.md) says which files the app takes. For Sight reading, Lead sheets and the ready scores there are tools that make them from your own MusicXML files, for Repertoire there are none here.
 
-- `NAME.scores`: extracts of at most four bars from real pieces. A file holds each extract once, as MusicXML, with its level (1 to 10) in every key. The app moves it to the key that is asked for and engraves it. `tools/sight-reading/make-extracts.py` makes the file from your own MusicXML files. It leaves out every extract that does not read back note for note in all 15 keys of its mode. Songs keep the singer's notes for the app to play. Music for four voices (hymns, chorales) comes on two staves and, set by the app, on three and four, also with alto and tenor clefs; `tools/sight-reading/parts.py` prepares it.
-- `Bach-2.bank` to `Bach-10.bank`: exercises of a book under copyright (BachScholar, "Sight-Reading & Harmony"), one file for each grade. `tools/sight-reading/make-bank.py` makes them from your own MusicXML files, one for each exercise, engraved in every key.
+### Tests
 
-`tools/sight-reading/same.py` takes out of the extracts, the tunes and the pieces (below) what is there twice apart from its key.
+`tools/test.sh OUTPUT_DIR TEST...` runs the tests of the app's pages in the iPad simulator, with a simulated piano. `tools/check-*.swift` check the rules on the Mac. [docs/tests.md](docs/tests.md) says more, also about the logs that the app writes.
 
-Lead sheets needs a file `NAME.leads`, also in `PianoTraining/`: eight or four bars of tunes with their chord symbols, each chord by its place in the key. `tools/sight-reading/make-leads.py` makes it from MusicXML files. Without one the home screen has no Lead sheets, and the melodies of Playing by ear are made up instead of cut from the tunes.
+### Releases
 
-The passages of “Keys, intervals, analysis” need a file `NAME.passages`, also in `PianoTraining/`: places in the extracts of a `.scores` file, with the chord, the key, the ending or the kind of note there. `tools/make-theory.py` makes it from pieces whose harmony experts have written down (the DCML corpora). Without one the training has no such questions. `tools/count-theory.py` makes the order of all questions, `TheoryOrder.swift`.
+[docs/release.md](docs/release.md) lists what to update on this page with each version, and how to make its pictures.
 
-“Learn a piece” can open two collections of ready scores, `PianoTraining/Own.pieces` ("My scores") and `PianoTraining/Studies.pieces` ("Studies", by composer): `tools/make-pieces.py` makes them from MusicXML files.
+## Credits and licenses
 
-"What is this piece?" on Repertoire searches in `PianoTraining/Identify.notes`: the notes of typed scores (DCML, PDMX, Humdrum and MEI collections) and of recordings ([Aria-MIDI](https://huggingface.co/datasets/loubb/aria-midi)). Parts of them are under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), so the file is not here. Without it the button is not there.
-
-## Tests
-
-- `tools/test.sh OUTPUT_DIR TEST...` runs the interface tests in the iPad simulator, with `tools/fakepiano.swift` as the keyboard. The sight reading tests need the exercise files.
-- The app writes a log for each day in its own folder (`Library/Logs`, 60 days): keys, touches, pages, questions and answers, the steps of automatic practice, changed settings, connections, faults and standstills. `notes/` in `Library/Application Support` holds every answer and exercise as JSON.
-- `tools/check-*.swift` check the rules on the Mac; the first lines of each file say how to run it.
-
-## Credits
+In this repository or in the app that it builds:
 
 - Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); one velocity layer, cut and levelled.
 - Metronome (`Tick.wav`, `Tock.wav`, `Between.wav`): cut from [Sound Classic Metronome 96](https://commons.wikimedia.org/wiki/File:Sound_Classic_Metronome_96.ogg) by Olga Ernst, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the three files are under the same license.
 - Sheet music: [Verovio](https://github.com/rism-digital/verovio) by RISM Digital Center, LGPL-3.0. The app links it as a static library; with this repository and `tools/verovio/make.sh` you can build the app with another version of it.
-- Reader of pictures: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
+- Photo reader: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
 - Type on printed pages: Libre Bodoni, SIL Open Font License (`PianoTraining/LibreBodoni-OFL.txt`).
-- Tunes of Lead sheets, in the author's own app: [OpenEWLD](https://github.com/00sapo/OpenEWLD), lead sheets in the public domain; and jazz standards typed by users of [MuseScore](https://musescore.com), taken where their chords are those of the iRealPro Corpus (above). The files are not in this repository.
-- Songs with their singer's line, in the author's own app: [OpenScore Lieder Corpus](https://github.com/OpenScore/Lieder), CC0. The file is not in this repository.
-- Pieces for piano, in the author's own app: [PDMX](https://github.com/pnlong/PDMX), of which only what is in the public domain or CC0 is taken, and masses by Palestrina from the corpus of [music21](https://github.com/cuthbertLab/music21). The files are not in this repository.
-- Hymns and chorales, in the author's own app: [Open Hymnal Project](http://openhymnal.org), public domain; [Bach_chorale_FB](https://github.com/juyaolongpaul/Bach_chorale_FB) by Yaolong Ju and others, CC BY 4.0. The file is not in this repository.
 - Voicings (`PianoTraining/Voicing.swift`): after the voicing dictionary of [tonal](https://github.com/tonaljs/tonal), MIT.
 - Frequencies of chords (`PianoTraining/ChordOrder.swift`) and progressions (`PianoTraining/Harmony.swift`), counted from:
   - [Chordonomicon](https://huggingface.co/datasets/Musictheory94/Chordonomicon) (arXiv 2410.22046), CC BY-NC 4.0
   - the Real Book statistics of [ChoCo](https://github.com/smashub/choco)
   - the [iRealPro Corpus of Jazz Standards](https://zenodo.org/records/3546040) by Daniel Shanahan and Yuri Broze, CC BY 4.0
+- Pictures on this page: made in the simulator, with made-up practice. The songs in the picture of Sight reading are by Louise Reichardt, George Butterworth and Ernest Chausson, from the OpenScore Lieder Corpus, CC0. Chopin's prelude is from the [first editions of the Chopin Institute](https://github.com/pl-wnifc/humdrum-chopin-first-editions), CC BY 4.0.
+
+In the author's own copy of the app only; the files are not in this repository:
+
+- Songs with their singer's line: [OpenScore Lieder Corpus](https://github.com/OpenScore/Lieder), CC0.
+- Pieces for piano: [PDMX](https://github.com/pnlong/PDMX), of which only what is in the public domain or CC0 is taken, and masses by Palestrina from the corpus of [music21](https://github.com/cuthbertLab/music21).
+- Hymns and chorales: [Open Hymnal Project](http://openhymnal.org), public domain; [Bach_chorale_FB](https://github.com/juyaolongpaul/Bach_chorale_FB) by Yaolong Ju and others, CC BY 4.0.
+- Tunes of Lead sheets: [OpenEWLD](https://github.com/00sapo/OpenEWLD), lead sheets in the public domain; and jazz standards typed by users of [MuseScore](https://musescore.com), taken where their chords are those of the iRealPro Corpus (above).
+- Scores of Repertoire: [first editions of Chopin](https://github.com/pl-wnifc/humdrum-chopin-first-editions) of the Chopin Institute, CC BY 4.0; [DCML](https://github.com/DCMLab), Lausanne, CC BY-NC-SA 4.0 where stated; encodings by [Craig Sapp](https://github.com/craigsapp), Stanford, part of them CC BY-NC-SA 4.0; the [Digital Interactive Mozart Edition](https://dme.mozarteum.at/movi/en), CC BY-NC-SA 4.0; [TROMPA](https://github.com/trompamusic-encodings), CC BY 4.0; and free files by users of MuseScore. The app names the source of each score.
+- "What is this piece?" (`Identify.notes`): the notes of typed scores (DCML, PDMX, Humdrum and MEI collections) and of recordings ([Aria-MIDI](https://huggingface.co/datasets/loubb/aria-midi)); parts of them are under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

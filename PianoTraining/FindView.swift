@@ -52,7 +52,7 @@ struct FoundView: View {
                     ForEach(plate.engraving.lines.indices, id: \.self) { number in
                         SheetLine(plate: plate, number: number).overlay { RingsView(finder: finder, settings: settings, plate: plate, number: number) }
                     }
-                    Text(finder.isOpen ? finder.question?.title ?? " " : " ").font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(finder.isOpen ? finder.question?.title ?? " " : " ").font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
