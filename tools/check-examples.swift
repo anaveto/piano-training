@@ -6,6 +6,7 @@ import SwiftUI
 
 /// In the app from Palette.swift.
 extension Color { static let paper = Color.white }
+extension ShapeStyle where Self == Color { static var reading: Color { .gray } }
 
 let log = Logger(OSLog.disabled)
 let numbers = CommandLine.arguments.dropFirst().compactMap(Int.init), (part, parts, times, most) = (numbers[0], numbers[1], numbers[2], Double(numbers[3]))

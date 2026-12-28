@@ -69,9 +69,9 @@ final class Course {
         var curve: [Reached]?
         /// The day on which each part (Areas.swift) was trained last, and on which it was begun.
         var trained: [String: Int]?
+        /// And the one on which a turn of it was broken off after its least time.
+        var broken: [String: Int]?
         var began: [String: Int]?
-        /// On how many days.
-        var turns: [String: Int]?
         var day: Day?
         /// The check-up that runs (Placement.swift), and whether there was one.
         var placement: Placement?
@@ -200,7 +200,7 @@ final class Course {
         (notes.asked, notes.isPlaced, notes.ladder) = (asked, isPlaced ? true : nil, isPlaced ? min(notes.ladder ?? 0, byEar.ladder ?? 0) : nil)
         take(\.trained)
         take(\.began)
-        take(\.turns)
+        take(\.broken)
         take(\.doubts)
         if let day = byEar.day, day.day >= notes.day?.day ?? 0 {
             notes.day = Day(day: day.day, parts: (notes.day?.day == day.day ? notes.day!.parts : [:]).merging(day.parts.filter { isShort($0.key) }) { own, _ in own })
@@ -282,18 +282,26 @@ final class Course {
 
     /// The parts and the day on which each was trained last.
     var trained: [String: Int] { saved.trained ?? [:] }
-    /// On how many days it had a turn.
-    func turns(_ part: String) -> Int { saved.turns?[part] ?? 0 }
     func isTrained(_ part: String) -> Bool { trained[part] == today() }
+    /// On which the first area had its turn.
+    var firstDay: Int? { saved.began?.values.min() }
     var begunToday: Int { (saved.began ?? [:]).values.filter { $0 == today() }.count }
 
     /// It has had its turn today.
     func train(_ part: String) {
         if !isAtWork(part) || trained[part] == nil { saved.began = (saved.began ?? [:]).merging([part: today()]) { old, _ in old } }
-        if trained[part] != today() { saved.turns = (saved.turns ?? [:]).merging([part: 1], uniquingKeysWith: +) }
         saved.trained = (saved.trained ?? [:]).merging([part: today()]) { $1 }
         save()
     }
+
+    /// Its turn was broken off: today it can go on, but tomorrow it does not go before those that had none.
+    func breakOff(_ part: String) {
+        saved.began = (saved.began ?? [:]).merging([part: today()]) { old, _ in old }
+        saved.broken = (saved.broken ?? [:]).merging([part: today()]) { $1 }
+        save()
+    }
+    /// The last day on which it was at work.
+    func last(_ part: String) -> Int? { [trained[part], saved.broken?[part]].compactMap { $0 }.max() }
 
     private var day: Day { saved.day.flatMap { $0.day == today() ? $0 : nil } ?? Day(day: today()) }
 
@@ -330,7 +338,7 @@ final class Course {
         save()
     }
 
-    private func isInTurn(_ item: String) -> Bool { (focus == nil || part(of: item) == focus) && !isPutAway(item) && !isLater(item) && isReached(item) }
+    private func isInTurn(_ item: String) -> Bool { (focus.map { part(of: item) == $0 } ?? !isElsewhere(part(of: item))) && !isPutAway(item) && !isLater(item) && isReached(item) }
 
     /// Others have to come before it: chords, or in Lead sheets the way of playing that it begins with.
     func isLater(_ item: String) -> Bool {
@@ -338,6 +346,10 @@ final class Course {
         guard subject == .leads, self[item].stage == .waiting, let before = Leads.before(item) else { return false }
         return place[before] != nil && !isFirm(before)
     }
+
+    /// An exercise that was made in Technique: Pieces leaves it out, on its page and in a session of its own.
+    private func isElsewhere(_ part: String) -> Bool { subject == .passages && Pieces.shared.isExercise(part) }
+    var own: [String] { parts.filter { !isElsewhere($0) } }
 
     var rule: Rule {
         switch subject {
@@ -826,6 +838,7 @@ final class Course {
     /// How far it is, in words.
     var standing: String {
         let all = items(.known), known = all.count
+        if subject == .passages { return "\(items(.known).count { !isElsewhere(part(of: $0)) }) of \(path.count { !isElsewhere(part(of: $0)) })" }
         if subject == .chords, known > 0 { return "\(known) of \(path.count), \(settings.coverage(of: items(.known)).formatted(.percent.precision(.fractionLength(0)))) of all written ones" }
         // The tunes have no end.
         let tunes = hasWholes ? path.filter(Quiz.isWhole).count : 0
@@ -1394,10 +1407,11 @@ extension Course {
         let group = subject == .leads ? Leads.group(item) : Harmony.group(item), old = tempo(harmony: group, variation), new = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
         if subject == .harmony, !isPlacing, variation == nil, new < old, isUnplayed(group), saved.tried?[group] ?? 0 < settings.push.tries - 1 {
             saved.tried = (saved.tried ?? [:]).merging([group: 1], uniquingKeysWith: +)
-            once = item
-            log.notice("tempo of \(item, privacy: .public) stays at \(old): \(share), once more")
-            save()
-            return true
+            // It is one of the times that it may come on a day.
+            count(of: item, isClean: false)
+            if !isPutAway(item) { once = item }
+            log.notice("tempo of \(item, privacy: .public) stays at \(old): \(share)\(self.once == item ? ", once more" : "", privacy: .public)")
+            return once == item
         }
         let level = variation.map { ("~" + $0, min(1.2, new / tempo(harmony: group))) } ?? (group, new)
         saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }
@@ -1503,8 +1517,9 @@ extension Course {
         saved.levels = saved.levels?.filter { stays($0.key + ":") }
         saved.read = saved.read?.filter { stays($0.key + ":") }
         saved.practised = saved.practised?.filter { stays($0.prefix { $0 != "~" } + ":") }
-        for part in Set((saved.trained ?? [:]).keys).union((saved.began ?? [:]).keys) where !stays(part + ":") {
+        for part in Set((saved.trained ?? [:]).keys).union((saved.began ?? [:]).keys).union((saved.broken ?? [:]).keys) where !stays(part + ":") {
             saved.trained?[part] = nil
+            saved.broken?[part] = nil
             saved.began?[part] = nil
         }
         Speeds.shared.forget { !stays($0 + ":") }

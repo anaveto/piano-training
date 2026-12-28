@@ -3,7 +3,8 @@ import Foundation
 /// A whole tune as it is played, with its repeats, endings and jumps (tools/sight-reading/make-songs.py). 755 of the 902 tunes have one.
 struct Song: Decodable {
     /// `bars`: those that differ. `order`: the way through them. `phrases`: the ticks at which one begins, that of the first note among them.
-    let time: [Int], sharps: Int, bars: [Tune.Bar], order: [Int], phrases: [Int]
+    /// `swing`: from which tick on it is swung, and in which notes, as in the extracts.
+    let time: [Int], sharps: Int, bars: [Tune.Bar], order: [Int], phrases: [Int], swing: [[Int]]?
 
     var count: Int { order.count }
     /// Ticks of a bar.
@@ -13,7 +14,10 @@ struct Song: Decodable {
     func extract(_ range: Range<Int>, level: Double) -> Tune.Extract {
         var own = range.map { bars[order[$0]] }
         if own[0].c.first?.tick != 0, let last = order[..<range.lowerBound].last(where: { !bars[$0].c.isEmpty }).flatMap({ bars[$0].c.last }) { own[0] = Tune.Bar(n: own[0].n, c: [last.moved(to: 0)] + own[0].c) }
-        return Tune.Extract(time: time, sharps: sharps, bars: own, level: level, number: nil, swing: nil)
+        return Tune.Extract(time: time, sharps: sharps, bars: own, level: level, number: nil, swing: swing.map { marks in
+            let from = range.lowerBound * whole
+            return (marks.last { $0[0] <= from }.map { [[0, $0[1]]] } ?? []) + marks.filter { $0[0] > from && $0[0] < range.upperBound * whole }.map { [$0[0] - from, $0[1]] }
+        })
     }
 
     /// Where each phrase begins and ends, in ticks from the first bar; the last one ends with the song.

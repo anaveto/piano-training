@@ -63,6 +63,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             case .rhythm:
                 let share = min(1, max(0, (knows ? 0.93 : 0.55) + .random(in: -0.1...0.1)))
                 course.played(rhythm: item, share: share, staves: [share, share], alone: false)
+            case .byEar: hear(course, item, Double.random(in: 0..<1) < (knows ? 0.96 : 0.02))
             default: break
             }
         }
@@ -85,7 +86,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
         let asked = all.map(\.asked).sorted(), firm = all.map(\.firm).sorted(), known = Int(skill * 13)
         expect("Leaving notes out, \(known) steps of 13 known: \(asked[0]) to \(asked[39]) pages, found \(firm[0]) to \(firm[39])", asked[39] <= 14 && firm[39] <= known && firm[0] >= known - 1)
     }
-    for subject in [Subject.notes, .chords, .rhythm] {
+    for subject in [Subject.notes, .byEar, .chords, .rhythm] {
         for skill in [0.0, 0.1, 0.4, 0.8, 1] {
             let all = (0..<40).map { run(subject, skill, "\(subject)-\(skill)-\($0)") }
             let questions = all.map(\.questions).sorted(), firm = all.map(\.firm).sorted()
@@ -185,7 +186,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
                     if subject == .notes {
                         let own = course.next(not: previous.last.map { "\($0)" })
                         guard Quiz.kind(own) == nil else { hear(course, own, kind(course, own) != gap); continue }
-                        let row = course.question(own, after: previous), question = row.notes, knows = !["black keys", "x"].contains(gap) || gap == "x" ? question.count == 1 : question.allSatisfy { ![1, 3, 6, 8, 10].contains($0 % 12) }
+                        let row = course.question(own, after: previous), question = row.notes, knows = gap == "x" ? question.count == 1 : gap != "black keys" || question.allSatisfy { ![1, 3, 6, 8, 10].contains($0 % 12) }
                         course.answer(row, knows ? question : question.map { $0 + 1 }, isRight: knows, seconds: 1)
                         previous = question
                         continue

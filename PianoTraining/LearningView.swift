@@ -93,6 +93,7 @@ struct LearningView: View {
         running = (stage, piece.plays)
         // A section begins well below the piece's tempo.
         let tempo = max(10, piece.sheet.tempo * (pushes ? 60 : 100) / 100)
+        log.notice("step by step \(id, privacy: .public): \(String(describing: stage), privacy: .public), tempo \(tempo) of \(piece.sheet.tempo)")
         part = SightReader.Part(id: id, bars: bars, tempo: tempo, isFree: isFree, repeats: false, pushes: pushes)
     }
 
@@ -102,7 +103,7 @@ struct LearningView: View {
         self.running = nil
         // The bars that were reached now. When it was played more than once, a first reading is the first time, everything else the last.
         let new = piece.plays.filter { $0.value != running.before[$0.key] ?? [] }
-        guard !new.isEmpty else { return }
+        guard !new.isEmpty else { return log.notice("step by step \(id, privacy: .public): \(String(describing: running.stage), privacy: .public) left without a note") }
         guard new.count * 2 > piece.sheet.bars.count else { return }
         let results = new.compactMap { bar, plays -> (play: Work.Play, notes: Double)? in
             let before = running.before[bar]?.count ?? 0
@@ -111,6 +112,7 @@ struct LearningView: View {
         }
         let notes = results.reduce(0) { $0 + $1.notes }
         let reading = Way.Reading(day: Date.days(since: 2026), share: results.reduce(0) { $0 + $1.play.share * $1.notes } / notes, slow: results.filter(\.play.isSlow).count)
+        log.notice("step by step \(id, privacy: .public): \(String(describing: running.stage), privacy: .public) over, \(new.count) of \(piece.sheet.bars.count) bars, \(Int(1000 * reading.share)) of 1000 right, stood still in \(reading.slow)")
         var way = piece.way ?? Way()
         switch running.stage {
         case .firstReading: way.readings = way.readings.isEmpty ? [reading] : way.readings + [reading]

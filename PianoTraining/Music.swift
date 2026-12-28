@@ -371,6 +371,8 @@ struct Settings: Codable, Equatable {
     var rhythm = Rhythm()
     /// And for passages.
     var playing = Playing()
+    /// Plain errors of a page that was read are corrected by the app itself (ScanRepair.swift).
+    var correctsScans = true
     var tempoStep = 5
     var slowest = 20
     /// Steps that an exercise above the target is worth.
@@ -413,6 +415,8 @@ struct Settings: Codable, Equatable {
     var practiceNew = 1
     /// So many areas of one training are weak and at work at a time.
     var practiceOpen = 2
+    /// While the days are too short for all areas: one of which nothing is learned comes back every day, one that is no longer weak after so many, a firmer one later.
+    var practiceGap = 10
     var practiceBreak = 30
     /// Seconds that what comes next is announced; minutes without a gain after which a turn ends.
     var practiceCard = 4

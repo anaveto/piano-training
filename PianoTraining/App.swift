@@ -72,9 +72,11 @@ struct Courses {
         if Finding.isThere { all[.mistakes] = mistakes }
         if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
         if !Library.shared.extracts.isEmpty { all[.spare] = spare }
-        if !passages.path.isEmpty { all[.passages] = passages }
         let empty = empty(settings)
-        return all.filter { !settings.practiceWithout.contains($0.key.rawValue) && !empty.contains($0.key) }
+        all = all.filter { !settings.practiceWithout.contains($0.key.rawValue) && !empty.contains($0.key) }
+        // Passages of pieces, and the exercises that were made in Technique.
+        if passages.parts.contains(where: { !Area(subject: .passages, part: $0).isOff(settings) }) { all[.passages] = passages }
+        return all
     }
 }
 
@@ -258,7 +260,7 @@ struct HomeSettings: View {
                 NoticeRows(settings: $settings)
                 VerdictRows(settings: $settings)
                 Section {
-                    let words = Words("Sound", "Where the app's notes and your keys sound. The metronome always comes from the iPad.")
+                    let words = Words("Sound", "Where the app's notes and your keys sound. With everything on the keyboard a Kawai piano can play the metronome, too.")
                     Explanation(about: words.about)
                     Picker(words, selection: $player.output) {
                         ForEach(Output.allCases, id: \.self) { Text($0.rawValue) }
@@ -298,7 +300,7 @@ struct HomeSettings: View {
                         let first = Settings()
                         (settings.practiceLow, settings.practiceHigh, settings.practiceShort) = (first.practiceLow, first.practiceHigh, first.practiceShort)
                         (settings.practiceBlock, settings.practiceLength, settings.practiceWithout) = (first.practiceBlock, first.practiceLength, first.practiceWithout)
-                        (settings.practiceWithoutAreas, settings.practiceNew, settings.practiceOpen, settings.practiceBreak) = (first.practiceWithoutAreas, first.practiceNew, first.practiceOpen, first.practiceBreak)
+                        (settings.practiceWithoutAreas, settings.practiceNew, settings.practiceOpen, settings.practiceGap, settings.practiceBreak) = (first.practiceWithoutAreas, first.practiceNew, first.practiceOpen, first.practiceGap, first.practiceBreak)
                         (settings.practiceCard, settings.practiceStall, settings.placeMinutes) = (first.practiceCard, first.practiceStall, first.placeMinutes)
                         (settings.placeQuestions, settings.placeExercises, settings.placeShare) = (first.placeQuestions, first.placeExercises, first.placeShare)
                         (settings.clean, settings.tries, settings.goalDays, settings.partTurns, settings.stuckTurns, settings.stuckDays) = (first.clean, first.tries, first.goalDays, first.partTurns, first.stuckTurns, first.stuckDays)
@@ -398,7 +400,7 @@ private struct AreasPage: View {
         PaperForm {
             Section {} footer: { Text("An area is one skill, such as 3 against 2. One that is off does not come. The number says how well it is learned, from 0 to 100%; what comes most often in music counts most. The lowest number comes first.") }
             ForEach(Subject.there.filter { !settings.practiceWithout.contains($0.rawValue) }) { subject in
-                let course = courses[subject], areas = course.parts.map { Area(subject: subject, part: $0) }
+                let areas = ([subject] + (subject == .technique ? [.passages] : [])).flatMap { own in courses[own].parts.map { Area(subject: own, part: $0) } }.filter { $0.home == subject }
                 if !areas.isEmpty {
                     Section {
                         ForEach(areas) { area in
@@ -408,7 +410,7 @@ private struct AreasPage: View {
                                 HStack {
                                     Text(area.name)
                                     Spacer()
-                                    Text(state(course, area.part)).foregroundStyle(.secondary).monospacedDigit()
+                                    Text(state(courses[area.subject], area.part)).foregroundStyle(.secondary).monospacedDigit()
                                 }
                             }
                         }
@@ -480,7 +482,7 @@ struct PracticeSettings: View {
             }
             Section {
                 Number(.goalScales, usual: first.technique.most / 4, Binding { settings.technique.most / 4 } set: { settings.technique.most = 4 * $0 }, 30...300, step: 5) { "sixteenths at \($0) beats a minute" }
-                Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, max(30, settings.push.firstTempo)...300, step: 5) { "\($0) beats a minute" }
+                Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, max(30, settings.push.firstTempo)...300, step: 5) { "\($0) quarter notes a minute" }
                 Number("Done when perfect on", "On this many days an exercise of “Scales and exercises” or “Rhythm”, or a passage of “Learn a piece”, has to be perfect at its goal tempo. Then it is done and comes back seldom.", usual: first.goalDays, $settings.goalDays, 1...30) { counted($0, "day") }
                 Number("The hard spot alone after", "When an exercise of “Scales and exercises” or a passage gets no faster for this long, only the notes that go wrong come for a while.", usual: first.partTurns, $settings.partTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
                 Number("Put aside after", "When an exercise gets no faster for this many days, it is left out for a while.", usual: first.stuckTurns, $settings.stuckTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
@@ -494,7 +496,8 @@ struct PracticeSettings: View {
                 Number("An area has its turn for at least", "The time before the next area may come. “Scales and exercises”, “Rhythm” and “Learn a piece” take the time they need.", usual: first.practiceShort, $settings.practiceShort, 1...settings.practiceBlock) { "\($0) min" }
                 Number("An area has its turn for at most", "The time after which the next area comes. At the end of a session, what never runs out, such as Sight reading, gets twice as long.", usual: first.practiceBlock, $settings.practiceBlock, settings.practiceShort...60) { "\($0) min" }
                 Number("New areas a day in each training", "How many new skills are begun on one day in each training. 0: nothing new.", usual: first.practiceNew, $settings.practiceNew, 0...10) { "\($0)" }
-                Number("Weak areas of one training at work at a time", "No new skill is begun while this many of a training are still weak, under 25% learned.", usual: first.practiceOpen, $settings.practiceOpen, 1...20) { "\($0)" }
+                Number("Weak areas of one training at work at a time", "No new skill is begun while this many of a training are still weak, under 25% learned. The groups of Technique take months and are begun all the same.", usual: first.practiceOpen, $settings.practiceOpen, 1...20) { "\($0)" }
+                Number("Weak areas take turns within", "When a day is too short for all areas, the weak ones, under 25% learned, come first: one of which nothing is learned every day, one near 25% after this long. The others follow, the firmer the later. “1 day”: what waited longest comes first, however weak it is.", usual: first.practiceGap, $settings.practiceGap, 1...30) { counted($0, "day") }
                 Number("Next area without progress for", "When you have learned nothing new for this long, the next area comes earlier. The least time of an area is kept.", usual: first.practiceStall, $settings.practiceStall, 1...30) { "\($0) min" }
                 Number("What comes next is announced for", "How long the name of the next area is shown before it opens.", usual: first.practiceCard, $settings.practiceCard, 1...30) { "\($0) s" }
                 Number("A new day begins at", "Practice after midnight still counts for the day before, until this hour.", usual: 4, $dayBegins, 0...8) { "\($0):00" }
@@ -503,7 +506,7 @@ struct PracticeSettings: View {
             } header: {
                 Text("Turns")
             } footer: {
-                Text("What is weakest comes first, for one short turn a day; then the next weakest, until everything was trained. After that comes what never runs out: sight reading, lead sheets, melodies by ear, improvisation. Progressions, Lead sheets and Improvisation wait until you can read the first major and minor chords, and Leaving notes out until you are past the first steps of Sight reading. Only the time in which an exercise or a question is open counts for a turn and for a check-up: no count-off, no wait, no pause.")
+                Text("What is weakest comes first, for one short turn a day; then the next weakest, until everything was trained. When a day is too short for all weak areas, they take turns, so that none is left out for long. After that comes what never runs out: sight reading, lead sheets, melodies by ear, improvisation. Progressions, Lead sheets and Improvisation wait until you can read the first major and minor chords, and Leaving notes out until you are past the first steps of Sight reading. Only the time in which an exercise or a question is open counts for a turn and for a check-up: no count-off, no wait, no pause.")
             }
             Section {
                 Toggle("Check-up at the very start of a training", "The first time, exercises from easy to hard find out where to begin. Off: every training begins with the easiest.", isOn: $checksUp)

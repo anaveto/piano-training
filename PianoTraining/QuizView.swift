@@ -12,7 +12,7 @@ struct QuizView: View {
 
     var body: some View {
         TrainingView(title: trainer.course.subject.title, trainer: trainer, settings: $settings, isCovered: chooses,
-                     isEmpty: !settings[autoQuiz: trainer.course.subject] && settings[quiz: trainer.course.subject].list.isEmpty, share: 0.29) {
+                     isEmpty: !settings[autoQuiz: trainer.course.subject] && settings[quiz: trainer.course.subject].list.isEmpty, share: trainer.course.subject == .theory ? 0.2 : 0.29) {
             AskedView(trainer: trainer, settings: settings)
         } controls: {
             QuizSettings(settings: $settings, course: trainer.course, chooses: $chooses)
@@ -47,9 +47,14 @@ struct AskedView: View {
             if let part = trainer.question?.part { PhrasesView(part: part, lost: trainer.heard.map { heard in heard.lost.map { $0 + part.phrases.lowerBound } } ?? [], color: settings.color(.wrong)) }
             if let question = trainer.question, let example = question.example, question.kind.base != .hands || isOpen {
                 ExampleView(example: example, isOpen: isOpen).frame(maxHeight: .infinity)
-                if question.kind.base == .hands { EmptyView() } else if question.choices.isEmpty { NotationView(moments: shown, room: room, signature: 0, clef: nil, size: 0.6 * Double(settings.staffSize) / 100).frame(height: 150) } else {
-                    ChoicesView(choices: question.choices, right: isOpen ? question.answer[0][0].key : nil, choose: trainer.choose)
-                }
+                if question.kind.base == .hands { EmptyView() } else if question.choices.isEmpty {
+                    // Beside each other, so that the passage has the height that it needs for the width of the page.
+                    HStack {
+                        again
+                        NotationView(moments: shown, room: room, signature: 0, clef: nil, size: 0.6 * Double(settings.staffSize) / 100).frame(height: 120)
+                        again.hidden()
+                    }
+                } else { ChoicesView(choices: question.choices, right: isOpen ? question.answer[0][0].key : nil, choose: trainer.choose) }
             } else if let tune = trainer.question?.tune {
                 TuneView(tune: tune, found: trainer.found, now: trainer.phase == .shown ? nil : trainer.done).frame(maxHeight: .infinity)
             } else {
@@ -57,18 +62,20 @@ struct AskedView: View {
             }
             if let figures = trainer.question?.figures { Text(figures).font(.system(size: 44, weight: .medium, design: .serif)) }
             // The chords by their places in the key, as far as they are found.
-            Text(names).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.4)
-            if trainer.course.subject != .theory || trainer.question?.tune != nil || trainer.question?.example != nil {
-                Button(action: trainer.replay) {
-                    Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
-                        .frame(width: 88, height: 48).contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Play again")
-            }
+            if trainer.question?.example == nil || trainer.question?.names.isEmpty == false { Text(names).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.4) }
+            if trainer.course.subject != .theory || trainer.question?.tune != nil || trainer.question?.example != nil && trainer.question?.choices.isEmpty == false { again }
             Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown ? true : nil, trainer.course, isAutomatic: settings[autoQuiz: trainer.course.subject], pass: trainer.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var again: some View {
+        Button(action: trainer.replay) {
+            Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
+                .frame(width: 88, height: 48).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Play again")
     }
 
     private var isOpen: Bool { trainer.phase == .shown || trainer.helps || trainer.isNamed }
@@ -334,6 +341,7 @@ struct QuizPicker: View {
                 }
             } header: { Text("Kinds") } footer: { if !limits { Text("Everything of each kind is asked, or only what you choose below.") } }
             Section("Keys") { SightKeyPicker(keys: $own.keys) }
+            if own.isTheory { Section { NavigationLink("The signs of a score and what they mean") { SignsPage() } } }
             if !limits { ForEach(kinds.filter(own.kinds.contains)) { kind in items(kind) } }
         }
         .font(.title3)

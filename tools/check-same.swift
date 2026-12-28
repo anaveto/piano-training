@@ -29,7 +29,13 @@ func text(_ piece: Piece, _ from: Int = 0) -> String {
     for group in course.patterns.values.joined().sorted() {
         guard let drill = Drill(group), let key = drill.keys.min(by: { abs($0.sharps) < abs($1.sharps) }) else { continue }
         let own = Drill(group, speed: 60, hand: nil, variation: nil).fitted(in: key), fingers = drill.given + (drill.form == .repeated || drill.form == .held ? drill.short : "")
-        drills.append((group, text(try own.piece(in: key, engraver)) + " " + fingers))
+        // Leaps are drawn anew each time: one draw may miss the notes in which two scales differ.
+        let notes = try (drill.form == .reach ? [0, 1, 2, 3] : [own.seed]).map { seed in
+            var own = own
+            own.seed = seed
+            return text(try own.piece(in: key, engraver))
+        }.joined(separator: " | ")
+        drills.append((group, notes + " " + fingers))
     }
     if ProcessInfo.processInfo.environment["LIST"] != nil { for (name, notes) in drills { print("DRILL", name, notes) } }
     same("Technique", drills)
