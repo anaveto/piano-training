@@ -110,9 +110,19 @@ final class Pieces {
         fileprivate let file: Data
 
         fileprivate init?(_ id: String, _ title: String) {
-            guard let file = Bundle.main.url(forResource: id, withExtension: "pieces").flatMap({ try? Data(contentsOf: $0, options: .mappedIfSafe) }), file.prefix(4) == Data("PCS1".utf8) else { return nil }
+            guard let url = Bundle.main.url(forResource: id, withExtension: "pieces") else {
+                log.notice("no shelf \(id, privacy: .public) in this copy of the app")
+                return nil
+            }
+            guard let file = try? Data(contentsOf: url, options: .mappedIfSafe), file.prefix(4) == Data("PCS1".utf8) else {
+                log.error("shelf \(id, privacy: .public) not read")
+                return nil
+            }
             let length = Int(UInt32(littleEndian: file.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }))
-            guard let entries = try? JSONDecoder().decode([Entry].self, from: file[8..<8 + length]) else { return nil }
+            guard let entries = try? JSONDecoder().decode([Entry].self, from: file[8..<8 + length]) else {
+                log.error("shelf \(id, privacy: .public): its list of \(length) bytes not read")
+                return nil
+            }
             (self.id, self.title, self.entries, self.file) = (id, title, entries, file)
         }
 

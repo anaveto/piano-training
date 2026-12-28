@@ -272,7 +272,10 @@ private struct ScanView: View {
     }
 
     private func take(_ code: String) {
-        guard let book = books.add(number: code) else { return isOther = true }
+        guard let book = books.add(number: code) else {
+            if !isOther { log.notice("barcode \(code) is no number of a book") }
+            return isOther = true
+        }
         isOther = false
         guard scanned.first != book.id else { return }
         scanned.removeAll { $0 == book.id }
@@ -319,9 +322,14 @@ private struct BarcodeCamera: UIViewRepresentable {
         func start() {
             AVCaptureDevice.requestAccess(for: .video) { [weak self] isAllowed in
                 guard let self else { return }
-                guard isAllowed else { return DispatchQueue.main.async { self.owner.isRefused = true } }
+                guard isAllowed else {
+                    log.notice("the camera for barcodes is not allowed")
+                    return DispatchQueue.main.async { self.owner.isRefused = true }
+                }
                 queue.async {
-                    guard self.session.inputs.isEmpty, let camera = AVCaptureDevice.default(for: .video), let input = try? AVCaptureDeviceInput(device: camera), self.session.canAddInput(input) else { return }
+                    guard self.session.inputs.isEmpty, let camera = AVCaptureDevice.default(for: .video), let input = try? AVCaptureDeviceInput(device: camera), self.session.canAddInput(input) else {
+                        return log.notice("the camera for barcodes does not begin: \(self.session.inputs.isEmpty ? "it is not there or taken" : "it runs already")")
+                    }
                     let codes = AVCaptureMetadataOutput()
                     self.session.beginConfiguration()
                     self.session.addInput(input)
