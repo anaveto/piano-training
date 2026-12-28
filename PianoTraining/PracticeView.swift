@@ -390,7 +390,7 @@ struct StatisticsPage: View {
         let reached = days.filter { statistics.isReached(subject, on: $0) }.count
         let course = courses[subject]
         let facts = [("Time", spoken(seconds(subject, days))), ("Target reached", statistics.target(subject) == nil ? "–" : reached == 1 ? "1 day" : "\(reached) days"),
-                     ([.notes, .chords, .byEar, .theory].contains(subject) ? "Answers" : "Notes", "\(tally.count)"),
+                     ([.notes, .chords, .byEar, .shift, .theory].contains(subject) ? "Answers" : "Notes", "\(tally.count)"),
                      ("Right", tally.count == 0 ? "–" : (tally.points / Double(tally.count)).formatted(.percent.precision(.fractionLength(0)))),
                      ("Known now", course.standing)]
         return Button { detail = subject } label: {

@@ -1091,7 +1091,76 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         }
         expect("\(subject.rawValue) \(item): right after a mistake, and after a pause\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
     } }
-    ears(); mixed(); chords()
+    ears(); mixed(); chords(); transposed()
+}
+
+/// Transposing by ear: what sounds is in the one key and what is right in the other; after a mistake it is asked where it was heard, then in the new key, and counts once; and a whole tune
+/// is built up in a new key and comes from memory in another one.
+@MainActor func transposed() {
+    var settings = Settings(); settings.firstWait = 0.02
+    (settings.autoShift, settings.shifted.spacing, settings.shifted.tempo, settings.shifted.help) = (false, 0.2, 240, 3)
+    func begin(_ item: String, in folder: URL? = nil) -> (trainer: Asker, player: Player) {
+        (settings.shifted.chosen, settings.shifted.kinds) = ([item], [Quiz.kind(item)!])
+        let (reader, player, statistics, _) = session(.shift, settings, in: folder), trainer = Asker(player, statistics, reader.course)
+        trainer.enter(); trainer.start(settings)
+        return (trainer, player)
+    }
+    func strike(_ trainer: Asker, _ question: Question, by off: Int = 0) {
+        for moment in question.answer { for note in moment { trainer.key(note.key + off, true) }; wait(moment.count > 1 ? 0.2 : 0.01); for note in moment { trainer.key(note.key + off, false) } }
+    }
+    for start in ["familiar", "phrase:3", "phrase:9", "row"] {
+        guard let item = Shift.items.first(where: { $0.hasPrefix(start) }) else { expect("\(start) is there", false); continue }
+        for way in ["right", "where it was heard", "a mistake in each go", "paused between the goes"] {
+            let (trainer, player) = begin(item)
+            wait(20) { trainer.phase == .answering }
+            guard trainer.phase == .answering, let question = trainer.question, let heard = question.heardIn else { expect("\(item): asked", false); continue }
+            let off = Shift.distance(question.key, heard), sounded = player.performed.last?.notes.map(\.key) ?? []
+            var odd: [String] = []
+            if sounded != question.sounds.map({ $0.key + off }) || off == 0 { odd.append("heard \(sounded)") }
+            if way == "right" { strike(trainer, question) } else {
+                strike(trainer, question, by: way == "where it was heard" ? off : 1)
+                if trainer.score.answers != 1 || trainer.score.right != 0 { odd.append("not wrong") }
+                wait(12) { trainer.question?.isAgain == true }
+                if way == "paused between the goes" { trainer.stop(); wait(0.1); trainer.start(settings); wait(12) { trainer.phase == .answering } }
+                guard let back = trainer.question, back.key == heard, back.goal.count == 1, trainer.phase == .answering else { odd.append("not asked where it was heard"); expect("\(item), \(way): \(odd)", false); trainer.stop(); continue }
+                if way != "paused between the goes", player.performed.last?.notes.map(\.key) != sounded { odd.append("it does not sound again") }
+                if way == "a mistake in each go" { trainer.key(back.answer[0][0].key + 1, true); trainer.key(back.answer[0][0].key + 1, false); wait(0.4) }
+                strike(trainer, back)
+                wait(12) { trainer.phase == .answering && trainer.question?.key == question.key }
+                guard let goal = trainer.question, goal.key == question.key, goal.notes == question.notes else { odd.append("not asked in the new key"); expect("\(item), \(way): \(odd)", false); trainer.stop(); continue }
+                strike(trainer, goal)
+            }
+            wait(1) { trainer.phase == .shown }
+            if trainer.phase != .shown || trainer.score.answers != 1 || trainer.score.right != (way == "right" ? 1 : 0) || trainer.helps { odd.append("\(trainer.phase), \(trainer.score.right) of \(trainer.score.answers), helps \(trainer.helps)") }
+            wait(1) { player.performed.last?.notes.map(\.key) == question.sounds.map(\.key) }
+            if player.performed.last?.notes.map(\.key) != question.sounds.map(\.key) { odd.append("the answer does not sound in the new key") }
+            trainer.stop()
+            expect("\(item), \(way)\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
+        }
+    }
+    let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)
+    guard let item = Shift.items.first(where: { $0.hasPrefix("memory") }) else { return expect("a whole tune is there", false) }
+    var keys: [MusicKey] = [], odd: [String] = [], steps = 0
+    for day in 0..<3 {
+        let (trainer, player) = begin(item, in: folder)
+        trainer.course.today = { 100 + day }
+        for _ in 0..<60 where !(trainer.score.answers > 0 && trainer.phase == .shown && trainer.course.isBuilt(item) && trainer.question?.part.map { $0.phrases.count == $0.count && $0.form == .free } == true) {
+            wait(20) { trainer.phase == .answering || trainer.question?.part?.form == .listen && trainer.phase == .playing }
+            guard let question = trainer.question, let part = question.part, let heard = question.heardIn else { odd.append("day \(day): nothing asked"); break }
+            steps += 1
+            if Shift.isSame(heard, question.key) { odd.append("the same key") }
+            if day > 0, !part.isFromMemory || !player.performed.isEmpty { odd.append("day \(day): it is not asked from memory") }
+            if day == 0, player.performed.last?.notes.map(\.key) != question.asHeard?.map(\.key) { odd.append("step \(steps): heard another way") }
+            if part.form == .listen { trainer.key(60, true); trainer.key(60, false) } else {
+                for (index, moment) in question.answer.enumerated() { trainer.key(moment[0].key, true); wait(0.01); trainer.key(moment[0].key, false); if index == 0, keys.count == day { keys.append(question.key) } }
+                wait(8) { trainer.phase == .shown }
+                if trainer.incorrect || trainer.phase != .shown { odd.append("day \(day), \(part.form) \(part.phrases): not right"); break }
+            }
+            wait(5) { trainer.phase != .shown || trainer.course.isBuilt(item) && part.phrases.count == part.count }
+        }
+        trainer.stop(); trainer.course.flush()
+    }
+    expect("\(Quiz.name(item) ?? item): built up in \(keys.first?.name ?? "-") in \(steps) steps, then from memory in \(keys.dropFirst().map(\.name))\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && keys.count == 3 && zip(keys, keys.dropFirst()).allSatisfy { !Shift.isSame($0, $1) })
 }
 
 /// Notes and chords by ear: single notes and the other questions come in turns, each asked by its own trainer, none twice and none without an answer that counts; a pause between

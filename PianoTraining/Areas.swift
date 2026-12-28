@@ -13,7 +13,7 @@ struct Area: Hashable, Identifiable {
         case .keys where part == Area.free: "Free tempo"
         case .notes where part.isEmpty: "Single notes"
         case .chords, .keys: subject.title
-        case .notes, .byEar, .theory: Quiz.Kind(rawValue: part)?.title ?? part
+        case .notes, .byEar, .shift, .theory: Quiz.Kind(rawValue: part)?.title ?? part
         case .rhythm: Skill.named[part]?.name ?? Ratio(part)?.name ?? part
         case .harmony: Voicing(rawValue: part)?.name ?? part
         case .solo: SoloWay(rawValue: part)?.name ?? part
@@ -35,7 +35,7 @@ extension Course {
         switch subject {
         case .chords, .keys: ""
         case .notes: Quiz.kind(item)?.rawValue ?? ""
-        case .byEar, .theory, .rhythm, .leads, .passages: String(item.prefix { $0 != ":" })
+        case .byEar, .shift, .theory, .rhythm, .leads, .passages: String(item.prefix { $0 != ":" })
         case .harmony, .solo: item.split(separator: ":").dropFirst().first.map(String.init) ?? ""
         case .technique: Drill.split(item).flatMap { Drill($0.group)?.family.rawValue } ?? ""
         }
@@ -88,7 +88,7 @@ extension Course {
     }
 
     /// Whole tunes by ear: hundreds, of which the first forty are a repertoire.
-    private func isEndless(_ part: String) -> Bool { subject == .byEar && Quiz.isWhole(part) }
+    private func isEndless(_ part: String) -> Bool { hasWholes && Quiz.isWhole(part) }
 
     private func isRatio(_ part: String) -> Bool { members[part]?.first.flatMap(Rhythm.split)?.ratio != nil }
     private func isPlayed(_ part: String) -> Bool { members[part]?.contains(where: wasPlayed) ?? false }

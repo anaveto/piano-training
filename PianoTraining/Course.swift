@@ -121,6 +121,8 @@ final class Course {
     @ObservationIgnored var easyKeys: [Int] = []
     private(set) var settings = Settings()
     private var saved = Saved()
+    /// Transposing by ear: the tunes that Playing by ear knows, each with its key.
+    @ObservationIgnored private(set) var learned: [String: MusicKey] = [:]
     /// Notes that were played for others, with the question at which they come back.
     @ObservationIgnored private var back: [String: Int] = [:]
     @ObservationIgnored private var last: String?
@@ -146,6 +148,7 @@ final class Course {
             saved = old
             if saved.version == nil { (saved.version, saved.items) = (2, [:]) }
         }
+        if subject == .shift { learned = Self.learned(folder) }
         adopt(settings)
     }
 
@@ -207,6 +210,7 @@ final class Course {
         case .notes: (Settings.woven(settings.noteItems.filter { hasPieces || !$0.hasPrefix("r:") }, settings.heard.path), settings.noteOrder)
         case .chords: (Self.chords(settings), settings.chordOrder)
         case .byEar: (settings.byEar.path, settings.byEarOrder)
+        case .shift: (knownFirst(settings.shifted.path), settings.shiftOrder)
         case .theory: (settings.theory.path, settings.theoryOrder)
         case .keys: (Self.keys(settings), settings.keyOrder)
         case .technique: (settings.technique.items, settings.techniqueOrder)
@@ -275,8 +279,9 @@ final class Course {
     /// Progressions, improvisations and rhythms: clean once, or tried so many times, and it rests until tomorrow.
     private var isDaily: Bool { [.harmony, .solo, .rhythm].contains(subject) }
     /// So does a whole tune by ear.
-    private func isDaily(_ item: String) -> Bool { isDaily || subject == .byEar && Quiz.isWhole(item) }
-    private var isAtWholes: Bool { subject == .byEar && focus.map(Quiz.isWhole) == true }
+    private func isDaily(_ item: String) -> Bool { isDaily || hasWholes && Quiz.isWhole(item) }
+    var hasWholes: Bool { subject == .byEar || subject == .shift }
+    private var isAtWholes: Bool { hasWholes && focus.map(Quiz.isWhole) == true }
     func isPutAway(_ item: String) -> Bool {
         guard isDaily(item), !isPlacing else { return false }
         // A rhythm that is stuck rests for some days.
@@ -309,6 +314,7 @@ final class Course {
         case .notes: focus?.isEmpty == false ? settings.heardRule : settings.noteRule
         case .chords: settings.chordRule
         case .byEar: settings.byEarRule
+        case .shift: settings.shiftRule
         case .theory: settings.theoryRule
         case .keys: settings.keyRule
         case .technique: settings.techniqueRule
@@ -430,6 +436,13 @@ final class Course {
     /// A new session.
     func begin(_ gaps: [Ability] = []) {
         (back, once, self.gaps) = ([:], nil, gaps)
+        if subject == .shift {
+            let now = Self.learned(file.deletingLastPathComponent())
+            if now != learned {
+                learned = now
+                adopt(settings)
+            }
+        }
         // Left before it counted, a new one comes again at once.
         if [.rhythm, .harmony].contains(subject), let own = last, isUnplayed(unit(own)) { last = nil }
         if isUntouched || isOutdated || lacksSpeeds || lacksLeaps, awaitsPlacement, placement == nil {
@@ -708,7 +721,7 @@ final class Course {
         case .notes: return Quiz.name(item) ?? EarRow.name(item)
         case .chords: return subject.name(item) ?? item
         case .keys: return Self.key(item).map { "\($0.key.name), \(Self.words($0.grade))" } ?? item
-        case .byEar, .theory: return Quiz.name(item) ?? item
+        case .byEar, .shift, .theory: return Quiz.name(item) ?? item
         case .harmony: return Harmony.name(item) ?? item
         case .solo: return Solo.name(item) ?? item
         case .leads: return Leads.name(item) ?? item
@@ -723,7 +736,7 @@ final class Course {
         let all = items(.known), known = all.count
         if subject == .chords, known > 0 { return "\(known) of \(path.count), \(settings.coverage(of: items(.known)).formatted(.percent.precision(.fractionLength(0)))) of all written ones" }
         // The tunes have no end.
-        let tunes = subject == .byEar ? path.filter(Quiz.isWhole).count : 0
+        let tunes = hasWholes ? path.filter(Quiz.isWhole).count : 0
         if tunes > 0 {
             let whole = items(.known).filter(Quiz.isWhole).count
             return "\(known - whole) of \(path.count - tunes), \(whole) whole tune\(whole == 1 ? "" : "s")"
@@ -755,8 +768,15 @@ extension Course {
 
     /// A tune comes when phrases go well that are not much easier than its own, its bass when the tune itself was right once, and its chords after that. What the settings leave out holds nothing up.
     func isReached(_ item: String) -> Bool {
-        guard subject == .byEar, self[item].stage == .waiting, let kind = Quiz.kind(item), kind.isWhole else { return true }
+        guard hasWholes, self[item].stage == .waiting, let kind = Quiz.kind(item), kind.isWhole else { return true }
         let id = Quiz.rest(item)
+        if subject == .shift {
+            // Here the chords come after the bass, songs after the first eight bars with chords, and all of them when phrases go well in another key.
+            if kind == .chorded, place["bassed:\(id)"] != nil { return isBuilt("bassed:\(id)") }
+            if kind == .song, let own = members[Quiz.Kind.chorded.rawValue], !own.contains(where: isBuilt) { return false }
+            let levels = (1...Phrase.levels).filter { place["phrase:\($0)"] != nil }, tune = String(id.prefix { $0 != "/" })
+            return levels.isEmpty || kind == .memory && learned[tune] != nil || WholeTunes.phrases[tune] ?? Phrase.levels <= (levels.last { isFirm("phrase:\($0)") } ?? 0) + 4
+        }
         for before in [Quiz.Kind.roots, .whole] where kind != .whole && before != kind && place["\(before.rawValue):\(id)"] != nil { return isBuilt("\(before.rawValue):\(id)") }
         let levels = (1...Phrase.levels).filter { place["melody:\($0)"] != nil }
         return levels.isEmpty || WholeTunes.phrases[id] ?? Phrase.levels <= (levels.last { isFirm("melody:\($0)") } ?? 0) + 4
@@ -768,6 +788,52 @@ extension Course {
         note(right)
         // Its first time through is worth all the steps but the last one.
         answer(item, right: right, quick: isAlone || !isBuilt(item), steps: isBuilt(item) ? 1 : max(1, needed - 1))
+    }
+}
+
+// MARK: Transposing by ear
+
+extension Course {
+    /// The tunes that Playing by ear knows, each in its key: read from its file, nothing is written there.
+    private static func learned(_ folder: URL) -> [String: MusicKey] {
+        let file = folder.appending(path: Subject.byEar.rawValue + ".json")
+        guard let own = (try? Data(contentsOf: file)).flatMap({ try? JSONDecoder().decode(Saved.self, from: $0) }) else { return [:] }
+        return own.items.reduce(into: [:]) { out, item in
+            guard Quiz.kind(item.key) == .whole, item.value.stage == .known || item.value.steps > 0, let walk = own.walks?[item.key] else { return }
+            out[Quiz.rest(item.key)] = MusicKey(rawValue: walk.key)
+        }
+    }
+
+    /// The key in which it is played, and the one in which it is heard. A tune that begins within five fingers comes in one more key after the other, by their use, and is heard where Playing by ear
+    /// learned it, or in C. So is a whole tune, or in its own key; once it was built up it is played in another one each time, and its chords come in the key of its bass.
+    func keys(shifted item: String, among keys: [MusicKey], _ deck: inout KeyDeck, isAutomatic: Bool) -> (key: MusicKey, heard: MusicKey)? {
+        guard let kind = Quiz.kind(item), kind.isShift else { return nil }
+        guard kind == .familiar || kind.isWhole else {
+            let key = deck.next(kind.rawValue, from: keys)
+            return (key, Shift.other(than: key, among: keys))
+        }
+        guard let tune = Shift.tune(item) else { return nil }
+        let first = MusicKey(rawValue: (kind == .familiar ? 0 : Shift.song(item)?.sharps ?? 0) + (tune.minor ? 22 : 7)), heard = learned[tune.id] ?? first
+        if kind == .familiar {
+            let others = Shift.others(than: [heard], among: keys)
+            return (deck.next(kind.rawValue, from: isAutomatic && self[item].stage != .known ? Array(others.prefix(1 + 2 * self[item].steps)) : others), heard)
+        }
+        let last = walk(item).map { MusicKey(rawValue: $0.key) }
+        if !isBuilt(item), let own = last ?? (kind == .chorded ? walk("\(Quiz.Kind.bassed.rawValue):\(Quiz.rest(item))").map { MusicKey(rawValue: $0.key) } : nil), !Shift.isSame(own, heard) { return (own, heard) }
+        return (deck.next(kind.rawValue, from: Shift.others(than: [heard] + (last.map { [$0] } ?? []), among: keys)), heard)
+    }
+
+    /// Tunes that are known by ear come before the others of their kind; one that begins within five fingers is asked with them, though it is not among the first forty.
+    private func knownFirst(_ all: [String]) -> [String] {
+        guard !learned.isEmpty else { return all }
+        let names = Set(all), hasFirst = all.contains { Quiz.kind($0) == .familiar }
+        let more = hasFirst ? learned.keys.sorted().filter { id in !names.contains("familiar:\(id)") && LeadBook.shared.named[id].flatMap(Shift.opening) != nil } : []
+        var out = all
+        for kind in [Quiz.Kind.familiar, .memory] {
+            let places = out.indices.filter { Quiz.kind(out[$0]) == kind }, own = places.map { out[$0] }, known = own.filter { learned[Quiz.rest($0)] != nil }
+            for (place, item) in zip(places, known + own.filter { learned[Quiz.rest($0)] == nil }) { out[place] = item }
+        }
+        return more.map { "familiar:\($0)" } + out
     }
 }
 

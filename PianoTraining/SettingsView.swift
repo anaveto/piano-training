@@ -38,6 +38,9 @@ extension Settings {
         case .byEar:
             (byEarRule, byEarOrder, byEarErrors, staffSize, firstWait) = (first.byEarRule, first.byEarOrder, first.byEarErrors, first.staffSize, first.firstWait)
             resetQuiz(subject)
+        case .shift:
+            (shiftRule, shiftOrder, shiftErrors, staffSize, firstWait) = (first.shiftRule, first.shiftOrder, first.shiftErrors, first.staffSize, first.firstWait)
+            resetQuiz(subject)
         case .theory:
             (theoryRule, theoryOrder, theoryErrors, staffSize, firstWait) = (first.theoryRule, first.theoryOrder, first.theoryErrors, first.staffSize, first.firstWait)
             resetQuiz(subject)
@@ -150,6 +153,9 @@ struct SettingsSheet: View {
                     chords
                 case .byEar:
                     rule($settings.byEarRule, Settings.first.byEarRule, of: "items")
+                    quiz
+                case .shift:
+                    rule($settings.shiftRule, Settings.first.shiftRule, of: "items")
                     quiz
                 case .theory:
                     rule($settings.theoryRule, Settings.first.theoryRule, of: "questions")
@@ -292,7 +298,7 @@ struct SettingsSheet: View {
     }
 
     private var order: Binding<[String]> {
-        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
+        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .shift: $settings.shiftOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
     }
 
     /// The rule in numbers.
@@ -359,7 +365,7 @@ struct SettingsSheet: View {
         }
     }
 
-    /// Playing by ear, and Theory.
+    /// Playing by ear, Transposing by ear, and Theory.
     @ViewBuilder private var quiz: some View {
         let own = $settings[dynamicMember: \.[quiz: subject]], first = first[quiz: subject]
         Section {
@@ -370,7 +376,7 @@ struct SettingsSheet: View {
             Toggle("Only chosen kinds and keys", "The app keeps to the kinds and keys ticked below. Off: it goes through all, from easy to hard.", isOn: own.limited)
             if own.limited.wrappedValue { NavigationLink("Kinds and keys") { QuizPicker(own: own, limits: true).navigationTitle("Kinds and keys") } }
         } header: { Text(subject == .notes ? "Questions" : subject.title) } footer: {
-            if subject == .byEar { Text("Without the right octave a melody may be played in any one, as long as it stays in it.") }
+            if [.byEar, .shift].contains(subject) { Text("Without the right octave a melody may be played in any one, as long as it stays in it.") }
         }
         if subject == .notes {
             Section("Bass lines") {
@@ -382,7 +388,7 @@ struct SettingsSheet: View {
             Section("Page") {
                 Seconds(.firstWait, usual: Settings.first.firstWait, $settings.firstWait, least: 0)
                 staffSize
-                Number(.errors, usual: subject == .theory ? Settings.first.theoryErrors : Settings.first.byEarErrors, subject == .theory ? $settings.theoryErrors : $settings.byEarErrors, 1...10) { "\($0)" }
+                Number(.errors, usual: subject == .theory ? Settings.first.theoryErrors : subject == .shift ? Settings.first.shiftErrors : Settings.first.byEarErrors, subject == .theory ? $settings.theoryErrors : subject == .shift ? $settings.shiftErrors : $settings.byEarErrors, 1...10) { "\($0)" }
             }
         }
     }

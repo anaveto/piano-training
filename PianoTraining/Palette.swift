@@ -69,6 +69,7 @@ extension Subject {
         let hex = switch self {
         case .notes: 0x88B8DA
         case .byEar: 0xB981A1
+        case .shift: 0xDDB4C6
         case .chords: 0xB69ED4
         case .harmony: 0xAA8C6F
         case .leads: 0xBFC888

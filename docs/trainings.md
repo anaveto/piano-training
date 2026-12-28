@@ -1,6 +1,6 @@
 # The trainings in detail
 
-[README](../README.md) names the eleven trainings in short. This page says what each of them holds.
+[README](../README.md) names the twelve trainings in short. This page says what each of them holds.
 
 - Every training has an automatic mode, in which the app chooses what comes next and how hard it is, and the choice by hand: with "Automatic" off, everything on the training's first page can be set.
 - The info button on a first page says what the training is good for. The info button of an exercise says what is asked.
@@ -72,6 +72,21 @@ The app plays a phrase of a tune, and the player plays it back, in every key, in
 - one to four bars of real pieces for both hands.
 
 The whole tunes need a file for Lead sheets, the bars of real pieces one for Sight reading; see [music-files.md](music-files.md).
+
+### Transposing by ear
+
+The app plays something in one key, and the player plays it in another. The page names both keys and shows the first note in the new one. In this order:
+
+- the beginnings of known tunes that lie under five fingers, then phrases up to an octave wide;
+- whole tunes from memory, in another key each time;
+- eight bars of a tune with the bass, then with chords;
+- rows of chords, such as I V vi IV;
+- two and four bars of real pieces for both hands;
+- songs, asked for as a singer does: "a whole step lower". Once a song is known, the key also goes up in the middle.
+
+The new keys come in the order in which they are used most: C, G, F, D and so on. A new question sounds twice, until it was right once. After a mistake the player plays it first in the key in which it was heard, then in the new one; this help does not count.
+
+The tunes, songs and bars need the same files as Playing by ear. Without them the phrases are made up.
 
 ## Theory
 
