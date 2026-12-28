@@ -51,6 +51,8 @@ final class Passage {
         var isAnywhere = false, shown = 0
         /// All of it may lie in another octave: the first right key tells in which.
         var isMovable = false
+        /// Only the notes of this staff are shown from the beginning; the symbols are hidden until their notes are scored; how loud the app plays each staff.
+        var shownHand: Int?, hidesSymbols = false, levels: [Int]?
         /// The notes that are hidden until they are scored: of an echo or a progression all, of a lead sheet those of the chords. Only they may lie in any octave.
         var secret: Set<Int> = []
         /// From each tick on the tones, 0 to 11, that are neither asked for nor wrong: those of the symbol that the form leaves out.
@@ -384,7 +386,10 @@ final class Passage {
     func shown(_ note: Int) -> Mark? { isPractice ? nil : told(note) }
     private func told(_ note: Int) -> Mark? { isScored(at: Double(piece.notes[note].start)) ? marks[note] : nil }
     /// The note is not hidden, or not any longer.
-    func isSeen(_ note: Int) -> Bool { !secret.contains(note) || isStepwise && piece.notes[note].start <= shownTo || piece.notes[note].start < max(keepsSecret ? 0 : scored, tapping?.shown ?? 0) || !keepsSecret && told(note) != nil }
+    func isSeen(_ note: Int) -> Bool { !secret.contains(note) || isStepwise && piece.notes[note].start <= shownTo || piece.notes[note].start < max(keepsSecret ? 0 : scored, tapping.map { $0.shownHand ?? piece.notes[note].staff == piece.notes[note].staff ? $0.shown : 0 } ?? 0) || !keepsSecret && told(note) != nil }
+
+    /// The chord symbols, as far as they may be seen.
+    var symbols: [(tick: Int, name: String, more: String)] { tapping.map { own in own.symbols.map { !own.hidesSymbols || $0.tick < scored ? $0 : ($0.tick, " ", "") } } ?? [] }
 
     /// Up to the first moment at which something is still to be struck.
     private var shownTo: Int { dues.filter { marks[$0.notes[0]] == nil }.map(begin).min() ?? piece.ticks }

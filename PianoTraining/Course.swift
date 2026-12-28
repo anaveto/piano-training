@@ -787,17 +787,18 @@ extension Course {
 
     /// Counts the first answer to a question: each note for itself, and a sequence also as a whole. In a sequence a note
     /// takes less time than alone, so that only single notes tell the usual time.
-    func answer(_ question: [Int], _ played: [Int], seconds: Double) {
-        let count = question.count, each = seconds / Double(count)
-        if isPlacing { return placed(count > 1 ? "x\(count)" : "\(question[0])", question == played && each <= 5 ? 1 : 0) }
+    /// `right`: of a row that is played in time, where the keys alone do not tell.
+    func answer(_ question: [Int], _ played: [Int], seconds: Double, right: Bool? = nil) {
+        let count = question.count, each = seconds / Double(count), right = right ?? (question == played)
+        if isPlacing { return placed(count > 1 ? "x\(count)" : "\(question[0])", right && each <= 5 ? 1 : 0) }
         self.count(of: "\(question[0])")
-        self.note(question == played)
+        self.note(right)
         for (note, key) in zip(question, played) {
             answer("\(note)", right: note == key, seconds: each, usual: count == 1)
             // The note that it was taken for comes back beside it.
             if settings.askMistaken, note != key, self["\(key)"].stage != .waiting { back["\(key)"] = saved.asked + Int.random(in: 1...max(1, settings.mistakenWithin)) }
         }
-        if count > 1 { answer("x\(count)", right: question == played, seconds: each, usual: false) }
+        if count > 1 { answer("x\(count)", right: right, seconds: each, usual: false) }
     }
 
     /// Notes that are known or nearly so, those that are due first; none follows itself.

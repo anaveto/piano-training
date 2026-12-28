@@ -47,6 +47,8 @@ final class Asker {
     @ObservationIgnored var isOver: (() -> Bool)?
     /// Told what comes next; true when it is a question that another trainer asks (EarTrainer.swift).
     @ObservationIgnored var isOther: ((String) -> Bool)?
+    /// Told of a question that has a beat; true when it is played in time, by another trainer.
+    @ObservationIgnored var onRow: ((Question, _ isNew: Bool) -> Bool)?
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
@@ -75,6 +77,12 @@ final class Asker {
     func ask(_ item: String, _ settings: Settings) {
         self.settings = settings
         run { try await self.ask(item: item) }
+    }
+
+    /// The other trainer is done with its question: the next one.
+    func goOn(_ settings: Settings) {
+        self.settings = settings
+        run { try await self.ask() }
     }
 
     /// A question is open: it sounds or waits for its answer.
@@ -297,6 +305,10 @@ final class Asker {
             break
         }
         guard let question else { return log.error("quiz \(item, privacy: .public) cannot be asked in \(key.name, privacy: .public)") }
+        if kind.hasBeat, onRow?(question, isNew) == true {
+            phase = .stopped
+            return stop()
+        }
         try await put(question, isCounted: false)
     }
 

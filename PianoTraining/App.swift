@@ -532,12 +532,18 @@ struct EarTrainingView: View {
     }
 }
 
-/// Single notes, or one of the other questions.
+/// Single notes, one of the other questions, or sheet music for what has a beat.
 struct HeardView: View {
     let trainer: EarTrainer
     let settings: Settings
 
-    var body: some View { if trainer.isNotes { EarQuestion(trainer: trainer.notes, settings: settings) } else { AskedView(trainer: trainer.short, settings: settings) } }
+    var body: some View {
+        switch trainer.part {
+        case .notes: EarQuestion(trainer: trainer.notes, settings: settings)
+        case .short: AskedView(trainer: trainer.short, settings: settings)
+        case .rows: RowView(reader: trainer.rows, settings: settings)
+        }
+    }
 }
 
 struct EarQuestion: View {

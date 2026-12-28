@@ -149,12 +149,9 @@ struct AskedView: View {
         if trainer.isNamed { return "New: \(question.asks ?? trainer.course.name(question.item))" }
         switch question.kind {
         case .side: return "Higher, lower or the same?"
-        case .voices: return "Two voices in \(question.key.name)"
         case .interval: return trainer.isNew ? "A new interval" : "Interval"
         case .chord: return trainer.isNew ? "A new chord" : "Chord"
         case .degree: return "\(trainer.isNew ? "A new note" : "Note") in \(question.key.name)"
-        case .bass: return "\(trainer.isNew ? "A new bass line" : "Bass line") in \(question.key.name)"
-        case .progression: return "\(trainer.isNew ? "A new progression" : "Progression") in \(question.key.name)"
         default: return question.asks ?? ""
         }
     }
@@ -198,7 +195,7 @@ struct AskedView: View {
             if !question.choices.isEmpty { return check + "Tap the answer, or play its key" }
             if question.side != nil { return check + "Higher: any key to the right of it. Lower: any key to the left. The same: the same key" }
             return check + (count == 1 ? question.answer[0].count == 1 ? "Play the note" : question.kind == .interval ? "Play both notes" : "Play the chord"
-                : "Play the \(count) \(question.kind == .progression ? "chords" : question.kind == .voices ? "places" : "notes"): \(trainer.done) of \(count)")
+                : "Play the \(count) \(question.answer.contains { $0.count > 1 } ? "chords" : "notes"): \(trainer.done) of \(count)")
         case .stopped: return " "
         case .playing: return check + "Listen"
         }

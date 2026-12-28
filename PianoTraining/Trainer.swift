@@ -48,6 +48,8 @@ final class Trainer {
     @ObservationIgnored var isOver: (() -> Bool)?
     /// Told what comes next; true when it is a question that another trainer asks (EarTrainer.swift).
     @ObservationIgnored var isOther: ((String) -> Bool)?
+    /// Told of a row; true when it is played in time, by another trainer.
+    @ObservationIgnored var onRow: ((Question, _ isNew: Bool) -> Bool)?
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (self.player, self.statistics, self.course) = (player, statistics, course)
@@ -84,6 +86,12 @@ final class Trainer {
     func ask(_ item: String, _ settings: Settings) {
         self.settings = settings
         run { try await self.ask(item: item) }
+    }
+
+    /// The other trainer is done with its question: the next one.
+    func goOn(_ settings: Settings) {
+        self.settings = settings
+        run { try await self.ask() }
     }
 
     func stop() {
@@ -188,16 +196,17 @@ final class Trainer {
         if again == nil, item == nil, isOver?() == true { return stop() }
         let item = item ?? (again == nil && settings.autoNotes ? course.next(not: question.last.map { "\($0)" }) : nil)
         if let item, isOther?(item) == true { return stop() }
+        let next = again.map { ($0.question, $0.isNew) } ?? (settings.autoNotes ? course.question(item, after: question) : (nextQuestion(from: settings.notes, count: settings.count, after: question), false))
+        if next.0.count > 1, onRow?(Question(row: next.0), false) == true {
+            (phase, question) = (.stopped, next.0)
+            return stop()
+        }
         kept = nil
         phase = .playing
         played = []
         incorrect = false
         isNamed = again?.isNamed ?? false
-        if let again { (question, isNew) = (again.question, again.isNew) } else if settings.autoNotes {
-            (question, isNew) = course.question(item, after: question)
-        } else {
-            question = nextQuestion(from: settings.notes, count: settings.count, after: question)
-        }
+        (question, isNew) = next
         tail = []
         log.notice("question \(self.question, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
         isAsked = true

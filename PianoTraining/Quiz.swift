@@ -15,6 +15,8 @@ struct Quiz: Codable, Equatable {
         var isTheory: Bool { Self.theory.contains(self) }
         var isExample: Bool { [.made, .leads, .home, .ending, .foreign, .moved].contains(self) }
         /// What is short is heard in Notes and chords by ear, a tune in Playing by ear.
+        /// It has a tempo and lengths, and is judged as Sight reading is.
+        var hasBeat: Bool { [.melody, .mode, .bass, .voices, .progression].contains(self) }
         var place: Place { isTheory ? .theory : self == .melody ? .byEar : .notes }
         /// The three things that Theory asks, which are learned and judged apart.
         enum Part: String, CaseIterable { case play = "Play what is named", find = "Find it in real pieces", lead = "Lead it on" }
@@ -217,6 +219,9 @@ struct Question {
     var names: [String] = [], says = ""
     /// The phrase of a tune, with its metre.
     var phrase: Phrase?
+    /// What has a beat: the notes of the upper and the lower staff in ticks, the staff that is played back, if it is one, and whether it is a row of single notes.
+    struct Part { let notes: [Written], start: Int, end: Int }
+    var parts: [[Part]] = [], hand: Int?, isRow = false
     /// Seconds from the beginning of all, and when the last sound begins.
     var sounds: [Sheet.Sounding] = []
     var last: Double { sounds.map(\.on).max() ?? 0 }
@@ -282,6 +287,10 @@ struct Question {
                     sound([note(own).key], Double(index) * beat, (Double(next - index) - 0.05) * beat)
                 }
             }
+            parts = [1, 0].map { voice in
+                let own = duet.moments.indices.filter { duet.moments[$0][voice] != nil }
+                return own.enumerated().map { Part(notes: [note(duet.moments[$1][voice]!)], start: 480 * $1, end: 480 * ($0 + 1 < own.count ? own[$0 + 1] : duet.moments.count + 1)) }
+            }
             says = answer.map { $0.map(Chord.name).joined(separator: "+") }.joined(separator: " ")
         case .interval:
             guard let size = Int(rest.dropFirst()), Quiz.sizes.indices.contains(size) else { return nil }
@@ -315,19 +324,25 @@ struct Question {
             guard let line = Self.scale(rest, in: key, from: 55) else { return nil }
             (answer, given, isLine) = (line, isGiven ? [line[0]] : [], true)
             for (index, note) in answer.enumerated() { sound([note[0].key], 0.5 * Double(index) * beat, (index == answer.count - 1 ? 1.5 : 0.48) * beat) }
+            parts = [answer.enumerated().map { Part(notes: $1, start: 240 * $0, end: 240 * $0 + ($0 == answer.count - 1 ? 720 : 240)) }]
+            hand = 0
             says = Drill("\(rest):run")!.title(in: key)
         case .bass, .progression:
             guard let progression = Progression.named[rest], let hands = Voicing.close.voiced(progression.chords, in: key) else { return nil }
-            var at = 0.0
+            var at = 0.0, tick = 0
+            parts = [[], []]
             for (chord, hands) in zip(progression.chords, hands) {
                 // A bar is two beats here, and no chord longer than two bars.
                 let length = Double(min(8, chord.beats)) / 2 * beat, high = hands[0].map { Written(step: $0.step, alter: $0.alter) }, low = Written(step: hands[1][0].step, alter: hands[1][0].alter)
                 sound(high.map(\.key), at, 0.95 * length, kind == .bass ? upper : nil)
                 sound([low.key], at, 0.95 * length, kind == .bass ? bass : nil)
                 answer.append(kind == .bass ? [low] : high)
-                at += length
+                let end = tick + 240 * min(8, chord.beats)
+                parts[0].append(Part(notes: high, start: tick, end: end))
+                parts[1].append(Part(notes: [low], start: tick, end: end))
+                (at, tick) = (at + length, end)
             }
-            given = isGiven ? [answer[0]] : []
+            (given, hand) = (isGiven ? [answer[0]] : [], kind == .bass ? 1 : 0)
             // A ninth is not among the notes that sound; who adds it is right.
             func plain(_ name: String) -> String { name.replacingOccurrences(of: "7♭9", with: "7") }
             if kind == .progression { may = progression.chords.map { Voicing.tensions($0, in: key) } }
@@ -344,7 +359,8 @@ struct Question {
             answer = own.notes.map { [Self.above(root, $0.letters, $0.semitones)] }
             (given, isLine) = (isGiven ? [answer[0]] : [], true)
             for (note, moment) in zip(own.notes, answer) { sound([moment[0].key], Double(note.start - own.notes[0].start) / 480 * beat, 0.95 * Double(note.length) / 480 * beat) }
-            (says, self.phrase) = (own.title, own)
+            (says, self.phrase, hand) = (own.title, own, 0)
+            parts = [zip(own.notes, answer).map { Part(notes: $1, start: $0.start, end: $0.start + $0.length) }]
         default: return nil
         }
         guard answer.joined().allSatisfy({ (21...108).contains($0.key) }), sounds.allSatisfy({ (21...108).contains($0.key) }) else { return nil }
@@ -352,11 +368,20 @@ struct Question {
 }
 
 extension Question {
+    /// A row of single notes, in quarters, each in its own octave.
+    init(row notes: [Int]) {
+        self.init(item: "x\(notes.count)", kind: .melody, key: MusicKey(rawValue: 7))
+        answer = notes.map { [Written(key: $0)] }
+        let line = answer.enumerated().map { Part(notes: $1, start: 480 * $0, end: 480 * $0 + 480) }, isLow = notes.reduce(0, +) < 60 * notes.count
+        (parts, hand, isRow) = (isLow ? [[], line] : [line], isLow ? 1 : 0, true)
+        says = answer.map { Chord.name($0[0]) }.joined(separator: " ")
+    }
+
     /// What has a beat, as sheet music.
     func sheet(tempo: Int) -> Sheet? {
-        guard let phrase else { return nil }
-        let line = zip(phrase.notes, answer).map { note, moment in (pitches: moment.map { Sheet.Pitch(step: $0.step, alter: $0.alter) }, start: note.start, end: note.start + note.length) }
-        let sheet = Sheet([line], time: phrase.time, upbeat: phrase.upbeat, key: key, tempo: tempo)
+        guard !parts.isEmpty else { return nil }
+        let staves = parts.map { $0.map { part in (pitches: part.notes.sorted { $0.key < $1.key }.map { Sheet.Pitch(step: $0.step, alter: $0.alter) }, start: part.start, end: part.end) } }
+        let sheet = Sheet(staves, time: phrase?.time ?? .init(), upbeat: phrase?.upbeat ?? 0, key: key, tempo: tempo)
         return sheet.bars.indices.allSatisfy { sheet.excess($0) == 0 } ? sheet : nil
     }
 }

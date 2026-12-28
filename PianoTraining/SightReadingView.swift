@@ -207,6 +207,59 @@ struct SightReadingView: View {
     }
 
     var body: some View {
+        MusicPage(reader: reader, settings: settings)
+        .onAppear {
+            reader.isOver = practice.map { practice in { practice.isOver(after: $0) } }
+            reader.onClimb = { practice?.climb = $0 }
+            reader.onEnd = { practice?.finish(share: reader.accuracy) }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            // Its place stays at the end, when there is nothing to do any more: the music does not move.
+            if settings.showsTask, part == nil { ZStack { TaskLine(guide: reader.guide) }.padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40).background(Color.paper) }
+        }
+        .safeAreaInset(edge: .bottom) { Foot(reader: reader) }
+        .work(reader, settings, home: home, waiting: waiting, practice: practice, repeats: part != nil) { waits in
+            reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part) : reader.resume()
+            // At once, so that the page opens with all of them.
+            MusicPage(reader: reader, settings: settings).provide()
+        }
+        .onPaper()
+        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? home.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                if let accuracy = reader.accuracy {
+                    Text(accuracy, format: .percent.precision(.fractionLength(0)))
+                        .font(.title2.bold()).monospacedDigit().fixedSize()
+                        .accessibilityLabel("Accuracy \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
+                }
+            }
+        }
+    }
+
+    private var subject: Subject { reader.course.subject }
+    private var home: Subject { Area(subject: subject, part: part?.id ?? reader.course.focus ?? "").home }
+}
+
+/// A question with a beat inside a training that asks: its lines, and what is counted and said below them.
+struct RowView: View {
+    let reader: SightReader
+    let settings: Settings
+
+    var body: some View {
+        VStack(spacing: 0) {
+            MusicPage(reader: reader, settings: settings)
+            Foot(reader: reader)
+        }
+    }
+}
+
+/// The lines of the music, those that are played or all of them.
+struct MusicPage: View {
+    let reader: SightReader
+    let settings: Settings
+
+    var body: some View {
         GeometryReader { page in
             let width = width(page.size)
             if reader.phase == .playing {
@@ -226,43 +279,13 @@ struct SightReadingView: View {
         }
         .modifier(TellsWhy(reader: reader, settings: settings))
         .background { GeometryReader { page in Color.clear.onChange(of: [page.size.width, page.size.height, Double(reader.rows.count)], initial: true) { reader.page = page.size; provide() } } }
-        .onAppear {
-            reader.isOver = practice.map { practice in { practice.isOver(after: $0) } }
-            reader.onClimb = { practice?.climb = $0 }
-            reader.onEnd = { practice?.finish(share: reader.accuracy) }
-        }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            // Its place stays at the end, when there is nothing to do any more: the music does not move.
-            if settings.showsTask, part == nil { ZStack { TaskLine(guide: reader.guide) }.padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40).background(Color.paper) }
-        }
-        .safeAreaInset(edge: .bottom) { Foot(reader: reader) }
-        .work(reader, settings, home: home, waiting: waiting, practice: practice, repeats: part != nil) { waits in
-            reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part) : reader.resume()
-            // At once, so that the page opens with all of them.
-            provide()
-        }
-        .onPaper()
-        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? home.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                if let accuracy = reader.accuracy {
-                    Text(accuracy, format: .percent.precision(.fractionLength(0)))
-                        .font(.title2.bold()).monospacedDigit().fixedSize()
-                        .accessibilityLabel("Accuracy \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
-                }
-            }
-        }
     }
-
-    private var subject: Subject { reader.course.subject }
-    private var home: Subject { Area(subject: subject, part: part?.id ?? reader.course.focus ?? "").home }
 
     private func line(_ row: SightReader.Row, _ width: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if row.line.start == 0, !row.passage.goesOn || reader.phase != .playing { heading(row.passage) }
             SwingMarks(row.passage.piece, row.line, width: reader.width)
-            if let own = row.passage.tapping?.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
+            if case let own = row.passage.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
             let ending = reader.ending(of: row)
             LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
                 .overlay(alignment: .trailing) { if ending == .goesOn { GoesOn() } }
@@ -284,7 +307,7 @@ struct SightReadingView: View {
     }
 
     /// As many exercises stand ready as the page has room for by the smallest so far, and one more: none is seen to come.
-    private func provide() {
+    func provide() {
         let width = width(reader.page)
         var count = 0
         // Those that come may be smaller still.
