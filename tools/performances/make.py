@@ -64,7 +64,7 @@ def song(title):
     return ", ".join(out)
 
 def pop(folder, lost=collections.Counter()):
-    """(style, title, pianist, video, notes, id) of the recordings of PIAST that are one song by one player, with a name in Latin letters and a length that can be learned"""
+    """(style, title, pianist, video, notes, id) of the recordings of PIAST that are one song by one player, of a length that can be learned; the title is None where the video gives no name in Latin letters"""
     asked, tags = json.load(open(folder + "piast/titles.json")), {x["track_id"]: ", ".join(x["tag"]).lower() for x in json.load(open(folder + "piast/yt_text.json"))}
     for video, own in sorted(asked.items()):
         path, tag = folder + "piast/midi/" + video + ".mid", tags.get(video, "")
@@ -78,11 +78,11 @@ def pop(folder, lost=collections.Counter()):
             if plain.count(left) != plain.count(right): plain = re.sub(r"\s+", " ", plain.replace(left, " ").replace(right, " "))
         plain = re.sub(r"\s+([,)])|(\()\s+", r"\1\2", re.sub(r"^[\W\d]+(?=[A-Za-z]{3})", "", plain)).strip(" -,/")
         words = [w for w in re.findall(r"[A-Za-z']{2,}", plain) if w.lower() not in ("ost", "op", "ed", "piano", "ver", "bgm", "cover", "solo", "part", "easy", "feat", "by", "sheet", "music")]
-        if sum(map(len, words)) < 4: lost["no name in Latin letters"] += 1; continue
+        if sum(map(len, words)) < 4: plain = None   # its name may come from another recording with the same notes
         a = strokes(open(path, "rb").read()) if os.path.exists(path) else None
         if a is None: lost["no notes"] += 1; continue
         if len(a) <= 150 or not 45 < a[-1, 0] < 480: lost["shorter than 45 s or longer than 8 min"] += 1; continue
-        yield ("jazz" if re.search(r"jazz|ragtime|swing|bossa|stride|blues", tag) and not re.search(r"\bpop\b|k-pop|anime|soundtrack", tag) else "pop"), plain, player, video, a, "PIAST_" + video
+        lost["taken"] += 1; yield ("jazz" if re.search(r"jazz|ragtime|swing|bossa|stride|blues", tag) and not re.search(r"\bpop\b|k-pop|anime|soundtrack", tag) else "pop"), plain, player, video, a, "PIAST_" + video
 
 def main():
     what, folder = sys.argv[1], sys.argv[2] + "/"; only = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -102,6 +102,11 @@ def main():
         for line in open(folder + "shares.tsv"):
             f = line.rstrip("\n").split("\t")
             if len(f) == 7: shares[(f[0], f[1])] = (float(f[2]), float(f[3]), float(f[4]))
+    # What fits another number of its set better belongs there.
+    named_ = collections.defaultdict(list); given = {(c["piece"], c["id"]) for c in candidates}
+    for c in candidates: named_[c["id"]].append(c)
+    moved = [dict(named_[i][0], piece=p) for p, i in shares if (p, i) not in given and i in named_]; candidates += moved
+    if moved: print("moved to another number of the set:", len(moved), "recordings of", len({c["piece"] for c in moved}), "pieces")
     raw = zipfile.ZipFile(folder + "raw.zip"); inside = {n.removeprefix("PianoCoRe/raw/"): n for n in raw.namelist() if n.endswith(".mid")} if os.path.exists(folder + "raw.zip") else {}
     majeppa = {os.path.basename(f)[:-4]: f for f in glob.glob(folder + "majeppa/**/*.mid", recursive=True)}
     pieces = collections.defaultdict(list)
@@ -168,9 +173,13 @@ def main():
         for i, own in enumerate(rows): [where[g].append(i) for g in own]
         for i, own in enumerate(rows):
             shared = collections.Counter(j for g in own for j in where[g] if j < i); j = next((j for j, n in shared.most_common(1) if n > 0.12 * min(len(own), len(rows[j]))), None); group[i] = group[j] if j is not None else i
-        known = {key(title): title for _, title in songs}
+        known = {key(title): title for _, title in songs}; names_ = collections.defaultdict(list)
+        for j in group:
+            if all_[j][1]: names_[group[j]].append(all_[j][1])
+        print("of these without a name in Latin letters", sum(not x[1] for x in all_), "named by another recording with the same notes", sum(not x[1] and group[i] in names_ for i, x in enumerate(all_)))
         for i, (style, title, player, video, a, name) in enumerate(all_):
-            title = min((all_[j][1] for j in group if group[j] == group[i]), key=len); style = all_[group[i]][0]
+            if group[i] not in names_: continue
+            title = min(names_[group[i]], key=len); style = all_[group[i]][0]
             if style == "jazz": title = known.get(key(title), title)
             songs[(style, title)].append((level(a), player, video, a, name))
         more = json.load(open(folder + "same.json")) if os.path.exists(folder + "same.json") else {}

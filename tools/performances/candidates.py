@@ -9,7 +9,7 @@ def numbers(text):
     """(catalogue, number, number in the set) as a title gives them"""
     out = []
     for m in re.finditer(r"\b(bwv anh|op|bwv|kv|k|d|woo|l|s|hwv)\.? ?(?:posth\.? ?)?(\d+)([a-z]?)(?:[ ,/]*(?:no|nr|n)?\.? ?(\d+)\b)?", text):
-        out.append((CATS.get(m[1], "bwvanh"), int(m[2]), int(m[4]) if m[4] else None))
+        if not re.match(r" ?- ?\d", text[m.end():]): out.append((CATS.get(m[1], "bwvanh"), int(m[2]), int(m[4]) if m[4] else None))   # "BWV 772-786" is a collection
     return out
 def main():
     meta, pieces, atepp, majeppa = sys.argv[1:5]
@@ -21,13 +21,19 @@ def main():
     heading = lambda text: re.sub(r"[^a-z0-9]+", " ", plain(re.sub(r"\([^)]*\)|\b[BK]\.\s?\d+|, .*$", " ", text.replace("_", " ")))).strip()
     named = collections.defaultdict(list)
     for entry in shelf: named[(re.sub(r"[^a-z]", "", plain(entry["composer"]).split()[-1]), heading(entry["title"]))].append(entry["id"])
+    number_of = {i: (cat, number) for (_, cat, number), all_ in ids.items() for _, _, i in all_}
     def find(composer, work, movement):
-        return by_number(composer, work, movement) or (set(named.get((re.sub(r"[^a-z]", "", plain(composer).split(",")[0].split()[-1]), heading(work)), [])) if composer.strip() and not movement else set())
+        """by number, else by the title; "Sonata in A major" is a title of many, and says nothing where both have a number of the same catalogue"""
+        cats = {cat for cat, _, _ in numbers(plain(work)) + numbers(plain(movement))}
+        return by_number(composer, work, movement) or {i for i in by_title(composer, work, movement) if number_of.get(i, ("",))[0] not in cats or not re.search(r" in [a-g]\b", heading(work))}
+    def by_title(composer, work, movement):
+        return (set(named.get((re.sub(r"[^a-z]", "", plain(composer).split(",")[0].split()[-1]), heading(work)), [])) if composer.strip() and not movement else set())
     def by_number(composer, work, movement):
         if not composer.strip(): return set()
         composer = re.sub(r"[^a-z]", "", plain(composer).split(",")[0].split()[-1]); a, b = plain(work), plain(movement); lead = re.match(r"\s*(\d+)\.", b); no = re.search(r"\bno\.? ?(\d+)", b)
         own = {int(x[1]) for x in (lead, no) if x}; found = set()
-        for cat, number, sub in numbers(a) + numbers(b):
+        closer = {cat for cat, _, _ in numbers(b)}   # the movement's own number goes before that of the whole
+        for cat, number, sub in [n for n in numbers(a) if n[0] not in closer] + numbers(b):
             for s, m, i in ids.get((composer, cat, number), []):
                 subs = {sub} if sub else set()
                 if s is None and m is None: fits = not own or not sub and len(ids[(composer, cat, number)]) == 1

@@ -14,7 +14,17 @@ struct Laid {
 
     /// `notes`: those of the sheet, `on` and `off` in quarter notes, by `on`; `strokes` by `on`.
     init?(_ strokes: [Stroke], on notes: [Sheet.Sounding]) {
-        let a = Self.chords(notes.map { ($0.on, $0.key) }, within: 0.01), b = Self.chords(strokes.map { ($0.on, $0.key) }, within: 0.045)
+        var best = Laid(strokes, on: notes, rolled: 0)
+        // Where little is found, chords may be rolled: keys that follow each other closely are one.
+        if (best?.share ?? 0) < 0.7 {
+            for rolled in [0.1, 0.17] { if let other = Laid(strokes, on: notes, rolled: rolled), other.pairs.count > best?.pairs.count ?? 0 { best = other } }
+        }
+        guard let best else { return nil }
+        self = best
+    }
+
+    private init?(_ strokes: [Stroke], on notes: [Sheet.Sounding], rolled: Double) {
+        let a = Self.chords(notes.map { ($0.on, $0.key) }, within: 0.01), b = Self.chords(strokes.map { ($0.on, $0.key) }, within: 0.045, rolled: rolled)
         guard !a.isEmpty, !b.isEmpty, a.count * b.count < 200_000_000 else { return nil }
         let found = Self.lay(a, b)
         guard found.count > 3 else { return nil }
@@ -54,10 +64,11 @@ struct Laid {
     }
 
     private struct Chord { var low: UInt64 = 0, high: UInt64 = 0, notes: [Int] = []; var count: Int { low.nonzeroBitCount + high.nonzeroBitCount } }
-    private static func chords(_ notes: [(on: Double, key: Int)], within gap: Double) -> [Chord] {
-        var out: [Chord] = [], begun = -Double.infinity
+    private static func chords(_ notes: [(on: Double, key: Int)], within gap: Double, rolled: Double = 0) -> [Chord] {
+        var out: [Chord] = [], begun = -Double.infinity, before = begun
         for (index, note) in notes.enumerated() {
-            if note.on - begun > gap || out.isEmpty { out.append(Chord()); begun = note.on }
+            if note.on - begun > gap && note.on - before > rolled || out.isEmpty { out.append(Chord()); begun = note.on }
+            before = note.on
             if note.key < 64 { out[out.count - 1].low |= 1 << UInt64(max(0, note.key)) } else { out[out.count - 1].high |= 1 << UInt64(min(63, note.key - 64)) }
             out[out.count - 1].notes.append(index)
         }
