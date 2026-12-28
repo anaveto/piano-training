@@ -2873,6 +2873,8 @@ final class UITests: XCTestCase {
         shot("opened")
         XCTAssertTrue(state.label.hasPrefix("Bar"), state.label)
 
+        // The other corrections are tried even if one fails.
+        continueAfterFailure = true
         var taps = 0, bar = 1
         /// Where a note or a number stands, looked up in one go: a query for each would ask the app for every note of the page. Scrolling is no tap.
         func find(_ text: String, _ number: Int, line: UInt) -> XCUICoordinate {
@@ -2904,7 +2906,8 @@ final class UITests: XCTestCase {
             taps += 1
             usleep(500_000)
         }
-        /// Two fingers' work in one: the finger rests on the first note and goes to the last.
+        /// The finger rests on the first note and goes to the last.
+        func open(_ group: String) { if !app.buttons[group].firstMatch.isSelected { tap(group) } }
         func draw(_ number: Int, _ hand: String, _ first: Int, _ last: Int, to other: Int? = nil) {
             let from = note(number, hand, first), to = note(other ?? number, hand, last)
             from.press(forDuration: 0.6, thenDragTo: to)
@@ -2921,10 +2924,8 @@ final class UITests: XCTestCase {
         }
         func on(_ name: String) -> Bool { app.buttons[name].firstMatch.isSelected }
 
-        // One slur of the left hand from bar 1 to bar 2, where the reader had two short ones.
-        tap(1, "left", 1)
-        if on("Slur") { tap("Slur"); taps = 0; tap(1, "left", 1) }
-        tap("Slur"); tap(2, "left", 1)
+        // One slur of the left hand from bar 1 to bar 2, where the reader had two short ones: the finger rests on the first chord and goes to the last.
+        draw(1, "left", 1, 1, to: 2); tap("Slur")
         fixed("slur of the left hand, bars 1 to 2", here("Slur").count == 1 && here("Slur")[0].contains("bars 1 to 2"))
         // The two of bars 5 to 8, one after the other; whatever stood there goes first.
         for (number, index) in [(5, 1), (6, 1), (7, 1), (8, 1)] {
@@ -2933,9 +2934,9 @@ final class UITests: XCTestCase {
             while let own = here("Slur").first { tap(own); fixed("away: \(own)", !here("Slur").contains(own)) }
         }
         tap(5, "right", 1); tap("Slur"); tap(6, "right", 1)
-        fixed("slur from the half G to the half C", here("Slur").count == 1)
+        fixed("slur from the half G to the half C", here("Slur G–C, bars 5 to 6").count == 1)
         tap(6, "right", 1); tap("Slur"); tap(8, "right", 2)
-        fixed("the next one from the half C to the quarter G", here("Slur").count == 2)
+        fixed("the next one from the half C to the quarter G", here("Slur C–G, bars 6 to 8").count == 1 && here("Slur G–C, bars 5 to 6").count == 1)
         // One inside: each has its name, and the outer one goes alone.
         tap(7, "right", 1); tap("Slur"); tap(7, "right", 4)
         fixed("one inside another", here("Slur").count == 2)
@@ -2944,10 +2945,13 @@ final class UITests: XCTestCase {
         fixed("the outer one away", here("Slur").count == 1)
         undo.tap()
         // A tie, on and off.
-        tap(8, "right", 1); tap("Tie")
+        tap(2, "right", 3); tap("Tie")
         fixed("tie", on("Tie"))
-        tap(8, "right", 1); tap("Tie")
+        tap(2, "right", 3); tap("Tie")
         fixed("tie away", !on("Tie"))
+        // Where no such note follows it says so.
+        tap(8, "right", 1); tap("Tie")
+        fixed("no tie to another note", !on("Tie") && app.staticTexts["Said"].exists)
         // Bar 5: too short, its eighths in two pairs.
         tap(bar: 5)
         if app.buttons["Make it fit"].exists { tap("Make it fit") }
@@ -2973,19 +2977,19 @@ final class UITests: XCTestCase {
         tap(3, "right", 3); tap("Sharp")
         fixed("sharp away", !on("Sharp"))
         // Loudness, touch, fingers, words.
-        tap(2, "right", 1); tap("Loudness"); tap("mf")
+        tap(2, "right", 1); open("Loudness"); tap("mf")
         fixed("mf", on("mf"))
         tap(2, "right", 2); tap("Softer"); tap(2, "right", 7)
         fixed("softer", !here("Softer").isEmpty)
         tap(3, "right", 1); tap("Louder"); tap(3, "right", 6)
         fixed("louder", !here("Louder").isEmpty)
-        tap(4, "right", 1); tap("Touch"); tap("Accent")
+        tap(4, "right", 1); open("Touch"); tap("Accent")
         fixed("accent", on("Accent"))
-        tap(4, "right", 2); tap("Fingers"); tap("Finger 4")
+        tap(4, "right", 2); open("Fingers"); tap("Finger 4")
         fixed("a finger", app.staticTexts["Said"].exists)
-        tap(17, "right", 1); tap("Words"); tap("dolce")
+        tap(17, "right", 1); open("Words"); tap("dolce")
         fixed("dolce", on("dolce") || !here("“dolce”").isEmpty)
-        tap(21, "right", 1); tap("Words"); tap("poco cresc.")
+        tap(21, "right", 1); open("Words"); tap("poco cresc.")
         fixed("poco cresc.", !here("“poco cresc.”").isEmpty)
         // Bars.
         tap(bar: 9); if !on("Repeat begins") { tap("Repeat begins") }
@@ -3003,7 +3007,7 @@ final class UITests: XCTestCase {
         tap("Write")
         fixed("name of a movement", !here("“Romanze”").isEmpty)
         // A length, and a note's place.
-        tap(27, "right", 1); tap("Notes"); tap("Quarter")
+        tap(27, "right", 1); open("Notes"); tap("Quarter")
         fixed("another length", on("Quarter"))
         undo.tap()
         tap(3, "right", 1)
