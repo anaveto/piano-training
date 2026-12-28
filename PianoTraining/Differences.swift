@@ -9,9 +9,9 @@ struct Difference: Identifiable, Equatable {
     let amount: Double
     var id: String { "\(bars.lowerBound)-\(bars.upperBound)-\(side.rawValue)" }
 
-    /// What two pianists differ by in three of four bars, measured on 2,235 pairs (tools/check-alike.swift): tempo in powers of two, loudness in steps of 127.
-    /// Length, in powers of two, and tune, in steps, lie higher: in one bar of fifty, writing a recording down is wrong by more, measured on 15 recordings with known keys.
-    static let usual: [Shaping.Side: Double] = [.tempo: 0.19, .loudness: 9, .length: 0.73, .tune: 10]
+    /// What a recording that was written down is wrong by in one bar of 200, for length in one of 50, measured on 54 recordings with known keys: tempo and length in powers of two, loudness and tune in steps of 127.
+    /// Two pianists differ by more in about one bar of ten (tools/check-alike.swift).
+    static let least: [Shaping.Side: Double] = [.tempo: 0.3, .loudness: 16, .length: 1.1, .tune: 16]
 
     /// How far two playings differ in each bar. The tempo goes by the time of the whole bar: a beat that is laid wrongly makes the one beside it wrong the other way.
     static func byBar(_ side: Shaping.Side, _ a: Shaping, _ b: Shaping, bars beats: [Int]) -> [Int: Double] {
@@ -31,17 +31,17 @@ struct Difference: Identifiable, Equatable {
             // The middle of what differs is no difference: one plays the whole passage faster or louder.
             let values = byBar(side, a, b, bars: beats), sorted = values.values.sorted()
             guard !sorted.isEmpty else { continue }
-            let middle = sorted[sorted.count / 2], usual = usual[side]!
+            let middle = sorted[sorted.count / 2], least = least[side]!
             var run: (from: Int, to: Int, sum: Double)?
             func close() { if let one = run { all.append(Difference(bars: one.from..<one.to, side: side, amount: one.sum / Double(one.to - one.from))) }; run = nil }
             for bar in values.keys.sorted() {
                 let value = values[bar]! - (values.count > 3 ? middle : 0)
-                guard abs(value) > usual else { close(); continue }
+                guard abs(value) > least else { close(); continue }
                 if let one = run, one.to == bar, (one.sum > 0) == (value > 0), one.to - one.from < 4 { run = (one.from, bar + 1, one.sum + value) } else { close(); run = (bar, bar + 1, value) }
             }
             close()
         }
-        func weight(_ one: Difference) -> Double { abs(one.amount) / usual[one.side]! * (1 + 0.25 * Double(one.bars.count - 1)) }
+        func weight(_ one: Difference) -> Double { abs(one.amount) / least[one.side]! * (1 + 0.25 * Double(one.bars.count - 1)) }
         // One place for each stretch of bars: the side that differs most there.
         var out: [Difference] = []
         for one in all.sorted(by: { weight($0) > weight($1) }) where out.count < most && !out.contains(where: { $0.bars.overlaps(one.bars) && $0.side == one.side }) { out.append(one) }
