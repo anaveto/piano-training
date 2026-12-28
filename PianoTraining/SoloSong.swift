@@ -88,9 +88,11 @@ extension SoloExercise {
         let line = song.line.map { Note(key: $0.key, on: Double($0.start - begin * whole) / 480, off: Double($0.end - begin * whole) / 480, force: 1.25) }.filter { $0.on < round }
             .map { Note(key: $0.key, on: $0.on, off: min($0.off, round), force: $0.force) }
         // So many beats are counted, two bars of short ones; then the tune sounds, or its chords alone while it stands on the staff.
-        let counted = bar / pulse < 3 ? 2 * bar : bar, heard = way == .chorus ? 0 : plan.listens ? max(1, plan.tunes) : plan.writes ? 1 : 0, loops = way == .chorus ? plan.listens && once >= 8 ? 1 : 0 : heard
+        let counted = bar / pulse < 3 ? 2 * bar : bar, heard = way == .chorus ? 0 : plan.listens ? max(1, plan.tunes) : plan.writes ? 1 : 0
+        // Four bars, or eight where these have hardly a note.
+        let begins = [4, 8].first { count in count <= once && line.filter { $0.on >= 0 && $0.on < bar * Double(count) }.count >= 4 } ?? 0, loops = way == .chorus ? plan.listens && once >= 8 && begins > 0 ? 1 : 0 : heard
         // Its first bars are heard and played back before a chorus; and a tune once as it is, before all of it is changed. A long one was played before.
-        let model = way == .chorus ? 4 * bar * Double(loops) : way == .varied && plan.listens && once <= 16 ? round : 0, long = way == .chorus ? model : round, before = Double(loops) * long
+        let model = way == .chorus ? bar * Double(begins * loops) : way == .varied && plan.listens && once <= 16 ? round : 0, long = way == .chorus ? model : round, before = Double(loops) * long
         var backing: [Note] = []
         if plays, let hands = (isJazz && low ? Voicing.rootless : .left).voiced(numerals, in: key, start: 0, mixed: true) {
             backing += Self.chords(moments, hands.map { $0.flatMap { $0 }.map(\.key) }, isJazz: isJazz, bar: bar)
@@ -122,7 +124,7 @@ extension SoloExercise {
     // MARK: What is said of it
 
     /// So long before the first beat a note belongs to it already; after the bars that were played back it is the last of them.
-    var early: Double { modelled > 0 ? 0.3 : 0.55 }
+    var early: Double { modelled > 0 ? min(0.3, max(0.05, (modelled - (line.last { $0.on < modelled }?.on ?? 0)) / 2)) : 0.55 }
 
     /// More of the tune's notes than this, and a part is a copy: one slip in ten changes nothing, two notes in ten are a change.
     static let copy = 0.8
@@ -167,7 +169,7 @@ extension SoloExercise {
 
     /// Whether it went on to the end, without a gap; whether the tune was changed where it should be, and stood where it should stand; how many notes fit.
     func judged(song hits: [Hit]) -> Result {
-        let model = modelled == 0 ? nil : matched(hits.filter { $0.beat > -0.55 - modelled && $0.beat <= -early }, [-modelled], until: modelled)
+        let early = self.early, model = modelled == 0 ? nil : matched(hits.filter { $0.beat > -0.55 - modelled && $0.beat <= -early }, [-modelled], until: modelled)
         let hits = hits.filter { $0.beat > -early && $0.beat < beats }
         guard !hits.isEmpty else { return Result(fits: [], right: 0, count: 1, text: "nothing was played") }
         // The tune's own notes are never wrong.

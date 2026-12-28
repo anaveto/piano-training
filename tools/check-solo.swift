@@ -175,7 +175,7 @@ func songs() {
     /// Its first bars, or the tune, as they are played back before.
     func model(_ exercise: SoloExercise) -> [Hit] { tune(exercise, 0..<max(0.01, exercise.modelled)).filter { _ in exercise.modelled > 0 }.map { Hit(key: $0.key, beat: $0.beat - exercise.modelled, end: $0.end! - exercise.modelled) } }
     func share(_ exercise: SoloExercise, _ hits: [Hit], after: Bool = true) -> Double { let result = exercise.judged((after ? model(exercise) : []) + hits); return result.right / Double(result.count) }
-    var lines = 0, sizes: [Int: Int] = [:], fits = (0, 0), known: [Int: (Int, Int)] = [:], strange = (0, 0), changed: [Int: (Int, Int)] = [:], random: [Double] = [], swung = 0, times: [String: Int] = [:]
+    var lines = 0, sizes: [Int: Int] = [:], fits = (0, 0), known: [Int: (Int, Int)] = [:], strange = (0, 0), changed: [Int: (Int, Int)] = [:], random: [Double] = [], models: [Int: Int] = [:], swung = 0, times: [String: Int] = [:]
     for tuneOf in book {
         guard let entry = Songs.named[tuneOf.id], let song = tuneOf.song else { continue }
         times["\(song.time[0])/\(song.time[1])", default: 0] += 1
@@ -196,7 +196,9 @@ func songs() {
                 if exercise.phrases.contains(where: { $0.on >= 0 || $0.on < -exercise.lead || !(40...100).contains($0.key) }) { fail("\(name): the tune sounds where it should not") }
                 if exercise.lead - exercise.listened - exercise.modelled < 2.99 { fail("\(name): \(exercise.lead - exercise.listened - exercise.modelled) beats are counted") }
                 if exercise.phrases.contains(where: { $0.off > -exercise.modelled + 0.01 }) { fail("\(name): it sounds while it is played back") }
-                if exercise.modelled != (way == .chorus ? 4 * exercise.bar : way == .varied && exercise.bars <= 16 ? exercise.beats : 0) { fail("\(name): \(exercise.modelled) beats are played back") }
+                let heard = Int(exercise.modelled / exercise.bar)
+                if way == .chorus { models[heard, default: 0] += 1; if model(exercise).count < 4 { fail("\(name): its first bars have \(model(exercise).count) notes") } }
+                if exercise.modelled != (way == .chorus ? (heard == 8 ? 8 : 4) * exercise.bar : way == .varied && exercise.bars <= 16 ? exercise.beats : 0) { fail("\(name): \(exercise.modelled) beats are played back") }
                 if way == .chorus { if exercise.written != nil || exercise.listened != exercise.modelled { fail("\(name): a tune on the staff") } } else {
                     guard let sheet = exercise.written, sheet.bars.count == exercise.bars else { fail("\(name): not on the staff"); continue }
                     for bar in sheet.bars.indices where sheet.excess(bar) != 0 { fail("\(name): bar \(bar + 1) \(sheet.excess(bar))") }
@@ -244,6 +246,7 @@ func songs() {
     }
     func rate(_ own: (Int, Int)?) -> String { own.map { "\($0.0) of \($0.1)" } ?? "none" }
     print("\(lines) exercises over songs, \(swung) swung, \(sizes.keys.min()!) to \(sizes.keys.max()!) bars, in \(times.sorted { $0.value > $1.value }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))")
+    print("before a chorus so many bars are played back: \(models.sorted { $0.key < $1.key }.map { "\($0.key) in \($0.value) songs" }.joined(separator: ", "))")
     print("notes of the tunes themselves that the scales allow: \(100 * fits.0 / max(1, fits.1)) % of \(fits.1)")
     for wrong in 1...4 { print("the first half with \(wrong) of 10 notes wrong is known: of 4 bars \(rate(known[wrong])), of the whole song \(rate(known[wrong + 10]))") }
     print("a line of one's own in its place is taken for the tune: \(rate(strange))")
