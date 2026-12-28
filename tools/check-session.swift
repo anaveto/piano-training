@@ -1278,12 +1278,12 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         }
         expect("\(subject.rawValue) \(item): right after a mistake, and after a pause\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
     } }
-    ears(); mixed(); chords(); transposed()
+    ears(); mixed(); chords()
 }
 
 /// Transposing by ear: what sounds is in the one key and what is right in the other; after a mistake it is asked where it was heard, then in the new key, and counts once; and a whole tune
-/// is built up in a new key and comes from memory in another one.
-@MainActor func transposed() {
+/// is built up in a new key and comes from memory in another one. With the player's own verdict first it goes the same way, and nothing is told or counted before that verdict.
+@MainActor func shifted() {
     var settings = Settings(); settings.firstWait = 0.02
     (settings.autoShift, settings.shifted.spacing, settings.shifted.tempo, settings.shifted.help) = (false, 0.2, 240, 3)
     func begin(_ item: String, in folder: URL? = nil) -> (trainer: Asker, player: Player) {
@@ -1325,6 +1325,71 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             expect("\(item), \(way)\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
         }
     }
+    settings.verdictEverywhere = true
+    for start in ["familiar", "phrase:3", "phrase:9", "row"] {
+        guard let item = Shift.items.first(where: { $0.hasPrefix(start) }) else { continue }
+        for way in ["right", "wrong once", "a mistake in each go"] {
+            let (trainer, player) = begin(item)
+            wait(20) { trainer.phase == .answering }
+            guard let question = trainer.question, let heard = question.heardIn else { expect("\(item): asked, own verdict first", false); continue }
+            let sounded = player.performed.last?.notes.map(\.key) ?? []
+            var odd: [String] = []
+            /// The player plays, says rightly how it went, and goes on.
+            func answer(_ own: Question, by off: Int, counts answers: Int, _ name: String) {
+                let before = trainer.score.answers
+                strike(trainer, own, by: off)
+                wait(8) { trainer.verdict.isOpen }
+                if trainer.verdict.stage != .asked || trainer.score.answers != before || trainer.incorrect { odd.append("\(name): not asked for the verdict first") }
+                trainer.verdict.act(off == 0 ? .right : .left)
+                if trainer.verdict.stage == .marking { trainer.verdict.act(.right) }
+                if trainer.verdict.judged?.isCorrect != (off == 0) || trainer.score.answers != answers || trainer.helps { odd.append("\(name): \(trainer.verdict.said ?? "nothing said"), \(trainer.score.answers) counted, helps \(trainer.helps)") }
+            }
+            if way != "right" {
+                answer(question, by: 1, counts: 1, "wrong in the new key")
+                trainer.verdict.act(.confirm)
+                wait(12) { trainer.phase == .answering && trainer.question?.isAgain == true }
+                guard let back = trainer.question, back.key == heard, back.goal.count == 1 else { odd.append("not asked where it was heard"); expect("\(item), own verdict first, \(way): \(odd)", false); trainer.stop(); continue }
+                if player.performed.last?.notes.map(\.key) != sounded { odd.append("it does not sound again") }
+                if way == "a mistake in each go" {
+                    answer(back, by: 1, counts: 1, "wrong where it was heard")
+                    trainer.verdict.act(.confirm)
+                    wait(12) { trainer.phase == .answering }
+                }
+                answer(back, by: 0, counts: 1, "right where it was heard")
+                trainer.verdict.act(.confirm)
+                wait(12) { trainer.phase == .answering && trainer.question?.key == question.key }
+                guard let goal = trainer.question, goal.key == question.key, goal.notes == question.notes else { odd.append("not asked in the new key"); expect("\(item), own verdict first, \(way): \(odd)", false); trainer.stop(); continue }
+            }
+            answer(trainer.question!, by: 0, counts: 1, "right in the new key")
+            if trainer.phase != .shown || trainer.score.right != (way == "right" ? 1 : 0) { odd.append("\(trainer.phase), \(trainer.score.right) of \(trainer.score.answers)") }
+            trainer.stop()
+            expect("\(item), own verdict first, \(way)\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
+        }
+    }
+    // What is new stays in its new key after a mistake, sounds again where it was heard, and is not counted.
+    settings.autoShift = true
+    do {
+        let (reader, player, statistics, _) = session(.shift, settings), trainer = Asker(player, statistics, reader.course)
+        trainer.enter(); trainer.start(settings)
+        wait(20) { trainer.phase == .answering }
+        let question = trainer.question, isNew = trainer.isNew, sounded = player.performed.last?.notes.map(\.key) ?? []
+        var odd = isNew ? [] : ["it is not new"]
+        for off in [1, 0] {
+            guard let own = trainer.question, own.key == question?.key, own.heardIn == question?.heardIn, player.performed.last?.notes.map(\.key) == sounded else { odd.append("asked another way"); break }
+            strike(trainer, own, by: off)
+            wait(8) { trainer.verdict.isOpen }
+            trainer.verdict.act(off == 0 ? .right : .left)
+            if trainer.verdict.stage == .marking { trainer.verdict.act(.right) }
+            if trainer.verdict.judged?.isCorrect != (off == 0) || trainer.score.answers != 0 { odd.append("\(trainer.verdict.said ?? "nothing said"), \(trainer.score.answers) counted") }
+            if off == 0 { break }
+            trainer.verdict.act(.confirm)
+            wait(12) { trainer.phase == .answering }
+        }
+        if trainer.phase != .shown || question.map({ trainer.course.isNew($0.item) }) != false { odd.append("\(trainer.phase), still new") }
+        trainer.stop()
+        expect("\(question?.item ?? "nothing"), new, own verdict first, wrong once\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
+    }
+    (settings.autoShift, settings.verdictEverywhere) = (false, false)
     let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)
     guard let item = Shift.items.first(where: { $0.hasPrefix("memory") }) else { return expect("a whole tune is there", false) }
     var keys: [MusicKey] = [], odd: [String] = [], steps = 0
@@ -1855,7 +1920,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("marks", marks), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("solos", solos), ("yours", yours), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone), ("sequences", sequences)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("shifted", shifted), ("solos", solos), ("yours", yours), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone), ("sequences", sequences)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")

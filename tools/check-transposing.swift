@@ -237,6 +237,23 @@ func forget() { UserDefaults.standard.removeObject(forKey: "harmonised") }
     var settings = Settings(); settings.autoTransposing = false; settings.transposing.music = [.own]
     let all = made(8, settings, nil), pairs = zip(all, all.dropFirst()).filter { $0.passage.piece.key == $1.passage.piece.key && $0.passage.shift == $1.passage.shift }.count
     expect("one tune alone: \(all.count) exercises, \(pairs) times the same key and distance twice in a row; \(all.first?.passage.caption?.replacingOccurrences(of: "\n", with: " | ") ?? "")", all.count == 8 && pairs <= 2)
+    // Found at the piano, also with the player's own verdict first.
+    RunLoop.main.add(Port(), forMode: .default)
+    func wait(_ seconds: Double, until isDone: () -> Bool = { false }) { let end = Date.now + seconds; while Date.now < end, !isDone() { RunLoop.main.run(mode: .default, before: min(end, .now + 0.005)) } }
+    for isOwn in [false, true] {
+        forget()
+        var settings = Settings(); (settings.firstWait, settings.autoTheory, settings.verdictEverywhere) = (0.02, false, isOwn)
+        (settings[quiz: .theory].chosen, settings[quiz: .theory].kinds) = (["tune:2"], [.tune])
+        let (reader, player, statistics, _) = session(.theory, settings), trainer = Asker(player, statistics, reader.course)
+        trainer.enter(); trainer.start(settings)
+        wait(8) { trainer.phase == .answering }
+        for keys in trainer.question?.tune?.fits.map({ $0[0].classes.map { 48 + $0 } }) ?? [] { keys.forEach { trainer.key($0, true) }; wait(0.3); keys.forEach { trainer.key($0, false) }; wait(0.05) }
+        if isOwn { wait(4) { trainer.verdict.isOpen }; trainer.verdict.act(.right) }
+        wait(4) { trainer.phase == .shown }
+        let count = trainer.question?.tune?.places.count ?? 0, kept = Harmonised.there.map(\.own)
+        expect("Harmonising tunes\(isOwn ? ", own verdict first" : ""): \(trainer.question?.tune?.title ?? "none"), \(count) chords, \(kept.first?.chords.count ?? 0) kept", count > 0 && kept.count == 1 && kept[0].chords.count == count && trainer.phase == .shown)
+        trainer.stop()
+    }
     // A course that was there before the first chords were found.
     forget()
     let (reader, _, _, _) = session(.transposing, { var own = Settings(); own.autoTransposing = true; return own }())

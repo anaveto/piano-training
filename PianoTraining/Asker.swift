@@ -424,7 +424,10 @@ final class Asker {
             if right || self.own.shows && !isNew { (phase, done) = (.shown, question.answer.count) } else if misses >= self.own.help { helps = true }
             if let tune = question.tune {
                 // The tune is heard with the chords that were found.
-                if right { self.question?.sounds = tune.sounds(found.map(\.notes), tempo: self.own.tempo) }
+                if right {
+                    self.question?.sounds = tune.sounds(found.map(\.notes), tempo: self.own.tempo)
+                    Harmonised.keep(tune, found)
+                }
                 own.judge(taken.pairs, zip(taken.moments, question.answer).map { $0.found?.notes ?? $1 }, tells: false)
             } else { own.judge(taken.pairs, question.answer, tells: phase == .shown || helps || isNamed) }
             given = own
