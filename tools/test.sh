@@ -12,7 +12,7 @@
 #                                        testMyScores, testPicture, testShare, testRhythm, testRhythmPieces, testSkills, testHarmony, testLeads,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
-#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock
+#                                        testTurns, testEarTogether, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
@@ -21,7 +21,7 @@ bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/
 cp "$here/fakepiano.swift" "$out/main.swift"
 { print 'import Foundation'; sed -n '/^enum Subject/,/^}/p' "$here/../PianoTraining/Statistics.swift"; } > "$out/subject.swift"
 xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
-  -o "$out/fakepiano" "$out/main.swift" "$here/no-passages.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,Engraver}.swift \
+  -o "$out/fakepiano" "$out/main.swift" "$out/subject.swift" "$here/no-passages.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Song,SongOrder,Sheet,Engraver}.swift \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" || exit 1
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
 xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||
@@ -76,6 +76,16 @@ run() {
       "STEP cut"*) kill -INT "${film:-0}" 2>/dev/null; wait "${film:-0}" 2>/dev/null;;
       "STEP loud"*) print "loud" >&3;;
       "STEP turned"*) print "turned" >&3;;
+      # All of Ear is known but this item.
+      "STEP ear "*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" "${line#STEP ear }" <<'PY' >> "$out/$test.log" 2>&1
+import datetime, json, os, sys
+folder = sys.argv[1] + "/Library/Application Support/course"; os.makedirs(folder, exist_ok=True); today = ((datetime.datetime.now() - datetime.timedelta(hours=4)).date() - datetime.date(2026, 1, 1)).days
+items = [str(note) for note in range(48, 84)] + [f"x{count}" for count in range(2, 9)] + [f"p:{kind}:{count}" for kind in ("third", "octave", "sixth", "mixed") for count in (2, 3, 4)] + [f"m:{kind}:{count}" for kind in ("pair", "chord") for count in (3, 4, 6)]
+items += [f"b:{kind}:{count}" for kind in (12, 13, 22, 23, 33) for count in (1, 2, 3)] + [f"r:{count}" for count in (1, 2, 4)]
+known = {item: {"stage": "known", "steps": 7, "due": today + 5, "gap": 8, "shown": True} for item in items if item != sys.argv[2].strip()}
+json.dump({"version": 3, "items": known, "asked": 4000, "times": [], "seen": [], "isPlaced": True, "ladder": 3}, open(folder + "/notes.json", "w")); print("all known but", sys.argv[2])
+PY
+      ;;
       # Practice on days before, two years back at most, and 6 minutes more today.
       "STEP history"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import datetime, json, sys

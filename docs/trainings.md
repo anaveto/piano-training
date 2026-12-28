@@ -47,6 +47,7 @@ Eight bars of a tune with chord symbols, in every key and in time. The tunes are
 The app plays something, and the player plays it back, in every key. The first note stands on the staff, the others appear as they are found. The speaker button plays it again.
 
 - one note, or several in a row;
+- several notes at once: rows of thirds, sixths and octaves, notes and chords mixed in one hand, both hands, and one, two and four bars of real pieces;
 - higher, lower or the same;
 - intervals up, down and together;
 - degrees of the scale, after a cadence that gives the key;
@@ -56,6 +57,11 @@ The app plays something, and the player plays it back, in every key. The first n
 - two voices at once, in 6 levels.
 
 Single notes and the other questions take turns. With "Automatic" off, one of the two is chosen.
+
+- **Order of the notes.** First C4 to G4 on the white keys, then the rest of the octave and its black keys. The octave below comes next, with D5 and E5 among it, then the rest of the octave above. The far octaves come last.
+- **Rows** of three and more notes come from tunes as soon as five notes are known. The app moves a tune so that all its notes are known ones. Rows of two are made up. The steps that tunes take most often come most often.
+- **Several notes at once** wait until their parts are known: a row of thirds waits for its notes and for the third as an interval. A setting leaves these questions out.
+- **Bars of real pieces** need the [extracts of Sight reading](music-files.md). 85% of the notes are enough, in any rhythm. Without the extracts there are none, and the other questions with several notes are made up.
 
 ### Playing by ear
 

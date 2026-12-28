@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead,RhythmPieces,RhythmOrder}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead,Scale,Learning,Together,SongOrder,Song,WorkTime,Ticks}.swift; check-practice
 // Each player runs in a process of their own, all at the same time. The app keeps the open session in one place, which they share: it is not read here. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -147,13 +147,13 @@ struct Report {
                     let asked = [.notes, .byEar, .theory].contains(block.subject) ? course.next(not: previous.last.map { "\($0)" }) : ""
                     switch block.subject {
                     case .notes where Quiz.kind(asked) == nil:
-                        let (question, isNew) = course.question(asked, after: previous); previous = question; new = isNew
+                        let row = course.question(asked, after: previous), question = row.notes, isNew = row.isNew; previous = question; new = isNew
                         clock += 1.5 + 0.8 * Double(question.count)
                         if isNew { _ = meet("n\(question[0])", .notes); course.shown("\(question[0])") } else {
                             // A row is harder than its notes one by one, less so with every row of that length.
-                            let hold = question.count > 1 ? 0.93 + 0.07 * meet("x\(question.count)", .notes) : 1
+                            let hold = question.count > 1 ? 0.93 + 0.07 * meet(row.isLine ? "x\(question.count)" : row.item, .notes) : 1
                             let played = question.map { note in Double.random(in: 0..<1) < hold * meet("n\(note)", .notes) ? note : note + 1 }
-                            course.answer(question, played, seconds: 1); result = played == question ? 1 : 0
+                            course.answer(row, played, isRight: played == question, seconds: 1); result = played == question ? 1 : 0
                         }
                     case .notes, .byEar, .theory:
                         let item = asked, subject = block.subject; clock += 7

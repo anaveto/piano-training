@@ -25,6 +25,7 @@ extension Settings {
         switch subject {
         case .notes:
             (noteRule, autoLow, autoHigh, autoCount) = (first.noteRule, first.autoLow, first.autoHigh, first.autoCount)
+            autoTogether = first.autoTogether
             (showNew, askMistaken, mistakenWithin, firstWait) = (first.showNew, first.askMistaken, first.mistakenWithin, first.firstWait)
             (noteOrder, noteErrors, staffSize, heardRule) = (first.noteOrder, first.noteErrors, first.staffSize, first.heardRule)
             resetQuiz(subject)
@@ -313,6 +314,7 @@ struct SettingsSheet: View {
                 .fixedSize()
             }
             Number("Notes in a row, at most", "The most notes in one question. It begins with one note and gets longer when all goes well.", usual: first.autoCount, $settings.autoCount, 1...20) { "\($0)" }
+            Toggle("Several notes at once, two hands, bars of pieces", "After single notes come thirds, sixths and octaves in a row, chords among the notes, both hands, and bars of real pieces. Off: only one note after the other.", isOn: $settings.autoTogether)
             Toggle("Show a new note before it is asked", "A new note comes alone the first time, and its place on the keyboard is shown. Off: it is asked at once.", isOn: $settings.showNew)
             Toggle("After a miss, also ask the note that was played", "The note that you played by mistake is asked soon, too, so that you learn to tell the two apart.", isOn: $settings.askMistaken)
             if settings.askMistaken { Number("Asked after", "How soon that note is asked. A higher number: later.", usual: first.mistakenWithin, $settings.mistakenWithin, 1...20) { $0 == 1 ? "1 other question" : "1 to \($0) other questions" } }

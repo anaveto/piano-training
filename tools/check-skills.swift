@@ -1,5 +1,5 @@
 // Check-ups with simulated players whose level is given, and a record of notes with gaps put into it, which must be found again.
-//   swiftc -swift-version 5 -o check-skills check-skills.swift(as main.swift) no-passages.swift ../PianoTraining/{SkillMap,Placement,Course,Statistics,NoteLog,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,Engraver…}.swift; check-skills EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-skills check-skills.swift(as main.swift) no-passages.swift ../PianoTraining/{SkillMap,Placement,Course,EarRows,Statistics,NoteLog,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,Engraver,Scale…}.swift; check-skills EMPTY_FOLDER
 import Foundation
 import os
 
@@ -51,10 +51,9 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             if subject == .notes {
                 let asked = course.next(not: previous.last.map { "\($0)" })
                 guard Quiz.kind(asked) == nil else { hear(course, asked, Double.random(in: 0..<1) < (course.path.firstIndex(of: asked)! < known ? 0.96 : 0.25)); continue }
-                let (question, _) = course.question(asked, after: previous)
-                let item = question.count > 1 ? "x\(question.count)" : "\(question[0])", knows = course.path.firstIndex(of: item)! < known
+                let row = course.question(asked, after: previous), question = row.notes, knows = course.path.firstIndex(of: row.item)! < known
                 let right = Double.random(in: 0..<1) < (knows ? 0.96 : 0.25)
-                course.answer(question, right ? question : question.map { $0 + 1 }, seconds: 1)
+                course.answer(row, right ? question : question.map { $0 + 1 }, isRight: right, seconds: 1)
                 previous = question
                 continue
             }
@@ -141,7 +140,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
     func kind(_ course: Course, _ item: String) -> String {
         switch course.subject {
         case .chords: String(item.drop { $0 != ":" })
-        case .notes: Quiz.kind(item)?.rawValue ?? (item.hasPrefix("x") ? "x" : ["1", "3", "6", "8", "10"].contains("\(Int(item)! % 12)") ? "black keys" : "white keys")
+        case .notes: Quiz.kind(item)?.rawValue ?? (Int(item) == nil ? "x" : ["1", "3", "6", "8", "10"].contains("\(Int(item)! % 12)") ? "black keys" : "white keys")
         default: course.part(of: item)
         }
     }
@@ -169,8 +168,8 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
                     if subject == .notes {
                         let own = course.next(not: previous.last.map { "\($0)" })
                         guard Quiz.kind(own) == nil else { hear(course, own, kind(course, own) != gap); continue }
-                        let (question, _) = course.question(own, after: previous), knows = !["black keys", "x"].contains(gap) || gap == "x" ? question.count == 1 : question.allSatisfy { ![1, 3, 6, 8, 10].contains($0 % 12) }
-                        course.answer(question, knows ? question : question.map { $0 + 1 }, seconds: 1)
+                        let row = course.question(own, after: previous), question = row.notes, knows = !["black keys", "x"].contains(gap) || gap == "x" ? question.count == 1 : question.allSatisfy { ![1, 3, 6, 8, 10].contains($0 % 12) }
+                        course.answer(row, knows ? question : question.map { $0 + 1 }, isRight: knows, seconds: 1)
                         previous = question
                         continue
                     }

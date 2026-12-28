@@ -5,7 +5,7 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 ## What comes next
 
 - **Areas.** Each training is made of areas, about 150 in all: a kind of question, a rhythm such as 3 against 2, a way of playing progressions, a group of Scales and exercises, a passage of the player's own.
-- **The weakest first.** The weakest area comes first, for one short turn a day, then the next weakest, until all were trained. Which new one begins first follows from the check-ups.
+- **The weakest first.** The weakest area comes first, for one short turn a day, then the next weakest, until all were trained. Which new one begins first follows from the check-ups. No progression comes before its chords, and no rare chord before a progression that more songs have.
 - **Without end.** When all areas had their turn, what never runs out goes on: Sight reading, Lead sheets, Improvisation and the melodies of Playing by ear, longer and harder the better they go.
 - **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes first in the training that helps with it.
 - **Chord symbols.** Progressions, Lead sheets and Improvisation begin when the symbols of major and minor chords can be read.

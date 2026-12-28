@@ -29,6 +29,7 @@ struct Ability: Identifiable, Hashable {
         case "f":
             let own = parts[2], name = parts[1] == "t" ? Drill(own)?.name : parts[1] == "h" ? Ratio(own)?.name : ChordType(rawValue: own).map { "Chords like \(Chord(root: 0, type: $0).symbol)" }
             return "In music: " + (name ?? own)
+        case "e" where EarRow.together[parts[1]] != nil: return EarRow.together[parts[1]]!
         case "e" where ["note", "row", "up", "down"].contains(parts[1]):
             let number = Int(parts[2]) ?? 0
             return parts[1] == "note" ? keyNames[number] : parts[1] == "row" ? "\(number) notes in a row" : (number > 12 ? "More than an octave" : Self.intervals[number].prefix(1).uppercased() + Self.intervals[number].dropFirst()) + " \(parts[1])"
@@ -62,6 +63,7 @@ struct Ability: Identifiable, Hashable {
         switch (parts[0], parts[1]) {
         case ("e", "note"): return Int(item).map { $0 % 12 == Int(parts[2]) } ?? false
         case ("e", "row"): return item == "x\(parts[2])"
+        case ("e", let what) where EarRow.together[what] != nil: return item.hasPrefix(what + ":")
         case ("e", let what), ("b", let what), ("y", let what):
             return what != "keys" && Self.heard(item).contains(id)
         case ("c", let kind):
@@ -207,6 +209,8 @@ final class SkillMap {
         func add(_ ids: some Sequence<String>, _ points: Double) { rows[ids.sorted().joined(separator: " "), default: Tally()] = rows[ids.sorted().joined(separator: " "), default: Tally()] + Tally(points: points, count: 1) }
         guard let kind = try? decoder.decode(Kind.self, from: line).kind else { return }
         if kind == "ear", let answer = try? decoder.decode(Answer.self, from: line), let notes = answer.notes {
+            // Several notes at once are no steps of a tune.
+            if let own = answer.chord?.first { return add(["e", "e.\(own)"], answer.right ? 1 : 0) }
             for (index, note) in notes.enumerated() {
                 // After a wrong note the rest says nothing about the ear.
                 guard index < answer.played.count, answer.played[..<index].elementsEqual(notes[..<index]) else { break }

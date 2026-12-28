@@ -541,7 +541,7 @@ struct EarQuestion: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            NotationView(moments: trainer.phase == .shown || trainer.isNew ? trainer.question.map { [Written(key: $0)] } : [], room: room, size: Double(settings.staffSize) / 100)
+            NotationView(moments: trainer.phase == .shown || trainer.isNew ? trainer.row.moments : trainer.row.isGiven ? [[trainer.row.moments[0][0]]] : [], room: room, size: Double(settings.staffSize) / 100)
                 .frame(maxHeight: .infinity)
             Button(action: trainer.replay) {
                 Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
@@ -557,20 +557,27 @@ struct EarQuestion: View {
     /// The staves for every question that these settings allow, as long as this one.
     private var room: StaffLayout.Room {
         let steps = (settings.autoNotes ? trainer.course.room : settings.notes).map { Written(key: $0).step }
-        return .init(steps: (steps.min() ?? 28)...(steps.max() ?? 34), count: trainer.question.isEmpty ? settings.autoNotes ? 1 : settings.count : trainer.question.count)
+        return .init(steps: (steps.min() ?? 28)...(steps.max() ?? 34), count: trainer.question.isEmpty ? settings.autoNotes ? 1 : settings.count : trainer.row.moments.count, chords: !trainer.row.isLine)
     }
 
     private var prompt: String { settings.autoNotes && trainer.course.isPlacing ? [trainer.course.placingText, state].filter { $0 != " " }.joined(separator: ": ") : state }
 
     private var state: String {
+        if trainer.incorrect, trainer.isApart { return "The right notes, but not together" }
+        if trainer.incorrect, trainer.row.isPiece { return "\(SkillReport.percent(trainer.share)) of the notes; \(SkillReport.percent(EarRow.enough)) are enough" }
         if trainer.incorrect, trainer.isShifted { return trainer.question.count == 1 ? "The right note, in another octave" : "The right notes, in another octave" }
         if !settings.autoNotes, settings.notes.isEmpty { return "No chosen note in this range" }
         switch trainer.phase {
         case .answering:
-            let count = trainer.question.count
-            return trainer.isNew ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : count == 1 ? "Play the note"
-                : "Play the \(count) notes: \(trainer.played.count) of \(count)"
-        case .shown, .stopped: return " "
+            let count = trainer.question.count, row = trainer.row, what = row.item.split(separator: ":").first
+            if trainer.isNew { return "New note: \(trainer.course.name("\(trainer.question[0])"))" }
+            if count == 1 { return "Play the note" }
+            let task = row.isLine ? "Play the \(count) notes" : what == "p" ? "Play the \(row.moments.count) pairs" : what == "m" ? "Play notes and \(row.item.contains("pair") ? "pairs" : "chords")"
+                : what == "r" ? row.item == "r:1" ? "Play the bar with both hands" : "Play the \(row.item.dropFirst(2)) bars with both hands" : "Play with both hands"
+            return "\(task)\(row.isGiven ? ", the first note stands there" : ""): \(trainer.played.count) of \(count)\(row.isLine ? "" : " notes")"
+        // Where it is from.
+        case .shown: return trainer.row.title ?? " "
+        case .stopped: return " "
         case .playing: return "Listen"
         }
     }

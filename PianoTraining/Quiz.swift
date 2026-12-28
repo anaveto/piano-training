@@ -81,9 +81,10 @@ struct Quiz: Codable, Equatable {
         var all: [(level: Double, item: String)] = [], met: Set<[String]> = []
         for (rank, size) in [12, 7, 4, 2, 1].enumerated() { all.append((-1 + 0.2 * Double(rank), "side:\(size)")) }
         for level in 1...Duet.levels { all.append((3.5 + 1.1 * Double(level), "voices:\(level)")) }
-        for (rank, size) in [12, 7, 4, 5, 2, 3, 1, 9, 8, 10, 11, 6, 16, 14, 15, 13].enumerated() {
-            for (way, more) in [("u", 0.0), ("d", 1.5), ("t", 3)] { all.append((0.4 * Double(rank) + more, "interval:\(way)\(size)")) }
+        for (rank, size) in [2, 1, 3, 5, 4, 7, 12, 9, 8, 6, 10, 11, 14, 16, 13, 15].enumerated() {
+            for (way, more) in [("u", 0.0), ("d", 1.5)] { all.append((0.4 * Double(rank) + more, "interval:\(way)\(size)")) }
         }
+        for (rank, size) in [12, 3, 4, 7, 5, 8, 9, 6, 10, 2, 11, 1, 16, 14, 15, 13].enumerated() { all.append((3 + 0.4 * Double(rank), "interval:t\(size)")) }
         for (rank, degree) in [0, 7, 4, 2, 5, 9, 11].enumerated() { all.append((1 + 0.3 * Double(rank), "degree:major\(degree)")) }
         for (rank, degree) in [0, 7, 3, 2, 5, 8, 10].enumerated() { all.append((2.5 + 0.3 * Double(rank), "degree:minor\(degree)")) }
         for (rank, degree) in [10, 3, 8, 6, 1].enumerated() { all.append((6 + 0.4 * Double(rank), "degree:major\(degree)")) }

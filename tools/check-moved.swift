@@ -62,6 +62,12 @@ func items(_ file: URL) -> [String: Plain] { json(file)["items"] as? [String: Pl
         expect("the record: the skills know both trainings by their answers\(files.fileExists(atPath: log.path) ? "" : " (no log)")", map.report.lines.allSatisfy { !$0.id.hasPrefix("b.") || $0.id.hasPrefix("b.keys") || $0.id.hasPrefix("b.kind.melody") })
         print("     skills by ear: \(map.report.lines.filter { "eb".contains($0.id.first!) }.map { "\($0.ability.subject.title): \($0.ability.name) \(Int(100 * $0.share)) %" }.prefix(12).joined(separator: "; "))")
         check("the record", copy.appending(path: "course"), settings)
+        // Several notes at once are new since version 37.
+        let on = Course(.notes, settings, copy.appending(path: "course")), known = on.items(.known), met = on.items(.learning)
+        on.begin()
+        expect("the record: \(known.count) known and \(met.count) being learned stay so, no check-up; of what is new nothing is taken as learned", on.items(.known) == known && met.allSatisfy(on.items(.learning).contains) && !on.isPlacing
+               && on.path.filter(EarRow.isTogether).allSatisfy { on[$0].steps == 0 && on[$0].stage != .known })
+        print("     new: \(on.items(.learning).filter { !met.contains($0) }.map(on.name)); \(on.path.filter { EarRow.isTogether($0) && on.waits($0) }.count) of \(on.path.filter(EarRow.isTogether).count) with several notes wait")
         // What Automatic practice would begin with.
         let courses = Dictionary(uniqueKeysWithValues: Subject.there.map { ($0, Course($0, settings, copy.appending(path: "course"))) })
         print("     weakest areas: \(Practice.weakest(courses, 8).map(\.title).joined(separator: "; "))")
