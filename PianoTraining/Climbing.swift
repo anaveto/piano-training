@@ -52,10 +52,10 @@ extension Course {
         return (apart ? ["right", "left"] : []).map { one($0, Array(keys.prefix(1))) } + [one("own", Array(keys.prefix(1))), one(nil, keys)] + (items.contains(excerpt + ":in") ? [one("in", [99])] : []) + (items.contains(excerpt + ":heart") ? [one("heart", keys)] : [])
     }
 
-    /// So many turns it takes until each key had one, by how many had theirs today.
+    /// So many turns it takes until each key that was begun had one, by how many had theirs today.
     private func rounds(_ exercise: Exercise) -> Int {
-        let worked = max(1, Speeds.shared.climbs(today: exercise.id).count)
-        return (exercise.keys.count + worked - 1) / worked
+        let worked = max(1, Speeds.shared.climbs(today: exercise.id).count), begun = exercise.keys.filter { Speeds.shared.last["\(exercise.id):\($0)"] != nil }.count
+        return max(1, (begun + worked - 1) / worked)
     }
 
     private func isDone(_ exercise: Exercise) -> Bool {
@@ -268,8 +268,8 @@ extension Course {
     func climbed(harmony group: String, _ climb: Climb) {
         let rule = rule, speeds = Speeds.shared, id = Self.id(harmony: group), keys = keys(harmony: group), goal = goal(harmony: group)
         guard speeds.nextKey(id, keys, most: goal, settings.push) == nil else { return }
-        let worked = max(1, speeds.climbs(today: id).count)
-        speeds.settle(id, keys, goal: Int((0.99 * Double(goal)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays), rounds: (keys.count + worked - 1) / worked)
+        let worked = max(1, speeds.climbs(today: id).count), begun = keys.filter { speeds.last["\(id):\($0)"] != nil }.count
+        speeds.settle(id, keys, goal: Int((0.99 * Double(goal)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays), rounds: max(1, (begun + worked - 1) / worked))
         let record = speeds.records[id]!, tempos = keys.compactMap { key in speeds.last["\(id):\(key)"].map { (key, max(Climb.slowest, $0.tempo)) } }
         if let least = tempos.map(\.1).min() { reach(group, Double(least)) }
         for (key, tempo) in tempos { keep("\(group):\(key)", isKnown: record.isDone, steps: Int(Double(tempo) / Double(goal) * Double(needed)), due: record.due) }
