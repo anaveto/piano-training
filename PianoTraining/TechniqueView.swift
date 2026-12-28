@@ -57,7 +57,7 @@ struct TechniqueView: View {
                         ErrorsView(subject: .technique, rows: settings.techniqueErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
                     }
                 }
-                Section("Beat") {
+                Section {
                     if !settings.autoTechnique {
                         LabeledContent("Tempo") {
                             Stepper("\(own.tempo) quarter notes a minute", value: $settings.technique.tempo, in: 20...300, step: 2).fixedSize()
@@ -65,13 +65,13 @@ struct TechniqueView: View {
                         .padding(.vertical, 6)
                         Toggle("Free tempo: the music waits for each note", isOn: $settings.technique.isFree).padding(.vertical, 6)
                         Toggle("Push the speed", isOn: $settings.technique.pushes).disabled(own.isFree).padding(.vertical, 6)
-                        if own.pushes, !own.isFree { Pushing(push: $settings.push) }
+                        if own.pushes, !own.isFree { Pushing(push: $settings.push).padding(.vertical, 6) }
                         ForEach(walls, id: \.name) { wall in LabeledContent("\(wall.name): only these keys until past this tempo", value: wall.keys).padding(.vertical, 6) }
                         if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
                     }
                     Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
                     Waits(settings: $settings)
-                }
+                } header: { Text("Beat") } footer: { if !settings.autoTechnique, own.pushes, !own.isFree { Text(Pushing.about) } }
                 Strictness(settings: $settings)
                 Evenly(strict: $settings.strict)
                 Section("Sheet music") {

@@ -196,14 +196,14 @@ struct Evenly: View {
 /// How a session pushes the speed.
 struct Pushing: View {
     @Binding var push: Push
+    static let about = "An exercise begins slowly, goes through all its keys and comes faster until the first mistake or uneven beat: that is the limit of the day. The keys with a mistake are then played alone, from slower back up to before the limit. Then it is put away until tomorrow. On the next days only these keys come, until they are clean at the limit; then all of them again. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there. The first time it begins at the tempo that is set."
 
     var body: some View {
-        Number("The next day begins at", $push.begins, 30...100, step: 5) { "\($0) % of the last limit" }.padding(.vertical, 6)
-        Number("After a clean round", $push.faster, 1...30) { "\($0) % faster" }.padding(.vertical, 6)
-        Number("A key with a mistake begins by itself at", $push.alone, 30...100, step: 5) { "\($0) % of the limit" }.padding(.vertical, 6)
-        Number("Before the limit", $push.again, 1...10) { "\($0) clean" }.padding(.vertical, 6)
-        Number("After a start that was too fast", $push.fallen, 0...10) { "\($0) more at the first clean tempo" }.padding(.vertical, 6)
-        Text("An exercise begins slowly, goes through all its keys and comes faster until the first mistake or uneven beat: that is the limit of the day. The keys with a mistake are then played alone, from slower back up to before the limit. Then it is put away until tomorrow. On the next days only these keys come, until they are clean at the limit; then all of them again. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there. The first time it begins at the tempo that is set.").font(.callout).foregroundStyle(.secondary).padding(.vertical, 6)
+        Number("The next day begins at", $push.begins, 30...100, step: 5) { "\($0) % of the last limit" }
+        Number("After a clean round", $push.faster, 1...30) { "\($0) % faster" }
+        Number("A key with a mistake begins by itself at", $push.alone, 30...100, step: 5) { "\($0) % of the limit" }
+        Number("Before the limit", $push.again, 1...10) { "\($0) clean" }
+        Number("After a start that was too fast", $push.fallen, 0...10) { "\($0) more at the first clean tempo" }
     }
 }
 

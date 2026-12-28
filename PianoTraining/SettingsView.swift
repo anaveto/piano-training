@@ -366,7 +366,7 @@ struct SettingsSheet: View {
             Number("A passage counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its keys" }
             Toggle("Metronome", isOn: $settings.metronome)
             NoteColors(settings: $settings)
-        } header: { Text("Passages") } footer: { Text("Each day a passage goes once through the keys it has reached, faster until the first mistake; the keys that had one are then played alone, and are all that comes until they are past that tempo. By heart: more of the notes are hidden each day, until all are; each appears when it is played. Another rhythm: long and short notes in turn, short and long, or staccato.") }
+        } header: { Text("Passages") } footer: { Text("Each day a passage goes once through the keys it has reached, faster until the first mistake; the keys that had one are then played alone, and are all that comes until they are past that tempo. By heart: more of the notes are hidden each day, until all are; each appears when it is played. Another rhythm: long and short notes in turn, short and long, or staccato.\n\n\(Pushing.about)") }
     }
 
     @ViewBuilder private var solo: some View {
@@ -468,7 +468,7 @@ struct SettingsSheet: View {
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("One exercise of a group at a time goes through all its keys at one tempo, faster until the first mistake. The keys that had one are then played alone, and are all that comes on the next days until they are past that tempo. Chords, octaves and the like are done at less than a scale. Another way: another touch, accents, triplets, another first note, contrary motion, tenths or sixths.")
+            Text("One exercise of a group at a time goes through all its keys at one tempo, faster until the first mistake. The keys that had one are then played alone, and are all that comes on the next days until they are past that tempo. Chords, octaves and the like are done at less than a scale. Another way: another touch, accents, triplets, another first note, contrary motion, tenths or sixths.\n\n\(Pushing.about)")
         }
     }
 
