@@ -4560,7 +4560,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["From Files"].tap()
-        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Two pages'")).firstMatch
+        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Two pages, pdf'")).firstMatch
         let here = app.cells["DOC.sidebar.item.On My iPad"]
         if here.waitForExistence(timeout: 20) { here.tap() }
         XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
@@ -4582,7 +4582,7 @@ final class UITests: XCTestCase {
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         for turn in 1...2 {
             app.buttons["From Files"].tap()
-            let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Many pages'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
+            let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Many pages, pdf'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
             if here.waitForExistence(timeout: 20) { here.tap() }
             XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
             file.tap()
