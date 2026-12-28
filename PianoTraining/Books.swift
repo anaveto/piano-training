@@ -542,7 +542,8 @@ final class BookReader {
 
     /// The line has this title, or a part of it in one piece ("Over the Rainbow"), in two languages or with something in brackets; or the two differ in words that say nothing.
     private func isSaid(_ title: String, in line: String, _ asked: Set<Set<String>>, _ composer: Set<String>) -> Bool {
-        func phrase(_ text: some StringProtocol) -> String { " " + PieceList.split(String(text)).joined(separator: " ") + " " }
+        // With its small words: "in" is not "and".
+        func phrase(_ text: some StringProtocol) -> String { " " + Self.tokens(String(text)).map(\.text).filter { $0.contains { $0.isLetter || $0.isNumber } }.joined(separator: " ") + " " }
         let own = phrase(title), parts = [phrase(line)] + line.split(whereSeparator: "/()[]".contains).map { phrase($0) }
         /// More than "dance" or "in G".
         func hasName(_ text: String) -> Bool { !Self.bareWords(text).filter { $0.count > 2 && Int($0) == nil }.isSubset(of: Self.bare) }
