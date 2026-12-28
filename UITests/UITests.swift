@@ -3001,7 +3001,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'The words of your search went to'")).firstMatch.exists)
         // The lowest one on the page: the rows do not come in their order.
         app.buttons.matching(identifier: "Add").allElementsBoundByIndex.max { $0.frame.minY < $1.frame.minY }!.tap()
-        app.buttons["Cancel"].firstMatch.tap()
+        endSearch()
         // The own list stands below the next pieces.
         scroll(to: title("Want to play"))
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'to play about'")).firstMatch.waitForExistence(timeout: 5))
@@ -3145,8 +3145,8 @@ final class UITests: XCTestCase {
         choose.tap()
         XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
         sleep(4)
-        // The newest one; on a large iPad the pictures stand in a window.
-        app.coordinate(withNormalizedOffset: app.frame.width > 900 ? CGVector(dx: 0.39, dy: 0.49) : CGVector(dx: 0.36, dy: 0.3)).tap()
+        XCTAssertTrue(newest.waitForExistence(timeout: 30))
+        newest.tap()
         sleep(1)
         app.buttons["Add"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 180))
@@ -3204,7 +3204,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Major, not liked"].waitForExistence(timeout: 5))
         shot("rated")
         app.navigationBars.buttons.firstMatch.tap()
-        app.buttons["Cancel"].firstMatch.tap()
+        endSearch()
         XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 20))
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ', liked' OR label CONTAINS ', not liked'")).firstMatch.waitForExistence(timeout: 15), "the suggestions carry the marks")
         shot("suggestions")
@@ -3280,8 +3280,8 @@ final class UITests: XCTestCase {
         app.buttons["Choose pictures of them"].tap()
         XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
         sleep(4)
-        // The newest one; on a large iPad the pictures stand in a window.
-        app.coordinate(withNormalizedOffset: app.frame.width > 900 ? CGVector(dx: 0.39, dy: 0.49) : CGVector(dx: 0.36, dy: 0.3)).tap()
+        XCTAssertTrue(newest.waitForExistence(timeout: 30))
+        newest.tap()
         sleep(1)
         shot("picker")
         app.buttons["Add"].firstMatch.tap()
