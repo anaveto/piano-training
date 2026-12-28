@@ -1,6 +1,6 @@
 # The trainings in detail
 
-[README](../README.md) names the eleven trainings in short. This page says what each of them holds.
+[README](../README.md) names the twelve trainings in short. This page says what each of them holds.
 
 - Every training has an automatic mode, in which the app chooses what comes next and how hard it is, and the choice by hand: with "Automatic" off, everything on the training's first page can be set.
 - The info button on a first page says what the training is good for. The info button of an exercise says what is asked.
@@ -40,6 +40,17 @@ Eight bars of a tune with chord symbols, in every key and in time. The tunes are
 - The notes of the chords appear when they are played.
 - Jazz standards that are known as swing are counted and judged as swing, also where their score does not say so. In the list of tunes "Swing" can be turned on or off for each.
 - Tempo and difficulty follow what is right.
+
+### Transposing at sight
+
+The page stays in its key, and the player plays it in another one, whose name stands above it. The music comes from the files of Sight reading and Lead sheets; without them there are tunes for five fingers, which the app makes.
+
+- It begins with a tune that was played before, or that comes as it is written first, and that five fingers take to another place as a whole.
+- Then come new tunes for five fingers, single lines, tunes over I and V, then over I, ii, IV and V, a line in each hand, tunes with chords, lead sheets, hymns, accompaniments, and parts for clarinet, horn and saxophone: 26 steps.
+- Each kind of music comes a whole step away first, then a half step, then a third, and first in the keys that most music is in.
+- From the second step on the music is new each time.
+- A wrong key is named as it was played, with the note that is written. In a pause an exercise that went wrong stands there once more in the key that was to be played.
+- Music, distances, signs, hands and tempo can be chosen. The option in Sight reading goes its own way.
 
 ## Listening
 

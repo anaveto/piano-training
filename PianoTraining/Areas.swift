@@ -16,7 +16,7 @@ struct Area: Hashable, Identifiable {
         switch subject {
         case .keys where part == Area.free: "Free tempo"
         case .notes where part.isEmpty: "Single notes"
-        case .chords, .keys: subject.title
+        case .chords, .keys, .transposing: subject.title
         case .notes, .byEar, .theory: Quiz.Kind(rawValue: part)?.title ?? part
         case .rhythm: Skill.named[part]?.name ?? Ratio(part)?.name ?? part
         case .harmony: Voicing(rawValue: part)?.name ?? part
@@ -37,7 +37,7 @@ extension Course {
     /// The part of the training to which an item belongs.
     func part(of item: String) -> String {
         switch subject {
-        case .chords, .keys: ""
+        case .chords, .keys, .transposing: ""
         case .notes: Quiz.kind(item)?.rawValue ?? ""
         case .byEar, .theory, .rhythm, .leads, .passages: String(item.prefix { $0 != ":" })
         case .harmony, .solo: item.split(separator: ":").dropFirst().first.map(String.init) ?? ""
@@ -53,6 +53,7 @@ extension Course {
         case .notes: Int(item).map { "\($0 / 12)" + ($0 / 12 == 5 && [1, 3, 6, 8, 10].contains($0 % 12) ? "b" : "") } ?? Quiz.kind(item)?.rawValue ?? item
         case .byEar: item
         case .rhythm: isRatio(part(of: item)) ? "ratio" : part(of: item)
+        case .transposing: String(item.prefix { $0 != ":" })
         case .keys: String(item.prefix { $0 != ":" })
         default: part(of: item)
         }

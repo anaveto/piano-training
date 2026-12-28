@@ -228,6 +228,7 @@ final class Asker {
         score.add(right)
         statistics.add(course.subject, [(question.item, right)])
         course.answer(heard: question.item, right: right, seconds: seconds)
+        if right, let tune = question.source { LeadBook.learn(tune) }
         // In place of a chord the item, and the key as its symbol.
         statistics.notes.add(NoteLog.Answer(kind: course.subject == .theory ? "theory" : "byear", notes: question.notes, chord: question.item, symbol: "\(question.key.rawValue)", played: attempt.played, velocities: statistics.notes.velocities(attempt.played),
                                             right: right, seconds: seconds, automatic: isAutomatic))

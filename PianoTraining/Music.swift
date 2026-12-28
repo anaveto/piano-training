@@ -154,8 +154,10 @@ struct Options: Codable, Equatable {
         return high + by > 108 ? by - 12 : low + by < 21 ? by + 12 : by
     }
 
+    /// By the number of half steps.
+    static let distances = ["", "half step", "whole step", "minor third", "major third", "fourth", "tritone", "fifth", "minor sixth", "major sixth", "minor seventh", "major seventh", "octave"]
     static func steps(_ shift: Int) -> String {
-        let far = abs(shift), name = [1: "a half step", 2: "a whole step", 12: "an octave"][far] ?? "\(far) half steps"
+        let far = abs(shift), name = distances.indices.contains(far) ? (far == 12 ? "an " : "a ") + distances[far] : "\(far) half steps"
         return name + (shift > 0 ? " up" : " down")
     }
 }
@@ -203,6 +205,7 @@ struct Settings: Codable, Equatable {
     var autoRhythm = true
     var autoHarmony = true
     var autoLeads = true
+    var autoTransposing = true
     var duration = 0.2
     /// Time between two notes: in a sequence, from an answer to its replay, and from there to the next question.
     var spacing = 0.2
@@ -259,6 +262,7 @@ struct Settings: Codable, Equatable {
     var soloRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var harmonyRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var leadsRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
+    var transposingRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var rhythmRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var passageRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 1, days: 2)
     /// The notes that the automatic mode brings in, and the most in a row.
@@ -279,6 +283,7 @@ struct Settings: Codable, Equatable {
     var harmonyOrder: [String] = []
     var soloOrder: [String] = []
     var leadsOrder: [String] = []
+    var transposingOrder: [String] = []
     var rhythmOrder: [String] = []
     var passageOrder: [String] = []
     /// Seconds before the first question, and before the count of sight reading.
@@ -299,6 +304,7 @@ struct Settings: Codable, Equatable {
     var harmonyErrors = 5
     var soloErrors = 5
     var leadsErrors = 5
+    var transposingErrors = 5
     var rhythmErrors = 5
     var passageErrors = 5
     /// Per cent of the size that the staff has by itself, and of the page's width for sight reading.
@@ -334,7 +340,7 @@ struct Settings: Codable, Equatable {
     var push = Push()
     /// How hard the keys are struck from ppp to fff.
     var levels = [22, 32, 44, 56, 68, 82, 96, 110]
-    /// For Progressions, Lead sheets and Rhythm, the tempo.
+    /// For Progressions, Lead sheets, Transposition and Rhythm, the tempo.
     var harmonyTarget = 85
     var harmonyMargin = 5
     var harmony = Harmony()
@@ -344,6 +350,9 @@ struct Settings: Codable, Equatable {
     var leadsTarget = 85
     var leadsMargin = 5
     var leads = Leads()
+    var transposingTarget = 85
+    var transposingMargin = 5
+    var transposing = Transposing()
     var rhythmTarget = 85
     var rhythmMargin = 5
     var rhythm = Rhythm()

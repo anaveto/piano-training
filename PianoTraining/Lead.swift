@@ -28,6 +28,20 @@ struct Tune: Decodable {
     var isSwung: Bool { extracts.contains { $0.swing?.contains { $0[1] > 0 } == true } }
     /// Two eighths are a beat of it.
     var canSwing: Bool { extracts.contains { $0.time[1] < 8 } }
+    /// The tune of an extract without its chords. `swings`: whether it is swung, where the user says it.
+    func line(_ number: Int, tempo: Int) -> Sheet { line(extracts[number], tempo: tempo) }
+    func line(_ own: Extract, tempo: Int, swings: Bool? = nil) -> Sheet {
+        let swing = swings.map { $0 ? [[0, 8]] : [] } ?? own.swing ?? [], time = Sheet.Time(beats: own.time[0], unit: own.time[1])
+        var plain = Sheet()
+        (plain.title, plain.composer, plain.tempo, plain.isMinor) = (title, by, tempo, minor)
+        plain.bars = own.bars.enumerated().map { index, bar in
+            let events = bar.n.map { n in
+                Sheet.Event(pitches: n[0] < 0 ? [] : [Sheet.Pitch(step: n[0], alter: n[1], isTied: n[6] == 1)], length: Sheet.Length(type: n[2], dots: n[3], actual: n[4], normal: n[5]))
+            }
+            return Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: events)], time: index == 0 ? time : nil, sharps: index == 0 ? own.sharps : nil, swing: swing.first { $0[0] == index * time.ticks }?[1])
+        }
+        return plain
+    }
 }
 
 /// All tunes in the app: every file NAME.leads.
@@ -57,6 +71,29 @@ final class LeadBook {
         return "\(tune.id)/\(tune.extracts[place].number ?? place + 1)"
     }
     func level(_ index: Int) -> Double { tunes[all[index].tune].extracts[all[index].extract].level }
+
+    /// The extracts that were played right: their tune in Lead sheets, a phrase of it by ear, or as they are written in Transposition.
+    static var known: Set<String> { Set(UserDefaults.standard.stringArray(forKey: "knownTunes") ?? []) }
+    static func learn(_ id: String) { UserDefaults.standard.set(known.union([id]).sorted(), forKey: "knownTunes") }
+
+    /// The chords on I, ii, IV and V as most tunes have them.
+    private static let plain: [Int: Set<String>] = [0: ["", "6", "maj7", "m", "m7"], 2: ["m", "m7"], 5: ["", "6", "maj7", "m", "m7"], 7: ["", "7"]]
+
+    /// The extracts for a step of Transposition: any, those with these degrees in the bass, all but one of them at least, or a tune on five notes.
+    func takes(_ step: Transposing.Step) -> [Int] {
+        all.indices.filter { index in
+            let own = tunes[all[index].tune].extracts[all[index].extract]
+            guard step.levels.contains(own.level) else { return false }
+            if step.isKnown {
+                let notes = own.bars.flatMap(\.n).filter { $0[0] >= 0 }.map { Sheet.Pitch(step: $0[0], alter: $0[1]) }, steps = notes.map(\.step), keys = notes.map(\.key)
+                return Set(keys).count > 2 && steps.max()! - steps.min()! <= 4 && keys.max()! - keys.min()! <= 7
+            }
+            let chords = own.bars.flatMap(\.c)
+            return step.degrees.isEmpty || Set(chords.map(\.semitones)).count >= max(2, step.degrees.count - 1) && chords.allSatisfy { chord in
+                step.degrees.contains(chord.semitones) && chord.bass == nil && Self.plain[chord.semitones]?.contains(chord.type.rawValue) == true
+            }
+        }
+    }
 
     /// The extracts that the settings allow.
     func takes(_ settings: Leads) -> [Int] {
@@ -293,16 +330,7 @@ struct LeadExercise {
     init?(_ tune: Tune, _ number: Int, _ way: LeadWay, sharps: Int, tempo: Int, swings: Bool? = nil, own accompaniment: Accompaniment? = nil, start: Int = 0) {
         let own = tune.extracts[number], time = Sheet.Time(beats: own.time[0], unit: own.time[1]), whole = time.ticks
         (self.tune, self.way, key) = (tune, way, MusicKey(rawValue: sharps + (tune.minor ? 22 : 7)))
-        var plain = Sheet()
-        (plain.title, plain.composer, plain.tempo, plain.isMinor) = (tune.title, tune.by, tempo, tune.minor)
-        let swing = swings.map { $0 ? [[0, 8]] : [] } ?? own.swing ?? []
-        plain.bars = own.bars.enumerated().map { index, bar in
-            let events = bar.n.map { n in
-                Sheet.Event(pitches: n[0] < 0 ? [] : [Sheet.Pitch(step: n[0], alter: n[1], isTied: n[6] == 1)], length: Sheet.Length(type: n[2], dots: n[3], actual: n[4], normal: n[5]))
-            }
-            return Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: events)], time: index == 0 ? time : nil, sharps: index == 0 ? own.sharps : nil, swing: swing.first { $0[0] == index * whole }?[1])
-        }
-        guard var sheet = try? plain.transposed(to: sharps) else {
+        guard var sheet = try? tune.line(own, tempo: tempo, swings: swings).transposed(to: sharps) else {
             log.notice("the tune \(tune.title, privacy: .public) cannot stand in \(sharps) signs")
             return nil
         }

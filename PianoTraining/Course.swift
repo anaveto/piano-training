@@ -206,6 +206,7 @@ final class Course {
         case .harmony: (settings.harmony.items, settings.harmonyOrder)
         case .solo: (settings.solo.items, settings.soloOrder)
         case .leads: (settings.leads.items, settings.leadsOrder)
+        case .transposing: (settings.transposing.items, settings.transposingOrder)
         case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
         case .passages: (Pieces.shared.items.filter(settings.playing.takes), settings.passageOrder)
         }
@@ -317,6 +318,7 @@ final class Course {
         case .harmony: settings.harmonyRule
         case .solo: settings.soloRule
         case .leads: settings.leadsRule
+        case .transposing: settings.transposingRule
         case .rhythm: settings.rhythmRule
         case .passages: settings.passageRule
         }
@@ -718,6 +720,7 @@ final class Course {
         case .harmony: return Harmony.name(item) ?? item
         case .solo: return Solo.name(item) ?? item
         case .leads: return Leads.name(item) ?? item
+        case .transposing: return Transposing.name(item) ?? item
         case .rhythm: return Rhythm.name(item) ?? item
         case .technique: return Drill.split(item).flatMap { group, key in Drill(group)?.title(in: key) } ?? item
         case .passages: return Pieces.shared.name(item) ?? item
@@ -837,6 +840,7 @@ extension Course {
         case .harmony: (settings.harmonyTarget, settings.harmonyMargin)
         case .solo: (settings.soloTarget, settings.soloMargin)
         case .leads: (settings.leadsTarget, settings.leadsMargin)
+        case .transposing: (settings.transposingTarget, settings.transposingMargin)
         case .rhythm: (settings.rhythmTarget, settings.rhythmMargin)
         default: (settings.target, settings.margin)
         }
@@ -1036,16 +1040,21 @@ extension Course {
 
     /// The tempo at the very start and at the most, per cent by which it changes, and how much slower a harder one begins.
     private var beat: (first: Int, most: Int, step: Int, pace: (String) -> Double) {
-        subject == .solo ? (settings.solo.first, settings.solo.most, settings.solo.step, Solo.pace) : subject == .leads ? (settings.leads.first, settings.leads.most, settings.leads.step, Leads.pace) : (settings.push.firstTempo, settings.harmony.most, settings.harmony.step, Harmony.pace)
+        switch subject {
+        case .solo: (settings.solo.first, settings.solo.most, settings.solo.step, Solo.pace)
+        case .leads: (settings.leads.first, settings.leads.most, settings.leads.step, Leads.pace)
+        case .transposing: (settings.transposing.first, settings.transposing.most, settings.transposing.step, { _ in 1 })
+        default: (settings.push.firstTempo, settings.harmony.most, settings.harmony.step, Harmony.pace)
+        }
     }
 
-    /// Of Lead sheets: how hard the tunes are, 1 to 10. It goes up and down with what is right, as the tempo does.
+    /// Of Lead sheets and Transposition: how hard the music is, 1 to 10. It goes up and down with what is right, as the tempo does.
     var tuneLevel: Double { saved.levels?["~tune"] ?? 1 }
 
     /// A rhythm has a tempo of its own once it was played.
     func wasPlayed(rhythm item: String) -> Bool { saved.levels?[item] != nil }
 
-    /// Quarter notes a minute at which a progression comes, "I-V-vi-IV:close", or a way of playing a lead sheet, in all keys the same: at first
+    /// Quarter notes a minute at which a progression comes, "I-V-vi-IV:close", or a way of playing a lead sheet, in all keys the same, or a step of Transposition: at first
     /// somewhat slower than those played before; a progression at the first tempo that is set, whatever a check-up found.
     /// With only the numerals, or in another pattern, a share of that, the same for all.
     func tempo(harmony group: String, _ variation: String? = nil) -> Double {
@@ -1063,7 +1072,7 @@ extension Course {
             log.notice("not counted: \(item, privacy: .public) is not in what \(self.subject.rawValue, privacy: .public) trains now")
             return false
         }
-        let group = subject == .leads ? Leads.group(item) : Harmony.group(item), old = tempo(harmony: group, variation), new = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
+        let group = subject == .leads ? Leads.group(item) : subject == .transposing ? item : Harmony.group(item), old = tempo(harmony: group, variation), new = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
         if subject == .harmony, !isPlacing, variation == nil, new < old, isUnplayed(group), saved.tried?[group] ?? 0 < settings.push.tries - 1 {
             saved.tried = (saved.tried ?? [:]).merging([group: 1], uniquingKeysWith: +)
             // It is one of the times that it may come on a day.
@@ -1074,7 +1083,7 @@ extension Course {
         }
         let level = variation.map { ("~" + $0, min(1.2, new / tempo(harmony: group))) } ?? (group, new)
         saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }
-        if subject == .leads { saved.levels!["~tune"] = min(10, max(1, tuneLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
+        if [.leads, .transposing].contains(subject) { saved.levels!["~tune"] = min(10, max(1, tuneLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
         log.notice("tempo of \(item, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.tempo(harmony: group, variation)): \(share)")
         let steps = steps(share)
         if isPlacing {
