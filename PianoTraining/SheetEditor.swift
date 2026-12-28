@@ -709,10 +709,11 @@ struct SheetEditor: View {
                 Text("Left").tag(1)
             }
             .pickerStyle(.segmented).fixedSize()
+        } else if keys == .change, pick.bars == nil, let first, sheet.event(first)?.isGrace == true {
+            // Before the way up to it, for which there is the finger that rests and draws, too.
+            Toggle("Stroke at all small notes", nil, isOn: Binding { sheet.hasStrokes } set: { on in Touched.name = "Stroke at all small notes"; edit { $0.stroke(on) } }).toggleStyle(.button).buttonStyle(.bordered).fixedSize()
         } else if keys == .change, let earlier, pick.notes.count == 1, let own = pick.notes.first, own.place != earlier.place {
             Button("Choose up to here") { (pick, self.earlier) = (sheet.choice(from: earlier, to: own), nil) }.buttonStyle(.tall).fixedSize()
-        } else if keys == .change, let first, sheet.event(first)?.isGrace == true {
-            Toggle("Stroke at all small notes", nil, isOn: Binding { sheet.hasStrokes } set: { on in Touched.name = "Stroke at all small notes"; edit { $0.stroke(on) } }).toggleStyle(.button).buttonStyle(.bordered).fixedSize()
         } else if keys == .change, !pick.isEmpty { Button("All like this") { (pick, fingered) = (sheet.alike(pick), 0) }.buttonStyle(.tall).fixedSize() }
         if keys == .change { Toggle("Several", nil, isOn: $adds).toggleStyle(.button).buttonStyle(.bordered).fixedSize() }
         if !odd.isEmpty { Button { goToOdd() } label: { Label("\(odd.count) to look at", systemImage: "arrow.right").lineLimit(1) }.buttonStyle(.tall).fixedSize().accessibilityLabel("Next bar to look at") }

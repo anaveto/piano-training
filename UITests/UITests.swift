@@ -3455,6 +3455,57 @@ final class UITests: XCTestCase {
     func testCorrectWhole() throws { try correctWhole() }
     func testCorrectWholeAcross() throws { try correctWhole(.landscapeLeft) }
 
+    /// The rows below the notes with the longest that can stand in them, upright and across: no button lies on another one. $PIECES as for testCorrectPage.
+    func testEditorRows() throws {
+        stored()
+        defer { XCUIDevice.shared.orientation = .portrait }
+        app.buttons["Learn a piece"].tap()
+        let piece = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH '28 bars'")).firstMatch
+        try XCTSkipUnless(app.buttons["Start"].waitForExistence(timeout: 10) && piece.waitForExistence(timeout: 5), "the two pieces are not there")
+        for _ in 0..<6 where !piece.isHittable { app.swipeUp(velocity: 400) }
+        piece.tap()
+        XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 10))
+        app.buttons["Change notes"].tap()
+        continueAfterFailure = true
+        let hand = Corrections(self)
+        XCTAssertTrue(hand.state.waitForExistence(timeout: 15))
+        for (way, name) in [(UIDeviceOrientation.portrait, "upright"), (.landscapeLeft, "across")] {
+            XCUIDevice.shared.orientation = way
+            sleep(3)
+            hand.tap(4, "right", 2)
+            hand.uncovered("\(name), a note with one slur")
+            // The first note gets an accent and a finger beside its slur and its p.
+            hand.tap(1, "right", 1)
+            for (group, sign) in [("Touch", "Accent"), ("Fingers", "Finger 1")] where hand.here(sign).isEmpty {
+                hand.open(group)
+                hand.tap(sign)
+                hand.tap(1, "right", 1)
+            }
+            hand.open("Notes")
+            hand.uncovered("\(name), a note with four signs")
+            // The middle of each name takes it away, not what is beside it.
+            let slurs = hand.here("Slur").count
+            hand.tap(hand.here("Slur")[0])
+            XCTAssertEqual(hand.here("Slur").count, slurs - 1, "\(name): a tap on the middle of a name")
+            hand.undo.tap()
+            sleep(1)
+            hand.tap(5, "right", 1)
+            hand.uncovered("\(name), a note in a bar that does not add up")
+            hand.tap(bar: 5)
+            hand.uncovered("\(name), a bar that does not add up")
+            hand.tap(bar: 6)
+            hand.uncovered("\(name), a bar")
+            hand.tap(1, "right", 2)
+            XCTAssertTrue(app.descendants(matching: .any)["Stroke at all small notes"].firstMatch.exists, "the switch at a small note, though another note was tapped before it")
+            hand.uncovered("\(name), a small note")
+            hand.tap(1, "right", 1); hand.tap(2, "right", 1)
+            XCTAssertTrue(app.buttons["Choose up to here"].exists)
+            hand.uncovered("\(name), a second note")
+            for group in ["Ornaments", "Loudness", "Words", "Keyboard"] { hand.open(group); hand.uncovered("\(name), \(group)") }
+            hand.open("Notes")
+        }
+    }
+
     private func correctPage(_ way: UIDeviceOrientation = .portrait) throws {
         stored()
         XCUIDevice.shared.orientation = way
