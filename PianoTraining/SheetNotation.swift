@@ -36,6 +36,7 @@ extension Sheet {
                 let bad = Set(alone.isEmpty ? Array(error.bars) : alone).subtracting(missing)
                 guard !bad.isEmpty else { throw error.reason }
                 missing.formUnion(bad)
+                log.notice("bars left empty in \(self.title, privacy: .public): \(bad.sorted().map { $0 + 1 }, privacy: .public), \(error.reason, privacy: .public)")
                 for bar in bad { sheet.bars[bar].voices = Bar().voices }
             } catch let error as Broken { throw error.reason }
         }
@@ -94,10 +95,12 @@ extension Sheet {
             }
         }
         piece = Piece(exercise: exercise, key: key(at: 0), beats: time.beats, unit: time.unit, upbeat: upbeat, ticks: piece.ticks, notes: notes, lines: piece.lines, signs: piece.signs, swings: swings)
-        return Engraving(piece: piece.tied(broken.compactMap { tie in
+        piece = piece.tied(broken.compactMap { tie in
             guard let a = spots.firstIndex(of: tie.spot), let b = spots.firstIndex(of: tie.next) else { return nil }
             return (tie.line, a, b)
-        }), spots: spots, lines: lines)
+        })
+        piece.counted = zip(begins, metres).map { ($0, $1) }
+        return Engraving(piece: piece, spots: spots, lines: lines)
     }
 
     /// Each tied note with the one that holds it on: in the same voice, or in another one of the staff.
@@ -151,11 +154,11 @@ extension Sheet {
                 let time = time(at: number), isNew = number == 0 || bar.time != nil && bar.time != self.time(at: number - 1)
                 measure.children.append(Node("attributes", [:], [
                     Node("divisions", text: "480"), Node("key", [:], [Node("fifths", text: "\(sharps)")]),
-                    Node("time", isNew ? [:] : ["print-object": "no"], [Node("beats", text: "\(time.beats)"), Node("beat-type", text: "\(time.unit)")]), Node("staves", text: "2"),
+                    Node("time", (isNew ? [:] : ["print-object": "no"]).merging(time.sign) { a, _ in a }, [Node("beats", text: "\(time.beats)"), Node("beat-type", text: "\(time.unit)")]), Node("staves", text: "2"),
                     text(clef(0, at: number)), text(clef(1, at: number))]))
             } else {
                 let new = bar.clefs.filter { $0.tick == 0 && $0 != lastClef($0.staff, before: number) }
-                let time = bar.time.map { $0 == self.time(at: number - 1) ? [] : [Node("time", [:], [Node("beats", text: "\($0.beats)"), Node("beat-type", text: "\($0.unit)")])] } ?? []
+                let time = bar.time.map { $0 == self.time(at: number - 1) ? [] : [Node("time", $0.sign, [Node("beats", text: "\($0.beats)"), Node("beat-type", text: "\($0.unit)")])] } ?? []
                 if !new.isEmpty || !time.isEmpty { measure.children.append(Node("attributes", [:], time + new.map(text))) }
             }
             var changes = bar.clefs.filter { $0.tick > 0 && $0.tick < whole }

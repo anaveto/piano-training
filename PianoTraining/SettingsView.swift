@@ -6,8 +6,12 @@ extension Settings {
         do { return try Settings(saved: data) } catch {
             log.error("settings not read: \(error, privacy: .public)")
             // One value that this version does not know: all others stay.
-            guard let all = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return Settings() }
+            guard let all = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                log.error("all settings begin anew, \(data.count) bytes kept as \(log.keep(data, "settings.json"))")
+                return Settings()
+            }
             let known = all.filter { key, value in (try? Settings(saved: JSONSerialization.data(withJSONObject: [key: value]))) != nil }
+            log.error("settings that begin anew: \(all.keys.filter { known[$0] == nil }.sorted()); all of them kept as \(log.keep(data, "settings.json"))")
             return (try? Settings(saved: JSONSerialization.data(withJSONObject: known))) ?? Settings()
         }
     }
@@ -293,7 +297,7 @@ struct SettingsSheet: View {
                 .fixedSize()
             }
             Number("Notes in a row, at most", "The most notes in one question. It begins with one note and gets longer when all goes well.", usual: first.autoCount, $settings.autoCount, 1...20) { "\($0)" }
-            Toggle("Show a new note before it is asked", "A new note comes alone the first time, and its place on the keyboard is shown. Off: it is asked at once.", isOn: $settings.showNew)
+            Toggle("Introduce a new note by itself", "A new note comes alone the first time and does not count. You hear it and try to find it, then it is shown with its name. Off: it is asked like any other.", isOn: $settings.showNew)
             Toggle("After a miss, also ask the note that was played", "The note that you played by mistake is asked soon, too, so that you learn to tell the two apart.", isOn: $settings.askMistaken)
             if settings.askMistaken { Number("Asked after", "How soon that note is asked. A higher number: later.", usual: first.mistakenWithin, $settings.mistakenWithin, 1...20) { $0 == 1 ? "1 other question" : "1 to \($0) other questions" } }
         }
@@ -342,7 +346,7 @@ struct SettingsSheet: View {
         let own = $settings[dynamicMember: \.[quiz: subject]], first = first[quiz: subject]
         Section {
             if subject == .byEar { Toggle("Show the first note", "The first note is shown; of a chord the lowest one, of a progression the first chord. Off: only your ear helps.", isOn: own.given) }
-            Toggle("Show something new first", "A question of a new kind comes with its name and its answer the first time.", isOn: own.showNew)
+            Toggle("Introduce something new", subject == .theory ? "A question of a new kind comes with its answer the first time." : "The first question of a new kind does not count. You hear it and try it, then it is shown with its name.", isOn: own.showNew)
             Number("Show the notes after", "How many wrong answers it takes until the right notes are shown.", usual: first.help, own.help, 1...20) { $0 == 1 ? "1 miss" : "\($0) misses" }
             Toggle(.octave, isOn: own.exact)
             Toggle("Only chosen kinds and keys", "The app keeps to the kinds and keys ticked below. Off: it goes through all, from easy to hard.", isOn: own.limited)
@@ -397,10 +401,10 @@ struct SettingsSheet: View {
             }
             // The user's own order names every key and grade.
             if settings.keyOrder.isEmpty {
-                Number("Next level of the book after keys with", "With 3, the next level begins when the present one has come to keys with three sharps or flats. 0: all levels side by side.", usual: first.gradeSigns, $settings.gradeSigns, 0...7) { counted($0, "sign") }
+                Number("Next level of the book after", "With 7 keys, the next level begins when the present one has come to its seven most frequent keys, in major and in minor. 0 keys: all levels side by side.", usual: first.gradeSigns, $settings.gradeSigns, 0...7) { "\($0 == 0 ? 0 : 2 * $0 + 1) keys" }
             }
             Toggle("Bach exercises: fewest notes first", "Exercises with few notes come before fuller ones. Off: in any order.", isOn: $settings.easyFirst)
-            Toggle("Only chosen keys", "The app keeps to these keys. Off: all keys, those with few sharps and flats first.", isOn: $settings.autoKeysChosen)
+            Toggle("Only chosen keys", "The app keeps to these keys. Off: all keys, the most frequent ones first.", isOn: $settings.autoKeysChosen)
             if settings.autoKeysChosen { SightKeyPicker(keys: $settings.sightKeys) }
         }
     }
@@ -485,9 +489,9 @@ struct SettingsSheet: View {
 
     @ViewBuilder private var rhythm: some View {
         Section {
-            Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300, step: 5) { "\($0) beats a minute" }
+            Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300, step: 5) { "\($0) quarter notes a minute" }
             Number("Tempo change in the check-up", "How much faster or slower the next exercise of the check-up is, after too many or too few right notes. The harder forms follow it, too.", usual: first.rhythm.step, $settings.rhythm.step, 1...20) { "\($0)%" }
-            Number("Harder forms of what goes well", "How often a rhythm that goes well comes with written notes in place of any key, or as two polyrhythms in turns.", usual: first.rhythm.varied, $settings.rhythm.varied, 0...100, step: 5) { "\($0)%" }
+            Number("Harder forms of what goes well", "How often a rhythm that goes well comes with written notes instead of any key, or as two polyrhythms in turn.", usual: first.rhythm.varied, $settings.rhythm.varied, 0...100, step: 5) { "\($0)%" }
             leastPlayed
         } header: {
             Text("Automatic mode")
@@ -568,11 +572,11 @@ struct SettingsSheet: View {
                 Number("Ticks between beats below", "Below this tempo the ticks between the beats come in.", usual: first.divideBelow, $settings.divideBelow, 20...200, step: 5) { "\($0) beats a minute" }
                 Number("Ticks a minute, at least", "Slow beats are divided until at least this many ticks a minute sound. Higher: more ticks between two beats.",
                        usual: first.divideLeast, $settings.divideLeast, 40...200, step: 5) { "\($0) a minute" }
-                Number("Ticks a minute, at most", "A beat is not divided into faster ticks than this.", usual: first.divideMost, $settings.divideMost, 100...300, step: 10) { "\($0) a minute" }
+                Number("Ticks a minute, at most", "A beat is divided into faster ticks than this only where it would have none, as with seven notes to a beat.", usual: first.divideMost, $settings.divideMost, 100...300, step: 10) { "\($0) a minute" }
                 Number("Loudness of these ticks", "How loud they are beside the beats after the first of a bar. Lower is softer.", usual: first.betweenBeat, $settings.betweenBeat, 5...100, step: 5) { "\($0)% as loud as those" }
             }
         } header: { Text("Beat") } footer: {
-            Text("The ticks between sound small and high, a beat full and low. They go along with the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
+            Text("Ticks between beats sound light and high, a beat full and low. They follow the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
         }
     }
 
@@ -588,7 +592,7 @@ struct SettingsSheet: View {
             Toggle("What to play, in a line above the music", nil, isOn: $settings.showsTask)
             // The lines are engraved for the whole width: larger ones would not fit on the page.
             Number("Size of the music", "How wide a line of music is on the page. Smaller leaves room for more lines.", usual: first.lineSize, $settings.lineSize, 40...100, step: 5) { "\($0)% of the width" }
-            Number("Exercises ready, automatic mode", "How many exercises stand on the page in advance, more where it has room. With fewer, a result changes sooner what comes next.", usual: first.autoAhead, $settings.autoAhead, 2...12) { "\($0)" }
+            Number("Exercises ready, automatic mode", "How many exercises are on the page in advance, more where there is room. With fewer, a result changes sooner what comes next.", usual: first.autoAhead, $settings.autoAhead, 2...12) { "\($0)" }
             Number("Exercises ready, chosen keys", "The same when the app does not choose what comes.", usual: first.ahead, $settings.ahead, 2...12) { "\($0)" }
             Number(.errors, usual: Settings.first[keyPath: errors], $settings[dynamicMember: errors], 1...10) { "\($0)" }
         }
@@ -613,8 +617,8 @@ struct FirstTime: View {
                 Picker(words, selection: $settings[practice: subject]) { ForEach(PracticeRound.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).labelsHidden()
             }
             .padding(.vertical, 4)
-            Number("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in Rhythm, Technique, Pieces and Progressions.",
-                   usual: Settings.first.push.firstTempo, $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most), step: 5) { "\($0) beats a minute" }
+            Number("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in Rhythm, Technique, Pieces and Progressions. In 6/8, 9/8 and 12/8: dotted quarter notes.",
+                   usual: Settings.first.push.firstTempo, $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most), step: 5) { "\($0) quarter notes a minute" }
             Number("Tries at the first tempo", "A new exercise gets slower only if the last try has a mistake. Each key has its own tries, but after three failed keys all get slower. Used in Rhythm, Technique, Pieces and Progressions.",
                    usual: Settings.first.push.tries, $settings.push.tries, 1...5) { "\($0)" }
         }
@@ -658,7 +662,7 @@ struct OrderView: View {
         .autocorrectionDisabled().textInputAutocapitalization(.never)
         .navigationTitle("Order")
         .toolbar {
-            ResetButton(title: "Default order", loss: "Your own order is given up. Answers and progress stay.") { order = [] }.disabled(order.isEmpty)
+            ResetButton(title: "Default order", loss: "Your own order is lost. Answers and progress stay.") { order = [] }.disabled(order.isEmpty)
         }
     }
 

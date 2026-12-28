@@ -325,6 +325,9 @@ struct HomeSettings: View {
                     .pickerStyle(.inline)
                     .labelsHidden()
                     Number("Loudness of the app", "How loud all notes are that the app plays: questions, the other hand, bass and tunes. The keys of the piano stay as they are.", usual: 49, $player.velocity, 4...124, step: 5) { "\(loudness($0)) (\($0) of 127)" }
+                    if player.output == .keyboard {
+                        Toggle("Metronome from the piano", "A Kawai piano plays it by itself, also in its headphones. Off, or where the piano does not answer: the iPad clicks.", isOn: $player.clicksOnKeyboard)
+                    }
                     // The recordings play only then; the keyboard and the sampler end a note by themselves.
                     if player.output == .separate || player.output == .keyboard && midi.connected != nil && !midi.receives {
                         Number("Each question note fades out in", "How long a note takes to die away when it ends. 0: it breaks off.", usual: 20, $player.fading, 0...500, step: 10) { "\($0) ms" }
@@ -363,7 +366,7 @@ struct HomeSettings: View {
                         (settings.hidden, settings.homeOpen, settings.motion) = ([], [], first.motion)
                         UserDefaults.standard.removeObject(forKey: "dayBegins")
                         (statistics.targets, statistics.idle) = ([:], 30)
-                        (player.output, player.velocity, player.fading) = (.separate, 49, 20)
+                        (player.output, player.velocity, player.fading, player.clicksOnKeyboard) = (.separate, 49, 20, true)
                     }
                 } footer: {
                     Text("The keyboard stays as chosen.")
@@ -503,7 +506,7 @@ struct PracticeSettings: View {
             } footer: {
                 let off = settings.practiceWithout, played: [Subject] = [.harmony, .leads, .solo]
                 Text("One that is off never comes in automatic practice. Its own button on the home screen stays."
-                     + (off.contains(Subject.chords.rawValue) && played.contains { !off.contains($0.rawValue) } ? " Progressions, Lead sheets and Improvisation are played from chord symbols: with Chord notation off they come as for someone who can read them." : ""))
+                     + (off.contains(Subject.chords.rawValue) && played.contains { !off.contains($0.rawValue) } ? " Progressions, Lead sheets and Improvisation are played from chord symbols: with Chord notation off, the app assumes that you can read them." : ""))
             }
             Section {
                 Number("Easier below", "With fewer right notes or answers than this, the app gives you easier questions, easier music or a slower tempo.", usual: first.practiceLow, $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0)%" }
@@ -516,7 +519,7 @@ struct PracticeSettings: View {
             }
             Section {
                 Number(.goalScales, usual: first.technique.most / 4, Binding { settings.technique.most / 4 } set: { settings.technique.most = 4 * $0 }, 30...300, step: 5) { "sixteenths at \($0) beats a minute" }
-                Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, max(30, settings.push.firstTempo)...300, step: 5) { "\($0) beats a minute" }
+                Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, max(30, settings.push.firstTempo)...300, step: 5) { "\($0) quarter notes a minute" }
                 Number("Done when perfect on", "On this many days an exercise of Technique, Rhythm or Pieces has to be perfect at its goal tempo. Then it is done and comes back seldom.", usual: first.goalDays, $settings.goalDays, 1...30) { counted($0, "day") }
                 Number("The hard spot alone after", "When an exercise of Technique or a passage gets no faster for this long, only the notes that go wrong come for a while.", usual: first.partTurns, $settings.partTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
                 Number("Put aside after", "When an exercise gets no faster for this many days, it is left out for a while.", usual: first.stuckTurns, $settings.stuckTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
@@ -584,7 +587,7 @@ struct EarQuestion: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            NotationView(moments: trainer.phase == .shown || trainer.isNew ? trainer.question.map { [Written(key: $0)] } : [], room: room, size: Double(settings.staffSize) / 100)
+            NotationView(moments: trainer.phase == .shown || trainer.isNamed ? trainer.question.map { [Written(key: $0)] } : [], room: room, size: Double(settings.staffSize) / 100)
                 .frame(maxHeight: .infinity)
             Button(action: trainer.replay) {
                 Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
@@ -607,13 +610,14 @@ struct EarQuestion: View {
 
     private var state: String {
         if trainer.incorrect, trainer.isShifted { return trainer.question.count == 1 ? "The right note, in another octave" : "The right notes, in another octave" }
-        if !settings.autoNotes, settings.notes.isEmpty { return "No selected key in this range" }
+        if !settings.autoNotes, settings.notes.isEmpty { return "No chosen note in this range" }
         switch trainer.phase {
         case .answering:
             let count = trainer.question.count
-            return trainer.isNew ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : count == 1 ? "Play the note"
+            return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : trainer.isNew ? "A new note: play what you hear" : count == 1 ? "Play the note"
                 : "Play the \(count) notes: \(trainer.played.count) of \(count)"
-        case .shown, .stopped: return " "
+        case .shown: return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : " "
+        case .stopped: return " "
         case .playing: return "Listen"
         }
     }
@@ -682,7 +686,7 @@ struct ChordQuestion: View {
     }
 
     private var prompt: String {
-        if trainer.chord == nil { return "No chord selected" }
+        if trainer.chord == nil { return "No chord is chosen" }
         if trainer.isTurned { return "The notes are right, the lowest one is not" }
         return !trainer.answer.isEmpty ? " " : !trainer.help.isEmpty ? "Play these notes" : settings.autoChords && trainer.course.isPlacing ? "\(trainer.course.placingText): Play the chord" : trainer.isNew ? "New chord"
             : trainer.newWriting != nil ? "New way of writing" : "Play the chord"
@@ -742,10 +746,8 @@ struct TrainingView<Question: View, Controls: View>: View {
         .background(Color.paper)
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong)) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .toolbar {
-            ScoreText(score: trainer.score)
-            SettingsButton(shows: $showsSettings)
-        }
+        .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
+        .toolbar { SettingsButton(shows: $showsSettings) }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
@@ -776,7 +778,7 @@ struct Prompt: View {
     var body: some View {
         VStack(spacing: 16) {
             Verdict(correct: correct)
-            Text(text).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5)
+            Text(text).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
             if isAutomatic { PassButton(course: course, action: pass) }
         }
         .frame(maxWidth: .infinity)
@@ -842,7 +844,7 @@ struct CourseView: View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(course.isPlacing ? course.placingText : "Begins with a check-up").bold()
-                Text("Finds in a few minutes where to begin: from the easiest up, in growing steps.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text("Finds out in a few minutes where to begin, from easy to hard.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
             Button("Leave it out") { course.leaveCheckUp() }.buttonStyle(.tall)
@@ -1048,7 +1050,7 @@ struct Chip: View {
                 .lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(on ? Color.button : Color.track.opacity(0.5), in: .rect(cornerRadius: 8))
-                .foregroundStyle(on ? .primary : .secondary)
+                .foregroundStyle(on ? .primary : Color.reading)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])

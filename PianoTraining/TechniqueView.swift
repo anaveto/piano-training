@@ -74,11 +74,11 @@ struct TechniqueView: View {
                 Section("Sheet music") {
                     Choice("Finger numbers", "Which notes have the number of the finger beside them.", Technique.Fingers.allCases, $settings.technique.fingers, \.rawValue)
                     NoteColors(settings: $settings)
-                    Toggle("Leaps: hide the next note", "The next note appears only when you have struck the one before it. The hand has to find it at once.", isOn: $settings.technique.oneByOne).padding(.vertical, 6)
+                    Toggle("Leaps: hide the next note", "The next note appears only when you have played the one before it. Your hand has to find it at once.", isOn: $settings.technique.oneByOne).padding(.vertical, 6)
                 }
             }
             .font(.title3)
-            if resting > 0 { Text(hasExercises ? "\(resting) put away until tomorrow" : "All of it is put away until tomorrow.").font(.title3).foregroundStyle(.secondary) }
+            if resting > 0 { Text(hasExercises ? "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow" : "Everything rests until tomorrow.").font(.title3).foregroundStyle(.secondary) }
             StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
         }
         .background(Color.paper)
@@ -135,7 +135,7 @@ struct TechniqueView: View {
         } header: {
             Text("Played as")
         } footer: {
-            Text("Chords: of a triad or seventh chord its inversions, of a scale with seven notes the seventh chord on every step. What is pale does not go with the notes chosen above; the left hand's patterns go with \u{201C}\(Material.Group.changes.rawValue)\u{201D} there.")
+            Text("Chords: the inversions of a triad or a seventh chord, or the seventh chord on every step of a seven-note scale. Pale ones do not go with the notes chosen above; left-hand patterns go with \u{201C}\(Material.Group.changes.rawValue)\u{201D} there.")
         }
         if own.forms.contains(.pattern) { patterns }
         if own.forms.contains(.reach) { leaps }
@@ -151,7 +151,7 @@ struct TechniqueView: View {
                     }
                 }
                 .padding(.vertical, 6)
-            } header: { Text("Four notes in every order") } footer: { Text("Which four notes of the scale are played in all their 24 orders.") }
+            } header: { Text("Four notes in every order") } footer: { Text("Which four notes of the scale you play in all their 24 orders.") }
         }
         Section("Keys") { SightKeyPicker(keys: $settings.technique.keys) }
     }
@@ -174,7 +174,7 @@ struct TechniqueView: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 Text("Up to").foregroundStyle(.secondary)
-                HStack(spacing: 8) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 125), spacing: 8)], spacing: 8) {
                     ForEach(Leap.reaches, id: \.self) { reach in
                         let name = Leap.name(reach)
                         Chip(title: name.prefix(1).uppercased() + name.dropFirst(), on: own.reaches.contains(reach)) { settings.technique.reaches.formSymmetricDifference([reach]) }
@@ -186,7 +186,7 @@ struct TechniqueView: View {
         } header: {
             Text("Leaps")
         } footer: {
-            Text("Other leaps each time, up and down, from every note of the key. With both hands each one has leaps of its own.")
+            Text("New leaps each time, up and down, from every note of the key. With both hands, each has its own leaps.")
         }
     }
 
@@ -210,7 +210,7 @@ struct TechniqueView: View {
         } header: {
             Text("Finger patterns")
         } footer: {
-            Text("The notes of one place, counted from its lowest one, 1 to 9; then the same one step higher, and back down turned over. Hanon: \u{201C}The Virtuoso Pianist\u{201D}, numbers 1 to 30.")
+            Text("The notes of one position, counted from the lowest, 1 to 9; then the same a step higher, and mirrored on the way down. Hanon: \u{201C}The Virtuoso Pianist\u{201D}, numbers 1 to 30.")
         }
     }
     private var entered: Pattern? {

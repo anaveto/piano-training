@@ -31,7 +31,7 @@ struct PiecesView: View {
     var body: some View {
         VStack(spacing: 24) {
             PaperList {
-                Section { new } header: { Text("New") } footer: { Text("Add a piece and mark the bars that go wrong: they are practised here, and in Automatic practice, in every key.") }
+                Section { new } header: { Text("New") } footer: { Text("Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key.") }
                 if !course.path.isEmpty {
                     Section("Practised in every key") {
                         CourseView(course: course).padding(.vertical, 6)
@@ -54,7 +54,7 @@ struct PiecesView: View {
                                     if !piece.weak.isEmpty { Text("\(piece.weak.reduce(0) { $0 + $1.count }) weak").foregroundStyle(.fairText) }
                                 }
                             }
-                            .swipeActions { Button("Delete", role: .destructive) { leaving = piece } }
+                            .swipeActions { Button("Delete", role: .destructive) { leaving = piece }.tint(.badText) }
                         }
                     }
                 }
@@ -68,7 +68,7 @@ struct PiecesView: View {
                 }
             }
             .font(.title3)
-            if isDone { Text("All of it is put away until tomorrow.").font(.title3).foregroundStyle(.secondary) }
+            if isDone { Text("Everything rests until tomorrow.").font(.title3).foregroundStyle(.secondary) }
             StartButton(settings: settings, isDisabled: course.path.isEmpty || isDone || midi.connected == nil, isCovered: draft != nil || showsSettings || showsProgress || shelf != nil || showsFiles || showsCamera || showsChords) { (byPedal, started) = ($0, true) }
         }
         .background(Color.paper)
@@ -82,7 +82,10 @@ struct PiecesView: View {
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .fullScreenCover(isPresented: $showsChords, onDismiss: { course.adopt(settings) }) { ChordsView(player: player) }
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
-            do { take(try result.get()) } catch { problem = "The file was not opened: \(error.localizedDescription)" }
+            do { take(try result.get()) } catch {
+                log.error("file not opened: \(error)")
+                problem = "The file was not opened: \(error.localizedDescription)"
+            }
         }
         .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
         .confirmationDialog("Delete “\(leaving?.title ?? "")”?", isPresented: Binding { leaving != nil } set: { if !$0 { leaving = nil } }, titleVisibility: .visible) {
@@ -166,7 +169,7 @@ struct PiecesView: View {
         }) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(piece.name(excerpt))
-                Text("\(known) of \(items.count) known · \(clean == 0 ? "not clean yet" : "clean at \(Int((clean * 100).rounded()))% of the tempo")" + (keys == 15 ? "" : keys == 0 ? " · lies beside the keyboard" : " · in \(keys) of 15 keys: in the others it would leave the keyboard")).font(.body).foregroundStyle(.secondary)
+                Text("\(known) of \(items.count) known · \(clean == 0 ? "not clean yet" : "clean at \(Int((clean * 100).rounded()))% of the tempo")" + (keys == 15 ? "" : keys == 0 ? " · off the keyboard" : " · in \(keys) of 15 keys: the others would leave the keyboard")).font(.body).foregroundStyle(.secondary)
             }
         }
         .swipeActions {
@@ -195,15 +198,23 @@ struct PiecesView: View {
             // The system's copy of a file that another app handed over.
             if url.deletingLastPathComponent().lastPathComponent == "Inbox" { try? FileManager.default.removeItem(at: url) }
         }
+        var data = Data()
         do {
-            let data = try Data(contentsOf: url)
-            if let picture = UIImage(data: data) { return read(picture) }
+            data = try Data(contentsOf: url)
+            if let picture = UIImage(data: data) {
+                log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, a picture of \(Int(picture.size.width)) x \(Int(picture.size.height))")
+                return read(picture)
+            }
             var sheet = try Sheet(file: data)
             if sheet.title.isEmpty { sheet.title = url.deletingPathExtension().lastPathComponent }
             let piece = Work(id: Pieces.newID(), sheet: sheet, source: .file)
             pieces.save(piece)
             pieces.keep(data, "musicxml", of: piece.id)
-        } catch { problem = "\(url.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)" }
+            log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, as \(piece.id), \(sheet.bars.count) bars")
+        } catch {
+            log.error("file not taken in: \(url.lastPathComponent), \(data.count) bytes\(data.isEmpty ? "" : ", kept as " + log.keep(data, url.lastPathComponent)): \(error)")
+            problem = "\(url.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)"
+        }
     }
 
     /// The picture opens the editor, where the reading appears under it.
@@ -328,7 +339,7 @@ struct PieceView: View {
                     VStack(alignment: .leading, spacing: 20) {
                         if let plate {
                             if !plate.engraving.missing.isEmpty {
-                                Text("Not shown, written in a way that the app does not draw: bar\(plate.engraving.missing.count == 1 ? "" : "s") \(plate.engraving.missing.sorted().map { "\($0 + 1)" }.joined(separator: ", "))").foregroundStyle(.secondary)
+                                Text("Not shown, because the app cannot draw it: bar\(plate.engraving.missing.count == 1 ? "" : "s") \(plate.engraving.missing.sorted().map { "\($0 + 1)" }.joined(separator: ", "))").foregroundStyle(.secondary)
                             }
                             LazyVStack(spacing: 16) {
                                 ForEach(plate.engraving.lines.indices, id: \.self) { number in
@@ -402,7 +413,8 @@ struct PieceView: View {
             Text("Free tempo").tag(true)
         }
         .pickerStyle(.segmented).fixedSize()
-        if !settings.playing.isFree { BareNumber("Tempo", nil, $settings.playing.tempo, 20...150, step: 5) { "\($0)% (\(shown(tempo).prefix { $0 != " " }))" } }
+        // Its place stays, so that nothing beside it moves.
+        BareNumber("Tempo", nil, $settings.playing.tempo, 20...150, step: 5) { "\($0)% (\(shown(tempo).prefix { $0 != " " }))" }.opacity(settings.playing.isFree ? 0 : 1).disabled(settings.playing.isFree)
     }
 
     @ViewBuilder private func what(_ piece: Work) -> some View {
@@ -422,7 +434,7 @@ struct PieceView: View {
         .fixedSize()
         Menu {
             Picker("How often", nil, selection: times) { ForEach(Times.allCases, id: \.self) { Text($0.rawValue) } }
-        } label: { Label(times.wrappedValue.rawValue, systemImage: "repeat") }
+        } label: { Label(times.wrappedValue.rawValue, systemImage: "repeat").frame(minWidth: 244, alignment: .leading) }
             .fixedSize()
     }
 
@@ -435,7 +447,7 @@ struct PieceView: View {
         }
     }
     /// By the beats of the first bar that is played.
-    private func shown(_ tempo: Int) -> String { (piece?.sheet.time(at: bars.lowerBound)).map { Piece.tempo(tempo, $0.beats, $0.unit) } ?? "\(tempo) quarter notes a minute" }
+    private func shown(_ tempo: Int) -> String { (piece?.sheet.metres[bars.lowerBound].tempo(tempo)) ?? "\(tempo) quarter notes a minute" }
 
     private func part(at tempo: Int) -> SightReader.Part {
         SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats, pushes: settings.playing.pushes)
@@ -474,7 +486,7 @@ struct PieceView: View {
             if let best = Speeds.shared.best[part(at: tempo).speed + ":0"] { Text("Fastest clean: \(shown(best.tempo)), \(best.at.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.secondary) }
             HStack(spacing: 16) {
                 Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
-                Button { play() } label: { Label(rests ? "Put away until tomorrow" : midi.connected == nil ? "Keyboard disconnected" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests)
+                Button { play() } label: { Label(rests ? "Rests until tomorrow" : midi.connected == nil ? "Keyboard disconnected" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests)
                 Button { practise(piece) } label: { Label(isPractised(piece) ? "Practised in every key" : "Practise in every key", systemImage: isPractised(piece) ? "checkmark" : "plus").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).disabled(isPractised(piece))
                 Menu {

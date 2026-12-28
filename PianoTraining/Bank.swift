@@ -202,6 +202,7 @@ struct Piece {
 
         /// Where the cursor stands at a moment, from the left end: on the beat or the bar that has begun, or between them, but never beyond the
         /// bar line before the next bar begins; note by note on each beat, too, through rests and held notes. `bars`: where they begin.
+        /// `beat`: where the beat began that sounds now.
         func cursor(_ now: Double, _ kind: Cursor, beat: Int, bars: [Int], edges: [Double]) -> Double {
             let begun = columns.dropLast().last { Double($0.tick) <= now } ?? columns[0]
             guard let bar = bars.last(where: { Double($0) <= now }) else { return Double(begun.x) }
@@ -212,8 +213,7 @@ struct Piece {
                 let room = max(0, min(Double(next.x), edge - 1.7 * Double(Engraver.space)) - Double(last.x))
                 return Double(last.x) + room * (tick - Double(last.tick)) / Double(next.tick - last.tick)
             }
-            // An upbeat may begin within a beat.
-            let first = bar == 0 ? end % beat : 0, into = Int(now) - bar - first, last = Double(max(start, into < 0 ? bar : bar + first + into / beat * beat))
+            let last = Double(max(start, bar, beat))
             switch kind {
             case .notes: return Double(begun.tick) >= last ? Double(begun.x) : place(last)
             case .bars: return place(Double(max(start, bar)))
@@ -243,6 +243,9 @@ struct Piece {
     var sung: [(key: Int, start: Int, end: Int)] = []
     /// Where the page asks for swing, in the order of time.
     var swings: [Swing] = []
+    /// Where each bar begins and how it is counted; empty where all are as the metre says.
+    var counted: [(start: Int, metre: Metre)] = []
+    var metre: Metre { counted.first?.metre ?? Metre(beats, unit) }
 
     /// What the metre counts, and a bar.
     var beat: Int { 4 * Self.quarter / unit }
@@ -253,11 +256,7 @@ struct Piece {
 
     /// How many quarter notes a beat of such a metre has.
     static func quarters(_ beats: Int, _ unit: Int) -> Double { isCompound(beats, unit) ? 12 / Double(unit) : 1 }
-    /// A tempo in quarter notes a minute by the beats that are heard, "40 dotted quarter notes a minute".
-    static func tempo(_ quarters: Int, _ beats: Int, _ unit: Int) -> String {
-        "\(Int((Double(quarters) / self.quarters(beats, unit)).rounded())) \(isCompound(beats, unit) ? unit == 8 ? "dotted quarter" : unit == 16 ? "dotted eighth" : "dotted" : "quarter") notes a minute"
-    }
-    func tempo(_ quarters: Int) -> String { Self.tempo(quarters, beats, unit) }
+    func tempo(_ quarters: Int) -> String { metre.tempo(quarters) }
 }
 
 /// A major or minor key by its signature, from seven flats to seven sharps.

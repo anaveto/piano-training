@@ -55,12 +55,12 @@ struct AskedView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private var isOpen: Bool { trainer.phase == .shown || trainer.helps || trainer.isNew }
+    private var isOpen: Bool { trainer.phase == .shown || trainer.helps || trainer.isNamed }
 
     /// What the words and signs of the question mean: with what is new, and with the answer after a wrong one. In a check-up they are what is asked.
     private var explained: String? {
         let course = trainer.course
-        guard let question = trainer.question, trainer.isNew || trainer.helps || trainer.incorrect && trainer.phase == .shown, !(settings[autoQuiz: course.subject] && course.isPlacing) else { return nil }
+        guard let question = trainer.question, trainer.isNamed || trainer.helps || trainer.incorrect && trainer.phase == .shown, !(settings[autoQuiz: course.subject] && course.isPlacing) else { return nil }
         return Quiz.explained(question.item)
     }
 
@@ -68,16 +68,16 @@ struct AskedView: View {
     private var title: String {
         guard let question = trainer.question else { return " " }
         // The answer stands there; a written question says what it is.
-        if trainer.isNew { return "New: \(question.asks ?? trainer.course.name(question.item))" }
+        if trainer.isNamed { return "New: \(question.asks ?? trainer.course.name(question.item))" }
         switch question.kind {
         case .side: return "Higher, lower or the same?"
         case .voices: return "Two voices in \(question.key.name)"
-        case .interval: return "Interval"
-        case .chord: return "Chord"
-        case .degree: return "Note in \(question.key.name)"
+        case .interval: return trainer.isNew ? "A new interval" : "Interval"
+        case .chord: return trainer.isNew ? "A new chord" : "Chord"
+        case .degree: return "\(trainer.isNew ? "A new note" : "Note") in \(question.key.name)"
         case .melody: return "Melody in \(question.key.name)"
-        case .bass: return "Bass line in \(question.key.name)"
-        case .progression: return "Progression in \(question.key.name)"
+        case .bass: return "\(trainer.isNew ? "A new bass line" : "Bass line") in \(question.key.name)"
+        case .progression: return "\(trainer.isNew ? "A new progression" : "Progression") in \(question.key.name)"
         default: return question.asks ?? ""
         }
     }
@@ -147,7 +147,12 @@ struct TuneView: View {
         .accessibilityLabel("Sheet music")
         .task(id: "\(tune.title) \(tune.key.rawValue) \(tune.line.map(\.key)) \(found)") {
             let sheet = tune.sheet(found.map(\.notes))
-            let made = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value
+            let made = await Task.detached(priority: .userInitiated) { () -> Plate? in
+                do { return try Plate(sheet) } catch {
+                    log.error("not drawn: \(sheet.title), \(sheet.bars.count) bars: \(error)")
+                    return nil
+                }
+            }.value
             if !Task.isCancelled { plate = made }
         }
     }
@@ -193,7 +198,7 @@ struct QuizPicker: View {
                 ForEach(kinds) { kind in
                     Toggle(kind.title, kind.details, isOn: Binding { own.kinds.contains(kind) } set: { _ in own.kinds.formSymmetricDifference([kind]) })
                 }
-            } header: { Text("Kinds") } footer: { if !limits { Text("Of each kind everything is asked, or only what is chosen below.") } }
+            } header: { Text("Kinds") } footer: { if !limits { Text("Everything of each kind is asked, or only what you choose below.") } }
             Section("Keys") { SightKeyPicker(keys: $own.keys) }
             if !limits { ForEach(kinds.filter(own.kinds.contains)) { kind in items(kind) } }
         }

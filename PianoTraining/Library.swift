@@ -35,11 +35,19 @@ final class Library {
     /// The extracts of each style, by their number.
     private(set) var styles: [String: [Int]] = [:]
     private var files: [Data] = [], levels: [UInt8] = []
+    /// Those in 4/4 that their page counts in halves, made by tools/sight-reading/halves.py.
+    private let halves: Set<Substring>
     private var texts: [Int: [Substring]] = [:]
-    private(set) lazy var engraver = Bundle.main.url(forResource: "data", withExtension: nil).flatMap(Engraver.init)
+    private(set) lazy var engraver = {
+        let fonts = Bundle.main.url(forResource: "data", withExtension: nil), engraver = fonts.flatMap(Engraver.init)
+        if engraver == nil { log.error("no engraver: \(fonts == nil ? "its folder is not in the app" : "it does not begin", privacy: .public)") }
+        return engraver
+    }()
 
     /// `folder`: the app's own files.
-    init(_ files: [URL] = (Bundle.main.urls(forResourcesWithExtension: "scores", subdirectory: nil) ?? []).sorted { $0.lastPathComponent < $1.lastPathComponent }) {
+    init(_ files: [URL] = (Bundle.main.urls(forResourcesWithExtension: "scores", subdirectory: nil) ?? []).sorted { $0.lastPathComponent < $1.lastPathComponent },
+         halves: URL? = Bundle.main.url(forResource: "Halves", withExtension: "list")) {
+        self.halves = Set(halves.flatMap { try? String(contentsOf: $0, encoding: .utf8) }?.split(separator: "\n") ?? [])
         let began = ProcessInfo.processInfo.systemUptime
         for url in files {
             do { try read(url) } catch { log.error("extracts not read: \(url.lastPathComponent, privacy: .public) \(error, privacy: .public)") }
@@ -110,6 +118,7 @@ final class Library {
             texts[extract.work] = String(decoding: try Self.unpacked(files[extract.file][work.offset..<work.offset + work.length]), as: UTF8.self).split(separator: "\n")
         }
         guard let root = Node.read(Data(texts[extract.work]![extract.line].utf8)) else { throw Music.Unfit("not read") }
+        if halves.contains("\(work.id):\(extract.bar)-\(extract.bars)") { root.every("time").forEach { $0.attributes["symbol"] = "cut" } }
         return Music(root: root)
     }
 
