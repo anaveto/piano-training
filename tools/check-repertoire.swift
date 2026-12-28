@@ -111,6 +111,14 @@ func check(_ right: Bool, _ what: String) {
         let found = list.most(most, centre: 4.5, without: [])
         check(!found.isEmpty && zip(found, found.dropFirst()).allSatisfy { $0.lists! >= $1.lists! }, "most listed, level \(level): " + found.prefix(4).map { "\(list.composer($0)) \($0.title) \($0.lists!)" }.joined(separator: " · "))
     }
+    do {
+        let all = (0...11).map { level in
+            var most = PieceList.Most()
+            most.level = level
+            return Set(list.most(most, centre: nil, without: []).map(\.id))
+        }
+        check(all.reduce(0) { $0 + $1.count } == all.reduce(Set()) { $0.union($1) }.count, "no piece stands at two levels")
+    }
     // Everything else that can be worked on: the manners, sight reading, and each kind.
     for aim in [Aim.rubato, .cantabile] + list.kinds.map(Aim.kind) {
         var wish = NextPieces.Wish()
