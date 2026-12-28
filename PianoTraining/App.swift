@@ -1009,7 +1009,7 @@ struct Seconds: View {
             .fixedSize()
         } label: {
             Text(title)
-            if let about { Text(about).font(.callout).foregroundStyle(.secondary) }
+            if let about { Text(about).font(.callout) }
         }
     }
 }

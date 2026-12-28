@@ -23,7 +23,7 @@ struct ChordsView: View {
                 if let problem { Text(problem).foregroundStyle(.secondary) }
                 Toggle(isOn: $isEvery) {
                     Text("In every position")
-                    Text("Each other note of the upper hand on top, as passages of their own.").font(.callout).foregroundStyle(.secondary)
+                    Text("Each other note of the upper hand on top, as passages of their own.").font(.callout)
                 }
                 HStack(spacing: 16) {
                     Button("Take back the last one", systemImage: "arrow.uturn.backward") { own.removeLast() }.buttonStyle(.bordered).disabled(own.chords.isEmpty)

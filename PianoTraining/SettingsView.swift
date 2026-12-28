@@ -572,7 +572,7 @@ struct FirstTime: View {
                 Picker("Practice round before a new exercise", selection: $settings[practice: subject]) { ForEach(PracticeRound.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
             } label: {
                 Text("Practice round before a new exercise")
-                Text("The first time an exercise comes, it is only read. This round is not graded; the graded ones follow. In free tempo the music waits for each note.").font(.callout).foregroundStyle(.secondary)
+                Text("The first time an exercise comes, it is only read. This round is not graded; the graded ones follow. In free tempo the music waits for each note.").font(.callout)
             }
             Number("First tempo", $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most), step: 5,
                    about: "Of the first graded round, as the tempo stands above the music. What is slower than that when it is finished, as a slow piece, begins at its own tempo. The same value in Rhythm, Technique, Pieces and Progressions.") { "\($0) beats a minute" }
@@ -700,7 +700,7 @@ struct Number: View {
     var body: some View {
         LabeledContent { Stepper(text(value), value: $value, in: range, step: step).fixedSize() } label: {
             Text(title)
-            if let about { Text(about).font(.callout).foregroundStyle(.secondary) }
+            if let about { Text(about).font(.callout) }
         }
     }
 }

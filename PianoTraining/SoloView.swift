@@ -77,7 +77,7 @@ struct SoloView: View {
             ForEach(SoloWay.allCases) { way in
                 Toggle(isOn: Binding { own.ways.contains(way) } set: { _ in settings.solo.ways.formSymmetricDifference([way]) }) {
                     Text(way.name)
-                    Text(way.details).font(.callout).foregroundStyle(.secondary)
+                    Text(way.details).font(.callout)
                 }
                 .padding(.vertical, 4)
             }

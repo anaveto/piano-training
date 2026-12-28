@@ -79,7 +79,7 @@ struct HarmonyView: View {
             ForEach(Voicing.allCases, id: \.self) { voicing in
                 Toggle(isOn: Binding { own.voicings.contains(voicing) } set: { _ in settings.harmony.voicings.formSymmetricDifference([voicing]) }) {
                     Text(voicing.name)
-                    Text(voicing.details).font(.callout).foregroundStyle(.secondary)
+                    Text(voicing.details).font(.callout)
                 }
                 .padding(.vertical, 4)
             }

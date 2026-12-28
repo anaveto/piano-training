@@ -194,7 +194,7 @@ struct QuizPicker: View {
                 ForEach(kinds) { kind in
                     Toggle(isOn: Binding { own.kinds.contains(kind) } set: { _ in own.kinds.formSymmetricDifference([kind]) }) {
                         Text(kind.title)
-                        Text(kind.details).foregroundStyle(.secondary)
+                        Text(kind.details)
                     }
                 }
             } header: { Text("Kinds") } footer: { if !limits { Text("Of each kind everything is asked, or only what is chosen below.") } }

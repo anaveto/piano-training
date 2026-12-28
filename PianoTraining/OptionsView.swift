@@ -35,7 +35,7 @@ struct OptionsSection: View {
         Section {
             Toggle(isOn: $options.transposes) {
                 Text("Transpose at sight")
-                Text("The page stays in its key; above it stands the key to play in.").font(.callout).foregroundStyle(.secondary)
+                Text("The page stays in its key; above it stands the key to play in.").font(.callout)
             }
             .padding(.vertical, 6)
             if options.transposes { Number("How far", $options.shift, -6...6) { $0 == 0 ? "changes each time" : Options.steps($0) }.padding(.vertical, 6) }
