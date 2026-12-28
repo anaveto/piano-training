@@ -6212,10 +6212,12 @@ final class UITests: XCTestCase {
         app.launch()
         for name in ["leave", "add A", "exact"] { step(name) }
         see("Connected")
-        let volume = app.steppers["Metronome volume"].firstMatch
+        // Its value stands before its name: "100%, Metronome volume".
+        let volume = app.steppers.matching(NSPredicate(format: "label ENDSWITH %@", "Metronome volume")).firstMatch
+        func stands(at text: String, line: UInt = #line) { XCTAssertTrue(app.steppers["\(text), Metronome volume"].firstMatch.waitForExistence(timeout: 3), "\(text): \(volume.label)", line: line) }
         func change(_ count: Int, _ button: Int, to text: String, line: UInt = #line) {
             for _ in 0..<count { volume.buttons.element(boundBy: button).tap() }
-            XCTAssertTrue(any(text).waitForExistence(timeout: 3), text, line: line)
+            stands(at: text, line: line)
             print("VOLUME \(text)")
         }
         home {
@@ -6225,7 +6227,7 @@ final class UITests: XCTestCase {
         }
         app.buttons["Sight reading"].tap()
         scroll(to: volume)
-        XCTAssertTrue(any("120%").exists)
+        stands(at: "120%")
         change(4, 0, to: "100%")
         shot("training")
         step("pedal")
@@ -6253,7 +6255,7 @@ final class UITests: XCTestCase {
         see("Connected")
         home {
             scroll(to: volume)
-            XCTAssertTrue(any("60%").exists)
+            stands(at: "60%")
         }
     }
 
