@@ -1492,10 +1492,10 @@ extension Course {
     var pieceLevel: Double { saved.levels?["~piece"] ?? 1 }
     func pieceLevel(for item: String) -> Double { max(1, pieceLevel - (isPlacing || self[item].stage == .known ? 0 : max(0, 1.5 - 0.5 * Double(self[item].steps)))) }
 
-    /// Counts an exercise of Rhythm. In the check-up, on notes and in turns with another one its tempo follows the result; else it is pushed (Climbing.swift),
+    /// Counts an exercise of Rhythm; with one hand `alone` only the step for one hand and real pieces. In the check-up, on notes and in turns with another one its tempo follows the result; else it is pushed (Climbing.swift),
     /// `climb`: how far that is.
     func played(rhythm item: String, _ variation: String? = nil, share: Double, staves: [Double], alone: Bool, climb: Climb? = nil) {
-        guard let (_, _, way) = Rhythm.split(item), place[item] != nil, way == 1 || !alone else { return log.notice("not counted: \(item, privacy: .public)\(alone ? " with one hand" : " is not in what is trained now", privacy: .public)") }
+        guard let (_, _, way) = Rhythm.split(item), place[item] != nil, way == 1 || way == Rhythm.piece || !alone else { return log.notice("not counted: \(item, privacy: .public)\(alone ? " with one hand" : " is not in what is trained now", privacy: .public)") }
         if let climb {
             count(of: item, isClean: climb.isOver ? true : nil)
             if climb.isOver { climbed(rhythm: item, climb) }
@@ -1505,7 +1505,7 @@ extension Course {
         let old = tempo(rhythm: item, variation), new = old * pow(1 + Double(settings.rhythm.step) / 100, (isPlacing ? 2 : 1) * off(share))
         let level = variation.map { ("~" + $0, min(1.2, new / tempo(rhythm: item))) } ?? (item, new)
         saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }
-        if way == Rhythm.piece { saved.levels!["~piece"] = min(10, max(1, pieceLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
+        if way == Rhythm.piece, !alone { saved.levels!["~piece"] = min(10, max(1, pieceLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
         log.notice("tempo of \(item, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.tempo(rhythm: item, variation)): \(share)")
         let steps = steps(share)
         if isPlacing { return placed(item, share) }

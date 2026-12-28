@@ -172,13 +172,40 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         if piece.counted.count != Library.shared.extracts[index].bars || Set(piece.counted.map(\.metre)).count < 2 || zip(piece.counted, zip(piece.begins, piece.begins.dropFirst())).dropFirst().contains(where: { $0.metre.ticks < $1.1 - $1.0 }) { odd.append("\(Library.shared.id(index)): \(piece.begins) \(piece.counted.map(\.metre.name))") }
     }
     expect("\(changing.count) extracts change their metre, each with its bars \(odd.prefix(4)); Sight reading, which counts one metre, has none of them", odd.isEmpty && read.isDisjoint(with: changing) && (changing.isEmpty || rhythmsInPieces.contains("changing")))
+    // Each bar by its own groups: the metronome beats a quarter, a quarter, a quarter and a dotted one, in a bar of three beats among them three dotted ones.
     let twos = RhythmBook.shared.all("uneven").filter { Library.shared.extracts[$0.extract].metre == "9/8" }
-    let beats = twos.map { row -> Set<Int> in
+    var uneven = 0, even = 0, other: [String] = []
+    for row in twos {
         var own = Rhythm.exercise("uneven:4", level: 1, tempo: 60)!
-        own.piece = (row.extract, row.id, row.key, row.pulse > 0)
-        return (try? own.engraved(engraver)).map { own, piece -> Set<Int> in let all = Beats(piece); return Set((0..<9).map { all[$0].length } + [Int(own.metre.quarters * 480)]) } ?? []
+        own.piece = (row.extract, row.id, row.key)
+        guard let (_, piece) = try? own.engraved(engraver) else { other.append("\(row.id) not drawn"); continue }
+        let beats = Beats(piece), all = piece.counted.map { bar -> [Int] in
+            let first = beats.number(at: Double(bar.start)); return (first..<first + bar.metre.lengths.count).map { beats[$0].length }
+        }
+        uneven += all.filter { $0.contains(480) && $0.contains(720) && $0.reduce(0, +) == 2160 }.count
+        even += all.filter { $0 == [720, 720, 720] }.count
+        if !row.isUneven && Set(piece.counted.map(\.metre.groups)) != [[3, 3, 3]] || all.contains(where: { $0.reduce(0, +) != 2160 }) || row.isUneven && !all.contains(where: { $0.contains(480) }) { other.append("\(row.id) \(all)") }
     }
-    expect("9/8 as 2+2+2+3 is counted in eighths: \(twos.map(\.id)) \(beats.filter { $0 != [240] })", !twos.isEmpty && beats.allSatisfy { $0 == [240] })
+    expect("9/8 as 2+2+2+3, \(twos.count) extracts: \(uneven) bars in these groups, \(even) in 3+3+3, others \(other.prefix(4))", uneven > even && even > 0 && other.isEmpty)
+
+    // MARK: Real pieces by hand
+    var chosen = Rhythm(), odds: [String] = []
+    (chosen.on, chosen.skills, chosen.against) = (.pieces, Set(Skill.all.map(\.id)), [])
+    for (hands, hand) in [(Rhythm.Hands.right, Optional(0)), (.left, 1), (.both, nil), (.beatLeft, nil)] {
+        chosen.hands = hands
+        let (there, lacking) = chosen.inPieces
+        print("    \(hands.rawValue): \(there.count) rhythms, not there: \(lacking)")
+        if Set(there + lacking) != chosen.skills || !Set(there).isDisjoint(with: lacking) { odds.append("\(hands) \(lacking)") }
+        for thing in there { for level in [1.0, 5, 10] {
+            guard let own = Rhythm.exercise("\(thing):4", level: level, hand: hand, tempo: 90, isExact: true) else { odds.append("\(thing), \(hands): none"); continue }
+            let row = RhythmBook.shared.all(thing).first { $0.id == own.piece!.id }!
+            if own.hand != hand || own.isAccompanied != (hand != nil) || hand != nil && row.hands & 1 << hand! == 0 { odds.append("\(thing) in \(own.piece!.id), \(hands)") }
+            if abs(Double(own.sheet.tempo) / own.share - 90) > 1 { odds.append("\(thing): tempo \(own.sheet.tempo)") }
+        } }
+    }
+    for ratio in Ratio.ready { (chosen.kind, chosen.ratio) = (.against, ratio); if (chosen.inPieces.there == [ratio.id]) != RhythmBook.things.contains(ratio.id) { odds.append(ratio.id) } }
+    let three4 = (0..<20).compactMap { _ in Rhythm.exercise("eighths:4", level: 3, metres: [Metre([3], 4)], tempo: 60).map { Library.shared.extracts[$0.piece!.extract].metre } }
+    expect("by hand each comes for one hand and for both, with the rhythm in the hand that plays, at the tempo that is set \(odds.prefix(5)); in a chosen metre \(Set(three4))", odds.isEmpty && Set(three4) == ["3/4"])
 
     let broken = Rhythm.exercise(Ratio(right: 3, left: 2), bars: 1, alone: nil, on: .broken, key: keys[7], tempo: 60), hands = broken.sheet.bars[0].voices[0...1].map { $0.events.map { "CDEFGAB".map(String.init)[$0.pitches[0].step % 7] }.joined() }
     expect("3 against 2 on broken chords: \(hands)", hands == ["CEGCEG", "CECE"] && broken.item == "3v2:1")
@@ -222,7 +249,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("what music has most often comes first", zip(uses, uses.dropFirst()).allSatisfy { $0 >= $1 } && items.prefix(4) == ["quarters:1", "quarters:2", "quarters:5", "quarters:4"])
     let without = Skill.all.map(\.id).filter { !rhythmsInPieces.contains($0) }
     expect("every rhythm has a step on simple notes; without real pieces: \(without)", Skill.all.allSatisfy { items.contains("\($0.id):5") } && Ratio.ready.allSatisfy { items.contains("\($0.id):1") })
-    expect("simple notes are one note, five fingers, broken chords and a scale", Set(Rhythm.simple(false)) == Set(Rhythm.On.allCases).subtracting([.tap]) && Rhythm.simple(true).first == .broken && Set(Rhythm.simple(true)) == Set(Rhythm.simple(false)))
+    expect("simple notes are one note, five fingers, broken chords and a scale", Set(Rhythm.simple(false)) == Set(Rhythm.On.allCases).subtracting([.tap, .pieces]) && Rhythm.simple(true).first == .broken && Set(Rhythm.simple(true)) == Set(Rhythm.simple(false)))
     expect("every rhythm ends in real pieces where there are some", rhythmsInPieces.allSatisfy { items.contains("\($0):4") && !items.contains("\($0):3") })
     expect("every item has a name and a tempo", items.allSatisfy { Rhythm.name($0) != nil && Rhythm.pace($0) > 0.1 && Rhythm.pace($0) <= 1 } && Set(items).count == items.count)
     print("    beginning tempo: " + ["eighths:1", "sixteenths:1", "sixteenths:3", "sevens:1", "compound16:1", "3v2:0", "4v3:0", "5v4:0", "9v8:0"].map { "\($0) \(Int(60 * Rhythm.pace($0)))" }.joined(separator: ", "))

@@ -146,7 +146,7 @@ final class Library {
 
     func piece(_ index: Int, in key: MusicKey) throws -> Piece {
         guard let engraver else { throw Music.Unfit("no engraver") }
-        return try engraver.engrave(try music(index).transposed(to: key.sharps).opened(extracts[index].layout), exercise: index, key: key)
+        return try Sheet.engraved(try music(index).transposed(to: key.sharps), extracts[index].layout, engraver, exercise: index, key: key)
     }
 
     /// Its notes, to be changed; with `hand` those of one hand, and the other staff empty.
