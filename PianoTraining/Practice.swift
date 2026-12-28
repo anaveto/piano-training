@@ -118,7 +118,7 @@ final class Practice {
     }
 
     /// The trainings in the order in which they have their check-up.
-    private static let order: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .shift, .keys, .spare, .mistakes, .technique, .harmony, .leads, .transposing, .solo, .others, .passages]
+    private static let order: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .shift, .keys, .spare, .mistakes, .technique, .harmony, .leads, .transposing, .solo, .others, .passages, .performing]
 
     /// Nobody plays from chord symbols who cannot read them: these trainings come after the first chords of Chord notation. And notes are left out, and music is
     /// played with others, by those who read music for two hands, past the first steps of Sight reading.
@@ -296,6 +296,8 @@ final class Practice {
     /// `after`: so many seconds later, for what comes after exercises that stand on the page.
     func isOver(after: Double = 0) -> Bool {
         guard stage == .training, let block, let course = courses[block.subject] else { return true }
+        // Asked only when all of it was played.
+        if block.subject == .performing { return over(true, "it was played") }
         if block.kind == .checkUp { return over(!course.awaitsPlacement, "the check-up is done") || over(isLate(block, after), "the time of a check-up is over") }
         let long = longest(block), short = min(long, Double(settings.practiceShort) * 60 + more)
         if course.climbs, block.part != Area.dynamics {

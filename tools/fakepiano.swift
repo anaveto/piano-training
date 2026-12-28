@@ -324,11 +324,13 @@ func handleLine(_ line: String) {
     let text = String(line[range.upperBound...])
     say(String(format: "%6.2f  ", Date().timeIntervalSince(start)) + text)
     if text.hasPrefix("notes start=") { if !silent { read(text) }; return }
-    // A piece in free tempo: one moment after the other, a third of a second apart, with a pause in the middle.
-    if text.hasPrefix("free ") {
+    // A piece in free tempo or a take: one moment after the other, a third of a second apart, with a pause in the middle; in a take that is a stop, unless all is to be right.
+    let isTake = text.hasPrefix("take ") && text.dropFirst(5).first?.isNumber == true
+    if isTake, silent { return }
+    if text.hasPrefix("free ") || isTake {
         if moments.isEmpty {
             leave()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { strike(moments, every: 0.33, pause: 2); moments = [] }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { strike(moments, every: 0.33, pause: !isTake ? 2 : exact ? 0 : 6); moments = [] }
         }
         moments += text.split(separator: " ").dropFirst().map(String.init)
         return

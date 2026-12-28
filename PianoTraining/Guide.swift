@@ -243,6 +243,7 @@ struct Guide: Equatable {
                 "What it is": "Bars that went wrong, or that you chose: from Sight reading, from a score, from a photo.",
                 "“Swing” over the music": facts.isSwung ? swing : nil,
                 "How it goes on": climb + " First each hand alone, then both, then in all keys, finally by heart."])
+        case .performing: return nil
         case .keys:
             let own = settings.options
             return Guide("Sight reading", facts.waits ? "No beat: the music waits until each note is right. Look ahead." : (facts.key.map { "Play it in \($0), not in the written key, in time." } ?? "Play what is written, in time.") + " Keep going if you make mistakes.", [
@@ -682,6 +683,15 @@ extension Guide {
                 "How it goes": climb,
                 "The first time": new(.passages, settings),
                 "From sight reading": "A bar that goes wrong twice in free tempo comes here by itself."])
+        case .performing:
+            let own = settings.performing
+            return Guide(Subject.performing.title, "Playing a piece once, from beginning to end, as before listeners.", [
+                "What it is good for": "The first time decides, and nobody warms up on the stage. You learn to begin cold and to go on after a slip.",
+                "The cold start": "The piece that you are working on, first thing in the day. The first key begins it; there is no second one that day. The piece can be changed before that.",
+                "While you play": "No beat, no colours, no pause: the pedals only sound. If you do not know where to go on, tap the page: it names the next place.",
+                "What is said afterwards": "First whether you reached the end. Then where you stopped, and whether you went on, left something out or went back. Then how many of the notes came, and whether the tempo held. Slower is no mistake.",
+                "A stop": "Longer than \(own.stop.formatted()) seconds more than the music asks for; at a fermata, a rest or the end of a section \(own.pause.formatted()) seconds.",
+                "From easy to hard": "A short piece once; your own piece cold; going on when the page goes dark; beginning anywhere; by heart; several pieces in a row; with listeners; a recital."])
         case .notes, .chords, .byEar, .shift, .theory, .mistakes:
             return Guide(subject!.title, "", [:])
         }

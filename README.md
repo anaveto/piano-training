@@ -2,16 +2,16 @@
 
 Piano Training is an iPad app for people who learn or play the piano. The iPad is connected to a digital piano. The app shows or plays something, you play it, and the app shows which notes were right and what was wrong with the others.
 
-Its sixteen trainings go from the names of the keys to difficult bars of your own pieces.
+Its seventeen trainings go from the names of the keys to a recital.
 
-![The home page: a large button "Automatic practice", below it the sixteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
+![The home page: a large button "Automatic practice", below it the seventeen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
 This page describes version 35 (December 2026). The practice times and results in the pictures are made up.
 
 ## What you need
 
 - An iPad with iPadOS 18 or later.
-- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable, best with 88 keys. An acoustic piano does not work.
+- A digital piano or keyboard with MIDI, connected by Bluetooth or cable, best with 88 keys. An acoustic piano does not work.
 - A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account repeat this every 7 days; your progress stays.
 - For Sight reading, Leaving notes out, Lead sheets, Finding mistakes, Playing with others and Repertoire, files that are not in this repository, because part of the music is under copyright. You can [make them](docs/music-files.md) yourself, except those of Repertoire. Everything else works without them.
 
@@ -50,10 +50,11 @@ This page describes version 35 (December 2026). The practice times and results i
 **Pieces**
 
 - **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn it step by step, and bars that go wrong become exercises.
+- **Performing.** A piece, once to the end, as before listeners, first thing each day.
 
 | ![Sight reading: a line of music with green and yellow notes and small signs beside the yellow ones, the next lines below, and at the bottom the result, 93% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in G major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 77% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
-| **Sight reading.** The piano part of a song; the app plays the singer's melody. Green notes were right, yellow ones held too long by the pedal. Here it is to be played a whole step higher. | **Scales and exercises.** An arrow to the left means early, to the right late, *f* too loud. "The limit" is the first tempo with mistakes. |
+| **Sight reading.** The piano part of a song; the app plays the singer's melody. Green notes were right, yellow ones held too long by the pedal. Here it is played a whole step higher. | **Scales and exercises.** An arrow to the left means early, to the right late, *f* too loud. "The limit" is the first tempo with mistakes. |
 
 [All trainings in detail](docs/trainings.md)
 
@@ -65,7 +66,7 @@ After one tap the app leads you through the trainings.
 - Your weakest area comes first, then the next.
 - A new exercise begins with an ungraded practice round.
 - Scales and exercises, rhythms and your pieces have to be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
-- A pedal or a button on the screen starts and pauses.
+- A pedal or button starts and pauses.
 
 | ![Notes and chords by ear: four chords on a staff, named I, V, vi, IV, and below them the word Correct](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |
 | --- | --- |
@@ -132,6 +133,7 @@ In this repository or in the app that it builds:
 - Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); one velocity layer, cut and levelled.
 - Metronome (`Tick.wav`, `Tock.wav`, `Between.wav`): cut from [Sound Classic Metronome 96](https://commons.wikimedia.org/wiki/File:Sound_Classic_Metronome_96.ogg) by Olga Ernst, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the three files are under the same license.
 - Drums (`Drums.sf2`): made by `tools/make-drums.py` from sines and noise, no recordings. Their patterns follow counts in the [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) by Google LLC, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Applause and coughs (`Applause.m4a`, `Cough1.m4a`, `Cough2.m4a`): cut from recordings by [Amada44](https://commons.wikimedia.org/wiki/File:Sound_Effects_-_Applause_after_a_concert.ogg) (CC0), [stilgar](https://commons.wikimedia.org/wiki/File:Man_coughing.ogg) (public domain) and [Ashe Kirk](https://commons.wikimedia.org/wiki/File:Woman_coughing_three_times.wav) (CC0).
 - Sheet music: [Verovio](https://github.com/rism-digital/verovio) by RISM Digital Center, LGPL-3.0. The app links it as a static library; with this repository and `tools/verovio/make.sh` you can build the app with another version of it.
 - Photo reader: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).

@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,Styles,OwnChords,Accompaniment,Voicing,Quiz,Finding,Slips,OwnPlaying,OwnVerdict,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing,Others,Notices,Figures,FigureOrder,Finds,Stumbles,Recall,Shift}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,Styles,OwnChords,Accompaniment,Voicing,Quiz,Finding,Slips,OwnPlaying,OwnVerdict,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing,Others,Notices,Figures,FigureOrder,Finds,Stumbles,Recall,Shift,Performing}.swift; check-practice
 // Each player runs in a process of their own, all at the same time. The app keeps the open session in one place, which they share: it is not read here. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -153,6 +153,12 @@ struct Report {
                 func note(_ seconds: Double) {
                     report.time[block.subject, default: 0] += seconds
                     if block.kind == .area { report.seconds[Area(subject: block.subject, part: block.part ?? "").id, default: Array(repeating: 0, count: days)][number] += seconds }
+                }
+                if block.subject == .performing {
+                    // One take of two minutes; its end is asked for only when it was played.
+                    let right = Double.random(in: 0..<1) < 0.85, old = report.clean[.performing] ?? (0, 0)
+                    course.answer(step: course.next(), right: right); clock += 120; practice.practise()
+                    report.clean[.performing] = (old.0 + (right ? 1 : 0), old.1 + 1)
                 }
                 while practice.stage == .training {
                     rounds += 1
@@ -332,6 +338,7 @@ struct Report {
                         let skill = min(2.5, (plays[item] ?? player.speed / 250 * worse(own) * pow(0.95, Double(place))) * 1.03); plays[item] = skill
                         result = attempt(tempo, 60 * skill * pow(0.9, max(0, course.tuneLevel - 1 - Double(place) / 4)))
                         course.played(harmony: item, share: result)
+                    case .performing: break
                     }
                     practice.practise()
                     if new { continue }

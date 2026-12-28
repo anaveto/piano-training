@@ -15,13 +15,14 @@
 #                                        testShading, testTurns, testEarTogether, testSmallerPart, testFreeReading, testMakeExercise, testSideBySide, testSideBySideJazz, testOwnRecording, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign,
 #                                        testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testLeavingOut, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock,
 #                                        testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testPeriod, testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testVerdictPieces, testVerdictPractice,
-#                                        testVerdictPracticeReading, testVerdictPracticeDrills, testVerdictAround, testVerdictOthers, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt, testFindingMistakes, testWithOthers
+#                                        testVerdictPracticeReading, testVerdictPracticeDrills, testVerdictAround, testVerdictOthers, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt, testFindingMistakes, testPerforming,
+#                                        testPerformingSteps, testWithOthers
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj")"
-parts=("$here/no-passages.swift" "$here/no-tunes.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,Styles,OwnChords,Accompaniment,Voicing,Quiz,Finding,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,SongOrder,Sheet,SheetSigns,SheetNotation,SheetEdit,Signs,TechniqueNotation,Engraver,Sparing,Others}.swift)
+parts=("$here/no-passages.swift" "$here/no-tunes.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,Styles,OwnChords,Accompaniment,Voicing,Quiz,Finding,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,SongOrder,Sheet,SheetSigns,SheetNotation,SheetEdit,Signs,TechniqueNotation,Engraver,Sparing,Others,Performing}.swift)
 # The keyboard is built again only when something in it is newer.
 if [[ ! -x "$out/fakepiano" || -n "$(find "$here/fakepiano.swift" "$here/fakepiano.plist" $parts -newer "$out/fakepiano")" ]]; then
   cp "$here/fakepiano.swift" "$out/main.swift"
@@ -260,6 +261,12 @@ for name in glob.glob(sys.argv[1] + "/Library/Application Support/course/*.json"
     saved = json.load(open(name))
     for item in saved["items"].values(): item["due"] -= 1
     json.dump(saved, open(name, "w")); print("a day later:", name.rsplit("/", 1)[1])
+for name in glob.glob(sys.argv[1] + "/Library/Application Support/performing/takes.json"):
+    saved = json.load(open(name))
+    for own in [saved] + saved["all"]:
+        for key in ("struck", "chosenOn", "day"):
+            if key in own: own[key] -= 1
+    json.dump(saved, open(name, "w")); print("a day later: the takes")
 PY
       ;;
     esac

@@ -1,5 +1,5 @@
 // Playing by ear and Theory: every item in every key can be asked, what sounds is what is asked, and the answers are judged as a player means them.
-//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Finding,Slips,OwnPlaying,OwnVerdict,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,Styles,OwnChords,Accompaniment,Voicing,Lead,Transposing,Leaps,FirstSteps,Explained,Guide,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing,Others,Notices,Practice,Areas,Climbing,Figures,FigureOrder,Finds,Stumbles,Recall,Shift}.swift; check-quiz FOLDER_FOR_FILES [LIST: print the explanations]
+//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Finding,Slips,OwnPlaying,OwnVerdict,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,Styles,OwnChords,Accompaniment,Voicing,Lead,Transposing,Leaps,FirstSteps,Explained,Guide,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing,Others,Notices,Practice,Areas,Climbing,Figures,FigureOrder,Finds,Stumbles,Recall,Shift,Performing}.swift; check-quiz FOLDER_FOR_FILES [LIST: print the explanations]
 import Foundation
 import os
 import SwiftUI
@@ -433,5 +433,9 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
     }
 }
 MainActor.assumeIsolated { go() }
+
+// How much of the chords of tunes the progressions by ear have, known one after the other.
+let byEar = Quiz.items.filter { $0.hasPrefix("progression:") }.map { Progression.named[String($0.dropFirst(12))]! }, shares = byEar.indices.map { Numeral.share(of: Array(byEar[...$0])) }
+expect("the chords of tunes by ear: \([1, 5, 10, 20, byEar.count].map { shares[$0 - 1] })", zip(shares, shares.dropFirst()).allSatisfy { $0 <= $1 } && shares.last! > 0.9 && shares.last! <= 1)
 print(bad == 0 ? "all checks passed" : "\(bad) BAD")
 exit(bad == 0 ? 0 : 1)

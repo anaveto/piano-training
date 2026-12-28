@@ -101,6 +101,7 @@ struct PiecesView: View {
             Button("Delete", role: .destructive) {
                 if let leaving {
                     pieces.delete(leaving.id)
+                    Takes.shared.forget(leaving.id)
                     course.forget(passages: [leaving.id + "/"])
                 }
                 course.adopt(settings)
@@ -362,6 +363,11 @@ struct PieceView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         if let plate {
+                            let takes = Takes.shared.of(id)
+                            if !takes.isEmpty {
+                                NavigationLink { TakesPage(work: id, player: player) } label: { TakeDots(entries: takes).padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Color.card, in: .rect(cornerRadius: 16)).contentShape(.rect) }
+                                    .buttonStyle(.plain)
+                            }
                             if !plate.engraving.missing.isEmpty {
                                 Text("Not shown, because the app cannot draw it: bar\(plate.engraving.missing.count == 1 ? "" : "s") \(plate.engraving.missing.sorted().map { "\($0 + 1)" }.joined(separator: ", "))").foregroundStyle(.secondary)
                             }
@@ -621,8 +627,4 @@ struct PieceView: View {
         let tick = listening.clock.tick(SightReader.now - listening.start) + Double(plate.begins[listening.bars.lowerBound])
         return tick < Double(plate.begins[listening.bars.upperBound]) ? tick : nil
     }
-}
-
-extension String {
-    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
 }
