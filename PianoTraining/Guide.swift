@@ -122,7 +122,7 @@ struct Guide: Equatable {
             guard let drill = Drill.split(item).flatMap({ Drill($0.group) }) else { return nil }
             let page: String? = settings.autoTechnique || settings.technique.page == .notes ? nil
                 : "The exercise named above the staves. Its notes are hidden and appear bar by bar once you have played them" + (settings.technique.page == .nothing ? "; the next key comes by itself, in the chosen order." : ".")
-            return Guide("\(Subject.technique.title): \(drill.family.rawValue)", facts.waits ? "No beat: the music waits until each note is right\(loudness)." : "Play it perfectly: every note right, even, on the beat\(loudness).", [
+            return Guide("\(Subject.technique.title): \(drill.family.rawValue)", (facts.waits ? "No beat: the music waits until each note is right\(loudness)." : "Play it perfectly: every note right, even, on the beat\(loudness).") + (drill.form == .heldOctaves ? " Stop when your hand tires." : ""), [
                 "What to play": page ?? (drill.form == .reach ? drill.leap.kind.isFind ? "Each written note or chord, with your hands off the keys before it." : "The written notes. They change each time." : drill.form.hasFingers ? "The written notes, with the written fingering." : "The written notes."),
                 "Where to look": drill.form == .reach ? "At the notes, not at your hands. Feel for the groups of two and three black keys; the corner of your eye sees the rest. Move to the next place at once and be there before the beat." : nil,
                 "How loud": facts.loudness == nil ? nil : "As the signs between the staves say: pp very soft, p soft, mp and mf in between, f loud, ff very loud. crescendo: gradually louder. diminuendo: gradually softer.",
