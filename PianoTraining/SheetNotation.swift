@@ -228,7 +228,7 @@ extension Sheet {
             var lift = [0, 0]
             let shifts = (bar.octaves ?? []).filter { $0.from < whole }.map { (staff: $0.staff, from: $0.from, to: min(whole, $0.to ?? whole), up: $0.up) }
             for staff in 0...1 where !isFile && !shifts.contains(where: { $0.staff == staff }) && !bar.clefs.contains(where: { $0.staff == staff && $0.tick > 0 })
-                && !bar.voices.contains(where: { $0.staff == staff && $0.events.last?.isGrace == true }) {
+                && ![number, number - 1].contains(where: { range.contains($0) && bars[$0].voices.contains { $0.staff == staff && $0.events.last?.isGrace == true } }) {
                 let low = clef(staff, at: number).low
                 let steps = bar.voices.flatMap { voice in voice.events.flatMap { $0.pitches.filter { ($0.isAcross ? 1 - voice.staff : voice.staff) == staff }.map { $0.step - low } } }
                 if staff == 0, let top = steps.max(), top > 19, steps.min()! > 4 { lift[0] = top > 26 && steps.min()! > 11 ? 2 : 1 }

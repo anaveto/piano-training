@@ -38,7 +38,7 @@ index 27ab4dc..1b7d33c 100644
  
      // Adjust m_drawingYRel for notes and rests, etc.
 diff --git a/src/iomusxmlinput.cpp b/src/iomusxmlinput.cpp
-index 6620f76..7c89443 100644
+index 6620f76..a98f2ed 100644
 --- a/src/iomusxmlinput.cpp
 +++ b/src/iomusxmlinput.cpp
 @@ -338,7 +338,9 @@ void MusicXmlInput::InsertClefToLayer(Staff *staff, Layer *layer, Clef *clef, in
@@ -52,6 +52,15 @@ index 6620f76..7c89443 100644
                  this->InsertClefIntoObject(layerElement, clefToAdd, otherLayer, actualScoreOnSet, true);
              }
          }
+@@ -353,7 +355,7 @@ void MusicXmlInput::InsertClefIntoObject(
+     }
+     else {
+         Object *parent = layerElement->GetParent();
+-        if (parent->IsAnyOf(std::array{ CHORD, FTREM, TABGRP })) {
++        if (parent->IsAnyOf(std::array{ BTREM, CHORD, FTREM, TABGRP })) {
+             this->InsertClefIntoObject(parent->GetParent(), clef, parent, insertAfter);
+         }
+         else {
 @@ -468,7 +470,7 @@ void MusicXmlInput::AddLayerElement(Layer *layer, LayerElement *element, int dur
      int currTime = 0;
      if (m_layerEndTimes.contains(layer)) currTime = m_layerEndTimes.at(layer);
@@ -61,6 +70,15 @@ index 6620f76..7c89443 100644
      }
  
      if (m_elementStackMap.at(layer).empty()) {
+@@ -481,7 +483,7 @@ void MusicXmlInput::AddLayerElement(Layer *layer, LayerElement *element, int dur
+     if (!element->GetParent()) return;
+ 
+     m_layerEndTimes[layer] = m_durTotal + duration;
+-    if (!element->IsAnyOf(std::array{ BEAM, TUPLET })) {
++    if (!element->IsAnyOf(std::array{ BEAM, BTREM, FTREM, TUPLET })) {
+         m_layerTimes[layer].emplace(m_durTotal + duration, element);
+     }
+ }
 @@ -585,9 +587,10 @@ void MusicXmlInput::FillSpace(Layer *layer, int dur, bool withClefs, int offset)
          int processed = 0;
          for (auto &clefChange : m_clefChangeQueue) {
