@@ -129,7 +129,7 @@ struct Leap: Codable, Hashable {
             return [first, chord, second, chord]
         }
         let goal = scale[index].key + way * reach
-        guard let there = scale.indices.filter({ $0 != index }).min(by: { abs(scale[$0].key - goal) < abs(scale[$1].key - goal) }),
+        guard let there = scale.indices.filter({ $0 != index }).min(by: { abs(scale[$0].key - goal) < abs(scale[$1].key - goal) }), abs(scale[there].key - goal) < 2,
               let first = take(index, kind.ends[0]), let second = take(there, kind.ends.last!) else { return nil }
         return [first, second]
     }

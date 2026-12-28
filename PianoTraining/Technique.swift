@@ -178,7 +178,7 @@ struct Drill: Codable, Hashable {
     var pattern = "h1"
     var order = 0
     var four = [1, 2, 3, 5]
-    /// Of `reach`: what lies at both ends, and how far apart; `seed`: the number of the pair of positions, any number is taken.
+    /// Of `reach`: what lies at both ends, and how far apart; `seed`: the number of the pair of positions, of `orders` that of the order; any number is taken.
     var leap = Leap()
     var seed = 0
     var touch = Touch.plain
@@ -301,7 +301,7 @@ struct Drill: Codable, Hashable {
     }
 
     /// The four notes in the order that is meant.
-    var ordered: [Int] { Pattern.orders[order % 24].map { four[$0 % four.count] } }
+    var ordered: [Int] { Pattern.orders[((order + seed) % 24 + 24) % 24].map { four[$0 % four.count] } }
 
     /// The notes of the material upward from the tonic in this octave, `number` counting through the octaves.
     func tone(_ number: Int, _ sharps: Int, base: Int, down: Bool = false) -> Tone {
@@ -493,10 +493,17 @@ extension Drill {
             let right = line(key.sharps, base: base + lift, upward: true, shift: motion == .third && hands == 2 ? third : 0)
             let left = motion == .contrary && hands == 2 ? line(key.sharps, base: base - (form == .run ? 0 : apart), upward: false, left: true)
                 : hands == 2 && !motion.isParallel ? held(in: key, base: base - 1, bars: bars(of: right.count))
-                : line(key.sharps, base: hands < 2 ? base - 1 : motion == .crossed ? base + apart : base - apart, upward: true, shift: hands < 2 ? 0 : motion == .sixth ? third : motion == .behind ? -1 : 0, left: true)
+                : line(key.sharps, base: hands == 2 && motion == .crossed ? base + apart : base - apart, upward: true, shift: hands < 2 ? 0 : motion == .sixth ? third : motion == .behind ? -1 : 0, left: true)
             return [hands == 1 ? [] : right.flatMap { Array(repeating: $0, count: struck) }, hands == 0 ? [] : motion.isParallel || hands == 1 ? left.flatMap { Array(repeating: $0, count: struck) } : left]
         }
+        /// The lowest and the highest key where both hands play, an octave or two apart; one alone lies where it lies then.
+        func ends(_ base: Int) -> (low: Int, high: Int) {
+            let keys = both(base).joined().joined().map(\.key), low = keys.min() ?? 60, high = keys.max() ?? 60
+            return (hands == 0 ? low - 12 * apart : low, hands == 1 ? high + 12 * apart : high)
+        }
         func fit() {
+            // An octave lower where the whole then lies nearer to the middle of the keyboard, between E4 and F4.
+            while ends(base).low + ends(base).high > 141 { base -= 1 }
             while both(base).joined().joined().contains(where: { $0.key > 108 }) { base -= 1 }
             while both(base).joined().joined().contains(where: { $0.key < 21 }) { base += 1 }
         }
@@ -1010,10 +1017,7 @@ extension Drill {
         // Quarter notes: the hand travels, the fingers do not run. Of what is to be found each second beat is a rest.
         if form == .reach { figure = 1 }
         if form.isBass { figure = [.alberti: speed < 200 ? 2 : 4, .boogie: 2, .tenths: 2, .spread: 2][form] ?? 1 }
-        if form == .orders {
-            order = Int.random(in: 0..<24)
-            if !source.isChord { four = Bool.random() ? [1, 2, 3, 4] : [1, 2, 3, 5] } else { four = [1, 2, 3, 4] }
-        }
+        if form == .orders { four = source.isChord ? [1, 2, 3, 4] : [1, 2, 3, 5] }
         octaves = switch form {
         case .full, .open, .thirds, .fourths, .sixths, .leaps, .reach, .pattern, .orders, .tremolo, .trills, .doubleTrills, .turns, .held, .five, .repeated, .alberti, .waltz, .stride, .boogie, .walking, .tenths, .joined, .spread, .sunk: 1
         case .run: speed < 90 ? 1 : speed < 320 ? 2 : 4

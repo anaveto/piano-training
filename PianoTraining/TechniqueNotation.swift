@@ -21,23 +21,16 @@ extension Drill {
         var sheet = Sheet()
         (sheet.title, sheet.isMinor) = (name, source.isMinor)
         let voices = (0...1).map { staff in hands[staff].isEmpty ? [] : bars(hands[staff], lengths[staff], staff) }, count = max(voices[0].count, voices[1].count)
-        var clefs = ["", ""]
         for number in 0..<count {
             var own = Sheet.Bar()
             if number == 0 { (own.time, own.sharps) = (time, key.sharps) }
             for staff in 0...1 {
                 if number < voices[staff].count { own.voices[staff].events = voices[staff][number] }
                 if number < thumbs[staff].count { own.voices.append(Sheet.Voice(staff: staff, events: [Sheet.Event(pitches: [Self.pitch(thumbs[staff][number])], length: Sheet.Length(type: 1))])) }
-                let steps = own.voices.filter { $0.staff == staff }.flatMap { $0.events.flatMap { $0.pitches.map(\.step) } }
-                // Another clef only where the notes of a bar lie well outside the staff, more than two ledger lines, and less so with it.
-                func beyond(_ clef: String) -> [Int] { let low = clef == "G" ? 30 : 18; return steps.map { max(0, low - 1 - $0, $0 - low - 9) } }
-                let now = clefs[staff].isEmpty ? ["G", "F"][staff] : clefs[staff], other = now == "G" ? "F" : "G"
-                let here = beyond(now), there = beyond(other), sign = here.max() ?? 0 > 4 && here.reduce(0, +) > there.reduce(0, +) + steps.count ? other : now
-                if sign != clefs[staff] { own.clefs.append(Sheet.Clef(staff: staff, sign: sign, line: sign == "G" ? 2 : 4)) }
-                clefs[staff] = sign
             }
             sheet.bars.append(own)
         }
+        Self.writeClefs(&sheet, within: form != .reach)
         if form.isPedalled {
             let step = form == .joined ? bar / 2 : bar, last = (sheet.bars.count - 1) * bar
             for tick in stride(from: 0, through: last, by: step) { Self.add(tick == 0 ? "pedal start" : "pedal change", 1, tick, to: &sheet, bar) }
@@ -51,6 +44,47 @@ extension Drill {
         }
         louder(&sheet, bar, last: lengths.enumerated().filter { !hands[$0.offset].isEmpty }.map { Self.starts($0.element)[min($0.element.count, hands[$0.offset].count) - 1] }.max() ?? 0)
         return sheet
+    }
+
+    /// The clefs of both staves: another one where the notes have far fewer ledger lines with it, at a bar where it can, else at a beat on which a note begins.
+    /// What lies far above a treble clef or far below a bass clef has an octave line. `within`: also inside a bar; of leaps not, it would change at each note.
+    private static func writeClefs(_ sheet: inout Sheet, within: Bool) {
+        for staff in 0...1 {
+            var parts: [(bar: Int, tick: Int, steps: [Int])] = []
+            for (number, bar) in sheet.bars.enumerated() {
+                let voices = bar.voices.filter { $0.staff == staff }
+                parts.append((number, 0, []))
+                for voice in voices {
+                    var now = 0.0
+                    for event in voice.events {
+                        let tick = Int(now.rounded())
+                        if within, voices.count == 1, tick > 0, tick % 480 == 0 { parts.append((number, tick, [])) }
+                        parts[parts.count - 1].steps += event.pitches.map(\.step)
+                        now += event.length.ticks
+                    }
+                }
+            }
+            func weight(_ steps: [Int], _ sign: String) -> Double {
+                steps.map { step in
+                    let low = sign == "G" ? 30 : 18, above = max(0, (step - low - 8) / 2), below = max(0, (low - step) / 2), (near, far) = sign == "G" ? (above, below) : (below, above)
+                    return 0.1 * Double(min(3, near + far)) + 0.2 * Double(max(0, near - 3)) + 1.2 * Double(max(0, far - 3))
+                }.reduce(0, +)
+            }
+            let usual = ["G", "F"][staff]
+            var best = ["G": (weight: usual == "G" ? 0.0 : 1, way: [String]()), "F": (weight: usual == "F" ? 0.0 : 1, way: [String]())]
+            for (index, part) in parts.enumerated() {
+                let change = index == 0 ? 9.0 : part.tick == 0 ? 1.5 : part.tick % 960 == 0 ? 1.8 : 2.2
+                best = Dictionary(uniqueKeysWithValues: ["G", "F"].map { sign in
+                    let own = best[sign]!, other = best[sign == "G" ? "F" : "G"]!, from = other.weight + change < own.weight ? (weight: other.weight + change, way: other.way) : own
+                    return (sign, (from.weight + weight(part.steps, sign), from.way + [sign]))
+                })
+            }
+            var last = ""
+            for (part, sign) in zip(parts, best[usual]!.weight <= best[usual == "G" ? "F" : "G"]!.weight ? best[usual]!.way : best[usual == "G" ? "F" : "G"]!.way) where sign != last {
+                sheet.bars[part.bar].clefs.append(Sheet.Clef(staff: staff, tick: part.tick, sign: sign, line: sign == "G" ? 2 : 4))
+                last = sign
+            }
+        }
     }
 
     /// How often some notes of it come in a row.

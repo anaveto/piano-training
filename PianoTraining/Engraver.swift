@@ -427,7 +427,7 @@ private enum OctaveLines {
     private static func weight(_ places: [Int]) -> Double {
         places.map { place in
             let lines = Double(max(0, place - 8, -place) / 2)
-            return lines > 3 ? 0.3 + 1.2 * (lines - 3) : 0.1 * lines
+            return lines > 3 ? 0.3 + 1.2 * (lines - 3) : 0.04 * lines
         }.reduce(0, +)
     }
 
@@ -480,7 +480,7 @@ private enum OctaveLines {
                         // The others stay on the staff or next to it.
                         if let low = places.min(), let high = places.max(), up > 0 ? low - 7 * up < -3 : high - 7 * up > 11 { continue }
                     }
-                    let here = weight(places.map { $0 - 7 * up }) + (up == 0 ? 0 : places.isEmpty ? 0.5 : abs(up) == 2 ? 0.1 : 0)
+                    let here = weight(places.map { $0 - 7 * up }) + (up == 0 ? 0 : places.isEmpty ? 0.5 : abs(up) == 2 ? 0.6 : 0)
                     for (last, way) in best {
                         let all = way.weight + here + (last == up ? 0 : (last == 0 ? 0 : change) + (up == 0 ? 0 : change))
                         if all < next[up]?.weight ?? .infinity { next[up] = (all, way.ups + [up]) }
@@ -488,8 +488,14 @@ private enum OctaveLines {
                 }
                 best = next
             }
-            guard let ups = best.min(by: { ($0.value.weight + ($0.key == 0 ? 0 : 1), abs($0.key)) < ($1.value.weight + ($1.key == 0 ? 0 : 1), abs($1.key)) })?.value.ups else { continue }
-            var last = 0
+            guard var ups = best.min(by: { ($0.value.weight + ($0.key == 0 ? 0 : 1), abs($0.key)) < ($1.value.weight + ($1.key == 0 ? 0 : 1), abs($1.key)) })?.value.ups else { continue }
+            // Many notes with few ledger lines are no reason for a line.
+            var last = 0, from = 0
+            while from < ups.count {
+                let to = ups[from...].firstIndex { $0 != ups[from] } ?? ups.count
+                if ups[from] != 0, !parts[from..<to].contains(where: { $0.notes.contains { $0.place > 15 || $0.place < -7 } }) { for index in from..<to { ups[index] = 0 } }
+                from = to
+            }
             for (part, up) in zip(parts, ups) {
                 defer { last = up }
                 if up == 0 || part.notes.isEmpty { continue }
