@@ -105,14 +105,14 @@ func check(_ right: Bool, _ what: String) {
         check(OwnLevels(tries: ["a": (3, 8), "e": (4, 34), "f": (5, 6)]).shift.isEmpty, "three pieces are too few to compare")
     }
     // The most listed pieces, level by level.
-    for level in [PieceList.Most.own] + Array(0...11) {
+    for level in [PieceList.Most.own] + list.levels {
         var most = PieceList.Most()
         most.level = level
         let found = list.most(most, centre: 4.5, without: [])
         check(!found.isEmpty && zip(found, found.dropFirst()).allSatisfy { $0.lists! >= $1.lists! }, "most listed, level \(level): " + found.prefix(4).map { "\(list.composer($0)) \($0.title) \($0.lists!)" }.joined(separator: " · "))
     }
     do {
-        let all = (0...11).map { level in
+        let all = list.levels.map { level in
             var most = PieceList.Most()
             most.level = level
             return Set(list.most(most, centre: nil, without: []).map(\.id))
