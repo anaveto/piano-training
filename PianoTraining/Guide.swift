@@ -431,23 +431,23 @@ struct GuideButton: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
                         Text(shown.title).font(.title2.bold())
-                        Text(shown.task).font(.title3)
+                        Text(shown.task)
                         ForEach(shown.rows, id: \.head) { row in
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(row.head).font(.headline)
-                                Text(row.text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                                Text(row.head).bold()
+                                Text(row.text).foregroundStyle(.reading).fixedSize(horizontal: false, vertical: true)
                             }
                             .accessibilityElement(children: .combine)
                         }
                         if !shown.words.isEmpty {
                             Divider()
-                            Text("Words").font(.title3.bold())
+                            Text("Words").bold()
                             ForEach(shown.words, id: \.head) { row in
-                                (Text(row.head).foregroundStyle(.primary).bold() + Text(": " + row.text).foregroundStyle(.secondary)).fixedSize(horizontal: false, vertical: true)
+                                (Text(row.head).foregroundStyle(.primary).bold() + Text(": " + row.text).foregroundStyle(.reading)).fixedSize(horizontal: false, vertical: true)
                             }
                         }
                     }
-                    .padding(24).frame(maxWidth: .infinity, alignment: .leading)
+                    .font(.title3).padding(24).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .frame(width: 520, height: 640)
                 .background(Color.paper)

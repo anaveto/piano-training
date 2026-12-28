@@ -18,6 +18,8 @@ extension ShapeStyle where Self == Color {
     static var fairText: Color { Color(hex: 0x8F5F22) }
     static var badText: Color { Color(hex: 0xA04E45) }
     static var on: Color { Color(hex: 0x8DBB98) }
+    /// Long text that is to be read, beside its heading: the system's grey is too light for that on paper.
+    static var reading: Color { Color(hex: 0x6B665D) }
 }
 
 extension Color {
