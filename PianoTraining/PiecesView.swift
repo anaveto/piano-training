@@ -362,7 +362,10 @@ struct PieceView: View {
         .task(id: piece?.sheet) { await engrave() }
         .onChange(of: settings) { settings.save() }
         .onPedal { if draft == nil, !showsOptions, !prints, piece != nil { play() } }
-        .onAppear { settings = .load() }
+        .onAppear {
+            settings = .load()
+            pieces.complete(id)
+        }
         .onDisappear { hush() }
     }
 

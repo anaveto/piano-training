@@ -129,7 +129,7 @@ extension Sheet {
     }
 
     /// All of it as MusicXML.
-    func whole() throws -> Node { try music(0..<bars.count, ties: ties(), empty: true, isFile: true).0.root }
+    func whole() throws -> Node { try fitted.music(0..<bars.count, ties: fitted.ties(), empty: true, isFile: true).0.root }
 
     /// The same as a file, which reads back the same.
     func file() throws -> Data {

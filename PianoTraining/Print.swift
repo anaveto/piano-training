@@ -1054,6 +1054,13 @@ extension Pieces {
     /// The score to print: the file that the piece was read from, with the notes as they are now; without one, written out again.
     func original(_ id: String) -> Data? { self[id].flatMap { try? $0.sheet.written(over: source(of: id)) } }
 
+    /// A piece from before the app kept all signs of a page gets them from its file, where its notes are still those of the file.
+    func complete(_ id: String) {
+        guard var piece = self[id], piece.sheet.notesAlone.bars == piece.sheet.bars, let own = source(of: id).flatMap({ try? Sheet(file: $0) })?.fitted, own.notesAlone.bars == piece.sheet.cleared.bars, own.bars != piece.sheet.bars else { return }
+        piece.sheet.bars = own.bars
+        save(piece)
+    }
+
     /// The file itself; that of a ready score which was opened before files were kept comes from its shelf.
     func source(of id: String) -> Data? {
         if let own = kept(id, "musicxml") { return own }
@@ -1082,7 +1089,7 @@ extension Sheet {
         return Data(root.xml.utf8)
     }
 
-    private var cleared: Sheet {
+    fileprivate var cleared: Sheet {
         var out = fitted
         for bar in out.bars.indices { out.bars[bar].isRepaired = false }
         return out

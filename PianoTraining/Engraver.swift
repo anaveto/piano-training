@@ -648,11 +648,13 @@ private struct Reader {
         let space = Self.space, (start, stop, staff, up) = (octaveLine[0], octaveLine[1], octaveLine[2], octaveLine[3])
         let under = heads.filter { start <= starts[$0.note] && starts[$0.note] < stop && notes[$0.note].staff == staff }.map(\.x)
         if under.isEmpty { return }
-        if abs(up) > 2 || (up > 0) != (staff == 0) && room == nil { throw Music.Unfit("octave line between the staves") }
+        if abs(up) > 3 { throw Music.Unfit("octave line") }
         let a = under.min()! - space / 2, b = under.max()! + space * 3 / 2, one = up.signum()
-        if let room {
+        if (up > 0) != (staff == 0) {
+            // Over a note alone the hairpin has no width, and keeps no room: then as near to the notes as it can.
+            let own = heads.filter { start <= starts[$0.note] && starts[$0.note] < stop && notes[$0.note].staff == staff }.map(\.y), room = room ?? (up > 0 ? min(own.min()!, tops[1]) - 3 * space / 2 : max(own.max()!, tops[0] + 4 * space) + 3 * space / 2)
             // There the sign says in full which way it goes.
-            glyphs.append(.init(note: -1, code: up > 0 ? up == 1 ? 0xE511 : 0xE515 : up == -1 ? 0xE51C : 0xE51D, x: a, y: room + space * 3 / 5))
+            glyphs.append(.init(note: -1, code: [1: 0xE511, 2: 0xE515, 3: 0xE518, -1: 0xE51C, -2: 0xE51D, -3: 0xE51E][up]!, x: a, y: room + space * 3 / 5))
             let from = a + space * (abs(up) == 1 ? 3 : 4)
             if from < b { for part in Self.dashes([from, room, b, room], [90, 90]) { strokes.append(.init(note: -1, x1: part[0], y1: part[1], x2: part[2], y2: part[3], width: 20)) } }
             strokes.append(.init(note: -1, x1: max(from, b), y1: room, x2: max(from, b), y2: room + one * space, width: 20))
@@ -678,7 +680,7 @@ private struct Reader {
             rooms = rooms.mapValues { $0 + down }
         }
         height = max(height, y + space)
-        let code = abs(up) == 1 ? 0xE510 : 0xE514, level = y - (up > 0 ? space * 5 / 4 : 0)
+        let code = [0xE510, 0xE514, 0xE517][abs(up) - 1], level = y - (up > 0 ? space * 5 / 4 : 0)
         glyphs.append(.init(note: -1, code: code, x: a, y: y))
         for part in Self.dashes([a + space * (abs(up) == 1 ? 2 : 3), level, b, level], [90, 90]) {
             strokes.append(.init(note: -1, x1: part[0], y1: part[1], x2: part[2], y2: part[3], width: 20))

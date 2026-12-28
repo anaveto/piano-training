@@ -11,6 +11,7 @@ extension Sheet.Bar {
         // Two that meet are one.
         octaves = octaves?.reduce(into: [Sheet.Octaves]()) { all, line in if let last = all.last, last.staff == line.staff, last.up == line.up, last.to == line.from { all[all.count - 1].to = line.to } else { all.append(line) } }
         if octaves?.isEmpty == true { octaves = nil }
+        clefs.sort { ($0.tick, $0.staff) < ($1.tick, $1.staff) }
     }
 }
 
@@ -86,7 +87,8 @@ extension Sheet.Sign {
         let jump = ["dacapo": "D.C.", "dalsegno": "D.S.", "tocoda": "To Coda", "fine": "Fine"].first { sound[$0.key] != nil && sound[$0.key] != "no" }?.value
         if isJump(words) || jump != nil { add("jump", 1, words.isEmpty ? jump : words) } else if !words.isEmpty {
             let speed = sound["tempo"].flatMap(Double.init).map { Int($0.rounded()) }.flatMap { (10..<1000).contains($0) ? $0 : nil }
-            if speed != nil || isTempo(words) || isBold && e.attributes["placement"] == "above" { add("tempo", out.contains { $0.name == "metronome" } ? 1 : speed ?? 1, words) } else { add("words", 1, words) }
+            let isAlone = !out.contains { $0.name == "metronome" }
+            if speed != nil && isAlone || isTempo(words) || isBold && e.attributes["placement"] == "above" { add("tempo", isAlone ? speed ?? 1 : 1, words) } else { add("words", 1, words) }
         }
         return out
     }

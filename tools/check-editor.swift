@@ -16,6 +16,7 @@ typealias Spot = Engraving.Spot
 /// As a file gives it: silence at the end of a voice is not written, and what a reading had to mend is not said.
 func plain(_ sheet: Sheet) -> Sheet {
     var out = sheet
+    out.sortChords()
     for bar in out.bars.indices {
         out.bars[bar].isRepaired = false
         if out.bars[bar].ticks == out.time(at: bar).ticks { out.bars[bar].ticks = nil }
@@ -40,6 +41,20 @@ func whole(_ sheet: Sheet) -> Sheet {
             }
         }
     }
+    // So is a tie to a key that does not follow, and the same clef once more.
+    let all = out.chosen(Pick(bars: 0..<out.bars.count)).filter { !out.event($0.spot)!.isGrace }
+    var keys: [Int: Set<Int>] = [:]
+    for own in all { keys[own.start, default: []].formUnion(out.event(own.spot)!.pitches.map(\.key)) }
+    for own in out.chosen(Pick(bars: 0..<out.bars.count)) {
+        for index in out.event(own.spot)!.pitches.indices where out.event(own.spot)!.isGrace || keys[own.end]?.contains(out.event(own.spot)!.pitches[index].key) != true { out.bars[own.spot.bar].voices[own.spot.voice].events[own.spot.event].pitches[index].isTied = false }
+    }
+    var held = [Sheet.Clef.treble, .bass]
+    for bar in out.bars.indices {
+        out.bars[bar].clefs = out.bars[bar].clefs.filter { clef in
+            defer { held[clef.staff] = clef }
+            return bar == 0 || clef.tick > 0 || clef.sign != held[clef.staff].sign || clef.line != held[clef.staff].line
+        }
+    }
     for spot in open.values.flatMap({ $0 }) { out.bars[spot.bar].voices[spot.voice].events[spot.event].slurBegins -= 1 }
     return out
 }
@@ -62,7 +77,7 @@ func difference(_ a: Sheet, _ b: Sheet) -> String {
 }
 func again(_ sheet: Sheet, _ what: String) {
     do {
-        let one = plain(whole(sheet)), other = plain(try Sheet(file: sheet.file()))
+        let one = plain(whole(sheet.fitted)), other = plain(try Sheet(file: sheet.file()))
         check(one == other, "\(what): not the same after a file: \(difference(one, other).prefix(700))")
     } catch { check(false, "\(what): no file: \(error)") }
 }
@@ -331,11 +346,10 @@ func fixes() {
     for bar in own.bars.indices { for voice in 0...1 { for event in own.bars[bar].voices[voice].events.indices { own.bars[bar].voices[voice].events[event].spot = CGPoint(x: 100 + 200 * bar + 40 * event, y: 100 + 100 * voice) } } }
     func note(_ bar: Int, _ event: Int) -> ScanRepair.Change.Note { .init(bar: bar, voice: 0, spot: CGPoint(x: 100 + 200 * bar + 40 * event, y: 100), rank: 0, steps: 7, was: 0, now: 0) }
     // From the third note of bar 2 to the first of bar 4.
-    let line = ScanRepair.Change(id: 0, kind: .octaveLine, bars: 1...3, staff: 0, words: "8va in bars 2 to 4, right hand.", notes: [note(1, 2), note(1, 3), note(2, 0), note(2, 1), note(2, 2), note(2, 3), note(3, 0)])
-    let doubt = ScanRepair.Change(id: 1, kind: .sign, bars: 3...3, staff: 0, words: "No flat to be seen before E in bar 4, right hand. It may be a finger number.", notes: [.init(bar: 3, voice: 0, spot: CGPoint(x: 740, y: 100), rank: 0, steps: 0, was: 0, now: -1)])
+    let line = ScanRepair.Change(id: 0, kind: .octaveLine, bars: 1...3, staff: 0, text: "8va in @.", notes: [note(1, 2), note(1, 3), note(2, 0), note(2, 1), note(2, 2), note(2, 3), note(3, 0)])
+    let doubt = ScanRepair.Change(id: 1, kind: .sign, bars: 3...3, staff: 0, text: "No flat to be seen before E in @. It may be a finger number.", notes: [.init(bar: 3, voice: 0, spot: CGPoint(x: 740, y: 100), rank: 0, steps: 0, was: 0, now: -1)])
     let first = own
-    own.apply(line, isMade: true)
-    var all = ScanFixes([line], [doubt])
+    var all = ScanFixes([line], [doubt], in: &own)
     check(keys(own, Pick(bars: 1..<4, hand: 0)) == [72, 74, 88, 89, 91, 89, 88, 86, 84, 76].enumerated().map { $0.offset >= 2 && $0.offset <= 8 ? [88, 89, 91, 89, 88, 86, 84][$0.offset - 2] : $0.element }, "8va by the app: \(keys(own, Pick(bars: 1..<4, hand: 0)))")
     check(own.bars.map(\.octaves) == [nil, [Sheet.Octaves(staff: 0, from: 960, to: nil, up: 1)], [Sheet.Octaves(staff: 0, from: 0, to: nil, up: 1)], [Sheet.Octaves(staff: 0, from: 0, to: 960, up: 1)]], "its line on the page: \(own.bars.map(\.octaves))")
     drawn(own, "8va by the app", NoteSign.named["8va"])
@@ -357,13 +371,13 @@ func fixes() {
     upbeat.insertBar(after: -1)
     (upbeat.bars[0].ticks, upbeat.bars[0].time, upbeat.bars[0].sharps) = (480, Sheet.Time(), 0)
     upbeat.bars[0].voices = (0...1).map { Sheet.Voice(staff: $0, events: [Sheet.Event(length: Sheet.Length(type: 4))]) }
-    var beside = ScanFixes([line], [])
+    var other = first, beside = ScanFixes([line], [], in: &other)
     beside.follow(from: own, to: upbeat)
     check(beside.items[0].words(in: upbeat) == "8va in bars 2 to 4, right hand." && beside.items[0].change.bars == 2...4, "with an upbeat: \(beside.items[0].words(in: upbeat))")
     all.toggle(0, in: &less)
     check(keys(less, Pick(bars: 0..<3, hand: 0)) == keys(first, Pick(bars: 1..<4, hand: 0)) && less.bars.allSatisfy { $0.octaves == nil }, "and taken back there")
-    var pages = ScanFixes([line], [])
-    pages.add(ScanFixes([line], [doubt]), bars: 20, down: 1000)
+    var one = first, two = first, pages = ScanFixes([line], [], in: &one)
+    pages.add(ScanFixes([line], [doubt], in: &two), bars: 20, down: 1000)
     check(pages.items.map(\.id) == [0, 1, 2] && pages.items[1].change.bars == 21...23 && pages.items[1].change.notes[0].spot.y == 1100, "the second page: \(pages.items)")
 }
 
@@ -376,8 +390,7 @@ if files.first == "-fixes" {
               let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: files[1] + "/" + name) as CFURL, nil), let picture = CGImageSourceCreateImageAtIndex(source, 0, nil) else { continue }
         sheet.repairRhythm()
         let first = sheet, own = ScanRepair.plain(sheet, file: data, picture: picture)
-        for change in own.changes { sheet.apply(change, isMade: true) }
-        var all = ScanFixes(own.changes, own.doubts)
+        var all = ScanFixes(own.changes, own.doubts, in: &sheet)
         (pages, made, doubts) = (pages + 1, made + own.changes.count, doubts + own.doubts.count)
         for change in own.changes + own.doubts { kinds[change.kind.rawValue, default: 0] += 1 }
         if own.changes.isEmpty, own.doubts.isEmpty { continue }
@@ -386,7 +399,7 @@ if files.first == "-fixes" {
         drawn(sheet, base)
         again(sheet, base)
         // Each alone, out and in again.
-        for index in all.items.indices {
+        for index in all.items.indices where !all.items[index].change.notes.isEmpty {
             let before = sheet
             all.toggle(index, in: &sheet)
             check(sheet != before, "\(base), \(all.items[index].change.words): nothing happened")

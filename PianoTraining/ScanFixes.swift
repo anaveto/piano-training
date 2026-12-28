@@ -8,17 +8,24 @@ struct ScanFixes: Equatable {
         /// It stands in the sheet now. A doubt is made only by the user.
         var isMade: Bool, isDoubt: Bool
         var id: Int
+        /// The octave lines that were in its place, by the bar, counted from its first one.
+        var lines: [Int: [Sheet.Octaves]] = [:]
         /// With the numbers that its bars have now, as printed editions count them.
         func words(in sheet: Sheet) -> String {
-            guard change.bars.upperBound < sheet.bars.count, let place = change.words.range(of: #"(bars? \d+|upbeat)( on,)?( to (bar )?\d+)?"#, options: .regularExpression) else { return change.words }
-            let isOn = change.words[place].contains(" on,"), first = sheet.name(change.bars.lowerBound..<change.bars.lowerBound + 1)
-            return change.words.replacingCharacters(in: place, with: isOn ? first + " on, to \(sheet.name(change.bars.upperBound..<change.bars.upperBound + 1))" : sheet.name(change.bars.lowerBound..<change.bars.upperBound + 1))
+            guard change.bars.upperBound < sheet.bars.count, let place = change.words.range(of: #"bars? \d+( to \d+)?"#, options: .regularExpression) else { return change.words }
+            // "Bass clef from bar 3 on".
+            let isOn = change.words[place.upperBound...].hasPrefix(" on")
+            return change.words.replacingCharacters(in: place, with: sheet.name(change.bars.lowerBound..<(isOn ? change.bars.lowerBound : change.bars.upperBound) + 1))
         }
     }
     var items: [Item] = []
 
     init() {}
-    init(_ changes: [ScanRepair.Change], _ doubts: [ScanRepair.Change]) { items = (changes.map { ($0, false) } + doubts.map { ($0, true) }).enumerated().map { Item(change: $0.element.0, isMade: !$0.element.1, isDoubt: $0.element.1, id: $0.offset) } }
+    /// The changes are made in the sheet, one after the other.
+    init(_ changes: [ScanRepair.Change], _ doubts: [ScanRepair.Change], in sheet: inout Sheet) {
+        items = (changes.map { ($0, false) } + doubts.map { ($0, true) }).enumerated().map { Item(change: $0.element.0, isMade: false, isDoubt: $0.element.1, id: $0.offset) }
+        set(true, in: &sheet)
+    }
 
     /// Those of the next page, whose bars come after so many, and which stands so much further down in the picture.
     mutating func add(_ other: ScanFixes, bars: Int, down: CGFloat) {
@@ -38,9 +45,12 @@ struct ScanFixes: Equatable {
         for index in isOn ? Array(items.indices) : items.indices.reversed() where !items[index].isDoubt && items[index].isMade != isOn { toggle(index, in: &sheet) }
     }
 
+    /// The user has looked at it, and it is right as it stands.
+    mutating func leave(_ index: Int) { items.remove(at: index) }
+
     /// One of them by itself.
     mutating func toggle(_ index: Int, in sheet: inout Sheet) {
-        sheet.apply(items[index].change, isMade: !items[index].isMade)
+        sheet.apply(items[index].change, isMade: !items[index].isMade, lines: &items[index].lines)
         items[index].isMade.toggle()
     }
 }
@@ -50,28 +60,37 @@ extension ScanRepair.Change {
     fileprivate func moved(down: CGFloat, _ bar: (Int) -> Int?) -> ScanRepair.Change? {
         guard let first = bar(bars.lowerBound), let last = bar(bars.upperBound), first <= last else { return nil }
         let notes = notes.compactMap { note in bar(note.bar).map { Note(bar: $0, voice: note.voice, spot: CGPoint(x: note.spot.x, y: note.spot.y + down), rank: note.rank, steps: note.steps, was: note.was, now: note.now) } }
-        return ScanRepair.Change(id: id, kind: kind, bars: first...last, staff: staff, words: words, notes: notes, clef: clef, mark: mark)
+        return ScanRepair.Change(id: id, kind: kind, bars: first...last, staff: staff, text: text, notes: notes, clef: clef, mark: mark)
     }
 }
 
 extension Sheet {
-    /// A change of the app, made or taken back. The line of an octave goes along with its notes, and no clef stands twice.
-    mutating func apply(_ change: ScanRepair.Change, isMade: Bool) {
+    /// A change of the app, made or taken back. The line of an octave goes along with its notes: `lines` holds what it took the place of.
+    /// The notes of a chord keep their order until the user confirms: a change knows them by it.
+    fileprivate mutating func apply(_ change: ScanRepair.Change, isMade: Bool, lines: inout [Int: [Octaves]]) {
         var out = isMade ? change.made(in: self) : change.undone(in: self)
         if change.kind == .octaveLine, let steps = change.notes.first?.steps {
             for bar in change.bars where bars.indices.contains(bar) {
-                let whole = ticks(of: bar), times = change.notes.filter { $0.bar == bar }.compactMap { note -> (Int, Int)? in
+                let whole = ticks(of: bar), place = bar - change.bars.lowerBound
+                let times = change.notes.filter { $0.bar == bar }.compactMap { note -> (Int, Int)? in
                     guard bars[bar].voices.indices.contains(note.voice), let event = bars[bar].voices[note.voice].events.firstIndex(where: { $0.spot == note.spot }) else { return nil }
                     let starts = Self.starts(bars[bar].voices[note.voice].events, bar: whole)
                     return (starts[event], starts[event + 1])
                 }
                 guard !times.isEmpty || bar > change.bars.lowerBound && bar < change.bars.upperBound else { continue }
-                let from = bar > change.bars.lowerBound ? 0 : times.map(\.0).min()!, to = bar < change.bars.upperBound ? whole : min(whole, times.map(\.1).max()!)
-                out.draw(up(bar, change.staff, from) + (isMade ? 1 : -1) * steps / 7, staff: change.staff, in: bar, from: from, to: max(to, from + 1))
+                let from = min(whole - 1, bar > change.bars.lowerBound ? 0 : times.map(\.0).min()!), to = max(from + 1, bar < change.bars.upperBound ? whole : min(whole, times.map(\.1).max()!))
+                if isMade { lines[place] = out.draw(up(bar, change.staff, from) + steps / 7, staff: change.staff, in: bar, from: from, to: to) } else {
+                    out.draw(0, staff: change.staff, in: bar, from: from, to: to)
+                    for own in lines[place] ?? [] { out.draw(own.up, staff: own.staff, in: bar, from: own.from, to: own.to ?? whole) }
+                }
             }
         }
-        for bar in change.bars where out.bars.indices.contains(bar) { out.bars[bar].clefs.sort { ($0.tick, $0.staff) < ($1.tick, $1.staff) } }
-        for bar in change.bars where out.bars.indices.contains(bar) { for voice in out.bars[bar].voices.indices { for event in out.bars[bar].voices[voice].events.indices { out.bars[bar].voices[voice].events[event].pitches.sort { $0.key < $1.key } } } }
+        for bar in change.bars where out.bars.indices.contains(bar) { out.bars[bar].sortSigns() }
         self = out
+    }
+
+    /// The notes of each chord from the lowest up.
+    mutating func sortChords() {
+        for bar in bars.indices { for voice in bars[bar].voices.indices { for event in bars[bar].voices[voice].events.indices where bars[bar].voices[voice].events[event].pitches.count > 1 { bars[bar].voices[voice].events[event].pitches.sort { $0.key < $1.key } } } }
     }
 }

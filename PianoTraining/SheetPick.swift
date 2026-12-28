@@ -441,9 +441,9 @@ extension Sheet {
         }
     }
 
-    /// The line alone, without its notes. What was there before and after it stays.
-    mutating func draw(_ up: Int, staff: Int, in bar: Int, from: Int, to: Int) {
-        let whole = ticks(of: bar)
+    /// The line alone, without its notes. What was there before and after it stays; gives what was there in its place.
+    @discardableResult mutating func draw(_ up: Int, staff: Int, in bar: Int, from: Int, to: Int) -> [Octaves] {
+        let whole = ticks(of: bar), old = (bars[bar].octaves ?? []).filter { $0.staff == staff && $0.from < to && $0.to ?? whole > from }.map { Octaves(staff: staff, from: max(from, $0.from), to: min(to, $0.to ?? whole), up: $0.up) }
         var lines = (bars[bar].octaves ?? []).flatMap { old -> [Octaves] in
             guard old.staff == staff else { return [old] }
             var before = old, after = old
@@ -453,6 +453,7 @@ extension Sheet {
         if up != 0 { lines.append(Octaves(staff: staff, from: from, to: to < whole ? to : nil, up: up)) }
         bars[bar].octaves = lines
         bars[bar].sortSigns()
+        return old
     }
 
     // MARK: Clefs

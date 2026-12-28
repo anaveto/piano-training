@@ -221,6 +221,7 @@ struct SheetEditor: View {
         while sheet.bars.count > 1, sheet.bars.last!.isBare { sheet.bars.removeLast() }
         var work = Pieces.shared[draft.work.id] ?? draft.work
         for bar in sheet.bars.indices { sheet.bars[bar].isRepaired = false }
+        sheet.sortChords()
         work.take(sheet.fitted)
         // A passage by itself is practised from now on; a longer piece when its bars are chosen.
         if draft.isNew, work.excerpts.isEmpty, sheet.bars.count <= 8 { work.excerpts = [Excerpt(id: "\(work.id)/1", bars: 0..<sheet.bars.count)] }
@@ -501,7 +502,7 @@ struct SheetEditor: View {
                     .buttonStyle(.plain).accessibilityAddTraits(group == own ? .isSelected : [])
                 }
             }
-            if let group { LazyVGrid(columns: [GridItem(.adaptive(minimum: group == .order || group == .words || group == .bars ? 92 : 46), spacing: 6)], spacing: 6) { buttons(group) }.id(group).frame(minHeight: 94, alignment: .top) }
+            if let group { LazyVGrid(columns: [GridItem(.adaptive(minimum: group == .order || group == .words || group == .bars ? 92 : 46), spacing: 6)], spacing: 6) { buttons(group) }.id(group).frame(minHeight: isAcross ? 44 : 94, alignment: .top) }
         }
         .font(.title3)
         .padding(.horizontal, 12).padding(.vertical, 8)
@@ -603,12 +604,22 @@ struct SheetEditor: View {
             if let now {
                 let item = fixes.items[now]
                 Text(item.words(in: sheet) + (item.isMade || item.isDoubt ? "" : " Taken back.")).font(.callout).lineLimit(2).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("Change")
-                Button(item.isMade ? "Take back" : item.isDoubt ? "Correct it" : "Make it again") {
-                    remember()
-                    fixes.toggle(now, in: &sheet)
-                    look(item.change)
+                // A doubt about a whole bar is only a place to look at.
+                if !item.change.notes.isEmpty {
+                    Button(item.isMade ? "Take back" : item.isDoubt ? "Correct it" : "Make it again") {
+                        remember()
+                        fixes.toggle(now, in: &sheet)
+                        look(item.change)
+                    }
+                    .buttonStyle(.bordered).fixedSize()
                 }
-                .buttonStyle(.bordered).fixedSize()
+                if item.isDoubt, !item.isMade {
+                    Button("It is right") {
+                        remember()
+                        fixes.leave(now)
+                    }
+                    .buttonStyle(.bordered).fixedSize()
+                }
                 Button { looked = (min(looked, shown.count - 1) + 1) % shown.count; look(fixes.items[shown[looked]].change) } label: { Label("\(min(looked, shown.count - 1) + 1) of \(shown.count)", systemImage: "chevron.right") }.buttonStyle(.bordered).fixedSize().accessibilityLabel("Next change")
             } else { Text(correctsScans ? "Nothing was plain enough to be changed." : "").font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading) }
         }

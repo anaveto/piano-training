@@ -422,6 +422,11 @@ extension Sheet {
                 bars[index].voices[0].events[0] = Event(length: rest)
                 if gap - Int(rest.ticks) > 0 { bars[index].voices[0].events.insert(Event(gap: gap - Int(rest.ticks)), at: 1) }
             }
+            // A clef at the end of a bar is one for the next.
+            for clef in bars[index].clefs where clef.tick >= ticks(of: index) && clef.tick > 0 {
+                bars[index].clefs.removeAll { $0 == clef }
+                if index + 1 < bars.count, !bars[index + 1].clefs.contains(where: { $0.staff == clef.staff && $0.tick == 0 }) { bars[index + 1].clefs.insert(Clef(staff: clef.staff, sign: clef.sign, line: clef.line), at: 0) }
+            }
             bars[index].sortSigns()
             bars[index].voices = bars[index].voices.enumerated().sorted { ($0.element.staff, $0.offset) < ($1.element.staff, $1.offset) }.map(\.element)
         }

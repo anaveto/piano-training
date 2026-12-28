@@ -61,9 +61,8 @@ enum PhotoReader {
             var sheet = try Sheet(file: Data(words.utf8))
             sheet.repairRhythm()
             let own = ScanRepair.plain(sheet, file: Data(words.utf8), picture: image)
-            // Made one by one, so that each octave line stands on the page, too.
-            for change in own.changes { sheet.apply(change, isMade: true) }
-            return (sheet, ScanFixes(own.changes, own.doubts))
+            let fixes = ScanFixes(own.changes, own.doubts, in: &sheet)
+            return (sheet, fixes)
         }.value
         #else
         throw Sheet.Unfit("no reader of pictures")
