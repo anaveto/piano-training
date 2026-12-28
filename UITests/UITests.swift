@@ -2442,7 +2442,8 @@ final class UITests: XCTestCase {
         shot("settings")
         app.buttons["Done"].tap()
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        // After the practice round in free tempo.
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 40))
         // What the exercises on the page say, each once: "C major scale", "2 octaves · 60 quarter notes a minute · new".
         var seen: [String] = []
         for part in 0..<10 {
