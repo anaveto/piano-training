@@ -125,6 +125,7 @@ Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes
 - A rhythm is tapped alone first, then with the beat in the other hand, then on simple notes: one note, five fingers, broken chords, a scale. After that it comes in extracts of real pieces that have it, easy ones first, with a ritardando or an accelerando where the composer wrote one. These need a music file, see [music-files.md](music-files.md).
 - Metres of one's own.
 - Any 1 to 24 notes of one hand against 1 to 24 of the other.
+- The metronome ticks the beat of the metre, here and in every other training: halves in 2/2, dotted quarters in 6/8, dotted halves in 6/4, groups of two and three eighths in 5/8 and 7/8.
 - The metronome can tick on some beats only. Below 60 beats a minute smaller, higher ticks stand between the beats, here and in every other training with a beat.
 - A new rhythm comes as a practice round first, which is not graded. Then it begins at 60 beats a minute and gets faster while it is perfect, up to its first mistake. Then it rests until the next day. The aim is 120 beats a minute.
 

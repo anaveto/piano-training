@@ -339,7 +339,7 @@ final class Engraver {
         let octaves = (root.attributes.removeValue(forKey: "octaves") ?? "").split(separator: " ").map { Int($0)! }
         let hands = (root.attributes.removeValue(forKey: "hands") ?? "0 1").split(separator: " ").map { Int($0)! }
         let notes = score.judged(), time = root.every("time").first!
-        let beats = time.number("beats")!, unit = time.number("beat-type")!, full = beats * 4 * Piece.quarter / unit
+        let beats = time.number("beats")!, unit = time.number("beat-type")!, full = beats * 4 * Piece.quarter / unit, counted = score.counted()
         // 4+2+3 eighths stand on the page as the composer writes them.
         for time in root.every("time") { if let groups = time.attributes.removeValue(forKey: "groups") { time.children.first { $0.name == "beats" }?.text = groups } }
         guard vrvToolkit_loadData(toolkit, root.xml) else { throw Music.Unfit("not read by Verovio") }
@@ -348,14 +348,15 @@ final class Engraver {
         var drawing = Reader(notes: notes, starts: score.order.map(\.start), tied: score.order.map { Timed.tie($0.note, "stop") }, sharps: music.sharps, rows: hands.count)
         let line = try drawing.read(svg, total: score.total, octaveLines: stride(from: 0, to: octaves.count, by: 4).map { Array(octaves[$0..<$0 + 4]) }, margin: Self.margin)
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: score.bars[0].length == full ? 0 : score.bars[0].length,
-                     ticks: score.total, notes: hands.count == 2 ? notes : notes.map { .init(key: $0.key, start: $0.start, end: $0.end, staff: hands[$0.staff], voice: $0.voice, touch: $0.touch, row: $0.staff, last: $0.last) }, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung, swings: swings,
-                     starts: root.every("time").count > 1 ? score.bars.map(\.start) : [])
+                     ticks: score.total, notes: hands.count == 2 ? notes : notes.map { .init(key: $0.key, start: $0.start, end: $0.end, staff: hands[$0.staff], voice: $0.voice, touch: $0.touch, row: $0.staff, last: $0.last) }, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung, swings: swings, counted: counted)
     }
 }
 
 /// The notes of the music in the order of the text, with their times.
 private struct Timed {
     private(set) var order: [(start: Int, length: Int, note: Node)] = [], bars: [(start: Int, length: Int)] = [], total = 0, signs: [Piece.Sign] = []
+    /// The metre of each bar.
+    private var times: [Node] = []
 
     init(_ root: Node) {
         var open: [String: (kind: Piece.Sign.Kind, staff: Int, start: Int)] = [:]
@@ -393,8 +394,38 @@ private struct Timed {
                 longest = max(longest, now)
             }
             bars.append((total, longest))
+            times.append(bar.first("attributes/time") ?? times.last ?? root.every("time").first!)
             total += longest
         }
+    }
+
+    /// How each bar is counted: in the groups that are written, else by the notes, rests and beams of all bars with its metre.
+    func counted() -> [(start: Int, metre: Metre)] {
+        let kinds = times.map { [$0.number("beats")!, $0.number("beat-type")!] }
+        var found: [[Int]: Metre] = [:]
+        return bars.indices.map { bar in
+            let kind = kinds[bar]
+            if let groups = times[bar].attributes["groups"] { return (bars[bar].start, Metre(groups.split(separator: "+").compactMap { Int($0) }, kind[1])) }
+            let metre = found[kind] ?? self.metre(kind[0], kind[1], in: Set(bars.indices.filter { kinds[$0] == kind }))
+            found[kind] = metre
+            return (bars[bar].start, times[bar].attributes["symbol"] == "cut" ? metre.halved : metre)
+        }
+    }
+    private func metre(_ beats: Int, _ unit: Int, in own: Set<Int>) -> Metre {
+        let whole = beats * 4 * Piece.quarter / unit
+        var spans: [Range<Int>] = [], open: [String: Int] = [:], bar = 0
+        for (start, length, note) in order where note.first("grace") == nil {
+            while bar + 1 < bars.count, start >= bars[bar + 1].start { bar += 1 }
+            guard own.contains(bar) else { continue }
+            // An upbeat is the end of a bar.
+            let into = start - bars[bar].start + (bar == 0 ? max(0, whole - bars[0].length) : 0), voice = note.text("voice") ?? "1"
+            if length < whole || note.first("pitch") != nil { spans.append(into..<into + length) }
+            guard note.first("chord") == nil else { continue }
+            for beam in note.all("beam") where beam.attributes["number"] ?? "1" == "1" {
+                if beam.text == "begin" { open[voice] = into } else if beam.text == "end", let begun = open.removeValue(forKey: voice), begun < into { spans.append(begun..<into + length) }
+            }
+        }
+        return Metre(beats, unit, notes: spans)
     }
 
     static func tie(_ note: Node, _ kind: String) -> Bool { note.all("tie").contains { $0.attributes["type"] == kind } }

@@ -82,6 +82,9 @@ final class UITests: XCTestCase {
 
     func stepper(_ start: String) -> XCUIElement { app.steppers.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch }
 
+    /// The value of a setting with a stepper: it is read with the name of the setting.
+    func stands(_ value: String, line: UInt = #line) { XCTAssertTrue(stepper(value).waitForExistence(timeout: 15), "not seen: \(value)", line: line) }
+
     /// What stands behind the gear of the first page.
     /// Puts first values back: nothing changes until that is confirmed.
     func reset(_ name: String, line: UInt = #line) {
@@ -177,14 +180,14 @@ final class UITests: XCTestCase {
         minus(1)
         minus(1)
         app.switches["Play the answer"].switches.firstMatch.tap()
-        see("0.0 s")
+        stands("0.0 s, Silence after each note")
         sleep(6)
         shot("fast")
         app.terminate()
         app.launch()
         see("Connected")
         enter(training)
-        see("0.0 s")
+        stands("0.0 s, Silence after each note")
         XCTAssertEqual(app.switches["Play the answer"].value as? String, "0")
         XCTAssertEqual(app.switches["Automatic"].value as? String, "0")
         XCUIDevice.shared.orientation = .landscapeLeft
@@ -283,7 +286,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("setup")
         app.swipeUp()
-        XCTAssertTrue(app.staticTexts["60 beats a minute"].exists)
+        XCTAssertTrue(stepper("60 quarter notes a minute").exists)
         XCTAssertTrue(stepper("2 in a row").exists)
         XCTAssertTrue(app.staticTexts["Wait in the same key signature"].exists && stepper("4 beats").exists)
         XCTAssertTrue(app.staticTexts["Wait before another key signature"].exists && stepper("8 beats").exists)
@@ -377,14 +380,14 @@ final class UITests: XCTestCase {
         shot("setup")
         scroll("Wrong keys")
         shot("strictness")
-        see("100 ms early or late")
-        see("held up to 125%")
+        stands("100 ms early or late")
+        stands("held up to 125%")
         for name in ["Timing", "Note length", "Rests", "Wrong keys"] { XCTAssertEqual(app.switches[name].value as? String, "1", name) }
-        app.steppers["held up to 125%"].buttons.element(boundBy: 1).tap()
-        see("held up to 130%")
+        stepper("held up to 125%").buttons.element(boundBy: 1).tap()
+        stands("held up to 130%")
         flip("Timing")
         flip("Wrong keys")
-        XCTAssertFalse(app.staticTexts["100 ms early or late"].exists)
+        XCTAssertFalse(stepper("100 ms early or late").exists)
         shot("strictness changed")
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 10))
@@ -399,7 +402,7 @@ final class UITests: XCTestCase {
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         scroll("Note colors")
-        see("held up to 130%")
+        stands("held up to 130%")
         XCTAssertEqual(["Timing", "Note length", "Rests", "Wrong keys", "Note colors"].map { app.switches[$0].value as? String }, ["0", "1", "1", "0", "1"])
         flip("Note colors")
         step("pedal")
@@ -3044,7 +3047,7 @@ final class UITests: XCTestCase {
         }
         XCTAssertTrue(app.buttons["With the metronome"].isSelected)
         shot("settings")
-        let first = stepper("60 beats a minute")
+        let first = stepper("60 quarter notes a minute")
         find(first)
         first.buttons.element(boundBy: 1).tap()
         app.buttons["Off"].tap()
@@ -3055,8 +3058,8 @@ final class UITests: XCTestCase {
         app.buttons["Settings"].tap()
         find(app.buttons["In free tempo"])
         XCTAssertTrue(app.buttons["In free tempo"].isSelected)
-        find(stepper("65 beats a minute"))
-        XCTAssertTrue(stepper("65 beats a minute").exists)
+        find(stepper("65 quarter notes a minute"))
+        XCTAssertTrue(stepper("65 quarter notes a minute").exists)
         shot("settings of Technique")
         app.buttons["Done"].tap()
     }
