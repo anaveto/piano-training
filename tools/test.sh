@@ -83,8 +83,8 @@ PY
       ;;
       # Practice in nearly every training on the days before, as automatic practice leads through them.
       "STEP all history"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
-import datetime, json, sys
-name = sys.argv[1] + "/Library/Application Support/times.json"; saved = json.load(open(name)); today = datetime.date.today()
+import datetime, json, os, sys
+name = sys.argv[1] + "/Library/Application Support/times.json"; saved = json.load(open(name)) if os.path.exists(name) else {}; today = datetime.date.today()
 for back in range(7):
     day = saved.setdefault(str(today - datetime.timedelta(back)), {})
     for place, subject in enumerate(["byEar", "harmony", "leads", "theory", "rhythm", "technique", "passages", "solo"]):
