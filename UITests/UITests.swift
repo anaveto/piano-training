@@ -3130,6 +3130,17 @@ final class UITests: XCTestCase {
         // Two small notes under one beam.
         hand.draw(67, "right", 3, 4); hand.tap("Short grace note")
         hand.fixed("two small notes", hand.on("Short grace note"))
+        // What has no button of its own is typed; the return key ends it.
+        hand.tap(49, "right", 1); hand.open("Loudness"); hand.tap("Other loudness")
+        app.typeText("mfp\n")
+        hand.fixed("a loudness that is typed", hand.here("mfp").count == 1)
+        hand.tap(bar: 52); hand.open("Repeats"); hand.tap("Other ending")
+        app.typeText("1.-3.\n")
+        hand.fixed("an ending for three times", hand.here("Ending 1.-3.").count == 1)
+        hand.draw(56, "right", 1, 3); hand.open("Ornaments"); hand.tap("Small notes beside the piece")
+        hand.fixed("notes beside the piece", hand.on("Small notes beside the piece"))
+        print("LOGGED \(hand.logged.count) of \(hand.corrections)")
+        XCTAssertEqual(hand.logged.count, hand.corrections, "every correction is in the log")
         app.buttons["Confirm"].tap()
         XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 15))
         sleep(3)

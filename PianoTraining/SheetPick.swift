@@ -385,6 +385,7 @@ extension Sheet {
         guard let first = chosen(choice, rests: true).first ?? bars(of: choice).map({ Chosen(spot: Spot(bar: $0.lowerBound, voice: 0, event: 0, pitch: nil), pitches: nil, start: begins[$0.lowerBound], end: 0) }) else { throw Pick.Refusal("Choose notes or bars first.") }
         let text = text.split(whereSeparator: \.isWhitespace).joined(separator: " "), at = place(first.start)
         if id == "loudness" {
+            let text = text.lowercased()
             guard text.isEmpty || Sign.isLoudness(text) else { throw Pick.Refusal("Only the letters p, m, f, s, z and r, such as mfp.") }
             for own in spans(choice) {
                 let at = place(own.from)

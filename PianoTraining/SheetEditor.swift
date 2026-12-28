@@ -174,6 +174,8 @@ struct SheetEditor: View {
             } message: { Text(problem ?? "") }
             .alert(entry.flatMap { NoteSign.named[$0.id]?.name } ?? "", isPresented: Binding { entry != nil } set: { if !$0 { entry = nil } }) {
                 TextField(entry?.id == "tuplet" ? "11 : 8" : entry.flatMap { NoteSign.named[$0.id]?.text } ?? "", text: Binding { entry?.text ?? "" } set: { entry?.text = $0 })
+                    // As they stand on the page: only names and tempo words begin with a large letter.
+                    .textInputAutocapitalization(["tempo", "movement", "harmony", "rehearsal"].contains(entry?.id) ? .sentences : .never).autocorrectionDisabled()
                 Button("Write") { Touched.name = "Write “\(entry?.text ?? "")”, \(entry?.id ?? "")"; write() }.keyboardShortcut(.defaultAction)
                 Button("Cancel", role: .cancel) {}
             } message: { Text(entry.flatMap { own in NoteSign.named[own.id].map { $0.meaning + (own.id == "tuplet" ? "" : " Without a text it goes.") } } ?? "") }
