@@ -1498,7 +1498,7 @@ final class UITests: XCTestCase {
         scroll(row: "Fastest clean")
         shot("pushed")
         // The day after, from 60% of the limit of 120, in larger steps than usual.
-        let today = Calendar.current.dateComponents([.day], from: DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!, to: .now).day!
+        let today = Calendar.current.dateComponents([.day], from: DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!, to: .now - 4 * 3600).day!
         push("{\"faster\":20}", ["-lastSpeeds", "{\"major:run:2o4:7\":{\"tempo\":111,\"limit\":120,\"isOver\":true,\"day\":\(today - 1)}}"], how: "even")
         XCTAssertTrue(app.buttons["Start"].isEnabled)
         step("pedal")
