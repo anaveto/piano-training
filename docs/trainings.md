@@ -60,7 +60,7 @@ Single notes and the other questions take turns. With "Automatic" off, one of th
 
 ### Playing by ear
 
-The app plays a phrase of a tune, and the player plays it back, in every key, in 12 levels.
+The app plays a phrase of a tune with the beat; after a count-off the player plays it back in the same beat, in every key, in 12 levels. A phrase that was not right comes again, the third time with its notes.
 
 ## Theory
 

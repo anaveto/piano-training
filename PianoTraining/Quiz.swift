@@ -396,7 +396,9 @@ struct Phrase {
         return stride(from: 0, to: end, by: beat).map { at in
             let struck = notes.filter { $0.start >= at && $0.start < at + beat }.map { $0.start - at }
             if struck.isEmpty { return at > notes[0].start && !notes.contains { $0.start <= at && $0.start + $0.length > at } ? 2 : 1 }
-            return struck == [0] ? 1 : Self.figures["\(beat) \(struck)"] ?? 7
+            // A single note shorter than its beat is no quarter.
+            if struck == [0] { return notes.contains { $0.start == at && $0.length < beat } ? 1.5 : 1 }
+            return Self.figures["\(beat) \(struck)"] ?? 7
         }.max()!
     }
 
@@ -406,7 +408,7 @@ struct Phrase {
         let leaps = zip(keys, keys.dropFirst()).map { Double(max(0, abs($1 - $0) - 2)) }.reduce(0, +)
         // A note that stays, or a turn that comes again, is no new one.
         let new = zip(keys, keys.dropFirst()).filter { $0 != $1 }.count + 1
-        return Double(new) + 0.3 * Double(keys.count - new) + 0.25 * leaps + 1.5 * Double(keys.filter { !scale.contains(($0 % 12 + 12) % 12) }.count) + 0.1 * Double(keys.max()! - keys.min()!) + 3 * (rhythm - 1)
+        return Double(new) + 0.3 * Double(keys.count - new) + 0.5 * leaps + 1.5 * Double(keys.filter { !scale.contains(($0 % 12 + 12) % 12) }.count) + 0.1 * Double(keys.max()! - keys.min()!) + 3 * (rhythm - 1)
     }
 
     /// The phrases of the tunes in the app, one and two bars long, by their level.

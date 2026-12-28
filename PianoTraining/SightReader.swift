@@ -928,12 +928,12 @@ final class SightReader {
             let quiz = settings[quiz: course.subject], item = own.question.item
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-                let piece = try own.sheet.engraved(engraver, flows: true).piece, first = piece.notes.filter { $0.key > 0 }.map(\.start).min() ?? 0, isAlone = course.countsNotesAlone(item)
+                let piece = try own.sheet.engraved(engraver, flows: true).piece, first = piece.notes.filter { $0.key > 0 }.map(\.start).min() ?? 0, isAlone = !(isAutomatic && course.isPlacing) && course.countsNotesAlone(item)
                 var tapping = Passage.Tapping(share: 100)
                 (tapping.secret, tapping.shown, tapping.isMovable) = (own.time > 2 ? [] : Set(piece.notes.indices), quiz.given ? first + 1 : 0, !quiz.exact)
                 func passage(_ tapping: Passage.Tapping, _ word: String) -> Passage {
                     let details = [Quiz.name(item), isAlone && tapping.isHeard == false ? "in free tempo" : piece.tempo(quiz.tempo), own.time > 1 ? ["once more", "with its notes"][own.time - 2] : nil, isAutomatic ? course.remark(item) : nil]
-                    return Passage(piece, settings, tempo: quiz.tempo, caption: "\(word): Melody in \(own.question.key.name)\n" + details.compactMap { $0 }.joined(separator: " · "), item: item, extract: (item, course.subject.title, 0), tapping: tapping)
+                    return Passage(piece, settings, tempo: quiz.tempo, hand: 0, caption: "\(word): Melody in \(own.question.key.name)\n" + details.compactMap { $0 }.joined(separator: " · "), item: item, extract: (item, course.subject.title, 0), tapping: tapping)
                 }
                 asked[passages.count] = own
                 heard = passage(tapping, "Your turn")

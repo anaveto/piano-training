@@ -663,7 +663,7 @@ final class Course {
     }
 
     /// Of the easiest phrases only the notes count, until one of any level was right.
-    func countsNotesAlone(_ item: String) -> Bool { item == "melody:1" && saved.phrased != true && !isPlacing }
+    func countsNotesAlone(_ item: String) -> Bool { item == "melody:1" && saved.phrased != true }
     func phraseWasRight() {
         guard saved.phrased != true else { return }
         saved.phrased = true

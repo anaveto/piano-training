@@ -823,10 +823,18 @@ final class UITests: XCTestCase {
         shot("choose items")
         app.buttons["Done"].tap()
 
+        // A melody runs as Sight reading does: heard, counted off, played in the same beat.
+        begin(#""kinds":["melody"],"chosen":["melody:6"],"tempo":120"#, ["perfect"])
+        app.buttons["Start"].tap()
+        said("(?s)Listen: Melody in .*")
+        shot("melody heard")
+        said("(?s)Your turn: Melody in .*")
+        sleep(12)
+        shot("melody played")
+
         for (name, own, title, answer) in [
             ("progression", #""kinds":["progression"],"chosen":["progression:I-V-vi-IV"]"#, "Progression in .*", "Four chords: .* – .* – .*m – .*"),
             ("bass", #""kinds":["bass"],"chosen":["bass:ii7-V7-Imaj7*2"]"#, "Bass line in .*", ".*m7 – .*7 – .*maj7"),
-            ("melody", #""kinds":["melody"],"chosen":["melody:6"],"tempo":120"#, "Melody in .*", "“.*”"),
             ("degree", #""kinds":["degree"],"chosen":["degree:major4","degree:minor3"]"#, "Note in .*", ".*3 in .*: .*"),
             ("interval", #""kinds":["interval"],"chosen":["interval:t9","interval:d3"]"#, "Interval", "M(ajor|inor) (sixth together|third down): .* – .*")] {
             begin(own, ["perfect"])
