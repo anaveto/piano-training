@@ -218,13 +218,3 @@ extension Sheet {
         }
     }
 }
-
-extension Sheet {
-    /// The times through that an ending is for: "1., 2." the first and the second, "1.-3." the first three.
-    static func passes(_ ending: String) -> [Int] {
-        ending.replacingOccurrences(of: "–", with: "-").split { $0 == "," || $0 == ";" || $0 == "+" || $0 == "/" }.flatMap { part -> [Int] in
-            let numbers = part.split { !$0.isNumber }.compactMap { Int($0) }.filter { (1...20).contains($0) }
-            return part.contains("-") && numbers.count == 2 && numbers[0] < numbers[1] ? Array(numbers[0]...numbers[1]) : numbers
-        }
-    }
-}
