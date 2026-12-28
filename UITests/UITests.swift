@@ -1694,8 +1694,10 @@ final class UITests: XCTestCase {
 
     /// Three against two on broken chords, then in a real piece, and quarters in a real piece: the stand-in keyboard plays them exactly.
     func testRhythmPieces() {
-        for (item, name) in [("3v2:1", "3 against 2, broken chords"), ("3v2:4", "3 against 2, in real pieces"), ("quarters:4", "Quarters and halves, in real pieces")] {
+        for (item, name) in [("3v2:1", "3 against 2"), ("3v2:4", "3 against 2, in real pieces"), ("quarters:4", "Quarters and halves, in real pieces")] {
             app.terminate()
+            // What the one before began would come first.
+            step("forget rhythm"); sleep(8)
             let settings = "{\"gap\":4,\"gapSame\":4,\"waitForPedal\":true,\"rhythm\":{\"practice\":\"Off\"},\"rhythmOrder\":[\"\(item)\"]}"
             app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
@@ -1704,9 +1706,9 @@ final class UITests: XCTestCase {
             app.buttons["Rhythm"].tap()
             XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
             step("pedal")
-            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.waitForExistence(timeout: 15), name)
+            sleep(6)
             shot(item)
-            let report = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right'")).firstMatch
+            let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS '% right'", name + ":")).firstMatch
             XCTAssertTrue(report.waitForExistence(timeout: 90), name)
             XCTAssertTrue(report.label.contains("100% right"), report.label)
             shot("\(item) played")
