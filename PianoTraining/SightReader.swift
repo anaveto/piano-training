@@ -27,6 +27,13 @@ final class SightReader {
         var isFree = false, repeats = false
         /// Again and again, faster when it is clean; `anyway`: also when that had its turn today.
         var pushes = false, anyway = false
+        /// One that is to get faster and had its turn today comes at the last tempo that was clean, again and again.
+        @MainActor static func steady(_ own: Part) -> Part {
+            guard own.pushes, Speeds.shared.rests(own.speed, 0) else { return own }
+            var own = own
+            (own.tempo, own.pushes, own.repeats) = (Speeds.shared.last[own.speed + ":0"]?.tempo ?? own.tempo, false, true)
+            return own
+        }
         /// The passage in the record of the fastest tempos.
         var speed: String { "\(id)/\(bars.lowerBound)-\(bars.upperBound):\(sharps.map(String.init) ?? "own"):\(hand ?? 2)" }
     }

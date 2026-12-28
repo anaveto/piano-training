@@ -28,9 +28,9 @@ struct LearningView: View {
                 } header: { Text("Read it") }
                 Section {
                     ForEach(piece.sections, id: \.self) { section in
-                        row(piece.sheet.name(section).capitalizedFirst, said(piece.hold(section)), next == .section(section), hold: piece.hold(section)) { go(.section(section)) }
+                        row(piece.sheet.name(section).capitalizedFirst, said(piece.hold(section)) + rest(section), next == .section(section), hold: piece.hold(section)) { go(.section(section)) }
                         if let join = piece.joins.first(where: { $0.lowerBound == section.upperBound - 1 }), piece.hold(section) >= .firm {
-                            row("Into the next section, \(piece.sheet.name(join))", said(piece.hold(join)), next == .join(join), hold: piece.hold(join)) { go(.join(join)) }
+                            row("Into the next section, \(piece.sheet.name(join))", said(piece.hold(join)) + rest(join), next == .join(join), hold: piece.hold(join)) { go(.join(join)) }
                         }
                     }
                     Button("Change the sections") { changes = true }
@@ -79,23 +79,24 @@ struct LearningView: View {
     }
 
     private func said(_ hold: Work.Hold) -> String { switch hold { case .new: "Not begun"; case .begun: "Begun"; case .firm: "Secure; play it again another day"; case .done: "Done" } }
+    /// Its speed is put away until tomorrow.
+    private func rest(_ bars: Range<Int>) -> String { piece.map { Speeds.shared.rests(section(bars, $0).speed, 0) } == true ? "; it had its turn today and comes at a steady tempo" : "" }
     private func words(_ one: Way.Reading) -> String { "\(SkillReport.percent(one.share)) of the notes right" + (one.slow == 0 ? "" : ", stopped in \(one.slow) bar\(one.slow == 1 ? "" : "s")") }
     private func compared(_ all: [Way.Reading]) -> String { words(all.last!) + "; the first time \(words(all[0]))" }
 
     private func go(_ stage: Work.Stage) {
         guard let piece else { return }
-        let bars: Range<Int>, isFree: Bool, pushes: Bool
-        switch stage {
-        case .firstReading, .secondReading, .free: (bars, isFree, pushes) = (0..<piece.sheet.bars.count, true, false)
-        case .section(let own), .join(let own): (bars, isFree, pushes) = (own, false, true)
-        case .whole: (bars, isFree, pushes) = (0..<piece.sheet.bars.count, false, false)
+        let own = switch stage {
+        case .section(let bars), .join(let bars): SightReader.Part.steady(section(bars, piece))
+        case .firstReading, .secondReading, .free, .whole: SightReader.Part(id: id, bars: 0..<piece.sheet.bars.count, tempo: max(10, piece.sheet.tempo), isFree: stage != .whole)
         }
         running = (stage, piece.plays)
-        // A section begins well below the piece's tempo.
-        let tempo = max(10, piece.sheet.tempo * (pushes ? 60 : 100) / 100)
-        log.notice("step by step \(id, privacy: .public): \(String(describing: stage), privacy: .public), tempo \(tempo) of \(piece.sheet.tempo)")
-        part = SightReader.Part(id: id, bars: bars, tempo: tempo, isFree: isFree, repeats: false, pushes: pushes)
+        log.notice("step by step \(id, privacy: .public): \(String(describing: stage), privacy: .public), tempo \(own.tempo) of \(piece.sheet.tempo)\(own.pushes || own.isFree ? "" : ", steady", privacy: .public)")
+        part = own
     }
+
+    /// A section begins well below the piece's tempo.
+    private func section(_ bars: Range<Int>, _ piece: Work) -> SightReader.Part { SightReader.Part(id: id, bars: bars, tempo: max(10, piece.sheet.tempo * 60 / 100), pushes: true) }
 
     /// What the last step brought, once its page is closed.
     private func finish() {
