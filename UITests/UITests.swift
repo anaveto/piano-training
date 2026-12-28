@@ -2696,6 +2696,14 @@ final class UITests: XCTestCase {
         app.staticTexts["C · 2 bars"].tap()
         XCTAssertTrue(line(1).waitForExistence(timeout: 10))
         shot("piece")
+        // Swing or even: as the score has it, and turned round by a tap.
+        let swing = app.buttons["Swing"], word = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Swing' AND elementType != %d", XCUIElement.ElementType.button.rawValue)).firstMatch
+        XCTAssertTrue(swing.isHittable && !swing.isSelected && !word.exists)
+        swing.tap()
+        XCTAssertTrue(word.waitForExistence(timeout: 10) && swing.isSelected)
+        shot("swing")
+        swing.tap()
+        XCTAssertTrue(word.waitForNonExistence(timeout: 10) && !swing.isSelected)
         app.buttons["Free tempo"].tap()
         app.buttons["Play"].tap()
         let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '100% right · '")).firstMatch
@@ -3100,6 +3108,7 @@ final class UITests: XCTestCase {
         sleep(1)
         app.staticTexts["Autumn Leaves Jazz Piano"].firstMatch.tap()
         XCTAssertTrue(line(1).waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["Swing"].isHittable && app.buttons["Swing"].isSelected)
         shot("piece")
         choose(2)
         shot("first bar")
@@ -4793,7 +4802,7 @@ final class UITests: XCTestCase {
         outside("all history")
         app.launch()
         see("Connected")
-        XCTAssertEqual(label("7 days Scales and exercises"), "7 days Scales and exercises: 48 min")
+        XCTAssertEqual(label("7 days Scales and exercises"), "7 days Scales and exercises: 38 min")
         /// However much stands above them, each training can be tapped.
         func reach(_ way: String) {
             for name in ["Sight reading", "Rhythm", "Notes and chords by ear", "Playing by ear", "Scales and exercises", "Chord notation", "Progressions", "Lead sheets", "Keys, intervals, analysis", "Learn a piece", "Improvisation"] {
