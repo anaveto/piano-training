@@ -12,7 +12,7 @@ let numbers = CommandLine.arguments.dropFirst().compactMap(Int.init), (part, par
 var bad = 0
 func expect(_ name: String, _ ok: Bool, _ more: @autoclosure () -> String = "") { print(ok ? "ok  " : "BAD ", name, ok ? "" : more()); if !ok { bad += 1 } }
 
-let items = Quiz.theory.filter { Quiz.kind($0)!.isExample }, quiz = Quiz(isTheory: true)
+let items = Quiz.theory.filter { Quiz.kind($0)!.isExample }, quiz = Quiz(.theory)
 expect("there are passages for each of \(items.count) questions", items.count > 100 && items.allSatisfy { ExampleBook.shared.count($0) >= 12 }, "\(items.filter { ExampleBook.shared.count($0) < 12 })")
 var asked = 0, sought = 0, named = 0, none: [String] = [], undrawn: [String] = [], odd: [String] = [], wrong: [String] = [], seconds: [Double] = [], levels: [Double] = []
 for (number, item) in items.enumerated() where number % parts == part {

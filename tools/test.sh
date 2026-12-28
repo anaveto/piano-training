@@ -21,7 +21,7 @@ bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/
 cp "$here/fakepiano.swift" "$out/main.swift"
 { print 'import Foundation'; sed -n '/^enum Subject/,/^}/p' "$here/../PianoTraining/Statistics.swift"; } > "$out/subject.swift"
 xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
-  -o "$out/fakepiano" "$out/main.swift" "$out/subject.swift" "$here/no-passages.swift" "$here/../PianoTraining/"{Music,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Song,SongOrder,Sheet,Engraver}.swift \
+  -o "$out/fakepiano" "$out/main.swift" "$out/subject.swift" "$here/no-passages.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Song,SongOrder,Sheet,Engraver}.swift \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" || exit 1
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
 xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||
@@ -31,9 +31,12 @@ run() {
   local test="$1" sim film fifo="$out/$1.fifo"
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
   rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log" "$out/$test.steps"; mkfifo "$fifo"
-  xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
-  xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
-    --disabledJob=com.apple.audio.systemsoundserver-simd 2>/dev/null
+  # With KEEP set the simulator of the run before goes on: a start costs the Mac more than the test.
+  if [[ -z "${KEEP:-}" ]] || ! xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null; then
+    xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
+    xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
+      --disabledJob=com.apple.audio.systemsoundserver-simd 2>/dev/null
+  fi
   xcrun simctl bootstatus "$sim" >/dev/null
   xcrun simctl ui "$sim" appearance dark   # as the user's iPad; the app stays light
   xcrun simctl uninstall "$sim" "$bundle"
@@ -80,7 +83,7 @@ folder = sys.argv[1] + "/Library/Application Support/course"; os.makedirs(folder
 items = [str(note) for note in range(48, 84)] + [f"x{count}" for count in range(2, 9)] + [f"p:{kind}:{count}" for kind in ("third", "octave", "sixth", "mixed") for count in (2, 3, 4)] + [f"m:{kind}:{count}" for kind in ("pair", "chord") for count in (3, 4, 6)]
 items += [f"b:{kind}:{count}" for kind in (12, 13, 22, 23, 33) for count in (1, 2, 3)] + [f"r:{count}" for count in (1, 2, 4)]
 known = {item: {"stage": "known", "steps": 7, "due": today + 5, "gap": 8, "shown": True} for item in items if item != sys.argv[2].strip()}
-json.dump({"version": 2, "items": known, "asked": 4000, "times": [], "seen": [], "isPlaced": True, "ladder": 3}, open(folder + "/notes.json", "w")); print("all known but", sys.argv[2])
+json.dump({"version": 3, "items": known, "asked": 4000, "times": [], "seen": [], "isPlaced": True, "ladder": 3}, open(folder + "/notes.json", "w")); print("all known but", sys.argv[2])
 PY
       ;;
       # Practice on days before, two years back at most, and 6 minutes more today.
@@ -181,7 +184,7 @@ PY
   done
   print quit >&3; exec 3>&-; kill $stream 2>/dev/null
   grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"
-  xcrun simctl shutdown "$sim"
+  [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"
 }
 sims=("iPad (10th generation)" "iPad Air 11-inch (M2)")
 for test in ${@:2}; do run "$test" "${sims[1]}" & shift sims; done

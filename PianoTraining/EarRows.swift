@@ -72,33 +72,12 @@ struct EarRow {
 
     // MARK: The path
 
-    /// The notes by how often they stand in music: C4 to G4 on the white keys, the rest of the octave, its black keys, the octave below with D5 and E5 among it, the rest of the
-    /// one above, the far ones (counted over both hands in 12,978 extracts of the app).
-    static let notes = [[60, 64, 67, 65, 62], [69, 72, 71], [70, 66, 68, 63, 61], [55, 57, 74, 58, 59, 50, 53, 52, 48, 76, 56, 51, 54, 73, 79, 77, 75, 81, 78, 49, 80, 83, 82],
-                        [84, 86, 85, 88, 87, 89, 91, 90, 92, 93, 94, 95, 96, 46, 43, 45, 47, 44, 41, 40, 36, 38, 39, 42, 37, 33, 35, 34, 31, 29, 32, 30, 27, 28, 26, 25, 24, 23, 22, 21] + Array(97...108)]
-
-    /// From the first note to bars of real pieces, inside of this range and up to so many notes in a row. `isPiece`: there are pieces.
-    static func path(_ range: ClosedRange<Int>, most: Int, together: Bool, isPiece: Bool) -> [String] {
-        var groups = notes.map { $0.filter(range.contains) }
-        // Where none of the first octave is wanted, it begins with white keys of the next one all the same.
-        if groups[..<3].allSatisfy(\.isEmpty), let next = groups.firstIndex(where: { !$0.isEmpty }) {
-            groups[0] = Array((groups[next].filter { Written(key: $0).alter == 0 } + groups[next]).prefix(5))
-            groups[next].removeAll(where: groups[0].contains)
-        }
-        func rows(_ counts: ClosedRange<Int>) -> [String] { counts.filter { $0 <= most }.map { "x\($0)" } }
-        let width = range.upperBound - range.lowerBound, isWide = together && most > 1
-        func some(_ least: Int, _ items: [(String, count: Int)]) -> [String] { isWide && width >= least ? items.filter { $0.count <= most }.map(\.0) : [] }
-        let pairs = [2, 3, 4].flatMap { count in some(12, [("p:third:\(count)", count)]) + some(19, [("p:octave:\(count)", count)]) + some(12, [("p:sixth:\(count)", count)]) } + [2, 3, 4].flatMap { some(19, [("p:mixed:\($0)", $0)]) }
-        let mixed = [3, 4, 6].flatMap { some(12, [("m:pair:\($0)", $0), ("m:chord:\($0)", $0)]) }
-        let hands = [1, 2, 3].flatMap { count in ["12", "13", "22", "23", "33"].flatMap { some(24, [("b:\($0):\(count)", count)]) } }
-        // Pairs come in after half of the notes around the first octave.
-        let near = groups[3].map(String.init)
-        return groups[0].map(String.init) + rows(2...3) + groups[1].map(String.init) + rows(4...4) + groups[2].map(String.init) + rows(5...5) + near.prefix(13) + rows(6...6) + pairs
-            + near.dropFirst(13) + rows(7...7) + mixed + hands + rows(8...8) + (isPiece ? some(35, [("r:1", 4), ("r:2", 4), ("r:4", 4)]) : []) + groups[4].map(String.init) + rows(9...99)
-    }
+    /// What has several notes at once, by the beginning of its items.
+    static let together = ["p": "Pairs in a row", "m": "Notes and chords in one hand", "b": "Both hands at once", "r": "Bars of pieces"]
+    static func isTogether(_ item: String) -> Bool { together[String(item.prefix { $0 != ":" })] != nil }
 
     /// What has to be firm before it comes in: so many notes, items of Ear, and items of Playing by ear, where such things are learned one by one.
-    static func needs(_ item: String) -> (notes: Int, own: [String], heard: [String]) {
+    static func needs(_ item: String) -> (notes: Int, items: [String]) {
         let parts = item.split(separator: ":").map(String.init), count = parts.last.flatMap { Int($0) } ?? 0, chords = ["chord::0", "chord:m:0"], thirds = ["interval:t3", "interval:t4"]
         // One shorter comes before.
         func shorter(_ least: Int, _ first: [String]) -> [String] { count > least ? ["\(parts[0]):\(parts[1]):\(parts[0] == "m" && count == 6 ? 4 : count - 1)"] : first }
@@ -106,18 +85,18 @@ struct EarRow {
         case "p":
             let rows = ["x\(count)"]
             switch parts[1] {
-            case "third": return (12, rows + shorter(2, []), thirds)
-            case "octave": return (19, rows + shorter(2, []), ["interval:t12"])
-            case "sixth": return (12, rows + shorter(2, ["p:third:2"]), ["interval:t8", "interval:t9"])
-            default: return (19, rows + shorter(2, ["p:third:2", "p:octave:2", "p:sixth:2"]), thirds + ["interval:t5", "interval:t7", "interval:t8", "interval:t9", "interval:t12"])
+            case "third": return (12, rows + shorter(2, []) + thirds)
+            case "octave": return (19, rows + shorter(2, []) + ["interval:t12"])
+            case "sixth": return (12, rows + shorter(2, ["p:third:2"]) + ["interval:t8", "interval:t9"])
+            default: return (19, rows + shorter(2, ["p:third:2", "p:octave:2", "p:sixth:2"]) + thirds + ["interval:t5", "interval:t7", "interval:t8", "interval:t9", "interval:t12"])
             }
-        case "m": return (12, ["x\(count)"] + shorter(3, parts[1] == "pair" ? ["p:third:2"] : ["m:pair:3"]), parts[1] == "pair" ? thirds : chords)
+        case "m": return (12, ["x\(count)"] + shorter(3, parts[1] == "pair" ? ["p:third:2"] : ["m:pair:3"]) + (parts[1] == "pair" ? thirds : chords))
         case "b":
             let before = ["12": ["p:third:2", "m:pair:3"], "13": ["b:12:1", "m:chord:3"], "22": ["b:12:1", "p:mixed:2"], "23": ["b:13:1", "b:22:1"], "33": ["b:23:1"]][parts[1]] ?? []
-            return (19, shorter(1, before), ["voices:1"] + (parts[1].hasSuffix("3") ? chords : thirds))
-        case "r": return (24, count == 1 ? ["b:12:2", "b:13:2", "b:22:1"] : count == 2 ? ["r:1"] : ["r:2"], ["voices:1"] + chords)
+            return (19, shorter(1, before) + ["voices:1"] + (parts[1].hasSuffix("3") ? chords : thirds))
+        case "r": return (24, (count == 1 ? ["b:12:2", "b:13:2", "b:22:1"] : count == 2 ? ["r:1"] : ["r:2"]) + ["voices:1"] + chords)
         // Two notes in a row are no choice as long as there are only two.
-        default: return (parts[0].hasPrefix("x") ? 3 : 0, [], [])
+        default: return (parts[0].hasPrefix("x") ? 3 : 0, [])
         }
     }
 

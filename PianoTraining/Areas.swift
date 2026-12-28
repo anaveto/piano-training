@@ -1,6 +1,6 @@
 import Foundation
 
-/// A part of the practice that is worked on by itself, a little every day: Ear, one kind of question, one rhythm, a way of playing
+/// A part of the practice that is worked on by itself, a little every day: single notes by ear, one kind of question, one rhythm, a way of playing
 /// progressions, a group of Technique, a passage.
 struct Area: Hashable, Identifiable {
     let subject: Subject
@@ -11,8 +11,9 @@ struct Area: Hashable, Identifiable {
     @MainActor var name: String {
         switch subject {
         case .keys where part == Area.free: "Free tempo"
-        case .notes, .chords, .keys: subject.title
-        case .byEar, .theory: Quiz.Kind(rawValue: part)?.title ?? part
+        case .notes where part.isEmpty: "Single notes"
+        case .chords, .keys: subject.title
+        case .notes, .byEar, .theory: Quiz.Kind(rawValue: part)?.title ?? part
         case .rhythm: Skill.named[part]?.name ?? Ratio(part)?.name ?? part
         case .harmony: Voicing(rawValue: part)?.name ?? part
         case .solo: SoloWay(rawValue: part)?.name ?? part
@@ -32,7 +33,8 @@ extension Course {
     /// The part of the training to which an item belongs.
     func part(of item: String) -> String {
         switch subject {
-        case .notes, .chords, .keys: ""
+        case .chords, .keys: ""
+        case .notes: Quiz.kind(item)?.rawValue ?? ""
         case .byEar, .theory, .rhythm, .leads, .passages: String(item.prefix { $0 != ":" })
         case .harmony, .solo: item.split(separator: ":").dropFirst().first.map(String.init) ?? ""
         case .technique: Drill.split(item).flatMap { Drill($0.group)?.family.rawValue } ?? ""
@@ -66,7 +68,7 @@ extension Course {
         let state = self[item]
         switch state.stage {
         case .waiting: return 0
-        case .learning: return min(1, Double(state.steps) / Double(max(1, needed)))
+        case .learning: return min(1, Double(state.steps) / Double(max(1, needed(item))))
         case .known: return pow(2, -Double(max(0, today() - state.due)) / Double(2 * max(1, state.gap)))
         }
     }
@@ -121,8 +123,8 @@ extension Course {
         let wanted = parts.filter { !settings.practiceWithoutAreas.contains(Area(subject: subject, part: $0).id) }, open = wanted.filter { !isTrained($0) && hasWork($0) }
         let work = open.filter { isAtWork($0) || call($0) != nil }.map { (Area(subject: subject, part: $0), strength($0), false) }
         let fresh = begunToday < new ? open.filter { !isAtWork($0) && call($0) == nil } : []
-        // The exercises of Technique take months: after five days others are begun beside them. The loudness stands beside all of it.
-        func isInTheWay(_ part: String) -> Bool { isAtWork(part) && strength(part) < Self.weak && !(subject == .technique && (turns(part) >= 5 || part == Area.dynamics)) }
+        // The exercises of Technique take months: after five days others are begun beside them. The loudness stands beside all of it, and so do single notes.
+        func isInTheWay(_ part: String) -> Bool { isAtWork(part) && strength(part) < Self.weak && !(subject == .notes && part.isEmpty) && !(subject == .technique && (turns(part) >= 5 || part == Area.dynamics)) }
         guard let first = fresh.first, wanted.filter(isInTheWay).count < most else { return work }
         // Where it goes item by item, nothing was shown of these yet.
         let next = climbs || subject == .keys ? fresh.map { (part: $0, strength: strength($0)) }.min { ($0.strength * 100).rounded() < ($1.strength * 100).rounded() }! : (part: first, strength: 0)

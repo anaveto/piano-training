@@ -9,9 +9,10 @@ struct Score {
         answers += 1
         if correct { right += 1 }
     }
+    static func + (one: Score, other: Score) -> Score { Score(right: one.right + other.right, answers: one.answers + other.answers) }
 }
 
-/// Ear training: plays a random sequence, compares it with what the keyboard sends, then goes on or repeats it.
+/// Single notes by ear: plays a random sequence, compares it with what the keyboard sends, then goes on or repeats it.
 @MainActor @Observable
 final class Trainer {
     /// `shown`: from a correct answer to the next question, and after a wrong one if so set; the sheet music stands then.
@@ -49,6 +50,8 @@ final class Trainer {
     let course: Course
     /// Asked before each question: automatic practice goes on to another training.
     @ObservationIgnored var isOver: (() -> Bool)?
+    /// Told what comes next; true when it is a question that another trainer asks (EarTrainer.swift).
+    @ObservationIgnored var isOther: ((String) -> Bool)?
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (self.player, self.statistics, self.course) = (player, statistics, course)
@@ -75,9 +78,14 @@ final class Trainer {
         // The settings may still be changing.
         run {
             try await pause(self.settings.firstWait)
-            if self.settings.autoNotes, self.kept == nil { try await self.course.readAhead() }
             try await self.ask(self.kept)
         }
+    }
+
+    /// The other trainer hands over: this comes now.
+    func ask(_ item: String, _ settings: Settings) {
+        self.settings = settings
+        run { try await self.ask(item: item) }
     }
 
     func stop() {
@@ -152,7 +160,7 @@ final class Trainer {
             statistics.add(.notes, (row.isLine ? zip(question, played).map { ("\($0)", $0 == $1) } : zip(question, verdict.hits).map { ("\($0)", $1) }).dropFirst(row.isGiven && question.count > 1 ? 1 : 0).map { $0 })
         }
         asked = nil
-        statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, chord: row.item.contains(":") ? row.item : nil, played: played, velocities: statistics.notes.velocities(played),
+        statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, chord: EarRow.isTogether(row.item) ? row.item : nil, played: played, velocities: statistics.notes.velocities(played),
                                             right: right, seconds: seconds, automatic: settings.autoNotes))
         let show = right || settings.showAnswer
         if show { phase = .shown } else { strokes = [] }
@@ -177,7 +185,7 @@ final class Trainer {
             course.pass(row.item)
             score.add(false)
             statistics.add(.notes, question.map { ("\($0)", false) })
-            statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, chord: row.item.contains(":") ? row.item : nil, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoNotes))
+            statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, chord: EarRow.isTogether(row.item) ? row.item : nil, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoNotes))
         }
         (asked, strokes, phase, incorrect, isShifted, isApart) = (nil, [], .shown, false, false, false)
         run {
@@ -187,13 +195,16 @@ final class Trainer {
         }
     }
 
-    private func ask(_ again: (row: EarRow, isCounted: Bool)? = nil) async throws {
-        if again == nil, isOver?() == true { return stop() }
+    private func ask(_ again: (row: EarRow, isCounted: Bool)? = nil, item: String? = nil) async throws {
+        if again == nil, item == nil, isOver?() == true { return stop() }
+        let item = item ?? (again == nil && settings.autoNotes ? course.next(not: question.last.map { "\($0)" }) : nil)
+        if let item, isOther?(item) == true { return stop() }
+        if again == nil, settings.autoNotes { try await course.readAhead() }
         kept = nil
         phase = .playing
         strokes = []
         (incorrect, isShifted, isApart) = (false, false, false)
-        row = again?.row ?? (settings.autoNotes ? course.question(after: question) : EarRow(nextQuestion(from: settings.notes, count: settings.count, after: question)))
+        row = again?.row ?? (settings.autoNotes ? course.question(item, after: question) : EarRow(nextQuestion(from: settings.notes, count: settings.count, after: question)))
         all = []
         log.notice("question \(self.question, privacy: .public)\(self.isNew ? " new" : "", privacy: .public) \(self.row.item, privacy: .public)")
         isAsked = true

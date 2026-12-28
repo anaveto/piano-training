@@ -48,8 +48,9 @@ final class Course {
     }
 
     private struct Saved: Codable {
-        /// The first files had no number; one right answer made a chord known there.
-        var version: Int? = 2
+        /// The first files had no number; one right answer made a chord known there. Since the third the kinds of question besides single notes stand in
+        /// Notes and chords by ear.
+        var version: Int? = 3
         var items: [String: Item] = [:]
         /// Questions answered.
         var asked = 0
@@ -105,8 +106,6 @@ final class Course {
     /// Items that do not come yet, because others have to come before them (Together.swift). Automatic practice sets them, anew before anything is brought in, and leaves none behind.
     @ObservationIgnored var later: Set<String> = []
     @ObservationIgnored var arrange: (() -> Void)?
-    /// Of Ear: the course of Playing by ear, where some of what its rows are made of is learned.
-    @ObservationIgnored weak var beside: Course?
     /// Automatic practice trains one part at a time.
     private(set) var focus: String?
     /// Of Sight reading the area in free tempo.
@@ -138,6 +137,7 @@ final class Course {
     init(_ subject: Subject, _ settings: Settings, _ folder: URL = .applicationSupportDirectory.appending(path: "course")) {
         self.subject = subject
         file = folder.appending(path: subject.rawValue + ".json")
+        if [.notes, .byEar].contains(subject) { Self.part(folder) }
         if let old = Kept.read(Saved.self, file, subject.title) {
             saved = old
             if saved.version == nil { (saved.version, saved.items) = (2, [:]) }
@@ -145,11 +145,62 @@ final class Course {
         adopt(settings)
     }
 
+    /// Until version 34 Playing by ear had the kinds of question that Notes and chords by ear asks now: what is learned in them goes with them. The minutes
+    /// and the record of each answer stay.
+    private static func part(_ folder: URL) {
+        let files = [Subject.notes, .byEar].map { folder.appending(path: $0.rawValue + ".json") }
+        let old = files.map { file in (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(Saved.self, from: $0) } }
+        guard old.contains(where: { $0.map { $0.version ?? 1 < 3 } ?? false }) else { return }
+        var (notes, byEar) = (old[0] ?? Saved(), old[1] ?? Saved())
+        if notes.version == nil { notes.items = [:] }
+        if byEar.version == nil { byEar.items = [:] }
+        func isShort(_ kind: String) -> Bool { Quiz.Kind(rawValue: kind)?.place == .notes }
+        /// Takes what belongs to these kinds out of one of the lists.
+        func take<Value>(_ list: WritableKeyPath<Saved, [String: Value]?>) {
+            guard let all = byEar[keyPath: list] else { return }
+            notes[keyPath: list] = (notes[keyPath: list] ?? [:]).merging(all.filter { isShort($0.key) }) { own, _ in own }
+            byEar[keyPath: list] = all.filter { !isShort($0.key) }
+        }
+        // Where one of the two had no check-up, there is one for all of it: it comes where nothing was asked.
+        let isPlaced = notes.isPlaced == true && byEar.isPlaced == true, asked = isPlaced ? max(notes.asked, byEar.asked) : 0
+        /// The questions are counted on from the greater number, each item as far from its next one as it was.
+        func moved(_ items: [String: Item], by count: Int) -> [String: Item] {
+            items.mapValues {
+                var item = $0
+                (item.when, item.since) = (item.when + count, item.since + count)
+                return item
+            }
+        }
+        let short = byEar.items.filter { Quiz.kind($0.key)?.place == .notes }
+        notes.items = moved(notes.items, by: asked - notes.asked).merging(moved(short, by: asked - byEar.asked)) { own, _ in own }
+        byEar.items = byEar.items.filter { short[$0.key] == nil }
+        (notes.asked, notes.isPlaced, notes.ladder) = (asked, isPlaced ? true : nil, isPlaced ? min(notes.ladder ?? 0, byEar.ladder ?? 0) : nil)
+        take(\.trained)
+        take(\.began)
+        take(\.turns)
+        take(\.doubts)
+        if let day = byEar.day, day.day >= notes.day?.day ?? 0 {
+            notes.day = Day(day: day.day, parts: (notes.day?.day == day.day ? notes.day!.parts : [:]).merging(day.parts.filter { isShort($0.key) }) { own, _ in own })
+            byEar.day!.parts = day.parts.filter { !isShort($0.key) }
+        }
+        // A check-up that runs asks for the kinds as they were: it begins anew.
+        (notes.placement, byEar.placement, notes.version, byEar.version) = (nil, nil, 3, 3)
+        do {
+            // This one first: broken off between the two, it is done once more and nothing is lost.
+            try Kept.write(JSONEncoder().encode(notes), to: files[0])
+            if old[1] != nil { try Kept.write(JSONEncoder().encode(byEar), to: files[1]) }
+            log.notice("\(short.count) questions by ear moved to \(Subject.notes.title, privacy: .public)")
+        } catch { log.error("questions by ear not moved: \(error, privacy: .public)") }
+    }
+
+    /// Bars of pieces come from the extracts.
+    private var hasPieces: Bool { Library.isThere || EarMusic.shared.library != nil }
+
     /// Goes on by these settings. Items that they leave out keep what they have.
     func adopt(_ settings: Settings) {
         self.settings = settings
         let (all, order) = switch subject {
-        case .notes: (Self.notes(settings), settings.noteOrder)
+        case .notes: (Settings.woven(settings.noteItems.filter { hasPieces || !$0.hasPrefix("r:") }, settings.heard.path), settings.noteOrder)
         case .chords: (Self.chords(settings), settings.chordOrder)
         case .byEar: (settings.byEar.path, settings.byEarOrder)
         case .theory: (settings.theory.path, settings.theoryOrder)
@@ -248,7 +299,7 @@ final class Course {
 
     var rule: Rule {
         switch subject {
-        case .notes: settings.noteRule
+        case .notes: focus?.isEmpty == false ? settings.heardRule : settings.noteRule
         case .chords: settings.chordRule
         case .byEar: settings.byEarRule
         case .theory: settings.theoryRule
@@ -261,6 +312,9 @@ final class Course {
         case .passages: settings.passageRule
         }
     }
+
+    /// The same for one item: single notes, and what is asked beside them, each have their own.
+    func rule(_ item: String) -> Rule { subject != .notes ? rule : Quiz.kind(item) == nil ? settings.noteRule : settings.heardRule }
 
     /// The most frequent chords; all of these where none was chosen.
     private static func chords(_ settings: Settings) -> [String] {
@@ -284,11 +338,15 @@ final class Course {
 
     /// Steps that make an item known.
     var needed: Int { rule.known }
+    func needed(_ item: String) -> Int { rule(item).known }
 
     /// The drilled ones first, those that have been at it longest before the others.
     var learning: [String] { drilled + items(.learning).filter { !isDrilled($0) && isInTurn($0) }.sorted { self[$0].since < self[$1].since } }
     var drilled: [String] { items(.learning).filter { isDrilled($0) && isInTurn($0) }.sorted { self[$0].since < self[$1].since } }
-    private func isDrilled(_ item: String) -> Bool { self[item].isTaken != true && self[item].steps < min(rule.firm, rule.known) }
+    private func isDrilled(_ item: String) -> Bool {
+        let rule = self.rule(item)
+        return self[item].isTaken != true && self[item].steps < min(rule.firm, rule.known)
+    }
     var due: [String] { items(.known).filter { self[$0].due <= today() && isInTurn($0) } }
     var upcoming: String? {
         // A kind of chord that goes wrong in lead sheets comes before the more frequent ones.
@@ -327,8 +385,9 @@ final class Course {
     func isNew(_ item: String) -> Bool { self[item].stage == .learning && !self[item].shown && !isPlacing }
 
     /// Longer than this is no quick answer.
-    var limit: Double? {
-        !rule.judgeSlow || saved.times.count < rule.timesLeast ? nil : max(rule.quick, rule.slow * saved.times.sorted()[saved.times.count / 2])
+    func limit(_ item: String) -> Double? {
+        let rule = self.rule(item)
+        return !rule.judgeSlow || saved.times.count < rule.timesLeast ? nil : max(rule.quick, rule.slow * saved.times.sorted()[saved.times.count / 2])
     }
 
     // MARK: The band
@@ -424,7 +483,7 @@ final class Course {
         let few = subject.isPlayed ? 6 : 20
         for (index, item) in (first + passed.reversed().filter { !first.contains($0) }).filter({ self[$0].stage != .known }).enumerated() {
             var state = self[item]
-            (state.stage, state.shown, state.steps) = (.learning, true, max(state.steps, needed - 1))
+            (state.stage, state.shown, state.steps) = (.learning, true, max(state.steps, needed(item) - 1))
             (state.gap, state.due, state.since, state.isTaken) = (1, today() + 1 + index / few, saved.asked, true)
             saved.items[item] = state
         }
@@ -454,7 +513,7 @@ final class Course {
         func free(_ items: [String]) -> [String] { items.filter { $0 != last && $0 != other && !pending.contains($0) && isInTurn($0) } }
         // The most overdue for its distance: a missed one after three questions goes before one that is to rest for thirty.
         func urgency(_ item: String) -> Double {
-            Double(saved.asked - self[item].when + 1) / max(1, rule.questions(after: self[item].steps))
+            Double(saved.asked - self[item].when + 1) / max(1, rule(item).questions(after: self[item].steps))
         }
         func longest(_ items: [String]) -> String? { items.max { urgency($0) < urgency($1) } }
         if let item = nextPlaced(last) {
@@ -477,7 +536,7 @@ final class Course {
             }
         }
         let learning = free(Array(drilled.prefix(pace == .harder ? 2 * rule.most : rule.most)) + items(.learning).filter { !isDrilled($0) }).filter { pace != .easier || !isNew($0) }
-        let old = learning.filter { !isNew($0) }, ready = old.filter { isStep(self[$0], after: saved.asked) }
+        let old = learning.filter { !isNew($0) }, ready = old.filter { isStep(self[$0], after: saved.asked, rule($0)) }
         let taken = free(inPath(back.filter { $0.value <= saved.asked && self[$0.key].stage != .waiting }.keys))
         let weak = gaps.isEmpty || Bool.random() ? [] : (known + old).filter { item in gaps.contains { $0.trains(item) } }
         let mixed = Int.random(in: 0..<100) < rule.fresh ? overdue ?? (pace == .harder ? nil : weak.randomElement() ?? known.randomElement() ?? (subject.isPlayed && learning.contains(where: isNew) ? nil : old.randomElement())) : nil
@@ -496,13 +555,14 @@ final class Course {
     }
 
     /// A right answer after so many questions is a step: the item has been away for long enough.
-    private func isStep(_ state: Item, after asked: Int) -> Bool {
-        (isDaily || asked >= state.when) && (!rule.nextDay && state.isTaken != true || state.steps < needed - 1 || state.due <= today())
+    private func isStep(_ state: Item, after asked: Int, _ rule: Rule) -> Bool {
+        (isDaily || asked >= state.when) && (!rule.nextDay && state.isTaken != true || state.steps < rule.known - 1 || state.due <= today())
     }
 
     /// Counts an answer. A right one that was slow is no step, but no miss either. `steps`: two for a key that was too easy.
     private func answer(_ item: String, right: Bool, quick: Bool, steps: Int = 1) {
         guard place[item] != nil else { return }
+        let rule = self.rule(item), needed = rule.known
         var state = self[item]
         state.shown = true
         // One right answer can be luck: what the check-up took as learned needs a second one, on another day.
@@ -520,20 +580,20 @@ final class Course {
                 }
             } else if state.misses < rule.slips {
                 (state.gap, state.due) = (min(rule.days, rule.mostDays), today() + rule.soonDays)
-                back[item] = saved.asked + distance(1)
+                back[item] = saved.asked + distance(1, rule)
             } else {
                 (state.stage, state.steps, state.misses, state.since) = (.learning, needed, 0, saved.asked)
             }
         }
         if state.stage == .learning, !right {
             state.steps = rule.loss == 0 ? 0 : max(0, state.steps - rule.loss)
-            state.when = saved.asked + distance(1)
+            state.when = saved.asked + distance(1, rule)
             state.due = today() + (needed > 1 && state.steps == needed - 1 ? 1 : 0)
         } else if state.stage == .learning, !quick {
-            state.when = max(state.when, saved.asked + distance(1))
+            state.when = max(state.when, saved.asked + distance(1, rule))
         } else if isFirst, state.stage == .learning, state.steps >= needed - 1 {
-            (state.steps, state.due, state.when) = (needed - 1, today() + 1, saved.asked + distance(needed - 1))
-        } else if state.stage == .learning, isStep(state, after: saved.asked - 1) {
+            (state.steps, state.due, state.when) = (needed - 1, today() + 1, saved.asked + distance(needed - 1, rule))
+        } else if state.stage == .learning, isStep(state, after: saved.asked - 1, rule) {
             state.steps += steps
             if state.steps >= needed {
                 state.gap = min(rule.days, rule.mostDays)
@@ -541,7 +601,7 @@ final class Course {
             } else if rule.nextDay, state.steps == needed - 1 {
                 state.due = today() + 1
             } else {
-                state.when = saved.asked + distance(state.steps)
+                state.when = saved.asked + distance(state.steps, rule)
             }
         }
         saved.items[item] = state
@@ -564,15 +624,16 @@ final class Course {
     }
 
     /// Questions until the step after this one. Not always the same number, or it could be told when an item comes.
-    private func distance(_ steps: Int) -> Int {
+    private func distance(_ steps: Int, _ rule: Rule) -> Int {
         let least = Int(rule.questions(after: steps).rounded())
         return least + Int.random(in: 0...least * rule.chance / 100)
     }
 
     /// The same by the seconds that the answer took. `usual`: they tell how long one takes for an answer.
     private func answer(_ item: String, right: Bool, seconds: Double, usual: Bool) {
-        answer(item, right: right, quick: limit.map { seconds <= $0 } ?? true)
+        answer(item, right: right, quick: limit(item).map { seconds <= $0 } ?? true)
         if right, usual {
+            let rule = self.rule(item)
             saved.times = (saved.times + [seconds]).suffix(max(rule.times, rule.timesLeast))
             save()
         }
@@ -630,11 +691,14 @@ final class Course {
     /// Waits until all is on the disk.
     func flush() { queue.sync {} }
 
+    /// Its name where several stand in one line.
+    func short(_ item: String) -> String { subject == .keys ? Self.key(item).map { "\($0.key.name), level \(Self.title($0.grade))" } ?? item : name(item) }
+
     func name(_ item: String) -> String {
         switch subject {
-        case .notes: return EarRow.name(item)
+        case .notes: return Quiz.name(item) ?? EarRow.name(item)
         case .chords: return subject.name(item) ?? item
-        case .keys: return Self.key(item).map { "\($0.key.name), grade \($0.grade)" } ?? item
+        case .keys: return Self.key(item).map { "\($0.key.name), \(Self.words($0.grade))" } ?? item
         case .byEar, .theory: return Quiz.name(item) ?? item
         case .harmony: return Harmony.name(item) ?? item
         case .solo: return Solo.name(item) ?? item
@@ -647,38 +711,33 @@ final class Course {
 
     /// How far it is, in words.
     var standing: String {
-        let known = items(.known).count
+        let all = items(.known), known = all.count
         if subject == .chords, known > 0 { return "\(known) of \(path.count), \(settings.coverage(of: items(.known)).formatted(.percent.precision(.fractionLength(0)))) of all written ones" }
         guard subject == .notes else { return "\(known) of \(path.count)" }
         // The octaves below and above count when the first one is through.
-        let notes = path.compactMap { Int($0) }, first = firstNotes
-        let reached = notes.contains { !first.contains($0) && self["\($0)"].stage != .waiting }, more = path.filter { $0.contains(":") && self[$0].stage == .known }.count
-        return "\(notes.filter { self["\($0)"].stage == .known }.count) of \(reached ? notes.count : first.count) notes" + (longest > 1 ? ", \(longest) in a row" : "") + (more > 0 ? ", \(more) with more at once" : "")
+        let notes = path.compactMap { Int($0) }, first = firstNotes, more = all.filter(EarRow.isTogether).count
+        let reached = notes.contains { !first.contains($0) && self["\($0)"].stage != .waiting }
+        let others = path.filter { Quiz.kind($0) != nil }.count
+        return [notes.isEmpty ? nil : "\(notes.filter { self["\($0)"].stage == .known }.count) of \(reached ? notes.count : first.count) notes" + (longest > 1 ? ", \(longest) in a row" : "") + (more > 0 ? ", \(more) with more at once" : ""),
+                others == 0 ? nil : "\(all.filter { Quiz.kind($0) != nil }.count) of \(others)" + (notes.isEmpty ? "" : " others")].compactMap { $0 }.joined(separator: ", ")
     }
 }
 
 // MARK: Ear training
 
 extension Course {
-    private static func notes(_ settings: Settings) -> [String] {
-        EarRow.path(settings.autoLow...max(settings.autoLow, settings.autoHigh), most: settings.autoCount, together: settings.autoTogether, isPiece: Library.isThere || EarMusic.shared.library != nil)
-    }
-
     /// Those that come first: C4 to C5, or the octave where this range begins.
     private var firstNotes: [Int] {
         let notes = path.compactMap { Int($0) }, first = notes.filter((60...72).contains)
         return first.isEmpty ? notes.filter { $0 / 12 == notes[0] / 12 } : first
     }
 
-    /// Nothing of this comes in yet: what it is made of is not firm, here or in Playing by ear. What was begun goes on. A kind that is switched off there, and a training
-    /// that has had no check-up, hold nothing up.
+    /// Nothing of this comes in yet: what it is made of is not firm. What was begun goes on, and a kind that is switched off holds nothing up.
     func waits(_ item: String) -> Bool {
         guard subject == .notes, !isPlacing, self[item].stage == .waiting else { return false }
         let needs = EarRow.needs(item), notes = path.filter { Int($0) != nil }
         if needs.notes > 0, notes.filter(isFirm).count < min(needs.notes, notes.count) { return true }
-        if needs.own.contains(where: { place[$0] != nil && !isFirm($0) }) { return true }
-        guard let beside, !beside.isUntouched, !beside.awaitsPlacement, !settings.practiceWithout.contains(beside.subject.rawValue) else { return false }
-        return needs.heard.contains { beside.place[$0] != nil && !beside.isFirm($0) && !settings.practiceWithoutAreas.contains(Area(subject: beside.subject, part: beside.part(of: $0)).id) }
+        return needs.items.contains { place[$0] != nil && !isFirm($0) }
     }
 
     private func inRow(_ fits: (Item) -> Bool) -> Int { path.filter { $0.hasPrefix("x") && fits(self[$0]) }.compactMap { Int($0.dropFirst()) }.max() ?? 1 }
@@ -694,17 +753,17 @@ extension Course {
     }
 
     /// Something with several notes at once is being learned, or comes next: it takes extracts of pieces.
-    var wantsPieces: Bool { subject == .notes && (isPlacing || upcoming?.contains(":") == true || saved.items.contains { $0.key.contains(":") && $0.value.stage != .waiting }) }
+    var wantsPieces: Bool { subject == .notes && (isPlacing || upcoming.map(EarRow.isTogether) == true || saved.items.contains { EarRow.isTogether($0.key) && $0.value.stage != .waiting }) }
 
     /// Looks for extracts for those that are learned now, the next one, and some that are known.
     func lookAhead() {
-        let some = { (items: [String]) in items.filter { $0.contains(":") } }, next = some(upcoming.map { [$0] } ?? [])
+        let some = { (items: [String]) in items.filter(EarRow.isTogether) }, next = some(upcoming.map { [$0] } ?? [])
         EarMusic.shared.refill((some(learning).prefix(5) + next + some(items(.known)).shuffled().prefix(2)).map { ($0, most($0)) }, from: pool)
     }
 
     /// Before the first question: a bar of a piece can only come from the extracts. Two seconds at most.
     func readAhead() async throws {
-        guard wantsPieces, Library.isThere else { return }
+        guard EarMusic.shared.library == nil, wantsPieces, Library.isThere else { return }
         EarMusic.shared.prepare(pieces: true)
         let clock = ContinuousClock(), end = clock.now + .seconds(2)
         while EarMusic.shared.library == nil, clock.now < end { try await Task.sleep(for: .milliseconds(50)) }
@@ -719,12 +778,12 @@ extension Course {
         return 4 + 4 * count + (isPlacing ? 4 : (1 + count) * self[item].steps)
     }
 
-    /// The next question. A new note is seen and heard first. A note stands alone while it is being learned; known ones come in as many in a row as are known.
+    /// The question for an item, the next one if none is given. A new note is seen and heard first. A note stands alone while it is being learned; known ones come in as many in a row as are known.
     /// What is made of several notes is at first heard twice, and its first note stands there.
-    func question(after previous: [Int]) -> EarRow {
-        let item = next(not: previous.last.map { "\($0)" }), state = self[item]
+    func question(_ own: String? = nil, after previous: [Int]) -> EarRow {
+        let item = own ?? next(not: previous.last.map { "\($0)" }), state = self[item]
         guard let note = Int(item) else {
-            var row = item.contains(":") ? EarMusic.shared.row(item, from: pool, most: most(item)) ?? sequence(2, with: nil, after: previous) : sequence(Int(item.dropFirst())!, with: nil, after: previous)
+            var row = EarRow.isTogether(item) ? EarMusic.shared.row(item, from: pool, most: most(item)) ?? sequence(2, with: nil, after: previous) : sequence(Int(item.dropFirst())!, with: nil, after: previous)
             row.item = item
             if !isPlacing, state.stage == .learning { (row.isGiven, row.isTwice) = (state.steps == 0, state.steps < 2) }
             return row
@@ -732,7 +791,7 @@ extension Course {
         if isPlacing { return EarRow([note], item: item) }
         if isNew(item), settings.showNew { return EarRow([note], item: item, isNew: true) }
         // Too easy: the longest row that was begun, as soon as the note was right once. Else the longest that is known, or as good as.
-        let row = pace == .harder ? stretch() : pace == .easier ? 1 : inRow { $0.stage == .known || $0.steps >= max(1, needed - 1) }
+        let row = pace == .harder ? stretch() : pace == .easier ? 1 : inRow { $0.stage == .known || $0.steps >= max(1, settings.noteRule.known - 1) }
         var own = row > 1 && (state.stage == .known || pace == .harder && state.steps > 0) ? sequence(row, with: note, after: previous) : EarRow([note])
         own.item = item
         return own
@@ -741,7 +800,7 @@ extension Course {
     /// The longest row that was begun, and one more note once that one is firm.
     private func stretch() -> Int {
         let rows = path.filter { $0.hasPrefix("x") }, begun = rows.filter { self[$0].stage != .waiting }
-        if begun.allSatisfy(isFirm), let next = rows.first(where: { self[$0].stage == .waiting && !waits($0) }), path.filter({ !$0.hasPrefix("x") && isFirm($0) }).count > 2 { bring(next) }
+        if begun.allSatisfy(isFirm), let next = rows.first(where: { self[$0].stage == .waiting && !waits($0) }), path.filter({ Int($0) != nil && isFirm($0) }).count > 2 { bring(next) }
         return inRow { $0.stage != .waiting }
     }
 
@@ -767,7 +826,7 @@ extension Course {
 
     /// The same for what was no row of single notes: it counts as a whole.
     func answer(_ row: EarRow, _ played: [Int], isRight: Bool, seconds: Double) {
-        guard !row.isLine || row.item.contains(":") else { return answer(row.notes, played, seconds: seconds, isGiven: row.isGiven) }
+        guard !row.isLine || EarRow.isTogether(row.item) else { return answer(row.notes, played, seconds: seconds, isGiven: row.isGiven) }
         let each = seconds / Double(max(1, row.notes.count))
         if isPlacing { return placed(row.item, isRight && each <= 5 ? 1 : 0) }
         count(of: row.item)
@@ -802,6 +861,9 @@ extension Course {
     }
     /// The mean level of the book's exercises of each grade, by the measure of the extracts.
     static let bookLevels = [2: 1.7, 4: 2.3, 6: 3.5, 8: 4.7, 10: 5.4]
+    /// The book has grades of its own, which stand beside the level.
+    static func words(_ grade: Int) -> String { "\(Scale.reading.words(bookLevels[grade] ?? 1.7)) (the book's grade \(grade))" }
+    static func title(_ grade: Int) -> String { "\(Scale.reading.number(bookLevels[grade] ?? 1.7)) (grade \(grade))" }
     /// Under the one share an exercise was too hard, over the other too easy, as is one without a mistake in any case.
     private var hard: Double { band?.lowerBound ?? Double(max(0, goal.target - goal.margin)) / 100 }
     private var easy: Double { band?.upperBound ?? min(0.999, Double(goal.target + goal.margin) / 100) }

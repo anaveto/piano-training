@@ -80,7 +80,9 @@ extension Course {
     private var most: Int { subject.isPlayed ? settings.placeExercises : settings.placeQuestions }
     /// So many harder questions have to be right before a whole kind is taken as learned: one alone may be luck, or the one that is known.
     /// An exercise is no luck, and notes are counted together.
-    private var sure: Int { subject.isPlayed || subject == .notes ? 1 : 2 }
+    private func sure(_ item: String) -> Int { subject.isPlayed || isNote(item) ? 1 : 2 }
+    /// A single note, or some in a row.
+    private func isNote(_ item: String) -> Bool { subject == .notes && Quiz.kind(item) == nil }
 
     /// The items of a kind that count as easy; the rest are the harder ones.
     private static func easy(_ items: [String]) -> Int { items.count < 4 ? 1 : max(3, items.count / 4) }
@@ -332,8 +334,8 @@ extension Course {
         // A note can be found by chance: there it takes two. An exercise takes long: two of a kind are enough.
         let right = state.easyRight + state.hardRight
         // Where two harder ones have to be right, two have to be wrong as well: one may be a slip.
-        let isTooHard = sure > 1 ? state.hard - state.hardRight > 1 : state.hard > (subject.isPlayed && state.easy > 0 ? 0 : 1)
-        state.verdict = right > (subject == .notes ? 1 : 0) && (state.hardRight >= sure || isOnly) ? 2 : isTooHard ? state.easyRight > 0 ? 1 : 0
+        let sure = sure(item), isTooHard = sure > 1 ? state.hard - state.hardRight > 1 : state.hard > (subject.isPlayed && state.easy > 0 ? 0 : 1)
+        state.verdict = right > (isNote(item) ? 1 : 0) && (state.hardRight >= sure || isOnly) ? 2 : isTooHard ? state.easyRight > 0 ? 1 : 0
             : state.easy > state.easyRight && (state.easy + state.hard - right > 1 || subject.isPlayed && share < 0.65 && !isHard) ? 0 : nil
         if isUnknown { state.verdict = state.easyRight > 0 ? 1 : isHard && state.easy == 0 ? nil : 0 }
         own.kinds?[name] = state
@@ -384,7 +386,7 @@ extension Course {
 
     /// Where the training begins after a check-up.
     var begins: String {
-        if readsLevels, let level = levels.values.max() { return "sight reading begins at level \(level.formatted(.number.precision(.fractionLength(1))))" }
+        if readsLevels, let level = levels.values.max() { return "sight reading begins at \(Scale.reading.words(level))" }
         if subject == .technique { return "scales go at \(Int(speed("major:run"))) notes a minute; what is new begins at \(settings.push.firstTempo) beats a minute" }
         let firm = path.filter(isFirm).count
         return "\(firm) of \(path.count) taken as learned, each comes back on two days" + (upcoming.map { "; next: \(name($0))" } ?? "")

@@ -225,6 +225,8 @@ struct Settings: Codable, Equatable {
     var noteRule = Rule(known: 7, firm: 3, most: 4, start: 3, days: 2)
     var chordRule = Rule(known: 7, firm: 3, most: 4, start: 2, days: 2)
     var byEarRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
+    /// Of what Notes and chords by ear asks besides single notes.
+    var heardRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
     var theoryRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
     var keyRule = Rule(known: 4, distance: 0, nextDay: false, slips: 2, firm: 4, most: 4, start: 2, days: 1)
     var techniqueRule = Rule(known: 4, slips: 2, firm: 2, most: 6, start: 4, days: 2)
@@ -262,8 +264,11 @@ struct Settings: Codable, Equatable {
     var noteErrors = 5
     var byEarErrors = 5
     var byEar = Quiz()
+    var heard = Quiz(.notes)
+    /// Notes and chords by ear without the automatic mode: single notes, or the other questions.
+    var asksNotes = true
     var theoryErrors = 5
-    var theory = Quiz(isTheory: true)
+    var theory = Quiz(.theory)
     var chordErrors = 5
     var keyErrors = 5
     var techniqueErrors = 5
@@ -475,6 +480,10 @@ struct Settings: Codable, Equatable {
         // Before version 23 a rhythm was known at the tempo of its start, and could go on up to 160.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["harmony"] as? [String: Any])?["showsNew"] == nil, rhythm.most == 160 { rhythm.most = Rhythm().most }
         let first = Settings()
+        // The limits of the tunes were whole numbers of the measure of the extracts.
+        if let old = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["leads"] as? [String: Any], old["levelLow"] == nil, let low = old["lowest"] as? Int, let high = old["highest"] as? Int {
+            (leads.levelLow, leads.levelHigh) = (low == 1 ? 0 : 10 * low, 10 * high)
+        }
         // Before version 32 one wait stood for both, 4 at first, and none came where the key stayed.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["gapSame"] == nil, gap == 4 { gap = first.gap }
         // Rhythm and Progressions had a first tempo each before; one that the user changed is now that of all.
@@ -482,6 +491,15 @@ struct Settings: Codable, Equatable {
             let changed = ["rhythm", "harmony"].compactMap { (old[$0] as? [String: Any])?["first"] as? Int }.first { $0 != first.push.firstTempo }
             // Never above the fastest of either.
             push.firstTempo = min(max(20, changed ?? first.push.firstTempo), rhythm.most, harmony.most)
+        }
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["heard"] == nil { part(hasQuiz: old["byEar"] != nil) }
+        // Who had chosen all kinds of question has those that came since, too; the questions on real pieces came before this was kept.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            for (name, quiz) in [("heard", \.heard), ("byEar", \.byEar), ("theory", \.theory)] as [(String, WritableKeyPath<Settings, Quiz>)] {
+                let all = Set(Quiz.Kind.all(in: self[keyPath: quiz].place)), met = (old[name] as? [String: Any])?["met"] == nil ? all.filter { !$0.isExample } : self[keyPath: quiz].met
+                if self[keyPath: quiz].kinds.isSuperset(of: met) { self[keyPath: quiz].kinds = all }
+                self[keyPath: quiz].met = all
+            }
         }
         // In songs the app played the singer before, unasked.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["saysWhy"] == nil {
@@ -497,6 +515,66 @@ struct Settings: Codable, Equatable {
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["options"] == nil, let standard = standard as? [String: Any], let options = standard["options"] as? [String: Any] {
             self.options = try JSONDecoder().decode(Options.self, from: JSONSerialization.data(withJSONObject: options.merging(old.filter { options[$0.key] != nil }) { $1 }))
         }
+    }
+
+    /// Until version 34 Playing by ear had the kinds of question that Notes and chords by ear asks now: what was set for them goes with them.
+    private mutating func part(hasQuiz: Bool) {
+        let short = Set(Quiz.Kind.all(in: .notes)), tunes = Set(Quiz.Kind.all(in: .byEar))
+        func area(_ kind: Quiz.Kind) -> String { "\(kind.place.rawValue).\(kind.rawValue)" }
+        if hasQuiz {
+            let old = byEar
+            (heard, heardRule) = (old, byEarRule)
+            (heard.place, heard.kinds, heard.chosen) = (.notes, old.kinds.intersection(short), old.chosen.filter { Quiz.kind($0)?.place == .notes })
+            (byEar.kinds, byEar.chosen) = (tunes, old.chosen.subtracting(heard.chosen))
+            if heard.kinds.isEmpty { heard.kinds = short }
+            // Only some kinds: of these none is in the one or in the other.
+            if old.limited { for all in [short, tunes] where all.isDisjoint(with: old.kinds) { practiceWithoutAreas.formUnion(all.map(area)) } }
+        }
+        practiceWithoutAreas = Set(practiceWithoutAreas.map { id in id.hasPrefix("byEar.") ? Quiz.Kind(rawValue: String(id.dropFirst(6))).map(area) ?? id : id })
+        // One of the two was left out of Automatic practice, or did not stand on the home screen.
+        switch (practiceWithout.contains("notes"), practiceWithout.contains("byEar")) {
+        case (false, true): practiceWithoutAreas.formUnion(short.map(area))
+        case (true, false):
+            practiceWithout.remove("notes")
+            practiceWithoutAreas.insert("notes")
+        default: break
+        }
+        if !hidden.contains("byEar") { hidden.remove("notes") }
+        if !noteOrder.isEmpty || !byEarOrder.isEmpty {
+            let own = byEarOrder.filter { Quiz.kind($0)?.place == .notes }
+            noteOrder = Self.woven(noteOrder.isEmpty ? noteItems : noteOrder, own.isEmpty ? heard.all : own)
+            byEarOrder.removeAll { Quiz.kind($0)?.place == .notes }
+        }
+    }
+
+    /// The notes by how often they stand in music: C4 to G4 on the white keys, the rest of the octave, its black keys, the octave below with D5 and E5 among it, the rest of the
+    /// one above, the far ones (counted over both hands in 12,978 extracts of the app).
+    private static let byUse = [[60, 64, 67, 65, 62], [69, 72, 71], [70, 66, 68, 63, 61], [55, 57, 74, 58, 59, 50, 53, 52, 48, 76, 56, 51, 54, 73, 79, 77, 75, 81, 78, 49, 80, 83, 82],
+                        [84, 86, 85, 88, 87, 89, 91, 90, 92, 93, 94, 95, 96, 46, 43, 45, 47, 44, 41, 40, 36, 38, 39, 42, 37, 33, 35, 34, 31, 29, 32, 30, 27, 28, 26, 25, 24, 23, 22, 21] + Array(97...108)]
+
+    /// From the first note to bars of real pieces, inside of the range and up to so many notes in a row.
+    var noteItems: [String] {
+        var groups = Self.byUse.map { $0.filter((autoLow...max(autoLow, autoHigh)).contains) }
+        // Where none of the first octave is wanted, it begins with white keys of the next one all the same.
+        if groups[..<3].allSatisfy(\.isEmpty), let next = groups.firstIndex(where: { !$0.isEmpty }) {
+            groups[0] = Array((groups[next].filter { Written(key: $0).alter == 0 } + groups[next]).prefix(5))
+            groups[next].removeAll(where: groups[0].contains)
+        }
+        func rows(_ counts: ClosedRange<Int>) -> [String] { counts.filter { $0 <= autoCount }.map { "x\($0)" } }
+        let width = autoHigh - autoLow, isWide = autoTogether && autoCount > 1
+        func some(_ least: Int, _ items: [(String, count: Int)]) -> [String] { isWide && width >= least ? items.filter { $0.count <= autoCount }.map(\.0) : [] }
+        let pairs = [2, 3, 4].flatMap { count in some(12, [("p:third:\(count)", count)]) + some(19, [("p:octave:\(count)", count)]) + some(12, [("p:sixth:\(count)", count)]) } + [2, 3, 4].flatMap { some(19, [("p:mixed:\($0)", $0)]) }
+        let mixed = [3, 4, 6].flatMap { some(12, [("m:pair:\($0)", $0), ("m:chord:\($0)", $0)]) }
+        let hands = [1, 2, 3].flatMap { count in ["12", "13", "22", "23", "33"].flatMap { some(24, [("b:\($0):\(count)", count)]) } }
+        // Pairs come in after half of the notes around the first octave.
+        let near = groups[3].map(String.init)
+        return groups[0].map(String.init) + rows(2...3) + groups[1].map(String.init) + rows(4...4) + groups[2].map(String.init) + rows(5...5) + near.prefix(13) + rows(6...6) + pairs
+            + near.dropFirst(13) + rows(7...7) + mixed + hands + rows(8...8) + some(35, [("r:1", 4), ("r:2", 4), ("r:4", 4)]) + groups[4].map(String.init) + rows(9...99)
+    }
+
+    /// One of the one and one of the other in turns, until one of them ends.
+    static func woven(_ one: [String], _ other: [String]) -> [String] {
+        (0..<max(one.count, other.count)).flatMap { index in [one, other].compactMap { $0.indices.contains(index) ? $0[index] : nil } }
     }
 
     func save() {
