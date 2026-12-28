@@ -9,7 +9,7 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 - **Without end.** When all areas had their turn, what never runs out goes on: Sight reading, Leaving notes out, Lead sheets, Transposing at sight, Improvisation, the melodies of Playing by ear and the phrases and whole tunes of Transposing by ear, longer and harder the better they go.
 - **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes first in the training that helps with it.
 - **Another key.** Transposing by ear begins when the first melodies go well in Playing by ear.
-- **Chord symbols.** Progressions, Lead sheets and Improvisation begin when the symbols of major and minor chords can be read. A tune of Lead sheets and a whole song in Improvisation come when all their chords are firm in Chord notation.
+- **Chord symbols.** Progressions, Lead sheets and Improvisation begin as soon as the chords of their first exercise can be read. For `V I` in C these are two chords. A tune of Lead sheets and a whole song in Improvisation come when all their chords are firm in Chord notation.
 - **Leaving notes out** begins after the check-up and the first steps of Sight reading.
 - **Progressions in real songs.** A progression that is firm in Progressions comes in a real song of Lead sheets, the newest one first: the app plays the tune, and the player the chords. First come eight bars, then the whole song. It stands in the key in which the progression is firm, or in another one where no tune with firm chords has it there. Its name is over the music: “I V vi IV in G”.
 - The settings show how firm each area is, and each can be left out.
@@ -35,6 +35,8 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 ## The automatic mode of one training
 
 - New items come one by one, the most frequent or the easiest first. Each is asked again at growing distances until it is known.
+- **Keys** come in the order in which music uses them. In Progressions, Lead sheets and Improvisation a second key comes once the first one was clean at the first tempo.
+- **What is known comes back** after longer and longer times, without a longest one. In all trainings together it takes at most 15% of the practice of a day; what does not fit waits for the next days.
 - What a check-up finds known counts as such after a right answer on each of two later days.
 
 ## Check-ups
@@ -46,6 +48,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 ## Starting and pausing
 
 - In every training the middle pedal starts, pauses and goes on, or another pedal that is chosen. The page says so while it waits. The same question or exercise waits, too.
+- Sheet music goes on where it was paused, and Improvisation with the bar in which it was paused. Both count off before it.
 - The right pedal, if it is chosen, does not pause where it is part of the playing: sheet music and Improvisation. The Pause button does it there.
 - The next exercises stand on the page before they are needed.
 
