@@ -7,20 +7,31 @@ import Foundation
 /// stands alone and can be taken back alone.
 enum ScanRepair {
     struct Change: Identifiable, Equatable {
-        enum Kind: String, CaseIterable { case octaveLine, clef, doubleSign, sign, turn }
+        enum Kind: String, CaseIterable { case octaveLine, clef, doubleSign, sign, turn, bar }
         /// One note: its chord by bar, voice and place in the picture, which one of the chord from below, and what changes in it.
         struct Note: Equatable { let bar: Int, voice: Int, spot: CGPoint, rank: Int, steps: Int, was: Int, now: Int }
-        let id: Int, kind: Kind, bars: ClosedRange<Int>, staff: Int, words: String
+        let id: Int, kind: Kind, bars: ClosedRange<Int>, staff: Int
+        /// With a place holder for the bars and the hand.
+        let text: String
+        var words: String {
+            let bars = bars.count == 1 ? "bar \(bars.lowerBound + 1)" : "bars \(bars.lowerBound + 1) to \(bars.upperBound + 1)", first = "bar \(self.bars.lowerBound + 1)", hand = staff == 0 ? ", right hand" : ", left hand"
+            return text.replacingOccurrences(of: "@first", with: first + " on" + hand).replacingOccurrences(of: "@", with: bars + hand)
+        }
         let notes: [Note]
         /// The clef that comes in with it, in the first bar.
         var clef: Sheet.Clef?
         /// An ornament's name in MusicXML that its first note had, and the one that it gets.
         var mark: (was: String?, now: String?) = (nil, nil)
 
-        static func == (a: Change, b: Change) -> Bool { a.id == b.id && a.kind == b.kind && a.bars == b.bars && a.staff == b.staff && a.words == b.words && a.notes == b.notes && a.clef == b.clef && a.mark == b.mark }
+        static func == (a: Change, b: Change) -> Bool { a.id == b.id && a.kind == b.kind && a.bars == b.bars && a.staff == b.staff && a.text == b.text && a.notes == b.notes && a.clef == b.clef && a.mark == b.mark }
 
         func made(in sheet: Sheet) -> Sheet { moved(sheet, 1) }
         func undone(in sheet: Sheet) -> Sheet { moved(sheet, -1) }
+        /// For a page that comes after others: so many bars before it, and its picture that far down.
+        func placed(after count: Int, down: Double, id: Int) -> Change {
+            let notes = notes.map { Note(bar: $0.bar + count, voice: $0.voice, spot: CGPoint(x: $0.spot.x, y: $0.spot.y + down), rank: $0.rank, steps: $0.steps, was: $0.was, now: $0.now) }
+            return Change(id: id, kind: kind, bars: bars.lowerBound + count...bars.upperBound + count, staff: staff, text: text, notes: notes, clef: clef, mark: mark)
+        }
 
         private func moved(_ sheet: Sheet, _ way: Int) -> Sheet {
             var out = sheet
@@ -41,7 +52,8 @@ enum ScanRepair {
         }
     }
 
-    /// `file`: what the reader wrote for this picture, which `sheet` was made from. `changes` are made in the sheet; `doubts` are not, and can be with `made(in:)`.
+    /// `file`: what the reader wrote for this picture, which `sheet` was made from. `changes` are made in the sheet; `doubts` are not, and can be with
+    /// `made(in:)`. A doubt about a whole bar has no notes: it is only a place to look at.
     static func plain(_ sheet: Sheet, file: Data, picture: CGImage) -> (sheet: Sheet, changes: [Change], doubts: [Change]) {
         guard let root = Node.read(file), let ink = ScanInk(picture) else { return (sheet, [], []) }
         var page = Page(sheet, root, ink)
@@ -49,6 +61,7 @@ enum ScanRepair {
         page.octaveLines()
         page.signs()
         page.turns()
+        page.bars()
         return (page.changes.reduce(sheet) { $1.made(in: $0) }, page.changes, page.doubts)
     }
     static func doubts(_ sheet: Sheet, file: Data, picture: CGImage) -> [Change] { plain(sheet, file: file, picture: picture).doubts }
@@ -192,6 +205,8 @@ enum ScanRepair {
         var line: Int
         let clefs: Int
         let isGrace: Bool, marks: Set<String>
+        /// The reader's two looks at this bar differ.
+        let isApart: Bool
     }
 
     private struct Page {
@@ -234,7 +249,7 @@ enum ScanRepair {
                             for (voice, line) in sheet.bars[bar].voices.enumerated() {
                                 guard let event = line.events.first(where: { $0.spot == chord && $0.pitches.contains { $0.step == whole && $0.alter == alter } }) else { continue }
                                 notes.append(Note(bar: bar, staff: own, time: at - (isGrace ? 60 : 0), spot: spot, sharps: sharps, chord: chord, voice: voice, rank: event.pitches.firstIndex { $0.step == whole && $0.alter == alter }!,
-                                                  step: whole - 7 * lines[own], alter: alter, hasSign: e.first("accidental") != nil, line: lines[own], clefs: clefs[own], isGrace: isGrace, marks: event.marks))
+                                                  step: whole - 7 * lines[own], alter: alter, hasSign: e.first("accidental") != nil, line: lines[own], clefs: clefs[own], isGrace: isGrace, marks: event.marks, isApart: (e.attributes["comment"] ?? "").contains("apart")))
                                 break
                             }
                         default: break
@@ -255,11 +270,10 @@ enum ScanRepair {
         private func height(_ note: Note, _ staff: ScanInk.Staff, _ sign: String) -> Double { staff.top(at: note.spot.x) + 4 * u - Double(note.step - Self.low[sign]!) * u / 2 }
         private static func sign(ofStep step: Int, _ sharps: Int) -> Int { sharps > 0 && Music.fifths.prefix(sharps).contains(Music.letters[step % 7]) ? 1 : sharps < 0 && Music.fifths.suffix(-sharps).contains(Music.letters[step % 7]) ? -1 : 0 }
 
-        private func change(_ kind: Change.Kind, _ own: [(note: Note, steps: Int, now: Int)], _ words: (String) -> String, clef: Sheet.Clef? = nil) -> Change {
+        private func change(_ kind: Change.Kind, _ own: [(note: Note, steps: Int, now: Int)], _ text: String, clef: Sheet.Clef? = nil) -> Change {
             let bars = own.map(\.note.bar).min()!...own.map(\.note.bar).max()!, staff = own[0].note.staff
-            let place = (bars.count == 1 ? "bar \(bars.lowerBound + 1)" : "bars \(bars.lowerBound + 1) to \(bars.upperBound + 1)") + (staff == 0 ? ", right hand" : ", left hand")
             // A head that two voices share is in both.
-            return Change(id: changes.count + doubts.count, kind: kind, bars: bars, staff: staff, words: words(place), notes: own.map { Change.Note(bar: $0.note.bar, voice: $0.note.voice, spot: $0.note.chord, rank: $0.note.rank, steps: $0.steps, was: $0.note.alter, now: $0.now) }, clef: clef)
+            return Change(id: changes.count + doubts.count, kind: kind, bars: bars, staff: staff, text: text, notes: own.map { Change.Note(bar: $0.note.bar, voice: $0.note.voice, spot: $0.note.chord, rank: $0.note.rank, steps: $0.steps, was: $0.note.alter, now: $0.now) }, clef: clef)
         }
 
         // MARK: Clefs
@@ -287,7 +301,7 @@ enum ScanRepair {
                     if moved.contains(where: { notes[$0].clefs != before }), line.hints.contains(where: { $0.sign == other && $0.x > clef.x + 1.5 * u && $0.x < notes[moved[0]].spot.x + u }) { continue }
                     let steps = clef.sign == "F" ? -12 : 12
                     let own = moved.map { i in (note: notes[i], steps: steps, now: notes[i].hasSign ? notes[i].alter : Self.sign(ofStep: notes[i].step + steps, notes[i].sharps)) }
-                    changes.append(change(.clef, own, { _ in "\(clef.sign == "F" ? "Bass" : "Treble") clef from bar \(own[0].note.bar + 1) on, \(staff == 0 ? "right" : "left") hand." },
+                    changes.append(change(.clef, own, "\(clef.sign == "F" ? "Bass" : "Treble") clef from @first.",
                                           clef: Sheet.Clef(staff: staff, tick: max(0, Int(chords[from].key[1].rounded())), sign: clef.sign, line: clef.sign == "F" ? 4 : 2)))
                     for (i, new) in zip(moved, own) { notes[i].step += steps; notes[i].alter = new.now }
                 }
@@ -315,7 +329,7 @@ enum ScanRepair {
             for i in order where notes[i].line != lines[i] { groups[lines[i] == 0 ? [0, runs[i]] : [1, own[i], notes[i].line], default: []].append(i) }
             for group in groups.values.sorted(by: { (notes[$0[0]].bar, notes[$0[0]].time, $0[0]) < (notes[$1[0]].bar, notes[$1[0]].time, $1[0]) }) {
                 let (was, now) = (notes[group[0]].line, lines[group[0]]), name = (now == 0 ? was : now) > 0 ? "8va" : "8vb"
-                let new = change(.octaveLine, group.map { (notes[$0], 7 * (now - was), notes[$0].alter) }) { now == 0 ? "No \(name) in \($0)." : "\(name) in \($0)." }
+                let new = change(.octaveLine, group.map { (notes[$0], 7 * (now - was), notes[$0].alter) }, now == 0 ? "No \(name) in @." : "\(name) in @.")
                 // Off the keyboard it cannot be.
                 let keys = group.map { Sheet.Pitch(step: notes[$0].step + 7 * now, alter: notes[$0].alter).key }
                 if keys.allSatisfy({ 21...108 ~= $0 }) { changes.append(new) } else { doubts.append(new); for i in group { lines[i] = was } }
@@ -338,15 +352,25 @@ enum ScanRepair {
                 guard sign.isClear || seen != nil else { continue }
                 left.removeAll { $0 == seen }
                 if seen == nil && notes[note].marks.contains("turn") { continue }
-                var new = change(.turn, [(notes[seen ?? note], 0, notes[seen ?? note].alter)]) { "Turn in \($0)." }
+                var new = change(.turn, [(notes[seen ?? note], 0, notes[seen ?? note].alter)], "Turn in @.")
                 new.mark = (seen == nil ? nil : "inverted-turn", "turn")
                 changes.append(new)
             }
             for i in left {
                 let isSeen = staves[notes[i].bar] == nil
-                var new = change(.turn, [(notes[i], 0, notes[i].alter)]) { isSeen ? "Turn in \($0)." : "No turn in \($0). It was a finger number." }
+                var new = change(.turn, [(notes[i], 0, notes[i].alter)], isSeen ? "Turn in @." : "No turn in @. It was a finger number.")
                 new.mark = ("inverted-turn", isSeen ? "turn" : nil)
                 changes.append(new)
+            }
+        }
+
+        // MARK: Bars
+
+        /// Bars of one hand that the reader read in two ways.
+        mutating func bars() {
+            for own in Dictionary(grouping: notes.filter(\.isApart), by: { [$0.bar, $0.staff] }).sorted(by: { ($0.key[0], $0.key[1]) < ($1.key[0], $1.key[1]) }) {
+                let (bar, staff) = (own.key[0], own.key[1])
+                doubts.append(Change(id: changes.count + doubts.count, kind: .bar, bars: bar...bar, staff: staff, text: "Two readings of @.", notes: []))
             }
         }
 
@@ -383,10 +407,10 @@ enum ScanRepair {
                     guard let new else { continue }
                     // It goes on through the bar.
                     let own = [i] + notes.indices.filter { $0 != i && notes[$0].bar == note.bar && notes[$0].staff == note.staff && notes[$0].step == note.step && notes[$0].alter == 0 && (notes[$0].time > note.time && !notes[$0].hasSign || notes[$0].time == note.time) }
-                    changes.append(change(.doubleSign, own.map { (notes[$0], 0, new) }) { "Double \(new > 0 ? "sharp" : "flat") before \(letter) in \($0)." })
+                    changes.append(change(.doubleSign, own.map { (notes[$0], 0, new) }, "Double \(new > 0 ? "sharp" : "flat") before \(letter) in @."))
                     for j in own { notes[j].alter = new }
                 } else if note.alter == -1, note.hasSign, key != -1, best("flat").like < 0.6 {
-                    doubts.append(change(.sign, [(note, 0, key)]) { "No flat to be seen before \(letter) in \($0). It may be a finger number." })
+                    doubts.append(change(.sign, [(note, 0, key)], "No flat to be seen before \(letter) in @. It may be a finger number."))
                 }
             }
         }
