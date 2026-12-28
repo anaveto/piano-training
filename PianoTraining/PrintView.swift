@@ -48,6 +48,7 @@ struct PrintSheet: View, Identifiable {
                 if writes { Divider(); hand }
             }
             .frame(maxWidth: .infinity)
+            .background(alignment: .topTrailing) { Printer.Place(printer: printer).frame(width: 90, height: 1) }
             .onPaper()
             .navigationTitle("Print")
             .navigationBarTitleDisplayMode(.inline)
@@ -57,9 +58,9 @@ struct PrintSheet: View, Identifiable {
                     if let score { ShareLink("Save as a PDF", item: Sheets(score: score), preview: SharePreview(score.title)).labelStyle(.iconOnly) }
                     Button("Print", systemImage: "printer") { if let score, let wrong = printer.print(score) { problem = wrong } }
                         .labelStyle(.titleAndIcon).buttonStyle(.main).disabled(score == nil || isMaking)
-                        .background(Printer.Place(printer: printer))
                 }
             }
+            .alert("Not done", isPresented: Binding { problem != nil && score != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
         }
         .presentationSizing(.page)
         .task(id: Wish(paper: paper, size: size, fingers: fingers)) { await make() }
@@ -207,7 +208,7 @@ final class Printer: NSObject, UIPrintInteractionControllerDelegate {
 
     func print(_ data: Data, _ title: String, _ own: PrintedScore.Paper, sides: Int, in colour: UIPrintInfo.OutputType) -> String? {
         guard let place, UIPrintInteractionController.canPrint(data) else {
-            log.error("no print dialogue for \(title): \(data.count) bytes of PDF")
+            log.error("no print dialogue for \(title): \(data.count) bytes of PDF, \(self.place == nil ? "no place" : "not printable")")
             return "This score cannot be printed."
         }
         // 5: the best quality. iPadOS starts at normal without it and does not keep what was chosen (measured 28 December 2026; Apple does not document the key).
@@ -229,7 +230,7 @@ final class Printer: NSObject, UIPrintInteractionControllerDelegate {
         .bestPaper(forPageSize: CGSize(width: min(paper.width, paper.height), height: max(paper.width, paper.height)), withPapersFrom: papers)
     }
 
-    /// Where the dialogue points to.
+    /// Where the dialogue points to. It stands on the page, below the button: a bar of iPadOS 27 makes what is in it anew, and the place is gone.
     struct Place: UIViewRepresentable {
         let printer: Printer
         func makeUIView(context: Context) -> UIView {

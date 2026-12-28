@@ -3219,12 +3219,7 @@ final class UITests: XCTestCase {
         XCTAssertEqual(app.textFields["Pages"].value as? String, "2-3")
         shot("pages chosen")
         app.buttons["Look at them"].tap()
-        app.buttons["Print"].firstMatch.tap()
-        sleep(12)
-        shot("print dialogue")
-        print("DIALOGUE \(app.debugDescription.contains("Copies"))")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.97)).tap()
-        sleep(2)
+        dialogue(app.buttons["Print"].firstMatch)
         app.buttons["Done"].firstMatch.tap()
         // It stays there, and every other way as well.
         let original = way("Print the original pages")
@@ -4722,12 +4717,7 @@ final class UITests: XCTestCase {
                 XCTAssertTrue(any("The pages as they were published: 3 pages").waitForExistence(timeout: 20))
                 sleep(3)
                 shot("the last piece")
-                app.buttons["Print"].firstMatch.tap()
-                sleep(12)
-                shot("print dialogue")
-                print("DIALOGUE \(app.debugDescription.contains("Copies"))")
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.97)).tap()
-                sleep(2)
+                dialogue(app.buttons["Print"].firstMatch)
             }
             app.buttons["Done"].firstMatch.tap()
             XCTAssertTrue(app.buttons["Page 1"].waitForNonExistence(timeout: 60))
@@ -5929,6 +5919,9 @@ final class UITests: XCTestCase {
         let page = app.descendants(matching: .any)["Page 1"].firstMatch
         XCTAssertTrue(page.waitForExistence(timeout: 60))
         shot("A4")
+        // The page below has a button of the same name, and it stays in sight on iPadOS 27.
+        let own = app.navigationBars["Print"].buttons["Print"].firstMatch
+        dialogue(own)
         for paper in ["A3 booklet", "Henle's size"] {
             app.buttons[paper].tap()
             sleep(6)
@@ -5970,12 +5963,19 @@ final class UITests: XCTestCase {
         app.buttons["4"].tap()
         sleep(5)
         shot("fingering")
-        // The page below has a button of the same name, and it stays in sight on iPadOS 27.
-        app.navigationBars["Print"].buttons["Print"].firstMatch.tap()
-        let isOpen = any("Copies").waitForExistence(timeout: 30)
+        dialogue(own)
+    }
+
+    /// iPadOS's print dialogue opens, and a tap beside it closes it. "Print" in it is never tapped: the simulator reaches the printers of the house.
+    private func dialogue(_ button: XCUIElement) {
+        button.tap()
+        let isOpen = app.staticTexts["Copies"].firstMatch.waitForExistence(timeout: 30)
+        sleep(4)
         shot("print dialogue")
         print("DIALOGUE \(isOpen)")
         XCTAssertTrue(isOpen, "iPadOS's print dialogue")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.97)).tap()
+        sleep(2)
     }
 
     func testAutomaticReading() {
