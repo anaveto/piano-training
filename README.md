@@ -19,13 +19,13 @@ This page describes version 35 (December 2026). The practice times and results i
 
 **Reading**
 
-- **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key, with the metronome or at your own pace. For beginners it starts with one hand and three notes.
+- **Sight reading** (needs music files). Extracts of real pieces and songs that are new to you, in every key. For beginners it starts with one hand and three notes.
 - **Lead sheets** (needs music files). You play a tune with chord symbols and add an accompaniment of your own, from single bass notes to walking bass.
-- **Transposing at sight.** You read music in one key and play it in another, from tunes for five fingers to songs and hymns.
+- **Transposing at sight.** You read in one key and play in another, from tunes for five fingers to songs and hymns.
 
 **Listening**
 
-- **Notes and chords by ear.** The app plays a note, a few in a row, an interval, a chord, a scale, a bass line or a progression, and you find it.
+- **Notes and chords by ear.** The app plays a note, an interval, a chord, a scale, a bass line or a progression, and you find it.
 - **Playing by ear.** The app plays a phrase of a tune, and you play it back, in every key.
 
 **Theory**
@@ -45,7 +45,7 @@ This page describes version 35 (December 2026). The practice times and results i
 
 **Pieces**
 
-- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn a piece step by step, and the bars that go wrong become exercises.
+- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn it step by step, and bars that go wrong become exercises.
 
 | ![Sight reading: a line of music with green and yellow notes and small signs beside the yellow ones, the next lines below, and at the bottom the result, 93% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in G major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 77% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
@@ -57,7 +57,7 @@ This page describes version 35 (December 2026). The practice times and results i
 
 One tap on the home page, and the app leads you through the trainings.
 
-- The first time, a training begins with a short check-up of what you know already.
+- The first time, a training begins with a short check-up.
 - Your weakest area comes first, for a few minutes, then the next.
 - A new exercise begins with an ungraded practice round.
 - Scales and exercises, rhythms and your pieces have to be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
