@@ -65,7 +65,7 @@ struct SheetLine: View {
     fileprivate var bars: Range<Int> { plate.engraving.lines[number] }
 
     /// From where to where a bar goes, in the units of the drawing.
-    fileprivate func span(_ bar: Int) -> ClosedRange<Double> {
+    func span(_ bar: Int) -> ClosedRange<Double> {
         let edges = plate.edges[number], place = bar - bars.lowerBound
         if edges.count == bars.count { return (place == 0 ? line.x(Double(line.start)) - 1.2 * Drawing.space : edges[place - 1])...edges[place] }
         let from = line.x(Double(plate.begins[bar])) - (bar == bars.lowerBound ? 1.2 : 0.8) * Drawing.space

@@ -165,6 +165,14 @@ for step in OthersStep.allCases {
     if [.strict, .balance].contains(step) {
         let gone = share(.leavesOut) { $0.result.slips == 1 && $0.result.back == 1 || $0.result.slips == 0 }
         ok(gone.0 == gone.1, "\(step.name): a bar left out is one slip, and back \(gone.0) of \(gone.1) times")
+        // What stands red in the player's own verdict.
+        let red = share(.leavesOut) { one in
+            let lines = one.run.exercise.lines, bar = lines[lines.count / 2].page
+            return one.result.lost.isSubset(of: [bar]) && one.result.lost.isEmpty == (one.result.slips == 0)
+        }
+        ok(red.0 == red.1, "\(step.name): only the bar that was left out is red \(red.0) of \(red.1) times")
+        let clean = share(.listens) { $0.result.lost.isEmpty }
+        ok(clean.0 == clean.1, "\(step.name): no bar is red for who plays all of it \(clean.0) of \(clean.1) times")
     }
 }
 

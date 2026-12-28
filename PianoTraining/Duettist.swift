@@ -39,6 +39,12 @@ final class Duettist {
     @ObservationIgnored private var turn = Int.random(in: 0..<1000)
     @ObservationIgnored private var settings = Settings()
     @ObservationIgnored private var task: Task<Void, Never>?
+    /// What was played and waits for the player's own verdict: only then it counts.
+    @ObservationIgnored private var open: (run: OthersRun, result: OthersRun.Result)?
+    /// This piece was over when the player was asked: the next one comes.
+    @ObservationIgnored private var isPast = false
+    /// The bars of the page that the app found wrong, in the player's own verdict.
+    private(set) var faults: [Int: Mark] = [:]
     @ObservationIgnored private let player: Player
     @ObservationIgnored private let statistics: Statistics
     let course: Course
@@ -58,7 +64,8 @@ final class Duettist {
     func start(_ settings: Settings, waiting: Bool) {
         self.settings = settings
         log.notice("playing with others starts\(waiting ? ", waits for the pedal" : "", privacy: .public)")
-        if exercise == nil { choose() }
+        close()
+        if exercise == nil || isPast { choose() }
         waiting ? phase = .ready : play()
     }
 
@@ -73,6 +80,8 @@ final class Duettist {
 
     func stop() {
         if phase != .stopped { log.notice("playing with others stops") }
+        // Left before the player's verdict: it counts all the same.
+        close()
         halt()
         phase = .stopped
     }
@@ -111,6 +120,7 @@ final class Duettist {
     private func choose() {
         let own = settings.others
         turn += 1
+        (faults, isPast) = ([:], false)
         if settings.autoOthers {
             let last = item, next = course.next(not: item)
             // Until it is good, but for things that go wrong: they come once.
@@ -152,6 +162,8 @@ final class Duettist {
     private func play() {
         guard let exercise else { return stop() }
         halt()
+        // A message that waits comes before the count.
+        if Notices.shared.gap() { return phase = .ready }
         phase = .playing
         var own = exercise
         own.loose = Double(settings.others.close) / 100
@@ -221,13 +233,60 @@ final class Duettist {
                 if time > own.end + 0.5 * pulse { break }
             }
         }
-        finish(exercise, base)
+        guard let played = run else { return }
+        let result = played.result(volume: Int(base), latest: now)
+        if asks, result.isPlayed { return ask(played, result) }
+        finish(played, result)
+        try await goOn()
+    }
+
+    /// The next one, after a while: with it the page changes.
+    private func goOn() async throws {
+        guard let exercise else { return stop() }
         if isOver?() == true { return stop() }
-        phase = .said
-        (countdown, breath, surprise, pressed, isLeading) = (nil, nil, nil, [:], false)
+        clear()
+        let pulse = exercise.beat * exercise.plan.pace(exercise.from + 1)
         choose()
         try await pause(max(3, Double(settings.gap) * pulse))
         play()
+    }
+
+    /// The music is over.
+    private func clear() {
+        phase = .said
+        (countdown, breath, surprise, pressed, isLeading) = (nil, nil, nil, [:], false)
+    }
+
+    /// Whether the player says first how it went. In a check-up nobody is asked.
+    var asks: Bool { settings.asksVerdict(.others) && !(settings.autoOthers && course.isPlacing) }
+
+    /// The player says first how it went, also after a round without a mark. A mark is on a bar of the page.
+    private func ask(_ run: OthersRun, _ result: OthersRun.Result) {
+        let exercise = run.exercise
+        open = (run, result)
+        isPast = true
+        clear()
+        verdict.ask(.others, settings, .init { key in
+            exercise.places(key)
+        } judge: { [weak self] in
+            guard let self else { return .init(isCorrect: true, mistakes: []) }
+            let lost = result.lost.map { exercise.place($0) }, off = result.off.map { exercise.place($0) }
+            close()
+            faults = Dictionary((lost.map { ($0.note!, Mark.wrong) }) + off.map { ($0.note!, .off) }) { first, _ in first }
+            // A bar that was only not near enough is a mistake where no other was lost.
+            return .init(isCorrect: result.isGood, mistakes: lost.isEmpty ? off : lost, hasMore: !lost.isEmpty || !off.isEmpty)
+        } goOn: { [weak self] in
+            guard let self else { return }
+            report = [verdict.said, report].compactMap { $0 }.joined(separator: "\n")
+            task = Task { try? await self.goOn() }
+        })
+    }
+
+    /// The verdict on what is over.
+    private func close() {
+        guard let own = open else { return }
+        open = nil
+        finish(own.run, own.result)
     }
 
     /// The beat, by the drums of the band or the metronome.
@@ -261,7 +320,7 @@ final class Duettist {
 
     /// "I can't play this", in a check-up: the next one comes.
     func pass() {
-        guard phase != .stopped, course.isPlacing, let item else { return }
+        guard phase != .stopped, !verdict.isOpen, course.isPlacing, let item else { return }
         halt()
         course.pass(item)
         if isOver?() == true { return stop() }
@@ -270,10 +329,8 @@ final class Duettist {
         play()
     }
 
-    private func finish(_ exercise: OthersExercise, _ base: Double) {
-        guard let run else { return }
+    private func finish(_ run: OthersRun, _ result: OthersRun.Result) {
         let exercise = run.exercise
-        let result = run.result(volume: Int(base), latest: now)
         (report, isGood) = (result.text(exercise), result.isGood)
         guard result.isPlayed else { return }
         tried += 1
@@ -294,6 +351,16 @@ final class Duettist {
         tallies[group] = tallies[group, default: Tally()] + Tally(points: result.together * Double(max(1, result.pairs)), count: max(1, result.pairs))
         statistics.set(.others, tallies)
         if let item { course.played(others: item, mark: exercise.mark, level: exercise.level, isGood: result.isGood, notes: result.share, together: result.together) }
+    }
+}
+
+extension OthersExercise {
+    /// A bar of the page, by its first tick there, as a place for a mark: its number, and where it begins.
+    func place(_ page: Int) -> OwnVerdict.Place { OwnVerdict.Place(note: sheet.begins.lastIndex { $0 <= page } ?? 0, tick: page) }
+    /// The bars in which a key is written for the user, one after the other.
+    func places(_ key: Int) -> [OwnVerdict.Place] {
+        let begins = sheet.begins, own = moments.filter { $0.keys.contains(key) }.compactMap { moment in begins.last { $0 <= moment.page } }
+        return Set(own).sorted().map(place)
     }
 }
 

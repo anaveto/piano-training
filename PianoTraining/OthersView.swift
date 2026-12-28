@@ -107,7 +107,7 @@ struct OthersStage: View {
 
     var body: some View {
         if let exercise = trainer.exercise {
-            let isOn = trainer.phase == .playing
+            let isOn = trainer.phase == .playing, panel = trainer.verdict.isOpen && sign?.verdict != nil
             VStack(spacing: 14) {
                 VStack(spacing: 4) {
                     Text(exercise.title).font(.title.bold())
@@ -125,10 +125,13 @@ struct OthersStage: View {
                 if let plate {
                     GeometryReader { area in music(plate, exercise, area.size) }
                 } else { Spacer(minLength: 0) }
-                Text(trainer.phase == .said ? trainer.report ?? " " : " ").font(.title3.bold()).foregroundStyle(trainer.isGood ? settings.color(.right) : .primary).lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center)
+                // Nothing of how it went before the player's own verdict.
+                Text(trainer.phase == .said && !trainer.verdict.isAsking ? trainer.report ?? " " : " ").font(.title3.bold()).foregroundStyle(trainer.isGood ? settings.color(.right) : .primary).lineLimit(trainer.asks ? 3 : 2).minimumScaleFactor(0.6).multilineTextAlignment(.center)
                     // It says nothing while the work waits.
-                    .frame(maxWidth: .infinity, minHeight: 56).overlay { sign?.fixedSize(horizontal: false, vertical: true) }
+                    .frame(maxWidth: .infinity, minHeight: trainer.asks ? 84 : 56).overlay { if !panel { sign?.fixedSize(horizontal: false, vertical: true) } }
                     .accessibilityIdentifier("report")
+                // Its room is there from the beginning on, so that the music stays where it is.
+                if trainer.asks || panel { Color.clear.frame(height: 72).overlay { if panel, let sign { sign.clipShape(.rect(cornerRadius: 16)) } } }
                 if trainer.phase != .stopped { PassButton(course: trainer.course, action: trainer.pass).opacity(sign == nil ? 1 : 0) }
             }
             .font(.title3)
@@ -154,25 +157,41 @@ struct OthersStage: View {
         let high = Double(plate.engraving.piece.lines.map(\.height).max() ?? 1), own = size.width * high / SheetLine.width + room
         // As wide as the page, but for a sheet that could not show two of its lines then.
         let width = lines.count > 1 && 2 * own > size.height ? max(0.62 * size.width, size.width * (size.height / 2 - room) / (own - room)) : size.width, tall = width * high / SheetLine.width + room
-        let fit = max(1, Int(size.height / tall)), top = min(max(0, lines.count - fit), now)
-        return Lines(top: top, end: lines.count, seconds: settings.scroll) { number in
+        let fit = max(1, Int(size.height / tall)), top = min(max(0, lines.count - fit), now), verdict = trainer.verdict
+        func row(_ number: Int) -> some View {
             VStack(spacing: 0) {
                 notes(plate, exercise, number, width / SheetLine.width).frame(width: width, height: room)
-                SheetLine(plate: plate, number: number, tint: { bar in tint(plate, exercise, bar) }, position: settings.others.cursor && trainer.phase == .playing ? { _ in trainer.position(ProcessInfo.processInfo.systemUptime) } : nil)
+                SheetLine(plate: plate, number: number, tint: { bar in tint(plate, exercise, bar) }, position: settings.others.cursor && trainer.phase == .playing ? { _ in trainer.position(ProcessInfo.processInfo.systemUptime) } : nil,
+                          tap: verdict.stage == .marking ? { _, bar in verdict.mark(exercise.place(plate.begins[bar])) } : nil)
                     .frame(width: width)
+                    .accessibilityValue(verdict.isAsking ? "not judged yet" : said(lines[number]))
             }
             .frame(maxWidth: .infinity)
             .frame(height: tall, alignment: .top)
             .transaction { $0.animation = nil }
+        }
+        return ZStack(alignment: .top) {
+            // In the player's own verdict every bar can be reached.
+            if verdict.isOpen, lines.count > fit {
+                ScrollView { VStack(spacing: 0) { ForEach(lines.indices, id: \.self) { row($0) } } }.defaultScrollAnchor(.bottom)
+            } else {
+                Lines(top: top, end: lines.count, seconds: settings.scroll) { row($0) }
+            }
         }
         .frame(width: size.width, height: size.height, alignment: .top)
         .clipped()
         .accessibilityElement(children: .contain).accessibilityLabel("Music")
     }
 
-    /// Grey over what is covered; green where the user leads or has bars of their own.
+    /// What the app found in these bars, for one who does not see the colours.
+    private func said(_ bars: Range<Int>) -> String {
+        bars.compactMap { bar in trainer.faults[bar].map { "bar \(bar + 1) \($0 == .wrong ? "red" : "yellow")" } }.joined(separator: ", ")
+    }
+
+    /// Red and yellow where the app found something in the player's own verdict; else grey over what is covered, and green where the user leads or has bars of their own.
     private func tint(_ plate: Plate, _ exercise: OthersExercise, _ bar: Int) -> Color? {
         let tick = plate.begins[bar]
+        if let fault = trainer.faults[bar] { return settings.color(fault).opacity(0.35) }
         if exercise.covered.contains(where: { $0.contains(tick) }) {
             // In the last stage it is covered only a bar before it comes.
             return exercise.stage < 3 || trainer.phase == .playing && trainer.countdown == nil && trainer.bar + 1 >= bar || trainer.phase == .said ? Color.gray.opacity(0.45) : nil
@@ -187,6 +206,11 @@ struct OthersStage: View {
         let line = plate.engraving.piece.lines[number], bars = plate.engraving.lines[number], from = plate.begins[bars.lowerBound], to = plate.begins[bars.upperBound]
         return ZStack(alignment: .bottomLeading) {
             Color.clear
+            // The bars that the player marked.
+            ForEach(bars.filter { trainer.verdict.marks.contains(exercise.place(plate.begins[$0])) }, id: \.self) { bar in
+                let span = SheetLine(plate: plate, number: number).span(bar)
+                Capsule().fill(MarksView.color).frame(width: max(8, (span.upperBound - span.lowerBound) * scale - 6), height: 5).offset(x: (Drawing.margin + span.lowerBound) * scale + 3)
+            }
             ForEach(exercise.words.filter { from <= $0.tick && $0.tick < to }, id: \.self) { word in
                 Text(word.text).font(word.text == "𝄐" ? .custom("Bravura", size: 30) : .title3.italic().bold()).foregroundStyle(exercise.asks.isEmpty && exercise.step != .turns && exercise.step != .band ? Color.primary : Color.accentColor).fixedSize()
                     .offset(x: (Drawing.margin + Double(line.x(Double(word.tick)))) * scale - 6, y: exercise.symbols.isEmpty ? 0 : -14)
@@ -204,7 +228,7 @@ struct OthersStage: View {
     private func line(_ exercise: OthersExercise) -> String {
         switch trainer.phase {
         case .stopped, .ready: return " "
-        case .said: return trainer.isGood ? "Well together" : " "
+        case .said: return trainer.isGood && !trainer.verdict.isAsking ? "Well together" : " "
         case .playing:
             if let left = trainer.countdown { return "\(left)" }
             if let surprise = trainer.surprise { return surprise }
