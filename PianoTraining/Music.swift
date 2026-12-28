@@ -88,6 +88,9 @@ struct Reading: Codable, Equatable {
 /// The first time with an exercise it is only read: with the metronome, or the music waits for the notes. That round is not graded.
 enum PracticeRound: String, Codable, CaseIterable { case off = "Off", beat = "With the metronome", free = "In free tempo" }
 
+/// Which bars have their number above them, on the page of a piece and in print: as usual in print the first one of each line.
+enum BarNumbers: String, Codable, CaseIterable { case lines = "Each line", bars = "Every bar", none = "None" }
+
 /// How passages of the user's pieces are practised, and how a piece is played by itself.
 struct Playing: Codable, Equatable {
     /// Before a new passage; and the new keys that one goes on to a day.
@@ -111,6 +114,7 @@ struct Playing: Codable, Equatable {
     var isStrict = true
     /// A loudness that is asked for in a passage that is played by itself.
     var shade: Shade?
+    var numbers = BarNumbers.lines
     var options = Options()
 }
 

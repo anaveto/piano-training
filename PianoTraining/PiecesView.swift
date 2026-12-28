@@ -374,9 +374,11 @@ struct PieceView: View {
                             }
                             LazyVStack(spacing: 16) {
                                 ForEach(plate.engraving.lines.indices, id: \.self) { number in
+                                    let line = SheetLine(plate: plate, number: number, tint: { tint($0, piece) }, position: listening == nil ? nil : position, cursor: settings.cursor)
                                     VStack(spacing: 2) {
                                         SwingMarks(plate.engraving.piece, plate.engraving.piece.lines[number], width: SheetLine.width - Drawing.margin)
-                                        SheetLine(plate: plate, number: number, tint: { tint($0, piece) }, position: listening == nil ? nil : position, cursor: settings.cursor).stands(in: places)
+                                        SheetLine.Numbers(line: line, shown: settings.playing.numbers, name: { piece.sheet.number($0) })
+                                        line.stands(in: places)
                                     }
                                 }
                             }

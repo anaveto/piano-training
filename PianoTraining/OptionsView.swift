@@ -48,6 +48,7 @@ struct OptionsPage: View {
     var body: some View {
         PaperList {
             OptionsSection(options: $settings.playing.options, metronome: settings.metronome, hasHands: false)
+            Section("Sheet music") { Choice("Bar numbers", "Also in print.", BarNumbers.allCases, $settings.playing.numbers, \.rawValue) }
             Section { Shading(shade: $settings.playing.shade) } header: { Text("A passage by itself") } footer: { Text("Free: the signs of the piece itself.") }
             Section("With the metronome") { Toggle(.evenness, isOn: $settings.playing.isStrict).padding(.vertical, 6) }
             if settings.playing.isStrict || settings.playing.pushes { Evenly(strict: $settings.strict) }
