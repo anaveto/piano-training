@@ -1,6 +1,6 @@
 # Music files
 
-The app has room for music that is not in this repository: part of it is under copyright, and part of the files may not be passed on. Without them the app runs. Two trainings need such files, Sight reading and Lead sheets. All others work without them.
+The app has room for music that is not in this repository: part of it is under copyright, and part of the files may not be passed on. Without them the app runs. Sight reading, Lead sheets and Repertoire need such files. Everything else works without them.
 
 All files go to `PianoTraining/` before the app is built. The first lines of each tool say what it takes, what it needs and what it writes.
 
@@ -9,8 +9,12 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `NAME.scores`, `Bach-2.bank` to `Bach-10.bank` | Sight reading | the page says "No exercises" |
 | `NAME.leads` | Lead sheets | the home page has no Lead sheets; the melodies of Playing by ear are made up instead of cut from the tunes |
 | `Own.pieces`, `Studies.pieces` | ready scores in Pieces | these two shelves are missing |
+| `Repertoire.list` | the list of Repertoire | the home page has no Repertoire |
+| `Repertoire.pieces` | scores in Repertoire | no piece of the list has a score in the app |
+| `Books.list` | My books | every book is looked up on the internet |
+| `Identify.notes` | "What is this piece?" | the button is not there |
 
-The author's copy of the app holds about 78,000 extracts from 11,000 pieces for Sight reading, 909 tunes for Lead sheets and 942 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
+The author's copy of the app holds about 78,000 extracts from 11,000 pieces for Sight reading, 902 tunes for Lead sheets and 942 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
 
 ## Extracts for Sight reading: NAME.scores
 
@@ -39,6 +43,10 @@ Sight reading takes both kinds, each by itself or both together.
 - `tools/make-pieces.py` makes them from MusicXML files:
 
       python3 -I tools/make-pieces.py LIST.json FOLDER PianoTraining/Own.pieces
+
+## Files of Repertoire
+
+The tools that make these four files are not in this repository. `Repertoire.pieces` has the format of `Own.pieces`, with the ids of the list. The others are read by `Repertoire.swift`, `Books.swift` and `Identify.swift`.
 
 ## The same music twice
 

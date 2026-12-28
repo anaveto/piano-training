@@ -13,6 +13,7 @@ Go through the list of what the version changes. For each point:
 | what a training holds | `docs/trainings.md` |
 | what comes when, pauses, time, check-ups, statistics | `README.md`, "Automatic practice"; `docs/automatic-practice.md` |
 | when a note is green, yellow or red; signs; limits | `README.md`, "How it judges"; `docs/how-it-judges.md` |
+| the list, next pieces, levels, printing, books, the search for a piece | `README.md`, "Repertoire"; `docs/repertoire.md` |
 | iPadOS, Xcode, a tool, a music file | `README.md`, "What you need" and "For builders"; `docs/music-files.md`; `docs/tests.md` |
 | code, fonts, sounds, music or data by others | `README.md`, "Credits and licenses" |
 
@@ -20,11 +21,11 @@ Go through the list of what the version changes. For each point:
 
 ## 2. The short line at the top of the repository
 
-    gh repo edit anaveto/piano-training --description "iPad app for piano practice with a MIDI piano: sight reading, rhythm, ear, chords and harmony, technique, improvisation and your own pieces, judged note by note"
+    gh repo edit anaveto/piano-training --description "iPad app for piano practice with a MIDI piano: sight reading, rhythm, ear, harmony and technique, judged note by note, and pieces to find, learn and print"
 
 ## 3. The pictures
 
-    tools/test.sh OUTPUT_DIR testHomePage testReadingOptions testPlayingByEar testWall testPractice
+    tools/test.sh OUTPUT_DIR testHomePage testReadingOptions testPlayingByEar testWall testPractice testRepertoire
     tools/release-page.sh OUTPUT_DIR
 
 The second command makes the pictures from the tests, counts the words, and names links that lead nowhere and pictures over 300 kB. Without a folder it only checks. It is enough to run the tests of the pages that changed.
@@ -41,3 +42,5 @@ Then look at each picture. The repository is public:
 | `technique.png` | testWall, "wall" | scales in G and D major | made by the app |
 | `question.png` | testPlayingByEar, "progression right" | the chords I V vi IV in D | made by the app |
 | `statistics.png` | testPractice, "statistics, 7 days" | none | |
+| `repertoire.png` | testRepertoire, "learning" | titles only, by Chopin, Bach, Grieg and Schumann | |
+| `print.png` | testRepertoire, "print" | Prelude in E minor, Op. 28 No. 4, by Frédéric Chopin (1849) | composer dead for more than 70 years; first edition (Paris, Catelin), file of the Chopin Institute, CC BY 4.0 |
