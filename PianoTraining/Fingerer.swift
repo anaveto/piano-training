@@ -471,10 +471,6 @@ extension Fingerer: Engine {
     func guide(_ settings: Settings) -> Guide? { guide }
 }
 
-private extension String {
-    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
-}
-
 extension Piece {
     /// The same, with these moments of a hand rolled: their notes may come one after the other.
     func rolled(_ moments: [(staff: Int, tick: Int)]) -> Piece {

@@ -215,9 +215,9 @@ enum Fingers {
             var alpha = [Double](repeating: 1, count: 5), sum = 0.0, before: Int?
             for (t, own) in chain.factors.enumerated() {
                 let next = (0..<5).map { j in (0..<5).reduce(0) { $0 + alpha[$1] * own[5 * $1 + j] } }, all = next.reduce(0, +)
-                (alpha, sum) = (next.map { $0 / all }, sum - log(all))
+                (alpha, sum) = (next.map { $0 / all }, sum - Foundation.log(all))
                 guard let finger = fingers[chain.ids[t]] else { return -.infinity }
-                sum += log(max(1e-12, before.map { own[5 * ($0 - 1) + finger - 1] } ?? (0..<5).reduce(0) { $0 + own[5 * $1 + finger - 1] }))
+                sum += Foundation.log(max(1e-12, before.map { own[5 * ($0 - 1) + finger - 1] } ?? (0..<5).reduce(0) { $0 + own[5 * $1 + finger - 1] }))
                 before = finger
             }
             return chain.ids.isEmpty ? 0 : sum / Double(chain.ids.count)
@@ -633,7 +633,7 @@ enum Fingers {
                     for (note, finger) in zip(strike.notes, shape) {
                         guard let share = shares[note.id] else { continue }
                         // The network keeps its answer as a logarithm of 32 bits.
-                        let wrong = 1 - exp(min(0, Double(Float(log(share[finger - 1])))))
+                        let wrong = 1 - exp(min(0, Double(Float(Foundation.log(share[finger - 1])))))
                         sum += wanted.map { (wrong + (finger == $0 ? 0 : 1)) / 2 } ?? wrong
                     }
                     return likely * sum + (wanted.map { shape[0] == $0 ? 0 : v.repeatDeviation } ?? 0) + crowded(strike, shape, zones[t], !held[t].isEmpty)
