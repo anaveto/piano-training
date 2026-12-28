@@ -9,6 +9,8 @@ struct RepertoireView: View {
     @State private var mine = Repertoire.shared
     @State private var wish = Kept.defaults(NextPieces.Wish.self, "nextPieces") ?? NextPieces.Wish()
     @State private var picks: [NextPieces.Pick] = []
+    @State private var choosing: Task<Void, Never>?
+    @State private var isChosen = false
     @State private var text = ""
     @State private var found: (works: [ListedPiece], bare: [PieceList.Bare]) = ([], [])
     @State private var takes = false
@@ -21,6 +23,7 @@ struct RepertoireView: View {
     var body: some View {
         PaperList {
             if !text.isEmpty { results } else {
+                if PieceSearch.isThere { NavigationLink("What is this piece?") { IdentifyView(player: player, statistics: statistics, courses: courses) } }
                 if PieceList.isThere { next }
                 if !mine.due.isEmpty {
                     Section { ForEach(mine.due) { row($0) } } header: { Text("To play again today") } footer: { Text("Pieces that are to stay ready. After each time they come back later.") }
@@ -39,6 +42,7 @@ struct RepertoireView: View {
         .navigationTitle("Repertoire")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if PieceList.isThere { NavigationLink { BooksView(player: player, statistics: statistics, course: courses.passages) } label: { Text("My books") } }
             Menu("Files", systemImage: "square.and.arrow.up.on.square") {
                 Button("Take in a file", systemImage: "square.and.arrow.down") { takes = true }
                 Button("Save everything", systemImage: "doc") { give(whole: true) }
@@ -65,6 +69,7 @@ struct RepertoireView: View {
             choose()
         }
         .onChange(of: SkillMap.shared.isRead) { choose() }
+        .onChange(of: Books.shared.pieces) { choose() }
     }
 
     // MARK: Next pieces
@@ -75,18 +80,19 @@ struct RepertoireView: View {
                 NavigationLink { page(pick.work.id) } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(pick.work.title)
-                        Text("\(list.composer(pick.work)) · \(pick.work.levels)").font(.body).foregroundStyle(.secondary)
+                        Text([list.composer(pick.work), pick.work.levels, Books.shared.names(with: pick.id)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                         Text(pick.reason).font(.body).foregroundStyle(.goodText)
                     }
                 }
                 .swipeActions { Button("Not this one", role: .destructive) { mine.refuse(pick.id); choose() } }
             }
-            if picks.isEmpty { Text("Nothing fits what is chosen here.").foregroundStyle(.secondary) }
+            if picks.isEmpty { Text(isChosen ? wish.fromBooks ?? false ? "Nothing in your books fits what is chosen here." : "Nothing fits what is chosen here." : "Looking…").foregroundStyle(.secondary) }
             LabeledContent("Easier or harder") {
                 Stepper(wish.shift == 0 ? "as it suits you" : "\(abs(wish.shift)) step\(abs(wish.shift) == 1 ? "" : "s") \(wish.shift < 0 ? "easier" : "harder")", value: $wish.shift, in: -5...5).fixedSize()
             }
             Picker("To learn in", selection: $wish.stay) { ForEach(NextPieces.Stay.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu)
             Chosen("Work on", Trained.allCases, $wish.focus, none: "Your weakest areas") { $0.name }
+            if !Books.shared.all.isEmpty { Toggle("Only from my books", isOn: Binding { wish.fromBooks ?? false } set: { wish.fromBooks = $0 }) }
             Chosen("Period", ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
         } header: { Text("Next pieces") } footer: { Text("Short pieces that train what goes least well, easy enough to be learned soon. Swipe a piece away and it does not come again.") }
     }
@@ -94,7 +100,12 @@ struct RepertoireView: View {
     private func choose() {
         guard PieceList.isThere else { return }
         let keys = courses.keys.levels.values, reads = keys.isEmpty ? nil : Scale.reading.level(keys.reduce(0, +) / Double(keys.count))
-        picks = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001)).picks(wish)
+        let next = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001), within: wish.fromBooks ?? false && !Books.shared.all.isEmpty ? Books.shared.pieces : nil), wish = wish
+        choosing?.cancel()
+        choosing = Task {
+            let new = await Task.detached(priority: .userInitiated) { next.picks(wish) }.value
+            if !Task.isCancelled { (picks, isChosen) = (new, true) }
+        }
     }
 
 
@@ -125,7 +136,7 @@ struct RepertoireView: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(work.title)
-                                Text([list.composer(work), work.of ?? "", work.levels].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                                Text([list.composer(work), work.of ?? "", work.levels, Books.shared.names(with: work.id)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if let own = mine[work.id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
@@ -248,6 +259,9 @@ struct RepertoirePiece: View {
     @State private var opened: String?
     @State private var problem: String?
     @State private var finder: ScoreFinder.Place?
+    /// Easier (-1), alike and harder pieces.
+    @State private var like: [Int: [ListedPiece]] = [:]
+    @State private var printed: PrintSheet?
 
     private var work: ListedPiece? { mine.list[id] }
     private var own: OwnPiece? { mine[id] }
@@ -280,20 +294,31 @@ struct RepertoirePiece: View {
                         Toggle("Keep it ready", isOn: Binding { own.pause != nil } set: { on in change { $0.pause = on ? 7 : nil } })
                         if let due = own.due { LabeledContent("Comes back", value: due.formatted(date: .long, time: .omitted)) }
                     }
+                    if work == nil {
+                        TextField("Title", text: text(\.title))
+                        TextField("Composer", text: text(\.composer))
+                        LabeledContent("Level to play") {
+                            Stepper(own.level?.formatted(.number.precision(.fractionLength(1))) ?? "not set", value: Binding { own.level ?? 0 } set: { new in change { $0.level = new == 0 ? nil : new } }, in: 0...12, step: 0.5).fixedSize()
+                        }
+                    }
                     TextField("Book", text: text(\.book))
                     TextField("Remarks", text: text(\.note), axis: .vertical)
                 }
             }
             Section {
-                if work?.isTyped ?? false || own?.work.flatMap({ Pieces.shared[$0] }) != nil { Button("Work on it", systemImage: "music.note") { open() } }
+                if work?.isTyped ?? false || own?.work.flatMap({ Pieces.shared[$0] }) != nil {
+                    Button("Work on it", systemImage: "music.note") { open() }
+                    Button("Print", systemImage: "printer") { printOut() }
+                }
                 if let page = work?.page { Button("Get it from IMSLP", systemImage: "doc.richtext") { finder = .imslp(page) } }
                 // By hand, so only where nothing else has it.
                 if !(work?.isTyped ?? false), work?.page == nil, own?.work.flatMap({ Pieces.shared[$0] }) == nil { Button("Look for it at MuseScore", systemImage: "magnifyingglass") { finder = .museScore(work?.scores?.first { $0.first == "musescore" }?.last) } }
-            } header: { Text("Score") }
-            if let work {
+            } header: { Text("Score") } footer: { if let source = Pieces.shared.scores?.entries.first(where: { $0.id == id })?.source { Text("In the app: \(source).") } }
+            let books = Books.shared.books(with: id)
+            if !books.isEmpty { Section("In your books") { ForEach(books) { book in NavigationLink { BookPage(player: player, statistics: statistics, course: course, id: book.id) } label: { Text([book.name, book.detail].filter { !$0.isEmpty }.joined(separator: " · ")) } } } }
+            if work != nil {
                 ForEach([(-1, "Easier, of the same kind"), (0, "More like this"), (1, "Harder, of the same kind")], id: \.0) { way, name in
-                    let all = mine.list.like(work, way)
-                    if !all.isEmpty { Section(name) { ForEach(all) { other in
+                    if let all = like[way], !all.isEmpty { Section(name) { ForEach(all) { other in
                         NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: course, id: other.id) } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(other.title)
@@ -308,6 +333,11 @@ struct RepertoirePiece: View {
         .background(Color.paper)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .task {
+            guard let work, like.isEmpty else { return }
+            let list = mine.list
+            like = await Task.detached { Dictionary(uniqueKeysWithValues: [-1, 0, 1].map { ($0, list.like(work, $0)) }) }.value
+        }
         .sheet(item: $finder) { place in
             ScoreFinder(title: title, composer: composer, place: place, player: player) { new in
                 if own == nil, let work { mine.add(work, .learning) }
@@ -316,6 +346,7 @@ struct RepertoirePiece: View {
             }
             .presentationSizing(.page)
         }
+        .sheet(item: $printed) { $0 }
         .navigationDestination(item: $opened) { PieceView(player: player, statistics: statistics, course: course, id: $0) }
         .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
     }
@@ -330,6 +361,13 @@ struct RepertoirePiece: View {
     private func set(_ state: OwnPiece.State?) {
         guard let state else { return mine.remove(id) }
         if let work { mine.add(work, state) } else { change { mine.move(&$0, state) } }
+    }
+
+    /// As it is worked on, or the score of the list.
+    private func printOut() {
+        if let there = own?.work.flatMap({ Pieces.shared[$0] }) { return printed = PrintSheet(there) }
+        guard let work, let shelf = Pieces.shared.scores, let entry = shelf.entries.first(where: { $0.id == work.id }) else { return problem = "The score is not in this copy of the app." }
+        printed = PrintSheet(entry, of: shelf)
     }
 
     /// Opens it in Pieces: the one that is there, or the score of the list for the first time.

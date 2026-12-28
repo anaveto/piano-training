@@ -8,7 +8,29 @@ extension Sheet.Bar {
         signs = signs?.enumerated().sorted { ($0.element.tick, $0.element.name == "stop" ? 0 : 1, $0.offset) < ($1.element.tick, $1.element.name == "stop" ? 0 : 1, $1.offset) }.map(\.element)
         if signs?.isEmpty == true { signs = nil }
         octaves?.sort { ($0.staff, $0.from) < ($1.staff, $1.from) }
+        // Two that meet are one.
+        octaves = octaves?.reduce(into: [Sheet.Octaves]()) { all, line in if let last = all.last, last.staff == line.staff, last.up == line.up, last.to == line.from { all[all.count - 1].to = line.to } else { all.append(line) } }
         if octaves?.isEmpty == true { octaves = nil }
+    }
+}
+
+extension Sheet {
+    /// Without the signs that earlier versions of the app did not keep.
+    var notesAlone: Sheet {
+        var out = self
+        for bar in out.bars.indices {
+            out.bars[bar].signs = out.bars[bar].signs?.filter { $0.isHairpin || $0.name.hasPrefix("pedal ") || Piece.Sign.levels[$0.name] != nil }.map { var own = $0; own.isAbove = nil; return own }
+            (out.bars[bar].octaves, out.bars[bar].opens, out.bars[bar].closes, out.bars[bar].ending, out.bars[bar].edge) = (nil, nil, nil, nil, nil)
+            out.bars[bar].sortSigns()
+            for voice in out.bars[bar].voices.indices {
+                for event in out.bars[bar].voices[voice].events.indices {
+                    let own = out.bars[bar].voices[voice].events[event]
+                    out.bars[bar].voices[voice].events[event].marks = own.marks.filter { ["staccato", "staccatissimo", "accent", "strong-accent", "tenuto", "trill-mark", "mordent", "inverted-mordent", "turn", "inverted-turn", "arpeggiate", "fermata"].contains($0) || $0.contains(" ") }
+                    for pitch in own.pitches.indices { out.bars[bar].voices[voice].events[event].pitches[pitch].finger = nil }
+                }
+            }
+        }
+        return out
     }
 }
 
@@ -59,6 +81,8 @@ extension Sheet.Sign {
             }
         }
         words = plain(words)
+        // Swing is kept by the bar (Swing.swift).
+        if Sheet.swing(e) != nil { words = "" }
         let jump = ["dacapo": "D.C.", "dalsegno": "D.S.", "tocoda": "To Coda", "fine": "Fine"].first { sound[$0.key] != nil && sound[$0.key] != "no" }?.value
         if isJump(words) || jump != nil { add("jump", 1, words.isEmpty ? jump : words) } else if !words.isEmpty {
             let speed = sound["tempo"].flatMap(Double.init).map { Int($0.rounded()) }.flatMap { (10..<1000).contains($0) ? $0 : nil }

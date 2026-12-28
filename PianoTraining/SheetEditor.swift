@@ -375,7 +375,7 @@ struct SheetEditor: View {
             .scrollDisabled(framedFrom != nil)
             .onChange(of: goal) {
                 guard let bar = goal, let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
-                withAnimation { scroll.scrollTo(row, anchor: .center) }
+                withAnimation(Settings.load().moving) { scroll.scrollTo(row, anchor: .center) }
                 goal = nil
             }
         }
@@ -402,7 +402,8 @@ struct SheetEditor: View {
     private func line(_ plate: Plate, _ number: Int) -> some View {
         let own = SheetLine(plate: plate, number: number, tint: tint, chosen: marked(plate), position: listening == nil && recorder == nil ? nil : position, tap: { spot, _ in tap(spot) }, drag: drag, frame: keys == .change ? frame : nil)
         return VStack(spacing: 0) {
-            SheetLine.Numbers(line: own, chosen: keys == .change ? pick.bars : nil) { from, to, ends in choose(min(from, to)..<max(from, to) + 1, ends) }
+            SwingMarks(plate.engraving.piece, plate.engraving.piece.lines[number], width: SheetLine.width - Drawing.margin)
+            SheetLine.Numbers(line: own, chosen: keys == .change ? pick.bars : nil, name: { sheet.number($0) }) { from, to, ends in choose(min(from, to)..<max(from, to) + 1, ends) }
             own
         }
     }
@@ -601,7 +602,7 @@ struct SheetEditor: View {
             Explanation(text: NoteSign.correcting)
             if let now {
                 let item = fixes.items[now]
-                Text(item.words + (item.isMade || item.isDoubt ? "" : " Taken back.")).font(.callout).lineLimit(2).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("Change")
+                Text(item.words(in: sheet) + (item.isMade || item.isDoubt ? "" : " Taken back.")).font(.callout).lineLimit(2).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("Change")
                 Button(item.isMade ? "Take back" : item.isDoubt ? "Correct it" : "Make it again") {
                     remember()
                     fixes.toggle(now, in: &sheet)
@@ -620,10 +621,9 @@ struct SheetEditor: View {
         let bar = sheet.bars[first.bar], excess = bar.ticks == nil ? sheet.excess(first.bar) : 0
         let fault = excess == 0 ? (bar.isRepaired ? ": made to fit with a triplet, please compare" : "") : ": \(Self.words(abs(excess))) too \(excess > 0 ? "long" : "short")"
         if keys == .change, let range = sheet.bars(of: pick), pick.bars != nil || pick.notes.count > 1 {
-            let where_ = range.count == 1 ? "ar \(range.lowerBound + 1)" : "ars \(range.lowerBound + 1) to \(range.upperBound)"
-            return (pick.bars != nil ? "B" + where_ + (range.count == 1 ? fault : "") : "\(pick.notes.count) notes in b" + where_) 
+            return pick.bars != nil ? sheet.name(range).capitalizedFirst + (range.count == 1 ? fault : "") : "\(pick.notes.count) notes in \(sheet.name(range))"
         }
-        return "Bar \(first.bar + 1)\(fault)" + (midi.connected == nil ? ". Keyboard disconnected" : keys == .write ? ", press the next notes" : "")
+        return sheet.name(first.bar..<first.bar + 1).capitalizedFirst + fault + (midi.connected == nil ? ". Keyboard disconnected" : keys == .write ? ", press the next notes" : "")
     }
 
     private static func words(_ ticks: Int) -> String {
@@ -785,7 +785,7 @@ private struct Facts: View {
                     Number("Tempo", $sheet.tempo, 20...300, step: 2) { Piece.tempo($0, sheet.time(at: 0).beats, sheet.time(at: 0).unit) }
                 }
                 Section {
-                    if bar > 0 { Toggle("From bar \(bar + 1) on, not from the beginning", isOn: $isHere) }
+                    if bar > 0 { Toggle("From \(sheet.name(bar..<bar + 1)) on, not from the beginning", isOn: $isHere) }
                     Picker("Mode", selection: $sheet.isMinor) {
                         Text("Major").tag(false)
                         Text("Minor").tag(true)

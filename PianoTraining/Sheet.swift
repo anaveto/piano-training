@@ -84,6 +84,8 @@ struct Sheet: Codable, Equatable {
         var opens: Bool?, closes: Int?, ending: String?, edge: String?
         /// Nothing but rests stands in it.
         var isBare: Bool { voices.allSatisfy { $0.events.allSatisfy(\.pitches.isEmpty) } && [signs?.isEmpty, octaves?.isEmpty].allSatisfy { $0 != false } && opens != true && closes == nil && ending == nil && edge == nil }
+        /// The page asks for swing from here on: 8 for eighths, 16 for sixteenths, 0 for straight ones.
+        var swing: Int?
     }
 
     var title = "", composer = ""
@@ -102,6 +104,8 @@ struct Sheet: Codable, Equatable {
     func sharps(at bar: Int) -> Int { bars[...bar].last { $0.sharps != nil }?.sharps ?? 0 }
     func time(at bar: Int) -> Time { bars[...bar].last { $0.time != nil }?.time ?? Time() }
     func ticks(of bar: Int) -> Int { bars[bar].ticks ?? time(at: bar).ticks }
+    /// The tick at which each bar begins, and the end of the last one.
+    var begins: [Int] { bars.indices.reduce(into: [0]) { $0.append($0.last! + ticks(of: $1)) } }
     /// At its beginning.
     func clef(_ staff: Int, at bar: Int) -> Clef {
         if let own = bars[bar].clefs.last(where: { $0.staff == staff && $0.tick == 0 }) { return own }
@@ -213,6 +217,7 @@ struct Sheet: Codable, Equatable {
         out.bars = Array(bars[range])
         out.bars[0].sharps = sharps(at: range.lowerBound)
         out.bars[0].time = time(at: range.lowerBound)
+        out.bars[0].swing = swing(at: range.lowerBound)
         for staff in 0...1 where !out.bars[0].clefs.contains(where: { $0.staff == staff && $0.tick == 0 }) { out.bars[0].clefs.insert(clef(staff, at: range.lowerBound), at: 0) }
         guard after, range.upperBound < bars.count, sharps(at: range.upperBound) == sharps(at: range.upperBound - 1), time(at: range.upperBound) == time(at: range.upperBound - 1) else { return out }
         // What sounds on the first beat after it, as one chord for each hand that has a note there, in a bar of one beat.
@@ -424,6 +429,11 @@ extension Sheet {
         if isBroken { throw Unfit("a damaged file: some of its notes have no length that can be") }
         guard bars.contains(where: { $0.voices.contains { $0.events.contains { !$0.pitches.isEmpty } } }) else { throw Unfit("no notes") }
         if bars[0].sharps == nil { bars[0].sharps = 0 }
+        // The words stand in any part.
+        for part in all {
+            for (index, measure) in part.all("measure").prefix(bars.count).enumerated() where bars[index].swing == nil { bars[index].swing = measure.all("direction").compactMap(Self.swing).last }
+        }
+        for own in Music.swings(root) { if let bar = begins.dropLast().firstIndex(of: own.tick) { bars[bar].swing = own.unit } }
         isMinor = mode == "minor" || mode != "major" && looksMinor
     }
 

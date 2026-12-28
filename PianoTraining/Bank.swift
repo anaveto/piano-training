@@ -248,6 +248,8 @@ struct Piece {
     var signs: [Sign] = []
     /// What a singer has above it: played by the app, not printed.
     var sung: [(key: Int, start: Int, end: Int)] = []
+    /// Where the page asks for swing, in the order of time.
+    var swings: [Swing] = []
     /// Keys that a sign asks for besides the notes, from tick to tick (Signs.swift).
     var extras: [Extra] = []
 

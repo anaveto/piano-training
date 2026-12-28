@@ -8,8 +8,12 @@ struct ScanFixes: Equatable {
         /// It stands in the sheet now. A doubt is made only by the user.
         var isMade: Bool, isDoubt: Bool
         var id: Int
-        /// The bars by their numbers of now.
-        var words: String { change.words }
+        /// With the numbers that its bars have now, as printed editions count them.
+        func words(in sheet: Sheet) -> String {
+            guard change.bars.upperBound < sheet.bars.count, let place = change.words.range(of: #"(bars? \d+|upbeat)( on,)?( to (bar )?\d+)?"#, options: .regularExpression) else { return change.words }
+            let isOn = change.words[place].contains(" on,"), first = sheet.name(change.bars.lowerBound..<change.bars.lowerBound + 1)
+            return change.words.replacingCharacters(in: place, with: isOn ? first + " on, to \(sheet.name(change.bars.upperBound..<change.bars.upperBound + 1))" : sheet.name(change.bars.lowerBound..<change.bars.upperBound + 1))
+        }
     }
     var items: [Item] = []
 
@@ -46,13 +50,7 @@ extension ScanRepair.Change {
     fileprivate func moved(down: CGFloat, _ bar: (Int) -> Int?) -> ScanRepair.Change? {
         guard let first = bar(bars.lowerBound), let last = bar(bars.upperBound), first <= last else { return nil }
         let notes = notes.compactMap { note in bar(note.bar).map { Note(bar: $0, voice: note.voice, spot: CGPoint(x: note.spot.x, y: note.spot.y + down), rank: note.rank, steps: note.steps, was: note.was, now: note.now) } }
-        // "8va in bars 3 to 5": the numbers after these words are those of bars.
-        var text = "", rest = Substring(words)
-        while let found = rest.range(of: #"(?<=\b(bar|bars|to) )\d+"#, options: .regularExpression) {
-            text += rest[..<found.lowerBound] + (Int(rest[found]).flatMap { bar($0 - 1) }.map { "\($0 + 1)" } ?? String(rest[found]))
-            rest = rest[found.upperBound...]
-        }
-        return ScanRepair.Change(id: id, kind: kind, bars: first...last, staff: staff, words: text + rest, notes: notes, clef: clef, mark: mark)
+        return ScanRepair.Change(id: id, kind: kind, bars: first...last, staff: staff, words: words, notes: notes, clef: clef, mark: mark)
     }
 }
 

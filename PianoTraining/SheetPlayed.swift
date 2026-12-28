@@ -5,8 +5,9 @@ import Foundation
 extension Sheet {
     /// How the signs are carried out that leave it open.
     struct Manner {
-        /// Notes of a trill or a tremolo a second, the seconds of one note of a mordent, a turn, a rolled chord and a short grace note, and how much longer a fermata is.
-        var trill = 12.0, quick = 0.07, rolled = 0.045, grace = 0.08, fermata = 1.8, caesura = 0.4
+        /// The notes as they are written, each bar once: no ornament, repeat, change of tempo or pedal. Otherwise: notes of a trill or a tremolo a second, the seconds of one note of a mordent, a turn, a rolled chord and a short grace note, and how much longer a fermata is.
+        var isPlain = false, trill = 12.0, quick = 0.07, rolled = 0.045, grace = 0.08, fermata = 1.8, caesura = 0.4
+        static let plain = Manner(isPlain: true, rolled: 0, grace: 0.03)
     }
 
     /// The bars as they come: repeats twice, or as often as they say; first and second endings; D.C. and D.S. once, without the repeats, up to Fine or over to the coda.
@@ -38,6 +39,8 @@ extension Sheet {
     struct Clock {
         fileprivate struct Span { let time: Double, tick: Int, end: Int, second: Double }
         fileprivate var spans: [Span] = []
+        /// Pairs of eighths or sixteenths that the page wants swung.
+        fileprivate var swung: Swung?
         private(set) var end = 0.0
         fileprivate mutating func add(_ tick: Int, _ end: Int, _ second: Double) {
             guard end > tick else { return }
@@ -47,7 +50,8 @@ extension Sheet {
         /// Where the music stands, in ticks from the first bar of the page.
         func tick(_ time: Double) -> Double {
             guard let own = spans.last(where: { $0.time <= time }) ?? spans.first else { return 0 }
-            return min(Double(own.end), Double(own.tick) + max(0, time - own.time) / own.second)
+            let tick = min(Double(own.end), Double(own.tick) + max(0, time - own.time) / own.second)
+            return swung?.written(tick) ?? tick
         }
     }
 
@@ -56,15 +60,15 @@ extension Sheet {
 
     /// Each bar as it comes, with the seconds at each of its ticks.
     private func pass(tempo: Int, _ manner: Manner) -> (clock: Clock, bars: [(bar: Int, first: Int, count: Int)]) {
-        var clock = Clock(), rows: [(bar: Int, first: Int, count: Int)] = []
+        var clock = Clock(swung: manner.isPlain || !bars.contains { $0.swing ?? 0 > 0 } ? nil : swung(tempo: tempo)), rows: [(bar: Int, first: Int, count: Int)] = []
         let begins = begins, share = Double(tempo) / Double(max(1, self.tempo))
         // What the page says on the way to each bar holds there also after a jump.
         var speeds: [Double] = [], now = Double(self.tempo)
-        for bar in bars.indices { speeds.append(now); for sign in bars[bar].signs ?? [] { if let own = sign.speed { now = own } } }
-        for bar in order {
+        for bar in bars.indices { speeds.append(now); for sign in manner.isPlain ? [] : bars[bar].signs ?? [] { if let own = sign.speed { now = own } } }
+        for bar in manner.isPlain ? Array(bars.indices) : order {
             let whole = ticks(of: bar), first = clock.spans.count
             var speed = speeds[bar], longer: [(from: Int, to: Int)] = [], pauses: Set<Int> = []
-            for voice in bars[bar].voices {
+            for voice in manner.isPlain ? [] : bars[bar].voices {
                 let starts = Self.starts(voice.events, bar: whole)
                 for (index, event) in voice.events.enumerated() where !event.isGrace {
                     if event.marks.contains("fermata") { longer.append((starts[index], min(whole, starts[index + 1]))) }
@@ -73,7 +77,7 @@ extension Sheet {
             }
             // The last part of the longest note under a fermata holds the time.
             let held = Dictionary(longer.map { ($0.to, $0.from) }) { max($0, $1) }
-            let changes = (bars[bar].signs ?? []).compactMap { sign in sign.speed.map { (min(whole, sign.tick), $0) } }
+            let changes = manner.isPlain ? [] : (bars[bar].signs ?? []).compactMap { sign in sign.speed.map { (min(whole, sign.tick), $0) } }
             let edges = Set([0, whole] + changes.map(\.0) + held.flatMap { [$0.key, $0.value] } + pauses.flatMap { [$0, max(0, $0 - 1)] }).sorted()
             for (from, to) in zip(edges, edges.dropFirst()) {
                 for change in changes where change.0 == from { speed = change.1 }
@@ -95,7 +99,7 @@ extension Sheet {
         for (row, own) in rows.enumerated() {
             let bar = own.bar, whole = ticks(of: bar), spans = clock.spans[own.first..<own.first + own.count]
             func time(_ tick: Double) -> Double {
-                let at = Double(begins[bar]) + tick
+                let written = Double(begins[bar]) + tick, at = clock.swung?.sounds(written) ?? written
                 guard let span = spans.last(where: { Double($0.tick) <= at }) ?? spans.first else { return 0 }
                 return span.time + (at - Double(span.tick)) * span.second
             }
@@ -126,12 +130,12 @@ extension Sheet {
                     if small.contains(where: { $0.marks.contains("long") }) { on += length / 2 }
                     let isShort = event.marks.contains("staccato") || event.marks.contains("staccatissimo") || event.marks.contains("spiccato")
                     let off = isShort ? on + (end - on) / (event.marks.contains("staccatissimo") ? 4 : 2) : event.marks.contains("breath-mark") ? on + (end - on) * 0.75 : end
-                    if let notes = played(event, pitches, from: on, to: off, bar: bar, next: index + 1 < voice.events.count ? voice.events[index + 1] : nil, manner) {
+                    if !manner.isPlain, let notes = played(event, pitches, from: on, to: off, bar: bar, next: index + 1 < voice.events.count ? voice.events[index + 1] : nil, manner) {
                         all += notes.map { ($0.on, $0.off, $0.pitch, force, false) }
                         continue
                     }
                     // The second of a tremolo's two chords is in the first one's time already.
-                    if index > 0, voice.events[index - 1].marks.contains(where: { $0.hasPrefix("tremolo-to-") }), voice.events[index - 1].length == event.length { continue }
+                    if !manner.isPlain, index > 0, voice.events[index - 1].marks.contains(where: { $0.hasPrefix("tremolo-to-") }), voice.events[index - 1].length == event.length { continue }
                     let order = event.marks.contains("arpeggiate-down") ? pitches.reversed() : pitches, isRolled = event.marks.contains("arpeggiate") || event.marks.contains("arpeggiate-down")
                     let step = isRolled ? min(manner.rolled, length / 2 / Double(max(1, order.count))) : 0
                     all += order.enumerated().map { (on + Double($0.offset) * step, off, $0.element, force, $0.element.isTied && !isShort) }
@@ -141,7 +145,7 @@ extension Sheet {
                 if let before = open.removeValue(forKey: note.pitch.key), abs(out[before].off - note.on) < 0.01 { out[before] = Sounding(key: note.pitch.key, on: out[before].on, off: note.off, velocity: out[before].velocity) } else { out.append(Sounding(key: note.pitch.key, on: note.on, off: note.off, velocity: note.velocity)) }
                 if note.isTied { open[note.pitch.key] = out.lastIndex { $0.key == note.pitch.key } }
             }
-            for sign in bars[bar].signs ?? [] where sign.name.hasPrefix("pedal ") {
+            for sign in bars[bar].signs ?? [] where sign.name.hasPrefix("pedal ") && !manner.isPlain {
                 if sign.name != "pedal start" { pedals.append((time(Double(sign.tick)), false)) }
                 if sign.name != "pedal stop" { pedals.append((time(Double(sign.tick)), true)) }
             }

@@ -152,6 +152,8 @@ struct SheetLine: View {
     struct Numbers: View {
         let line: SheetLine
         var chosen: Range<Int>?
+        /// As printed editions number them.
+        let name: (Int) -> Int
         /// From the bar where the finger came down to the one where it is; true at the end.
         let choose: (Int, Int, Bool) -> Void
 
@@ -162,10 +164,10 @@ struct SheetLine: View {
                     Color.clear
                     ForEach(line.bars, id: \.self) { bar in
                         let span = line.span(bar), isIn = chosen?.contains(bar) == true
-                        Text("\(bar + 1)").font(.footnote.monospacedDigit().weight(isIn ? .bold : .regular)).foregroundStyle(isIn ? Color.primary : .secondary)
+                        Text(name(bar) == 0 ? "Upbeat" : "\(name(bar))").lineLimit(1).font(.footnote.monospacedDigit().weight(isIn ? .bold : .regular)).foregroundStyle(isIn ? Color.primary : .secondary)
                             .padding(.leading, 6).frame(width: max(24, (span.upperBound - span.lowerBound) * scale - 3), height: area.size.height, alignment: .leading)
                             .background(isIn ? Color.button : Color.track.opacity(0.35), in: .rect(cornerRadius: 5))
-                            .accessibilityElement().accessibilityLabel("Bar number \(bar + 1)").accessibilityAddTraits(isIn ? [.isButton, .isSelected] : .isButton)
+                            .accessibilityElement().accessibilityLabel(name(bar) == 0 ? "Upbeat" : "Bar number \(name(bar))").accessibilityAddTraits(isIn ? [.isButton, .isSelected] : .isButton)
                             .offset(x: (span.lowerBound + Drawing.margin) * scale)
                     }
                 }

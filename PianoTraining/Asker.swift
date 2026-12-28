@@ -66,7 +66,7 @@ final class Asker {
     }
 
     /// A question is open: it sounds or waits for its answer.
-    var isOpen: Bool { question != nil && (phase == .playing || phase == .answering) }
+    var isAttended: Bool { phase == .playing }
 
     /// What is asked for in the question at hand.
     func guide(_ settings: Settings) -> Guide? {

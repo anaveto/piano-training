@@ -297,6 +297,11 @@ extension Sheet {
     mutating func write(_ id: String, _ text: String, _ number: Int = 1, on choice: Pick) throws {
         guard let first = chosen(choice, rests: true).first ?? bars(of: choice).map({ Chosen(spot: Spot(bar: $0.lowerBound, voice: 0, event: 0, pitch: nil), pitches: nil, start: begins[$0.lowerBound], end: 0) }) else { throw Pick.Refusal("Choose notes or bars first.") }
         let text = text.split(whereSeparator: \.isWhitespace).joined(separator: " "), at = place(first.start)
+        if ["words", "tempo"].contains(id) {
+            // Swing holds from a bar on.
+            if let swing = Self.swing(Node("direction", [:], [Node("words", text: text)])) { return bars[at.bar].swing = swing }
+            if text.isEmpty { bars[at.bar].swing = nil }
+        }
         // What it is by its words, as a file has it.
         let name = !["words", "tempo"].contains(id) ? id : Sign.isJump(text) ? "jump" : Sign.isTempo(text) ? "tempo" : id
         let staff = name == "words" ? self.staff(first.spot) : 0
@@ -446,8 +451,7 @@ extension Sheet {
             return (before.from < before.to! ? [before] : []) + (after.from < after.to ?? whole ? [after] : [])
         }
         if up != 0 { lines.append(Octaves(staff: staff, from: from, to: to < whole ? to : nil, up: up)) }
-        lines.sort { ($0.staff, $0.from) < ($1.staff, $1.from) }
-        bars[bar].octaves = lines.reduce(into: [Octaves]()) { all, line in if let last = all.last, last.staff == line.staff, last.up == line.up, last.to == line.from { all[all.count - 1].to = line.to } else { all.append(line) } }
+        bars[bar].octaves = lines
         bars[bar].sortSigns()
     }
 
@@ -505,7 +509,7 @@ extension Sheet {
                 }
             }
             let end = place(to, isEnd: true).bar
-            said = "\(sign == "G" ? "Treble" : "Bass") clef " + (end > start.bar ? "from bar \(start.bar + 1) to bar \(end + 1)." : "in bar \(start.bar + 1).")
+            said = "\(sign == "G" ? "Treble" : "Bass") clef in \(name(start.bar..<end + 1))."
         }
         return said
     }

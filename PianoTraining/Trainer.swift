@@ -81,7 +81,7 @@ final class Trainer {
     }
 
     /// A question is open: it sounds or waits for its answer.
-    var isOpen: Bool { phase == .playing && isAsked || phase == .answering }
+    var isAttended: Bool { phase == .playing }
 
     /// Plays the question again; a sequence is then answered from its first note.
     func replay() {
@@ -273,7 +273,7 @@ final class ChordTrainer {
     }
 
     /// A chord is open.
-    var isOpen: Bool { isOn && chord != nil && answer.isEmpty }
+    var isAttended: Bool { false }
 
     func key(_ note: Int, _ down: Bool) {
         guard isOn else { return }

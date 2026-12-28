@@ -61,7 +61,7 @@ struct PiecesView: View {
                 if !pieces.all.isEmpty {
                     Section {
                         NavigationLink("Options while playing") { OptionsPage(settings: $settings) }.padding(.vertical, 6)
-                    } footer: { Text("Bars that disappear, the other hand by the app, swing, another key, dynamics, melody and pedal.") }
+                    } footer: { Text("Bars that disappear, the other hand by the app, another key, dynamics, melody and pedal.") }
                 }
                 if !statistics.allTime(.passages).isEmpty {
                     Section("Errors by passage") { ErrorsView(subject: .passages, rows: settings.passageErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6) }
@@ -198,7 +198,9 @@ struct PiecesView: View {
             if let picture = UIImage(data: data) { return read(picture) }
             var sheet = try Sheet(file: data)
             if sheet.title.isEmpty { sheet.title = url.deletingPathExtension().lastPathComponent }
-            pieces.save(Work(id: Pieces.newID(), sheet: sheet, source: .file))
+            let piece = Work(id: Pieces.newID(), sheet: sheet, source: .file)
+            pieces.save(piece)
+            pieces.keep(data, "musicxml", of: piece.id)
         } catch { problem = "\(url.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)" }
     }
 
@@ -293,6 +295,7 @@ struct PieceView: View {
     @State private var listening: (start: Double, bars: Range<Int>, clock: Sheet.Clock)?
     @State private var message: String?
     @State private var showsOptions = false
+    @State private var prints = false
 
     /// An exercise of Technique for what a passage needs.
     private struct Exercise: Hashable {
@@ -327,7 +330,10 @@ struct PieceView: View {
                             }
                             LazyVStack(spacing: 16) {
                                 ForEach(plate.engraving.lines.indices, id: \.self) { number in
-                                    SheetLine(plate: plate, number: number, tint: { tint($0, piece) }, position: listening == nil ? nil : position, cursor: settings.cursor, tap: { _, bar in tap(bar) })
+                                    VStack(spacing: 2) {
+                                        SwingMarks(plate.engraving.piece, plate.engraving.piece.lines[number], width: SheetLine.width - Drawing.margin)
+                                        SheetLine(plate: plate, number: number, tint: { tint($0, piece) }, position: listening == nil ? nil : position, cursor: settings.cursor, tap: { _, bar in tap(bar) })
+                                    }
                                 }
                             }
                         } else if let problem { Text(problem) } else { ProgressView().frame(maxWidth: .infinity).padding(60) }
@@ -342,17 +348,20 @@ struct PieceView: View {
         .navigationTitle(piece?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            NavigationLink("Step by step") { LearningView(player: player, statistics: statistics, course: course, id: id) }
+            Button("Print", systemImage: "printer") { prints = true }
             Button("Options") { showsOptions = true }
             Button("Change notes") { if let piece { draft = Draft(piece, picture: UIImage(contentsOfFile: pieces.picture(id).path), isNew: false) } }
         }
         .sheet(isPresented: $showsOptions) {
             NavigationStack { OptionsPage(settings: $settings).toolbar { Button("Done") { showsOptions = false } } }
         }
+        .sheet(isPresented: $prints) { if let piece { PrintSheet(piece) } }
         .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .task(id: piece?.sheet) { await engrave() }
         .onChange(of: settings) { settings.save() }
-        .onPedal { if draft == nil, !showsOptions, piece != nil { play() } }
+        .onPedal { if draft == nil, !showsOptions, !prints, piece != nil { play() } }
         .onAppear { settings = .load() }
         .onDisappear { hush() }
     }
@@ -435,13 +444,13 @@ struct PieceView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
                             Text("Goes wrong again and again:")
-                            ForEach(piece.weak, id: \.self) { bars in Button(Work.name(bars).capitalizedFirst) { chosen = bars }.buttonStyle(.bordered) }
+                            ForEach(piece.weak, id: \.self) { bars in Button(piece.sheet.name(bars).capitalizedFirst) { chosen = bars }.buttonStyle(.bordered) }
                         }
                     }
                 }
             } else {
                 HStack(spacing: 14) {
-                    Text(first.map { "From bar \($0 + 1): tap the last bar" } ?? Work.name(bars).capitalizedFirst).bold()
+                    Text(first.map { "From \(piece.sheet.name($0..<$0 + 1)): tap the last bar" } ?? piece.sheet.name(bars).capitalizedFirst).bold()
                     Button("All bars") { (chosen, first) = (nil, nil) }.buttonStyle(.bordered)
                     if first == nil {
                         ForEach(piece.sheet.finds(bars).prefix(3)) { find in
@@ -496,7 +505,7 @@ struct PieceView: View {
         guard !bars.isEmpty else { return }
         pieces.add(bars, of: id, apart: apart)
         course.adopt(settings)
-        message = "\(Work.name(bars).capitalizedFirst)\(apart == nil ? "" : ", its theme in both hands"): in every key from now on, under “Pieces” and in Automatic practice."
+        message = "\(piece.sheet.name(bars).capitalizedFirst)\(apart == nil ? "" : ", its theme in both hands"): in every key from now on, under “Pieces” and in Automatic practice."
     }
 
     /// Its left hand goes under progressions, and under tunes in the same metre.

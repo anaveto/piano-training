@@ -77,7 +77,7 @@ struct ReadingView: View {
             .accessibilityLabel(row.title)
             .accessibilityValue(on == 0 ? "off" : on < row.places.count ? "partly on" : "on")
             Button {
-                if row.opens { withAnimation { open.formSymmetricDifference([row.id]) } }
+                if row.opens { withAnimation(Settings.load().moving) { open.formSymmetricDifference([row.id]) } }
             } label: {
                 HStack {
                     Text(row.title)

@@ -106,6 +106,7 @@ extension Sheet {
         guard bar < bars.count else { return }
         if bars[bar].sharps == nil, old.bars[bar].sharps != nil { bars[bar].sharps = old.sharps(at: bar) }
         if bars[bar].time == nil, old.bars[bar].time != nil { bars[bar].time = old.time(at: bar) }
+        if bars[bar].swing == nil { bars[bar].swing = old.bars[bar].swing }
         for staff in 0...1 where !bars[bar].clefs.contains(where: { $0.staff == staff && $0.tick == 0 }) {
             var last = old.bars[bar].clefs.last { $0.staff == staff } ?? old.clef(staff, at: bar)
             last.tick = 0

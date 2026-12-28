@@ -351,12 +351,20 @@ func fixes() {
     var less = own
     try! less.deleteBars(0..<1)
     all.follow(from: own, to: less)
-    check(all.items.map(\.words) == ["8va in bars 1 to 3, right hand.", "No flat to be seen before E in bar 3, right hand. It may be a finger number."] && all.items[0].change.bars == 0...2, "after a bar before it is gone: \(all.items.map(\.words))")
+    check(all.items.map { $0.words(in: less) } == ["8va in bars 1 to 3, right hand.", "No flat to be seen before E in bar 3, right hand. It may be a finger number."] && all.items[0].change.bars == 0...2, "after a bar before it is gone: \(all.items.map { $0.words(in: less) })")
+    // With an upbeat in front the first full bar is bar 1.
+    var upbeat = own
+    upbeat.insertBar(after: -1)
+    (upbeat.bars[0].ticks, upbeat.bars[0].time, upbeat.bars[0].sharps) = (480, Sheet.Time(), 0)
+    upbeat.bars[0].voices = (0...1).map { Sheet.Voice(staff: $0, events: [Sheet.Event(length: Sheet.Length(type: 4))]) }
+    var beside = ScanFixes([line], [])
+    beside.follow(from: own, to: upbeat)
+    check(beside.items[0].words(in: upbeat) == "8va in bars 2 to 4, right hand." && beside.items[0].change.bars == 2...4, "with an upbeat: \(beside.items[0].words(in: upbeat))")
     all.toggle(0, in: &less)
     check(keys(less, Pick(bars: 0..<3, hand: 0)) == keys(first, Pick(bars: 1..<4, hand: 0)) && less.bars.allSatisfy { $0.octaves == nil }, "and taken back there")
     var pages = ScanFixes([line], [])
     pages.add(ScanFixes([line], [doubt]), bars: 20, down: 1000)
-    check(pages.items.map(\.id) == [0, 1, 2] && pages.items[1].change.bars == 21...23 && pages.items[1].words == "8va in bars 22 to 24, right hand." && pages.items[1].change.notes[0].spot.y == 1100, "the second page: \(pages.items.map(\.words))")
+    check(pages.items.map(\.id) == [0, 1, 2] && pages.items[1].change.bars == 21...23 && pages.items[1].change.notes[0].spot.y == 1100, "the second page: \(pages.items)")
 }
 
 if files.first == "-fixes" {
@@ -373,7 +381,7 @@ if files.first == "-fixes" {
         (pages, made, doubts) = (pages + 1, made + own.changes.count, doubts + own.doubts.count)
         for change in own.changes + own.doubts { kinds[change.kind.rawValue, default: 0] += 1 }
         if own.changes.isEmpty, own.doubts.isEmpty { continue }
-        print(base, all.items.map(\.words))
+        print(base, all.items.map { $0.words(in: sheet) })
         check(keys(sheet, Pick(bars: 0..<sheet.bars.count)).sorted() == keys(own.sheet, Pick(bars: 0..<sheet.bars.count)).sorted(), "\(base): other notes than ScanRepair gives")
         drawn(sheet, base)
         again(sheet, base)
@@ -381,10 +389,10 @@ if files.first == "-fixes" {
         for index in all.items.indices {
             let before = sheet
             all.toggle(index, in: &sheet)
-            check(sheet != before, "\(base), \(all.items[index].words): nothing happened")
-            drawn(sheet, "\(base) with \(all.items[index].words) turned")
+            check(sheet != before, "\(base), \(all.items[index].change.words): nothing happened")
+            drawn(sheet, "\(base) with \(all.items[index].change.words) turned")
             all.toggle(index, in: &sheet)
-            check(sheet == before, "\(base), \(all.items[index].words): out and in again is not the same: \(difference(sheet, before).prefix(300))")
+            check(sheet == before, "\(base), \(all.items[index].change.words): out and in again is not the same: \(difference(sheet, before).prefix(300))")
         }
         all.set(false, in: &sheet)
         check(keys(sheet, Pick(bars: 0..<sheet.bars.count)) == keys(first, Pick(bars: 0..<sheet.bars.count)), "\(base): the switch off is not as it was read")

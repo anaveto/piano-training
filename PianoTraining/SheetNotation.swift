@@ -93,7 +93,7 @@ extension Sheet {
                 }
             }
         }
-        piece = Piece(exercise: exercise, key: key(at: 0), beats: time.beats, unit: time.unit, upbeat: upbeat, ticks: piece.ticks, notes: notes, lines: piece.lines, signs: piece.signs)
+        piece = Piece(exercise: exercise, key: key(at: 0), beats: time.beats, unit: time.unit, upbeat: upbeat, ticks: piece.ticks, notes: notes, lines: piece.lines, signs: piece.signs, swings: swings)
         piece = piece.tied(broken.compactMap { tie in
             guard let a = spots.firstIndex(of: tie.spot), let b = spots.firstIndex(of: tie.next) else { return nil }
             return (tie.line, a, b)
@@ -128,9 +128,12 @@ extension Sheet {
         return out
     }
 
-    /// All of it as a file of MusicXML, which reads back the same.
+    /// All of it as MusicXML.
+    func whole() throws -> Node { try music(0..<bars.count, ties: ties(), empty: true, isFile: true).0.root }
+
+    /// The same as a file, which reads back the same.
     func file() throws -> Data {
-        let root = try music(0..<bars.count, ties: ties(), empty: true, isFile: true).0.root
+        let root = try whole()
         root.children.insert(contentsOf: [Node("work", [:], [Node("work-title", text: title)]), Node("identification", [:], [Node("creator", ["type": "composer"], text: composer)])], at: 0)
         return Data(("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + root.xml).utf8)
     }
@@ -173,6 +176,7 @@ extension Sheet {
                 if !new.isEmpty || !time.isEmpty || !key.isEmpty { measure.children.append(Node("attributes", [:], key + time + new.map(text))) }
             }
             if isFile, number == 0 { measure.children.append(Node("sound", ["tempo": "\(tempo)"])) }
+            if isFile, let swing = bar.swing { measure.children.append(Sign(name: "tempo", staff: 0, tick: 0, text: Piece.Swing(tick: 0, unit: swing).name).node()) }
             let ending = bar.ending, begins = ending != nil && (number == range.lowerBound || bars[number - 1].ending != ending), ends = ending != nil && (number + 1 == range.upperBound || bars[number + 1].ending != ending)
             if bar.opens == true || begins {
                 measure.children.append(Node("barline", ["location": "left"], (bar.opens == true ? [Node("bar-style", text: "heavy-light")] : []) + (begins ? [Node("ending", ["number": ending!, "type": "start"], text: ending! + ".")] : [])
@@ -513,6 +517,6 @@ extension Piece {
         }
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: notes, lines: lines.enumerated().map { index, line in
             Line(start: line.start, end: line.end, height: line.height, staves: line.staves, columns: line.columns, glyphs: line.glyphs, strokes: line.strokes, shapes: line.shapes + (curves[index] ?? []), words: line.words)
-        }, signs: signs)
+        }, signs: signs, swings: swings)
     }
 }
