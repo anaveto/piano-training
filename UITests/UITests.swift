@@ -6,6 +6,7 @@ final class UITests: XCTestCase {
     var training: XCUIElement { app.buttons["Ear"] }
 
     override func setUp() {
+        XCUIDevice.shared.orientation = .portrait
         continueAfterFailure = false
         // Every training would begin with one (testSkills).
         if !name.contains("testSkills") { app.launchArguments = ["-checkUp", "NO"] }
