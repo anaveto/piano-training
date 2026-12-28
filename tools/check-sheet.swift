@@ -90,7 +90,7 @@ func struck(_ root: Node) -> [[String]] {
     for (name, what) in bad.sorted(by: { $0.key < $1.key }) {
         say(false, "\(name): \(what.count)")
         // By what went wrong, with an example of each.
-        for (kind, own) in Dictionary(grouping: what, by: { String($0.components(separatedBy: ": ").dropFirst().joined(separator: ": ").prefix(name == "engraved" ? 40 : 0)) }).sorted(by: { $0.value.count > $1.value.count }).prefix(12) { print("       \(own.count) \(kind) as \(own.prefix(3))") }
+        for (kind, own) in Dictionary(grouping: what, by: { String($0.components(separatedBy: ": ").dropFirst().joined(separator: ": ").prefix(name == "engraved" ? 40 : 0)) }).sorted(by: { $0.value.count > $1.value.count }).prefix(12) { print("       \(own.count) \(kind) as \(own.prefix(name == "engraved" ? 60 : 3))") }
     }
 }
 
