@@ -1675,7 +1675,7 @@ final class SightReader {
 
     private func goOn() {
         phase = .playing
-        player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100, sings: settings.options.sings)
+        player.startClicks(weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100, sings: settings.options.sings)
         task = Task {
             while !Task.isCancelled {
                 let time = Self.now

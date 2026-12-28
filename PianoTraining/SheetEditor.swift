@@ -1019,7 +1019,7 @@ final class Recorder {
         (self.player, self.bar, tick) = (player, bar, 1 / (8 * Double(tempo)))
         let first = Settings(), beats = Beats(metre), whole = metre.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
         self.start = start
-        player.startClicks(1, weak: 0.6, between: Float(first.betweenBeat) / 100)
+        player.startClicks(weak: 0.6, between: Float(first.betweenBeat) / 100)
         task = Task {
             var next = -metre.lengths.count
             while !Task.isCancelled {
