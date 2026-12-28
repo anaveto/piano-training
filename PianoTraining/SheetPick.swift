@@ -300,8 +300,8 @@ extension Sheet {
         case "tie": return !own.isEmpty && own.allSatisfy { note in event(note.spot)!.pitches.enumerated().contains { note.pitches?.contains($0) != false && $1.isTied } }
         case "wavy-line": return !own.isEmpty && stretches(choice).allSatisfy { stretch in stretch.spots.first.flatMap { event($0) }?.marks.contains("wavy-line") == true }
         case "slur":
-            // Of one note: a slur that begins or ends there.
-            if own.count == 1 { return slurs.contains { $0.from.spot == own[0].spot || $0.to.spot == own[0].spot } }
+            // Of one note: a slur that begins there.
+            if own.count == 1 { return slurs.contains { $0.from.spot == own[0].spot } }
             let all = Set(slurs), wanted = slurs(over: choice)
             return !wanted.isEmpty && wanted.allSatisfy(all.contains)
         case "grace-short": return !events.isEmpty && events.allSatisfy { $0.isGrace && $0.marks.contains("slash") }
@@ -477,16 +477,32 @@ extension Sheet {
         }
     }
 
+    /// The slurs that together go the whole way of this one, each from the end of the one before.
+    private func chain(_ slur: Slur, in all: [Slur]) -> [Slur] {
+        func way(_ from: Place) -> [Slur]? {
+            for next in all where next.from == from && next != slur && next.to <= slur.to {
+                if next.to == slur.to { return [next] }
+                if let rest = way(next.to) { return [next] + rest }
+            }
+            return nil
+        }
+        return way(slur.from).flatMap { $0.count > 1 ? $0 : nil } ?? []
+    }
+
     private mutating func slur(_ choice: Pick, _ isOn: Bool) throws {
         let own = chosen(choice), all = slurs
+        // At one note the slur that begins there is meant; one that ends there can be followed by the next.
         if !isOn, own.count == 1 {
-            let here = all.filter { $0.from.spot == own[0].spot || $0.to.spot == own[0].spot }
-            if here.count > 1 { throw Pick.Refusal("Several slurs begin or end here. Tap the one that is to go, above the buttons.") }
+            let here = all.filter { $0.from.spot == own[0].spot }
+            if here.count > 1 { throw Pick.Refusal("Several slurs begin here. Tap the one that is to go, above the buttons.") }
             return set(slurs: all.filter { !here.contains($0) })
         }
         let new = slurs(over: choice)
         if new.isEmpty { throw Pick.Refusal("A slur needs a note after this one.") }
-        set(slurs: isOn ? all + new : all.filter { !new.contains($0) })
+        if !isOn { return set(slurs: all.filter { !new.contains($0) }) }
+        // Short ones that go from its first note to its last without a gap were read in place of this one.
+        let short = new.flatMap { chain($0, in: all) }
+        set(slurs: all.filter { !short.contains($0) } + new)
     }
 
     /// A trill whose line goes from the first note of each voice to its last.

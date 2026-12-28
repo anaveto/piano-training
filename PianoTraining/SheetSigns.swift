@@ -4,6 +4,9 @@ import Foundation
 
 extension Sheet.Bar {
     /// In the order of time; a hairpin ends before the next one begins.
+    /// One sign between the staves that was read once for each of them stands there once.
+    mutating func joinSigns() { signs = signs?.filter { own in own.staff == 0 || own.isHairpin || !signs!.contains { $0.staff == 0 && $0.name == own.name && $0.tick == own.tick && $0.text == own.text } } }
+
     mutating func sortSigns() {
         signs = signs?.enumerated().sorted { ($0.element.tick, $0.element.name == "stop" ? 0 : 1, $0.offset) < ($1.element.tick, $1.element.name == "stop" ? 0 : 1, $1.offset) }.map(\.element)
         if signs?.isEmpty == true { signs = nil }

@@ -75,10 +75,12 @@ struct SheetLine: View {
             }, isEnabled: tap != nil)
             .overlay {
                 if let handle, let drag, let head = line.heads.first(where: { let own = plate.engraving.spots[$0.note]; return own.place == handle.place && (handle.pitch == nil || own.pitch == handle.pitch) }) {
-                    Color.clear.frame(width: 44, height: 56).contentShape(.rect)
-                        .gesture(DragGesture(minimumDistance: 0).onChanged { value in if abs(value.translation.height) > 6 { drag(handle, Int((-value.translation.height / scale / Drawing.space * 2).rounded()), false) } }
-                            .onEnded { value in if abs(value.translation.height) > 6 { drag(handle, Int((-value.translation.height / scale / Drawing.space * 2).rounded()), true) } else { tap?(handle, handle.bar) } })
-                        .position(x: (Double(head.x) + 0.6 * Drawing.space + Drawing.margin) * scale, y: Double(head.y) * scale)
+                    let middle = CGPoint(x: (Double(head.x) + 0.6 * Drawing.space + Drawing.margin) * scale, y: Double(head.y) * scale)
+                    Handle(step: scale * Drawing.space / 2) { drag(handle, $0, $1) } tap: { place in
+                        let own = hit(CGPoint(x: middle.x - Handle.size.width / 2 + place.x, y: middle.y - Handle.size.height / 2 + place.y), width: area.size.width, reach: 3)
+                        tap?(own.spot ?? handle, own.bar)
+                    }
+                    .position(middle)
                 }
                 if let position {
                     TimelineView(.animation) { timeline in
@@ -172,5 +174,23 @@ struct Holding: UIGestureRecognizerRepresentable {
         case .ended, .cancelled, .failed: held(context.converter.localLocation, .ended)
         default: break
         }
+    }
+}
+
+/// What a finger takes hold of at the chosen note: it goes up or down by whole steps. A tap goes to the note under the finger, which may be the one beside it.
+private struct Handle: View {
+    static let size = CGSize(width: 44, height: 56)
+    let step: Double
+    let drag: (Int, Bool) -> Void, tap: (CGPoint) -> Void
+    /// Falls back to nothing also when the system ends the finger's way.
+    @GestureState private var steps: Int?
+
+    var body: some View {
+        Color.clear.frame(width: Self.size.width, height: Self.size.height).contentShape(.rect)
+            // The page's measure: the note itself moves under the finger.
+            .highPriorityGesture(DragGesture(minimumDistance: 0, coordinateSpace: .global)
+                .updating($steps) { value, steps, _ in if steps != nil || abs(value.translation.height) > 6 { steps = Int((-value.translation.height / step).rounded()) } })
+            .simultaneousGesture(SpatialTapGesture().onEnded { tap($0.location) })
+            .onChange(of: steps) { old, new in if let new { drag(new, false) } else if let old { drag(old, true) } }
     }
 }
