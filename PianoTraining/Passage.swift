@@ -745,7 +745,7 @@ final class Passage {
             return Self.letters[note.step % 7] + (note.alter > 0 ? "♯" : note.alter < 0 ? "♭" : sign || note.step == other ? "♮" : "")
         }
         func ms(_ seconds: Double) -> String { "\(Int((abs(seconds) * 1000).rounded())) ms" }
-        func percent(_ share: Double) -> String { "\(Int((100 * share).rounded())) %" }
+        func percent(_ share: Double) -> String { "\(Int((100 * share).rounded()))%" }
         var all: [Reason] = [], told: Set<Double> = []
         for due in dues {
             let note = due.notes[0], extra = spoiled[note], own = faults[note] ?? [], amounts = amounts[note] ?? [:], whole = due.off - due.on

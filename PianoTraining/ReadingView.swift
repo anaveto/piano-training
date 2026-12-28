@@ -50,6 +50,7 @@ struct ReadingView: View {
                 Button("Save this selection") { asksName = true }
             }
         }
+        .font(.title3)
         .navigationTitle("What to read")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: count)
@@ -91,7 +92,7 @@ struct ReadingView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(row.opens ? "Open \(row.title)" : row.title)
-            Button("Only this") { settings.reading.chosen = row.places }.buttonStyle(.bordered).accessibilityLabel("Only \(row.title)")
+            Button("Only this") { settings.reading.chosen = row.places }.buttonStyle(.tall).accessibilityLabel("Only \(row.title)")
         }
         .padding(.leading, CGFloat(row.depth) * 36)
         .padding(.vertical, 4)

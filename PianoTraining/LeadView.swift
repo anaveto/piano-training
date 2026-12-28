@@ -25,7 +25,7 @@ struct LeadView: View {
                     Toggle("Automatic", isOn: $settings.autoLeads).padding(.vertical, 6)
                     if settings.autoLeads {
                         CourseView(course: course).padding(.vertical, 6)
-                        Number("Target", $settings.leadsTarget, 10...100) { "\($0) % right" }.padding(.vertical, 6)
+                        Number("Target", $settings.leadsTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6)
                         Toggle("Only what is chosen", isOn: $settings.leads.chosen).padding(.vertical, 6)
                     }
                 } footer: {
@@ -98,7 +98,7 @@ struct LeadView: View {
                 ForEach(LeadWay.allCases.filter { $0.group == group }) { way in
                     Toggle(isOn: Binding { own.ways.contains(way) } set: { _ in settings.leads.ways.formSymmetricDifference([way]) }) {
                         Text(way.name)
-                        Text(way.details).font(.callout).foregroundStyle(.secondary)
+                        Text(way.details).font(.callout)
                     }
                     .padding(.vertical, 4)
                 }
