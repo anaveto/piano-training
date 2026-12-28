@@ -127,25 +127,25 @@ struct ContentsPage {
                 right = word.right
             }
             return (Self.figures(text), words.map(\.left).min()!, words[0].y / height)
-        }.filter { !$0.text.isEmpty && $0.text.wholeMatch(of: Pattern.heading) == nil && !Self.isOther($0.text) }
+        }.filter { !$0.text.isEmpty && $0.text.wholeMatch(of: Wording.heading) == nil && !Self.isOther($0.text) }
         // The pages may stand in front: "12 March in G major".
-        let isInFront = texts.count { $0.text.firstMatch(of: Pattern.pageInFront) != nil } * 5 > texts.count * 2
+        let isInFront = texts.count { $0.text.firstMatch(of: Wording.pageInFront) != nil } * 5 > texts.count * 2
         return texts.map { one in var own = row(one.text, isInFront); (own.left, own.line) = (one.left, one.line); return own }.filter { !$0.text.isEmpty }
     }
 
     /// What a book has beside its pieces, and the names of periods.
     private static func isOther(_ text: String) -> Bool {
-        text.firstMatch(of: Pattern.imprint) != nil || text.firstMatch(of: Pattern.other) != nil
+        text.firstMatch(of: Wording.imprint) != nil || text.firstMatch(of: Wording.other) != nil
     }
 
     /// Dots go, and the figures of old prints that were read as letters: "No. I", "Op. I2", "Nº 4", "N? 4".
     private static func figures(_ text: String) -> String {
-        text.replacing(Pattern.dots, with: " / ")
+        text.replacing(Wording.dots, with: " / ")
             // "Prelude, " 28, " 20": as above, opus and number.
-            .replacing(Pattern.ditto) { "Op. \(digits($0.1)), No. \(digits($0.2))" }
-            .replacing(Pattern.raisedNo, with: "No. ")
-            .replacing(Pattern.numberAsLetters) { "\($0.1)\($0.2)\(digits($0.3))" }
-            .replacing(Pattern.pageAsLetters) { "\($0.1)\(digits($0.2))" }
+            .replacing(Wording.ditto) { "Op. \(digits($0.1)), No. \(digits($0.2))" }
+            .replacing(Wording.raisedNo, with: "No. ")
+            .replacing(Wording.numberAsLetters) { "\($0.1)\($0.2)\(digits($0.3))" }
+            .replacing(Wording.pageAsLetters) { "\($0.1)\(digits($0.2))" }
     }
     private static func digits(_ text: Substring) -> String { String(text.map { "Il|".contains($0) ? "1" : $0 == "O" ? "0" : $0 }) }
 
@@ -153,32 +153,32 @@ struct ContentsPage {
     private func row(_ text: String, _ isInFront: Bool) -> Row {
         var text = text, row = Row(text: "")
         if isInFront {
-            if let hit = text.firstMatch(of: Pattern.leadingPage) { (text, row.isEntry) = (String(text[hit.range.upperBound...]), true) }
-        } else if let hit = text.firstMatch(of: Pattern.page), hit.range.lowerBound > text.startIndex {
+            if let hit = text.firstMatch(of: Wording.leadingPage) { (text, row.isEntry) = (String(text[hit.range.upperBound...]), true) }
+        } else if let hit = text.firstMatch(of: Wording.page), hit.range.lowerBound > text.startIndex {
             let rest = text[..<hit.range.lowerBound]
             // "Op. 28 No. 4" at the end of a line is no page.
-            if rest.firstMatch(of: Pattern.number) == nil { (text, row.isEntry) = (String(rest), true) }
+            if rest.firstMatch(of: Wording.number) == nil { (text, row.isEntry) = (String(rest), true) }
         }
         // The grade, "a" to "c", in a cell of its own.
-        text = text.replacing(Pattern.grade, with: "")
-        row.isGlued = text.firstMatch(of: Pattern.pageInside) != nil && text.firstMatch(of: Pattern.numberInside) == nil
-        if let hit = text.firstMatch(of: Pattern.place) { (text, row.isNumbered) = (String(text[hit.range.upperBound...]), true) }
-        text = text.replacing(Pattern.cells, with: " / ").trimmingCharacters(in: CharacterSet(charactersIn: " /.·•,;-–—"))
+        text = text.replacing(Wording.grade, with: "")
+        row.isGlued = text.firstMatch(of: Wording.pageInside) != nil && text.firstMatch(of: Wording.numberInside) == nil
+        if let hit = text.firstMatch(of: Wording.place) { (text, row.isNumbered) = (String(text[hit.range.upperBound...]), true) }
+        text = text.replacing(Wording.cells, with: " / ").trimmingCharacters(in: CharacterSet(charactersIn: " /.·•,;-–—"))
         (row.text, row.names, row.hasWork) = (text, reader.composers(in: text) ?? [], !BookReader.numbers(in: text).isEmpty)
         // "SCARLATTI, DOMENICO (1685-1757)", "PASQUINI, ERCOLE (BORN ABOUT 1580)": a heading, whether the list has him or not.
-        let bare = text.replacing(Pattern.years, with: "").trimmingCharacters(in: CharacterSet(charactersIn: " /.,;"))
-        if !row.isEntry, !row.hasWork, let own = name(bare) ?? (bare != text || bare == bare.uppercased() ? bare.wholeMatch(of: Pattern.surnameFirst).map { String($0.0) } : nil) {
+        let bare = text.replacing(Wording.years, with: "").trimmingCharacters(in: CharacterSet(charactersIn: " /.,;"))
+        if !row.isEntry, !row.hasWork, let own = name(bare) ?? (bare != text || bare == bare.uppercased() ? bare.wholeMatch(of: Wording.surnameFirst).map { String($0.0) } : nil) {
             (row.first, row.isHeading) = (own, true)
             return row
         }
         // What stands before a colon, a wide space or the number of a work.
-        let end = text.firstMatch(of: Pattern.endOfName)?.range.lowerBound ?? text.endIndex, head = text[..<end].trimmingCharacters(in: CharacterSet(charactersIn: " ,.;"))
+        let end = text.firstMatch(of: Wording.endOfName)?.range.lowerBound ?? text.endIndex, head = text[..<end].trimmingCharacters(in: CharacterSet(charactersIn: " ,.;"))
         if let name = name(head) {
             // "Legend ... 23" is a title, though a composer has that name.
             if end == text.endIndex, row.isEntry { row.names = [] } else { (row.first, row.isHeading) = (name, end == text.endIndex) }
-        } else if end != text.endIndex, let hit = head.wholeMatch(of: Pattern.initials) { row.first = String(hit.0) }
+        } else if end != text.endIndex, let hit = head.wholeMatch(of: Wording.initials) { row.first = String(hit.0) }
         // "KVOSTCHINSKY / Berceuse"
-        if row.first == nil, row.names.isEmpty, end != text.endIndex, text[end] == "/", text != text.uppercased(), head.wholeMatch(of: Pattern.capitals) != nil { row.first = head.capitalized }
+        if row.first == nil, row.names.isEmpty, end != text.endIndex, text[end] == "/", text != text.uppercased(), head.wholeMatch(of: Wording.capitals) != nil { row.first = head.capitalized }
         return row
     }
 
@@ -218,7 +218,7 @@ struct ContentsPage {
                 return isAligned(row) ? isCut(row, next) : true
             }
             func isCut(_ row: Row, _ next: Row) -> Bool {
-                row.text.firstMatch(of: Pattern.cut) != nil || next.text.firstMatch(of: Pattern.middle) != nil || next.left > row.left + 0.012
+                row.text.firstMatch(of: Wording.cut) != nil || next.text.firstMatch(of: Wording.middle) != nil || next.left > row.left + 0.012
             }
             for var row in rows {
                 // "(French, 1668-1733)", "(The Butterflies)": of the row above.
@@ -245,7 +245,7 @@ struct ContentsPage {
 }
 
 /// How contents pages are printed. Made once: a pattern in a function is built anew at each call.
-private enum Pattern {
+private enum Wording {
     nonisolated(unsafe) static let heading = #/(?i)[\s\/]*(?:(?:table of )?contents?|index|inhalt(?:sverzeichnis)?|table(?: des matières)?|indice|pages?|seite|compos(?:er|itions?)|title|pieces?|vol(?:ume)?|book|of|no|[ivx\d]{1,3}|[\s\/.:,])+/#
     nonisolated(unsafe) static let pageInFront = #/^\s*\d{1,3}[\s\/]+\p{L}/#
     nonisolated(unsafe) static let imprint = #/(?i)\b(?:ltd|corporation|publish(?:ers?|ing)|verlag|printed|copyright|[ée]ditions?|company)\b|&\s*co\b/#
