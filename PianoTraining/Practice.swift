@@ -219,8 +219,9 @@ final class Practice {
     }
 
     /// A common progression comes before a rare chord, and no progression before its chords, while both trainings come today. No tune comes before its chords
-    /// either, unless Chord notation is off or has its check-up still to come.
+    /// either, unless Chord notation is off or has its check-up still to come. A progression that is firm gets a tune in Lead sheets.
     private static func arrange(_ courses: [Subject: Course], _ without: Set<Subject>) {
+        courses[.leads]?.sequences = courses[.harmony].flatMap { harmony in harmony.awaitsPlacement ? nil : { Together.sequences(harmony) } }
         guard let chords = courses[.chords] else { return }
         if let leads = courses[.leads] { (leads.later, leads.knows) = chords.awaitsPlacement ? ([], nil) : (Together.later(chords, leads: leads), Together.knows(chords)) }
         guard let harmony = courses[.harmony] else { return }
@@ -230,8 +231,8 @@ final class Practice {
 
     /// The same for one question from outside of a session; what was set stays as it was.
     private static func arranged<Answer>(_ courses: [Subject: Course], _ without: Set<Subject>, _ answer: () -> Answer) -> Answer {
-        let before = courses.mapValues { ($0.later, $0.knows) }
-        defer { for (subject, own) in before { if let course = courses[subject] { (course.later, course.knows) = own } } }
+        let before = courses.mapValues { ($0.later, $0.knows, $0.sequences) }
+        defer { for (subject, own) in before { if let course = courses[subject] { (course.later, course.knows, course.sequences) = own } } }
         arrange(courses, without)
         return answer()
     }
@@ -378,7 +379,7 @@ final class Practice {
             $0.steer(nil)
             $0.focus(on: nil)
         }
-        courses.values.forEach { ($0.arrange, $0.later, $0.knows) = (nil, [], nil) }
+        courses.values.forEach { ($0.arrange, $0.later, $0.knows, $0.sequences) = (nil, [], nil, nil) }
         if stage != .done { write("over", seconds: total, strengths: strengths) }
         stage = .done
         keep()

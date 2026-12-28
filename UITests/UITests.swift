@@ -1960,6 +1960,39 @@ final class UITests: XCTestCase {
         shot("wrong bass notes, judged")
     }
 
+    /// A firm progression in a real song, as Automatic practice brings it: eight bars, and later all of the tune. The page names the progression.
+    func testLeadsSequence() {
+        let others = Set(["solo", "notes", "byEar", "theory", "keys", "rhythm", "technique", "passages"]).map { "\"\($0)\"" }.joined(separator: ",")
+        app.terminate()
+        step("firm")
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"gap\":2,\"gapSame\":2,\"practiceWithout\":[\(others)]}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        for name in ["leave", "add A", "exact"] { step(name) }
+        see("Connected")
+        app.buttons["Automatic practice"].tap()
+        // What comes of the two others is skipped.
+        let begin = app.buttons["Begin now"], card = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Lead sheets'")).firstMatch
+        XCTAssertTrue(begin.waitForExistence(timeout: 10))
+        for _ in 0..<8 where !card.exists {
+            begin.tap()
+            XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 10))
+            app.buttons["Skip"].tap()
+            XCTAssertTrue(begin.waitForExistence(timeout: 10))
+        }
+        XCTAssertTrue(card.exists)
+        begin.tap()
+        said("(?s).*I V vi IV in G · .*", 20)
+        sleep(6)
+        shot("eight bars")
+        said("(?s).*: [0-9]{1,3} ?% right.*", 60)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let whole = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'I V vi IV in G · '"))
+        for _ in 0..<30 where whole.count < 1 { sleep(2) }
+        sleep(50)
+        shot("further on")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
     private func begin(_ settings: String, _ page: String, checkUp: Bool = false) {
         app.terminate()
         app.launchArguments = ["-checkUp", checkUp ? "YES" : "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]

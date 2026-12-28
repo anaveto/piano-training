@@ -410,6 +410,7 @@ extension Guide {
                 "How hard": share(settings.leadsTarget),
                 "From easy to hard": "Bass notes under a tune that the app plays, whole chords under it, then tune and chords together, and finally bass and chord in turn and a walking bass. Beside that the left hand becomes free: eight bars with only the tune and the symbols, then whole tunes, then the same from memory.",
                 "Which tunes come first": "Those whose chords occur most, as in Chord notation, near your level. In Automatic practice only tunes whose chords are firm in Chord notation.",
+                "Progressions in real songs": "In Automatic practice each progression that is firm in Progressions comes in a real song, the newest one first: the app plays the tune, and you play the chords. First eight bars, then the whole song. It is in the key in which the progression is firm, or in another one if no tune with firm chords has it there. The name of the progression is over the music: “I V vi IV in G”.",
                 "By hand": own])
         case .solo:
             return Guide("Improvisation", "Making up a line while the chords go by.", [

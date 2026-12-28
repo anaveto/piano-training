@@ -28,6 +28,8 @@ final class Course {
         var hand: Int?
         /// The check-up took it as learned, and it was not asked since.
         var isTaken: Bool?
+        /// When it became firm, in questions as `since`.
+        var firm: Int?
 
         init() {}
 
@@ -44,6 +46,7 @@ final class Course {
             shown = try saved.decodeIfPresent(Bool.self, forKey: .shown) ?? shown
             hand = try saved.decodeIfPresent(Int.self, forKey: .hand)
             isTaken = try saved.decodeIfPresent(Bool.self, forKey: .isTaken)
+            firm = try saved.decodeIfPresent(Int.self, forKey: .firm)
         }
     }
 
@@ -89,8 +92,16 @@ final class Course {
         var tried: [String: Int]?
         /// Of Lead sheets the whole tunes by their name and signature, "ID:3": how often one went well from memory, and on which day it was played last.
         var learnt: [String: Learnt]?
+        /// Lead sheets: the tune that each firm progression has, by its name and key.
+        var sung: [String: Sung]?
     }
     struct Learnt: Codable { var turns = 0, day = 0 }
+    /// Eight bars of a tune in which a progression stands, `shift` half steps above the key of the tune: 1 when they went well, 2 when all of the tune did.
+    struct Sung: Codable {
+        let place: String, sharps: Int, shift: Int
+        var turns = 0
+        var isDone: Bool { turns > 1 }
+    }
 
     /// What was played today: how often each part and each exercise, and the exercises that are put away until tomorrow.
     struct Day: Codable { var day: Int, parts: [String: Int] = [:], tries: [String: Int] = [:], done: Set<String> = [] }
@@ -111,6 +122,8 @@ final class Course {
     @ObservationIgnored var arrange: (() -> Void)?
     /// Of Lead sheets in Automatic practice: whether a chord is firm in Chord notation. Without it tunes come with all chords.
     @ObservationIgnored var knows: ((String) -> Bool)?
+    /// The progressions that are firm, the newest first. Without it no tune comes for them.
+    @ObservationIgnored var sequences: (() -> [Together.Sequence])?
     /// Automatic practice trains one part at a time.
     private(set) var focus: String?
     /// Of Sight reading the area in free tempo.
@@ -571,7 +584,7 @@ final class Course {
     /// Counts an answer. A right one that was slow is no step, but no miss either. `steps`: two for a key that was too easy.
     private func answer(_ item: String, right: Bool, quick: Bool, steps: Int = 1) {
         guard place[item] != nil else { return }
-        let rule = self.rule(item), needed = rule.known
+        let rule = self.rule(item), needed = rule.known, wasFirm = isFirm(item)
         var state = self[item]
         state.shown = true
         // One right answer can be luck: what the check-up took as learned needs a second one, on another day.
@@ -614,6 +627,7 @@ final class Course {
             }
         }
         saved.items[item] = state
+        if !wasFirm, isFirm(item) { saved.items[item]!.firm = saved.asked }
         fill()
         save()
         log.notice("course \(self.name(item), privacy: .public) \(right ? quick ? "right" : "slow" : "wrong", privacy: .public): \(state.stage.rawValue, privacy: .public) \(state.steps); learning \(self.learning.map(self.name), privacy: .public) known \(self.items(.known).count)")
@@ -1061,6 +1075,21 @@ extension Course {
         let name = "\(tune):\(sharps)", old = saved.learnt?[name]
         guard old != nil || way == .heart || share >= hard else { return }
         saved.learnt = (saved.learnt ?? [:]).merging([name: Learnt(turns: (old?.turns ?? 0) + (way == .heart && share >= hard ? 1 : 0), day: today())]) { $1 }
+        save()
+    }
+
+    func sung(_ sequence: String) -> Sung? { saved.sung?[sequence] }
+
+    /// Counts a tune that was played for a firm progression; what else stands in it has had its tune then, too.
+    func sing(_ turn: Together.Turn, share: Double) {
+        let name = LeadBook.shared.id(turn.place), new = Sung(place: name, sharps: turn.sharps, shift: turn.shift)
+        var all = saved.sung ?? [:]
+        if turn.place.extract != nil, all[turn.id]?.place != name { all[turn.id] = new }
+        if share >= hard {
+            all[turn.id]?.turns = turn.isLast ? 2 : 1
+            for other in turn.others where all[other] == nil { all[other] = Sung(place: name, sharps: turn.sharps, shift: turn.shift, turns: 2) }
+        }
+        saved.sung = all
         save()
     }
 

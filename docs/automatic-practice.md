@@ -9,6 +9,7 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 - **Without end.** When all areas had their turn, what never runs out goes on: Sight reading, Lead sheets, Improvisation and the melodies of Playing by ear, longer and harder the better they go.
 - **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes first in the training that helps with it.
 - **Chord symbols.** Progressions, Lead sheets and Improvisation begin when the symbols of major and minor chords can be read. A tune of Lead sheets comes when all its chords are firm in Chord notation.
+- **Progressions in real songs.** A progression that is firm in Progressions comes in a real song of Lead sheets, the newest one first: the app plays the tune, and the player the chords. First come eight bars, then the whole song. It stands in the key in which the progression is firm, or in another one where no tune with firm chords has it there. Its name is over the music: “I V vi IV in G”.
 - The settings show how firm each area is, and each can be left out.
 - The day ends at four in the morning, unless it is set otherwise. Who plays on past midnight is still in the same day.
 
