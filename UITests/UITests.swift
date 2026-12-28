@@ -1172,9 +1172,9 @@ final class UITests: XCTestCase {
     /// From copying to one's own, by itself: an idea is heard and played back; then one thing of it is changed, then one like it is played. Neither the staff nor
     /// the keys show it while it counts. By hand each of the steps; a plain copy where something is to change.
     func testImitation() {
-        func begin(_ goal: String, _ steps: [String], automatic: Bool, _ way: String = "tones") {
+        func begin(_ goal: String, _ steps: [String], automatic: Bool, _ way: String = "tones", _ more: String = "") {
             app.terminate()
-            let settings = "{\"autoSolo\":\(automatic),\"gap\":8,\"gapSame\":8,\"solo\":{\"progressions\":[\"I-V-vi-IV\"],\"ways\":[\"\(way)\"],\"goal\":\"\(goal)\",\"chosen\":true,\"tempo\":140,\"first\":140}}"
+            let settings = "{\"autoSolo\":\(automatic),\"gap\":8,\"gapSame\":8,\"solo\":{\"progressions\":[\"I-V-vi-IV\"],\"ways\":[\"\(way)\"],\"goal\":\"\(goal)\",\"chosen\":true,\"tempo\":140,\"first\":140\(more)}}"
             app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
             for name in ["leave", "add A"] + steps { step(name) }
@@ -1237,6 +1237,33 @@ final class UITests: XCTestCase {
         see(sign)
         step("pedal")
         said(".*: (100|9[0-9]|8[0-9]) ?% right · about as many notes as the idea · without a gap · .*")
+
+        // In the automatic mode without listening first: the line stands there until it was played once.
+        begin("copy", ["exact"], automatic: true, "tones", ",\"listens\":false")
+        app.buttons["Start"].tap()
+        see(sign)
+        step("pedal")
+        see("Play it together with the app", 20)
+        sleep(1)
+        XCTAssertTrue(isWritten())
+        XCTAssertFalse(app.staticTexts["Listen"].exists)
+        shot("read, not heard")
+        see("Now alone", 20)
+        sleep(1)
+        XCTAssertFalse(isWritten())
+        // And one's own ideas from the beginning on.
+        begin("copy", ["exact"], automatic: true)
+        let choice = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'What you do with an idea'")).firstMatch
+        for _ in 0..<20 where !choice.isHittable { app.swipeUp(velocity: 500) }
+        shot("as it goes")
+        XCTAssertTrue(any("As it goes").exists)
+        choice.tap()
+        app.buttons["Play your own"].tap()
+        app.buttons["Start"].tap()
+        see(sign)
+        step("pedal")
+        see("Your own line now: keep going", 40)
+        shot("one's own from the beginning on")
     }
 
     /// Over whole songs, upright and on its side: a tune whose second half is changed, once as it is asked and once as a plain copy, a tune that is
@@ -1335,6 +1362,17 @@ final class UITests: XCTestCase {
         song.tap()
         XCTAssertTrue(song.isSelected)
         shot("a song is chosen")
+        // And in another key: I Wish I Was in Dixie's Land alone, with three flats.
+        begin("chorus", "ewld-4400", ["exact"], tempo: 200)
+        let flats = app.buttons["3 flats"]
+        for _ in 0..<12 where !flats.isHittable { app.swipeUp(velocity: 500) }
+        flats.tap()
+        XCTAssertTrue(flats.isSelected)
+        shot("a key for the songs")
+        app.buttons["Start"].tap()
+        see(sign)
+        XCTAssertTrue(any("E♭ major").waitForExistence(timeout: 5))
+        shot("a song in E flat")
     }
 
     func testAutomaticImprovisation() {
@@ -1354,6 +1392,12 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Errors by progression'")).firstMatch.waitForExistence(timeout: 5) || app.buttons["Start"].exists)
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.staticTexts["Tempo at the very start"].waitForExistence(timeout: 5))
+        // The next key need not wait for the first one.
+        let oneKey = app.switches["One key first"], inner = oneKey.switches.firstMatch
+        for _ in 0..<6 where !oneKey.isHittable { app.swipeUp(velocity: 500) }
+        XCTAssertEqual(oneKey.value as? String, "1")
+        (inner.exists ? inner : oneKey).tap()
+        XCTAssertEqual(oneKey.value as? String, "0")
         shot("settings")
         app.buttons["Done"].tap()
         shot("after")

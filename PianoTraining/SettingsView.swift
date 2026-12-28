@@ -57,17 +57,17 @@ extension Settings {
             resetJudging()
         case .harmony:
             (harmonyRule, harmonyOrder) = (first.harmonyRule, first.harmonyOrder)
-            (harmony.practice, harmony.most, harmony.step, harmony.varied, chordSource) = (first.harmony.practice, first.harmony.most, first.harmony.step, first.harmony.varied, first.chordSource)
+            (harmony.practice, harmony.most, harmony.step, harmony.varied, harmony.oneKey, chordSource) = (first.harmony.practice, first.harmony.most, first.harmony.step, first.harmony.varied, first.harmony.oneKey, first.chordSource)
             (push.firstTempo, push.tries) = (first.push.firstTempo, first.push.tries)
             showsNew = first.showsNew
             resetJudging()
         case .solo:
             (soloRule, soloOrder, chordSource, scroll, showsTask) = (first.soloRule, first.soloOrder, first.chordSource, first.scroll, first.showsTask)
-            (solo.first, solo.most, solo.step) = (first.solo.first, first.solo.most, first.solo.step)
+            (solo.first, solo.most, solo.step, solo.oneKey) = (first.solo.first, first.solo.most, first.solo.step, first.solo.oneKey)
             resetBeat()
         case .leads:
             (leadsRule, leadsOrder, showsNew) = (first.leadsRule, first.leadsOrder, first.showsNew)
-            (leads.first, leads.most, leads.step) = (first.leads.first, first.leads.most, first.leads.step)
+            (leads.first, leads.most, leads.step, leads.oneKey) = (first.leads.first, first.leads.most, first.leads.step, first.leads.oneKey)
             resetJudging()
         case .spare:
             (spareRule, spareOrder) = (first.spareRule, first.spareOrder)
@@ -476,6 +476,7 @@ struct SettingsSheet: View {
             Number(.firstTempo, usual: first.solo.first, $settings.solo.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
             Number(.fastest, usual: first.solo.most, $settings.solo.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
             Number(.change, usual: first.solo.step, $settings.solo.step, 1...20) { "\($0)%" }
+            Toggle(.oneKey, isOn: $settings.solo.oneKey)
         } header: { Text("Automatic mode") } footer: { Text("The keyboard on the page shows what fits until a progression goes well. Then only its chord symbols are there.") }
         Section("Page") {
             scroll
@@ -493,6 +494,7 @@ struct SettingsSheet: View {
             Choice(.source, ChordSource.allCases, $settings.chordSource, \.title)
             Number(.fastest, usual: first.harmony.most, $settings.harmony.most, settings.push.firstTempo...300, step: 5) { "\($0) quarter notes a minute" }
             Number(.change, usual: first.harmony.step, $settings.harmony.step, 1...20) { "\($0)%" }
+            Toggle(.oneKey, isOn: $settings.harmony.oneKey)
             Toggle(.showsNew, isOn: $settings.showsNew)
             Number("Harder forms of what goes well", "How often a progression that goes well comes with numerals alone or in another rhythm; in Lead sheets with another left hand.", usual: first.harmony.varied, $settings.harmony.varied, 0...100, step: 5) { "\($0)%" }
         } header: {
@@ -512,6 +514,7 @@ struct SettingsSheet: View {
             Number(.firstTempo, usual: first.leads.first, $settings.leads.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
             Number(.fastest, usual: first.leads.most, $settings.leads.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
             Number(.change, usual: first.leads.step, $settings.leads.step, 1...20) { "\($0)%" }
+            Toggle(.oneKey, isOn: $settings.leads.oneKey)
             Toggle(.showsNew, isOn: $settings.showsNew)
         } header: {
             Text("Automatic mode")
