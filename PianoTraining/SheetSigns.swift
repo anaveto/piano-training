@@ -30,7 +30,7 @@ extension Sheet {
                 for event in out.bars[bar].voices[voice].events.indices {
                     let own = out.bars[bar].voices[voice].events[event]
                     out.bars[bar].voices[voice].events[event].marks = own.marks.filter { ["staccato", "staccatissimo", "accent", "strong-accent", "tenuto", "trill-mark", "mordent", "inverted-mordent", "turn", "inverted-turn", "arpeggiate", "fermata"].contains($0) || $0.contains(" ") }
-                    for pitch in own.pitches.indices { out.bars[bar].voices[voice].events[event].pitches[pitch].finger = nil }
+                    for pitch in own.pitches.indices { out.bars[bar].voices[voice].events[event].pitches[pitch].finger = nil; out.bars[bar].voices[voice].events[event].pitches[pitch].isFingerBelow = nil }
                 }
             }
         }
@@ -183,6 +183,15 @@ extension Sheet {
             if grace.attributes["slash"] == "yes" { out.insert("slash") }
             if grace.attributes["steal-time-following"] != nil { out.insert("long") }
         }
+        return out
+    }
+
+    /// With each finger at its usual place.
+    var usuallyFingered: Sheet {
+        var out = self
+        for bar in out.bars.indices { for voice in out.bars[bar].voices.indices { for event in out.bars[bar].voices[voice].events.indices {
+            for pitch in out.bars[bar].voices[voice].events[event].pitches.indices { out.bars[bar].voices[voice].events[event].pitches[pitch].isFingerBelow = nil }
+        } } }
         return out
     }
 

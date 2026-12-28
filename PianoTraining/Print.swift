@@ -231,7 +231,7 @@ struct Printable {
         if Self.isMEI(data) {
             let text = Self.cleaned(String(decoding: data, as: UTF8.self), fingers)
             guard let own = Node.read(Data(text.utf8)) else { throw PrintedScore.Unprintable(description: "a damaged MEI file") }
-            (root, mei) = (own, text)
+            (root, mei) = (own, Self.placeFingers(text, own))
             read(own)
             return
         }
@@ -272,6 +272,27 @@ struct Printable {
                 if !place.isEmpty, let finger = fingers[place] { Self.finger(note, finger) }
             }
             count = max(count, part.all("measure").count)
+        }
+        // Two parts of one staff each are a piano, as in Sheet.
+        let parts = root.all("part"), isPair = parts.count == 2 && !root.every("staves").contains { Int($0.text) ?? 1 > 1 }
+        for (number, part) in parts.enumerated() { Self.placeFingers(part, isLeft: isPair && number == 1) }
+    }
+
+    /// Fingers stand above the notes of the right hand and below those of the left one, where the file does not say another place.
+    private static func placeFingers(_ part: Node, isLeft: Bool) {
+        for measure in part.all("measure") {
+            // The hand of a voice is the staff on which most of its notes stand.
+            let voices = Dictionary(grouping: measure.all("note").filter { $0.first("pitch") != nil }) { $0.text("voice") ?? "1" }
+            for notes in voices.values {
+                let isBelow = isLeft || 2 * notes.count { $0.number("staff") ?? 1 > 1 } > notes.count
+                for note in notes {
+                    guard let own = Sheet.finger(note), let finger = note.first("notations/technical/fingering") else { continue }
+                    // One finger after the other stands in one line, as on the page.
+                    finger.text = own
+                    for technical in note.all("notations/technical") { technical.children.removeAll { $0.name == "fingering" && $0 !== finger } }
+                    if finger.attributes["placement"] == nil { finger.attributes["placement"] = isBelow ? "below" : "above" }
+                }
+            }
         }
     }
 
@@ -323,6 +344,15 @@ struct Printable {
             }
             return bar
         }.joined(separator: "</measure>")
+    }
+
+    /// As those of MusicXML, by the staff of their note.
+    private static func placeFingers(_ text: String, _ root: Node) -> String {
+        let left = Set(root.every("staff").filter { $0.attributes["n"] == "2" }.flatMap { $0.every("note") }.compactMap { $0.attributes["xml:id"] })
+        return change(text, #"<fing\b[^>]*>"#) { own in
+            guard !own.contains(" place="), let note = own.components(separatedBy: "startid=\"#").last?.components(separatedBy: "\"").first, left.contains(note) else { return own }
+            return "<fing place=\"below\"" + own.dropFirst(5)
+        }
     }
 
     private static func change(_ text: String, _ pattern: String, _ new: (String) -> String) -> String {
