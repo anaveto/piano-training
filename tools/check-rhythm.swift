@@ -237,8 +237,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("4 against 3, both hands on whatever keys", played { [(($0 == 0 ? 60...96 : 30...59).randomElement()!, $1)] } == 1)
     let swapped = played { [($0 == 0 ? 40 : 70, $1)] }
     expect("with the hands changed over it is not right: \(swapped)", swapped < 0.75)
-    let even = played { staff, time in [(staff == 0 ? 70 : 40, staff == 0 ? time : (time * 2).rounded() / 2)] }
-    expect("the left hand in even half seconds is not right: \(even)", even < 0.75)
+    let halves = played { staff, time in [(staff == 0 ? 70 : 40, staff == 0 ? time : (time * 2).rounded() / 2)] }
+    expect("the left hand in even half seconds is not right: \(halves)", halves < 0.75)
     let more = played { [($0 == 0 ? 70 : 40, $1)] + ($0 == 0 ? [(70, $1 + 0.25)] : []) }
     expect("strokes too many count: \(more)", more < 0.7)
 
