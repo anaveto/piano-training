@@ -100,7 +100,7 @@ A whole tune by ear counts as right when it can be recognised and no part of it 
 
 A take is compared with the page as a whole after it is over. There is no beat. What is said of it comes in this order:
 
-1. **Whether the end was reached.**
+1. **Whether the end was reached,** or the end of the bars that were chosen.
 2. **Stops:** more than 2 seconds longer than the music asks for. At a fermata, a rest and the end of a section it is 5 seconds.
 3. **What came after a slip:** on with the next note, farther on, or back. From three chords on that come again or are left out it counts as going back or leaving out. A repeat may be played or not.
 4. **How many of the notes came.** 90 of 100 are good.

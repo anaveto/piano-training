@@ -44,10 +44,15 @@ struct PerformView: View {
     private struct Opened: Hashable { let step: Performing.Step? }
     private var course: Course { courses.performing }
     private var limits: Performing { settings.performing }
+    /// In the user's order; at the end those for which there is no music yet.
+    private var steps: [Performing.Step] {
+        let there = course.path.compactMap(Performing.Step.init)
+        return there + Performing.Step.allCases.filter { !there.contains($0) }
+    }
 
     /// The first step that is open and has something to do today, else the first one that can be played.
     private var next: Performing.Step? {
-        let there = Performing.Step.allCases.filter { course.path.contains($0.rawValue) && ($0 == .cold ? takes.isFresh : takes.isThere($0, limits)) && course.isReached($0.rawValue) }
+        let there = steps.filter { course.path.contains($0.rawValue) && ($0 == .cold ? takes.isFresh : takes.isThere($0, limits)) && course.isReached($0.rawValue) }
         return there.first { course[$0.rawValue].stage != .known && !course.isPutAway($0.rawValue) || $0 == .cold } ?? there.first
     }
 
@@ -55,7 +60,7 @@ struct PerformView: View {
         VStack(spacing: 24) {
             PaperList {
                 Section { cold } header: { Text("Cold start") } footer: { Text("The first key of the day begins it, and there is only one. Nothing is counted in, and nothing is said before the end.") }
-                Section { ForEach(Performing.Step.allCases, content: row) } header: { Text("The way to a recital") } footer: { Text("Each step opens the next one in Automatic practice. By hand you can take any of them at any time.") }
+                Section { ForEach(steps, content: row) } header: { Text("The way to a recital") } footer: { Text("Each step opens the next one in Automatic practice. By hand you can take any of them at any time.") }
                 if !takes.all.isEmpty { Section("Your last takes") { ForEach(takes.all.suffix(12).reversed()) { TakeRow(entry: $0, player: player, isNamed: true) } } }
             }
             .font(.title3)
@@ -80,19 +85,19 @@ struct PerformView: View {
     @ViewBuilder private var cold: some View {
         if let piece = takes.piece(limits) {
             Button { opened = Opened(step: takes.isFresh ? .cold : nil) } label: {
-                line(takes.isFresh ? "sunrise" : "sun.max", piece.title, takes.isFresh ? "No key was struck yet today" : takes.cold.map(\.line) ?? "Something was played already today. Tomorrow again; now it is an ordinary take.", isOn: takes.isFresh)
+                line(takes.isFresh ? "sunrise" : "sun.max", piece.title, takes.isFresh ? "No key was struck yet today" : takes.cold.map(\.line) ?? Performing.later, isOn: takes.isFresh)
             }
             .buttonStyle(.plain).disabled(midi.connected == nil)
         } else { Text("It needs a piece: add one under “\(Subject.passages.title)”.").foregroundStyle(.secondary) }
     }
 
     private func row(_ step: Performing.Step) -> some View {
-        let item = step.rawValue, own = course[item], isDone = own.stage == .known, isNext = next == step, needed = course.needed(item)
-        let state = !course.path.contains(item) ? "Needs a piece" : isDone ? "Done; it comes back now and then" : own.steps > 0 ? "Went well on \(own.steps) of \(needed) days" : course.isReached(item) ? "" : "Opens after “\(Performing.Step.allCases.last { $0.number < step.number && course.path.contains($0.rawValue) }?.name ?? "")”"
+        let item = step.rawValue, own = course[item], isDone = own.stage == .known, isNext = next == step, needed = course.needed(item), name = "\(steps.firstIndex(of: step)! + 1). \(step.name)"
+        let state = !course.path.contains(item) ? "Needs a piece" : isDone ? "Done; it comes back now and then" : own.steps > 0 ? "Went well on \(own.steps) of \(needed) days" : course.isReached(item) ? "" : "Opens after “\(course.opener(of: item).map(course.name) ?? "")”"
         return NavigationLink { StepPage(step: step, player: player, courses: courses) } label: {
-            line(isDone ? "checkmark.circle.fill" : own.steps > 0 ? "checkmark.circle" : isNext ? "play.circle.fill" : "circle", "\(step.number). \(step.name)", step.task + (state.isEmpty ? "" : " \(state)."), isOn: isNext, isGood: own.steps > 0 || isDone)
+            line(isDone ? "checkmark.circle.fill" : own.steps > 0 ? "checkmark.circle" : isNext ? "play.circle.fill" : "circle", name, step.task + (state.isEmpty ? "" : " \(state)."), isOn: isNext, isGood: own.steps > 0 || isDone)
         }
-        .accessibilityLabel("\(step.number). \(step.name)")
+        .accessibilityLabel(name)
     }
 
     private func line(_ image: String, _ title: String, _ text: String, isOn: Bool, isGood: Bool = false) -> some View {
@@ -108,8 +113,9 @@ struct PerformView: View {
     }
 }
 
-extension Performing.Step {
-    var number: Int { Self.allCases.firstIndex(of: self)! + 1 }
+extension Performing {
+    /// On the day of a cold start, once a key was struck.
+    static let later = "Something was played already today. Tomorrow again; now it is an ordinary take."
 }
 
 /// One step by itself: with which music, and what happens in it.
@@ -124,98 +130,185 @@ private struct StepPage: View {
     @State private var own: String?
     @State private var started = false
     @State private var changes = false
+    @State private var chooses = false
 
     private var limits: Performing { settings.performing }
     private var days: Int { courses.performing[step.rawValue].steps }
-    private var pieces: [Work] { step == .heart ? takes.finished : Pieces.shared.listed }
-    private var music: [Work] { step == .take ? [] : (step.isProgramme || own == nil ? takes.music(step, limits, level: 0, days: days).compactMap(\.work) : own.flatMap { Pieces.shared[$0] }.map { [$0] } ?? []) }
-    private var isEmpty: Bool { step != .take && music.isEmpty }
+    /// One take is played from the app's collection until a piece is chosen for it.
+    private var isDrawn: Bool { step == .take && own == nil }
+    private var music: [Work] { isDrawn ? [] : (step.isProgramme || own == nil ? takes.music(step, limits, level: 0, days: days).compactMap(\.work) : own.flatMap { Pieces.shared[$0] }.map { [$0] } ?? []) }
+    /// The day's cold start is over.
+    private var isLate: Bool { step == .cold && !takes.isFresh }
 
     var body: some View {
         let music = music
         VStack(spacing: 24) {
             PaperList {
-                Section { Text(step.task) } footer: { Text(step.right) }
-                if step == .take { Section { Text("A short piece from the app's collection, \(limits.shortest) to \(limits.longest) bars long and well below the level that you read.") } } else if step.isProgramme { programme(music) } else {
-                    Section("Piece") {
-                        if pieces.isEmpty { Text(step == .heart ? "A piece counts as finished when you “can play” it in Repertoire, or when you played it as a whole." : "Add a piece under “\(Subject.passages.title)”.").foregroundStyle(.secondary) } else {
-                            Picker("Piece", nil, selection: Binding { own ?? music.first?.id } set: { own = $0; if step == .cold, let id = $0 { takes.choose(id) } }) { ForEach(pieces) { Text($0.title).tag(String?.some($0.id)) } }.pickerStyle(.menu)
-                            if let piece = music.first { TakeWays(piece: piece, step: step) }
-                        }
-                    }
-                }
+                Section { Text(isLate ? Performing.later : step.task) } footer: { Text(step.right) }
+                if step.isProgramme { programme(music) } else { piece(music.first) }
                 if step == .on {
-                    Section("What happens") {
-                        Toggle("The page goes dark", "For \(Int(limits.dark)) seconds you play without the notes.", isOn: $settings.performing.darkens).disabled(limits.darkens && !limits.coughs)
-                        Toggle("Somebody coughs", nil, isOn: $settings.performing.coughs).disabled(limits.coughs && !limits.darkens)
-                    }
+                    Section {
+                        Toggle("The page goes dark", "For \(Int(limits.dark)) seconds you play without the notes.", isOn: $settings.performing.darkens)
+                        Toggle("Somebody coughs", nil, isOn: $settings.performing.coughs)
+                    } header: { Text("What happens") } footer: { if !limits.darkens, !limits.coughs { Text("Nothing: then it goes well when you reach the end and play nothing twice.") } }
                 }
                 if step == .start, let piece = music.first {
                     Section {
-                        ForEach(takes.starts(piece, limits), id: \.self) { bar in
+                        ForEach(takes.places(piece, limits), id: \.self) { bar in
                             LabeledContent(piece.sheet.name(bar..<bar + 1).capitalizedFirst, value: piece.sheet.landmark(bar) ?? "")
                         }
                         Button("Change the places") { changes = true }
-                    } header: { Text("Places") } footer: { Text("Where something new begins: a double bar, another key, a long rest, a phrase. A bar in which your cold start broke on \(limits.breaks) days is added by itself.") }
+                    } header: { Text("Places") } footer: { Text("Where something new begins: a double bar, another key, a long rest, a phrase. A bar in which your cold start broke on \(limits.breaks) days is added by itself. Only places in the bars that you play come.") }
                 }
                 if step == .listeners {
                     Section { Choice("Who listens", nil, Performing.Listener.allCases, $takes.listener, \.rawValue) } footer: { Text(takes.listener.about + "\nFor the feeling of a strange piano: many digital pianos have a setting “Touch curve”. With a lighter or a heavier one the same keys answer differently.") }
                 }
             }
             .font(.title3)
-            StartButton(settings: settings, isDisabled: isEmpty || midi.connected == nil || step == .cold && !takes.isFresh, isCovered: changes) { _ in started = true }
+            StartButton(settings: settings, isDisabled: music.isEmpty && !isDrawn || midi.connected == nil, isCovered: changes || chooses) { _ in started = true }
         }
         .background(Color.paper)
         .navigationTitle(step.name)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(isPresented: $started) { TakePage(step: step, player: player, courses: courses, own: own) }
+        .navigationDestination(isPresented: $started) { TakePage(step: isLate ? nil : step, player: player, courses: courses, own: own) }
         .sheet(isPresented: $changes) { if let piece = music.first { StartsView(id: piece.id, limits: limits) } }
         .onChange(of: settings) { settings.save() }
         .onChange(of: own, initial: true) { self.music.forEach { Pieces.shared.complete($0.id) } }
         .onAppear { settings = .load() }
     }
 
-    @ViewBuilder private func programme(_ music: [Work]) -> some View {
-        Section {
-            if takes.finished.isEmpty { Text("No finished piece yet. A piece counts as finished when you “can play” it in Repertoire, or when you played it as a whole.").foregroundStyle(.secondary) }
-            ForEach(takes.finished) { piece in
-                let place = music.firstIndex { $0.id == piece.id }
-                Button {
-                    var all = music.map(\.id)
-                    if let place { all.remove(at: place) } else { all.append(piece.id) }
-                    takes.programme = all
-                } label: {
-                    HStack {
-                        Image(systemName: place.map { "\(min(50, $0 + 1)).circle.fill" } ?? "circle").font(.title2).foregroundStyle(place == nil ? Color.track : Color.accentColor)
-                        Text(piece.title).foregroundStyle(Color.primary)
-                        Spacer()
-                        Text("\(Int(piece.sheet.seconds / 60)):\(String(format: "%02d", Int(piece.sheet.seconds) % 60))").monospacedDigit().foregroundStyle(.secondary)
-                    }
-                    .contentShape(.rect)
+    /// The finished ones, and the others.
+    private var pieces: (finished: [Work], others: [Work]) {
+        let finished = takes.finished, ids = Set(finished.map(\.id))
+        return (finished, Pieces.shared.listed.filter { !ids.contains($0.id) })
+    }
+    private static let finished = "A piece counts as finished when you “can play” it in Repertoire, or when you played it as a whole."
+
+    private func piece(_ piece: Work?) -> some View {
+        let (finished, others) = pieces
+        func names(_ all: [Work]) -> some View { ForEach(all) { Text($0.title).tag(String?.some($0.id)) } }
+        return Section {
+            if finished.isEmpty, others.isEmpty { Text(step == .take ? "From the app's collection" : "Add a piece under “\(Subject.passages.title)”.").foregroundStyle(.secondary) } else {
+                Picker("Piece", nil, selection: Binding { own ?? piece?.id } set: { own = $0; if step == .cold, let id = $0 { takes.choose(id) } }) {
+                    if step == .take { Text("From the app's collection").tag(String?.none) } else if piece == nil { Text("None yet").tag(String?.none) }
+                    if step == .heart {
+                        names(finished)
+                        if !others.isEmpty { Section("Other pieces") { names(others) } }
+                    } else { names(Pieces.shared.listed) }
                 }
-                .buttonStyle(.plain)
+                .pickerStyle(.menu)
+                if let piece { TakeWays(piece: piece, step: step, chooses: $chooses) }
             }
+        } header: { Text("Piece") } footer: {
+            if isDrawn { Text("A short piece from the app's collection, \(limits.shortest) to \(limits.longest) bars long and well below the level that you read.") }
+            if step == .heart { Text("The app takes finished pieces. " + Self.finished) }
+        }
+    }
+
+    private func entry(_ piece: Work, in music: [Work]) -> some View {
+        let place = music.firstIndex { $0.id == piece.id }
+        return Button {
+            var all = music.map(\.id)
+            if let place { all.remove(at: place) } else { all.append(piece.id) }
+            takes.programme = all
+        } label: {
+            HStack {
+                Image(systemName: place.map { "\(min(50, $0 + 1)).circle.fill" } ?? "circle").font(.title2).foregroundStyle(place == nil ? Color.track : Color.accentColor)
+                Text(piece.title).foregroundStyle(Color.primary)
+                Spacer()
+                Text("\(Int(piece.sheet.seconds / 60)):\(String(format: "%02d", Int(piece.sheet.seconds) % 60))").monospacedDigit().foregroundStyle(.secondary)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder private func programme(_ music: [Work]) -> some View {
+        let (finished, others) = pieces
+        Section {
+            if finished.isEmpty { Text("No finished piece yet. " + Self.finished).foregroundStyle(.secondary) }
+            ForEach(finished) { entry($0, in: music) }
             if !takes.programme.isEmpty { Button("As suggested") { takes.programme = [] } }
         } header: { Text("Programme, about \(max(1, Int((music.reduce(0) { $0 + $1.sheet.seconds } / 60).rounded()))) min") } footer: { Text("In the order in which you tap them. The app suggests those that you did not perform for longest.") }
+        if !others.isEmpty { Section("Other pieces") { ForEach(others) { entry($0, in: music) } } }
+        if !music.isEmpty {
+            Section("How each is played") {
+                ForEach(music) { piece in
+                    NavigationLink { WaysPage(piece: piece, step: step) } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(piece.title)
+                            Text((piece.sheet.part(takes.bars(piece)) + (step == .recital || takes.isHeart(piece.id) ? ", by heart" : "")).capitalizedFirst).font(.body).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
     }
+}
+
+extension Sheet {
+    /// "the whole piece", "to the end of bar 16", "bars 17 to 32"
+    func part(_ own: Range<Int>) -> String { own.lowerBound > 0 ? name(own) : own.upperBound == bars.count ? "the whole piece" : "to the end of \(name(own.upperBound - 1..<own.upperBound))" }
+}
+
+extension Work {
+    /// What can be played of it without choosing each bar: up to the end of each section, and what is played now.
+    func parts(_ now: Range<Int>) -> [Range<Int>] { Set(sections.map { 0..<$0.upperBound } + [now]).sorted { ($0.lowerBound, $0.upperBound) < ($1.lowerBound, $1.upperBound) } }
 }
 
 /// How a piece is performed: how far, and by heart or not.
 private struct TakeWays: View {
-    let piece: Work
-    var step: Performing.Step?
+    let piece: Work, step: Performing.Step
+    /// The page to choose the bars in stands above this one.
+    @Binding var chooses: Bool
     @State private var takes = Takes.shared
 
     var body: some View {
-        if step != .heart {
+        // Those are always by heart.
+        if step != .heart, step != .recital {
             Toggle("By heart", "Only the title is shown.", isOn: Binding { takes.isHeart(piece.id) } set: { _ in takes.turnHeart(piece.id) })
         }
-        Picker("How far", "The app takes what you know: up to the end of the last section that is secure.", selection: Binding { takes.bars(piece).upperBound } set: { takes.setEnd($0, of: piece.id) }) {
-            ForEach(Array(Set(piece.sections.map(\.upperBound) + [takes.bars(piece).upperBound])).sorted(), id: \.self) { end in
-                Text(end == piece.sheet.bars.count ? "The whole piece" : "To the end of \(piece.sheet.name(end - 1..<end))").tag(end)
-            }
+        Picker("How far", "The app takes what you know: up to the end of the last section that is secure.", selection: Binding { takes.bars(piece) } set: { takes.setBars($0, of: piece.id) }) {
+            ForEach(piece.parts(takes.bars(piece)), id: \.self) { Text(piece.sheet.part($0).capitalizedFirst) }
         }
         .pickerStyle(.menu)
+        Button("Choose the bars") { chooses = true }.sheet(isPresented: $chooses) { TakeBars(piece: piece) }
+    }
+}
+
+/// The same for one piece of a programme.
+private struct WaysPage: View {
+    let piece: Work, step: Performing.Step
+    @State private var chooses = false
+
+    var body: some View {
+        PaperList { Section { TakeWays(piece: piece, step: step, chooses: $chooses) } }
+            .font(.title3)
+            .navigationTitle(piece.title)
+            .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// The bars that are performed, chosen in the notes.
+struct TakeBars: View {
+    @Environment(\.dismiss) private var dismiss
+    let piece: Work
+
+    var body: some View {
+        let takes = Takes.shared
+        NavigationStack {
+            PieceBars(piece, chosen: takes.bars(piece)) { bars in
+                Button("As suggested") { keep(nil) }.disabled(!takes.hasBars(piece.id))
+                Button("Done") { keep(bars) }.buttonStyle(.main).disabled(bars == nil)
+            }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+        }
+        .presentationSizing(.page)
+    }
+
+    private func keep(_ bars: Range<Int>?) {
+        Takes.shared.setBars(bars, of: piece.id)
+        dismiss()
     }
 }
 
@@ -355,6 +448,7 @@ struct TakesPage: View {
 
 /// The settings behind the gear.
 struct PerformRows: View {
+    let course: Course
     @Binding var settings: Settings
     private var first: Performing { Settings.first.performing }
 
@@ -373,33 +467,34 @@ struct PerformRows: View {
             Number("The tempo held up to", "A greater change from the first third to the last one is mentioned. Slower playing is never a mistake.", usual: first.held, $settings.performing.held, 5...100, step: 5) { "\($0)% change" }
             Seconds("The take is over after", "So much silence after the last note.", usual: first.silence, $settings.performing.silence, least: 1)
         }
-        Section {
+        Section("Steps") {
             Number("A step is done after", "It has to go well on so many days.", usual: Settings.first.performRule.known, $settings.performRule.known, 1...20) { counted($0, "good day") }
             Number("It opens the next one after", nil, usual: Settings.first.performRule.firm, $settings.performRule.firm, 1...20) { counted($0, "good day") }
             Number("Back after", "The time until a step that is done comes again in Automatic practice.", usual: Settings.first.performRule.days, $settings.performRule.days, 1...365) { counted($0, "day") }
             Factor("Longer each time", nil, usual: Settings.first.performRule.dayGrowth, $settings.performRule.dayGrowth, 1...5) { "\($0) times as long" }
             Number("In Automatic practice the result stands for", nil, usual: first.shown, $settings.performing.shown, 3...60) { "\($0) s" }
-        } header: { Text("Steps") }
-        Section("1. One take") {
+            OrderLink(course: course, order: $settings.performOrder)
+        }
+        Section("One take") {
             Factor("Easier than what you read by", nil, usual: first.below, $settings.performing.below, 0...8) { "\($0) levels" }
             Number("Bars, at least", nil, usual: first.shortest, $settings.performing.shortest, 4...settings.performing.longest) { "\($0)" }
             Number("Bars, at most", nil, usual: first.longest, $settings.performing.longest, settings.performing.shortest...32) { "\($0)" }
         }
-        Section("3. Going on") {
+        Section("Going on") {
             Number("Something happens", nil, usual: first.times, $settings.performing.times, 1...6) { counted($0, "time") }
-            Toggle("The page goes dark", nil, isOn: $settings.performing.darkens).disabled(settings.performing.darkens && !settings.performing.coughs)
-            Toggle("Somebody coughs", nil, isOn: $settings.performing.coughs).disabled(settings.performing.coughs && !settings.performing.darkens)
+            Toggle("The page goes dark", nil, isOn: $settings.performing.darkens)
+            Toggle("Somebody coughs", nil, isOn: $settings.performing.coughs)
             Seconds("The page is dark for", nil, usual: first.dark, $settings.performing.dark, least: 1, most: 60)
             Number("The next bar has to come within", nil, usual: first.within, $settings.performing.within, 1...8) { counted($0, "bar") }
         }
-        Section("4. Starting anywhere") {
+        Section("Starting anywhere") {
             Number("Places in a piece, about", nil, usual: first.places, $settings.performing.places, 2...20) { "\($0)" }
             Number("Places in one turn", nil, usual: first.starts, $settings.performing.starts, 1...12) { "\($0)" }
             Number("Of them have to go well", nil, usual: first.startsGood, $settings.performing.startsGood, 1...12) { "\($0)" }
             Seconds("Begun within", nil, usual: first.begin, $settings.performing.begin, least: 1, most: 30)
             Number("Then without a stop", nil, usual: first.bars, $settings.performing.bars, 2...32) { counted($0, "bar") }
         }
-        Section("6 to 8. Several pieces") {
+        Section("Several pieces") {
             Number("Pieces at first", nil, usual: first.few, $settings.performing.few, 2...settings.performing.many) { "\($0)" }
             Number("Pieces later", nil, usual: first.many, $settings.performing.many, settings.performing.few...12) { "\($0)" }
             Number("Minutes at first, at least", nil, usual: first.minutesFew, $settings.performing.minutesFew, 1...60) { "\($0) min" }

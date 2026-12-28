@@ -924,8 +924,7 @@ extension Course {
     func isReached(_ item: String) -> Bool {
         // Each step on the way to a recital opens the next one.
         if subject == .performing {
-            // The cold start holds nothing up where it is not wanted.
-            guard self[item].stage == .waiting, let before = path[..<(place[item] ?? 0)].last(where: { $0 != Performing.Step.cold.rawValue || settings.performing.isShown || settings.performing.isFirst }) else { return true }
+            guard self[item].stage == .waiting, let before = opener(of: item) else { return true }
             return isFirm(before)
         }
         // Of Leaving notes out a new step comes once the one before it is firm: each takes help away.
@@ -943,6 +942,9 @@ extension Course {
         let levels = (1...Phrase.levels).filter { place["melody:\($0)"] != nil }
         return levels.isEmpty || WholeTunes.phrases[id] ?? Phrase.levels <= (levels.last { isFirm("melody:\($0)") } ?? 0) + 4
     }
+
+    /// The step of Performing that opens another one. The cold start holds nothing up where it is not wanted.
+    func opener(of step: String) -> String? { path[..<(place[step] ?? 0)].last { $0 != Performing.Step.cold.rawValue || settings.performing.isShown || settings.performing.isFirst } }
 
     /// Counts the whole tune, played from memory. Right is enough for today: it comes back on another day, and is known when it is right then. `isAlone`: without hearing it before.
     func answer(whole item: String, right: Bool, isAlone: Bool) {

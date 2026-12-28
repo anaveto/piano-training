@@ -202,7 +202,7 @@ struct SettingsSheet: View {
                     rule($settings.passageRule, Settings.first.passageRule, of: "passages")
                     judging
                     look
-                case .performing: PerformRows(settings: $settings)
+                case .performing: PerformRows(course: course, settings: $settings)
                 case .harmony:
                     harmony
                     FirstTime(settings: $settings, subject: subject)
@@ -324,13 +324,7 @@ struct SettingsSheet: View {
     /// The times of answers are kept.
     private var isTimed: Bool { [.notes, .chords].contains(subject) }
 
-    private var orderLink: some View {
-        NavigationLink { OrderView(course: course, order: order) } label: {
-            Text("Order")
-            Explanation(about: "The order in which new ones come in. You can drag each to another place or put it next.")
-        }
-        .accessibilityLabel("Order")
-    }
+    private var orderLink: some View { OrderLink(course: course, order: order) }
 
     /// The days until something known comes once more.
     @ViewBuilder private func comesBack(_ rule: Binding<Rule>, _ first: Rule) -> some View {
@@ -734,6 +728,20 @@ struct FirstTime: View {
             Number("Tries at the first tempo", "A new exercise gets slower only if the last try has a mistake. Each key has its own tries, but after three failed keys all get slower. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”.",
                    usual: Settings.first.push.tries, $settings.push.tries, 1...5) { "\($0)" }
         }
+    }
+}
+
+/// The way to the order of a training.
+struct OrderLink: View {
+    let course: Course
+    @Binding var order: [String]
+
+    var body: some View {
+        NavigationLink { OrderView(course: course, order: $order) } label: {
+            Text("Order")
+            Explanation(about: "The order in which new ones come in. You can drag each to another place or put it next.")
+        }
+        .accessibilityLabel("Order")
     }
 }
 
