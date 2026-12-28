@@ -158,7 +158,7 @@ private struct BarHandle: View {
     }
     private var knob: some View { Circle().fill(Color.accentColor).frame(width: Self.knob, height: Self.knob) }
 
-    private struct Knob: Shape {
+    private struct Knob: SwiftUI.Shape {
         let isEnd: Bool, size: Double
         func path(in rect: CGRect) -> Path { Path(ellipseIn: CGRect(x: rect.midX - size / 2, y: isEnd ? rect.maxY - size - 14 : rect.minY + 14, width: size, height: size)) }
     }

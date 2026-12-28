@@ -1556,6 +1556,24 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     UserDefaults.standard.removeObject(forKey: "knownTunes")
 }
 
+/// A progression that is firm, in a real song: eight bars under the tune that the app plays, then all of it, in turns with the others; the page says which one it is.
+@MainActor func sequences() {
+    Clock.now = 2000
+    var settings = Settings(); (settings.options.dynamics, settings.gap, settings.gapSame) = (.no, 0, 0)
+    let (reader, _, _, hand) = session(.leads, settings), all = [("I-V-vi-IV", 8), ("ii7-V7-Imaj7*2", 7), ("i-iv-V-i", 22)].map { Together.Sequence(progression: Progression.named[$0]!, key: MusicKey(rawValue: $1), way: .position) }
+    reader.course.sequences = { all }
+    reader.start(settings, waiting: false)
+    while reader.answered < 20 { let next = reader.answered + 1; hand.go(Clock.now + 900) { reader.answered >= next }; if reader.answered < next { break } }
+    let played = reader.passages.prefix(reader.answered), names = all.map { $0.name(numbers: false) }
+    let own = played.enumerated().compactMap { number, passage in names.first { passage.caption!.contains("\n" + $0 + " · ") }.map { (number: number, name: $0, passage: passage) } }
+    let bars = own.map { $0.passage.piece.ticks / ($0.passage.piece.beats * 1920 / $0.passage.piece.unit) }
+    expect("in real songs, \(played.count) exercises: \(zip(own, bars).map { "number \($0.number) \($0.passage.caption!.replacingOccurrences(of: "\n", with: " | ")), \($1) bars, \(percent($0.passage)) %" })",
+           own.map(\.name) == names.flatMap { [$0, $0] } && zip(own, own.dropFirst()).allSatisfy { (2...3).contains($1.number - $0.number) } && own.allSatisfy { percent($0.passage) == 100 && $0.passage.extras.isEmpty && $0.passage.tapping!.plays == "the tune" }
+           && stride(from: 0, to: 6, by: 2).allSatisfy { bars[$0] <= 9 && bars[$0 + 1] > bars[$0] && own[$0].passage.caption!.prefix { $0 != "\n" } == own[$0 + 1].passage.caption!.prefix { $0 != "\n" } })
+    expect("each had its song", all.allSatisfy { reader.course.sung($0.id)?.isDone == true })
+    reader.stop()
+}
+
 /// Music that says that it is swung: the exercises in a row in one key are all swung alike or all straight, and only those are played through; the ticks
 /// between slow beats go along; a piece from the shelf has its word, also one that was opened before the app read it.
 @MainActor func swings() {
@@ -1731,7 +1749,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("solos", solos), ("yours", yours), ("logged", logged), ("transposed", transposed)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("solos", solos), ("yours", yours), ("logged", logged), ("transposed", transposed), ("sequences", sequences)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")

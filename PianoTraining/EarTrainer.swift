@@ -16,6 +16,7 @@ final class EarTrainer: Asking {
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (notes, short) = (Trainer(player, statistics, course), Asker(player, statistics, course))
+        short.verdict = notes.verdict
         notes.isOther = { [unowned self] in
             guard Quiz.kind($0) != nil else { return false }
             isNotes = false
@@ -33,6 +34,8 @@ final class EarTrainer: Asking {
     private var current: any Asking { isNotes ? notes : short }
     var course: Course { notes.course }
     var score: Score { notes.score + short.score }
+    /// One for both: it stays the same whichever asks.
+    var verdict: OwnVerdict { notes.verdict }
     var isAttended: Bool { current.isAttended }
     var verdict: OwnVerdict { current.verdict }
 
