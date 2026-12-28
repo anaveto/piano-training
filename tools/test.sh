@@ -9,7 +9,7 @@
 #                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
 #                                        testOrder, testPage, testPractice, testChordSymbols, testAutomaticPractice,
 #                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPracticeRound, testPieces,
-#                                        testMyScores, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross, testEditorRows, testBarChoice, testConfirm, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testSkills, testHarmony, testLeads,
+#                                        testMyScores, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross, testEditorRows, testFocusStays, testFocusSteps, testFocusStepsAcross, testChooseSeveral, testGroups, testGroupsAcross, testFingers, testBarChoice, testConfirm, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testSkills, testHarmony, testLeads,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
 #                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBooks, testBooksRenewed, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testPeriod, testDelete, testRefuse
@@ -91,6 +91,23 @@ PY
       "STEP stored pieces"*) stored="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support/pieces"
                         folder="$(awk -v t="$test" '$1 == t {sub(/^[^ ]+ /, ""); print; exit}' "${PICTURES:-/dev/null}")"; [[ -d "$folder" ]] || folder="${PIECES:-}"
                         [[ -n "$folder" ]] && mkdir -p "$stored" && for own in "$folder"/*.json; do cp "$own" "$stored/"; [[ -f "${own%.json}.jpg" ]] && cp "${own%.json}.jpg" "$stored/"; done;;
+      # A piece for the note editor, made up: a figure of the right hand in each bar and long notes below, with what stands in it to be made a group. The app is closed meanwhile.
+      "STEP piece of groups"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
+import json, os, sys
+folder = sys.argv[1] + "/Library/Application Support/pieces"; os.makedirs(folder, exist_ok=True)
+def note(kind, *steps, group=(1, 1), dots=0, **more): return dict(pitches=[dict(step=own, alter=0, isTied=False, isAcross=False) for own in steps], length=dict(type=kind, dots=dots, actual=group[0], normal=group[1]), isGrace=False, marks=[], slurBegins=0, slurEnds=0, **more)
+def run(count, kind, low=35, **more): return [note(kind, low + (own % 12 if own % 12 < 7 else 12 - own % 12), **more) for own in range(count)]
+def bar(right, left=(note(2, 21), note(2, 25)), *others, **more): return dict(voices=[dict(staff=0, events=list(right)), dict(staff=1, events=list(left)), *others], clefs=[], isRepaired=False, **more)
+# Bar 4: twelve notes that stand as four triplets under two beams.
+twelve = run(12, 16, group=(3, 2))
+for place, own in enumerate(twelve): own["beam"] = place not in (0, 6)
+bars = [bar([note(4, 35), note(4, 35, 37, 39), note(8, 36), note(8, 37), note(4, 38)], [note(2, 21), note(2, 21, 25)], dict(staff=0, events=[note(2, 33), note(2, 32)]), time=dict(beats=4, unit=4)),
+        bar(run(4, 4), run(4, 4, 21)), bar(run(8, 8)), bar(twelve + [note(2, 35)]), bar(run(5, 16) + run(3, 4)), bar(run(7, 8) + run(2, 4)), bar(run(22, 32) + [note(2, 35)]),
+        bar(run(40, 64) + [note(2, 35)]), bar(run(128, 64), [note(1, 21)]), bar([note(4, 35), note(8, 36), note(8, 37), note(8, 38), note(4, 39), note(2, 35)]),
+        bar(run(2, 8) + [note(4, 35, dots=1)], [note(2, 21, dots=1)], time=dict(beats=6, unit=8)), bar(run(6, 8), [note(2, 21, dots=1)])]
+json.dump(dict(id="groups", source="hand", added=0, excerpts=[], plays={}, sheet=dict(title="Groups of any number", composer="", isMinor=False, tempo=80, bars=bars)), open(folder + "/groups.json", "w"))
+PY
+      ;;
       # What lies beside the log of the newest reading: each picture and what the reader wrote; and its steps in the log.
       "STEP kept"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import glob, os, re, sys, time

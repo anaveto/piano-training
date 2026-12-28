@@ -264,12 +264,6 @@ extension Sheet {
         return out.isEmpty ? choice : Pick(out)
     }
 
-    /// So many in the time of so many others, or plain again where all of them are that already.
-    mutating func tuplet(_ actual: Int, _ normal: Int, on choice: Pick) {
-        let own = chosen(choice, rests: true).filter { event($0.spot)!.length.type > 0 && !event($0.spot)!.isGrace }, isOn = own.allSatisfy { event($0.spot)!.length.actual == actual && event($0.spot)!.length.normal == normal }
-        for note in own { change(note.spot) { ($0.length.actual, $0.length.normal) = isOn ? (1, 1) : (actual, normal) } }
-    }
-
     /// The signature from a bar on. `follows`: the notes keep their places on the page and take its signs, as where a picture was misread; otherwise they keep their pitch.
     mutating func setSharps(_ sharps: Int, at bar: Int, follows: Bool) {
         let old = self.sharps(at: bar)
@@ -368,7 +362,7 @@ extension Sheet {
         case "crescendo", "diminuendo": for own in spans(choice) { hairpin(id, own, !isOn) }
         case "pedal", "pedal-bars": pedal(choice, inBars: id == "pedal-bars")
         case "treble", "bass": return (choice, try clef(id == "treble" ? "G" : "F", on: choice, rereads: rereads))
-        case "tuplet": tuplet(3, 2, on: choice)
+        case "tuplet": return (choice, try group(3, on: choice))
         case _ where NoteSign.levels.contains(id):
             for own in spans(choice) {
                 let at = place(own.from)

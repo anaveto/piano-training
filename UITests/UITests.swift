@@ -3640,7 +3640,7 @@ final class UITests: XCTestCase {
             first.press(forDuration: 0.7, thenDragTo: last)
             sleep(1)
             print("CHOSEN \(state.label)")
-            XCTAssertTrue(state.label.contains("notes in bar"), state.label)
+            XCTAssertTrue(state.label.contains(" notes, bars 1 to 2, right hand"), state.label)
             shot("notes chosen, \(way)")
             app.buttons["Trill"].firstMatch.tap()
             sleep(1)
@@ -3667,17 +3667,19 @@ final class UITests: XCTestCase {
                 sleep(1)
                 shot("\(group), \(way)")
             }
-            // A tap on the scan chooses the note there; the fingers follow each other, by the buttons and by the numbers of a keyboard.
+            // A tap on the scan chooses the note there; its finger changes with each button and each number of a keyboard, and it stays chosen.
             app.descendants(matching: .any)["Picture"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap()
             sleep(1)
             print("IN THE SCAN \(state.label)")
             XCTAssertTrue(state.label.hasPrefix("Bar "), state.label)
             app.buttons["Fingers"].tap()
+            let chosen = state.label
             for finger in ["Finger 1", "Finger 2", "Finger 3"] { app.buttons[finger].tap() }
             for key in ["4", "5"] { app.typeKey(key, modifierFlags: []) }
             sleep(1)
-            print("FINGERS \(app.staticTexts["Said"].label)")
-            XCTAssertEqual(app.staticTexts["Said"].label, "Type the fingers one after the other.")
+            print("FINGERS \(state.label)")
+            XCTAssertEqual(state.label, chosen, "the note stays chosen")
+            XCTAssertTrue(app.buttons["Finger 5"].isSelected)
             shot("fingers, \(way)")
             var taps = 0
             while undo.isEnabled, taps < 9 { undo.tap(); taps += 1 }
@@ -3766,11 +3768,293 @@ final class UITests: XCTestCase {
             XCTAssertTrue(app.descendants(matching: .any)["Stroke at all small notes"].firstMatch.exists, "the switch at a small note, though another note was tapped before it")
             hand.uncovered("\(name), a small note")
             hand.tap(1, "right", 1); hand.tap(2, "right", 1)
-            XCTAssertTrue(app.buttons["Choose up to here"].exists)
+            XCTAssertTrue(app.buttons["From here to…"].exists && app.descendants(matching: .any)["Add single notes"].firstMatch.exists)
             hand.uncovered("\(name), a second note")
-            for group in ["Ornaments", "Loudness", "Words", "Keyboard"] { hand.open(group); hand.uncovered("\(name), \(group)") }
+            for group in ["Groups", "Ornaments", "Fingers", "Loudness", "Words", "Keyboard"] { hand.open(group); hand.uncovered("\(name), \(group)") }
             hand.open("Notes")
         }
+    }
+
+    // The piece of tools/test.sh with groups in its bars (STEP piece of groups), open in the editor.
+    private func groups(_ way: UIDeviceOrientation = .portrait) -> Corrections {
+        app.terminate()
+        outside("piece of groups")
+        app.launch()
+        XCTAssertTrue(training.waitForExistence(timeout: 30))
+        XCUIDevice.shared.orientation = way
+        sleep(2)
+        app.buttons["Learn a piece"].tap()
+        let piece = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH '12 bars'")).firstMatch
+        XCTAssertTrue(piece.waitForExistence(timeout: 15), "the piece is not there")
+        for _ in 0..<6 where !piece.isHittable { app.swipeUp(velocity: 400) }
+        piece.tap()
+        XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 15))
+        app.buttons["Change notes"].tap()
+        continueAfterFailure = true
+        let hand = Corrections(self)
+        XCTAssertTrue(hand.state.waitForExistence(timeout: 20))
+        sleep(2)
+        return hand
+    }
+
+    /// No button moves what is chosen: after each of them, and after its Undo, the same note is chosen.
+    func testFocusStays() {
+        let hand = groups()
+        hand.tap(3, "right", 3)
+        let place = [", bar 3, right hand, 3"]
+        XCTAssertEqual(hand.look().chosen, place)
+        // Those that go elsewhere or choose more by their names, and those that ask for a second note.
+        let others: Set = ["From here to…", "Add single notes", "All like this", "Next bar to look at", "Slur", "Louder", "Softer", "Pedal", "Delete", "Delete the bar", "The piece begins here"]
+        var tried: Set<String> = []
+        for group in ["Notes", "Groups", "Ornaments", "Octaves", "Fingers", "Loudness", "Touch", "Repeats", "Words", "Bars"] {
+            hand.open(group)
+            for name in hand.look().tools where !others.contains(name) && tried.insert(name).inserted {
+                let button = app.buttons[name].firstMatch
+                (button.exists ? button : app.descendants(matching: .any)[name].firstMatch).tap()
+                usleep(300_000)
+                let now = hand.look()
+                if now.asks { app.alerts.buttons["Cancel"].tap(); usleep(500_000); continue }
+                XCTAssertTrue(now.chosen == place || now.state.hasPrefix("Rest, bar 3"), "\(name): \(now.chosen), \(now.state)")
+                guard hand.undo.isEnabled else { print("STAYS \(name): changed nothing, \(now.said)"); continue }
+                hand.undo.tap()
+                usleep(300_000)
+                let after = hand.look()
+                print("STAYS \(name): \(now.state), \(after.state)")
+                XCTAssertEqual(after.chosen, place, "Undo after \(name)")
+                while hand.undo.isEnabled { hand.undo.tap() }
+            }
+        }
+        print("STAYS \(tried.count) buttons")
+        XCTAssertGreaterThan(tried.count, 80)
+        // In place of what is gone, what stands there now.
+        for name in ["Delete", "Delete the bar"] {
+            hand.open("Bars")
+            hand.tap(name)
+            XCTAssertEqual(hand.look().chosen, place, name)
+            hand.undo.tap()
+            usleep(500_000)
+            XCTAssertEqual(hand.look().chosen, place, "Undo after \(name)")
+        }
+        // The numbers of a keyboard too.
+        app.typeKey("3", modifierFlags: [])
+        usleep(500_000)
+        XCTAssertEqual(hand.look().chosen, place)
+        XCTAssertEqual(hand.here("Finger 3").count, 1)
+        shot("the note is chosen still")
+    }
+
+    func testFocusSteps() { focusSteps(.portrait) }
+    func testFocusStepsAcross() { focusSteps(.landscapeLeft) }
+
+    /// The buttons that move what is chosen, by each of their steps, held down, at the ends of the piece, and by the arrows of a keyboard.
+    private func focusSteps(_ way: UIDeviceOrientation) {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let hand = groups(way)
+        func go(_ name: String, _ place: String, _ state: String? = nil, line: UInt = #line) {
+            app.buttons[name].firstMatch.tap()
+            usleep(500_000)
+            let now = hand.look()
+            print("STEP TO \(name): \(now.chosen), \(now.state), \(now.said)")
+            XCTAssertEqual(now.chosen, [place], name, line: line)
+            if let state { XCTAssertEqual(now.state, state, name, line: line) }
+        }
+        // From nothing: to the first note that is seen.
+        go("Note right", ", bar 1, right hand, 1", "C5, bar 1, right hand")
+        hand.uncovered("the steps")
+        go("Note right", ", bar 1, right hand, 2", "G5, bar 1, right hand")
+        go("Note down", ", bar 1, right hand, 2", "E5, bar 1, right hand")
+        go("Note up", ", bar 1, right hand, 2", "G5, bar 1, right hand")
+        go("Beat right", ", bar 1, right hand, 3")
+        go("Beat right", ", bar 1, right hand, 5")
+        go("Bar right", ", bar 2, right hand, 1")
+        go("Note left", ", bar 1, right hand, 5")
+        go("Beat left", ", bar 1, right hand, 3")
+        go("Bar left", ", bar 1, right hand, 1")
+        go("Note down", ", bar 1, right hand, voice 2, 1")
+        go("Note down", ", bar 1, left hand, 1")
+        go("Hand up", ", bar 1, right hand, 1")
+        go("Hand down", ", bar 1, left hand, 1")
+        go("Hand up", ", bar 1, right hand, 1")
+        // Up from the first row it stays, and says why.
+        go("Row up", ", bar 1, right hand, 1")
+        XCTAssertEqual(app.staticTexts["Said"].label, "This is the first row.")
+        let first = hand.look().frame
+        app.buttons["Row down"].firstMatch.tap()
+        sleep(1)
+        let below = hand.look()
+        print("ROW \(first) to \(below.frame), \(below.state)")
+        XCTAssertTrue(below.chosen.count == 1 && below.chosen != [", bar 1, right hand, 1"] && abs(below.frame.midX - first.midX) < 80, "under it in the next row: \(below.chosen)")
+        go("Row up", ", bar 1, right hand, 1")
+        // Held down it goes on; the place stays in view, to the last bar and no further.
+        app.buttons["Note right"].firstMatch.press(forDuration: 2.5)
+        sleep(1)
+        let held = hand.look()
+        print("HELD \(held.state) \(held.chosen)")
+        XCTAssertFalse(held.chosen.isEmpty || held.chosen[0].hasPrefix(", bar 1, right hand, ") && (Int(held.chosen[0].suffix(1)) ?? 9) < 4, "\(held.chosen)")
+        for _ in 0..<13 where !hand.state.label.contains("bar 12") { app.buttons["Bar right"].firstMatch.tap(); usleep(600_000); XCTAssertEqual(hand.look().chosen.count, 1, "in view: \(hand.state.label)") }
+        go("Bar right", ", bar 12, right hand, 1")
+        XCTAssertEqual(app.staticTexts["Said"].label, "Nothing comes after it.")
+        shot("the last bar")
+        // A keyboard: the arrows alone by note, with option by beat, with command by bar, with shift all up to there.
+        func type(_ key: XCUIKeyboardKey, _ more: XCUIElement.KeyModifierFlags, _ state: String, line: UInt = #line) {
+            app.typeKey(key, modifierFlags: more)
+            usleep(600_000)
+            print("TYPED \(hand.state.label)")
+            XCTAssertEqual(hand.state.label, state, line: line)
+        }
+        type(.leftArrow, .command, "C5, bar 11, right hand")
+        type(.rightArrow, [], "D5, bar 11, right hand")
+        type(.leftArrow, .option, "C5, bar 11, right hand")
+        type(.downArrow, .option, "C3, bar 11, left hand")
+        type(.upArrow, .command, "C5, bar 11, right hand")
+        type(.rightArrow, .shift, "2 notes, bar 11, right hand")
+        type(.rightArrow, .shift, "3 notes, bar 11, right hand")
+        type(.leftArrow, .shift, "2 notes, bar 11, right hand")
+        XCTAssertFalse(hand.undo.isEnabled, "nothing has changed")
+        // Whole bars go by bar and by row, and stay bars.
+        hand.tap(bar: 11)
+        app.buttons["Bar left"].firstMatch.tap()
+        usleep(500_000)
+        XCTAssertEqual(hand.state.label, "Bar 10")
+        app.buttons["Hand down"].firstMatch.tap()
+        usleep(500_000)
+        XCTAssertEqual(hand.state.label, "Bar 10, left hand")
+    }
+
+    /// Several notes: a drag sideways from the chosen one, both ways and over the end of a row; up and down moves the note and nothing else; "From here to…" from either end.
+    func testChooseSeveral() {
+        let hand = groups(), state = hand.state
+        hand.tap(3, "right", 3)
+        hand.pull(3, "right", 3, to: 7)
+        XCTAssertEqual(state.label, "5 notes, bar 3, right hand")
+        shot("drawn to the right")
+        // On from its end, and from the other end to the left.
+        hand.pull(3, "right", 7, to: 8)
+        XCTAssertEqual(state.label, "6 notes, bar 3, right hand")
+        hand.pull(3, "right", 3, to: 1)
+        XCTAssertEqual(state.label, "8 notes, bar 3, right hand")
+        // Back over where it began: the other end stays.
+        hand.tap(3, "right", 5)
+        hand.pull(3, "right", 5, to: 2)
+        XCTAssertEqual(state.label, "4 notes, bar 3, right hand")
+        XCTAssertFalse(hand.undo.isEnabled, "no note has moved")
+        // To the last note of the next row, which is lower on the page than most notes go.
+        hand.tap(1, "right", 1)
+        let all = hand.heads(", right hand, "), from = hand.look().frame
+        if let next = all.map(\.frame.midY).filter({ $0 > from.midY + 80 }).min(), let to = all.last(where: { abs($0.frame.midY - next) < 40 }) {
+            hand.pull(from, to: to.frame)
+            print("OVER THE ROW \(to.label): \(state.label)")
+            XCTAssertTrue(state.label.contains(" notes, bars 1 to "), state.label)
+            XCTAssertFalse(hand.undo.isEnabled, "no note has moved")
+            shot("drawn over the end of a row")
+        } else { XCTFail("no second row") }
+        // Up: the pitch, also where the finger goes a little aside.
+        hand.tap(3, "right", 3)
+        hand.lift(3, "right", 3, 30)
+        usleep(600_000)
+        print("LIFTED \(state.label)")
+        XCTAssertTrue(hand.undo.isEnabled && state.label.hasSuffix(", bar 3, right hand") && !state.label.contains("notes"), state.label)
+        XCTAssertEqual(hand.look().chosen, [", bar 3, right hand, 3"])
+        hand.undo.tap()
+        // Two taps, from the first to the last and from the last to the first.
+        for (first, last) in [(2, 7), (7, 2)] {
+            hand.tap(3, "right", first)
+            hand.begin()
+            hand.tap("From here to…"); hand.tap(3, "right", last)
+            XCTAssertEqual(state.label, "6 notes, bar 3, right hand", "from \(first) to \(last)")
+            XCTAssertEqual(hand.taps, 2)
+        }
+        // Up to a bar further on, by the arrows.
+        hand.tap(3, "right", 1); hand.tap("From here to…"); hand.tap("Bar right"); hand.tap("Bar right")
+        XCTAssertTrue(state.label.contains(", bars 3 to 5, right hand"), state.label)
+        // Single ones.
+        hand.tap(3, "right", 1); hand.tap("Add single notes"); hand.tap(3, "right", 4); hand.tap(3, "right", 6)
+        XCTAssertEqual(state.label, "3 notes, bar 3, right hand")
+        XCTAssertEqual(hand.look().chosen, [1, 4, 6].map { ", bar 3, right hand, \($0)" })
+        shot("single ones")
+        hand.tap(3, "right", 4)
+        XCTAssertEqual(state.label, "2 notes, bar 3, right hand")
+        hand.tap("Add single notes")
+    }
+
+    func testGroups() { groupsOfAll(.portrait) }
+    func testGroupsAcross() { groupsOfAll(.landscapeLeft) }
+
+    /// Notes as groups of 2 to 128, from plain ones and from those of other groups, over beats and one in another; each bar adds up then.
+    private func groupsOfAll(_ way: UIDeviceOrientation) {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let hand = groups(way), state = hand.state
+        func fits() -> Bool { !state.label.contains("too ") && !state.label.contains("lacks") }
+        // Twelve that stand as four triplets: a finger rests on the first and goes to the last, then one tap.
+        hand.tap(4, "right", 1)
+        hand.begin()
+        hand.draw(4, "right", 1, 12); hand.tap("Group of 12")
+        hand.fixed("four triplets as one group of 12", fits() && state.label.hasPrefix("12 notes, bar 4") && app.staticTexts["Said"].label == "One group: 12 sixteenths in the time of 8.")
+        hand.open("Groups")
+        hand.uncovered("a group of 12")
+        XCTAssertTrue(hand.on("Group") && hand.on("Group of 12"))
+        hand.begin(); hand.tap("No group")
+        hand.fixed("no group", !hand.on("Group of 12") && state.label.hasPrefix("12 notes, bar 4"))
+        hand.undo.tap()
+        // Plain notes.
+        for (bar, count, kind, time) in [(5, 5, "sixteenths", 4), (6, 7, "eighths", 4), (7, 22, "thirty-seconds", 16), (8, 40, "sixty-fourths", 32), (11, 2, "eighths", 3)] {
+            hand.draw(bar, "right", 1, count)
+            hand.begin(); hand.tap("Group")
+            hand.fixed("a group of \(count)", fits() && app.staticTexts["Said"].label == "One group: \(count) \(kind) in the time of \(time).")
+        }
+        // 128: by the arrows to the bar after it and one back.
+        hand.tap(bar: 9); hand.tap("Note right"); hand.tap("From here to…"); hand.tap("Bar right"); hand.tap("Note left")
+        XCTAssertTrue(state.label.hasPrefix("128 notes, bar 9"), state.label)
+        hand.begin(); hand.tap("Group")
+        hand.fixed("a group of 128", fits() && app.staticTexts["Said"].label == "One group: 128 sixty-fourths in the time of 64.")
+        // Three eighths in the second of three quarters, which are three in the time of two themselves.
+        hand.draw(10, "right", 2, 4)
+        hand.begin(); hand.tap("Group")
+        hand.fixed("three within a beat", app.staticTexts["Said"].label == "One group: 3 eighths in the time of 2.")
+        hand.draw(10, "right", 1, 5)
+        hand.begin(); hand.tap("Group in the group"); hand.tap("Group of 3")
+        hand.fixed("and three around them", fits() && app.staticTexts["Said"].label == "One group: 3 quarters in the time of 2.")
+        // Any numbers, typed, and by steps.
+        hand.draw(12, "right", 1, 4)
+        hand.begin(); hand.tap("Other numbers"); app.typeText("4 : 3"); hand.tap("Write")
+        hand.fixed("4 in the time of 3, typed", app.staticTexts["Said"].label == "One group: 4 eighths in the time of 3.")
+        hand.begin(); hand.tap("More in the time")
+        hand.fixed("in the time of 4", app.staticTexts["4 in the time"].exists || app.descendants(matching: .any)["4 in the time"].exists)
+        print("LOGGED \(hand.logged.count) of \(hand.corrections)")
+        for bar in [4, 7, 9, 10] { hand.tap(bar: bar); shot("bar \(bar) with its group") }
+        // What was made is there when the piece is opened again.
+        app.buttons["Confirm"].tap()
+        XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 15))
+        app.buttons["Change notes"].tap()
+        XCTAssertTrue(state.waitForExistence(timeout: 20))
+        sleep(2)
+        hand.open("Groups")
+        for (bar, count) in [(4, 12), (7, 22), (10, 3)] { hand.tap(bar, "right", 2); XCTAssertTrue(app.staticTexts["\(count) notes in the group"].exists && hand.on("Group"), "bar \(bar): a group of \(count)") }
+    }
+
+    /// Fingers that follow each other on a key, two at once, and one on two keys.
+    func testFingers() {
+        let hand = groups()
+        hand.open("Fingers")
+        hand.tap(3, "right", 2)
+        hand.begin(); hand.tap("Finger 2"); hand.tap("Change to finger 1")
+        hand.fixed("2-1", hand.here("Finger 2-1").count == 1 && hand.look().chosen == [", bar 3, right hand, 2"])
+        hand.uncovered("a change of finger")
+        hand.tap(3, "right", 4)
+        hand.begin(); hand.tap("Finger 3"); hand.tap("Change to finger 2"); hand.tap("Change to finger 1")
+        hand.fixed("3-2-1", hand.here("Finger 3-2-1").count == 1)
+        hand.tap(3, "right", 6)
+        hand.begin(); hand.tap("Finger 2"); hand.tap("Finger 3 as well")
+        hand.fixed("two at once", hand.here("Finger 2+3").count == 1)
+        // The whole chord, then a finger for each key: the same on both.
+        hand.tap(1, "left", 2); hand.tap(1, "left", 2)
+        hand.begin(); hand.tap("Finger 5"); hand.tap("Finger 5")
+        hand.fixed("one finger on two keys", hand.here("Finger 5").count == 2)
+        // Typed.
+        hand.tap(3, "right", 8)
+        for key in ["4", "-", "5"] { app.typeKey(key, modifierFlags: []); usleep(300_000) }
+        XCTAssertEqual(hand.here("Finger 4-5").count, 1, "typed")
+        shot("fingers on the page")
     }
 
     private func correctPage(_ way: UIDeviceOrientation = .portrait) throws {
@@ -5699,6 +5983,43 @@ final class Corrections {
         let from = note(number, hand, index)
         from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -height)))
         taps += 1
+    }
+    /// One look at the whole page: the notes that are chosen by their places, where the first of them stands, what is said, the buttons of the tools, and whether a question is open.
+    struct Look { var chosen: [String] = [], frame = CGRect.zero, state = "", said = "", tools: [String] = [], asks = false }
+    func look() -> Look {
+        var out = Look()
+        let top = page.frame.maxY, moves = ["Note", "Beat", "Bar", "Hand", "Row"].flatMap { own in ["left", "right", "up", "down"].map { "\(own) \($0)" } }, tabs = ["Notes", "Groups", "Ornaments", "Octaves", "Fingers", "Loudness", "Touch", "Repeats", "Words", "Bars", "Keyboard"]
+        func walk(_ one: XCUIElementSnapshot) {
+            if one.elementType == .alert { out.asks = true }
+            if one.isSelected, one.label.contains(" hand, "), let start = one.label.range(of: ", bar ") { if out.chosen.isEmpty { out.frame = one.frame }; out.chosen.append(String(one.label[start.lowerBound...])) }
+            if one.identifier == "State" { out.state = one.label }
+            if one.identifier == "Said" { out.said = one.label }
+            if [.button, .switch, .toggle].contains(one.elementType), one.frame.midY > top, one.isEnabled, !one.label.isEmpty, !moves.contains(one.label), !tabs.contains(one.label), !one.label.hasPrefix("Take away: ") { out.tools.append(one.label) }
+            one.children.forEach(walk)
+        }
+        if let now = try? app.snapshot() { walk(now) } else { XCTFail("no look at the page") }
+        return out
+    }
+    /// The notes that are seen, by the part of the name that they have in common.
+    func heads(_ part: String) -> [(label: String, frame: CGRect)] {
+        var out: [(String, CGRect)] = []
+        let area = page.frame
+        func walk(_ one: XCUIElementSnapshot) { if one.label.contains(part), one.frame.midY < area.maxY - 30, one.frame.midY > area.minY { out.append((one.label, one.frame)) }; one.children.forEach(walk) }
+        if let now = try? page.snapshot() { walk(now) }
+        return out
+    }
+    /// A finger that goes at once from the chosen note, or from an end of the chosen ones, to another place.
+    func pull(_ from: CGRect, to: CGRect) {
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        origin.withOffset(CGVector(dx: from.midX, dy: from.midY)).press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: to.midX, dy: to.midY)))
+        taps += 1
+        usleep(700_000)
+    }
+    func pull(_ number: Int, _ hand: String, _ first: Int, to last: Int) {
+        _ = note(number, hand, first)
+        let from = spot
+        _ = note(number, hand, last)
+        pull(CGRect(origin: from, size: .zero), to: CGRect(origin: spot, size: .zero))
     }
     /// All bars from the chosen one to another.
     func draw(bars first: Int, to last: Int, line: UInt = #line) {

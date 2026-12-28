@@ -44,6 +44,13 @@ extension Sheet {
         let sharps = sharps(at: spot.bar)
         change(spot) { event in
             let old = event.pitches, isAcross = old.first?.isAcross ?? false
+            // One key for one note of a chord: the others stay.
+            if let own = spot.pitch, old.count > 1, old.indices.contains(own), keys.count == 1 {
+                var new = Pitch(key: keys[0], sharps: sharps)
+                (new.isAcross, new.finger) = (old[own].isAcross, old[own].finger)
+                event.pitches[own] = new
+                return event.gap = nil
+            }
             event.pitches = keys.sorted().map { var new = Pitch(key: $0, sharps: sharps); new.isAcross = isAcross; return new }
             if old.count == event.pitches.count { for index in old.indices { event.pitches[index].finger = old[index].finger } }
             event.gap = nil
@@ -71,29 +78,6 @@ extension Sheet {
         bars[spot.bar].voices[spot.voice].events.insert(new, at: spot.event + 1)
         bars[spot.bar].isRepaired = false
         return Spot(bar: spot.bar, voice: spot.voice, event: spot.event + 1, pitch: nil)
-    }
-
-    /// Three equal ones from here on in the time of two, or plain again; one alone where the next two are of other lengths.
-    mutating func triplet(_ spot: Spot) {
-        guard let event = event(spot) else { return }
-        let events = bars[spot.bar].voices[spot.voice].events, own = event.length.isTuplet
-        var places = [spot.event]
-        for next in events.indices.dropFirst(spot.event + 1) where !events[next].isGrace {
-            guard places.count < 3, events[next].length == event.length, events[next].gap == nil else { break }
-            places.append(next)
-        }
-        // Inside a triplet: all of it.
-        if own {
-            for before in stride(from: spot.event - 1, through: 0, by: -1) {
-                guard places.count < 3, events[before].length == event.length else { break }
-                places.append(before)
-            }
-        }
-        for place in places.count == 3 || own ? places : [spot.event] {
-            bars[spot.bar].voices[spot.voice].events[place].length.actual = own ? 1 : 3
-            bars[spot.bar].voices[spot.voice].events[place].length.normal = own ? 1 : 2
-        }
-        bars[spot.bar].isRepaired = false
     }
 
     /// The bars of the next page after its own.

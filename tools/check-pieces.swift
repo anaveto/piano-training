@@ -98,8 +98,9 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     check((try? sheet.fitted.engraved(engraver)) != nil, "a bar that is too long can be shown")
     sheet.delete(more); check(sheet.excess(0) == 0, "and is right again without it")
     for event in 0..<3 { sheet.change(Spot(bar: 0, voice: 0, event: event, pitch: nil)) { $0.length = .init(type: 8) } }
-    sheet.triplet(Spot(bar: 0, voice: 0, event: 0, pitch: nil)); check(sheet.bars[0].voices[0].events.prefix(3).allSatisfy { $0.length.isTuplet } && sheet.excess(0) == -960, "three eighths become a triplet")
-    sheet.triplet(Spot(bar: 0, voice: 0, event: 2, pitch: nil)); check(!sheet.bars[0].voices[0].events.contains { $0.length.isTuplet }, "and plain again from its last note")
+    let three = Pick(Set((0..<3).map { Spot(bar: 0, voice: 0, event: $0, pitch: nil) }))
+    _ = try sheet.group(3, on: three); check(sheet.bars[0].voices[0].events.prefix(3).allSatisfy { $0.length.isTuplet } && sheet.excess(0) == -960, "three eighths become a triplet")
+    try sheet.ungroup(Pick([Spot(bar: 0, voice: 0, event: 2, pitch: nil)])); check(!sheet.bars[0].voices[0].events.contains { $0.length.isTuplet }, "and plain again from its last note")
     sheet.insertBar(after: 0); sheet.setSharps(-3, at: 1); sheet.setTime(.init(beats: 3, unit: 4), at: 1); sheet.insertBar(after: 1); sheet.deleteBar(1)
     check(sheet.sharps(at: 1) == -3 && sheet.time(at: 1).beats == 3, "key and metre stay when their bar is deleted")
 
