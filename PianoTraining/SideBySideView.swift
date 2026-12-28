@@ -271,7 +271,7 @@ struct SideBySideView: View {
 
 /// Two lines over the bars, one above the other for time and for loudness; up is faster and louder. Without numbers: the middle of each is its own.
 private struct Strips: View {
-    let a: Shape, b: Shape, ground: Ground, bars: Range<Int>, differences: [Difference], chosen: Range<Int>?
+    let a: Shaping, b: Shaping, ground: Ground, bars: Range<Int>, differences: [Difference], chosen: Range<Int>?
     let tap: (Int) -> Void
 
     private var beats: [Int] { ground.bars.indices.filter { bars.contains(ground.bars[$0]) } }
@@ -283,7 +283,7 @@ private struct Strips: View {
         }
     }
 
-    private func strip(_ side: Shape.Side, _ name: String, _ up: String, _ down: String, _ span: Double) -> some View {
+    private func strip(_ side: Shaping.Side, _ name: String, _ up: String, _ down: String, _ span: Double) -> some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading) { Text(up); Spacer(); Text(name).bold().foregroundStyle(.primary); Spacer(); Text(down) }
                 .font(.subheadline).foregroundStyle(Color.reading).frame(width: 84, height: 120, alignment: .leading)
@@ -319,7 +319,7 @@ private struct Strips: View {
     }
 
     /// Over three beats, so that the line shows the shaping and not every note.
-    private func smooth(_ shape: Shape, _ side: Shape.Side, _ beat: Int) -> Double? {
+    private func smooth(_ shape: Shaping, _ side: Shaping.Side, _ beat: Int) -> Double? {
         guard shape.off(side, beat) != nil else { return nil }
         let near = (max(0, beat - 1)...min(ground.bars.count - 1, beat + 1)).compactMap { shape.off(side, $0) }
         return near.reduce(0, +) / Double(near.count)
