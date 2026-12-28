@@ -800,6 +800,8 @@ struct ScanSigns {
         var places: [(place: Sheet.Place, share: Double?)] = []
         for c in columns where c.isGrace && c.events.count == 1 && columns.count(where: { $0.isGrace && $0.bar == c.bar && $0.staff == c.staff && $0.tick == c.tick }) == 1 {
             // Several flags look like strokes; and small sixteenths alone are printed without one, all but 2 of 1,352.
+            // One that looks like the font's with the stroke has one flag, whatever was read.
+            if sheet.bars[c.bar].voices[c.events[0].voice].events[c.events[0].event].length.type == 16, lookAlike(c) > 0.06 { sheet.bars[c.bar].voices[c.events[0].voice].events[c.events[0].event].length.type = 8 }
             let share = sheet.bars[c.bar].voices[c.events[0].voice].events[c.events[0].event].length.type == 8 ? stroke(c).flatMap { $0 < 0.68 && lookAlike(c) > 0.04 ? nil : $0 } : 0
             Self.trace("small bar \(c.bar + 1) \(c.tick) stroke \(share.map { String(format: "%.2f", $0) } ?? "no stem")")
             places.append((Sheet.Place(bar: c.bar, voice: c.events[0].voice, event: c.events[0].event), share.flatMap { (0.68...0.8).contains($0) ? nil : $0 }))
