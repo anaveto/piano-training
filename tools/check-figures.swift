@@ -57,7 +57,7 @@ func name(_ key: Int) -> String { ["C", "C♯", "D", "E♭", "E", "F", "F♯", "
                     if !all.allSatisfy({ (21...108).contains($0) && scale.contains($0 % 12) }) { bad.append("\(key.name) \(keys.prefix(4))") }
                     if keys.contains(where: { $0 != $0.sorted() || $0.last! - $0[0] > 12 }) { bad.append("no hand takes \(keys.prefix(4))") }
                     let inner = staff == 0 ? home[0] : home.last!, outer = staff == 0 ? away[0] : away.last!, way = staff == 0 ? outer - inner : inner - outer
-                    if way <= 0 || !leap.kind.isFind && leap.kind != .mixed && abs(way - leap.reach) > 1 { bad.append("\(key.name) \(keys.prefix(2)): \(way)") }
+                    if way <= 0 || !leap.kind.isFind && leap.kind != .mixed && (abs(way - leap.reach) > 1 || way > leap.reach && scale.contains((inner + (staff == 0 ? 1 : -1) * (2 * leap.reach - way)) % 12)) { bad.append("\(key.name) \(keys.prefix(2)): \(way)") }
                     if !(36...84).contains(inner) { bad.append("\(key.name) begins at \(name(inner))") }
                     widest = max(widest, way)
                     (lows[staff], highs[staff]) = (min(lows[staff], all.min()!), max(highs[staff], all.max()!))
