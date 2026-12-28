@@ -479,7 +479,7 @@ struct Finder: Sendable {
         let meantSigns = Set(chord.lazy.filter { $0.weight >= 0.95 }.map { Int($0.entry) })
         var score = [Float](repeating: 0, count: all.count), named = score, matched = score, total: Float = 0, words: Float = 0
         let onlySmall = asked.allSatisfy(small.contains)
-        // The one word typed stands in the name itself: before a name that says the same with another word.
+        // The one word typed stands in the name itself: before a name that says the same with another word. The fewer names have it, the more it tells.
         var stands = [Bool](repeating: false, count: asked.count == 1 ? all.count : 0)
         for (place, word) in asked.enumerated() {
             // `told`: a single word that the explanation has as well.
@@ -530,8 +530,10 @@ struct Finder: Sendable {
         for entry in all.indices where matched[entry] > 0 && matched[entry] >= needed || words == 0 {
             // What all the words fit is before what some of them fit well.
             let share = words == 0 ? 1 : matched[entry] / words
-            found.append((entry, (score[entry] / max(total, 0.1) + 0.29 * min(1, named[entry] / lengths[entry])) * (0.45 + 0.55 * share) + (titles[entry] == title && (run == nil || meantSigns.contains(entry)) ? 1 : 0) + (all[entry].name == typed ? 1 : 0) + (!stands.isEmpty && stands[entry] ? 0.25 : 0)))
+            found.append((entry, (score[entry] / max(total, 0.1) + 0.29 * min(1, named[entry] / lengths[entry])) * (0.45 + 0.55 * share) + (titles[entry] == title && (run == nil || meantSigns.contains(entry)) ? 1 : 0) + (all[entry].name == typed ? 1 : 0)))
         }
+        let bonus = min(0.25, 0.5 / Float(max(1, stands.count { $0 })))
+        if !stands.isEmpty { for at in found.indices where stands[found[at].entry] { found[at].score += bonus } }
         let least = 0.4 * min(1, found.reduce(0) { max($0, $1.score) })
         found.removeAll { $0.score < least }
         guard let near else { return found.sorted { ($0.score, $1.entry) > ($1.score, $0.entry) }.prefix(limit).map { all[$0.entry] } }
