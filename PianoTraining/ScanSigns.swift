@@ -39,12 +39,14 @@ struct ScanSigns {
     }
 
     /// `said`: what was found, for the log.
-    static func added(to sheet: Sheet, ink: ScanInk, picture: CGImage) -> (sheet: Sheet, said: [String], unclear: [Sheet.Place], doubts: [ScanRepair.Change]) {
+    static func added(to sheet: Sheet, ink: ScanInk, picture: CGImage, numbers: [CGRect] = []) -> (sheet: Sheet, said: [String], unclear: [Sheet.Place], doubts: [ScanRepair.Change]) {
         let staves = "\(ink.staves.count) staves, \(ink.staves.count { !$0.clefs.isEmpty }) with a clef, lines \(String(format: "%.1f", ink.space)) points apart\(ink.isPale ? ", pale" : "")"
         let start = clock()
         defer { trace("cpu signs \(String(format: "%.2f", Double(clock() - start) / Double(CLOCKS_PER_SEC)))") }
         guard var own = ScanSigns(sheet, ink, picture) else { return (sheet, [staves + ": no signs looked for"], [], []) }
         trace("cpu columns \(String(format: "%.2f", Double(clock() - start) / Double(CLOCKS_PER_SEC)))")
+        // The number of a group is no finger.
+        own.boxes = numbers.map { CGRect(x: $0.minX / own.scale, y: $0.minY / own.scale, width: $0.width / own.scale, height: $0.height / own.scale) }
         own.said.insert(staves + ", \(own.columns.count { $0.isSure }) of \(own.columns.count) heads found again", at: 0)
         var last = clock()
         func took(_ part: String) { let now = clock(); trace("cpu \(part) \(String(format: "%.2f", Double(now - last) / Double(CLOCKS_PER_SEC)))"); last = now }
@@ -63,7 +65,7 @@ struct ScanSigns {
         return (own.sheet, own.said, own.unclear, own.doubts)
     }
 
-    private init?(_ sheet: Sheet, _ ink: ScanInk, _ picture: CGImage) {
+    private init?(_ sheet: Sheet, _ ink: ScanInk, _ picture: CGImage, isFirst: Bool = false) {
         var page = ink.signs, black = ScanInk.Shape(ink.width, ink.height), shade = ink.shade, scale = 1.0
         black.values = ink.fine.map(Float.init)
         while ink.space / scale > 14 { (page, black, shade, scale) = (page.halved, black.halved, shade.halved, scale * 2) }
@@ -71,7 +73,7 @@ struct ScanSigns {
         soft = page.soft(max(0.6, 0.06 * u))
         guard staves.count > 1 else { return nil }
         findColumns()
-        if addMissing() {
+        if !isFirst, addMissing() {
             columns = []
             findColumns()
         }
@@ -566,16 +568,368 @@ struct ScanSigns {
         sheet.set(slurs: slurs)
     }
 
+    // MARK: Groups
+
+    /// The number that is printed at a group of notes, and how far its bracket reaches on each side. The reader has no word for either and gives only lengths:
+    /// a 12 comes as four triplets.
+    private struct Number { var values: [(value: Int, like: Double)], x: Double, y: Double, width: Double, high: Double, from: Double?, to: Double? }
+
+    /// The figures as they stand at groups, slanted in most prints.
+    private static let slanted: [(digit: Int, values: [Float], wide: Double)] = {
+        ["TimesNewRomanPS-BoldItalicMT", "TimesNewRomanPS-ItalicMT", "Didot-Italic", "Baskerville-BoldItalic", "Georgia-BoldItalic"].flatMap { name -> [(Int, [Float], Double)] in
+            let font = CTFontCreateWithName(name as CFString, 90, nil)
+            return (0...9).compactMap { drawn(font, UInt16(48 + $0), $0) }
+        } + (0...9).compactMap { digit in ScanInk.sign(UInt16(0xE880 + digit), space: 60, edge: 0).map { (digit, ScanInk.figure($0, 16, 24), Double($0.width) / Double($0.height)) } }
+    }()
+
+    /// The bracket beside a number: a thin straight line that runs on from there. Where it ends, and whether it turns to the notes there, which a slur does not.
+    private func arm(_ x: Double, _ y: Double, _ way: Int) -> (end: Double, isTurned: Bool)? {
+        let (w, h) = (black.width, black.height), most = max(2, Int((0.34 * u).rounded()))
+        /// The ink of a column that touches these rows.
+        func run(_ x: Int, _ rows: ClosedRange<Int>) -> ClosedRange<Int>? {
+            guard (0..<w).contains(x), rows.lowerBound >= 0, rows.upperBound < h, let hit = rows.first(where: { black.values[$0 * w + x] >= 0.4 }) else { return nil }
+            var (over, under) = (hit, hit)
+            while over > 0, under - over <= 4 * most, black.values[(over - 1) * w + x] >= 0.4 { over -= 1 }
+            while under < h - 1, under - over <= 4 * most, black.values[(under + 1) * w + x] >= 0.4 { under += 1 }
+            return over...under
+        }
+        var lines: [Double] = []
+        for staff in staves.indices { for line in 0...4 { lines.append(top(staff, x) + Double(line) * gap(staff)) } }
+        let near = max(1.0, 0.1 * u), steps = Int(2.3 * u)
+        for step in 1...max(1, steps) {
+            let start = Int(x.rounded()) + way * step
+            var best: (end: Double, isTurned: Bool)?, y0 = Int(y - 0.5 * u)
+            while y0 <= Int(y + 0.5 * u) {
+                guard let first = run(start, y0...y0) else { y0 += 1; continue }
+                y0 = first.upperBound + 2
+                let begin = Double(first.lowerBound + first.upperBound) / 2
+                guard first.count <= most, !lines.contains(where: { abs($0 - begin) < 0.3 * u }) else { continue }
+                var (at, last, slope, missed, height) = (0, 0, 0.0, 0, begin)
+                while Double(missed) <= max(2, last > Int(1.5 * u) ? 0.5 * u : 0) {
+                    at += 1
+                    // Once it is long enough its slope is known.
+                    let guess = last > Int(u) ? begin + slope * Double(at) : height
+                    guard guess > 2 * near, guess < Double(h) - 2 * near, let next = run(start + way * at, Int(guess - near)...Int(guess + near + 0.5)) else { missed += 1; continue }
+                    // A stem may cross it.
+                    if next.count <= most { height = Double(next.lowerBound + next.upperBound) / 2; if abs(height - guess) <= near + 1 { slope = (height - begin) / Double(at) } }
+                    (last, missed) = (at, 0)
+                }
+                guard Double(last) >= 0.8 * u, Double(last) > abs((best?.end ?? Double(start)) - Double(start)) else { continue }
+                let end = start + way * last, foot = begin + slope * Double(last)
+                let isTurned = (-2...2).contains { more in run(end + more, Int(foot - near)...Int(foot + near + 0.5)).map { Double($0.count) >= 0.4 * u } ?? false }
+                best = (Double(end), isTurned)
+            }
+            if best != nil { return best }
+        }
+        return nil
+    }
+
+    /// Numbers from 2 to 99 that stand near the notes.
+    private mutating func numbers() -> [Number] {
+        struct Figure { let x0: Int, x1: Int, y0: Int, y1: Int, likes: [Double]; var middle: Double { Double(y0 + y1) / 2 }; var high: Double { Double(y1 - y0) }; var best: Double { likes.max()! } }
+        var figures: [Figure] = []
+        /// These columns, no higher than their ink.
+        func tight(_ x0: Int, _ x1: Int, _ y0: Int, _ y1: Int) -> (x0: Int, x1: Int, y0: Int, y1: Int)? {
+            let rows = (y0..<y1).filter { y in (x0..<x1).contains { page.values[y * page.width + $0] >= 0.4 } }
+            return rows.first.map { (x0, x1, $0, rows.last! + 1) }
+        }
+        func add(_ x0: Int, _ x1: Int, _ y0: Int, _ y1: Int) -> Bool {
+            let likes = likes(x0, x1, y0, y1, Self.figures + Self.slanted).likes
+            guard likes.max()! >= 0.4 else { return false }
+            figures.append(Figure(x0: x0, x1: x1, y0: y0, y1: y1, likes: likes))
+            return true
+        }
+        let lines = Set(columns.map(\.line)).sorted()
+        for spot in spots {
+            let (wide, high) = (Double(spot.x1 - spot.x0), Double(spot.y1 - spot.y0)), x = Double(spot.x0 + spot.x1) / 2, y = Double(spot.y0 + spot.y1) / 2
+            guard (0.7 * u...2.2 * u).contains(high), (0.2 * u...3 * u).contains(wide), Double(spot.count) >= 0.1 * u * u,
+                  lines.contains(where: { top($0, x) - 10 * u < y && y < top($0 + 1, x) + 14 * u }), !columns.contains(where: { c in abs(c.x - x) < 1.1 * u && c.heads.contains { abs($0 + c.down - y) < 0.8 * u } }) else { continue }
+            if wide < 1.25 * high { _ = add(spot.x0, spot.x1, spot.y0, spot.y1) }
+            // Two figures that touch.
+            guard wide > 0.95 * high else { continue }
+            let inks = (spot.x0..<spot.x1).map { x in (spot.y0..<spot.y1).reduce(Float(0)) { $0 + page.values[$1 * page.width + x] } }, inner = Int(0.25 * wide)..<Int(0.75 * wide)
+            guard let cut = inner.min(by: { inks[$0] < inks[$1] }).map({ spot.x0 + $0 }), let a = tight(spot.x0, cut, spot.y0, spot.y1), let b = tight(cut, spot.x1, spot.y0, spot.y1) else { continue }
+            if Double(a.y1 - a.y0) > 0.7 * high, Double(b.y1 - b.y0) > 0.7 * high { _ = add(a.x0, a.x1, a.y0, a.y1); _ = add(b.x0, b.x1, b.y0, b.y1) }
+        }
+        // A figure beside other letters belongs to a word.
+        let letters = spots.filter { (0.6 * u...2.2 * u).contains(Double($0.y1 - $0.y0)) && $0.x1 - $0.x0 < 2 * ($0.y1 - $0.y0) }.sorted { $0.x0 < $1.x0 }
+        func isWord(_ x0: Int, _ x1: Int, _ y0: Int, _ y1: Int) -> Bool {
+            let from = letters.partitioned { Double($0.x0) < Double(x0) - 5 * u }
+            return letters[from...].prefix { Double($0.x0) < Double(x1) + 0.9 * u }.contains { one in
+                (one.x1 <= x0 + 1 && Double(x0 - one.x1) < 0.9 * u || one.x0 >= x1 - 1) && abs(Double(one.y0 + one.y1 - y0 - y1)) / 2 < 0.6 * Double(y1 - y0)
+            }
+        }
+        figures.sort { $0.x0 < $1.x0 }
+        func likely(_ one: Figure) -> [(digit: Int, like: Double)] { one.likes.enumerated().filter { $0.element >= max(0.35, one.best - 0.25) }.map { ($0.offset, $0.element) }.sorted { $0.like > $1.like } }
+        var out: [Number] = [], used: Set<Int> = []
+        func number(_ values: [(value: Int, like: Double)], _ x0: Int, _ x1: Int, _ y0: Int, _ y1: Int) -> Number {
+            let y = Double(y0 + y1) / 2, x = Double(x0 + x1) / 2, left = arm(Double(x0), y, -1), right = arm(Double(x1), y, 1), isBracket = left != nil && right != nil && (left!.isTurned || right!.isTurned)
+            return Number(values: values, x: x, y: y, width: Double(x1 - x0), high: Double(y1 - y0), from: isBracket ? left?.end : nil, to: isBracket ? right?.end : nil)
+        }
+        for (i, a) in figures.enumerated() {
+            for (j, b) in figures.enumerated().dropFirst(i + 1) {
+                if Double(b.x0) > Double(a.x1) + 0.7 * u { break }
+                guard Double(b.x0) > Double(a.x1) - 0.35 * u, abs(a.middle - b.middle) < 0.3 * max(a.high, b.high), min(a.high, b.high) > 0.75 * max(a.high, b.high) else { continue }
+                var values: [(value: Int, like: Double)] = []
+                for one in likely(a) where one.digit > 0 { for other in likely(b) { values.append((10 * one.digit + other.digit, (one.like + other.like) / 2)) } }
+                values.sort { $0.like > $1.like }
+                if isWord(a.x0, b.x1, min(a.y0, b.y0), max(a.y1, b.y1)) { continue }
+                guard !values.isEmpty else { continue }
+                used.formUnion([i, j])
+                out.append(number(values, a.x0, b.x1, min(a.y0, b.y0), max(a.y1, b.y1)))
+            }
+        }
+        for (i, one) in figures.enumerated() where !used.contains(i) && !isWord(one.x0, one.x1, one.y0, one.y1) {
+            let values = likely(one).filter { $0.digit > 1 }.map { (value: $0.digit, like: $0.like) }
+            if !values.isEmpty { out.append(number(values, one.x0, one.x1, one.y0, one.y1)) }
+        }
+        for one in out { Self.trace("number \(one.values.prefix(4).map { "\($0.value) \(String(format: "%.2f", $0.like))" }.joined(separator: ", ")) at \(Int(one.x * scale)) \(Int(one.y * scale)) high \(String(format: "%.2f", one.high / u)) bracket \(one.from.map { "\(Int($0 * scale))" } ?? "-") to \(one.to.map { "\(Int($0 * scale))" } ?? "-")") }
+        return out
+    }
+
+    /// These lengths, changed as little as can be, with so many of one kind in all. What it costs grows with what the reader would have misread.
+    private static func counted(_ own: [Sheet.Length], _ count: Int, _ wide: [Double], most changes: Int) -> [(lengths: [Sheet.Length], unit: Double, cost: Double)] {
+        let plain = own.map { Sheet.Length(type: $0.type, dots: $0.dots) }, most = plain.map(\.plain).max()!, least = plain.map(\.plain).min()!
+        func unit(_ sum: Double) -> Double? { [15, 30, 60, 120, 240, 480, 960].first { abs($0 * Double(count) - sum) < 0.01 } }
+        var out: [(lengths: [Sheet.Length], unit: Double, cost: Double)] = []
+        func take(_ all: [Sheet.Length], _ cost: Double) {
+            guard let unit = unit(all.reduce(0) { $0 + $1.plain }), all.contains(where: { $0.plain <= 2 * unit }), all.allSatisfy({ $0.plain >= unit / 4 && $0.plain <= unit * Double(count) / 1.4 }), !out.contains(where: { $0.unit == unit && $0.cost <= cost }) else { return }
+            out.append((all, unit, cost))
+        }
+        func times(_ one: Sheet.Length, _ more: Int) -> Sheet.Length? { let type = more > 0 ? one.type / 2 : one.type * 2; return one.type > 0 && (1...128).contains(type) && (more < 0 || one.type > 1) ? Sheet.Length(type: type, dots: one.dots) : nil }
+        take(plain, 0)
+        // A flag more or less at all of them, or dots that stand for two in the time of three.
+        for more in [1, -1] { let all = plain.compactMap { times($0, more) }; if all.count == plain.count, most == least { take(all, 0.5) } }
+        if plain.allSatisfy({ $0.dots == 1 }), most == least { take(plain.map { Sheet.Length(type: $0.type) }, 0.1) }
+        guard out.isEmpty, changes > 0 else { return out }
+        func others(_ k: Int) -> [(Sheet.Length, Double)] {
+            let one = plain[k]
+            // A note may be missing after this one: the wider the room, the likelier.
+            let room = max(0, 0.25 * (wide[k] - 1))
+            return [(times(one, 1), 0.7 - min(0.35, room)), (times(one, -1), 0.7), (Sheet.Length(type: one.type, dots: 1 - min(1, one.dots)), 0.6)].compactMap { a, b in a.map { ($0, b) } }
+        }
+        for k in plain.indices { for (new, cost) in others(k) { var all = plain; all[k] = new; take(all, cost) } }
+        guard out.isEmpty, changes > 1, plain.count <= 16 else { return out }
+        for k in plain.indices { for (a, one) in others(k) { for l in plain.indices where l > k { for (b, two) in others(l) { var all = plain; (all[k], all[l]) = (a, b); take(all, one + two) } } } }
+        return out
+    }
+
+    /// Puts the printed numbers into the lengths of the notes that they count, before the bars are made to add up, as Audiveris links them: the notes around the
+    /// number that are together as many as it says. Gives back the groups, each by its first note, and its last one; and where the numbers stand in the picture.
+    static func groups(in sheet: inout Sheet, ink: ScanInk, picture: CGImage) -> (groups: [Sheet.Place: Int], numbers: [CGRect], said: [String]) {
+        guard var own = ScanSigns(sheet, ink, picture, isFirst: true) else { return ([:], [], []) }
+        let out = own.setGroups()
+        sheet = own.sheet
+        return (out.groups, out.numbers, own.said)
+    }
+
+    /// The notes and rests of a voice from left to right, the silence that the reader left before each of them and at the end, and where they stand.
+    private struct Row { var own: [Int] = [], gaps: [Double] = [0], xs: [Double] = [], ys: [[Double]] = [], ends = 0.0 }
+
+    private func row(_ bar: Int, _ v: Int, _ places: [Sheet.Place: Int]) -> Row {
+        let events = sheet.bars[bar].voices[v].events
+        var out = Row(), xs: [Double?] = []
+        for (e, event) in events.enumerated() where !event.isGrace {
+            if let gap = event.gap { out.gaps[out.gaps.count - 1] += Double(gap); continue }
+            let at = places[Sheet.Place(bar: bar, voice: v, event: e)]
+            out.own.append(e)
+            out.gaps.append(0)
+            xs.append(at.map { columns[$0].x })
+            out.ys.append(at.map { i in columns[i].heads.map { $0 + columns[i].down } } ?? [])
+        }
+        out.ends = Double(Sheet.starts(events, bar: sheet.ticks(of: bar)).last!)
+        let known = xs.compactMap { $0 }, step = known.count > 1 ? (known.last! - known[0]) / Double(known.count - 1) : 2 * u
+        // A rest stands where the reader saw it, if that is between its neighbours.
+        for k in xs.indices where xs[k] == nil {
+            let before = xs[..<k].compactMap { $0 }.last, after = xs[(k + 1)...].compactMap { $0 }.first
+            let from: Double = before ?? (after ?? 0) - 2.4 * step, to: Double = after ?? (before ?? 0) + 2.4 * step
+            let seen: Double = events[out.own[k]].spot.map { Double($0.x) / scale } ?? -1
+            xs[k] = from + 0.3 * u < seen && seen < to - 0.3 * u ? seen : before == nil ? to - step : after == nil ? from + step : (from + to) / 2
+        }
+        out.xs = xs.map { $0! }
+        return out
+    }
+
+    /// Notes that may be one group: `value` of them in the time of `normal`. `number`: the one that says so; none where the bar decides.
+    private struct Group { let number: Int?, from: Int, to: Int, value: Int, normal: Int, lengths: [Sheet.Length], ticks: Double, cost: Double }
+
+    /// So many in the time of the next smaller power of two; two, four and eight in the time of three quarters as many.
+    private static func usual(_ value: Int) -> Int {
+        var out = 1
+        while 2 * out < value { out *= 2 }
+        return value & (value - 1) != 0 ? out : value == 2 ? 3 : 3 * value / 4
+    }
+
+    /// The groups of this voice that a number may count.
+    private func groups(_ n: Int, _ number: Number, _ row: Row, _ events: [Sheet.Event], isCompound: Bool) -> [Group] {
+        var out: [Group] = []
+        for i in row.own.indices.dropLast() {
+            for j in (i + 1)..<row.own.count {
+                let middle = (row.xs[i] + row.xs[j]) / 2, span = row.xs[j] - row.xs[i], count = j - i + 1
+                if middle > number.x + 2.5 * u + 0.1 * span { break }
+                let inside = row.own[i...j].map { events[$0] }
+                guard inside.last!.length.type > 0, inside[0].length.type > 0 else { break }
+                guard inside.contains(where: { !$0.pitches.isEmpty }) else { continue }
+                // Where a rest stands is less sure.
+                let left = row.ys[i].isEmpty ? 1.5 : 0, right = row.ys[j].isEmpty ? 1.5 : 0
+                var cost = 0.0, isBracket = false
+                // A bracket ends at its last notes, or a little further out.
+                if let from = number.from, let to = number.to {
+                    let a = max(0, abs((row.xs[i] - from) / u - 0.6) - left), b = max(0, abs((to - row.xs[j]) / u - 0.6) - right)
+                    isBracket = max(a, b) < 1.7
+                    cost = isBracket ? 0.15 * (a + b) : 0.4
+                }
+                if !isBracket {
+                    // Without one it stands at whole beams, in their middle.
+                    let off = max(0, abs(middle - number.x) / u - (left + right) / 2)
+                    guard off < 0.8 + 0.05 * span / u, inside[0].beam != true, j + 1 == row.own.count || events[row.own[j + 1]].beam != true else { continue }
+                    cost += 0.4 * off
+                }
+                var far = 10.0
+                for k in i...j { for y in row.ys[k] { far = min(far, hypot(row.xs[k] - number.x, y - number.y) / u) } }
+                guard far > 0.9 else { continue }
+                cost += 0.06 * far
+                let step = max(1, span / Double(count - 1)), now = inside.reduce(0.0) { $0 + $1.length.ticks }
+                let wide: [Double] = (i...j).map { $0 + 1 < row.xs.count ? (row.xs[$0 + 1] - row.xs[$0]) / step : 1 }
+                for (value, like) in number.values where value > 1 && count <= 2 * value && 5 * count >= 3 * value {
+                    let doubt = 3 * (number.values[0].like - like), usual = Self.usual(value), isEven = value & (value - 1) == 0
+                    guard isBracket || value > 5 || doubt < 0.36 else { continue }
+                    // A finger's number stands over notes that were read as plain ones.
+                    let finger: Double = !isBracket && value < 6 && !inside.contains { $0.length.isTuplet } ? 1 : 0
+                    for own in Self.counted(inside.map(\.length), value, wide, most: isBracket ? 2 : 1) {
+                        // Another time than the usual one is rare, and at a small number without a bracket there is none; two in the time of three stands where the beats have three parts.
+                        let normals = value < 5 ? [usual] : Array(1...2 * value).filter { $0 != value && 5 * $0 > (value > 7 ? value : 2 * value) && 5 * $0 < 8 * value }
+                        for normal in normals {
+                            let isUsual = normal == usual && (!isEven || isCompound), ticks = Double(normal) * own.unit
+                            guard isUsual || isBracket || value > 5 else { continue }
+                            let odd: Double = isUsual ? 0 : abs(ticks - now) < 1 ? 0.05 : value < normal && !isEven ? 0.6 : 0.35
+                            out.append(Group(number: n, from: i, to: j, value: value, normal: normal, lengths: own.lengths, ticks: ticks, cost: cost + own.cost + odd + doubt + finger))
+                        }
+                    }
+                }
+            }
+        }
+        return out
+    }
+
+    /// Without a number the bar decides: the notes of one beam are plain, as a finger's 3 is easily taken for that of a triplet, or they are one group.
+    private func groups(_ row: Row, _ events: [Sheet.Event]) -> [Group] {
+        var out: [Group] = []
+        for i in row.own.indices where events[row.own[i]].beam != true {
+            var j = i
+            while j + 1 < row.own.count, events[row.own[j + 1]].beam == true { j += 1 }
+            let own = row.own[i...j].map { events[$0].length }, plain = own.map { Sheet.Length(type: $0.type, dots: $0.dots) }, count = j - i + 1
+            guard count > 1, own.allSatisfy({ $0.type > 0 }) else { continue }
+            if own.contains(where: \.isTuplet) { out.append(Group(number: nil, from: i, to: j, value: 1, normal: 1, lengths: plain, ticks: plain.reduce(0) { $0 + $1.plain }, cost: 0.5)) }
+            guard count > 4, count & (count - 1) != 0, plain[0].dots == 0, plain.allSatisfy({ $0 == plain[0] }) else { continue }
+            out.append(Group(number: nil, from: i, to: j, value: count, normal: Self.usual(count), lengths: plain, ticks: Double(Self.usual(count)) * plain[0].plain, cost: 1.2))
+        }
+        return out
+    }
+
+    private mutating func setGroups() -> (groups: [Sheet.Place: Int], numbers: [CGRect]) {
+        let numbers = numbers()
+        var places: [Sheet.Place: Int] = [:], groups: [Sheet.Place: Int] = [:], taken: Set<Int> = []
+        for (i, column) in columns.enumerated() { for one in column.events { places[Sheet.Place(bar: column.bar, voice: one.voice, event: one.event)] = i } }
+        for (bar, own) in Dictionary(grouping: columns, by: \.bar).sorted(by: { $0.key < $1.key }) {
+            let line = own[0].line, left = own.map(\.x).min()! - 3 * u, right = own.map(\.x).max()! + 2 * u, whole = Double(sheet.ticks(of: bar)), voices = sheet.bars[bar].voices
+            let near = numbers.indices.filter { left < numbers[$0].x && numbers[$0].x < right && top(line, numbers[$0].x) - 10 * u < numbers[$0].y && numbers[$0].y < top(line + 1, numbers[$0].x) + 14 * u }
+            let rows = voices.indices.map { row(bar, $0, places) }
+            /// The other voices of its staff.
+            func others(_ v: Int) -> [Int] { voices.indices.filter { $0 != v && voices[$0].staff == voices[v].staff } }
+            /// After a 3 that is none the reader leaves a silence that nobody wrote.
+            func isHoled(_ v: Int) -> Bool { others(v).isEmpty && rows[v].gaps.contains { $0 > 0 } && voices[v].events.contains { $0.length.isTuplet } }
+            func isFilled(_ v: Int) -> Bool { others(v).contains { abs(rows[$0].ends - whole) < 2 } }
+            let time = sheet.time(at: bar), isCompound = time.unit >= 8 && time.beats % 3 == 0
+            var found: [[Group]] = voices.indices.map { v in !isFilled(v) && (abs(rows[v].ends - whole) > 1.5 || isHoled(v)) ? self.groups(rows[v], voices[v].events) : [] }
+            for n in near {
+                // It belongs to the voice where it fits best.
+                let all = voices.indices.map { self.groups(n, numbers[n], rows[$0], voices[$0].events, isCompound: isCompound) }
+                if let best = all.indices.filter({ !all[$0].isEmpty }).min(by: { a, b in all[a].map(\.cost).min()! < all[b].map(\.cost).min()! }) { found[best] += all[best] }
+            }
+            var emptied: [Int] = []
+            for v in voices.indices where !found[v].isEmpty {
+                let row = rows[v], count = row.own.count, holed = isHoled(v), filled = isFilled(v)
+                /// What it costs to take a number for something else: a finger, a letter.
+                func ignored(_ n: Int?) -> Double {
+                    guard let one = n.map({ numbers[$0] }) else { return 0 }
+                    return one.from != nil ? 3 : one.values[0].value > 5 ? 2 * max(0, one.values[0].like - 0.3) : 0.5
+                }
+                for (n, all) in Dictionary(grouping: found[v], by: \.number) {
+                    let one = all.min { $0.cost < $1.cost }!
+                    Self.trace("bar \(bar + 1) voice \(v) \(count) notes: \(one.value):\(one.normal) at \(n.map { Int(numbers[$0].x * scale) } ?? 0) from \(one.from) to \(one.to) \(Int(one.ticks)) costs \(String(format: "%.2f", one.cost)) of \(all.count)")
+                }
+                struct Way { var cost: Double, ticks: Double, last: Int, group: Group? = nil, isClosed = false }
+                // The cheapest way to each note for each time that may have passed.
+                var ways = [[Int: Way]](repeating: [:], count: count + 1)
+                ways[0][0] = Way(cost: 0, ticks: 0, last: 0)
+                let begins = Dictionary(grouping: found[v], by: \.from)
+                for k in 0..<count {
+                    let length = voices[v].events[row.own[k]].length, own = length.type == 0 ? whole : length.ticks
+                    for (time, way) in ways[k] {
+                        for isClosed in row.gaps[k] > 0 && holed ? [false, true] : [false] {
+                            let from = way.ticks + (isClosed ? 0 : row.gaps[k]), before = way.cost + (holed && row.gaps[k] > 0 && !isClosed ? 1.2 : 0)
+                            func go(_ next: Int, _ ticks: Double, _ cost: Double, _ group: Group?) {
+                                let at = Int((from + ticks).rounded())
+                                if before + cost < ways[next][at]?.cost ?? .infinity { ways[next][at] = Way(cost: before + cost, ticks: from + ticks, last: time, group: group, isClosed: isClosed) }
+                            }
+                            go(k + 1, own, 0, nil)
+                            for group in begins[k] ?? [] { go(group.to + 1, group.ticks, group.cost - ignored(group.number), group) }
+                        }
+                    }
+                }
+                // What stands after all its notes in another voice may have been put there only because the bar was too full.
+                let tail = others(v).first { w in rows[w].gaps[0] > 0 && !rows[w].own.isEmpty && !emptied.contains(w) && rows[w].xs[0] > row.xs.last! && !voices[w].events.contains { $0.length.type == 0 } }
+                let more = tail.map { rows[$0].own.reduce(0.0) { $0 + voices[tail!].events[$1].length.ticks } } ?? 0
+                func isWhole(_ ticks: Double) -> Bool { abs(ticks - whole) < 1.5 }
+                func off(_ way: Way) -> Double { isWhole(way.ticks) || tail != nil && isWhole(way.ticks + more) ? 0 : way.ticks < whole && filled ? 0.3 : 2 }
+                guard let best = ways[count].values.min(by: { ($0.cost + off($0), $0.ticks) < ($1.cost + off($1), $1.ticks) }) else { continue }
+                var way = best, at = count, read: [String] = [], lengths: [Int: Sheet.Length] = [:], blocks: [(first: Int, last: Int)] = [], closed: Set<Int> = []
+                while at > 0 {
+                    let from = way.group?.from ?? at - 1
+                    if way.isClosed { closed.insert(from) }
+                    if let group = way.group {
+                        if let n = group.number { taken.insert(n); read.insert("\(group.value) in the time of \(group.normal)", at: 0); blocks.append((group.from, group.to)) }
+                        closed.formUnion(group.from + 1..<group.to + 1)
+                        for (k, own) in zip(group.from...group.to, group.lengths) { lengths[k] = Sheet.Length(type: own.type, dots: own.dots, actual: group.value, normal: group.normal) }
+                    }
+                    at = from
+                    way = ways[at][way.last]!
+                }
+                guard !lengths.isEmpty || !closed.isEmpty else { continue }
+                // The voice anew: without the silences inside a group.
+                var events: [Sheet.Event] = [], new: [Int: Int] = [:], k = 0
+                for (e, event) in voices[v].events.enumerated() {
+                    if event.gap != nil, closed.contains(k) { continue }
+                    var event = event
+                    if k < count, row.own[k] == e { event.length = lengths[k] ?? event.length; new[k] = events.count; k += 1 }
+                    events.append(event)
+                }
+                if let tail, !blocks.isEmpty, !isWhole(best.ticks), isWhole(best.ticks + more) { events += voices[tail].events.filter { $0.gap == nil }; emptied.append(tail) }
+                for block in blocks { groups[Sheet.Place(bar: bar, voice: v, event: new[block.first]!)] = new[block.last]! }
+                if events != voices[v].events, !read.isEmpty { said.append("bar \(bar + 1): \(read.joined(separator: ", ")) by the printed number") }
+                sheet.bars[bar].voices[v].events = events
+            }
+            for v in emptied.sorted(by: >) {
+                sheet.bars[bar].voices.remove(at: v)
+                groups = Dictionary(uniqueKeysWithValues: groups.map { place, last in (place.bar == bar && place.voice > v ? Sheet.Place(bar: bar, voice: place.voice - 1, event: place.event) : place, last) })
+            }
+        }
+        func box(_ n: Int) -> CGRect { let one = numbers[n]; return CGRect(x: (one.x - one.width / 2) * scale, y: (one.y - one.high / 2) * scale, width: one.width * scale, height: one.high * scale) }
+        return (groups, numbers.indices.filter { taken.contains($0) || numbers[$0].from != nil }.map(box))
+    }
+
     // MARK: Fingers
+
+    private static func drawn(_ font: CTFont, _ code: UInt16, _ digit: Int) -> (Int, [Float], Double)? {
+        var character = code, glyph = CGGlyph()
+        guard CTFontGetGlyphsForCharacters(font, &character, &glyph, 1), let path = CTFontCreatePathForGlyph(font, glyph, nil), let shape = ScanInk.drawn(path, scale: 90 / CTFontGetSize(font), edge: 0) else { return nil }
+        return (digit, ScanInk.figure(shape, 16, 24), Double(shape.width) / Double(shape.height))
+    }
 
     /// What the figures 0 to 9 look like at 16 by 24 points, and how wide they are.
     private static let figures: [(digit: Int, values: [Float], wide: Double)] = {
-        func drawn(_ font: CTFont, _ code: UInt16, _ digit: Int) -> (Int, [Float], Double)? {
-            var character = code, glyph = CGGlyph()
-            guard CTFontGetGlyphsForCharacters(font, &character, &glyph, 1), let path = CTFontCreatePathForGlyph(font, glyph, nil), let shape = ScanInk.drawn(path, scale: 90 / CTFontGetSize(font), edge: 0) else { return nil }
-            return (digit, ScanInk.figure(shape, 16, 24), Double(shape.width) / Double(shape.height))
-        }
-        return ["TimesNewRomanPS-BoldMT", "TimesNewRomanPSMT", "Helvetica-Bold", "Baskerville-Bold", "Didot-Bold", "Georgia-Bold"].flatMap { name -> [(Int, [Float], Double)] in
+        ["TimesNewRomanPS-BoldMT", "TimesNewRomanPSMT", "Helvetica-Bold", "Baskerville-Bold", "Didot-Bold", "Georgia-Bold"].flatMap { name -> [(Int, [Float], Double)] in
             let font = CTFontCreateWithName(name as CFString, 90, nil)
             return (0...9).compactMap { drawn(font, UInt16(48 + $0), $0) }
         } + (0...5).compactMap { digit in ScanInk.sign(UInt16(0xED10 + digit), space: 60, edge: 0).map { (digit, ScanInk.figure($0, 16, 24), Double($0.width) / Double($0.height)) } }
@@ -605,6 +959,21 @@ struct ScanSigns {
         return out
     }()
 
+    /// How much this ink looks like each of the figures 0 to 9.
+    private func likes(_ x0: Int, _ x1: Int, _ y0: Int, _ y1: Int, _ figures: [(digit: Int, values: [Float], wide: Double)]) -> (figure: [Float], likes: [Double]) {
+        let own = ScanInk.figure((ink.isPale ? shade : page).part(x0, y0, x1 - x0, y1 - y0), 16, 24)
+        var likes = [Double](repeating: -1, count: 10)
+        // In a blurred picture all figures are dark in the middle: what they have in common says nothing.
+        let common = ink.isPale ? Self.common : [Float](repeating: 0, count: own.count)
+        for figure in figures {
+            var (sum, a, b): (Float, Float, Float) = (0, 0, 0)
+            for i in own.indices { let (p, q) = (own[i] - common[i], figure.values[i] - common[i]); sum += p * q; a += p * p; b += q * q }
+            sum /= max(1e-6, (a * b).squareRoot())
+            likes[figure.digit] = max(likes[figure.digit], Double(sum) - 0.5 * abs(Foundation.log(Double(x1 - x0) / Double(y1 - y0) / figure.wide)))
+        }
+        return (own, likes)
+    }
+
     /// Figures that stand alone.
     private mutating func digits() -> [Digit] {
         var out: [Digit] = []
@@ -614,16 +983,7 @@ struct ScanSigns {
             // A head, or what stands where no figure can be, is none.
             let middle = Digit(digit: 0, like: 0, x: Double(x0 + x1) / 2, y: Double(y0 + y1) / 2, width: wide, height: high)
             guard column(of: middle, isAlone: true) != nil, !boxes.contains(where: { $0.contains(CGPoint(x: middle.x, y: middle.y)) }), !columns.contains(where: { c in abs(c.x - middle.x) < 1.2 * u && c.heads.contains { abs($0 + c.down - middle.y) < 0.8 * u } }) else { continue }
-            let own = ScanInk.figure((ink.isPale ? shade : page).part(x0, y0, x1 - x0, y1 - y0), 16, 24)
-            var likes = [Double](repeating: -1, count: 10)
-            // In a blurred picture all figures are dark in the middle: what they have in common says nothing.
-            let common = ink.isPale ? Self.common : [Float](repeating: 0, count: own.count)
-            for figure in Self.figures {
-                var (sum, a, b): (Float, Float, Float) = (0, 0, 0)
-                for i in own.indices { let (p, q) = (own[i] - common[i], figure.values[i] - common[i]); sum += p * q; a += p * p; b += q * q }
-                sum /= max(1e-6, (a * b).squareRoot())
-                likes[figure.digit] = max(likes[figure.digit], Double(sum) - 0.5 * abs(Foundation.log(wide / high / figure.wide)))
-            }
+            let (own, likes) = likes(x0, x1, y0, y1, Self.figures)
             let digit = likes.indices.max { likes[$0] < likes[$1] }!
             Self.trace("alone \(digit) \(likes.map { String(format: "%.2f", $0) }.joined(separator: " ")) at \(Double(x0 + x1) / 2) \(Double(y0 + y1) / 2) size \(wide / u) \(high / u) ink \(Double(spot.count) / u / u) holes 0")
             if likes[digit] >= 0.35 { out.append(Digit(digit: digit, like: likes[digit], x: Double(x0 + x1) / 2, y: Double(y0 + y1) / 2, width: wide, height: high, figure: own, likes: likes)) }
@@ -716,9 +1076,16 @@ struct ScanSigns {
         }
         for (i, own) in Dictionary(grouping: found, by: \.column) {
             // High figures belong to high notes.
-            let c = columns[i], fingers = own.map(\.digit).sorted { $0.y > $1.y }
-            figures += fingers.map { ($0.x, $0.y, i) }
+            let c = columns[i]
+            figures += own.map { ($0.digit.x, $0.digit.y, i) }
             var places = c.events.flatMap { one in sheet.bars[c.bar].voices[one.voice].events[one.event].pitches.indices.map { (one.voice, one.event, $0) } }
+            var fingers = own.map { (text: String($0.digit.digit), x: $0.digit.x, y: $0.digit.y) }.sorted { $0.y > $1.y }
+            // Two side by side over one note are one after the other.
+            if places.count == 1, fingers.count > 1 {
+                fingers = fingers.sorted { $0.x < $1.x }.reduce(into: []) { all, one in
+                    if let last = all.last, abs(last.y - one.y) < 0.4 * high, (0.4 * high...1.1 * high).contains(one.x - last.x) { all[all.count - 1] = (last.text + "-" + one.text, one.x, one.y) } else { all.append(one) }
+                }.sorted { $0.y > $1.y }
+            }
             func step(_ p: (Int, Int, Int)) -> Int { sheet.bars[c.bar].voices[p.0].events[p.1].pitches[p.2].step }
             places.sort { step($0) < step($1) }
             if fingers.count < places.count, fingers.allSatisfy({ $0.y < c.top }) { places.removeFirst(places.count - fingers.count) }
@@ -727,7 +1094,7 @@ struct ScanSigns {
                 let k = c.heads.indices.min { abs(c.heads[$0] - fingers[0].y) < abs(c.heads[$1] - fingers[0].y) }!, all = c.events.flatMap { one in sheet.bars[c.bar].voices[one.voice].events[one.event].pitches.indices.map { (one.voice, one.event, $0) } }
                 if k < all.count { places = [all[k]] }
             }
-            for (one, p) in zip(fingers, places) { sheet.bars[c.bar].voices[p.0].events[p.1].pitches[p.2].finger = String(one.digit) }
+            for (one, p) in zip(fingers, places) { sheet.bars[c.bar].voices[p.0].events[p.1].pitches[p.2].finger = one.text }
             for one in c.events {
                 for (p, pitch) in sheet.bars[c.bar].voices[one.voice].events[one.event].pitches.enumerated() {
                     let before = sheet.bars[c.bar].voices[one.voice].events[..<one.event].flatMap(\.pitches).last { $0.step == pitch.step }?.alter ?? Self.sign(of: pitch.step, sheet.sharps(at: c.bar))

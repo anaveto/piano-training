@@ -529,7 +529,9 @@ enum KnownPiece {
                 var new = Sheet.Event(pitches: event.pitches.map { Sheet.Pitch(step: $0.step, alter: $0.alter, isTied: $0.isTied, isAcross: $0.isAcross) }, length: event.length, gap: event.gap, isGrace: event.isGrace)
                 guard let twin else { return new }
                 let own = read.bars[bar].voices[twin.spot.voice].events[twin.spot.event], spot = Sheet.Spot(bar: bar, voice: twin.spot.voice, event: twin.spot.event, pitch: nil)
-                new.spot = own.spot
+                (new.spot, new.beam) = (own.spot, own.beam)
+                // The page says how it writes them: 12 in the time of 8 are no four triplets.
+                if abs(new.length.ticks - own.length.ticks) < 0.5, new.isGrace == own.isGrace { new.length = own.length }
                 for index in new.pitches.indices { new.pitches[index].finger = own.pitches.first { $0.step == new.pitches[index].step }?.finger }
                 // Two chords of the piece may stand where one was read.
                 if used.insert(spot).inserted { (new.marks, new.slurBegins, new.slurEnds) = (own.marks, own.slurBegins, own.slurEnds) }

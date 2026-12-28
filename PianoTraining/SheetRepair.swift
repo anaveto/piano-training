@@ -15,17 +15,19 @@ extension Sheet.Length {
 }
 
 extension Sheet {
-    mutating func repairRhythm() {
+    /// `groups`: the groups of notes whose number is printed, each by its first note, and its last one: they stay as they are.
+    mutating func repairRhythm(groups: (inout Sheet) -> [Place: Int] = { _ in [:] }) {
         for bar in bars.indices {
             bars[bar].ticks = nil
             // The reader has one word for all double bar lines with a thick one.
             if bars[bar].edge == "heavy-heavy" { bars[bar].edge = "light-heavy" }
         }
         repairMetre()
+        let printed = groups(&self)
         for bar in bars.indices where excess(bar) != 0 || tooEarly(bar) {
             let before = bars[bar]
             for voice in bars[bar].voices.indices where isOdd(voice, in: bar) {
-                if let new = fitting(bars[bar].voices[voice].events, bar: bar, voice: voice) { bars[bar].voices[voice].events = new }
+                if let new = fitting(bars[bar].voices[voice].events, bar: bar, voice: voice, groups: printed) { bars[bar].voices[voice].events = new }
             }
             bars[bar].isRepaired = bars[bar] != before && excess(bar) == 0
             bars[bar].repair = bars[bar].isRepaired ? Self.told(before, bars[bar]) : nil
@@ -178,16 +180,23 @@ extension Sheet {
     }
 
     /// The cells with the fewest misreadings that these notes fill the bar with, each note about where the picture shows it.
-    private func fitting(_ events: [Event], bar: Int, voice: Int) -> [Event]? {
+    private func fitting(_ events: [Event], bar: Int, voice: Int, groups: [Place: Int] = [:]) -> [Event]? {
         // All of a staff may stand a little to the left or right of the other one, as its first note shows.
         let own = bars[bar].voices.filter { $0.staff == bars[bar].voices[voice].staff }.compactMap { voice in voice.events.first { !$0.isGrace } }.filter { $0.gap == nil }.compactMap(\.spot?.x).min()
         let off = own.flatMap { x in times(bar).map { $0.time(x) } } ?? 0
-        return (abs(off) < 20 || abs(off) > 200 ? [0] : [0, -off]).compactMap { fitting(events, bar: bar, voice: voice, shift: $0) }.min { $0.cost < $1.cost }?.events
+        return (abs(off) < 20 || abs(off) > 200 ? [0] : [0, -off]).compactMap { fitting(events, bar: bar, voice: voice, shift: $0, groups: groups) }.min { $0.cost < $1.cost }?.events
     }
 
-    private func fitting(_ events: [Event], bar: Int, voice: Int, shift: Double) -> (events: [Event], cost: Double)? {
+    private func fitting(_ events: [Event], bar: Int, voice: Int, shift: Double, groups: [Place: Int]) -> (events: [Event], cost: Double)? {
         let whole = ticks(of: bar), time = times(bar), sounding = events.filter { $0.gap == nil && !$0.isGrace && $0.length.type != 0 }, count = sounding.count
         guard whole % 240 == 0, count > 0, count <= 64 else { return nil }
+        /// The groups with a printed number, by their first note: how many notes and ticks.
+        var blocks: [Int: (count: Int, ticks: Int)] = [:], inside: Set<Int> = []
+        for (first, last) in groups where first.bar == bar && first.voice == voice {
+            let own = events[first.event...last].filter { !$0.isGrace }, at = events[..<first.event].count { $0.gap == nil && !$0.isGrace && $0.length.type != 0 }
+            blocks[at] = (own.count, Int(own.reduce(0) { $0 + $1.length.ticks }.rounded()))
+            inside.formUnion(at..<at + own.count)
+        }
         let isAlone = !bars[bar].voices.indices.contains { $0 != voice && bars[bar].voices[$0].staff == bars[bar].voices[voice].staff }
         let places = sounding.map { event in event.spot.flatMap { spot in time.map { $0.time(spot.x) + shift } } }
         // Where the reader had put a silence, one is likely.
@@ -202,6 +211,10 @@ extension Sheet {
         table[0][0].cost = 0
         for now in 0..<whole / 240 {
             for first in 0...count where table[first][now].cost < .infinity {
+                if let block = blocks[first], block.ticks % 240 == 0, now * 240 + block.ticks <= whole {
+                    let far = places[first].map { min(1.2, abs($0 - Double(now * 240)) / 100) } ?? 0, next = first + block.count, then = now + block.ticks / 240
+                    if table[first][now].cost + far < table[next][then].cost { table[next][then] = Step(cost: table[first][now].cost + far, from: first, cell: -1, taken: (first..<next).map { $0 }) }
+                }
                 for (index, cell) in Self.cells.enumerated() where now * 240 + cell.ticks <= whole && !(cell.onBeat && now % 2 != 0 && whole % 720 != 0) {
                     func go(_ item: Int, _ tick: Int, _ next: Int, _ cost: Double, _ taken: [Int?], _ before: Double) {
                         guard item < cell.items.count else {
@@ -210,7 +223,7 @@ extension Sheet {
                         }
                         let (ticks, isGap) = cell.items[item]
                         if isGap { return go(item + 1, tick + ticks, next, cost + (gaps.contains(next) ? 0.6 : 1.2) + (isAlone ? 0.4 : 0), taken + [nil], before) }
-                        guard next < count else { return }
+                        guard next < count, !inside.contains(next) else { return }
                         // Past the last note of the other voices it is a guess.
                         let far = places[next].map { min(1.2, abs($0 - Double(tick)) / 100) * (Double(tick) > time!.last ? 0.2 : 1) } ?? 0
                         // One beam or one 3 that was misread changes all its notes.
@@ -233,7 +246,9 @@ extension Sheet {
         guard best.cost < 1.5 + 0.9 * Double(count) else { return nil }
         var out: [Event] = [], (first, now) = (best.first, whole / 240)
         while now > 0 {
-            let step = table[first][now], cell = Self.cells[step.cell]
+            let step = table[first][now]
+            if step.cell < 0 { (out, first, now) = (out + step.taken.reversed().map { sounding[$0!] }, step.from, now - blocks[step.from]!.ticks / 240); continue }
+            let cell = Self.cells[step.cell]
             for (item, taken) in zip(cell.items, step.taken).reversed() {
                 guard let taken else { out.append(Event(gap: item.ticks)); continue }
                 var event = sounding[taken]

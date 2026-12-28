@@ -165,18 +165,27 @@ enum PhotoReader {
             note.say("page \(page): read in \(String(format: "%.1f", SystemClock.now() - began)) s\(failed == 0 ? "" : ", failed \(failed)"), \(words.components(separatedBy: "<measure").count - 1) bars, \(words.components(separatedBy: "<pitch>").count - 1) notes, \(words.components(separatedBy: "<rest").count - 1) rests; kept as \(kept)")
             guard failed == 0 else { throw Sheet.Unfit(words) }
             var sheet = try Sheet(file: Data(words.utf8))
-            sheet.repairRhythm()
+            let ink = ScanInk(image)
+            var numbers: [CGRect] = []
+            sheet.repairRhythm { sheet in
+                guard let ink else { return [:] }
+                let own = ScanSigns.groups(in: &sheet, ink: ink, picture: image)
+                numbers = own.numbers
+                own.said.forEach { note.say("page \(page): \($0)") }
+                return own.groups
+            }
             note.say("page \(page): lengths changed in bars \(sheet.bars.indices.filter { sheet.bars[$0].isRepaired }.map { String($0 + 1) }.joined(separator: " "))")
-            let ink = ScanInk(image), own = ScanRepair.plain(sheet, file: Data(words.utf8), picture: image, ink: ink)
+            let own = ScanRepair.plain(sheet, file: Data(words.utf8), picture: image, ink: ink)
             var fixes = ScanFixes(own.changes, own.doubts, in: &sheet)
             note.say("page \(page): \(own.changes.count) corrections, \(own.doubts.count) doubts\((own.changes + own.doubts).prefix(30).map { "; " + $0.words }.joined())")
             var unclear: [Sheet.Place] = []
             if let ink {
-                let signs = ScanSigns.added(to: sheet, ink: ink, picture: image)
+                let signs = ScanSigns.added(to: sheet, ink: ink, picture: image, numbers: numbers)
                 (sheet, unclear) = (signs.sheet, signs.unclear)
                 fixes.add(ScanFixes([], signs.doubts, in: &sheet), bars: 0, down: 0)
                 signs.said.forEach { note.say("page \(page): \($0)") }
             } else { note.say("page \(page): no lines of a staff to be seen") }
+            sheet.usualBeams()
             return (sheet, fixes, unclear)
         }.value
         #else

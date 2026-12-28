@@ -334,7 +334,7 @@ extension Sheet {
         let count = parts.map { $0.all("measure").count }.max()!
         bars = (0..<count).map { _ in Bar(voices: []) }
         var spans: [(up: Int, staff: Int, bar: Int, tick: Int, last: Int, end: Int)] = [], slurs = SlurReader()
-        let isOwn = root.all("identification/encoding/software").contains { $0.text == Self.program }
+        let software = root.all("identification/encoding/software").map(\.text), isOwn = software.contains(Self.program), hasBeams = isOwn || software.contains("homr")
         // Lengths that cannot be: the file is damaged.
         var mode: String?, marked = false, isBroken = false, endings: [(bars: ClosedRange<Int>, name: String)] = [], ending: (bar: Int, name: String)?
         var left: [String: Int] = parts.count < all.count ? ["parts": all.count - parts.count] : [:]
@@ -443,7 +443,7 @@ extension Sheet {
                             }
                             if e.attributes["print-object"] == "no", event.pitches.isEmpty { event = Event(gap: Int(length.rounded())) }
                             slurs.read(e, voice: "\(number) \(voice)", staff: hand, at: Double(index) * 100_000 + now, into: &event)
-                            if isOwn { event.beam = ["continue", "end"].contains(e.all("beam").first { $0.attributes["number"] ?? "1" == "1" }?.text) }
+                            if hasBeams { event.beam = ["continue", "end"].contains(e.all("beam").first { $0.attributes["number"] ?? "1" == "1" }?.text) }
                             let at = (e.attributes["comment"] ?? "").components(separatedBy: "imgpos:").dropFirst().first?.split(whereSeparator: { !"-0123456789".contains($0) }).prefix(2).compactMap { Int($0) } ?? []
                             if at.count == 2 { event.spot = CGPoint(x: at[0], y: at[1]) }
                             own.events.append(event)
