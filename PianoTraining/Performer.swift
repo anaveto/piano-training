@@ -11,7 +11,7 @@ final class Performer {
     struct Music: Identifiable {
         let id: String, title: String, sheet: Sheet
         let work: Work?
-        /// Only this much of it is known.
+        /// What is played of it.
         let bars: Range<Int>
         let isHeart: Bool
         let ground: Terrain
@@ -19,7 +19,7 @@ final class Performer {
         @MainActor init(_ work: Work, isHeart: Bool) {
             let marks = Marks(work.sheet), bars = Takes.shared.bars(work)
             (id, title, sheet, self.work, self.bars, self.isHeart) = (work.id, work.title, work.sheet, work, bars, isHeart)
-            ground = Terrain(work.sheet, to: bars.upperBound, sections: Set(work.sections.map(\.lowerBound)).union(marks.doubles), jumps: marks.jumps, fine: marks.fine)
+            ground = Terrain(work.sheet, of: bars, sections: Set(work.sections.map(\.lowerBound)).union(marks.doubles), jumps: marks.jumps, fine: marks.fine)
         }
         init(short id: String, _ title: String, _ sheet: Sheet) {
             (self.id, self.title, self.sheet, work, bars, isHeart) = (id, title, sheet, nil, 0..<sheet.bars.count, false)
@@ -75,9 +75,9 @@ final class Performer {
         route = Route(list[0].ground)
         if step == .start, let work = list[0].work {
             // Not those with too few bars after them.
-            let all = Takes.shared.starts(work, limits).filter { $0 < list[0].bars.upperBound }, long = all.filter { list[0].bars.upperBound - $0 >= min(limits.bars, list[0].bars.count) }
+            let all = Takes.shared.places(work, limits), long = all.filter { list[0].bars.upperBound - $0 >= min(limits.bars, list[0].bars.count) }
             var turn: [Int] = []
-            while turn.count < limits.starts { turn += long.count < 2 ? [long.first ?? 0] : Array(long.shuffled().drop { $0 == turn.last }) }
+            while turn.count < limits.starts { turn += long.count < 2 ? [long.first ?? list[0].bars.lowerBound] : Array(long.shuffled().drop { $0 == turn.last }) }
             starts = turn.prefix(limits.starts).map { Start(bar: $0) }
         }
     }
@@ -119,16 +119,18 @@ final class Performer {
         route = Route(music.ground)
         if step != .start { (strokes, pedal, helps) = ([], [], 0) }
         (down, before, isDark, landmark) = ([:], strokes.count, false, nil)
-        bar = place?.bar ?? 0
+        bar = place?.bar ?? music.bars.lowerBound
         events = []
         if step == .on {
-            let allowed: [Event.Kind] = (limits.darkens ? [.dark] : []) + (limits.coughs ? [.cough] : []), kinds = allowed.isEmpty ? [] : (0..<limits.times).map { allowed[$0 % allowed.count] }.shuffled()
+            // Of a few bars no more often than there are chords for it.
+            let first = music.ground.start, last = music.ground.goal, long = Double(last - first), most = max(1, min(limits.times, Int(0.55 * long)))
+            let all: [Event.Kind] = (limits.darkens ? [.dark] : []) + (limits.coughs ? [.cough] : []), allowed = all.shuffled(), kinds = allowed.isEmpty ? [] : (0..<most).map { allowed[$0 % allowed.count] }.shuffled()
             // Not at the very beginning, where nothing goes on yet, nor at the end; and not two at once.
-            let goal = Double(music.ground.goal), part = 0.55 * goal / Double(max(1, kinds.count))
-            events = kinds.enumerated().map { Event(kind: $1, chord: max(2, Int(0.2 * goal + part * (Double($0) + .random(in: 0.1...0.8))))) }
+            let part = 0.55 * long / Double(max(1, kinds.count))
+            events = kinds.enumerated().map { Event(kind: $1, chord: min(last, first + max(2, Int(0.2 * long + part * (Double($0) + .random(in: 0.1...0.8)))))) }
         }
         phase = .ready
-        let first = place.map { own in music.ground.chords.indices.first { music.ground.bar($0) >= own.bar } ?? 0 } ?? 0, end = step == .start ? min(music.ground.goal, music.ground.chords.indices.last { music.ground.bar($0) < (place?.bar ?? 0) + limits.bars + 1 } ?? 0) : music.ground.goal
+        let first = place.map { own in music.ground.chords.indices.first { music.ground.bar($0) >= own.bar } ?? 0 } ?? music.ground.start, end = step == .start ? min(music.ground.goal, music.ground.chords.indices.last { music.ground.bar($0) < (place?.bar ?? 0) + limits.bars + 1 } ?? 0) : music.ground.goal
         // Long lines are cut in the log.
         if first <= end { for group in stride(from: first, through: end, by: 60) { log.debug("take \((group...min(end, group + 59)).map { chord in self.music.ground.keys(chord).map(String.init).joined(separator: "+") }.joined(separator: " "), privacy: .public)") } }
     }
@@ -137,8 +139,8 @@ final class Performer {
     func help() {
         guard phase == .playing else { return }
         helps += 1
-        let all = music.work.map { Takes.shared.starts($0, limits) } ?? Array(stride(from: 0, to: music.sheet.bars.count, by: 4)), now = route.place.map(music.ground.bar) ?? 0
-        guard let next = all.first(where: { $0 > now }) else { return landmark = "To the end from \(music.sheet.name(now..<now + 1))" }
+        let all = music.work.map { Takes.shared.starts($0, limits) } ?? Array(stride(from: 0, to: music.sheet.bars.count, by: 4)), now = route.place.map(music.ground.bar) ?? music.bars.lowerBound
+        guard let next = all.first(where: { $0 > now && $0 < music.bars.upperBound }) else { return landmark = "To the end from \(music.sheet.name(now..<now + 1))" }
         landmark = music.sheet.name(next..<next + 1).capitalizedFirst + (music.sheet.landmark(next).map { ", \($0)" } ?? "")
         bar = next
         log.notice("take: help, \(self.landmark ?? "", privacy: .public)")
@@ -223,9 +225,10 @@ final class Performer {
         var isRight = step.map { $0.isRight([verdict]) } ?? (verdict.isReached && !verdict.wentBack), more = music.sheet.more(verdict, limits)
         if step == .on {
             for index in events.indices { if let time = events[index].time { events[index].isPassed = take.goesOn(after: time, in: events[index].bar, limits) } }
-            isRight = events.allSatisfy(\.isPassed) && !events.isEmpty && !verdict.wentBack
+            // With all of it off nothing happens: then it is right to reach the end.
+            isRight = (events.isEmpty ? verdict.isReached : events.allSatisfy(\.isPassed)) && !verdict.wentBack
             let said = events.filter { $0.time != nil }.map { "\($0.kind == .dark ? "Dark" : "A cough") in bar \(music.sheet.number($0.bar)): \($0.isPassed ? "you played on" : "the next bar did not come in time")." }
-            more = (said.isEmpty ? "It ended before anything happened." : said.joined(separator: " ")) + " " + more
+            if !events.isEmpty { more = (said.isEmpty ? "It ended before anything happened." : said.joined(separator: " ")) + " " + more }
         }
         if helps > 0 { more += " Help asked for \(counted(helps, "time"))." }
         add(verdict, line: music.sheet.line(verdict), more: more, isRight: isRight)
@@ -299,8 +302,8 @@ extension Takes {
         switch step {
         case .take:
             let shorts = Shorts.shared
-            if let short = shorts.next(level: level - limits.below, bars: limits.shortest...max(limits.shortest, limits.longest), not: self.shorts), let sheet = shorts.sheet(short) { return [.init(short: shorts.id(short), shorts.title(short), sheet)] }
-            return one(Pieces.shared.listed.min { $0.sheet.bars.count < $1.sheet.bars.count })
+            if own == nil, let short = shorts.next(level: level - limits.below, bars: limits.shortest...max(limits.shortest, limits.longest), not: self.shorts), let sheet = shorts.sheet(short) { return [.init(short: shorts.id(short), shorts.title(short), sheet)] }
+            return one(own ?? Pieces.shared.listed.min { $0.sheet.bars.count < $1.sheet.bars.count })
         case .cold, nil: return one(own ?? piece(limits))
         // A safe one: what can be played already comes before what is learned.
         case .on: return one(own ?? finished.max { (last($0) ?? -1) < (last($1) ?? -1) } ?? inWork(limits).first { bars($0).count > limits.bars })

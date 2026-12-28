@@ -1,5 +1,6 @@
 // The course of a take (Performer.swift) with a clock and a keyboard of its own: what the first key begins, that no pedal ends it, the end after some silence, "Done" and leaving,
-// the page that goes dark, the places that are named, several pieces, the hall, the help, and that only the first take of a day is the cold one.
+// the page that goes dark, the places that are named, several pieces, the hall, the help, and that only the first take of a day is the cold one. Then what is chosen by hand:
+// a piece for One take, pieces that are not finished, any bars, nothing that happens, and the same music once more.
 //   tools/session/build.sh OUT tools/check-performer.swift; HOMEDIR=(an empty folder) OUT, beside it the .scores and a folder `data`, see Engraver.swift
 import Foundation
 
@@ -161,6 +162,76 @@ func music(_ seed: Int) -> Sheet {
     await wait(3.5)
     _ = await over(own)
     expect("a tap names the next place, and that is told", named?.hasPrefix("Bar ") == true && own.entries.first?.more.hasSuffix("Help asked for 1 time.") == true, "\(named ?? "nothing"); \(own.entries.first?.more ?? "")")
+    own.leave()
+
+    // MARK: What is chosen by hand
+    /// All that is to be played of it, up to the end.
+    func whole(_ own: Performer) async -> Takes.Entry? {
+        await play(own, own.music.ground.start...own.music.ground.goal)
+        await wait(3.5)
+        _ = await over(own)
+        return own.entries.last
+    }
+    let steps = course["cold"]
+    own = begin(nil, takes.music(nil, settings.performing, own: "p1", level: 0, days: 0))
+    let late = await whole(own)
+    expect("after the first key of the day an ordinary take: no step, and not cold", !takes.isFresh && late?.step == nil && late?.isCold == false && late?.isRight == true && course["cold"] == steps, late?.line ?? "none")
+    own.leave()
+
+    let drawn = takes.music(.take, settings.performing, level: 4, days: 0), taken = takes.music(.take, settings.performing, own: "p2", level: 4, days: 0)
+    expect("one take: a short piece from the collection, or the piece that was chosen", drawn.count == 1 && drawn[0].work == nil && taken.map(\.id) == ["p2"], drawn.first?.title ?? "none")
+    own = begin(.take, drawn)
+    _ = await whole(own)
+    let list = own.list
+    own.leave()
+    own = begin(own.step, list)
+    let more = await whole(own)
+    expect("once more: the same step with the same music", more?.step == "take" && more?.title == drawn.first?.title && takes.all.suffix(2).allSatisfy { $0.title == drawn.first?.title }, more?.line ?? "none")
+    own.leave()
+
+    Pieces.shared.save(Work(id: "p3", sheet: music(3), source: .own))
+    let heart = takes.music(.heart, settings.performing, own: "p3", level: 0, days: 0), suggested = takes.music(.recital, settings.performing, level: 0, days: 0)
+    expect("by heart: also one that is not finished; the app itself takes none of these", !takes.finished.contains { $0.id == "p3" } && heart.map(\.id) == ["p3"] && heart[0].isHeart && !suggested.contains { $0.id == "p3" })
+    takes.programme = ["p3", "p1"]
+    let ids = [Performing.Step.row, .listeners, .recital].map { takes.music($0, settings.performing, level: 0, days: 0).map(\.id) }
+    expect("several pieces, listeners and a recital: the same", ids.allSatisfy { $0 == ["p3", "p1"] }, "\(ids)")
+    takes.programme = []
+
+    for bars in [8..<16, 15..<16, 3..<4, 0..<5, 0..<16] {
+        takes.setBars(bars, of: "p1")
+        own = begin(nil, takes.music(nil, settings.performing, own: "p1", level: 0, days: 0))
+        let ground = own.music.ground, page = own.bar
+        expect("bars \(bars.lowerBound + 1) to \(bars.upperBound): the page shows the first of them, and just these are to be played", page == bars.lowerBound && ground.bar(ground.start) == bars.lowerBound && ground.bar(ground.goal) == bars.upperBound - 1 && (ground.start == 0 || ground.bar(ground.start - 1) < bars.lowerBound))
+        let take = await whole(own)
+        expect("  played from there to the end of them", take?.line == "To the end" + (bars.upperBound < 16 ? " of bar \(bars.upperBound)" : "") + ", without a stop." && take?.bars == bars && take?.verdict.first == bars.lowerBound && own.isRight, take?.line ?? "none")
+        own.leave()
+    }
+    takes.setBars(8..<16, of: "p1")
+    own = begin(nil, takes.music(nil, settings.performing, own: "p1", level: 0, days: 0))
+    for _ in 0..<3 { own.key(30, true, at: Clock.now, velocity: 60); own.key(30, false, at: Clock.now + 0.1, velocity: 0); Clock.now += 0.5 }
+    expect("wrong keys at first turn no page back", own.bar == 8, "\(own.bar)")
+    own.leave()
+    own = begin(.start, takes.music(.start, settings.performing, own: "p1", level: 0, days: 0))
+    expect("places to begin at are among them", own.starts.count == settings.performing.starts && own.starts.allSatisfy { (8..<16).contains($0.bar) }, "\(own.starts.map(\.bar))")
+    own.leave()
+    takes.setBars(nil, of: "p1")
+    expect("and back to what the app takes", takes.bars(first) == 0..<16 && !takes.hasBars("p1"))
+
+    for bars in [0..<16, 8..<16, 5..<6] { for (darkens, coughs) in [(true, true), (false, true), (false, false)] {
+        (settings.performing.darkens, settings.performing.coughs) = (darkens, coughs)
+        takes.setBars(bars, of: "p1")
+        player.sounds = []
+        own = begin(.on, takes.music(.on, settings.performing, own: "p1", level: 0, days: 0))
+        let take = await whole(own), said = take?.more ?? ""
+        expect("going on in bars \(bars.lowerBound + 1) to \(bars.upperBound), dark \(darkens), coughs \(coughs)", own.isRight && said.contains("you played on") == (darkens || coughs) && !said.contains("anything") && (player.sounds.isEmpty != coughs || darkens && bars.count == 1), said)
+        own.leave()
+    } }
+    takes.setBars(nil, of: "p1")
+    own = begin(.on, takes.music(.on, settings.performing, own: "p1", level: 0, days: 0))
+    await play(own, 0..<20)
+    own.close()
+    _ = await over(own)
+    expect("nothing happens, and it does not reach the end: that is not right", !own.isRight && own.entries.first?.line == "To bar 5.", own.entries.first?.line ?? "")
     own.leave()
     takes.flush()
     print(bad == 0 ? "all checks passed" : "\(bad) BAD")
