@@ -703,7 +703,7 @@ struct Number: View {
     var body: some View {
         LabeledContent {
             // With two lines beside it the stepper would lose its name.
-            Stepper(text(value), value: $value, in: range, step: step).fixedSize().accessibilityLabel("\(text(value)), \(title)")
+            Stepper(text(value), value: $value, in: range, step: step).fixedSize().accessibilityLabel(title)
         } label: {
             Text(title)
             if let about { Text(about).font(.callout).foregroundStyle(.secondary) }

@@ -13,7 +13,7 @@ struct Book: Codable, Identifiable, Equatable {
     /// Pieces of the list that the user put in.
     var byHand: [String] = []
     var added = Date()
-    /// When the catalogues were asked last.
+    /// When all catalogues answered last.
     var asked: Date?
 
     var name: String { title.isEmpty ? BookNumber.written(id) : title }
@@ -442,8 +442,8 @@ struct Catalogues: Sendable {
         return URLSession(configuration: own)
     }()
 
-    /// What each catalogue says of the number; nothing at all where none could be reached.
-    func books(number: String) async -> [Book]? {
+    /// What each catalogue says of the number, and whether all of them answered; nothing at all where none could be reached.
+    func books(number: String) async -> (books: [Book], isWhole: Bool)? {
         let music = number.hasPrefix("9790"), old = music ? "M" + number.dropFirst(4) : nil
         var asks: [@Sendable () async throws -> [Book]] = []
         for base in ["https://swisscovery.slsp.ch/view/sru/41SLSP_NETWORK", "https://obv-at-obvsg.alma.exlibrisgroup.com/view/sru/43ACC_NETWORK"] {
@@ -459,7 +459,7 @@ struct Catalogues: Sendable {
             asks.append { try await board(number) }
             asks.append { Self.open(try await load(Self.url("https://openlibrary.org/search.json", ["q": "isbn:\(number)", "fields": "title,subtitle,author_name,publisher,isbn", "limit": "3"]))) }
         }
-        return await all(asks)?.map { var book = $0; book.id = number; return book }
+        return await all(asks).map { ($0.books.map { var book = $0; book.id = number; return book }, $0.isWhole) }
     }
 
     /// Books with these words in the title, or in the name of the composer; only those with a number.
@@ -469,16 +469,16 @@ struct Catalogues: Sendable {
         return await all([
             { try await library("https://swisscovery.slsp.ch/view/sru/41SLSP_NETWORK", (words.map { "alma.all_for_ui=\($0)" } + ["alma.all_for_ui=ismn"]).joined(separator: " and ")) },
             { Self.open(try await load(Self.url("https://openlibrary.org/search.json", ["q": title + " piano", "fields": "title,subtitle,author_name,publisher,isbn", "limit": "12"]))) }
-        ])?.filter { $0.id.hasPrefix("97") }
+        ])?.books.filter { $0.id.hasPrefix("97") }
     }
 
-    /// Side by side; the slow and the silent ones do not count.
-    private func all(_ asks: [@Sendable () async throws -> [Book]]) async -> [Book]? {
+    /// Side by side; the slow and the silent ones are left out, and then the answer is not whole.
+    private func all(_ asks: [@Sendable () async throws -> [Book]]) async -> (books: [Book], isWhole: Bool)? {
         await withTaskGroup(of: [Book]?.self) { group in
             for ask in asks { group.addTask { do { return try await ask() } catch { log.notice("a catalogue did not answer: \(error, privacy: .public)"); return nil } } }
-            var out: [Book]?
-            for await found in group { if let found { out = (out ?? []) + found } }
-            return out
+            var out: [Book]?, silent = 0
+            for await found in group { if let found { out = (out ?? []) + found } else { silent += 1 } }
+            return out.map { ($0, silent == 0) }
         }
     }
 
@@ -658,9 +658,9 @@ final class Books {
         return self[number]
     }
 
-    /// Asks the catalogues for the books of which nothing is known: those that they never answered, the others again after a week.
+    /// Asks the catalogues for the books of which nothing is known, each time that the books are looked at.
     func lookUp() async {
-        for book in all where isOpen(book) && book.id.hasPrefix("97") && (book.asked.map { $0.timeIntervalSinceNow < -7 * 86400 } ?? true) { await lookUp(book.id) }
+        for book in all where isOpen(book) && book.id.hasPrefix("97") { await lookUp(book.id) }
     }
 
     func lookUp(_ number: String) async {
@@ -671,7 +671,8 @@ final class Books {
 
     private func ask(_ number: String) async {
         defer { asked.remove(number) }
-        guard var found = await catalogues.books(number: number), let own = self[number] else { return }
+        guard let answer = await catalogues.books(number: number), let own = self[number] else { return }
+        var found = answer.books
         // The table may hold it under another number.
         found += found.compactMap { table.like($0) }.map { var book = $0; book.id = number; return book }
         func worth(_ book: Book) -> (Int, Int, Int) { (reader.read(book).filter { !$0.works.isEmpty }.flatMap(\.works).count, book.lines.count, book.composer.isEmpty ? 0 : 1) }
@@ -683,7 +684,7 @@ final class Books {
         }
         // A title that the user typed stays.
         if best.title.isEmpty { best = own }
-        (best.byHand, best.added, best.asked) = (own.byHand, own.added, .now)
+        (best.byHand, best.added, best.asked) = (own.byHand, own.added, answer.isWhole ? .now : own.asked)
         put(best)
     }
 

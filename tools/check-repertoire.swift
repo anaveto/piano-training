@@ -59,6 +59,16 @@ func check(_ right: Bool, _ what: String) {
         check(mine.due.contains { $0.id == work.id }, "due after its pause")
         mine.played(work.id)
         check(mine[work.id]?.pause == 14 && !mine.due.contains { $0.id == work.id }, "played: comes back after 14 days")
+        // Played in Pieces: a part of it is a day, the whole makes it one that can be played.
+        if var own = mine[work.id] {
+            (own.work, own.state, own.played, own.through, own.pause) = ("a work", .learning, [], nil, nil)
+            mine.put(own)
+            mine.worked(on: "a work", isWhole: false)
+            check(mine[work.id]?.played.count == 1 && mine[work.id]?.state == .learning && mine[work.id]?.through == nil, "a part played in Pieces: the day is kept, no more")
+            mine.worked(on: "a work", isWhole: true)
+            check(mine[work.id]?.played.count == 1 && mine[work.id]?.state == .can && mine[work.id]?.learned != nil && mine[work.id]?.through != nil, "played from beginning to end: can play")
+            mine.worked(on: "another", isWhole: true)
+        }
         mine.remove(work.id)
     }
 
@@ -81,6 +91,11 @@ func check(_ right: Bool, _ what: String) {
     for area in Trained.allCases {
         let picks = next.picks(.init(focus: [area]))
         check(picks.count == 1 && picks[0].work.strength(area) >= 25, "focus \(area.name): " + picks.map { "\(list.composer($0.work)): \($0.work.title), \($0.work.levels)" }.joined())
+    }
+    if let first = next.picks()[safe: 4]?.work.id {
+        var after = next
+        after.seen = [first]
+        check(after.picks()[safe: 4].map { $0.work.id != first && $0.area == nil } ?? false, "read at sight: another one comes on the same day")
     }
     check(next.picks()[safe: 4]?.work.id != NextPieces(list: list, own: [], unwanted: [], weak: weak, reads: 4, day: 9001).picks()[safe: 4]?.work.id, "another piece to read the next day")
     if let one = list.search("chopin op 28 no 4").works.first { for way in -1...1 {

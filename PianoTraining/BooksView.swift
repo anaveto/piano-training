@@ -62,7 +62,7 @@ struct BooksView: View {
     static func state(_ book: Book) -> String {
         let books = Books.shared
         if books.asked.contains(book.id) { return "Looking it up …" }
-        if books.isOpen(book), book.byHand.isEmpty { return book.title.isEmpty ? book.asked == nil ? "Not looked up: no connection" : "Not found in any catalogue" : "Its pieces were not found" }
+        if books.isOpen(book), book.byHand.isEmpty { return book.title.isEmpty ? book.asked == nil ? "Not looked up: no answer yet" : "Not found in any catalogue" : "Its pieces were not found" }
         let lines = books.contents(book), count = BookReader.shown(lines.flatMap(\.works)).count, others = lines.filter { $0.works.isEmpty }.count
         return "\(count + others) piece\(count + others == 1 ? "" : "s")"
     }
@@ -220,8 +220,9 @@ struct BookPage: View {
     private func missing(_ book: Book) -> some View {
         Section {
             if books.asked.contains(id) { HStack { Text("Looking it up …"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } else {
-                Text(book.title.isEmpty ? book.asked == nil ? "The number was not looked up: there is no connection. Type the title of the book, or add its pieces above." : "No catalogue knows this number. Type the title of the book, or add its pieces above."
+                Text(book.title.isEmpty ? book.asked == nil ? "Not every catalogue answered. Look again, or type the title of the book, or add its pieces above." : "No catalogue knows this number. Type the title of the book, or add its pieces above."
                     : "What is in this book was not found. Add its pieces above, one tap each.").foregroundStyle(.secondary)
+                if id.hasPrefix("97") { Button("Look again", systemImage: "arrow.clockwise") { Task { await books.lookUp(id) } } }
                 if book.title.isEmpty || !others.isEmpty {
                     TextField("Title of the book", text: $title).onSubmit {
                         guard !title.isEmpty else { return }

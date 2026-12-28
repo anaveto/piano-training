@@ -2476,7 +2476,7 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Step by step"].waitForExistence(timeout: 10))
         app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(app.buttons["Get it from IMSLP"].waitForExistence(timeout: 5))
+        XCTAssertTrue(any("Scans at IMSLP").waitForExistence(timeout: 5))
         shot("learning")
     }
 
