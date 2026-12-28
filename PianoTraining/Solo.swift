@@ -462,7 +462,7 @@ struct SoloExercise {
     }
 
     /// Where the user's own begins: a little before the bar, but after the last note of what is copied.
-    var border: Double { copied - min(0.3, max(0.05, (round - (line.map(\.on).max() ?? 0)) / 2)) }
+    var border: Double { copied - edge(round) }
 
     /// What is said at the end. `beat` of a hit without swing.
     func judged(_ hits: [Hit]) -> Result {

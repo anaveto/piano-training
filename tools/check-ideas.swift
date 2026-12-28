@@ -45,6 +45,100 @@ func asked(_ own: SoloExercise) -> [Hit] {
 }
 func share(_ own: SoloExercise, _ hits: [Hit]) -> Double { let result = own.judged(hits); return result.right / Double(max(1, result.count)) }
 
+/// A course that finds everything by itself.
+@MainActor func course() {
+    UserDefaults.standard.register(defaults: ["checkUp": false])
+    let folder = FileManager.default.temporaryDirectory.appending(path: "check-ideas-\(ProcessInfo.processInfo.processIdentifier)")
+    var day = 100
+    let own = Course(.solo, Settings(), folder); own.today = { day }
+    own.focus(on: SoloWay.tones.rawValue)
+    let one = own.learning.first!
+    var seen: [SoloStep] = [], notes: [Int] = []
+    // Once a day.
+    for _ in 0..<12 where own[one].stage != .known { notes.append(own.notes(solo: one)); seen.append(own.step(solo: one)); own.played(harmony: one, share: 0.95); day += 1 }
+    own.focus(on: nil)
+    say("over new chords one note of each, then two, then all: \(notes)", Array(notes.prefix(3)) == [1, 2, 0] && Set(notes.dropFirst(2)) == [0] && own.notes(solo: one) == 0)
+    say("the scale has no such bound", own.path.first { Solo.way($0) == .scale }.map { own.notes(solo: $0) } == 0)
+    say("an item goes from copying on, and leaves nothing out: \(seen.map(\.rawValue).joined(separator: " "))", Array(seen.prefix(3)) == [.copy, .change, .manner] && Set(seen.dropFirst(2)) == [.manner] && own[one].stage == .known)
+    say("known, but without the tools: one like it", own.step(solo: one) == .manner)
+    let names = Array(Progression.ladder(.both).map(\.0).filter { $0.keys.count >= 3 && !one.hasPrefix($0.id + ":") }.prefix(5)), group = { (own: Progression, way: SoloWay) in "\(own.id):\(way.rawValue)" }
+    func learn(_ progression: Progression, _ way: SoloWay, _ keys: Int) { for key in progression.keys.prefix(keys) { own.keep("\(group(progression, way)):\(key.rawValue)", isKnown: true, steps: 0, due: 999) } }
+    for progression in names.dropLast() { learn(progression, .tones, 3) }
+    learn(names.last!, .tones, 2)
+    let item = "\(group(names[0], .tones)):\(names[0].keys[0].rawValue)"
+    say("four progressions in three keys and a fifth in two: not yet", own.step(solo: item) == .manner)
+    say("and no song", !own.hasWork("half") && !own.hasWork("chorus"))
+    learn(names.last!, .tones, 3)
+    say("five in three keys each: one's own", own.step(solo: item) == .own)
+    learn(names[0], .scale, 3)
+    say("with the scale not yet: that opens for itself", own.step(solo: "\(group(names[0], .scale)):\(names[0].keys[0].rawValue)") == .manner)
+    if !Songs.all.isEmpty {
+        say("now the songs come", own.hasWork("half") && own.hasWork("chorus"))
+        for source in ChordSource.allCases { say("a blues of twelve bars is the first chorus, \(source.title): \(Songs.order(.chorus, source)[0].title)", Songs.order(.chorus, source)[0].isBlues && Songs.order(.chorus, source)[0].bars == 12) }
+        let blues = Songs.order(.chorus, .both)[0].item(.chorus), others = Songs.all.filter { !$0.isBlues }.map { $0.item(.chorus) }
+        Songs.arrange([.solo: own], isStrict: true)
+        say("the other choruses wait for it, tunes to vary do not", own.later == Set(others))
+        own.keep(blues, isKnown: false, steps: 1, due: 0); own.see(Songs.mark(String(blues.prefix { $0 != ":" })))
+        Songs.arrange([.solo: own], isStrict: true)
+        say("once it was played they come", own.later.isEmpty)
+        var some = Settings(); (some.solo.chosen, some.solo.ways, some.solo.songs) = (true, [.chorus], [Songs.all.first { !$0.isBlues }!.id])
+        let chosen = Course(.solo, some, folder.appending(path: "chosen"))
+        Songs.arrange([.solo: chosen], isStrict: true)
+        say("a song that was chosen waits for no blues", chosen.later.isEmpty && chosen.path.count == 1)
+    }
+    var settings = Settings(); (settings.solo.toolProgressions, settings.solo.toolKeys) = (1, 1)
+    own.adopt(settings)
+    say("both numbers can be set: one progression in one key", own.step(solo: "\(group(names[0], .scale)):\(names[0].keys[0].rawValue)") == .own)
+    own.flush()
+}
+
+/// A copy of a record: nothing of it is lost.
+@MainActor func record(_ path: String) throws {
+    struct Item: Decodable, Equatable { var stage = "", steps = 0, due = 0, gap = 0, misses = 0, shown = false }
+    struct Record: Decodable { let items: [String: Item], levels: [String: Double]?, isPlaced: Bool?, asked: Int, ladder: Int? }
+    let old = URL(fileURLWithPath: path).appending(path: "solo.json"), folder = FileManager.default.temporaryDirectory.appending(path: "check-ideas-record-\(ProcessInfo.processInfo.processIdentifier)")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    try FileManager.default.copyItem(at: old, to: folder.appending(path: "solo.json"))
+    UserDefaults.standard.register(defaults: ["checkUp": true])
+    let before = try JSONDecoder().decode(Record.self, from: Data(contentsOf: old)), own = Course(.solo, Settings(), folder)
+    print("the record: \(before.items.count) items, steps \(Dictionary(grouping: before.items.values, by: \.steps).mapValues(\.count).sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", ")), ways \(Set(before.items.keys.compactMap(Solo.way)).map(\.rawValue).sorted().joined(separator: " "))")
+    // One from before the easier beginnings (no `ladder`) has been due once more since version 23; nothing else asks for one.
+    let isOld = (before.ladder ?? 0) < 3
+    say(isOld ? "the check-up that is due since version 23 still is" : "no check-up again", own.awaitsPlacement == isOld)
+    say("each item with its stage and steps", before.items.allSatisfy { name, item in own[name].steps == item.steps && own[name].stage.rawValue == item.stage && own[name].due == item.due })
+    say("each tempo", (before.levels ?? [:]).allSatisfy { abs(own.tempo(harmony: $0) - $1) < 0.01 || $1 > 200 })
+    let next = own.next()
+    print("     first there: \(Solo.name(next) ?? next), \(own.step(solo: next).name.lowercased()); items with three steps: \(Set(before.items.keys.filter { own[$0].steps == 3 }.map { own.step(solo: $0).rawValue }).sorted().joined(separator: " "))")
+    own.played(harmony: next, share: 0.9)
+    own.flush()
+    let after = try JSONDecoder().decode(Record.self, from: Data(contentsOf: folder.appending(path: "solo.json")))
+    say("after an exercise and saving: \(after.items.count) items, only that one is changed", before.items.allSatisfy { after.items[$0] == $1 || $0 == next })
+    guard isOld else { return }
+    var kept = try JSONSerialization.jsonObject(with: Data(contentsOf: old)) as! [String: Any]
+    kept["ladder"] = 3
+    let done = folder.appending(path: "done")
+    try FileManager.default.createDirectory(at: done, withIntermediateDirectories: true)
+    try JSONSerialization.data(withJSONObject: kept).write(to: done.appending(path: "solo.json"))
+    say("the same record with a check-up of today's kind: none comes", !Course(.solo, Settings(), done).awaitsPlacement)
+    for share in [1, 0.0] {
+        let place = folder.appending(path: "placed \(share)")
+        try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
+        try FileManager.default.copyItem(at: old, to: place.appending(path: "solo.json"))
+        let own = Course(.solo, Settings(), place)
+        own.begin()
+        var count = 0
+        while own.isPlacing, count < 60 { own.placed(own.next(), share); count += 1 }
+        let steps = Dictionary(grouping: before.items.keys) { own[$0].stage == .waiting ? "none" : "\(own[$0].steps)" }.mapValues(\.count).sorted { $0.key < $1.key }, next = own.next()
+        print("     after that check-up, \(share == 0 ? "nothing" : "all") right, \(count) exercises: steps \(steps.map { "\($0.key): \($0.value)" }.joined(separator: ", ")); first \(Solo.name(next) ?? next), \(own.step(solo: next).name.lowercased())")
+        say("it ends, and no other one comes", !own.isPlacing && !own.awaitsPlacement)
+        own.flush()
+    }
+}
+try MainActor.assumeIsolated {
+    course()
+    if CommandLine.arguments.count > 1 { try record(CommandLine.arguments[1]) }
+}
+
 struct Rate { var met = 0, all = 0; mutating func add(_ ok: Bool) { all += 1; if ok { met += 1 } }; var text: String { "\(met) of \(all)" }; var share: Double { Double(met) / Double(max(1, all)) } }
 var narrow: [String: Set<String>] = [:], exercises = 0, real: Set<String> = [], every: Set<String> = [], phrases: Set<String> = [], rates: [String: Rate] = [:], first: [String: String] = [:]
 print("\(Ideas.all.bars.count) ideas of one bar, \(Ideas.all.phrases.values.map(\.count).reduce(0, +)) phrases over \(Ideas.all.phrases.count) progressions")
@@ -87,9 +181,9 @@ for progression in Progression.all {
                         let fitting = stride(from: own.copied, to: own.beats, by: 0.5).map { Hit(key: near(own, 60 + chance(24), $0), beat: $0, end: $0 + 0.5) }
                         rates["\(label): a line of eighths that fits passes", default: Rate()].add(share(own, once + fitting) >= 0.8)
                         if notes > 0, step == .manner {
-                            // All notes of the chord where one or two are asked for.
+                            // All notes of the chord where one or two are asked for: four over the shortest one.
                             var count = 0
-                            let all = stride(from: own.copied, to: own.beats, by: 1).map { beat -> Hit in count += 1; return Hit(key: near(own, 64 + 4 * (count % 4), beat), beat: beat, end: beat + 1) }
+                            let long = min(1, own.moments.map { $0.to - $0.from }.min()! / 4), all = stride(from: own.copied, to: own.beats, by: long).map { beat -> Hit in count += 1; return Hit(key: near(own, 64 + 4 * (count % 4), beat), beat: beat, end: beat + long) }
                             rates["\(label): all notes of the chord pass", default: Rate()].add(share(own, once + all) >= 0.8)
                         }
                         if share(own, once) != 0 { fail("\(name): the first time alone counts") }
@@ -116,74 +210,5 @@ for label in ["rhythm", "end", "place", "manner"].flatMap({ own in ["", ", 1 of 
 for notes in 1...2 { say("\(notes) of each chord: ideas from tunes over \(narrow["\(notes) from tunes"]?.count ?? 0) progressions; all notes of the chord do not pass", rates["manner, \(notes) of each chord: all notes of the chord pass"]!.share <= 0.05) }
 say("copied: the idea passes, notes at random and another line do not", rates["copy: as it is asked, fails"]!.met == 0 && rates["copy: notes at random pass"]!.met == 0 && rates["copy: a line of eighths that fits passes"]!.met == 0)
 
-/// A course that finds everything by itself.
-@MainActor func course() {
-    UserDefaults.standard.register(defaults: ["checkUp": false])
-    let folder = FileManager.default.temporaryDirectory.appending(path: "check-ideas-\(ProcessInfo.processInfo.processIdentifier)")
-    var day = 100
-    let own = Course(.solo, Settings(), folder); own.today = { day }
-    let one = own.path.first { Solo.way($0) == .tones }!
-    func steps() -> [SoloStep] { let before = own.step(solo: one); own.played(harmony: one, share: 0.95); for item in own.path.prefix(12) where item != one { own.played(harmony: item, share: 0.5) }; return [before] }
-    var seen: [SoloStep] = [], notes: [Int] = []
-    for _ in 0..<12 where own[one].stage != .known { notes.append(own.notes(solo: one)); seen += steps(); day += 1 }
-    say("over new chords one note of each, then two, then all: \(notes)", Array(notes.prefix(4)) == [1, 2, 0, 0] && own.notes(solo: one) == 0)
-    say("the scale has no such bound", own.path.first { Solo.way($0) == .scale }.map { own.notes(solo: $0) } == 0)
-    say("an item goes from copying on, and leaves nothing out: \(seen.map(\.rawValue).joined(separator: " "))", Array(seen.prefix(4)) == [.copy, .change, .manner, .manner] && own[one].stage == .known)
-    say("known, but without the tools: one like it", own.step(solo: one) == .manner)
-    let names = Array(Progression.ladder(.both).map(\.0).filter { $0.keys.count >= 3 }.prefix(5)), group = { (own: Progression, way: SoloWay) in "\(own.id):\(way.rawValue)" }
-    func learn(_ progression: Progression, _ way: SoloWay, _ keys: Int) { for key in progression.keys.prefix(keys) { own.keep("\(group(progression, way)):\(key.rawValue)", isKnown: true, steps: 0, due: 999) } }
-    for progression in names.dropLast() { learn(progression, .tones, 3) }
-    learn(names.last!, .tones, 2)
-    let item = "\(group(names[0], .tones)):\(names[0].keys[0].rawValue)"
-    say("four progressions in three keys and a fifth in two: not yet", own.step(solo: item) == .manner)
-    say("and no song", !own.hasWork("half") && !own.hasWork("chorus"))
-    learn(names.last!, .tones, 3)
-    say("five in three keys each: one's own", own.step(solo: item) == .own)
-    learn(names[0], .scale, 3)
-    say("with the scale not yet: that opens for itself", own.step(solo: "\(group(names[0], .scale)):\(names[0].keys[0].rawValue)") == .manner)
-    if !Songs.all.isEmpty {
-        say("now the songs come", own.hasWork("half") && own.hasWork("chorus"))
-        for source in ChordSource.allCases { say("a blues of twelve bars is the first chorus, \(source.title): \(Songs.order(.chorus, source)[0].title)", Songs.order(.chorus, source)[0].isBlues && Songs.order(.chorus, source)[0].bars == 12) }
-        let blues = Songs.order(.chorus, .both)[0].item(.chorus), others = Songs.all.filter { !$0.isBlues }.map { $0.item(.chorus) }
-        Songs.arrange([.solo: own], isStrict: true)
-        say("the other choruses wait for it, tunes to vary do not", own.later == Set(others))
-        own.keep(blues, isKnown: false, steps: 1, due: 0); own.see(Songs.mark(String(blues.prefix { $0 != ":" })))
-        Songs.arrange([.solo: own], isStrict: true)
-        say("once it was played they come", own.later.isEmpty)
-        var some = Settings(); (some.solo.chosen, some.solo.ways, some.solo.songs) = (true, [.chorus], [Songs.all.first { !$0.isBlues }!.id])
-        let chosen = Course(.solo, some, folder.appending(path: "chosen"))
-        Songs.arrange([.solo: chosen], isStrict: true)
-        say("a song that was chosen waits for no blues", chosen.later.isEmpty && chosen.path.count == 1)
-    }
-    var settings = Settings(); (settings.solo.toolProgressions, settings.solo.toolKeys) = (1, 1)
-    own.adopt(settings)
-    say("both numbers can be set: one progression in one key", own.step(solo: "\(group(names[0], .scale)):\(names[0].keys[0].rawValue)") == .own)
-    own.flush()
-}
-
-/// A copy of a record: nothing of it is lost.
-@MainActor func record(_ path: String) throws {
-    struct Item: Decodable, Equatable { var stage = "", steps = 0, due = 0, gap = 0, misses = 0, shown = false }
-    struct Record: Decodable { let items: [String: Item], levels: [String: Double]?, isPlaced: Bool?, asked: Int }
-    let old = URL(fileURLWithPath: path).appending(path: "solo.json"), folder = FileManager.default.temporaryDirectory.appending(path: "check-ideas-record-\(ProcessInfo.processInfo.processIdentifier)")
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    try FileManager.default.copyItem(at: old, to: folder.appending(path: "solo.json"))
-    UserDefaults.standard.register(defaults: ["checkUp": true])
-    let before = try JSONDecoder().decode(Record.self, from: Data(contentsOf: old)), own = Course(.solo, Settings(), folder)
-    print("the record: \(before.items.count) items, steps \(Dictionary(grouping: before.items.values, by: \.steps).mapValues(\.count).sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", ")), ways \(Set(before.items.keys.compactMap(Solo.way)).map(\.rawValue).sorted().joined(separator: " "))")
-    say("no check-up again", !own.awaitsPlacement)
-    say("each item with its stage and steps", before.items.allSatisfy { name, item in own[name].steps == item.steps && own[name].stage.rawValue == item.stage && own[name].due == item.due })
-    say("each tempo", (before.levels ?? [:]).allSatisfy { abs(own.tempo(harmony: $0) - $1) < 0.01 || $1 > 200 })
-    let next = own.next()
-    print("     first there: \(Solo.name(next) ?? next), \(own.step(solo: next).name.lowercased()); items with three steps: \(Set(before.items.keys.filter { own[$0].steps == 3 }.map { own.step(solo: $0).rawValue }).sorted().joined(separator: " "))")
-    own.played(harmony: next, share: 0.9)
-    own.flush()
-    let after = try JSONDecoder().decode(Record.self, from: Data(contentsOf: folder.appending(path: "solo.json")))
-    say("after an exercise and saving: \(after.items.count) items, only that one is changed", before.items.allSatisfy { after.items[$0] == $1 || $0 == next })
-}
-try MainActor.assumeIsolated {
-    course()
-    if CommandLine.arguments.count > 1 { try record(CommandLine.arguments[1]) }
-}
 print(bad == 0 ? "all passed" : "\(bad) bad")
 exit(bad == 0 ? 0 : 1)
