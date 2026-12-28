@@ -460,12 +460,18 @@ final class RoundPlayer {
         (beat, held) = (-before, [:])
         passage.tell(piece.notes.filter { $0.touch != .grace })
         for number in (-before)... {
-            let own = passage.beats[number], at = start + passage.sounds(own.tick) * passage.pace
+            let own = passage.beats[number]
             guard own.tick < piece.ticks else { break }
+            // After a fermata the beat waits for the next key.
+            while let stop = passage.fermatas.first, stop <= own.tick {
+                try await pause(max(0.01, passage.start + passage.sounds(stop) * passage.pace - 0.02 - now))
+                _ = passage.stand(at: now, isStruck: false)
+            }
+            let start = passage.start, at = start + passage.sounds(own.tick) * passage.pace
             try await pause(at - 0.1 - now)
             if number < 0 || settings.metronome {
                 player.click(at: at, strong: own.isStrong)
-                for tick in passage.ticks(after: number, settings) { player.click(at: start + passage.sounds(tick) * passage.pace, strong: false, between: true) }
+                for tick in passage.ticks(after: number, settings) where tick < passage.fermatas.first ?? .max { player.click(at: start + passage.sounds(tick) * passage.pace, strong: false, between: true) }
             }
             try await pause(at - now)
             beat = number
@@ -486,6 +492,7 @@ final class RoundPlayer {
     func key(_ key: Int, _ down: Bool, at time: Double, velocity: Int) {
         guard let passage, passage.isScheduled, beat != nil else { return }
         let struck = velocity > 0 ? velocity : statistics.notes.velocities([key]).first ?? 64
+        if down { _ = passage.stand(at: time, isStruck: true) }
         passage.keep(key, down, struck, at: time)
         passage.advance(to: time)
         guard down else {
@@ -517,7 +524,7 @@ extension Piece {
         guard !moved.isEmpty else { return self }
         let own = notes.map { note in
             guard moved.contains(where: { $0.holds(note) }) else { return note }
-            return Note(key: note.key, start: note.start, end: note.end, staff: 1 - note.staff, voice: note.voice, touch: note.touch, row: note.row ?? note.staff, last: note.last)
+            return Note(key: note.key, start: note.start, end: note.end, staff: 1 - note.staff, voice: note.voice, touch: note.touch, row: note.row ?? note.staff, last: note.last, marks: note.marks)
         }
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: own, lines: lines, signs: signs, sung: sung, swings: swings, extras: extras, counted: counted)
     }
@@ -526,8 +533,8 @@ extension Piece {
     func rolled(_ moments: [(staff: Int, tick: Int)]) -> Piece {
         guard !moments.isEmpty else { return self }
         let own = notes.map { note in
-            guard note.key > 0, [.plain, .legato].contains(note.touch), moments.contains(where: { $0.staff == note.staff && $0.tick == note.start }) else { return note }
-            return Note(key: note.key, start: note.start, end: note.end, staff: note.staff, voice: note.voice, touch: .rolled, row: note.row, last: note.last)
+            guard note.key > 0, [.plain, .legato, .tenuto, .portato].contains(note.touch), moments.contains(where: { $0.staff == note.staff && $0.tick == note.start }) else { return note }
+            return Note(key: note.key, start: note.start, end: note.end, staff: note.staff, voice: note.voice, touch: .rolled, row: note.row, last: note.last, marks: note.marks)
         }
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: own, lines: lines, signs: signs, sung: sung, swings: swings, extras: extras, counted: counted)
     }
