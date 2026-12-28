@@ -136,6 +136,7 @@ struct RecordingView: View {
         self.name = name
         let ground = ground, isOurs = url.path.hasPrefix(URL.temporaryDirectory.path)
         work = Task {
+            let begun = Date.now
             let (parts, tell) = AsyncStream<Double>.makeStream()
             let writing = Task.detached(priority: .userInitiated) { () async throws -> [Stroke] in
                 let isOpen = url.startAccessingSecurityScopedResource()
@@ -146,8 +147,8 @@ struct RecordingView: View {
             await withTaskCancellationHandler {
                 for await part in parts { step = .writing(part) }
                 do {
-                    let begun = Date(), new = try await writing.value
-                    log.notice("notes written down: \(new.count), \(begun.timeIntervalSinceNow) s")
+                    let new = try await writing.value
+                    log.notice("notes written down: \(new.count), \(-begun.timeIntervalSinceNow) s")
                     guard !Task.isCancelled else { return }
                     guard new.count > 7 else { return step = .problem("No piano was heard.") }
                     if let ground {
