@@ -266,6 +266,8 @@ struct Question {
     var names: [String] = [], says = ""
     /// The extract that a phrase is from.
     var source: String?
+    /// Single notes and what grows out of them: judged together.
+    var row: EarRow?
     /// Seconds from the beginning of all, and when the last sound begins.
     var sounds: [Sheet.Sounding] = []
     var last: Double { sounds.map(\.on).max() ?? 0 }

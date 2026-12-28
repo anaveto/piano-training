@@ -1286,22 +1286,21 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     expect("\(Quiz.name(item) ?? item): built up in \(keys.first?.name ?? "-") in \(steps) steps, then from memory in \(keys.dropFirst().map(\.name))\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && keys.count == 3 && zip(keys, keys.dropFirst()).allSatisfy { !Shift.isSame($0, $1) })
 }
 
-/// Notes and chords by ear: single notes and the other questions come in turns, each asked by its own trainer, none twice and none without an answer that counts; a pause between
+/// Notes and chords by ear: single notes and the other questions come in turns, none twice and none without an answer that counts; a pause between
 /// them keeps the one that stands open; by hand it is one of the two; and with one area only that.
 @MainActor func mixed() {
     var settings = Settings(); (settings.firstWait, settings.spacing, settings.duration, settings.showNew) = (0.02, 0.02, 0.02, false)
     (settings.heard.spacing, settings.heard.tempo, settings.heard.showNew) = (0.02, 240, false)
-    let (reader, player, statistics, _) = session(.notes, settings), trainer = EarTrainer(player, statistics, reader.course)
+    let (reader, player, statistics, _) = session(.notes, settings), trainer = Asker(player, statistics, reader.course)
     trainer.course.settled([])
     /// Answers what stands open, right or wrong, and tells of which of the two it was.
     func answer(_ right: Bool) -> Bool? {
-        wait(20) { trainer.isNotes ? trainer.notes.phase == .answering : trainer.short.phase == .answering }
-        let before = trainer.score, isNotes = trainer.isNotes
+        wait(20) { trainer.phase == .answering }
+        let before = trainer.score, isNotes = trainer.question?.row != nil
+        guard trainer.phase == .answering, let question = trainer.question else { return nil }
         if isNotes {
-            guard trainer.notes.phase == .answering else { return nil }
-            for (index, note) in trainer.notes.question.enumerated() { trainer.key(note + (right || index > 0 ? 0 : 1), true); trainer.key(note, false) }
+            for (index, note) in question.notes.enumerated() { trainer.key(note + (right || index > 0 ? 0 : 1), true); trainer.key(note, false) }
         } else {
-            guard trainer.short.phase == .answering, let question = trainer.short.question else { return nil }
             if question.item.hasPrefix("side:") {
                 let keys = question.notes, side = (keys.last! - (question.given.first?.first?.key ?? keys[0])).signum()
                 trainer.key(question.given[0][0].key + (right ? side : side == 0 ? 1 : -side), true)
@@ -1311,7 +1310,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         }
         wait(3) { trainer.score.answers > before.answers }
         let isCounted = trainer.score.answers == before.answers + 1 && trainer.score.right == before.right + (right ? 1 : 0)
-        if !right { (trainer.isNotes ? trainer.notes.question.map { [$0] } : trainer.short.question?.answer.map { $0.map(\.key) } ?? []).forEach { m in m.forEach { trainer.key($0, true) }; wait(0.4); m.forEach { trainer.key($0, false) } } }
+        if !right { (trainer.question?.answer.map { $0.map(\.key) } ?? []).forEach { m in m.forEach { trainer.key($0, true) }; wait(0.4); m.forEach { trainer.key($0, false) } } }
         return isCounted ? isNotes : nil
     }
     trainer.enter(); trainer.start(settings)
@@ -1321,22 +1320,22 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     // Paused at a question of either kind, and in the moment between two.
     var odd: [String] = []
     for want in [true, false] {
-        for _ in 0..<60 where trainer.isNotes != want { _ = answer(true); wait(0.05) }
-        wait(20) { trainer.isNotes ? trainer.notes.phase == .answering : trainer.short.phase == .answering }
-        let before = trainer.isNotes ? "\(trainer.notes.question)" : trainer.short.question?.item ?? "-", own = trainer.isNotes
+        for _ in 0..<60 where (trainer.question?.row != nil) != want { _ = answer(true); wait(0.05) }
+        wait(20) { trainer.phase == .answering }
+        let before = "\(trainer.question?.item ?? "-") \(trainer.question?.notes ?? [])"
         trainer.stop(); wait(0.1); trainer.start(settings)
-        wait(20) { trainer.isNotes ? trainer.notes.phase == .answering : trainer.short.phase == .answering }
-        let after = trainer.isNotes ? "\(trainer.notes.question)" : trainer.short.question?.item ?? "-"
-        if own != trainer.isNotes || before != after { odd.append("\(before) then \(after)") }
+        wait(20) { trainer.phase == .answering }
+        let after = "\(trainer.question?.item ?? "-") \(trainer.question?.notes ?? [])"
+        if before != after { odd.append("\(before) then \(after)") }
     }
     expect("a pause keeps the question, of single notes and of the others\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
     trainer.stop()
     for part in ["", "interval", "progression"] {
-        let (reader, player, statistics, _) = session(.notes, settings), own = EarTrainer(player, statistics, reader.course)
+        let (reader, player, statistics, _) = session(.notes, settings), own = Asker(player, statistics, reader.course)
         own.course.settled([]); own.course.focus(on: part)
         own.enter(); own.start(settings)
-        wait(20) { own.isNotes ? own.notes.phase == .answering : own.short.phase == .answering }
-        let found = own.isNotes ? "" : own.short.question.flatMap { Quiz.kind($0.item)?.rawValue } ?? "-"
+        wait(20) { own.phase == .answering }
+        let found = own.question?.row != nil ? "" : own.question.flatMap { Quiz.kind($0.item)?.rawValue } ?? "-"
         expect("one area by itself: \(part.isEmpty ? "single notes" : part)", found == part)
         own.stop()
     }
@@ -1344,8 +1343,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     for isNotes in [false, true, false] {
         settings.asksNotes = isNotes
         trainer.start(settings)
-        wait(20) { trainer.isNotes ? trainer.notes.phase == .answering : trainer.short.phase == .answering }
-        expect("by hand: \(isNotes ? "single notes" : "the others")", trainer.isNotes == isNotes && (isNotes ? !trainer.notes.question.isEmpty : trainer.short.question != nil))
+        wait(20) { trainer.phase == .answering }
+        expect("by hand: \(isNotes ? "single notes" : "the others")", trainer.question != nil && (trainer.question?.row != nil) == isNotes)
     }
     trainer.stop()
 }
@@ -1356,9 +1355,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         settings.count = count
         var odd: [String] = []
         for way in ["at once", "at the last note", "while it sounds again", "paused", "paused after a mistake", "paused twice"] {
-            let (reader, player, statistics, _) = session(.notes, settings), trainer = Trainer(player, statistics, reader.course)
+            let (reader, player, statistics, _) = session(.notes, settings), trainer = Asker(player, statistics, reader.course)
             trainer.enter(); trainer.start(settings); wait(5) { trainer.phase == .answering }
-            let question = trainer.question
+            let question = trainer.question?.notes ?? []
             func pause(_ seconds: Double = 0.2) { trainer.stop(); wait(seconds); trainer.start(settings) }
             func mistake() { question.dropLast().forEach { trainer.key($0, true) }; trainer.key(question.last! + 1, true) }
             let isClean = way == "paused" || way == "paused twice"
@@ -1370,7 +1369,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             }
             if way == "while it sounds again" { wait(0.4) }
             if way == "paused after a mistake" { pause() }
-            if way.hasPrefix("paused") { wait(0.02); wait(5) { trainer.phase == .answering }; if trainer.question != question { odd.append("\(way): another question") } }
+            if way.hasPrefix("paused") { wait(0.02); wait(5) { trainer.phase == .answering }; if trainer.question?.notes != question { odd.append("\(way): another question") } }
             question.forEach { trainer.key($0, true) }
             if trainer.phase != .shown || trainer.score.answers != 1 || trainer.score.right != (isClean ? 1 : 0) { odd.append("\(way): \(trainer.phase), \(trainer.score.right) of \(trainer.score.answers)") }
             trainer.stop()

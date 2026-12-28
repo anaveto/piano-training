@@ -47,21 +47,24 @@ func masked(_ text: String) -> String { text.replacingOccurrences(of: "-?[0-9]+\
             (settings.showAnswer, settings.repeatCorrect, settings.chordShowAnswer, settings.chordRepeat) = (shows, shows, shows, shows)
             for subject in [Subject.byEar, .theory] { (settings[quiz: subject].shows, settings[quiz: subject].repeats) = (shows, shows) }
             settings.count = 3
+            // Single notes alone.
+            (settings.heard.limited, settings.heard.kinds) = (true, [])
             for subject in [Subject.notes, .chords, .byEar, .theory] {
                 let (player, statistics, course, folder) = session(subject, settings), name = "\(subject.rawValue) \(isAutomatic ? "automatic" : "chosen")\(isCheckUp ? " check-up" : "")\(shows ? " shows" : "")"
                 var lines: [String] = []
                 func say(_ line: String) { lines.append(line) }
                 switch subject {
                 case .notes:
-                    let trainer = Trainer(player, statistics, course)
+                    let trainer = Asker(player, statistics, course)
+                    var notes: [Int] { trainer.question?.notes ?? [] }
                     trainer.enter(); trainer.start(settings)
                     for step in 0..<8 {
                         wait(20) { trainer.phase == .answering }
-                        let asked = trainer.question
+                        let asked = notes
                         say("\(asked)\(trainer.isNew ? " new" : "")")
                         if step % 4 == 1 { asked.dropLast().forEach { trainer.key($0, true) }; trainer.key(asked.last! + 1, true); say("wrong: \(trainer.phase) \(trainer.incorrect)"); wait(20) { trainer.phase == .answering } }
-                        if step % 4 == 2 { trainer.stop(); trainer.start(settings); wait(20) { trainer.phase == .answering }; say("again \(trainer.question == asked)") }
-                        if step % 4 == 3, course.isPlacing { trainer.pass() } else { trainer.question.forEach { trainer.key($0, true) } }
+                        if step % 4 == 2 { trainer.stop(); trainer.start(settings); wait(20) { trainer.phase == .answering }; say("again \(notes == asked)") }
+                        if step % 4 == 3, course.isPlacing { trainer.pass() } else { notes.forEach { trainer.key($0, true) } }
                         say("\(trainer.phase) \(trainer.incorrect) \(trainer.score)")
                         wait(20) { trainer.phase != .shown }
                     }
@@ -229,32 +232,30 @@ func taking() {
 @MainActor final class Rig {
     let subject: Subject, player: Player, statistics: Statistics, course: Course, folder: URL, trainer: any Asking
     var settings: Settings
-    /// In Ear one of two asks: single notes, or what is short besides them.
-    var ear: Trainer? { (trainer as? EarTrainer).flatMap { $0.isNotes ? $0.notes : nil } }
     var chords: ChordTrainer? { trainer as? ChordTrainer }
-    var asker: Asker? { trainer as? Asker ?? (trainer as? EarTrainer).flatMap { $0.isNotes ? nil : $0.short } }
+    var asker: Asker? { trainer as? Asker }
     var verdict: OwnVerdict { trainer.verdict }
 
     init(_ subject: Subject, _ settings: Settings) {
         (self.subject, self.settings) = (subject, settings)
         (player, statistics, course, folder) = session(subject, settings)
-        trainer = switch subject { case .notes: EarTrainer(player, statistics, course); case .chords: ChordTrainer(player, statistics, course); default: Asker(player, statistics, course) }
+        trainer = switch subject { case .chords: ChordTrainer(player, statistics, course); default: Asker(player, statistics, course) }
         trainer.enter(); trainer.start(settings)
     }
 
-    var isOpen: Bool { ear.map { $0.phase == .answering } ?? asker.map { $0.phase == .answering } ?? (chords!.chord != nil && chords!.answer.isEmpty) }
+    var isOpen: Bool { asker.map { $0.phase == .answering } ?? (chords!.chord != nil && chords!.answer.isEmpty) }
     /// Its notes stand there, or nothing is right or wrong.
-    var isShown: Bool { ear?.isNew ?? asker.map { $0.isNew || $0.isMet || $0.helps || $0.question?.tune != nil } ?? !chords!.help.isEmpty }
-    var id: String { ear.map { "\($0.question)" } ?? asker.map { "\($0.question?.item ?? "-") \($0.question?.key.name ?? "-") \($0.question?.notes ?? [])" } ?? "\(chords!.chord?.id ?? "-") \(chords!.symbol)" }
-    var given: PlayedAnswer? { ear.map(\.given) ?? asker.map(\.given) ?? chords!.given }
+    var isShown: Bool { asker.map { $0.isNew || $0.isMet || $0.helps || $0.question?.tune != nil } ?? !chords!.help.isEmpty }
+    var id: String { asker.map { "\($0.question?.item ?? "-") \($0.question?.key.name ?? "-") \($0.question?.notes ?? [])" } ?? "\(chords!.chord?.id ?? "-") \(chords!.symbol)" }
+    var given: PlayedAnswer? { asker.map(\.given) ?? chords!.given }
     /// All that could tell whether it was right: what the page shows, what is counted, what sounds.
     var told: String {
-        let page = ear.map { "\($0.phase) \($0.incorrect) \($0.isShifted)" } ?? asker.map { "\($0.phase) \($0.incorrect) \($0.isTurned) \($0.done) \($0.helps)" } ?? "\(chords!.correct as Any) \(chords!.isTurned) \(chords!.answer.count) \(chords!.help.count)"
+        let page = asker.map { "\($0.phase) \($0.incorrect) \($0.isTurned) \($0.judged != nil) \($0.done) \($0.helps)" } ?? "\(chords!.correct as Any) \(chords!.isTurned) \(chords!.answer.count) \(chords!.help.count)"
         return "\(page) \(trainer.score) \(answers(statistics, folder).count) \(player.performed.count + player.played.count) \(given?.moments.joined().contains { $0.isRight != nil || $0.place == nil } ?? false)"
     }
     var log: Int { answers(statistics, folder).count }
 
-    var right: [[Int]] { ear.map { $0.question.map { [$0] } } ?? asker.map { $0.question!.answer.map { $0.map(\.key) } } ?? [chords!.chord!.notes.map(\.key)] }
+    var right: [[Int]] { asker.map { $0.question!.answer.map { $0.map(\.key) } } ?? [chords!.chord!.notes.map(\.key)] }
     /// One key wrong, and which.
     var wrong: (moments: [[Int]], key: Int) {
         var all = right
@@ -384,16 +385,16 @@ func taking() {
         }
         guard rig.verdict.stage == .told, let judged = rig.verdict.judged else { wrong("not told"); break }
         counted("told")
-        let isTold = rig.ear.map { $0.phase == .shown } ?? rig.asker.map { $0.phase == .shown || $0.helps } ?? !(rig.chords!.answer.isEmpty && rig.chords!.help.isEmpty)
+        let isTold = rig.asker.map { $0.phase == .shown || $0.helps } ?? !(rig.chords!.answer.isEmpty && rig.chords!.help.isEmpty)
         let own = rig.given!, behind = own.moments.joined().contains { $0.place == nil }
         if judged.isCorrect != isRight || isRight != judged.mistakes.isEmpty { wrong("judged \(judged.isCorrect), \(judged.mistakes)") }
         if !isRight, own.moments.joined().filter({ $0.isRight == false }).map(\.written.key) != [key] { wrong("the wrong notes: \(own)") }
         if behind != (!isRight && isTold) { wrong("the right answer behind it: \(behind)") }
         if !isRight, !isOne, way.contains("says wrong"), rig.verdict.said?.contains("Found 1 of 1.") != true { wrong(rig.verdict.said ?? "nothing said") }
         let isHeard = rig.player.performed.count + rig.player.played.count > sounds
-        let should = rig.ear.map { $0.phase == .shown && (!isRight || rig.settings.repeatCorrect) } ?? rig.asker.map { $0.phase == .shown && (!isRight || rig.settings[quiz: rig.subject].repeats) } ?? (!rig.chords!.answer.isEmpty && (!isRight || rig.settings.chordRepeat))
+        let should = rig.asker.map { $0.phase == .shown && (!isRight || rig.settings[quiz: rig.subject].repeats) } ?? (!rig.chords!.answer.isEmpty && (!isRight || rig.settings.chordRepeat))
         if isHeard != should { wrong("the answer sounds: \(isHeard)") }
-        let isOver = rig.ear.map { $0.phase == .shown } ?? rig.asker.map { $0.phase == .shown } ?? !rig.chords!.answer.isEmpty
+        let isOver = rig.asker.map { $0.phase == .shown } ?? !rig.chords!.answer.isEmpty
         if way.contains("message") {
             Notices.shared.settings = rig.settings
             Notices.shared.settings.noticeHolds = true
