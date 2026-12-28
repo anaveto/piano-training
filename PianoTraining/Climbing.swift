@@ -65,12 +65,12 @@ extension Course {
     }
 
     /// The keys of an exercise that come on a day, today or `next` time. Those at their wall go first, by themselves; then as it goes the new ones, while there are some; then
-    /// those that waited longest, as many as a day holds. Of a number that is set: so many, of a passage so many new ones beside the others.
+    /// those that waited longest, of either as many as a day holds. Of a number that is set: so many, of a passage so many new ones beside the others.
     private func keys(_ exercise: Exercise, next: Bool = false) -> [Int] {
         let speeds = Speeds.shared, walls = speeds.walls[exercise.id] ?? [:], new = unplayed(exercise)
         guard exercise.variation != "part" else { return exercise.keys }
         if !next, let climb = speeds.climbs[exercise.id], climb.day == today() { return climb.keys }
-        if walls.isEmpty, opens(exercise) { return new }
+        if walls.isEmpty, opens(exercise) { return Array(new.prefix(fitting(exercise, new, once: true))) }
         if walls.isEmpty, subject == .passages, keysADay != KeysADay.asItGoes { return exercise.keys.filter { !new.contains($0) || new.prefix(keysADay).contains($0) } }
         func day(_ key: Int) -> Int { speeds.last["\(exercise.id):\(key)"]?.day ?? -1 }
         let all = walls.isEmpty ? exercise.keys : exercise.keys.filter { walls[$0] != nil }, first = all.enumerated().sorted { (day($0.element), $0.offset) < (day($1.element), $1.offset) }.map(\.element)
@@ -83,16 +83,16 @@ extension Course {
         return own
     }
 
-    /// As many of these keys as fit into the turn of an area, one at least.
-    private func fitting(_ exercise: Exercise, _ keys: [Int]) -> Int {
+    /// As many of these keys as fit into the turn of an area, one at least. `once`: new ones, each played once.
+    private func fitting(_ exercise: Exercise, _ keys: [Int], once: Bool = false) -> Int {
         var left = Double(settings.practiceBlock) * 60
         return max(1, keys.prefix { key in
-            left -= seconds(exercise, key)
+            left -= seconds(exercise, key, once: once)
             return left >= 0
         }.count)
     }
     /// How long a key of it takes on a day, up to its limit and back, for one who plays it as on the last days; before a limit was found, up to the speed that is expected.
-    private func seconds(_ exercise: Exercise, _ key: Int) -> Double {
+    private func seconds(_ exercise: Exercise, _ key: Int, once: Bool) -> Double {
         let last = Speeds.shared.last["\(exercise.id):\(key)"], start = Int(start(exercise).rounded())
         let able = max(last?.tempo ?? start, last?.limit != nil ? 0 : subject == .technique ? Speeds.shared.records[exercise.id]?.shape ?? Int(speed(exercise.group)) : exercise.goal)
         var climb = Climb(day: 0, keys: [key], start: start, before: last.map { [key: $0.tempo] } ?? [:], limits: last?.limit.map { [key: $0] } ?? [:], walls: (Speeds.shared.walls[exercise.id]?[key]).map { [key: $0] } ?? [:], most: exercise.goal, settings.push)
@@ -104,6 +104,7 @@ extension Course {
         } else if let (piece, own, _) = Pieces.shared.find(exercise.group + ":heart") {
             length = own.bars.reduce(0) { let time = piece.sheet.time(at: $1); return $0 + 4 * Double(time.beats) / Double(time.unit) }
         }
+        if once { return (length + Double(settings.gap)) * figure * 60 / Double(start) }
         // As far as it goes: once up to the wall, or to the first tempo beyond what was clean.
         for _ in 0..<60 where !climb.isOver {
             sum += (length + Double(climb.isAlone ? settings.gapSame : settings.gap)) * figure * 60 / Double(climb.tempo)
@@ -344,13 +345,15 @@ extension Course {
 
     /// An exercise was put away for today.
     func climbed(_ exercise: Exercise, _ climb: Climb) {
-        let rule = rule, speeds = Speeds.shared, hidden = exercise.variation == "heart" ? self.hidden(exercise) : 1, isFirst = speeds.records[exercise.id] == nil, isSecond = speeds.records[exercise.id]?.count == 1, rounds = rounds(exercise)
+        let rule = rule, speeds = Speeds.shared, hidden = exercise.variation == "heart" ? self.hidden(exercise) : 1, isFirst = speeds.records[exercise.id] == nil, rounds = rounds(exercise)
+        // The first day after those on which its keys opened.
+        let isSecond = speeds.records[exercise.id].map { record in record.count == 1 || climb.walls.isEmpty && !climb.before.isEmpty && climb.before.values.allSatisfy { $0 == record.first } && climbed(exercise).count <= climb.keys.count } == true
         Returning.shared.count(isBack: speeds.records[exercise.id]?.isDone == true)
         // By heart it is done when all of it is hidden.
         speeds.settle(exercise.id, exercise.keys, goal: hidden < 1 ? .max : Int((0.99 * Double(exercise.goal)).rounded(.down)), days: exercise.variation == "part" ? 1 : (settings.goalDays - 1) * rounds + 1, enough: enough(exercise), gaps: (rule.days, rule.gap), stuck: (settings.stuckTurns, settings.stuckDays), rounds: rounds)
         if enough(exercise) != nil {
             wentAhead = lead == exercise.group
-            // The first day tells it, or the one after all keys opened in one go.
+            // The first day tells it, or the one after all keys opened.
             if climb.opens != true, wentAhead, isFirst || isSecond { stride(from: exercise) }
         }
         if exercise.variation == "part" {
