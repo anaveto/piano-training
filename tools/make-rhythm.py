@@ -98,16 +98,16 @@ def words(sources, out):
             if not inside: continue
             # The same notes at the same places, or the bars have other numbers.
             if not all((a + n[0], n[2]) in heard for n in ns): wrong += 1; continue
-            # With the notes that begin after a ritardando or an accelerando, and the bars left from the first tempo on.
+            # With the notes that begin after the word, up to the next one, and the bars that it has.
             struck = {n[0] for n in ns}; until = [tick for tick, _ in inside[1:]] + [long]
-            inside = [[tick, kind, next(b[1] and (to - tick) / b[1] for b in reversed(bars) if b[0] <= tick) if kind == 'a tempo' else sum(tick < on < to for on in struck)] for (tick, kind), to in zip(inside, until)]
+            inside = [[tick, kind, sum(tick < on < to for on in struck), next(b[1] and (to - tick) / b[1] for b in reversed(bars) if b[0] <= tick)] for (tick, kind), to in zip(inside, until)]
             rows[f"{x['w']['id']}:{x['bar']}-{x['bars']}"] = inside + [[long]]
     json.dump(rows, open(out, 'w')); print(len(rows), 'extracts with words for the tempo;', wrong, 'elsewhere in their piece')
 def change(row):
-    """What of Rhythm an extract with these words is for: "slower" and the like, or nothing: a change is heard over four beats and two notes after the word, the first tempo over a whole bar."""
+    """What of Rhythm an extract with these words is for: "slower" and the like, or nothing: a change is heard over four beats and two notes after the word, the first tempo over a whole bar and one note."""
     *own, (end,) = row; own = [w for w in own if w[1] != 'a tempo' or w is not own[0]]
     until = [w[0] for w in own[1:]] + [end]
-    if any(w[2] < 1 if w[1] == 'a tempo' else to - w[0] < 1920 or w[2] < 2 for w, to in zip(own, until)): return None, None
+    if any(w[2] < 1 or w[3] < 1 if w[1] == 'a tempo' else w[2] < 2 or to - w[0] < 1920 for w, to in zip(own, until)): return None, None
     return CHANGES.get(tuple(w[1] for w in own)), [w[:2] for w in own] + [[end]]
 def hash_(text): return sum(ord(c) * (i + 1) for i, c in enumerate(text))
 def make(files, out, order):

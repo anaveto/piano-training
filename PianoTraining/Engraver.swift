@@ -229,7 +229,7 @@ extension Music {
     /// A page leaves out the numbers of tuplets that go on, and a passage out of it can lack the bar that has them: the first group of each kind, so many notes in so long a time, gets its number.
     static func numberTuplets(_ root: Node) {
         struct Kind: Hashable { let notes: Int, length: Int }
-        struct Group { let mark: Node, notes: Int, start: Int; var isBeamed = true }
+        struct Group { let mark: Node, notes: Int, start: Int, staff: String; var isBeamed = true }
         var open: [String: Group] = [:], first: [Kind: [Group]] = [:], begin = 0
         func close(_ own: Group, _ length: Int) {
             let kind = Kind(notes: own.notes, length: length), start = first[kind]?.first?.start ?? .max
@@ -246,7 +246,7 @@ extension Music {
                     let voice = (e.text("voice") ?? "1") + ":", marks = e.all("notations/tuplet")
                     if isMain { (last, now) = (now, now + length) }
                     if let notes = e.number("time-modification/actual-notes") {
-                        for mark in marks where mark.attributes["type"] == "start" { open[voice + (mark.attributes["number"] ?? "1")] = Group(mark: mark, notes: notes, start: begin + last) }
+                        for mark in marks where mark.attributes["type"] == "start" { open[voice + (mark.attributes["number"] ?? "1")] = Group(mark: mark, notes: notes, start: begin + last, staff: e.text("staff") ?? "1") }
                     }
                     if isMain, e.first("beam") == nil { for name in open.keys where name.hasPrefix(voice) { open[name]!.isBeamed = false } }
                     for mark in marks where mark.attributes["type"] == "stop" {
@@ -259,9 +259,11 @@ extension Music {
             begin += end
         }
         // Those that end in another voice.
-        for own in open.values { close(own, 0) }
+        for (_, own) in open.sorted(by: { $0.key < $1.key }) { close(own, 0) }
         for groups in first.values where groups.allSatisfy({ $0.mark.attributes["show-number"] == "none" }) {
-            for own in groups {
+            // Two voices of one staff share it.
+            var staves: Set<String> = []
+            for own in groups where staves.insert(own.staff).inserted {
                 own.mark.attributes["show-number"] = nil
                 if !own.isBeamed { own.mark.attributes["bracket"] = "yes" }
             }
