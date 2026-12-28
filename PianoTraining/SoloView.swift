@@ -86,7 +86,10 @@ struct SoloStage: View {
     @State private var plate: Plate?
     private static let held = Color(hex: 0xB3A4C8), ring = Color(hex: 0x4E7F98)
 
-    var body: some View {
+    // There is nothing to show before the trainer starts, and what is empty never appears: then it would never start.
+    var body: some View { ZStack { exercise } }
+
+    @ViewBuilder private var exercise: some View {
         if let exercise = trainer.exercise {
             let place = place(exercise), own = exercise.moments[exercise.moment(at: place)], isOn = trainer.phase == .playing, asks = settings.asksVerdict(.solo), panel = trainer.verdict.isOpen && sign?.verdict != nil, text = line(exercise)
             VStack(spacing: 18) {
