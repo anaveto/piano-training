@@ -1609,6 +1609,56 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     UserDefaults.standard.register(defaults: ["checkUp": false])
 }
 
+/// What the player chooses for the automatic mode holds there: whether a key waits for the first one, whether an idea sounds first, what is done with it, and in which keys songs come.
+@MainActor func imitated() {
+    UserDefaults.standard.register(defaults: ["checkUp": false])
+    let first = Progression.named["I-V-vi-IV"]!
+    for subject in [Subject.harmony, .leads, .solo] {
+        /// One thing in all keys: how many of them may come, and are learned at the start.
+        func open(_ isOn: Bool) -> (all: Int, may: Int, learned: Int) {
+            var settings = Settings()
+            (settings.harmony.chosen, settings.harmony.progressions, settings.harmony.voicings, settings.harmony.oneKey) = (true, [first.id], [.close], isOn)
+            (settings.leads.chosen, settings.leads.ways, settings.leads.oneKey) = (true, [.roots], isOn)
+            (settings.solo.chosen, settings.solo.progressions, settings.solo.ways, settings.solo.oneKey) = (true, [first.id], [.tones], isOn)
+            let course = session(subject, settings).r.course
+            return (course.path.count, course.path.filter(course.hasKey).count, course.learning.count)
+        }
+        let on = open(true), off = open(false)
+        expect("\(subject), One key first: \(on.may) of \(on.all) keys may come and \(on.learned) is learned; off: \(off.may) and \(off.learned)", on.all > 9 && on.may == 1 && on.learned == 1 && off.may == off.all && off.learned > 1)
+    }
+    func trainer(_ change: (inout Settings) -> Void) -> (own: Soloist, course: Course) {
+        var settings = Settings()
+        (settings.solo.chosen, settings.solo.progressions, settings.solo.ways) = (true, [first.id], [.scale])
+        change(&settings)
+        let (reader, player, statistics, _) = session(.solo, settings), own = Soloist(player, statistics, reader.course)
+        own.enter(); own.start(settings, waiting: true)
+        return (own, reader.course)
+    }
+    var odd: [String] = []
+    for listens in [true, false] { for writes in [true, false] {
+        let own = trainer { ($0.solo.listens, $0.solo.writes, $0.solo.along) = (listens, writes, false) }.own.exercise!
+        if own.step != .copy || (own.listened > 0) != (listens || !writes) { odd.append("listens \(listens), written \(writes): \(own.listened) beats") }
+    } }
+    expect("Listen first holds, and where the line is neither written nor played along it sounds all the same\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
+    for always in [nil] + SoloStep.allCases.map(Optional.some) {
+        let (own, course) = trainer { $0.solo.always = always }, item = course.path[0]
+        let before = course.step(solo: item)
+        course.keep(item, isKnown: true, steps: 0, due: 999)
+        expect("an idea, \(always?.name ?? "as it goes"): \(own.exercise!.step), once it is known \(course.step(solo: item))", own.exercise!.step == always ?? .copy && before == always ?? .copy && course.step(solo: item) == always ?? .own)
+    }
+    guard let song = Songs.all.first(where: \.varies) else { return print("    no whole songs") }
+    let keys = [-3, 0, 2], (own, course) = trainer { ($0.solo.progressions, $0.solo.ways, $0.solo.songs, $0.solo.songKeys) = ([], Set(SoloWay.onSongs), [song.id], Set(keys)) }
+    let raws = Set(course.path.compactMap { Harmony.key($0)?.sharps }), played = own.exercise!, item = course.path.first { Songs.split($0)?.way == played.way && Harmony.key($0) == played.key } ?? "none"
+    expect("\(song.title) in three keys: \(course.path.count) items, the first \(Solo.name(item) ?? item), \(played.key.name)", course.path.count == 9 && raws == Set(keys) && item != "none" && played.tune?.id == song.id)
+    Songs.arrange([.solo: course], isStrict: true)
+    // A key that is known opens the next one, and with the second half changed there all of the tune.
+    let group = Harmony.group(item), others = course.path.filter { $0 != item && Harmony.group($0) == group }
+    expect("its other keys wait for the first one", others.count == 2 && !others.contains(where: course.hasKey) && course.later.isEmpty)
+    let half = course.path.first { Songs.split($0)?.way == .half }!, all = course.path.filter { Songs.split($0)?.way == .varied }
+    course.keep(half, isKnown: true, steps: 0, due: 999)
+    expect("all of the tune is changed in the key in which its second half was", all.filter { !course.isTooSoon($0) } == all.filter { Harmony.key($0) == Harmony.key(half) } && all.count == 3)
+}
+
 /// Lead sheets with a free left hand, through the reader: a whole tune after an upbeat without a chord, right, with a wrong bass note to each symbol, broken over
 /// the pedal, and stopped in the middle; a short one from memory until all of it is hidden; and as the automatic mode brings them.
 @MainActor func yours() {
@@ -2436,7 +2486,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("marks", marks), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("shifted", shifted), ("solos", solos), ("yours", yours), ("logged", logged), ("transposed", transposed), ("moved", moved), ("leftAlone", leftAlone), ("sequences", sequences), ("choices", choices), ("leavingOut", leavingOut)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("shifted", shifted), ("solos", solos), ("yours", yours), ("logged", logged), ("transposed", transposed), ("moved", moved), ("leftAlone", leftAlone), ("sequences", sequences), ("choices", choices), ("leavingOut", leavingOut), ("imitated", imitated)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")

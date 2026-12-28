@@ -44,6 +44,7 @@ def read(path):
     else: root = ET.parse(path).getroot()
     parts = root.findall("part")
     if len(parts) != 1: raise Unfit("several parts")
+    if any(not (e.text or "").isdigit() for e in root.iter("beats")): raise Unfit("a time that is no number")
     divisions, time, sharps, minor, bars, before = 1, (4, 4), 0, None, [], None
     for number, measure in enumerate(parts[0].findall("measure")):
         now, notes, chords, breaks, marks, strokes = 0, [], [], [False, False], jumps(measure), False
