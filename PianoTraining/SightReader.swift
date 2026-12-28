@@ -401,7 +401,7 @@ final class SightReader {
     /// What is at hand and was begun, and each one that is over. A piece by itself has only the first.
     func canRepeat(_ passage: Passage) -> Bool {
         guard phase == .paused || phase == .stopped, !verdict.isAsking, let number = passages.firstIndex(where: { $0 === passage }) else { return false }
-        return number < answered ? part == nil : number == playing && (from > 0 || !passage.heard.isEmpty)
+        return number < max(playing, answered) ? part == nil : number == playing && (from > 0 || !passage.heard.isEmpty)
     }
 
     /// "Once more": what is at hand begins anew. One that is over comes before that, and counts for nothing but the time and the errors.
@@ -410,6 +410,8 @@ final class SightReader {
         log.notice("once more: \(passage.id, privacy: .public)")
         silence()
         verdict.drop()
+        // One that is just over is judged first.
+        while answered < playing { answer() }
         let place = number < answered ? max(playing, answered) : number
         if number < answered {
             keep(Array(place..<passages.count), from: place, after: passage.again())
