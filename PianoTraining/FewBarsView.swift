@@ -117,6 +117,7 @@ private struct PageBars: View {
             ScrollView {
                 if let page { Image(uiImage: page).resizable().aspectRatio(contentMode: .fit).accessibilityLabel("Picture").overlay { marks(page.size) } }
             }
+            .clipped()
             Divider()
             if !seen.empty.isEmpty { Text("No notes were found on page \(seen.empty.map(String.init).joined(separator: ", ")).").font(.title3).frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.top, 12).background(Color.card) }
             state.font(.title3).frame(maxWidth: .infinity, minHeight: 56).padding(.horizontal, 20).padding(.vertical, 12).background(Color.card)
@@ -378,6 +379,7 @@ private struct PieceBars: View {
                     .padding(20)
                 } else if isBad { Text("This score cannot be shown.").padding(60) } else { ProgressView().padding(60) }
             }
+            .clipped()
             Divider()
             HStack(spacing: 16) {
                 Text(chosen.map { piece.sheet.name($0).capitalizedFirst } ?? "Tap a bar. For several, rest your finger on the first one and draw to the last one.").frame(maxWidth: .infinity, alignment: chosen == nil ? .center : .leading)
@@ -404,9 +406,9 @@ struct KeepButtons: View {
 
     var body: some View {
         // Without a keyboard it can only be kept.
-        if midi.connected == nil { Button("Done") { keep(false) }.buttonStyle(.main).disabled(!isReady) } else {
+        if midi.connected == nil { Button("Done") { keep(false) }.buttonStyle(.main).fixedSize().disabled(!isReady) } else {
             Button("Done") { keep(false) }.disabled(!isReady)
-            Button("Practise") { keep(true) }.buttonStyle(.main).disabled(!isReady)
+            Button("Practise") { keep(true) }.buttonStyle(.main).fixedSize().disabled(!isReady)
         }
     }
 }
