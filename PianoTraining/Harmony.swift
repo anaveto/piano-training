@@ -28,6 +28,17 @@ struct Numeral: Hashable {
         type = ChordType(rawValue: roman == roman.lowercased() ? Self.small[rest]! : rest)!
     }
 
+    /// "1 5 6- 4", as bands in Nashville write it. In minor the home chord is 6-, so that the same chords have the same numbers in major and in minor.
+    func number(isMinor: Bool) -> String {
+        func place(_ letter: Int, _ semitones: Int) -> String {
+            let own = isMinor ? (letter: (letter + 5) % 7, semitones: (semitones + 9) % 12) : (letter, semitones), off = (own.semitones - Self.scale[own.letter] + 18) % 12 - 6
+            return (off < 0 ? "♭" : off > 0 ? "♯" : "") + "\(own.letter + 1)"
+        }
+        let name = type.rawValue, kind = name.hasPrefix("dim") ? "°" + name.dropFirst(3) : name.hasPrefix("m") && !name.hasPrefix("maj") ? "-" + name.dropFirst() : name
+        let low = bass.flatMap { bass in type.intervals.first { $0.letters + 1 == bass } ?? type.intervals.last }
+        return place(letter, semitones) + kind + (low.map { "/" + place((letter + $0.letters) % 7, (semitones + $0.semitones) % 12) } ?? "")
+    }
+
     init(letter: Int, semitones: Int, type: ChordType) { (text, self.letter, self.semitones, self.type, beats) = ("", letter, semitones, type, 4) }
 
     /// Its root in a key; no root has two signs.
@@ -252,6 +263,8 @@ struct Harmony: Codable, Equatable {
     var varied = 50
     /// What is new comes with all its notes written down, until it was right once.
     var showsNew = false
+    /// 1 5 6- 4 in place of I V vi IV.
+    var numbers = false
 
     /// Those of a bar in 4/4.
     var fitting: [Accompaniment] { own.filter { $0.ticks == 1920 } }
