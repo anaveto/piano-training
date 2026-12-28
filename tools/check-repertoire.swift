@@ -50,7 +50,7 @@ func check(_ right: Bool, _ what: String) {
     check(again.count == before.count - 1 && again.unclear.count == 1 && Set(third.all.map(\.id)) == Set(before.map(\.id)).subtracting([hand.id]), "the table reads back into the list")
     check(Repertoire(folder, list).all == before, "it is there after a new start")
 
-    // What stays ready comes back later each time, at most after 120 days.
+    // What stays ready comes back later each time, without an end.
     if let work = list.works.first(where: { $0.play != nil }) {
         var own = mine.add(work, .can)
         own.pause = 7

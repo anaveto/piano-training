@@ -428,7 +428,7 @@ struct RepertoirePiece: View {
                     Button("Played today") { mine.played(id) }.disabled(own.played.contains { Calendar.current.isDate($0, inSameDayAs: .practice) })
                     if let last = own.played.max() { LabeledContent("Last played", value: last.formatted(date: .long, time: .omitted)) }
                     if own.state == .can {
-                        Toggle("Keep it ready", "The piece comes back to be played again: first after 7 days, then after twice as long each time, up to 120 days.", isOn: Binding { own.pause != nil } set: { on in change { $0.pause = on ? 7 : nil } })
+                        Toggle("Keep it ready", "The piece comes back to be played again: first after 7 days, then after twice as long each time.", isOn: Binding { own.pause != nil } set: { on in change { $0.pause = on ? 7 : nil } })
                         if let due = own.due { LabeledContent("Comes back", value: due.formatted(date: .long, time: .omitted)) }
                     }
                     if work == nil {

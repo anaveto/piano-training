@@ -409,7 +409,7 @@ final class Repertoire {
         let isDue = own.due.map { $0 <= .practice } ?? false
         if !own.played.contains(where: { Calendar.current.isDate($0, inSameDayAs: .practice) }) { own.played.append(.practice) }
         if isWhole {
-            if isDue, let pause = own.pause { own.pause = min(120, pause * 2) }
+            if isDue, let pause = own.pause { own.pause = pause * 2 }
             own.through = .practice
         }
         put(own)
