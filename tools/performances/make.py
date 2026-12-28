@@ -31,7 +31,7 @@ def beside(b, a, width=8):
         apart = np.sort(np.concatenate(apart)); to = np.searchsorted(apart, apart + 0.05); i = int(np.argmax(to - np.arange(len(apart)))); asked += 1
         if to[i] - i > 0.45 * len(part): found.append((begin + width / 2, float(np.median(apart[i:to[i]]))))
     if len(found) < 0.5 * asked or not found: return None
-    x, y = np.array(found).T; near = np.abs(y - np.median(y)) < 3; b = b.copy(); b[:, 0] += np.interp(b[:, 0], x[near], y[near]); b = b[(b[:, 0] > a[0, 0] - 1) & (b[:, 0] < a[-1, 0] + 2)]; b = b[np.lexsort((b[:, 1], b[:, 0]))]
+    x, y = np.array(found).T; near = np.abs(y - np.sort(y)[(len(y) - 1) // 2]) < 3; b = b.copy(); b[:, 0] += np.interp(b[:, 0], x[near], y[near]); b = b[(b[:, 0] > a[0, 0] - 1) & (b[:, 0] < a[-1, 0] + 2)]; b = b[np.lexsort((b[:, 1], b[:, 0]))]
     near = sum(int(k) in keys and np.abs(keys[int(k)] - on).min() < 0.08 for on, k in b[:, :2]); return b if near >= 0.6 * max(len(b), len(a)) else None
 
 def mixed(a, others):
@@ -307,8 +307,8 @@ def main():
         tune_of = {own[4]: tune for tune, all_own in tunes_.items() for own in all_own}
         for x in inner:
             tune = tune_of.get(x["like"])
-            if tune and x["video"] not in gone and x["player"] not in {own[1] for own in tunes_[tune]}:
-                a = np.load(folder + "piast/cut/" + x["id"] + ".npy"); tunes_[tune].append((level(a), x["player"], x["video"], a, x["id"], x["start"])); out["found in long videos"] += 1
+            if tune and (not x["player"] or x["player"] not in {own[1] for own in tunes_[tune]}):
+                a = np.load(folder + "piast/cut/" + x["id"] + ".npy"); tunes_[tune].append((level(a), x["player"] or "Pianist", None if x["video"] in gone else x["video"], a, x["id"], x["start"])); out["found in long videos"] += 1
         print("PIAST", {k: out[k] for k in ("no known song", "a song that is hardly heard", "named by another recording with the same notes", "found in long videos")})
         more = json.load(open(folder + "same.json")) if os.path.exists(folder + "same.json") else {}
         for (style, title), own in tunes_.items():
@@ -318,7 +318,7 @@ def main():
             once = set(); again = [x for x in own if x[1] in once or once.add(x[1])]; own = [x for x in own if not any(x is y for y in again)] + again
             tunes.setdefault(style, []).append((int(easiest), -much[(style, title)], title)); levels[style + "/" + title] = easiest
             for lv, player, video, a, name, start in own:
-                add(style, title, player, video, a, name, start)
+                add(style, title, player, video, a, name, start, **({"isNamed": False} if player == "Pianist" else {}))
                 for number, file in enumerate(more.get(name, [])[:4]):
                     b = strokes(open(folder + "aria/" + file + ".mid", "rb").read())
                     if b is not None: add(style, title, "Pianist " + "ABCD"[number], None, b, "Aria_" + file, ground=name, isNamed=False)
