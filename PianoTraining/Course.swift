@@ -130,6 +130,8 @@ final class Course {
     /// Items that do not come yet, because others have to come before them (Together.swift). Automatic practice sets them, anew before anything is brought in, and leaves none behind.
     @ObservationIgnored var later: Set<String> = []
     @ObservationIgnored var arrange: (() -> Void)?
+    /// Of Performing: whether the music for a step is there, and its time is now (Takes.swift).
+    @ObservationIgnored var isThere: ((Performing.Step, Performing) -> Bool)?
     /// Of Lead sheets in Automatic practice: whether a chord is firm in Chord notation. Without it tunes come with all chords.
     @ObservationIgnored var knows: ((String) -> Bool)?
     /// Of Improvisation: tunes that were met, and songs whose progressions are firm. They come before the others of their area.
@@ -254,6 +256,7 @@ final class Course {
         case .transposing: (settings.transposing.items, settings.transposingOrder)
         case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
         case .passages: (Pieces.shared.items.filter(settings.playing.takes), settings.passageOrder)
+        case .performing: (Performing.items(hasExtracts: !Library.shared.extracts.isEmpty, hasPieces: !Pieces.shared.listed.isEmpty), settings.performOrder)
         }
         // In automatic practice areas that are off do not come, not even in the check-up.
         let off = settings.leavesAreas ? settings.practiceWithoutAreas.filter { $0 == subject.rawValue || $0.hasPrefix(subject.rawValue + ".") } : [], left = off.isEmpty ? all : all.filter { !off.contains(Area(subject: subject, part: part(of: $0)).id) }
@@ -325,7 +328,7 @@ final class Course {
     private var day: Day { saved.day.flatMap { $0.day == today() ? $0 : nil } ?? Day(day: today()) }
 
     /// Progressions, improvisations and rhythms: clean once, or tried so many times, and it rests until tomorrow.
-    private var isDaily: Bool { [.harmony, .solo, .rhythm].contains(subject) }
+    private var isDaily: Bool { [.harmony, .solo, .rhythm, .performing].contains(subject) }
     /// So does a whole tune by ear.
     private func isDaily(_ item: String) -> Bool { isDaily || hasWholes && Quiz.isWhole(item) }
     var hasWholes: Bool { subject == .byEar || subject == .shift }
@@ -336,6 +339,7 @@ final class Course {
         guard isDaily(item), !isPlacing else { return false }
         // A rhythm that is stuck rests for some days.
         if subject == .rhythm, let due = Speeds.shared.records[Self.id(rhythm: item)]?.due, due > today() { return true }
+        if subject == .performing, let step = Performing.Step(rawValue: item), isThere?(step, settings.performing) == false { return true }
         return day.done.contains(item) || day.tries[item] ?? 0 >= settings.tries
     }
 
@@ -387,6 +391,7 @@ final class Course {
         case .transposing: settings.transposingRule
         case .rhythm: settings.rhythmRule
         case .passages: settings.passageRule
+        case .performing: settings.performRule
         }
     }
 
@@ -853,6 +858,7 @@ final class Course {
         case .rhythm: return Rhythm.name(item) ?? item
         case .technique: return Drill.split(item).flatMap { group, key in Drill(group)?.title(in: key) } ?? item
         case .passages: return Pieces.shared.name(item) ?? item
+        case .performing: return subject.name(item) ?? item
         case .mistakes: return Finding.name(item) ?? item
         }
     }
@@ -898,6 +904,12 @@ extension Course {
 
     /// A tune comes when phrases go well that are not much easier than its own, its bass when the tune itself was right once, and its chords after that. What the settings leave out holds nothing up.
     func isReached(_ item: String) -> Bool {
+        // Each step on the way to a recital opens the next one.
+        if subject == .performing {
+            // The cold start holds nothing up where it is not wanted.
+            guard self[item].stage == .waiting, let before = path[..<(place[item] ?? 0)].last(where: { $0 != Performing.Step.cold.rawValue || settings.performing.isShown || settings.performing.isFirst }) else { return true }
+            return isFirm(before)
+        }
         // Of Leaving notes out a new step comes once the one before it is firm: each takes help away.
         if subject == .spare { return self[item].stage != .waiting || place[item].map { $0 == 0 || isFirm(path[$0 - 1]) } ?? false }
         guard hasWholes, self[item].stage == .waiting, let kind = Quiz.kind(item), kind.isWhole else { return true }
@@ -920,6 +932,14 @@ extension Course {
         note(right)
         // Its first time through is worth all the steps but the last one.
         answer(item, right: right, quick: isAlone || !isBuilt(item), steps: isBuilt(item) ? 1 : max(1, needed - 1))
+    }
+
+    /// Counts a take of Performing. Only the first right one of a day is a step: it is known when it went well on so many days.
+    func answer(step item: String, right: Bool) {
+        let isDone = day.done.contains(item)
+        if self[item].stage == .waiting, place[item] != nil { bring(item) }
+        count(of: item, isClean: right)
+        if !right || !isDone { answer(item, right: right, quick: true) }
     }
 }
 

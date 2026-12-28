@@ -1725,7 +1725,7 @@ final class UITests: XCTestCase {
     /// plays: that bar comes once more, and where it happens again it becomes an exercise.
     func testFreeReading() {
         app.terminate()
-        let others = ["solo", "mistakes", "notes", "byEar", "shift", "chords", "theory", "harmony", "leads", "transposing", "spare", "rhythm", "technique", "passages"].map { "\"\($0)\"" }.joined(separator: ",")
+        let others = ["solo", "mistakes", "notes", "byEar", "shift", "chords", "theory", "harmony", "leads", "transposing", "spare", "rhythm", "technique", "passages", "performing"].map { "\"\($0)\"" }.joined(separator: ",")
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"practiceWithout\":[\(others)],\"practiceWithoutAreas\":[\"keys\"]}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
         step("add A")
@@ -2522,7 +2522,7 @@ final class UITests: XCTestCase {
 
     /// A firm progression in a real song, as Automatic practice brings it: eight bars, and later all of the tune. The page names the progression.
     func testLeadsSequence() {
-        let others = Set(["solo", "notes", "byEar", "theory", "keys", "rhythm", "technique", "passages"]).map { "\"\($0)\"" }.joined(separator: ",")
+        let others = Set(["solo", "notes", "byEar", "theory", "keys", "rhythm", "technique", "passages", "performing"]).map { "\"\($0)\"" }.joined(separator: ",")
         app.terminate()
         step("firm")
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"gap\":2,\"gapSame\":2,\"practiceWithout\":[\(others)]}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
@@ -5471,7 +5471,7 @@ final class UITests: XCTestCase {
         see("Connected")
         app.terminate()
         // Major scales in no major key: nothing. With Theory beside it, then alone.
-        for others in [["solo", "mistakes", "notes", "byEar", "shift", "chords", "harmony", "leads", "transposing", "keys", "spare", "rhythm", "passages"], ["solo", "mistakes", "notes", "byEar", "shift", "chords", "harmony", "leads", "transposing", "keys", "spare", "rhythm", "passages", "theory"]] {
+        for others in [["solo", "mistakes", "notes", "byEar", "shift", "chords", "harmony", "leads", "transposing", "keys", "spare", "rhythm", "passages", "performing"], ["solo", "mistakes", "notes", "byEar", "shift", "chords", "harmony", "leads", "transposing", "keys", "spare", "rhythm", "passages", "performing", "theory"]] {
             app.launchArguments = ["-checkUp", "YES", "-settings", "<" + Data("{\"practiceWithout\":[\(others.map { "\"\($0)\"" }.joined(separator: ","))],\"technique\":{\"chosen\":true,\"materials\":[\"major\"],\"keys\":[15,16]}}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
             see("Connected")
@@ -5691,7 +5691,7 @@ final class UITests: XCTestCase {
                    "rhythm": "Rhythm", "technique": "Scales and exercises"], questions: Set = ["notes", "byEar", "shift", "chords", "theory", "mistakes"]
         for (own, title) in all.sorted(by: { $0.key < $1.key }) where trainings.contains(own) {
             app.terminate()
-            let others = (all.keys + ["passages"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
+            let others = (all.keys + ["passages", "performing"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
             app.launchArguments = ["-checkUp", "YES", "-settings", "<" + Data("{\"heard\":{},\"practiceWithout\":[\(others)]}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
             see("Connected")
@@ -5789,6 +5789,220 @@ final class UITests: XCTestCase {
         shot("left pedal")
     }
 
+    /// Back to the home page, however many pages are open.
+    func goHome(line: UInt = #line) {
+        for _ in 0..<8 where !app.buttons["Automatic practice"].exists {
+            app.navigationBars.buttons.firstMatch.tap()
+            sleep(1)
+        }
+        XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 5), line: line)
+    }
+
+    /// What is said of a take, once it is over.
+    func said(_ seconds: Double = 120, line: UInt = #line) -> String {
+        let own = app.staticTexts["line"].firstMatch
+        XCTAssertTrue(own.waitForExistence(timeout: seconds), "nothing is said of the take", line: line)
+        print("SAID \(own.label)")
+        return own.label
+    }
+
+    /// Upright and on its side.
+    func both(_ name: String) {
+        shot(name)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("\(name), on its side")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+    }
+
+    /// Takes a short piece out of Repertoire, as somebody does who begins with it.
+    func takeUp(_ search: String, _ title: String) throws {
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText(search)
+        let piece = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+        XCTAssertTrue(piece.waitForExistence(timeout: 10))
+        piece.tap()
+        XCTAssertTrue(app.buttons["Work on it"].waitForExistence(timeout: 15))
+        app.buttons["Work on it"].tap()
+        XCTAssertTrue(line(1).waitForExistence(timeout: 30))
+        goHome()
+    }
+
+    var coldStart: XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Cold start: '")).firstMatch }
+
+    /// The cold start: it stands on the home page until the first key of the day; one take with a stop in it, what is said of it, no second one that day, and one the next day.
+    func testPerforming() throws {
+        step("silent")
+        step("add A")
+        see("Connected")
+        XCTAssertFalse(coldStart.exists, "there is no piece yet")
+        try takeUp("chopin op 28 no 7", "Prelude in A major")
+        XCTAssertTrue(coldStart.waitForExistence(timeout: 5))
+        print("CARD \(coldStart.label)")
+        both("home with the cold start")
+        // To open it is no take, nor does the pedal begin one.
+        coldStart.tap()
+        see("The first key begins. From there on to the end, whatever happens.")
+        XCTAssertTrue(line(1).waitForExistence(timeout: 30))
+        step("pedal")
+        sleep(2)
+        for name in ["Pause", "Start", "Continue"] { XCTAssertFalse(app.buttons[name].exists, "\(name) has no place here") }
+        XCTAssertFalse(any("%").exists, "nothing is counted")
+        both("before the first key")
+        let change = app.buttons.matching(NSPredicate(format: "label ENDSWITH ', change'")).firstMatch
+        change.tap()
+        XCTAssertTrue(app.buttons["By heart: only the title"].waitForExistence(timeout: 5))
+        shot("what can be changed")
+        app.buttons["By heart: only the title"].tap()
+        sleep(1)
+        XCTAssertFalse(line(1).exists, "by heart the notes are gone")
+        shot("by heart")
+        change.tap()
+        app.buttons["Show the notes"].tap()
+        goHome()
+        XCTAssertTrue(coldStart.waitForExistence(timeout: 5), "no key was struck yet")
+        step("loud")
+        coldStart.tap()
+        sleep(6)
+        shot("in the middle of it")
+        let first = said()
+        XCTAssertNotNil(first.range(of: #"^To the end\. One stop in bar \d+, [5-7] seconds, then on\.$"#, options: .regularExpression), first)
+        both("what is said of it")
+        XCTAssertTrue(app.buttons["Listen"].exists)
+        app.buttons["Listen"].tap()
+        XCTAssertTrue(app.buttons["Stop"].waitForExistence(timeout: 5))
+        app.buttons["Stop"].tap()
+        let work = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Practise bar'")).firstMatch
+        XCTAssertTrue(work.exists)
+        print("OFFERED \(work.label)")
+        step("silent")
+        work.tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10) || app.buttons["Pause"].exists)
+        sleep(2)
+        shot("the bars of the slip")
+        goHome()
+        XCTAssertFalse(coldStart.exists, "one cold start a day")
+        shot("home after it")
+        // The page of the training: today's one is told, and what comes now is an ordinary take.
+        app.buttons["Performing"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", first)).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        both("the page")
+        app.swipeUp()
+        sleep(1)
+        shot("the page, below")
+        app.swipeDown()
+        step("exact")
+        step("loud")
+        row.tap()
+        let second = said()
+        XCTAssertEqual(second, "To the end, without a stop.")
+        XCTAssertTrue(app.staticTexts["Later that day"].waitForExistence(timeout: 5))
+        shot("later that day")
+        app.buttons["Done"].tap()
+        app.swipeUp()
+        app.swipeUp()
+        sleep(1)
+        XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' · cold'")).count, 1, "only the first one was cold")
+        goHome()
+        // A day later it is there again, also after a start of the app.
+        app.terminate()
+        outside("tomorrow")
+        app.launch()
+        see("Connected")
+        XCTAssertTrue(coldStart.waitForExistence(timeout: 5), "the next day")
+        coldStart.tap()
+        XCTAssertEqual(said(), "To the end, without a stop.")
+        XCTAssertTrue(app.staticTexts["Cold"].exists)
+        both("the second day")
+    }
+
+    /// The other steps by hand: a short piece, a page that goes dark, places to begin at, and the settings; then one in Automatic practice.
+    func testPerformingSteps() throws {
+        step("silent")
+        step("add A")
+        see("Connected")
+        step("exact")
+        try takeUp("chopin op 28 no 7", "Prelude in A major")
+        app.buttons["Performing"].tap()
+        func begin(_ name: String, line: UInt = #line) {
+            step("silent")
+            XCTAssertTrue(app.buttons[name].waitForExistence(timeout: 5), name, line: line)
+            app.buttons[name].tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5), line: line)
+            sleep(1)
+            shot(name)
+            step("loud")
+            app.buttons["Start"].tap()
+        }
+        func back() {
+            app.buttons["Done"].tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+        begin("1. One take")
+        sleep(4)
+        shot("a short piece")
+        XCTAssertEqual(said(), "To the end, without a stop.")
+        shot("after the short piece")
+        back()
+        begin("3. Going on")
+        let dark = any("The page is dark")
+        XCTAssertTrue(dark.waitForExistence(timeout: 40), "it goes dark")
+        both("dark")
+        XCTAssertEqual(said(), "To the end, without a stop.")
+        XCTAssertTrue(any("you played on").exists)
+        shot("after the dark")
+        back()
+        begin("4. Starting anywhere")
+        XCTAssertTrue(any("Begin in ").waitForExistence(timeout: 10))
+        shot("a place")
+        let places = said(180)
+        XCTAssertTrue(places.hasPrefix("4 of 4 places"), places)
+        shot("after the places")
+        app.buttons["Done"].tap()
+        app.buttons["Change the places"].tap()
+        sleep(1)
+        shot("the places")
+        app.navigationBars.buttons["Done"].tap()
+        sleep(1)
+        app.navigationBars.buttons.firstMatch.tap()
+        for name in ["2. Cold", "5. By heart, cold", "6. Several in a row", "7. Listeners", "8. A recital"] {
+            if !app.buttons[name].isHittable { app.swipeUp() }
+            app.buttons[name].tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+            sleep(1)
+            XCTAssertFalse(app.buttons["Start"].isEnabled, "\(name): nothing for it yet")
+            shot(name)
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+        app.buttons["Settings"].tap()
+        sleep(1)
+        shot("settings")
+        app.swipeUp()
+        sleep(1)
+        shot("settings, below")
+        app.buttons["Done"].tap()
+        // By itself in Automatic practice.
+        step("silent")
+        app.terminate()
+        let others = ["solo", "mistakes", "notes", "byEar", "shift", "chords", "theory", "harmony", "leads", "transposing", "keys", "spare", "rhythm", "technique", "passages"].map { "\"\($0)\"" }.joined(separator: ",")
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"practiceWithout\":[\(others)]}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        see("Connected")
+        step("loud")
+        app.buttons["Automatic practice"].tap()
+        if app.buttons["Begin now"].waitForExistence(timeout: 5) { shot("announced"); app.buttons["Begin now"].tap() }
+        sleep(4)
+        shot("in Automatic practice")
+        XCTAssertFalse(said().isEmpty)
+        XCTAssertTrue(app.buttons["Go on"].exists)
+        shot("in Automatic practice, after it")
+    }
+
     /// Each training by itself in Automatic practice, from its first check-up on: it comes up and begins.
     func testEveryBlock() {
         step("silent")
@@ -5797,7 +6011,7 @@ final class UITests: XCTestCase {
         let all = ["solo": "Improvisation", "mistakes": "Finding mistakes", "notes": "Notes and chords by ear", "byEar": "Playing by ear", "shift": "Transposing by ear", "chords": "Chord notation", "theory": "Keys, intervals, analysis", "harmony": "Progressions", "leads": "Lead sheets", "transposing": "Transposing at sight", "keys": "Sight reading", "spare": "Leaving notes out", "rhythm": "Rhythm", "technique": "Scales and exercises"]
         for (own, title) in all.sorted(by: { $0.key > $1.key }) {
             app.terminate()
-            let others = (all.keys + ["passages"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
+            let others = (all.keys + ["passages", "performing"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
             app.launchArguments = ["-checkUp", "YES", "-settings", "<" + Data("{\"heard\":{},\"practiceWithout\":[\(others)]}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
             see("Connected")

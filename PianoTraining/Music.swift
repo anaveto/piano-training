@@ -3,6 +3,10 @@ import Foundation
 /// "1 beat", "2 beats".
 func counted(_ number: Int, _ word: String) -> String { "\(number) \(word)\(number == 1 ? "" : "s")" }
 
+extension String {
+    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
+}
+
 let keyNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"]
 let blackKeys: Set = [1, 3, 6, 8, 10]
 
@@ -273,6 +277,8 @@ struct Settings: Codable, Equatable {
     var transposingRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var rhythmRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var passageRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 1, days: 2)
+    /// A step is a day on which it went well.
+    var performRule = Rule(known: 3, distance: 0, loss: 1, slips: 2, judgeSlow: false, firm: 1, few: 1, most: 1, start: 1, days: 3)
     /// The notes that the automatic mode brings in, and the most in a row.
     var autoLow = 48
     var autoHigh = 83
@@ -299,6 +305,7 @@ struct Settings: Codable, Equatable {
     var transposingOrder: [String] = []
     var rhythmOrder: [String] = []
     var passageOrder: [String] = []
+    var performOrder: [String] = []
     /// Seconds before the first question, and before the count of sight reading.
     var firstWait = 0.5
     var countWait = 0.5
@@ -380,6 +387,7 @@ struct Settings: Codable, Equatable {
     var rhythm = Rhythm()
     /// And for passages.
     var playing = Playing()
+    var performing = Performing()
     /// Plain errors of a page that was read are corrected by the app itself (ScanRepair.swift).
     var correctsScans = true
     var tempoStep = 5

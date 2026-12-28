@@ -38,6 +38,9 @@ struct Drawing { init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []
     func play(_ moments: [[Int]], duration: Double, spacing: Double) throws { played.append(moments.flatMap { $0 }) }
     func times(_ count: Int, duration: Double, spacing: Double) -> (lastStart: Double, end: Double) { let s = Double(count - 1) * (duration + spacing); return (s, s + duration) }
     func stop() { stops += 1 }
+    /// Applause and coughs.
+    var sounds: [String] = []
+    func play(sound name: String, _ level: Float) throws { sounds.append(name) }
     /// The ticks between the beats.
     var between: [Double] = []
     func startClicks(_ level: Float, weak: Float, between: Float, sings: Bool = false) {}

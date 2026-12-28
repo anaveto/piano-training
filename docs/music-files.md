@@ -6,7 +6,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 
 | File | For | Without it |
 | --- | --- | --- |
-| `NAME.scores`, `Bach-2.bank` to `Bach-10.bank` | Sight reading, Transposing at sight; `NAME.scores` also for Leaving notes out and for the bars of real pieces in Notes and chords by ear | the page of Sight reading says "No exercises", and Transposing at sight has only tunes that the app makes; without `NAME.scores` the home page has no Leaving notes out, and Notes and chords by ear has no such bars |
+| `NAME.scores`, `Bach-2.bank` to `Bach-10.bank` | Sight reading, Transposing at sight; `NAME.scores` also for Leaving notes out, for the short pieces of Performing and for the bars of real pieces in Notes and chords by ear | the page of Sight reading says "No exercises", and Transposing at sight has only tunes that the app makes; without `NAME.scores` the home page has no Leaving notes out, and Notes and chords by ear has no such bars |
 | `Halves.list` | Sight reading | extracts in 4/4 whose page counts halves tick quarters |
 | `NAME.leads` | Lead sheets, Transposing at sight | the home page has no Lead sheets; the melodies of Playing by ear are made up instead of cut from the tunes |
 | `NAME.passages` | questions on real pieces in Keys, intervals, analysis | the training has no such questions |
