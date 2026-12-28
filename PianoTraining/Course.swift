@@ -746,7 +746,7 @@ extension Course {
     static func words(_ grade: Int) -> String { "\(Scale.reading.words(bookLevels[grade] ?? 1.7)) (the book's grade \(grade))" }
     static func title(_ grade: Int) -> String { "\(Scale.reading.number(bookLevels[grade] ?? 1.7)) (grade \(grade))" }
     /// Under the one share an exercise was too hard, over the other too easy, as is one without a mistake in any case.
-    private var hard: Double { band?.lowerBound ?? Double(max(0, goal.target - goal.margin)) / 100 }
+    var hard: Double { band?.lowerBound ?? Double(max(0, goal.target - goal.margin)) / 100 }
     private var easy: Double { band?.upperBound ?? min(0.999, Double(goal.target + goal.margin) / 100) }
     /// The check-up of Technique: from this share on an exercise is clean.
     var clean: Double { Double(settings.clean) / 100 }
