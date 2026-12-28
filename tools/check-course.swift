@@ -284,7 +284,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     drills.focus(on: Drill.Family.leaps.rawValue)
     let ladder = drills.leaps
     var leapt: [Int] = [], kinds: [String] = []
-    for _ in 0..<16 {
+    // In a few keys a day the first ones, which failed above, have several turns before that.
+    for _ in 0..<40 {
         if let own = climb({ own, _ in own.goal + 9 }) { leapt.append(ladder.firstIndex(of: own.group) ?? -1); kinds.append(own.group.hasPrefix("harmonic") ? "minor" : leapt.last! <= leapt.dropLast().max() ?? -1 ? "back" : "ahead") }
         day += 1
     }
