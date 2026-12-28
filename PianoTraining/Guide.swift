@@ -397,6 +397,7 @@ extension Guide {
                 "The first days": "Each training begins with a short check-up, from the easiest things up, until the first mistakes show where to begin. What you already know is left out.",
                 "Every day": "The weakest area comes first, for a short block, then the next one. When a day is too short for all weak ones, they take turns. When all of them have had their turn, the areas that are not weak follow. After that comes what never runs out: sight reading, transposing at sight, lead sheets, melodies by ear, improvisation.",
                 "How long": "As long as you like. Stop at any time: tomorrow it goes on where it matters most.",
+                "Something else": "“Skip” goes on to the next area. One that you skip in its first \(settings.practiceShort) minutes comes once more after all others. “Skip the check-up” leaves out only the check-up. “Not today” leaves out the whole training until tomorrow. In a break of sheet music, “Once more” and “Next” change the exercise.",
                 "What is off": "With the gear on this page you turn trainings off."])
         case .keys:
             return Guide("Sight reading", "New music, played straight away and in time.", [
