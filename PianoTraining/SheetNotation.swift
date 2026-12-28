@@ -281,6 +281,22 @@ extension Sheet {
                 go(to: whole)
                 open.sorted().forEach { measure.children.append(Sign(name: "stop", number: $0, staff: 0, tick: whole).node()) }
             }
+            // The clefs of a staff stand in one voice, in the order of their times, one that begins something at each of them: behind a longer note a clef would come too late.
+            // Where there is none, or it begins on the other staff, they have a voice of their own that is not seen; so they do beside a rest that only fills the staff.
+            let homes = (0...1).map { staff -> Int? in
+                let ticks = Set(changes.filter { $0.staff == staff }.map(\.tick))
+                return bar.voices.indices.first { v in
+                    let events = bar.voices[v].events
+                    return bar.voices[v].staff == staff && events.first { $0.gap == nil }?.pitches.first?.isAcross != true
+                        && ticks.isSubset(of: zip(events, Self.starts(events, bar: whole)).filter { $0.0.gap == nil && !$0.0.isGrace }.map(\.1))
+                }
+            }
+            // There at a time that plain rests reach, before the note: a rounded one could come after it.
+            let onsets = bar.voices.flatMap { Self.starts($0.events, bar: whole) }
+            for (i, clef) in changes.enumerated() where !isFile && homes[clef.staff] == nil {
+                let plain = clef.tick / 15 * 15
+                if plain > onsets.filter({ $0 < clef.tick }).max() ?? 0 { changes[i].tick = plain }
+            }
             // Verovio puts a clef after the note or rest that ends there or next, in every voice of its staff: there a voice that is
             // silent for a while has rests that are not seen.
             let places = changes
@@ -308,16 +324,6 @@ extension Sheet {
             }
             // Four to a staff, as MuseScore counts them; more get numbers that neither staff has.
             func called(_ place: Int, _ staff: Int) -> String { "\(place < 4 ? 4 * staff + place + 1 : 2 * place + staff + 1)" }
-            // The clefs of a staff stand in one voice, in the order of their times, one that begins something at each of them: behind a longer note a clef would come too late.
-            // Where there is none, or it begins on the other staff, they have a voice of their own that is not seen; so they do beside a rest that only fills the staff.
-            let homes = (0...1).map { staff -> Int? in
-                let ticks = Set(changes.filter { $0.staff == staff }.map(\.tick))
-                return bar.voices.indices.first { v in
-                    let events = bar.voices[v].events
-                    return bar.voices[v].staff == staff && events.first { $0.gap == nil }?.pitches.first?.isAcross != true
-                        && ticks.isSubset(of: zip(events, Self.starts(events, bar: whole)).filter { $0.0.gap == nil && !$0.0.isGrace }.map(\.1))
-                }
-            }
             func isFiller(_ voice: Voice) -> Bool {
                 !isFile && homes[voice.staff] == nil && voice.events.allSatisfy(\.pitches.isEmpty) && bar.voices.contains { other in other.staff != voice.staff && other.events.contains { $0.pitches.contains(where: \.isAcross) } }
             }
@@ -327,7 +333,7 @@ extension Sheet {
                 if voice.events.allSatisfy({ $0.gap != nil }) || isFiller(voice) { continue }
                 if !empty, voice.events.allSatisfy(\.pitches.isEmpty), bar.voices.contains(where: { $0.staff == voice.staff && $0 != voice && $0.events.contains { !$0.pitches.isEmpty } && $0.events[0].gap == nil }) { continue }
                 let name = called(bar.voices[..<v].count { $0.staff == voice.staff }, voice.staff)
-                if turns[voice.staff] { go(to: 0) }
+                if turns[voice.staff] || !isFile { go(to: 0) }
                 for (e, written) in events.enumerated() where written.gap == nil {
                     let event = written
                     let start = starts[e], ticks = event.isGrace ? 0 : min(starts[e + 1], max(whole, start + 1)) - start
@@ -500,7 +506,7 @@ extension Sheet {
             /// One that lacks a note has its number, too, or nobody sees why the bar does not add up.
             func close() {
                 defer { first = nil }
-                guard let begin = first else { return }
+                guard let begin = first, events.count > 1 else { return }
                 loose += events.indices[begin...last].filter { !events[$0].isGrace }
                 marks[begin, default: []].append("start")
                 marks[last, default: []].append("stop")
