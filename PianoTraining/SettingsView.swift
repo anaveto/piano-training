@@ -58,7 +58,7 @@ extension Settings {
             showsNew = first.showsNew
             resetJudging()
         case .solo:
-            (soloRule, soloOrder, chordSource, scroll) = (first.soloRule, first.soloOrder, first.chordSource, first.scroll)
+            (soloRule, soloOrder, chordSource, scroll, showsTask) = (first.soloRule, first.soloOrder, first.chordSource, first.scroll, first.showsTask)
             (solo.first, solo.most, solo.step) = (first.solo.first, first.solo.most, first.solo.step)
             resetBeat()
         case .leads:
@@ -452,10 +452,12 @@ struct SettingsSheet: View {
         } header: { Text("Automatic mode") } footer: { Text("The keyboard on the page shows what fits until a progression goes well. Then only its chord symbols are there.") }
         Section("Page") {
             scroll
+            showsTask
             errors
         }
     }
 
+    private var showsTask: some View { Toggle("What to play, in a line above the music", nil, isOn: $settings.showsTask) }
     private var scroll: some View { Seconds(.scroll, usual: first.scroll, $settings.scroll, least: 0, most: 1) }
 
     @ViewBuilder private var harmony: some View {
@@ -612,7 +614,7 @@ struct SettingsSheet: View {
             if settings.showsBar { Choice("Cursor moves", "It jumps to each note, each beat or each bar, or it glides along without a stop.", Cursor.allCases, $settings.cursor, \.rawValue) }
             scroll
             Toggle("Colors for a whole bar, when the next one begins", "This way they do not distract you while you play a bar. Off: each note is colored at once.", isOn: $settings.scoresBars)
-            Toggle("What to play, in a line above the music", nil, isOn: $settings.showsTask)
+            showsTask
             // The lines are engraved for the whole width: larger ones would not fit on the page.
             Number("Size of the music", "How wide a line of music is on the page. Smaller leaves room for more lines.", usual: first.lineSize, $settings.lineSize, 40...100, step: 5) { "\($0)% of the width" }
             Number("Exercises ready, automatic mode", "How many exercises are on the page in advance, more where there is room. With fewer, a result changes sooner what comes next.", usual: first.autoAhead, $settings.autoAhead, 2...12) { "\($0)" }
@@ -629,8 +631,8 @@ struct Aim: View {
     private let first = Settings.first
 
     var body: some View {
-        Number("Easier below", "With fewer right notes or answers than this, the app gives you easier questions, easier music or a slower tempo. The same in every training and in Automatic practice.", usual: first.practiceLow, $settings.practiceLow, 10...settings.practiceHigh - 2) { "\($0)%" }
-        Number("Harder above", "With more right notes or answers than this, the app gives you harder questions, harder music or a faster tempo. The same in every training and in Automatic practice.", usual: first.practiceHigh, $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0)%" }
+        Number("Easier below", "With fewer right notes or answers than this, the app gives you easier questions, easier music or a slower tempo. One setting for Automatic practice and for every training that shows it.", usual: first.practiceLow, $settings.practiceLow, 10...settings.practiceHigh - 2) { "\($0)%" }
+        Number("Harder above", "With more right notes or answers than this, the app gives you harder questions, harder music or a faster tempo. One setting for Automatic practice and for every training that shows it.", usual: first.practiceHigh, $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0)%" }
     }
 }
 

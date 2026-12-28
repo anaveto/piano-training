@@ -207,10 +207,6 @@ struct SightReadingView: View {
             reader.onClimb = { practice?.climb = $0 }
             reader.onEnd = { practice?.finish(share: reader.accuracy) }
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            // Its place stays at the end, when there is nothing to do any more: the music does not move.
-            if settings.showsTask, part == nil { ZStack { TaskLine(guide: reader.guide) }.padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40).background(Color.paper) }
-        }
         .safeAreaInset(edge: .bottom) { Foot(reader: reader) }
         .work(reader, settings, home: home, waiting: waiting, practice: practice, repeats: part != nil) { waits in
             reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part) : reader.resume()
@@ -220,15 +216,7 @@ struct SightReadingView: View {
         .background(Color.paper)
         .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? home.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                if let accuracy = reader.accuracy {
-                    Text(accuracy, format: .percent.precision(.fractionLength(0)))
-                        .font(.title2.bold()).monospacedDigit()
-                        .accessibilityLabel("Accuracy \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
-                }
-            }
-        }
+        .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: reader.accuracy) } }
     }
 
     private var subject: Subject { reader.course.subject }

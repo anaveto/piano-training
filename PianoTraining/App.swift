@@ -768,15 +768,18 @@ struct Prompt: View {
     }
 }
 
+/// How much was right since the start, beside Back: of answers their number, too; of notes it would say little.
 struct ScoreText: View {
-    let score: Score
+    private let score: Score?, share: Double?
+
+    init(score: Score) { (self.score, share) = (score, score.answers == 0 ? nil : Double(score.right) / Double(score.answers)) }
+    init(share: Double?) { (score, self.share) = (nil, share) }
 
     var body: some View {
-        if score.answers > 0 {
-            let share = (Double(score.right) / Double(score.answers)).formatted(.percent.precision(.fractionLength(0)))
-            Text("\(score.right)/\(score.answers)   \(share)")
+        if let text = share?.formatted(.percent.precision(.fractionLength(0))) {
+            Text((score.map { "\($0.right)/\($0.answers)   " } ?? "") + text)
                 .font(.title2.bold()).monospacedDigit()
-                .accessibilityLabel("Score \(score.right) of \(score.answers), \(share)")
+                .accessibilityLabel(score.map { "Score \($0.right) of \($0.answers), \(text)" } ?? "Accuracy \(text)")
         }
     }
 }

@@ -73,19 +73,8 @@ struct SoloPage: View {
             .background(Color.paper)
             .navigationTitle("Improvisation")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarLeading) { SoloAccuracy(trainer: trainer) } }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: trainer.accuracy) } }
             .onAppear { trainer.enter() }
-    }
-}
-
-struct SoloAccuracy: View {
-    let trainer: Soloist
-
-    var body: some View {
-        if let accuracy = trainer.accuracy {
-            Text(accuracy, format: .percent.precision(.fractionLength(0))).font(.title2.bold()).monospacedDigit()
-                .accessibilityLabel("Accuracy \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
-        }
     }
 }
 
@@ -104,7 +93,6 @@ struct SoloStage: View {
                 VStack(spacing: 4) {
                     Text("\(exercise.way.name) in \(exercise.key.full)").font(.title.bold())
                     Text("\(exercise.progression.label) · \(trainer.tempo) quarter notes a minute").foregroundStyle(.secondary)
-                    if settings.showsTask { Text(exercise.way.task).foregroundStyle(.secondary) }
                 }
                 .lineLimit(1).minimumScaleFactor(0.77)
                 if let plate, exercise.motif != nil || !exercise.line.isEmpty && settings.solo.writes {
