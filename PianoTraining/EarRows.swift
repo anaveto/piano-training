@@ -133,6 +133,11 @@ struct EarRow {
 
     // MARK: Made up
 
+    /// One hand goes on from each to the next without a leap of more than an octave between the notes that are nearest.
+    static func isNear(_ moments: [[Int]]) -> Bool {
+        zip(moments, moments.dropFirst()).allSatisfy { $1.min()! - $0.max()! <= 12 && $0.min()! - $1.max()! <= 12 }
+    }
+
     /// Two and more notes at once, in a major key whose notes are known. Nothing where these notes do not give it.
     static func made(_ item: String, from pool: [Int]) -> EarRow? {
         let parts = item.split(separator: ":").map(String.init), known = Set(pool)
@@ -172,7 +177,7 @@ struct EarRow {
                     moments.append(lower + tones[from..<from + right])
                 }
             }
-            guard moments.count == count, count == 1 || Set(moments).count > 1, moments.allSatisfy({ $0.allSatisfy(known.contains) }) else { continue }
+            guard moments.count == count, count == 1 || Set(moments).count > 1, moments.allSatisfy({ $0.allSatisfy(known.contains) }), isNear(moments) else { continue }
             let key = MusicKey(rawValue: sharps + 7)
             return EarRow(moments.map { $0.map { key.written($0).note } }, item: item)
         }
@@ -205,7 +210,8 @@ struct EarRow {
     /// Nothing until it was read.
     var library: Library?
     /// The extracts that are not hard to read, the easy ones first.
-    private var easy: [Int] = [], isAsked = false, task: Task<Void, Never>?
+    private var easy: [Int] = [], isAsked = false, areAsked = false, task: Task<Void, Never>?
+    var isLooking: Bool { task != nil }
     /// So many extracts are at hand; the oldest go as others come.
     private static let kept = 200
     /// Which extract was asked for which item: another one comes as long as there is one.
@@ -217,7 +223,8 @@ struct EarRow {
             isAsked = true
             Task.detached(priority: .utility) { let own = Self.lines(of: .shared); await MainActor.run { self.lines = own } }
         }
-        guard pieces, library == nil, Library.isThere else { return }
+        guard pieces, !areAsked, library == nil, Library.isThere else { return }
+        areAsked = true
         Task.detached(priority: .utility) { let easy = Self.easy(Library.shared); await MainActor.run { self.take(.shared, easy) } }
     }
 
@@ -325,6 +332,7 @@ struct EarRow {
         return [0, 1].flatMap { hand in
             runs(piece.moments.filter { !$0.hands[hand].isEmpty }).filter { own in
                 let keys = own.map { $0.hands[hand] }
+                guard EarRow.isNear(keys) else { return false }
                 if parts[0] == "m" { return keys.contains { $0.count == 1 } && keys.contains { parts[1] == "pair" ? $0.count == 2 : $0.count > 2 } && keys.allSatisfy { $0.count < (parts[1] == "pair" ? 3 : 5) } }
                 guard keys.allSatisfy({ $0.count == 2 }) else { return false }
                 let sizes = keys.map { $0[1] - $0[0] }

@@ -702,6 +702,17 @@ extension Course {
         EarMusic.shared.refill((some(learning).prefix(5) + next + some(items(.known)).shuffled().prefix(2)).map { ($0, most($0)) }, from: pool)
     }
 
+    /// Before the first question: a bar of a piece can only come from the extracts. Two seconds at most.
+    func readAhead() async throws {
+        guard wantsPieces, Library.isThere else { return }
+        EarMusic.shared.prepare(pieces: true)
+        let clock = ContinuousClock(), end = clock.now + .seconds(2)
+        while EarMusic.shared.library == nil, clock.now < end { try await Task.sleep(for: .milliseconds(50)) }
+        lookAhead()
+        guard learning.contains(where: { $0.hasPrefix("r:") }) else { return }
+        while EarMusic.shared.isLooking, clock.now < end { try await Task.sleep(for: .milliseconds(50)) }
+    }
+
     /// Bars of a piece have more notes with each step.
     private func most(_ item: String) -> Int {
         let count = Int(item.dropFirst(2)) ?? 1

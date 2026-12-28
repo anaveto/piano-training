@@ -992,8 +992,8 @@ final class UITests: XCTestCase {
         app.launch()
         see("Connected")
         enter(training)
-        // Not even a hundred right answers make a note known on the first day; one more on the next day does.
-        sleep(45)
+        // Not even a hundred right answers make a note known on the first day; one more on the next day does. The first notes need 84 questions, and rows take longer.
+        sleep(70)
         XCTAssertEqual(known(), "0")
         shot("first day")
         app.terminate()
@@ -1032,7 +1032,11 @@ final class UITests: XCTestCase {
                     if perfect {
                         begin(item, ["loud", "perfect"])
                         see("Correct", 20)
+                        // The bar above the page follows a moment later.
+                        XCTAssertTrue(text("Score .*").waitForExistence(timeout: 5))
                         XCTAssertEqual(score().last, 100)
+                        // Bars come from a piece, whose name stands there once they are played.
+                        if item == "r:1" { XCTAssertTrue(text(".+: .+, bars? [0-9].*").exists) }
                         shot("\(item) right at once \(name)")
                         continue
                     }

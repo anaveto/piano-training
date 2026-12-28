@@ -529,7 +529,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     /// Each question is what its item says, with known notes only.
     func fits(_ item: String, _ row: EarRow, _ pool: [Int]) -> Bool {
         let parts = item.split(separator: ":").map(String.init), count = Int(parts.last!)!, keys = row.moments.map { $0.map(\.key) }
-        guard Set(row.notes).isSubset(of: Set(pool)), keys.allSatisfy({ $0 == $0.sorted() && Set($0).count == $0.count }), row.item == item else { return false }
+        guard Set(row.notes).isSubset(of: Set(pool)), keys.allSatisfy({ $0 == $0.sorted() && Set($0).count == $0.count }), row.item == item, !"pm".contains(item.first!) || EarRow.isNear(keys) else { return false }
         switch parts[0] {
         case "p": return keys.count == count && keys.allSatisfy { $0.count == 2 && (["third": [3, 4], "octave": [12], "sixth": [8, 9]][parts[1]] ?? Array(1...12)).contains($0[1] - $0[0]) }
         case "m": return keys.count == count && keys.contains { $0.count == 1 } && keys.contains { parts[1] == "pair" ? $0.count == 2 : $0.count > 2 }

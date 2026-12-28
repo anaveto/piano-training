@@ -75,6 +75,7 @@ final class Trainer {
         // The settings may still be changing.
         run {
             try await pause(self.settings.firstWait)
+            if self.settings.autoNotes, self.kept == nil { try await self.course.readAhead() }
             try await self.ask(self.kept)
         }
     }
