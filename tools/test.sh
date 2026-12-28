@@ -8,7 +8,7 @@
 #                                        testFrequency, testStatistics,
 #                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
 #                                        testOrder, testPage, testPractice, testChordSymbols, testAutomaticPractice,
-#                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPieces,
+#                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPracticeRound, testPieces,
 #                                        testMyScores, testPicture, testShare, testRhythm, testSkills, testHarmony, testLeads,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
@@ -20,7 +20,7 @@ export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj")"
 cp "$here/fakepiano.swift" "$out/main.swift"
 xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
-  -o "$out/fakepiano" "$out/main.swift" "$here/../PianoTraining/"{Music,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead,Sheet,Engraver}.swift \
+  -o "$out/fakepiano" "$out/main.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead,Sheet,Engraver}.swift \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" || exit 1
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
 xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||
@@ -29,7 +29,7 @@ xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testi
 run() {
   local test="$1" sim film fifo="$out/$1.fifo"
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
-  rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log"; mkfifo "$fifo"
+  rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log" "$out/$test.steps"; mkfifo "$fifo"
   xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
   xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
     --disabledJob=com.apple.audio.systemsoundserver-simd 2>/dev/null
@@ -41,7 +41,7 @@ run() {
   exec 3> "$fifo"
   xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
   local stream=$!
-  xcodebuild $common -destination "platform=iOS Simulator,id=$sim" -only-testing:"UITests/UITests/$test" \
+  TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common -destination "platform=iOS Simulator,id=$sim" -only-testing:"UITests/UITests/$test" \
     -resultBundlePath "$out/$test.xcresult" test-without-building 2>&1 | while IFS= read -r line; do
     print -r -- "$line" >> "$out/$test.log"
     case "$line" in
@@ -73,7 +73,7 @@ run() {
       # Practice on days before, two years back at most, and 6 minutes more today.
       "STEP history"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import datetime, json, sys
-name = sys.argv[1] + "/Library/Application Support/times.json"; saved = json.load(open(name)); today = datetime.date.today()
+name = sys.argv[1] + "/Library/Application Support/times.json"; saved = json.load(open(name)); today = (datetime.datetime.now() - datetime.timedelta(hours=4)).date()
 print("times before:", saved)
 for back, notes, chords, keys in [(0, 400, 370, 0), (1, 620, 0, 900), (2, 130, 420, 2400), (4, 700, 310, 0), (5, 20, 0, 1500), (9, 600, 600, 600), (20, 1200, 0, 300), (75, 900, 900, 5400), (200, 0, 600, 0)]:
     day = saved.setdefault(str(today - datetime.timedelta(back)), {})
@@ -83,8 +83,8 @@ PY
       ;;
       # Practice in nearly every training on the days before, as automatic practice leads through them.
       "STEP all history"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
-import datetime, json, sys
-name = sys.argv[1] + "/Library/Application Support/times.json"; saved = json.load(open(name)); today = datetime.date.today()
+import datetime, json, os, sys
+name = sys.argv[1] + "/Library/Application Support/times.json"; os.makedirs(os.path.dirname(name), exist_ok=True); saved = json.load(open(name)) if os.path.exists(name) else {}; today = (datetime.datetime.now() - datetime.timedelta(hours=4)).date()
 for back in range(7):
     day = saved.setdefault(str(today - datetime.timedelta(back)), {})
     for place, subject in enumerate(["byEar", "harmony", "leads", "theory", "rhythm", "technique", "passages", "solo"]):
@@ -95,7 +95,7 @@ PY
       # Two weeks of sight reading and of intervals, weak below the left staff and at tritones.
       "STEP gaps"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import datetime, json, os, sys
-folder = sys.argv[1] + "/Library/Application Support/notes"; os.makedirs(folder, exist_ok=True); today = datetime.date.today(); sums = {}
+folder = sys.argv[1] + "/Library/Application Support/notes"; os.makedirs(folder, exist_ok=True); today = (datetime.datetime.now() - datetime.timedelta(hours=4)).date(); sums = {}
 def hit(name, share):
     sums[name] = sums.get(name, 0.5) + share
     if sums[name] < 1: return False
@@ -114,7 +114,7 @@ PY
       # Two weeks of extracts in Sight reading, on which leaps went worse than their levels say.
       "STEP levels"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import datetime, json, random, sys
-name = sys.argv[1] + "/Library/Application Support/course/keys.json"; saved = json.load(open(name)); today = (datetime.date.today() - datetime.date(2026, 1, 1)).days
+name = sys.argv[1] + "/Library/Application Support/course/keys.json"; saved = json.load(open(name)); today = ((datetime.datetime.now() - datetime.timedelta(hours=4)).date() - datetime.date(2026, 1, 1)).days
 saved["curve"] = [{"day": today - back, "levels": {"Baroque": 3 + 0.15 * (14 - back), "Classical": 2.5 + 0.1 * (14 - back)}} for back in range(14, -1, -1) if back % 5 != 3]
 saved["levels"] = dict(saved["curve"][-1]["levels"]); saved["results"] = []
 for number in range(200):
@@ -125,7 +125,7 @@ PY
       # The passages were put away yesterday, clean in every key at the tempo of the piece.
       "STEP every key"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" "$sim" "$bundle" <<'PY' >> "$out/$test.log" 2>&1
 import datetime, glob, json, subprocess, sys
-today = (datetime.date.today() - datetime.date(2026, 1, 1)).days; records = {}; last = {}
+today = ((datetime.datetime.now() - datetime.timedelta(hours=4)).date() - datetime.date(2026, 1, 1)).days; records = {}; last = {}
 for name in glob.glob(sys.argv[1] + "/Library/Application Support/pieces/*.json"):
     piece = json.load(open(name))
     for own in piece["excerpts"]:
@@ -138,7 +138,7 @@ PY
       # Scales and the passages brought nothing for days: from today on only the part that goes wrong comes, there the ninth note, here the second bar.
       "STEP one place"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" "$sim" "$bundle" <<'PY' >> "$out/$test.log" 2>&1
 import datetime, glob, json, os, subprocess, sys
-today = (datetime.date.today() - datetime.date(2026, 1, 1)).days; records = {}; last = {}; spots = {}
+today = ((datetime.datetime.now() - datetime.timedelta(hours=4)).date() - datetime.date(2026, 1, 1)).days; records = {}; last = {}; spots = {}
 def stuck(id, key, tempo, place):
     records[id] = {"turns": [tempo], "isDone": False, "due": today, "gap": 1}; records[id + "~part"] = {"turns": [], "isDone": False, "due": today, "gap": 0}
     last[f"{id}:{key}"] = {"tempo": tempo, "day": today - 1, "isOver": True}; spots[f"{id}:{key}"] = [[place, 0], [place, 1], [place, 0]]
@@ -163,6 +163,8 @@ for name in glob.glob(sys.argv[1] + "/Library/Application Support/course/*.json"
 PY
       ;;
     esac
+    # A test that waits for a step reads here that it is done.
+    [[ "$line" == "STEP "* ]] && print -r -- "$line" >> "$out/$test.steps"
   done
   print quit >&3; exec 3>&-; kill $stream 2>/dev/null
   grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"

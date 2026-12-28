@@ -45,7 +45,7 @@ extension Passage.Slip {
     /// Of a sign that is 1 high.
     var width: Double {
         switch self {
-        case .early, .late, .short, .long: 1.2
+        case .early, .late, .even, .short, .long: 1.2
         case .downLate, .upEarly, .upLate: 1.4
         case .key(let name, let isSign): isSign || name.count == 1 ? 1 : 1.3
         default: 1
@@ -83,6 +83,8 @@ extension Passage.Slip {
         // The line is the note's time, the arrow goes to where the key came.
         case .early: return [bar(0.96, 0.18, 0.11, 0.64), arrow(0.98, 0.12, 0.5)]
         case .late: return [bar(0.13, 0.18, 0.11, 0.64), arrow(0.22, 1.08, 0.5)]
+        // Two notes of one length.
+        case .even: return [bar(0.12, 0.3, 0.42, 0.4), bar(0.66, 0.3, 0.42, 0.4)]
         // The frame is the note as it is written, what is filled how long it was held.
         case .short: return [Path(CGRect(x: 0.15, y: 0.27, width: 0.9, height: 0.46)).strokedPath(.init(lineWidth: 0.09)), bar(0.15, 0.27, 0.38, 0.46)]
         case .long: return [bar(0.12, 0.2, 0.42, 0.6), bar(0.54, 0.38, 0.55, 0.24)]
@@ -211,7 +213,8 @@ extension SightReader.Row {
         var left = entries[...]
         while let first = left.first {
             var count = 1
-            while let place = first.place, left.count > count, case let next = left[left.startIndex + count], next.place == place + count, next.staff == first.staff, next.slips == first.slips, next.mark == first.mark { count += 1 }
+            // Between two notes off the beat lies one on it.
+            while let place = left[left.startIndex + count - 1].place, left.count > count, case let next = left[left.startIndex + count], let after = next.place, after == place + 1 || first.slips == [.even] && after == place + 2, next.staff == first.staff, next.slips == first.slips, next.mark == first.mark { count += 1 }
             // A row of notes that has no room for one sign with a line has it for each of them.
             var run = left.prefix(count)
             var sign = count > 1 ? place(run) : nil

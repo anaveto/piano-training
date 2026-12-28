@@ -93,7 +93,7 @@ extension Sheet {
                 }
             }
         }
-        piece = Piece(exercise: exercise, key: key(at: 0), beats: time.beats, unit: time.unit, upbeat: upbeat, ticks: piece.ticks, notes: notes, lines: piece.lines, signs: piece.signs)
+        piece = Piece(exercise: exercise, key: key(at: 0), beats: time.beats, unit: time.unit, upbeat: upbeat, ticks: piece.ticks, notes: notes, lines: piece.lines, signs: piece.signs, swings: swings)
         return Engraving(piece: piece.tied(broken.compactMap { tie in
             guard let a = spots.firstIndex(of: tie.spot), let b = spots.firstIndex(of: tie.next) else { return nil }
             return (tie.line, a, b)
@@ -309,6 +309,9 @@ extension Sheet {
         return (Music(root: root), spots)
     }
 
+    /// All of it as MusicXML, with the signature of the first bar (Print.swift).
+    func whole() throws -> Node { try music(0..<bars.count, ties: ties()).0.root }
+
     private func lastClef(_ staff: Int, before bar: Int) -> Clef {
         for number in (0..<bar).reversed() { if var last = bars[number].clefs.last(where: { $0.staff == staff }) { last.tick = 0; return last } }
         return staff == 0 ? .treble : .bass
@@ -419,6 +422,6 @@ extension Piece {
         }
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: notes, lines: lines.enumerated().map { index, line in
             Line(start: line.start, end: line.end, height: line.height, staves: line.staves, columns: line.columns, glyphs: line.glyphs, strokes: line.strokes, shapes: line.shapes + (curves[index] ?? []))
-        }, signs: signs)
+        }, signs: signs, swings: swings)
     }
 }

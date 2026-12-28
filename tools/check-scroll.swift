@@ -9,7 +9,7 @@ import SwiftUI
     @ObservationIgnored var pedal = 66
     @ObservationIgnored var onKey: ((Int, Bool, Double, Int) -> Void)?
     @ObservationIgnored var onSustain: ((Bool, Double) -> Void)?
-    @ObservationIgnored var onPedal: (() -> Void)?
+    @ObservationIgnored var pedalActions: [(id: ObjectIdentifier, action: () -> Void)] = []
 }
 extension Settings {
     func color(_ mark: Mark) -> Color {
@@ -71,11 +71,15 @@ func lines(_ frame: Frame, _ page: Range<Int>) -> [Double] {
 /// The last picture before it, the first and the last on the way, and the first after it.
 struct Turn { let before: Double, from: Double; var to: Double, after: Double? }
 
-@MainActor func judge(_ frames: [Frame], _ page: Range<Int>, seconds: Double) -> (turns: [Turn], faults: [String]) {
+/// Three pictures at sixty a second.
+let near = 0.05
+
+/// `isKnown`: at least two turns were seen in all their pictures.
+@MainActor func judge(_ frames: [Frame], _ page: Range<Int>, seconds: Double) -> (turns: [Turn], faults: [String], isKnown: Bool) {
     let all = frames.map { lines($0, page) }
     // The gap between two lines of a staff that most pictures have.
     let gaps = all.filter { $0.count > 4 }.map { Int((($0[4] - $0[0]) * 5).rounded()) }
-    guard let most = Dictionary(grouping: gaps, by: { $0 }).max(by: { $0.value.count < $1.value.count })?.key else { return ([], ["no staff in \(frames.count) pictures"]) }
+    guard let most = Dictionary(grouping: gaps, by: { $0 }).max(by: { $0.value.count < $1.value.count })?.key else { return ([], ["no staff in \(frames.count) pictures"], true) }
     let space = Double(most) / 20, foot = Double(page.upperBound) - 4 * space
     var turns: [Turn] = [], over = 0, apart = 0, new = 0, last: (at: Double, staves: [Double])?
     for (frame, own) in zip(frames, all) {
@@ -89,13 +93,16 @@ struct Turn { let before: Double, from: Double; var to: Double, after: Double? }
         // One or two alone are signs of the pedal.
         guard loose < 3 else { over += 1; last = nil; continue }
         defer { last = (frame.at, staves) }
-        guard let last, frame.at - last.at < 0.2 else { continue }
+        // The page opens with all that stands on it.
+        guard let last, !last.staves.isEmpty, frame.at - last.at < 0.2 else { continue }
         // The way that most staves went, the shortest of these.
         func gone(_ way: Double) -> [Double] { last.staves.filter { old in !staves.contains { abs($0 - old - way) < 1.3 } } }
         let ways = staves.flatMap { new in last.staves.map { new - $0 } }.filter { $0 < 0.5 }
-        guard let way = ways.min(by: { (gone($0).count, -$0) < (gone($1).count, -$1) }) else { apart += 1; continue }
-        if gone(way).contains(where: { $0 + way > Double(page.lowerBound) + 2 && $0 + way < foot - 2 }) { apart += 1 }
-        if staves.contains(where: { own in !last.staves.contains { abs(own - $0 - way) < 1.3 } && own - way < foot - 2 && own > Double(page.lowerBound) + 2 }) { new += 1 }
+        // Pictures further apart than these find the turns, but do not tell which staff went where.
+        let isNear = frame.at - last.at <= near
+        guard let way = ways.min(by: { (gone($0).count, -$0) < (gone($1).count, -$1) }) else { apart += isNear ? 1 : 0; continue }
+        if isNear, gone(way).contains(where: { $0 + way > Double(page.lowerBound) + 2 && $0 + way < foot - 2 }) { apart += 1 }
+        if isNear, staves.contains(where: { own in !last.staves.contains { abs(own - $0 - way) < 1.3 } && own - way < foot - 2 && own > Double(page.lowerBound) + 2 }) { new += 1 }
         if way > -0.4 {
             if let turn = turns.last, turn.after == nil { turns[turns.count - 1].after = frame.at }
         } else if let turn = turns.last, turn.after == nil || last.at - turn.to < 0.3 {
@@ -103,19 +110,20 @@ struct Turn { let before: Double, from: Double; var to: Double, after: Double? }
             (turns[turns.count - 1].to, turns[turns.count - 1].after) = (frame.at, nil)
         } else { turns.append(Turn(before: last.at, from: frame.at, to: frame.at, after: nil)) }
     }
-    if turns.last?.after == nil { _ = turns.popLast() }
+    // The film may end on the way of one, also at a picture that was taken twice.
+    if let turn = turns.last, turn.after == nil || frames.last!.at - turn.to < 0.3 { turns.removeLast() }
     var faults: [String] = []
     if over > 0 { faults.append("lines over each other in \(over) pictures") }
     if apart > 0 { faults.append("not all by the same step in \(apart)") }
     if new > 0 { faults.append("something new on the page in \(new)") }
-    if turns.count < 2 { faults.append("fewer than two turns") }
     // It took less than from the last picture before it to the first after it, and more than from the first to the last on the way.
     // Where this Mac was too busy to take the pictures, the time is not known.
-    let measured = turns.filter { turn in !zip(frames, frames.dropFirst()).contains { $1.at > turn.before - 0.2 && $0.at < turn.after! + 0.2 && $1.at - $0.at > 0.05 } }
+    let measured = turns.filter { turn in !zip(frames, frames.dropFirst()).contains { $1.at > turn.before - 0.2 && $0.at < turn.after! + 0.2 && $1.at - $0.at > near } }
     let odd = measured.filter { $0.after! - $0.before < seconds - 0.05 || $0.to - $0.from > seconds + 0.05 }
     if !odd.isEmpty { faults.append("\(odd.count) not as long as set") }
-    if measured.isEmpty, !turns.isEmpty { faults.append("the Mac was too busy to measure the time") }
-    return (turns, faults)
+    let late = zip(frames, frames.dropFirst()).count { $1.at - $0.at > near }
+    if turns.count < 2, late == 0 { faults.append("fewer than two turns") }
+    return (turns, faults, measured.count > 1)
 }
 
 let (width, height, kind) = (Int(CommandLine.arguments[1])!, Int(CommandLine.arguments[2])!, CommandLine.arguments[3])
@@ -141,18 +149,19 @@ MainActor.assumeIsolated {
     let page = SightReadingView(Player(), statistics, course, settings, waiting: false, part: part).frame(width: size.width, height: size.height)
         .environment(Midi()).environment(statistics).environment(\.scenePhase, .active).environment(\.colorScheme, .light)
     let window = NSWindow(contentRect: NSRect(origin: CGPoint(x: -30000, y: -30000), size: size), styleMask: .borderless, backing: .buffered, defer: false)
-    window.ignoresMouseEvents = true; window.contentView = NSHostingView(rootView: page); window.orderBack(nil)
+    window.animationBehavior = .none; window.ignoresMouseEvents = true; window.contentView = NSHostingView(rootView: page); window.orderBack(nil)
     precondition(NSScreen.screens.allSatisfy { !$0.frame.intersects(window.frame) })
     let film = Film()
-    // The window itself opens in the first half second.
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { film.run(UInt32(window.windowNumber), height: Int(size.height)) }
+    film.run(UInt32(window.windowNumber), height: Int(size.height))
     DispatchQueue.main.asyncAfter(deadline: .now() + 18) { MainActor.assumeIsolated {
         // Between the line that names the task and the one with the count, which has a space of 8 above it.
-        let frames = film.end(), (turns, faults) = judge(frames, (part == nil ? 40 : 0)..<Int(size.height) - 80, seconds: seconds)
+        let frames = film.end(), (turns, faults, isKnown) = judge(frames, (part == nil ? 40 : 0)..<Int(size.height) - 80, seconds: seconds)
         let name = ["counted": "reading, counted off", "joined": "reading without a count", "piece": "a piece"][kind]!
-        print(faults.isEmpty ? "ok  " : "BAD ", "\(width) x \(height), \(name): \(turns.count) turns in \(turns.map { "\(Int((($0.to - $0.from + $0.after! - $0.before) * 500).rounded()))" }.joined(separator: ", ")) ms, \(frames.count) pictures" + (faults.isEmpty ? "" : ": " + faults.joined(separator: ", ")))
+        let times = turns.map { "\(Int((($0.to - $0.from + $0.after! - $0.before) * 500).rounded()))" }.joined(separator: ", ")
+        let end = !faults.isEmpty ? ": " + faults.joined(separator: ", ") : isKnown ? "" : ": not known, this Mac was too busy to film it"
+        print(!faults.isEmpty ? "BAD " : isKnown ? "ok  " : "??  ", "\(width) x \(height), \(name): \(turns.count) turns in \(times) ms, \(frames.count) pictures\(end)")
         try? FileManager.default.removeItem(at: home)
-        exit(faults.isEmpty ? 0 : 1)
+        exit(faults.isEmpty && isKnown ? 0 : 1)
     } }
 }
 app.run()

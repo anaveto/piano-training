@@ -151,6 +151,8 @@ struct Drill: Codable, Hashable {
         case free = "Free", level = "One level", growing = "Growing", fading = "Fading", arch = "Growing, then fading", bowl = "Fading, then growing", echo = "Loud and soft in turn"
         case right = "Right hand louder", left = "Left hand louder"
         case top = "Highest note of each chord louder", bottom = "Lowest note of each chord louder"
+        /// "Level" is what the app says of difficulty alone.
+        var name: String { self == .level ? "The same throughout" : rawValue }
         /// One voice against the others instead of signs on the page.
         var isVoice: Bool { self == .top || self == .bottom }
     }
@@ -802,9 +804,10 @@ struct Technique: Codable, Equatable {
     /// Another loudness each time: those that went worst.
     var changes = false
     var fingers = Fingers.turns
-    /// The automatic mode: only the chosen materials, forms and keys; notes a minute at the very start and at the most; per cent by
+    /// The automatic mode: only the chosen materials, forms and keys; before a new one; notes a minute at the start of the check-up and at the most; per cent by
     /// which that changes, and of the exercises that come with something else about them once they are firm.
     var chosen = false
+    var practice = PracticeRound.free
     var first = 120
     var most = 480
     var varied = 50

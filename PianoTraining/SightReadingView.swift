@@ -28,36 +28,23 @@ struct SightSetupView: View {
         VStack(spacing: 24) {
             PaperList {
                 Section {
-                    Toggle("Automatic", isOn: $settings.autoKeys).padding(.vertical, 6)
+                    Toggle(.automatic, isOn: $settings.autoKeys).padding(.vertical, 6)
                     NavigationLink { ReadingView(settings: $settings, course: course) } label: {
                         LabeledContent("What to read", value: settings.reading.name(settings.readings)).padding(.vertical, 6)
                     }
                     if settings.autoKeys {
                         CourseView(course: course).padding(.vertical, 6)
                         if !course.levels.isEmpty {
-                            LabeledContent("Your level", value: course.levels.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value.formatted(.number.precision(.fractionLength(1))))" }.joined(separator: " · ")).padding(.vertical, 6)
+                            LabeledContent("Your level to read", value: course.levels.sorted { $0.key < $1.key }.map { "\($0.key) \(Scale.reading.number($0.value))" }.joined(separator: " · ")).padding(.vertical, 6)
                         }
-                        Number("Target", $settings.target, 10...100) { "\($0) % right" }.padding(.vertical, 6)
+                        Number(.target, usual: Settings.first.target, $settings.target, 10...100) { "\($0)% right" }.padding(.vertical, 6)
                     } else {
                         // Each row only where its music was chosen.
                         if !settings.reading.isBookAlone {
-                            LabeledContent("Level of the extracts") {
-                                HStack(spacing: 20) {
-                                    Stepper("from \((Double(settings.levelLow) / 10).formatted(.number.precision(.fractionLength(1))))", value: $settings.levelLow, in: 0...100, step: 5).fixedSize()
-                                    Stepper("to \((Double(settings.levelHigh) / 10).formatted(.number.precision(.fractionLength(1))))", value: $settings.levelHigh, in: 0...100, step: 5).fixedSize()
-                                }
-                            }
-                            .padding(.vertical, 6)
+                            Levels(.levels, .reading, $settings.levelLow, $settings.levelHigh).padding(.vertical, 6)
                         }
                         if settings.reading.hasBook, Bank.isThere {
-                            LabeledContent("Difficulty of the Bach exercises") {
-                                Picker("Difficulty", selection: $settings.grade) {
-                                    ForEach(Course.grades, id: \.self) { Text("Grade \($0)") }
-                                }
-                                .pickerStyle(.segmented)
-                                .fixedSize()
-                            }
-                            .padding(.vertical, 6)
+                            Choice(.book, Course.grades, $settings.grade, Course.title)
                         }
                     }
                 }
@@ -68,24 +55,18 @@ struct SightSetupView: View {
                     }
                 }
                 Section("Beat") {
-                    Picker("Beat", selection: $settings.readsFree) {
+                    Picker("Beat", nil, selection: $settings.readsFree) {
                         Text("In time").tag(false)
                         Text("Free tempo").tag(true)
                     }
                     .pickerStyle(.segmented).padding(.vertical, 6)
-                    if settings.readsFree { Text("The music waits for the notes. Bars that went wrong come once more; wrong again, and they become an exercise in Pieces.").foregroundStyle(.secondary).padding(.vertical, 6) }
-                    LabeledContent(settings.autoKeys ? "Tempo, at most" : "Tempo") {
-                        Stepper("\(settings.tempo) beats a minute", value: $settings.tempo, in: 20...240, step: 2).fixedSize()
-                    }
-                    .padding(.vertical, 6)
+                    Explanation(about: "\(Words.free.name): \(Words.free.about!) Bars that went wrong come once more; wrong again, and they become an exercise in Pieces.").padding(.vertical, 6)
+                    Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) beats a minute" }.padding(.vertical, 6)
                     if settings.autoKeys, course.tempo(settings.tempo) < settings.tempo {
                         LabeledContent("Tempo now", value: "\(course.tempo(settings.tempo)) beats a minute").padding(.vertical, 6)
                     }
-                    Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
-                    LabeledContent("Exercises per key") {
-                        Stepper("\(settings.perKey) in a row", value: $settings.perKey, in: 1...50).fixedSize()
-                    }
-                    .padding(.vertical, 6)
+                    Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                    Number("Exercises per key", "How many exercises follow each other in one key before the next key comes.", usual: Settings.first.perKey, $settings.perKey, 1...50) { "\($0) in a row" }.padding(.vertical, 6)
                     Waits(settings: $settings)
                 }
                 OptionsSection(options: $settings.options, metronome: settings.metronome)
@@ -147,48 +128,49 @@ struct Strictness: View {
 
     var body: some View {
         Section("Strictness") {
-            Limit(title: "Timing", on: $settings.judgeTiming, value: $settings.timing, range: 25...300, step: 25) {
+            Limit(.timing, usual: Settings.first.timing, on: $settings.judgeTiming, $settings.timing, 25...300, step: 25) {
                 "up to \($0) ms early or late"
             }
-            Limit(title: "Note length", on: $settings.judgeLength, value: $settings.length, range: 5...100, step: 5) {
-                "held up to \(100 + $0) %"
+            Limit(Words.noteLength.name, "\(Words.noteLength.about!) The number is for holding it too long. What is too short is set behind the gear.", usual: Settings.first.length, on: $settings.judgeLength, $settings.length, 5...100, step: 5) {
+                "held up to \(100 + $0)%"
             }
-            Toggle("Rests", isOn: $settings.judgeRests).padding(.vertical, 6)
-            Toggle("Wrong keys", isOn: $settings.judgeWrongKeys).padding(.vertical, 6)
+            Toggle("Rests", "A key that you strike in a rest, or hold into it, turns the rest red.", isOn: $settings.judgeRests).padding(.vertical, 6)
+            Toggle("Wrong keys", "A key that is not in the music counts as a mistake and shows red. Off: only the written notes count.", isOn: $settings.judgeWrongKeys).padding(.vertical, 6)
         }
     }
 }
 
-/// Whether the notes are coloured, and say why: the same wherever sheet music is judged.
+/// Whether the notes are colored, and say why: the same wherever sheet music is judged.
 struct NoteColors: View {
     @Binding var settings: Settings
 
     var body: some View {
-        Toggle("Note colors", isOn: $settings.noteColors).padding(.vertical, 6)
-        if settings.noteColors { Toggle("Say why a note is yellow or red", isOn: $settings.saysWhy).padding(.vertical, 6) }
+        Toggle("Note colors", "Each note is colored once you have played it: green right, yellow a little early, late, short or long, red wrong or missing.", isOn: $settings.noteColors).padding(.vertical, 6)
+        if settings.noteColors { Toggle("Say why a note is yellow or red", "A sign stands beside it: early, late, short, long, or the key that you played. Tap the sign and it says so in words.", isOn: $settings.saysWhy).padding(.vertical, 6) }
     }
 }
 
 /// How even each note has to be beside its neighbours, the same for Technique and Pieces.
 struct Evenly: View {
     @Binding var strict: Strict
+    private let first = Settings.first.strict
 
     var body: some View {
         Section {
-            Limit(title: "Uneven notes", on: $strict.judgesTime, value: $strict.share, range: 3...50, step: 1) { "up to \($0) % of a note" }
-            if strict.judgesTime { Number("In any case even up to", $strict.least, 3...50) { "\($0) ms" }.padding(.vertical, 6) }
-            Limit(title: "Off the metronome on the whole", on: $strict.judgesBeat, value: $strict.beatShare, range: 5...100, step: 5) { "up to \($0) % of a note" }
-            if strict.judgesBeat { Number("In any case on the beat up to", $strict.beatLeast, 5...100, step: 5) { "\($0) ms" }.padding(.vertical, 6) }
-            Limit(title: "Single notes too loud or too soft", on: $strict.judgesLoudness, value: $strict.loudness, range: 4...60, step: 1) { "up to \($0) of 127 steps" }
-            Number("Loudness asked for: up to", $strict.level, 5...30) { "\((Double($0) / 10).formatted()) level\($0 == 10 ? "" : "s") off" }.padding(.vertical, 6)
-            Number("A crescendo or diminuendo: at least", $strict.change, 10...100, step: 5) { "\($0) % of what is asked for" }.padding(.vertical, 6)
-            Number("One note of a chord louder than the others: by", $strict.voice, 3...40) { "\($0) of 127 at least" }.padding(.vertical, 6)
-            Number("Yellow notes in an exercise that is clean", $strict.offs, 0...50) { "up to \($0) %" }.padding(.vertical, 6)
-            Limit(title: "Hands and chords together", on: $strict.judgesHands, value: $strict.hands, range: 5...100, step: 5) { "up to \($0) ms apart" }
+            Limit("Uneven notes", "How far a note may be from its place between the notes around it, as a share of its length. Lower is stricter.", usual: first.share, on: $strict.judgesTime, $strict.share, 3...50, step: 1) { "up to \($0)% of a note" }
+            if strict.judgesTime { Number("In any case even up to", "A note is never uneven when it is off by less than this, however fast the music is.", usual: first.least, $strict.least, 3...50) { "\($0) ms" }.padding(.vertical, 6) }
+            Limit("Ahead of or behind the beat", "How far a whole run of notes may be ahead of the metronome or behind it, even if it is even. Lower is stricter.", usual: first.beatShare, on: $strict.judgesBeat, $strict.beatShare, 5...100, step: 5) { "up to \($0)% of a note" }
+            if strict.judgesBeat { Number("In any case on the beat up to", "Being ahead of or behind the metronome by less than this never counts.", usual: first.beatLeast, $strict.beatLeast, 5...100, step: 5) { "\($0) ms" }.padding(.vertical, 6) }
+            Limit("Single notes too loud or too soft", "How far a note may stand out from the ones around it, in 127 steps from softest to loudest. Lower is stricter.", usual: first.loudness, on: $strict.judgesLoudness, $strict.loudness, 4...60, step: 1) { "up to \($0) of 127 steps" }
+            Number("Loudness asked for: up to", "How far from the sign is still right. One step is from p to mp. Lower is stricter.", usual: first.level, $strict.level, 5...30) { "\((Double($0) / 10).formatted()) step\($0 == 10 ? "" : "s") off" }.padding(.vertical, 6)
+            Number("A crescendo or diminuendo: at least", "How much of the change that is asked for has to be heard. Higher is stricter.", usual: first.change, $strict.change, 10...100, step: 5) { "\($0)% of what is asked for" }.padding(.vertical, 6)
+            Number("One note of a chord louder than the others: by", "Where the highest or lowest note of each chord is to stand out: how much louder it has to be.", usual: first.voice, $strict.voice, 3...40) { "\($0) of 127 at least" }.padding(.vertical, 6)
+            Number("Yellow notes in a perfect exercise", "How many notes may be yellow in an exercise that still counts as perfect. With 0 every note has to be green.", usual: first.offs, $strict.offs, 0...50) { "up to \($0)%" }.padding(.vertical, 6)
+            Limit("Hands and chords together", "How far apart the two hands, or the notes of one chord, may sound. Lower is stricter.", usual: first.hands, on: $strict.judgesHands, $strict.hands, 5...100, step: 5) { "up to \($0) ms apart" }
         } header: {
             Text("Evenness")
         } footer: {
-            Text("Each note is compared with the four before and after it. An exercise is clean when nothing is wrong or left out, at most \(strict.offs) % of the notes are yellow for their time or their length, no beat is uneven, no place in the beat always early or late, and no note far too loud or too soft.")
+            Text("Each note is compared with the four before and after it. An exercise is perfect when nothing is wrong or left out, no more notes than that are yellow for their time or their length, no beat is uneven, no place in the beat always early or late, and no note far too loud or too soft.")
         }
     }
 }
@@ -196,34 +178,15 @@ struct Evenly: View {
 /// How a session pushes the speed.
 struct Pushing: View {
     @Binding var push: Push
+    static let about = "An exercise begins slowly, goes through all its keys and comes faster until the first mistake or uneven beat: that is the limit of the day. The keys with a mistake are then played alone, from slower back up to before the limit. Then it is put away until tomorrow. On the next days only these keys come, until they are perfect at the limit; then all of them again. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there. The first time it begins at the tempo that is set."
 
     var body: some View {
-        Number("The next day begins at", $push.begins, 30...100, step: 5) { "\($0) % of the last limit" }.padding(.vertical, 6)
-        Number("After a clean round", $push.faster, 1...30) { "\($0) % faster" }.padding(.vertical, 6)
-        Number("A key with a mistake begins by itself at", $push.alone, 30...100, step: 5) { "\($0) % of the limit" }.padding(.vertical, 6)
-        Number("Before the limit", $push.again, 1...10) { "\($0) clean" }.padding(.vertical, 6)
-        Number("After a start that was too fast", $push.fallen, 0...10) { "\($0) more at the first clean tempo" }.padding(.vertical, 6)
-        Text("An exercise begins slowly, goes through all its keys and comes faster until the first mistake or uneven beat: that is the limit of the day. The keys with a mistake are then played alone, from slower back up to before the limit. Then it is put away until tomorrow. On the next days only these keys come, until they are clean at the limit; then all of them again. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there. The first time it begins at the tempo that is set.").font(.callout).foregroundStyle(.secondary).padding(.vertical, 6)
-    }
-}
-
-/// Something that is judged or not, and how far off is still green.
-struct Limit: View {
-    let title: String
-    @Binding var on: Bool
-    @Binding var value: Int
-    let range: ClosedRange<Int>
-    let step: Int
-    let text: (Int) -> String
-
-    var body: some View {
-        HStack(spacing: 16) {
-            Text(title)
-            Spacer()
-            if on { Stepper(text(value), value: $value, in: range, step: step).fixedSize() }
-            Toggle(title, isOn: $on).labelsHidden()
-        }
-        .padding(.vertical, 6)
+        let first = Settings.first.push
+        Number("The next day begins at", "How slowly an exercise begins, measured from the tempo of its last mistake. Lower is easier and takes longer.", usual: first.begins, $push.begins, 30...100, step: 5) { "\($0)% of the last limit" }
+        Number("Faster each time by", "How much faster an exercise comes after it was perfect. Below the tempo of the day before it is twice as much.", usual: first.faster, $push.faster, 1...30) { "\($0)% faster" }
+        Number("A key with a mistake begins again at", "That key is then played alone, from this share of the tempo at which the mistake came.", usual: first.alone, $push.alone, 30...100, step: 5) { "\($0)% of the limit" }
+        Number("Perfect times before it rests", "How often an exercise has to be perfect just below the tempo of its mistake. Then it rests until tomorrow.", usual: first.again, $push.again, 1...10) { "\($0)" }
+        Number("After a start that was too fast", "When even the first tempo was too fast, you play the exercise this many times more at the first tempo that was perfect.", usual: first.fallen, $push.fallen, 0...10) { "\($0) more" }
     }
 }
 
@@ -260,40 +223,24 @@ struct SightReadingView: View {
             }
         }
         .modifier(TellsWhy(reader: reader, settings: settings))
-        .background { GeometryReader { page in Color.clear.onChange(of: [page.size.width, page.size.height, Double(reader.rows.count)], initial: true) { provide(page.size.height, width(page.size)) } } }
+        .background { GeometryReader { page in Color.clear.onChange(of: [page.size.width, page.size.height, Double(reader.rows.count)], initial: true) { reader.page = page.size; provide() } } }
         .onAppear {
             reader.isOver = practice.map { practice in { practice.isOver(after: $0) } }
             reader.onClimb = { practice?.climb = $0 }
             reader.onEnd = { practice?.finish(share: reader.accuracy) }
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            // Its place stays at the end, when there is nothing to do any more: the music does not move.
+            if settings.showsTask, part == nil { ZStack { TaskLine(guide: reader.guide) }.padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40).background(Color.paper) }
+        }
+        .safeAreaInset(edge: .bottom) { Foot(reader: reader) }
         .work(reader, settings, waiting: waiting, practice: practice, repeats: part != nil) { waits in
             reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part) : reader.resume()
-        }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if settings.showsTask, part == nil, reader.phase != .stopped { TaskLine(guide: reader.guide).padding(.horizontal, 20).frame(height: 40).background(Color.paper) }
-        }
-        .safeAreaInset(edge: .bottom) {
-            // Always as high, so that the music does not move; the count stands beside what was said last, and not over the music.
-            HStack(spacing: 20) {
-                ZStack {
-                    if let count = reader.count {
-                        Text("\(count)").font(.system(size: 44, weight: .bold)).monospacedDigit().frame(width: 64, height: 64).background(Color.accentColor.opacity(0.22), in: .circle)
-                            .accessibilityLabel("Count \(count)")
-                    }
-                }
-                .frame(width: 64)
-                // To be read from the piano: the figures come only with the pause.
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(reader.report ?? "").font(.title3).lineLimit(reader.phase == .playing || reader.figures == nil ? 2 : 1).minimumScaleFactor(0.8)
-                    if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7) }
-                }
-                .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
-                if reader.phase != .stopped { PassButton(course: reader.course, action: reader.pass) }
-            }
-            .padding(.horizontal, 20).frame(height: 72).background(Color.card)
+            // At once, so that the page opens with all of them.
+            provide()
         }
         .background(Color.paper)
-        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? "Grade \(settings.grade)" : "Sight reading")
+        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let accuracy = reader.accuracy {
@@ -309,11 +256,15 @@ struct SightReadingView: View {
     private func line(_ row: SightReader.Row, _ width: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if row.line.start == 0, !row.passage.goesOn || reader.phase != .playing { heading(row.passage) }
+            SwingMarks(row.passage.piece, row.line, width: reader.width)
             if let own = row.passage.tapping?.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
             let ending = reader.ending(of: row)
             LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
                 .overlay(alignment: .trailing) { if ending == .goesOn { GoesOn() } }
-            if case .counted(let beats) = ending { CountOff(row: row, reader: reader, beats: beats) }
+            if case .counted(let beats) = ending {
+                CountOff(row: row, reader: reader, beats: beats)
+                    .overlay(alignment: .trailing) { if canHear(row.passage), isBare(row.passage) { HStack(spacing: 24) { again(row.passage) }.padding(.leading, 12).background(Color.paper) } }
+            }
         }
         .frame(width: width)
         .padding(.vertical, 10)
@@ -321,15 +272,22 @@ struct SightReadingView: View {
 
     /// The height of a row while it is played.
     private func high(_ row: SightReader.Row, _ width: Double) -> Double {
-        let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32), symbols = row.passage.tapping?.symbols ?? []
+        let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
         return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
+            + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4)
             + (reader.ending(of: row).map { $0 == .goesOn } == false ? CountOff.height + 4 : 0)
     }
 
     /// As many exercises stand ready as the page has room for by the smallest so far, and one more: none is seen to come.
-    private func provide(_ height: Double, _ width: Double) {
-        let least = Dictionary(grouping: reader.rows) { ObjectIdentifier($0.passage) }.values.map { $0.reduce(0) { $0 + high($1, width) } }.min()
-        reader.room = least.map { Int((height / $0).rounded(.up)) + 1 } ?? 0
+    private func provide() {
+        let width = width(reader.page)
+        var count = 0
+        // Those that come may be smaller still.
+        while reader.page.height > 0, reader.rows.count > count {
+            count = reader.rows.count
+            let least = Dictionary(grouping: reader.rows) { ObjectIdentifier($0.passage) }.values.map { $0.reduce(0) { $0 + high($1, width) } }.min()!
+            reader.room = Int((reader.page.height / least).rounded(.up)) + 1
+        }
     }
 
     private func width(_ page: CGSize) -> Double { max(1, (page.width - 40) * Double(settings.lineSize) / 100) }
@@ -348,7 +306,8 @@ struct SightReadingView: View {
 
     /// What an exercise is; in a break also what plays it again.
     @ViewBuilder private func heading(_ passage: Passage) -> some View {
-        let canHear = reader.phase != .playing && reader.phase != .ready && passage.heard.count > 3
+        let isCounted = if case .counted = reader.rows.last(where: { $0.passage === passage }).flatMap(reader.ending) { true } else { false }
+        let canHear = canHear(passage) && !(isBare(passage) && isCounted)
         if passage.caption != nil || passage.target != nil || canHear {
             // In one line where the words need no other line for it.
             ViewThatFits(in: .horizontal) {
@@ -365,8 +324,13 @@ struct SightReadingView: View {
         }
     }
 
+    private func canHear(_ passage: Passage) -> Bool { reader.phase != .playing && reader.phase != .ready && passage.heard.count > 3 }
+    /// Nothing stands above it: what plays it again would push the music down there, and stands at the count-off after it.
+    private func isBare(_ passage: Passage) -> Bool { passage.caption == nil && passage.target == nil && !passage.isPractice }
+
     private func words(_ passage: Passage) -> some View {
         VStack(alignment: .leading, spacing: 4) {
+            if passage.isPractice { Text("Practice round: this one is not graded").font(.title2.bold()) }
             if let target = passage.target { Text("Play it in \(target.name), \(Options.steps(passage.shift))").font(.title2.bold()) }
             if let caption = passage.caption {
                 // What the app plays is said before the rest of the last line.
@@ -391,6 +355,42 @@ struct SightReadingView: View {
     private func hear(_ title: String, _ passage: Passage, _ asWritten: Bool) -> some View {
         let isOn = reader.hearing.map { $0.passage === passage && $0.asWritten == asWritten } ?? false
         return Button(title, systemImage: isOn ? "stop.circle" : "play.circle") { reader.hear(passage, asWritten: asWritten) }.font(.title3).fixedSize()
+    }
+}
+
+/// Below the music: the count and what was said last, and under them the sign of the pedal, alone where nothing was said yet.
+private struct Foot: View {
+    @Environment(\.sign) private var sign
+    let reader: SightReader
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if sign == nil || reader.report != nil || reader.phase != .stopped && reader.course.isPlacing { said }
+            if let sign { sign.frame(height: 72) }
+        }
+        .frame(maxWidth: .infinity).background(Color.card)
+        // The music has always as much room, so that it does not move: with the sign less of it is seen.
+        .frame(height: 72, alignment: .bottom)
+    }
+
+    private var said: some View {
+        HStack(spacing: 20) {
+            ZStack {
+                if let count = reader.count {
+                    Text("\(count)").font(.system(size: 44, weight: .bold)).monospacedDigit().frame(width: 64, height: 64).background(Color.accentColor.opacity(0.22), in: .circle)
+                        .accessibilityLabel("Count \(count)")
+                }
+            }
+            .frame(width: 64)
+            // To be read from the piano: the figures come only with the pause.
+            VStack(alignment: .leading, spacing: 2) {
+                Text(reader.report ?? "").font(.title3).lineLimit(2).minimumScaleFactor(0.8)
+                if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7) }
+            }
+            .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
+            if reader.phase != .stopped { PassButton(course: reader.course, action: reader.pass) }
+        }
+        .padding(.horizontal, 20).frame(height: 72)
     }
 }
 
@@ -482,6 +482,37 @@ struct CountOff: View {
     }
 }
 
+/// Over a line of music, where swing begins or ends.
+struct SwingMarks: View {
+    static let height = 28.0
+    let marks: [Piece.Swing]
+    let line: Piece.Line
+    let width: Double
+
+    /// Nothing where the line has no mark.
+    init?(_ piece: Piece, _ line: Piece.Line, width: Double) {
+        marks = piece.swings.filter { $0.isMark && $0.tick >= line.start && $0.tick < line.end }
+        (self.line, self.width) = (line, width)
+        if marks.isEmpty { return nil }
+    }
+
+    var body: some View {
+        Canvas { context, size in
+            let scale = size.width / (Drawing.margin + width)
+            var from = 0.0
+            for mark in marks {
+                let text = context.resolve(Text(mark.name).font(.system(size: 21, weight: .bold, design: .serif))), wide = text.measure(in: CGSize(width: 1000, height: 100)).width
+                let x = max(from, min((Drawing.margin + line.x(Double(mark.tick))) * scale, size.width - wide))
+                context.draw(text, at: CGPoint(x: x, y: Self.height / 2), anchor: .leading)
+                from = x + wide + 12
+            }
+        }
+        .frame(height: Self.height)
+        .accessibilityElement()
+        .accessibilityLabel(marks.map(\.name).joined(separator: ", "))
+    }
+}
+
 /// Chord symbols above a line of music, each over its first note, in one size for the whole exercise.
 struct SymbolsView: View {
     let row: SightReader.Row
@@ -542,7 +573,7 @@ struct LineView: View {
                 let plain: GraphicsContext.Shading = passage.isPlayed(note) ? .foreground : .color(Color.track)
                 paths.forEach { context.fill($0, with: colored ? passage.shown(note).map { .color(settings.color($0)) } ?? plain : plain) }
             }
-            for extra in colored ? passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
+            for extra in colored && !passage.isPractice ? passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
                 row.drawing.paths(of: extra, in: row).forEach { context.fill($0, with: .color(settings.color(.wrong))) }
             }
             // The bars that have disappeared: the empty staves stay, with clef and key.

@@ -3,8 +3,8 @@ import SwiftUI
 /// What does the work of a training: it asks or lays out, hears and judges. The page around it, `WorkPage`, is the same for all.
 @MainActor protocol Engine: AnyObject {
     var course: Course { get }
-    /// An exercise or a question is open: the time counts for it.
-    var isOpen: Bool { get }
+    /// The app counts off, plays or waits for the next note, and no key that was wanted is missing: the time counts without one.
+    var isAttended: Bool { get }
     /// It came to its end by itself.
     var isAtEnd: Bool { get }
     /// The right pedal is a part of what is played.
@@ -64,8 +64,8 @@ extension SightReader: Engine {
 }
 
 extension EnvironmentValues {
-    /// The work waits for the pedal: the sign for it stands at the bottom of the page.
-    @Entry var waits = false
+    /// While the work waits for the pedal: the sign for it. Each page has a place at its lower end where nothing else stands then.
+    @Entry var sign: PedalSign?
 }
 
 /// The page around the work of a training, alone and in Automatic practice: the pedal and the button that start and pause it, the sign that
@@ -93,6 +93,8 @@ struct WorkPage: ViewModifier {
     @State private var isReady = false
     @State private var began = false
     @State private var running = false
+    /// Seconds of this training today, before the page opened.
+    @State private var before: Double?
 
     init(_ engine: any Engine, _ settings: Settings, waiting: Bool, practice: Practice?, isCovered: Bool, isEmpty: Bool, repeats: Bool, start: @escaping (Bool) -> Void) {
         (self.engine, self.settings, self.practice, self.isCovered, self.isEmpty, self.repeats, self.start) = (engine, settings, practice, isCovered, isEmpty, repeats, start)
@@ -107,13 +109,11 @@ struct WorkPage: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .environment(\.waits, !isOn && canStart)
-            .overlay(alignment: .bottom) {
-                if !isOn, canStart { PedalSign(settings: settings, sparesRight: engine.usesRightPedal).padding(.bottom, 28) }
-            }
+            .environment(\.sign, !isOn && canStart ? PedalSign(settings: settings, sparesRight: engine.usesRightPedal) : nil)
             .overlay {
                 if midi.connected == nil { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
             }
+            .toolbar { ToolbarItem(placement: .principal) { WorkTitle(subject: engine.course.subject, practice: practice, before: before ?? statistics.today(engine.course.subject)) } }
             .toolbar {
                 GuideButton(guide: engine.guide(settings)) { isGuided = $0 }
                 if isOver, repeats {
@@ -125,6 +125,7 @@ struct WorkPage: ViewModifier {
             }
             .onPedal { if !isOn || settings.pedal != 64 || !engine.usesRightPedal { toggle() } }
             .onAppear {
+                before = before ?? statistics.today(engine.course.subject)
                 midi.onKey = { note, down, time, velocity in
                     if down { statistics.notes.strike(note, velocity) }
                     engine.key(note, down, at: time, velocity: velocity)
@@ -138,13 +139,18 @@ struct WorkPage: ViewModifier {
                 (midi.onKey, midi.onSustain) = (nil, nil)
                 if practice == nil { UIApplication.shared.isIdleTimerDisabled = false }
                 engine.stop()
-                statistics.rest()
+                rest()
                 log.notice("work on \(name, privacy: .public) closes")
             }
             .onChange(of: [runs, isAway, isEmpty], initial: true) { update() }
             .onChange(of: isOver) { if isOver { isOn = false } }
             .onChange(of: settings) { if running { start(false) } }
-            .onChange(of: engine.isOpen, initial: true) { practice?.open(engine.isOpen) }
+            .task(id: running) {
+                while running, !Task.isCancelled {
+                    if engine.isAttended { practised() }
+                    try? await Task.sleep(for: .seconds(1))
+                }
+            }
     }
 
     private func toggle() {
@@ -170,14 +176,11 @@ struct WorkPage: ViewModifier {
             log.notice("work on \(name, privacy: .public) runs")
             return practised()
         }
-        statistics.rest()
-        practice?.rest()
+        rest()
     }
 
-    private func practised() {
-        statistics.practise(engine.course.subject)
-        practice?.practise()
-    }
+    private func practised() { if let practice { practice.practise() } else { statistics.practise(engine.course.subject) } }
+    private func rest() { if let practice { practice.rest() } else { statistics.rest() } }
 }
 
 extension View {
@@ -215,7 +218,7 @@ struct PedalSign: View {
         Text("Press the \(pedalNames[settings.pedal] ?? "middle") pedal to start. " + (sparesRight && settings.pedal == 64 ? "The Pause button pauses." : "Press it again to pause."))
             .font(.title2).lineLimit(1).minimumScaleFactor(0.6)
             .padding(.horizontal, 24).padding(.vertical, 14)
-            .background(.regularMaterial, in: .capsule)
+            .background(Color.track, in: .capsule)
             .padding(.horizontal, 16)
     }
 }
@@ -227,13 +230,8 @@ struct PedalRows: View {
 
     var body: some View {
         Section {
-            Toggle("Wait for the pedal to start", isOn: $settings.waitForPedal)
-            LabeledContent("Pedal that starts and pauses") {
-                Picker("Pedal that starts and pauses", selection: $settings.pedal) {
-                    ForEach([67, 66, 64], id: \.self) { Text(pedalNames[$0]!.capitalized) }
-                }
-                .pickerStyle(.segmented).fixedSize()
-            }
+            Toggle("Wait for the pedal to start", "Nothing begins before you press the pedal. Off: the music begins by itself.", isOn: $settings.waitForPedal)
+            Choice("Pedal that starts and pauses", "One press starts, the next one pauses. The right pedal only starts in trainings where it belongs to the music.", [67, 66, 64], $settings.pedal) { pedalNames[$0]!.capitalized }
         } header: { Text("Pedal") } footer: { Text("The same in every training and in Automatic practice.") }
         .onChange(of: settings.pedal) { midi.pedal = settings.pedal }
     }

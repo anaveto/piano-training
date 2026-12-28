@@ -9,56 +9,36 @@ struct OptionsSection: View {
 
     var body: some View {
         Section(hasHands ? "While reading" : "While playing") {
-            Toggle("Bars disappear as they begin", isOn: $options.hidesPlayed).padding(.vertical, 6)
-            if options.hidesPlayed { Number("Earlier by", $options.hideBeats, 0...16) { counted($0, "beat") }.padding(.vertical, 6) }
-            Number("Look at each exercise before it begins", $options.look, 0...60, step: 5) { "\($0) s" }.padding(.vertical, 6)
+            Toggle("Bars disappear as they begin", "Each bar vanishes when it begins, so that your eyes have to be ahead of your hands.", isOn: $options.hidesPlayed).padding(.vertical, 6)
+            if options.hidesPlayed { Number("Bars disappear earlier by", "How long before its beginning a bar vanishes. Higher is harder.", usual: nil, $options.hideBeats, 0...16) { counted($0, "beat") }.padding(.vertical, 6) }
+            Number("Look at each exercise before it begins", "Quiet time before the beats are counted. 0: the count begins at once.", usual: nil, $options.look, 0...60, step: 5) { "\($0) s" }.padding(.vertical, 6)
             if metronome {
-                Number("Bars without the metronome", $options.silentBars, 0...16) { $0 == 0 ? "none" : "\($0)" }.padding(.vertical, 6)
-                if options.silentBars > 0 { Number("Bars with it before those", $options.clickBars, 1...16) { "\($0)" }.padding(.vertical, 6) }
+                Number("Bars without the metronome", "How many bars the metronome falls silent for, again and again. You keep the beat without it.", usual: nil, $options.silentBars, 0...16) { $0 == 0 ? "none" : "\($0)" }.padding(.vertical, 6)
+                if options.silentBars > 0 { Number("Bars with the metronome", "How many bars tick before the silent ones come.", usual: Options().clickBars, $options.clickBars, 1...16) { "\($0)" }.padding(.vertical, 6) }
             }
             if hasHands {
-                LabeledContent("Hands") {
-                    Picker("Hands", selection: $options.hands) {
-                        Text("Both").tag(2)
-                        Text("Right").tag(0)
-                        Text("Left").tag(1)
-                    }
-                    .pickerStyle(.segmented)
-                    .fixedSize()
-                }
-                .padding(.vertical, 6)
+                Choice("Hands", nil, [2, 0, 1], $options.hands) { ["Right", "Left", "Both"][$0] }
             }
-            Toggle("The app plays the other hand when one is alone", isOn: $options.accompanied).padding(.vertical, 6)
-            if hasHands { Toggle("Songs: the app plays the singer's line", isOn: $options.sings).padding(.vertical, 6) }
-            Toggle("Rhythm only: any key counts", isOn: $options.rhythmOnly).padding(.vertical, 6)
+            Toggle(.otherHand, isOn: $options.accompanied).padding(.vertical, 6)
+            if hasHands { Toggle("App plays the singer's part", "In songs for voice and piano the app plays the voice along with your part. You do not play those notes.", isOn: $options.sings).padding(.vertical, 6) }
+            Toggle("Rhythm only: any key counts", "Only the moment at which each note begins is judged, not the key and not how long you hold it.", isOn: $options.rhythmOnly).padding(.vertical, 6)
         }
         Section {
-            Swing(swing: $options.swing)
-            if options.swing > 50 { Toggle("Swing in every style, not only in jazz", isOn: $options.swingsAll).padding(.vertical, 6) }
-            Toggle(isOn: $options.transposes) {
-                Text("Transpose at sight")
-                Text("The page stays in its key; above it stands the key to play in.").font(.callout).foregroundStyle(.secondary)
-            }
-            .padding(.vertical, 6)
-            if options.transposes { Number("How far", $options.shift, -6...6) { $0 == 0 ? "changes each time" : Options.steps($0) }.padding(.vertical, 6) }
+            Toggle("Transpose at sight", "The page stays in one key; the key to play in stands above it. Off: the music still comes in every key, written out in it.", isOn: $options.transposes).padding(.vertical, 6)
+            if options.transposes { Number("Transpose by", "How many half steps higher or lower than written. “Changes each time”: up to five, by chance.", usual: nil, $options.shift, -6...6) { $0 == 0 ? "changes each time" : Options.steps($0) }.padding(.vertical, 6) }
         }
         Section {
-            choice("Dynamics", $options.dynamics)
-            if options.dynamics != .no { Number("Signs where the music has none", $options.shaded, 0...100, step: 10) { $0 == 0 ? "never" : "in \($0) % of the exercises" }.padding(.vertical, 6) }
-            choice("Melody louder", $options.melody)
-            if options.melody != .no { Number("Louder by at least", $options.melodyLeast, 1...40) { "\($0) of 127" }.padding(.vertical, 6) }
-            choice("Pedal", $options.pedal)
+            choice("Dynamics", "Whether you follow the signs for loud and soft in the music.", $options.dynamics)
+            if options.dynamics != .no { Number("Signs where the music has none", "How much of the music without p, f or crescendo gets such signs from the app.", usual: Options().shaded, $options.shaded, 0...100, step: 10) { $0 == 0 ? "never" : "in \($0)% of the exercises" }.padding(.vertical, 6) }
+            choice("Melody louder", "Whether the highest note of the right hand sounds louder than the rest.", $options.melody)
+            if options.melody != .no { Number("Louder by at least", "How much louder the melody has to be, in 127 steps from softest to loudest. Higher is harder.", usual: Options().melodyLeast, $options.melodyLeast, 1...40) { "\($0) of 127" }.padding(.vertical, 6) }
+            choice("Right pedal", "Whether the right pedal follows its signs or, where there are none, changes with the bass.", $options.pedal)
         } header: { Text("Expression") } footer: {
-            Text("Shown: said after each exercise. Counts: part of what is right. Dynamics follow the signs in the music; the melody is the right hand's highest note; the pedal follows its signs, or else has to change with the bass.")
+            Text("Shown: said after each exercise. Counts: part of what is right.")
         }
     }
 
-    private func choice(_ title: String, _ value: Binding<Options.Judged>) -> some View {
-        LabeledContent(title) {
-            Picker(title, selection: value) { ForEach(Options.Judged.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
-        }
-        .padding(.vertical, 6)
-    }
+    private func choice(_ title: String, _ about: String?, _ value: Binding<Options.Judged>) -> some View { Choice(title, about, Options.Judged.allCases, value, \.rawValue) }
 }
 
 /// The options of Pieces.
@@ -69,9 +49,9 @@ struct OptionsPage: View {
         PaperList {
             OptionsSection(options: $settings.playing.options, metronome: settings.metronome, hasHands: false)
             Section { Shading(shade: $settings.playing.shade) } header: { Text("A passage by itself") } footer: { Text("Free: the signs of the piece itself.") }
-            Section("With the metronome") { Toggle("Judge how even it is", isOn: $settings.playing.isStrict).padding(.vertical, 6) }
+            Section("With the metronome") { Toggle(.evenness, isOn: $settings.playing.isStrict).padding(.vertical, 6) }
             if settings.playing.isStrict || settings.playing.pushes { Evenly(strict: $settings.strict) }
-            Section("Push the speed") { Pushing(push: $settings.push) }
+            Section { Pushing(push: $settings.push).padding(.vertical, 6) } header: { Text(Words.pushes.name) } footer: { Text(Pushing.about) }
         }
             .font(.title3)
             .navigationTitle("Options")
@@ -84,6 +64,6 @@ struct Swing: View {
     @Binding var swing: Int
 
     var body: some View {
-        Number("Swing", $swing, 50...75) { $0 == 50 ? "off" : "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
+        Number(.swing, usual: nil, $swing, 50...75) { $0 == 50 ? "off" : "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
     }
 }

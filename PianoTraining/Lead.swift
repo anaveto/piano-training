@@ -20,7 +20,8 @@ struct Tune: Decodable {
         let n: [[Int]], c: [Change]
     }
     /// `number`: its place in the tune, from 1 on, where parts that came again are left out (tools/sight-reading/same.py).
-    struct Extract: Decodable { let time: [Int], sharps: Int, bars: [Bar], level: Double, number: Int? }
+    /// `swing`: from which tick on it is swung, and what, see `Piece.Swing` (tools/sight-reading/swing.py).
+    struct Extract: Decodable { let time: [Int], sharps: Int, bars: [Bar], level: Double, number: Int?, swing: [[Int]]? }
 
     let id: String, title: String, by: String, year: String?, styles: [String], from: String, minor: Bool, extracts: [Extract]
 }
@@ -58,7 +59,7 @@ final class LeadBook {
         all.indices.filter { index in
             let tune = tunes[all[index].tune]
             return (settings.tunes.isEmpty || settings.tunes.contains(tune.id)) && (settings.styles.isEmpty || !settings.styles.isDisjoint(with: tune.styles))
-                && (!settings.byLevel || level(index) >= Double(settings.lowest) && level(index) <= Double(settings.highest))
+                && (!settings.byLevel || level(index) >= Double(settings.levelLow) / 10 && level(index) <= Double(settings.levelHigh) / 10)
         }
     }
 }
@@ -102,8 +103,9 @@ struct Leads: Codable, Equatable {
     /// Where none is chosen, all.
     var tunes: Set<String> = [], styles: Set<String> = []
     var byLevel = false
-    var lowest = 1
-    var highest = 10
+    /// In tenths of the measure of the extracts.
+    var levelLow = 0
+    var levelHigh = 100
     /// The notes of the chords stand there; else they come up after they were due.
     var showsNotes = false
     var tempo = 80
@@ -115,8 +117,6 @@ struct Leads: Codable, Equatable {
     var exact = false
     var timing = 120
     var judgeLength = true
-    /// Per cent of a beat that the first of two eighths has.
-    var swing = 50
     /// The automatic mode: only the chosen ways and keys; quarter notes a minute at the very start and at the most, and per cent by which that changes.
     var chosen = false
     var first = 60
@@ -287,7 +287,7 @@ struct LeadExercise {
             let events = bar.n.map { n in
                 Sheet.Event(pitches: n[0] < 0 ? [] : [Sheet.Pitch(step: n[0], alter: n[1], isTied: n[6] == 1)], length: Sheet.Length(type: n[2], dots: n[3], actual: n[4], normal: n[5]))
             }
-            return Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: events)], time: index == 0 ? time : nil, sharps: index == 0 ? own.sharps : nil)
+            return Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: events)], time: index == 0 ? time : nil, sharps: index == 0 ? own.sharps : nil, swing: own.swing?.first { $0[0] == index * whole }?[1])
         }
         guard var sheet = try? plain.transposed(to: sharps) else { return nil }
         let line = Self.line(sheet, whole), changes = Self.changes(own, whole)

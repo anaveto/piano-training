@@ -1,5 +1,5 @@
 // Plays every exercise in every key to the judge and compares the colours with what was played.
-//   swiftc -O -o check-reading check-reading.swift(as main.swift) player.swift ../PianoTraining/{Bank,Passage,Expression,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,Engraver,Lead}.swift; check-reading BANKS GRADE...
+//   swiftc -O -o check-reading check-reading.swift(as main.swift) player.swift ../PianoTraining/{Bank,Passage,Swing,Expression,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,Engraver,Lead}.swift; check-reading BANKS GRADE...
 // Grade 1 is the piece with slurs and staccato in sight-reading/marks, made into a bank by make-bank.py.
 import Foundation
 import os
@@ -16,7 +16,7 @@ func percent() -> Settings {
 
 /// How long a plain note has to sound, in seconds, by the words of the rule and not by the app's code: longer than the next shorter length in the
 /// exercise by 15 % of the difference, but at most 60 % of itself; into its last beat, at most 75 %; and no more than 1.2 s early. Before the same key it
-/// may be let go 0.4 s ahead. In every case a fifth of it, and the last of tied notes.
+/// may be let go 0.4 s ahead. In every case a fifth of it, and the last of tied notes, but for the 0.1 s before the same key.
 func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, most: Double = 0.6, isAgain: Bool) -> Double {
     let notes = piece.notes.filter { $0.key == press.key && abs(1000 + Double($0.start) * tick - press.on) < 0.001 && $0.end > $0.start }
     // The other hand may strike the same key again before the note is over.
@@ -27,7 +27,7 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
     least = max(least, length - 1.2)
     if isAgain { least = min(least, length - 0.4) }
     let tied = long.last.map { length - Double($0 - long.start) * tick } ?? 0
-    return max(least, 0.2 * length, tied > 0.0001 ? length - (1 - next) * tied : 0)
+    return max(least, 0.2 * length, tied > 0.0001 ? length - max((1 - next) * tied, isAgain ? 0.1 : 0) : 0)
 }
 
 /// Legato, staccato and plain notes held for each part of their length, at 60 beats a minute.
@@ -36,14 +36,14 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
     for part in stride(from: 5.5, through: 149.5, by: 1) {
         for touch in [Piece.Touch.plain, .legato, .staccato] {
             let passage = Passage(piece, settings)
-            passage.schedule(start: 1000, tick: 1 / 48)
+            passage.schedule(start: 1000, tick: 1 / Double(Piece.quarter))
             func isMeant(_ press: Press) -> Bool {
-                let notes = piece.notes.indices.filter { piece.notes[$0].key == press.key && abs(1000 + Double(piece.notes[$0].start) / 48 - press.on) < 0.001 && piece.notes[$0].end > piece.notes[$0].start }
+                let notes = piece.notes.indices.filter { piece.notes[$0].key == press.key && abs(1000 + Double(piece.notes[$0].start) / Double(Piece.quarter) - press.on) < 0.001 && piece.notes[$0].end > piece.notes[$0].start }
                 return piece.notes[notes[0]].touch == touch
             }
             // Staccato notes are played short, unless they are the ones tried.
             perform(passage, score(passage).map { press in
-                let short = piece.notes.contains { $0.key == press.key && $0.touch == .staccato && abs(1000 + Double($0.start) / 48 - press.on) < 0.001 }
+                let short = piece.notes.contains { $0.key == press.key && $0.touch == .staccato && abs(1000 + Double($0.start) / Double(Piece.quarter) - press.on) < 0.001 }
                 return Press(key: press.key, on: press.on, off: press.on + (press.off - press.on) * (isMeant(press) ? part / 100 : short ? 0.4 : 1))
             })
             let tried = piece.notes.indices.filter { piece.notes[$0].touch == touch && piece.notes[$0].key > 0 && piece.notes[$0].end > piece.notes[$0].start }
@@ -81,7 +81,7 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
             let shortest = Double(piece.notes.map { $0.end - $0.start }.filter { $0 > 0 }.min()!) * tick
             let off = min(0.09, 0.4 * shortest) * (Bool.random(using: &generator) ? 1 : -1)
             expect("held 77 to 98 %, 90 ms early or late", play { let l = $1.off - $1.on; return Press(key: $1.key, on: $1.on + off, off: $1.on + off + l * part) } == [all, 0, 0, 0, 0])
-            expect("held 102 to 123 %", play { Press(key: $1.key, on: $1.on, off: $1.on + ($1.off - $1.on) * over) } == [all, 0, 0, 0, 0])
+            expect("held 102 to 123 %, a long one less than half a second on", play { Press(key: $1.key, on: $1.on, off: $1.off + min(0.45, ($1.off - $1.on) * (over - 1))) } == [all, 0, 0, 0, 0])
             _ = play { $1 }
             expect("words: nothing after exact playing", passage.loss == nil)
             expect("score of exact playing: 100 %", passage.score.points == Double(passage.score.count) && passage.score.count == score(passage).count)
@@ -260,10 +260,10 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
     }
     if grade == 1 {
         var own = percent()
-        (own.legato, own.staccato) = (100, 100)
+        (own.legato, own.staccatoMost) = (100, 100)
         return bank.entries.forEach {
             marks(bank.piece($0), percent(), "legato 80 to 120 %, plain 75 to 125 %, staccato 5 to 75 %")
-            marks(bank.piece($0), own, "legato 75 to 125 %, plain 75 to 125 %, staccato 5 to 125 %")
+            marks(bank.piece($0), own, "legato 75 to 125 %, plain 75 to 125 %, staccato 5 to 100 %")
         }
     }
     // The stack: every exercise once before any comes again, in runs of one key.

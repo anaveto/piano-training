@@ -48,7 +48,7 @@ struct SheetEditor: View {
     @State private var problem: String?
     @State private var showsFacts = false
     @State private var leaves = false
-    @State private var listening: (start: Double, tempo: Int)?
+    @State private var listening: (start: Double, tempo: Int, swung: Swung)?
     @State private var recorder: Recorder?
     @State private var zoom = 1.0
     @State private var isReady = false
@@ -126,7 +126,8 @@ struct SheetEditor: View {
         midi.onKey = { key, down, time, _ in
             if let recorder { recorder.key(key, down, time) } else if down { press(key, time) }
         }
-        guard draft.isNew, let picture else { return }
+        // One that was read page after page has its notes already.
+        guard draft.isNew, let picture, sheet.bars.isEmpty else { return }
         progress = 0
         let upright = PhotoReader.upright(picture)
         self.picture = upright
@@ -238,7 +239,7 @@ struct SheetEditor: View {
                     }
             }
             .gesture(MagnifyGesture().onChanged { zoom = min(6, max(1, zoom * (1 + ($0.magnification - 1) / 12))) })
-            .onChange(of: chosen) { if chosen.flatMap({ sheet.event($0)?.spot }) != nil { withAnimation { scroll.scrollTo("spot", anchor: .center) } } }
+            .onChange(of: chosen) { if chosen.flatMap({ sheet.event($0)?.spot }) != nil { withAnimation(Settings.load().moving) { scroll.scrollTo("spot", anchor: .center) } } }
             .accessibilityLabel("Picture")
         }
     }
@@ -249,8 +250,11 @@ struct SheetEditor: View {
                 LazyVStack(spacing: 14) {
                     if let plate {
                         ForEach(plate.engraving.lines.indices, id: \.self) { number in
-                            SheetLine(plate: plate, number: number, tint: tint, chosen: chosen.map { plate.notes($0) } ?? [], position: listening == nil && recorder == nil ? nil : position,
-                                      tap: { spot, _ in if let spot { chosen = spot } }, drag: drag)
+                            VStack(spacing: 2) {
+                                SwingMarks(plate.engraving.piece, plate.engraving.piece.lines[number], width: SheetLine.width - Drawing.margin)
+                                SheetLine(plate: plate, number: number, tint: tint, chosen: chosen.map { plate.notes($0) } ?? [], position: listening == nil && recorder == nil ? nil : position,
+                                          tap: { spot, _ in if let spot { chosen = spot } }, drag: drag)
+                            }
                             .id(number)
                         }
                     }
@@ -259,7 +263,7 @@ struct SheetEditor: View {
             }
             .onChange(of: chosen?.bar) {
                 guard let bar = chosen?.bar, let line = plate?.engraving.lines.firstIndex(where: { $0.contains(bar) }) else { return }
-                withAnimation { scroll.scrollTo(line, anchor: .center) }
+                withAnimation(Settings.load().moving) { scroll.scrollTo(line, anchor: .center) }
             }
         }
     }
@@ -287,11 +291,12 @@ struct SheetEditor: View {
     private var tools: some View {
         let event = target.flatMap { sheet.event($0) }, own = keys == .write ? length : event?.length ?? length
         return VStack(spacing: 10) {
+            Text(state).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 8) {
-                Text(state).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, alignment: .leading)
-                if !odd.isEmpty { Button { goToOdd() } label: { Label("\(odd.count) to look at", systemImage: "arrow.right").lineLimit(1) }.buttonStyle(.bordered).fixedSize().accessibilityLabel("Next bar to look at") }
-                Picker("Keys", selection: $keys) { ForEach(Keys.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
-                Button { record() } label: { Label("Play it in time", systemImage: "record.circle").lineLimit(1) }.buttonStyle(.bordered).fixedSize().disabled(midi.connected == nil)
+                Spacer(minLength: 0)
+                if !odd.isEmpty { Button { goToOdd() } label: { Label("\(odd.count) to look at", systemImage: "arrow.right").lineLimit(1) }.buttonStyle(.tall).fixedSize().accessibilityLabel("Next bar to look at") }
+                Picker("Keys", nil, selection: $keys) { ForEach(Keys.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
+                Button { record() } label: { Label("Play it in time", systemImage: "record.circle").lineLimit(1) }.buttonStyle(.tall).fixedSize().disabled(midi.connected == nil)
             }
             HStack(spacing: 6) {
                 ForEach(Array(zip([1, 2, 4, 8, 16, 32], ["Whole", "Half", "Quarter", "Eighth", "Sixteenth", "Thirty-second"])), id: \.0) { type, name in
@@ -430,7 +435,7 @@ struct SheetEditor: View {
         let own = sheet.fitted
         do {
             let start = try player.perform(own.sounding(tempo: own.tempo))
-            listening = (start, own.tempo)
+            listening = (start, own.tempo, own.swung(tempo: own.tempo))
             Task {
                 try? await Task.sleep(for: .seconds(start - SightReader.now + Double(own.begins.last!) / 8 / Double(own.tempo)))
                 if listening?.start == start { listening = nil }
@@ -446,7 +451,7 @@ struct SheetEditor: View {
 
     private func position(_ date: Date) -> Double? {
         if let recorder { return recorder.tick(SightReader.now).map { $0 + Double(plate?.begins[min(recorder.bar, (plate?.begins.count ?? 1) - 1)] ?? 0) } }
-        return listening.map { (SightReader.now - $0.start) * 8 * Double($0.tempo) }
+        return listening.map { $0.swung.written((SightReader.now - $0.start) * 8 * Double($0.tempo)) }
     }
 
     private func record() {
@@ -523,23 +528,24 @@ private struct Facts: View {
                 Section {
                     TextField("Title", text: $sheet.title)
                     TextField("Composer", text: $sheet.composer)
-                    Number("Tempo", $sheet.tempo, 20...300, step: 2) { Piece.tempo($0, sheet.time(at: 0).beats, sheet.time(at: 0).unit) }
+                    Number("Tempo", nil, usual: nil, $sheet.tempo, 20...300, step: 2) { Piece.tempo($0, sheet.time(at: 0).beats, sheet.time(at: 0).unit) }
                 }
                 Section {
-                    if bar > 0 { Toggle("From bar \(bar + 1) on, not from the beginning", isOn: $isHere) }
-                    Picker("Mode", selection: $sheet.isMinor) {
+                    if bar > 0 { Toggle("From bar \(bar + 1) on, not from the beginning", nil, isOn: $isHere) }
+                    Picker("Mode", nil, selection: $sheet.isMinor) {
                         Text("Major").tag(false)
                         Text("Minor").tag(true)
                     }
                     .pickerStyle(.segmented)
                     LabeledContent("Key") {
-                        Picker("", selection: Binding { sheet.sharps(at: from) } set: { sheet.setSharps($0, at: from) }) {
+                        Picker("", nil, selection: Binding { sheet.sharps(at: from) } set: { sheet.setSharps($0, at: from) }) {
                             ForEach(-7...7, id: \.self) { own in Text("\(MusicKey(rawValue: own + (sheet.isMinor ? 22 : 7)).name) (\(own == 0 ? "no signs" : "\(abs(own)) \(own > 0 ? "♯" : "♭")"))").tag(own) }
                         }
+                        .pickerStyle(.menu)
                     }
-                    Number("Beats in a bar", Binding { sheet.time(at: from).beats } set: { sheet.setTime(Sheet.Time(beats: $0, unit: sheet.time(at: from).unit), at: from) }, 1...15) { "\($0)" }
+                    Number("Beats in a bar", nil, usual: nil, Binding { sheet.time(at: from).beats } set: { sheet.setTime(Sheet.Time(beats: $0, unit: sheet.time(at: from).unit), at: from) }, 1...15) { "\($0)" }
                     LabeledContent("Each beat") {
-                        Picker("Each beat", selection: Binding { sheet.time(at: from).unit } set: { sheet.setTime(Sheet.Time(beats: sheet.time(at: from).beats, unit: $0), at: from) }) {
+                        Picker("Each beat", nil, selection: Binding { sheet.time(at: from).unit } set: { sheet.setTime(Sheet.Time(beats: sheet.time(at: from).beats, unit: $0), at: from) }) {
                             Text("Half").tag(2)
                             Text("Quarter").tag(4)
                             Text("Eighth").tag(8)
