@@ -6,12 +6,14 @@ struct Draft: Identifiable {
     var picture: UIImage?
     /// What the app corrected in the reading.
     var fixes = ScanFixes()
+    /// The number of its reading in the log.
+    var photo: Int?
     /// The bars that are chosen when it opens.
     var bars: Range<Int>?
     let isNew: Bool
     var id: String { work.id }
 
-    init(_ work: Work, picture: UIImage? = nil, fixes: ScanFixes = ScanFixes(), bars: Range<Int>? = nil, isNew: Bool) { (self.work, self.picture, self.fixes, self.bars, self.isNew) = (work, picture, fixes, bars, isNew) }
+    init(_ work: Work, picture: UIImage? = nil, fixes: ScanFixes = ScanFixes(), photo: Int? = nil, bars: Range<Int>? = nil, isNew: Bool) { (self.work, self.picture, self.fixes, self.photo, self.bars, self.isNew) = (work, picture, fixes, photo, bars, isNew) }
 
     // The system may end the app while it is in the background: what was not confirmed yet comes back when Pieces opens.
     private struct Unsaved: Codable { let work: Work, isNew: Bool }
@@ -81,6 +83,10 @@ struct SheetEditor: View {
     @State private var picture: UIImage?
     @State private var progress: Double?
     @State private var problem: String?
+    /// The number of the reading in the log; and a page of it that is blurred, with the question whether it is read all the same.
+    @State private var photo: Int?
+    @State private var blurredPage: Int?
+    @State private var goesOn: CheckedContinuation<Bool, Never>?
     @State private var showsFacts = false
     @State private var showsSigns = false
     @State private var leaves = false
@@ -154,6 +160,10 @@ struct SheetEditor: View {
             .confirmationDialog(draft.isNew ? "Leave without saving?" : "Leave without the changes?", isPresented: $leaves, titleVisibility: .visible) { Button("Leave", role: .destructive) { close() } }
             .sheet(isPresented: $showsFacts) { Facts(sheet: sheet, bar: first?.bar ?? 0, follows: isScan) { new in edit { $0 = new } } }
             .sheet(isPresented: $showsSigns) { NavigationStack { SignsPage(showsWays: true).toolbar { Button("Done") { showsSigns = false } } }.presentationSizing(.page) }
+            .alert("Page \(blurredPage ?? 1) is blurred", isPresented: Binding { blurredPage != nil } set: { if !$0 { blurredPage = nil } }) {
+                Button("Take it again") { answer(false) }
+                Button("Read it as it is") { answer(true) }
+            } message: { Text("Its lines are too pale. Notes, slurs and fingers would be read wrong. Hold the iPad still, straight above the page, until the lines are sharp.") }
             .alert("The picture was not read", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {
                 Button("Write it by hand") {}
                 Button("Cancel", role: .cancel) { close() }
@@ -185,7 +195,7 @@ struct SheetEditor: View {
         guard !isReady else { return }
         isReady = true
         picture = draft.picture
-        (sheet, fixes) = (draft.work.sheet, draft.fixes)
+        (sheet, fixes, photo) = (draft.work.sheet, draft.fixes, draft.photo)
         if isScan { for bar in sheet.bars.indices { sheet.bars[bar].joinSigns() } }
         if let bars = draft.bars { (pick, goal) = (Pick(bars: bars), bars.lowerBound) }
         if draft.work.source == .hand, draft.isNew { (keys, cursor) = (.write, Spot(bar: 0, voice: 0, event: 0, pitch: nil)) }
@@ -199,13 +209,15 @@ struct SheetEditor: View {
             let pages = PhotoReader.pages(of: picture), count = pages.count
             self.picture = PhotoReader.joined(pages)
             do {
-                let found = try await PhotoReader.read(count, keepsEmpty: true) { page, share in
+                let found = try await PhotoReader.read(count, from: picture.pageBoxes.isEmpty ? "a picture" : "the camera", keepsEmpty: true, blurred: { page in
+                    await withCheckedContinuation { (answer: CheckedContinuation<Bool, Never>) in (blurredPage, goesOn) = (page, answer) }
+                }) { page, share in
                     Task { @MainActor in if let now = progress { progress = max(now, (Double(page) + share) / Double(count)) } }
                     return true
                 } page: { pages[$0] }
-                (sheet, fixes, self.picture) = (found.sheet, found.fixes, PhotoReader.joined(found.pages))
+                (sheet, fixes, photo, self.picture) = (found.sheet, found.fixes, found.number, PhotoReader.joined(found.pages))
                 if !found.empty.isEmpty { said = "No notes were found on page \(found.empty.map(String.init).joined(separator: ", "))." }
-            } catch {
+            } catch is CancellationError { return close() } catch {
                 log.error("picture not read: \(error, privacy: .public)")
                 problem = "No notes were found in it. Take each page by itself, from straight above and so close that it fills the picture, and wait until its lines are sharp."
                 sheet.bars = [Sheet.Bar(clefs: [.treble, .bass], time: Sheet.Time(), sharps: 0)]
@@ -216,6 +228,11 @@ struct SheetEditor: View {
         if let picture = self.picture { Draft.keep(picture) }
         // The reading has them made; without the switch they wait.
         if !correctsScans { fixes.set(false, in: &sheet) }
+    }
+
+    private func answer(_ goes: Bool) {
+        goesOn?.resume(returning: goes)
+        (goesOn, blurredPage) = (nil, nil)
     }
 
     private func engrave() async {
@@ -246,6 +263,7 @@ struct SheetEditor: View {
         // A passage by itself is practised from now on; a longer piece when its bars are chosen.
         if draft.isNew, work.excerpts.isEmpty, sheet.bars.count <= 8 { work.excerpts = [Excerpt(id: "\(work.id)/1", bars: 0..<sheet.bars.count)] }
         Pieces.shared.save(work)
+        if let photo { log.notice("photo \(photo): became the piece \(work.id), \(sheet.bars.count) bars") }
         if draft.isNew, let data = picture?.jpegData(compressionQuality: 0.8) { Pieces.shared.save(picture: data, of: work.id) }
         close()
     }

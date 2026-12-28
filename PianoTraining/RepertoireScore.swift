@@ -160,7 +160,7 @@ struct ScoreFinder: View {
         let numbers = Array(chosen)
         progress = (0, numbers.count, 0)
         reading = Task {
-            let found = try? await PhotoReader.read(numbers.count) { place, share in
+            let found = try? await PhotoReader.read(numbers.count, from: "pages \(numbers[0] + 1) to \(numbers[numbers.count - 1] + 1) of a file") { place, share in
                 Task { @MainActor in if let page = progress?.page, page <= place { progress = (place, numbers.count, share) } }
                 return !Task.isCancelled
             } page: { place in
@@ -176,7 +176,7 @@ struct ScoreFinder: View {
             (sheet.title, sheet.composer) = (title, composer)
             let work = Work(id: Pieces.newID(), sheet: sheet, source: .picture)
             read = work.id
-            draft = Draft(work, picture: PhotoReader.joined(found.pages), fixes: found.fixes, isNew: true)
+            draft = Draft(work, picture: PhotoReader.joined(found.pages), fixes: found.fixes, photo: found.number, isNew: true)
         }
     }
 
