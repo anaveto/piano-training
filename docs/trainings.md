@@ -158,10 +158,10 @@ How to accompany a song in the way of its style. Each one comes on a single chor
 - The app plays the drums, and the bass where the left hand has none.
 - The first bars are written out. After that the page shows only the symbols.
 - Up to step 8 all notes of the chord and the bass note count, in the rhythm of the style. The same chord at another moment is wrong.
-- In steps 9 and 10 any rhythm of the style is right, and bass note and third or seventh are enough for each chord. The app compares each bar with 40 rhythms of 13 styles.
+- In steps 9 and 10 any rhythm of the style is right, and bass note and third or seventh are enough for each chord. The app compares each bar with 59 rhythms of 13 styles.
 - A style comes in Lead sheets once one of its progressions goes well.
 - The order of the first steps goes by how many songs have the rhythm. For gospel, soul, funk and Latin nobody has counted it: they come in the order of the teachers.
-- The strokes of the drums follow the [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) where it has enough grooves of a style. Reggae, country, gospel and salsa follow what teachers write.
+- The strokes of the drums follow the [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) where it has enough grooves of a style (347 in all). Bossa nova, reggae, country, gospel and salsa, with three or fewer, follow what teachers write.
 
 ### Keys, intervals, analysis
 

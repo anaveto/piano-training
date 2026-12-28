@@ -141,7 +141,7 @@ struct Guide: Equatable {
                     "What helps": "Before you begin, play 1, 4, 5 and 6- of the key once: most songs need little more."])
             }
             if way.group == .styles {
-                let known = Style.Kind.allCases.filter(\.isMarked).map(\.rawValue).joined(separator: ", ")
+                let known = Style.Kind.heard.map { $0 == .pop ? "Pop with chords held or on every beat" : $0.rawValue }.joined(separator: ", ")
                 return Guide("Lead sheets: \(way == .named ? "one song, three styles" : "your own style")", way.task, [
                     "On the page": "The tune with its chord symbols. No rhythm is written for you.",
                     "What to play": way.task + (way == .named ? " Keep the style until the drums stop. After that comes the same music in another style." : ""),

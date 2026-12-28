@@ -20,6 +20,8 @@ struct Style: Identifiable {
              bossa = "Bossa nova", samba = "Samba", salsa = "Salsa"
         /// It can be told from the others by its rhythm: chords held or on every beat belong to all of them.
         var isMarked: Bool { self != .pop && self != .waltz && self != .slow }
+        /// Those that the app can hear in 4/4: these, and chords that are held or on every beat.
+        static let heard = allCases.filter { $0.isMarked || $0 == .pop }
     }
     enum Metre {
         case four, three, six
@@ -92,9 +94,11 @@ struct Style: Identifiable {
 
     static let all: [Style] = [
         Style(id: "halves", name: "Chords on 1 and 3", details: "both hands on the first and the third beat, the left one with the bass note", step: .held, kind: .pop, level: 0.9, tempo: 89...128,
-              right: "x-------x-------", left: "1-------1-------", drums: pop, progressions: ["I*2", "i*2", "I-V-vi-IV", "I-IV-V-I", "vi-IV-V-I"], tags: ["Pop"]),
+              right: "x-------x-------", left: "1-------1-------", drums: pop, progressions: ["I*2", "i*2", "I-V-vi-IV", "I-IV-V-I", "vi-IV-V-I"], tags: ["Pop"],
+              others: [("x---------------", "1---------------"), ("x-------x-------", "1---------------")]),
         Style(id: "beats", name: "Chords on every beat", details: "the right hand has the chord on each beat, the left hand the bass note on 1 and 3", step: .held, kind: .pop, level: 1.3, tempo: 89...128,
-              right: "x---x---x---x---", left: "1-------1-------", drums: pop, progressions: ["I*2", "i*2", "I-V-vi-IV", "I-IV-I-V", "I-vi-IV-V"], tags: ["Pop"], after: "halves"),
+              right: "x---x---x---x---", left: "1-------1-------", drums: pop, progressions: ["I*2", "i*2", "I-V-vi-IV", "I-IV-I-V", "I-vi-IV-V"], tags: ["Pop"], after: "halves",
+              others: [("x---x---x---x---", "1---------------")]),
         Style(id: "ballad", name: "Ballad: root, fifth, octave", details: "the left hand plays root, fifth and octave one after the other, the right hand holds the chord; no drums", step: .ballad, kind: .ballad, level: 1.5, tempo: 60...90,
               right: "x---------------", left: "1-5-8-----------", progressions: ["I*2", "i*2", "I-V-vi-IV", "I-vi-IV-V", "vi-IV-I-V"], tags: ["Pop", "Stage & Screen"], after: "halves",
               others: [("x-------x-------", "1-5-8---1-5-8---"), ("x---------------", "1-5-8-5-8-5-8-5-"), ("x---------------", "1-5-0-5-8-5-0-5-")]),
@@ -348,38 +352,36 @@ extension Style {
 // MARK: Which style someone plays
 
 extension Style {
-    /// A moment in which keys were struck: in ticks as it sounds, with a note of the bass, with a chord.
-    struct Struck: Equatable { let at: Double, isLow: Bool, isHigh: Bool }
+    /// A moment in which keys were struck: in ticks as it sounds, with a note of the bass, with a chord; nil where that cannot be told.
+    struct Struck: Equatable { let at: Double, isLow: Bool?, isHigh: Bool? }
 
-    /// The keys as moments: those within 50 ms are one. Below F3 the lowest one is the bass; three together are a chord wherever they lie. `second`: ticks in one.
+    /// The keys as moments: those within 60 ms are one. Below F3 the lowest one is the bass; three together are a chord wherever they lie; one or two in the middle
+    /// can be either. `second`: ticks in one.
     static func moments(_ keys: [(key: Int, on: Double)], second: Double) -> [Struck] {
         var groups: [[(key: Int, on: Double)]] = []
         for own in keys.sorted(by: { $0.on < $1.on }) {
-            if let first = groups.last?.first, own.on - first.on < 0.05 * second { groups[groups.count - 1].append(own) } else { groups.append([own]) }
+            if let first = groups.last?.first, own.on - first.on < 0.06 * second { groups[groups.count - 1].append(own) } else { groups.append([own]) }
         }
         return groups.map { group in
-            let low = group.map(\.key).min()!, isLow = low < 53
-            return Struck(at: group[0].on, isLow: isLow, isHigh: !isLow || group.count > 2 || group.contains { $0.key >= 53 })
+            let low = group.map(\.key).min()!, top = group.map(\.key).max()!, isChord = group.count > 2
+            return Struck(at: group[0].on, isLow: low < 53 ? true : isChord || low >= 68 ? false : nil, isHigh: isChord || top >= 68 ? true : top < 53 ? false : nil)
         }
     }
 
-    /// The rhythms of its kind, each hand by itself, with its own first.
+    /// The rhythms of its kind, each hand by itself, with its own first; only those in which the player has the bass.
     static func rhythms(_ kind: Kind) -> [(style: Style, right: String, left: String)] {
-        all.filter { $0.kind == kind }.flatMap { own in [(own, own.right, own.left == "walk" ? "1---1---1---1---" : own.left)] + own.others.map { (own, $0.right, $0.left) } }
+        all.filter { $0.kind == kind }.flatMap { own in [(own, own.right, own.left == "walk" ? "1---1---1---1---" : own.left)] + own.others.map { (own, $0.right, $0.left) } }.filter { !$0.left.isEmpty }
     }
 
-    /// How near some bars come to a rhythm, 0 to 1: strokes that are where it has them, with the right part, among all that were played and all that it has.
+    /// How near some bars come to a rhythm, 0 to 1: strokes that are where it has them, with the right part, among all that were played and all that it has. A stroke that is half of `slack` off counts less, down to a half: so swung eighths are told from even ones.
     /// `swing`: the part of a beat that the first of two eighths has. `slack`: so many ticks early or late are the same moment.
     private static func likeness(_ struck: [[Struck]], _ right: String, _ left: String, swing: Double, slack: Double, from phase: Int) -> Double {
         var found = 0.0, all = 0.0
         for (bar, own) in struck.enumerated() {
-            let highs = strokes(right, bar: bar + phase).map { $0.sign == "b" ? nil : $0.at }, rolling = right.contains("b"), lows = strokes(left, bar: bar + phase).map(\.at)
-            let places = Set((rolling ? strokes(right, bar: bar + phase).map(\.at) : highs.compactMap { $0 }) + lows).sorted()
-            var open = Set(places)
-            all += Double(places.count)
+            let highs = strokes(right, bar: bar + phase).map(\.at), lows = strokes(left, bar: bar + phase).map(\.at), rolling = right.contains("b")
+            var open = Set(highs + lows)
+            all += Double(open.count)
             for one in own {
-                // Where the app has the bass, one that the player adds says nothing.
-                if left.isEmpty, one.isLow, !one.isHigh { continue }
                 all += 1
                 let near = open.map { place -> (place: Int, far: Double) in
                     let tick = Double(120 * place), even = tick.truncatingRemainder(dividingBy: 480) == 240
@@ -387,8 +389,8 @@ extension Style {
                 }.min { $0.far < $1.far }
                 guard let near, near.far <= slack else { continue }
                 open.remove(near.place)
-                let isLow = lows.contains(near.place), isHigh = rolling || highs.contains(near.place)
-                found += 2 * ((one.isLow == isLow ? 0.5 : 0) + (one.isHigh == isHigh ? 0.5 : 0))
+                let isLow = one.isLow.map { $0 == lows.contains(near.place) } ?? true, isHigh = rolling || one.isHigh.map { $0 == highs.contains(near.place) } ?? true
+                found += (near.far <= slack / 2 ? 1 : 1.5 - near.far / slack) * ((isLow ? 1 : 0) + (isHigh ? 1 : 0))
             }
         }
         return all == 0 ? 0 : found / all
@@ -397,7 +399,7 @@ extension Style {
     /// How near what was played comes to each kind, bar by bar; the best of its rhythms counts for the whole stretch. `swing` as the tempo has it.
     static func heard(_ struck: [[Struck]], swing: Double, slack: Double) -> [Kind: (whole: Double, bars: [Double])] {
         var out: [Kind: (whole: Double, bars: [Double])] = [:]
-        for kind in Kind.allCases where kind.isMarked {
+        for kind in Kind.heard {
             for (style, right, left) in rhythms(kind) {
                 for phase in 0..<max(1, right.split(separator: "|").count) {
                     let share = style.isSwung ? swing : 0.5, whole = likeness(struck, right, left, swing: share, slack: slack, from: phase)
@@ -408,8 +410,8 @@ extension Style {
         return out
     }
 
-    /// From so much on a rhythm is one of a kind, and a bar of it one of that kind.
-    static let least = 0.7
+    /// From so much on a rhythm is one of a kind. Who plays one with each stroke up to 40 ms off and one in twenty left out comes to 0.85 at least (tools/check-styles.swift).
+    static let least = 0.75
     /// And another kind may come nearer to it by less than this.
-    static let margin = 0.08
+    static let margin = 0.05
 }

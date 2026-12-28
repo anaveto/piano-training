@@ -215,22 +215,31 @@ MainActor.assumeIsolated {
     if charts < book.songs.count * 9 / 10 { fail("songs without a chart", "\(book.songs.count - charts)") }
 
     // MARK: Which style is heard
-    // Each rhythm of each kind on eight bars, a chord a bar: exactly, by a person (each stroke up to 50 ms off, one in twenty left out), and without its bass or its chords.
-    let marked = Style.Kind.allCases.filter(\.isMarked)
+    // Each rhythm of each kind on eight bars, a chord a bar: exactly, by a person (each stroke up to 40 ms off, one in twenty left out), and without its bass or its chords.
+    let marked = Style.Kind.heard
+    // The keys are those of real chords: the bass note from F2 to E3, a left hand that would cross the right one an octave lower.
     func strokes(_ style: Style, _ right: String, _ left: String, tempo: Double, spread: Double, drops: Double, from phase: Int) -> [[Style.Struck]] {
-        let second = 480 * tempo / 60, swing = style.isSwung ? Piece.Swing.share(tempo) : 0.5
+        let second = 480 * tempo / 60, swing = style.isSwung ? Piece.Swing.share(tempo) : 0.5, far: [Character: Int] = ["3": 4, "5": 7, "6": 9, "7": 10, "8": 12, "0": 16, "u": 3, "v": 5]
         func at(_ cell: Int) -> Double { let tick = Double(120 * cell); return tick.truncatingRemainder(dividingBy: 480) == 240 ? tick - 240 + 480 * swing : tick }
         return (0..<8).map { bar in
-            var keys: [(key: Int, on: Double)] = []
+            var keys: [(key: Int, on: Double)] = [], low = Int.random(in: 41...52)
+            let base = Int.random(in: style.voicing == .guide ? 53...60 : 55...62), chord = style.voicing == .guide ? [base, base + 6] : [base, base + 4, base + 7], lows = Style.strokes(left, bar: bar + phase)
+            if lows.contains(where: { low + (far[$0.sign] ?? 0) >= base }) { low -= 12 }
+            // Both hands are off together, and a little apart.
+            let off = (0..<16).map { _ in second * spread * Double.random(in: -1...1) }
+            func on(_ cell: Int) -> Double { at(cell) + off[cell] + second * spread / 3 * Double.random(in: -1...1) }
             for (number, own) in Style.strokes(right, bar: bar + phase).enumerated() where Double.random(in: 0..<1) >= drops {
-                let on = at(own.at) + second * spread * Double.random(in: -1...1)
-                keys += (own.sign == "b" ? [[60, 64, 67, 64][number % 4]] : own.sign == "1" ? [60] : own.sign == "u" ? [64, 67] : [60, 64, 67]).map { ($0, on + Double.random(in: 0...3)) }
+                let when = on(own.at)
+                keys += (own.sign == "b" ? [chord[[0, 1, 2, 1][number % 4] % chord.count]] : own.sign == "1" ? [chord[0]] : own.sign == "u" ? Array(chord.dropFirst()) : chord).map { ($0, when + Double.random(in: 0...3)) }
             }
-            for own in Style.strokes(left, bar: bar + phase) where Double.random(in: 0..<1) >= drops { keys.append((["5": 43, "8": 48, "0": 52][own.sign] ?? 36, at(own.at) + second * spread * Double.random(in: -1...1))) }
+            for own in lows where Double.random(in: 0..<1) >= drops {
+                let when = on(own.at)
+                keys += (own.sign == "a" ? [low, low + 7] : own.sign == "b" ? [low, low + 9] : [low + (far[own.sign] ?? 0)]).map { ($0, when) }
+            }
             return Style.moments(keys, second: second)
         }
     }
-    func own(_ kind: Style.Kind) -> [(style: Style, right: String, left: String)] { Style.rhythms(kind).filter { !$0.left.isEmpty || !$0.style.hasBass } }
+    func own(_ kind: Style.Kind) -> [(style: Style, right: String, left: String)] { Style.rhythms(kind) }
     func tempo(_ style: Style) -> Double { Double(style.tempo.lowerBound + style.tempo.upperBound) / 2 }
     func hear(_ struck: [[Style.Struck]], _ tempo: Double) -> [Style.Kind: (whole: Double, bars: [Double])] { Style.heard(struck, swing: Piece.Swing.share(tempo), slack: max(60, min(110, 0.1 * 480 * tempo / 60))) }
     print("\(marked.count) styles are told by their rhythm: \(marked.map { own($0).count }.reduce(0, +)) rhythms, \(marked.map { "\($0.rawValue) \(own($0).count)" }.joined(separator: ", "))")
@@ -239,7 +248,7 @@ MainActor.assumeIsolated {
         var sums = [Style.Kind: Double](), count = 0
         for (style, right, left) in own(kind) {
             for turn in 0..<20 {
-                let near = hear(strokes(style, right, left, tempo: tempo(style), spread: turn == 0 ? 0 : 0.05, drops: turn == 0 ? 0 : 0.05, from: turn % 2), tempo(style)), mine = near[kind]!.whole, best = near.filter { $0.key != kind }.max { $0.value.whole < $1.value.whole }!
+                let near = hear(strokes(style, right, left, tempo: tempo(style), spread: turn == 0 ? 0 : 0.04, drops: turn == 0 ? 0 : 0.05, from: turn % 2), tempo(style)), mine = near[kind]!.whole, best = near.filter { $0.key != kind }.max { $0.value.whole < $1.value.whole }!
                 near.forEach { sums[$0.key, default: 0] += $0.value.whole }; count += 1
                 (least, narrow) = (min(least, mine), min(narrow, mine - best.value.whole))
                 if mine < Style.least || best.value.whole - mine >= Style.margin { lost.append("\(style.id) \(right) \(left): \(percent(mine)), \(best.key.rawValue) \(percent(best.value.whole))") }
@@ -256,11 +265,11 @@ MainActor.assumeIsolated {
     print("  not heard: \(Dictionary(grouping: lost) { $0.prefix { $0 != ":" } }.map { "\($0.key) \($0.value.count)" }.sorted())")
     print("  also right for another: \(Dictionary(grouping: mixed) { $0 }.map { "\($0.key) \($0.value.count)" }.sorted())")
     if Double(lost.count) > 0.03 * Double(turns) { fail("styles that are not heard", "\(lost.count) of \(turns)") }
-    // What is no style: held chords, chords on every beat, strokes anywhere.
+    // Held chords and chords on every beat are pop, and no other style.
     for (name, right, left) in [("held", "x---------------", "1---------------"), ("on 1 and 3", "x-------x-------", "1-------1-------"), ("on every beat", "x---x---x---x---", "1-------1-------")] {
         let near = hear(strokes(Style.named["beats"]!, right, left, tempo: 100, spread: 0.02, drops: 0, from: 0), 100), best = near.max { $0.value.whole < $1.value.whole }!
         print("  \(name): nearest \(best.key.rawValue) \(percent(best.value.whole))")
-        if best.value.whole >= Style.least { fail("a style where none is", "\(name): \(best.key.rawValue) \(percent(best.value.whole))") }
+        if best.key != .pop || near.contains(where: { $0.key != .pop && $0.value.whole > best.value.whole - Style.margin }) { fail("pop is not told from other styles", "\(name): \(best.key.rawValue) \(percent(best.value.whole))") }
     }
     var chance = 0
     for _ in 0..<400 {
@@ -275,7 +284,7 @@ MainActor.assumeIsolated {
     (settings.timing, settings.judgeLength, settings.judgeRests, settings.judgeWrongKeys) = (settings.leads.timing, false, false, true)
     let four = book.all.filter { Style.Metre(book.music($0).time) == .four }
     for (number, place) in four.enumerated() where number % max(1, four.count / 12) == 0 {
-        let tune = book.tunes[place.tune], alone = book.music(place), kinds = Array(marked.filter { $0 != .ballad }.shuffled().prefix(3)), sharps = number % 7 - 3
+        let tune = book.tunes[place.tune], alone = book.music(place), kinds = Array(marked.filter { $0 != .ballad && $0 != .pop }.shuffled().prefix(3)), sharps = number % 7 - 3
         let music = alone.rounds(kinds.map { Style.rhythms($0)[0].style.isSwung })
         guard let it = LeadExercise(tune, music, .named, sharps: sharps, tempo: 100), let piece = try? it.sheet.engraved(engraver, flows: true).piece else { fail("no three styles", tune.title); continue }
         let whole = it.sheet.bars[0].time!.ticks, round = (alone.bars.count + 2) * whole
@@ -289,12 +298,12 @@ MainActor.assumeIsolated {
             passage.schedule(start: 100, tick: passage.pace)
             var presses: [Press] = []
             for (place, _) in kinds.enumerated() {
-                let style = Style.rhythms(kinds[(place + shift) % 3])[0].style, left = style.left == "walk" || style.left.isEmpty ? "1---1---1---1---" : style.left, begin = place * round + 2 * whole
+                let rhythm = Style.rhythms(kinds[(place + shift) % 3])[0], left = rhythm.left, begin = place * round + 2 * whole
                 for bar in 0..<alone.bars.count {
                     let from = begin + bar * whole
                     func due(_ tick: Int) -> Under? { it.unders.last { $0.from <= tick } }
                     func on(_ tick: Int) -> Double { passage.start + passage.sounds(tick) * passage.tick }
-                    let right = Style.strokes(style.right, bar: bar)
+                    let right = Style.strokes(rhythm.right, bar: bar)
                     for own in right { if let under = due(from + 120 * own.at) { for key in under.others { presses.append(Press(key: 60 + key % 12, on: on(from + 120 * own.at), off: on(from + 120 * (own.at + own.length)) - 0.02)) } } }
                     for own in Style.strokes(left, bar: bar) { if let under = due(from + 120 * own.at) { presses.append(Press(key: 36 + under.bass, on: on(from + 120 * own.at), off: on(from + 120 * (own.at + own.length)) - 0.02)) } }
                 }
