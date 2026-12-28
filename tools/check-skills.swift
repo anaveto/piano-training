@@ -184,7 +184,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
 }
 
 @MainActor func gaps() throws {
-    let folder = root.appending(path: "map"), notes = NoteLog(folder.appending(path: "notes")), now = Date.now
+    let folder = root.appending(path: "map"), notes = NoteLog(folder.appending(path: "notes")), now = Date.practice
     _ = now
     // Two exercises by hand: what makes each note hard.
     let c = MusicKey(rawValue: 7), e = MusicKey(rawValue: 7 + 4)
