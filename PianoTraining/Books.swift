@@ -597,7 +597,7 @@ struct Catalogues: Sendable {
         }
     }
 
-    private static func url(_ base: String, _ items: [String: String]) -> URL {
+    static func url(_ base: String, _ items: [String: String]) -> URL {
         var parts = URLComponents(string: base)!
         parts.queryItems = items.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         return parts.url!

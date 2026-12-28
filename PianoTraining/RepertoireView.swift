@@ -16,7 +16,10 @@ struct RepertoireView: View {
     @State private var liking = Liking()
     @State private var leftOut: [Trained] = []
     @State private var text = ""
-    @State private var found: (works: [ListedPiece], bare: [PieceList.Bare]) = ([], [])
+    @State private var found: (works: [ListedPiece], bare: [PieceList.Bare], isSure: Bool) = ([], [], false)
+    /// What the libraries know of a search for which the list has nothing; no answer yet while they are asked.
+    @State private var online: PieceLookup.Answer?
+    @State private var isAsking = false
     @State private var takes = false
     @State private var gives: Paper?
     @State private var message: String?
@@ -63,6 +66,7 @@ struct RepertoireView: View {
         .alert(message ?? "", isPresented: Binding { message != nil } set: { if !$0 { message = nil } }) {}
         .sheet(isPresented: Binding { !unclear.isEmpty } set: { if !$0 { unclear = [] } }) { UnclearView(lines: $unclear) }
         .task(id: text) {
+            (online, isAsking) = (nil, false)
             // Not at each letter while typing fast.
             try? await Task.sleep(for: .milliseconds(120))
             guard !Task.isCancelled else { return }
@@ -71,6 +75,7 @@ struct RepertoireView: View {
             guard !Task.isCancelled else { return }
             self.found = found
             if !text.isEmpty { log.notice("repertoire search “\(text, privacy: .public)”: \(found.works.count) pieces, \(found.bare.count) bare titles; first \(found.works.prefix(3).map(\.id).joined(separator: ", "), privacy: .public)") }
+            await look(text)
         }
         .onAppear { choose() }
         .onChange(of: wish) {
@@ -160,7 +165,7 @@ struct RepertoireView: View {
     @ViewBuilder private var results: some View {
         if found.works.isEmpty, found.bare.isEmpty {
             Section {
-                Text("Nothing found.").foregroundStyle(.secondary)
+                if !isAsking, online?.pieces.isEmpty ?? true { Text(nothing).foregroundStyle(.secondary) }
                 Button("Add “\(text)” by hand") { hand(text, "") }
             }
         }
@@ -196,6 +201,39 @@ struct RepertoireView: View {
                 }
             } header: { Text("Not graded by anyone") }
         }
+        if isAsking { Section { HStack { Text("Looking online …"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } }
+        if let online, !online.pieces.isEmpty {
+            Section {
+                ForEach(online.pieces) { one in
+                    let level = list.guess(one.title, by: one.composer)
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(one.title)
+                            Text([one.composer, level.map { "to play about \(Int($0.rounded()))" } ?? "", one.book.isEmpty ? "" : "in “\(one.book)”", one.library].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        AddButton { hand(one.title, one.composer, level) }
+                    }
+                }
+            } header: { Text("Found online") } footer: { Text("These pieces are not in the app's own list. The words of your search went to \(PieceLookup.names), nothing else.") }
+        }
+    }
+
+    private var nothing: String {
+        guard let online else { return "Nothing found." }
+        return online.silent.count == PieceLookup.open.count ? "Nothing found here. No library answered: is the iPad online?" : "Nothing found, here or online."
+    }
+
+    /// Where the list has no piece with all the words, the libraries are asked once the typing has ended.
+    private func look(_ text: String) async {
+        guard !found.isSure, !PieceLookup.words(text).isEmpty else { return }
+        isAsking = true
+        try? await Task.sleep(for: .milliseconds(700))
+        guard !Task.isCancelled else { return }
+        let began = Date(), answer = await PieceLookup.shared.pieces(text)
+        guard !Task.isCancelled else { return }
+        log.notice("online search “\(text, privacy: .public)”: \(answer.pieces.count) pieces in \(Int(1000 * Date().timeIntervalSince(began))) ms, silent: \(answer.silent.joined(separator: ", "), privacy: .public); first \(answer.pieces.prefix(3).map(\.id).joined(separator: ", "), privacy: .public)")
+        (online, isAsking) = (answer, false)
     }
 
     private func page(_ id: String, isSight: Bool = false) -> some View { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, isSight: isSight) }

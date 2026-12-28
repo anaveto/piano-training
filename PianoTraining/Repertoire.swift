@@ -210,10 +210,11 @@ final class PieceList: Sendable {
     }
 
     /// The works and the bare titles in which every word stands, the best first. Where none has them all, one word may be missing.
-    func search(_ text: String, most: Int = 60) -> (works: [ListedPiece], bare: [Bare]) {
+    /// `isSure`: one of them has all the words as they were typed, not only words like them.
+    func search(_ text: String, most: Int = 60) -> (works: [ListedPiece], bare: [Bare], isSure: Bool) {
         let asked = Self.split(text)
-        guard !asked.isEmpty, !words.isEmpty else { return ([], []) }
-        var points: [Int32: Double] = [:], hits: [Int32: Int] = [:]
+        guard !asked.isEmpty, !words.isEmpty else { return ([], [], false) }
+        var points: [Int32: Double] = [:], hits: [Int32: Int] = [:], sure: [Int32: Int] = [:]
         for (number, word) in asked.enumerated() {
             var own: [Int32: Double] = [:]
             func add(_ found: String, _ worth: Double) { for place in words[found] ?? [] { own[place] = max(own[place] ?? 0, worth) } }
@@ -237,7 +238,10 @@ final class PieceList: Sendable {
                     }
                 }
             }
-            for (place, worth) in own { (points[place, default: 0], hits[place, default: 0]) = (points[place, default: 0] + worth, hits[place, default: 0] + 1) }
+            for (place, worth) in own {
+                (points[place, default: 0], hits[place, default: 0]) = (points[place, default: 0] + worth, hits[place, default: 0] + 1)
+                if worth >= 0.8 { sure[place, default: 0] += 1 }
+            }
         }
         let need = hits.values.max() == asked.count ? asked.count : max(1, asked.count - 1)
         // Of equal ones those that are listed often come first, then the short titles.
@@ -247,7 +251,7 @@ final class PieceList: Sendable {
             return (work.rank != nil ? 0.5 : 0) + min(0.4, 0.04 * Double(work.lists ?? 0)) - Double(work.title.count) / 1000
         }
         let found = hits.filter { $0.value >= need }.keys.map { ($0, points[$0]! + rank($0)) }.sorted { ($1.1, $0.0) < ($0.1, $1.0) }
-        return (found.lazy.filter { $0.0 < self.works.count }.prefix(most).map { self.works[Int($0.0)] }, found.lazy.filter { $0.0 >= self.works.count }.prefix(most).map { self.bare[Int($0.0) - self.works.count] })
+        return (found.lazy.filter { $0.0 < self.works.count }.prefix(most).map { self.works[Int($0.0)] }, found.lazy.filter { $0.0 >= self.works.count }.prefix(most).map { self.bare[Int($0.0) - self.works.count] }, sure.values.contains(asked.count))
     }
 
     /// The movements of a sonata, the pieces of a set, in their order.
