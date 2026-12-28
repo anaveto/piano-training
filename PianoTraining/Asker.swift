@@ -57,12 +57,34 @@ final class Asker {
         course.begin(SkillMap.shared.gaps(course.subject))
     }
 
-    func start(_ settings: Settings) {
+    /// The settings were changed: the open question stays with its misses, unless they no longer ask for it.
+    func adopt(_ settings: Settings) {
+        guard settings != self.settings else { return }
+        course.adopt(settings)
+        let runs = phase != .stopped, stays = question.map { fits($0, settings) } ?? true
+        if runs, !stays { stop() }
+        take(settings)
+        if runs, !stays { start(settings) }
+    }
+
+    private func take(_ settings: Settings) {
         let before = own.list
-        if settings != self.settings { kept = nil }
+        if let old = kept, settings != self.settings, !fits(old.question, settings) {
+            log.notice("the open question \(old.question.item, privacy: .public) goes: \(settings.changes(since: self.settings), privacy: .public)")
+            (kept, question) = (nil, nil)
+        }
         self.settings = settings
-        log.notice("\(self.course.subject.rawValue) starts")
         if own.list != before { deck = [] }
+    }
+
+    private func fits(_ question: Question, _ new: Settings) -> Bool {
+        let quiz = new[quiz: course.subject], automatic = new[autoQuiz: course.subject]
+        return automatic == isAutomatic && (automatic ? course.asks(question.item) : quiz.list.contains(question.item)) && quiz.keys(for: question.item, all: automatic && !quiz.limited).contains(question.key)
+    }
+
+    func start(_ settings: Settings) {
+        take(settings)
+        log.notice("\(self.course.subject.rawValue) starts")
         (phase, incorrect, isTurned, isNew, helps, question, attempt, done) = (.playing, false, false, false, false, kept?.question, nil, 0)
         // The settings may still be changing.
         run {

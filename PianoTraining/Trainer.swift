@@ -60,10 +60,31 @@ final class Trainer {
         course.begin(SkillMap.shared.gaps(course.subject))
     }
 
-    /// Starts with a new question.
-    func start(_ settings: Settings) {
-        if settings != self.settings { kept = nil }
+    /// The settings were changed: the open question stays, unless they no longer ask for it.
+    func adopt(_ settings: Settings) {
+        guard settings != self.settings else { return }
+        course.adopt(settings)
+        let runs = phase != .stopped, stays = question.isEmpty || fits(question, settings)
+        if runs, !stays { stop() }
+        take(settings)
+        if runs, !stays { start(settings) }
+    }
+
+    private func take(_ settings: Settings) {
+        if let own = kept, settings != self.settings, !fits(own.question, settings) {
+            log.notice("the open question \(own.question, privacy: .public) goes: \(settings.changes(since: self.settings), privacy: .public)")
+            kept = nil
+        }
         self.settings = settings
+    }
+
+    private func fits(_ question: [Int], _ new: Settings) -> Bool {
+        new.autoNotes == settings.autoNotes && (new.autoNotes ? question.allSatisfy { course.asks("\($0)") } : question.count == new.count && question.allSatisfy(new.notes.contains))
+    }
+
+    /// Starts with a new question, or with the one that stood open.
+    func start(_ settings: Settings) {
+        take(settings)
         log.notice("notes starts")
         guard settings.autoNotes || !settings.notes.isEmpty else {
             log.notice("no question: no note is chosen")
@@ -278,8 +299,30 @@ final class ChordTrainer {
         course.begin(SkillMap.shared.gaps(course.subject))
     }
 
+    /// The settings were changed: the open chord stays, unless they no longer ask for it.
+    func adopt(_ settings: Settings) {
+        guard settings != self.settings else { return }
+        course.adopt(settings)
+        let stays = chord.map { fits($0, settings) } ?? true
+        if isOn, !stays {
+            stop()
+            return start(settings)
+        }
+        if let own = kept, !fits(own.chord, settings) {
+            log.notice("the open chord \(own.symbol, privacy: .public) goes: \(settings.changes(since: self.settings), privacy: .public)")
+            (kept, chord, help) = (nil, nil, [])
+        }
+        self.settings = settings
+    }
+
+    private func fits(_ chord: Chord, _ new: Settings) -> Bool {
+        guard new.autoChords == settings.autoChords else { return false }
+        if new.autoChords { return course.asks(chord.id) }
+        return new.byFrequency ? new.frequent.prefix(new.frequentCount).contains { $0.id == chord.id } : new.chords.contains(chord.type) && new.roots.contains(chord.root)
+    }
+
     func start(_ settings: Settings) {
-        let again = settings == self.settings ? kept : nil
+        let again = kept.flatMap { settings == self.settings || fits($0.chord, settings) ? $0 : nil }
         (self.settings, kept, isOn) = (settings, nil, true)
         log.notice("chords starts")
         task?.cancel()

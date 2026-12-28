@@ -50,6 +50,16 @@ final class EarTrainer: Asking {
         current.start(settings)
     }
 
+    func adopt(_ settings: Settings) {
+        guard settings != self.settings else { return }
+        self.settings = settings
+        guard !settings.autoNotes, isNotes != settings.asksNotes else { return current.adopt(settings) }
+        let runs = notes.phase != .stopped || short.phase != .stopped
+        course.adopt(settings)
+        current.stop()
+        if runs { start(settings) }
+    }
+
     func stop() { current.stop() }
     func key(_ note: Int, _ down: Bool) { current.key(note, down) }
     func guide(_ settings: Settings) -> Guide? { current.guide(settings) }
