@@ -30,6 +30,22 @@ Sheet music with a metronome, in every key: extracts of at most four bars from r
 - **Free tempo.** There is no beat, the music is harder and waits for the player. The bars that went wrong, or in which the music stood still, come once more. What goes wrong again becomes an exercise in Learn a piece.
 - **The level** of an extract also follows the player's own results: whether leaps, accidentals or other things are harder or easier for this player than for most.
 
+### Leaving notes out
+
+Real piano music that is too hard to read at sight, played in time with fewer notes, as with a singer or an orchestra, where nobody waits. The music is that of Sight reading: all of it, in every key, and each page comes once.
+
+- **What stays:** the beat, the bass, the tune, and one more note of each chord. These notes are black, and what may go is gray. What counts as a good page: [how-it-judges.md](how-it-judges.md#leaving-notes-out).
+- **Thirteen steps**, each with less help and harder music:
+    - the bass on the first beat of each bar, then on every strong beat, while the app plays the gray notes;
+    - bass and tune on the strong beats, then the whole tune, then one note more for the chord;
+    - without octaves, without repeated notes, without figures, without inner notes, with only these notes in gray;
+    - the player's own choice, with the gray only until the first beat;
+    - songs, where the app sings, and music for a choir on four staves;
+    - music for orchestra and stage, in pages of up to 16 bars, without any help.
+- **The level** follows the one in Sight reading. The pages are up to three levels above it.
+- **After three good pages** in a row the next step begins. After a stop an easier page comes, with only the bass on the strong beats.
+- **The tune** is taken to be the top line of the right hand. Where it is elsewhere, a tap on one of its notes in a break says so, and the app remembers it.
+
 ### Lead sheets
 
 Eight bars of a tune with chord symbols, in every key and in time. The tunes are not in this repository; see [music-files.md](music-files.md).

@@ -72,6 +72,16 @@ A mistake at a tempo that was clean on the day before ends the climb of the day,
 
 The app keeps the fastest clean tempo.
 
+## Leaving notes out
+
+A page is good when all of this holds. The numbers can be changed in the settings of the training.
+
+- **The beat goes on:** a note that counts comes on 9 of 10 strong beats, and never do two of them in a row pass without one. The strong beats are 1 and 3 in 4/4, both beats in 6/8, and 1 in 2/4 and 3/4.
+- **What counts is there:** 80% of the bass notes, the tune and the one more note of each chord together, and two of three bass notes.
+- **Few wrong keys:** at most 1 in 20, and one slip is always allowed. A key is wrong when it is neither on the page at that beat nor in its chord.
+
+These cost nothing: a gray note, played or not; a bass note or a note of the chord in another octave or with the other hand; one more note of the same chord; a note of a broken chord that comes on the beat already. How long and how loud a note is does not count.
+
 ## Questions
 
 In Notes and chords by ear, Playing by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.

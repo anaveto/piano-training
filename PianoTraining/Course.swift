@@ -126,6 +126,10 @@ final class Course {
     /// Notes that were played for others, with the question at which they come back.
     @ObservationIgnored private var back: [String: Int] = [:]
     @ObservationIgnored private var last: String?
+    /// Of Leaving notes out: Sight reading, whose level its pages go by; the last page came to a stop; and what stood before the last page was counted.
+    @ObservationIgnored var reading: Course?
+    @ObservationIgnored private(set) var hasStopped = false
+    @ObservationIgnored private var judged: (ids: [String], saved: Saved)?
     /// It comes again as soon as it is not on the page.
     @ObservationIgnored private var once: String?
     /// Automatic practice keeps the share of right answers in here; nothing in a training by itself.
@@ -217,6 +221,7 @@ final class Course {
         case .harmony: (settings.harmony.items, settings.harmonyOrder)
         case .solo: (settings.solo.items, settings.soloOrder)
         case .leads: (settings.leads.items, settings.leadsOrder)
+        case .spare: (SpareStep.allCases.map(\.rawValue), settings.spareOrder)
         case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
         case .passages: (Pieces.shared.items.filter(settings.playing.takes), settings.passageOrder)
         }
@@ -321,6 +326,7 @@ final class Course {
         case .harmony: settings.harmonyRule
         case .solo: settings.soloRule
         case .leads: settings.leadsRule
+        case .spare: settings.spareRule
         case .rhythm: settings.rhythmRule
         case .passages: settings.passageRule
         }
@@ -544,6 +550,11 @@ final class Course {
             (once, last) = (nil, item)
             return item
         }
+        // One step is worked on until it is firm, and only then comes the next; what was learned before comes when its day has come.
+        if subject == .spare, let item = (Int.random(in: 0..<100) < rule.fresh ? due.first : nil) ?? drilled.first ?? due.first ?? learning.first {
+            last = item
+            return item
+        }
         setPace()
         let known = free(items(.known)), due = free(due), overdue = band == nil ? due.randomElement() : due.min { self[$0].due < self[$1].due }
         // Too easy: what is new comes at once, more of it than otherwise. Too hard: nothing new, mostly what is firm.
@@ -725,6 +736,7 @@ final class Course {
         case .harmony: return Harmony.name(item) ?? item
         case .solo: return Solo.name(item) ?? item
         case .leads: return Leads.name(item) ?? item
+        case .spare: return SpareStep(rawValue: item)?.name ?? item
         case .rhythm: return Rhythm.name(item) ?? item
         case .technique: return Drill.split(item).flatMap { group, key in Drill(group)?.title(in: key) } ?? item
         case .passages: return Pieces.shared.name(item) ?? item
@@ -768,6 +780,8 @@ extension Course {
 
     /// A tune comes when phrases go well that are not much easier than its own, its bass when the tune itself was right once, and its chords after that. What the settings leave out holds nothing up.
     func isReached(_ item: String) -> Bool {
+        // Of Leaving notes out a new step comes once the one before it is firm: each takes help away.
+        if subject == .spare { return self[item].stage != .waiting || place[item].map { $0 == 0 || isFirm(path[$0 - 1]) } ?? false }
         guard hasWholes, self[item].stage == .waiting, let kind = Quiz.kind(item), kind.isWhole else { return true }
         let id = Quiz.rest(item)
         if subject == .shift {
@@ -991,6 +1005,7 @@ extension Course {
         case .harmony: (settings.harmonyTarget, settings.harmonyMargin)
         case .solo: (settings.soloTarget, settings.soloMargin)
         case .leads: (settings.leadsTarget, settings.leadsMargin)
+        case .spare: (settings.spareTarget, settings.spareMargin)
         case .rhythm: (settings.rhythmTarget, settings.rhythmMargin)
         default: (settings.target, settings.margin)
         }
@@ -1155,6 +1170,55 @@ extension Course {
     func reach(_ group: String, _ speed: Double) {
         saved.levels = (saved.levels ?? [:]).merging([group: speed]) { $1 }
         save()
+    }
+
+    // MARK: Leaving notes out
+
+    /// The level that is read now, on average over the styles.
+    var ownLevel: Double? { levels.isEmpty ? nil : levels.values.reduce(0, +) / Double(levels.count) }
+
+    /// How hard the pages of a step are: as far above what goes in Sight reading as the step says, more after good pages, less after a stop. A check-up asks each step where it begins.
+    func pageLevel(_ step: SpareStep) -> Double {
+        let own = max(1, reading?.ownLevel ?? 2), more = isPlacing ? 0 : saved.levels?["~more"] ?? 0
+        return max(1, min(SpareStep.hardest(for: own), own + step.above(self[step.rawValue].steps) + more))
+    }
+
+    /// A page is good, by what is set.
+    func isGood(_ result: Spare.Result) -> Bool { result.isGood(settings.spare, least: hard) }
+
+    /// The last page came to a stop: that is asked once.
+    func takeStop() -> Bool {
+        defer { hasStopped = false }
+        return hasStopped
+    }
+
+    /// Every page is a new one, in Sight reading too.
+    func see(pages ids: [String]) {
+        saved.seen.formUnion(ids)
+        reading?.see(ids)
+        save()
+    }
+    private func see(_ ids: [String]) {
+        saved.seen.formUnion(ids)
+        save()
+    }
+
+    /// Counts a page. Three good ones in a row, or as many as are set, are firm: then comes the next step, with less help, and the pages get harder. After a stop come the
+    /// strong beats alone, on an easier page; `isLow`: this was such a one, and says nothing about its step.
+    func played(spare item: String, ids: [String], _ result: Spare.Result, isLow: Bool) {
+        // One that is judged once more counts anew.
+        if let before = judged, before.ids == ids { (saved, hasStopped) = (before.saved, false) }
+        judged = (ids, saved)
+        see(pages: ids)
+        let isGood = isGood(result)
+        if isPlacing { return placed(item, isGood ? 1 : min(0.6, result.share)) }
+        note(isGood)
+        if result.isStopped { hasStopped = true }
+        count(of: item, isClean: isGood)
+        let old = saved.levels?["~more"] ?? 0, step = result.isStopped ? -1 : !isGood ? -0.25 : isLow ? 0 : result.share > easy ? 0.25 : 0.1
+        saved.levels = (saved.levels ?? [:]).merging(["~more": max(-2, min(1, old + step))]) { $1 }
+        log.notice("page of \(item, privacy: .public)\(isLow ? ", strong beats alone" : "", privacy: .public) \(isGood ? "good" : result.isStopped ? "stopped" : "not good", privacy: .public): \(result.words, privacy: .public); level \(old) to \(max(-2, min(1, old + step)))")
+        if isLow { save() } else { answer(item, right: isGood, quick: true) }
     }
 
     // MARK: The first time

@@ -68,6 +68,23 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
         }
         return (questions, Double(course.path.filter { course.isFirm($0) || course[$0].stage == .known }.count) / Double(course.path.count), course)
     }
+    // Leaving notes out: a page of each step, from the first on.
+    for skill in [0.0, 0.3, 1] {
+        let all = (0..<40).map { number -> (asked: Int, firm: Int) in
+            let course = Course(.spare, Settings(), root.appending(path: "spare-\(skill)-\(number)")), known = Int(skill * Double(course.path.count))
+            course.today = { day }
+            course.begin()
+            var asked = 0
+            while course.isPlacing, asked < 60 {
+                asked += 1
+                let item = course.next(), share = course.path.firstIndex(of: item)! < known ? Double.random(in: 0.88...1) : .random(in: 0.3...0.7)
+                course.played(spare: item, ids: ["\(asked)"], .init(beats: (0..<8).map { _ in share > 0.8 }, points: 20 * share, count: 20, keys: 20), isLow: false)
+            }
+            return (asked, course.path.filter(course.isFirm).count)
+        }
+        let asked = all.map(\.asked).sorted(), firm = all.map(\.firm).sorted(), known = Int(skill * 13)
+        expect("Leaving notes out, \(known) steps of 13 known: \(asked[0]) to \(asked[39]) pages, found \(firm[0]) to \(firm[39])", asked[39] <= 14 && firm[39] <= known && firm[0] >= known - 1)
+    }
     for subject in [Subject.notes, .chords, .rhythm] {
         for skill in [0.0, 0.1, 0.4, 0.8, 1] {
             let all = (0..<40).map { run(subject, skill, "\(subject)-\(skill)-\($0)") }

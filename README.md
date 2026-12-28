@@ -20,6 +20,7 @@ This page describes version 35 (December 2026). The practice times and results i
 **Reading**
 
 - **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key, with the metronome or at your own pace. For beginners it starts with one hand and three notes.
+- **Leaving notes out** (needs music files). Music that is too hard to read at sight, played in time all the same: you keep the bass, the tune and one note of each chord, and the rest may go.
 - **Lead sheets** (needs music files). You play a tune with chord symbols and add an accompaniment of your own, from single bass notes to walking bass.
 
 **Listening**

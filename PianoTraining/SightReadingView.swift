@@ -309,7 +309,7 @@ struct SightReadingView: View {
     /// What an exercise is; in a break also what plays it again.
     @ViewBuilder private func heading(_ passage: Passage) -> some View {
         let isCounted = if case .counted = reader.rows.last(where: { $0.passage === passage }).flatMap(reader.ending) { true } else { false }
-        let canHear = canHear(passage) && !(isBare(passage) && isCounted)
+        let canHear = canHear(passage) && !(isBare(passage) && isCounted) || reader.canChoose(passage)
         if passage.caption != nil || passage.target != nil || canHear {
             // In one line where the words need no other line for it.
             ViewThatFits(in: .horizontal) {
@@ -345,8 +345,14 @@ struct SightReadingView: View {
 
     /// What can be done with an exercise in a break.
     @ViewBuilder private func again(_ passage: Passage) -> some View {
-        hear("As you played it", passage, false)
-        hear("As written", passage, true)
+        if reader.canChoose(passage) {
+            let isOn = reader.choosing === passage
+            Button(isOn ? "Tap a note of the tune" : "The tune is another line", systemImage: "hand.tap") { reader.choosing = isOn ? nil : passage }.font(.title3).fixedSize()
+        }
+        if canHear(passage) {
+            hear("As you played it", passage, false)
+            hear("As written", passage, true)
+        }
         if let made = passage.made {
             Label("In “Learn a piece”: \(made)", systemImage: "checkmark").font(.title3).foregroundStyle(.secondary).fixedSize()
         } else if passage.music.flatMap({ passage.stumbled(in: $0.sheet) }) != nil {
@@ -572,7 +578,7 @@ struct LineView: View {
             if isEnd { row.closing.forEach { context.fill($0, with: .foreground) } }
             for (note, paths) in row.drawing.around where passage.isSeen(note) { paths.forEach { context.fill($0, with: .foreground) } }
             for (note, paths) in row.drawing.notes where passage.isSeen(note) {
-                let plain: GraphicsContext.Shading = passage.isPlayed(note) ? .foreground : .color(Color.track)
+                let plain: GraphicsContext.Shading = passage.isGrey(note) ? .color(Color.aside) : passage.isPlayed(note) ? .foreground : .color(Color.track)
                 paths.forEach { context.fill($0, with: colored ? passage.shown(note).map { .color(settings.color($0)) } ?? plain : plain) }
             }
             for extra in colored && !passage.isPractice ? passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
@@ -604,10 +610,22 @@ struct LineView: View {
                 }
             }
         }
+        .overlay {
+            if reader.choosing === passage {
+                GeometryReader { line in Color.clear.contentShape(.rect).onTapGesture { place in note(at: place, line.size).map { reader.choose($0, of: passage) } } }
+            }
+        }
         .aspectRatio((Drawing.margin + reader.width) / Double(row.line.height), contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel("Line \(row.id + 1), \(row.passage.piece.key.name)")
         .accessibilityValue("green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.extras.count)" + (colored && settings.saysWhy ? row.reasons(1).flatMap(\.info).map { ", \($0)" }.joined() : ""))
+    }
+
+    /// The note whose head is the nearest to a tap, a finger's width off at the most.
+    private func note(at place: CGPoint, _ size: CGSize) -> Int? {
+        let scale = size.width / (Drawing.margin + reader.width), x = place.x / scale - Drawing.margin, y = place.y / scale, notes = row.passage.piece.notes
+        func far(_ head: (x: Double, y: Double)) -> Double { hypot(head.x - x, head.y - y) }
+        return row.drawing.heads.filter { notes[$0.key].key > 0 && notes[$0.key].end > notes[$0.key].start && far($0.value) * scale < 40 }.min { far($0.value) < far($1.value) }?.key
     }
 
     private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.shown($0.note) == mark }.count }

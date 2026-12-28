@@ -8,6 +8,12 @@ final class Library {
         let offset: Int, length: Int
         /// Where it stands under "What to read".
         var place: String { "\(style)/\(composer)/\(collection)" }
+        /// A singer has a line of its own above the piano, whose tune is often not in the piano.
+        var isSong: Bool { kind == "Accompaniment" }
+        /// Written for an orchestra or the stage, by its title.
+        var isStage: Bool {
+            style == "Musicals" || title.range(of: "symphon|sinfoni|concerto|ouvert|overture|\\bopera\\b|ballet|oratori", options: [.regularExpression, .caseInsensitive]) != nil && title.range(of: "[eé]tude", options: [.regularExpression, .caseInsensitive]) == nil
+        }
     }
 
     struct Extract {
@@ -90,6 +96,17 @@ final class Library {
     }
 
     func work(_ index: Int) -> Work { works[extracts[index].work] }
+
+    /// The extracts that go on after this one without a gap, so many at most.
+    func following(_ index: Int, most: Int) -> [Int] {
+        let own = extracts[index], all = styles[works[own.work].style]?.filter { extracts[$0].work == own.work && extracts[$0].layout == own.layout } ?? []
+        var out: [Int] = [], bar = own.bar + own.bars
+        while out.count < most, let next = all.first(where: { extracts[$0].bar == bar }) {
+            out.append(next)
+            bar += extracts[next].bars
+        }
+        return out
+    }
 
     /// The same in every version of the app, for the record.
     func id(_ index: Int) -> String {
@@ -192,6 +209,17 @@ struct Shelf {
         // The book has 150 exercises of each grade.
         if hasBook, reading.hasBook { shares[Self.book] = reading.byAmount ? 15 : 1 }
         self.shares = shares
+    }
+
+    /// For a step of Leaving notes out: piano music that has the tune, songs with a singer, voices on four staves, or music for an orchestra and the stage.
+    init(_ step: SpareStep, _ library: Library, seen: Set<String>) {
+        (self.library, self.seen) = (library, seen)
+        let works = library.works.map { step == .singer ? $0.isSong : step == .choir || (step == .stage ? $0.isStage : !$0.isSong) }
+        let bits = step == .octaves ? 1 << Library.difficulties.firstIndex(of: "octaves")! : 0
+        extracts = library.styles.mapValues {
+            $0.filter { works[library.extracts[$0].work] && library.extracts[$0].layout == (step == .choir ? .four : .two) && (bits == 0 || library.extracts[$0].marks & bits != 0) }
+        }.filter { !$0.value.isEmpty }
+        shares = extracts.mapValues { _ in 1 }
     }
 
     var isEmpty: Bool { shares.isEmpty }

@@ -21,10 +21,10 @@ final class NoteLog {
 
     /// An exercise of sight reading. `notes`: for each key that was due its beginning in ticks, its number, its staff, 2 for
     /// right, 1 for off, 0 for wrong, the milliseconds that it came late (-9999: it did not come) and was held, and how hard it
-    /// was struck (-1: not known). `wrong`: the tick, the number and the staff of each key that was not asked for.
+    /// was struck (-1: not known); of "spare" also what it was, 0 the bass, 1 of the tune, 2 of the chord. `wrong`: the tick, the number and the staff of each key that was not asked for.
     struct Exercise: Encodable {
         var at = Date.now.timeIntervalSince1970
-        /// Or "technique", "progression", "lead"; "practice round" for one that was only read, without a share.
+        /// Or "technique", "progression", "lead", "spare"; "practice round" for one that was only read, without a share.
         var kind = "reading"
         let exercise: String
         let key: Int, tempo: Int, beat: Int

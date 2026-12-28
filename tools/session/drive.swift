@@ -60,6 +60,8 @@ import Foundation
 @MainActor func session(_ subject: Subject, _ settings: Settings, in folder: URL? = nil) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {
     let tmp = folder ?? URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)
     let st = Statistics(tmp.appending(path: "statistics")), player = Player(), course = Course(subject, settings, tmp.appending(path: "course"))
+    // Leaving notes out goes by the level of Sight reading.
+    if subject == .spare { course.reading = Course(.keys, settings, tmp.appending(path: "course")) }
     let r = SightReader(player, st, course)
     return (r, player, st, Hand(r, st))
 }

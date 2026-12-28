@@ -68,6 +68,10 @@ extension Settings {
             (leads.showsNew, leads.listens) = (first.leads.showsNew, first.leads.listens)
             (leadsErrors, easySteps, leastPlayed) = (first.leadsErrors, first.easySteps, first.leastPlayed)
             resetJudging()
+        case .spare:
+            (spareRule, spareTarget, spareMargin, spareOrder) = (first.spareRule, first.spareTarget, first.spareMargin, first.spareOrder)
+            (spare.beats, spare.wrong, spareErrors, leastPlayed) = (first.spare.beats, first.spare.wrong, first.spareErrors, first.leastPlayed)
+            resetJudging()
         case .rhythm:
             (rhythmRule, rhythmTarget, rhythmMargin, rhythmOrder) = (first.rhythmRule, first.rhythmTarget, first.rhythmMargin, first.rhythmOrder)
             (rhythm.practice, rhythm.most, rhythm.step, rhythm.varied) = (first.rhythm.practice, first.rhythm.most, first.rhythm.step, first.rhythm.varied)
@@ -185,6 +189,11 @@ struct SettingsSheet: View {
                     rule($settings.leadsRule, Settings.first.leadsRule, of: "lead sheet exercises")
                     judging
                     look
+                case .spare:
+                    spare
+                    rule($settings.spareRule, Settings.first.spareRule, of: "steps")
+                    judging
+                    look
                 case .rhythm:
                     rhythm
                     FirstTime(settings: $settings, subject: subject)
@@ -298,7 +307,7 @@ struct SettingsSheet: View {
     }
 
     private var order: Binding<[String]> {
-        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .shift: $settings.shiftOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
+        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .shift: $settings.shiftOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .spare: $settings.spareOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
     }
 
     /// The rule in numbers.
@@ -516,6 +525,19 @@ struct SettingsSheet: View {
         }
     }
 
+    @ViewBuilder private var spare: some View {
+        Section {
+            aim($settings.spareTarget, $settings.spareMargin, (first.spareTarget, first.spareMargin))
+            Number("Strong beats that need a note", "On this many of the strong beats you have to play a note that counts, or the page is not good. Missing two in a row counts as a stop. You also need two of three bass notes. Lower is easier.", usual: first.spare.beats, $settings.spare.beats, 50...100, step: 5) { "\($0)%" }
+            Number("Wrong keys, at most", "A key is wrong if it is neither on the page at that beat nor in its chord. One slip on each page is always allowed.", usual: first.spare.wrong, $settings.spare.wrong, 0...30) { "\($0)% of the keys" }
+            leastPlayed
+        } header: {
+            Text("A good page")
+        } footer: {
+            Text("After \(counted(settings.spareRule.firm, "good page")) in a row the next step begins, with less help and harder music. After a stop you get an easier page, where you play only the bass on the strong beats.")
+        }
+    }
+
     @ViewBuilder private var rhythm: some View {
         Section {
             Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300, step: 5) { "\($0) beats a minute" }
@@ -628,7 +650,7 @@ struct SettingsSheet: View {
     }
 
     private var errors: WritableKeyPath<Settings, Int> {
-        switch subject { case .technique: \.techniqueErrors; case .rhythm: \.rhythmErrors; case .harmony: \.harmonyErrors; case .leads: \.leadsErrors; case .passages: \.passageErrors; default: \.keyErrors }
+        switch subject { case .technique: \.techniqueErrors; case .rhythm: \.rhythmErrors; case .harmony: \.harmonyErrors; case .leads: \.leadsErrors; case .spare: \.spareErrors; case .passages: \.passageErrors; default: \.keyErrors }
     }
 }
 

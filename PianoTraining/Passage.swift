@@ -57,6 +57,12 @@ final class Passage {
         var bends: [Bend] = [], isSparse = false
     }
     private(set) var tapping: Tapping?
+    /// Of Leaving notes out: what counts, and what may be left out (Sparing.swift).
+    private(set) var spare: Spare?
+    /// Its first beat has come: whoever chooses alone gets no more help.
+    private(set) var hasBegun = false
+    /// It goes on from the one before as one piece, whatever is set for the wait.
+    var follows = false
     /// Notes that are played from memory: each is hidden until it is played or was due.
     let secret: Set<Int>
     /// Each hidden note comes up when the one before it was struck, or its time is over.
@@ -113,6 +119,12 @@ final class Passage {
     @ObservationIgnored private(set) var tick = 0.0
     @ObservationIgnored private var dues: [Due] = []
     @ObservationIgnored private var rests: [Rest] = []
+    /// Keys to press that may be left out: in time they turn green, and nothing else comes of them. How many did, and how many keys were struck at all.
+    @ObservationIgnored private var spares: [Due] = []
+    @ObservationIgnored private var besides = 0
+    @ObservationIgnored private var pressed = 0
+    /// Up to here, in ticks from the beginning, it was judged.
+    @ObservationIgnored private var clock = 0.0
     /// Where the keys beside a note belong to it, and the grace notes: they are shown and not judged.
     @ObservationIgnored private var ornaments: [(key: Int, on: Double, off: Double)] = []
     @ObservationIgnored private var graces: [(key: Int, on: Double)] = []
@@ -183,9 +195,9 @@ final class Passage {
         return own
     }
 
-    init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, strict: Strict? = nil, accent: Int = 0, shade: Shade? = nil, tapping: Tapping? = nil, heart: Double = 0, isStepwise: Bool = false, isByHand: Bool = false, swing: Double = 0.5) {
+    init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, strict: Strict? = nil, accent: Int = 0, shade: Shade? = nil, tapping: Tapping? = nil, heart: Double = 0, isStepwise: Bool = false, isByHand: Bool = false, swing: Double = 0.5, spare: Spare? = nil) {
         self.piece = piece
-        (self.tapping, self.strict, self.accent, self.shade, self.isStepwise, self.isByHand) = (tapping, strict, accent, shade, isStepwise, isByHand)
+        (self.tapping, self.strict, self.accent, self.shade, self.isStepwise, self.isByHand, self.spare) = (tapping, strict, accent, shade, isStepwise, isByHand, spare)
         secret = heart > 0 ? piece.secret(heart, hand, rests: settings.judgeRests) : tapping?.secret ?? []
         self.settings = settings
         self.grade = extract == nil ? grade ?? settings.grade : nil
@@ -219,6 +231,7 @@ final class Passage {
         marks = Array(repeating: nil, count: piece.notes.count)
         extras = []
         scored = 0
+        (hasBegun, spares, besides, pressed) = (false, [], 0, 0)
         (heard, pedals, expressed, faults, evenly, straight) = ([], [], Expression.Result(), [:], nil, [])
         func time(_ ticks: Int) -> Double { start + sounds(ticks) * tick }
         /// Seconds between two moments.
@@ -256,14 +269,21 @@ final class Passage {
                 }
                 // A longer note of another voice on the same key goes on under it.
                 longest = max(longest, end)
+                // The note of a broken chord may be struck from the beat on that the chord belongs to.
+                let opens: Double = group.compactMap { spare?.opens[$0] }.min().map { between($0, on) } ?? 0, early: Double = min(far(on), before) + opens
+                let isRolled = opens > 0 || group.contains { piece.notes[$0].touch == .rolled }
                 let under = longest > end ? held(between(on, min(longest, next)), least: 0, .plain, again: false, isLast: min(longest, next) >= piece.ticks).upperBound : 0, staff = piece.notes[group[0]].staff
                 return Due(key: key, notes: group, staff: staff, voices: Set(group.map { piece.notes[$0].voice }),
-                           on: time(on), off: time(off), early: min(far(on), before), late: min(far(on), after),
-                           exact: exact(on, own: min(before, after) * 2, tapping == nil ? played[staff, default: []].map(\.start) : struck), rolled: group.contains { piece.notes[$0].touch == .rolled },
+                           on: time(on), off: time(off), early: early, late: min(far(on), after),
+                           exact: exact(on, own: min(before, after) * 2, tapping == nil ? played[staff, default: []].map(\.start) : struck), rolled: isRolled,
                            held: ranges.map(\.lowerBound).min()!...max(under, ranges.map(\.upperBound).max()!), ringsFor: rings(staff, at: off, among: played),
                            isLeft: leaves(played[staff] ?? [], from: on, to: off))
             }
         }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
+        if let spare {
+            spares = dues.filter { !$0.notes.contains(where: spare.counts) }
+            dues.removeAll { !$0.notes.contains(where: spare.counts) }
+        }
         rests = piece.notes.indices.filter { settings.judgeRests && piece.notes[$0].key == 0 && isPlayed($0) }.map {
             let rest = piece.notes[$0]
             // The note before may last into the rest as far as its own green reaches, but at least half of the rest is heard.
@@ -299,12 +319,12 @@ final class Passage {
     }
 
     /// The app plays something: all of it, the other hand, or notes of its own.
-    var isPerformed: Bool { tapping.map { $0.isHeard || $0.isAccompanied || !$0.bass.isEmpty } ?? (settings.options.accompanied && hand != nil || !sung.isEmpty) }
+    var isPerformed: Bool { tapping.map { $0.isHeard || $0.isAccompanied || !$0.bass.isEmpty } ?? (settings.options.accompanied && hand != nil || !sung.isEmpty || spare?.step.sounds == true) }
     /// What of it the app plays, in words.
     var plays: String? {
         if tapping?.isHeard == true { return "The app plays it" }
         let other = hand.map { $0 == 0 ? "the left hand" : "the right hand" }
-        let parts = [tapping?.isAccompanied ?? settings.options.accompanied ? other : nil, tapping?.plays, sung.isEmpty ? nil : "the singer’s line"].compactMap { $0 }
+        let parts = [tapping?.isAccompanied ?? settings.options.accompanied ? other : nil, tapping?.plays, sung.isEmpty ? nil : "the singer’s line", spare?.step.sounds == true ? "the grey notes" : nil].compactMap { $0 }
         return parts.isEmpty ? nil : "The app plays " + parts.joined(separator: " and ")
     }
     /// The singer's notes, as they are to sound.
@@ -335,6 +355,7 @@ final class Passage {
     /// The written tone that a key stands for: of the hand it lies on; in a progression of a chord that is due, in whichever octave.
     func own(_ pressed: Int, at time: Double) -> Int {
         let key = pressed - shift
+        if spare != nil { return meant(key, at: time) }
         if tapping?.isAnywhere == true {
             // Where the music waits it is one of those that are due.
             if step < steps.count { return steps[step].map { dues[$0] }.filter { $0.state == .waiting && isAnywhere($0) && ($0.key - key) % 12 == 0 }.min { abs($0.key - key) < abs($1.key - key) }?.key ?? key }
@@ -344,6 +365,14 @@ final class Passage {
         let staff = hand ?? (key >= split ? 0 : 1)
         return piece.notes.first { $0.staff == staff && $0.key > 0 }?.key ?? key
     }
+
+    /// Of a page with notes to leave out: a key that stands there is itself; any other one counts for a note of the bass or of a chord in another octave, by either hand.
+    private func meant(_ key: Int, at time: Double) -> Int {
+        let near = (dues + spares).filter { isNear($0, time) && ($0.key - key) % 12 == 0 }
+        if near.contains(where: { $0.key == key }) { return key }
+        return near.filter { $0.notes.contains { spare!.parts[$0].map { $0 != .tune } ?? false } }.min { abs($0.on - time) < abs($1.on - time) }?.key ?? key
+    }
+    private func isNear(_ due: Due, _ time: Double) -> Bool { due.state == .waiting && due.on - time <= due.early && time - due.on <= due.late }
 
     /// It may be played in another octave.
     private func isAnywhere(_ due: Due) -> Bool { tapping?.isAnywhere == true && (tapping!.secret.isEmpty || due.notes.allSatisfy(tapping!.secret.contains)) }
@@ -441,6 +470,14 @@ final class Passage {
                 dues[index].notes.forEach { (marks[$0], faults[$0]) = (nil, nil) }
             } else if dues[index].state != .missed {
                 dues[index].state = dues[index].off > start + sounds(from) * tick ? .again : .done
+            }
+        }
+        for index in spares.indices {
+            spares[index].on += shift
+            spares[index].off += shift
+            if begin(spares[index]) >= next {
+                spares[index].state = .waiting
+                spares[index].notes.forEach { marks[$0] = nil }
             }
         }
         for index in rests.indices {
@@ -851,6 +888,45 @@ final class Passage {
         return 5 * (order.count - 1 - last) > order.count && !order[...last].contains { marks[$0.notes[0]] == .wrong }
     }
 
+    // MARK: Leaving notes out
+
+    /// How it went: the beat, what counts, and the wrong keys.
+    var spared: Spare.Result? {
+        guard let spare else { return nil }
+        func isHit(_ due: Due) -> Bool { [.right, .off].contains(marks[due.notes[0]]) }
+        var out = Spare.Result(count: dues.count, keys: pressed, wrong: extras.count, more: besides)
+        for span in spare.spans {
+            // On most strong beats the bass is the first note that counts; where it comes later, that is where the beat is heard.
+            let own = dues.filter { span.contains(begin($0)) }
+            if let first = own.map(begin).min() { out.beats.append(own.contains { begin($0) == first && isHit($0) }) }
+        }
+        let low = dues.filter { $0.notes.contains { spare.parts[$0] == .bass } }
+        (out.bass, out.basses) = (low.filter(isHit).count, low.count)
+        out.points = dues.reduce(0) { sum, due in sum + (marks[due.notes[0]] == .right ? 1 : marks[due.notes[0]] == .off ? Double(settings.yellow) / 100 : 0) }
+        return out
+    }
+
+    /// It stands there in grey: it may be left out, and the step says so.
+    func isGrey(_ note: Int) -> Bool { spare?.isGrey(note, hasBegun: hasBegun, isOver: piece.notes[note].start < scored) ?? false }
+
+    /// The tune is another line than the rule took. What was played so far is judged once more by that.
+    func take(_ line: TuneLine) {
+        guard let step = spare?.step else { return }
+        spare = Spare(piece, step, line: line)
+        guard isScheduled else { return }
+        let (keys, moves, wasBegun, before, now) = (heard, pedals, hasBegun, scored, clock)
+        schedule(start: start, tick: tick)
+        guard wasBegun else { return }
+        for key in keys.sorted(by: { $0.on < $1.on }) {
+            let time = start + key.on * tick, own = own(key.key, at: time)
+            advance(to: time)
+            if let found = match(own, at: time) { press(found.due, late: found.late, velocity: key.velocity) } else { pressWrong(own, at: time) }
+        }
+        advance(to: start + now * tick)
+        leave()
+        (heard, pedals, scored) = (keys, moves, before)
+    }
+
     /// Someone played, right or wrong: as many keys, at least, as the share that is set.
     var isPlayed: Bool { 100 * (dues.filter { marks[$0.notes[0]] == .right || marks[$0.notes[0]] == .off }.count + extras.count) >= settings.leastPlayed * dues.count }
 
@@ -858,7 +934,7 @@ final class Passage {
     var played: [[Int]] {
         dues.map { due in
             let mark = switch marks[due.notes[0]] { case .right: 2; case .off: 1; case .wrong: 0; case nil: -1 }
-            return [begin(due), due.key, due.staff, mark, due.after ?? -9999, due.lasted ?? -1, due.velocity]
+            return [begin(due), due.key, due.staff, mark, due.after ?? -9999, due.lasted ?? -1, due.velocity] + (spare.map { spare in due.notes.compactMap { spare.parts[$0]?.rawValue }.prefix(1) } ?? [])
         }
     }
 
@@ -1008,6 +1084,7 @@ final class Passage {
 
     func press(_ due: Int, late: Double, velocity: Int = -1) {
         for index in dues.indices where dues[index].isRinging && dues[index].key == dues[due].key { end(index, at: dues[due].on + late) }
+        pressed += 1
         (dues[due].after, dues[due].velocity) = (Int(late * 1000), velocity)
         dues[due].state = .held
         dues[due].pressed = dues[due].on + late
@@ -1029,6 +1106,15 @@ final class Passage {
     /// Nor is a key from before a break that is played once more.
     func pressWrong(_ key: Int, at time: Double) {
         if tapping?.isHeard == true { return }
+        pressed += 1
+        if let spare {
+            if let own = spares.indices.filter({ spares[$0].key == key && isNear(spares[$0], time) }).min(by: { abs(spares[$0].on - time) < abs(spares[$1].on - time) }) {
+                (spares[own].state, besides) = (.done, besides + 1)
+                return spares[own].notes.forEach { marks[$0] = .right }
+            }
+            // On the page at this beat, a little before it too, or in its chord.
+            if [time - reach, time + reach].contains(where: { spare.isThere(key, at: written(($0 - start) / tick)) }) { return }
+        }
         // A tone of the chord once more, in another octave, is no mistake.
         if tapping?.isAnywhere == true, dues.contains(where: { isAnywhere($0) && ($0.key - key) % 12 == 0 && time > $0.on - reach && time < $0.off }) { return }
         if let tensions = tapping?.tensions, !tensions.isEmpty {
@@ -1103,6 +1189,10 @@ final class Passage {
 
     /// Marks what the passing of time decides: missed notes, keys held too long, and rests.
     func advance(to time: Double) {
+        if spare != nil {
+            clock = (time - start) / tick
+            if !hasBegun, time >= start { hasBegun = true }
+        }
         for index in dues.indices {
             let due = dues[index]
             if due.state == .waiting, time > due.on + due.late {
