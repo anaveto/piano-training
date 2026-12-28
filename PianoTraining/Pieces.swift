@@ -214,6 +214,13 @@ final class Pieces {
         }
     }
 
+    /// The score that the app holds of a piece of the list: one of the list, or one of the user's own.
+    func score(of work: ListedPiece) -> (entry: Shelf.Entry, shelf: Shelf)? {
+        if let scores, let entry = scores.entries.first(where: { $0.id == work.id }) { return (entry, scores) }
+        guard let mine = work.mine, let shelf = shelves.first(where: { $0.id == "Own" }) else { return nil }
+        return shelf.entries.first { $0.id == mine }.map { ($0, shelf) }
+    }
+
     /// The file of a ready score.
     func file(_ entry: Shelf.Entry, of shelf: Shelf) throws -> Data { try shelf.text(entry) }
 
