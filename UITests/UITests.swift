@@ -3036,6 +3036,28 @@ final class UITests: XCTestCase {
         shot("the last books")
         app.terminate()
         open()
+        // A title that is not certain: another book in its place, with its pieces, or "This is the book"; both stay.
+        func kawai(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS 'Kawai' AND label CONTAINS %@", text)).firstMatch }
+        let unsure = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Not certain'")).firstMatch
+        kawai("Inventionen").tap()
+        XCTAssertTrue(app.buttons["This is the book"].waitForExistence(timeout: 5))
+        shot("not certain")
+        app.buttons["Another book"].tap()
+        shot("the choices")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sonatinen'")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Sonatinen'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(unsure.waitForNonExistence(timeout: 5))
+        shot("another book")
+        app.navigationBars.buttons.firstMatch.tap()
+        kawai("Etudes de M").tap()
+        app.buttons["This is the book"].tap()
+        XCTAssertTrue(unsure.waitForNonExistence(timeout: 5))
+        app.terminate()
+        open()
+        XCTAssertTrue(kawai("Sonatinen").waitForExistence(timeout: 10))
+        XCTAssertFalse(kawai("Inventionen").exists)
+        XCTAssertFalse(kawai("Etudes de M").label.contains("Not certain"))
+        shot("the books after it")
         // A refused book: its pieces, taken away, away for good, and there again by its number.
         let own = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Kawai' AND label CONTAINS 'Chopin' AND label CONTAINS '12 pieces'")).firstMatch
         XCTAssertTrue(own.waitForExistence(timeout: 10))
