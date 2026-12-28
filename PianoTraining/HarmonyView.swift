@@ -51,7 +51,7 @@ struct HarmonyView: View {
 }
 
 /// What the left hand plays under the chords: what the voicing says, or an accompaniment that was taken from a piece.
-struct OwnAccompaniments: View {
+struct OwnAccompaniments: Part {
     @Binding var own: [Accompaniment]
     @Binding var chosen: String?
     /// Those that fit here.
@@ -59,14 +59,17 @@ struct OwnAccompaniments: View {
     /// Where it can come.
     let way: String
 
+    private var words: Words { Words("Left hand in “\(way)”", "What the left hand has under the tune or the chords: the usual notes, or those of a piece it was taken from.") }
+    var nodes: [Leaf] { all.isEmpty ? [] : [Leaf(words, also: all.map(\.name))] }
+
     var body: some View {
         if !all.isEmpty {
-            Picker("Left hand in “\(way)”", "What the left hand has under the tune or the chords: the usual notes, or those of a piece it was taken from.", selection: $chosen) {
+            Picker(words, selection: $chosen) {
                 Text("The usual one").tag(String?.none)
                 ForEach(all) { Text("As in \($0.name)").tag(Optional($0.id)) }
             }
             .pickerStyle(.menu)
-            .padding(.vertical, 6)
+            .padding(.vertical, 6).spot(words.name)
             ForEach(all) { one in
                 LabeledContent("From \(one.name)") {
                     Button(role: .destructive) {
@@ -86,6 +89,8 @@ struct ProgressionPicker: View {
     @Binding var chosen: Set<String>
     let source: ChordSource
 
+    static func nodes(_ source: ChordSource) -> [Leaf] { Progression.order(source).map { Leaf($0.title, also: [$0.name, $0.label, $0.group.rawValue].compactMap { $0 }) } }
+
     var body: some View {
         Section {
             ForEach(Progression.Group.allCases, id: \.self) { group in
@@ -103,7 +108,7 @@ struct ProgressionPicker: View {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 8)], spacing: 8) {
                         ForEach(all) { progression in
                             // The numerals of a long one do not fit beside its name.
-                            Chip(title: progression.title.count > 24 ? progression.name ?? progression.title : progression.label, on: chosen.contains(progression.id)) { chosen.formSymmetricDifference([progression.id]) }
+                            Chip(title: progression.title.count > 24 ? progression.name ?? progression.title : progression.label, on: chosen.contains(progression.id)) { chosen.formSymmetricDifference([progression.id]) }.spot(progression.title)
                         }
                     }
                 }
@@ -143,7 +148,7 @@ struct HarmonyWays: Rowed {
         Section {
             Choice(.page, Harmony.Shown.allCases, $settings.harmony.shown, \.rawValue)
             Choice("Rhythm of the chords", "Held: once, until the next chord. Quarter notes: on every beat. Charleston: long, then short off the beat. Broken: note by note.", Harmony.Pattern.allCases, $settings.harmony.pattern, \.rawValue)
-            Aside { OwnAccompaniments(own: $settings.harmony.own, chosen: $settings.harmony.chosenOwn, all: own.fitting, way: Voicing.close.name) }
+            OwnAccompaniments(own: $settings.harmony.own, chosen: $settings.harmony.chosenOwn, all: own.fitting, way: Voicing.close.name)
             Menued(.order, Technique.Order.allCases, $settings.harmony.order, \.rawValue)
         } header: { Text("How") } footer: { Text("Without the notes only the first chord is written out.") }
     
@@ -179,7 +184,7 @@ struct HarmonyMaterial: View {
     @Stored var settings
     private var own: Harmony { settings.harmony }
 
-    static var nodes: [Leaf] { Voicing.allCases.map { Leaf(Words($0.name, $0.details)) } + SightKeyPicker(keys: .constant([])).nodes }
+    static func nodes(_ own: Harmony) -> [Leaf] { ProgressionPicker.nodes(own.source) + Voicing.allCases.map { Leaf(Words($0.name, $0.details)) } + SightKeyPicker(keys: .constant([])).nodes }
 
     var body: some View {
         ProgressionPicker(chosen: $settings.harmony.progressions, source: own.source)

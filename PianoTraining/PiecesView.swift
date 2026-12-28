@@ -329,6 +329,7 @@ struct PieceView: View {
     @State private var draft: Draft?
     @State private var listening: (start: Double, bars: Range<Int>, clock: Sheet.Clock)?
     @State private var message: String?
+    @State private var showsSettings = false
     @State private var showsOptions = false
     @State private var prints = false
     @State private var showsPages = false
@@ -401,9 +402,11 @@ struct PieceView: View {
                 }
             } else { Button("Print", systemImage: "printer") { prints = true } }
             Button("Scores", systemImage: "books.vertical") { showsScores = true }
+            SettingsButton(shows: $showsSettings)
             Button("Options") { showsOptions = true }
             Button("Change notes") { if let piece { draft = Draft(piece, picture: UIImage(contentsOfFile: pieces.picture(id).path), bars: chosen, isNew: false) } }
         }
+        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: .passages) }
         .sheet(isPresented: $showsOptions) {
             NavigationStack { OptionsPage().toolbar { Button("Done") { showsOptions = false } } }
         }
@@ -415,7 +418,7 @@ struct PieceView: View {
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .task(id: piece?.sheet) { await engrave() }
 
-        .onPedal { if draft == nil, !showsOptions, !prints, !showsPages, !showsScores, piece != nil { play() } }
+        .onPedal { if draft == nil, !showsOptions, !showsSettings, !prints, !showsPages, !showsScores, piece != nil { play() } }
         .onAppear {
             pieces.complete(id)
         }

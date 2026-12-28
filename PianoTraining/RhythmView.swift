@@ -10,8 +10,6 @@ struct RhythmView: View {
     @State private var started = false
     @State private var byPedal = false
     @Stored var settings
-    /// The metre that is being put together.
-    @State private var metre: Metre?
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (self.player, self.statistics, self.course) = (player, statistics, course)
@@ -24,11 +22,7 @@ struct RhythmView: View {
         VStack(spacing: 24) {
             PaperList {
                 RhythmStart(course: course)
-                if settings.autoRhythm ? own.chosen : own.kind != .against { skills }
-                if settings.autoRhythm, own.chosen { ratios }
-                if !settings.autoRhythm {
-                    if own.kind != .against { metres }
-                }
+                RhythmMaterial()
                 RhythmWays()
                 if !statistics.allTime(.rhythm).isEmpty {
                     Section("Errors by rhythm") {
@@ -53,62 +47,6 @@ struct RhythmView: View {
         .onAppear {
             // Another training may have changed them since this page was made.
         }
-    }
-
-    @ViewBuilder private var skills: some View {
-        Section("Rhythms") {
-            HStack(spacing: 24) {
-                Button("All") { settings.rhythm.skills = Set(Skill.all.map(\.id)) }
-                Button("None") { settings.rhythm.skills = [] }
-            }
-            .buttonStyle(.borderless).padding(.vertical, 6)
-            ForEach(Skill.Group.allCases, id: \.self) { group in
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(group.rawValue).foregroundStyle(.secondary)
-                    chips(Skill.all.filter { $0.group == group }, width: 220, \.name, on: { own.skills.contains($0.id) }) { settings.rhythm.skills.formSymmetricDifference([$0.id]) }
-                }
-                .padding(.vertical, 6)
-            }
-        }
-    }
-
-    @ViewBuilder private var ratios: some View {
-        Section("Polyrhythms, right against left") {
-            chips(Ratio.ready, width: 130, \.name, on: { own.against.contains($0.id) }) { settings.rhythm.against.formSymmetricDifference([$0.id]) }.padding(.vertical, 6)
-        }
-    }
-
-    @ViewBuilder private var metres: some View {
-        Section {
-            chips(Metre.common + own.own, width: 150, \.name, on: { own.metres.contains($0) }) { settings.rhythm.metres.formSymmetricDifference([$0]) }.padding(.vertical, 6)
-            if let metre {
-                HStack(spacing: 12) {
-                    Text(metre.groups.isEmpty ? "Tap the groups" : metre.name).frame(minWidth: 200, alignment: .leading)
-                    ForEach([2, 3, 4], id: \.self) { group in Button("+\(group)") { self.metre?.groups.append(group) }.buttonStyle(.tall).disabled(metre.beats > 20) }
-                    Picker("Each beat", nil, selection: Binding { metre.unit } set: { self.metre?.unit = $0 }) { ForEach([4, 8, 16], id: \.self) { Text("/\($0)") } }.pickerStyle(.segmented).fixedSize()
-                    Spacer()
-                    Button("Cancel") { self.metre = nil }.buttonStyle(.borderless)
-                    Button("Add") {
-                        if !(Metre.common + own.own).contains(metre) { settings.rhythm.own.append(metre) }
-                        settings.rhythm.metres.insert(metre)
-                        self.metre = nil
-                    }
-                    .buttonStyle(.borderless).disabled(metre.groups.isEmpty)
-                }
-                .padding(.vertical, 6)
-            } else {
-                HStack(spacing: 24) {
-                    Button("Another metre", systemImage: "plus") { metre = Metre([], 8) }
-                    if !own.own.isEmpty {
-                        Button(role: .destructive) {
-                            settings.rhythm.metres.subtract(own.own)
-                            settings.rhythm.own = []
-                        } label: { Text("Remove your own ones").foregroundStyle(.badText) }
-                    }
-                }
-                .buttonStyle(.borderless).padding(.vertical, 6)
-            }
-        } header: { Text("Metres") } footer: { Text("With none chosen, each rhythm comes in its usual metres.") }
     }
 }
 
@@ -202,6 +140,81 @@ struct RhythmBeat: Rowed {
 
 @MainActor private func chips<Item: Hashable>(_ items: [Item], width: CGFloat, _ name: @escaping (Item) -> String, on: @escaping (Item) -> Bool, tap: @escaping (Item) -> Void) -> some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: 8)], spacing: 8) {
-            ForEach(items, id: \.self) { item in Chip(title: name(item), on: on(item)) { tap(item) } }
+            ForEach(items, id: \.self) { item in Chip(title: name(item), on: on(item)) { tap(item) }.spot(name(item)) }
         }
     }
+
+/// Which rhythms, polyrhythms and metres; `isAll`: also those that do not come as things are.
+struct RhythmMaterial: View {
+    @Stored var settings
+    var isAll = false
+    /// The metre that is being put together.
+    @State private var metre: Metre?
+    private var own: Rhythm { settings.rhythm }
+
+    static func nodes(_ own: Rhythm) -> [Leaf] {
+        Skill.all.map { Leaf($0.name, also: [$0.group.rawValue]) } + Ratio.ready.map { Leaf($0.name, also: ["Polyrhythm"]) } + (Metre.common + own.own).map { Leaf($0.name, also: ["Metre"]) }
+    }
+
+    var body: some View {
+        if isAll || (settings.autoRhythm ? own.chosen : own.kind != .against) { skills }
+        if isAll || settings.autoRhythm && own.chosen { ratios }
+        if isAll || !settings.autoRhythm && own.kind != .against { metres }
+    }
+
+    @ViewBuilder private var skills: some View {
+        Section("Rhythms") {
+            HStack(spacing: 24) {
+                Button("All") { settings.rhythm.skills = Set(Skill.all.map(\.id)) }
+                Button("None") { settings.rhythm.skills = [] }
+            }
+            .buttonStyle(.borderless).padding(.vertical, 6)
+            ForEach(Skill.Group.allCases, id: \.self) { group in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(group.rawValue).foregroundStyle(.secondary)
+                    chips(Skill.all.filter { $0.group == group }, width: 220, \.name, on: { own.skills.contains($0.id) }) { settings.rhythm.skills.formSymmetricDifference([$0.id]) }
+                }
+                .padding(.vertical, 6)
+            }
+        }
+    }
+
+    @ViewBuilder private var ratios: some View {
+        Section("Polyrhythms, right against left") {
+            chips(Ratio.ready, width: 130, \.name, on: { own.against.contains($0.id) }) { settings.rhythm.against.formSymmetricDifference([$0.id]) }.padding(.vertical, 6)
+        }
+    }
+
+    @ViewBuilder private var metres: some View {
+        Section {
+            chips(Metre.common + own.own, width: 150, \.name, on: { own.metres.contains($0) }) { settings.rhythm.metres.formSymmetricDifference([$0]) }.padding(.vertical, 6)
+            if let metre {
+                HStack(spacing: 12) {
+                    Text(metre.groups.isEmpty ? "Tap the groups" : metre.name).frame(minWidth: 200, alignment: .leading)
+                    ForEach([2, 3, 4], id: \.self) { group in Button("+\(group)") { self.metre?.groups.append(group) }.buttonStyle(.tall).disabled(metre.beats > 20) }
+                    Picker("Each beat", nil, selection: Binding { metre.unit } set: { self.metre?.unit = $0 }) { ForEach([4, 8, 16], id: \.self) { Text("/\($0)") } }.pickerStyle(.segmented).fixedSize()
+                    Spacer()
+                    Button("Cancel") { self.metre = nil }.buttonStyle(.borderless)
+                    Button("Add") {
+                        if !(Metre.common + own.own).contains(metre) { settings.rhythm.own.append(metre) }
+                        settings.rhythm.metres.insert(metre)
+                        self.metre = nil
+                    }
+                    .buttonStyle(.borderless).disabled(metre.groups.isEmpty)
+                }
+                .padding(.vertical, 6)
+            } else {
+                HStack(spacing: 24) {
+                    Button("Another metre", systemImage: "plus") { metre = Metre([], 8) }
+                    if !own.own.isEmpty {
+                        Button(role: .destructive) {
+                            settings.rhythm.metres.subtract(own.own)
+                            settings.rhythm.own = []
+                        } label: { Text("Remove your own ones").foregroundStyle(.badText) }
+                    }
+                }
+                .buttonStyle(.borderless).padding(.vertical, 6)
+            }
+        } header: { Text("Metres") } footer: { Text("With none chosen, each rhythm comes in its usual metres.") }
+    }
+}

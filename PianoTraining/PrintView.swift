@@ -241,3 +241,26 @@ final class Printer: NSObject, UIPrintInteractionControllerDelegate {
         func updateUIView(_ view: UIView, context: Context) { printer.place = view }
     }
 }
+
+/// The paper and the size of the staff, as the page of printing keeps them.
+struct PrintRows: Rowed {
+    var rows: some Part {
+        PaperRow()
+        StaffRow()
+    }
+}
+
+private struct PaperRow: Row {
+    @AppStorage("printPaper") private var paper = PrintedScore.Paper.a4
+    let words = Words("Paper", "What a piece is printed on.")
+    var said: [String] { PrintedScore.Paper.allCases.map(\.rawValue) }
+
+    var body: some View { Choice(words, PrintedScore.Paper.allCases, $paper, \.rawValue) }
+}
+
+private struct StaffRow: Row {
+    @AppStorage("printSize") private var size = PrintedScore.size
+    let words = Words("Size of the printed staff", "The height of a staff on paper. Smaller: more music on a page.")
+
+    var body: some View { Labeled(words) { BareNumber(words.name, nil, $size, PrintedScore.sizes, step: 0.5) { "\($0.formatted(.number.precision(.fractionLength(1)))) mm" } } }
+}

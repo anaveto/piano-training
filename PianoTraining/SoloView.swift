@@ -20,7 +20,7 @@ struct SoloView: View {
         VStack(spacing: 24) {
             PaperList {
                 SoloStart(course: course)
-                if !settings.autoSolo || own.chosen { material }
+                if !settings.autoSolo || own.chosen { SoloMaterial() }
                 SoloWays()
                 if !statistics.allTime(.solo).isEmpty {
                     Section("Errors by progression") { ErrorsView(subject: .solo, rows: settings.soloErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6) }
@@ -41,16 +41,6 @@ struct SoloView: View {
         .navigationDestination(isPresented: $started) { SoloPage(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
         .onAppear {
         }
-    }
-
-    @ViewBuilder private var material: some View {
-        Section("What to play") {
-            ForEach(SoloWay.allCases) { way in
-                Toggle(way.name, way.details, isOn: Binding { own.ways.contains(way) } set: { _ in settings.solo.ways.formSymmetricDifference([way]) }).padding(.vertical, 4)
-            }
-        }
-        ProgressionPicker(chosen: $settings.solo.progressions, source: own.source)
-        Section("Keys") { SightKeyPicker(keys: $settings.solo.keys) }
     }
 }
 
@@ -268,5 +258,24 @@ struct SoloWays: Rowed {
                     OnStart { MetronomeVolume().padding(.vertical, 6) }
                     OnStart { Waits(settings: $settings) }
                 } header: { Text("How") } footer: { Text("Swing is for jazz and blues; there the metronome ticks on two and four, and on every beat when they are so slow that it ticks in between.") }
+    }
+}
+
+/// What is played over which progressions, in which keys.
+struct SoloMaterial: View {
+    @Stored var settings
+    private var own: Solo { settings.solo }
+
+    static func nodes(_ own: Solo) -> [Leaf] { SoloWay.allCases.map { Leaf(Words($0.name, $0.details)) } + ProgressionPicker.nodes(own.source) + SightKeyPicker(keys: .constant([])).nodes }
+
+    var body: some View {
+        Section("What to play") {
+            ForEach(SoloWay.allCases) { way in
+                Toggle(way.name, way.details, isOn: Binding { own.ways.contains(way) } set: { _ in settings.solo.ways.formSymmetricDifference([way]) }).padding(.vertical, 4).spot(way.name)
+            }
+        }
+        ProgressionPicker(chosen: $settings.solo.progressions, source: own.source)
+        Section("Keys") { SightKeyPicker(keys: $settings.solo.keys) }
+    
     }
 }

@@ -26,7 +26,8 @@ struct RepertoireView: View {
     let statistics: Statistics
     let courses: Courses
     @State private var mine = Repertoire.shared
-    @State private var wish = Kept.defaults(NextPieces.Wish.self, "nextPieces") ?? NextPieces.Wish()
+    private var wish: NextPieces.Wish { Wishes.shared.wish }
+    @State private var showsSettings = false
     @State private var picks: [NextPieces.Pick] = []
     @State private var choosing: Task<Void, Never>?
     @State private var isChosen = false
@@ -66,6 +67,7 @@ struct RepertoireView: View {
         .navigationTitle("Repertoire")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            SettingsButton(shows: $showsSettings)
             if PieceList.isThere { NavigationLink { BooksView(player: player, statistics: statistics, course: courses.passages) } label: { Text("My books") } }
             Menu("Files", systemImage: "square.and.arrow.up.on.square") {
                 Button("Import a file", systemImage: "square.and.arrow.down") { takes = true }
@@ -90,10 +92,8 @@ struct RepertoireView: View {
             if !text.isEmpty { log.notice("repertoire search “\(text, privacy: .public)”: \(found.works.count) pieces, \(found.bare.count) bare titles; first \(found.works.prefix(3).map(\.id).joined(separator: ", "), privacy: .public)") }
         }
         .onAppear { choose() }
-        .onChange(of: wish) {
-            Kept.set(wish, "nextPieces")
-            choose()
-        }
+        .onChange(of: wish) { choose() }
+        .sheet(isPresented: $showsSettings) { SettingsMenu(page: PieceList.isThere ? "Repertoire" : nil) }
         .onChange(of: SkillMap.shared.isRead) { choose() }
         .onChange(of: Books.shared.pieces) { choose() }
     }
@@ -114,13 +114,7 @@ struct RepertoireView: View {
                 .swipeActions { Button("Not this one") { mine.refuse(pick.id); choose(moves: true) }.tint(.badText) }
             }
             if picks.isEmpty { Text(isChosen ? wish.fromBooks ?? false ? "Nothing in your books fits what is chosen here." : "Nothing fits what is chosen here." : "Looking…").foregroundStyle(.secondary) }
-            Number("Easier or harder", "The app looks for pieces that you can learn soon. One step makes them about one level easier or harder.", usual: nil, $wish.shift, -5...5) {
-                $0 == 0 ? "as it suits you" : "\(abs($0)) step\(abs($0) == 1 ? "" : "s") \($0 < 0 ? "easier" : "harder")"
-            }
-            Picker("To learn in", "How long one piece may take you. Days: short, easier pieces. Months: long, harder ones.", selection: $wish.stay) { ForEach(NextPieces.Stay.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu)
-            Chosen("Work on", "What the pieces train. “Your weakest areas”: where the least was right so far.", Trained.allCases, $wish.focus, none: "Your weakest areas") { $0.name }
-            if !Books.shared.all.isEmpty { Toggle("Only from my books", "Only pieces in the books under “My books” come. Off: any piece of the list.", isOn: Binding { wish.fromBooks ?? false } set: { wish.fromBooks = $0 }) }
-            Chosen("Period", nil, ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
+            WishRows()
         } header: { Text("Next pieces") } footer: { Text("Short pieces that train your weakest areas, easy enough to learn soon. Swipe a piece away and it does not come back.") }
     }
 
@@ -245,7 +239,8 @@ struct RepertoireView: View {
 }
 
 /// Several of a few, chosen in a menu that stays open.
-private struct Chosen<Value: Hashable>: View {
+private struct Chosen<Value: Hashable>: Row {
+    var said: [String] { all.map(name) }
     let words: Words, all: [Value], none: String, name: (Value) -> String
     @Binding var chosen: Set<Value>
 
@@ -469,5 +464,25 @@ struct RepertoirePiece: View {
         if isSight, own == nil { mine.readAtSight(id) } else if own == nil || own?.state == .want { set(.learning) }
         change { $0.work = notes }
         opened = notes
+    }
+}
+
+/// What the next pieces are to be like, kept by itself.
+@MainActor @Observable final class Wishes {
+    static let shared = Wishes()
+    var wish = Kept.defaults(NextPieces.Wish.self, "nextPieces") ?? NextPieces.Wish() { didSet { if wish != oldValue { Kept.set(wish, "nextPieces") } } }
+}
+
+/// The same as rows, on the page of Repertoire and in the menu.
+struct WishRows: Rowed {
+    var rows: some Part {
+        @Bindable var wishes = Wishes.shared
+            Number("Easier or harder", "The app looks for pieces that you can learn soon. One step makes them about one level easier or harder.", usual: nil, $wishes.wish.shift, -5...5) {
+                $0 == 0 ? "as it suits you" : "\(abs($0)) step\(abs($0) == 1 ? "" : "s") \($0 < 0 ? "easier" : "harder")"
+            }
+            Menued("To learn in", "How long one piece may take you. Days: short, easier pieces. Months: long, harder ones.", NextPieces.Stay.allCases, $wishes.wish.stay, \.rawValue)
+            Chosen("Work on", "What the pieces train. “Your weakest areas”: where the least was right so far.", Trained.allCases, $wishes.wish.focus, none: "Your weakest areas") { $0.name }
+            Only(!Books.shared.all.isEmpty) { Toggle("Only from my books", "Only pieces in the books under “My books” come. Off: any piece of the list.", isOn: Binding { wishes.wish.fromBooks ?? false } set: { wishes.wish.fromBooks = $0 }) }
+            Chosen("Period", nil, ListedPiece.Era.allCases.map(\.rawValue), $wishes.wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
     }
 }

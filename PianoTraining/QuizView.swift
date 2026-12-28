@@ -243,25 +243,44 @@ struct QuizRows: View {
     /// Where it stands is shown here.
     var course: Course?
     @Binding var chooses: Bool
-    private var own: Binding<Quiz> { $settings[dynamicMember: \.[quiz: subject]] }
     private var kinds: [Quiz.Kind] { Quiz.Kind.all(in: settings[quiz: subject].place) }
 
     var body: some View {
-        Pair {
-            Number(.tempo, usual: nil, own.tempo, 30...240, step: 5) { "\($0)" }
-            Seconds(.pause, usual: Settings.first[quiz: subject].spacing, own.spacing, least: 0)
-        }
+        Pair { QuizAsks(subject: subject) }
         if settings[autoQuiz: subject] { if let course { CourseView(course: course) } } else {
             HStack {
-                Text(kinds.filter(own.wrappedValue.kinds.contains).map(\.title).joined(separator: ", ")).lineLimit(1).minimumScaleFactor(0.6)
+                Text(kinds.filter(settings[quiz: subject].kinds.contains).map(\.title).joined(separator: ", ")).lineLimit(1).minimumScaleFactor(0.6)
                 Spacer()
                 Button("Choose") { chooses = true }
             }
         }
-        Pair {
+        Pair { QuizAnswers(subject: subject) }
+    }
+}
+
+/// The time of these questions.
+struct QuizAsks: Rowed {
+    @Stored var settings
+    let subject: Subject
+    private var own: Binding<Quiz> { $settings[dynamicMember: \.[quiz: subject]] }
+
+    var rows: some Part {
+            Number(.tempo, usual: nil, own.tempo, 30...240, step: 5) { "\($0)" }
+            Seconds(.pause, usual: Settings.first[quiz: subject].spacing, own.spacing, least: 0)
+        
+    }
+}
+
+/// What follows an answer.
+struct QuizAnswers: Rowed {
+    @Stored var settings
+    let subject: Subject
+    private var own: Binding<Quiz> { $settings[dynamicMember: \.[quiz: subject]] }
+
+    var rows: some Part {
             Toggle(.playAnswer, isOn: own.repeats)
             Toggle(.showAnswer, isOn: own.shows)
-        }
+        
     }
 }
 

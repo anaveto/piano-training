@@ -21,6 +21,13 @@ struct Leaf: Identifiable {
     var id: String { route.joined(separator: " › ") }
     var findable: Findable { Findable(id: id, name: words.name, about: words.about, place: place, also: also) }
 
+    /// Shown only at another choice on the same page.
+    func needing(_ name: String, _ how: String) -> Leaf {
+        var node = self
+        node.needs = Needs(name: name, how: how)
+        return node
+    }
+
     fileprivate func under(_ page: String) -> Leaf {
         var node = self
         node.place.insert(page, at: 0)
@@ -135,11 +142,7 @@ struct When<Content: Part>: Part {
 
     var body: some View { if isOn { content } }
     var nodes: [Leaf] {
-        isOn ? content.nodes : content.nodes.map { node in
-            var node = node
-            node.needs = Leaf.Needs(name: name, how: how)
-            return node
-        }
+        isOn ? content.nodes : content.nodes.map { $0.needing(name, how) }
     }
 }
 
@@ -231,6 +234,8 @@ extension EnvironmentValues {
     @Entry var place: [String] = []
     /// The row that a search has led to.
     @Entry var light: String?
+    /// The same before the page is laid out, for a list that has it folded away.
+    @Entry var sought: String?
 }
 
 private struct Spot: ViewModifier {
@@ -267,7 +272,7 @@ extension View {
     @ObservationIgnored private let top: SettingsPages
     @ObservationIgnored private(set) lazy var nodes = top.nodes
 
-    init(_ top: SettingsPages, at subject: Subject?) { (self.top, path) = (top, subject.map { [[$0.title]] } ?? []) }
+    init(_ top: SettingsPages, at page: String?) { (self.top, path) = (top, page.map { [[$0]] } ?? []) }
 
     /// The names as they are by now: a search begins.
     func renew() { nodes = top.nodes }
@@ -287,16 +292,17 @@ extension View {
     }
 }
 
-/// All settings of the app, the same wherever it opens; `subject`: where it opens.
+/// All settings of the app, the same wherever it opens; `subject` or `page`: where it opens.
 struct SettingsMenu: View {
     @Environment(Midi.self) private var midi
     @Environment(Player.self) private var player
     @Environment(Statistics.self) private var statistics
     var subject: Subject?
+    var page: String?
     /// A session steers its trainings by itself.
     var isSteered = false
 
-    var body: some View { Opened(Desk(SettingsPages(midi: midi, player: player, statistics: statistics), at: subject), top: SettingsPages(midi: midi, player: player, statistics: statistics), isSteered: isSteered) }
+    var body: some View { Opened(Desk(SettingsPages(midi: midi, player: player, statistics: statistics), at: page ?? subject?.title), top: SettingsPages(midi: midi, player: player, statistics: statistics), isSteered: isSteered) }
 
     private struct Opened: View {
         @Environment(\.dismiss) private var dismiss
@@ -350,7 +356,7 @@ struct PageView<Content: View>: View {
                     .modifier(Led(place: place, light: $light, scroll: scroll))
             } else { content().modifier(Led(place: place, light: $light, scroll: scroll)) }
         }
-        .environment(\.light, light).environment(\.place, place)
+        .environment(\.light, light).environment(\.place, place).environment(\.sought, desk.sought.flatMap { $0.place == place ? $0.name : nil })
         .font(.title3)
         .navigationTitle(place.last ?? "Settings")
         .navigationBarTitleDisplayMode(.inline)
@@ -415,4 +421,16 @@ struct OnStart<Content: View>: Part {
 
     var body: some View { if place.isEmpty { content } }
     var nodes: [Leaf] { [] }
+}
+
+// MARK: The list for the checks
+
+extension SettingsPages {
+    /// Every setting with its place, as JSON.
+    func write(to file: URL) {
+        struct Line: Encodable { let id: String, name: String, about: String?, place: [String], also: [String], condition: String? }
+        let lines = nodes.map { Line(id: $0.id, name: $0.words.name, about: $0.words.about, place: $0.place, also: $0.also, condition: $0.needs.map { "\($0.name) \($0.how)" }) }, coder = JSONEncoder()
+        coder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        do { try coder.encode(lines).write(to: file) } catch { log.error("settings not listed: \(error, privacy: .public)") }
+    }
 }

@@ -136,6 +136,7 @@ private struct SessionView: View {
         @Environment(\.scenePhase) private var scenePhase
         let practice: Practice
         let block: Practice.Block
+        @State private var isSet = false
 
         private var waits: Bool { practice.settings.waitForPedal }
 
@@ -154,10 +155,12 @@ private struct SessionView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay(alignment: .bottom) { if waits, midi.connected != nil { PedalSign(settings: practice.settings).padding(.bottom, 28) } }
-            .onPedal { if midi.connected != nil { practice.begin(started: true) } }
-            .onAppear { if practice.wantsBreak, !waits { midi.onKey = { _, down, _, _ in if down { practice.begin() } } } }
-            .task(id: midi.connected != nil && scenePhase == .active) {
-                guard !practice.wantsBreak, midi.connected != nil, scenePhase == .active, (try? await pause(Double(practice.settings.practiceCard))) != nil else { return }
+            .toolbar { SettingsButton(shows: $isSet) }
+            .sheet(isPresented: $isSet) { SettingsMenu(subject: block.subject, isSteered: true) }
+            .onPedal { if midi.connected != nil, !isSet { practice.begin(started: true) } }
+            .onAppear { if practice.wantsBreak, !waits { midi.onKey = { _, down, _, _ in if down, !isSet { practice.begin() } } } }
+            .task(id: midi.connected != nil && scenePhase == .active && !isSet) {
+                guard !isSet, !practice.wantsBreak, midi.connected != nil, scenePhase == .active, (try? await pause(Double(practice.settings.practiceCard))) != nil else { return }
                 practice.begin()
             }
         }

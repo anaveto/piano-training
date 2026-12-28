@@ -127,21 +127,42 @@ struct TrainingRows: Rowed {
     var rows: some Part {
         switch subject {
         case .notes:
+            Section {
+                Toggle(.automatic, isOn: $settings.autoNotes)
+                When(!settings.autoNotes, "Automatic", "off") { Choice("What is asked", nil, [true, false], $settings.asksNotes) { $0 ? "Single notes" : "Intervals, chords and more" } }
+                NoteAsks()
+                NoteAnswers()
+                Page("Without “Automatic”", "Which notes come while the app does not choose.", entries: { NoteMaterial().nodes + [Leaf(SoundSettings.asked)] }) {
+                    PaperForm { NoteMaterial(); VStack(spacing: 16) { KeyPicker(SoundSettings.asked.name, SoundSettings.asked.about, keys: $settings.keys) }.spot(SoundSettings.asked.name) }
+                }
+            }
             rule($settings.noteRule, Settings.first.noteRule, of: "notes")
             notes
             Section {
                 Page("Intervals, chords and more", "The same settings for all that is asked besides single notes.") {
+                    Section {
+                        QuizAsks(subject: subject)
+                        QuizAnswers(subject: subject)
+                        whatIsAsked
+                    }
                     rule($settings.heardRule, Settings.first.heardRule, of: "questions", isTimed: false)
                     quiz
                 }
             }
         case .chords:
+            Section {
+                ChordAsks()
+                ChordAnswers()
+                When(!settings.autoChords, "Automatic", "off") { ChordFrom() }
+            }
             rule($settings.chordRule, Settings.first.chordRule, of: "chords")
             chords
         case .byEar:
+            asked
             rule($settings.byEarRule, Settings.first.byEarRule, of: "items")
             quiz
         case .theory:
+            asked
             rule($settings.theoryRule, Settings.first.theoryRule, of: "questions")
             quiz
         case .keys:
@@ -151,7 +172,7 @@ struct TrainingRows: Rowed {
                     ReadingLevels()
                     Page("Keys", nil, entries: { SightKeyPicker(keys: .constant([])).nodes }) { PaperForm { SightKeyPicker(keys: $settings.sightKeys) } }
                 }
-                Page("What to read", "The books, pieces and kinds of music that come.", entries: { [] }) { ReadingView(settings: $settings, course: course) }
+                Page("What to read", "The books, pieces and kinds of music that come.", entries: { ReadingView.nodes }) { ReadingView(settings: $settings, course: course) }
                 Choice(.free, [false, true], $settings.readsFree) { $0 ? "Free tempo" : "In time" }
                 ReadingTempo()
                 ReadingTurns()
@@ -166,7 +187,7 @@ struct TrainingRows: Rowed {
             rule($settings.passageRule, Settings.first.passageRule, of: "passages")
         case .harmony:
             HarmonyStart(course: course)
-            Section { Page("Progressions, voicings, keys", "What is played while “Automatic” is off, or with “Only what is chosen”.", entries: { HarmonyMaterial.nodes }) { PaperForm { HarmonyMaterial() } } }
+            Section { Page("Progressions, voicings, keys", "What is played while “Automatic” is off, or with “Only what is chosen”.", entries: { HarmonyMaterial.nodes(settings.harmony) }) { PaperForm { HarmonyMaterial() } } }
             HarmonyWays()
             HarmonyBeat()
             harmony
@@ -174,16 +195,21 @@ struct TrainingRows: Rowed {
             rule($settings.harmonyRule, Settings.first.harmonyRule, of: "progressions")
         case .solo:
             SoloStart(course: course)
+            Section { Page("Ways, progressions, keys", "What is played while “Automatic” is off, or with “Only what is chosen”.", entries: { SoloMaterial.nodes(settings.solo) }) { PaperForm { SoloMaterial() } } }
             SoloWays()
             solo
             rule($settings.soloRule, Settings.first.soloRule, of: "improvisations")
         case .leads:
             LeadStart(course: course)
+            LeadTunes()
+            Section { Page("Ways and keys", "What is played while “Automatic” is off, or with “Only what is chosen”.", entries: { LeadMaterial.nodes }) { PaperForm { LeadMaterial() } } }
+            LeadWays()
             LeadBeat()
             leads
             rule($settings.leadsRule, Settings.first.leadsRule, of: "lead sheet exercises")
         case .rhythm:
             RhythmStart(course: course)
+            Section { Page("Rhythms, polyrhythms, metres", "What is played while “Automatic” is off, or with “Only what is chosen”.", entries: { RhythmMaterial.nodes(settings.rhythm) }) { PaperForm { RhythmMaterial(isAll: true) } } }
             RhythmWays()
             RhythmBeat()
             rhythm
@@ -191,6 +217,8 @@ struct TrainingRows: Rowed {
             rule($settings.rhythmRule, Settings.first.rhythmRule, of: "rhythms")
         case .technique:
             TechniqueStart(course: course)
+            Section { Page("Notes and ways of playing", "What is played while “Automatic” is off, or with “Only what is chosen”: scales, chords, finger patterns, leaps, keys.", entries: { TechniqueMaterial.nodes(settings.technique) }) { PaperForm { TechniqueMaterial() } } }
+            TechniqueWays()
             Section("Tempo") { TechniqueTempo() }
             TechniqueSheet()
             technique
@@ -218,6 +246,20 @@ struct TrainingRows: Rowed {
                 }
             }
         }
+    }
+
+    @Tree private var asked: some Part {
+        Section {
+            Toggle(.automatic, isOn: $settings[dynamicMember: \.[autoQuiz: subject]])
+            QuizAsks(subject: subject)
+            QuizAnswers(subject: subject)
+            whatIsAsked
+        }
+    }
+
+    private var whatIsAsked: some Part {
+        let own = $settings[dynamicMember: \.[quiz: subject]]
+        return Page(subject == .theory ? "What to ask" : "What to play back", "The kinds, keys and single questions that come while “Automatic” is off.", entries: { QuizPicker.nodes(own.wrappedValue, limits: false) }) { QuizPicker(own: own) }
     }
 
     // MARK: The automatic mode
@@ -338,7 +380,7 @@ struct TrainingRows: Rowed {
             Toggle("Inversions, as C/E", "Also asks for chords with another of their notes at the bottom, such as C with E.", isOn: $settings.inversions)
             Toggle("Other bass notes, as C/D", "Also asks for chords over a note that is not their own, such as C over D.", isOn: $settings.otherBass)
             Toggle("Only chosen chords", "The app asks only for the chords that are ticked under “Chosen chords”. Off: for all, the most frequent first.", isOn: $settings.autoChosen)
-            When(settings.autoChosen, "Only chosen chords") { Page("Chosen chords", nil, searches: true, entries: { ChordPicker.nodes(settings) }) { ChordPicker(settings: $settings) } }
+            When(settings.autoChosen || !settings.autoChords && !settings.byFrequency, "Only chosen chords") { Page("Chosen chords", nil, searches: true, entries: { ChordPicker.nodes(settings) }) { ChordPicker(settings: $settings) } }
             Number("Other ways of writing, as CΔ for Cmaj7", "How often a chord comes with another symbol for it. 0: always the same symbol.", usual: first.otherWritings, $settings.otherWritings, 0...100, step: 1) { "\($0)%" }
             Toggle("Show the notes of a new chord", "The notes of a new chord are shown after a wrong answer, or when you do not answer.", isOn: $settings.chordHelp)
             When(settings.chordHelp, "Show the notes of a new chord") { Seconds("Show them after", "How long the app waits for an answer before it shows the notes.", usual: first.chordHelpAfter, $settings.chordHelpAfter, least: 0, most: 60) }

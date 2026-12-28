@@ -25,6 +25,8 @@ struct PianoTrainingApp: App {
             _ = PieceList.shared
         }
         _ = ScreenKeyboard.shared
+        // For the checks: every setting with its place, as `-listSettings <file>` asks for.
+        if let file = UserDefaults.standard.string(forKey: "listSettings") { SettingsPages(midi: midi, player: _player.wrappedValue, statistics: _statistics.wrappedValue).write(to: URL(filePath: file)) }
     }
 
     var body: some Scene {
@@ -239,6 +241,8 @@ struct SettingsPages: Rowed {
         Section {
             Page("Automatic practice", nil, detail: off.isEmpty ? "With all \(Subject.there.count) trainings" : "Without " + off.map(\.title).joined(separator: " · ")) { PracticeRows(courses: courses) }
             Page("Home screen and daily targets", nil) { HomeRows(statistics: statistics) }
+            Only(PieceList.isThere) { Page("Repertoire", "What the app suggests to learn next.") { Section { WishRows() } } }
+            Page("Print", nil) { Section { PrintRows() } }
             Page("Sound and keyboard", nil) { SoundRows(midi: midi, player: player) }
             Seconds("Animations", "How long parts of a page take to open, close or move. 0: at once. The scroll of the music has its own setting, in “Sheet music and colors”.",
                     usual: Settings.first.motion, $settings.motion, least: 0, most: 1)
@@ -674,7 +678,6 @@ struct TrainingView<Question: View, Controls: View>: View {
     @ViewBuilder let question: Question
     @ViewBuilder let controls: Controls
     @State private var showsProgress = false
-    @State private var showsSettings = false
 
     private var course: Course { trainer.course }
     private var subject: Subject { course.subject }
@@ -686,7 +689,7 @@ struct TrainingView<Question: View, Controls: View>: View {
             VStack(spacing: 24) {
                 layout {
                     question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
-                        .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress || showsSettings, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
+                        .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
                     ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors, color: settings.color(.wrong), showsProgress: $showsProgress)
                         .padding(16)
                         .background(Color.card, in: .rect(cornerRadius: 16))
@@ -706,9 +709,7 @@ struct TrainingView<Question: View, Controls: View>: View {
         }
         .onPaper()
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong)) }
-        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: course.subject) }
         .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
-        .toolbar { SettingsButton(shows: $showsSettings) }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
@@ -874,6 +875,7 @@ struct Pair<Content: View>: View {
 }
 
 struct SoundSettings: View {
+    static let asked = Words("Notes asked", "Which of the 12 notes come, in every octave of the range.")
     @Binding var settings: Settings
     let course: Course
     @Binding var chooses: Bool
@@ -892,30 +894,14 @@ struct SoundSettings: View {
     }
 
     @ViewBuilder private var notes: some View {
-        Pair {
-            Seconds("Length of each note", "How long each note of a question sounds. Shorter is harder.", usual: Settings.first.duration, $settings.duration, least: 0.1)
-            Seconds("Silence after each note", "The silence between the notes of a question, and before the next question. Shorter is harder.", usual: Settings.first.spacing, $settings.spacing, least: 0)
-        }
+        Pair { NoteAsks() }
         if !settings.autoNotes { material }
-        Pair {
-            Toggle(.playAnswer, isOn: $settings.repeatCorrect)
-            Toggle(.showAnswer, isOn: $settings.showAnswer)
-        }
+        Pair { NoteAnswers() }
     }
 
     @ViewBuilder private var material: some View {
-        Pair {
-            Labeled(.range) {
-                HStack(spacing: 6) {
-                    NotePicker(title: "Lowest note", value: $settings.low, range: 21...settings.high)
-                    Text("–")
-                    NotePicker(title: "Highest note", value: $settings.high, range: settings.low...108)
-                }
-                .fixedSize()
-            }
-            Number("Notes in a row", "How many notes each question has, one after the other. More is harder.", usual: nil, $settings.count, 1...Int.max) { "\($0)" }
-        }
-        KeyPicker("Notes asked", "Which of the 12 notes come, in every octave of the range.", keys: $settings.keys)
+        Pair { NoteMaterial() }
+        KeyPicker(Self.asked.name, Self.asked.about, keys: $settings.keys)
     }
 }
 
@@ -925,21 +911,14 @@ struct ChordSettings: View {
     @Binding var chooses: Bool
 
     var body: some View {
-        Pair {
-            Toggle(.automatic, isOn: $settings.autoChords)
-            Seconds(.pause, usual: Settings.first.chordSpacing, $settings.chordSpacing, least: 0)
-        }
+        Pair { ChordAsks() }
         if settings.autoChords { CourseView(course: course) } else { material }
-        Pair {
-            Toggle(.playAnswer, isOn: $settings.chordRepeat)
-            Toggle(.showAnswer, isOn: $settings.chordShowAnswer)
-        }
+        Pair { ChordAnswers() }
     }
 
     @ViewBuilder private var material: some View {
-        Choice("Chords from", "“Most frequent”: the chords that stand most often in written music. “Chosen”: the ones that you ticked.", [false, true], $settings.byFrequency) { $0 ? "Most frequent" : "Chosen" }
+        ChordFrom()
         if settings.byFrequency {
-            ChordCount(.frequent, settings: settings, count: $settings.frequentCount)
             let chords = settings.frequent.prefix(settings.frequentCount), first = chords.prefix(150)
             let names = Text(first.compactMap { Chord(id: $0.id)?.symbol }.joined(separator: "   ") + (chords.count > first.count ? "   and \(chords.count - first.count) more" : ""))
                 .foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
@@ -959,7 +938,79 @@ struct ChordSettings: View {
     }
 }
 
-/// The roots and the kinds of chords, by group.
+/// The roots and the kinds of chords, by group./// The time of single notes.
+struct NoteAsks: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+            Seconds("Length of each note", "How long each note of a question sounds. Shorter is harder.", usual: Settings.first.duration, $settings.duration, least: 0.1)
+            Seconds("Silence after each note", "The silence between the notes of a question, and before the next question. Shorter is harder.", usual: Settings.first.spacing, $settings.spacing, least: 0)
+    }
+}
+
+/// What follows an answer there.
+struct NoteAnswers: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+            Toggle(.playAnswer, isOn: $settings.repeatCorrect)
+            Toggle(.showAnswer, isOn: $settings.showAnswer)
+        
+    }
+}
+
+/// Which single notes come without the automatic mode.
+struct NoteMaterial: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+            Labeled(.range) {
+                HStack(spacing: 6) {
+                    NotePicker(title: "Lowest note", value: $settings.low, range: 21...settings.high)
+                    Text("–")
+                    NotePicker(title: "Highest note", value: $settings.high, range: settings.low...108)
+                }
+                .fixedSize()
+            }
+            Number("Notes in a row", "How many notes each question has, one after the other. More is harder.", usual: nil, $settings.count, 1...Int.max) { "\($0)" }
+        
+    }
+}
+
+/// How chords are asked.
+struct ChordAsks: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+            Toggle(.automatic, isOn: $settings.autoChords)
+            Seconds(.pause, usual: Settings.first.chordSpacing, $settings.chordSpacing, least: 0)
+        
+    }
+}
+
+/// What follows an answer there.
+struct ChordAnswers: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+            Toggle(.playAnswer, isOn: $settings.chordRepeat)
+            Toggle(.showAnswer, isOn: $settings.chordShowAnswer)
+        
+    }
+}
+
+/// Which chords come without the automatic mode.
+struct ChordFrom: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+        Choice("Chords from", "“Most frequent”: the chords that stand most often in written music. “Chosen”: the ones that you ticked.", [false, true], $settings.byFrequency) { $0 ? "Most frequent" : "Chosen" }
+        When(settings.byFrequency, "Chords from", "at “Most frequent”") {
+            ChordCount(.frequent, settings: settings, count: $settings.frequentCount)
+        }
+    }
+}
+
 struct ChordPicker: View {
     @Binding var settings: Settings
 
