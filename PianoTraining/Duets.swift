@@ -52,7 +52,7 @@ struct DuetPiece: Decodable {
     var partner: String { isTurned == true ? "the pianist" : by ?? ["song": "the singer", "hymn": "the congregation", "low": "the upper voices", "sonata": "the violin", "trio": "the ensemble"][kind] ?? "the other player" }
     var name: String { (composer.isEmpty ? "" : "\(composer): ") + heading }
     /// Its title, and which part of it the user has.
-    var heading: String { title + (side.map { " (\($0) part)" } ?? isTurned == true ? " (the tune)" : kind == "low" ? " (lower voices)" : "") }
+    var heading: String { title + (side.map { " (\($0) part)" } ?? (isTurned == true ? " (the tune)" : kind == "low" ? " (lower voices)" : "")) }
 }
 
 /// All pieces with a partner: every file NAME.duets.
@@ -182,7 +182,7 @@ final class Duets {
         return out.map { cut in
             var cut = cut
             // What the step is about stays there: the bars before an entry, a written change, and room to go wrong.
-            let before = step != .entries ? 0 : cut.kind == "wait" ? cut.count : cut.kind == "entry" ? 0 : 4, least = step == .trouble ? 8 : cut.kind == "entry" ? cut.count + 2 : 2
+            let before = step != .entries ? 0 : cut.kind == "wait" ? cut.count : cut.kind == "entry" ? 0 : [1 + turn / 2 % 2, 4, 4][stage - 1], least = step == .trouble ? 8 : cut.kind == "entry" ? cut.count + 2 : 2
             let count = min(piece.bars, max(least, own.bars) + before)
             var from = cut.bars.lowerBound
             if step == .changes, let change = piece.changes.first(where: { cut.bars.contains($0.bar) }) { from = max(from, change.bar + 1 - count / 2) }
