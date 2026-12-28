@@ -132,6 +132,16 @@ func check(_ right: Bool, _ what: String) {
         let picks = next.picks(.init(stay: stay)).filter { $0.area != nil }
         check(!picks.isEmpty && picks.allSatisfy { $0.work.bars.map(stay.bars.contains) ?? (stay == .weeks) }, "to learn in \(stay.rawValue): " + picks.map { "\($0.work.title), \($0.work.bars ?? 0) bars" }.joined(separator: " · "))
     }
+    // Pieces of which it is not known what they train come when they are asked for, beside the others.
+    for stay in NextPieces.Stay.allCases {
+        for focus in [Set<Trained>(), [.leaps]] {
+            var wish = NextPieces.Wish(focus: focus, stay: stay)
+            let before = next.picks(wish)
+            wish.unknown = true
+            let picks = next.picks(wish), new = picks.filter { $0.work.trains == nil }
+            check(before.allSatisfy { $0.isSight || $0.work.trains != nil } && !new.isEmpty && picks.contains { $0.area != nil } && new.allSatisfy { $0.isSight || $0.reason == "What it trains is not known" }, "\(stay.rawValue), \(focus.isEmpty ? "weakest areas" : "leaps"), also not known: " + new.map { "\($0.work.title) \($0.work.play ?? 0)" }.joined(separator: " · "))
+        }
+    }
     // A level for pieces that nobody has graded, where the list brings it.
     if list.bare.contains(where: { $0.level != nil }) {
         check(list.bare.allSatisfy { $0.level.map { (0...11).contains($0) } ?? false }, "every bare title has a level")

@@ -137,6 +137,7 @@ struct RepertoireView: View {
             }
             Picker("To learn in", "How long one piece may take you. Days: short, easier pieces. Months: long, harder ones.", selection: $wish.stay) { ForEach(NextPieces.Stay.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu)
             WorkOn(wish: $wish, kinds: list.kinds)
+            Toggle("Also pieces without this", "Of most pieces it is not known what they train, and often not how long they are. On: some of these come too, about as hard as the others.", isOn: Binding { wish.unknown ?? false } set: { wish.unknown = $0 ? true : nil })
             if !Books.shared.all.isEmpty { Toggle("Only from my books", "Only pieces in the books under “My books” come. Off: any piece of the list.", isOn: Binding { wish.fromBooks ?? false } set: { wish.fromBooks = $0 }) }
             Chosen("Period", nil, ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
             if !mine.unwanted.isEmpty || !mine.seen.isEmpty { NavigationLink { SwipedView(player: player, statistics: statistics, course: courses.passages) } label: { LabeledContent { Text("\(mine.unwanted.count + mine.seen.count)") } label: { Named(Words("Swiped away", "Also what you read at sight. Bring a piece back and it can be suggested again.")) } } }

@@ -14,6 +14,8 @@ struct NextPieces {
         var stay = Stay.weeks
         /// Only what stands in the user's books.
         var fromBooks: Bool?
+        /// Also pieces of which the list does not know what they train.
+        var unknown: Bool?
     }
     /// How long a piece may take: by its bars, and by how far it lies above the others.
     enum Stay: String, Codable, CaseIterable { case days = "Days", weeks = "Weeks", months = "Months"
@@ -23,8 +25,10 @@ struct NextPieces {
     struct Pick: Identifiable { let work: ListedPiece, area: Trained?, reason: String; var isSight = false; var id: String { work.id } }
     /// What a piece is looked for: an area that is counted in the notes, or an aim.
     private struct Goal: Hashable { var area: Trained?, aim: PieceAim?
-        var name: String { area?.name ?? aim?.name ?? "" }
-        func strength(_ work: ListedPiece) -> Int { area.map(work.strength) ?? (aim!.holds(work) ? 60 : 0) }
+        /// Neither: a piece of which it is not known.
+        var isUnknown: Bool { area == nil && aim == nil }
+        var name: String { area?.name ?? aim?.name ?? "What it trains is not known" }
+        func strength(_ work: ListedPiece) -> Int { area.map(work.strength) ?? (aim?.holds(work) ?? (work.trains == nil) ? 60 : 0) }
     }
     struct Weak { let area: Trained, share: Double?, text: String }
 
@@ -80,20 +84,20 @@ struct NextPieces {
         }
         let isFree = wish.focus.isEmpty && others.isEmpty
         let named = isFree ? Array(weak.filter { !liking.hidden.contains(PieceTag(.trains, $0.area.rawValue)) }.prefix(4)).map(\.area) : weak.map(\.area).filter(wish.focus.contains) + Trained.allCases.filter { area in wish.focus.contains(area) && !weak.contains { $0.area == area } }
-        let areas = named.map { Goal(area: $0) } + others.map { Goal(aim: $0) }
+        let takesUnknown = wish.unknown ?? false, areas = named.map { Goal(area: $0) } + others.map { Goal(aim: $0) } + (takesUnknown ? [Goal()] : [])
         let works = works, met = Set(own.compactMap { list[$0.id]?.era })
         // The longer way at the ends of the scale, where few pieces are.
         for width in [1.0, 1.7, 3, 12] {
             let open = works.filter { work in
-                guard let play = work.play, play - centre <= min(width, 1.7), centre - play <= width, !known.contains(work.id), !(work.of.map(known.contains) ?? false), work.trains != nil || others.contains { $0.holds(work) }, !liking.hides(work, list), within?.contains(work.id) ?? true else { return false }
-                return (wish.eras.isEmpty || work.era.map { wish.eras.contains($0.rawValue) } ?? false) && (work.bars.map(wish.stay.bars.contains) ?? (wish.stay == .weeks))
+                guard let play = work.play, play - centre <= min(width, 1.7), centre - play <= width, !known.contains(work.id), !(work.of.map(known.contains) ?? false), work.trains != nil || takesUnknown || others.contains { $0.holds(work) }, !liking.hides(work, list), within?.contains(work.id) ?? true else { return false }
+                return (wish.eras.isEmpty || work.era.map { wish.eras.contains($0.rawValue) } ?? false) && (work.bars.map(wish.stay.bars.contains) ?? (wish.stay == .weeks || takesUnknown && work.trains == nil))
             }
             // An easy piece has no wide leaps as a hard one has them: what trains an area is what does so more than most of about the same level.
             let bars = Dictionary(uniqueKeysWithValues: areas.map { area in
                 let all = open.map { area.strength($0) }.sorted()
                 return (area, all.isEmpty ? 100 : max(25, min(75, all[all.count * 4 / 5])))
             })
-            func trains(_ work: ListedPiece, _ area: Goal) -> Bool { area.aim?.holds(work) ?? (area.strength(work) >= bars[area]!) }
+            func trains(_ work: ListedPiece, _ area: Goal) -> Bool { area.area == nil ? area.strength(work) > 0 : area.strength(work) >= bars[area]! }
             let taste = liking.values.isEmpty ? [:] : Dictionary(uniqueKeysWithValues: open.map { ($0.id, liking.points($0, list)) })
             var out: [Pick] = [], left = areas, composers: Set<Int> = []
             while !left.isEmpty {
@@ -102,12 +106,12 @@ struct NextPieces {
                     let base = min(12, 1.2 * Double(work.lists ?? 1)) + (work.rank == nil ? 0 : 8) - (wish.stay == .months ? 0 : Double(work.bars ?? 60) / 12) - 6 * abs(work.play! - centre) / width + (work.isTyped ? 4 : 0) - (sets.contains(work.of ?? "") ? 6 : 0)
                         + (work.era.map { met.contains($0) } ?? true ? 0 : 3) - (work.sure ?? 0 >= 3 ? 5 : 0)
                     for area in left where trains(work, area) {
-                        let more = areas.filter { $0 != area && trains(work, $0) }.count, worth = base + Double(area.strength(work)) + 7 * Double(more) + (taste[work.id] ?? 0)
+                        let more = areas.filter { $0 != area && !$0.isUnknown && trains(work, $0) }.count, worth = base + Double(area.strength(work)) + 7 * Double(more) + (taste[work.id] ?? 0)
                         if best.map({ worth > $0.worth }) ?? true { best = (worth, area, work) }
                     }
                 }
                 guard let best else { break }
-                let also = areas.filter { $0 != best.area && trains(best.work, $0) }.map { $0.name.lowercased() }
+                let also = areas.filter { $0 != best.area && !$0.isUnknown && trains(best.work, $0) }.map { $0.name.lowercased() }
                 let why = weak.first { $0.area == best.area.area }.flatMap { isFree ? $0.text : nil } ?? best.area.name
                 out.append(Pick(work: best.work, area: best.area.area, reason: why + (also.isEmpty ? "" : "; also \(also.joined(separator: ", "))")))
                 composers.insert(best.work.c)
