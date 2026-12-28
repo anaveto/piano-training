@@ -42,7 +42,7 @@ This page describes version 35 (December 2026). The practice times and results i
 
 **Making music**
 
-- **Improvisation.** The app plays bass and chords, and you make up a line over them, first with two notes, later with scales.
+- **Improvisation.** The app plays a short idea over bass and chords. You copy it, change it, and later play your own, at last over whole songs.
 
 **Pieces**
 

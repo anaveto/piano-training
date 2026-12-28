@@ -90,4 +90,4 @@ A whole tune by ear counts as right when it can be recognised and no part of it 
 
 ## What is not judged
 
-In Improvisation the app says how many notes fit the chords, and gives no marks for taste.
+In Improvisation the app says how much of a copy was right, whether an idea or a tune can still be recognised, and how many notes fit the chords. It gives no marks for taste.

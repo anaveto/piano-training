@@ -161,7 +161,10 @@ struct CategoryPage: View {
         case .training(.rhythm): RhythmView(player, statistics, courses.rhythm)
         case .training(.technique): TechniqueView(player, statistics, courses.technique)
         case .training(.passages): PiecesView(player, statistics, courses.passages)
-        case .training(.solo): SoloView(player, statistics, courses.solo)
+        case .training(.solo):
+            SoloView(player, statistics, courses.solo).onAppear {
+                Songs.arrange([.solo: courses.solo, .chords: courses.chords, .harmony: courses.harmony, .leads: courses.leads, .byEar: courses.byEar], isStrict: false)
+            }
         case .repertoire: RepertoireView(player: player, statistics: statistics, courses: courses)
         }
     }

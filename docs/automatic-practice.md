@@ -9,7 +9,7 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 - **Without end.** When all areas had their turn, what never runs out goes on: Sight reading, Leaving notes out, Lead sheets, Improvisation, the melodies of Playing by ear and the phrases and whole tunes of Transposing by ear, longer and harder the better they go.
 - **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes first in the training that helps with it.
 - **Another key.** Transposing by ear begins when the first melodies go well in Playing by ear.
-- **Chord symbols.** Progressions, Lead sheets and Improvisation begin when the symbols of major and minor chords can be read. A tune of Lead sheets comes when all its chords are firm in Chord notation.
+- **Chord symbols.** Progressions, Lead sheets and Improvisation begin when the symbols of major and minor chords can be read. A tune of Lead sheets and a whole song in Improvisation come when all their chords are firm in Chord notation.
 - **Leaving notes out** begins after the check-up and the first steps of Sight reading.
 - The settings show how firm each area is, and each can be left out.
 - The day ends at four in the morning, unless it is set otherwise. Who plays on past midnight is still in the same day.

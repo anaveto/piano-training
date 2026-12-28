@@ -11,6 +11,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `NAME.passages` | questions on real pieces in Keys, intervals, analysis | the training has no such questions |
 | `NAME.rhythms` | the real pieces of Rhythm | Rhythm has no real pieces |
 | `Own.pieces`, `Studies.pieces` | ready scores in Learn a piece | these two shelves are missing |
+| `Whole.songs`, `Tunes.ideas` | Improvisation | it has no whole songs; the app makes up the ideas to copy |
 | `Repertoire.list` | the list of Repertoire | the home page has no Repertoire |
 | `Repertoire.pieces` | scores in Repertoire | no piece of the list has a score in the app |
 | `Books.list` | My books | every book is looked up on the internet |
@@ -40,6 +41,10 @@ Sight reading takes both kinds, each by itself or both together.
       python3 -I tools/sight-reading/make-leads.py LIST.json PianoTraining/NAME.leads
 
 - `tools/sight-reading/make-songs.py` adds the whole tunes, which the ways with whole tunes need.
+- Two files for Improvisation are made from the `.leads` files, and have to be made again when one of these changes: `order-songs.py` lists the whole tunes in `Whole.songs`, `make-ideas.py` writes the ideas to copy into `Tunes.ideas`:
+
+      python3 -I tools/sight-reading/order-songs.py PianoTraining
+      python3 -I tools/sight-reading/make-ideas.py PianoTraining
 
 ## Questions on real pieces: NAME.passages
 

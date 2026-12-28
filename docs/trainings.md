@@ -177,12 +177,15 @@ Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes
 
 ### Improvisation
 
-The app plays bass and chords.
+By imitation first. The app plays bass and chords, and a short idea over them.
 
-- First it plays a line over them while it counts in. Then the player copies that line. Then the player makes up a line over the same chords. How often each of these comes can be set.
-- Ways to play: with two notes only and a rhythm of one's own; with the notes of each chord; with its scale; from third or seventh to third or seventh; in turn with the app every four bars; with a short motif that is carried through; or with altered scales over the chords that lead home.
+- The player copies the idea, once together with the app and once alone. The next time one thing of it is changed: its rhythm, its last bar, or its place, so that it fits the other chords. Then comes a line that is like it.
+- Ideas of one's own come once the tools for them are there: five progressions, each known in three keys. Both numbers can be set.
+- The ideas come from the tunes of Lead sheets, those first that many tunes have. Without these files the app makes them up.
+- Ways to play: with two notes only; with the notes of each chord, over new chords one of them, then two, then all; with its scale; from third or seventh to third or seventh; in turn with the app every four bars; with a short motif that is carried through; or with altered scales over the chords that lead home.
 - From one chord up to all 81 progressions, in every key.
-- Playing on without a gap counts first. A keyboard on the page shows the notes that fit. The app says how many of the played ones did, and gives no marks for taste.
+- Then whole songs. The app plays a tune over its chords; the player plays its first half as it is and changes the second, later all of it. Or the player copies the first bars of a song and improvises a chorus to its end, over a blues of twelve bars first. Any song can be chosen.
+- The app says how much of a copy was right, whether an idea is still there and what is new in it, whether the player kept going, and how many notes fit. It gives no marks for taste. A keyboard on the page shows the notes that fit, but not while an idea is copied.
 
 ## Pieces
 

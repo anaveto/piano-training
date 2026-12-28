@@ -216,7 +216,7 @@ final class Practice {
         let over = settings.practiceLength > 0 && total >= Double(settings.practiceLength) * 60
         // Bars that went wrong a moment ago may have become an exercise.
         courses[.passages]?.adopt(settings)
-        for subject in [Subject.chords, .harmony, .leads] { courses[subject]?.arrange = { [weak self] in self.map { Self.arrange($0.courses, $0.without) } } }
+        for subject in [Subject.chords, .harmony, .leads, .solo] { courses[subject]?.arrange = { [weak self] in self.map { Self.arrange($0.courses, $0.without) } } }
         Self.arrange(courses, without)
         guard !over, let next = choose() else { return end() }
         blocks.append(Block(id: blocks.count, subject: next.subject, part: next.part, kind: next.kind, reason: next.reason))
@@ -226,9 +226,10 @@ final class Practice {
         write("choice", reason: next.reason, needs: Dictionary(all) { first, _ in first })
     }
 
-    /// A common progression comes before a rare chord, and no progression before its chords, while both trainings come today. No tune comes before its chords
+    /// A common progression comes before a rare chord, and no progression before its chords, while both trainings come today; no song comes before its chords. No tune comes before its chords
     /// either, unless Chord notation is off or has its check-up still to come.
     private static func arrange(_ courses: [Subject: Course], _ without: Set<Subject>) {
+        Songs.arrange(courses, isStrict: true)
         guard let chords = courses[.chords] else { return }
         if let leads = courses[.leads] { (leads.later, leads.knows) = chords.awaitsPlacement ? ([], nil) : (Together.later(chords, leads: leads), Together.knows(chords)) }
         guard let harmony = courses[.harmony] else { return }
