@@ -707,8 +707,9 @@ final class Course {
         // The octaves below and above count when the first one is through.
         let notes = path.compactMap { Int($0) }, first = notes.filter { $0 / 12 == notes[0] / 12 }.count
         let reached = notes.contains { $0 / 12 != notes[0] / 12 && self["\($0)"].stage != .waiting }
-        return "\(notes.filter { self["\($0)"].stage == .known }.count) of \(reached ? notes.count : first) notes" + (longest > 1 ? ", \(longest) in a row" : "")
-            + ", \(all.filter { Quiz.kind($0) != nil }.count) of \(path.filter { Quiz.kind($0) != nil }.count) others"
+        let others = path.filter { Quiz.kind($0) != nil }.count
+        return [notes.isEmpty ? nil : "\(notes.filter { self["\($0)"].stage == .known }.count) of \(reached ? notes.count : first) notes" + (longest > 1 ? ", \(longest) in a row" : ""),
+                others == 0 ? nil : "\(all.filter { Quiz.kind($0) != nil }.count) of \(others)" + (notes.isEmpty ? "" : " others")].compactMap { $0 }.joined(separator: ", ")
     }
 }
 
