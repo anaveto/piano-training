@@ -4,6 +4,9 @@ import Foundation
 
 extension Sheet.Bar {
     /// In the order of time; a hairpin ends before the next one begins.
+    /// One sign between the staves that was read once for each of them stands there once.
+    mutating func joinSigns() { signs = signs?.filter { own in own.staff == 0 || own.isHairpin || !signs!.contains { $0.staff == 0 && $0.name == own.name && $0.tick == own.tick && $0.text == own.text } } }
+
     mutating func sortSigns() {
         signs = signs?.enumerated().sorted { ($0.element.tick, $0.element.name == "stop" ? 0 : 1, $0.offset) < ($1.element.tick, $1.element.name == "stop" ? 0 : 1, $1.offset) }.map(\.element)
         if signs?.isEmpty == true { signs = nil }
@@ -39,7 +42,7 @@ extension Sheet.Sign {
     /// Dynamics that strike one note or chord harder, in the order of their frequency.
     static let accents = ["sf", "sfz", "fz", "rfz", "rf", "sfp", "sffz", "sfpp", "pf"]
     private static let tempi = ["allegr", "andant", "adagi", "larg", "lent", "moderato", "vivac", "vivo", "presto", "prestissimo", "grave", "tempo", "rit", "rall", "accel", "string", "più mosso", "meno mosso", "sostenuto", "slow", "fast", "swing", "lively"]
-    private static let above: Set = ["tempo", "metronome", "rehearsal", "segno", "coda", "jump", "harmony"]
+    private static let above: Set = ["tempo", "metronome", "rehearsal", "segno", "coda", "jump", "harmony", "movement"]
 
     var isLoudness: Bool { isHairpin || Piece.Sign.levels[name] != nil || Self.accents.contains(name) }
     /// Whether it stands above its staff, unless the page says otherwise.
@@ -55,7 +58,7 @@ extension Sheet.Sign {
     /// The signs of a direction of MusicXML, those that are words in one piece.
     static func read(_ e: Node, staff: Int, tick: Int) -> [Sheet.Sign] {
         let sound = e.first("sound")?.attributes ?? [:]
-        var out: [Sheet.Sign] = [], words = "", isBold = false
+        var out: [Sheet.Sign] = [], words = "", isBold = false, size = 0.0
         func add(_ name: String, _ number: Int = 1, _ text: String? = nil) {
             var own = Sheet.Sign(name: name, number: number, staff: staff, tick: tick, text: text)
             if let place = e.attributes["placement"], (place == "above") != own.stands { own.isAbove = place == "above" }
@@ -72,6 +75,7 @@ extension Sheet.Sign {
             case "words", "other-direction":
                 words += " " + kind.text
                 isBold = isBold || kind.attributes["font-weight"] == "bold"
+                size = max(size, kind.attributes["font-size"].flatMap(Double.init) ?? 0)
             case "rehearsal": if !plain(kind.text).isEmpty { add("rehearsal", 1, plain(kind.text)) }
             case "segno", "coda": add(kind.name)
             case "metronome":
@@ -88,7 +92,8 @@ extension Sheet.Sign {
         if isJump(words) || jump != nil { add("jump", 1, words.isEmpty ? jump : words) } else if !words.isEmpty {
             let speed = sound["tempo"].flatMap(Double.init).map { Int($0.rounded()) }.flatMap { (10..<1000).contains($0) ? $0 : nil }
             let isAlone = !out.contains { $0.name == "metronome" }
-            if speed != nil && isAlone || isTempo(words) || isBold && e.attributes["placement"] == "above" { add("tempo", isAlone ? speed ?? 1 : 1, words) } else { add("words", 1, words) }
+            // The name of a movement stands in larger letters than its tempo.
+            if speed == nil, !isTempo(words), isBold, size >= 14, e.attributes["placement"] != "below" { add("movement", 1, words) } else if speed != nil && isAlone || isTempo(words) || isBold && e.attributes["placement"] == "above" { add("tempo", isAlone ? speed ?? 1 : 1, words) } else { add("words", 1, words) }
         }
         return out
     }
@@ -111,6 +116,7 @@ extension Sheet.Sign {
         case "tempo":
             kind = Node("words", ["font-weight": "bold"], text: text ?? "")
             if number > 1 { sound = Node("sound", ["tempo": "\(number)"]) }
+        case "movement": kind = Node("words", ["font-weight": "bold", "font-size": "16"], text: text ?? "")
         case "jump":
             kind = Node("words", ["font-weight": "bold"], text: text ?? "")
             let own = (text ?? "").lowercased().replacingOccurrences(of: " ", with: "")
@@ -176,6 +182,116 @@ extension Sheet {
         if own.contains("fermata") { out.append(Node("fermata")) }
         if glides { for name in ["glissando", "slide"] where own.contains(name) { out.append(Node(name, ["type": "start", "number": "1", "line-type": name == "slide" ? "solid" : "wavy"])) } }
         return out
+    }
+}
+
+// MARK: - Slurs
+
+extension Sheet {
+    /// The program's name in the files that it writes.
+    static let program = "Piano Training"
+
+    /// An event by its numbers.
+    struct Place: Hashable, Comparable {
+        var bar: Int, voice: Int, event: Int
+        func moved(_ bars: Int) -> Place { Place(bar: bar + bars, voice: voice, event: event) }
+        static func < (a: Place, b: Place) -> Bool { (a.bar, a.event, a.voice) < (b.bar, b.event, b.voice) }
+    }
+    struct Slur: Hashable { var from: Place, to: Place }
+
+    /// Which voice of its staff it is: the same from bar to bar, however many the other hand has.
+    func lane(_ bar: Int, _ voice: Int) -> (staff: Int, number: Int) { let staff = bars[bar].voices[voice].staff; return (staff, bars[bar].voices[..<voice].count { $0.staff == staff }) }
+
+    /// Every slur that has both its ends.
+    var slurs: [Slur] {
+        var out: [Slur] = [], open: [Int: [Place]] = [:], begun: [Int: Place] = [:], ended: [Int: Place] = [:]
+        for bar in bars.indices where bars[bar].hasSlurs {
+            for voice in bars[bar].voices.indices {
+                let lane = lane(bar, voice), key = 100 * lane.staff + lane.number
+                for (index, event) in bars[bar].voices[voice].events.enumerated() {
+                    let place = Place(bar: bar, voice: voice, event: index)
+                    for _ in 0..<event.slurEnds { if let from = open[key]?.popLast() { out.append(Slur(from: from, to: place)) } }
+                    for _ in 0..<event.slurBegins { open[key, default: []].append(place) }
+                    for end in event.slurs ?? [] {
+                        if end.begins { if let to = ended.removeValue(forKey: end.id) { out.append(Slur(from: place, to: to)) } else { begun[end.id] = place } }
+                        else if let from = begun.removeValue(forKey: end.id) { out.append(Slur(from: from, to: place)) } else { ended[end.id] = place }
+                    }
+                }
+            }
+        }
+        return out.sorted { ($0.from, $0.to) < ($1.from, $1.to) }
+    }
+
+    /// These slurs and no others.
+    mutating func set(slurs: [Slur]) {
+        for bar in bars.indices where bars[bar].hasSlurs {
+            for voice in bars[bar].voices.indices { for event in bars[bar].voices[voice].events.indices { (bars[bar].voices[voice].events[event].slurBegins, bars[bar].voices[voice].events[event].slurEnds, bars[bar].voices[voice].events[event].slurs) = (0, 0, nil) } }
+        }
+        for (id, own) in Set(slurs).sorted(by: { ($0.from, $0.to) < ($1.from, $1.to) }).enumerated() where own.from != own.to {
+            for (place, begins) in [(own.from, true), (own.to, false)] { bars[place.bar].voices[place.voice].events[place.event].slurs = (bars[place.bar].voices[place.voice].events[place.event].slurs ?? []) + [SlurEnd(id: id + 1, begins: begins)] }
+        }
+    }
+
+    /// One that lost an end, as where a reader saw only a part of it, is none.
+    mutating func dropLooseSlurs() { if bars.contains(where: \.hasSlurs) { set(slurs: slurs) } }
+
+    /// The parts of the slurs that lie in these bars: one that comes over the edge begins or ends there with the first or last note of its voice.
+    func slurs(in range: Range<Int>, of all: [Slur]? = nil) -> [Slur] {
+        (all ?? slurs).compactMap { own in
+            guard let own = clipped(own, to: range), own.from != own.to, own.from.bar < own.to.bar || own.from.bar == own.to.bar && (own.from.voice != own.to.voice || own.from.event < own.to.event) else { return nil }
+            return own
+        }
+    }
+
+    /// The part of a slur that these bars have: from their first note of its voice, or to their last. One note alone where it ends at the first or begins at the last.
+    func clipped(_ own: Slur, to range: Range<Int>) -> Slur? {
+        func edge(_ bars: [Int], _ lane: (staff: Int, number: Int), first: Bool) -> Place? {
+            for bar in bars {
+                let voices = self.bars[bar].voices.indices.filter { self.bars[bar].voices[$0].staff == lane.staff }.sorted { abs(self.lane(bar, $0).number - lane.number) < abs(self.lane(bar, $1).number - lane.number) }
+                for voice in voices {
+                    let events = self.bars[bar].voices[voice].events, isNote = { (event: Event) in !event.pitches.isEmpty && !event.isGrace }
+                    if let event = first ? events.firstIndex(where: isNote) : events.lastIndex(where: isNote) { return Place(bar: bar, voice: voice, event: event) }
+                }
+            }
+            return nil
+        }
+        guard own.from.bar < range.upperBound, own.to.bar >= range.lowerBound else { return nil }
+        let from = own.from.bar >= range.lowerBound ? own.from : edge(Array(range), lane(own.from.bar, own.from.voice), first: true), to = own.to.bar < range.upperBound ? own.to : edge(range.reversed(), lane(own.to.bar, own.to.voice), first: false)
+        guard let from, let to else { return nil }
+        return Slur(from: from, to: to)
+    }
+}
+
+extension Sheet.Bar {
+    var hasSlurs: Bool { voices.contains { $0.events.contains { $0.slurs != nil || $0.slurBegins > 0 || $0.slurEnds > 0 } } }
+}
+
+/// Finds the two ends of each slur in a file by their numbers. The same number may be open in both hands, and an end may stand before its beginning.
+struct SlurReader {
+    private var open: [(number: String, voice: String, staff: Int, id: Int)] = [], early: [(number: String, id: Int, time: Double)] = [], count = 0
+
+    mutating func read(_ e: Node, voice: String, staff: Int, at time: Double, into event: inout Sheet.Event) {
+        for slur in e.all("notations/slur").sorted(by: { ($0.attributes["type"] == "stop" ? 0 : 1) < ($1.attributes["type"] == "stop" ? 0 : 1) }) {
+            let number = slur.attributes["number"] ?? "1"
+            func add(_ id: Int, _ begins: Bool) { event.slurs = (event.slurs ?? []) + [Sheet.SlurEnd(id: id, begins: begins)] }
+            switch slur.attributes["type"] {
+            case "start":
+                if let index = early.lastIndex(where: { $0.number == number && $0.time > time }) { add(early.remove(at: index).id, true); continue }
+                // The one before it with this number never ended.
+                open.removeAll { $0.number == number && $0.voice == voice }
+                count += 1
+                open.append((number, voice, staff, count))
+                add(count, true)
+            case "stop":
+                let mine = open.indices.filter { open[$0].number == number }
+                if let index = mine.last(where: { open[$0].voice == voice }) ?? mine.last(where: { open[$0].staff == staff }) ?? mine.last { add(open.remove(at: index).id, false) } else {
+                    count += 1
+                    early.append((number, count, time))
+                    add(count, false)
+                }
+            default: break
+            }
+        }
     }
 }
 

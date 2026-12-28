@@ -4,7 +4,10 @@ import Foundation
 /// A sheet as the app shows and judges it.
 struct Engraving {
     /// A note of the drawing in the sheet; `pitch` is nil for a rest.
-    struct Spot: Hashable { var bar: Int, voice: Int, event: Int, pitch: Int? }
+    struct Spot: Hashable {
+        var bar: Int, voice: Int, event: Int, pitch: Int?
+        var place: Sheet.Place { Sheet.Place(bar: bar, voice: voice, event: event) }
+    }
     let piece: Piece
     /// One for each note of the piece.
     let spots: [Spot]
@@ -41,28 +44,21 @@ extension Sheet {
         }
     }
 
-    /// How many slurs of each voice are open where this bar begins.
-    private func openSlurs(before bar: Int) -> [Int: Int] {
-        var open: [Int: Int] = [:]
-        for bar in bars[..<bar] { for (v, voice) in bar.voices.enumerated() { for event in voice.events { open[v] = max(0, open[v, default: 0] - event.slurEnds) + event.slurBegins } } }
-        return open
-    }
-
     /// A line that cannot be drawn.
     private struct Broken: Error { let bars: Range<Int>, reason: Error }
 
     private func engrave(_ engraver: Engraver, _ most: Int, _ exercise: Int, _ flows: Bool, _ empty: Bool, _ stops: Set<Int>) throws -> Engraving {
         var pieces: [Piece] = [], spots: [Engraving.Spot] = [], lines: [Range<Int>] = [], broken: [(line: Int, spot: Engraving.Spot, next: Engraving.Spot)] = []
         var first = 0, full = 0
-        let held = self.ties()
+        let held = self.ties(), slurs = self.slurs
         while first < bars.count {
             // The one beat after a passage stands on its last line.
             let most = first + most + 1 == bars.count && ticks(of: bars.count - 1) < time(at: bars.count - 1).ticks ? most + 1 : most
-            let end = (first + 1..<min(bars.count, first + most) + 1).first { $0 == bars.count || stops.contains($0) || bars[$0].sharps.map { $0 != sharps(at: first) } ?? false || !flows && bars[$0].time.map { $0 != time(at: first) } ?? false } ?? min(bars.count, first + most)
+            let end = (first + 1..<min(bars.count, first + most) + 1).first { $0 == bars.count || stops.contains($0) || bars[$0].sharps.map { $0 != sharps(at: first) } ?? false || !flows && bars[$0].time.map { $0 != time(at: first) } ?? false || bars[$0].signs?.contains { $0.name == "movement" && $0.tick == 0 } == true } ?? min(bars.count, first + most)
             var number = end - first
             while true {
                 do {
-                    let (music, own) = try music(first..<first + number, ties: held, empty: empty)
+                    let (music, own) = try music(first..<first + number, ties: held, slurs: slurs, empty: empty)
                     // Fewer bars than on the lines before are as wide as those, and the rest of the line stays empty; so does half of it beside a single bar.
                     let here = (first..<first + number).reduce(0) { $0 + ticks(of: $1) }, share = full > 0 ? Double(here) / Double(full) : bars.count == 1 ? 0.5 : 1
                     var piece: Piece?
@@ -85,8 +81,10 @@ extension Sheet {
         // Under a slur that goes on in the next line, a line's last note is no end.
         var notes = piece.notes
         for line in lines.dropLast() {
-            for (voice, open) in openSlurs(before: line.upperBound) where open > 0 {
-                guard let last = spots.last(where: { $0.bar == line.upperBound - 1 && $0.voice == voice && $0.pitch != nil }) else { continue }
+            for own in slurs where own.from.bar < line.upperBound && own.to.bar >= line.upperBound {
+                let lane = lane(own.from.bar, own.from.voice)
+                guard let last = spots.last(where: { $0.bar == line.upperBound - 1 && $0.pitch != nil && self.lane($0.bar, $0.voice) == lane }) else { continue }
+                let voice = last.voice
                 for index in spots.indices where spots[index].bar == last.bar && spots[index].voice == voice && spots[index].event == last.event && notes[index].touch == .plain && notes[index].end > notes[index].start {
                     let own = notes[index]
                     notes[index] = Piece.Note(key: own.key, start: own.start, end: own.end, staff: own.staff, voice: own.voice, touch: .legato, last: own.last)
@@ -97,6 +95,13 @@ extension Sheet {
         piece = piece.tied(broken.compactMap { tie in
             guard let a = spots.firstIndex(of: tie.spot), let b = spots.firstIndex(of: tie.next) else { return nil }
             return (tie.line, a, b)
+        })
+        // Where a line has one note alone of a slur, there is a short curve beside it.
+        piece = piece.slurred(lines.enumerated().flatMap { number, line in
+            slurs.compactMap { own in
+                guard own.from.bar < line.lowerBound || own.to.bar >= line.upperBound, let part = clipped(own, to: line), part.from == part.to else { return nil }
+                return (number, Set(spots.indices.filter { spots[$0].place == part.from && spots[$0].pitch != nil }), own.from.bar < line.lowerBound)
+            }
         })
         piece.extras = extras
         return Engraving(piece: piece, spots: spots, lines: lines)
@@ -129,21 +134,25 @@ extension Sheet {
     }
 
     /// All of it as MusicXML.
-    func whole() throws -> Node { try fitted.music(0..<bars.count, ties: fitted.ties(), empty: true, isFile: true).0.root }
+    func whole() throws -> Node { try fitted.music(0..<bars.count, ties: fitted.ties(), slurs: slurs, empty: true, isFile: true).0.root }
 
     /// The same as a file, which reads back the same.
     func file() throws -> Data {
         let root = try whole()
-        root.children.insert(contentsOf: [Node("work", [:], [Node("work-title", text: title)]), Node("identification", [:], [Node("creator", ["type": "composer"], text: composer)])], at: 0)
+        root.children.insert(contentsOf: [Node("work", [:], [Node("work-title", text: title)]), Node("identification", [:], [Node("creator", ["type": "composer"], text: composer), Node("encoding", [:], [Node("software", text: Self.program)])])], at: 0)
         return Data(("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + root.xml).utf8)
     }
 
     /// Bars as MusicXML for one line, and what each of its notes is here. `isFile`: for other programs, and for this one to read again.
-    private func music(_ range: Range<Int>, ties: [Engraving.Spot: Engraving.Spot], empty: Bool = false, isFile: Bool = false) throws -> (Music, [Engraving.Spot]) {
+    private func music(_ range: Range<Int>, ties: [Engraving.Spot: Engraving.Spot], slurs all: [Slur]? = nil, empty: Bool = false, isFile: Bool = false) throws -> (Music, [Engraving.Spot]) {
         let part = Node("part", ["id": "P1"]), root = Node("score-partwise", ["version": "4.0"], [Node("part-list", [:], [Node("score-part", ["id": "P1"], [Node("part-name")])]), part])
-        var spots: [Engraving.Spot] = [], octaves: [Int] = [], begun = 0, slurs: [Int: [Int]] = [:], open: Set<Int> = []
-        // Slurs and hairpins that the line before left open go on from its first note.
-        var carried = openSlurs(before: range.lowerBound), hairpins: [Int: String] = [:]
+        var spots: [Engraving.Spot] = [], octaves: [Int] = [], begun = 0, open: Set<Int> = []
+        // The slurs of each event by numbers that no other one has nearby; hairpins that the line before left open go on from its first note.
+        var curves: [Place: (stops: [Int], starts: [Int])] = [:], hairpins: [Int: String] = [:]
+        for (index, own) in slurs(in: range, of: all).enumerated() {
+            curves[own.from, default: ([], [])].starts.append(index % 16 + 1)
+            curves[own.to, default: ([], [])].stops.append(index % 16 + 1)
+        }
         for bar in bars[..<range.lowerBound] {
             for sign in bar.signs ?? [] where sign.isHairpin { hairpins[sign.number] = sign.name == "stop" ? nil : sign.name }
         }
@@ -236,7 +245,9 @@ extension Sheet {
                 if begun <= own.begin, own.begin < begun + whole { room("crescendo", own.begin) }
                 if begun <= own.begin, own.end <= begun + whole { room("stop", own.end) }
             }
-            for sign in bar.signs ?? [] where sign.tick <= whole {
+            // One that stands behind the end, as in a bar that was read too long, comes at the end: none is lost.
+            for var sign in bar.signs ?? [] {
+                sign.tick = min(sign.tick, whole)
                 let isStop = sign.name == "stop"
                 if isStop, open.remove(sign.number) == nil { continue }
                 go(to: sign.tick)
@@ -278,11 +289,7 @@ extension Sheet {
                 let name = "\(voice.staff * 4 + bar.voices[..<v].filter { $0.staff == voice.staff }.count + 1)"
                 if turns[voice.staff] { go(to: 0) }
                 for (e, written) in voice.events.enumerated() where written.gap == nil {
-                    var event = written
-                    if let left = carried[v], left > 0, !event.pitches.isEmpty, !event.isGrace {
-                        let ends = min(left, event.slurEnds)
-                        (event.slurEnds, event.slurBegins, carried[v]) = (event.slurEnds - ends, event.slurBegins + left - ends, nil)
-                    }
+                    let event = written
                     let start = starts[e], ticks = event.isGrace ? 0 : min(starts[e + 1], max(whole, start + 1)) - start
                     if start >= whole, !event.isGrace { throw Unfit("bar \(number + 1) is too long") }
                     for clef in changes where clef.staff == voice.staff && clef.tick <= start {
@@ -292,16 +299,8 @@ extension Sheet {
                     }
                     if !later.isEmpty { shift(to: start, voice.staff) }
                     wait(to: start, name, voice.staff)
-                    // The slurs that this event begins and ends, by number.
-                    var marks: [Node] = [], open = slurs[v] ?? []
-                    for _ in 0..<event.slurEnds { if let last = open.popLast() { marks.append(Node("slur", ["type": "stop", "number": "\(last)"])) } }
-                    for _ in 0..<event.slurBegins {
-                        let used = Set(slurs.values.flatMap { $0 } + open)
-                        guard let free = (1...16).first(where: { !used.contains($0) }) else { break }
-                        open.append(free)
-                        marks.append(Node("slur", ["type": "start", "number": "\(free)"]))
-                    }
-                    slurs[v] = open
+                    let own = curves[Place(bar: number, voice: v, event: e)]
+                    var marks = (own?.stops ?? []).map { Node("slur", ["type": "stop", "number": "\($0)"]) } + (own?.starts ?? []).map { Node("slur", ["type": "start", "number": "\($0)"]) }
                     let ahead = event.marks.contains { ["glissando", "slide"].contains($0) } && next(after: Engraving.Spot(bar: number, voice: v, event: e, pitch: nil), before: range.upperBound)
                     marks += Self.notations(event, tremolo: pairs[e], glides: ahead)
                     if !event.pitches.isEmpty, !event.isGrace {
@@ -319,6 +318,7 @@ extension Sheet {
                             let pitch = event.pitches[p]
                             if pitch.isAcross { staff = 1 - staff }
                             if !isFile { note.attributes["key"] = "\(pitch.key)" }
+                            if let sign = pitch.sign { note.attributes["sign"] = sign ? "yes" : "no" }
                             note.children.append(Node("pitch", [:], [Node("step", text: Music.letters[pitch.step % 7]), Node("alter", text: "\(pitch.alter)"), Node("octave", text: "\(pitch.step / 7 - (isFile ? 0 : shifts.first { $0.staff == staff && $0.from <= start && start < $0.to }?.up ?? lift[staff]))")]))
                         } else { note.children.append(Node("rest", event.length.type == 0 ? ["measure": "yes"] : [:])) }
                         if !event.isGrace { note.children.append(Node("duration", text: "\(ticks)")) }
@@ -363,7 +363,6 @@ extension Sheet {
             part.children.append(measure)
             begun += whole
         }
-        closeSlurs(part, slurs.values.flatMap { $0 }, isFile)
         // Accidentals by the signature of each part of it.
         var first = range.lowerBound
         while first < range.upperBound {
@@ -412,31 +411,29 @@ extension Sheet {
         return staff == 0 ? .treble : .bass
     }
 
-    /// A slur into the next line ends with this one. In a file one that never ends is none.
-    private func closeSlurs(_ part: Node, _ open: [Int], _ isFile: Bool) {
-        for number in open {
-            let notes = part.every("note"), begins = { (note: Node) in note.all("notations/slur").contains { $0.attributes["number"] == "\(number)" && $0.attributes["type"] == "start" } }
-            guard let first = notes.lastIndex(where: begins) else { continue }
-            let voice = notes[first].text("voice"), last = notes.lastIndex { $0.text("voice") == voice && $0.first("pitch") != nil && $0.first("chord") == nil && $0.first("grace") == nil }
-            if let last, last > first, !isFile {
-                let own = notes[last].first("notations") ?? { let new = Node("notations"); notes[last].children.append(new); return new }()
-                own.children.append(Node("slur", ["type": "stop", "number": "\(number)"]))
-            } else { notes[first].first("notations")?.children.removeAll { $0.name == "slur" && $0.attributes["number"] == "\(number)" && $0.attributes["type"] == "start" } }
-        }
-    }
-
     /// Where triplets, and other such groups, begin and end.
     private struct Tuplets {
-        private(set) var marks: [Int: [String]] = [:], all: [ClosedRange<Int>] = []
+        private(set) var marks: [Int: [String]] = [:], all: [ClosedRange<Int>] = [], loose: [Int] = []
 
         /// Some of the group's notes have no beam: it needs a bracket.
         func isOpen(_ event: Int, _ beams: [[String]]) -> Bool { all.first { $0.contains(event) }?.contains { beams[$0].isEmpty } ?? false }
 
         init(_ events: [Event]) {
-            var first: Int?, sum = 0.0, unit = 0.0
+            var first: Int?, last = 0, sum = 0.0, unit = 0.0
+            /// One that lacks a note has its number, too, or nobody sees why the bar does not add up.
+            func close() {
+                defer { first = nil }
+                guard let begin = first else { return }
+                loose += events.indices[begin...last].filter { !events[$0].isGrace }
+                guard begin < last else { return }
+                marks[begin, default: []].append("start")
+                marks[last, default: []].append("stop")
+                all.append(begin...last)
+            }
             for (index, event) in events.enumerated() where !event.isGrace {
-                guard event.gap == nil, event.length.isTuplet else { first = nil; continue }
-                if first == nil || events[first!].length.actual != event.length.actual { (first, sum, unit) = (index, 0, .infinity) }
+                guard event.gap == nil, event.length.isTuplet else { close(); continue }
+                if first == nil || events[first!].length.actual != event.length.actual { close(); (first, sum, unit) = (index, 0, .infinity) }
+                last = index
                 sum += event.length.plain
                 unit = min(unit, 1920 / Double(event.length.type))
                 if (sum / unit).truncatingRemainder(dividingBy: Double(event.length.actual)) == 0, first != index {
@@ -445,6 +442,26 @@ extension Sheet {
                     all.append(first!...index)
                     first = nil
                 }
+            }
+            close()
+        }
+    }
+
+    /// Notes of a triplet, or of another such group, that lacks its other notes.
+    func looseTuplets(_ bar: Int) -> [Engraving.Spot] {
+        bars[bar].voices.indices.flatMap { voice in Tuplets(bars[bar].voices[voice].events).loose.map { Engraving.Spot(bar: bar, voice: voice, event: $0, pitch: nil) } }
+    }
+
+    /// After a file of the app itself was read: a beam that stands as usual is not kept as one that was asked for.
+    mutating func usualBeams() {
+        for bar in bars.indices {
+            for voice in bars[bar].voices.indices {
+                var plain = bars[bar].voices[voice].events
+                let asked = plain.map(\.beam)
+                for event in plain.indices { plain[event].beam = nil }
+                let usual = beams(plain, Self.starts(plain, bar: ticks(of: bar)), bar, Tuplets(plain))
+                for event in plain.indices { if let own = asked[event], !plain[event].isGrace, !plain[event].pitches.isEmpty, plain[event].length.type >= 8, own != ["continue", "end"].contains(usual[event].first) { plain[event].beam = own } }
+                bars[bar].voices[voice].events = plain
             }
         }
     }
@@ -480,7 +497,7 @@ extension Sheet {
             guard event.gap == nil, !event.pitches.isEmpty, flags(event) > 0 else { close(); continue }
             if let first = group.first {
                 let wide = !isCompound && time.unit == 4 && time.beats % 2 == 0 && shift == 0 && (group + [index]).allSatisfy { flags(events[$0]) == 1 && !events[$0].length.isTuplet } ? 2 * beat : beat
-                if isApart(first, index, wide) { close() }
+                if event.beam == false || event.beam == nil && isApart(first, index, wide) { close() }
             }
             group.append(index)
         }
@@ -488,6 +505,8 @@ extension Sheet {
         return out
     }
 }
+
+extension Sheet.Place { var spot: Engraving.Spot { Engraving.Spot(bar: bar, voice: voice, event: event, pitch: nil) } }
 
 extension Piece {
     /// Ties from one line to the next: one key held, as within a line, with a short curve at each side.
@@ -507,16 +526,34 @@ extension Piece {
             }
             func head(_ line: Int, _ note: Int) -> CGPoint? { lines[line].glyphs.first { $0.note == note && (0xE0A0...0xE0AF).contains($0.code & 0xFFFF % 0x2000 | 0xE000) }.map { CGPoint(x: $0.x, y: $0.y) } }
             guard let line = lines.indices.first(where: { lines[$0].start <= begin && begin < lines[$0].end }) else { continue }
-            func curve(_ x1: CGFloat, _ x2: CGFloat, _ y: CGFloat, _ note: Int) -> Shape {
-                let up: CGFloat = 0.9 * space, thick = 0.2 * space, w = (x2 - x1) / 3
-                return Shape(note: note, curved: true, points: [CGPoint(x: x1, y: y), CGPoint(x: x1 + w, y: y - up), CGPoint(x: x2 - w, y: y - up), CGPoint(x: x2, y: y),
-                                                               CGPoint(x: x2 - w, y: y - up - thick), CGPoint(x: x1 + w, y: y - up - thick), CGPoint(x: x1, y: y)])
-            }
-            if let from = head(tie.line, tie.first) { curves[tie.line, default: []].append(curve(from.x + 1.4 * space, CGFloat(lines[tie.line].columns.last!.x), from.y - 0.6 * space, tie.first)) }
-            if let to = head(line, tie.next) { curves[line, default: []].append(curve(to.x - 1.8 * space, to.x, to.y - 0.6 * space, tie.next)) }
+            if let from = head(tie.line, tie.first) { curves[tie.line, default: []].append(Self.curve(from.x + 1.4 * space, CGFloat(lines[tie.line].columns.last!.x), from.y - 0.6 * space, tie.first)) }
+            if let to = head(line, tie.next) { curves[line, default: []].append(Self.curve(to.x - 1.8 * space, to.x, to.y - 0.6 * space, tie.next)) }
         }
-        return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: notes, lines: lines.enumerated().map { index, line in
+        return with(notes, curves)
+    }
+
+    private func with(_ notes: [Note], _ curves: [Int: [Shape]]) -> Piece {
+        Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: notes, lines: lines.enumerated().map { index, line in
             Line(start: line.start, end: line.end, height: line.height, staves: line.staves, columns: line.columns, glyphs: line.glyphs, strokes: line.strokes, shapes: line.shapes + (curves[index] ?? []), words: line.words)
         }, signs: signs, swings: swings)
+    }
+
+    private static func curve(_ x1: CGFloat, _ x2: CGFloat, _ y: CGFloat, _ note: Int, down: Bool = false) -> Shape {
+        let space = CGFloat(Engraver.space), up = (down ? -0.9 : 0.9) * space, thick = (down ? -0.2 : 0.2) * space, w = (x2 - x1) / 3
+        return Shape(note: note, curved: true, points: [CGPoint(x: x1, y: y), CGPoint(x: x1 + w, y: y - up), CGPoint(x: x2 - w, y: y - up), CGPoint(x: x2, y: y),
+                                                       CGPoint(x: x2 - w, y: y - up - thick), CGPoint(x: x1 + w, y: y - up - thick), CGPoint(x: x1, y: y)])
+    }
+
+    /// The end of a slur at the first note of a line, or its beginning at the last one: at the side of the heads, away from the stem.
+    fileprivate func slurred(_ parts: [(line: Int, notes: Set<Int>, ends: Bool)]) -> Piece {
+        var curves: [Int: [Shape]] = [:]
+        let space = CGFloat(Engraver.space)
+        for part in parts {
+            let line = lines[part.line], heads = line.glyphs.filter { part.notes.contains($0.note) && (0xE0A0...0xE0AF).contains($0.code & 0xFFFF % 0x2000 | 0xE000) }.sorted { $0.y < $1.y }
+            guard let top = heads.first, let bottom = heads.last, let staff = line.staves.min(by: { abs(CGFloat($0) + 2 * space - CGFloat(top.y)) < abs(CGFloat($1) + 2 * space - CGFloat(top.y)) }) else { continue }
+            let down = CGFloat(top.y + bottom.y) / 2 > CGFloat(staff) + 2.1 * space, head = down ? bottom : top, x = CGFloat(head.x) + 0.6 * space, y = CGFloat(head.y) + (down ? 0.9 : -0.9) * space
+            curves[part.line, default: []].append(part.ends ? Self.curve(x - 2.4 * space, x, y, head.note, down: down) : Self.curve(x, max(x + 2 * space, CGFloat(line.columns.last!.x)), y, head.note, down: down))
+        }
+        return curves.isEmpty ? self : with(notes, curves)
     }
 }

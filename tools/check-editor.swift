@@ -18,7 +18,7 @@ func plain(_ sheet: Sheet) -> Sheet {
     var out = sheet
     out.sortChords()
     for bar in out.bars.indices {
-        out.bars[bar].isRepaired = false
+        (out.bars[bar].isRepaired, out.bars[bar].repair) = (false, nil)
         if out.bars[bar].ticks == out.time(at: bar).ticks { out.bars[bar].ticks = nil }
         if out.bars[bar].signs?.isEmpty == true { out.bars[bar].signs = nil }
         for voice in out.bars[bar].voices.indices {
@@ -28,19 +28,11 @@ func plain(_ sheet: Sheet) -> Sheet {
     }
     return out
 }
-/// Slurs that a reader began and never ended, or ended without a beginning, are none in a file.
+/// Slurs that a reader began and never ended, or ended without a beginning, are none in a file; the others have their numbers in order.
 func whole(_ sheet: Sheet) -> Sheet {
-    var out = sheet, open: [Int: [Spot]] = [:]
-    for bar in out.bars.indices {
-        for voice in out.bars[bar].voices.indices {
-            for event in out.bars[bar].voices[voice].events.indices {
-                let own = out.bars[bar].voices[voice].events[event], ends = min(own.slurEnds, open[voice]?.count ?? 0)
-                open[voice]?.removeLast(ends)
-                out.bars[bar].voices[voice].events[event].slurEnds = ends
-                open[voice, default: []] += Array(repeating: Spot(bar: bar, voice: voice, event: event, pitch: nil), count: own.slurBegins)
-            }
-        }
-    }
+    var out = sheet
+    out.set(slurs: sheet.slurs)
+    out.usualBeams()
     // So is a tie to a key that does not follow, and the same clef once more.
     let all = out.chosen(Pick(bars: 0..<out.bars.count)).filter { !out.event($0.spot)!.isGrace }
     var keys: [Int: Set<Int>] = [:]
@@ -55,7 +47,6 @@ func whole(_ sheet: Sheet) -> Sheet {
             return bar == 0 || clef.tick > 0 || clef.sign != held[clef.staff].sign || clef.line != held[clef.staff].line
         }
     }
-    for spot in open.values.flatMap({ $0 }) { out.bars[spot.bar].voices[spot.voice].events[spot.event].slurBegins -= 1 }
     return out
 }
 /// The first place where two sheets differ.
@@ -91,12 +82,14 @@ func drawn(_ sheet: Sheet, _ what: String, _ sign: NoteSign? = nil) {
         guard let sign else { return }
         let codes = Set(own.piece.lines.flatMap { $0.glyphs.map { $0.code >= 0x12000 ? $0.code - 0x4000 : $0.code >= 0x10000 ? $0.code - 0x2000 : $0.code } }), words = own.piece.lines.flatMap { $0.words.map { $0.parts.map(\.text).joined() } }
         let isThere = switch sign.id {
-        case "tie", "slur", "loco", "tuplet", "tremolo-to-3", "non-arpeggiate", "natural", "sharp", "flat", "treble", "bass", "light-light", "light-heavy": true
+        case "tie", "slur", "loco", "join", "separate", "tuplet", "tremolo-to-3", "non-arpeggiate", "natural", "sharp", "flat", "treble", "bass", "light-light", "light-heavy": true
         case "crescendo", "diminuendo": !own.piece.signs.filter { [.louder, .softer].contains($0.kind) }.isEmpty
         case _ where sign.group == .fingers: words.contains(String(sign.id.last!))
         case "ending-1", "ending-2": words.contains { $0.hasPrefix(String(sign.id.last!)) }
         case "8va", "8vb": !codes.isDisjoint(with: [0xE510, 0xE511, 0xE51C])
         case "staccatissimo": !codes.isDisjoint(with: Set(0xE4A6...0xE4AB))
+        // The wave stands upright.
+        case "arpeggiate", "arpeggiate-down": own.piece.lines.contains { $0.glyphs.contains { $0.code >= Piece.Glyph.upright } }
         case "15ma", "15mb": !codes.isDisjoint(with: [0xE514, 0xE515, 0xE51D])
         case "repeat-begin", "repeat-end": codes.contains(0xE044)
         case "grace-short", "grace-long": own.piece.notes.contains { $0.touch == .grace }
@@ -158,7 +151,7 @@ func buttons(_ sheet: Sheet, _ name: String) {
             do {
                 let (after, _) = try own.put(sign.id, on: choice)
                 let isChanged = own != sheet, wasOn = sheet.has(sign.id, choice)
-                if ["natural", "treble", "bass", "loco", "sharp", "flat"].contains(sign.id) || wasOn { if !isChanged { continue } } else { check(isChanged, "\(what): nothing happened") }
+                if ["natural", "treble", "bass", "loco", "sharp", "flat", "join", "separate"].contains(sign.id) || wasOn { if !isChanged { continue } } else { check(isChanged, "\(what): nothing happened") }
                 drawn(own, what, wasOn ? nil : sign)
                 again(own, what)
                 if let up = NoteSign.octaves[sign.id], up != 0, !wasOn { check(keys(own, choice).sorted() == keys(sheet, choice).map { $0 + 12 * up }.sorted() || choice.notes.first?.pitch != nil, "\(what): the notes do not sound \(up) octaves away") }
@@ -166,11 +159,11 @@ func buttons(_ sheet: Sheet, _ name: String) {
                 if sign.group == .fingers { check(played(own) == before, "\(what): sounds otherwise") }
                 if [.ornaments].contains(sign.group), !wasOn, !["grace-long", "non-arpeggiate"].contains(sign.id) { check(played(own) != before, "\(what): is not heard") }
                 // The same tap once more takes it away.
-                if !["treble", "bass", "loco", "sharp", "flat", "natural", "double-sharp", "flat-flat", "grace-short", "grace-long", "tuplet", "tie"].contains(sign.id), !wasOn {
+                if !["treble", "bass", "loco", "sharp", "flat", "natural", "double-sharp", "flat-flat", "separate", "grace-short", "grace-long", "tuplet", "tie"].contains(sign.id), !wasOn {
                     var back = own
                     _ = try back.put(sign.id, on: after)
                     // What was there before in its place does not come back by itself; that is what Undo is for.
-                    let had = sheet.chosen(choice).contains { !sheet.event($0.spot)!.marks.isEmpty || sheet.event($0.spot)!.pitches.contains { $0.finger != nil } } || sheet.bars.contains { $0.signs != nil || $0.octaves != nil || $0.closes != nil } || sheet.chosen(choice).contains { sheet.event($0.spot)!.slurBegins + sheet.event($0.spot)!.slurEnds > 0 }
+                    let had = sheet.chosen(choice).contains { !sheet.event($0.spot)!.marks.isEmpty || sheet.event($0.spot)!.pitches.contains { $0.finger != nil } } || sheet.bars.contains { $0.signs != nil || $0.octaves != nil || $0.closes != nil } || sheet.chosen(choice).contains { sheet.event($0.spot)!.slurs != nil }
                     // Notes that became one stay so.
                     let isJoined = own.chosen(Pick(bars: 0..<own.bars.count)).count != sheet.chosen(Pick(bars: 0..<sheet.bars.count)).count
                     if !had, !isJoined, sign.id != "ending-1" { check(plain(back) == plain(sheet), "\(what): twice is not as before: \(difference(plain(back), plain(sheet)).prefix(400))") }
@@ -181,7 +174,7 @@ func buttons(_ sheet: Sheet, _ name: String) {
                 check(own == sheet, "\(what): refused, and changed all the same")
             } catch { check(false, "\(what): \(error)") }
         }
-        for (id, text, number) in [("words", "dolce", 1), ("words", "D.C. al Fine", 1), ("tempo", "Con moto", 1), ("tempo", "Allegro", 132), ("metronome", "quarter.", 72), ("harmony", "Bbm7b5/Eb", 1), ("harmony", "N.C.", 1), ("rehearsal", "A", 1)] {
+        for (id, text, number) in [("words", "dolce", 1), ("words", "D.C. al Fine", 1), ("tempo", "Con moto", 1), ("tempo", "Allegro", 132), ("metronome", "quarter.", 72), ("harmony", "Bbm7b5/Eb", 1), ("harmony", "N.C.", 1), ("rehearsal", "A", 1), ("movement", "Romanze", 1)] {
             var own = sheet
             let what = "\(name), \(id) “\(text)” on \(where_)"
             do {
@@ -400,7 +393,106 @@ func fixes() {
     check(pages.items.map(\.id) == [0, 1, 2] && pages.items[1].change.bars == 21...23 && pages.items[1].change.notes[0].spot.y == 1100, "the second page: \(pages.items)")
 }
 
-if files.first == "-fixes" {
+/// The corrections of a page that was read badly, one after the other. FOLDER: two pieces as the app keeps them, which are not in the repository.
+func page(_ folder: String) {
+    func load(_ name: String) -> Sheet {
+        var own = try! JSONDecoder().decode(Work.self, from: Data(contentsOf: URL(fileURLWithPath: folder + "/" + name + ".json"))).sheet
+        own.set(slurs: own.slurs)
+        return own
+    }
+    func at(_ bar: Int, _ staff: Int, _ event: Int, _ sheet: Sheet) -> Spot { Spot(bar: bar - 1, voice: sheet.bars[bar - 1].voices.firstIndex { $0.staff == staff }!, event: event, pitch: nil) }
+    func beams(_ sheet: Sheet, _ bar: Int) -> [String] { try! sheet.whole().all("part/measure")[bar - 1].all("note").filter { $0.text("staff") == "1" && $0.first("grace") == nil }.map { $0.first("beam")?.text ?? "-" } }
+    func done(_ sheet: Sheet, _ what: String) { drawn(sheet, what); again(sheet, what) }
+    var own = load("46ba1f9a")
+    done(own, "the page as version 32 kept it")
+    // A slur over the bar line in the left hand.
+    var pick = own.choice(from: at(1, 1, 0, own), to: at(2, 1, 0, own)), old = own
+    check(own.chosen(pick).count == 3, "three chords of the left hand: \(own.chosen(pick).count)")
+    own.set(slurs: own.slurs.filter { own.bars[$0.from.bar].voices[$0.from.voice].staff == 0 || $0.from.bar > 1 })
+    old = own
+    pick = try! own.put("slur", on: pick).choice
+    check(own.has("slur", pick) && own.slurs.count == old.slurs.count + 1 && own.slurs.contains(Sheet.Slur(from: at(1, 1, 0, own).place, to: at(2, 1, 0, own).place)), "a slur of the left hand over the bar line")
+    done(own, "a slur of the left hand")
+    _ = try! own.put("slur", on: pick)
+    check(own == old, "and away again")
+    // The reader had two short ones in its place.
+    for (from, to) in [(at(1, 1, 0, own), at(1, 1, 1, own)), (at(1, 1, 1, own), at(2, 1, 0, own))] { _ = try! own.put("slur", on: own.choice(from: from, to: to)) }
+    check(own.slurs.count == old.slurs.count + 2, "two short slurs")
+    _ = try! own.put("slur", on: pick)
+    check(own.slurs.count == old.slurs.count + 1 && own.has("slur", pick), "one slur in place of two short ones")
+    own = old
+    // Where one slur ends the next one begins.
+    for slur in own.slurs where slur.from.bar >= 4 && slur.to.bar <= 7 && own.bars[slur.from.bar].voices[slur.from.voice].staff == 0 { own.take(away: Standing(what: .slur(slur), name: ""), of: Pick()) }
+    let g = at(5, 0, 0, own), c = at(6, 0, 0, own), end = at(8, 0, 1, own)
+    for (from, to) in [(g, c), (c, end)] { _ = try! own.put("slur", on: own.choice(from: from, to: to)) }
+    check(own.slurs.filter { [g.place, c.place].contains($0.from) } == [Sheet.Slur(from: g.place, to: c.place), Sheet.Slur(from: c.place, to: end.place)], "two slurs, one after the other: \(own.slurs.filter { $0.from.bar >= 4 && $0.from.bar < 8 })")
+    done(own, "two slurs one after the other")
+    // One inside another, one across another; the outer one goes alone.
+    let two = own
+    _ = try! own.put("slur", on: own.choice(from: at(7, 0, 0, own), to: at(7, 0, 3, own)))
+    _ = try! own.put("slur", on: own.choice(from: at(7, 0, 2, own), to: at(8, 0, 1, own)))
+    done(own, "slurs inside and across each other")
+    let here = own.standing(Pick([at(7, 0, 2, own)])).filter { $0.name.hasPrefix("Slur") }
+    check(here.count == 3 && Set(here.map(\.name)).count == 3, "each slur by its name: \(here.map(\.name))")
+    let outer = own.standing(Pick([at(7, 0, 1, own)])).first { if case .slur(let slur) = $0.what { slur.from == c.place } else { false } }!
+    let all = own.slurs
+    own.take(away: outer, of: Pick([at(7, 0, 1, own)]))
+    check(own.slurs.count == all.count - 1 && !own.slurs.contains { $0.from == c.place } && own.slurs.filter { $0.from.bar == 6 && own.bars[6].voices[$0.from.voice].staff == 0 }.count == 2, "the outer slur alone is gone")
+    own = two
+    // Two eighths of a triplet without the third: the bar is too short, and their beam breaks.
+    check(own.excess(4) != 0 && own.looseTuplets(4).count == 2, "bar 5 lacks a part: \(own.excess(4)), \(own.looseTuplets(4))")
+    let told = own.fit(4)
+    check(own.excess(4) == 0 && told != nil && beams(own, 5) == ["-", "begin", "continue", "continue", "end"], "bar 5 adds up, its four eighths under one beam: \(told ?? "nothing") \(beams(own, 5))")
+    _ = try! own.put("separate", on: own.choice(from: at(5, 0, 2, own), to: at(5, 0, 3, own)))
+    check(beams(own, 5) == ["-", "begin", "end", "begin", "end"], "two pairs: \(beams(own, 5))")
+    done(own, "eighths in two pairs")
+    let four = own.choice(from: at(5, 0, 2, own), to: at(5, 0, 5, own))
+    _ = try! own.put("join", on: four)
+    check(beams(own, 5) == ["-", "begin", "continue", "continue", "end"] && own.has("join", four), "and four under one beam: \(beams(own, 5))")
+    done(own, "eighths under one beam")
+    // Small notes without their stroke.
+    let graces = own.alike(Pick([at(1, 0, 1, own)]))
+    let count = own.chosen(Pick(bars: 0..<own.bars.count)).count { own.event($0.spot)!.isGrace }
+    _ = try! own.put("grace-short", on: graces)
+    check(graces.notes.count == count && own.has("grace-short", graces), "all \(count) small notes get their stroke at once: \(graces.notes.count)")
+    done(own, "small notes with a stroke")
+    // A sign that the reader took from a finger goes, and what the key has holds again.
+    let sharp = at(6, 0, 1, own)
+    own.changeNotes(Pick([sharp])) { $1.alter = 0 }
+    check(own.has("natural", Pick([sharp])), "a natural sign that stands there is lit")
+    _ = try! own.put("natural", on: Pick([sharp]))
+    check(own.event(sharp)!.pitches[0].alter == 1 && !own.has("natural", Pick([sharp])) && !own.has("sharp", Pick([sharp])) && !own.shownSigns(5).values.contains { $0.isShown }, "tapped once more it is gone, and no sharp stands at a later F")
+    done(own, "the natural sign gone")
+    // Dynamics, hairpins, words, repeats, bar lines, the names of movements.
+    let first = Pick([at(1, 0, 0, own)])
+    for (id, on) in [("f", Pick(bars: 2..<3)), ("diminuendo", own.choice(from: at(2, 0, 1, own), to: at(2, 0, 6, own))), ("repeat-begin", Pick(bars: 8..<9)), ("repeat-end", Pick(bars: 7..<8)), ("light-light", Pick(bars: 27..<28)), ("accent", first)] {
+        let before = own
+        _ = try! own.put(id, on: on)
+        check(own != before && own.has(id, on), "\(id) is there")
+        done(own, id)
+    }
+    for (id, text, bar) in [("tempo", "Moderato", 0), ("words", "dolce", 16), ("words", "poco cresc.", 19), ("words", "decresc.", 22), ("movement", "Romanze", 24)] {
+        try! own.write(id, text, on: Pick(bars: bar..<bar + 1))
+        done(own, text)
+        check(own.standing(Pick(bars: bar..<bar + 1)).contains { $0.name == "“\(text)”" }, "\(text) can be taken away")
+    }
+    check(try! own.engraved(engraver, flows: true, empty: true).lines.contains { $0.lowerBound == 24 }, "a movement begins a line")
+    // Each slur of a whole piece can be taken away.
+    own = load("1edc2b38")
+    done(own, "the whole piece as version 32 kept it")
+    for bar in own.bars.indices {
+        for slur in own.standing(Pick(bars: bar..<bar + 1)) { if case .slur(let one) = slur.what {
+            var other = own
+            other.take(away: slur, of: Pick(bars: bar..<bar + 1))
+            check(other.slurs == own.slurs.filter { $0 != one }, "bar \(bar + 1): \(slur.name) goes alone")
+        } }
+    }
+    // Lines as in the picture, though the reader changes the metre in them.
+    let lines = try! own.engraved(engraver, most: 8, tolerant: true, flows: true, empty: true).lines
+    print("the whole piece in \(lines.count) lines:", lines.map { "\($0.lowerBound + 1)–\($0.upperBound)" }.joined(separator: " "))
+}
+
+if files.first == "-page" { page(files[1]) } else if files.first == "-fixes" {
     // PICTURES READINGS: what the app corrects on each page, made, drawn, written and read, taken back one by one and all together.
     var pages = 0, made = 0, doubts = 0, kinds: [String: Int] = [:]
     for name in try! FileManager.default.contentsOfDirectory(atPath: files[1]).sorted() where name.hasPrefix("scan_") {

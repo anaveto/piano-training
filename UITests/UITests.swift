@@ -2209,7 +2209,9 @@ final class UITests: XCTestCase {
         app.buttons["Redo"].tap()
         XCTAssertTrue(app.staticTexts["Bar 3, press the next notes"].waitForExistence(timeout: 5))
         // One note changed with the tools.
+        app.buttons["Keyboard"].tap()
         app.buttons["Keys change the note"].tap()
+        app.buttons["Notes"].firstMatch.tap()
         line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.52, dy: 0.25)).tap()
         shot("chosen")
         app.buttons["Higher"].tap()
@@ -2758,14 +2760,23 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["Picture"].firstMatch.exists, "the scan stands beside the reading")
         for way in ["upright", "across"] {
             if way == "across" { XCUIDevice.shared.orientation = .landscapeLeft; sleep(3); shot("read, across") }
-            // An ornament on chosen notes: one finger over them, one tap.
-            let from = line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.3)), to = line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.32))
-            from.press(forDuration: 0.05, thenDragTo: to)
+            // A finger that comes down on a note and moves on scrolls: nothing is chosen, nothing changes.
+            let first = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ', bar 1, right hand, 1'")).firstMatch, before = first.frame.minY
+            first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.01, thenDragTo: first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -9)))
+            sleep(1)
+            print("SCROLLED \(before) to \(first.exists ? "\(first.frame.minY)" : "out of sight")")
+            XCTAssertTrue(!first.exists || first.frame.minY < before - 20, "a plain drag scrolls")
+            XCTAssertFalse(undo.isEnabled, "and changes nothing")
+            app.scrollViews.firstMatch.swipeDown(velocity: .fast)
+            sleep(1)
+            // An ornament on chosen notes: a finger that rests on the first and goes to the last, one tap.
+            let last = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ', bar 2, right hand, 1'")).firstMatch
+            first.press(forDuration: 0.7, thenDragTo: last)
             sleep(1)
             print("CHOSEN \(state.label)")
             XCTAssertTrue(state.label.contains("notes in bar"), state.label)
             shot("notes chosen, \(way)")
-            app.buttons["Trill"].tap()
+            app.buttons["Trill"].firstMatch.tap()
             sleep(1)
             print("TRILL \(state.label) \(app.buttons["Trill"].isSelected)")
             XCTAssertTrue(app.buttons["Trill"].isSelected)
@@ -2839,6 +2850,182 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["Picture"].firstMatch.waitForExistence(timeout: 10), "the scan is there again")
         sleep(2)
         shot("changed again")
+    }
+
+    /// Every kind of correction, on two pieces that were read from photos (46ba1f9a and 1edc2b38, not in the repository; ed9 puts them in): what is there after it, and that three taps are enough.
+    func testCorrectPage() throws {
+        app.buttons["Pieces"].tap()
+        let piece = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH '28 bars'")).firstMatch
+        try XCTSkipUnless(app.buttons["Start"].waitForExistence(timeout: 10) && piece.waitForExistence(timeout: 5), "the two pieces are not there")
+        for _ in 0..<6 where !piece.isHittable { app.swipeUp(velocity: 400) }
+        piece.tap()
+        XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 10))
+        sleep(2)
+        // Bars that are chosen in the piece are chosen in the editor.
+        line(2).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(1)
+        shot("chosen in the piece")
+        app.buttons["Change notes"].tap()
+        let state = app.staticTexts["State"], undo = app.buttons["Undo"], page = app.scrollViews.firstMatch
+        XCTAssertTrue(state.waitForExistence(timeout: 15))
+        sleep(3)
+        print("OPENED \(state.label)")
+        shot("opened")
+        XCTAssertTrue(state.label.hasPrefix("Bar"), state.label)
+
+        // The other corrections are tried even if one fails.
+        continueAfterFailure = true
+        var taps = 0, bar = 1
+        /// Where a note or a number stands, looked up in one go: a query for each would ask the app for every note of the page. Scrolling is no tap.
+        func find(_ text: String, _ number: Int, line: UInt) -> XCUICoordinate {
+            func search(_ own: XCUIElementSnapshot) -> CGRect? {
+                if own.label == text || text.hasPrefix(",") && own.label.hasSuffix(text) { return own.frame }
+                for child in own.children { if let frame = search(child) { return frame } }
+                return nil
+            }
+            let area = page.frame, origin = app.coordinate(withNormalizedOffset: .zero)
+            for turn in 0..<40 {
+                let frame = (try? page.snapshot()).flatMap(search)
+                if let frame, frame.minY > area.minY + 50, frame.maxY < area.maxY - 30 {
+                    bar = number
+                    return origin.withOffset(CGVector(dx: frame.midX, dy: frame.midY))
+                }
+                let isDown = frame.map { $0.midY > area.midY } ?? (turn < 20 ? number >= bar : number < bar), x = area.minX + 0.98 * area.width
+                origin.withOffset(CGVector(dx: x, dy: area.minY + (isDown ? 0.7 : 0.3) * area.height)).press(forDuration: 0.01, thenDragTo: origin.withOffset(CGVector(dx: x, dy: area.minY + (isDown ? 0.4 : 0.6) * area.height)))
+                usleep(500_000)
+            }
+            XCTFail("not on the page: \(text)", line: line)
+            return origin
+        }
+        func note(_ number: Int, _ hand: String, _ index: Int, line: UInt = #line) -> XCUICoordinate { find(", bar \(number), \(hand) hand, \(index)", number, line: line) }
+        func tap(_ number: Int, _ hand: String, _ index: Int, line: UInt = #line) { note(number, hand, index, line: line).tap(); taps += 1; usleep(500_000) }
+        func tap(bar number: Int, line: UInt = #line) { find("Bar number \(number)", number, line: line).tap(); taps += 1; usleep(500_000) }
+        func tap(_ name: String, line: UInt = #line) {
+            XCTAssertTrue(app.buttons[name].firstMatch.waitForExistence(timeout: 5), "no button \(name)", line: line)
+            app.buttons[name].firstMatch.tap()
+            taps += 1
+            usleep(500_000)
+        }
+        /// The finger rests on the first note and goes to the last.
+        func open(_ group: String) { if !app.buttons[group].firstMatch.isSelected { tap(group) } }
+        func draw(_ number: Int, _ hand: String, _ first: Int, _ last: Int, to other: Int? = nil) {
+            let from = note(number, hand, first), to = note(other ?? number, hand, last)
+            from.press(forDuration: 0.6, thenDragTo: to)
+            taps += 1
+            usleep(500_000)
+        }
+        func here(_ start: String) -> [String] { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Take away: \(start)")).allElementsBoundByIndex.map(\.label) }
+        func fixed(_ what: String, _ isRight: Bool, line: UInt = #line) {
+            print("TAPS \(taps) \(isRight ? "" : "WRONG ")\(what) | \(state.label) | \(here(""))")
+            shot(what)
+            XCTAssertTrue(isRight, "\(what): \(state.label) \(here(""))", line: line)
+            XCTAssertLessThanOrEqual(taps, 3, what, line: line)
+            taps = 0
+        }
+        func on(_ name: String) -> Bool { app.buttons[name].firstMatch.isSelected }
+
+        // One slur of the left hand from bar 1 to bar 2, where the reader had two short ones: the finger rests on the first chord and goes to the last.
+        draw(1, "left", 1, 1, to: 2); tap("Slur")
+        fixed("slur of the left hand, bars 1 to 2", here("Slur").count == 1 && here("Slur")[0].contains("bars 1 to 2"))
+        // The two of bars 5 to 8, one after the other; whatever stood there goes first.
+        for (number, index) in [(5, 1), (6, 1), (7, 1), (8, 1)] {
+            tap(number, "right", index)
+            taps = 0
+            while let own = here("Slur").first { tap(own); fixed("away: \(own)", !here("Slur").contains(own)) }
+        }
+        tap(5, "right", 1); tap("Slur"); tap(6, "right", 1)
+        fixed("slur from the half G to the half C", here("Slur G–C, bars 5 to 6").count == 1)
+        tap(6, "right", 1); tap("Slur"); tap(8, "right", 2)
+        fixed("the next one from the half C to the quarter G", here("Slur C–G, bars 6 to 8").count == 1 && here("Slur G–C, bars 5 to 6").count == 1)
+        // One inside: each has its name, and the outer one goes alone.
+        tap(7, "right", 1); tap("Slur"); tap(7, "right", 4)
+        fixed("one inside another", here("Slur").count == 2)
+        tap(7, "right", 2)
+        tap(here("Slur").first { $0.contains("bars") } ?? "none")
+        fixed("the outer one away", here("Slur").count == 1)
+        undo.tap()
+        // A tie, on and off.
+        tap(2, "right", 3); tap("Tie")
+        fixed("tie", on("Tie"))
+        tap(2, "right", 3); tap("Tie")
+        fixed("tie away", !on("Tie"))
+        // Where no such note follows it says so.
+        tap(8, "right", 1); tap("Tie")
+        fixed("no tie to another note", !on("Tie") && app.staticTexts["Said"].exists)
+        // Bar 5: too short, its eighths in two pairs.
+        tap(bar: 5)
+        if app.buttons["Make it fit"].exists { tap("Make it fit") }
+        fixed("bar 5 adds up", !state.label.contains("too short") && !app.buttons["Make it fit"].exists)
+        draw(5, "right", 3, 4); tap("Separate")
+        fixed("eighths in two pairs", on("Separate"))
+        draw(5, "right", 3, 6); tap("Join")
+        fixed("four eighths under one beam", on("Join"))
+        // Small notes.
+        tap(1, "right", 2); tap("Short grace note")
+        fixed("a small note with its stroke", on("Short grace note"))
+        tap(1, "right", 2); tap("All like this")
+        if !on("Short grace note") { tap("Short grace note") }
+        fixed("all small notes with their stroke", on("Short grace note"))
+        // Signs before a note, on and off.
+        tap(3, "right", 3)
+        tap("Natural")
+        fixed("natural sign", on("Natural"))
+        tap(3, "right", 3); tap("Natural")
+        fixed("natural sign away", !on("Natural"))
+        tap(3, "right", 3); tap("Sharp")
+        fixed("sharp", on("Sharp"))
+        tap(3, "right", 3); tap("Sharp")
+        fixed("sharp away", !on("Sharp"))
+        // Loudness, touch, fingers, words.
+        tap(2, "right", 1); open("Loudness"); tap("mf")
+        fixed("mf", on("mf"))
+        tap(2, "right", 2); tap("Softer"); tap(2, "right", 7)
+        fixed("softer", !here("Softer").isEmpty)
+        tap(3, "right", 1); tap("Louder"); tap(3, "right", 6)
+        fixed("louder", !here("Louder").isEmpty)
+        tap(4, "right", 1); open("Touch"); tap("Accent")
+        fixed("accent", on("Accent"))
+        tap(4, "right", 2); open("Fingers"); tap("Finger 4")
+        fixed("a finger", app.staticTexts["Said"].exists)
+        tap(17, "right", 1); open("Words"); tap("dolce")
+        fixed("dolce", on("dolce") || !here("“dolce”").isEmpty)
+        tap(21, "right", 1); open("Words"); tap("poco cresc.")
+        fixed("poco cresc.", !here("“poco cresc.”").isEmpty)
+        // Bars.
+        tap(bar: 9); if !on("Repeat begins") { tap("Repeat begins") }
+        fixed("repeat begins", on("Repeat begins"))
+        tap(bar: 24); if !on("Repeat ends") { tap("Repeat ends") }
+        fixed("repeat ends", on("Repeat ends"))
+        tap(bar: 28); if !on("Final bar line") { tap("Final bar line") }
+        fixed("final bar line", on("Final bar line"))
+        tap(bar: 1); tap("Tempo word")
+        app.typeText("Moderato")
+        tap("Write")
+        fixed("Moderato", !here("“Moderato”").isEmpty)
+        tap(bar: 25); tap("Name of a movement")
+        app.typeText("Romanze")
+        tap("Write")
+        fixed("name of a movement", !here("“Romanze”").isEmpty)
+        // A length, and a note's place.
+        tap(27, "right", 1); open("Notes"); tap("Quarter")
+        fixed("another length", on("Quarter"))
+        undo.tap()
+        tap(3, "right", 1)
+        let old = state.label, from = note(3, "right", 1)
+        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -30)))
+        taps += 1
+        sleep(1)
+        print("MOVED \(old) to \(state.label)")
+        fixed("a note dragged up", state.label != old)
+        undo.tap()
+        // What was confirmed is there when the piece is opened again.
+        app.buttons["Confirm"].tap()
+        XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 10))
+        sleep(2)
+        shot("the piece")
+        app.swipeUp(velocity: 600)
+        sleep(1)
+        shot("the piece, further down")
     }
 
     /// A page from the photo library that is corrected, confirmed, played and judged like any other piece.

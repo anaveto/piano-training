@@ -2,7 +2,7 @@ import Foundation
 
 /// Every sign that a sheet can hold: for the buttons of the note editor, its info button and Theory.
 struct NoteSign: Identifiable, Hashable {
-    enum Group: String, CaseIterable { case notes = "Notes", ornaments = "Ornaments", octaves = "Octaves", fingers = "Fingers", loudness = "Loudness", touch = "Touch", order = "Repeats", words = "Words", bars = "Bars" }
+    enum Group: String, CaseIterable { case notes = "Notes", ornaments = "Ornaments", octaves = "Octaves", fingers = "Fingers", loudness = "Loudness", touch = "Touch", order = "Repeats", words = "Words", bars = "Bars", keys = "Keyboard" }
     /// What the app does with it when the piece is played by the user.
     enum Judged: String {
         case yes = "It counts when you play."
@@ -21,7 +21,9 @@ struct NoteSign: Identifiable, Hashable {
     static let fixing = (name: "Fix clear reading errors automatically", text: "When the app reads a scan or a photo, it looks at the picture again and fixes what it clearly read wrong: octave lines, clefs, double sharps and flats, and turns. Each fix is marked green, and one tap takes it back. Where the app is not sure, it changes nothing and marks the place for you. Off: you see the page as it was first read.")
     /// What can be chosen in the editor besides the signs.
     static let ways = [
-        ("Choosing", "Tap a note. Tap it again for its whole chord. Draw a finger over several notes, or tap the numbers of the first and the last bar. A tap on the scan chooses the note there."),
+        ("Choosing", "Tap a note. Tap it again for its whole chord. For all notes up to another one, hold your finger on the first note and draw to the last, or tap the first and then hold the last. A tap beside the notes, or on the number, chooses the bar; a second one all bars up to there. A tap on the scan chooses the note there."),
+        ("Moving a note", "Tap the note, then drag it up or down. A finger that comes down anywhere else scrolls."),
+        ("What stands there already", "It is named above the buttons. A tap on the name takes it away, also one of two slurs."),
         ("Several", "On: each tap adds a note to what is chosen, or takes it out again. Off: a tap chooses that note alone."),
         ("All like this", "Chooses every place in the piece that has the same notes in length and direction, in the same hand. One tap on a sign then changes them all."),
         ("Both, Right, Left", "Which hand is meant when whole bars are chosen."),
@@ -41,6 +43,8 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "flat-flat", name: "Double flat", group: .notes, glyphs: [0xE264], meaning: "Two half steps lower.", judged: .yes),
         .init(id: "tie", name: "Tie", group: .notes, text: "Tie", meaning: "Held on into the next note of the same pitch, which is not struck again.", judged: .yes),
         .init(id: "tuplet", name: "Tuplet", group: .notes, glyphs: [0xE885, 0xE88A, 0xE884], meaning: "So many notes in the time of so many others: 3 in the time of 2, 5 in the time of 4.", judged: .yes),
+        .init(id: "join", name: "Join", group: .notes, text: "Join", meaning: "The chosen eighths, or shorter notes, stand under one beam.", judged: .page),
+        .init(id: "separate", name: "Separate", group: .notes, text: "Separate", meaning: "The chosen eighths, or shorter notes, have a beam of their own, apart from the notes beside them.", judged: .page),
         .init(id: "treble", name: "Treble clef", group: .notes, glyphs: [0xE050], meaning: "Its curl goes round the line of the G above middle C.", judged: .yes),
         .init(id: "bass", name: "Bass clef", group: .notes, glyphs: [0xE062], meaning: "Its two dots stand around the line of the F below middle C.", judged: .yes),
         // Ornaments.
@@ -127,6 +131,7 @@ struct NoteSign: Identifiable, Hashable {
         // Words.
         .init(id: "words", name: "Words", group: .words, text: "dolce", meaning: "How to play, such as dolce, legato or cresc.", judged: .page),
         .init(id: "tempo", name: "Tempo word", group: .words, text: "Allegro", meaning: "How fast, such as Allegro, rit. or a tempo.", judged: .page),
+        .init(id: "movement", name: "Name of a movement", group: .words, text: "Romanze", meaning: "The name of a part of the work. It begins a new line.", judged: .page),
         .init(id: "metronome", name: "Metronome number", group: .words, text: "♩ = 80", meaning: "So many of these notes a minute.", judged: .shown),
         .init(id: "harmony", name: "Chord symbol", group: .words, text: "Am7", meaning: "The chord that belongs to the notes.", judged: .page),
         .init(id: "rehearsal", name: "Letter", group: .words, text: "A", meaning: "The name of a part of the piece, in a frame.", judged: .page),

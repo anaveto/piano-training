@@ -97,7 +97,7 @@ extension Sheet {
             guard from + own.count <= events.count else { return nil }
             return (from..<from + own.count).map { index in
                 let event = events[index], up = index > from ? (event.pitches.last?.step ?? 0) - (events[index - 1].pitches.last?.step ?? 0) : 0
-                return "\(event.length) \(event.isGrace) \(event.pitches.count) \(event.marks.sorted()) \(up) \(event.gap ?? 0)"
+                return "\(event.isGrace ? "small" : "\(event.length)") \(event.pitches.count) \(event.marks.sorted()) \(up) \(event.gap ?? 0)"
             }
         }
         let wanted = figure(first.bar, first.voice, first.event)
@@ -140,26 +140,88 @@ extension Sheet {
         if chosen(choice).contains(where: { event($0.spot)!.pitches.contains { !(21...108).contains($0.key) } }) { self = old; throw Pick.Refusal("A note would leave the keyboard.") }
     }
 
-    /// `onwards`: also the same line or space in the rest of the bar, as a printed sign holds. Says how many notes that were.
+    /// Which accidentals the page shows in a bar, and what holds for each note without its own.
+    func shownSigns(_ bar: Int) -> [Spot: (isShown: Bool, usual: Int)] {
+        struct Line: Hashable { let staff: Int, step: Int }
+        func rows(_ bar: Int) -> [(spot: Spot, start: Int, isGrace: Bool, line: Line, pitch: Pitch)] {
+            chosen(Pick(bars: bar..<bar + 1)).flatMap { own in
+                event(own.spot)!.pitches.enumerated().map { index, pitch in
+                    let staff = bars[bar].voices[own.spot.voice].staff
+                    return (Spot(bar: bar, voice: own.spot.voice, event: own.spot.event, pitch: index), own.start, event(own.spot)!.isGrace, Line(staff: pitch.isAcross ? 1 - staff : staff, step: pitch.step), pitch)
+                }
+            }.sorted { ($0.start, $0.isGrace ? 0 : 1) < ($1.start, $1.isGrace ? 0 : 1) }
+        }
+        let key = key(at: bar), before = bar > 0 && sharps(at: bar - 1) == sharps(at: bar) ? Dictionary(rows(bar - 1).map { ($0.line, $0.pitch.alter) }) { $1 } : [:]
+        let held = bar > 0 ? Set(rows(bar - 1).filter { $0.pitch.isTied }.map { $0.line }) : []
+        var now: [Line: Int] = [:], out: [Spot: (isShown: Bool, usual: Int)] = [:]
+        for own in rows(bar) {
+            let usual = now[own.line] ?? key.sign(ofStep: own.pitch.step)
+            if now[own.line] == nil, held.contains(own.line), before[own.line] == own.pitch.alter { out[own.spot] = (false, own.pitch.alter); continue }
+            let reminder = now[own.line] == nil && (before[own.line] ?? own.pitch.alter) != own.pitch.alter
+            out[own.spot] = (own.pitch.alter != usual || (own.pitch.sign ?? reminder), usual)
+            now[own.line] = own.pitch.alter
+        }
+        return out
+    }
+
+    /// An accidental on the chosen notes; where it stands already it goes, and what the key or the bar has holds again. A sign that the key has anyway can be put
+    /// there as a reminder. `onwards`: also the same line or space in the rest of the bar, as a printed sign holds. Says how many notes that were.
     mutating func set(alter: Int, on choice: Pick, onwards: Bool = false) -> Int {
-        var more: Set<Spot> = []
-        let own = chosen(choice)
-        if onwards, own.count == 1, let first = own.first, let event = event(first.spot), let pitch = event.pitches.indices.first(where: { first.pitches?.contains($0) ?? true }), event.pitches.count == 1 || first.pitches?.count == 1 {
-            let old = event.pitches[pitch], staff = old.isAcross ? 1 - bars[first.spot.bar].voices[first.spot.voice].staff : bars[first.spot.bar].voices[first.spot.voice].staff
-            for other in chosen(Pick(bars: first.spot.bar..<first.spot.bar + 1)) where other.start > first.start || other.start == first.start && other.spot.voice == first.spot.voice && other.spot.event > first.spot.event {
-                let voice = bars[other.spot.bar].voices[other.spot.voice]
-                for (index, note) in voice.events[other.spot.event].pitches.enumerated() where note.step == old.step && note.alter == old.alter && (note.isAcross ? 1 - voice.staff : voice.staff) == staff {
-                    more.insert(Spot(bar: other.spot.bar, voice: other.spot.voice, event: other.spot.event, pitch: index))
+        let isOff = has([2: "double-sharp", 1: "sharp", 0: "natural", -1: "flat", -2: "flat-flat"][alter]!, choice)
+        var more = 0
+        for own in chosen(choice) {
+            for index in event(own.spot)!.pitches.indices where own.pitches?.contains(index) ?? true {
+                let spot = Spot(bar: own.spot.bar, voice: own.spot.voice, event: own.spot.event, pitch: index), signs = shownSigns(own.spot.bar), old = event(own.spot)!.pitches[index]
+                guard let here = signs[spot] else { continue }
+                var new = old
+                if isOff { if old.alter != here.usual { (new.alter, new.sign) = (here.usual, nil) } else { new.sign = false } } else if old.alter != alter { (new.alter, new.sign) = (alter, nil) } else if !here.isShown { new.sign = true }
+                bars[spot.bar].voices[spot.voice].events[spot.event].pitches[index] = new
+                bars[spot.bar].isRepaired = false
+                guard onwards, new.alter != old.alter else { continue }
+                // Those after it on the same line or space that had no sign of their own.
+                let staff = bars[spot.bar].voices[spot.voice].staff, line = old.isAcross ? 1 - staff : staff
+                for other in chosen(Pick(bars: spot.bar..<spot.bar + 1)) where other.start > own.start || other.start == own.start && other.spot.voice == own.spot.voice && other.spot.event > own.spot.event {
+                    for (place, note) in event(other.spot)!.pitches.enumerated() where note.step == old.step && note.alter == old.alter && (note.isAcross ? 1 - bars[other.spot.bar].voices[other.spot.voice].staff : bars[other.spot.bar].voices[other.spot.voice].staff) == line {
+                        guard signs[Spot(bar: other.spot.bar, voice: other.spot.voice, event: other.spot.event, pitch: place)]?.isShown == false, !choice.notes.contains(Spot(bar: other.spot.bar, voice: other.spot.voice, event: other.spot.event, pitch: place)) else { continue }
+                        bars[other.spot.bar].voices[other.spot.voice].events[other.spot.event].pitches[place].alter = new.alter
+                        more += 1
+                    }
                 }
             }
+            bars[own.spot.bar].voices[own.spot.voice].events[own.spot.event].pitches.sort { $0.key < $1.key }
         }
-        changeNotes(choice) { $1.alter = alter }
-        if !more.isEmpty { changeNotes(Pick(more)) { $1.alter = alter } }
-        return more.count
+        return more
+    }
+
+    /// Under one beam, or a group of their own; the same once more: as usual.
+    mutating func beam(_ isJoined: Bool, on choice: Pick) throws {
+        var found = false
+        for run in runs(chosen(choice).map(\.spot)) {
+            let notes = run.filter { event($0)!.length.type >= 8 && !event($0)!.isGrace }
+            guard isJoined ? notes.count > 1 : !notes.isEmpty else { continue }
+            found = true
+            let isOn = has(isJoined ? "join" : "separate", Pick(Set(notes)))
+            for (index, spot) in notes.enumerated() { change(spot) { $0.beam = isOn ? nil : index > 0 ? true : isJoined ? $0.beam : false } }
+            if !isJoined, let next = event(after: notes.last!), next.bar == notes.last!.bar { change(next) { $0.beam = isOn ? nil : false } }
+        }
+        if !found { throw Pick.Refusal(isJoined ? "Choose two or more notes with flags: eighths or shorter." : "Choose notes with flags: eighths or shorter.") }
     }
 
     /// Notes of chords, or whole ones, from the last to the first; the bar gets shorter by those that are gone.
     mutating func delete(_ choice: Pick) {
+        // A slur that loses its end reaches to the note before it, and one that loses its beginning from the note after it.
+        let gone = Set(chosen(choice, rests: true).filter { $0.pitches == nil }.map(\.spot))
+        func near(_ place: Place, _ way: Int) -> Place? {
+            let staff = bars[place.bar].voices[place.voice].staff, all = chosen(Pick(bars: max(0, place.bar - 1)..<min(bars.count, place.bar + 2))).map(\.spot).filter { bars[$0.bar].voices[$0.voice].staff == staff && event($0)?.isGrace == false }.map(\.place).sorted()
+            return (way > 0 ? all.first { $0 > place && !gone.contains($0.spot) } : all.last { $0 < place && !gone.contains($0.spot) })
+        }
+        let old = slurs
+        if old.contains(where: { gone.contains($0.from.spot) || gone.contains($0.to.spot) }) {
+            set(slurs: old.compactMap { own in
+                let from = gone.contains(own.from.spot) ? near(own.from, 1) : own.from, to = gone.contains(own.to.spot) ? near(own.to, -1) : own.to
+                return from.flatMap { from in to.flatMap { from < $0 ? Slur(from: from, to: $0) : nil } }
+            })
+        }
         for own in chosen(choice, rests: true).sorted(by: { ($0.spot.bar, $0.spot.voice, $0.spot.event) > ($1.spot.bar, $1.spot.voice, $1.spot.event) }) {
             if let pitches = own.pitches { for pitch in pitches.sorted(by: >) { delete(Spot(bar: own.spot.bar, voice: own.spot.voice, event: own.spot.event, pitch: pitch)) } } else { delete(own.spot) }
         }
@@ -170,6 +232,7 @@ extension Sheet {
         let range = range.clamped(to: 0..<bars.count)
         if range.count == bars.count { throw Pick.Refusal("One bar has to stay.") }
         for bar in range.reversed() { deleteBar(bar) }
+        dropLooseSlurs()
     }
 
     /// Each run of notes changes places with the one before it in its voice, or after it.
@@ -229,10 +292,18 @@ extension Sheet {
         switch id {
         case "sharp", "natural", "flat", "double-sharp", "flat-flat":
             let alter = Music.marks[id]!
-            return !own.isEmpty && own.allSatisfy { note in event(note.spot)!.pitches.enumerated().allSatisfy { note.pitches?.contains($0) == false || $1.alter == alter } }
+            // Lit where the sign can be seen.
+            let signs = Set(own.map(\.spot.bar)).reduce(into: [Spot: (isShown: Bool, usual: Int)]()) { $0.merge(shownSigns($1)) { a, _ in a } }
+            return !own.isEmpty && own.allSatisfy { note in event(note.spot)!.pitches.enumerated().allSatisfy { note.pitches?.contains($0) == false || $1.alter == alter && signs[Spot(bar: note.spot.bar, voice: note.spot.voice, event: note.spot.event, pitch: $0)]?.isShown == true } }
+        case "join": return own.count > 1 && own.dropFirst().allSatisfy { event($0.spot)!.beam == true }
+        case "separate": return !own.isEmpty && event(own[0].spot)!.beam == false && own.dropFirst().allSatisfy { event($0.spot)!.beam == true }
         case "tie": return !own.isEmpty && own.allSatisfy { note in event(note.spot)!.pitches.enumerated().contains { note.pitches?.contains($0) != false && $1.isTied } }
         case "wavy-line": return !own.isEmpty && stretches(choice).allSatisfy { stretch in stretch.spots.first.flatMap { event($0) }?.marks.contains("wavy-line") == true }
-        case "slur": return stretches(choice).allSatisfy { stretch in stretch.spots.first.flatMap { event($0) }?.slurBegins ?? 0 > 0 } && !own.isEmpty
+        case "slur":
+            // Of one note: a slur that begins there.
+            if own.count == 1 { return slurs.contains { $0.from.spot == own[0].spot } }
+            let all = Set(slurs), wanted = slurs(over: choice)
+            return !wanted.isEmpty && wanted.allSatisfy(all.contains)
         case "grace-short": return !events.isEmpty && events.allSatisfy { $0.isGrace && $0.marks.contains("slash") }
         case "grace-long": return !events.isEmpty && events.allSatisfy { $0.isGrace && $0.marks.contains("long") }
         case _ where id.hasPrefix("finger-"): return !own.isEmpty && own.allSatisfy { note in event(note.spot)!.pitches.enumerated().contains { note.pitches?.contains($0) != false && $1.finger == String(id.last!) } }
@@ -264,12 +335,13 @@ extension Sheet {
             return (choice, more == 0 ? nil : "Also \(counted(more, "note")) later in the bar, as the sign holds to its end.")
         case "tie": try tie(choice, !isOn)
         case "slur": try slur(choice, !isOn)
+        case "join", "separate": try beam(id == "join", on: choice)
         case "wavy-line": try trill(choice, !isOn)
         case "grace-short", "grace-long": return try grace(id == "grace-short" ? "slash" : "long", on: choice, isOn: isOn)
         case _ where id.hasPrefix("finger-"): changeNotes(choice) { $1.finger = isOn ? nil : String(id.last!) }
         case _ where NoteSign.octaves[id] != nil:
             let old = self
-            for own in stretches(choice) { do { try line(isOn ? 0 : NoteSign.octaves[id]!, over: own) } catch { self = old; throw error } }
+            for own in stretches(choice) { do { try put(isOn ? 0 : NoteSign.octaves[id]!, over: own) } catch { self = old; throw error } }
         case "repeat-begin": bars[range.lowerBound].opens = isOn ? nil : true
         case "repeat-end": bars[range.upperBound - 1].closes = isOn ? nil : 2
         case "ending-1", "ending-2":
@@ -396,19 +468,41 @@ extension Sheet {
         if !found { throw Pick.Refusal("A tie needs the same note right after this one.") }
     }
 
-    /// Over each stretch, in each of its voices; from a single note to the next one.
-    private mutating func slur(_ choice: Pick, _ isOn: Bool) throws {
-        var found = false
-        for own in stretches(choice) {
-            for (_, spots) in Dictionary(grouping: own.spots.filter { event($0)?.pitches.isEmpty == false }, by: \.voice).sorted(by: { $0.key < $1.key }) {
-                let order = spots.sorted { ($0.bar, $0.event) < ($1.bar, $1.event) }
-                guard let from = order.first, let to = order.count > 1 ? order.last : follower(from) else { continue }
-                found = true
-                change(from) { $0.slurBegins = max(0, $0.slurBegins + (isOn ? 1 : -1)) }
-                change(to) { $0.slurEnds = max(0, $0.slurEnds + (isOn ? 1 : -1)) }
-            }
+    /// One for each hand, from its first chosen note to its last; from a single note to the next one.
+    private func slurs(over choice: Pick) -> [Slur] {
+        stretches(choice).reduce(into: [Int: [Spot]]()) { $0[$1.staff, default: []] += $1.spots }.sorted { $0.key < $1.key }.compactMap { _, spots in
+            let all = spots.filter { event($0)?.pitches.isEmpty == false }.map(\.place).sorted()
+            guard let from = all.first, let to = all.count > 1 ? all.last : follower(from.spot)?.place, from != to else { return nil }
+            return Slur(from: from, to: to)
         }
-        if !found { throw Pick.Refusal("A slur needs a note after this one.") }
+    }
+
+    /// The slurs that together go the whole way of this one, each from the end of the one before.
+    private func chain(_ slur: Slur, in all: [Slur]) -> [Slur] {
+        func way(_ from: Place) -> [Slur]? {
+            for next in all where next.from == from && next != slur && next.to <= slur.to {
+                if next.to == slur.to { return [next] }
+                if let rest = way(next.to) { return [next] + rest }
+            }
+            return nil
+        }
+        return way(slur.from).flatMap { $0.count > 1 ? $0 : nil } ?? []
+    }
+
+    private mutating func slur(_ choice: Pick, _ isOn: Bool) throws {
+        let own = chosen(choice), all = slurs
+        // At one note the slur that begins there is meant; one that ends there can be followed by the next.
+        if !isOn, own.count == 1 {
+            let here = all.filter { $0.from.spot == own[0].spot }
+            if here.count > 1 { throw Pick.Refusal("Several slurs begin here. Tap the one that is to go, above the buttons.") }
+            return set(slurs: all.filter { !here.contains($0) })
+        }
+        let new = slurs(over: choice)
+        if new.isEmpty { throw Pick.Refusal("A slur needs a note after this one.") }
+        if !isOn { return set(slurs: all.filter { !new.contains($0) }) }
+        // Short ones that go from its first note to its last without a gap were read in place of this one.
+        let short = new.flatMap { chain($0, in: all) }
+        set(slurs: all.filter { !short.contains($0) } + new)
     }
 
     /// A trill whose line goes from the first note of each voice to its last.
@@ -440,7 +534,7 @@ extension Sheet {
     }
 
     /// The notes stay where they stand, and sound that much higher.
-    private mutating func line(_ up: Int, over own: Stretch) throws {
+    mutating func put(_ up: Int, over own: Stretch) throws {
         let begins = begins
         for bar in bars.indices where begins[bar] < own.to && begins[bar + 1] > own.from {
             let whole = ticks(of: bar), from = max(0, own.from - begins[bar]), to = min(whole, own.to - begins[bar])
@@ -694,8 +788,9 @@ extension Sheet {
             var main = events[meant.from]
             // A curve over the ornament alone goes with it.
             var ends = 0, open = 0
+            let curves = events.flatMap { $0.slurs ?? [] }, alone = Set(curves.map(\.id)).filter { id in curves.count { $0.id == id } == 2 }, left = curves.filter { !alone.contains($0.id) }
             for event in events { for _ in 0..<event.slurEnds { if open > 0 { open -= 1 } else { ends += 1 } }; open += event.slurBegins }
-            (main.pitches, main.isGrace, main.slurBegins, main.slurEnds) = (meant.pitches, false, open, ends)
+            (main.pitches, main.isGrace, main.slurBegins, main.slurEnds, main.slurs) = (meant.pitches, false, open, ends, left.isEmpty ? nil : left)
             main.marks = events.reduce(into: Set<String>()) { $0.formUnion($1.marks) }.subtracting(Self.rivals(meant.id)).subtracting(["slash", "long"]).union([meant.id]).union(meant.more)
             let held = events.last!.pitches.filter(\.isTied).map(\.key)
             for index in main.pitches.indices { main.pitches[index].isTied = held.contains(main.pitches[index].key) }
@@ -705,7 +800,7 @@ extension Sheet {
                 var own = main
                 own.length = length
                 if place + 1 < parts.count { for index in own.pitches.indices { own.pitches[index].isTied = true } }
-                if place > 0 { (own.marks, own.slurEnds) = ([], 0); for index in own.pitches.indices { own.pitches[index].finger = nil } }
+                if place > 0 { (own.marks, own.slurEnds, own.slurs) = ([], 0, nil); for index in own.pitches.indices { own.pitches[index].finger = nil } }
                 if place + 1 < parts.count { own.slurBegins = 0 }
                 return own
             } + meant.tail
