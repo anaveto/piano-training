@@ -4664,10 +4664,14 @@ final class UITests: XCTestCase {
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
-        for _ in 0..<16 where !app.buttons["Default values"].isHittable { app.swipeUp() }
+        sleep(1)
+        // The colours stand in the middle of a long page, the button at its end; each is there only near what the page shows.
+        for _ in 0..<40 where !app.colorWells.firstMatch.exists { app.swipeUp(velocity: 500) }
         XCTAssertTrue(right().contains("blue"), right())
+        for _ in 0..<30 where !(app.buttons["Default values"].exists && app.buttons["Default values"].isHittable) { app.swipeUp(velocity: 800) }
         reset("Default values")
         sleep(1)
+        for _ in 0..<20 where !app.colorWells.firstMatch.exists { app.swipeDown(velocity: 400) }
         XCTAssertTrue(right().contains("green"), right())
     }
 
@@ -4806,13 +4810,15 @@ final class UITests: XCTestCase {
             app.buttons["Home screen and daily targets"].firstMatch.tap()
             XCTAssertTrue(app.switches["Rhythm"].waitForExistence(timeout: 5))
             // One minute is no step of the target: five are, and the days before are made by "STEP history".
-            stepper("10 minutes a day, Sight reading").buttons.element(boundBy: 0).tap()
+            // Below the switches; a row is there once the page has been scrolled to it.
+            let first = stepper("10 minutes a day, Sight reading")
+            for _ in 0..<10 where !(first.exists && first.isHittable) { app.swipeUp(velocity: 300) }
+            first.buttons.element(boundBy: 0).tap()
             XCTAssertTrue(stepper("5 minutes a day, Sight reading").waitForExistence(timeout: 3))
             stepper("5 minutes a day, Sight reading").buttons.element(boundBy: 0).tap()
             XCTAssertTrue(stepper("no target, Sight reading").waitForExistence(timeout: 3))
-            // Further down: its row is there once the page has been scrolled to it.
             let target = stepper("10 minutes a day, Chord notation")
-            for _ in 0..<8 where !(target.exists && target.isHittable) { app.swipeUp(velocity: 400) }
+            for _ in 0..<8 where !(target.exists && target.isHittable) { app.swipeUp(velocity: 300) }
             target.buttons.element(boundBy: 0).tap()
             shot("targets")
             app.navigationBars["Home screen"].buttons.firstMatch.tap()
@@ -4850,11 +4856,16 @@ final class UITests: XCTestCase {
             sleep(1)
             shot("statistics, \(span)")
         }
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Notes and chords by ear: Time'")).firstMatch.tap()
+        // The trainings stand below the chart and the numbers, by their cards.
+        let own = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Notes and chords by ear: '")).firstMatch
+        for _ in 0..<10 where !(own.exists && own.isHittable) { app.swipeUp(velocity: 400) }
+        own.tap()
         sleep(2)
         shot("one training")
         // The heading stands in capitals.
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Most errors, all time'")).firstMatch.waitForExistence(timeout: 3))
+        let errors = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Most errors, all time'")).firstMatch
+        for _ in 0..<8 where !errors.exists { app.swipeUp(velocity: 400) }
+        XCTAssertTrue(errors.waitForExistence(timeout: 3))
         app.buttons["Done"].tap()
         app.swipeUp()
         sleep(1)
