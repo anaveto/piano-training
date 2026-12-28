@@ -3087,6 +3087,49 @@ final class UITests: XCTestCase {
         shot("next")
     }
 
+    /// A sound file from the iPad's files: its notes are written down, it gets a name and stands beside the pianists, and the bars played louder are found against it.
+    func testOwnRecording() throws {
+        step("add A")
+        see("Connected")
+        try XCTSkipUnless(app.buttons["Great performances"].waitForExistence(timeout: 5), "this copy of the app has none")
+        step("sound chopin-op28-7 1 45 45")
+        app.buttons["Great performances"].tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
+        try XCTSkipUnless(app.buttons["My recordings"].exists, "this copy of the app writes no notes down")
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("Op. 28 No. 7")
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Op. 28 No. 7'")).firstMatch.tap()
+        let add = app.buttons["Add a recording"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 20))
+        for _ in 0..<8 where !add.isHittable { app.scrollViews.element(boundBy: 0).swipeLeft() }
+        add.tap()
+        shot("file or room")
+        app.buttons["Sound file"].tap()
+        let file = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'Recording'")).firstMatch
+        if !file.waitForExistence(timeout: 10), app.buttons["Browse"].exists { app.buttons["Browse"].firstMatch.tap() }
+        if !file.waitForExistence(timeout: 5) { app.staticTexts["On My iPad"].firstMatch.tap() }
+        XCTAssertTrue(file.waitForExistence(timeout: 10))
+        shot("files")
+        file.tap()
+        if app.buttons["Open"].waitForExistence(timeout: 2) { app.buttons["Open"].tap() }
+        let name = app.textFields["Who plays"]
+        XCTAssertTrue(name.waitForExistence(timeout: 180))
+        name.tap()
+        name.typeText("My teacher")
+        shot("written down")
+        app.buttons["Add"].tap()
+        XCTAssertTrue(app.buttons["pianist My teacher"].waitForExistence(timeout: 10))
+        step("play chopin-op28-7 1 12 17")
+        let places = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'place '"))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'louder here than'")).firstMatch.waitForExistence(timeout: 90))
+        shot("beside the own recording")
+        XCTAssertLessThan(places.count, 4)
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Cancel"].firstMatch.tap()
+        app.buttons["My recordings"].tap()
+        shot("my recordings")
+    }
+
     /// Finger exercises of Brahms and Liszt among the studies: found by name, drawn, and played in free tempo.
     func testStudies() throws {
         step("add A")

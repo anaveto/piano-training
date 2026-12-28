@@ -28,8 +28,6 @@ final class Recordings {
     }
 
     func of(_ piece: String) -> [Performance] { all.filter { $0.piece == piece }.map(\.performance) }
-    /// Those without a score, the newest first.
-    var solos: [Performance] { all.filter { $0.piece == nil }.sorted { $0.date > $1.date }.map(\.performance) }
 
     @discardableResult func add(_ strokes: [Stroke], player: String, piece: String?, title: String) throws -> Own {
         let begin = strokes.first?.on ?? 0, own = Own(id: "own-" + UUID().uuidString, player: player, piece: piece, title: title, date: .now, seconds: (strokes.map(\.off).max() ?? 0) - begin)

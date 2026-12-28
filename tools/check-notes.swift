@@ -8,7 +8,7 @@ import os
 let log = Logger(subsystem: "notes", category: "notes")
 let compiled = try! MLModel.compileModel(at: URL(fileURLWithPath: CommandLine.arguments[1])), writer = NoteWriter(compiled)!
 for index in stride(from: 2, to: CommandLine.arguments.count - 1, by: 2) {
-    let begin = Date(), sound = try! NoteWriter.sound(URL(fileURLWithPath: CommandLine.arguments[index])), found = try! writer.strokes(sound), took = -begin.timeIntervalSinceNow
+    let begin = Date(), sound = try! await NoteWriter.sound(URL(fileURLWithPath: CommandLine.arguments[index])), found = try! writer.strokes(sound), took = -begin.timeIntervalSinceNow
     let played = try! String(contentsOfFile: CommandLine.arguments[index + 1], encoding: .utf8).split(separator: "\n").map { line -> (on: Double, key: Int, velocity: Double) in let x = line.split(separator: " ").compactMap { Double($0) }; return (x[0], Int(x[1]), x[2]) }
     // The two may begin at another second: the shift under which most notes agree.
     var shifts: [Int: Int] = [:]

@@ -5,7 +5,7 @@ import CoreML
 /// https://github.com/SimonChen026/Harmonia; the steps before and after it as there.
 struct NoteWriter {
     static let isThere = Bundle.main.url(forResource: "NoteWriter", withExtension: "mlmodelc") != nil
-    static let rate = 16000, window = 160_000, hop = 80_000, perSecond = 100.0
+    static let rate = 16000, window = 160_000, hop = 80_000, perSecond = 100.0, most = 3600
     private static let curves = ["reg_onset_output", "reg_offset_output", "frame_output", "velocity_output"]
     private let model: MLModel
 
@@ -16,6 +16,15 @@ struct NoteWriter {
 
     /// The strokes of a sound at 16,000 samples a second, one channel. `progress`: 0 to 1.
     func strokes(_ sound: [Float], progress: (Double) -> Void = { _ in }) throws -> [Stroke] {
+        // Ten minutes at a time: the curves of an hour take 500 MB.
+        let long = 120 * Self.hop
+        return try stride(from: 0, to: max(1, sound.count), by: long).flatMap { begin in
+            let end = min(sound.count, begin + long), shift = Double(begin) / Double(Self.rate)
+            return try part(Array(sound[begin..<end])) { progress((Double(begin) + $0 * Double(end - begin)) / Double(max(1, sound.count))) }.map { Stroke(key: $0.key, on: $0.on + shift, off: $0.off + shift, velocity: $0.velocity) }
+        }
+    }
+
+    private func part(_ sound: [Float], progress: (Double) -> Void) throws -> [Stroke] {
         let parts = max(1, (sound.count + Self.window - 1) / Self.window), padded = sound + [Float](repeating: 0, count: parts * Self.window - sound.count), starts = Array(stride(from: 0, through: padded.count - Self.window, by: Self.hop))
         var rows = [[Float]](repeating: [], count: 4)
         for (index, start) in starts.enumerated() {
@@ -25,7 +34,7 @@ struct NoteWriter {
             let out = try model.prediction(from: MLDictionaryFeatureProvider(dictionary: ["audio": MLFeatureValue(multiArray: input)]))
             for (place, name) in Self.curves.enumerated() {
                 guard let own = out.featureValue(for: name)?.multiArrayValue else { throw CocoaError(.coderInvalidValue) }
-                let values = own.dataType == .float32 ? Array(UnsafeBufferPointer(start: own.dataPointer.assumingMemoryBound(to: Float.self), count: own.count)) : (0..<own.count).map { own[$0].floatValue }
+                let values = MLShapedArray<Float>(converting: own).scalars
                 // Of windows that overlap by half, the middle of each counts.
                 let quarter = 250 * 88, first = index == 0 ? 0 : quarter, last = index == starts.count - 1 ? (starts.count == 1 ? values.count : 4 * quarter) : 3 * quarter
                 rows[place] += values[first..<last]
@@ -66,22 +75,23 @@ struct NoteWriter {
         return out
     }
 
-    /// A sound file as the network needs it.
-    static func sound(_ url: URL) throws -> [Float] {
-        let file = try AVAudioFile(forReading: url), from = file.processingFormat
-        guard let to = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: Double(rate), channels: 1, interleaved: false), let converter = AVAudioConverter(from: from, to: to), let buffer = AVAudioPCMBuffer(pcmFormat: from, frameCapacity: 65536) else { throw CocoaError(.fileReadCorruptFile) }
-        var out: [Float] = [], isOver = false
-        while true {
-            guard let part = AVAudioPCMBuffer(pcmFormat: to, frameCapacity: 65536) else { throw CocoaError(.fileReadCorruptFile) }
-            var problem: NSError?
-            let status = converter.convert(to: part, error: &problem) { _, state in
-                if !isOver { buffer.frameLength = 0; do { try file.read(into: buffer, frameCount: 65536) } catch { isOver = true }; if buffer.frameLength == 0 { isOver = true } }
-                state.pointee = isOver ? .endOfStream : .haveData
-                return isOver ? nil : buffer
-            }
-            if let problem { throw problem }
-            if let data = part.floatChannelData { out += UnsafeBufferPointer(start: data[0], count: Int(part.frameLength)) }
-            if status == .endOfStream || part.frameLength == 0 { return out }
+    /// The sound of a file, also of a film, as the network needs it: its first hour.
+    static func sound(_ url: URL) async throws -> [Float] {
+        let asset = AVURLAsset(url: url)
+        guard let track = try await asset.loadTracks(withMediaType: .audio).first else { throw CocoaError(.fileReadCorruptFile) }
+        let reader = try AVAssetReader(asset: asset)
+        let out = AVAssetReaderTrackOutput(track: track, outputSettings: [AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: rate, AVNumberOfChannelsKey: 1, AVLinearPCMBitDepthKey: 32, AVLinearPCMIsFloatKey: true, AVLinearPCMIsNonInterleaved: false, AVLinearPCMIsBigEndianKey: false])
+        reader.add(out)
+        reader.startReading()
+        var sound: [Float] = []
+        while sound.count < most * rate, let part = out.copyNextSampleBuffer() {
+            try Task.checkCancellation()
+            guard let block = CMSampleBufferGetDataBuffer(part) else { continue }
+            let old = sound.count, count = CMBlockBufferGetDataLength(block) / 4
+            sound += [Float](repeating: 0, count: count)
+            sound.withUnsafeMutableBytes { _ = CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: count * 4, destination: $0.baseAddress! + old * 4) }
         }
+        if let problem = reader.error { throw problem }
+        return sound
     }
 }

@@ -66,6 +66,7 @@ The tools that make these four files are not in this repository. `Repertoire.pie
 - `tools/performances/` makes the file from the collections named under [Credits](../README.md#credits-and-licenses); the first lines of each tool say what it takes. `candidates.py` finds the recordings of each score, `heard.py` and `fans.py` ask how well known recording and pianist are, `songs.py` which song a video plays, `long.py` which pieces are inside a long video, and `make.py` packs them.
 - `tools/lay-performances.swift` lays every recording on its score; what does not fit is left out.
 - `tools/check-alike.swift` checks the places that differ: it changes a recording in known bars and looks whether these bars are found.
+- `tools/check-notes.swift` checks the notes that the app writes down from sound against those that were played.
 
 ## The same music twice
 

@@ -44,7 +44,7 @@ struct SideBySideView: View {
         .background(Color.paper)
         .navigationTitle(page.title)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $adds) { RecordingView(piece: SideBySide.name(page.id), title: page.title, ground: page.ground) { page.add($0) } }
+        .sheet(isPresented: $adds) { RecordingView(piece: SideBySide.name(page.id), title: page.title, ground: page.ground, player: player) { page.add($0) } }
         .sheet(item: $web) { Safari(url: $0.url).ignoresSafeArea() }
         .navigationDestination(item: $next) { id in if let piece = Pieces.shared[id] { SideBySideView(piece, player: player) } }
         .task(id: [page.first, page.second, .pianist(page.id)]) { await page.load(); chosen = page.differences.first; passage = chosen?.bars }
