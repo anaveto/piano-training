@@ -76,6 +76,8 @@ struct WorkPage: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
     let engine: any Engine
     let settings: Settings
+    /// Whose minutes it counts for.
+    let home: Subject
     /// The session that this is a part of.
     let practice: Practice?
     /// Another page stands above this one.
@@ -98,8 +100,8 @@ struct WorkPage: ViewModifier {
     /// Seconds of this training today, before the page opened.
     @State private var before: Double?
 
-    init(_ engine: any Engine, _ settings: Settings, waiting: Bool, practice: Practice?, isCovered: Bool, isEmpty: Bool, repeats: Bool, isTitled: Bool, start: @escaping (Bool) -> Void) {
-        (self.engine, self.settings, self.practice, self.isCovered, self.isEmpty, self.repeats, self.isTitled, self.start) = (engine, settings, practice, isCovered, isEmpty, repeats, isTitled, start)
+    init(_ engine: any Engine, _ settings: Settings, home: Subject?, waiting: Bool, practice: Practice?, isCovered: Bool, isEmpty: Bool, repeats: Bool, isTitled: Bool, start: @escaping (Bool) -> Void) {
+        (self.engine, self.settings, self.home, self.practice, self.isCovered, self.isEmpty, self.repeats, self.isTitled, self.start) = (engine, settings, home ?? engine.course.subject, practice, isCovered, isEmpty, repeats, isTitled, start)
         _isOn = State(initialValue: !waiting)
     }
 
@@ -115,7 +117,7 @@ struct WorkPage: ViewModifier {
             .overlay {
                 if midi.connected == nil { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
             }
-            .toolbar { if !isTitled { ToolbarItem(placement: .principal) { WorkTitle(subject: engine.course.subject, practice: practice, before: before ?? statistics.today(engine.course.subject)) } } }
+            .toolbar { if !isTitled { ToolbarItem(placement: .principal) { WorkTitle(subject: home, practice: practice, before: before ?? statistics.today(home)) } } }
             .toolbar {
                 GuideButton(guide: engine.guide(settings)) { isGuided = $0 }
                 if isOver, repeats {
@@ -127,7 +129,7 @@ struct WorkPage: ViewModifier {
             }
             .onPedal { if !isOn || settings.pedal != 64 || !engine.usesRightPedal { toggle() } }
             .onAppear {
-                before = before ?? statistics.today(engine.course.subject)
+                before = before ?? statistics.today(home)
                 midi.onKey = { note, down, time, velocity in
                     if down { statistics.notes.strike(note, velocity) }
                     engine.key(note, down, at: time, velocity: velocity)
@@ -170,6 +172,10 @@ struct WorkPage: ViewModifier {
             start(!running)
             // There is nothing to play.
             if engine.isAtEnd { practice?.finish(share: nil, isEmpty: true) }
+        } else if isEmpty, isReady, !isAway {
+            // Nothing is chosen any more: the question that stood open goes.
+            start(false)
+            engine.hold()
         } else if ran {
             log.notice("work on \(name, privacy: .public) is held\(isAway ? ": keyboard or app away" : isOn ? ": another page" : "", privacy: .public)")
             engine.hold()
@@ -181,14 +187,14 @@ struct WorkPage: ViewModifier {
         rest()
     }
 
-    private func practised() { if let practice { practice.practise() } else { statistics.practise(engine.course.subject) } }
+    private func practised() { if let practice { practice.practise() } else { statistics.practise(home) } }
     private func rest() { if let practice { practice.rest() } else { statistics.rest() } }
 }
 
 extension View {
-    func work(_ engine: any Engine, _ settings: Settings, waiting: Bool, practice: Practice? = nil, isCovered: Bool = false, isEmpty: Bool = false, repeats: Bool = false, isTitled: Bool = false,
+    func work(_ engine: any Engine, _ settings: Settings, home: Subject? = nil, waiting: Bool, practice: Practice? = nil, isCovered: Bool = false, isEmpty: Bool = false, repeats: Bool = false, isTitled: Bool = false,
               start: @escaping (Bool) -> Void) -> some View {
-        modifier(WorkPage(engine, settings, waiting: waiting, practice: practice, isCovered: isCovered, isEmpty: isEmpty, repeats: repeats, isTitled: isTitled, start: start))
+        modifier(WorkPage(engine, settings, home: home, waiting: waiting, practice: practice, isCovered: isCovered, isEmpty: isEmpty, repeats: repeats, isTitled: isTitled, start: start))
     }
 
     /// What the pedal does on this page, until another page stands above it.

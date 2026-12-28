@@ -20,6 +20,8 @@ struct Guide: Equatable {
     private static let colours = "Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound."
     private static let swing = "Of two eighths, or of two sixteenths where it says 16ths, play the first one longer: about 2 : 1 at slow tempos, closer to even at fast ones."
     private static let steady = "The tempo stays as you set it."
+    /// Of Technique: how many of the keys come on a day.
+    private static func keys(_ settings: Settings) -> String { settings.technique.keysADay < 15 ? " You play an exercise in \(settings.technique.keysADay) keys a day; the other keys have their turn on the next days." : "" }
     private static let climb = "It begins slowly. Play it perfectly and it gets a little faster, until the first mistake. Then you play it just below that tempo until it is perfect a couple of times, and it rests until tomorrow. A little every day: over days and weeks the tempo grows by itself, until you play it at full speed with ease."
 
     /// How an exercise begins that was never played.
@@ -117,7 +119,7 @@ struct Guide: Equatable {
                 "What to play": task,
                 "What the app plays": tune ? "The tune" + (bass ? ", and the bass note of each chord." : ".") : bass ? "The bass note of each chord." : "Only the metronome.",
                 "Chord symbols": symbols + further + ([.position, .left, .shell].contains(way) ? " Leave that bass note out here: a bass player would play it." : ""),
-                "“Swing” over the music": facts.isSwung ? swing : nil,
+                "“Swing” over the music": facts.isSwung ? swing + " To play a tune without it: Tunes, on the page of Lead sheets." : nil,
                 "What counts": "The right keys, those of the chords\(octave(settings.leads.exact).dropFirst()), on the beat, and held until the next chord. " + colours,
                 "From easy to hard": "Bass notes under a tune that the app plays; whole chords under it; the tune with bass notes, with chords, with shells; more notes under the tune; chords without their root; finally bass and chord in turn, a walking bass, and fills in the gaps of the tune. Once tune and chords go well, the left hand is free: you see only the tune and the symbols, first for eight bars, then for whole tunes, then you play from memory. The tunes get harder, too."])
         case .rhythm:
@@ -144,7 +146,7 @@ struct Guide: Equatable {
                 "How loud": facts.loudness == nil ? nil : "As the signs between the staves say: pp very soft, p soft, mp and mf in between, f loud, ff very loud. crescendo: gradually louder. diminuendo: gradually softer.",
                 "\(drill.form.rawValue)": drill.help,
                 "What counts": facts.waits ? "Right notes. " + colours : "Right notes, played evenly: each is compared with its neighbours, in time and in loudness, the way you hear it. " + (drill.form == .reach ? "How long you hold a note does not count: your hand needs the time. " : "") + colours,
-                "How it goes on": facts.waits ? nil : facts.pushes ? climb + " Keys that fail come alone until they are past that tempo." : steady,
+                "How it goes on": facts.waits ? nil : facts.pushes ? climb + Self.keys(settings) + " Keys that fail come alone until they are past that tempo." : steady,
                 "How fast": "The goal is even sixteenth notes, four to a beat, at \(settings.technique.most / 4) beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself."])
         case .passages:
             if facts.isPiece {
@@ -465,7 +467,7 @@ extension Guide {
         case nil:
             return Guide("Automatic practice", "It finds your weakest areas and works on each for a while every day.", [
                 "The first days": "Each training begins with a short check-up, from the easiest things up, until the first mistakes show where to begin. What you already know is left out.",
-                "Every day": "The weakest area comes first, for a short block, then the next one. When all of them have had their turn, the areas that are not weak follow. After that comes what never runs out: sight reading, lead sheets, melodies by ear, improvisation.",
+                "Every day": "The weakest area comes first, for a short block, then the next one. When a day is too short for all weak ones, they take turns. When all of them have had their turn, the areas that are not weak follow. After that comes what never runs out: sight reading, lead sheets, melodies by ear, improvisation.",
                 "How long": "As long as you like. Stop at any time: tomorrow it goes on where it matters most.",
                 "What is off": "With the gear on this page you turn trainings off."])
         case .keys:
@@ -485,7 +487,8 @@ extension Guide {
         case .technique:
             return Guide(Subject.technique.title, "Exercises for the hands, through all keys, perfect before they get faster.", [
                 "What it is good for": "Even and controlled playing: scales, arpeggios, chords, octaves, leaps without looking, trills, loudness, voices and pedal.",
-                "How it goes": climb + " Keys that fail come alone on the next days, until they are past that tempo.",
+                "From your music": "A few bars of a page in a photo, of a piece, or written by hand become an exercise of their own: first each hand, then both, then every key. No piece is added.",
+                "How it goes": climb + Self.keys(settings) + " Keys that fail come alone on the next days, until they are past that tempo.",
                 "How fast": "The goal is even sixteenth notes at \(settings.technique.most / 4) beats a minute; slower for chords, octaves and leaps.",
                 "The first time": new(.technique, settings),
                 "By hand": own])

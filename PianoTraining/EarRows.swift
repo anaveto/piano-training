@@ -180,7 +180,7 @@ struct EarRow {
     /// The tunes phrase by phrase.
     nonisolated static func lines(of book: LeadBook) -> [Line] { book.tunes.flatMap { tune -> [Line] in
         guard let song = tune.song else {
-            return tune.extracts.map { own in Line(title: tune.title, keys: Song(time: own.time, sharps: own.sharps, bars: own.bars, order: Array(own.bars.indices), phrases: [0]).line.map(\.key)) }
+            return tune.extracts.map { own in Line(title: tune.title, keys: Song(time: own.time, sharps: own.sharps, bars: own.bars, order: Array(own.bars.indices), phrases: [0], swing: own.swing).line.map(\.key)) }
         }
         let line = song.line
         return song.parts.map { part in Line(title: tune.title, keys: line.filter { part.contains($0.start) }.map(\.key)) }

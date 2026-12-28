@@ -7,8 +7,8 @@ enum Place: Hashable, Identifiable {
     var id: String { subject?.rawValue ?? "repertoire" }
     var title: String { subject?.title ?? "Repertoire" }
     var subject: Subject? { if case .training(let subject) = self { subject } else { nil } }
-    /// A piece can be photographed, changed and listened to without one.
-    var needsKeyboard: Bool { subject != nil && subject != .passages }
+    /// Music can be photographed, changed and listened to without one.
+    var needsKeyboard: Bool { subject != nil && subject != .passages && subject != .technique }
 }
 
 extension Category {
@@ -159,7 +159,7 @@ struct CategoryPage: View {
         case .training(.keys): SightSetupView(player, statistics, courses.keys)
         case .training(.spare): SpareView(player, statistics, courses.spare)
         case .training(.rhythm): RhythmView(player, statistics, courses.rhythm)
-        case .training(.technique): TechniqueView(player, statistics, courses.technique)
+        case .training(.technique): TechniqueView(player, statistics, courses.technique, courses.passages)
         case .training(.passages): PiecesView(player, statistics, courses.passages)
         case .training(.solo):
             SoloView(player, statistics, courses.solo).onAppear {

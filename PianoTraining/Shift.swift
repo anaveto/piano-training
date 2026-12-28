@@ -69,7 +69,7 @@ enum Shift {
         guard let number = Quiz.rest(item).split(separator: "/").dropFirst().first.flatMap({ Int($0) }) else { return tune.song }
         guard let own = tune.extracts.enumerated().first(where: { ($1.number ?? $0 + 1) == number })?.element else { return nil }
         let whole = 1920 * own.time[0] / own.time[1]
-        return Song(time: own.time, sharps: own.sharps, bars: own.bars, order: Array(own.bars.indices), phrases: [0, own.bars.count / 2 * whole])
+        return Song(time: own.time, sharps: own.sharps, bars: own.bars, order: Array(own.bars.indices), phrases: [0, own.bars.count / 2 * whole], swing: own.swing)
     }
 
     // MARK: The keys

@@ -1,11 +1,12 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing}.swift; check-practice
 // Each player runs in a process of their own, all at the same time. The app keeps the open session in one place, which they share: it is not read here. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
 
 let log = Logger(OSLog.disabled)
 // Without check-ups (tools/check-skills.swift has them), unless one is asked for: `CHECKUPS=1`, and `FROM=folder` begins with the progress saved there (Application Support/course).
+// `check-practice 4 56` runs one player for so many days; `MINUTES=60 SPEED=80` give the player so much time on every day and such fingers, `ENDS=hand` ends each day in the middle of what comes; `SHARES=1` prints each area's minutes, longest wait and strength; `KEYS=15 GAP=30` set "Keys a day" of Technique and the days within which weak areas take turns.
 let environment = ProcessInfo.processInfo.environment
 UserDefaults.standard.register(defaults: ["checkUp": environment["CHECKUPS"] != nil])
 UserDefaults.standard.setVolatileDomain(["openBlock": Data(), "notToday": [String: Any]()], forName: UserDefaults.argumentDomain)
@@ -21,9 +22,9 @@ struct Player {
     /// The level of the extracts that are read cleanly at the beginning, and how much every exercise adds.
     let reads: Double, rises: Double
     /// The notes a minute of a scale that are clean at the beginning; a day of work on an exercise adds two per cent in each key played.
-    let speed: Double
+    var speed: Double
     /// Minutes a day; 0 for a day left out.
-    let minutes: (Int) -> Int
+    var minutes: (Int) -> Int
     /// What goes worse than all else, and by how much: an area, or a training.
     var worse: [String: Double] = [:]
     /// So many of the leaps are clean at the tempo of the check-up.
@@ -44,8 +45,19 @@ struct Report {
     /// The seconds of each block of Technique and Pieces.
     var climbs: [Double] = []
     var firsts: [String] = [], blocks = 0
-    /// The days on which each area had its turn.
-    var areas: [String: [Int]] = [:]
+    /// The days on which each area had its turn, and its seconds on each of them.
+    var areas: [String: [Int]] = [:], seconds: [String: [Double]] = [:]
+    /// How firm each area was at the beginning and at the end.
+    var firm: [(begin: [String: Double], end: [String: Double])] = []
+    /// Of each area that is begun, not a quarter learned and has something to do: the days since its last turn, on each morning.
+    var waits: [Int] = []
+    /// Turns of areas, and those before which a weaker one stood, by the reason: the first turn of an area, one that waited longer, the same training just before, none of these.
+    var order: [String: Int] = [:], passed: [String] = []
+    /// Each exercise of Technique in each key: how fast it was clean after its first turn and after its last one, of what is wanted, and in how many turns it came. `reached`: how
+    /// near to what the player can do each climb came.
+    var keys: [String: (area: String, first: Double, last: Double, turns: Int)] = [:], reached: [Double] = [], finished = 0
+    /// Each climb of Technique: what came, all keys or those with a wall, how many keys, tempos in all of them, times played there and by one key alone, seconds, and those of the count-offs.
+    var turns: [(day: Int, group: String, kind: String, keys: Int, steps: Int, together: Int, alone: Int, seconds: Double, waits: Double)] = []
     /// What the check-ups found: how strong each area is, and whether it was at work already.
     var found: [String: (strength: Double, isAtWork: Bool)] = [:]
 }
@@ -62,6 +74,8 @@ struct Report {
     }
     let statistics = Statistics(root.appending(path: "statistics")); statistics.idle = 300
     var settings = Settings()
+    if let own = environment["KEYS"].flatMap(Int.init) { settings.technique.keysADay = own }
+    if let own = environment["GAP"].flatMap(Int.init) { settings.practiceGap = own }
     var day = environment["FROM"] == nil ? 200 : 360, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!
     (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
     Speeds.shared.today = { day }; Shades.shared.today = { day }
@@ -88,19 +102,28 @@ struct Report {
         known[group] = (ticks / 480 + 4) * Double(drill.figure)
         return known[group]!
     }
+    /// How firm each area is.
+    func firm() -> [String: Double] { Dictionary(uniqueKeysWithValues: courses.flatMap { subject, course in course.parts.map { (Area(subject: subject, part: $0).id, course.strength($0)) } }) }
     /// Of all trainings in which there is something.
     func strengths() -> [Subject: Double] { courses.filter { !$0.value.parts.isEmpty }.mapValues(\.strength) }
+    let begins = firm()
+    /// A session has no length that is set: the player ends it when the time is over, in the middle of whatever comes.
+    let isEnded = environment["ENDS"] == "hand"
     for number in 0..<days {
         if number % 28 == 0 { report.stages.append((number, strengths())) }
         let minutes = player.minutes(number)
         if minutes > 0 {
             let begin = clock
-            settings.practiceLength = minutes
+            settings.practiceLength = isEnded ? 0 : minutes
             // All these days are one for the app's own calendar: no block of yesterday goes on.
             UserDefaults.standard.removeObject(forKey: "openBlock")
             let practice = Practice(courses, statistics, settings)
             practice.now = { clock }; practice.start()
             var trained: Set<String> = [], played: Set<String> = [], tries: [String: Int] = [:], before: Subject?, free = 0.0
+            func isLate() -> Bool { isEnded && clock.timeIntervalSince(begin) >= Double(minutes) * 60 }
+            for (subject, course) in courses {
+                for part in course.parts where course.trained[part] != nil && course.hasWork(part) && course.strength(part) < 0.25 { report.waits.append(day - (report.areas["\(subject.rawValue).\(part)"]?.last.map { $0 + day - number } ?? course.trained[part]!)) }
+            }
             // Where each area stood in the morning.
             let ranks = Dictionary(Practice.needs(courses).filter { $0.kind == .area }.enumerated().map { ("\($1.subject.rawValue).\($1.part!)", $0) }) { a, _ in a }
             while practice.stage != .done, clock.timeIntervalSince(begin) < Double(minutes) * 60 + 3600 {
@@ -110,6 +133,14 @@ struct Report {
                     if !trained.insert(own).inserted { report.twice.append("day \(number) \(own)") }
                     let all = Practice.needs(courses), others = all.filter { $0.subject != block.subject || $0.part == block.part }.sorted { $0.rank < $1.rank }, least = others.first { $0.subject != before } ?? others.first
                     if least?.subject != block.subject || least?.part != block.part { report.unordered.append("day \(number) \(own) \(all.first { $0.subject == block.subject && $0.part == block.part }?.strength ?? -1), before \(least.map { "\($0.subject.rawValue).\($0.part ?? "") \($0.strength)" } ?? "-")") }
+                    let mine = all.first { $0.subject == block.subject && $0.part == block.part }?.strength ?? 0, weaker = all.filter { $0.kind == .area && $0.strength < mine - 0.01 }
+                    report.order["turns", default: 0] += 1
+                    if let least = weaker.filter({ $0.subject != before }).min(by: { $0.strength < $1.strength }) {
+                        let mark = course.trained[block.part ?? ""], other = courses[least.subject]!.trained[least.part ?? ""]
+                        report.order[mark == nil ? "first turn" : mark! < other ?? -1 ? "waited longer" : "no reason", default: 0] += 1
+                        if mine >= 0.25, least.strength < 0.25, mark != nil { report.order["firm before weak", default: 0] += 1 }
+                        if mark != nil, mark! >= other ?? -1 { report.passed.append("day \(number) \(own) \(Int((100 * mine).rounded())) % before \(least.id) \(Int((100 * least.strength).rounded())) %") }
+                    } else if !weaker.isEmpty { report.order["same training just before", default: 0] += 1 }
                     report.areas[own, default: []].append(number)
                     if report.found.isEmpty, !all.contains(where: { $0.kind == .checkUp }) {
                         for (subject, course) in courses { for part in course.parts { report.found[Area(subject: subject, part: part).id] = (course.strength(part), course.isAtWork(part)) } }
@@ -119,12 +150,21 @@ struct Report {
                 before = block.subject
                 clock += 4; practice.begin(); statistics.begin(block.subject, now: clock); practice.practise(); course.begin()
                 var previous: [Int] = [], rounds = 0
+                func note(_ seconds: Double) {
+                    report.time[block.subject, default: 0] += seconds
+                    if block.kind == .area { report.seconds[Area(subject: block.subject, part: block.part ?? "").id, default: Array(repeating: 0, count: days)][number] += seconds }
+                }
                 while practice.stage == .training {
                     rounds += 1
+                    if isLate() {
+                        practice.practise()
+                        note(practice.block!.seconds)
+                        practice.end(); break
+                    }
                     if practice.isOver() || rounds > 3000 {
                         if rounds > 3000 { report.often.append("day \(number) \(own) does not end") }
                         let seconds = practice.block!.seconds
-                        report.time[block.subject, default: 0] += seconds
+                        note(seconds)
                         if block.kind == .free { free += seconds } else if let rank = ranks[own] { report.quarters[min(3, 4 * rank / max(1, ranks.count))] += seconds }
                         if course.climbs, block.part != Area.dynamics { report.climbs.append(seconds) }
                         report.blocks += 1
@@ -206,10 +246,14 @@ struct Report {
                             let ease = isWide ? 0.35 : block.subject == .passages ? 0.55 * (exercise.hand == nil ? 1 : 1.3) : player.speed / Double(settings.technique.most) * (exercise.variation == nil ? 1 : 1.05)
                             return Double(exercise.goal) * min(1.3, hands["\(exercise.id):\(key)"] ?? ease * (1 - 0.02 * Double(abs(MusicKey(rawValue: min(29, key)).sharps))))
                         }
-                        var keys: Set<Int> = [], count = 0
-                        let started = clock
-                        while !climb.isOver {
-                            let key = climb.key, tempo = Double(climb.tempo), off = tempo / (able(key) * .random(in: 0.98...1.02))
+                        var keys: Set<Int> = [], count = 0, steps: Set<Int> = [], alone = 0, waits = 0.0
+                        let started = clock, isFirst = climb.before.isEmpty && climb.walls.isEmpty, beat = block.subject == .technique ? Double(Drill(exercise.group, speed: 200, hand: nil, variation: nil).figure) : 1
+                        while !climb.isOver, !isLate() {
+                            let key = climb.key, tempo = Double(climb.tempo)
+                            if climb.isAlone { alone += 1 } else { steps.insert(climb.tempo) }
+                            // Four beats before each time, and a moment.
+                            waits += 60 * 4 * beat / tempo + 1
+                            let off = tempo / (able(key) * .random(in: 0.98...1.02))
                             // Its own length, or four bars, and the time to the next one: four beats and a moment.
                             clock += (block.subject == .passages ? 1200 : 60 * length(exercise.group, key)) / tempo + 1
                             practice.practise(); keys.insert(key); count += 1
@@ -220,8 +264,21 @@ struct Report {
                         if ProcessInfo.processInfo.environment["CLIMBS"] != nil {
                             print("CLIMB \(number) \(exercise.id) keys \(climb.keys.count) \(climb.walls.isEmpty ? climb.before.isEmpty ? "first" : "all" : "walls") s \(Int(clock.timeIntervalSince(started))) plays \(count) clean \(climb.clean ?? 0) limit \(climb.limit ?? 0) alone \(climb.stand.count) goal \(exercise.goal) before \(climb.before.values.min() ?? 0)")
                         }
+                        if block.subject == .technique {
+                            report.turns.append((number, own, isFirst ? "first" : climb.walls.isEmpty ? "all keys" : "walls", climb.keys.count, steps.count, count - alone, alone, clock.timeIntervalSince(started), waits))
+                        }
+                        if block.subject == .technique, climb.isOver {
+                            report.finished += 1
+                            for key in climb.keys {
+                                guard let last = Speeds.shared.last["\(exercise.id):\(key)"] else { continue }
+                                let share = min(1, Double(last.tempo) / Double(exercise.goal)), id = "\(exercise.id):\(key)", old = report.keys[id]
+                                report.keys[id] = (own, old?.first ?? share, share, (old?.turns ?? 0) + 1)
+                            }
+                            if climb.walls.isEmpty, let top = climb.reached.values.max() { report.reached.append(Double(top) / min(Double(exercise.goal), climb.keys.map(able).min()!)) }
+                        }
                         for key in keys { hands["\(exercise.id):\(key)"] = 1.02 * able(key) / Double(exercise.goal) }
-                        course.climbed(exercise, climb); new = true
+                        new = true
+                        if climb.isOver { course.climbed(exercise, climb) }
                     case .rhythm:
                         // Pushed until its first mistake, as an exercise of Technique; each day of work adds three per cent.
                         let item = course.next(), id = Course.id(rhythm: item), begins = player.speed / 250 * 60 * Rhythm.pace(item) * worse(own.hasSuffix(".") ? "rhythm.\(course.part(of: item))" : own)
@@ -233,7 +290,7 @@ struct Report {
                         guard var climb = course.climb(rhythm: item) else { report.often.append("day \(number) \(item) again"); rounds = 3000; continue }
                         let able = min(1.3 * Double(course.goal(rhythm: item)), plays[item] ?? begins)
                         if !played.insert(id).inserted { report.often.append("day \(number) \(id) again") }
-                        while !climb.isOver {
+                        while !climb.isOver, !isLate() {
                             let tempo = Double(climb.tempo), off = tempo / (able * .random(in: 0.98...1.02))
                             clock += 16 * 60 / tempo + 3; practice.practise()
                             let turn: Climb.Turn = off <= 1 ? .random(in: 0..<1) < 0.03 ? .mistake : .clean : .mistake
@@ -281,6 +338,7 @@ struct Report {
         clock = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: clock))! + 18 * 3600
     }
     report.stages.append((days, strengths()))
+    report.firm = [(begins, firm())]
     let watch = ContinuousClock().measure { for _ in 0..<10 { _ = Practice.needs(courses) } }
     print("   to find what is weakest: \((watch / 10).formatted(.units(allowed: [.milliseconds], fractionalPart: .show(length: 1))))")
     return report
@@ -320,7 +378,10 @@ struct Report {
         }
         return print(bad == 0 ? "all checks passed" : "\(bad) BAD")
     }
-    for (index, player) in players.enumerated() where index == Int(CommandLine.arguments[1]) {
+    for (index, own) in players.enumerated() where index == Int(CommandLine.arguments[1]) {
+        var player = own
+        if let minutes = environment["MINUTES"].flatMap(Int.init) { player.minutes = { _ in minutes } }
+        if let speed = environment["SPEED"].flatMap(Double.init) { player.speed = speed }
         let days = CommandLine.arguments.count > 2 ? Int(CommandLine.arguments[2])! : 168, it = run(player, days), sum = it.time.values.reduce(0, +), last = it.days.suffix(28)
         func mean(_ values: some Collection<Double>) -> Double { values.reduce(0, +) / Double(max(1, values.count)) }
         print("--", player.name)
@@ -329,6 +390,28 @@ struct Report {
         }
         print("   areas trained a day \(mean(last.map { Double($0.trained) }).formatted(.number.precision(.fractionLength(1)))), left over \(mean(last.map { Double($0.open) }).formatted(.number.precision(.fractionLength(1)))); time without end \(per(it.free / sum)); by quarters of the areas, weakest first: \(it.quarters.map { per($0 / sum) }.joined(separator: " "))")
         print("   a block of Technique or Pieces: \(Int(mean(it.climbs))) s, at most \(Int(it.climbs.max() ?? 0)); blocks \(it.blocks)")
+        if environment["SHARES"] != nil {
+            let weeks = Double(days) / 7
+            func fixed(_ value: Double, _ digits: Int = 1) -> String { value.formatted(.number.precision(.fractionLength(digits)).grouping(.never)) }
+            for (id, end) in it.firm[0].end.sorted(by: { $0.key < $1.key }) {
+                let turns = it.areas[id] ?? it.areas[id + "."] ?? [], own = it.seconds[id] ?? []
+                // The longest wait, also before the first turn and after the last one.
+                let gap = zip([-1] + turns, turns + [days]).map { $1 - $0 }.max() ?? days
+                print("SHARE \(id) | minutes a week \(fixed(own.reduce(0, +) / 60 / weeks)) | turns \(turns.count) | first \(turns.first.map { "\($0 + 1)" } ?? "-") | longest gap \(turns.isEmpty ? "-" : "\(gap)") | firm \(fixed(100 * (it.firm[0].begin[id] ?? 0))) to \(fixed(100 * end))")
+            }
+            let waits = it.waits.sorted(), ends = it.firm[0].end.filter { !$0.key.hasPrefix("passages") }.map(\.value)
+            func at(_ share: Double) -> String { waits.isEmpty ? "-" : "\(waits[Int(share * Double(waits.count - 1))])" }
+            print("WAITS weak areas at work, a day \(fixed(Double(waits.count) / Double(max(1, it.days.count)))) | days since the last turn: middle \(at(0.5)), nine of ten \(at(0.9)), most \(at(1)) | all areas: mean firmness \(fixed(100 * it.firm[0].begin.filter { !$0.key.hasPrefix("passages") }.map(\.value).reduce(0, +) / Double(ends.count))) to \(fixed(100 * ends.reduce(0, +) / Double(ends.count))), a quarter learned \(ends.filter { $0 >= 0.25 }.count) of \(ends.count)")
+            print("ORDER turns \(it.order["turns"] ?? 0), before a weaker one: \(["first turn", "waited longer", "same training just before", "no reason", "firm before weak"].map { "\($0) \(it.order[$0] ?? 0)" }.joined(separator: ", ")) \(it.passed.prefix(4))")
+            let again = it.keys.values.filter { $0.turns > 1 }
+            print("FINISHED \(it.finished) of \(it.turns.count) climbs of Technique; the others were broken off when the day ended")
+            print("KEYS of Technique with a turn \(it.keys.count), with two and more \(again.count): clean at \(per(mean(again.map(\.first)))) of the goal after the first, \(per(mean(again.map(\.last)))) after the last | a climb comes up to \(per(mean(it.reached))) of what the player can do | \(Dictionary(grouping: it.keys.values, by: \.area).sorted { $0.key < $1.key }.map { "\($0.dropFirst(10)) \($1.count) keys \(per(mean($1.map(\.first)))) to \(per(mean($1.map(\.last))))" }.joined(separator: ", "))")
+            for kind in ["first", "all keys", "walls"] {
+                let own = it.turns.filter { $0.kind == kind }
+                func middle(_ value: (Int) -> Double) -> String { own.isEmpty ? "-" : fixed(own.indices.map(value).reduce(0, +) / Double(own.count)) }
+                print("TURN \(kind) | \(own.count) climbs | minutes \(middle { own[$0].seconds / 60 }), at most \(fixed((own.map(\.seconds).max() ?? 0) / 60)) | keys \(middle { Double(own[$0].keys) }) | tempos \(middle { Double(own[$0].steps) }) | times in all keys \(middle { Double(own[$0].together) }), one key alone \(middle { Double(own[$0].alone) }) | count-offs \(per(own.map(\.waits).reduce(0, +) / max(1, own.map(\.seconds).reduce(0, +)))) of the time")
+            }
+        }
         let leaps = it.areas["technique.Leaps"] ?? []
         print("   leaps had a turn on \(leaps.count) of \(days) days, the first on day \(leaps.first.map { "\($0 + 1)" } ?? "-"); each group of Technique: \(Drill.Family.allCases.map { "\($0.rawValue) \(it.areas["technique.\($0.rawValue)"]?.count ?? 0)" }.joined(separator: ", "))")
         if environment["CHECKUPS"] != nil {
@@ -339,7 +422,7 @@ struct Report {
         }
         print("   the first days: \(it.firsts.joined(separator: ", "))")
         expect("no area has two turns on a day \(it.twice.prefix(3))", it.twice.isEmpty)
-        expect("the weakest first, what never ends only when all had their turn \(it.unordered.prefix(3))", it.unordered.isEmpty)
+        expect("the weakest and what waited longest first, what never ends only when all had their turn \(it.unordered.prefix(3))", it.unordered.isEmpty)
         expect("nothing is played more often on a day than it should \(it.often.count) \(it.often.prefix(3))", it.often.isEmpty)
         expect("right between 72 and 95 % in each", it.clean.filter { ![.technique, .passages, .rhythm].contains($0.key) && $0.value.1 > 100 }.allSatisfy { (0.72...0.95).contains($0.value.0 / Double($0.value.1)) })
         // Weak ones catch up: at the end the trainings lie nearer to each other than what they gained.
