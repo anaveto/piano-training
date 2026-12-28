@@ -8,6 +8,8 @@ extension ShapeStyle where Self == Color {
     static var card: Color { Color(hex: 0xF1E9DA) }
     /// Empty bars, notes not played yet.
     static var track: Color { Color(hex: 0xDDD4C5) }
+    /// Notes that may be left out: to be read, but behind the others.
+    static var aside: Color { Color(hex: 0xBBB2A3) }
     /// What can be tapped, filled; its text is black.
     static var button: Color { Color(hex: 0xAECBD9) }
     static var good: Color { Color(hex: 0x5F9C70) }
@@ -69,16 +71,21 @@ extension Subject {
         let hex = switch self {
         case .notes: 0x88B8DA
         case .byEar: 0xB981A1
+        case .shift: 0xDDB4C6
         case .chords: 0xB69ED4
         case .harmony: 0xAA8C6F
         case .leads: 0xBFC888
         case .theory: 0xC5C8E5
         case .keys: 0xE6B27F
+        case .transposing: 0xD9C77E
         case .rhythm: 0xE49690
         case .technique: 0x8FC8BF
-        case .fingers: 0xE3CF8F
+        case .fingers: 0xC9B8A8
         case .passages: 0x778CB7
         case .solo: 0x7EA87F
+        case .spare: 0xE8CE8F
+        case .mistakes: 0xE3D491
+        case .others: 0xA9CBB4
         }
         return Color(hex: hex)
     }

@@ -3,7 +3,8 @@ import Foundation
 /// A whole tune as it is played, with its repeats, endings and jumps (tools/sight-reading/make-songs.py). 755 of the 902 tunes have one.
 struct Song: Decodable {
     /// `bars`: those that differ. `order`: the way through them. `phrases`: the ticks at which one begins, that of the first note among them.
-    let time: [Int], sharps: Int, bars: [Tune.Bar], order: [Int], phrases: [Int]
+    /// `swing`: from which tick on it is swung, and in which notes, as in the extracts.
+    let time: [Int], sharps: Int, bars: [Tune.Bar], order: [Int], phrases: [Int], swing: [[Int]]?
 
     var count: Int { order.count }
     /// Ticks of a bar.
@@ -13,7 +14,10 @@ struct Song: Decodable {
     func extract(_ range: Range<Int>, level: Double) -> Tune.Extract {
         var own = range.map { bars[order[$0]] }
         if own[0].c.first?.tick != 0, let last = order[..<range.lowerBound].last(where: { !bars[$0].c.isEmpty }).flatMap({ bars[$0].c.last }) { own[0] = Tune.Bar(n: own[0].n, c: [last.moved(to: 0)] + own[0].c) }
-        return Tune.Extract(time: time, sharps: sharps, bars: own, level: level, number: nil, swing: nil)
+        return Tune.Extract(time: time, sharps: sharps, bars: own, level: level, number: nil, swing: swing.map { marks in
+            let from = range.lowerBound * whole
+            return (marks.last { $0[0] <= from }.map { [[0, $0[1]]] } ?? []) + marks.filter { $0[0] > from && $0[0] < range.upperBound * whole }.map { [$0[0] - from, $0[1]] }
+        })
     }
 
     /// Where each phrase begins and ends, in ticks from the first bar; the last one ends with the song.
@@ -42,6 +46,16 @@ struct Song: Decodable {
     var changes: [(from: Int, to: Int, chord: Tune.Change)] {
         let all = order.enumerated().flatMap { number, index in bars[index].c.map { (number * whole + $0.tick, $0) } }
         return all.indices.map { (all[$0].0, $0 + 1 < all.count ? all[$0 + 1].0 : count * whole, all[$0].1) }
+    }
+}
+
+extension Tune.Extract {
+    /// The same bars several times, each time after two bars of rest, swung or not.
+    func rounds(_ swung: [Bool]) -> Tune.Extract {
+        // A rest for the whole bar in its metre.
+        let whole = 1920 * time[0] / time[1], rest = Tune.Bar(n: [[-1, 0, whole == 1920 ? 1 : 2, whole == 1440 ? 1 : 0, 1, 1, 0]], c: [])
+        return Tune.Extract(time: time, sharps: sharps, bars: swung.flatMap { _ in [rest, rest] + bars }, level: level, number: number,
+                            swing: swung.indices.filter { $0 == 0 ? swung[0] : swung[$0] != swung[$0 - 1] }.map { [$0 * (bars.count + 2) * whole, swung[$0] ? 8 : 0] })
     }
 }
 

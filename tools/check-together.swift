@@ -97,7 +97,150 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         let spent = Double(clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID) - from) / 50e6
         print("   what waits for what: \((10 * spent).rounded() / 10) ms of the processor")
     }
+    if LeadBook.isThere { leadSheets(root.appending(path: "leads"), days); realSongs(root.appending(path: "real"), days) } else { print("no tunes here: Lead sheets are not checked") }
     print(bad == 0 ? "all checks passed" : "\(bad) BAD")
     exit(bad == 0 ? 0 : 1)
+}
+
+/// Chord notation and Lead sheets in Automatic practice: no key begins before it has a tune whose chords are firm. Without Chord notation nothing waits.
+@MainActor func leadSheets(_ root: URL, _ days: Int) {
+    for reads in [true, false] {
+        var settings = Settings(); settings.practiceLength = 40
+        var day = 200, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!
+        (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
+        Speeds.shared.today = { day }; Shades.shared.today = { day }
+        let folder = root.appending(path: "\(reads)"), statistics = Statistics(folder.appending(path: "statistics")), book = LeadBook.shared
+        var courses: [Subject: Course] = [:]
+        for subject in reads ? [Subject.chords, .leads] : [.leads] { courses[subject] = Course(subject, settings, folder.appending(path: "course")); courses[subject]!.today = { day } }
+        let leads = courses[.leads]!
+        var begun: [(item: String, day: Int, tunes: Int)] = [], early: [String] = [], loose = 0
+        for number in 0..<days {
+            let begin = clock, practice = Practice(courses, statistics, settings)
+            practice.now = { clock }; practice.start()
+            while practice.stage != .done, clock.timeIntervalSince(begin) < 7200, let block = practice.block, let course = courses[block.subject] {
+                clock += 4; practice.begin(); practice.practise(); course.begin()
+                var rounds = 0
+                while practice.stage == .training {
+                    rounds += 1
+                    if practice.isOver() || rounds > 3000 { practice.finish(share: nil); break }
+                    let item = course.next(), right = Double.random(in: 0..<1) > 0.05
+                    clock += block.subject == .chords ? 4 : 28
+                    if block.subject == .chords { course.answer(chord: item, right: right, seconds: 1.5) } else {
+                        let own = Leads.split(item)!, all = book.takes(settings.leads, whole: own.way.isWhole), some = course.knows.map { book.known(all, sharps: own.sharps, $0) } ?? all
+                        if reads, course.knows == nil { loose += 1 }
+                        if !begun.contains(where: { $0.item == item }) {
+                            begun.append((item, number + 1, some.count))
+                            if some.isEmpty { early.append(item) }
+                        }
+                        course.played(harmony: item, share: right ? 1 : 0.8)
+                    }
+                    practice.practise()
+                }
+            }
+            day += 1
+            clock = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: clock))! + 18 * 3600
+        }
+        print("   lead sheets \(reads ? "with" : "without") Chord notation: \(begun.count) begun in \(days) days:", begun.prefix(24).map { "\($0.item) (day \($0.day), \($0.tunes) tunes)" }.joined(separator: " | "))
+        expect("tunes \(reads ? "wait for their chords" : "come at once"): the first on day \(begun.first?.day ?? -1), none without a tune \(early.prefix(4)), \(loose) without a look at the chords", !begun.isEmpty && early.isEmpty && loose == 0 && (reads || begun[0].day == 1 && begun[0].tunes == book.all.count))
+        expect("nothing is held back outside of a session", leads.later.isEmpty && leads.knows == nil)
+    }
+}
+
+/// Progressions in real songs: chords, progressions and lead sheets in Automatic practice, tunes as the reader brings them, with a player who misses one in twenty. Each
+/// progression that is firm has its tune within days, where there is one.
+@MainActor func realSongs(_ root: URL, _ days: Int) {
+    var settings = Settings(); settings.practiceLength = 40
+    var day = 200, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!
+    (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
+    Speeds.shared.today = { day }; Shades.shared.today = { day }
+    let statistics = Statistics(root.appending(path: "statistics")), book = LeadBook.shared
+    func course(_ subject: Subject, _ name: String = "course") -> Course { let own = Course(subject, settings, root.appending(path: name)); own.today = { day }; return own }
+
+    // Two that become firm one after the other: the later one first, in its key, eight bars and then all of the tune; what else stands in it needs no other one.
+    let harmony = course(.harmony, "alone"), leads = course(.leads, "alone")
+    func learn(_ id: String, _ key: MusicKey) {
+        let item = "\(id):\(Voicing.position.rawValue):\(key.rawValue)"
+        harmony.keep(item, isKnown: false, steps: 0, due: day)
+        for _ in 0..<200 where !harmony.isFirm(item) { harmony.played(harmony: item, share: 1); day += 1 }
+    }
+    let g = MusicKey(rawValue: 8), f = MusicKey(rawValue: 6)
+    expect("nothing is firm: no tune", Together.turn(leads) == nil)
+    leads.sequences = { Together.sequences(harmony) }
+    expect("nothing is firm yet: no tune", Together.turn(leads) == nil)
+    learn("I-IV-V-I", f); learn("I-V-vi-IV", g)
+    expect("the newest first: \(Together.sequences(harmony).map { $0.name(numbers: false) })", Together.sequences(harmony).map { $0.name(numbers: false) } == ["I V vi IV in G", "I IV V I in F"])
+    var turns: [String] = [], ids: [LeadBook.Place] = []
+    while let turn = Together.turn(leads), turns.count < 12 {
+        turns.append("\(turn.sequence.name(numbers: false)) (\(turn.item)): \(book.tunes[turn.place.tune].title), \(book.music(turn.place).bars.count) bars"); ids.append(turn.place)
+        // The first time does not go well: the same comes again.
+        leads.sing(turn, share: turns.count == 1 ? 0.3 : 1)
+    }
+    expect("in a real song: \(turns)", turns.count == 5 && ids[0] == ids[1] && ids[1].extract != nil && ids[2] == .init(tune: ids[0].tune, extract: nil) && turns.prefix(3).allSatisfy { $0.hasPrefix("I V vi IV in G (position:1)") }
+           && turns.suffix(2).allSatisfy { $0.hasPrefix("I IV V I in F (position:-1)") } && ids[4] == .init(tune: ids[3].tune, extract: nil))
+    expect("by number: \(Together.sequences(harmony)[0].name(numbers: true))", Together.sequences(harmony)[0].name(numbers: true) == "1 5 6- 4 in G")
+    // Only with chords that are firm; and none in a check-up.
+    let anew = course(.leads, "anew"); anew.sequences = leads.sequences
+    anew.knows = { ["7:", "0:", "2:", "4:m"].contains($0) }
+    let few = Together.turn(anew)
+    expect("with four firm chords: \(few.map { "\($0.sequence.name(numbers: false)): \(book.tunes[$0.place.tune].title)" } ?? "none")", few.map { !book.known([$0.place], sharps: $0.sharps, anew.knows!).isEmpty } ?? true)
+    anew.knows = { _ in false }
+    expect("with no firm chord: none", Together.turn(anew) == nil)
+
+    // Weeks of Automatic practice.
+    var courses: [Subject: Course] = [:]
+    for subject in [Subject.chords, .harmony, .leads] { courses[subject] = course(subject) }
+    let (reads, own) = (courses[.harmony]!, courses[.leads]!)
+    var firm: [String: (day: Int, name: String, own: Progression)] = [:], sung: [String: Int] = [:], whole: [String: Int] = [:], tried = 0, tunes = 0, spent = 0.0, most = 0.0, older = 0, loose = 0, elsewhere = 0, firsts: [String] = [], again = 0, had: Set<Int> = [], recent: [LeadBook.Place] = []
+    for number in 1...days {
+        let begin = clock, practice = Practice(courses, statistics, settings)
+        practice.now = { clock }; practice.start()
+        while practice.stage != .done, clock.timeIntervalSince(begin) < 7200, let block = practice.block, let course = courses[block.subject] {
+            clock += 4; practice.begin(); practice.practise(); course.begin()
+            var rounds = 0, wasTurn = false
+            while practice.stage == .training {
+                rounds += 1
+                if practice.isOver() || rounds > 3000 { practice.finish(share: nil); break }
+                let right = Double.random(in: 0..<1) > 0.05
+                if block.subject == .leads {
+                    let from = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID), turn = wasTurn ? nil : Together.turn(own, not: recent), took = Double(clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID) - from) / 1e6
+                    (spent, most, tried) = (spent + took, max(most, took), tried + 1)
+                    wasTurn = turn != nil
+                    if let turn {
+                        tunes += 1; recent = (recent + [turn.place]).suffix(60)
+                        let list = Together.sequences(reads)
+                        if own.sung(turn.id) == nil {
+                            if !had.insert(turn.place.tune).inserted { again += 1 }
+                            if firsts.count < 40 { firsts.append("\(turn.sequence.name(numbers: false)): \(book.tunes[turn.place.tune].title)") }
+                            if Together.tonic(turn.sequence.key) != Together.tonic(list.first { $0.id == turn.id }!.key) { elsewhere += 1 }
+                            // A newer one without a tune, that has tunes with firm chords in its own key.
+                            if list.prefix(while: { $0.id != turn.id }).contains(where: { newer in own.sung(newer.id) == nil && Together.places(of: newer.progression).contains { place, shifts in place.extract != nil && shifts.contains { shift in
+                                (-7...7).contains { sharps in (Together.tonic(MusicKey(rawValue: sharps + (book.tunes[place.tune].minor ? 22 : 7))) + shift - Together.tonic(newer.key)) % 12 == 0 && !book.known([place], sharps: sharps, own.knows!).isEmpty } } } }) { older += 1 }
+                        }
+                        if book.known([turn.place], sharps: turn.sharps, own.knows!).isEmpty { loose += 1 }
+                        clock += turn.place.extract == nil ? 90 : 28
+                        own.played(harmony: turn.item, share: right ? 1 : 0.3); own.sing(turn, share: right ? 1 : 0.3)
+                        for one in list where sung[one.id] == nil && own.sung(one.id).map({ $0.turns > 0 }) == true { sung[one.id] = number }
+                        for one in list where whole[one.id] == nil && own.sung(one.id)?.isDone == true { whole[one.id] = number }
+                    } else { clock += 28; own.played(harmony: own.next(), share: right ? 1 : 0.8) }
+                } else {
+                    let item = course.next()
+                    clock += block.subject == .chords ? 4 : 28
+                    if block.subject == .chords { course.answer(chord: item, right: right, seconds: 1.5) } else { course.played(harmony: item, share: right ? 1 : 0.8) }
+                }
+                practice.practise()
+            }
+            for one in Together.sequences(reads) where firm[one.id] == nil { firm[one.id] = (number, one.name(numbers: false), one.progression) }
+        }
+        day += 1
+        clock = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: clock))! + 18 * 3600
+    }
+    let with = firm.filter { id, state in Together.places(of: state.own).contains { $0.key.extract != nil } }, without = Set(firm.filter { with[$0.key] == nil }.map(\.value.own.title)).sorted()
+    let waits = with.compactMap { id, state in sung[id].map { $0 - state.day } }.sorted(), open = with.filter { sung[$0.key] == nil }.map { (name: $0.value.name, days: days - $0.value.day) }.sorted { $0.days > $1.days }
+    print("   first ones: \(firsts.joined(separator: " | ")); \(had.count) tunes, \(again) times one that another progression had")
+    print("   \(firm.count) progressions became firm in a key in \(days) days, the first on day \(firm.values.map(\.day).min() ?? -1); \(sung.count) had eight bars of a tune, \(whole.count) all of what there is; \(tunes) of \(tried) exercises were for them, \(elsewhere) in another key; without a tune in the app: \(without)")
+    print("   the look for a tune: \((10 * spent / Double(max(1, tried))).rounded() / 10) ms of the processor in the middle, \(most.rounded()) at the most")
+    expect("each has a tune within days: \(waits.last ?? -1) at the most, \(waits.isEmpty ? -1 : waits[waits.count / 2]) in the middle; still to come \(open.prefix(5))", !waits.isEmpty && waits.last! <= 5 && open.allSatisfy { $0.days <= 5 })
+    expect("the newest first: \(older) came before a newer one with a tune in its key; \(loose) tunes with a chord that is not firm", older == 0 && loose == 0)
+    expect("no song is looked for outside of a session", own.sequences == nil)
 }
 MainActor.assumeIsolated { go() }

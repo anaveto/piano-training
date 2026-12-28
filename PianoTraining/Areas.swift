@@ -7,17 +7,24 @@ struct Area: Hashable, Identifiable {
     /// Empty for a training that is not divided.
     let part: String
     var id: String { part.isEmpty ? subject.rawValue : "\(subject.rawValue).\(part)" }
+    /// Under which training it stands, and whose minutes it counts for: an exercise made in Technique is practised like a passage.
+    @MainActor var home: Subject { subject == .passages && Pieces.shared.isExercise(part) ? .technique : subject }
+    /// It never comes in automatic practice.
+    @MainActor func isOff(_ settings: Settings) -> Bool { settings.practiceWithoutAreas.contains(id) || settings.practiceWithout.contains(home.rawValue) }
 
     @MainActor var name: String {
         switch subject {
         case .keys where part == Area.free: "Free tempo"
         case .notes where part.isEmpty: "Single notes"
-        case .chords, .keys: subject.title
-        case .notes, .byEar, .theory: Quiz.Kind(rawValue: part)?.title ?? part
+        case .chords, .keys, .transposing: subject.title
+        case .notes, .byEar, .shift, .theory: Quiz.Kind(rawValue: part)?.title ?? part
         case .rhythm: Skill.named[part]?.name ?? Ratio(part)?.name ?? part
-        case .harmony: Voicing(rawValue: part)?.name ?? part
+        case .harmony: Voicing(rawValue: part)?.name ?? Style.Step(part: part)?.name ?? part
         case .solo: SoloWay(rawValue: part)?.name ?? part
-        case .leads: LeadWay(rawValue: part)?.name ?? part
+        case .leads: LeadWay(rawValue: part)?.name ?? Style.Step(part: part)?.name ?? part
+        case .spare: SpareStep(rawValue: part)?.name ?? part
+        case .others: OthersStep(rawValue: part)?.name ?? part
+        case .mistakes: Finding.Step(rawValue: part)?.name ?? part
         case .technique: part
         case .fingers: Fingering.Stage(rawValue: part)?.name ?? part
         case .passages: Pieces.shared.find(part + ":heart").map { $0.piece.name($0.excerpt) } ?? part
@@ -34,21 +41,27 @@ extension Course {
     /// The part of the training to which an item belongs.
     func part(of item: String) -> String {
         switch subject {
-        case .chords, .keys: ""
+        case .chords, .keys, .transposing: ""
         case .notes: Quiz.kind(item)?.rawValue ?? ""
-        case .byEar, .theory, .rhythm, .leads, .fingers, .passages: String(item.prefix { $0 != ":" })
-        case .harmony, .solo: item.split(separator: ":").dropFirst().first.map(String.init) ?? ""
+        case .leads: Self.part(way: Leads.group(item))
+        case .byEar, .shift, .theory, .rhythm, .fingers, .passages, .spare, .mistakes, .others: String(item.prefix { $0 != ":" })
+        case .harmony, .solo: item.split(separator: ":").dropFirst().first.map(String.init).map(Self.part(way:)) ?? ""
         case .technique: Drill.split(item).flatMap { Drill($0.group)?.family.rawValue } ?? ""
         }
     }
 
-    /// What the check-up asks about one by one: a kind of chord, or all of them over another bass note; notes by their octave, the first one by
-    /// its colour; all ratios of the two hands; else the area.
+    /// The rhythms of a style have one part together.
+    private static func part(way: String) -> String { Style.named[way]?.step.part ?? way }
+
+    /// What the check-up asks about one by one: a kind of chord, or all of them over another bass note; notes by their octave, the first one, up to C5, by
+    /// its colour; what sounds together in one hand, in two, and bars of pieces; all ratios of the two hands; else the area.
     func kind(of item: String) -> String {
         switch subject {
         case .chords: item.contains("|") ? "|" : String(item.drop { $0 != ":" }.dropFirst())
-        case .notes: Int(item).map { "\($0 / 12)" + ($0 / 12 == 5 && [1, 3, 6, 8, 10].contains($0 % 12) ? "b" : "") } ?? Quiz.kind(item)?.rawValue ?? item
+        case .notes: Int(item).map { $0 == 72 ? "5" : "\($0 / 12)" + ($0 / 12 == 5 && [1, 3, 6, 8, 10].contains($0 % 12) ? "b" : "") } ?? String(item.prefix { $0 != ":" })
+        case .byEar: item
         case .rhythm: isRatio(part(of: item)) ? "ratio" : part(of: item)
+        case .transposing: String(item.prefix { $0 != ":" })
         case .keys: String(item.prefix { $0 != ":" })
         default: part(of: item)
         }
@@ -89,7 +102,7 @@ extension Course {
     }
 
     /// Whole tunes by ear: hundreds, of which the first forty are a repertoire.
-    private func isEndless(_ part: String) -> Bool { subject == .byEar && Quiz.isWhole(part) }
+    private func isEndless(_ part: String) -> Bool { hasWholes && Quiz.isWhole(part) }
 
     private func isRatio(_ part: String) -> Bool { members[part]?.first.flatMap(Rhythm.split)?.ratio != nil }
     private func isPlayed(_ part: String) -> Bool { members[part]?.contains(where: wasPlayed) ?? false }
@@ -99,42 +112,48 @@ extension Course {
 
     /// Something of it was begun, and it is not all firm.
     func isAtWork(_ part: String) -> Bool {
-        if subject == .keys && part == Area.free { return trained[part] != nil }
+        if subject == .keys && part == Area.free { return last(part) != nil }
         if subject == .technique && part == Area.dynamics { return !Shades.shared.marks.isEmpty || !trained.isEmpty }
         // A ratio that the check-up took as learned comes as a new one, or all of them would come at once.
-        if climbs || subject == .rhythm && isRatio(part) && !isPlayed(part) { return trained[part] != nil }
-        return trained[part] != nil || (members[part] ?? []).contains { self[$0].shown }
+        if climbs || subject == .rhythm && isRatio(part) && !isPlayed(part) { return last(part) != nil }
+        return last(part) != nil || (members[part] ?? []).contains { self[$0].shown }
     }
 
     /// There is something to do in it today: something being learned, due, or new.
     func hasWork(_ part: String) -> Bool {
         if subject == .technique && part == Area.dynamics || subject == .keys && part == Area.free { return true }
         if climbs { return exercises(in: part).contains { isOpen($0) || smaller($0).map(isOpen) ?? false } }
-        return (members[part] ?? []).contains { !isPutAway($0) && !later.contains($0) && isReached($0) && (self[$0].stage != .known || self[$0].due <= today()) }
+        return (members[part] ?? []).contains { !isPutAway($0) && !isLater($0) && isReached($0) && !waits($0) && !isTooSoon($0) && (self[$0].stage != .known || self[$0].due <= today()) }
     }
 
     /// The areas that can come now. Those at work that were not trained today, each by itself; and the weakest of those that were not begun, `new` a day,
-    /// while fewer than `most` of those at work are still weak. How weak it is the check-up has found; of equal ones the first of the path comes.
-    /// `rank`: by what they stand in line, the strength. But the weak ones take turns: what waited longest goes first, or on short days the
-    /// others would never come.
-    func areas(new: Int, most: Int) -> [(area: Area, strength: Double, isNew: Bool, rank: Double)] {
-        let all = open(new: new, most: most), weak = all.filter { $0.strength < Self.weak }, ranks = weak.map(\.strength).sorted()
-        let turns = weak.sorted { (trained[$0.area.part] ?? -1, $0.strength) < (trained[$1.area.part] ?? -1, $1.strength) }
-        return zip(turns, ranks).map { ($0.area, $0.strength, $0.isNew, $1) } + all.filter { $0.strength >= Self.weak }.map { ($0.area, $0.strength, $0.isNew, $0.strength) }
+    /// while fewer than `most` of those at work are still weak, in Technique always. How weak it is the check-up has found; of equal ones the first of the path comes.
+    /// `rank`: by what they stand in line, the smallest first: in how many days one should come again, by the days since it came. So the weakest come most often, and
+    /// on short days, which do not hold all of them, they take turns. The weak ones stand before all others. How firm one is that never had a turn is only guessed: it
+    /// has its first one among the weak.
+    func areas(new: Int, most: Int, since: Int? = nil) -> [(area: Area, strength: Double, isNew: Bool, waited: Int, rank: Double)] {
+        open(new: new, most: most).map {
+            let waited = waited($0.area.part, since: since)
+            return ($0.area, $0.strength, $0.isNew, waited, gap($0.strength) / Double(waited) + ($0.isNew || $0.strength < Self.weak ? 0 : 1000))
+        }
     }
 
+    /// The days since it was at work. What never had a turn waits since the first day of the practice, `since`.
+    func waited(_ part: String, since: Int?) -> Int { max(1, today() - (last(part) ?? since.map { $0 - 1 } ?? today())) }
+    /// Nothing learned: every day; at the border of the weak ones: so many days as are set; the firmer, the longer.
+    func gap(_ strength: Double) -> Double { 1 + strength / Self.weak * Double(max(1, settings.practiceGap) - 1) }
+
     private func open(new: Int, most: Int) -> [(area: Area, strength: Double, isNew: Bool)] {
-        let wanted = parts.filter { !settings.practiceWithoutAreas.contains(Area(subject: subject, part: $0).id) }, open = wanted.filter { !isTrained($0) && hasWork($0) }
+        let wanted = parts.filter { !Area(subject: subject, part: $0).isOff(settings) }, open = wanted.filter { !isTrained($0) && hasWork($0) }
         let work = open.filter { isAtWork($0) || call($0) != nil }.map { (Area(subject: subject, part: $0), strength($0), false) }
         let fresh = begunToday < new ? open.filter { !isAtWork($0) && call($0) == nil } : []
-        // The exercises of Technique and whole tunes take months: after five days others are begun beside them. The loudness stands beside all of it, and so do single notes.
-        func isInTheWay(_ part: String) -> Bool { isAtWork(part) && strength(part) < Self.weak && !(subject == .notes && part.isEmpty) && !((subject == .technique || isEndless(part)) && (turns(part) >= 5 || part == Area.dynamics)) }
-        guard let first = fresh.first, wanted.filter(isInTheWay).count < most else { return work }
+        // The groups of Technique and whole tunes take months: others stand beside them, or most would not come for weeks. Single notes stand beside the chords.
+        guard let first = fresh.first, subject == .technique || wanted.filter({ isAtWork($0) && strength($0) < Self.weak && !(subject == .notes && $0.isEmpty) && !isEndless($0) }).count < most else { return work }
         // Where it goes item by item, nothing was shown of these yet.
         let next = climbs || subject == .keys ? fresh.map { (part: $0, strength: strength($0)) }.min { ($0.strength * 100).rounded() < ($1.strength * 100).rounded() }! : (part: first, strength: 0)
         return work + [(Area(subject: subject, part: next.part), next.strength, true)]
     }
 
     /// Below this an area at work is weak.
-    private static let weak = 0.25
+    static let weak = 0.25
 }

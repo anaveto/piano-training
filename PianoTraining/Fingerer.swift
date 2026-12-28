@@ -24,6 +24,9 @@ final class Fingerer {
     private let rounds: RoundPlayer
     var passage: Passage? { rounds.passage }
     var beat: Int? { rounds.beat }
+    let verdict = OwnVerdict()
+    /// The round that the player judges first; it counts when both verdicts were seen, or when the page is left before.
+    @ObservationIgnored private var asked: Passage?
     private(set) var tempo = 60
     private(set) var report: String?
     /// The numbers of a passage that came back were asked for.
@@ -64,6 +67,8 @@ final class Fingerer {
     var isAttended: Bool { [.compare, .play].contains(phase) && (beat ?? 0) < 0 }
 
     func start(_ settings: Settings, waiting: Bool) {
+        isOn = false
+        settle()
         self.settings = settings
         // What a hand reached since the page opened.
         let kept = Settings.load().fingering
@@ -83,6 +88,7 @@ final class Fingerer {
     func stop() {
         if phase != .stopped { log.notice("fingering stops") }
         isOn = false
+        settle()
         halt()
     }
 
@@ -150,6 +156,8 @@ final class Fingerer {
         task?.cancel()
         halt()
         if isOver?() == true { return stop() }
+        // A message that waits comes first; then the pause between two passages begins anew.
+        if Notices.shared.gap() { return }
         let last = line?.source
         choose()
         // The course has no other one: it stands there again only when it is due.
@@ -167,9 +175,10 @@ final class Fingerer {
 
     /// "I can't play this", in a check-up.
     func pass() {
-        guard isPlacing, let item else { return }
+        guard isPlacing, !verdict.isOpen, let item else { return }
         halt()
         course.pass(item)
+        (phase, report) = (.said, nil)
         next()
     }
 
@@ -284,7 +293,19 @@ final class Fingerer {
         let passage = Passage(plate.engraving.piece.rolled(wide), judged, tempo: tempo, hand: line.hand, item: line.item, extract: (line.source, Subject.fingers.title, line.level), strict: settings.strict)
         log.notice("fingering round tempo=\(self.tempo) way=\(self.trial?.next?.way ?? 0) hand=\(line.hand ?? 2)")
         // Time to read whose fingers come.
+        passage.isWithheld = settings.asksVerdict(.fingers)
         try await rounds.play(passage, settings, look: max(settings.countWait, settings.fingering.look))
+        asked = passage
+        guard passage.isWithheld, passage.isPlayed else { return settle() }
+        verdict.ask(.fingers, settings, .init(places: passage.places) {
+            passage.isWithheld = false
+            return passage.judged
+        } goOn: { [weak self] in self?.settle() })
+    }
+
+    private func settle() {
+        guard let passage = asked else { return }
+        (asked, passage.isWithheld) = (nil, false)
         finish(passage)
     }
 
@@ -413,19 +434,19 @@ final class RoundPlayer {
     /// Ends when the last note is over. `look`: seconds before the count.
     func play(_ passage: Passage, _ settings: Settings, look: Double) async throws {
         self.passage = passage
-        let second = Double(passage.beat) * passage.pace, before = max(1, settings.countdown), piece = passage.piece, all = Int((Double(piece.ticks) / Double(passage.beat)).rounded(.up))
+        let before = max(1, settings.countdown), piece = passage.piece
         player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)
-        let start = now + 0.4 + look + Double(before) * second
+        let start = now + 0.4 + look - passage.sounds(passage.beats[-before].tick) * passage.pace
         passage.schedule(start: start, tick: passage.pace)
         (beat, held) = (-before, [:])
         passage.tell(piece.notes.filter { $0.touch != .grace })
-        let parts = Ticks.parts(second, [piece.isCompound ? 3 : 2], isCompound: piece.isCompound, settings), bar = max(1, piece.bar / passage.beat), upbeat = piece.upbeat / passage.beat
-        for number in -before..<all {
-            let at = start + Double(number) * second
+        for number in (-before)... {
+            let own = passage.beats[number], at = start + passage.sounds(own.tick) * passage.pace
+            guard own.tick < piece.ticks else { break }
             try await pause(at - 0.1 - now)
             if number < 0 || settings.metronome {
-                player.click(at: at, strong: ((number - upbeat) % bar + bar) % bar == 0)
-                for part in 1..<max(1, parts) { player.click(at: at + Double(part) / Double(parts) * second, strong: false, between: true) }
+                player.click(at: at, strong: own.isStrong)
+                for tick in passage.ticks(after: number, settings) { player.click(at: start + passage.sounds(tick) * passage.pace, strong: false, between: true) }
             }
             try await pause(at - now)
             beat = number
@@ -479,6 +500,6 @@ extension Piece {
             guard note.key > 0, [.plain, .legato].contains(note.touch), moments.contains(where: { $0.staff == note.staff && $0.tick == note.start }) else { return note }
             return Note(key: note.key, start: note.start, end: note.end, staff: note.staff, voice: note.voice, touch: .rolled, row: note.row, last: note.last)
         }
-        return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: own, lines: lines, signs: signs, sung: sung, swings: swings)
+        return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: own, lines: lines, signs: signs, sung: sung, swings: swings, extras: extras, counted: counted)
     }
 }

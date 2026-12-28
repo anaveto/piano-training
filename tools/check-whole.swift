@@ -62,6 +62,7 @@ func play(_ want: Recall.Want, slips: Double = 0, left: Left = .none, without: R
 struct Count { var right = 0, all = 0; mutating func add(_ isRight: Bool) { all += 1; if isRight { right += 1 } }; var share: Double { Double(right) / Double(max(1, all)) }; var text: String { "\(right) of \(all)" } }
 var steps: [Int] = [], notBuilt: [String] = [], perfect: [String] = [], seconds: [Double] = [], slow = 0.0
 var tally: [String: Count] = [:]
+var unlike: [String] = []
 let own = all.enumerated().filter { $0.offset % parts == part }.map(\.element)
 let models = Dictionary(uniqueKeysWithValues: own.compactMap { one -> (String, WholeTune)? in
     let tune = book.named[one.id]!, key = MusicKey(rawValue: tune.song!.sharps + (tune.minor ? 22 : 7))
@@ -75,7 +76,13 @@ for one in own {
         for step in walk {
             guard let asked = whole.question(item, step, tempo: 90, given: true, upper: 40, low: 72) else { notBuilt.append("\(item) \(step)"); continue }
             if asked.sounds.contains(where: { !(21...108).contains($0.key) || $0.off <= $0.on || $0.on < 0 }) || asked.answer.joined().contains(where: { !(21...108).contains($0.key) || abs($0.alter) > 2 }) { notBuilt.append("\(item) \(step): sounds") }
-            if step.form == .listen { seconds.append(asked.end) }
+            if step.form == .listen {
+                seconds.append(asked.end)
+                // The off-beats of a swung tune come late: the times between its notes are not those of an even one.
+                let marks = book.named[one.id]!.song!.swing ?? [], notes = whole.line, tones = asked.sounds.filter { $0.velocity == nil }, even = zip(notes, tones).allSatisfy { abs($1.on - tones[0].on - Double($0.start - notes[0].start) / 480 * 60 / 90) < 0.001 }
+                let hasOffBeats = marks.contains { mark in mark[1] == 8 && notes.contains { $0.start >= mark[0] && ($0.start - mark[0]) % 480 == 240 } }
+                if marks.allSatisfy({ $0[1] == 0 }) ? !even : hasOffBeats && even { unlike.append(one.id) }
+            }
             guard let want = asked.want else {
                 // Note by note: as it sounds it is right.
                 var attempt = Attempt(asked, exact: false), last = Attempt.Verdict.open
@@ -126,6 +133,7 @@ for one in own {
     }
 }
 expect("each step of each tune can be asked", notBuilt.isEmpty, "\(notBuilt.count) \(notBuilt.prefix(4))")
+expect("swung tunes are swung, and only they", unlike.isEmpty, "\(unlike.count) \(unlike.prefix(5))")
 expect("played as it sounds each step is right", Double(perfect.count) <= 0.002 * Double(3 * steps.reduce(0, +)), "\(perfect.count): \(perfect.prefix(6))")
 print("     \(own.count) tunes; steps to a whole tune \(steps.min()!) to \(steps.max()!), \(steps.sorted()[steps.count / 2]) in the middle; it sounds \(Int(seconds.sorted()[seconds.count / 2])) s in the middle, at most \(Int(seconds.max()!)); judged in at most \(Int(1000 * slow)) ms")
 for (name, own) in tally.sorted(by: { $0.key < $1.key }) {

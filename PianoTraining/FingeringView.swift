@@ -92,6 +92,8 @@ struct FingerStage: View {
     let settings: Settings
     /// The way without stretching stands on the page in place of the other one.
     @State private var showsLoose = false
+    /// What the page says of a sign beside a note, and where a tap means a mistake.
+    @State private var why = Told()
 
     var body: some View {
         if let line = trainer.line {
@@ -103,6 +105,12 @@ struct FingerStage: View {
                 .lineLimit(1).minimumScaleFactor(0.6)
                 if settings.showsTask || trainer.phase != .find { Text(task(line)).font(.title2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true) }
                 music(line).frame(maxWidth: 1000, maxHeight: .infinity)
+                    .tellsWhy(why, settings) { point in
+                        guard trainer.verdict.stage == .marking else { return false }
+                        if let place = why.place(point, among: trainer.verdict.marks) { trainer.verdict.mark(place) }
+                        return true
+                    }
+                    .onChange(of: trainer.verdict.isOpen) { why.close() }
                 // While it waits the sign for the pedal stands where the buttons are.
                 ZStack {
                     controls(line).opacity(sign == nil ? 1 : 0).disabled(sign != nil).accessibilityHidden(sign != nil)
@@ -127,7 +135,7 @@ struct FingerStage: View {
         case .answer: return trainer.answer.map { showsLoose ? "Without stretching" : $0.title } ?? " "
         case .groups: return trainer.walk?.isJoined == true ? "Now all of it, with no gap between the groups." : "Group by group. The music waits for each note."
         case .compare: return trainer.isResting ? trainer.report ?? " " : trainer.trial?.next?.way == 1 ? trainer.takesLoose ? "Now without stretching" : "Now the other way" : "Now your fingers"
-        case .play: return trainer.report ?? (trainer.isShown ? "The fingers that you found." : "The fingers that you found, from memory.")
+        case .play: return trainer.verdict.isOpen ? " " : trainer.report ?? (trainer.isShown ? "The fingers that you found." : "The fingers that you found, from memory.")
         case .said: return trainer.report ?? " "
         }
     }
@@ -154,7 +162,7 @@ struct FingerStage: View {
                 let hand = line.hands[0], walk = trainer.walk
                 FingerSheet(line: line, plate: plate, numbers: trainer.told, chosen: walk.map { [Place(hand, $0.at)] } ?? [], brackets: walk?.groups.map { .init(staff: hand, from: line.moments[hand][$0.lowerBound].tick, to: line.moments[hand][$0.upperBound - 1].tick) } ?? [])
             default:
-                FingerSheet(line: line, plate: plate, numbers: trainer.numbers ?? [[], []], passage: trainer.passage, settings: settings, isMoving: trainer.beat != nil)
+                FingerSheet(line: line, plate: plate, numbers: trainer.numbers ?? [[], []], passage: trainer.passage, settings: settings, isMoving: trainer.beat != nil, verdict: settings.asksVerdict(.fingers) ? trainer.verdict : nil)
             }
         } else { ProgressView() }
     }
@@ -295,6 +303,8 @@ struct FingerSheet: View {
     var part: (notes: [Int], begins: Int)?
     var settings: Settings?
     var isMoving = false
+    /// Where the player's own verdict comes first: the marks, and then what the app heard, with its reasons.
+    var verdict: OwnVerdict?
     var tap: ((Place) -> Void)?
     @State private var drawn: Plate?
 
@@ -308,6 +318,9 @@ struct FingerSheet: View {
                 ForEach(lines.indices, id: \.self) { number in
                     SheetLine(plate: drawn, number: number, chosen: notes, colors: colors, position: position,
                               cursor: settings?.cursor ?? .notes, tap: tap.map { tap in { spot, _ in if let place = spot.flatMap(place) { tap(place) } } })
+                        .overlay {
+                            if let verdict, verdict.isOpen, let passage, let settings { RoundMarks(row: .init(id: number, passage: passage, line: lines[number], drawing: drawn.drawings[number], edges: drawn.edges[number]), verdict: verdict, settings: settings) }
+                        }
                 }
             }
         }
@@ -339,11 +352,34 @@ struct FingerSheet: View {
     private var position: ((Date) -> Double?)? {
         guard isMoving, settings?.showsBar == true, let passage else { return nil }
         let begins = Double(part?.begins ?? 0)
-        return { _ in now < passage.start ? nil : (now - passage.start) / passage.pace + begins }
+        return { _ in now < passage.start ? nil : passage.written((now - passage.start) / passage.pace) + begins }
     }
 
     private var colors: [Int: Color] {
-        guard let passage, let settings, settings.noteColors else { return [:] }
+        guard let passage, let settings, settings.noteColors || verdict != nil else { return [:] }
         return Dictionary(uniqueKeysWithValues: (part?.notes ?? Array(plate.engraving.piece.notes.indices)).enumerated().compactMap { note, own in passage.shown(note).map { (own, settings.color($0)) } })
+    }
+}
+
+/// Over a line of music, while the player's own verdict is open: the marks, and beside them what the app heard.
+private struct RoundMarks: View {
+    let row: SightReader.Row
+    let verdict: OwnVerdict
+    let settings: Settings
+    private static let width = SheetLine.width - Drawing.margin
+
+    var body: some View {
+        if verdict.stage == .told {
+            Canvas { context, size in
+                context.scaleBy(x: size.width / SheetLine.width, y: size.width / SheetLine.width)
+                context.translateBy(x: Drawing.margin, y: 0)
+                for extra in row.passage.extras where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) {
+                    row.drawing.paths(of: extra, in: row).forEach { context.fill($0, with: .color(settings.color(.wrong))) }
+                }
+            }
+            .allowsHitTesting(false).accessibilityHidden(true)
+            ReasonsView(row: row, width: Self.width, settings: settings)
+        }
+        MarksView(row: row, width: Self.width, marks: verdict.marks)
     }
 }

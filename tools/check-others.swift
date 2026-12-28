@@ -1,0 +1,221 @@
+// Playing with others: every step in every stage at every level has music; made-up players who keep strict time, drift, rush, leave out a bar, stop or go
+// their own way play it, and what is said of each is what was done; how far the partner that follows is from them, in thousandths of a second.
+//   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-others check-others.swift(as main.swift)
+//   ../PianoTraining/{Duets,OthersExercise,OthersRun,SheetView}.swift and those of check-course.swift; beside it the .duets and .leads files, Verovio's data in data/
+import AppKit
+import Foundation
+import os
+import SwiftUI
+
+let log = Logger(OSLog.disabled)
+setvbuf(stdout, nil, _IOLBF, 0)
+var bad = 0, seed: UInt64 = 7
+func fail(_ text: String) { bad += 1; if bad < 60 { print("BAD ", text) } }
+func ok(_ is: Bool, _ text: String) { `is` ? print("ok  ", text) : fail(text) }
+func chance() -> Double { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return Double(seed >> 33) / Double(1 << 31) }
+/// With this spread around 0.
+func noise(_ spread: Double) -> Double { spread * (-2 * log2(max(1e-9, chance())) / log2(M_E)).squareRoot() * cos(2 * .pi * chance()) }
+
+enum Player: String, CaseIterable {
+    /// Goes with the partner; the same with a spread of 60 ms; its own tempo, 4 % faster; 8 % faster; leaves out one bar and is there again; stops in the middle.
+    case listens, loose, drifts, rushes, leavesOut, stops
+    /// Where the user leads: its own tempo with what the page asks for; without that; one bar further on in one jump; waits for two seconds in the middle.
+    case leads, ignores, skips, waits
+}
+
+struct Played { let result: OthersRun.Result, gaps: [Double], after: [Double], end: Double, run: OthersRun }
+
+/// Plays an exercise in steps of 10 ms, and hears the partner as a user would.
+func play(_ exercise: OthersExercise, _ player: Player, spread: Double = 0.012, volume: Int = 60) -> Played {
+    var run = OthersRun(exercise), clock = 100.0, heard: [(Double, Double)] = []
+    let bar = exercise.lines.count > 1 ? exercise.lines[1].tick - exercise.lines[0].tick : 1920, middle = exercise.lines[exercise.lines.count / 2].tick, waits = exercise.cues.contains(exercise.moments[0].tick)
+    let zero = clock - exercise.plan.time(exercise.from)
+    if !waits { run.begin(at: zero) }
+    if !run.follows { heard += run.due(clock, until: .infinity).map { ($0.note.on, $0.on) } }
+    let pace = 1 / 8 / exercise.tempo * (player == .drifts ? 0.96 : player == .rushes ? 0.92 : 1)
+    var next = 0, last: (tick: Double, time: Double)?, jumped: Double?, shift = 0.0, hasWaited = false, off = noise(spread)
+    let limit = clock + 4 * exercise.plan.time(exercise.total) + 60
+    while clock < limit {
+        if run.follows { heard += run.due(clock, until: clock + 0.07).map { ($0.note.on, $0.on) } }
+        while next < exercise.moments.count {
+            let moment = exercise.moments[next]
+            if player == .leavesOut, middle <= moment.tick, moment.tick < middle + bar { next += 1; continue }
+            if player == .stops, moment.tick >= middle { next = exercise.moments.count; break }
+            if player == .skips, jumped == nil, moment.tick >= middle {
+                // The bar is left out, and what comes after it sounds in its place.
+                guard let there = exercise.moments.indices.first(where: { exercise.moments[$0].tick >= moment.tick + bar }) else { jumped = 0; continue }
+                (jumped, shift, next) = (exercise.moments[there].tick, exercise.moments[there].tick - moment.tick, there)
+                continue
+            }
+            var at: Double
+            let isOwn = exercise.leads(at: moment.tick)
+            if isOwn || [.drifts, .rushes].contains(player) {
+                // By its own beat from the last note on.
+                let from = last ?? (moment.tick, waits ? clock : run.time(moment.tick)), long = moment.tick - from.tick - (jumped == moment.tick ? shift : 0)
+                var time = long * pace
+                if player != .ignores {
+                    for ask in exercise.asks where ask.from <= from.tick && from.tick < ask.to { time *= ask.kind == .slower ? 1.25 : 1.8 }
+                }
+                if player == .waits, !hasWaited, moment.tick >= middle { time += 2 }
+                at = from.time + time
+            } else { at = run.time(moment.tick) }
+            let hit = at + off
+            if hit > clock { break }
+            if player == .waits, moment.tick >= middle { hasWaited = true }
+            for key in moment.keys.sorted() { run.press(key, Int(Double(volume) * 0.8 * (exercise.notes.last { $0.on <= moment.tick }?.force ?? 1)), at: hit + 0.002 * Double(key % 4)) }
+            last = (moment.tick, at)
+            next += 1
+            off = noise(player == .loose ? 0.06 : spread)
+        }
+        clock += 0.01
+        if run.isBegun, clock > run.end + 0.3 { break }
+        if !run.isBegun, clock > 105 { break }
+    }
+    if clock >= limit { fail("\(exercise.step):\(exercise.stage) \(exercise.mark) \(player): never ends") }
+    // How far the partner was at each moment that both have, where the user leads; and after a jump from a bar later on.
+    var gaps: [Double] = [], after: [Double] = []
+    for (index, moment) in exercise.moments.enumerated() {
+        guard exercise.leads(at: moment.tick) || !run.follows, let own = run.played[index]?.times.values.min(), let sent = run.sent[moment.tick], !exercise.cues.contains(moment.tick) else { continue }
+        gaps.append(1000 * abs(own - sent))
+        if let jumped, moment.tick >= jumped + bar { after.append(1000 * abs(own - sent)) }
+    }
+    return Played(result: run.result(volume: volume, latest: clock), gaps: gaps, after: after, end: clock - 100, run: run)
+}
+func mean(_ all: [Double]) -> Double { all.isEmpty ? 0 : all.reduce(0, +) / Double(all.count) }
+func words(_ all: [Double]) -> String {
+    let sorted = all.sorted()
+    return all.isEmpty ? "none" : "\(Int(mean(all))) ms on average, half under \(Int(sorted[sorted.count / 2])), nine of ten under \(Int(sorted[sorted.count * 9 / 10])) (\(all.count))"
+}
+
+let duets = Duets(try FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: "."), includingPropertiesForKeys: nil).filter { $0.pathExtension == "duets" })
+print("\(duets.pieces.count) entries, \(duets.curves.count) performances with the lengths of their bars")
+ok(duets.pieces.count > 300, "there is music with a partner")
+ok(duets.curves.count >= 100, "real performances")
+let book = LeadBook(try FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: "."), includingPropertiesForKeys: nil).filter { $0.pathExtension == "leads" })
+
+func made(_ step: OthersStep, _ stage: Int, level: Double, _ turn: Int, share: Double? = nil) -> OthersExercise? {
+    let share = share ?? [0.8, 0.9, 1][stage - 1]
+    if step == .band {
+        let all = book.tunes.indices.flatMap { tune in book.tunes[tune].extracts.indices.filter { book.tunes[tune].extracts[$0].bars.count >= 8 && book.tunes[tune].extracts[$0].time == [4, 4] }.map { (tune, $0) } }
+        for turn in 0..<8 where !all.isEmpty {
+            _ = turn
+            let own = all[Int(chance() * Double(all.count))]
+            if let made = OthersExercise(band: book.tunes[own.0], extract: own.1, stage: stage, tempo: 100 * share, turn: turn) { return made }
+        }
+        return nil
+    }
+    for turn in turn..<turn + 12 {
+        guard let (piece, cut) = duets.choose(step, stage, level: level, turn: turn, isSeen: { _ in false }) else { return nil }
+        do { if let made = OthersExercise(step, stage, duets.pieces[piece], cut, try duets.music(piece), curves: duets.curves, turn: turn, tempo: share) { return made } } catch { fail("\(duets.pieces[piece].id): \(error)") }
+    }
+    return nil
+}
+
+// Every step has music, and it is as it should be.
+var all: [OthersStep: [OthersExercise]] = [:], slowest = 0.0
+for step in OthersStep.allCases {
+    var far: [Double] = [], none: [String] = [], pieces: Set<String> = []
+    for stage in 1...3 {
+        for level in [1.5, 3, 4.5, 6, 7.5] {
+            for turn in 0..<4 {
+                let began = Date()
+                guard let own = made(step, stage, level: level, turn * 13 + Int(level * 10) + stage) else { none.append("\(stage) at \(level)"); continue }
+                slowest = max(slowest, Date().timeIntervalSince(began))
+                all[step, default: []].append(own)
+                pieces.insert(own.mark)
+                if step != .band { far.append(abs(own.level - level)) }
+                let what = "\(step):\(stage) \(own.mark)"
+                if own.moments.isEmpty || own.notes.isEmpty { fail("\(what): nobody plays") }
+                if zip(own.moments, own.moments.dropFirst()).contains(where: { $0.tick >= $1.tick }) || zip(own.lines, own.lines.dropFirst()).contains(where: { $0.tick >= $1.tick }) { fail("\(what): out of order") }
+                if zip(own.plan.points, own.plan.points.dropFirst()).contains(where: { $0.time >= $1.time || $0.tick >= $1.tick }) { fail("\(what): the time goes back") }
+                if own.moments.contains(where: { $0.keys.contains { !(21...108).contains($0) } }) { fail("\(what): beside the keyboard") }
+                if own.moments.contains(where: { $0.tick < 0 || $0.tick >= own.total }) { fail("\(what): outside of the music") }
+                if step == .band ? own.stage == 3 && own.solos.isEmpty : step == .goesOn ? own.covered.isEmpty : step == .trouble ? own.jumps.isEmpty : step == .turns ? own.leads.isEmpty || own.leads(at: 0) && own.leads(at: own.total - 1) && own.leads.count == 1 : false { fail("\(what): without what the step is about") }
+                if step == .entries, own.from < 0, own.notes.first!.on >= 0 { fail("\(what): nothing to count to") }
+                // The page has the notes that are judged.
+                let sheet = Set(own.sheet.sounding(tempo: 60).map { [Int((480 * $0.on).rounded()), $0.key] })
+                let missing = own.moments.flatMap { moment in moment.keys.map { [moment.page, $0] } }.filter { !sheet.contains($0) }
+                if !missing.isEmpty { fail("\(what): \(missing.count) of the notes are not on the page: \(missing.prefix(3))") }
+            }
+        }
+    }
+    print("\(step.name): \(all[step]?.count ?? 0) made, \(pieces.count) different; level off by \((10 * mean(far)).rounded() / 10)\(none.isEmpty ? "" : "; none for \(none.count): \(none.prefix(4))")")
+    ok(none.isEmpty, "\(step.name) has music in each stage at each level")
+}
+print("slowest to make: \(Int(1000 * slowest)) ms")
+
+// What is said of each player.
+for step in OthersStep.allCases {
+    let own = all[step] ?? [], isLed = [.leads].contains(step)
+    func share(_ player: Player, _ stage: Int? = nil, spread: Double = 0.012, _ fits: (Played) -> Bool = { $0.result.isGood }) -> (Int, Int) {
+        let some = own.filter { stage == nil || $0.stage == stage }
+        return (some.filter { fits(play($0, player, spread: spread)) }.count, some.count)
+    }
+    let good = share(isLed ? .leads : .listens)
+    ok(10 * good.0 >= 9 * good.1, "\(step.name): who plays with a spread of 12 ms is good \(good.0) of \(good.1) times")
+    if 10 * good.0 < 9 * good.1 { for own in own { let one = play(own, isLed ? .leads : .listens); if !one.result.isGood { print("       ", own.stage, own.mark, one.result.text(own)) } } }
+    if !isLed, step != .turns {
+        let loose = share(.loose, 3), rushes = share(.rushes), drifts = share(.drifts)
+        ok(4 * loose.0 <= loose.1, "\(step.name): a spread of 60 ms is good in the last stage \(loose.0) of \(loose.1) times")
+        ok(10 * rushes.0 <= rushes.1, "\(step.name): 8% too fast is good \(rushes.0) of \(rushes.1) times")
+        print("      \(step.name): 4% too fast is good \(drifts.0) of \(drifts.1) times")
+    }
+    let stops = share(isLed ? .stops : .stops)
+    ok(20 * stops.0 <= stops.1, "\(step.name): who stops in the middle is good \(stops.0) of \(stops.1) times")
+    if [.strict, .balance].contains(step) {
+        let gone = share(.leavesOut) { $0.result.slips == 1 && $0.result.back == 1 || $0.result.slips == 0 }
+        ok(gone.0 == gone.1, "\(step.name): a bar left out is one slip, and back \(gone.0) of \(gone.1) times")
+    }
+}
+
+// The partner that follows, by the player and the stage.
+for step in [OthersStep.leads, .turns] {
+    for stage in 1...3 {
+        let own = (all[step] ?? []).filter { $0.stage == stage }
+        for (player, most) in [(Player.leads, 60.0), (.drifts, 70), (.rushes, 90), (.ignores, 60), (.waits, 90), (.skips, .infinity)] {
+            let some = own.map { play($0, player, spread: 0.015) }, gaps = some.flatMap(\.gaps)
+            ok(mean(gaps) <= most, "\(step.name) \(stage), the user \(player.rawValue): the partner is off by \(words(gaps))")
+            if player == .skips { let after = some.flatMap(\.after).sorted(); ok(after.isEmpty || after[after.count / 2] < 100, "    found again from the bar after next on: \(words(after))") }
+        }
+    }
+}
+let ignores = (all[.leads] ?? []).filter { play($0, .ignores).result.isGood }.count
+ok(ignores == 0, "\(OthersStep.leads.name): who does not do what the page asks is good \(ignores) times")
+
+// Where things go wrong, one who plays the page on without listening is found out.
+var deaf = 0
+for own in all[.trouble] ?? [] {
+    var run = OthersRun(own)
+    run.begin(at: 100)
+    _ = run.due(100, until: .infinity)
+    for (tick, group) in Dictionary(grouping: own.sheet.sounding(tempo: 60).map { ((480 * $0.on).rounded(), $0.key) }, by: { $0.0 }).sorted(by: { $0.key < $1.key }) { group.forEach { run.press($0.1, 50, at: 100 + tick / 8 / own.tempo) } }
+    if run.result(volume: 60, latest: 1000).isGood { deaf += 1 }
+}
+ok(deaf == 0, "who plays the page on when the singer jumps is good \(deaf) times")
+
+// The page: the partner's staff above the two of the piano.
+if let engraver = Engraver(fonts: URL(fileURLWithPath: "data")) {
+    var drawn = 0, alone = 0, broken: [String: Int] = [:], some: [(OthersExercise, Engraving)] = []
+    let pages = OthersStep.allCases.flatMap { (all[$0] ?? []).prefix(24) }
+    for own in pages {
+        guard let above = own.above else {
+            do { _ = try own.sheet.engraved(engraver, tolerant: true); alone += 1 } catch { fail("\(own.mark): not drawn: \(error)") }
+            continue
+        }
+        do {
+            let page = try own.sheet.engraved(engraver, tolerant: true, above: above)
+            drawn += 1
+            if page.spots.count != page.piece.notes.count { fail("\(own.mark): \(page.spots.count) places for \(page.piece.notes.count) notes") }
+            let theirs = page.spots.filter { $0.voice >= 100 && $0.pitch != nil }.count
+            if theirs == 0 { fail("\(own.mark): nothing of the partner's on the page") }
+            some.append((own, page))
+        } catch { broken["\(error)", default: 0] += 1; do { _ = try own.sheet.engraved(engraver, tolerant: true) } catch { fail("\(own.mark): not drawn at all: \(error)") } }
+    }
+    print("pages: \(drawn) with the partner's staff, \(alone) that have none, \(broken.values.reduce(0, +)) only without it: \(broken)")
+    ok(broken.values.reduce(0, +) * 20 <= max(1, drawn), "nineteen of twenty pages have the partner's staff")
+}
+if let place = CommandLine.arguments.dropFirst().first {
+    try? JSONSerialization.data(withJSONObject: ["bad": bad]).write(to: URL(fileURLWithPath: place + "/others.json"))
+}
+print(bad == 0 ? "check-others: all right" : "check-others: \(bad) BAD")
+exit(bad == 0 ? 0 : 1)

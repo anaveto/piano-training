@@ -1,5 +1,5 @@
 // Fingering: its passages, invented players who tell their fingers, hands of three sizes, the comparison of two ways, the course from the first stage on, its check-up, and what an older version saved.
-//   built as check-course.swift, with Fingers, Fingering, FingerOrder, Wall, Fingerer, clock.swift and player.swift; check-fingering FOLDER [look], an empty one, beside the .scores files, Real.fingers and Fingers-v1.bin
+//   built as check-course.swift, with Fingerer, clock.swift and player.swift; check-fingering FOLDER [look], an empty one, beside the .scores files, Real.fingers and Fingers-v1.bin
 import Foundation
 import os
 
@@ -148,8 +148,8 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
         return course
     }
     let statistics = Statistics(root.appending(path: "statistics"))
-    /// Goes through passages as a player would, until it is over: `way` says with which fingers, `slips` where a round goes wrong.
-    func play(_ trainer: Fingerer, _ settings: Settings, minutes: Double, reach: Double = 7, way: @escaping (Fingering.Line) -> Fingering.Numbers, slips: @escaping (Fingerer, Passage) -> Set<[Int]>) async -> Bool {
+    /// Goes through passages as a player would, until it is over: `way` says with which fingers, `slips` where a round goes wrong, `judges` what the player says of a round.
+    func play(_ trainer: Fingerer, _ settings: Settings, minutes: Double, reach: Double = 7, judges: @escaping (Fingerer) -> Void = { _ in }, way: @escaping (Fingering.Line) -> Fingering.Numbers, slips: @escaping (Fingerer, Passage) -> Set<[Int]>) async -> Bool {
         let hands = Hands { trainer.key($0, $1, at: $2) }, end = now + 60 * minutes
         trainer.isOver = { now > end }
         trainer.enter()
@@ -157,6 +157,7 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
         var asked: Fingerer.Phase?, at = 0.0
         return await Clock.run(60 * minutes + 600, each: {
             hands.see(trainer.passage) { slips(trainer, $0) }
+            if trainer.verdict.isOpen { return judges(trainer) }
             guard trainer.phase != asked || now > at + 5 else { return }
             (asked, at) = (trainer.phase, now)
             // Time to think.
@@ -196,6 +197,23 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
         expect("the engine keeps the \(expected) way more often", kept[expected]! > (expected == "own" ? 3 : 1) * kept[expected == "own" ? "other" : "own"]!)
     }
     expect("rounds are played and judged: \(rounds)", rounds > 200)
+
+    // The player's own verdict first: nothing is shown before it, the round counts after it, and also when the page is left meanwhile.
+    (Speeds.shared, Fingering.Shelf.shared) = (Speeds(isKept: false), Fingering.Shelf(isKept: false)); Speeds.shared.today = { day }
+    var asking = Settings(), said = 0, hidden = 0, shown = 0, counts = 0, isLeft = false
+    asking.askVerdict(true, in: .fingers)
+    let judge = Fingerer(Player(), statistics, course(asking))
+    _ = await play(judge, asking, minutes: 5, judges: { trainer in
+        guard let passage = trainer.passage else { return }
+        let before = trainer.count, all = passage.piece.notes.indices
+        said += 1
+        if all.allSatisfy({ passage.shown($0) == nil }) { hidden += 1 }
+        trainer.verdict.act(.right)
+        if trainer.verdict.stage == .told, all.contains(where: { passage.shown($0) != nil }) { shown += 1 }
+        if said == 12 { trainer.verdict.drop(); trainer.stop(); isLeft = trainer.count > before } else { trainer.verdict.act(.right) }
+        if trainer.count > before { counts += 1 }
+    }, way: { line in Settings().fingering.solve(line) }) { _, passage in Bool.random() ? anywhere(passage) : [] }
+    expect("the own verdict first: \(said) rounds, nothing shown before it \(share(hidden, said)), the app's after it \(share(shown, said)), counted \(share(counts, said)), also the one that was left", said == 12 && hidden == said && shown == said && counts == said && isLeft)
 
     // MARK: A beginner
     (Speeds.shared, Fingering.Shelf.shared) = (Speeds(isKept: false), Fingering.Shelf(isKept: false)); Speeds.shared.today = { day }

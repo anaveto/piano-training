@@ -42,6 +42,7 @@ struct HarmonyView: View {
                     if !settings.autoHarmony { Number(.tempo, usual: nil, $settings.harmony.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     Toggle(.bass, isOn: $settings.harmony.bass).padding(.vertical, 6)
+                    Drums(settings: $settings)
                     Number("Rounds of a short progression", "How often you play a progression of up to four bars in a row.", usual: Settings.first.harmony.rounds, $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
                     Toggle(.listen, isOn: $settings.harmony.listens).padding(.vertical, 6)
                     Waits(settings: $settings)
@@ -80,6 +81,7 @@ struct HarmonyView: View {
                 Toggle(voicing.name, voicing.details, isOn: Binding { own.voicings.contains(voicing) } set: { _ in settings.harmony.voicings.formSymmetricDifference([voicing]) }).padding(.vertical, 4)
             }
         } header: { Text("Voicings") } footer: { Text("Shell, rootless, fourths and Drop 2 are for chords with a seventh, the open chord for triads. Each chord comes in the position closest to the one before.") }
+        Section { StylesPage.link($settings.harmony.rhythms) } footer: { Text("Ways to accompany a song: ballad, rock, country, reggae, swing, blues, gospel, funk, bossa nova and others. Each progression above comes in each style.") }
         Section("Keys") { SightKeyPicker(keys: $settings.harmony.keys) }
     }
 

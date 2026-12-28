@@ -21,18 +21,27 @@ final class Midi: NSObject {
     private(set) var linked: String?
     /// `time`: when the key moved, in seconds of the clock that Core MIDI uses.
     @ObservationIgnored var onKey: ((_ note: Int, _ down: Bool, _ time: Double, _ velocity: Int) -> Void)?
-    /// What the pedal with the controller number `pedal` does on the pages that stand open; the one on top has it.
-    @ObservationIgnored var pedalActions: [(id: ObjectIdentifier, action: () -> Void)] = []
+    /// What the pedals and keys with an act do on the pages that stand open; the one on top has them. `false`: it has no use for this one.
+    @ObservationIgnored var pedalActions: [(id: ObjectIdentifier, action: (Act) -> Bool)] = []
     /// The same for the record of the sound.
     @ObservationIgnored var onMoved: (() -> Void)?
-    @ObservationIgnored var pedal = 66
+    @ObservationIgnored var acts = Settings().acts
+    /// The one that was pressed last for an act.
+    @ObservationIgnored private(set) var pressed = 66
+    /// Takes the next pedal or key that goes down, which then does nothing else: the settings ask for one.
+    @ObservationIgnored var learn: ((Int) -> Void)?
     /// The right pedal went down or up, at a time of that clock.
     @ObservationIgnored var onSustain: ((_ down: Bool, _ time: Double) -> Void)?
     @ObservationIgnored private var pedalsDown: Set<Int> = []
+    @ObservationIgnored private var keysDown: Set<Int> = []
+    /// Those of them that did an act: they are no notes.
+    @ObservationIgnored private var keysTaken: Set<Int> = []
     /// Gets the keys and pedals on Core MIDI's own thread, before `onKey`.
     @ObservationIgnored let listener = OSAllocatedUnfairLock<(@Sendable (UInt8, UInt8, UInt8) -> Void)?>(initialState: nil)
     /// The connected keyboard takes notes.
     private(set) var receives = false
+    /// Its own metronome and voice.
+    @ObservationIgnored private(set) lazy var kawai = Kawai { [weak self] in self?.sendExclusive($0) }
     /// Turns the keyboard's own sound off (MIDI: Local Control). The keyboard may stay so after the app has ended:
     /// it is remembered, and gets its sound back at the next connection.
     @ObservationIgnored var silent = false { didSet { if silent != oldValue { setLocalControl() } } }
@@ -49,17 +58,25 @@ final class Midi: NSObject {
     @ObservationIgnored private var channel: UInt8 = 0
     @ObservationIgnored private var central: CBCentralManager!
     @ObservationIgnored private var nearby: [String: CBPeripheral] = [:]
+    /// The log says once for each connection that nothing is sent.
+    @ObservationIgnored private var isTold = false
     @ObservationIgnored private let service = CBUUID(string: "03B80E5A-EDE8-4B33-A751-6CE34EC4C700")
     @ObservationIgnored private let characteristic = CBUUID(string: "7772E5DB-3868-4112-A1A9-F2669D106BF3")
 
     override init() {
         super.init()
-        MIDIClientCreateWithBlock("Piano Training" as CFString, &client) { [weak self] message in
+        let made = MIDIClientCreateWithBlock("Piano Training" as CFString, &client) { [weak self] message in
             guard message.pointee.messageID == .msgSetupChanged else { return }
             DispatchQueue.main.async { self?.refresh() }
         }
-        MIDIInputPortCreateWithProtocol(client, "Input" as CFString, ._1_0, &port) { [weak self, listener] list, _ in
+        let begun = OSAllocatedUnfairLock<[UInt8]>(initialState: [])
+        let input = MIDIInputPortCreateWithProtocol(client, "Input" as CFString, ._1_0, &port) { [weak self, listener] list, _ in
             let messages = list.unsafeSequence().flatMap { voiceMessages(Array($0.words())) }
+            let exclusive = begun.withLock { rest in list.unsafeSequence().flatMap { exclusiveMessages(Array($0.words()), &rest) } }
+            for message in exclusive {
+                log.notice("from the piano: \(message.map { String(format: "%02X", $0) }.joined(separator: " "), privacy: .public)")
+                DispatchQueue.main.async { self?.kawai.receive(message) }
+            }
             listener.withLock { play in messages.forEach { play?($0[0] & 0xF0, $0[1], $0[2]) } }
             let stamp = list.pointee.packet.timeStamp, moment = mach_absolute_time()
             for message in messages where message[0] & 0xF0 == 0xB0 && (64...67).contains(message[1]) {
@@ -75,10 +92,11 @@ final class Midi: NSObject {
             let time = AVAudioTime.seconds(forHostTime: sent == 0 || sent > now ? now : sent)
             DispatchQueue.main.async {
                 self?.channel = channel
-                keys.forEach { self?.onKey?($0.note, $0.down, time, Int($0.velocity)) }
+                keys.forEach { self?.moveKey($0.note, $0.down, time, Int($0.velocity)) }
             }
         }
-        MIDIOutputPortCreate(client, "Output" as CFString, &output)
+        let given = MIDIOutputPortCreate(client, "Output" as CFString, &output)
+        if [made, input, given] != [noErr, noErr, noErr] { log.error("no MIDI: client \(made), input \(input), output \(given)") }
         central = CBCentralManager(delegate: self, queue: nil)
         refresh()
     }
@@ -89,11 +107,40 @@ final class Midi: NSObject {
         if down { pedalsDown.insert(number) } else { pedalsDown.remove(number) }
         log.notice("\(pedalNames[number] ?? "\(number)", privacy: .public) pedal \(down ? "down" : "up", privacy: .public)")
         if number == 64 { onSustain?(down, time) }
-        guard number == pedal else { return }
+        guard down, !learns(number), let own = acts[number] else { return }
+        pressed = number
+        // Under what still sounds from the last keys the right pedal is a pedal.
+        if own == .confirm || number != 64 || keysDown.isEmpty { act(own) }
+        if own == .confirm { onMoved?() }
+    }
+
+    private func moveKey(_ note: Int, _ down: Bool, _ time: Double, _ velocity: Int) {
+        if down { keysDown.insert(note) } else { keysDown.remove(note) }
         if down {
-            pedalActions.last?.action()
-            onMoved?()
+            let number = Act.number(ofKey: note)
+            pressed = number
+            if learns(number) || acts[number].map(act) == true {
+                keysTaken.insert(note)
+                return
+            }
         }
+        if !down, keysTaken.remove(note) != nil { return }
+        onKey?(note, down, time, velocity)
+        if down { Notices.shared.played() }
+    }
+
+    private func learns(_ number: Int) -> Bool {
+        guard let learn, number >= 1000 || Act.pedals.contains(number) else { return false }
+        self.learn = nil
+        learn(number)
+        return true
+    }
+
+    /// What the app says by itself stands above every page.
+    @discardableResult private func act(_ act: Act) -> Bool {
+        let isUsed = Notices.shared.act(act) || pedalActions.last?.action(act) == true
+        if isUsed { log.notice("act \("\(act)", privacy: .public)") }
+        return isUsed
     }
 
     func select(_ keyboard: Keyboard) {
@@ -108,7 +155,7 @@ final class Midi: NSObject {
     }
 
     func scan(_ on: Bool) {
-        guard central.state == .poweredOn else { return }
+        guard central.state == .poweredOn else { return log.notice("no search for keyboards: Bluetooth is \(self.central.state.rawValue), 5 is on") }
         if on { central.scanForPeripherals(withServices: [service]) } else { central.stopScan() }
     }
 
@@ -140,7 +187,7 @@ final class Midi: NSObject {
             if listening != 0 { MIDIPortDisconnectSource(port, listening) }
             // Of a pedal that was down when the link broke no end comes.
             if pedalsDown.contains(64) { onSustain?(false, AVAudioTime.seconds(forHostTime: mach_absolute_time())) }
-            pedalsDown = []
+            (pedalsDown, keysDown, keysTaken) = ([], [], [])
             if source != 0 {
                 let status = MIDIPortConnectSource(port, source, nil)
                 log.notice("connected \(self.selectedName, privacy: .public) status=\(status)")
@@ -150,7 +197,10 @@ final class Midi: NSObject {
             listening = source
             destination = source == 0 ? 0 : destination(of: source)
             receives = destination != 0
+            if source != 0, !receives { log.notice("\(self.selectedName) takes no notes: nothing can be sent to it, \(MIDIGetNumberOfDestinations()) outputs are there") }
+            isTold = false
             setLocalControl()
+            kawai.relink(receives)
         }
 
         var list = online.map { Keyboard(id: $0.id, name: $0.name, online: true) }
@@ -169,15 +219,28 @@ final class Midi: NSObject {
         updateBluetoothLink()
     }
 
-    /// Sends one message (status without channel, two data bytes), now or later.
-    func send(_ message: [UInt8], after seconds: Double = 0) {
+    /// Sends one message (status without channel, two data bytes), now or later: on the channel that the keyboard itself plays on, or on another one, counted from 0.
+    func send(_ message: [UInt8], after seconds: Double = 0, channel other: UInt8? = nil) {
+        guard destination != 0 else {
+            if !isTold { log.notice("nothing is sent: \(self.listening == 0 ? "no keyboard is connected" : "\(self.selectedName) takes no notes")") }
+            return isTold = true
+        }
+        send([message.reduce(UInt32(0x20)) { $0 << 8 | UInt32($1) } | UInt32(other ?? channel) << 16], after: seconds)
+        log.detail("to the piano \(message)\(other.map { " on channel \($0 + 1)" } ?? "") in \(Int(seconds * 1000)) ms")
+    }
+
+    /// A message of the maker's own, without the bytes F0 and F7 around it.
+    private func sendExclusive(_ bytes: [UInt8]) {
         guard destination != 0 else { return }
-        let word = message.reduce(UInt32(0x20)) { $0 << 8 | UInt32($1) } | UInt32(channel) << 16
+        send(exclusiveWords(bytes))
+        log.notice("to the piano: \(bytes.map { String(format: "%02X", $0) }.joined(separator: " "), privacy: .public)")
+    }
+
+    private func send(_ words: [UInt32], after seconds: Double = 0) {
         var list = MIDIEventList()
         let packet = MIDIEventListInit(&list, ._1_0)
-        _ = MIDIEventListAdd(&list, 256, packet, mach_absolute_time() + AVAudioTime.hostTime(forSeconds: seconds), 1, [word])
+        _ = MIDIEventListAdd(&list, 256, packet, mach_absolute_time() + AVAudioTime.hostTime(forSeconds: seconds), words.count, words)
         let status = MIDISendEventList(output, destination, &list)
-        log.detail("to the piano \(message) in \(Int(seconds * 1000)) ms")
         if status != noErr { log.error("send failed: \(status)") }
     }
 
@@ -212,7 +275,7 @@ final class Midi: NSObject {
     private func updateBluetoothLink() {
         guard central?.state == .poweredOn, let id = selectedID, let uuid = UUID(uuidString: id) else { return }
         if nearby[id] == nil { nearby[id] = central.retrievePeripherals(withIdentifiers: [uuid]).first }
-        guard let peripheral = nearby[id] else { return }
+        guard let peripheral = nearby[id] else { return log.notice("no link asked: the iPad does not know \(self.selectedName) \(id) any more, it has to be found") }
         if listening != 0 {
             if peripheral.state == .connected || peripheral.state == .connecting {
                 central.cancelPeripheralConnection(peripheral)
@@ -267,13 +330,14 @@ extension Midi: @preconcurrency CBCentralManagerDelegate, @preconcurrency CBPeri
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
+        if error != nil || peripheral.services?.isEmpty != false { log.notice("no MIDI service at \(peripheral.name ?? "?"): \(String(describing: error))") }
         for found in peripheral.services ?? [] {
             peripheral.discoverCharacteristics([characteristic], for: found)
         }
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
-        guard service.characteristics?.isEmpty == false else { return }
+        guard service.characteristics?.isEmpty == false else { return log.notice("no MIDI at \(peripheral.name ?? "?"): \(String(describing: error))") }
         let status = MIDIBluetoothDriverActivateAllConnections()
         log.notice("activate status=\(status)")
         refresh()
@@ -295,9 +359,37 @@ extension Midi: @preconcurrency CBCentralManagerDelegate, @preconcurrency CBPeri
     }
 }
 
+/// How many words a Universal MIDI Packet has, by its first four bits.
+private let packetSizes = [1, 1, 1, 2, 2, 4, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4]
+
+/// A message of the maker's own, without F0 and F7, in packets of six bytes.
+func exclusiveWords(_ bytes: [UInt8]) -> [UInt32] {
+    let starts = Array(stride(from: 0, to: bytes.count, by: 6))
+    return starts.flatMap { start -> [UInt32] in
+        let part = bytes[start..<min(start + 6, bytes.count)], own = Array(part) + Array(repeating: 0, count: 6 - part.count)
+        let place: UInt32 = starts.count == 1 ? 0 : start == 0 ? 1 : start == starts.last ? 3 : 2
+        return [0x3000_0000 | place << 20 | UInt32(part.count) << 16 | UInt32(own[0]) << 8 | UInt32(own[1]), own[2...].reduce(0) { $0 << 8 | UInt32($1) }]
+    }
+}
+
+/// The same back. `rest`: what has come of one that goes on in the next packets.
+func exclusiveMessages(_ words: [UInt32], _ rest: inout [UInt8]) -> [[UInt8]] {
+    var messages: [[UInt8]] = [], index = 0
+    while index < words.count {
+        let word = words[index], size = packetSizes[Int(word >> 28)]
+        if word >> 28 == 3, index + 1 < words.count {
+            let place = word >> 20 & 0xF, all = [word >> 8, word, words[index + 1] >> 24, words[index + 1] >> 16, words[index + 1] >> 8, words[index + 1]].map { UInt8($0 & 0x7F) }
+            if place < 2 { rest = [] }
+            rest += all.prefix(Int(word >> 16 & 0xF))
+            if place == 0 || place == 3 { messages.append(rest); rest = [] }
+        }
+        index += size
+    }
+    return messages
+}
+
 /// The notes and controllers (status, two data bytes) in a run of Universal MIDI Packet words.
 func voiceMessages(_ words: [UInt32]) -> [[UInt8]] {
-    let sizes = [1, 1, 1, 2, 2, 4, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4]
     var messages: [[UInt8]] = []
     var index = 0
     while index < words.count {
@@ -305,7 +397,7 @@ func voiceMessages(_ words: [UInt32]) -> [[UInt8]] {
         if word >> 28 == 2, status == 8 || status == 9 || status == 0xB {
             messages.append([UInt8(word >> 16 & 0xFF), UInt8(word >> 8 & 0x7F), UInt8(word & 0x7F)])
         }
-        index += sizes[Int(word >> 28)]
+        index += packetSizes[Int(word >> 28)]
     }
     return messages
 }

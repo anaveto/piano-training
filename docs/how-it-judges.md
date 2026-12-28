@@ -44,7 +44,7 @@ Signs and colors can be switched off.
 
 ## Swing
 
-Music that is marked "swing" is judged as swung, in Sight reading, Learn a piece and Lead sheets.
+Music that is marked "swing" is judged as swung, in Sight reading, Learn a piece and Lead sheets. Many lead sheets of jazz standards have no mark. There the style of the tune decides: swing, up-tempo and jazz waltz are swung; ballads, bossa nova, Latin, funk and tunes in even eighths are not. A mark in the score comes first, and "Swing" beside each tune turns it on or off.
 
 - How much is expected follows the tempo: 2 to 1 up to 100 beats a minute, 61 to 39 at 180, nearly even at 300.
 - In slow swing even eighths are yellow. Above 140 beats a minute even and swung ones are both green, because jazz pianists play so near to even there that no limit tells them apart.
@@ -59,16 +59,16 @@ Each stroke is judged by its exact moment and against those around it. The app s
 - After each exercise the app names what was uneven, such as "4th of 4 early by 18 ms" or "2 beats uneven", and where the notes were on the metronome as a whole.
 - One beat that is slightly uneven counts as a mistake.
 
-### Push the speed
+### Faster when perfect
 
-"Push the speed" finds the fastest tempo at which an exercise is clean, and moves it.
+"Get faster when perfect" finds the fastest tempo at which an exercise is clean, and moves it.
 
 1. It begins slowly and takes the exercise through all chosen keys at one tempo, faster each time all of them are clean, until the first mistakes. That is the wall of the day.
 2. Only the keys that had a mistake are then played alone, from slower back up to the tempo before the wall. Then the exercise is put away until the next day.
 3. On the next days it is only these keys, until each is clean at the wall. Then all keys come back, to find the next one.
+4. Each day begins at 60% of the limit of the day before. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there for four more.
 
 A mistake at a tempo that was clean on the day before ends the climb of the day, but it counts as a slip: the next day begins as if it had not happened. Six slips in a row in one key count as too fast.
-4. Each day begins at 60% of the limit of the day before. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there for four more.
 
 The app keeps the fastest clean tempo.
 
@@ -96,12 +96,43 @@ After two changes that did not help it rests for 14 days. If it still stops ther
 - One way is better than the other when it was clean twice more. When it is close, both come once more.
 - In a check-up fingers that nobody would choose make a passage half right at most.
 
+## Leaving notes out
+
+A page is good when all of this holds. The numbers can be changed in the settings of the training.
+
+- **The beat goes on:** a note that counts comes on 9 of 10 strong beats, and never do two of them in a row pass without one. The strong beats are 1 and 3 in 4/4, both beats in 6/8, and 1 in 2/4 and 3/4.
+- **What counts is there:** 80% of the bass notes, the tune and the one more note of each chord together, and two of three bass notes.
+- **Few wrong keys:** at most 1 in 20, and one slip is always allowed. A key is wrong when it is neither on the page at that beat nor in its chord.
+
+These cost nothing: a gray note, played or not; a bass note or a note of the chord in another octave or with the other hand; one more note of the same chord; a note of a broken chord that comes on the beat already. How long and how loud a note is does not count.
+
+## Playing with others
+
+A try is good when all of this holds.
+
+- **Together:** two notes that belong together are not far apart. This is the average distance over the whole piece, early or late alike. In strict tempo it may be 80 thousandths of a second in the first stage, 50 in the second and 30 in the third. Where the tempo is free it may be 100, 70 and 50. The setting "Distance allowed" makes this wider or closer.
+- **Own notes in time:** 70% of the player's notes in the first stage, 80% in the second and 85% in the third.
+- **Back in the next bar:** after a bar in which less than half was played, the next bar is there again. Stopping, repeating a note or going back costs more than a wrong note.
+- **What the step asks for:** the entry on its beat, the softer sound under the singer, the slower bar where the player leads.
+
+Two players are usually [30 to 50 thousandths of a second](https://www.frontiersin.org/articles/10.3389/fnhum.2013.00253) apart. A single wrong note costs nothing.
+
+When the app follows, it takes up 70% of the distance at once and changes its tempo by a part of it, as the program [ACCompanion](https://github.com/CPJKU/accompanion) does. It also goes back a little to its own tempo, as a singer would. When the player stops, it waits up to six seconds and goes on from the place where the player goes on.
+
 ## Questions
 
 In Notes and chords by ear, Playing by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.
 
 A whole tune by ear counts as right when it can be recognised and no part of it is missing. A changed note, another rhythm, another tempo or another way to play the chords is no mistake.
 
+## Your own verdict first
+
+The player's own verdict can come before the app's, in every training or in some; it is off at first. Finding mistakes does not have it, as it asks for nothing else, nor has the trial of where a tempo stops.
+
+- An exercise or answer then ends without a color or a word. The player says whether it was right, and if not, marks where: with a tap on the note, in Improvisation on the chord, or with its key on the piano.
+- Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
+- Levels, tempo and Automatic practice go by the app's verdict alone.
+
 ## What is not judged
 
-In Improvisation the app says how many notes fit the chords, and gives no marks for taste.
+In Improvisation the app says how much of a copy was right, whether an idea or a tune can still be recognised, and how many notes fit the chords. It gives no marks for taste.

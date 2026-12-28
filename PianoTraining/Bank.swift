@@ -163,9 +163,16 @@ struct Piece {
         var place: Int { row ?? staff }
     }
     struct Column { let tick: Int, x: Int }
-    struct Glyph { let note: Int, code: Int, x: Int, y: Int }
+    /// `upright`: added to the code of a sign that is turned to stand on its left end, as the wave of a rolled chord.
+    struct Glyph { let note: Int, code: Int, x: Int, y: Int; static let upright = 0x40000 }
     struct Stroke { let note: Int, x1: Int, y1: Int, x2: Int, y2: Int, width: Int }
     struct Shape { let note: Int, curved: Bool, points: [CGPoint] }
+    /// Text beside the notes, in parts of one style each; a part in the music font has its signs. `anchor`: 0 where it begins at x, 0.5 where its middle is there.
+    struct Word {
+        struct Part { var text: String, size: Double, isMusic = false, isBold = false, isItalic = false }
+        var x: Int, y: Int, anchor = 0.0, parts: [Part]
+        func moved(_ down: Int) -> Word { var own = self; own.y += down; return own }
+    }
     struct Line {
         let start: Int, end: Int, height: Int
         /// The top line of each staff.
@@ -174,6 +181,7 @@ struct Piece {
         let glyphs: [Glyph]
         let strokes: [Stroke]
         let shapes: [Shape]
+        var words: [Word] = []
 
         /// Where a time stands: between the notes before and after it.
         func x(_ tick: Double) -> Double {
@@ -197,11 +205,12 @@ struct Piece {
                 guard isBar(stroke), abs(stroke.x1 - thick.x1) < Engraver.space else { return stroke }
                 return stroke.width == thick.width ? nil : Stroke(note: stroke.note, x1: thick.x1, y1: stroke.y1, x2: thick.x1, y2: stroke.y2, width: stroke.width)
             }
-            return Line(start: start, end: end, height: height, staves: staves, columns: columns, glyphs: glyphs, strokes: plain, shapes: shapes)
+            return Line(start: start, end: end, height: height, staves: staves, columns: columns, glyphs: glyphs, strokes: plain, shapes: shapes, words: words)
         }
 
         /// Where the cursor stands at a moment, from the left end: on the beat or the bar that has begun, or between them, but never beyond the
         /// bar line before the next bar begins; note by note on each beat, too, through rests and held notes. `bars`: where they begin.
+        /// `beat`: where the beat began that sounds now.
         func cursor(_ now: Double, _ kind: Cursor, beat: Int, bars: [Int], edges: [Double]) -> Double {
             let begun = columns.dropLast().last { Double($0.tick) <= now } ?? columns[0]
             guard let bar = bars.last(where: { Double($0) <= now }) else { return Double(begun.x) }
@@ -212,8 +221,7 @@ struct Piece {
                 let room = max(0, min(Double(next.x), edge - 1.7 * Double(Engraver.space)) - Double(last.x))
                 return Double(last.x) + room * (tick - Double(last.tick)) / Double(next.tick - last.tick)
             }
-            // An upbeat may begin within a beat.
-            let first = bar == 0 ? end % beat : 0, into = Int(now) - bar - first, last = Double(max(start, into < 0 ? bar : bar + first + into / beat * beat))
+            let last = Double(max(start, bar, beat))
             switch kind {
             case .notes: return Double(begun.tick) >= last ? Double(begun.x) : place(last)
             case .bars: return place(Double(max(start, bar)))
@@ -237,13 +245,28 @@ struct Piece {
         enum Kind: Equatable { case level(Double), louder, softer, down, up }
         let kind: Kind, staff: Int, start: Int, end: Int
         static let levels = ["pppp": 0.0, "ppp": 0, "pp": 1, "p": 2, "mp": 3, "mf": 4, "f": 5, "ff": 6, "fff": 7, "ffff": 7, "fp": 2]
+        /// Also of more letters: from three on they are as soft or as loud as it goes, and after "mfp" or "ffp" it is soft.
+        static func level(_ name: String) -> Double? {
+            if let own = levels[name] { return own }
+            if name.count > 4, name.allSatisfy({ $0 == "p" }) { return 0 }
+            if name.count > 4, name.allSatisfy({ $0 == "f" }) { return 7 }
+            return ["mfp", "ffp", "fffp"].contains(name) ? 2 : nil
+        }
     }
     var signs: [Sign] = []
     /// What a singer has above it: played by the app, not printed.
     var sung: [(key: Int, start: Int, end: Int)] = []
     /// Where the page asks for swing, in the order of time.
     var swings: [Swing] = []
+    /// Keys that a sign asks for besides the notes, from tick to tick (Signs.swift).
+    struct Extra: Equatable { let keys: Set<Int>, start: Int, end: Int }
+    var extras: [Extra] = []
+    /// Where each bar begins and how it is counted; empty where all are as the metre says.
+    var counted: [(start: Int, metre: Metre)] = []
+    var metre: Metre { counted.first?.metre ?? Metre(beats, unit) }
 
+    /// Where its bars begin, and its end.
+    var begins: [Int] { counted.isEmpty ? [0] + stride(from: upbeat > 0 ? upbeat : bar, to: ticks, by: bar) + [ticks] : counted.map(\.start) + [ticks] }
     /// What the metre counts, and a bar.
     var beat: Int { 4 * Self.quarter / unit }
     var bar: Int { beats * beat }
@@ -253,11 +276,7 @@ struct Piece {
 
     /// How many quarter notes a beat of such a metre has.
     static func quarters(_ beats: Int, _ unit: Int) -> Double { isCompound(beats, unit) ? 12 / Double(unit) : 1 }
-    /// A tempo in quarter notes a minute by the beats that are heard, "40 dotted quarter notes a minute".
-    static func tempo(_ quarters: Int, _ beats: Int, _ unit: Int) -> String {
-        "\(Int((Double(quarters) / self.quarters(beats, unit)).rounded())) \(isCompound(beats, unit) ? unit == 8 ? "dotted quarter" : unit == 16 ? "dotted eighth" : "dotted" : "quarter") notes a minute"
-    }
-    func tempo(_ quarters: Int) -> String { Self.tempo(quarters, beats, unit) }
+    func tempo(_ quarters: Int) -> String { metre.tempo(quarters) }
 }
 
 /// A major or minor key by its signature, from seven flats to seven sharps.
@@ -273,6 +292,8 @@ struct MusicKey: Hashable, Codable, RawRepresentable {
     var sharps: Int { rawValue % 15 - 7 }
     /// Of the other mode with the same signature.
     var relative: MusicKey { MusicKey(rawValue: (rawValue + 15) % 30) }
+    /// The key so many half steps above, from five flats to six sharps.
+    func moved(by shift: Int) -> MusicKey { MusicKey(rawValue: ((sharps + 7 * shift + 5) % 12 + 12) % 12 + 2 + (isMinor ? 15 : 0)) }
 
     var name: String {
         let place = sharps + (isMinor ? 4 : 1)
@@ -313,12 +334,15 @@ extension Piece {
     /// Rests go with the last of them.
     func secret(_ share: Double, _ hand: Int?, rests: Bool) -> Set<Int> {
         let own = notes.indices.filter { (notes[$0].key > 0 || rests && share >= 1) && ![.grace, .ornament].contains(notes[$0].touch) && (hand == nil || notes[$0].staff == hand) }
-        func order(_ index: Int) -> UInt64 {
-            let note = notes[index], begin = note.start == 0 ? UInt64(1) << 63 : 0
-            return begin | (UInt64(note.start / 10 * 2 + note.staff + 1) &* 0x9E37_79B9_7F4A_7C15) >> 1
-        }
-        let moments = Dictionary(grouping: own, by: order).sorted { $0.key < $1.key }
+        let moments = Dictionary(grouping: own) { Self.order(notes[$0].start, notes[$0].staff) }.sorted { $0.key < $1.key }
         return Set(moments.prefix(Int((share * Double(moments.count)).rounded())).flatMap(\.value))
+    }
+    /// The same share of the chord symbols that stand at these ticks, one mostly with the note under it.
+    static func secret(_ share: Double, of ticks: [Int]) -> Set<Int> {
+        Set(ticks.sorted { order($0, 0) < order($1, 0) }.prefix(Int((share * Double(ticks.count)).rounded())))
+    }
+    private static func order(_ start: Int, _ staff: Int) -> UInt64 {
+        (start == 0 ? UInt64(1) << 63 : 0) | (UInt64(start / 10 * 2 + staff + 1) &* 0x9E37_79B9_7F4A_7C15) >> 1
     }
 
     /// The first of the notes that a beam or slur is over, if all of them are hidden: it comes up with that one.

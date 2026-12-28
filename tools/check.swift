@@ -37,8 +37,8 @@ for (notes, count) in [([60, 62, 64, 65, 67, 69, 71], 1), (Array(60...71), 3), (
     var previous: [Int] = []
     for _ in 0..<20000 {
         let question = nextQuestion(from: notes, count: count, after: previous)
-        let all = (previous.last.map { [$0] } ?? []) + question
-        expect(question.count == count && question != previous && zip(all, all.dropFirst()).allSatisfy { $0 != $1 }, "\(previous) then \(question)")
+        // In a row a note may follow itself, as in a tune; between two questions it does not.
+        expect(question.count == count && question != previous && question.first != previous.last && (count < 3 || Set(question).count > 1), "\(previous) then \(question)")
         previous = question
     }
 }

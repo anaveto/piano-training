@@ -1,0 +1,304 @@
+import Foundation
+import Observation
+
+/// Playing with others: the app plays the other part, and says how far the two were apart.
+@MainActor @Observable
+final class Duettist {
+    let verdict = OwnVerdict()
+    /// `ready`: until the pedal is pressed. `said`: between two pieces, with what there is to say of the last one.
+    enum Phase { case stopped, ready, playing, said }
+
+    private(set) var phase = Phase.stopped
+    private(set) var exercise: OthersExercise?
+    /// It is the first time of this step: nothing counts.
+    private(set) var isTrial = false
+    /// Beats that are left of the count-off; nil once the music goes.
+    private(set) var countdown: Int?
+    /// The bar on the page that sounds, and whether the user leads there.
+    private(set) var bar = 0
+    private(set) var isLeading = false
+    /// The bar that the partner plays alone before the page begins, and how many there are.
+    struct Wait: Equatable { let bar: Int, of: Int }
+    private(set) var waiting: Wait?
+    /// When the partner breathes in, and when it comes in, by the host clock.
+    private(set) var breath: ClosedRange<Double>?
+    /// The partner has just done something that is not on the page.
+    private(set) var surprise: String?
+    private(set) var pressed: [Int: Bool] = [:]
+    private(set) var report: String?
+    private(set) var isGood = false
+    private(set) var points = 0.0
+    private(set) var count = 0
+    var accuracy: Double? { count == 0 ? nil : points / Double(count) }
+
+    @ObservationIgnored private var item: String?
+    @ObservationIgnored private var run: OthersRun?
+    @ObservationIgnored private var tallies: [String: Tally] = [:]
+    /// How often this music came by now; it comes again until it is good.
+    @ObservationIgnored private var tried = 0
+    @ObservationIgnored private var turn = Int.random(in: 0..<1000)
+    @ObservationIgnored private var settings = Settings()
+    @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private let player: Player
+    @ObservationIgnored private let statistics: Statistics
+    let course: Course
+    /// Asked before each piece: automatic practice goes on to another training.
+    @ObservationIgnored var isOver: (() -> Bool)?
+
+    init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
+
+    /// Counts anew.
+    func enter() {
+        (points, count, tallies, report) = (0, 0, [:], nil)
+        statistics.begin(.others)
+        course.begin(SkillMap.shared.gaps(.others))
+        Task.detached { _ = Duets.shared.curves.count }
+    }
+
+    func start(_ settings: Settings, waiting: Bool) {
+        self.settings = settings
+        log.notice("playing with others starts\(waiting ? ", waits for the pedal" : "", privacy: .public)")
+        if exercise == nil { choose() }
+        waiting ? phase = .ready : play()
+    }
+
+    /// The pedal: begins, and stops; the piece then begins anew.
+    func toggle() {
+        guard phase != .stopped else { return }
+        if phase == .ready { return play() }
+        log.notice("playing with others stopped by the pedal")
+        halt()
+        phase = .ready
+    }
+
+    func stop() {
+        if phase != .stopped { log.notice("playing with others stops") }
+        halt()
+        phase = .stopped
+    }
+
+    private func halt() {
+        task?.cancel()
+        player.stop()
+        player.stopClicks()
+        (countdown, bar, breath, surprise, pressed, isLeading, waiting) = (nil, 0, nil, nil, [:], false, nil)
+    }
+
+    var guide: Guide? { exercise.flatMap { Guide.of(.others, "\($0.step.rawValue):\($0.stage)", settings, .init(isPractice: isTrial, isCheckUp: settings.autoOthers && course.isPlacing)) } }
+    /// The partner plays, and the user counts or waits for it.
+    var isAttended: Bool { phase == .playing && (countdown != nil || run.map { !$0.waitsForStart } ?? false) }
+
+    func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int = 0) {
+        guard phase == .playing, run != nil else { return pressed[note] = nil }
+        guard down else {
+            pressed[note] = nil
+            run!.release(note, at: time)
+            return
+        }
+        // Before the first beat the hands find their place.
+        if !run!.waitsForStart, run!.tick(time) < (run!.exercise.moments.first?.tick ?? 0) - 1.25 * run!.exercise.beat { return }
+        pressed[note] = run!.press(note, velocity, at: time)
+    }
+
+    /// Where the music is on the page, by a time of the host clock.
+    func position(_ time: Double) -> Double? {
+        guard phase == .playing, let run, run.isBegun else { return nil }
+        return run.exercise.page(run.tick(time))
+    }
+
+    // MARK: Which music
+
+    private func choose() {
+        let own = settings.others
+        turn += 1
+        if settings.autoOthers {
+            let last = item, next = course.next(not: item)
+            // Until it is good, but for things that go wrong: they come once.
+            if let exercise, next == last, tried > 0, tried < own.tries, !isGood, exercise.step != .trouble { isTrial = false; return }
+            (item, tried) = (next, 0)
+            isTrial = !course.isPlacing && course.wantsPractice(next)
+            guard let (step, stage) = OthersStep.split(next) else { return exercise = nil }
+            exercise = made(step, stage, level: course.duetLevel(step), share: [0.8, 0.9, 1][stage - 1])
+        } else {
+            if exercise != nil, tried > 0, tried < own.tries, !isGood, own.step != .trouble { return }
+            (item, tried, isTrial) = (nil, 0, false)
+            exercise = made(own.step, own.stage, level: own.level, share: Double(own.share) / 100)
+        }
+    }
+
+    private func made(_ step: OthersStep, _ stage: Int, level: Double, share: Double) -> OthersExercise? {
+        for _ in 0..<12 {
+            defer { turn += 1 }
+            if step == .band {
+                let tunes = LeadBook.shared.tunes, all = tunes.indices.flatMap { tune in tunes[tune].extracts.indices.filter { tunes[tune].extracts[$0].bars.count >= 8 && tunes[tune].extracts[$0].time == [4, 4] }.map { (tune, $0) } }
+                guard !all.isEmpty else { break }
+                let open = all.filter { !course.isSeen("w:\(tunes[$0.0].id):\($0.1)") }, (tune, extract) = (open.isEmpty ? all : open)[Int.random(in: 0..<max(1, open.isEmpty ? all.count : open.count))]
+                if let made = OthersExercise(band: tunes[tune], extract: extract, stage: stage, tempo: (100 * share).rounded(), turn: turn) { return made }
+                continue
+            }
+            guard let (piece, cut) = Duets.shared.choose(step, stage, level: level, turn: turn, isSeen: course.isSeen) else { break }
+            do {
+                let music = try Duets.shared.music(piece)
+                if let made = OthersExercise(step, stage, Duets.shared.pieces[piece], cut, music, curves: Duets.shared.curves, turn: turn, tempo: share) { return made }
+                log.notice("no exercise \(step.rawValue, privacy: .public):\(stage) from \(Duets.mark(Duets.shared.pieces[piece], cut), privacy: .public)")
+            } catch { log.error("\(Duets.shared.pieces[piece].id, privacy: .public): \(error, privacy: .public)") }
+        }
+        log.error("nothing to play for \(step.rawValue, privacy: .public):\(stage)")
+        return nil
+    }
+
+    // MARK: Playing
+
+    private func play() {
+        guard let exercise else { return stop() }
+        halt()
+        phase = .playing
+        var own = exercise
+        own.loose = Double(settings.others.close) / 100
+        run = OthersRun(own)
+        let base = Double(player.velocity * settings.others.loud) / 100
+        player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100, sings: exercise.notes.contains(where: \.isSung))
+        log.notice("others \(exercise.step.rawValue, privacy: .public):\(exercise.stage) \(exercise.mark, privacy: .public) level=\(exercise.level) tempo=\(exercise.tempo) from=\(exercise.from) to=\(exercise.total) moments=\(exercise.moments.count) notes=\(exercise.notes.count) trial=\(self.isTrial) again=\(self.tried)")
+        task = Task { do { try await go(exercise, base) } catch is CancellationError {} catch { log.error("sound failed: \(error, privacy: .public)") } }
+    }
+
+    private func sounding(_ all: [(note: OthersExercise.Note, on: Double, off: Double)], _ base: Double, from: Double) -> [Sheet.Sounding] {
+        all.map { Sheet.Sounding(key: $0.note.key, on: $0.on - from, off: $0.off - from, velocity: Int((base * $0.note.force).rounded()), isSung: $0.note.isSung) }
+    }
+
+    private func go(_ exercise: OthersExercise, _ base: Double) async throws {
+        // One bar is counted off, or its half where it is long, at the tempo in which it begins.
+        let plan = exercise.plan, pulse = exercise.beat * plan.pace(exercise.from + 1), bar = exercise.lines.count > 1 ? exercise.lines[1].tick - exercise.lines[0].tick : 1920
+        // Before an upbeat so much less.
+        let full = Int((Double(exercise.sheet.time(at: 0).ticks) / exercise.beat).rounded()), upbeat = exercise.from == 0 && bar < Double(full) * exercise.beat ? Int((bar / exercise.beat).rounded()) : 0
+        let beats = full - upbeat < 2 ? 2 * full - upbeat : full - upbeat, waits = exercise.cues.contains(exercise.moments.first?.tick ?? -1), begin = now + 0.6 + Double(beats) * pulse
+        for beat in 0..<beats { player.click(at: begin + Double(beat - beats) * pulse, strong: (beats + upbeat - beat) % full == 0) }
+        /// The first tick of the performance is then.
+        let zero = begin - plan.time(exercise.from)
+        if !waits {
+            run!.begin(at: zero)
+            if !run!.follows {
+                let all = run!.due(begin, until: .infinity)
+                let start = (all.map(\.on).min() ?? begin)
+                try player.perform(sounding(all, base, from: start), at: start)
+            }
+        } else { player.stop() }
+        if exercise.hasDrums || settings.others.clicks, !run!.follows { drum(exercise) }
+        // For the stand-in keyboard of the page tests: when it begins, and each moment in seconds from there.
+        let first = exercise.moments.first.map { waits ? plan.time($0.tick) : 0 } ?? 0, start = waits ? begin : zero
+        log.debug("duet begin=\(start)")
+        for from in stride(from: 0, to: exercise.moments.count, by: 16) {
+            log.debug("duet \(exercise.moments[from..<min(from + 16, exercise.moments.count)].map { "\(((plan.time($0.tick) - first) * 1000).rounded() / 1000):\($0.keys.sorted().map(String.init).joined(separator: "+"))" }.joined(separator: " "), privacy: .public)")
+        }
+        for beat in 0..<beats {
+            try await pause(begin + Double(beat - beats) * pulse - now)
+            countdown = beats - beat
+        }
+        try await pause(begin - now)
+        countdown = nil
+        var next = 0
+        let ahead = player.ahead
+        while true {
+            try await Task.sleep(for: .milliseconds(25))
+            try Task.checkCancellation()
+            guard var own = run else { return }
+            let time = now
+            if own.isBegun {
+                if own.follows {
+                    let all = own.due(time, until: time + ahead)
+                    run = own
+                    if !all.isEmpty {
+                        let start = all.map(\.on).min()!
+                        try player.perform(sounding(all, base, from: start), at: start, follows: true)
+                    }
+                }
+                show(own, time)
+                // At a jump the first stage says what the partner did, a bar later.
+                if next < exercise.jumps.count, own.tick(time) > exercise.jumps[next].at + bar {
+                    if exercise.stage == 1 || isTrial { surprise = "\(exercise.partner.prefix(1).uppercased())\(exercise.partner.dropFirst()) \(exercise.jumps[next].what)" }
+                    next += 1
+                }
+                if time > own.end + 0.5 * pulse { break }
+            }
+        }
+        finish(exercise, base)
+        if isOver?() == true { return stop() }
+        phase = .said
+        (countdown, breath, surprise, pressed, isLeading) = (nil, nil, nil, [:], false)
+        choose()
+        try await pause(max(3, Double(settings.gap) * pulse))
+        play()
+    }
+
+    /// The beat, by the drums of the band or the metronome.
+    private func drum(_ exercise: OthersExercise) {
+        guard let run else { return }
+        var tick = 0.0
+        while tick < exercise.total {
+            let line = exercise.lines.last { $0.tick <= tick }?.tick ?? 0, isFirst = tick == line
+            if !exercise.isStop(tick) {
+                player.click(at: run.time(tick), strong: isFirst)
+                if exercise.hasDrums, tick + exercise.beat / 2 < exercise.total, !exercise.isStop(tick + exercise.beat / 2) { player.click(at: run.time(tick + exercise.beat / 2), strong: false, between: true) }
+            }
+            tick += exercise.beat
+        }
+    }
+
+    private func show(_ run: OthersRun, _ time: Double) {
+        let tick = run.tick(time), exercise = run.exercise, page = Int(exercise.page(tick)), now = exercise.lines.last { $0.tick <= tick }.map(\.page) ?? 0
+        let bars = exercise.sheet.begins, place = max(0, (bars.lastIndex { $0 <= max(now, page) } ?? 0))
+        if bar != min(place, exercise.sheet.bars.count - 1) { bar = min(place, exercise.sheet.bars.count - 1) }
+        let long = exercise.lines.count > 1 ? exercise.lines[1].tick - exercise.lines[0].tick : 1920, all = Int((-exercise.from / long).rounded())
+        let wait = tick < 0 && all > 0 ? Wait(bar: max(1, all - Int(-tick / long)), of: all) : nil
+        if waiting != wait { waiting = wait }
+        let leads = exercise.leads(at: tick)
+        if isLeading != leads { isLeading = leads }
+        // The breath: from a beat before the entry on.
+        let entry = exercise.showsBreath && settings.others.breath ? exercise.breaths.first { $0 > tick && $0 - exercise.beat <= tick } : nil
+        let own = entry.map { run.time($0 - exercise.beat)...run.time($0) }
+        if (own == nil) != (breath == nil) { breath = own }
+    }
+
+    /// "I can't play this", in a check-up: the next one comes.
+    func pass() {
+        guard phase != .stopped, course.isPlacing, let item else { return }
+        halt()
+        course.pass(item)
+        if isOver?() == true { return stop() }
+        (exercise, tried) = (nil, 0)
+        choose()
+        play()
+    }
+
+    private func finish(_ exercise: OthersExercise, _ base: Double) {
+        guard let run else { return }
+        let exercise = run.exercise
+        let result = run.result(volume: Int(base), latest: now)
+        (report, isGood) = (result.text(exercise), result.isGood)
+        guard result.isPlayed else { return }
+        tried += 1
+        let group = "\(exercise.step.rawValue):\(exercise.stage)"
+        log.notice("report \(group, privacy: .public) \(result.isGood ? "good" : "not good", privacy: .public): \(self.report!, privacy: .public); pairs=\(result.pairs) lean=\(result.lean)")
+        let notes = run.presses.map { press -> [Int] in
+            let own = press.moment.flatMap { run.played[$0] }, off = own.map { Int((1000 * (press.time - $0.partner)).rounded()) } ?? 0
+            return [press.moment.map { Int(exercise.moments[$0].tick) } ?? -1, press.key, 0, press.moment == nil ? 0 : 2, off, Int(1000 * ((press.end ?? press.time) - press.time)), press.velocity]
+        }
+        statistics.notes.add(NoteLog.Exercise(kind: isTrial ? "practice round" : "others", exercise: "\(group) \(exercise.mark)", key: exercise.sheet.key(at: 0).rawValue, tempo: Int(exercise.tempo), beat: 480, hand: nil, share: isTrial ? nil : result.together, notes: notes, wrong: [], automatic: settings.autoOthers))
+        if isTrial {
+            report = "Tried once, without a mark · " + report!
+            if let item { course.practised(item) }
+            (tried, isGood) = (0, false)
+            return
+        }
+        (points, count) = (points + (result.gap == nil ? result.share : result.together) * Double(max(1, result.pairs)), count + max(1, result.pairs))
+        tallies[group] = tallies[group, default: Tally()] + Tally(points: result.together * Double(max(1, result.pairs)), count: max(1, result.pairs))
+        statistics.set(.others, tallies)
+        if let item { course.played(others: item, mark: exercise.mark, level: exercise.level, isGood: result.isGood, notes: result.share, together: result.together) }
+    }
+}
+
+extension Duettist: Engine {
+    var usesRightPedal: Bool { true }
+    func guide(_ settings: Settings) -> Guide? { guide }
+    func hold() { if phase == .playing || phase == .said { toggle() } }
+}

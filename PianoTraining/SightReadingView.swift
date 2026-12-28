@@ -61,9 +61,9 @@ struct SightSetupView: View {
                     }
                     .pickerStyle(.segmented).padding(.vertical, 6)
                     Explanation(about: "\(Words.free.name): \(Words.free.about!) Bars that went wrong come once more; wrong again, and they become an exercise in “Learn a piece”.").padding(.vertical, 6)
-                    Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) beats a minute" }.padding(.vertical, 6)
+                    Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
                     if settings.autoKeys, course.tempo(settings.tempo) < settings.tempo {
-                        LabeledContent("Tempo now", value: "\(course.tempo(settings.tempo)) beats a minute").padding(.vertical, 6)
+                        LabeledContent("Tempo now", value: "\(course.tempo(settings.tempo)) quarter notes a minute").padding(.vertical, 6)
                     }
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     Number("Exercises per key", "How many exercises follow each other in one key before the next key comes.", usual: Settings.first.perKey, $settings.perKey, 1...50) { "\($0) in a row" }.padding(.vertical, 6)
@@ -178,7 +178,7 @@ struct Evenly: View {
 /// How a session pushes the speed.
 struct Pushing: View {
     @Binding var push: Push
-    static let about = "An exercise begins slowly, goes through all its keys and gets faster until the first mistake or uneven beat: that is the limit of the day. You then play the keys with a mistake alone, from slower up to just below the limit. Then it rests until tomorrow. On the next days only these keys come, until they are perfect at the limit; then all of them again. If even the first tempo is too fast, it gets slower step by step until it is perfect, and stays there. The first time it begins at the tempo that you set."
+    static let about = "An exercise begins slowly, goes through its keys and gets faster until the first mistake or uneven beat: that is the limit of the day. You then play the keys with a mistake alone, from slower up to just below the limit. Then it rests until tomorrow. On the next days only these keys come, until they are perfect at the limit; then all of them again. If even the first tempo is too fast, it gets slower step by step until it is perfect, and stays there. The first time it begins at the tempo that you set."
 
     var body: some View {
         let first = Settings.first.push
@@ -187,6 +187,7 @@ struct Pushing: View {
         Number("A key with a mistake begins again at", "That key is then played alone, from this share of the tempo at which the mistake came.", usual: first.alone, $push.alone, 30...100, step: 5) { "\($0)% of the limit" }
         Number("Perfect times before it rests", "How often an exercise has to be perfect just below the tempo of its mistake. Then it rests until tomorrow.", usual: first.again, $push.again, 1...10) { "\($0)" }
         Number("After a start that was too fast", "When even the first tempo was too fast, you play the exercise this many times more at the first tempo that was perfect.", usual: first.fallen, $push.fallen, 0...10) { "\($0) more" }
+        Number("Bad days before it gets slower", "A mistake at a tempo that you already played perfectly is taken as a slip: the next day begins as before. After this many slips in a row in one key, that key gets slower.", usual: first.slips, $push.slips, 1...20) { "\($0)" }
     }
 }
 
@@ -212,7 +213,7 @@ struct SightReadingView: View {
             if reader.phase == .playing {
                 // Laid out from its first row on: a page that scrolls goes no further than there is music below, and what comes next may not be there yet.
                 let all = reader.rows, rows = open(page.size.height, width)
-                Lines(top: rows.startIndex, end: rows.endIndex, seconds: settings.scroll) { line(all[$0], width) }
+                Lines(top: rows.startIndex, end: rows.endIndex, seconds: settings.scroll) { line(all[$0], width).modifier(ComesIn(passage: all[$0].passage, height: page.size.height, seconds: settings.scroll)) }
                     .frame(width: page.size.width, height: page.size.height)
                     .clipped()
             } else {
@@ -236,13 +237,13 @@ struct SightReadingView: View {
             if settings.showsTask, part == nil { ZStack { TaskLine(guide: reader.guide) }.padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40).background(Color.paper) }
         }
         .safeAreaInset(edge: .bottom) { Foot(reader: reader) }
-        .work(reader, settings, waiting: waiting, practice: practice, repeats: part != nil) { waits in
+        .work(reader, settings, home: home, waiting: waiting, practice: practice, repeats: part != nil) { waits in
             reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part) : reader.resume()
             // At once, so that the page opens with all of them.
             provide()
         }
         .background(Color.paper)
-        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
+        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? home.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { StopButton(stands: reader.stands, ask: ask) }
         .toolbar {
@@ -257,27 +258,44 @@ struct SightReadingView: View {
     }
 
     private var subject: Subject { reader.course.subject }
+    private var home: Subject { Area(subject: subject, part: part?.id ?? reader.course.focus ?? "").home }
 
     private func line(_ row: SightReader.Row, _ width: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if row.line.start == 0, !row.passage.goesOn || reader.phase != .playing { heading(row.passage) }
-            SwingMarks(row.passage.piece, row.line, width: reader.width)
-            if let own = row.passage.tapping?.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
             let ending = reader.ending(of: row)
-            LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
-                .overlay(alignment: .trailing) { if ending == .goesOn { GoesOn() } }
+            if isChart(row) { ChartView(row: row, reader: reader, settings: settings) } else {
+                SwingMarks(row.passage.piece, row.line, width: reader.width)
+                if let own = row.passage.tapping?.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
+                LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
+                    .overlay(alignment: .trailing) { if ending == .goesOn { GoesOn() } }
+            }
+            // In a break: while it is played, nothing comes between what stands there.
+            if reader.phase != .playing, row.line.end >= row.passage.piece.ticks, let engraver = Library.shared.engraver, let own = row.passage.moved(with: engraver) {
+                Text("The same in \(own.piece.key.name), as it was to be played").font(.title3).foregroundStyle(.secondary).padding(.top, 12)
+                // Why each is wrong stands above.
+                let plain = { var own = settings; own.saysWhy = false; return own }()
+                ForEach(own.piece.lines.indices, id: \.self) { number in
+                    let line = own.piece.lines[number]
+                    LineView(row: .init(id: -1 - number, passage: own, line: line, drawing: Drawing(line, of: own.piece, secret: []), edges: line.edges), reader: reader, settings: plain, isEnd: number == own.piece.lines.count - 1)
+                }
+            }
             if case .counted(let beats) = ending {
                 CountOff(row: row, reader: reader, beats: beats)
                     .overlay(alignment: .trailing) { if canHear(row.passage), isBare(row.passage) { HStack(spacing: 24) { again(row.passage) }.padding(.leading, 12).background(Color.paper) } }
             }
         }
         .frame(width: width)
-        .padding(.vertical, 10)
+        .padding(.vertical, isChart(row) ? 0 : 10)
     }
+
+    /// Numbers stand in place of the staves.
+    private func isChart(_ row: SightReader.Row) -> Bool { row.passage.tapping?.chart.isEmpty == false }
 
     /// The height of a row while it is played.
     private func high(_ row: SightReader.Row, _ width: Double) -> Double {
         let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
+        if isChart(row) { return Double(words) + ChartView.height(row) + (reader.ending(of: row).map { $0 == .goesOn } == false ? CountOff.height + 4 : 0) }
         return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
             + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4)
             + (reader.ending(of: row).map { $0 == .goesOn } == false ? CountOff.height + 4 : 0)
@@ -303,7 +321,9 @@ struct SightReadingView: View {
         guard rows.indices.contains(reader.current) else { return rows[...] }
         func fits(_ range: ClosedRange<Int>) -> Bool { rows[range].reduce(0) { $0 + high($1, width) } <= height }
         // Where there is room, the line before always stays, above the present one and the next.
-        let now = reader.current, first = now > 0 && (fits(now - 1...min(now + 1, rows.count - 1)) || reader.top < now && fits(now - 1...now)) ? now - 1 : now
+        // A page of numbers stands still, as long as all of it has room.
+        let now = reader.current, own = isChart(rows[now]) ? rows.indices.filter { rows[$0].passage === rows[now].passage } : []
+        let first = !own.isEmpty && fits(own.first!...own.last!) ? own.first! : now > 0 && (fits(now - 1...min(now + 1, rows.count - 1)) || reader.top < now && fits(now - 1...now)) ? now - 1 : now
         var last = first, room = height
         while last < rows.count, room > 0 { (room, last) = (room - high(rows[last], width), last + 1) }
         return rows[first..<min(last + 1, rows.count)]
@@ -312,7 +332,7 @@ struct SightReadingView: View {
     /// What an exercise is; in a break also what plays it again.
     @ViewBuilder private func heading(_ passage: Passage) -> some View {
         let isCounted = if case .counted = reader.rows.last(where: { $0.passage === passage }).flatMap(reader.ending) { true } else { false }
-        let canHear = canHear(passage) && !(isBare(passage) && isCounted)
+        let canHear = canHear(passage) && !(isBare(passage) && isCounted) || reader.canChoose(passage)
         if passage.caption != nil || passage.target != nil || canHear {
             // In one line where the words need no other line for it.
             ViewThatFits(in: .horizontal) {
@@ -348,9 +368,16 @@ struct SightReadingView: View {
 
     /// What can be done with an exercise in a break.
     @ViewBuilder private func again(_ passage: Passage) -> some View {
-        hear("As you played it", passage, false)
-        hear("As written", passage, true)
-        if let made = passage.made {
+        if reader.canChoose(passage) {
+            let isOn = reader.choosing === passage
+            Button(isOn ? "Tap a note of the tune" : "The tune is another line", systemImage: "hand.tap") { reader.choosing = isOn ? nil : passage }.font(.title3).fixedSize()
+        }
+        if canHear(passage) {
+            hear("As you played it", passage, false)
+            hear("As written", passage, true)
+        }
+        // That there is one says that something went wrong.
+        if passage.isWithheld {} else if let made = passage.made {
             Label("In “Learn a piece”: \(made)", systemImage: "checkmark").font(.title3).foregroundStyle(.secondary).fixedSize()
         } else if passage.music.flatMap({ passage.stumbled(in: $0.sheet) }) != nil {
             Button("Make an exercise", systemImage: "plus") { passage.makeExercise() }.font(.title3).fixedSize()
@@ -370,7 +397,7 @@ private struct Foot: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if sign == nil || reader.report != nil || reader.phase != .stopped && reader.course.isPlacing { said }
+            if reader.verdict.isAsking {} else if sign == nil || reader.report != nil || reader.phase != .stopped && reader.course.isPlacing { said }
             if let sign { sign.frame(height: 72) }
         }
         .frame(maxWidth: .infinity).background(Color.card)
@@ -390,10 +417,11 @@ private struct Foot: View {
             // To be read from the piano: the figures come only with the pause.
             VStack(alignment: .leading, spacing: 2) {
                 Text(reader.report ?? "").font(.title3).lineLimit(2).minimumScaleFactor(0.8)
+                if reader.phase == .playing, let own = reader.verdict.said { Text(own).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82) }
                 if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82) }
             }
             .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
-            if reader.phase != .stopped { PassButton(course: reader.course, action: reader.pass) }
+            if reader.phase != .stopped, !reader.verdict.isOpen { PassButton(course: reader.course, action: reader.pass) }
         }
         .padding(.horizontal, 20).frame(height: 72)
     }
@@ -415,8 +443,6 @@ struct Lines<Line: View>: View {
         Scrolled(top: Double(top)) {
             ForEach(min(from, top)..<max(end, top), id: \.self) { number in
                 line(number)
-                    // Only the page moves: what changes in a line, as the cursor, does so at once.
-                    .transaction { $0.animation = nil }
                     .accessibilityHidden(number < top)
                     .transition(.identity)
                     .layoutValue(key: Scrolled.Place.self, value: number)
@@ -425,6 +451,24 @@ struct Lines<Line: View>: View {
         // Back to the beginning goes at once.
         .animation(seconds > 0 && top > from ? .easeInOut(duration: seconds) : nil, value: top)
         .onChange(of: top, initial: true) { turn = ($0, $1) }
+    }
+}
+
+/// A line that was not there when the page had room for it comes in from below, once.
+struct ComesIn: ViewModifier {
+    let passage: Passage, height: Double, seconds: Double
+    @State private var isBelow: Bool
+
+    init(passage: Passage, height: Double, seconds: Double) {
+        (self.passage, self.height, self.seconds, _isBelow) = (passage, height, seconds, State(initialValue: passage.comesIn && seconds > 0))
+    }
+
+    func body(content: Content) -> some View {
+        content
+            // Only the page moves: what changes in a line, as the cursor, does so at once.
+            .transaction { $0.animation = nil }
+            .offset(y: isBelow ? height : 0)
+            .onAppear { if isBelow { withAnimation(.easeInOut(duration: seconds)) { isBelow = false } } }
     }
 }
 
@@ -525,20 +569,22 @@ struct SymbolsView: View {
     let width: Double
 
     /// The symbols of a line, where each begins and how much room it has before the next one.
-    private func places(_ line: Piece.Line, _ whole: Double) -> [(name: String, more: String, x: Double, room: Double)] {
+    private func places(_ line: Piece.Line, _ whole: Double) -> [(tick: Int, name: String, more: String, x: Double, room: Double)] {
         let own = symbols.filter { $0.tick >= line.start && $0.tick < line.end }, scale = whole / (Drawing.margin + width)
         let left = own.map { (Drawing.margin + line.x(Double($0.tick))) * scale }
-        return own.indices.map { (own[$0].name, own[$0].more, left[$0], max(20, ($0 + 1 < own.count ? left[$0 + 1] : whole) - left[$0] - 6)) }
+        return own.indices.map { (own[$0].tick, own[$0].name, own[$0].more, left[$0], max(20, ($0 + 1 < own.count ? left[$0 + 1] : whole) - left[$0] - 6)) }
     }
 
     var body: some View {
+        // From memory they come up when their chord was due.
+        let seen = Set(symbols.map(\.tick).filter { $0 >= row.line.start && $0 < row.line.end && row.passage.shows(symbol: $0) })
         Canvas { context, size in
             func text(_ name: String, _ size: Double, _ width: Font.Width = .standard) -> GraphicsContext.ResolvedText {
                 context.resolve(Text(name).font(.system(size: size, weight: .semibold).width(width)))
             }
             func wide(_ text: GraphicsContext.ResolvedText) -> Double { text.measure(in: CGSize(width: 1000, height: 100)).width }
             let one = min(30, max(21, row.passage.piece.lines.flatMap { places($0, size.width) }.map { 30 * $0.room / wide(text($0.name, 30)) }.min() ?? 30))
-            for symbol in places(row.line, size.width) {
+            for symbol in places(row.line, size.width) where seen.contains(symbol.tick) {
                 // One that is still too long takes the narrow letters, then the narrowest.
                 var name = text(symbol.name, one)
                 for width in [Font.Width.condensed, .compressed] where wide(name) > symbol.room { name = text(symbol.name, one, width) }
@@ -552,7 +598,7 @@ struct SymbolsView: View {
         }
         .frame(height: symbols.contains { !$0.more.isEmpty } ? 62 : 42)
         .accessibilityElement()
-        .accessibilityLabel("Chords " + places(row.line, 1).map(\.name).joined(separator: " "))
+        .accessibilityLabel("Chords " + places(row.line, 1).filter { seen.contains($0.tick) }.map(\.name).joined(separator: " "))
     }
 }
 
@@ -566,7 +612,8 @@ struct LineView: View {
     var isEnd = false
 
     var body: some View {
-        let passage = row.passage, colored = settings.noteColors
+        // The app's verdict is told by the colours and signs, also where they are switched off otherwise.
+        let passage = row.passage, tells = settings.asksVerdict(reader.course.subject), colored = settings.noteColors || tells, saysWhy = settings.saysWhy || tells
         Canvas { context, size in
             let scale = size.width / (Drawing.margin + reader.width)
             context.scaleBy(x: scale, y: scale)
@@ -575,7 +622,7 @@ struct LineView: View {
             if isEnd { row.closing.forEach { context.fill($0, with: .foreground) } }
             for (note, paths) in row.drawing.around where passage.isSeen(note) { paths.forEach { context.fill($0, with: .foreground) } }
             for (note, paths) in row.drawing.notes where passage.isSeen(note) {
-                let plain: GraphicsContext.Shading = passage.isPlayed(note) ? .foreground : .color(Color.track)
+                let plain: GraphicsContext.Shading = passage.isGrey(note) ? .color(Color.aside) : passage.isPlayed(note) ? .foreground : .color(Color.track)
                 paths.forEach { context.fill($0, with: colored ? passage.shown(note).map { .color(settings.color($0)) } ?? plain : plain) }
             }
             for extra in colored && !passage.isPractice ? passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
@@ -590,7 +637,8 @@ struct LineView: View {
                 }
             }
         }
-        .overlay { if colored, settings.saysWhy { ReasonsView(row: row, width: reader.width, settings: settings) } }
+        .overlay { if colored, saysWhy { ReasonsView(row: row, width: reader.width, settings: settings) } }
+        .overlay { if passage === reader.asked { MarksView(row: row, width: reader.width, marks: reader.verdict.marks) } }
         .overlay {
             if settings.showsBar, row.id == reader.current, reader.phase != .stopped {
                 TimelineView(.animation) { timeline in
@@ -607,10 +655,22 @@ struct LineView: View {
                 }
             }
         }
+        .overlay {
+            if reader.choosing === passage {
+                GeometryReader { line in Color.clear.contentShape(.rect).onTapGesture { place in note(at: place, line.size).map { reader.choose($0, of: passage) } } }
+            }
+        }
         .aspectRatio((Drawing.margin + reader.width) / Double(row.line.height), contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel("Line \(row.id + 1), \(row.passage.piece.key.name)")
-        .accessibilityValue("green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.extras.count)" + (colored && settings.saysWhy ? row.reasons(1).flatMap(\.info).map { ", \($0)" }.joined() : ""))
+        .accessibilityValue(row.passage.isWithheld ? "not judged yet" : "green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.extras.count)" + (colored && saysWhy ? row.reasons(1).flatMap(\.info).map { ", \($0)" }.joined() : ""))
+    }
+
+    /// The note whose head is the nearest to a tap, a finger's width off at the most.
+    private func note(at place: CGPoint, _ size: CGSize) -> Int? {
+        let scale = size.width / (Drawing.margin + reader.width), x = place.x / scale - Drawing.margin, y = place.y / scale, notes = row.passage.piece.notes
+        func far(_ head: (x: Double, y: Double)) -> Double { hypot(head.x - x, head.y - y) }
+        return row.drawing.heads.filter { notes[$0.key].key > 0 && notes[$0.key].end > notes[$0.key].start && far($0.value) * scale < 40 }.min { far($0.value) < far($1.value) }?.key
     }
 
     private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.shown($0.note) == mark }.count }
@@ -652,6 +712,7 @@ struct Drawing {
             if kind == 2 { boxes += Self.slices(path) } else if box.width < 20 * Self.space || box.height > Self.space { boxes.append(box) }
         }
         for glyph in line.glyphs { add(Self.sign(glyph.code, x: Double(glyph.x), y: Double(glyph.y)), to: glyph.note, 0) }
+        for word in line.words { add(Glyph.text(word), to: -1, 0) }
         for stroke in line.strokes {
             let half = Double(stroke.width) / 2
             var path = Path()
@@ -734,6 +795,7 @@ struct Drawing {
     }
 
     private static func sign(_ code: Int, x: Double, y: Double) -> Path {
+        if code >= Piece.Glyph.upright { return sign(code - Piece.Glyph.upright, x: 0, y: 0).applying(CGAffineTransform(translationX: x, y: y).rotated(by: -.pi / 2)) }
         // Small signs, as of grace notes: Engraver.swift.
         let (base, size) = code >= 0x12000 ? (code - 0x4000, 0.5) : code >= 0x10000 ? (code - 0x2000, 0.75) : (code, 1)
         return Glyph.path(UInt16(base)).applying(CGAffineTransform(translationX: x, y: y).scaledBy(x: size * space, y: size * space))

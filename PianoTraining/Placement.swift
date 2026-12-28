@@ -58,9 +58,13 @@ extension Course {
     /// The kinds of the path in the order in which they come in, with their items, the easy ones first.
     private var kinds: [(name: String, items: [String])] {
         var order: [String] = [], all: [String: [String]] = [:]
-        // A whole tune takes too long for it, and comes by the phrases that go well.
-        for item in path where !(subject == .byEar && Quiz.isWhole(item)) {
+        // A whole tune takes too long for a check-up: it comes when its phrases, or its parts, go well.
+        for item in path where !(hasWholes && Quiz.isWhole(item)) && (subject != .leads || Leads.split(item)?.way.isWhole != true) {
             let own = kind(of: item)
+            // A song is played, not taken as learned with another one.
+            if subject == .solo, SoloWay(rawValue: own)?.isOnSongs == true { continue }
+            // Which of two is wrong is asked with the place of it, and one's own playing is not there to order.
+            if subject == .mistakes, ["which", "own"].contains(own) { continue }
             if all[own] == nil { order.append(own) }
             all[own, default: []].append(item)
         }
@@ -80,8 +84,8 @@ extension Course {
 
     private var most: Int { subject.isPlayed ? settings.placeExercises : settings.placeQuestions }
     /// So many harder questions have to be right before a whole kind is taken as learned: one alone may be luck, or the one that is known.
-    /// An exercise is no luck, and notes are counted together.
-    private func sure(_ item: String) -> Int { subject.isPlayed || isNote(item) ? 1 : 2 }
+    /// An exercise is no luck, nor are version, place and kind of a mistake, and notes are counted together.
+    private func sure(_ item: String) -> Int { subject.isPlayed || isNote(item) || subject == .mistakes ? 1 : 2 }
     /// A single note, or some in a row.
     private func isNote(_ item: String) -> Bool { subject == .notes && Quiz.kind(item) == nil }
 
@@ -134,11 +138,11 @@ extension Course {
 
     /// Counts an exercise of the check-up of Technique. What was clean last is its speed.
     func placed(drill group: String, _ share: Double) {
-        guard var own = placement else { return }
+        guard var own = placement else { return log.notice("not counted: \(group, privacy: .public), the check-up is over") }
         count(.init(item: group, speed: answers?.speed ?? placingSpeed(group)), share, in: &own)
         placement = own
         if let run = own.runs?[group] { reach(group, run.clean ?? max(20, 0.7 * run.failed!)) }
-        log.notice("check-up \(group, privacy: .public) \(share): leaps up to \(own.passed ?? -1), not \(own.failed ?? -1)")
+        log.notice("check-up \(group, privacy: .public) \(share): leaps up to \(own.passed.map(String.init) ?? "none yet", privacy: .public), not \(own.failed.map(String.init) ?? "known", privacy: .public); at \(self.answers?.speed ?? self.placingSpeed(group)) notes a minute, \(self.settings.placeShare) % asked, clean \(own.runs?[group]?.clean ?? 0), failed \(own.runs?[group]?.failed ?? 0)")
         closeCheckUp()
     }
 
@@ -260,6 +264,7 @@ extension Course {
         closeCheckUp()
         guard let own = expected else { return nil }
         guard own.size == path.count, !hasKinds || own.plan != nil else {
+            log.notice("check-up of \(self.subject.rawValue, privacy: .public) from the start: it was made for \(own.size) items, now there are \(self.path.count)")
             startCheckUp()
             return nextPlaced(last)
         }
@@ -268,6 +273,7 @@ extension Course {
             // In the keys with few signs, one after the other.
             let all = keysOf[group] ?? [], item = "\(group):\(all[own.questions % min(5, all.count)])"
             asks = .init(item: item, speed: speed)
+            log.notice("check-up asks \(item, privacy: .public) at \(speed) notes a minute")
             return item
         }
         var isHarder = false
@@ -283,6 +289,7 @@ extension Course {
         let item = part.filter { !own.asked.contains($0) && $0 != last }.randomElement() ?? part.filter { $0 != last }.randomElement() ?? part.randomElement()!
         (placement!.isHard, asks) = (isHarder, .init(item: item, isHard: isHarder, level: placedLevel))
         placement!.asked.insert(item)
+        log.notice("check-up asks \(self.name(item), privacy: .public)\(isHarder ? ", harder" : "", privacy: .public)\(self.placedLevel.map { ", level \($0)" } ?? "", privacy: .public); \(own.questions) answered")
         return item
     }
 
@@ -311,11 +318,13 @@ extension Course {
 
     /// Counts an answer of the check-up: right or not, or the share of an exercise. `level`: of an extract.
     func placed(_ item: String, _ share: Double, level: Double? = nil, isUnknown: Bool = false) {
-        guard var own = placement, path.contains(item) else { return }
+        guard var own = placement, path.contains(item) else { return log.notice("not counted: \(item, privacy: .public), \(self.placement == nil ? "the check-up is over" : "it is not in the path", privacy: .public)") }
         let isHard = answers?.isHard ?? own.isHard ?? false, name = kind(of: item)
         count(.init(item: item, isHard: isHard, level: level), share, isUnknown: isUnknown, in: &own)
         placement = own
-        if !readsLevels { log.notice("check-up \(self.name(item), privacy: .public) \(share): \(name, privacy: .public) \(isHard ? "harder" : "easy", privacy: .public), verdict \(own.kinds?[name]?.verdict.map(String.init) ?? "open", privacy: .public)") }
+        if !readsLevels { log.notice("check-up \(self.name(item), privacy: .public) \(share): \(name, privacy: .public) \(isHard ? "harder" : "easy", privacy: .public), verdict \(own.kinds?[name]?.verdict.map(String.init) ?? "open", privacy: .public)") } else {
+            log.notice("check-up \(self.name(item), privacy: .public) \(share) at level \(level ?? 0): levels \(own.levels, privacy: .public), \(self.settings.placeShare) % asked")
+        }
         closeCheckUp()
     }
 
@@ -378,6 +387,7 @@ extension Course {
                 unasked.append(kind.items[Self.easy(kind.items) - 1])
             }
         }
+        if subject == .mistakes { passed.formUnion(path.filter { $0.hasPrefix("which:") && passed.contains($0.replacing("which:", with: "place:")) }) }
         passed.subtract(own.missed)
         settled(path.filter(passed.contains), first: unasked, isWhole: isWhole || own.isOver || own.questions >= most)
         log.notice("check-up of \(self.subject.rawValue, privacy: .public) over after \(own.questions): \(passed.count) of \(self.path.count), not known \(own.unknown.joined(separator: " "), privacy: .public)")

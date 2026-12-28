@@ -1,18 +1,18 @@
 import SwiftUI
 
-/// What a line on a card of the home screen opens: a training, or the list of pieces, which is none.
+/// What a line on a card of the home screen opens: a training, or one of the two lists of pieces, which are none.
 enum Place: Hashable, Identifiable {
-    case training(Subject), repertoire
+    case training(Subject), repertoire, performances
 
-    var id: String { subject?.rawValue ?? "repertoire" }
-    var title: String { subject?.title ?? "Repertoire" }
+    var id: String { subject?.rawValue ?? (self == .repertoire ? "repertoire" : "performances") }
+    var title: String { subject?.title ?? (self == .repertoire ? "Repertoire" : "Great performances") }
     var subject: Subject? { if case .training(let subject) = self { subject } else { nil } }
-    /// A piece can be photographed, changed and listened to without one.
-    var needsKeyboard: Bool { subject != nil && subject != .passages }
+    /// Music can be photographed, changed and listened to without one.
+    var needsKeyboard: Bool { subject != nil && subject != .passages && subject != .technique }
 }
 
 extension Category {
-    var places: [Place] { among(Subject.there).map(Place.training) + (self == .pieces && PieceList.isThere ? [.repertoire] : []) }
+    var places: [Place] { among(Subject.there).map(Place.training) + (self == .pieces ? (PieceList.isThere ? [.repertoire] : []) + (Performances.isThere ? [.performances] : []) : []) }
 
     /// Without those that were switched off.
     func places(_ settings: Settings) -> [Place] { places.filter { !settings.hidden.contains($0.id) } }
@@ -151,17 +151,26 @@ struct CategoryPage: View {
         switch place {
         case .training(.notes): EarTrainingView(player, statistics, courses.notes)
         case .training(.byEar): QuizView(player, statistics, courses.byEar)
+        case .training(.shift): QuizView(player, statistics, courses.shift)
         case .training(.theory): QuizView(player, statistics, courses.theory)
+        case .training(.mistakes): FindView(player, statistics, courses.mistakes)
         case .training(.chords): ChordTrainingView(player, statistics, courses.chords)
         case .training(.harmony): HarmonyView(player, statistics, courses.harmony)
         case .training(.leads): LeadView(player, statistics, courses.leads)
         case .training(.keys): SightSetupView(player, statistics, courses.keys)
+        case .training(.spare): SpareView(player, statistics, courses.spare)
+        case .training(.transposing): TransposingView(player, statistics, courses.transposing)
+        case .training(.others): OthersView(player, statistics, courses.others)
         case .training(.rhythm): RhythmView(player, statistics, courses.rhythm)
-        case .training(.technique): TechniqueView(player, statistics, courses.technique)
+        case .training(.technique): TechniqueView(player, statistics, courses.technique, courses.passages)
         case .training(.fingers): FingeringView(player, statistics, courses.fingers)
         case .training(.passages): PiecesView(player, statistics, courses.passages)
-        case .training(.solo): SoloView(player, statistics, courses.solo)
+        case .training(.solo):
+            SoloView(player, statistics, courses.solo).onAppear {
+                Songs.arrange([.solo: courses.solo, .chords: courses.chords, .harmony: courses.harmony, .leads: courses.leads, .byEar: courses.byEar], isStrict: false)
+            }
         case .repertoire: RepertoireView(player: player, statistics: statistics, courses: courses)
+        case .performances: PerformancesView(player: player)
         }
     }
 }

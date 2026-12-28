@@ -26,7 +26,7 @@ extension Fingering {
             get { all[item] }
             set {
                 all[item] = newValue
-                if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(all), forKey: "fingers") }
+                if isKept { Kept.set(all, "fingers") }
             }
         }
     }

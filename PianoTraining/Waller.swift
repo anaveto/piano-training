@@ -74,6 +74,8 @@ final class Waller {
     private let rounds: RoundPlayer
     var passage: Passage? { rounds.passage }
     var beat: Int? { rounds.beat }
+    /// Nobody is asked here: a trial is short, and only what the app hears says where it stops.
+    let verdict = OwnVerdict()
     let own: Walled
     let course: Course
 
@@ -461,9 +463,8 @@ extension Waller {
 extension Piece {
     /// Some of it by itself, for both hands or for one, begun at a beat: its notes, which ones of the whole they are, and the tick at which it begins there.
     func part(_ ticks: ClosedRange<Int>, _ hand: Int?) -> (piece: Piece, notes: [Int], begins: Int) {
-        let pulse = isCompound ? 3 * beat : min(Self.quarter, beat), off = upbeat % pulse
         // Before the first note where the music begins off the beat.
-        let begins = ticks.lowerBound - ((ticks.lowerBound - off) % pulse + pulse) % pulse, own = notes.indices.filter { notes[$0].key > 0 && ticks.contains(notes[$0].start) && (hand == nil || notes[$0].staff == hand) }
+        let pulses = Beats(self), first = pulses[pulses.number(at: Double(ticks.lowerBound))], (begins, pulse) = (first.tick, first.length), own = notes.indices.filter { notes[$0].key > 0 && ticks.contains(notes[$0].start) && (hand == nil || notes[$0].staff == hand) }
         let some = own.map { index -> Note in
             let note = notes[index], isLast = note.start == ticks.upperBound
             // The last note leads nowhere, and is not held for longer than a beat.
@@ -471,6 +472,10 @@ extension Piece {
         }
         let length = max(pulse, Int((Double(some.map(\.end).max() ?? pulse) / Double(pulse)).rounded(.up)) * pulse), swing = swings.last { $0.tick <= begins }
         let bends = (swing.map { [Swing(tick: 0, unit: $0.unit, isMark: $0.isMark)] } ?? []) + swings.filter { $0.tick > begins && $0.tick < begins + length }.map { Swing(tick: $0.tick - begins, unit: $0.unit, isMark: $0.isMark) }
-        return (Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: ((upbeat - begins) % bar + bar) % bar, ticks: length, notes: some, lines: [], swings: bends), own, begins)
+        // What is left of the bar in which it begins is its upbeat; the bars after that are counted as they were.
+        let starts = self.begins.dropLast(), bar = starts.lastIndex { $0 <= begins } ?? 0, now = counted.isEmpty ? metre : counted[bar].metre, into = begins - (bar == 0 && upbeat > 0 ? upbeat - now.ticks : starts[bar])
+        let bars = counted.isEmpty ? [] : [(start: 0, metre: now)] + counted.filter { $0.start > begins && $0.start < begins + length }.map { (start: $0.start - begins, metre: $0.metre) }
+        let more = extras.filter { $0.end > begins && $0.start < begins + length }.map { Extra(keys: $0.keys, start: max(0, $0.start - begins), end: $0.end - begins) }
+        return (Piece(exercise: exercise, key: key, beats: now.beats, unit: now.unit, upbeat: into % now.ticks == 0 ? 0 : now.ticks - into % now.ticks, ticks: length, notes: some, lines: [], swings: bends, extras: more, counted: bars), own, begins)
     }
 }

@@ -2,10 +2,13 @@
 *.bank
 *.scores
 *.leads
+*.songs
+*.ideas
 *.passages
 *.rhythms
 *.figures
 *.fingers
+*.duets
 # Made by tools/verovio/make.sh.
 /Verovio/
 build/
@@ -19,3 +22,5 @@ target/
 *.pieces
 *.list
 *.notes
+# Notes of pianists, for private use only (tools/performances).
+*.data

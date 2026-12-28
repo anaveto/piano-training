@@ -1,5 +1,5 @@
 // For the checks that run the engine of a training by itself (check-fingering.swift, check-wall.swift): a clock that goes on as soon as all wait for it, a player without
-// sound, and a hand on the keys. Compiled beside player.swift, in place of Trainer.swift, Player.swift and Work.swift.
+// sound, a page that is only engraved, and a hand on the keys. Compiled beside player.swift, in place of Trainer.swift, Player.swift, Work.swift and SheetView.swift.
 import Foundation
 
 @MainActor protocol Engine: AnyObject {}
@@ -8,6 +8,14 @@ import Foundation
     func startClicks(_ loudness: Float, weak: Float, between: Float) {}
     func click(at: Double, strong: Bool, between: Bool = false) {}
     func stopClicks() {}
+}
+
+struct Plate {
+    let engraving: Engraving
+    init(_ sheet: Sheet) throws {
+        guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
+        engraving = try sheet.engraved(engraver, tolerant: true, flows: true)
+    }
 }
 
 nonisolated(unsafe) private var time = 1000.0

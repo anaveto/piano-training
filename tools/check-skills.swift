@@ -1,5 +1,5 @@
 // Check-ups with simulated players whose level is given, and a record of notes with gaps put into it, which must be found again.
-//   swiftc -swift-version 5 -o check-skills check-skills.swift(as main.swift) no-passages.swift ../PianoTraining/{SkillMap,Placement,Course,Statistics,NoteLog,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,Engraver,Fingers,Fingering,FingerOrder,Wall…}.swift; check-skills EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-skills check-skills.swift(as main.swift) no-passages.swift ../PianoTraining/{SkillMap,Placement,Course,Statistics,NoteLog,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,Engraver,Fingers,Fingering,FingerOrder,Wall…,EarRows,OwnVerdict,Styles,Swing,SoloSong,Ideas,SameTune,Song,Transposing,Engraver…,Scale…,Notices}.swift; check-skills EMPTY_FOLDER
 import Foundation
 import os
 
@@ -17,7 +17,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
 
 /// Left in the middle, the very first check-up goes on where it was.
 @MainActor func leftCheckUps() {
-    for subject in [Subject.chords, .notes, .byEar, .theory, .keys] {
+    for subject in [Subject.chords, .notes, .byEar, .shift, .theory, .mistakes, .keys] {
         let folder = root.appending(path: "left-\(subject.rawValue)")
         var course = Course(subject, Settings(), folder), last: Placement?
         course.begin()
@@ -25,7 +25,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             let item = course.next()
             switch subject {
             case .chords: course.answer(chord: item, right: true, seconds: 2)
-            case .notes, .byEar, .theory: hear(course, item, true)
+            case .notes, .byEar, .shift, .theory, .mistakes: hear(course, item, true)
             default: course.played(item, "2-\(item)", share: 1, staves: [1, 1], alone: false, tempo: 60, goal: 60, automatic: true)
             }
         }
@@ -51,10 +51,9 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             if subject == .notes {
                 let asked = course.next(not: previous.last.map { "\($0)" })
                 guard Quiz.kind(asked) == nil else { hear(course, asked, Double.random(in: 0..<1) < (course.path.firstIndex(of: asked)! < known ? 0.96 : 0.25)); continue }
-                let (question, _) = course.question(asked, after: previous)
-                let item = question.count > 1 ? "x\(question.count)" : "\(question[0])", knows = course.path.firstIndex(of: item)! < known
+                let row = course.question(asked, after: previous), question = row.notes, knows = course.path.firstIndex(of: row.item)! < known
                 let right = Double.random(in: 0..<1) < (knows ? 0.96 : 0.25)
-                course.answer(question, right ? question : question.map { $0 + 1 }, seconds: 1)
+                course.answer(row, right ? question : question.map { $0 + 1 }, isRight: right, seconds: 1)
                 previous = question
                 continue
             }
@@ -64,19 +63,37 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             case .rhythm:
                 let share = min(1, max(0, (knows ? 0.93 : 0.55) + .random(in: -0.1...0.1)))
                 course.played(rhythm: item, share: share, staves: [share, share], alone: false)
+            case .byEar: hear(course, item, Double.random(in: 0..<1) < (knows ? 0.96 : 0.02))
             default: break
             }
         }
         return (questions, Double(course.path.filter { course.isFirm($0) || course[$0].stage == .known }.count) / Double(course.path.count), course)
     }
-    for subject in [Subject.notes, .chords, .rhythm] {
+    // Leaving notes out: a page of each step, from the first on.
+    for skill in [0.0, 0.3, 1] {
+        let all = (0..<40).map { number -> (asked: Int, firm: Int) in
+            let course = Course(.spare, Settings(), root.appending(path: "spare-\(skill)-\(number)")), known = Int(skill * Double(course.path.count))
+            course.today = { day }
+            course.begin()
+            var asked = 0
+            while course.isPlacing, asked < 60 {
+                asked += 1
+                let item = course.next(), share = course.path.firstIndex(of: item)! < known ? Double.random(in: 0.88...1) : .random(in: 0.3...0.7)
+                course.played(spare: item, ids: ["\(asked)"], .init(beats: (0..<8).map { _ in share > 0.8 }, points: 20 * share, count: 20, keys: 20), isLow: false)
+            }
+            return (asked, course.path.filter(course.isFirm).count)
+        }
+        let asked = all.map(\.asked).sorted(), firm = all.map(\.firm).sorted(), known = Int(skill * 13)
+        expect("Leaving notes out, \(known) steps of 13 known: \(asked[0]) to \(asked[39]) pages, found \(firm[0]) to \(firm[39])", asked[39] <= 14 && firm[39] <= known && firm[0] >= known - 1)
+    }
+    for subject in [Subject.notes, .byEar, .chords, .rhythm] {
         for skill in [0.0, 0.1, 0.4, 0.8, 1] {
             let all = (0..<40).map { run(subject, skill, "\(subject)-\(skill)-\($0)") }
             let questions = all.map(\.questions).sorted(), firm = all.map(\.firm).sorted()
             print("    \(subject) knows \(Int(100 * skill)) %: \(questions[20]) questions (\(questions[0]) to \(questions[39])), found \(firm.map { Int(100 * $0) }[20]) % (\(Int(100 * firm[4])) to \(Int(100 * firm[35])))")
             let mean = firm.reduce(0, +) / 40
             expect("\(subject) \(skill): found, in few questions", mean <= skill + 0.18 && mean >= skill * 0.65 - 0.05 && questions[39] <= (subject.isPlayed ? 14 : 90))
-            if skill == 0 { expect("\(subject): who begins is not asked much that is too hard", questions[35] <= (subject == .notes ? 28 : 6)) }
+            if skill == 0 { expect("\(subject): who begins is not asked much that is too hard", questions[35] <= (subject == .notes ? 28 : subject == .byEar ? 10 : 6)) }
         }
     }
     // Technique: how fast a scale, an arpeggio, chords and octaves go.
@@ -141,11 +158,12 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
     func kind(_ course: Course, _ item: String) -> String {
         switch course.subject {
         case .chords: String(item.drop { $0 != ":" })
-        case .notes: Quiz.kind(item)?.rawValue ?? (item.hasPrefix("x") ? "x" : ["1", "3", "6", "8", "10"].contains("\(Int(item)! % 12)") ? "black keys" : "white keys")
+        case .notes: Quiz.kind(item)?.rawValue ?? (Int(item) == nil ? "x" : ["1", "3", "6", "8", "10"].contains("\(Int(item)! % 12)") ? "black keys" : "white keys")
+        case .transposing: course.kind(of: item)
         default: course.part(of: item)
         }
     }
-    for subject in [Subject.notes, .chords, .theory, .harmony, .leads, .rhythm, .solo] {
+    for subject in [Subject.notes, .chords, .theory, .harmony, .leads, .transposing, .rhythm, .solo] {
         let first = Course(subject, Settings(), root.appending(path: "gap-\(subject)")), counts = Dictionary(grouping: first.path) { kind(first, $0) }.mapValues(\.count)
         let kinds = subject == .chords ? [":m7♭5", ":dim", ":7♯9"].filter { counts[$0] != nil } : subject == .notes ? counts.keys.filter { $0 != "white keys" }.sorted() : counts.keys.sorted()
         var rows: [(kind: String, questions: Int, rest: Double, days: Int)] = []
@@ -169,8 +187,8 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
                     if subject == .notes {
                         let own = course.next(not: previous.last.map { "\($0)" })
                         guard Quiz.kind(own) == nil else { hear(course, own, kind(course, own) != gap); continue }
-                        let (question, _) = course.question(own, after: previous), knows = !["black keys", "x"].contains(gap) || gap == "x" ? question.count == 1 : question.allSatisfy { ![1, 3, 6, 8, 10].contains($0 % 12) }
-                        course.answer(question, knows ? question : question.map { $0 + 1 }, seconds: 1)
+                        let row = course.question(own, after: previous), question = row.notes, knows = gap == "x" ? question.count == 1 : gap != "black keys" || question.allSatisfy { ![1, 3, 6, 8, 10].contains($0 % 12) }
+                        course.answer(row, knows ? question : question.map { $0 + 1 }, isRight: knows, seconds: 1)
                         previous = question
                         continue
                     }
