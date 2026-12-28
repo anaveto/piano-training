@@ -15,6 +15,10 @@ struct ScanSigns {
     private(set) var sheet: Sheet
     /// The notes of one staff that begin together, from left to right on the page.
     private var columns: [Column] = []
+    /// The fingers and hairpins that were found, as slurs go round them.
+    private var figures: [(x: Double, y: Double, column: Int)] = [], pins: [Pin] = []
+    /// Where words were read.
+    private var boxes: [CGRect] = []
 
     struct Column {
         let bar: Int, staff: Int, tick: Int, isGrace: Bool, line: Int
@@ -23,15 +27,17 @@ struct ScanSigns {
         let top: Double, bottom: Double
         let events: [(voice: Int, event: Int)], heads: [Double]
         var isSure = false
+        /// How much lower than expected its head stands.
+        var down = 0.0
     }
 
     static func added(to sheet: Sheet, ink: ScanInk, picture: CGImage) -> Sheet {
         guard var own = ScanSigns(sheet, ink, picture) else { return sheet }
-        own.slurs()
-        own.hairpins()
         own.fingers()
-        own.strokes()
         own.words()
+        own.hairpins()
+        own.slurs()
+        own.strokes()
         return own.sheet
     }
 
@@ -43,10 +49,15 @@ struct ScanSigns {
         soft = page.soft(max(0.6, 0.06 * u))
         guard staves.count > 1 else { return nil }
         findColumns()
+        if addMissing() {
+            columns = []
+            findColumns()
+        }
         guard !columns.isEmpty else { return nil }
     }
 
     private func top(_ staff: Int, _ x: Double) -> Double { staves[staff].top(at: x * scale) / scale }
+    private func gap(_ staff: Int) -> Double { staves[staff].gap / scale }
     private func index(_ column: Column) -> Int { column.line + column.staff }
     private func left(_ line: Int) -> Double { staves[line].left / scale }
     private func right(_ line: Int) -> Double { max(staves[line].right, staves[line + 1].right) / scale + 2 * u }
@@ -74,7 +85,7 @@ struct ScanSigns {
             }
             for clef in changes { low[clef.staff] = clef.low }
             guard !notes.isEmpty else { continue }
-            func y(_ note: Note, _ height: Double, _ line: Int) -> Double { top(line + note.staff, note.spot.x) + 4 * u - height * u / 2 }
+            func y(_ note: Note, _ height: Double, _ line: Int) -> Double { top(line + note.staff, note.spot.x) + (4 - height / 2) * staves[line + note.staff].gap / scale }
             let lines = staves.count % 2 == 0 ? Array(stride(from: 0, to: staves.count, by: 2)) : Array(0..<staves.count - 1)
             func off(_ line: Int) -> Double { ScanInk.median(notes.map { note in note.heights.map { abs(y(note, $0, line) - note.spot.y) }.min()! }) }
             guard let line = lines.filter({ $0 >= last }).min(by: { off($0) < off($1) }), off(line) < 5 * u else { continue }
@@ -82,30 +93,96 @@ struct ScanSigns {
             var groups: [[Note]] = []
             for note in notes { if let i = groups.firstIndex(where: { $0[0].staff == note.staff && $0[0].tick == note.tick && $0[0].isGrace == note.isGrace && $0[0].order == note.order }) { groups[i].append(note) } else { groups.append([note]) } }
             for group in groups {
-                let heads = group.flatMap { note in note.heights.map { y(note, $0, line) } }, isFar = heads.map { abs($0 - group[0].spot.y) }.min()! > 4 * u
-                let ys = isFar ? group.map(\.spot.y).map(Double.init) : heads, found = place(ScanInk.median(group.map { Double($0.spot.x) }), ys, isGrace: group[0].isGrace)
-                columns.append(Column(bar: number, staff: group[0].staff, tick: group[0].tick, isGrace: group[0].isGrace, line: line, x: found.x, top: ys.min()!, bottom: ys.max()!, events: group.map(\.place), heads: ys, isSure: found.isSure))
+                let heads = group.flatMap { note in note.heights.map { y(note, $0, line) } }, isFar = heads.map { abs($0 - group[0].spot.y) }.min()! > 7 * u
+                let ys = isFar ? group.map(\.spot.y).map(Double.init) : heads
+                columns.append(Column(bar: number, staff: group[0].staff, tick: group[0].tick, isGrace: group[0].isGrace, line: line, x: ScanInk.median(group.map { Double($0.spot.x) }), top: ys.min()!, bottom: ys.max()!, events: group.map(\.place), heads: ys))
             }
         }
+        for line in Set(columns.map(\.line)) { for staff in 0...1 { settle(columns.indices.filter { columns[$0].line == line && columns[$0].staff == staff }) } }
         columns.sort { ($0.line, $0.x) < ($1.line, $1.x) }
+        columns.forEach { Self.trace("column \($0.bar + 1) staff \($0.staff) tick \($0.tick) \($0.isGrace ? "small " : "")x \($0.x) y \($0.top) \($0.bottom) line \($0.line) sure \($0.isSure)") }
+    }
+
+    /// In a bar that did not add up a note may have been left out, and the one before it was made longer: it goes in where its head stands, halfway to the next one.
+    private mutating func addMissing() -> Bool {
+        var isNew = false
+        for bar in sheet.bars.indices where sheet.bars[bar].isRepaired {
+            for staff in 0...1 {
+                let own = columns.filter { $0.bar == bar && $0.staff == staff && !$0.isGrace }.sorted { $0.tick < $1.tick }
+                let steps = zip(own, own.dropFirst()).map { ($1.x - $0.x) / Double(max(1, $1.tick - $0.tick)) }
+                for (a, b) in zip(own, own.dropFirst()).reversed() where a.isSure && b.isSure && a.events.count == 1 {
+                    let first = a.events[0], old = sheet.bars[bar].voices[first.voice].events[first.event], half = Sheet.Length(type: old.length.type * 2), ticks = b.tick - a.tick
+                    // Its time is long for the room that it has: the others of the bar stand as close as this one and the note between.
+                    guard old.length.type > 0, old.length.dots == 0, !old.length.isTuplet, Int(old.length.ticks) == ticks, ticks >= 240, b.x - a.x > 1.5 * ScanInk.median(steps) * Double(ticks) / 2, b.x - a.x > 3.2 * u,
+                          own.contains(where: { $0.tick != a.tick && sheet.bars[bar].voices[$0.events[0].voice].events[$0.events[0].event].length.ticks <= Double(ticks / 2) }) else { continue }
+                    let line = a.line + staff, middle = (a.x + b.x) / 2, clef = sheet.bars[...bar].flatMap(\.clefs).last { $0.staff == staff } ?? (staff == 0 ? .treble : .bass)
+                    var best = (like: 0.0, x: 0.0, height: 0)
+                    for height in -4...12 {
+                        let y = top(line, middle) + (4 - Double(height) / 2) * gap(line) + (a.down + b.down) / 2
+                        if let found = places(middle, [y], isGrace: false, reach: 0.9, isBlack: true).max(by: { $0.like < $1.like }), found.like > best.like { best = (found.like, found.x, height) }
+                    }
+                    Self.trace("missing? bar \(bar + 1) staff \(staff) after \(a.tick): \(best)")
+                    guard best.like > 0.7, let spot = old.spot else { continue }
+                    let step = clef.low + best.height, before = sheet.bars[bar].voices[first.voice].events[...first.event].flatMap(\.pitches).last { $0.step == step }
+                    var note = Sheet.Event(pitches: [Sheet.Pitch(step: step, alter: before?.alter ?? Self.sign(of: step, sheet.sharps(at: bar)))], length: half)
+                    note.spot = CGPoint(x: best.x * scale, y: Double(spot.y) + (top(line, middle) + (4 - Double(best.height) / 2) * gap(line) - a.bottom) * scale)
+                    sheet.bars[bar].voices[first.voice].events[first.event].length = half
+                    sheet.bars[bar].voices[first.voice].events.insert(note, at: first.event + 1)
+                    sheet.bars[bar].repair = "\(note.name) was read from the picture by itself"
+                    isNew = true
+                }
+            }
+        }
+        return isNew
+    }
+
+    /// What the key makes of a step.
+    private static func sign(of step: Int, _ sharps: Int) -> Int {
+        let letter = [3, 0, 4, 1, 5, 2, 6].firstIndex(of: ((step % 7) + 7) % 7)!
+        return sharps > letter ? 1 : -sharps > 6 - letter ? -1 : 0
     }
 
     private lazy var heads = [1, 0.66].map { size in [UInt16(0xE0A4), 0xE0A3, 0xE0A2].compactMap { ScanInk.sign($0, space: u * size, edge: max(1, Int(0.25 * u * size)))?.soft(max(0.6, 0.08 * u)) } }
 
-    /// The head nearest to where the reader saw it.
-    private mutating func place(_ x: Double, _ ys: [Double], isGrace: Bool) -> (x: Double, isSure: Bool) {
-        var best = (like: 0.0, x: x)
-        for shape in heads[isGrace ? 1 : 0] {
-            for y in ys {
-                for at in Int(x - 2.2 * u)...Int(x + 2.2 * u) {
-                    for down in -Int(0.35 * u)...Int(0.35 * u) {
-                        let like = soft.likeness(of: shape, at - shape.width / 2, Int(y) + down - shape.height / 2) - 0.06 * abs(Double(at) - x) / u
-                        if like > best.like { best = (like, Double(at)) }
-                    }
-                }
-            }
+    /// Where heads of these heights may stand, near the place that the reader gives: it may be several spaces off.
+    private mutating func places(_ x: Double, _ ys: [Double], isGrace: Bool, reach: Double, isBlack: Bool = false) -> [(like: Double, x: Double, down: Double)] {
+        let from = Int(x - reach * u), to = Int(x + reach * u), down = Int(0.35 * u)
+        var row = [(like: Double, x: Double, down: Double)]()
+        for at in from...max(from, to) {
+            var best = (like: 0.0, x: Double(at), down: 0.0)
+            for shape in heads[isGrace ? 1 : 0].prefix(isBlack ? 1 : 3) { for y in ys { for off in -down...down {
+                let like = soft.likeness(of: shape, at - shape.width / 2, Int(y.rounded()) + off - shape.height / 2) - (isBlack ? 0.3 * Double(abs(off)) / u : 0)
+                if like > best.like { best = (like, Double(at), Double(off)) }
+            } } }
+            row.append(best)
         }
-        return best.like > 0.5 ? (best.x, true) : (x, false)
+        // Only the best within half a space.
+        let half = max(1, Int(0.5 * u))
+        return row.indices.filter { i in row[i].like > 0.5 && !row[max(0, i - half)...min(row.count - 1, i + half)].enumerated().contains { $0.element.like > row[i].like || $0.element.like == row[i].like && max(0, i - half) + $0.offset < i } }.map { row[$0] }
+    }
+
+    /// The heads of one staff in one line, from left to right: each at a place that looks like it, in the order of their time.
+    private mutating func settle(_ own: [Int]) {
+        let own = own.sorted { (columns[$0].bar, columns[$0].tick, columns[$0].isGrace ? 0 : 1, columns[$0].x) < (columns[$1].bar, columns[$1].tick, columns[$1].isGrace ? 0 : 1, columns[$1].x) }
+        struct Way { var value: Double, before: Int, x: Double, down: Double, isSure: Bool }
+        var ways: [[Way]] = []
+        for i in own {
+            let c = columns[i], all = places(c.x, c.heads, isGrace: c.isGrace, reach: c.isGrace ? 2.2 : 6).map { Way(value: $0.like - 0.05 * abs($0.x - c.x) / u, before: -1, x: $0.x, down: $0.down, isSure: true) } + [Way(value: 0.4, before: -1, x: c.x, down: 0, isSure: false)]
+            guard let last = ways.last else { ways.append(all); continue }
+            ways.append(all.map { way in
+                let best = last.indices.max { a, b in last[a].value - (last[a].x + 0.7 * u > way.x ? 2 : 0) < last[b].value - (last[b].x + 0.7 * u > way.x ? 2 : 0) }!
+                var way = way
+                way.value += last[best].value - (last[best].x + 0.7 * u > way.x ? 2 : 0)
+                way.before = best
+                return way
+            })
+        }
+        guard var at = ways.last?.indices.max(by: { ways[ways.count - 1][$0].value < ways[ways.count - 1][$1].value }) else { return }
+        for k in ways.indices.reversed() {
+            let way = ways[k][at]
+            (columns[own[k]].x, columns[own[k]].down, columns[own[k]].isSure) = (way.x, way.down, way.isSure)
+            at = way.before
+        }
     }
 
     /// The bar and the time at this place of a line.
@@ -157,7 +234,7 @@ struct ScanSigns {
         for staff in staves where isOutside {
             for x in max(0, min(w, Int(staff.left / scale - 3 * u)))..<max(0, min(w, Int(staff.right / scale + 3 * u))) {
                 let y = staff.top(at: Double(x) * scale) / scale
-                for y in max(0, min(h, Int(y - 0.15 * u)))..<max(0, min(h, Int(y + 4.15 * u) + 1)) { ink[y * w + x] = false }
+                for y in max(0, min(h, Int(y - 0.15 * u)))..<max(0, min(h, Int(y + 4 * staff.gap / scale + 0.15 * u) + 1)) { ink[y * w + x] = false }
             }
         }
         var live: [Chain] = [], done: [Chain] = []
@@ -215,17 +292,46 @@ struct ScanSigns {
         return out
     }
 
+    /// With its ends that lie among the lines of a staff, which `chains` leaves out.
+    private func whole(_ stroke: Stroke, isUp: Bool) -> Stroke {
+        var out = stroke
+        let most = max(3, Int((0.45 * u).rounded()))
+        for way in [1, -1] {
+            var own: [(x: Double, y: Double)] = way > 0 ? out.points : out.points.reversed(), x = Int(own.last!.x), missed = 0
+            let first = own.count
+            while missed < Int(0.7 * u) {
+                x += way
+                let tail = own.suffix(max(4, Int(0.8 * u))), slope = (tail.last!.y - tail.first!.y) / max(1, abs(tail.last!.x - tail.first!.x)), y = own.last!.y + slope * abs(Double(x) - own.last!.x)
+                guard (0..<page.width).contains(x) else { break }
+                func isInk(_ y: Int) -> Bool { (0..<page.height).contains(y) && page.values[y * page.width + x] >= 0.4 }
+                guard let near = (Int(y - 0.25 * u)...Int(y + 0.25 * u) + 1).filter(isInk).min(by: { abs(Double($0) - y) < abs(Double($1) - y) }) else { missed += 1; continue }
+                var (from, to) = (near, near + 1)
+                while isInk(from - 1), to - from <= most { from -= 1 }
+                while isInk(to), to - from <= most { to += 1 }
+                guard to - from <= most else { missed += 1; continue }
+                // Outwards it only goes on to bend towards the notes: what turns back is the next slur.
+                let next = Double(from + to) / 2, back = own.suffix(max(3, Int(0.5 * u))).first!.y
+                if (next - back) * (isUp ? 1 : -1) < -0.5 { break }
+                own.append((Double(x), next))
+                missed = 0
+            }
+            guard own.count > first + 2 else { continue }
+            out.points = way > 0 ? own : own.reversed()
+        }
+        return out
+    }
+
     // MARK: Hairpins
+
+    private struct Pin { var from: Double, to: Double, y: Double, open: Double, close: Double }
 
     /// Two lines that meet at one end.
     private mutating func hairpins() {
-        let lines = joined(chains(isOutside: true), gap: 2.5, isStraight: true).filter { $0.length >= 1.2 * u && abs($0.to.y - $0.from.y) < 0.35 * $0.length }
-        struct Pin { var from: Double, to: Double, y: Double, open: Double, close: Double }
-        var pins: [Pin] = []
-        for (i, a) in lines.enumerated() {
-            for (j, b) in lines.enumerated() where i != j {
+        let strokes = joined(chains(isOutside: true), gap: 2.5, isStraight: true).filter { stroke in stroke.length >= 1.2 * u && abs(stroke.to.y - stroke.from.y) < 0.35 * stroke.length && abs(stroke.bulge.high) < 0.2 * u + 0.006 * stroke.length && !boxes.contains { $0.minX < stroke.from.x + 0.3 * stroke.length && stroke.to.x - 0.3 * stroke.length < $0.maxX && $0.minY < stroke.from.y && stroke.from.y < $0.maxY } }
+        for (i, a) in strokes.enumerated() {
+            for (j, b) in strokes.enumerated() where i != j {
                 let from = max(a.from.x, b.from.x), to = min(a.to.x, b.to.x)
-                guard to - from >= 1.2 * u, to - from >= 0.5 * max(a.length, b.length) else { continue }
+                guard to - from >= 1.2 * u, to - from >= 0.5 * min(a.length, b.length) else { continue }
                 let steps = 12, gaps = (0...steps).map { k -> Double in let x = from + (to - from) * Double(k) / Double(steps); return b.y(at: x) - a.y(at: x) }
                 guard gaps.min()! > -0.1 * u, gaps.max()! < 2.6 * u, gaps.max()! > 0.3 * u else { continue }
                 /// One half or the whole of it: the distance only grows, or only falls.
@@ -233,30 +339,58 @@ struct ScanSigns {
                     let own = gaps[range], first = own.first!, last = own.last!, wide = (to - from) / Double(steps)
                     guard range.count > 2, abs(last - first) > 0.28 * u, min(first, last) < max(0.75 * u, 0.6 * max(first, last)) else { return }
                     let x0 = from + Double(range.lowerBound) * wide, x1 = from + Double(range.upperBound) * wide
-                    guard x1 - x0 >= u else { return }
+                    // Both are straight: a slur beside one is none.
+                    func isStraight(_ line: Stroke) -> Bool { let (from, to) = (line.y(at: x0), line.y(at: x1)); return (1...3).allSatisfy { abs(line.y(at: x0 + (x1 - x0) * Double($0) / 4) - from - (to - from) * Double($0) / 4) < 0.13 * u + 0.004 * (x1 - x0) } }
+                    guard x1 - x0 >= u, isStraight(a), isStraight(b) else { return }
                     pins.append(Pin(from: x0, to: x1, y: (a.y(at: x0) + b.y(at: x1)) / 2, open: first, close: last))
                 }
                 let top = gaps.indices.max { gaps[$0] < gaps[$1] }!, low = gaps.indices.min { gaps[$0] < gaps[$1] }!
                 if gaps[top] - max(gaps[0], gaps[steps]) > 0.25 * u { add(0...top); add(top...steps) } else if min(gaps[0], gaps[steps]) - gaps[low] > 0.25 * u { add(0...low); add(low...steps) } else { add(0...steps) }
             }
         }
+        strokes.forEach { Self.trace("line \(Int($0.from.x)),\(Int($0.from.y)) to \(Int($0.to.x)),\(Int($0.to.y))") }
         // The parts of one that a bar line cut.
         pins.sort { $0.from < $1.from }
         var out: [Pin] = []
         for pin in pins {
-            if out.contains(where: { $0.from <= pin.from + 0.3 * u && pin.to <= $0.to + 0.3 * u && abs($0.y - pin.y) < 2 * u }) { continue }
             if let i = out.firstIndex(where: { old in
                 (-0.5 * u...3 * u).contains(pin.from - old.to) && abs(old.y - pin.y) < u && (old.close > old.open) == (pin.close > pin.open) && abs(old.close + (old.close - old.open) / (old.to - old.from) * (pin.from - old.to) - pin.open) < 0.35 * u
             }) { (out[i].to, out[i].close) = (pin.to, pin.close) } else { out.append(pin) }
         }
+        // Of several that lie over each other the longest is one.
+        out = out.sorted { $0.to - $0.from > $1.to - $1.from }.reduce(into: []) { kept, pin in
+            if !kept.contains(where: { min($0.to, pin.to) - max($0.from, pin.from) > 0.25 * (pin.to - pin.from) && abs($0.y - pin.y) < 2.2 * u }) { kept.append(pin) }
+        }.sorted { $0.from < $1.from }
+        // Up to the point where the two lines meet: there they are one, and thick.
+        out = out.map { pin in
+            var own = pin
+            let grows = (pin.close - pin.open) / (pin.to - pin.from), far = min(4 * u, min(pin.open, pin.close) / abs(grows))
+            if grows > 0 { own.from -= far } else { own.to += far }
+            return own
+        }
+        pins = out
         for bar in sheet.bars.indices where sheet.bars[bar].signs != nil { sheet.bars[bar].signs!.removeAll(where: \.isHairpin) }
-        var number = 1
-        for pin in out {
-            // Between the staves of a line, or close above or below them.
+        let lines = Set(columns.map(\.line)).sorted()
+        /// Between the staves of a line, or close above or below them.
+        func line(_ pin: Pin) -> Int? {
             let middle = (pin.from + pin.to) / 2
-            guard let line = Set(columns.map(\.line)).first(where: { line in top(line, middle) - 6 * u < pin.y && pin.y < top(line + 1, middle) + 9 * u && left(line) - u < pin.from && pin.to < right(line) + u }) ?? nil else { continue }
-            guard let from = time(line, pin.from), let to = time(line, pin.to, isEnd: true), (from.bar, from.tick) < (to.bar, to.tick) else { continue }
-            let staff = pin.y > top(line + 1, middle) + 4 * u ? 1 : 0
+            func off(_ line: Int) -> Double { abs(pin.y - (top(line, middle) + top(line + 1, middle) + 4 * gap(line)) / 2) }
+            return lines.filter { top($0, middle) - 6 * u < pin.y && pin.y < top($0 + 1, middle) + 9 * u && left($0) - u < pin.from && pin.to < right($0) + u }.min { off($0) < off($1) }
+        }
+        var placed = out.compactMap { pin in line(pin).map { (line: $0, first: pin, last: pin, end: $0) } }.sorted { ($0.line, $0.first.from) < ($1.line, $1.first.from) }
+        // One that goes on in the next line begins there with its lines apart, or ends here so.
+        for (a, b) in zip(lines, lines.dropFirst()) {
+            guard let i = placed.lastIndex(where: { $0.line == a && $0.end == a }), let j = placed.firstIndex(where: { $0.line == b }), let start = columns.filter({ $0.line == b }).map(\.x).min() else { continue }
+            let (old, new) = (placed[i].last, placed[j].first), grows = new.close > new.open
+            guard (old.close > old.open) == grows, old.to > right(a) - 6 * u, new.from < start + 2 * u, grows ? new.open > 0.4 * u || new.from < start - u : old.close > 0.4 * u else { continue }
+            (placed[i].last, placed[i].end) = (placed[j].last, b)
+            placed.remove(at: j)
+        }
+        var number = 1
+        for (line, pin, last, end) in placed {
+            guard let from = time(line, pin.from), let to = time(end, last.to, isEnd: true), (from.bar, from.tick) < (to.bar, to.tick) else { continue }
+            Self.trace("pin \(Int(pin.from)) to \(Int(last.to)) y \(Int(pin.y)) \(pin.open) \(last.close) bars \(from.bar + 1):\(from.tick) to \(to.bar + 1):\(to.tick)")
+            let staff = pin.y > top(line + 1, (pin.from + pin.to) / 2) + 4 * gap(line + 1) ? 1 : 0
             sheet.bars[from.bar].signs = (sheet.bars[from.bar].signs ?? []) + [Sheet.Sign(name: pin.close > pin.open ? "crescendo" : "diminuendo", number: number, staff: staff, tick: from.tick)]
             sheet.bars[to.bar].signs = (sheet.bars[to.bar].signs ?? []) + [Sheet.Sign(name: "stop", number: number, staff: staff, tick: to.tick)]
             number = number % 6 + 1
@@ -265,26 +399,55 @@ struct ScanSigns {
 
     // MARK: Slurs
 
-    private struct Arc { let staff: Int, from: Int?, to: Int?, line: Int, isUp: Bool }
+    private struct Arc { let staff: Int, from: Int?, to: Int?, line: Int, isUp: Bool, start: Double, length: Double }
 
     private mutating func slurs() {
-        let long = 1.7 * u
-        let strokes = joined(chains(isOutside: true), gap: 1.6, isStraight: false).filter { $0.length >= long }
-        var arcs: [Arc] = []
-        for stroke in strokes {
-            let (high, isEven) = stroke.bulge
-            guard isEven, abs(high) >= max(0.16 * u, 0.035 * stroke.length) else { continue }
-            let arc = arc(stroke, isUp: high > 0)
-            Self.trace("arc \(Int(stroke.from.x)),\(Int(stroke.from.y)) to \(Int(stroke.to.x)),\(Int(stroke.to.y)) high \(high) \(arc.map { a in "staff \(a.staff) \(a.from.map { "\(columns[$0].bar + 1):\(columns[$0].tick)" } ?? "open") to \(a.to.map { "\(columns[$0].bar + 1):\(columns[$0].tick)" } ?? "open")" } ?? "none")")
-            if let arc { arcs.append(arc) }
+        var strokes: [(own: Stroke, isUp: Bool, high: Double)] = joined(chains(isOutside: true), gap: 1.6, isStraight: false).filter { $0.length >= 0.9 * u }.compactMap { stroke in
+            let rough = stroke.bulge
+            guard rough.isEven || stroke.length < 2 * u else { Self.trace("uneven \(Int(stroke.from.x)),\(Int(stroke.from.y)) to \(Int(stroke.to.x)),\(Int(stroke.to.y)) \(rough)"); return nil }
+            let own = whole(stroke, isUp: rough.high > 0), (high, isEven) = own.bulge
+            guard isEven, abs(high) >= 0.16 * u + min(0.4 * u, 0.025 * own.length) || own.length < 1.7 * u else {
+                Self.trace("flat \(Int(own.from.x)),\(Int(own.from.y)) to \(Int(own.to.x)),\(Int(own.to.y)) high \(high) even \(isEven) before \(Int(stroke.from.x)) to \(Int(stroke.to.x)) \(rough)")
+                return nil
+            }
+            return (own, high > 0, high)
         }
+        // Two traces of one curve.
+        strokes = strokes.sorted { $0.own.length > $1.own.length }.reduce(into: []) { kept, stroke in
+            let xs = (0...4).map { stroke.own.from.x + stroke.own.length * Double($0) / 4 }
+            if !kept.contains(where: { old in old.own.from.x - u < stroke.own.from.x && stroke.own.to.x < old.own.to.x + u && xs.allSatisfy { abs(old.own.y(at: $0) - stroke.own.y(at: $0)) < 0.8 * u } }) { kept.append(stroke) }
+        }
+        var arcs: [Arc] = []
+        for (stroke, isUp, high) in strokes {
+            // The two halves of a short hairpin that swells and falls look like two of them.
+            let middle = (stroke.from.x + stroke.to.x) / 2, height = stroke.y(at: middle)
+            guard !pins.contains(where: { $0.from - 0.6 * u < stroke.from.x && stroke.to.x < $0.to + 0.6 * u && abs($0.y - height) < 1.2 * u || $0.from - u < middle && middle < $0.to + u && abs($0.y - height) < 1.2 * u && stroke.length < 9 * u }) else { continue }
+            let covered = pins.filter { abs($0.y - height) < 1.2 * u }.reduce(0) { $0 + max(0, min($1.to, stroke.to.x) - max($1.from, stroke.from.x)) }
+            guard covered < 0.6 * stroke.length, !boxes.contains(where: { $0.contains(CGPoint(x: middle, y: height)) }) else { continue }
+            let arc = arc(stroke, isUp: isUp)
+            Self.trace("arc \(Int(stroke.from.x)),\(Int(stroke.from.y)) to \(Int(stroke.to.x)),\(Int(stroke.to.y)) high \(high) \(arc.map { a in "staff \(a.staff) \(a.from.map { "\(columns[$0].bar + 1):\(columns[$0].tick)" } ?? "open") to \(a.to.map { "\(columns[$0].bar + 1):\(columns[$0].tick)" } ?? "open")" } ?? "none")")
+            // A very short one is only the end of a slur from the line before.
+            if let arc, arc.from == nil || stroke.length >= 1.7 * u { arcs.append(arc) }
+        }
+        // From a small note only the short one to its main note begins.
+        func main(_ i: Int) -> Int { columns[i].isGrace ? columns.firstIndex { !$0.isGrace && $0.bar == columns[i].bar && $0.staff == columns[i].staff && $0.tick == columns[i].tick } ?? i : i }
+        arcs = arcs.filter { arc in
+            guard let from = arc.from else { return true }
+            if arc.to == nil { return sheet.bars[columns[from].bar].edge == nil && arc.length > 3 * u }
+            // The short one from a small note to its main note is known already.
+            if arc.length < 3.5 * u, columns.contains(where: { $0.isGrace && $0.bar == columns[from].bar && $0.staff == arc.staff && $0.tick == columns[from].tick && arc.start < $0.x + 0.8 * u }) { return false }
+            guard let to = arc.to, let small = columns.firstIndex(where: { $0.isGrace && $0.bar == columns[to].bar && $0.staff == columns[to].staff && $0.tick == columns[to].tick }) else { return true }
+            return columns[from].isGrace || columns[from].x < columns[small].x - 4 * u || columns[to].x - columns[from].x > 7 * u
+        }.map { arc in Arc(staff: arc.staff, from: arc.from.map { from in main(from) == arc.to ? from : main(from) }, to: arc.to, line: arc.line, isUp: arc.isUp, start: arc.start, length: arc.length) }.filter { $0.from == nil || $0.from != $0.to }
         // What the line before left open goes on here.
         var found: Set<[Int]> = []
         for (i, arc) in arcs.enumerated() {
             if let from = arc.from, let to = arc.to { found.insert([from, to]) } else if let from = arc.from {
                 let lines = Set(columns.map(\.line)).sorted()
                 guard let next = lines.first(where: { $0 > arc.line }) else { continue }
-                if let rest = arcs.enumerated().first(where: { $0.offset != i && $0.element.from == nil && $0.element.line == next && $0.element.staff == arc.staff })?.element.to { found.insert([from, rest]) }
+                // Without an end that can be seen it ends with the first note there, as nearly all do.
+                let rest = arcs.enumerated().first(where: { $0.offset != i && $0.element.from == nil && $0.element.line == next && $0.element.staff == arc.staff })?.element.to
+                if let to = rest ?? columns.firstIndex(where: { $0.line == next && $0.staff == arc.staff && !$0.isGrace }) { found.insert([from, to]) }
             }
         }
         write(found)
@@ -299,19 +462,22 @@ struct ScanSigns {
             for staff in 0...1 {
                 let own = columns.indices.filter { columns[$0].line == line && columns[$0].staff == staff }
                 guard let first = own.first, let last = own.last else { continue }
-                /// It begins over its note or a little after it, and ends over it or a little before.
+                /// It begins over its note or a little after it, and ends over it or a little before: the steep end is often too pale, or a finger stands there.
                 func near(_ point: (x: Double, y: Double), isEnd: Bool) -> (cost: Double, at: Int)? {
-                    own.compactMap { i -> (Double, Int)? in
-                        let c = columns[i], down = isUp ? c.top - point.y : point.y - c.bottom, off = (isEnd ? point.x - c.x : c.x - point.x) / u, aside = off > 0 ? 2 * off : -off
-                        guard abs(off) < 1.7, (-1.2 * u...8 * u).contains(down) else { return nil }
-                        return (1.5 * aside + (down < 0 ? -2 : 0.3) * down / u, i)
+                    let steep = min(1, max(0, stroke.slope(atEnd: isEnd, max(3, Int(1.5 * u))) * (isEnd == isUp ? 1 : -1)))
+                    return own.compactMap { i -> (Double, Int)? in
+                        let c = columns[i], finger = figures.first { $0.column == i && abs($0.y - point.y) < 1.8 * u && (isEnd ? -0.5 * u...3.6 * u : -3.6 * u...0.5 * u).contains($0.x - point.x) }
+                        let off = (isEnd ? (finger?.x ?? point.x) - c.x : c.x - (finger?.x ?? point.x)) / u, y = point.y + (off < 0 && finger == nil ? -off * steep * u * (isUp ? 1 : -1) : 0)
+                        let down = (isUp ? c.top - y : y - c.bottom) / u
+                        guard (-3...1.7).contains(off), (-1.2...8).contains(down) else { return nil }
+                        return (1.5 * (off > 0.6 ? 2 * off - 1 : off > 0 ? off / 3 : -off / (1 + 3 * steep)) + (down < 0 ? -2 * down : 0.4 * abs(down - 1.2)) - (finger == nil ? 0 : 0.5), i)
                     }.min { $0.0 < $1.0 }
                 }
                 let isOpenRight = stroke.to.x > columns[last].x + 0.7 * u && stroke.to.x > right(line) - 4 * u, isOpenLeft = stroke.from.x < columns[first].x - 0.8 * u
                 let from = isOpenLeft ? nil : near(stroke.from, isEnd: false), to = isOpenRight ? nil : near(stroke.to, isEnd: true)
                 guard from != nil || isOpenLeft, to != nil || isOpenRight, from != nil || to != nil, from?.at != to?.at else { continue }
                 let cost = ((from?.cost ?? to!.cost) + (to?.cost ?? from!.cost)) / 2
-                if cost < best?.cost ?? 3.5 { best = (cost, Arc(staff: staff, from: from?.at, to: to?.at, line: line, isUp: isUp)) }
+                if cost < best?.cost ?? 3.5 { best = (cost, Arc(staff: staff, from: from?.at, to: to?.at, line: line, isUp: isUp, start: stroke.from.x, length: stroke.length)) }
             }
         }
         return best?.arc
@@ -319,29 +485,37 @@ struct ScanSigns {
 
     private mutating func write(_ found: Set<[Int]>) {
         // The reader's own, by the notes where they begin and end.
-        var at: [[Int]: Int] = [:], open: [Int: [Int]] = [:], read: Set<[Int]> = []
-        for (i, column) in columns.enumerated() { for own in column.events { at[[column.bar, own.voice, own.event]] = i } }
-        for (b, bar) in sheet.bars.enumerated() {
-            for (v, voice) in bar.voices.enumerated() {
-                for (e, event) in voice.events.enumerated() {
-                    let own = at[[b, v, e]] ?? -1
-                    for _ in 0..<event.slurEnds { if let from = open[v]?.popLast(), from >= 0, own >= 0 { read.insert([from, own]) } }
-                    for _ in 0..<event.slurBegins { open[v, default: []].append(own) }
-                    sheet.bars[b].voices[v].events[e].slurBegins = 0
-                    sheet.bars[b].voices[v].events[e].slurEnds = 0
-                }
-            }
+        var at: [Sheet.Place: Int] = [:]
+        for (i, column) in columns.enumerated() { for own in column.events { at[Sheet.Place(bar: column.bar, voice: own.voice, event: own.event)] = i } }
+        let read = sheet.slurs.compactMap { own in at[own.from].flatMap { a in at[own.to].map { [a, $0] } } }
+        func isNext(_ a: Int, _ b: Int) -> Bool {
+            let own = columns.indices.filter { columns[$0].staff == columns[a].staff && !columns[$0].isGrace }
+            guard let i = own.firstIndex(of: a), let j = own.firstIndex(of: b) else { return false }
+            return abs(i - j) == 1
         }
-        let all = found.union(Self.keepsRead ? read.filter { own in columns[own[0]].isGrace && columns[own[0]].bar == columns[own[1]].bar && columns[own[0]].tick == columns[own[1]].tick || !found.contains { !columns[$0[0]].isGrace && $0[0] < own[1] && own[0] < $0[1] && columns[$0[0]].staff == columns[own[0]].staff } } : [])
-        for own in all.sorted(by: { ($0[0], -$0[1]) < ($1[0], -$1[1]) }) {
+        // Where both see one that differs by a note at one end, the reader knows the note better.
+        var all = Set(found.map { own in read.first { !found.contains($0) && ($0[1] == own[1] && isNext($0[0], own[0]) || $0[0] == own[0] && isNext($0[1], own[1])) } ?? own })
+        all.formUnion(read.filter { own in
             let (a, b) = (columns[own[0]], columns[own[1]])
+            return a.isGrace && a.bar == b.bar && a.tick == b.tick || !all.contains { !columns[$0[0]].isGrace && $0[0] < own[1] && own[0] < $0[1] && columns[$0[0]].staff == a.staff }
+        })
+        var slurs: [Sheet.Slur] = []
+        for own in all {
+            let (a, b) = (columns[own[0]], columns[own[1]]), lanes = b.events.map { sheet.lane(b.bar, $0.voice).number }
             guard (a.bar, a.tick, a.isGrace ? 0 : 1) < (b.bar, b.tick, b.isGrace ? 0 : 1) else { continue }
-            let end = b.events.first { one in a.events.contains { $0.voice == one.voice } } ?? b.events[0], begin = a.events.first { $0.voice == end.voice } ?? a.events[0]
-            sheet.bars[a.bar].voices[begin.voice].events[begin.event].slurBegins += 1
-            sheet.bars[b.bar].voices[end.voice].events[end.event].slurEnds += 1
+            let begin = a.events.first { lanes.contains(sheet.lane(a.bar, $0.voice).number) } ?? a.events[0], end = b.events.first { sheet.lane(b.bar, $0.voice).number == sheet.lane(a.bar, begin.voice).number } ?? b.events[0]
+            slurs.append(Sheet.Slur(from: Sheet.Place(bar: a.bar, voice: begin.voice, event: begin.event), to: Sheet.Place(bar: b.bar, voice: end.voice, event: end.event)))
         }
+        // One key twice with dots under one curve is played twice: no tie.
+        for bar in sheet.bars.indices { for voice in sheet.bars[bar].voices.indices { for event in sheet.bars[bar].voices[voice].events.indices {
+            let own = sheet.bars[bar].voices[voice].events[event]
+            guard own.marks.contains("staccato"), own.pitches.contains(where: \.isTied) else { continue }
+            for pitch in own.pitches.indices { sheet.bars[bar].voices[voice].events[event].pitches[pitch].isTied = false }
+            let slur = Sheet.Slur(from: Sheet.Place(bar: bar, voice: voice, event: event), to: Sheet.Place(bar: bar, voice: voice, event: event + 1))
+            if event + 1 < sheet.bars[bar].voices[voice].events.count, !slurs.contains(where: { $0.from.bar == bar && $0.to.bar == bar && $0.from.voice == voice && $0.from.event <= event && event < $0.to.event }) { slurs.append(slur) }
+        } } }
+        sheet.set(slurs: slurs)
     }
-    nonisolated(unsafe) static var keepsRead = true
 
     // MARK: Fingers
 
@@ -355,10 +529,10 @@ struct ScanSigns {
         return ["TimesNewRomanPS-BoldMT", "TimesNewRomanPSMT", "Helvetica-Bold", "Baskerville-Bold", "Didot-Bold", "Georgia-Bold"].flatMap { name -> [(Int, [Float], Double)] in
             let font = CTFontCreateWithName(name as CFString, 90, nil)
             return (0...9).compactMap { drawn(font, UInt16(48 + $0), $0) }
-        }
+        } + (0...5).compactMap { digit in ScanInk.sign(UInt16(0xED10 + digit), space: 60, edge: 0).map { (digit, ScanInk.figure($0, 16, 24), Double($0.width) / Double($0.height)) } }
     }()
 
-    private struct Digit { let digit: Int, like: Double, x: Double, y: Double, height: Double }
+    private struct Digit { var digit: Int, like: Double; let x: Double, y: Double, width: Double, height: Double; var figure: [Float] = [], likes: [Double] = [] }
 
     /// Figures that stand alone.
     private func digits() -> [Digit] {
@@ -385,69 +559,126 @@ struct ScanSigns {
                 likes[figure.digit] = max(likes[figure.digit], Double(sum) - 0.5 * abs(Foundation.log(wide / high / figure.wide)))
             }
             let digit = likes.indices.max { likes[$0] < likes[$1] }!
-            if likes[digit] >= 0.42 { out.append(Digit(digit: digit, like: likes[digit], x: Double(x0 + x1) / 2, y: Double(y0 + y1) / 2, height: high)) }
+            Self.trace("alone \(digit) \(likes.map { String(format: "%.2f", $0) }.joined(separator: " ")) at \(Double(x0 + x1) / 2) \(Double(y0 + y1) / 2) size \(wide / u) \(high / u) ink \(Double(all.count) / u / u) holes \(shape.holes)")
+            if likes[digit] >= 0.35 { out.append(Digit(digit: digit, like: likes[digit], x: Double(x0 + x1) / 2, y: Double(y0 + y1) / 2, width: wide, height: high, figure: own, likes: likes)) }
         }
         return out
     }
 
     private mutating func fingers() {
-        let alone = digits(), clear = alone.filter { (1...5).contains($0.digit) && $0.like >= 0.6 }
+        var blocks: [(x: Double, y: Double)] = []
+        defer { for one in blocks { for i in columns.indices where abs(columns[i].x - one.x) < 0.9 * u && abs(one.y - columns[i].top) < 7 * u && !figures.contains(where: { abs($0.x - one.x) < 0.5 * u && abs($0.y - one.y) < u }) { figures.append((one.x, one.y, i)) } } }
+        var alone = digits()
+        let clear = alone.filter { (1...5).contains($0.digit) && $0.like >= 0.55 }
         guard clear.count >= 4 else { return }
+        // A page prints all its figures alike: those that look the same are one figure, and all of them together tell which.
         let high = ScanInk.median(clear.map(\.height)), size = Int(high.rounded())
-        // The figures as this page prints them, from the clear ones.
-        var shapes: [Int: ScanInk.Shape] = [:]
-        for digit in 1...5 {
-            let own = clear.filter { $0.digit == digit && abs($0.height - high) < 0.18 * high + 1 }, wide = Int(((digit == 1 ? 0.5 : 0.62) * high).rounded()) + 2
-            guard own.count >= 2 else { continue }
+        blocks = alone.filter { abs($0.height - high) < 0.16 * high + 1 }.map { ($0.x, $0.y) }
+        alone = alone.filter { abs($0.height - high) < 0.16 * high + 1 }
+        var kinds: [(sum: [Float], width: Double, members: [Int])] = []
+        for i in alone.indices.sorted(by: { alone[$0].like > alone[$1].like }) {
+            func like(_ kind: (sum: [Float], width: Double, members: [Int])) -> Double {
+                var (ab, bb): (Float, Float) = (0, 0)
+                for k in kind.sum.indices { ab += kind.sum[k] * alone[i].figure[k]; bb += kind.sum[k] * kind.sum[k] }
+                return Double(ab / bb.squareRoot()) - 0.5 * abs(Foundation.log(alone[i].width / (kind.width / Double(kind.members.count))))
+            }
+            if let best = kinds.indices.max(by: { like(kinds[$0]) < like(kinds[$1]) }), like(kinds[best]) > 0.72 {
+                for k in kinds[best].sum.indices { kinds[best].sum[k] += alone[i].figure[k] }
+                kinds[best].width += alone[i].width
+                kinds[best].members.append(i)
+            } else { kinds.append((alone[i].figure, alone[i].width, [i])) }
+        }
+        var shapes: [(digit: Int, shape: ScanInk.Shape)] = [], found: [(digit: Digit, column: Int)] = []
+        for kind in kinds {
+            let likes = (0...9).map { digit in kind.members.reduce(0) { $0 + alone[$1].likes[digit] } / Double(kind.members.count) }, order = (1...5).sorted { likes[$0] > likes[$1] }, digit = order[0], isMany = kind.members.count > 2
+            Self.trace("kind \(digit) then \(order[1]) \(likes.map { String(format: "%.2f", $0) }.joined(separator: " ")) members \(kind.members.count): \(kind.members.map { "\(alone[$0].x),\(alone[$0].y)" }.joined(separator: " "))")
+            guard likes[digit] >= (isMany ? 0.4 : 0.55), likes[digit] - likes[order[1]] > (isMany ? 0.03 : 0.08), likes[digit] > likes.max()! - (isMany ? 0.1 : 0.02) else { continue }
+            for i in kind.members {
+                (alone[i].digit, alone[i].like) = (digit, max(likes[digit], 0.6))
+                if let column = column(of: alone[i], isAlone: true) { found.append((alone[i], column)) }
+            }
+            guard kind.members.count > 1 else { continue }
+            let own = kind.members.map { alone[$0] }, wide = Int((kind.width / Double(own.count)).rounded()) + 2
             var sum = ScanInk.Shape(wide, size + 4)
             for one in own { let part = soft.part(Int((one.x - Double(wide) / 2).rounded()), Int((one.y - Double(size + 4) / 2).rounded()), wide, size + 4); for i in sum.values.indices { sum.values[i] += part.values[i] / Float(own.count) } }
-            shapes[digit] = sum
+            shapes.append((digit, sum))
         }
-        var found: [(digit: Digit, column: Int)] = []
-        for one in alone where (1...5).contains(one.digit) && one.like >= 0.5 && abs(one.height - high) < 0.25 * high + 1 { if let column = column(of: one, isAlone: true) { found.append((one, column)) } }
         // Where one touches a slur or another figure it is looked for with the page's own shapes.
         for i in columns.indices {
-            let c = columns[i], staff = index(c), over = min(c.top, top(staff, c.x)), under = max(c.bottom, top(staff, c.x) + 4 * u)
+            let c = columns[i], staff = index(c), over = min(c.top, top(staff, c.x)), under = max(c.bottom, top(staff, c.x) + 4 * gap(staff))
             for range in [over - 6.5 * u...over + 1.2 * u, under - 0.5 * u...under + 5 * u] {
                 var best: [Digit] = []
                 for (digit, shape) in shapes {
                     for y in stride(from: Int(range.lowerBound), through: Int(range.upperBound), by: 1) {
                         for x in Int(c.x - 0.8 * u)...Int(c.x + 0.8 * u) {
                             let like = soft.likeness(of: shape, x - shape.width / 2, y - shape.height / 2)
-                            if like >= Self.least { best.append(Digit(digit: digit, like: like, x: Double(x), y: Double(y), height: high)) }
+                            if like >= Self.least { best.append(Digit(digit: digit, like: like, x: Double(x), y: Double(y), width: Double(shape.width - 2), height: high)) }
                         }
                     }
                 }
                 for one in best.sorted(by: { $0.like > $1.like }) where !found.contains(where: { abs($0.digit.x - one.x) < 0.8 * u && abs($0.digit.y - one.y) < 0.6 * high }) {
-                    if let column = column(of: one, isAlone: false) { found.append((one, column)) }
+                    guard let column = column(of: one, isAlone: false) else { continue }
+                    if one.like > 0.84 || abs(one.x - columns[column].x) <= 0.35 * u && one.like > 0.8 { found.append((one, column)) } else { Self.trace("unsure \(one.digit) \(one.like) at \(one.x) \(one.y) bar \(columns[column].bar + 1)") }
                 }
             }
         }
+        for one in found { let c = columns[one.column]; Self.trace("finger \(one.digit.digit) like \(one.digit.like) at \(one.digit.x) \(one.digit.y) for \(c.bar + 1) \(c.staff) \(c.tick) \(c.isGrace ? 1 : 0) note \(c.x) \(c.top) \(c.bottom)") }
         for (i, own) in Dictionary(grouping: found, by: \.column) {
             // High figures belong to high notes.
             let c = columns[i], fingers = own.map(\.digit).sorted { $0.y > $1.y }
+            figures += fingers.map { ($0.x, $0.y, i) }
             var places = c.events.flatMap { one in sheet.bars[c.bar].voices[one.voice].events[one.event].pitches.indices.map { (one.voice, one.event, $0) } }
             func step(_ p: (Int, Int, Int)) -> Int { sheet.bars[c.bar].voices[p.0].events[p.1].pitches[p.2].step }
             places.sort { step($0) < step($1) }
             if fingers.count < places.count, fingers.allSatisfy({ $0.y < c.top }) { places.removeFirst(places.count - fingers.count) }
+            if fingers.count == 1, places.count > 1, c.x - fingers[0].x > 0.8 * u {
+                // Before a chord it belongs to the note at its height.
+                let k = c.heads.indices.min { abs(c.heads[$0] - fingers[0].y) < abs(c.heads[$1] - fingers[0].y) }!, all = c.events.flatMap { one in sheet.bars[c.bar].voices[one.voice].events[one.event].pitches.indices.map { (one.voice, one.event, $0) } }
+                if k < all.count { places = [all[k]] }
+            }
             for (one, p) in zip(fingers, places) { sheet.bars[c.bar].voices[p.0].events[p.1].pitches[p.2].finger = String(one.digit) }
+            for one in c.events {
+                for (p, pitch) in sheet.bars[c.bar].voices[one.voice].events[one.event].pitches.enumerated() {
+                    let before = sheet.bars[c.bar].voices[one.voice].events[..<one.event].flatMap(\.pitches).last { $0.step == pitch.step }?.alter ?? Self.sign(of: pitch.step, sheet.sharps(at: c.bar))
+                    guard pitch.alter != before, !hasSign(c, pitch, one.voice) else { continue }
+                    Self.trace("no sign at bar \(c.bar + 1) staff \(c.staff) tick \(c.tick) step \(pitch.step): \(pitch.alter) becomes \(before)")
+                    sheet.bars[c.bar].voices[one.voice].events[one.event].pitches[p].alter = before
+                }
+            }
             // The reader had taken it for one of these.
             for one in c.events { sheet.bars[c.bar].voices[one.voice].events[one.event].marks.subtract(["staccatissimo", "strong-accent", "breath-mark"]) }
         }
     }
     nonisolated(unsafe) static var least = 0.78
 
+    /// A sharp, flat or natural sign stands before this head.
+    private mutating func hasSign(_ c: Column, _ pitch: Sheet.Pitch, _ voice: Int) -> Bool {
+        let staff = index(c), low = sheet.bars[...c.bar].flatMap(\.clefs).last { $0.staff == c.staff }?.low ?? (c.staff == 0 ? Sheet.Clef.treble : .bass).low
+        let written = top(staff, c.x) + (4 - Double(pitch.step - low) / 2) * gap(staff), y = c.heads.min { abs($0 - written) < abs($1 - written) } ?? written
+        let like = [UInt16(0xE260), 0xE261, 0xE262].flatMap { code in (c.isGrace ? [0.6, 0.7] : [0.9, 1]).compactMap { ScanInk.sign(code, space: u * $0, edge: 1) } }.map { shape -> Double in
+            let own = shape.soft(max(0.6, 0.06 * u)), top = Int(y - shape.line)
+            var best = 0.0
+            for x in Int(c.x - 4 * u)...Int(c.x - 0.6 * u) { for down in -Int(0.4 * u)...Int(0.4 * u) { if figures.contains(where: { abs($0.x - Double(x)) < 0.9 * u && abs($0.y - y) < 1.4 * u }) { continue }; best = max(best, soft.likeness(of: own, x - shape.width / 2, top + down)) } }
+            return best
+        }.max() ?? 0
+        Self.trace("sign \(like) before bar \(c.bar + 1) staff \(c.staff) tick \(c.tick) step \(pitch.step)")
+        return like > 0.62
+    }
+
     /// The note to which a figure belongs: it stands above or below it, or close before a chord.
     private func column(of one: Digit, isAlone: Bool) -> Int? {
         var best: (cost: Double, at: Int)?
         for (i, c) in columns.enumerated() {
-            let staff = index(c), over = min(c.top, top(staff, c.x)), under = max(c.bottom, top(staff, c.x) + 4 * u), aside = abs(one.x - c.x) / u
+            let staff = index(c), over = min(c.top, top(staff, c.x)), under = max(c.bottom, top(staff, c.x) + 4 * gap(staff)), aside = abs(one.x - c.x) / u
             guard aside < 1.1 else { continue }
             let far = one.y < c.top - 0.8 * u ? c.top - one.y : one.y > c.bottom + 0.8 * u ? one.y - c.bottom : .infinity
             // Deep in a staff there are none.
             guard far < 9 * u, one.y < over + 0.9 * u && one.y > over - 7 * u || one.y > under - 0.4 * u && one.y < under + 6 * u else { continue }
             let cost = 1.5 * aside + 0.35 * far / u
             if cost < best?.cost ?? .infinity { best = (cost, i) }
+        }
+        if best == nil, isAlone {
+            best = columns.indices.filter { i in let c = columns[i]; return c.heads.count > 1 && (0.9 * u...3.4 * u).contains(c.x - one.x) && c.top - 0.6 * u < one.y && one.y < c.bottom + 0.6 * u }.map { (columns[$0].x - one.x, $0) }.min { $0.0 < $1.0 }
         }
         return best?.at
     }
@@ -503,6 +734,7 @@ struct ScanSigns {
         context.interpolationQuality = .high
         context.draw(own, in: CGRect(x: 20, y: 20, width: part.width * size, height: part.height * size))
         guard let image = context.makeImage() else { return [] }
+        defer { Self.trace("read \(part)") }
         let request = VNRecognizeTextRequest()
         (request.recognitionLevel, request.usesLanguageCorrection, request.recognitionLanguages, request.customWords) = (.accurate, true, ["it-IT", "en-US"], Self.known)
         try? VNImageRequestHandler(cgImage: image).perform([request])
@@ -525,6 +757,7 @@ struct ScanSigns {
             for x in stride(from: upper.left, to: upper.right, by: 20 * space) {
                 for text in texts(CGRect(x: x, y: from, width: 27 * space, height: to - from)) {
                     Self.trace("text line \(line) \(text)")
+                    if text.sure > 0.4, text.text.count > 2 { boxes.append(CGRect(x: text.from, y: text.y - 0.9 * u, width: text.to - text.from, height: 1.8 * u)) }
                     if let word = Self.word(text.text), !found.contains(where: { $0.from < text.to && text.from < $0.to }) { found.append(Text(text: word, from: text.from, to: text.to, y: text.y, sure: text.sure)) }
                 }
             }
@@ -540,15 +773,41 @@ struct ScanSigns {
             }
             // Above the first notes of a movement stands its name or its tempo.
             guard let first = columns.filter({ $0.line == line }).map(\.bar).min(), first == 0 || sheet.bars[first].time != nil || sheet.bars[first - 1].edge != nil else { continue }
-            let over = upper.top(at: upper.left), names = texts(CGRect(x: upper.left - space, y: over - 8 * space, width: 30 * space, height: 7.6 * space)).filter { $0.text.count(where: \.isLetter) > 2 }.sorted { $0.from < $1.from }
+            let over = upper.top(at: upper.left), names = texts(CGRect(x: upper.left - 6 * space, y: over - 9 * space, width: 40 * space, height: 8.6 * space)).filter { $0.text.count(where: \.isLetter) > 2 }.sorted { $0.from < $1.from }
             names.forEach { Self.trace("name line \(line) \($0)") }
-            guard let start = names.first, start.sure > 0.4, start.text.first!.isUppercase, start.from < upper.left / scale + 12 * u, !(sheet.bars[first].signs ?? []).contains(where: { $0.name == "tempo" }) else { continue }
+            guard let start = names.first, start.sure > 0.4, start.text.first!.isUppercase, start.from < upper.left / scale + 12 * u, !(sheet.bars[first].signs ?? []).contains(where: { ["tempo", "movement"].contains($0.name) }) else { continue }
             var name = [start]
             for text in names.dropFirst() where abs(text.y - start.y) < 0.8 * u && text.from - name.last!.to < 2 * u { name.append(text) }
-            sheet.bars[first].signs = (sheet.bars[first].signs ?? []) + [Sheet.Sign(name: "tempo", staff: 0, tick: 0, text: name.map(\.text).joined(separator: " "))]
+            let text = name.map(\.text).joined(separator: " "), isTempo = Sheet.Sign.isTempo(text)
+            sheet.bars[first].signs = (sheet.bars[first].signs ?? []) + [Sheet.Sign(name: isTempo ? "tempo" : "movement", staff: 0, tick: 0, text: text)]
         }
     }
     nonisolated(unsafe) static var trace: (String) -> Void = { _ in }
+}
+
+/// How a page lies in a picture: taken from above it may come on its side or upside down.
+enum ScanTurn {
+    /// The quarter turns to the right after which its clefs stand at the left.
+    static func needed(_ picture: CGImage) -> Int {
+        func look(_ turns: Int) -> (staves: Int, clefs: Int) {
+            guard let own = turned(picture, turns, most: 2000).flatMap(ScanInk.init) else { return (0, 0) }
+            return (own.staves.count, own.staves.count { staff in staff.clefs.contains { $0.x < staff.left + 4 * own.space } })
+        }
+        let own = look(0)
+        if own.clefs > 0, 3 * own.clefs >= own.staves { return 0 }
+        let best = (1...3).map { (turns: $0, seen: look($0)) }.max { ($0.seen.clefs, $0.seen.staves) < ($1.seen.clefs, $1.seen.staves) }!
+        return best.seen.clefs > own.clefs + 1 && 3 * best.seen.clefs >= best.seen.staves ? best.turns : 0
+    }
+
+    static func turned(_ picture: CGImage, _ turns: Int, most: Int? = nil) -> CGImage? {
+        let scale = min(1, Double(most ?? .max) / Double(max(picture.width, picture.height))), (w, h) = (Double(picture.width) * scale, Double(picture.height) * scale), size = turns % 2 == 0 ? (w, h) : (h, w)
+        guard let context = CGContext(data: nil, width: max(1, Int(size.0)), height: max(1, Int(size.1)), bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        context.interpolationQuality = .high
+        context.translateBy(x: size.0 / 2, y: size.1 / 2)
+        context.rotate(by: -Double(turns) * .pi / 2)
+        context.draw(picture, in: CGRect(x: -w / 2, y: -h / 2, width: w, height: h))
+        return context.makeImage()
+    }
 }
 
 private extension Array {

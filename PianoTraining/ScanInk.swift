@@ -25,6 +25,8 @@ final class ScanInk {
     /// Followed from left to right: `ys` is its top line at `xs`.
     struct Staff {
         let xs: [Double], ys: [Double]
+        /// From one of its lines to the next: in a photo not the same all over the page.
+        var gap: Double
         /// `hints` are less clear.
         var clefs: [Clef] = [], hints: [Clef] = []
         var left: Double { xs[0] }
@@ -97,7 +99,7 @@ final class ScanInk {
         (runs, rows) = Self.runs(black, width, height)
         staves = findStaves(runs, space)
         // In a blurred photo the lines are too pale for ink.
-        let paler = Self.space(fine, width, height), pale = paler >= 5 ? findStaves(Self.runs(fine, width, height).runs, paler) : []
+        let paler = Self.space(fine, width, height), pale = paler >= 5 ? findStaves(Self.runs(fine, width, height).runs, paler, long: 1, [0.91, 0.94, 0.97, 1, 1.03, 1.06, 1.09, 1.12]) : []
         if pale.count > staves.count { (staves, space) = (pale, paler) }
         for index in staves.indices { (staves[index].clefs, staves[index].hints) = clefs(of: staves[index]) }
     }
@@ -213,8 +215,8 @@ final class ScanInk {
     // MARK: Staves
 
     /// Five level lines at an even distance, followed from strip to strip.
-    private func findStaves(_ runs: [Run], _ u: Double) -> [Staff] {
-        let step = max(8, Int(2 * u)), half = Int(3 * u), long = max(3, Int(2.5 * u)), centres = Array(stride(from: half, to: width - half, by: step))
+    private func findStaves(_ runs: [Run], _ u: Double, long: Double = 2.5, _ stretches: [Double] = [0.97, 1, 1.03]) -> [Staff] {
+        let step = max(8, Int(2 * u)), half = Int(3 * u), long = max(3, Int(long * u)), centres = Array(stride(from: half, to: width - half, by: step))
         guard centres.count > 5 else { return [] }
         // The share of long level ink in each row of a strip.
         var share = [[Float]](repeating: [Float](repeating: 0, count: height), count: centres.count)
@@ -232,7 +234,7 @@ final class ScanInk {
             let lean = max(1, Int(u / 9))
             for y in lean..<height - lean { wide[y] = strip[(y - lean)...(y + lean)].max()! }
             var out = [Float](repeating: 0, count: height)
-            for distance in [0.97 * u, u, 1.03 * u] {
+            for distance in stretches.map({ $0 * u }) {
                 let offsets = (0..<5).map { Int((Double($0) * distance).rounded()) }
                 for y in 0..<max(0, height - offsets[4] - 1) where wide[y] + wide[y + offsets[1]] + wide[y + offsets[2]] > 0.5 {
                     let five = offsets.map { wide[y + $0] }.sorted()
@@ -270,11 +272,12 @@ final class ScanInk {
             for strip in strips { for y in max(0, Int(points[strip]!) - Int(4.5 * u))..<Int(points[strip]!) + Int(4.5 * u) { used.insert(strip * height + y) } }
             guard Double(strips.count * step) >= 12 * u else { continue }
             // Where one line is worn the row above or below may have been taken for it.
-            func ink(_ line: Double) -> Float {
-                strips.reduce(0) { sum, strip in let y = Int((points[strip]! + line * u).rounded()); return sum + (max(0, min(height, y - 1))..<max(0, min(height, y + 2))).reduce(0) { max($0, share[strip][$1]) } } / Float(strips.count)
+            func ink(_ line: Double, _ gap: Double) -> Float {
+                strips.reduce(0) { sum, strip in let y = Int((points[strip]! + line * gap).rounded()); return sum + (max(0, min(height, y - 1))..<max(0, min(height, y + 2))).reduce(0) { max($0, share[strip][$1]) } } / Float(strips.count)
             }
-            let off = ink(-1) > ink(4) + 0.2 ? -u : ink(5) > ink(0) + 0.2 ? u : 0, ys = strips.map { points[$0]! + off }
-            found.append(Staff(xs: strips.map { Double(centres[$0]) }, ys: ys.indices.map { Self.median(Array(ys[max(0, $0 - 2)..<min(ys.count, $0 + 3)])) }))
+            let gap = stretches.map { $0 * u }.max { a, b in (1...4).reduce(0) { $0 + ink(Double($1), a) } < (1...4).reduce(0) { $0 + ink(Double($1), b) } }!
+            let off = ink(-1, gap) > ink(4, gap) + 0.2 ? -gap : ink(5, gap) > ink(0, gap) + 0.2 ? gap : 0, ys = strips.map { points[$0]! + off }
+            found.append(Staff(xs: strips.map { Double(centres[$0]) }, ys: ys.indices.map { Self.median(Array(ys[max(0, $0 - 2)..<min(ys.count, $0 + 3)])) }, gap: gap))
         }
         // Pieces of a staff that is there already, and what is much shorter than the others, are none.
         let longest = found.map { $0.right - $0.left }.max() ?? 0

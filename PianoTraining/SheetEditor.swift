@@ -196,16 +196,18 @@ struct SheetEditor: View {
         // One that was read page after page has its notes already.
         if sheet.bars.isEmpty {
             progress = 0
-            let upright = PhotoReader.upright(picture)
-            self.picture = upright
+            let pages = PhotoReader.pages(of: picture), count = pages.count
+            self.picture = PhotoReader.joined(pages)
             do {
-                (sheet, fixes) = try await PhotoReader.read(upright) { share in
-                    Task { @MainActor in if progress != nil { progress = share } }
+                let found = try await PhotoReader.read(count, keepsEmpty: true) { page, share in
+                    Task { @MainActor in if let now = progress { progress = max(now, (Double(page) + share) / Double(count)) } }
                     return true
-                }
+                } page: { pages[$0] }
+                (sheet, fixes, self.picture) = (found.sheet, found.fixes, PhotoReader.joined(found.pages))
+                if !found.empty.isEmpty { said = "No notes were found on page \(found.empty.map(String.init).joined(separator: ", "))." }
             } catch {
                 log.error("picture not read: \(error, privacy: .public)")
-                problem = (error as? Sheet.Unfit)?.description ?? "No music was found in it."
+                problem = "No notes were found in it. Take each page by itself, from straight above and so close that it fills the picture, and wait until its lines are sharp."
                 sheet.bars = [Sheet.Bar(clefs: [.treble, .bass], time: Sheet.Time(), sharps: 0)]
                 (keys, cursor) = (.write, Spot(bar: 0, voice: 0, event: 0, pitch: nil))
             }

@@ -12,6 +12,11 @@ if ProcessInfo.processInfo.environment["TRACE"] != nil { ScanSigns.trace = { pri
 for line in try String(contentsOfFile: arguments[1], encoding: .utf8).split(separator: "\n").map({ $0.components(separatedBy: "\t") }) {
     guard line.count == 3, let file = FileManager.default.contents(atPath: line[2]), var sheet = try? Sheet(file: file) else { print("BAD ", line[0], "is no sheet"); continue }
     let start = Date()
+    if ProcessInfo.processInfo.environment["TURN"] != nil {
+        guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: line[1]) as CFURL, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { print("BAD ", line[0], "has no picture"); continue }
+        print("ok  ", line[0], "turns for the picture as it is, and turned by 1, 2, 3:", (0...3).map { turns in String(ScanTurn.needed(turns == 0 ? image : ScanTurn.turned(image, turns)!)) }.joined(separator: " "), String(format: "%.2f s", Date().timeIntervalSince(start)))
+        continue
+    }
     if !isPlain {
         sheet.repairRhythm()
         guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: line[1]) as CFURL, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { print("BAD ", line[0], "has no picture"); continue }
