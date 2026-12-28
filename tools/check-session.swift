@@ -1217,9 +1217,23 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     (settings.heard.spacing, settings.heard.tempo, settings.heard.showNew) = (0.02, 240, false)
     let (reader, player, statistics, _) = session(.notes, settings), trainer = EarTrainer(player, statistics, reader.course)
     trainer.course.settled([])
+    /// A row is played in time, until its trainer is done with it.
+    func row(_ own: EarTrainer, _ right: Bool = true) {
+        let hand = Hand(own.rows, statistics)
+        if !right { hand.change = { _, _, _, h in [Hit(key: h.key + 1, on: h.on, off: h.off)] } }
+        hand.go(Clock.now + 400) { own.part != .rows }
+    }
+    func isOpen(_ own: EarTrainer) -> Bool { own.part == .rows || (own.isNotes ? own.notes.phase : .stopped) == .answering || own.part == .short && own.short.phase == .answering }
+    var rows = 0
     /// Answers what stands open, right or wrong, and tells of which of the two it was.
     func answer(_ right: Bool) -> Bool? {
-        wait(20) { trainer.isNotes ? trainer.notes.phase == .answering : trainer.short.phase == .answering }
+        wait(20) { isOpen(trainer) }
+        if trainer.part == .rows {
+            let before = trainer.score
+            row(trainer, right)
+            rows += 1
+            return trainer.score.answers == before.answers + 1 && trainer.score.right == before.right + (right ? 1 : 0) ? false : nil
+        }
         let before = trainer.score, isNotes = trainer.isNotes
         if isNotes {
             guard trainer.notes.phase == .answering else { return nil }
@@ -1238,14 +1252,28 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         if !right { (trainer.isNotes ? trainer.notes.question.map { [$0] } : trainer.short.question?.answer.map { $0.map(\.key) } ?? []).forEach { m in m.forEach { trainer.key($0, true) }; wait(0.4); m.forEach { trainer.key($0, false) } } }
         return isCounted ? isNotes : nil
     }
+    /// One right and one wrong, with a pause in the first: each counts once, and the next one comes by itself.
+    func inTurns(_ own: EarTrainer, _ settings: Settings, _ name: String) {
+        guard own.part == .rows else { return expect("\(name): played in time", false) }
+        let first = own.rows.asked[0]?.question.notes
+        own.stop(); wait(0.1); own.start(settings)
+        let isSame = own.part == .rows && own.rows.asked[0]?.question.notes == first && own.rows.phase == .playing
+        row(own)
+        let one = own.score
+        wait(20) { isOpen(own) }
+        let goesOn = own.part == .rows
+        row(own, false)
+        wait(20) { isOpen(own) }
+        expect("\(name): paused and gone on with \(isSame), one right \(one.right) of \(one.answers), the next by itself \(goesOn), one wrong: \(own.score.right) of \(own.score.answers)", isSame && one.right == 1 && one.answers == 1 && goesOn && own.score.right == 1 && own.score.answers == 2 && own.part == .rows)
+    }
     trainer.enter(); trainer.start(settings)
     var kinds: [Bool] = [], failed = 0
     for number in 0..<40 { if let own = answer(number % 9 != 8) { kinds.append(own) } else { failed += 1 } }
-    expect("notes and chords by ear: \(kinds.filter { $0 }.count) single notes and \(kinds.filter { !$0 }.count) other questions in turns, each counted once, \(failed) not", failed == 0 && kinds.contains(true) && kinds.contains(false))
+    expect("notes and chords by ear: \(kinds.filter { $0 }.count) single notes and \(kinds.filter { !$0 }.count) other questions in turns, \(rows) of them with a beat, each counted once, \(failed) not", failed == 0 && kinds.contains(true) && kinds.contains(false))
     // Paused at a question of either kind, and in the moment between two.
     var odd: [String] = []
     for want in [true, false] {
-        for _ in 0..<60 where trainer.isNotes != want { _ = answer(true); wait(0.05) }
+        for _ in 0..<60 where trainer.part != (want ? .notes : .short) { _ = answer(true); wait(0.05) }
         wait(20) { trainer.isNotes ? trainer.notes.phase == .answering : trainer.short.phase == .answering }
         let before = trainer.isNotes ? "\(trainer.notes.question)" : trainer.short.question?.item ?? "-", own = trainer.isNotes
         trainer.stop(); wait(0.1); trainer.start(settings)
@@ -1259,17 +1287,27 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         let (reader, player, statistics, _) = session(.notes, settings), own = EarTrainer(player, statistics, reader.course)
         own.course.settled([]); own.course.focus(on: part)
         own.enter(); own.start(settings)
-        wait(20) { own.isNotes ? own.notes.phase == .answering : own.short.phase == .answering }
-        let found = own.isNotes ? "" : own.short.question.flatMap { Quiz.kind($0.item)?.rawValue } ?? "-"
+        wait(20) { isOpen(own) }
+        let found = own.isNotes ? "" : own.part == .rows ? own.rows.asked[0].map { "\($0.question.kind)" } ?? "-" : own.short.question.flatMap { Quiz.kind($0.item)?.rawValue } ?? "-"
         expect("one area by itself: \(part.isEmpty ? "single notes" : part)", found == part)
+        if part == "progression" { inTurns(own, settings, "progressions") }
         own.stop()
     }
     settings.autoNotes = false
+    do {
+        var three = settings
+        (three.asksNotes, three.count) = (true, 3)
+        let (reader, player, statistics, _) = session(.notes, three), own = EarTrainer(player, statistics, reader.course)
+        own.course.settled([]); own.enter(); own.start(three)
+        wait(20) { isOpen(own) }
+        inTurns(own, three, "three notes in a row, by hand")
+        own.stop()
+    }
     for isNotes in [false, true, false] {
         settings.asksNotes = isNotes
         trainer.start(settings)
-        wait(20) { trainer.isNotes ? trainer.notes.phase == .answering : trainer.short.phase == .answering }
-        expect("by hand: \(isNotes ? "single notes" : "the others")", trainer.isNotes == isNotes && (isNotes ? !trainer.notes.question.isEmpty : trainer.short.question != nil))
+        wait(20) { isOpen(trainer) }
+        expect("by hand: \(isNotes ? "single notes" : "the others")", trainer.isNotes == isNotes && (isNotes ? !trainer.notes.question.isEmpty : trainer.part == .rows || trainer.short.question != nil))
     }
     trainer.stop()
 }
