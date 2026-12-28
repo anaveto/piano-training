@@ -43,7 +43,9 @@ extension Sheet {
             do {
                 var out = try sheet.engrave(engraver, most, exercise, tolerant, flows, empty, stops)
                 (out.missing, out.reasons) = (Set(reasons.keys), reasons)
-                if !out.unread.isEmpty { log.error("\(self.title, privacy: .public): drawn without being read back: \(out.unread.sorted { $0.key < $1.key }.map { "bar \($0.key + 1), \($0.value)" }.joined(separator: "; "), privacy: .public)") }
+                for (what, bars) in [("not drawn", reasons), ("drawn without being read back", out.unread)] where !bars.isEmpty {
+                    log.error("\(self.title, privacy: .public), \(what, privacy: .public): \(bars.sorted { $0.key < $1.key }.map { "\(self.name($0.key..<$0.key + 1)), \($0.value)" }.joined(separator: "; "), privacy: .public)")
+                }
                 return out
             } catch let error as Broken {
                 guard tolerant, reasons[error.bar] == nil else { throw error.reason }
@@ -194,8 +196,12 @@ extension Sheet {
                     // Fewer bars than on the lines before are as wide as those, and the rest of the line stays empty; so does half of it beside a single bar.
                     let here = (first..<first + number).reduce(0) { $0 + ticks(of: $1) }, share = full > 0 ? Double(here) / Double(full) : bars.count == 1 ? 0.5 : 1
                     var piece: Piece?
-                    for share in number == end - first ? [share, 1.35 * share] : [] where piece == nil && share < 0.8 && (number > 1 || Double(places[first]) <= share * Double(Self.room)) {
-                        do { piece = try engraver.engrave(music, exercise: exercise, key: key(at: first), share: share, keeps: empty) } catch {}
+                    for wide in number < end - first ? [] : number > 1 ? [1, 1.35] : [1, 1.35, 1.8, 2.5] where piece == nil && wide * share < 0.8 && (number > 1 || Double(places[first]) <= wide * share * Double(Self.room)) {
+                        do {
+                            let own = try engraver.engrave(music, exercise: exercise, key: key(at: first), share: wide * share, keeps: empty)
+                            // The words of a bar can take the room of its notes.
+                            if own.least(own.lines[0]) >= 1 { piece = own }
+                        } catch {}
                     }
                     pieces.append(try piece ?? engraver.engrave(music, exercise: exercise, key: key(at: first), keeps: empty))
                     full = max(full, here)
@@ -394,6 +400,8 @@ extension Sheet {
                 sign.tick = min(sign.tick, whole)
                 let isStop = sign.name == "stop"
                 if isStop, open.remove(sign.number) == nil { continue }
+                // Longer than a line: the rest would not be seen, and pushes the notes together.
+                if !isFile, let text = sign.text, text.count > 110 { sign.text = text.prefix(109) + "…" }
                 go(to: sign.tick)
                 if sign.isHairpin, !isStop { open.insert(sign.number) }
                 measure.children.append(sign.node())
@@ -482,7 +490,10 @@ extension Sheet {
                         marks += (glides[v] ?? []).map { Node($0, ["type": "stop", "number": "1"]) }
                         glides[v] = ahead ? ["glissando", "slide"].filter(event.marks.contains) : nil
                     }
-                    if let kind = tuplets.marks[e] { marks += kind.map { Node("tuplet", ["type": $0, "bracket": tuplets.isOpen(e, beams) ? "yes" : "no"]) } }
+                    if let kind = tuplets.marks[e] { marks += kind.map { type in
+                        // Without the 2 of a tremolo.
+                        Node("tuplet", ["type": type, "bracket": tuplets.isOpen(e, beams) ? "yes" : "no"], type == "start" && pairs[e] != nil ? [("tuplet-actual", event.length.actual), ("tuplet-normal", event.length.normal)].map { Node($0, [:], [Node("tuplet-number", text: "\($1)")]) } : [])
+                    } }
                     for p in event.pitches.isEmpty ? [nil] : event.pitches.indices.map(Optional.some) {
                         let spot = Engraving.Spot(bar: number, voice: v, event: e, pitch: p), note = Node("note")
                         spots.append(spot)
@@ -513,7 +524,7 @@ extension Sheet {
                         if event.length.type > 0 {
                             note.children.append(Node("type", text: Self.names[pairs[e] == nil ? event.length.type : event.length.type / 2] ?? "quarter"))
                             note.children += (0..<event.length.dots).map { _ in Node("dot") }
-                            if pairs[e] != nil { note.children.append(Node("time-modification", [:], [Node("actual-notes", text: "2"), Node("normal-notes", text: "1")])) }
+                            if pairs[e] != nil { note.children.append(Node("time-modification", [:], [Node("actual-notes", text: "\(2 * event.length.actual)"), Node("normal-notes", text: "\(event.length.normal)")])) }
                             else if event.length.isTuplet { note.children.append(Node("time-modification", [:], [Node("actual-notes", text: "\(event.length.actual)"), Node("normal-notes", text: "\(event.length.normal)")])) }
                         }
                         note.children.append(Node("staff", text: "\(staff + 1)"))
@@ -594,11 +605,10 @@ extension Sheet {
         return out
     }
 
-    /// Two neighbours that are played in turn, as one tremolo.
     private static func pairs(_ events: [Event]) -> [Int: (type: String, strokes: String)] {
         var out: [Int: (type: String, strokes: String)] = [:]
-        for (index, event) in events.enumerated().dropLast() where out[index] == nil && !event.isGrace && !event.pitches.isEmpty && event.length.type > 1 && !event.length.isTuplet {
-            guard let mark = event.marks.first(where: { $0.hasPrefix("tremolo-to-") }), events[index + 1].length == event.length, !events[index + 1].isGrace, !events[index + 1].pitches.isEmpty else { continue }
+        for (index, event) in events.enumerated().dropLast() where out[index] == nil && areTurned(event, events[index + 1]) {
+            let mark = event.marks.first { $0.hasPrefix("tremolo-to-") }!
             (out[index], out[index + 1]) = (("start", String(mark.last!)), ("stop", String(mark.last!)))
         }
         return out
@@ -624,6 +634,7 @@ extension Sheet {
         func isOpen(_ event: Int, _ beams: [[String]]) -> Bool { all.first { $0.contains(event) }?.contains { beams[$0].isEmpty } ?? false }
 
         init(_ events: [Event]) {
+            let pairs = Sheet.pairs(events)
             var first: Int?, last = 0, sum = 0.0, unit = 0.0
             /// One that lacks a note has its number, too, or nobody sees why the bar does not add up.
             func close() {
@@ -640,7 +651,7 @@ extension Sheet {
                 last = index
                 sum += event.length.plain
                 unit = min(unit, 1920 / Double(event.length.type))
-                if (sum / unit).truncatingRemainder(dividingBy: Double(event.length.actual)) == 0, first != index {
+                if (sum / unit).truncatingRemainder(dividingBy: Double(event.length.actual)) == 0, first != index, pairs[index]?.type != "start" {
                     marks[first!, default: []].append("start")
                     marks[index, default: []].append("stop")
                     all.append(first!...index)
@@ -692,6 +703,8 @@ extension Sheet {
 
     /// The beams of each event, from the outer one: within a beat, a quarter in 2/2 too, plain eighths in two quarters of 4/4 and 2/2, three in 6/8.
     private func beams(_ events: [Event], _ starts: [Int], _ bar: Int, _ tuplets: Tuplets, _ metre: Metre) -> [[String]] {
+        // A tremolo has its own beams.
+        let pairs = Self.pairs(events), events = events.enumerated().map { index, event in var own = event; if pairs[index] != nil { own.length.type = min(4, own.length.type) }; return own }
         var out = [[String]](repeating: [], count: events.count), group: [Int] = []
         let time = time(at: bar), isCompound = time.unit >= 8 && time.beats % 3 == 0, beat = isCompound ? 3 * 1920 / time.unit : 480
         // An upbeat ends with the bar.
@@ -746,6 +759,14 @@ extension Sheet {
 extension Sheet.Place { var spot: Engraving.Spot { Engraving.Spot(bar: bar, voice: voice, event: event, pitch: nil) } }
 
 extension Piece {
+    /// The least distance on a line, in spaces, between two notes of a staff that follow each other.
+    func least(_ line: Line) -> Double {
+        (0...1).flatMap { staff in
+            let heads = Dictionary(line.heads.filter { let own = notes[$0.note]; return own.staff == staff && own.touch != .grace && own.end > own.start && own.last == nil }.map { (notes[$0.note].start, $0.x) }, uniquingKeysWith: min).sorted { $0.key < $1.key }
+            return zip(heads, heads.dropFirst()).map { Double($1.value - $0.value) / Double(Engraver.space) }
+        }.min() ?? .infinity
+    }
+
     /// Ties from one line to the next: one key held, as within a line, with a short curve at each side.
     fileprivate func tied(_ ties: [(line: Int, first: Int, next: Int)]) -> Piece {
         guard !ties.isEmpty else { return self }
