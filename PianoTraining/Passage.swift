@@ -94,6 +94,8 @@ final class Passage {
     @ObservationIgnored private var over: Double?
     /// It was not there yet when the one before was over: that one is judged in the first beats of the wait.
     var comesLate = false
+    /// It took the place of another one: so many seconds after the end of the one before it begins at the earliest, to be read.
+    @ObservationIgnored var breath: Double?
     /// When it was put where the user looks, because nothing stood ready below the one before: then it comes in from below like a page that scrolls.
     @ObservationIgnored var cameIn: Double?
     /// The page shows it for the first time.
