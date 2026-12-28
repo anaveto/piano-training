@@ -55,7 +55,7 @@ struct Report {
     var order: [String: Int] = [:], passed: [String] = []
     /// Each exercise of Technique in each key: how fast it was clean after its first turn and after its last one, of what is wanted, and in how many turns it came. `reached`: how
     /// near to what the player can do each climb came.
-    var keys: [String: (area: String, first: Double, last: Double, turns: Int)] = [:], reached: [Double] = []
+    var keys: [String: (area: String, first: Double, last: Double, turns: Int)] = [:], reached: [Double] = [], finished = 0
     /// Each climb of Technique: what came, all keys or those with a wall, how many keys, tempos in all of them, times played there and by one key alone, seconds, and those of the count-offs.
     var turns: [(day: Int, group: String, kind: String, keys: Int, steps: Int, together: Int, alone: Int, seconds: Double, waits: Double)] = []
     /// What the check-ups found: how strong each area is, and whether it was at work already.
@@ -265,6 +265,7 @@ struct Report {
                             report.turns.append((number, own, isFirst ? "first" : climb.walls.isEmpty ? "all keys" : "walls", climb.keys.count, steps.count, count - alone, alone, clock.timeIntervalSince(started), waits))
                         }
                         if block.subject == .technique, climb.isOver {
+                            report.finished += 1
                             for key in climb.keys {
                                 guard let last = Speeds.shared.last["\(exercise.id):\(key)"] else { continue }
                                 let share = min(1, Double(last.tempo) / Double(exercise.goal)), id = "\(exercise.id):\(key)", old = report.keys[id]
@@ -393,6 +394,7 @@ struct Report {
             print("WAITS weak areas at work, a day \(fixed(Double(waits.count) / Double(max(1, it.days.count)))) | days since the last turn: middle \(at(0.5)), nine of ten \(at(0.9)), most \(at(1)) | all areas: mean firmness \(fixed(100 * it.firm[0].begin.filter { !$0.key.hasPrefix("passages") }.map(\.value).reduce(0, +) / Double(ends.count))) to \(fixed(100 * ends.reduce(0, +) / Double(ends.count))), a quarter learned \(ends.filter { $0 >= 0.25 }.count) of \(ends.count)")
             print("ORDER turns \(it.order["turns"] ?? 0), before a weaker one: \(["first turn", "waited longer", "same training just before", "no reason", "firm before weak"].map { "\($0) \(it.order[$0] ?? 0)" }.joined(separator: ", ")) \(it.passed.prefix(4))")
             let again = it.keys.values.filter { $0.turns > 1 }
+            print("FINISHED \(it.finished) of \(it.turns.count) climbs of Technique; the others were broken off when the day ended")
             print("KEYS of Technique with a turn \(it.keys.count), with two and more \(again.count): clean at \(per(mean(again.map(\.first)))) of the goal after the first, \(per(mean(again.map(\.last)))) after the last | a climb comes up to \(per(mean(it.reached))) of what the player can do | \(Dictionary(grouping: it.keys.values, by: \.area).sorted { $0.key < $1.key }.map { "\($0.dropFirst(10)) \($1.count) keys \(per(mean($1.map(\.first)))) to \(per(mean($1.map(\.last))))" }.joined(separator: ", "))")
             for kind in ["first", "all keys", "walls"] {
                 let own = it.turns.filter { $0.kind == kind }
