@@ -1,4 +1,11 @@
+import os
 import SwiftUI
+
+/// What the log said last of bars that could not be drawn.
+private enum Undrawn {
+    private static let last = OSAllocatedUnfairLock(initialState: "")
+    static func isNew(_ bars: String) -> Bool { last.withLock { old in defer { old = bars }; return old != bars } }
+}
 
 /// An engraved sheet with its drawings, made once.
 struct Plate {
@@ -10,11 +17,15 @@ struct Plate {
     let edges: [[Double]]
     let beats: Beats
 
-    init(_ sheet: Sheet, tolerant: Bool = true, empty: Bool = false) throws {
+    init(_ sheet: Sheet, most: Int = 4, tolerant: Bool = true, empty: Bool = false, stops: Set<Int> = []) throws {
         guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-        let own = try sheet.engraved(engraver, tolerant: tolerant, empty: empty)
+        let own = try sheet.engraved(engraver, most: most, tolerant: tolerant, flows: true, empty: empty, stops: stops)
         (engraving, begins, drawings) = (own, sheet.begins, own.piece.lines.map { Drawing($0, of: own.piece) })
         (edges, beats) = (own.piece.lines.map(\.edges), Beats(own.piece))
+        guard !own.reasons.isEmpty else { return }
+        let bars = own.reasons.sorted { $0.key < $1.key }.map { "\(sheet.name($0.key..<$0.key + 1)): \($0.value)" }.joined(separator: "; ")
+        // Once for the same bars: the page is made anew with each change.
+        if Undrawn.isNew(bars) { log.error("not drawn, \(bars), \((try? JSONEncoder().encode(sheet)).map { log.keep($0, "sheet.json") } ?? "not kept")") }
     }
 
     /// The notes of the drawing that stand for a note, or a chord, of the sheet.
@@ -36,15 +47,17 @@ struct SheetLine: View {
     var position: ((Date) -> Double?)?
     var cursor = Cursor.notes
     var tap: ((Engraving.Spot?, Int) -> Void)?
-    /// A note dragged up or down, by so many steps; true at the end.
+    /// Notes are written next: a tap anywhere on the staff of an empty bar means its rest, not the bar.
+    var fillsRests = false
+    /// The one chosen note, which a finger drags up or down by so many steps; true at the end. A finger that comes down anywhere else scrolls.
+    var handle: Engraving.Spot?
     var drag: ((Engraving.Spot, Int, Bool) -> Void)?
-    @State private var dragged: Engraving.Spot?
 
     private var line: Piece.Line { plate.engraving.piece.lines[number] }
-    private var bars: Range<Int> { plate.engraving.lines[number] }
+    fileprivate var bars: Range<Int> { plate.engraving.lines[number] }
 
     /// From where to where a bar goes, in the units of the drawing.
-    private func span(_ bar: Int) -> ClosedRange<Double> {
+    fileprivate func span(_ bar: Int) -> ClosedRange<Double> {
         let edges = plate.edges[number], place = bar - bars.lowerBound
         if edges.count == bars.count { return (place == 0 ? line.x(Double(line.start)) - 1.2 * Drawing.space : edges[place - 1])...edges[place] }
         let from = line.x(Double(plate.begins[bar])) - (bar == bars.lowerBound ? 1.2 : 0.8) * Drawing.space
@@ -72,17 +85,17 @@ struct SheetLine: View {
             .contentShape(.rect)
             .gesture(SpatialTapGesture().onEnded { value in
                 let place = CGPoint(x: value.location.x / scale - Drawing.margin, y: value.location.y / scale)
-                tap?(note(at: place) ?? rest(at: place), bar(at: place.x))
+                tap?(note(at: place) ?? (fillsRests ? rest(at: place) : nil), bar(at: place.x))
             }, isEnabled: tap != nil)
-            .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { value in
-                let from = CGPoint(x: value.startLocation.x / scale - Drawing.margin, y: value.startLocation.y / scale)
-                if dragged == nil { dragged = note(at: from, reach: 1.5) }
-                if let dragged { drag?(dragged, Int((-value.translation.height / scale / Drawing.space * 2).rounded()), false) }
-            }.onEnded { value in
-                if let dragged { drag?(dragged, Int((-value.translation.height / scale / Drawing.space * 2).rounded()), true) }
-                dragged = nil
-            }, isEnabled: drag != nil)
             .overlay {
+                if let handle, let drag, let head = line.heads.first(where: { let own = plate.engraving.spots[$0.note]; return own.place == handle.place && (handle.pitch == nil || own.pitch == handle.pitch) }) {
+                    let middle = CGPoint(x: (Double(head.x) + 0.6 * Drawing.space + Drawing.margin) * scale, y: Double(head.y) * scale)
+                    Handle(step: scale * Drawing.space / 2) { drag(handle, $0, $1) } tap: { place in
+                        let own = hit(CGPoint(x: middle.x - Handle.size.width / 2 + place.x, y: middle.y - Handle.size.height / 2 + place.y), width: area.size.width, reach: 3)
+                        tap?(own.spot ?? handle, own.bar)
+                    }
+                    .position(middle)
+                }
                 if let position {
                     TimelineView(.animation) { timeline in
                         Canvas { context, _ in
@@ -102,7 +115,22 @@ struct SheetLine: View {
         .accessibilityLabel("Line \(number + 1), bars \(bars.lowerBound + 1) to \(bars.upperBound)")
     }
 
-    private func bar(at x: Double) -> Int { bars.last { span($0).lowerBound <= x } ?? bars.lowerBound }
+    /// The note at a place of the view, or the nearest one within so many spaces, and the bar.
+    func hit(_ place: CGPoint, width: Double, reach: Double) -> (spot: Engraving.Spot?, bar: Int) {
+        let scale = width / Self.width, own = CGPoint(x: place.x / scale - Drawing.margin, y: place.y / scale)
+        return (note(at: own, reach: reach), bar(at: own.x))
+    }
+
+    /// A line whose bars can be chosen (BarChoice.swift): each from above the upper staff to below the lower one.
+    func stands(in places: BarPlaces) -> some View {
+        let top = Double(line.staves[0]) - 2 * Drawing.space, bottom = Double(line.staves[1]) + 6 * Drawing.space
+        return stands(in: places, Dictionary(uniqueKeysWithValues: bars.map { bar in
+            let span = span(bar)
+            return (bar, CGRect(x: (span.lowerBound + Drawing.margin) / Self.width, y: top / Self.width, width: (span.upperBound - span.lowerBound) / Self.width, height: (bottom - top) / Self.width))
+        }))
+    }
+
+    fileprivate func bar(at x: Double) -> Int { bars.last { span($0).lowerBound <= x } ?? bars.lowerBound }
 
     /// The head or rest that is nearest, in so many spaces.
     private func note(at place: CGPoint, reach: Double = 2.5) -> Engraving.Spot? {
@@ -118,6 +146,55 @@ struct SheetLine: View {
         return line.glyphs.first { $0.note >= 0 && Self.plain($0.code) == 0xE4E3 && span.contains(Double($0.x)) && abs(Double($0.y) - place.y) < 5 * Drawing.space }.map { plate.engraving.spots[$0.note] }
     }
 
+    /// The number of each bar above it: a tap chooses the bar.
+    struct Numbers: View {
+        let line: SheetLine
+        var chosen: Range<Int>?
+        /// As printed editions number them.
+        let name: (Int) -> Int
+        let choose: (Int) -> Void
+        static let height = 28.0
+
+        var body: some View {
+            GeometryReader { area in
+                let scale = area.size.width / SheetLine.width
+                ZStack(alignment: .topLeading) {
+                    Color.clear
+                    ForEach(line.bars, id: \.self) { bar in
+                        let span = line.span(bar), isIn = chosen?.contains(bar) == true
+                        Text(name(bar) == 0 ? "Upbeat" : "\(name(bar))").lineLimit(1).font(.footnote.monospacedDigit().weight(isIn ? .bold : .regular)).foregroundStyle(isIn ? Color.primary : .secondary)
+                            .padding(.leading, 6).frame(width: max(24, (span.upperBound - span.lowerBound) * scale - 3), height: area.size.height, alignment: .leading)
+                            .background(isIn ? Color.button : Color.track.opacity(0.35), in: .rect(cornerRadius: 5))
+                            .offset(x: (span.lowerBound + Drawing.margin) * scale)
+                    }
+                }
+                .contentShape(.rect)
+                .gesture(SpatialTapGesture().onEnded { value in choose(line.bar(at: value.location.x / scale - Drawing.margin)) })
+            }
+            .frame(height: Self.height)
+            // The bars themselves have their names (BarChoice.swift).
+            .accessibilityHidden(true)
+        }
+    }
+
     /// Without what makes a sign small.
     private static func plain(_ code: Int) -> Int { code >= 0x12000 ? code - 0x4000 : code >= 0x10000 ? code - 0x2000 : code }
+}
+
+/// What a finger takes hold of at the chosen note: it goes up or down by whole steps. A tap goes to the note under the finger, which may be the one beside it.
+private struct Handle: View {
+    static let size = CGSize(width: 44, height: 56)
+    let step: Double
+    let drag: (Int, Bool) -> Void, tap: (CGPoint) -> Void
+    /// Falls back to nothing also when the system ends the finger's way.
+    @GestureState private var steps: Int?
+
+    var body: some View {
+        Color.clear.frame(width: Self.size.width, height: Self.size.height).contentShape(.rect)
+            // The page's measure: the note itself moves under the finger.
+            .highPriorityGesture(DragGesture(minimumDistance: 0, coordinateSpace: .global)
+                .updating($steps) { value, steps, _ in if steps != nil || abs(value.translation.height) > 6 { steps = Int((-value.translation.height / step).rounded()) } })
+            .simultaneousGesture(SpatialTapGesture().onEnded { tap($0.location) })
+            .onChange(of: steps) { old, new in if let new { drag(new, false) } else if let old { drag(old, true) } }
+    }
 }

@@ -147,7 +147,7 @@ extension Piece {
                      columns: line.columns.map { Column(tick: $0.tick + start, x: $0.x) },
                      glyphs: line.glyphs.map { Glyph(note: moved($0.note), code: $0.code, x: $0.x, y: $0.y + down) } + signs,
                      strokes: line.strokes.map { Stroke(note: moved($0.note), x1: $0.x1, y1: $0.y1 + down, x2: $0.x2, y2: $0.y2 + down, width: $0.width) },
-                     shapes: line.shapes.map { Shape(note: moved($0.note), curved: $0.curved, points: $0.points.map { CGPoint(x: $0.x, y: $0.y + CGFloat(down)) }) })
+                     shapes: line.shapes.map { Shape(note: moved($0.note), curved: $0.curved, points: $0.points.map { CGPoint(x: $0.x, y: $0.y + CGFloat(down)) }) }, words: line.words.map { $0.moved(down) })
             }
             signs += part.signs.map { Sign(kind: $0.kind, staff: $0.staff, start: $0.start + start, end: $0.end + start) }
             ticks += part.ticks

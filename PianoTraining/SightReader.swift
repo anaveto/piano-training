@@ -151,6 +151,8 @@ final class SightReader {
     @ObservationIgnored private var tallies: [String: Tally] = [:]
 
     let course: Course
+    /// Under which training its errors are counted.
+    @ObservationIgnored private var home = Subject.keys
     /// The beat runs, and no note was missed since the last key: with nobody at the piano the time ends with the first one.
     var isAttended: Bool { phase == .playing && !isFree && passages.indices.contains(playing) && !passages[playing].isFree && !passages.prefix(playing + 1).suffix(2).contains { $0.wasMissed(after: touched) } }
     @ObservationIgnored private var touched = 0.0
@@ -207,7 +209,8 @@ final class SightReader {
         settled = (0, 0, 0)
         accuracy = nil
         tallies = [:]
-        statistics.begin(course.subject)
+        home = Area(subject: course.subject, part: part?.id ?? course.focus ?? "").home
+        statistics.begin(home)
         course.begin(SkillMap.shared.gaps(course.subject))
         shelf?.favour(course.gaps)
         (isFree, again, seconds) = (part?.isFree == true || course.subject == .keys && !course.isPlacing && (settings.readsFree || course.readsFree) || course.subject == .technique && !settings.autoTechnique && settings.technique.isFree, [], [])
@@ -1089,9 +1092,12 @@ final class SightReader {
 
     /// The whole piece with both hands: 95 % of the notes right as in a firm section, at four fifths of its tempo or more, and no bar in which it stood still.
     private func isThrough(_ passage: Passage, _ bars: [Int], of piece: String, stood: Bool) -> Bool {
-        guard let own = self.part, own.hand == nil, !stood, let sheet = Pieces.shared[piece]?.sheet, own.bars == 0..<sheet.bars.count else { return false }
+        guard let own = self.part, own.hand == nil, let sheet = Pieces.shared[piece]?.sheet, own.bars == 0..<sheet.bars.count else { return false }
+        guard !stood else { log.notice("whole piece \(piece, privacy: .public): no play-through, the music stood still"); return false }
         let all = passage.tallies(bars).compactMap(\.self), count = all.reduce(0) { $0 + $1.count }
-        return count > 0 && all.reduce(0) { $0 + $1.points } >= 0.95 * Double(count) && 5 * (own.isFree ? passage.ownTempo ?? 0 : passage.tempo) >= 4 * sheet.tempo
+        let right = count == 0 ? 0 : all.reduce(0) { $0 + $1.points } / Double(count), tempo = own.isFree ? passage.ownTempo ?? 0 : passage.tempo, isIt = right >= 0.95 && 5 * tempo >= 4 * sheet.tempo
+        log.notice("whole piece \(piece, privacy: .public): \(Int(1000 * right)) of 1000 right, tempo \(tempo) of \(sheet.tempo): \(isIt ? "a play-through" : "none, 950 and four fifths of the tempo are asked for")")
+        return isIt
     }
 
     /// A piece by itself: once, or again and again.
@@ -1105,7 +1111,7 @@ final class SightReader {
             if let sharps = part.sharps { sheet = try sheet.transposed(to: sharps) }
             // A loudness that is asked for takes the place of the piece's own.
             let shade = settings.playing.shade
-            if shade != nil { for bar in sheet.bars.indices { sheet.bars[bar].signs?.removeAll { !$0.name.hasPrefix("pedal") } } }
+            if shade != nil { for bar in sheet.bars.indices { sheet.bars[bar].signs?.removeAll(where: \.isLoudness) } }
             parts[passages.count]!.bars = sheet.begins
             let music = try sheet.engraved(engraver, tolerant: true).piece
             if pace != nil { pace!.climb.per = music.metre.quarters }
@@ -1785,7 +1791,7 @@ final class SightReader {
     private func record() {
         var all = tallies
         for number in min(settled.passages, playing)...min(playing + 1, passages.count - 1) { count(number, in: &all) }
-        statistics.set(course.subject, all)
+        statistics.set(home, all)
     }
 
     /// Hands the beats up to a time to the player. Those before an exercise always sound.

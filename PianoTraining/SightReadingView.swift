@@ -235,13 +235,13 @@ struct SightReadingView: View {
             if settings.showsTask, part == nil { ZStack { TaskLine(guide: reader.guide) }.padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40).background(Color.paper) }
         }
         .safeAreaInset(edge: .bottom) { Foot(reader: reader) }
-        .work(reader, settings, waiting: waiting, practice: practice, repeats: part != nil) { waits in
+        .work(reader, settings, home: home, waiting: waiting, practice: practice, repeats: part != nil) { waits in
             reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part) : reader.resume()
             // At once, so that the page opens with all of them.
             provide()
         }
         .background(Color.paper)
-        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
+        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? home.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
@@ -255,6 +255,7 @@ struct SightReadingView: View {
     }
 
     private var subject: Subject { reader.course.subject }
+    private var home: Subject { Area(subject: subject, part: part?.id ?? reader.course.focus ?? "").home }
 
     private func line(_ row: SightReader.Row, _ width: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -666,6 +667,7 @@ struct Drawing {
             if kind == 2 { boxes += Self.slices(path) } else if box.width < 20 * Self.space || box.height > Self.space { boxes.append(box) }
         }
         for glyph in line.glyphs { add(Self.sign(glyph.code, x: Double(glyph.x), y: Double(glyph.y)), to: glyph.note, 0) }
+        for word in line.words { add(Glyph.text(word), to: -1, 0) }
         for stroke in line.strokes {
             let half = Double(stroke.width) / 2
             var path = Path()
@@ -748,6 +750,7 @@ struct Drawing {
     }
 
     private static func sign(_ code: Int, x: Double, y: Double) -> Path {
+        if code >= Piece.Glyph.upright { return sign(code - Piece.Glyph.upright, x: 0, y: 0).applying(CGAffineTransform(translationX: x, y: y).rotated(by: -.pi / 2)) }
         // Small signs, as of grace notes: Engraver.swift.
         let (base, size) = code >= 0x12000 ? (code - 0x4000, 0.5) : code >= 0x10000 ? (code - 0x2000, 0.75) : (code, 1)
         return Glyph.path(UInt16(base)).applying(CGAffineTransform(translationX: x, y: y).scaledBy(x: size * space, y: size * space))
