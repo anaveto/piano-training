@@ -256,6 +256,23 @@ final class UITests: XCTestCase {
         XCTAssertLessThanOrEqual(score().dropFirst().first ?? 0, 1)
     }
 
+    /// The menu bar of iPadOS 26 and later, drawn down from the upper edge: the settings of the page that is open are in it.
+    func testMenuBar() throws {
+        guard #available(iOS 26, *) else { throw XCTSkip("no menu bar") }
+        func at(_ y: Double) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)) }
+        at(0).press(forDuration: 0.05, thenDragTo: at(0.15), withVelocity: 600, thenHoldForDuration: 0)
+        sleep(2)
+        shot("menu bar")
+        let own = app.menuBarItems["Piano Training"].firstMatch
+        if !own.waitForExistence(timeout: 5) { print("MENUS app\n\(app.menuBars.debugDescription)\nMENUS system\n\(XCUIApplication(bundleIdentifier: "com.apple.springboard").debugDescription)") }
+        XCTAssertTrue(own.exists)
+        own.tap()
+        shot("menu of the app")
+        app.descendants(matching: .any)["Settings of This Page…"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        shot("settings from the menu bar")
+    }
+
     /// Two notes, keys, no spacing, no repetition, settings kept, landscape.
     func testSettings() {
         step("add A")
