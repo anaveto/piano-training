@@ -1,0 +1,407 @@
+import SwiftUI
+
+/// What a search can lead to: a setting, an entry of a list, or a page.
+struct Leaf: Identifiable {
+    /// The switch without which a row is not shown.
+    struct Needs { var place: [String] = []; let name: String, how: String }
+
+    let words: Words
+    /// Other ways to say it, and the values to choose from.
+    let also: [String]
+    /// The names of the pages above it.
+    var place: [String] = []
+    var needs: Needs?
+    /// A page: what stands on it, given its own place.
+    var open: (@MainActor ([String]) -> AnyView)?
+
+    init(_ words: Words, also: [String] = [], open: (@MainActor ([String]) -> AnyView)? = nil) { (self.words, self.also, self.open) = (words, also, open) }
+    init(_ name: String, also: [String] = []) { self.init(Words(name, nil), also: also) }
+
+    var route: [String] { place + [words.name] }
+    var id: String { route.joined(separator: " › ") }
+    var findable: Findable { Findable(id: id, name: words.name, about: words.about, place: place, also: also) }
+
+    fileprivate func under(_ page: String) -> Leaf {
+        var node = self
+        node.place.insert(page, at: 0)
+        node.needs?.place.insert(page, at: 0)
+        return node
+    }
+}
+
+/// A part of the settings: what is shown, and what a search finds of it. Menu, pages and search are made from these alone.
+@MainActor protocol Part: View { var nodes: [Leaf] { get } }
+
+/// One row with its name and its explanation. `said`: the values to choose from, by their names.
+@MainActor protocol Row: Part {
+    var words: Words { get }
+    var said: [String] { get }
+}
+
+@MainActor extension Row {
+    var said: [String] { [] }
+    var nodes: [Leaf] { [Leaf(words, also: said)] }
+    func padding(_ edges: Edge.Set, _ length: CGFloat) -> Changed<some View> { Changed(nodes, Plain(content: Placed(row: self)).padding(edges, length)) }
+    func disabled(_ isOff: Bool) -> Changed<some View> { Changed(nodes, Plain(content: Placed(row: self)).disabled(isOff)) }
+}
+
+@MainActor extension Part {
+    func padding(_ edges: Edge.Set, _ length: CGFloat) -> Changed<some View> { Changed(nodes, Plain(content: self).padding(edges, length)) }
+}
+
+/// Rows that belong together, on one page or on several.
+@MainActor protocol Rowed: Part {
+    associatedtype Rows: Part
+    @Tree var rows: Rows { get }
+}
+
+@MainActor extension Rowed {
+    typealias Section = Block
+    var body: Rows { rows }
+    var nodes: [Leaf] { rows.nodes }
+}
+
+/// Only what a search finds compiles here. There is no plain `if`: the rows behind it would be lost to the search. `When` keeps them, `Only` is for what a training does not have at all.
+@MainActor @resultBuilder enum Tree {
+    static func buildExpression<R: Row>(_ row: R) -> Placed<R> { Placed(row: row) }
+    @_disfavoredOverload static func buildExpression<P: Part>(_ part: P) -> P { part }
+    static func buildBlock() -> Parts< > { Parts() }
+    static func buildBlock<P: Part>(_ part: P) -> P { part }
+    @_disfavoredOverload static func buildBlock<each P: Part>(_ part: repeat each P) -> Parts<repeat each P> { Parts(repeat each part) }
+    static func buildEither<A: Part, B: Part>(first: A) -> Either<A, B> { .first(first) }
+    static func buildEither<A: Part, B: Part>(second: B) -> Either<A, B> { .second(second) }
+}
+
+struct Parts<each P: Part>: Part {
+    let parts: (repeat each P)
+
+    init(_ part: repeat each P) { parts = (repeat each part) }
+
+    var body: some View { TupleView((repeat each parts)) }
+    var nodes: [Leaf] {
+        var all: [Leaf] = []
+        for part in repeat each parts { all += part.nodes }
+        return all
+    }
+}
+
+enum Either<A: Part, B: Part>: Part {
+    case first(A), second(B)
+
+    var body: some View { switch self { case .first(let part): part; case .second(let part): part } }
+    var nodes: [Leaf] { switch self { case .first(let part): part.nodes; case .second(let part): part.nodes } }
+}
+
+/// A row that a search can lead to and light up.
+struct Placed<R: Row>: Part {
+    let row: R
+
+    var body: some View { row.spot(row.words.name) }
+    var nodes: [Leaf] { row.nodes }
+}
+
+/// Without the ways of a part, so that those of SwiftUI are taken.
+private struct Plain<Content: View>: View {
+    let content: Content
+
+    var body: some View { content }
+}
+
+struct Changed<Shown: View>: Part {
+    let nodes: [Leaf], body: Shown
+
+    fileprivate init(_ nodes: [Leaf], _ body: Shown) { (self.nodes, self.body) = (nodes, body) }
+}
+
+/// The section of a page of settings; there it is called `Section`.
+struct Block<Header: View, Content: Part, Footer: View>: Part {
+    let header: Header, content: Content, footer: Footer
+
+    init(@Tree _ content: () -> Content, @ViewBuilder header: () -> Header, @ViewBuilder footer: () -> Footer) { (self.header, self.content, self.footer) = (header(), content(), footer()) }
+    init(@Tree _ content: () -> Content, @ViewBuilder header: () -> Header) where Footer == EmptyView { self.init(content, header: header) { EmptyView() } }
+    init(@Tree _ content: () -> Content, @ViewBuilder footer: () -> Footer) where Header == EmptyView { self.init(content, header: { EmptyView() }, footer: footer) }
+    init(@Tree _ content: () -> Content) where Header == EmptyView, Footer == EmptyView { self.init(content, header: { EmptyView() }) { EmptyView() } }
+    init(_ title: String, @Tree _ content: () -> Content) where Header == Text, Footer == EmptyView { self.init(content, header: { Text(title) }) { EmptyView() } }
+
+    var body: some View { SwiftUI.Section { content } header: { header } footer: { footer } }
+    var nodes: [Leaf] { content.nodes }
+}
+
+/// Rows that are shown only while a switch is on. A search finds them all the same and leads to the switch, which stands on the same page.
+struct When<Content: Part>: Part {
+    let isOn: Bool, name: String, how: String, content: Content
+
+    init(_ isOn: Bool, _ name: String, _ how: String = "on", @Tree _ content: () -> Content) { (self.isOn, self.name, self.how, self.content) = (isOn, name, how, content()) }
+
+    var body: some View { if isOn { content } }
+    var nodes: [Leaf] {
+        isOn ? content.nodes : content.nodes.map { node in
+            var node = node
+            node.needs = Leaf.Needs(name: name, how: how)
+            return node
+        }
+    }
+}
+
+/// Rows that a training has or has not.
+struct Only<Content: Part>: Part {
+    let isThere: Bool, content: () -> Content
+
+    init(_ isThere: Bool, @Tree _ content: @escaping () -> Content) { (self.isThere, self.content) = (isThere, content) }
+
+    var body: some View { if isThere { content() } }
+    var nodes: [Leaf] { isThere ? content().nodes : [] }
+}
+
+struct Each<Value, ID: Hashable, Content: Part>: Part {
+    let values: [Value], id: KeyPath<Value, ID>, content: (Value) -> Content
+
+    init(_ values: [Value], id: KeyPath<Value, ID>, @Tree _ content: @escaping (Value) -> Content) { (self.values, self.id, self.content) = (values, id, content) }
+    init(_ values: [Value], @Tree _ content: @escaping (Value) -> Content) where Value: Identifiable, ID == Value.ID { self.init(values, id: \.id, content) }
+
+    var body: some View { ForEach(values, id: id) { content($0) } }
+    var nodes: [Leaf] { values.flatMap { content($0).nodes } }
+}
+
+/// A row of its own making; it shows its words itself.
+struct Setting<Content: View>: Row {
+    let words: Words, said: [String], content: Content
+
+    init(_ words: Words, also: [String] = [], @ViewBuilder _ content: () -> Content) { (self.words, said, self.content) = (words, also, content()) }
+
+    var body: some View { content }
+}
+
+/// What stands between the settings and is none.
+struct Aside<Content: View>: Part {
+    let content: Content
+
+    init(@ViewBuilder _ content: () -> Content) { self.content = content() }
+
+    var body: some View { content }
+    var nodes: [Leaf] { [] }
+}
+
+/// The row that leads to a page, with the page: one of settings, or a list with the entries that a search finds in it.
+struct Page<Content: Part>: Part {
+    @Environment(\.place) private var place
+    let words: Words, detail: String?
+    private let open: @MainActor ([String]) -> AnyView, inside: @MainActor () -> [Leaf]
+
+    init(_ name: String, _ about: String?, detail: String? = nil, @Tree _ content: @escaping () -> Content) {
+        (words, self.detail) = (Words(name, about), detail)
+        open = { place in AnyView(PageView(place: place) { PaperForm { content() } }) }
+        inside = { content().nodes }
+    }
+    /// `entries` are lit where they have their `spot`. `searches`: the list has a field of its own.
+    init<Shown: View>(_ name: String, _ about: String?, detail: String? = nil, searches: Bool = false, entries: @escaping @MainActor () -> [Leaf], @ViewBuilder list: @escaping () -> Shown) where Content == Parts< > {
+        (words, self.detail) = (Words(name, about), detail)
+        open = { place in AnyView(PageView(place: place, searches: !searches, content: list)) }
+        inside = entries
+    }
+
+    var body: some View {
+        NavigationLink(value: place + [words.name]) {
+            Text(words.name)
+            Explanation(about: detail ?? words.about)
+        }
+        .accessibilityLabel(words.name)
+    }
+    var nodes: [Leaf] { [Leaf(words, open: open)] + inside().map { $0.under(words.name) } }
+}
+
+/// Leads to a page that stands elsewhere, where a search finds it once.
+struct Elsewhere: Part {
+    let name: String, about: String?
+
+    init(_ name: String, _ about: String?) { (self.name, self.about) = (name, about) }
+
+    var body: some View {
+        NavigationLink(value: [name]) {
+            Text(name)
+            Explanation(about: about)
+        }
+        .accessibilityLabel(name)
+    }
+    var nodes: [Leaf] { [] }
+}
+
+extension EnvironmentValues {
+    /// The names of the pages down to the one that is shown.
+    @Entry var place: [String] = []
+    /// The row that a search has led to.
+    @Entry var light: String?
+}
+
+private struct Spot: ViewModifier {
+    @Environment(\.light) private var light
+    let name: String
+
+    func body(content: Content) -> some View {
+        content.background { if light == name { RoundedRectangle(cornerRadius: 8).fill(Color.on.opacity(0.3)).padding(-8) } }.id(name)
+    }
+}
+
+extension View {
+    /// Where a search leads to by this name.
+    func spot(_ name: String) -> some View { modifier(Spot(name: name)) }
+}
+
+/// The settings as they are now, read and changed in place.
+@MainActor @propertyWrapper struct Stored {
+    var wrappedValue: Settings { get { Store.shared.settings } nonmutating set { Store.shared.settings = newValue } }
+    var projectedValue: Binding<Settings> {
+        @Bindable var store = Store.shared
+        return $store.settings
+    }
+}
+
+// MARK: The menu
+
+/// Which page is open, and what a search leads to.
+@MainActor @Observable final class Desk {
+    struct Sought: Equatable { let place: [String], name: String }
+
+    var path: [[String]]
+    var sought: Sought?
+    @ObservationIgnored private let top: SettingsPages
+    @ObservationIgnored private(set) lazy var nodes = top.nodes
+
+    init(_ top: SettingsPages, at subject: Subject?) { (self.top, path) = (top, subject.map { [[$0.title]] } ?? []) }
+
+    /// The names as they are by now: a search begins.
+    func renew() { nodes = top.nodes }
+
+    func view(_ place: [String]) -> AnyView {
+        func open() -> AnyView? { nodes.first { $0.open != nil && $0.route == place }?.open?(place) }
+        if let view = open() { return view }
+        renew()
+        return open() ?? AnyView(EmptyView())
+    }
+
+    /// To the row itself, to the switch that it needs, or to the page.
+    func go(to node: Leaf) {
+        let place = node.needs?.place ?? (node.open == nil ? node.place : node.route)
+        path = place.indices.map { Array(place[...$0]) }
+        sought = node.needs.map { Sought(place: place, name: $0.name) } ?? (node.open == nil ? Sought(place: place, name: node.words.name) : nil)
+    }
+}
+
+/// All settings of the app, the same wherever it opens; `subject`: where it opens.
+struct SettingsMenu: View {
+    @Environment(Midi.self) private var midi
+    @Environment(Player.self) private var player
+    @Environment(Statistics.self) private var statistics
+    var subject: Subject?
+    /// A session steers its trainings by itself.
+    var isSteered = false
+
+    var body: some View { Opened(Desk(SettingsPages(midi: midi, player: player, statistics: statistics), at: subject), top: SettingsPages(midi: midi, player: player, statistics: statistics), isSteered: isSteered) }
+
+    private struct Opened: View {
+        @Environment(\.dismiss) private var dismiss
+        @State private var desk: Desk
+        let top: SettingsPages, isSteered: Bool
+
+        init(_ desk: Desk, top: SettingsPages, isSteered: Bool) { (_desk, self.top, self.isSteered) = (State(initialValue: desk), top, isSteered) }
+
+        var body: some View {
+            NavigationStack(path: $desk.path) {
+                PageView(place: []) { PaperForm { top } }
+                    .navigationDestination(for: [String].self) { desk.view($0) }
+            }
+            .environment(desk)
+            .environment(\.close) { dismiss() }
+            .presentationSizing(.page)
+            // A number that is held down changes many times a second; the trainings follow once it rests.
+            .task(id: Store.shared.settings) {
+                try? await Task.sleep(for: .milliseconds(200))
+                if !Task.isCancelled { adopt() }
+            }
+            .onDisappear { adopt() }
+        }
+
+        private func adopt() { if !isSteered { Courses.shared.adopt(Store.shared.settings) } }
+    }
+}
+
+extension EnvironmentValues { @Entry var close: @MainActor () -> Void = {} }
+
+/// One page of the menu with the search over all settings.
+struct PageView<Content: View>: View {
+    @Environment(Desk.self) private var desk
+    @Environment(\.close) private var close
+    let place: [String]
+    var searches = true
+    @ViewBuilder let content: () -> Content
+    @State private var typed = ""
+    @State private var finder: Finder?
+    @State private var light: String?
+    @FocusState private var isTyping: Bool
+
+    var body: some View {
+        ScrollViewReader { scroll in
+            if searches {
+                Group { if typed.isEmpty { content() } else { results } }
+                    .searchable(text: $typed, placement: .navigationBarDrawer(displayMode: .always), prompt: "All settings")
+                    .searchFocused($isTyping)
+                    .autocorrectionDisabled().textInputAutocapitalization(.never)
+                    .background { Button("Search") { isTyping = true }.keyboardShortcut("f").hidden() }
+                    .modifier(Led(place: place, light: $light, scroll: scroll))
+            } else { content().modifier(Led(place: place, light: $light, scroll: scroll)) }
+        }
+        .environment(\.light, light).environment(\.place, place)
+        .font(.title3)
+        .navigationTitle(place.last ?? "Settings")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { close() } } }
+        .onChange(of: typed.isEmpty) {
+            guard !typed.isEmpty else { return }
+            desk.renew()
+            finder = Finder(desk.nodes.map(\.findable))
+        }
+    }
+
+    @ViewBuilder private var results: some View {
+        let nodes = Dictionary(desk.nodes.map { ($0.id, $0) }) { first, _ in first }, found = finder?.find(typed).compactMap { nodes[$0.id] } ?? []
+        PaperList {
+            if found.isEmpty { Text("Nothing found for “\(typed)”.").foregroundStyle(.secondary) }
+            ForEach(found) { node in
+                Button {
+                    (typed, isTyping) = ("", false)
+                    desk.go(to: node)
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(node.words.name)
+                        if !node.place.isEmpty { Text(node.place.joined(separator: " › ")).font(.callout).foregroundStyle(.secondary) }
+                        if let needs = node.needs { Text("with “\(needs.name)” \(needs.how)").font(.callout).foregroundStyle(.secondary) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+                }
+                .foregroundStyle(.primary)
+            }
+        }
+    }
+}
+
+/// Scrolls to what was sought and lights it up for a moment.
+private struct Led: ViewModifier {
+    @Environment(Desk.self) private var desk
+    let place: [String]
+    @Binding var light: String?
+    let scroll: ScrollViewProxy
+
+    func body(content: Content) -> some View {
+        content.task(id: desk.sought) {
+            guard let sought = desk.sought, sought.place == place else { return }
+            // The page comes in first; before that it has no rows to scroll to.
+            try? await Task.sleep(for: .milliseconds(450))
+            guard !Task.isCancelled else { return }
+            withAnimation(Store.shared.settings.moving) { scroll.scrollTo(sought.name, anchor: .center) }
+            light = sought.name
+            try? await Task.sleep(for: .seconds(2))
+            withAnimation(Store.shared.settings.moving) { light = nil }
+            if desk.sought == sought { desk.sought = nil }
+        }
+    }
+}

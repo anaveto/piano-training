@@ -237,16 +237,14 @@ struct PedalSign: View {
 }
 
 /// The settings of the pedal; they hold for every training.
-struct PedalRows: View {
-    @Environment(Midi.self) private var midi
+struct PedalRows: Rowed {
     @Binding var settings: Settings
 
-    var body: some View {
+    var rows: some Part {
         Section {
             Toggle("Wait for the pedal to start", "Nothing begins before you press the pedal. Off: the music begins by itself.", isOn: $settings.waitForPedal)
             Choice("Pedal that starts and pauses", "One press starts, the next one pauses. The right pedal only starts in trainings where it belongs to the music.", [67, 66, 64], $settings.pedal) { pedalNames[$0]!.capitalized }
         } header: { Text("Pedal") } footer: { Text("The same in every training and in Automatic practice.") }
-        .onChange(of: settings.pedal) { midi.pedal = settings.pedal }
     }
 }
 

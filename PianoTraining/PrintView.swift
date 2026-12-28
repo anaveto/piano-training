@@ -72,7 +72,7 @@ struct PrintSheet: View, Identifiable {
         if score != nil { try? await Task.sleep(for: .milliseconds(250)) }
         guard !Task.isCancelled else { return }
         isMaking = true
-        let (file, title, composer, paper, size, fingers, numbers) = (file, title, composer, paper, size, fingers, Settings.load().playing.numbers)
+        let (file, title, composer, paper, size, fingers, numbers) = (file, title, composer, paper, size, fingers, Store.shared.settings.playing.numbers)
         let made = await Task.detached(priority: .userInitiated) { Result { try PrintedScore(file(), title: title, composer: composer, paper: paper, size: size, fingers: fingers, numbers: numbers) } }.value
         guard !Task.isCancelled else { return }
         isMaking = false

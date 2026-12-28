@@ -9,7 +9,7 @@ struct SightSetupView: View {
     @State private var showsSettings = false
     @State private var started = false
     @State private var byPedal = false
-    @State private var settings = Settings.load()
+    @Stored var settings
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (self.player, self.statistics, self.course) = (player, statistics, course)
@@ -83,22 +83,22 @@ struct SightSetupView: View {
         .navigationTitle("Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {
-            settings.save()
             course.adopt(settings)
         }
         .toolbar { AboutButton(.keys, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
+        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: course.subject) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .keys, color: settings.color(.wrong), course: course) }
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
         .onAppear {
             // Another training may have changed them since this page was made.
-            settings = .load()
         }
     }
 }
 
-struct SightKeyPicker: View {
+struct SightKeyPicker: Part {
     @Binding var keys: Set<MusicKey>
+
+    var nodes: [Leaf] { (0..<30).map { MusicKey(rawValue: $0).name }.map { Leaf($0, also: Self.said($0)) } }
 
     var body: some View {
         HStack(spacing: 24) {
@@ -114,20 +114,26 @@ struct SightKeyPicker: View {
                 HStack(spacing: 6) {
                     ForEach(first..<first + 15, id: \.self) { number in
                         let key = MusicKey(rawValue: number)
-                        Chip(title: key.name, on: keys.contains(key)) { keys.formSymmetricDifference([key]) }
+                        Chip(title: key.name, on: keys.contains(key)) { keys.formSymmetricDifference([key]) }.spot(key.name)
                     }
                 }
             }
         }
         .padding(.vertical, 6)
     }
+
+    /// "C sharp minor" for C♯m.
+    static func said(_ name: String) -> [String] {
+        let isMinor = name.hasSuffix("m"), root = (isMinor ? String(name.dropLast()) : name).replacing("♯", with: " sharp").replacing("♭", with: " flat")
+        return [root + (isMinor ? " minor" : " major"), name.replacing("♯", with: "#").replacing("♭", with: "b")]
+    }
 }
 
 /// What is judged, the same for sight reading and Technique.
-struct Strictness: View {
+struct Strictness: Rowed {
     @Binding var settings: Settings
 
-    var body: some View {
+    var rows: some Part {
         Section("Strictness") {
             Limit(.timing, usual: Settings.first.timing, on: $settings.judgeTiming, $settings.timing, 25...300, step: 25) {
                 "\($0) ms early or late"
@@ -142,26 +148,26 @@ struct Strictness: View {
 }
 
 /// Whether the notes are colored, and say why: the same wherever sheet music is judged.
-struct NoteColors: View {
+struct NoteColors: Rowed {
     @Binding var settings: Settings
 
-    var body: some View {
+    var rows: some Part {
         Toggle("Note colors", "Each note is colored once you have played it: green right, yellow a little early, late, short or long, red wrong or missing.", isOn: $settings.noteColors).padding(.vertical, 6)
-        if settings.noteColors { Toggle("Say why a note is yellow or red", "A sign beside it: early, late, short, long, or the key you played instead. Tap the sign to read it in words.", isOn: $settings.saysWhy).padding(.vertical, 6) }
+        When(settings.noteColors, "Note colors") { Toggle("Say why a note is yellow or red", "A sign beside it: early, late, short, long, or the key you played instead. Tap the sign to read it in words.", isOn: $settings.saysWhy).padding(.vertical, 6) }
     }
 }
 
 /// How even each note has to be beside its neighbours, the same for Technique and Pieces.
-struct Evenly: View {
+struct Evenly: Rowed {
     @Binding var strict: Strict
     private let first = Settings.first.strict
 
-    var body: some View {
+    var rows: some Part {
         Section {
             Limit("Uneven notes", "How far a note may be from its place between the notes around it, as a share of its length. Lower is stricter.", usual: first.share, on: $strict.judgesTime, $strict.share, 3...50, step: 1) { "up to \($0)% of a note" }
-            if strict.judgesTime { Number("In any case even up to", "A note is never uneven when it is off by less than this, however fast the music is.", usual: first.least, $strict.least, 3...50) { "\($0) ms" }.padding(.vertical, 6) }
+            When(strict.judgesTime, "Uneven notes") { Number("In any case even up to", "A note is never uneven when it is off by less than this, however fast the music is.", usual: first.least, $strict.least, 3...50) { "\($0) ms" }.padding(.vertical, 6) }
             Limit("Ahead of or behind the beat", "How far a whole run of notes may be ahead of the metronome or behind it, even if it is even. Lower is stricter.", usual: first.beatShare, on: $strict.judgesBeat, $strict.beatShare, 5...100, step: 5) { "up to \($0)% of a note" }
-            if strict.judgesBeat { Number("In any case on the beat up to", "Being ahead of or behind the metronome by less than this never counts.", usual: first.beatLeast, $strict.beatLeast, 5...100, step: 5) { "\($0) ms" }.padding(.vertical, 6) }
+            When(strict.judgesBeat, "Ahead of or behind the beat") { Number("In any case on the beat up to", "Being ahead of or behind the metronome by less than this never counts.", usual: first.beatLeast, $strict.beatLeast, 5...100, step: 5) { "\($0) ms" }.padding(.vertical, 6) }
             Limit("Single notes too loud or too soft", "How far a note may stand out from the ones around it, in 127 steps from softest to loudest. Lower is stricter.", usual: first.loudness, on: $strict.judgesLoudness, $strict.loudness, 4...60, step: 1) { "up to \($0) of 127 steps" }
             Number("Loudness asked for: up to", "How far from the sign is still right. One step is from p to mp. Lower is stricter.", usual: first.level, $strict.level, 5...30) { "\((Double($0) / 10).formatted()) step\($0 == 10 ? "" : "s") off" }.padding(.vertical, 6)
             Number("A crescendo or diminuendo: at least", "How much of the change that is asked for has to be heard. Higher is stricter.", usual: first.change, $strict.change, 10...100, step: 5) { "\($0)% of what is asked for" }.padding(.vertical, 6)
@@ -177,11 +183,11 @@ struct Evenly: View {
 }
 
 /// How a session pushes the speed.
-struct Pushing: View {
+struct Pushing: Rowed {
     @Binding var push: Push
     static let about = "An exercise begins slowly, goes through its keys and gets faster until the first mistake or uneven beat: that is the limit of the day. You then play the keys with a mistake alone, from slower up to just below the limit. Then it rests until tomorrow. On the next days only these keys come, until they are perfect at the limit; then all of them again. If even the first tempo is too fast, it gets slower step by step until it is perfect, and stays there. The first time it begins at the tempo that you set."
 
-    var body: some View {
+    var rows: some Part {
         let first = Settings.first.push
         Number("The next day begins at", "How slowly an exercise begins, measured from the tempo of its last mistake. Lower is easier and takes longer.", usual: first.begins, $push.begins, 30...100, step: 5) { "\($0)% of the last limit" }
         Number("Faster each time by", "How much faster an exercise comes after it was perfect. Below the tempo of the day before it is twice as much.", usual: first.faster, $push.faster, 1...30) { "\($0)% faster" }

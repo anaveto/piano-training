@@ -9,7 +9,7 @@ struct SoloView: View {
     @State private var showsSettings = false
     @State private var started = false
     @State private var byPedal = false
-    @State private var settings = Settings.load()
+    @Stored var settings
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
@@ -61,15 +61,13 @@ struct SoloView: View {
         .navigationTitle("Improvisation")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {
-            settings.save()
             course.adopt(settings)
         }
         .toolbar { AboutButton(.solo, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
+        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: course.subject) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .solo, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SoloPage(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
         .onAppear {
-            settings = .load()
         }
     }
 

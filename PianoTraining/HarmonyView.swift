@@ -9,7 +9,7 @@ struct HarmonyView: View {
     @State private var showsSettings = false
     @State private var started = false
     @State private var byPedal = false
-    @State private var settings = Settings.load()
+    @Stored var settings
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (self.player, self.statistics, self.course) = (player, statistics, course)
@@ -61,16 +61,14 @@ struct HarmonyView: View {
         .navigationTitle("Progressions")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {
-            settings.save()
             course.adopt(settings)
         }
         .toolbar { AboutButton(.harmony, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
+        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: course.subject) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .harmony, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
         .onAppear {
             // Another training may have changed them since this page was made.
-            settings = .load()
         }
     }
 

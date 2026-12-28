@@ -36,7 +36,7 @@ struct Explanation: View {
 }
 
 /// The switch of the app. It has the name of SwiftUI's own one, as `Picker` has: a row without a word about its explanation is not compiled.
-struct Toggle<Name: View>: View {
+struct Toggle<Name: View>: Row {
     @Binding var isOn: Bool
     let words: Words
     let name: Name
@@ -52,7 +52,7 @@ struct Toggle<Name: View>: View {
     }
 }
 
-struct Picker<Value: Hashable, Rows: View>: View {
+struct Picker<Value: Hashable, Rows: View>: Row {
     let words: Words
     @Binding var selection: Value
     let rows: Rows
@@ -64,10 +64,12 @@ struct Picker<Value: Hashable, Rows: View>: View {
 }
 
 /// One of several, in a menu, where they are too long for a row.
-struct Menued<Value: Hashable>: View {
+struct Menued<Value: Hashable>: Row {
     let words: Words, values: [Value]
     @Binding var chosen: Value
     let name: (Value) -> String
+
+    var said: [String] { values.map(name) }
 
     init(_ words: Words, _ values: [Value], _ chosen: Binding<Value>, _ name: @escaping (Value) -> String) { (self.words, self.values, _chosen, self.name) = (words, values, chosen, name) }
     init(_ title: String, _ about: String?, _ values: [Value], _ chosen: Binding<Value>, _ name: @escaping (Value) -> String) { self.init(Words(title, about), values, chosen, name) }
@@ -78,10 +80,12 @@ struct Menued<Value: Hashable>: View {
 }
 
 /// One of a few values side by side: beside the name, or under it where the explanation would have too little room.
-struct Choice<Value: Hashable>: View {
+struct Choice<Value: Hashable>: Row {
     let words: Words, values: [Value]
     @Binding var chosen: Value
     let name: (Value) -> String
+
+    var said: [String] { values.map(name) }
 
     init(_ words: Words, _ values: [Value], _ chosen: Binding<Value>, _ name: @escaping (Value) -> String) { (self.words, self.values, _chosen, self.name) = (words, values, chosen, name) }
     init(_ title: String, _ about: String?, _ values: [Value], _ chosen: Binding<Value>, _ name: @escaping (Value) -> String) { self.init(Words(title, about), values, chosen, name) }
@@ -117,7 +121,7 @@ struct Choice<Value: Hashable>: View {
 }
 
 /// A row with something else beside its name.
-struct Labeled<Content: View>: View {
+struct Labeled<Content: View>: Row {
     let words: Words
     let content: Content
 
@@ -128,7 +132,7 @@ struct Labeled<Content: View>: View {
 }
 
 /// A whole number with its words. `usual`: the value that it begins with, where the explanation is to name it.
-struct Number: View {
+struct Number: Row {
     let words: Words
     @Binding var value: Int
     let range: ClosedRange<Int>
@@ -149,12 +153,13 @@ struct Number: View {
 }
 
 /// How loud the metronome is: one number for every training, wherever it is changed.
-struct MetronomeVolume: View {
+struct MetronomeVolume: Row {
     @Environment(Player.self) private var player
+    let words = Words("Metronome volume", "How loud it ticks, in every training, from the iPad and from the piano. It changes at once, also while you play.")
 
     var body: some View {
         @Bindable var player = player
-        Number("Metronome volume", "How loud it ticks, in every training, from the iPad and from the piano. It changes at once, also while you play.", usual: 100, $player.clickLevel, Player.clickLevels, step: 5) { "\($0)%" }
+        Number(words, usual: 100, $player.clickLevel, Player.clickLevels, step: 5) { "\($0)%" }
     }
 }
 
@@ -177,7 +182,7 @@ struct MetronomeButton: View {
 }
 
 /// The same in a bar where there is no room for its name.
-struct BareNumber<Value: Strideable>: View {
+struct BareNumber<Value: Strideable>: Row {
     let words: Words
     @Binding var value: Value
     let range: ClosedRange<Value>
@@ -192,7 +197,7 @@ struct BareNumber<Value: Strideable>: View {
 }
 
 /// From one level to another, on the app's scale in steps of a half; kept in tenths of the own measure.
-struct Levels: View {
+struct Levels: Row {
     let words: Words
     let scale: Scale
     @Binding var low: Int
@@ -222,7 +227,7 @@ struct Levels: View {
 }
 
 /// One level on the app's scale, or none.
-struct OwnLevel: View {
+struct OwnLevel: Row {
     let words: Words
     @Binding var level: Double?
 
@@ -237,7 +242,7 @@ struct OwnLevel: View {
 }
 
 /// A number in steps of a half.
-struct Factor: View {
+struct Factor: Row {
     let words: Words
     @Binding var value: Double
     let range: ClosedRange<Double>
@@ -254,7 +259,7 @@ struct Factor: View {
     }
 }
 
-struct Seconds: View {
+struct Seconds: Row {
     let words: Words
     @Binding var value: Double
     let least: Double, most: Double
@@ -273,7 +278,7 @@ struct Seconds: View {
 }
 
 /// Something that is judged or not, and how far off is still green.
-struct Limit: View {
+struct Limit: Row {
     let words: Words
     @Binding var on: Bool
     @Binding var value: Int
@@ -313,7 +318,7 @@ struct Limit: View {
 }
 
 /// How many of the most frequent chords, and how much of all written chords they are. The steps grow with the number.
-struct ChordCount: View {
+struct ChordCount: Row {
     let words: Words
     let settings: Settings
     @Binding var count: Int
@@ -341,7 +346,7 @@ struct ChordCount: View {
 }
 
 /// A color, by its red, green and blue from 0 to 1.
-struct Tint: View {
+struct Tint: Row {
     let words: Words
     @Binding var parts: [Double]
 
@@ -361,7 +366,7 @@ struct Tint: View {
 }
 
 /// Something to type, with its name in the empty field.
-struct Typed: View {
+struct Typed: Row {
     let words: Words
     @Binding var text: String
 

@@ -16,13 +16,13 @@ struct AutomaticView: View {
             .onAppear {
                 UIApplication.shared.isIdleTimerDisabled = true
                 guard practice == nil else { return }
-                let settings = Settings.load()
+                let settings = Store.shared.settings
                 practice = Practice(courses.all(settings), statistics, settings)
                 practice?.start()
             }
             .onDisappear {
                 UIApplication.shared.isIdleTimerDisabled = false
-                practice?.leave(.load())
+                practice?.leave(Store.shared.settings)
             }
     }
 }

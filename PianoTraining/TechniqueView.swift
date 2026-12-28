@@ -13,7 +13,7 @@ struct TechniqueView: View {
     @State private var showsSettings = false
     @State private var started = false
     @State private var byPedal = false
-    @State private var settings = Settings.load()
+    @Stored var settings
     /// A finger pattern of one's own, as it is typed.
     @State private var typed = ""
 
@@ -91,17 +91,15 @@ struct TechniqueView: View {
         .navigationTitle(Subject.technique.title)
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {
-            settings.save()
             course.adopt(settings)
         }
         .toolbar { AboutButton(.technique, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
+        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: course.subject) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .technique, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
         .modifier(OwnExercisesPages(own: made, player: player, statistics: statistics, course: passages, settings: settings))
         .onAppear {
             // Another training may have changed them since this page was made.
-            settings = .load()
         }
     }
 
@@ -257,20 +255,21 @@ struct TechniqueView: View {
 }
 
 /// The loudness that is asked for, from pp to ff, and how long each change takes.
-struct Shading: View {
+struct Shading: Rowed {
     @Binding var shade: Shade?
 
     private var own: Binding<Shade> { Binding { shade ?? Shade() } set: { shade = $0 } }
 
-    var body: some View {
+    var rows: some Part {
         Menued("Loudness", "How loud to play, such as p all through or a crescendo. Free: no loudness is asked for, or in “Learn a piece” the one in the music.", Drill.Loudness.allCases, Binding { shade?.shape ?? .free } set: { shape in
             if shape == .free { shade = nil } else { own.wrappedValue.shape = shape }
         }, \.name)
-        if let shade, !shade.shape.isVoice {
+        let shade = shade ?? Shade()
+        When(self.shade != nil && !shade.shape.isVoice, "Loudness") {
             Menued(shade.shape == .level ? "How loud" : "Softest", nil, Array(1...(shade.shape == .level ? 6 : 5)), own.low) { Shade.names[$0] ?? "" }
-            if shade.shape != .level {
+            When(shade.shape != .level, "Loudness", "changing") {
                 Menued("Loudest", nil, Array(2...6), own.high) { Shade.names[$0] ?? "" }
-                if ![.right, .left].contains(shade.shape) { Menued(shade.shape == .echo ? "Each lasts" : "Each change lasts", shade.shape == .echo ? "How long the loud and the soft part each take." : "How long one crescendo or diminuendo takes.", Shade.lengths, own.beats) { $0 == 0 ? shade.shape == .echo ? "A bar" : "The whole exercise" : counted($0, "beat") } }
+                Only(![.right, .left].contains(shade.shape)) { Menued(shade.shape == .echo ? "Each lasts" : "Each change lasts", shade.shape == .echo ? "How long the loud and the soft part each take." : "How long one crescendo or diminuendo takes.", Shade.lengths, own.beats) { $0 == 0 ? shade.shape == .echo ? "A bar" : "The whole exercise" : counted($0, "beat") } }
             }
         }
     }
