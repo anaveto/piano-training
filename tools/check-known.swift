@@ -44,6 +44,8 @@ for line in try String(contentsOfFile: files[1], encoding: .utf8).split(separato
     if ProcessInfo.processInfo.environment["NOSIGNS"] == nil, let ink = ScanInk(image) {
         let signs = ScanSigns.added(to: sheet, ink: ink, picture: image)
         (sheet, unclear) = (signs.sheet, signs.unclear)
+        // A change that is made or taken back puts the signs of its bar in order.
+        for bar in sheet.bars.indices { sheet.bars[bar].sortSigns() }
     }
     let typed = line.count > 3 ? FileManager.default.contents(atPath: line[3]).flatMap { try? Sheet(file: $0) } : nil
     var found = KnownPiece.Found(sheet: sheet, fixes: fixes), start = worked()
