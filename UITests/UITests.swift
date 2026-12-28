@@ -5969,11 +5969,12 @@ final class UITests: XCTestCase {
         app.buttons["4"].tap()
         sleep(5)
         shot("fingering")
-        // The page below has a button of the same name.
-        app.buttons.matching(identifier: "Print").allElementsBoundByIndex.last { $0.isHittable }?.tap()
-        sleep(8)
+        // The page below has a button of the same name, and it stays in sight on iPadOS 27.
+        app.navigationBars["Print"].buttons["Print"].firstMatch.tap()
+        let isOpen = any("Copies").waitForExistence(timeout: 30)
         shot("print dialogue")
-        print("DIALOGUE \(app.debugDescription.contains("Copies")) \(app.staticTexts.allElementsBoundByIndex.map(\.label).suffix(12))")
+        print("DIALOGUE \(isOpen)")
+        XCTAssertTrue(isOpen, "iPadOS's print dialogue")
     }
 
     func testAutomaticReading() {
