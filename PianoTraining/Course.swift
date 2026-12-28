@@ -174,7 +174,7 @@ final class Course {
         (notes.asked, notes.isPlaced, notes.ladder) = (asked, isPlaced ? true : nil, isPlaced ? min(notes.ladder ?? 0, byEar.ladder ?? 0) : nil)
         take(\.trained)
         take(\.began)
-        take(\.turns)
+        take(\.broken)
         take(\.doubts)
         if let day = byEar.day, day.day >= notes.day?.day ?? 0 {
             notes.day = Day(day: day.day, parts: (notes.day?.day == day.day ? notes.day!.parts : [:]).merging(day.parts.filter { isShort($0.key) }) { own, _ in own })
