@@ -160,6 +160,8 @@ final class Passage {
         let note: Int, staff: Int, voice: Int
         var on: Double, off: Double
         let slack: Double
+        /// After a fermata: the note may sound on into it.
+        let isOpen: Bool
         var checked = false, done = false
     }
 
@@ -298,14 +300,13 @@ final class Passage {
                            isLeft: leaves(played[staff] ?? [], from: on, to: off))
             }
         }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
-        rests = piece.notes.indices.filter { note in
-            settings.judgeRests && piece.notes[note].key == 0 && isPlayed(note) && !waits.contains { $0.end <= piece.notes[note].start && piece.notes[note].start < $0.next ?? .max }
-        }.map {
+        rests = piece.notes.indices.filter { settings.judgeRests && piece.notes[$0].key == 0 && isPlayed($0) }.map {
             let rest = piece.notes[$0]
             // The note before may last into the rest as far as its own green reaches, but at least half of the rest is heard.
             let before = piece.notes.filter { $0.key > 0 && $0.staff == rest.staff && $0.voice == rest.voice && $0.end == rest.start }
             return Rest(note: $0, staff: rest.staff, voice: rest.voice, on: time(rest.start), off: time(rest.end),
-                        slack: min(([rest] + before).map { spread(between($0.start, $0.end)) }.max()!, max(Self.joined, between(rest.start, rest.end) / 2)))
+                        slack: min(([rest] + before).map { spread(between($0.start, $0.end)) }.max()!, max(Self.joined, between(rest.start, rest.end) / 2)),
+                        isOpen: waits.contains { $0.end <= rest.start && rest.start < $0.next ?? .max })
         }
     }
 
@@ -1242,7 +1243,7 @@ final class Passage {
         }
         for index in rests.indices where !rests[index].done {
             let rest = rests[index]
-            if !rest.checked, time > rest.on + rest.slack {
+            if !rest.checked, !rest.isOpen, time > rest.on + rest.slack {
                 rests[index].checked = true
                 let held = dues.indices.filter { dues[$0].state == .held && dues[$0].staff == rest.staff && dues[$0].voices.contains(rest.voice) && dues[$0].off <= rest.on + 0.001 }
                 if !held.isEmpty { fail(index, "\(held.map { dues[$0].key }) still down") }
