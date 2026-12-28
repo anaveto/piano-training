@@ -5290,6 +5290,65 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 5))
     }
 
+    /// Changes in the middle of an exercise: one without a part in it, one of the count-off, one that asks for another exercise; upright and across.
+    func testSettingsChangeWhileWorking() {
+        func change(_ change: () -> Void) {
+            app.buttons["Settings"].firstMatch.tap()
+            XCTAssertTrue(app.navigationBars["Rhythm"].buttons["Done"].waitForExistence(timeout: 5))
+            change()
+            app.buttons["Done"].firstMatch.tap()
+        }
+        func plays() { XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 15), "no count-off"); sleep(5) }
+        let gone = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'the new settings'")).firstMatch
+        step("add A")
+        see("Connected")
+        enter(app.buttons["Rhythm"])
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        app.buttons["Start"].tap()
+        step("pedal")
+        plays()
+        shot("before a change")
+        // The volume: the exercise goes on.
+        change {
+            app.navigationBars["Rhythm"].buttons.firstMatch.tap()
+            sleep(1)
+            lead(to: "Count-off and metronome")
+            scroll(to: stepper("100%, Metronome volume"))
+            stepper("100%, Metronome volume").buttons.element(boundBy: 0).tap()
+        }
+        plays()
+        XCTAssertFalse(gone.exists, "the volume took the exercise away")
+        shot("after the volume")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        // Another count-off: it comes again whole, with six beats before it.
+        change {
+            app.navigationBars["Rhythm"].buttons.firstMatch.tap()
+            sleep(1)
+            lead(to: "Count-off and metronome")
+            shot("menu across")
+            let count = app.steppers.matching(NSPredicate(format: "label ENDSWITH 'Count before the start'")).firstMatch
+            scroll(to: count)
+            for _ in 0..<4 { count.buttons.element(boundBy: 1).tap() }
+        }
+        plays()
+        XCTAssertFalse(gone.exists, "the count-off took the exercise away")
+        shot("after the count-off")
+        XCUIDevice.shared.orientation = .portrait
+        // By hand in place of the automatic mode: another exercise, and the page says so.
+        change {
+            let automatic = app.switches["Automatic"]
+            scroll(to: automatic)
+            automatic.switches.firstMatch.tap()
+        }
+        XCTAssertTrue(gone.waitForExistence(timeout: 5), "nothing is said of the exercise that went")
+        shot("another exercise")
+        plays()
+        // On the page before it stands as in the menu.
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.switches["Automatic"].value as? String, "0")
+    }
+
     /// Another colour for the right notes, picked as the user does; the pictures show it on the staff.
     func testColor() {
         step("add A")
