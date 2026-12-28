@@ -6,7 +6,7 @@ Its lists, its scores and its notes for the search are files that are not in thi
 
 ## The list
 
-- 31,303 piano pieces with their level, and 64,272 titles that nobody has graded.
+- 31,297 piano pieces with their level, and 64,272 titles that nobody has graded.
 - The search takes a composer, a title or a number, and finds a piece with typing slips, too. What is not there can be added by hand.
 - Each piece can go on the player's own list: want to play, learning, can play, once played.
 - What is played in Learn a piece is noted by itself, with its day. A clean play-through makes a piece "Can play": 95% of the notes right, at four fifths of the tempo or more, and no bar in which the music stood still.

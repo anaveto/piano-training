@@ -140,6 +140,7 @@ final class Library {
         }
         guard let root = Node.read(Data(texts[extract.work]![extract.line].utf8)) else { throw Music.Unfit("not read") }
         if halves.contains("\(work.id):\(extract.bar)-\(extract.bars)") { root.every("time").forEach { $0.attributes["symbol"] = "cut" } }
+        Music.numberTuplets(root)
         return Music(root: root)
     }
 

@@ -207,7 +207,8 @@ struct Guide: Equatable {
             return Guide("Chord notation", "Play the chord that the symbol names, in any octave.", [
                 "What to do": "All notes of the chord, in one hand or both, in any position. Only a letter after a slash, as in C/E, asks for that bass note.",
                 "Chord symbols": symbols + further,
-                "From easy to hard": "Major and minor chords first, then sevenths, then all others, the most frequent in music first."])
+                "From easy to hard": "Major and minor chords first, then sevenths, then all others, the most frequent in music first.",
+                "Level": "Of the tunes whose symbols you can read: in four of five of them you know at least nine symbols of ten."])
         case .notes, .byEar, .shift, .theory:
             guard let kind = Quiz.kind(item) else { return nil }
             var own = Guide(kind.title, kind.task, [
