@@ -18,6 +18,16 @@ final class UITests: XCTestCase {
 
     func step(_ name: String) { print("STEP \(name)"); fflush(stdout) }
 
+    /// A step that writes what the app has saved while it is closed: goes on when tools/test.sh has done it.
+    func outside(_ name: String, line: UInt = #line) {
+        guard let file = ProcessInfo.processInfo.environment["STEPS"] else { return XCTFail("tools/test.sh does this step", line: line) }
+        func done() -> Int { ((try? String(contentsOfFile: file, encoding: .utf8)) ?? "").components(separatedBy: "\n").filter { $0.hasPrefix("STEP \(name)") }.count }
+        let before = done(), end = Date.now + 60
+        step(name)
+        while done() == before, .now < end { usleep(200_000) }
+        XCTAssertGreaterThan(done(), before, "\(name) was not done", line: line)
+    }
+
     func see(_ text: String, _ seconds: Double = 15, line: UInt = #line) {
         XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: seconds), "not seen: \(text)", line: line)
     }
@@ -362,10 +372,10 @@ final class UITests: XCTestCase {
         scroll("Wrong keys")
         shot("strictness")
         see("up to 100 ms early or late")
-        see("75 to 125%")
+        see("held up to 125%")
         for name in ["Timing", "Note length", "Rests", "Wrong keys"] { XCTAssertEqual(app.switches[name].value as? String, "1", name) }
-        app.steppers["75 to 125%"].buttons.element(boundBy: 1).tap()
-        see("70 to 130%")
+        app.steppers["held up to 125%"].buttons.element(boundBy: 1).tap()
+        see("held up to 130%")
         flip("Timing")
         flip("Wrong keys")
         XCTAssertFalse(app.staticTexts["up to 100 ms early or late"].exists)
@@ -383,7 +393,7 @@ final class UITests: XCTestCase {
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         scroll("Note colors")
-        see("70 to 130%")
+        see("held up to 130%")
         XCTAssertEqual(["Timing", "Note length", "Rests", "Wrong keys", "Note colors"].map { app.switches[$0].value as? String }, ["0", "1", "1", "0", "1"])
         flip("Note colors")
         step("pedal")
@@ -924,8 +934,7 @@ final class UITests: XCTestCase {
         XCTAssertEqual(known(), "0")
         shot("first day")
         app.terminate()
-        step("tomorrow")
-        sleep(3)
+        outside("tomorrow")
         app.launch()
         see("Connected")
         enter(training)
@@ -1071,8 +1080,7 @@ final class UITests: XCTestCase {
         app.buttons["Confirm"].tap()
         XCTAssertTrue(app.staticTexts["0 of 16 known · not clean yet"].waitForExistence(timeout: 5))
         app.terminate()
-        step("every key")
-        sleep(3)
+        outside("every key")
         app.launch()
         see("Connected")
         app.buttons["Pieces"].tap()
@@ -1110,8 +1118,7 @@ final class UITests: XCTestCase {
         app.buttons["Confirm"].tap()
         XCTAssertTrue(app.staticTexts["0 of 16 known · not clean yet"].waitForExistence(timeout: 5))
         app.terminate()
-        step("one place")
-        sleep(3)
+        outside("one place")
         app.launch()
         see("Connected")
         app.buttons["Pieces"].tap()
@@ -1221,8 +1228,7 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(accuracy(), 20)
         // The levels by day, and what is harder than its level.
         app.terminate()
-        step("levels")
-        sleep(4)
+        outside("levels")
         app.launch()
         open("Past 7 days")
         app.buttons["Statistics"].tap()
@@ -1252,7 +1258,7 @@ final class UITests: XCTestCase {
             XCTAssertTrue(found.waitForExistence(timeout: seconds), part, line: line)
             print("TEXT \(found.label)")
         }
-        begin(#"{"reading":{"kinds":["Accompaniment"]},"options":{"swing":67,"swingsAll":true,"transposes":true,"shift":2,"dynamics":"Shown","melody":"Counts","pedal":"Shown"}}"#, ["exact", "sings"])
+        begin(#"{"saysWhy":true,"reading":{"kinds":["Accompaniment"]},"options":{"swing":67,"swingsAll":true,"sings":true,"transposes":true,"shift":2,"dynamics":"Shown","melody":"Counts","pedal":"Shown"}}"#, ["exact", "sings"])
         XCTAssertTrue(app.buttons["What to read, Everything with Accompaniment"].waitForExistence(timeout: 10))
         for name in ["Melody louder"] {
             for _ in 0..<12 where !app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.isHittable { app.swipeUp(velocity: 400) }
@@ -1997,8 +2003,7 @@ final class UITests: XCTestCase {
         step("add A")
         see("Connected")
         app.terminate()
-        step("all history")
-        sleep(3)
+        outside("all history")
         app.launch()
         see("Connected")
         for name in ["Today", "Weakest area", "Past 7 days"] {
@@ -2090,8 +2095,7 @@ final class UITests: XCTestCase {
         shot("in automatic practice")
         // Two weeks of practice with gaps, made by tools/test.sh.
         app.terminate()
-        step("gaps")
-        sleep(3)
+        outside("gaps")
         app.launch()
         see("Connected")
         open("Weakest area")
@@ -2477,8 +2481,11 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["Settings"].tap()
         func find(_ element: XCUIElement) { for _ in 0..<8 where !element.isHittable { app.swipeUp(velocity: 500) } }
-        find(app.buttons["Off"])
-        for name in ["Practice round before a new exercise", "First tempo", "Tries at the first tempo"] { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.exists, name) }
+        for name in ["Practice round before a new exercise", "First tempo", "Tries at the first tempo"] {
+            let row = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+            find(row)
+            XCTAssertTrue(row.exists, name)
+        }
         XCTAssertTrue(app.buttons["With the metronome"].isSelected)
         shot("settings")
         let first = stepper("60 beats a minute")
@@ -2938,8 +2945,7 @@ final class UITests: XCTestCase {
         sleep(1)
         shot("statistics, below")
         app.terminate()
-        step("all history")
-        sleep(3)
+        outside("all history")
         app.launch()
         see("Connected")
         XCTAssertEqual(label("7 days Technique"), "7 days Technique: 48 min")
@@ -3228,7 +3234,7 @@ final class UITests: XCTestCase {
         for name in ["leave", "add A", "silent"] { step(name) }
         see("Connected")
         training.tap()
-        see("Play the note")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == 'Play the note' OR label BEGINSWITH 'New note'")).firstMatch.waitForExistence(timeout: 10), "it begins by itself")
         step("pedal")
         sleep(2)
         XCTAssertTrue(app.buttons["Pause"].exists, "the middle pedal does nothing now")
