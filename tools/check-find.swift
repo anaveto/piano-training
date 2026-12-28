@@ -72,8 +72,12 @@ func found(_ own: Slipped) -> String {
                     if own.isRight(version, marks + [marks[0]], near) { note("one mark too many is taken") }
                 }
             }
+            for own in made where own.piece.ticks > own.piece.upbeat + step.bars * own.piece.bar { note("longer than \(step.bars) bars") }
             let plain = made.flatMap(\.mistakes).map(\.plain), level = made.map { own in library.extracts.indices.first { library.id($0) == own.id }.map { library.level($0, sharps: 0) } ?? 0 }
             (plains["\(item) \(done)"], levels["\(item) \(done)"]) = (middle(plain), middle(level))
+            if middle(level) > min(10, step.level + 0.5 * Double(done)) { note("harder music than asked for") }
+            let small = plain.filter { !Slipped.plain(step, done).contains($0) }.count
+            if small > made.count / 10 { note("\(small) not as plain as asked for") }
             let seconds = made.map { own in own.versions.reduce(0) { $0 + ($1.map(\.off).max() ?? 0) } }
             expect("\(item), \(done) right: \(made.count) questions, \(Set(made.map(\.id)).count) passages, \(String(format: "%.1f dB from %.1f, level %.1f, %.0f s", middle(plain), plain.min() ?? 0, middle(level), middle(seconds)))"
                    + (step.isPair ? "" : ", \(made.filter(\.mistakes.isEmpty).count) without a mistake, \(made.filter { $0.mistakes.count > 1 }.count) with several"), odd.isEmpty && made.count == 40, "\(odd)")
