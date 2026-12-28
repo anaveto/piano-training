@@ -2999,6 +2999,37 @@ final class UITests: XCTestCase {
         shot("its page")
     }
 
+    /// What opens over the page of a piece fills its sheet, held across, too: after a search with the keyboard of the screen, and from the list.
+    func testSheetsAcross() throws {
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let piece = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Au matin'")).firstMatch
+        var ends: [CGFloat] = []
+        for isSearched in [true, false] {
+            app.buttons["Repertoire"].tap()
+            XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
+            if isSearched {
+                write("godard au matin")
+                XCTAssertTrue(piece.waitForExistence(timeout: 10))
+                app.buttons["Add"].firstMatch.tap()
+            } else { scroll(to: piece) }
+            piece.tap()
+            let page = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'IMSLP'")).firstMatch
+            scroll(to: page)
+            page.tap()
+            let web = app.webViews.firstMatch
+            XCTAssertTrue(web.waitForExistence(timeout: 20))
+            sleep(3)
+            print("FILLS \(isSearched) web \(web.frame) app \(app.frame) keyboards \(app.keyboards.allElementsBoundByIndex.map(\.frame))")
+            shot("sheet \(isSearched ? "after a search" : "from the list")")
+            ends.append(web.frame.maxY / app.frame.height)
+            app.terminate()
+            app.launch()
+        }
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertGreaterThan(ends.min() ?? 0, 0.8, "down to its end: \(ends)")
+    }
+
     /// A piece that no list knows, added by hand: it has every way to a score, and its name is what each place is asked for.
     func testPieceByHand() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
@@ -3107,6 +3138,7 @@ final class UITests: XCTestCase {
         func pages(_ which: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: which).firstMatch }
         XCTAssertTrue(pages("Pages as they came").exists)
         shot("pages of a scan")
+        XCTAssertGreaterThan(pages("Pages as they came").frame.maxY, app.frame.height * 0.75, "the pages fill the sheet")
         stain.switches.firstMatch.tap()
         XCTAssertTrue(pages("Clean pages").waitForExistence(timeout: 90))
         sleep(2)
