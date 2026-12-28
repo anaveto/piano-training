@@ -3175,6 +3175,7 @@ final class UITests: XCTestCase {
     func scores(_ held: UIDeviceOrientation) throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
         XCUIDevice.shared.orientation = held
+        sleep(3)
         app.buttons["Repertoire"].tap()
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
         write("godard au matin")
