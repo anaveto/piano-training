@@ -251,7 +251,7 @@ struct Finder: Sendable {
                 weights[number] = max(weights[number] ?? 0, weight)
             }
             let name = split(one.name)
-            for (words, weight) in [(name, 1)] + one.also.map({ (split($0), 0.85) }) + [(split(one.about ?? ""), 0.5)] + (under[one.place + [one.name]] ?? []).map { (split($0), 0.3) } + one.place.map({ (split($0), 0.45) }) as [([String], Float)] {
+            for (words, weight) in [(name, 1)] + one.also.map({ (split($0), 0.85) }) + [(split(one.about ?? ""), 0.5)] + (under[one.place + [one.name]] ?? []).map({ (split($0), 0.3) }) + one.place.map({ (split($0), 0.45) }) as [([String], Float)] {
                 for (at, word) in words.enumerated() { add(word, at == 0 && weight == 1 ? 1.05 : weight) }
                 // Two words typed as one: "sightreading".
                 if weight > 0.5 { for (a, b) in zip(words, words.dropFirst()) where a.count + b.count > 5 && !small.contains(a) && !small.contains(b) { add(a + b, weight * 0.95, joint: a.count) } }

@@ -1,4 +1,4 @@
-# Trial 4: 60 other settings drawn with the number 4, words made as those of trial 3. Not yet run.
+# Trial 4: 60 other settings drawn with the number 4, words made as those of trial 3. Run once, untouched, its settings unknown to the table: 44 first, 34 second or third, 23 to the tenth, 19 not among ten.
 = The octave has to be right
 wrong octave ok | wrong octve ok
 = Introduce a new note by itself

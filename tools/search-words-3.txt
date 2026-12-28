@@ -1,4 +1,4 @@
-# Trial 3: 60 settings drawn with the number 3 (draw-findables.py); the words by a run that saw one sentence for each, no names and no code. Not yet run.
+# Trial 3: 60 settings drawn with the number 3 (draw-findables.py); the words by a run that saw one sentence for each, no names and no code. Run once, untouched: 33 first, 21 second or third, 17 to the tenth, 49 not among ten by letters alone; 43, 17, 18, 42 with the first table of meanings.
 = Leeway around the target
 small mistakes dont count | smal mistakes dont count
 = Accent on every

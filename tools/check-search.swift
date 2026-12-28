@@ -1,6 +1,6 @@
 // Checks the search (Search.swift): what it finds first for the words of tools/search-words-*.txt, what must hold for every list, and its time.
 //   python3 -I tools/list-findables.py > build/findables.json
-//   swiftc -O -swift-version 5 -o build/check-search tools/check-search.swift(as main.swift) PianoTraining/Search.swift; build/check-search build/findables.json tools/search-words-1.txt tools/search-words-2.txt
+//   swiftc -O -swift-version 5 -o build/check-search tools/check-search.swift(as main.swift) PianoTraining/Search.swift PianoTraining/Meaning.swift; cp PianoTraining/Meaning.vectors build/; build/check-search build/findables.json tools/search-words-*.txt
 // The list may as well be the one that the app writes of its own tree: id, name, about, place, also.
 import Foundation
 
@@ -35,9 +35,13 @@ func names(_ typed: String) -> [String] { finder.find(typed).map(\.name) }
 let later = all.filter { names($0.name).first != $0.name }.map(\.name)
 expect("every name, typed as it stands, is found first \(later)", later.isEmpty)
 for typed in ["xylophone", "banana", "qwrtz", "", " ", "?"] { expect("“\(typed)” finds nothing", names(typed).isEmpty) }
-let volume = names("loudness").firstIndex(of: "Metronome volume")
-expect("“loudness” finds the metronome's volume, after the names that have the word itself: place \(volume.map { "\($0 + 1)" } ?? "none")", volume != nil)
-for typed in ["click", "beep", "metrnome volum"] { expect("“\(typed)” finds the metronome's volume among ten", names(typed).prefix(10).contains("Metronome volume")) }
+expect("the table of meanings is there", Meaning.table != nil)
+for typed in "pizza giraffe passport invoice football toothbrush elephant spaghetti dentist umbrella tractor potato mortgage weather".split(separator: " ").map(String.init) { expect("“\(typed)” finds nothing", names(typed).isEmpty) }
+for (typed, most) in [("loudness", 5), ("click", 5), ("beep", 5), ("volume", 5), ("loud", 10), ("soft", 10), ("metrnome volum", 10)] {
+    let place = names(typed).firstIndex(of: "Metronome volume")
+    expect("“\(typed)” finds the metronome's volume among \(most): place \(place.map { "\($0 + 1)" } ?? "none")", place ?? 99 < most)
+}
+expect("“where am I in the scoer” finds no chord on A first", names("where am I in the scoer").first == names("where am I in the score").first)
 for (typed, name) in [("Bb", "B♭"), ("b flat", "B♭"), ("C#", "D♭"), ("half diminished", "m7♭5"), ("m7b5", "m7♭5"), ("-7", "m7"), ("maj7", "maj7"), ("M7", "maj7"), ("m7", "m7"), ("altered", "7alt"), ("stacatto", "Staccato: held for at most"), ("colour of wrong notes", "Color of wrong notes"), ("wrong notes red", "Color of wrong notes")] {
     expect("“\(typed)” finds \(name) first", names(typed).first == name)
 }
