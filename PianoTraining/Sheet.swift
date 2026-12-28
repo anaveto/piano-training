@@ -13,6 +13,8 @@ struct Sheet: Codable, Equatable {
         var step: Int, alter = 0, isTied = false, isAcross = false
         /// As it stands beside the note: "3", or "4-5" where the finger changes.
         var finger: String?
+        /// Where the page itself puts the finger, below the note or above it; nothing for the usual place, above the right hand and below the left one.
+        var isFingerBelow: Bool?
         /// A sharp, flat or natural sign that is there though the key gives it already, or a reminder that is not to be there; nothing for the usual rule.
         var sign: Bool?
         var key: Int {
@@ -542,7 +544,7 @@ extension Sheet {
                     var own = voices[name]!
                     let staff = own.staff.max { ($0.value, -$0.key) < ($1.value, -$1.key) }?.key ?? 0
                     // A note's staff was written down as its own; here it becomes "the other one".
-                    for i in own.events.indices { own.events[i].pitches = own.events[i].pitches.map { var own = $0; own.isAcross = own.isAcross != (staff == 1); return own }.sorted { $0.key < $1.key } }
+                    for i in own.events.indices { own.events[i].pitches = own.events[i].pitches.map { var own = $0; own.isAcross = own.isAcross != (staff == 1); if own.isFingerBelow == (staff == 1) { own.isFingerBelow = nil }; return own }.sorted { $0.key < $1.key } }
                     if own.events.contains(where: { $0.gap == nil || $0.slurs != nil }) { bars[index].voices.append(Voice(staff: staff, events: own.events)) }
                     place += 1
                 }
@@ -613,6 +615,7 @@ extension Sheet {
         guard let step = e.text("pitch/step").flatMap({ Music.letters.firstIndex(of: $0) }), let octave = e.number("pitch/octave"), (-1...10).contains(octave) else { return nil }
         var own = Pitch(step: step + 7 * octave, alter: max(-3, min(3, e.number("pitch/alter") ?? 0)), isTied: e.all("tie").contains { $0.attributes["type"] == "start" }, isAcross: staff == 1)
         own.finger = finger(e)
+        own.isFingerBelow = e.all("notations/technical/fingering").compactMap { $0.attributes["placement"] }.first.map { $0 == "below" }
         if e.first("accidental")?.attributes["cautionary"] == "yes" { own.sign = true }
         return own
     }

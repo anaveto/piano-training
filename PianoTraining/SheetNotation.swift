@@ -514,7 +514,7 @@ extension Sheet {
                             if let next = ties[spot], range.contains(next.bar) { kinds.append("start") }
                             note.children += kinds.map { Node("tie", ["type": $0]) }
                             notations = kinds.map { Node("tied", ["type": $0]) } + notations
-                            if let finger = event.pitches[p!].finger { notations.append(Node("technical", [:], [Node("fingering", text: finger)])) }
+                            if let finger = event.pitches[p!].finger { notations.append(Node("technical", [:], [Node("fingering", ["placement": event.pitches[p!].isFingerBelow ?? (voice.staff == 1) ? "below" : "above"], text: finger)])) }
                             if event.marks.contains("arpeggiate") { notations.append(Node("arpeggiate")) } else if event.marks.contains("arpeggiate-down") { notations.append(Node("arpeggiate", ["direction": "down"])) }
                             if event.marks.contains("non-arpeggiate"), event.pitches.count > 1, p == 0 || p == event.pitches.count - 1 { notations.append(Node("non-arpeggiate", ["type": p == 0 ? "bottom" : "top"])) }
                         }
