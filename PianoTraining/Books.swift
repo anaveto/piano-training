@@ -693,7 +693,7 @@ final class BookReader {
         }
         return nil
     }
-    private static let asWords: Set<String> = ["page", "march", "field", "bridge", "bull", "piece", "short", "song", "rose", "king", "english", "french", "russian", "traditional", "german", "book", "major", "minor", "etude", "dance", "waltz", "morning", "evening", "land", "winter", "summer", "young", "little", "big", "black", "white", "green", "brown", "wood", "stone", "bell", "bells", "fox", "wolf", "love", "day", "may", "moon", "star", "sea", "real", "classical", "piano", "grade", "level", "solo", "prelude", "variation", "sonata", "sonatina", "minuet", "mazurka", "nocturne", "scherzo", "ballad", "fugue", "rondo", "toccata", "polonaise", "contents", "page", "album", "volume", "music", "index", "compositions"]
+    private static let asWords: Set<String> = ["woo", "page", "march", "field", "bridge", "bull", "piece", "short", "song", "rose", "king", "english", "french", "russian", "traditional", "german", "book", "major", "minor", "etude", "dance", "waltz", "morning", "evening", "land", "winter", "summer", "young", "little", "big", "black", "white", "green", "brown", "wood", "stone", "bell", "bells", "fox", "wolf", "love", "day", "may", "moon", "star", "sea", "real", "classical", "piano", "grade", "level", "solo", "prelude", "variation", "sonata", "sonatina", "minuet", "mazurka", "nocturne", "scherzo", "ballad", "fugue", "rondo", "toccata", "polonaise", "contents", "page", "album", "volume", "music", "index", "compositions"]
 
     // MARK: Words
 
