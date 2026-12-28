@@ -106,7 +106,7 @@ struct Guide: Equatable {
             let keys = facts.hasKeys ? "with the written notes." : "on any key.", split = "\(keyNames[settings.rhythm.split % 12])\(settings.rhythm.split / 12 - 1)"
             let isReal = way == Rhythm.piece
             let task = isReal ? "\(ratio.map { "\($0.right) notes in the right hand against \($0.left) in the left" } ?? skill!.name) in a real piece: play what is written, in time." : ratio.map { "Both hands at once: \($0.right) even notes in the right hand against \($0.left) in the left\(facts.hasKeys ? ", with the written notes" : "")." }
-                ?? (!settings.autoRhythm && settings.rhythm.kind == .echo ? "Listen, then play the same rhythm, " : way == 1 ? "Play the written rhythm with one hand, " : way == 2 ? "One hand plays the rhythm, the other one the beat, " : "Each hand plays its own rhythm, ") + keys
+                ?? (!settings.autoRhythm && settings.rhythm.kind == .echo ? "Listen, then play the same rhythm, " : way == 1 ? "Play the written rhythm with one hand, " : [2, Rhythm.notes].contains(way) ? "One hand plays the rhythm, the other one the beat, " : "Each hand plays its own rhythm, ") + keys
             return Guide("Rhythm: \(skill?.name ?? ratio?.name ?? "")", task, [
                 "On the page": "The upper staff is for the right hand, the lower one for the left. " + (isReal ? "Bars from a real piece that have this rhythm, each time others. They get harder, with more beside the rhythm, as they go well." : facts.hasKeys ? "The keys count, too." : "Which key is played does not matter: keys from \(split) up are the right hand's."),
                 "The tempo": skill?.group != .tempo ? nil : "It changes evenly from the word above the staves on. rit., ritardando: slower and slower. accel., accelerando: faster and faster. The number is the tempo that it leads to; a tempo: at once as fast as in the beginning. "
@@ -114,7 +114,7 @@ struct Guide: Equatable {
                 "The metronome": settings.divides && !facts.waits ? "Below \(settings.divideBelow) beats a minute it also ticks between the beats, with a smaller and higher sound, in the parts that the rhythm has." : nil,
                 "What counts": "When each key goes down, against the beat, and how long it is held. " + (settings.rhythm.judgesEvenness ? "Each stroke is compared with those around it, too. " : "") + colours,
                 "How it goes on": facts.pushes ? climb : steady,
-                "In which order": "What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then in real pieces, easy ones first; 3 against 2 on broken chords in between."])
+                "In which order": "What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first."])
         case .technique:
             guard let drill = Drill.split(item).flatMap({ Drill($0.group) }) else { return nil }
             let page: String? = settings.autoTechnique || settings.technique.page == .notes ? nil
@@ -370,7 +370,7 @@ extension Guide {
             return Guide("Rhythm", "Written rhythms, first for one hand, then for both.", [
                 "What it is good for": "Keeping the beat, dividing it evenly, and playing two rhythms at once.",
                 "How hard": share(settings.rhythmTarget) + " A rhythm that is weak is worked on until it comes perfect.",
-                "In which order": "What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then in real pieces, easy ones first; 3 against 2 on broken chords in between.",
+                "In which order": "What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.",
                 "The first time": new(.rhythm, settings),
                 "By hand": own])
         case .technique:

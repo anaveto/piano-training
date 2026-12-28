@@ -17,7 +17,7 @@ struct RhythmExercise {
     var bends: [Bend] = [], words: [(tick: Int, name: String, part: Double?)] = []
     /// Beats a minute that make so many quarter notes.
     var share = 1.0
-    /// An extract of the library in place of the sheet, which has only its tempo.
+    /// An extract of the library in place of the sheet, which has only its tempo; its bars tell the strong beats.
     var piece: (extract: Int, id: String, key: MusicKey)?
     var swings: Bool { Rhythm.split(item)?.skill?.swings ?? false }
 }
@@ -26,8 +26,9 @@ extension Rhythm {
     /// A rhythm of the skill, mixed with others. `tempo`: beats a minute, in 6/8 dotted quarters.
     static func exercise(_ skill: Skill, with others: [Skill], in chosen: [Metre], bars count: Int, _ hands: Hands, on: On, key: MusicKey, tempo: Double) -> RhythmExercise {
         let open = chosen.filter(skill.fits), metres = open.isEmpty ? skill.metres : open, first = metres.randomElement()!
-        // A pattern takes turns with itself only.
+        // A pattern takes turns with itself only. The bossa nova clave begins with either of its bars.
         let size = max(1, skill.bars.count), number = skill.group == .tempo ? max(4, count) : skill.bars.isEmpty ? count : max(size, (count + size - 1) / size * size)
+        let turn = skill.id == "bossa" ? Int.random(in: 0...1) : 0
         let own = (0..<number).map { _ in skill.id == "changing" ? metres.randomElement()! : first }
         let figures = others.filter { $0.id != skill.id && $0.level <= max(2, skill.level) }.flatMap(\.figures)
         let ties = skill.id == "ties" ? 0.6 : others.contains { $0.id == "ties" } && skill.bars.isEmpty ? 0.15 : 0
@@ -35,7 +36,7 @@ extension Rhythm {
         func voice() -> [[Sheet.Event]] {
             var bars: [[Figure]] = []
             for (index, metre) in own.enumerated() {
-                if !skill.bars.isEmpty { bars.append([skill.bars[index % size]]) } else if index % 4 == 2, own[index - 2] == metre { bars.append(bars[index - 2]) } else {
+                if !skill.bars.isEmpty { bars.append([skill.bars[(index + turn) % size]]) } else if index % 4 == 2, own[index - 2] == metre { bars.append(bars[index - 2]) } else {
                     bars.append(fill(metre, skill.figures, figures, ends: index == number - 1 && number > 1))
                 }
             }
@@ -90,7 +91,7 @@ extension Rhythm {
         sheet.bars.append(last)
         sheet.tempo = max(10, Int(tempo.rounded()))
         put(&sheet, on, key, rounds: [ratio.right, ratio.left])
-        let bar = time.ticks, item = "\(ratio.id):\(on == .broken ? 1 : 0)"
+        let bar = time.ticks, item = "\(ratio.id):\(on == .tap ? 0 : 1)"
         let details = [beats == 1 ? "" : "over \(beats) beats", "\(Int(tempo.rounded())) quarter notes a minute", other == nil && alone == nil ? ratio.grid ?? "" : ""]
         return RhythmExercise(item: item, title: Ratio(right: ratio.right, left: ratio.left).name + (other.map { ", then \($0.right) against \($0.left)" } ?? ""), details: details.filter { !$0.isEmpty },
                               sheet: sheet, hand: alone, on: on, level: ratio.level, pulse: 480, strong: Set((0...count).map { $0 * bar }))
