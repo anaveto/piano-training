@@ -2495,6 +2495,7 @@ final class UITests: XCTestCase {
         // One that only scans hold: the page says so and offers what there is.
         app.navigationBars.buttons.firstMatch.tap()
         app.searchFields.firstMatch.tap()
+        if app.buttons["Clear text"].exists { app.buttons["Clear text"].tap() }
         app.searchFields.firstMatch.typeText("rachmaninoff op 3 no 2")
         let bare = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'in C-sharp minor' AND label CONTAINS 'Moscow'")).firstMatch
         XCTAssertTrue(bare.waitForExistence(timeout: 10))
@@ -2504,7 +2505,8 @@ final class UITests: XCTestCase {
         shot("only a scan")
         // A sonata leads to its movements.
         app.navigationBars.buttons.firstMatch.tap()
-        app.searchFields.firstMatch.buttons.firstMatch.tap()
+        app.searchFields.firstMatch.tap()
+        app.buttons["Clear text"].tap()
         app.searchFields.firstMatch.typeText("beethoven op 53")
         let sonata = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Waldstein'")).firstMatch
         XCTAssertTrue(sonata.waitForExistence(timeout: 10))

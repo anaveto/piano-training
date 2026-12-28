@@ -78,6 +78,8 @@ struct ListedPiece: Decodable, Identifiable, Hashable {
     func strength(_ what: Trained) -> Int { trains?[what.rawValue] ?? 0 }
     var isTyped: Bool { scores?.contains { $0.first == "typed" } ?? false }
     var page: String? { scores?.first { $0.first == "imslp" }?.last }
+    /// The version at MuseScore that fits; empty where it was looked for and is not there, nothing where nobody looked.
+    var museScore: String? { scores?.first { $0.first == "musescore" }?.last }
     /// An estimate alone says "about 5", nothing finer.
     var playing: String? { play.map { sure ?? 0 >= 4 ? "about \(Int($0.rounded()))" : $0.formatted(.number.precision(.fractionLength(1))) } }
     var reading: String? { read.map { $0.formatted(.number.precision(.fractionLength(1))) } }

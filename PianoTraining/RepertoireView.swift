@@ -318,10 +318,12 @@ struct RepertoirePiece: View {
                     if ScoreFinder.readsScans { Button("Get it from IMSLP", systemImage: "doc.richtext") { finder = .imslp(page) } } else { Link(destination: ScoreFinder.address(page)) { Label("Scans at IMSLP, to look at or print", systemImage: "doc.richtext") } }
                 }
                 // By hand, so only where nothing else has it.
-                if !(work?.isTyped ?? false), work?.page == nil || !ScoreFinder.readsScans, own?.work.flatMap({ Pieces.shared[$0] }) == nil { Button("Look for it at MuseScore", systemImage: "magnifyingglass") { finder = .museScore(work?.scores?.first { $0.first == "musescore" }?.last) } }
+                if !hasNotes, !parts.contains(where: \.isTyped), work?.page == nil || !ScoreFinder.readsScans, work?.museScore != "" {
+                    Button(work?.museScore == nil ? "Search for it at MuseScore" : "Get it from MuseScore", systemImage: "magnifyingglass") { finder = .museScore(work?.museScore) }
+                }
             } header: { Text("Score") } footer: {
                 if let source = Pieces.shared.scores?.entries.first(where: { $0.id == id })?.source { Text("In the app: \(source).") } else if own?.work.flatMap({ Pieces.shared[$0] }) == nil {
-                    Text(parts.contains(where: \.isTyped) ? "The scores stand at its parts below." : work?.page == nil ? "The app has no notes of this piece. Play it from your book, or take a file from MuseScore." : ScoreFinder.readsScans ? "The app has no notes of this piece. It reads them from the pages at IMSLP." : "The app has no notes of this piece, and this version cannot read them from a scan. Print the scan and play from it, or take a file from MuseScore.")
+                    Text(without)
                 }
             }
             if !parts.isEmpty {
@@ -370,6 +372,15 @@ struct RepertoirePiece: View {
         .sheet(item: $printed) { $0 }
         .navigationDestination(item: $opened) { PieceView(player: player, statistics: statistics, course: course, id: $0) }
         .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
+    }
+
+    private var hasNotes: Bool { work?.isTyped ?? false || own?.work.flatMap { Pieces.shared[$0] } != nil }
+    /// What there is where the app has no notes: no more than is known.
+    private var without: String {
+        if parts.contains(where: \.isTyped) { return "The scores stand at its parts below." }
+        if work?.page != nil, ScoreFinder.readsScans { return "The app has no notes of this piece. It reads them from the pages at IMSLP." }
+        return (work?.page != nil ? "The app has no notes of this piece, and this version cannot read them from a scan. Print the scan and play from it" : "The app has no notes of this piece. Play it from your book")
+            + (work?.museScore == nil ? ". Whether MuseScore has it is not known: the button searches there." : work?.museScore == "" ? ". It was not found at MuseScore." : ", or take the file from MuseScore.")
     }
 
     private func change(_ how: (inout OwnPiece) -> Void) {
