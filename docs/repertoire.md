@@ -52,7 +52,7 @@ Bars are numbered as in print: an upbeat has no number. Repeats, endings and cha
 
 ## My books
 
-- The app knows 8,960 books of piano music. A book is added by its barcode, held to the camera, or by its title or number. The next pieces can then come only from one's own books.
+- The app knows 9,051 books of piano music. A book is added by its barcode, held to the camera, or by its title or number. The next pieces can then come only from one's own books.
 - A book that the app does not know is looked up in library catalogues and at publishers on the internet. Only its number or title is sent.
 - A book without contents gets them from pictures of its contents pages, several in one go. They are read on the iPad; what is wrong is taken out with a tap.
 

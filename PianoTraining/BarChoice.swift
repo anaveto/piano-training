@@ -7,8 +7,9 @@ import SwiftUI
 
     fileprivate func set(_ line: UUID, _ bars: [Int: CGRect]?) { if lines[line] != bars { lines[line] = bars } }
 
-    var bars: [Int] { lines.values.flatMap(\.keys).sorted() }
-    func frame(_ bar: Int) -> CGRect? { lines.values.lazy.compactMap { $0[bar] }.first }
+    var bars: [Int] { Set(lines.values.flatMap(\.keys)).sorted() }
+    /// Of a bar that goes over several lines the part on the first or on the last one.
+    func frame(_ bar: Int, isEnd: Bool = false) -> CGRect? { lines.values.compactMap { $0[bar] }.max { isEnd ? $0.minY < $1.minY : $0.minY > $1.minY } }
 
     /// The bar at a place: of the nearest line the one above, below or beside which it is. None that is further away than `reach`.
     func bar(at place: CGPoint, reach: Double = .infinity) -> Int? {
@@ -119,7 +120,7 @@ private struct ChoosesBars: ViewModifier {
             }
             if let chosen, !chosen.isEmpty {
                 ForEach([false, true], id: \.self) { isEnd in
-                    if let frame = places.frame(isEnd ? chosen.upperBound - 1 : chosen.lowerBound) {
+                    if let frame = places.frame(isEnd ? chosen.upperBound - 1 : chosen.lowerBound, isEnd: isEnd) {
                         BarHandle(isEnd: isEnd, height: frame.height)
                             .highPriorityGesture(DragGesture(minimumDistance: 0, coordinateSpace: .named(BarPlaces.space)).onChanged { value in
                                 let finger = CGPoint(x: origin.x + value.location.x, y: origin.y + value.location.y)
