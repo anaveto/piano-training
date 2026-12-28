@@ -40,6 +40,7 @@ func keys(_ sheet: Sheet) -> [[Int]] {
         func note(_ e: String) -> String {
             let p = e.split(separator: " ").map(String.init)
             let rests = ["r": "<rest/>", "R": "<rest measure='yes'/>", "hidden": "<rest/>"], slur = p.count > 4 ? "<notations><slur type='\(p[4])' number='1'/></notations>" : ""
+            if p[0] == "unseen" { return note(p.dropFirst().joined(separator: " ")).replacingOccurrences(of: "<note>", with: "<note print-object='no'>") }
             if p[0] == "small" { return "<note><grace/><pitch><step>\(p[1].prefix(1))</step><octave>\(p[1].suffix(1))</octave></pitch><voice>\(p[2])</voice><type>eighth</type><staff>\(p[3])</staff></note>" }
             return "<note\(p[0] == "hidden" ? " print-object='no'" : "")>\(rests[p[0]] ?? "<pitch><step>\(p[0].prefix(1))</step><octave>\(p[0].suffix(1))</octave></pitch>")<duration>\(p[1])</duration><voice>\(p[2])</voice>\(p[0] == "R" ? "" : "<type>\(p[1] == "4" ? "whole" : "half")</type>")<staff>\(p[3])</staff>\(slur)</note>"
         }
@@ -65,6 +66,12 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     check(read.bars[0].signs?.first?.text == "D.C.", "words without the marks of their letters: \(read.bars[0].signs?.first?.text ?? "none")")
     read = try score(["C5 4 1 1, \(bass), back 4, r 2 6 2, clef G, A4 2 6 2", "C5 4 1 1, back 4, clef F, C3 4 5 2"])
     check(try read.engraved(engraver, tolerant: true, flows: true).missing.isEmpty, "a clef inside a bar and one at the next bar line: no bar stays empty")
+    read = try score(["C5 4 1 1, back 4, C3 2 5 2, clef F, G2 2 5 2, back 4, r 1 6 2, clef G, C5 1 6 2, r 2 6 2"])
+    check((try? read.engraved(engraver)) != nil, "two clefs under a long note, each in another voice, stand in the order of their times")
+    read = try score(["C5 4 1 1, back 4, unseen D5 2 1 1, unseen E5 2 1 1, \(bass)"])
+    check(read.bars[0].voices.map { $0.events.flatMap { $0.pitches.map(\.key) } } == [[72], [48]], "a note that is not to be printed is none")
+    read = try score(["back 6, C5 2 1 1, clef G, on 4, E5 4 1 1, \(bass)"])
+    check(read.bars[0].clefs.filter { $0.staff == 1 }.map(\.sign) == ["G"], "a clef before its bar stands at the bar's beginning: \(read.bars[0].clefs.map(\.sign))")
 
     /// Where the notes of a bar begin, voice by voice.
     func begins(_ bar: Int) -> [[Int]] {
