@@ -92,7 +92,7 @@ A whole tune by ear counts as right when it can be recognised and no part of it 
 
 The player's own verdict can come before the app's, in every training or in some; it is off at first. Finding mistakes does not have it, as it asks for nothing else.
 
-- An exercise or answer then ends without a color or a word. The player says whether it was right, and if not, marks where: with a tap on the note, or with its key on the piano.
+- An exercise or answer then ends without a color or a word. The player says whether it was right, and if not, marks where: with a tap on the note, in Improvisation on the chord, or with its key on the piano.
 - Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
 - Levels, tempo and Automatic practice go by the app's verdict alone.
 
