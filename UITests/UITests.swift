@@ -3728,10 +3728,10 @@ final class UITests: XCTestCase {
         for (place, name) in [(photos, "Continue"), (system, "Don’t Allow"), (photos, "Not Now")] where place.buttons[name].waitForExistence(timeout: 3) { place.buttons[name].tap() }
         sleep(2)
         shot("photos")
-        // The newest one is the last of the grid, which has nine in a row and no elements of its own.
-        let count = photos.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' Photos'")).firstMatch.label.filter(\.isNumber)
-        print("PHOTOS \(count)")
-        photos.coordinate(withNormalizedOffset: CGVector(dx: (Double((Int(count)! - 1) % 9) + 0.5) / 9, dy: 0.555)).tap()
+        // The newest one is the last of the grid.
+        let all = photos.images.matching(identifier: "PXGGridLayout-Info")
+        print("PHOTOS \(all.count)")
+        all.element(boundBy: all.count - 1).tap()
         sleep(2)
         shot("photo")
         print("PHOTO \(photos.buttons.allElementsBoundByIndex.map(\.label))")
