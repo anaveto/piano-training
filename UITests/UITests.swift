@@ -4394,7 +4394,11 @@ final class UITests: XCTestCase {
         let here = app.cells["DOC.sidebar.item.On My iPad"]
         if here.waitForExistence(timeout: 20) { here.tap() }
         XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
-        file.tap()
+        // A tap while the folder still opens is lost.
+        for _ in 0..<5 where file.exists {
+            file.tap()
+            _ = file.waitForNonExistence(timeout: 5)
+        }
         graded()
     }
 
