@@ -156,17 +156,16 @@ let lines = try String(contentsOfFile: CommandLine.arguments[2], encoding: .utf8
 var (pages, bars, alone, times) = (0, 0, 0, [Double]())
 for line in lines {
     guard let image = picture(line[1]) else { check(false, "no picture \(line[0])"); continue }
-    let scale = min(1, wide / Double(image.width)), start = clock(), found = PictureBars(scale < 1 ? scaled(image, scale) : image).scaled(by: 1 / scale)
+    let scale = min(1, wide / Double(image.width)), start = clock(), heights = (ProcessInfo.processInfo.environment["PAGES"] ?? "").split(separator: " ").compactMap { Double($0) }
+    let pages = heights.indices.map { CGRect(x: 0, y: heights[..<$0].reduce(0, +), width: Double(image.width), height: heights[$0]) }
+    let found = PictureBars(scale < 1 ? scaled(image, scale) : image, pages: pages.map { $0.applying(CGAffineTransform(scaleX: scale, y: scale)) }).scaled(by: 1 / scale)
     times.append(Double(clock() - start) / Double(CLOCKS_PER_SEC))
     if ProcessInfo.processInfo.environment["LINES"] != nil, let ink = ScanInk(scale < 1 ? scaled(image, scale) : image) { print("       space \(ink.space), staves \(ink.staves.map { "\(Int($0.left)) to \(Int($0.right)) at \(Int($0.middle))" })") }
     if CommandLine.arguments.count > 3 { draw(found, on: image, to: CommandLine.arguments[3] + "/" + line[0] + ".png") }
     // A page that lies as it should is not turned, nor is one line of it that goes to the reader.
     if let folder = ProcessInfo.processInfo.environment["CUTS"] { for own in [image, picture("\(folder)/\(line[0]).png")].compactMap({ $0 }) where ScanTurn.needed(own).turns != 0 { check(false, "\(line[0]): \(own.width) x \(own.height) would be turned") } }
     // Several pages in one go: PAGES gives how high each is; those without music are named.
-    if let heights = ProcessInfo.processInfo.environment["PAGES"]?.split(separator: " ").compactMap({ Double($0) }) {
-        let pages = heights.indices.map { CGRect(x: 0, y: heights[..<$0].reduce(0, +), width: Double(image.width), height: heights[$0]) }
-        print("       pages without bars: \(found.empty(of: pages))")
-    }
+    if !pages.isEmpty { print("       pages without bars: \(found.empty(of: pages))") }
     // Any place in a bar is that bar, and each bar lies on the picture.
     let page = CGRect(x: 0, y: 0, width: image.width, height: image.height)
     for bar in 0..<found.count {
