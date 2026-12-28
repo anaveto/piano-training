@@ -265,6 +265,16 @@ struct SightReadingView: View {
             let ending = reader.ending(of: row)
             LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
                 .overlay(alignment: .trailing) { if ending == .goesOn { GoesOn() } }
+            // In a break: while it is played, nothing comes between what stands there.
+            if reader.phase != .playing, row.line.end >= row.passage.piece.ticks, let engraver = Library.shared.engraver, let own = row.passage.moved(with: engraver) {
+                Text("The same in \(own.piece.key.name), as it was to be played").font(.title3).foregroundStyle(.secondary).padding(.top, 12)
+                // Why each is wrong stands above.
+                let plain = { var own = settings; own.saysWhy = false; return own }()
+                ForEach(own.piece.lines.indices, id: \.self) { number in
+                    let line = own.piece.lines[number]
+                    LineView(row: .init(id: -1 - number, passage: own, line: line, drawing: Drawing(line, of: own.piece, secret: []), edges: line.edges), reader: reader, settings: plain, isEnd: number == own.piece.lines.count - 1)
+                }
+            }
             if case .counted(let beats) = ending {
                 CountOff(row: row, reader: reader, beats: beats)
                     .overlay(alignment: .trailing) { if canHear(row.passage), isBare(row.passage) { HStack(spacing: 24) { again(row.passage) }.padding(.leading, 12).background(Color.paper) } }
@@ -355,7 +365,8 @@ struct SightReadingView: View {
             hear("As you played it", passage, false)
             hear("As written", passage, true)
         }
-        if let made = passage.made {
+        // That there is one says that something went wrong.
+        if passage.isWithheld {} else if let made = passage.made {
             Label("In “Learn a piece”: \(made)", systemImage: "checkmark").font(.title3).foregroundStyle(.secondary).fixedSize()
         } else if passage.music.flatMap({ passage.stumbled(in: $0.sheet) }) != nil {
             Button("Make an exercise", systemImage: "plus") { passage.makeExercise() }.font(.title3).fixedSize()
@@ -375,7 +386,7 @@ private struct Foot: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if sign == nil || reader.report != nil || reader.phase != .stopped && reader.course.isPlacing { said }
+            if reader.verdict.isAsking {} else if sign == nil || reader.report != nil || reader.phase != .stopped && reader.course.isPlacing { said }
             if let sign { sign.frame(height: 72) }
         }
         .frame(maxWidth: .infinity).background(Color.card)
@@ -395,10 +406,11 @@ private struct Foot: View {
             // To be read from the piano: the figures come only with the pause.
             VStack(alignment: .leading, spacing: 2) {
                 Text(reader.report ?? "").font(.title3).lineLimit(2).minimumScaleFactor(0.8)
+                if reader.phase == .playing, let own = reader.verdict.said { Text(own).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82) }
                 if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82) }
             }
             .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
-            if reader.phase != .stopped { PassButton(course: reader.course, action: reader.pass) }
+            if reader.phase != .stopped, !reader.verdict.isOpen { PassButton(course: reader.course, action: reader.pass) }
         }
         .padding(.horizontal, 20).frame(height: 72)
     }
@@ -589,7 +601,8 @@ struct LineView: View {
     var isEnd = false
 
     var body: some View {
-        let passage = row.passage, colored = settings.noteColors
+        // The app's verdict is told by the colours and signs, also where they are switched off otherwise.
+        let passage = row.passage, tells = settings.asksVerdict(reader.course.subject), colored = settings.noteColors || tells, saysWhy = settings.saysWhy || tells
         Canvas { context, size in
             let scale = size.width / (Drawing.margin + reader.width)
             context.scaleBy(x: scale, y: scale)
@@ -613,7 +626,8 @@ struct LineView: View {
                 }
             }
         }
-        .overlay { if colored, settings.saysWhy { ReasonsView(row: row, width: reader.width, settings: settings) } }
+        .overlay { if colored, saysWhy { ReasonsView(row: row, width: reader.width, settings: settings) } }
+        .overlay { if passage === reader.asked { MarksView(row: row, width: reader.width, marks: reader.verdict.marks) } }
         .overlay {
             if settings.showsBar, row.id == reader.current, reader.phase != .stopped {
                 TimelineView(.animation) { timeline in
@@ -638,7 +652,7 @@ struct LineView: View {
         .aspectRatio((Drawing.margin + reader.width) / Double(row.line.height), contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel("Line \(row.id + 1), \(row.passage.piece.key.name)")
-        .accessibilityValue("green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.extras.count)" + (colored && settings.saysWhy ? row.reasons(1).flatMap(\.info).map { ", \($0)" }.joined() : ""))
+        .accessibilityValue(row.passage.isWithheld ? "not judged yet" : "green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.extras.count)" + (colored && saysWhy ? row.reasons(1).flatMap(\.info).map { ", \($0)" }.joined() : ""))
     }
 
     /// The note whose head is the nearest to a tap, a finger's width off at the most.

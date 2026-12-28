@@ -46,7 +46,7 @@ private struct SessionView: View {
                         case .chords: AskingBlock(trainer: ChordTrainer(player, statistics, courses.chords), practice: practice) { ChordQuestion(trainer: $0, settings: practice.settings) }
                         case .byEar, .shift, .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
                         case .solo: SoloBlock(practice, player, statistics, courses.solo)
-                        case .harmony, .leads, .keys, .rhythm, .technique, .passages, .spare: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
+                        case .harmony, .leads, .keys, .transposing, .rhythm, .technique, .passages, .spare: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
                         }
                     }
                 }
@@ -137,6 +137,7 @@ private struct SessionView: View {
         let practice: Practice
         let block: Practice.Block
 
+        private let notices = Notices.shared
         private var waits: Bool { practice.settings.waitForPedal }
 
         var body: some View {
@@ -145,7 +146,6 @@ private struct SessionView: View {
                 Circle().fill(block.home.color).frame(width: 36, height: 36)
                 Text(block.title).font(.system(size: 64, weight: .bold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5).padding(.horizontal, 32)
                 Text(midi.connected == nil ? "Keyboard disconnected" : block.reason).font(.title2)
-                if practice.wantsBreak { Text("\(spoken(practice.total)) so far: time for a short break.\(waits ? "" : " Any key to go on.")").font(.title2).foregroundStyle(.secondary) }
                 HStack(spacing: 24) {
                     Button("Begin now") { practice.begin(started: true) }.buttonStyle(.main).disabled(midi.connected == nil)
                     Button("End") { practice.end() }
@@ -155,9 +155,12 @@ private struct SessionView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay(alignment: .bottom) { if waits, midi.connected != nil { PedalSign(settings: practice.settings).padding(.bottom, 28) } }
             .onPedal { if midi.connected != nil { practice.begin(started: true) } }
-            .onAppear { if practice.wantsBreak, !waits { midi.onKey = { _, down, _, _ in if down { practice.begin() } } } }
-            .task(id: midi.connected != nil && scenePhase == .active) {
-                guard !practice.wantsBreak, midi.connected != nil, scenePhase == .active, (try? await pause(Double(practice.settings.practiceCard))) != nil else { return }
+            .onAppear {
+                notices.settings = practice.settings
+                notices.gap(breakAfter: practice.settings.practiceBreak)
+            }
+            .task(id: midi.connected != nil && scenePhase == .active && !notices.holds) {
+                guard !notices.holds, midi.connected != nil, scenePhase == .active, (try? await pause(Double(practice.settings.practiceCard))) != nil else { return }
                 practice.begin()
             }
         }

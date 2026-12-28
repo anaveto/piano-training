@@ -48,6 +48,12 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 - The right pedal, if it is chosen, does not pause where it is part of the playing: sheet music and Improvisation. The Pause button does it there.
 - The next exercises stand on the page before they are needed.
 
+## Breaks and messages
+
+- After 30 minutes of practice Automatic practice suggests a short break, between two areas. The same reminder can be had in every training, where it is off at first.
+- A message comes only where the next exercise is counted off or the next question asked. It stops nothing and goes with the first key. If it is set so, it waits for the player, and the music waits with it. The middle pedal takes it away.
+- Where two buttons stand on the page, the left pedal presses the left one and the right pedal the right one. Each of the three can have other pedals and any keys of the piano, also several.
+
 ## Time
 
 - A line at the top of every area shows the time spent, the time left, the per cent done and the total of the day.

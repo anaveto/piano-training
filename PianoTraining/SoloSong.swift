@@ -171,7 +171,7 @@ extension SoloExercise {
     func judged(song hits: [Hit]) -> Result {
         let early = self.early, model = modelled == 0 ? nil : matched(hits.filter { $0.beat > -0.55 - modelled && $0.beat <= -early }, [-modelled], until: modelled)
         let hits = hits.filter { $0.beat > -early && $0.beat < beats }
-        guard !hits.isEmpty else { return Result(fits: [], right: 0, count: 1, text: "nothing was played") }
+        guard !hits.isEmpty else { return Result(fits: [], right: 0, count: 1, text: "nothing was played", wrong: moments.map(\.from)) }
         // The tune's own notes are never wrong.
         let fits = zip(hits, judged(own: hits, from: 0).fits).map { isTune($0.key, at: $0.beat) ? 1 : $1 }, free = hits.indices.filter { hits[$0].beat >= half - 0.3 }.map { fits[$0] }
         // Who comes to rest on the last chord, or in the last bar, has played to the end.
@@ -210,6 +210,6 @@ extension SoloExercise {
         }
         words.append(gaps.count == 0 ? "without a gap" : "\(gaps.count) gap\(gaps.count == 1 ? "" : "s")")
         words.append("\(Int(free.reduce(0, +))) of \(free.count) notes fit")
-        return Result(fits: fits, right: share * Double(hits.count), count: hits.count, text: words.joined(separator: " · "))
+        return Result(fits: fits, right: share * Double(hits.count), count: hits.count, text: words.joined(separator: " · "), wrong: gaps.at + zip(hits, fits).filter { $0.beat >= half - 0.3 && $1 == 0 }.map { max(0, $0.0.beat) })
     }
 }

@@ -134,10 +134,10 @@ extension SoloExercise {
     /// The second time round counts: the first one is there to get to know it.
     func judged(step hits: [Hit]) -> Result {
         let hits = hits.filter { $0.beat > -0.55 && $0.beat < beats }, border = border, first = matched(hits.filter { $0.beat < border }, [0]).fits, own = hits.filter { $0.beat >= border }
-        guard !own.isEmpty else { return Result(fits: first, right: 0, count: 1, text: "nothing was played after the first time") }
+        guard !own.isEmpty else { return Result(fits: first, right: 0, count: 1, text: "nothing was played after the first time", wrong: [copied]) }
         if step == .copy {
             let copy = matched(own, [copied])
-            return Result(fits: first + copy.fits, right: copy.met, count: max(1, copy.asked + copy.fits.filter { $0 == 0 }.count), text: "\(Int(copy.met.rounded(.down))) of \(copy.asked) notes of the idea")
+            return Result(fits: first + copy.fits, right: copy.met, count: max(1, copy.asked + copy.fits.filter { $0 == 0 }.count), text: "\(Int(copy.met.rounded(.down))) of \(copy.asked) notes of the idea", wrong: copy.wrong + zip(own, copy.fits).filter { $1 == 0 }.map(\.0.beat), half: copy.half)
         }
         let rest = judged(own: own, from: copied), gaps = gaps(own + (step == .change && change == .place ? [] : silent.map { Hit(key: 0, beat: $0.beat + copied, end: $0.end! + copied) }), from: copied), good = rest.count == 0 ? 0 : rest.right / Double(rest.count)
         // From the beginning of the second time on.
@@ -154,7 +154,7 @@ extension SoloExercise {
             words = [isCopy ? "it is the idea as it was" : isDense ? "about as many notes as the idea" : "\(played.count) notes, the idea has \(line.count)"] + (isNear ? [] : ["not where the idea is"])
         }
         words += [gaps.count == 0 ? "without a gap" : "\(gaps.count) gap\(gaps.count == 1 ? "" : "s")", rest.text]
-        return Result(fits: first + rest.fits, right: share * Double(own.count), count: own.count, text: words.joined(separator: " · "))
+        return Result(fits: first + rest.fits, right: share * Double(own.count), count: own.count, text: words.joined(separator: " · "), wrong: gaps.at + rest.wrong)
     }
 
     /// Three fifths of the idea's notes to one and two thirds as many.
