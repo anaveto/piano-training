@@ -506,7 +506,8 @@ private struct Reader {
     private static let space = Engraver.space
     private static let alter = [0xE260: -1, 0xE261: 0, 0xE262: 1, 0xE263: 2, 0xE264: -2]
     /// The step (from C0) of the line that the clef names.
-    private static let clefSteps = [0xE050: 32, 0xE07A: 32, 0xE062: 24, 0xE07C: 24, 0xE05C: 28, 0xE07B: 28, 0xE052: 25]
+    private static let clefSteps = [0xE050: 32, 0xE07A: 32, 0xE062: 24, 0xE07C: 24, 0xE05C: 28, 0xE07B: 28,
+                                    0xE051: 18, 0xE052: 25, 0xE053: 39, 0xE054: 46, 0xE05D: 21, 0xE063: 10, 0xE064: 17, 0xE065: 31, 0xE066: 38]
     private let left: Set<String>
 
     init(notes: [Piece.Note], starts: [Int], tied: [Bool], sharps: Int, rows: Int, showsTempo: Bool) {
