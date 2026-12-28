@@ -2753,7 +2753,12 @@ final class UITests: XCTestCase {
         app.buttons["Photo or screenshot"].tap()
         let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '")).firstMatch
         XCTAssertTrue(photo.waitForExistence(timeout: 120), "the photo library", line: line)
+        // Just after its start the simulator shows other pictures before the one of today.
+        let today = Date.now.formatted(.dateTime.month(.wide).day())
+        for _ in 0..<60 where !photo.label.contains(today) { sleep(1) }
         sleep(2)
+        print("PICTURE \(photo.label)")
+        XCTAssertTrue(photo.label.contains(today), "\(photo.label) is not of today, \(today)", line: line)
         photo.tap()
         return 2
     }
@@ -2976,6 +2981,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
         sleep(3)
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.36, dy: 0.3)).tap()
+        whole()
         // A blurred page is read as it is.
         if app.buttons["Read it as it is"].waitForExistence(timeout: 15) { app.buttons["Read it as it is"].tap() }
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 400))
@@ -3438,6 +3444,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(photo.waitForExistence(timeout: 30))
         sleep(2)
         photo.tap()
+        whole()
         let said = app.alerts["The picture was not read"]
         XCTAssertTrue(said.waitForExistence(timeout: 400))
         shot("not read")
@@ -3459,6 +3466,31 @@ final class UITests: XCTestCase {
         sleep(5)
     }
 
+    /// The same on the way in from Technique: what to do, and the picture with what the reader wrote beside the log.
+    func testFailedPhotoTechnique() throws {
+        step("add A")
+        see("Connected")
+        step("no music")
+        sleep(8)
+        app.buttons["Technique"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 10), "this copy of the app has no reader")
+        photo()
+        let said = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Take each page by itself'")).firstMatch
+        XCTAssertTrue(said.waitForExistence(timeout: 400), "what to do")
+        print("SAID \(said.label)")
+        shot("not read")
+        step("kept picture")
+        sleep(5)
+        // It goes on by hand, or back.
+        app.buttons["Write them by hand"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 20))
+        app.buttons["Cancel"].tap()
+        if app.buttons["Leave"].waitForExistence(timeout: 3) { app.buttons["Leave"].tap() }
+        XCTAssertTrue(said.waitForExistence(timeout: 10), "back at the photo")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.staticTexts["Make an exercise from your music"].waitForExistence(timeout: 10))
+    }
+
     /// Why a photo was read as it was stands in the log and beside it: $PICTURE is a page on its side, or a blurred one, at which the app asks first.
     func testPhotoLog() throws {
         step("add A")
@@ -3472,6 +3504,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(photo.waitForExistence(timeout: 30))
         sleep(2)
         photo.tap()
+        whole()
         let blurred = app.alerts["Page 1 is blurred"], read = app.buttons["Confirm"]
         for _ in 0..<200 where !blurred.exists && !read.exists { sleep(2) }
         if blurred.exists {

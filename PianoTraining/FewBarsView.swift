@@ -42,7 +42,8 @@ struct FewBars: View {
     var body: some View {
         if let draft {
             SheetEditor(player: player, draft: draft) { saved, starts in
-                if let saved { finish(saved, starts) } else if case .draft = from { dismiss() } else { self.draft = nil }
+                // Left without saving: other bars can be chosen in the photo; the whole piece is given up with it.
+                if let saved { finish(saved, starts) } else if case .picture = from, draft.work.isExercise == true { self.draft = nil } else { dismiss() }
             }
         } else {
             NavigationStack {
