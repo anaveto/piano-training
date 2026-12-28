@@ -289,13 +289,15 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 5))
         shot("count")
-        sleep(16)
-        shot("first line")
-        // Two in one key, 4 beats between them; then 8 beats, and another key.
-        func key(_ number: Int) -> String { line(number).label.components(separatedBy: ", ").last ?? "" }
-        XCTAssertTrue(line(2).exists)
+        // Two in one key, 4 beats between them; then 8 beats, and another key. All of them stand there from the beginning.
+        let keys = (1...4).map { line($0).label.components(separatedBy: ", ").last ?? "" }
+        func key(_ number: Int) -> String { keys[number - 1] }
         XCTAssertEqual(key(1), key(2))
-        for _ in 0..<8 { shot("bar") }
+        XCTAssertNotEqual(key(2), key(3))
+        XCTAssertEqual(key(3), key(4))
+        sleep(14)
+        shot("first line")
+        shot("bar")
         shot("second line")
         XCTAssertTrue(app.staticTexts["Count 2"].waitForExistence(timeout: 50))
         shot("wait in the same key")
@@ -305,8 +307,6 @@ final class UITests: XCTestCase {
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label IN {'Count 5', 'Count 6', 'Count 7', 'Count 8'}")).firstMatch.waitForExistence(timeout: 50))
         }
         shot("wait before another key")
-        XCTAssertNotEqual(key(2), key(3))
-        XCTAssertEqual(key(3), key(4))
         sleep(14)
         shot("third line")
         hold(150) { !line(4).exists || colours(4)[0] < 8 }
@@ -354,8 +354,7 @@ final class UITests: XCTestCase {
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
         XCTAssertEqual(accuracy(), -1)
-        for number in 1...3 { XCTAssertEqual(colours(number), [0, 0, 0, 0]) }
-        XCTAssertFalse(line(5).exists)
+        for number in 1...4 { XCTAssertEqual(colours(number), [0, 0, 0, 0]) }
         shot("new session")
     }
 
@@ -1291,7 +1290,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 10))
         XCTAssertFalse(again.exists)
 
-        begin(#"{"options":{"hands":0,"accompanied":true}}"#, ["upper"])
+        begin(#"{"options":{"hands":0,"accompanied":true,"dynamics":"Off"}}"#, ["upper"])
         step("pedal")
         text("The app plays the", 20)
         sleep(25)
@@ -2752,7 +2751,8 @@ final class UITests: XCTestCase {
         shot("settings")
         app.buttons["Done"].tap()
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        // After the practice round in free tempo.
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 40))
         // What the exercises on the page say, each once: "C major scale", "2 octaves · 60 quarter notes a minute · new".
         var seen: [String] = []
         for part in 0..<10 {
@@ -2786,7 +2786,13 @@ final class UITests: XCTestCase {
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '(.*: )?100 ?% right.*' OR label CONTAINS 'clean at '")).firstMatch.waitForExistence(timeout: wait), training)
             shot("\(training), after it")
         }
-        app.navigationBars.buttons.firstMatch.tap()
+        // Settings that come with the start hide what is changed afterwards.
+        app.terminate()
+        app.launchArguments = ["-checkUp", "NO"]
+        app.launch()
+        see("Connected")
+        app.buttons["Progressions"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
         func find(_ element: XCUIElement) { for _ in 0..<8 where !element.isHittable { app.swipeUp(velocity: 500) } }
         for name in ["Practice round before a new exercise", "First tempo", "Tries at the first tempo"] {
