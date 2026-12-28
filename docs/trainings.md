@@ -109,7 +109,7 @@ Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-a
 - **Fingers:** the first 30 patterns of Hanon and patterns of one's own; the thumb passing under each finger; trills with each pair of fingers; one finger that holds its key while the others play.
 - **Voices and pedal:** the highest or the lowest note of each chord louder than the rest; the right pedal over chord changes, judged by when it comes up.
 - **Left hand:** patterns over chord changes, from Alberti bass to stride and walking bass.
-- **Leaps**, with the eyes on the notes: other ones each time, in major and minor, from a third to two octaves, from single notes to whole chords, each hand with its own. Whoever plays them clean on the first day goes on in growing steps. There are also places to find with the hands off the keys.
+- **Leaps** from one position of the hand to another and back, the same two for four bars, in major and minor, from a third to four octaves, from single notes to whole chords. The next passage begins on the next note of the key. Both hands go in mirror image, or one after the other. There are also places to find with the hands off the keys.
 - **Hands:** alone, together, contrary or crossed, with the left hand one position behind, or with chords in the left hand.
 - **What stands on the page:** the notes with fingerings, the chord symbol alone, or only the next key to think of.
 - **Beat:** with the metronome, or in free tempo, where the music waits for each note. 1 to 9 notes to a beat, dotted, swung or repeated.

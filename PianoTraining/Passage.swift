@@ -867,9 +867,11 @@ final class Passage {
 
     /// How each key was played, for the record (NoteLog.swift).
     var played: [[Int]] {
-        dues.map { due in
+        // The staff and the ledger lines as drawn stand at the end.
+        let drawn = piece.drawn
+        return dues.map { due in
             let mark = switch marks[due.notes[0]] { case .right: 2; case .off: 1; case .wrong: 0; case nil: -1 }
-            return [begin(due), due.key, due.staff, mark, due.after ?? -9999, due.lasted ?? -1, due.velocity]
+            return [begin(due), due.key, due.staff, mark, due.after ?? -9999, due.lasted ?? -1, due.velocity] + (drawn[due.notes[0]].map { [$0.staff, $0.ledgers] } ?? [])
         }
     }
 

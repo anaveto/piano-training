@@ -1003,7 +1003,7 @@ final class SightReader {
             // The first rhythms are mixed into the others from the beginning.
             let mixed = Skill.all.filter { other in ["quarters", "eighths", "compound"].contains(other.id) || (1...3).contains { known.contains("\(other.id):\($0)") } }
             let hands: Rhythm.Hands = alone == 0 && way == 1 ? .right : alone == 1 && way == 1 ? .left : way == 3 ? .both : Bool.random() ? .beatLeft : .beatRight
-            next = Rhythm.exercise(skill, with: mixed, in: skill.metres, bars: own.bars, hands, on: on, key: key, tempo: tempo)
+            next = Rhythm.exercise(skill, with: mixed, in: skill.metres, bars: own.bars, hands, on: on, key: key, tempo: tempo, seed: .random(in: 0..<1_000_000))
             next.item = item
         } else {
             next = Rhythm.exercise(ratio!, turns, bars: own.bars, alone: nil, on: on, key: key, tempo: tempo)
@@ -1027,7 +1027,7 @@ final class SightReader {
         guard let skill = skills.popLast() else { return nil }
         var hands = own.hands
         if own.accompanied, let alone = hands.alone { hands = alone == 0 ? .beatLeft : .beatRight }
-        var next = Rhythm.exercise(skill, with: chosen, in: own.metres.isEmpty ? skill.metres : Array(own.metres), bars: own.bars, hands, on: own.on, key: key, tempo: tempo)
+        var next = Rhythm.exercise(skill, with: chosen, in: own.metres.isEmpty ? skill.metres : Array(own.metres), bars: own.bars, hands, on: own.on, key: key, tempo: tempo, seed: .random(in: 0..<1_000_000))
         if own.accompanied, let alone = own.hands.alone { (next.hand, next.isAccompanied) = (alone, true) }
         return (next, nil, own.listens)
     }

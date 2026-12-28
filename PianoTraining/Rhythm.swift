@@ -175,12 +175,12 @@ struct Skill: Identifiable, Hashable {
     func fits(_ metre: Metre) -> Bool { bars.isEmpty ? figures.contains { figure in metre.plain.parts.contains { $0 <= figure.ticks && (figure.ticks % $0 == 0) && ($0 == 720) == Self.isThree(figure) } } : metres.contains(metre) }
 
     /// How the tempo changes over so many bars of so many ticks, and the words for it; nothing where it stays.
-    func bends(_ bars: Int, of bar: Int) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
+    func bends(_ bars: Int, of bar: Int, by dice: inout Leap.Dice) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
         guard group == .tempo else { return ([], []) }
-        let kind = id == "alone" ? ["slower", "faster", "atempo", "waves"].randomElement()! : id, half = bars / 2
+        let kind = id == "alone" ? ["slower", "faster", "atempo", "waves"].randomElement(using: &dice)! : id, half = bars / 2
         // Shorter than four beats, or a small change within a bar or two, is not heard.
-        let short = max(1, half / 2), long = kind == "waves" || short * bar < 1920 ? half : kind == "atempo" ? short : [half, short].randomElement()!, isLong = long * bar >= 3840
-        let slow = (isLong ? [0.5, 0.6, 0.7, 0.8] : [0.5, 0.6, 0.7]).randomElement()!, fast = (isLong ? [1.25, 1.4, 1.6, 1.8] : [1.4, 1.6, 1.8]).randomElement()!
+        let short = max(1, half / 2), long = kind == "waves" || short * bar < 1920 ? half : kind == "atempo" ? short : [half, short].randomElement(using: &dice)!, isLong = long * bar >= 3840
+        let slow = (isLong ? [0.5, 0.6, 0.7, 0.8] : [0.5, 0.6, 0.7]).randomElement(using: &dice)!, fast = (isLong ? [1.25, 1.4, 1.6, 1.8] : [1.4, 1.6, 1.8]).randomElement(using: &dice)!
         switch kind {
         case "slower", "faster":
             let first = bar * (bars - long), to = kind == "slower" ? slow : fast
