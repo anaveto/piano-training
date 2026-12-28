@@ -327,6 +327,18 @@ extension Transposing.Kind {
 }
 
 extension Transposing.Step {
+    /// Whether its music is in minor, or not: of few tunes it may be one of the two.
+    var modes: Set<Bool> {
+        let book = LeadBook.shared
+        if kind == .own { return Set(Harmonised.there.map { book.tunes[$0.place.tune].minor }) }
+        guard kind == .chords else { return [false, true] }
+        if let own = Self.found[name] { return own }
+        let own = Set(book.takes(self).map { book.tunes[$0.tune].minor })
+        Self.found[name] = own
+        return own
+    }
+    nonisolated(unsafe) private static var found: [String: Set<Bool>] = [:]
+
     /// Whether an extract is of this kind; whether a hand has one note at a time, and under five fingers, only its notes tell.
     func takes(_ index: Int, of library: Library) -> Bool {
         let extract = library.extracts[index]
@@ -346,8 +358,8 @@ extension Transposing.Step {
 
 extension Transposing {
     /// The steps of the automatic mode.
-    var items: [String] { Self.order.filter { $0.step.kind.hasMusic && !moves($0.step, isLimited: chosen).isEmpty }.map(\.item) }
+    var items: [String] { Self.order.filter { $0.step.kind.hasMusic && !moves($0.step, isLimited: chosen, in: $0.step.modes).isEmpty }.map(\.item) }
 
     /// The music chosen by hand that has a key and a distance.
-    var list: [String] { Kind.allCases.filter { kind in kind.hasMusic && step("\(kind.rawValue):0").map { !moves($0, isLimited: true).isEmpty } == true }.map { "\($0.rawValue):0" } }
+    var list: [String] { Kind.allCases.filter { kind in kind.hasMusic && step("\(kind.rawValue):0").map { !moves($0, isLimited: true, in: $0.modes).isEmpty } == true }.map { "\($0.rawValue):0" } }
 }

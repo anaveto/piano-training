@@ -39,6 +39,7 @@ extension Quiz {
     static let theory: [String] = theoryUses.split { ";\n".contains($0) }.compactMap { $0.split(separator: " ").first.map(String.init) }.filter { item in
         switch kind(item) {
         case .tune: LeadBook.isThere
+        case let kind? where kind.isSong: ExampleBook.hasSongs
         case let kind? where kind.isExample: ExampleBook.isThere
         default: true
         }
@@ -70,11 +71,13 @@ extension Quiz {
         // Where both notes are in the key.
         case .above: return distance(rest).map { Quiz.places($0.letters, $0.semitones).isMinor ? minor : major }
         case .far, .clef, .staff: return major
-        case .place, .numeral, .cadence, .made, .leads, .home, .moved: return rest.hasPrefix("minor") ? minor : major
+        case .place, .numeral, .cadence, .made, .leads, .home, .moved, .chart, .aims, .suits, .onward, .between: return rest.hasPrefix("minor") ? minor : major
         case .scale: return Material.named[rest].map { $0.isMinor ? minor : major }
         case .tones: return rest == "relative:major" || rest.hasPrefix("m") && !rest.hasPrefix("maj") ? minor : major
         case .figures: return rest.contains("#") ? minor : rest == "6/4–5/3" ? major : major + minor
-        case .tune, .ending, .foreign: return major + minor
+        case .tune, .ending, .foreign, .ornament, .sign, .word: return major + minor
+        case .goes: return rest.hasPrefix("applied") ? major + minor : rest.hasPrefix("minor") ? minor : major
+        case .returns, .built, .section, .repeats: return major
         default: return nil
         }
     }
@@ -100,8 +103,73 @@ extension Quiz {
         case .ending: return ["perfect": "Endings on V–I, tonic on top", "imperfect": "Endings on V–I, another note on top", "half": "Endings on V", "deceptive": "Endings that avoid I", "plagal": "Endings on IV–I"][rest]
         case .foreign: return ["passing": "Passing notes", "neighbour": "Neighbour notes", "suspension": "Suspensions", "appoggiatura": "Appoggiaturas", "anticipation": "Anticipations"][rest]
         case .moved: return parts.count == 2 ? "From \(parts[0]) to the key of \(parts[1])" : nil
+        case .chart: return parts.count == 2 ? "\(parts[1]) in songs in \(parts[0])" : nil
+        case .aims: return parts.count == 2 ? "ii–V to \(parts[1]) in \(parts[0])" : nil
+        case .suits: return parts.count == 2 ? "The scale for \(parts[1]) in \(parts[0])" : nil
+        case .returns: return ["first": "Where the first part comes back", "bridge": "Where the bridge begins", "chorus": "Where the chorus begins"][rest]
+        case .built: return "Tunes built as \(form(rest))"
+        case .section: return sections.first { $0.id == rest }?.name
+        case .goes: return parts.count == 2 ? ["leading": "The leading note", "seventh": "The seventh", "ninth": "The ninth"][parts[1]].map { $0 + (parts[0] == "applied" ? " of another key" : " in \(parts[0])") } : nil
+        case .ornament: return ornaments[rest]
+        case .sign: return ["strong-accent": "Marcato", "detached-legato": "Portato", "breath-mark": "Breath", "crescendo": "Opening hairpin", "diminuendo": "Closing hairpin"][rest] ?? (rest.count > 3 ? rest.prefix(1).uppercased() + rest.dropFirst() : rest)
+        case .word: return "“\(rest.replacingOccurrences(of: "_", with: " "))”"
+        case .onward: return parts.count == 2 ? "The next \(parts[1] == "2" ? "two" : "three") chords in \(parts[0])" : nil
+        case .between: return parts.count == 2 ? "The dominant before \(parts[1]) in \(parts[0])" : nil
+        case .repeats: return ["back": "Repeat", "ending": "Second ending", "capo": "D.C.", "segno": "D.S.", "coda": "Coda"][rest]
         default: return nil
         }
+    }
+
+    /// How tunes are built, the most frequent first (tools/make-song-passages.py counts them in 1,193 standards).
+    static let forms: [(id: String, name: String)] = [("AABA", "A A B A"), ("ABAC", "A B A C"), ("AABC", "A A B C"), ("ABCD", "A B C D"), ("blues", "Twelve-bar blues"), ("ABAB", "A B A B")]
+    static func form(_ id: String) -> String { forms.first { $0.id == id }?.name ?? id }
+    static let sections = [(id: "first", name: "The first part, for the first time"), (id: "again", name: "The first part again, right after it"), (id: "bridge", name: "The bridge"), (id: "last", name: "The first part again, after the bridge")]
+
+    /// Things of one kind that are easily taken for each other: one right after the other the difference shows.
+    static func isAlike(_ item: String, _ other: String) -> Bool {
+        guard item != other, let kind = kind(item), kind == Quiz.kind(other) else { return false }
+        let a = rest(item).split(separator: ":").map(String.init), b = rest(other).split(separator: ":").map(String.init)
+        switch kind {
+        case .ending, .foreign, .built, .section: return true
+        case .goes: return a[0] == b[0]
+        case .made, .numeral, .chart:
+            guard a.count == 2, b.count == 2, a[0] == b[0], !(a[1] + b[1]).contains("+") else { return false }
+            // The same root with another kind of chord, or the same chord over another note.
+            return chord(a[1]).semitones == chord(b[1]).semitones
+        case .ornament: return [["trill", "short", "mordent"], ["turn", "inverted-turn", "delayed-turn"], ["crushed", "leaning", "several"]].contains { $0.contains(a[0]) && $0.contains(b[0]) }
+        case .sign, .word: return meanings.contains { own in own.ids.contains(a[0]) && meanings.contains { $0.group == own.group && $0.ids.contains(b[0]) } }
+        default: return false
+        }
+    }
+
+    static let ornaments = ["trill": "Trill", "short": "Short trill", "mordent": "Mordent", "turn": "Turn", "inverted-turn": "Inverted turn", "delayed-turn": "Turn after the note", "rolled": "Rolled chord",
+                            "crushed": "Small note with a stroke", "leaning": "Small note without a stroke", "several": "Several small notes"]
+    /// What signs and words ask for. Those of one group are the other answers to choose from; `not`: too near to stand beside it.
+    static let meanings: [(group: String, ids: [String], text: String, not: [String])] = [
+        ("touch", ["staccato"], "Short, half of its time", []), ("touch", ["staccatissimo"], "As short as possible", []), ("touch", ["accent"], "Louder than the notes around it", ["sf"]),
+        ("touch", ["strong-accent"], "Much louder than the notes around it", ["sf"]), ("touch", ["tenuto", "ten."], "Held for its whole time, with weight", ["sostenuto"]), ("touch", ["detached-legato"], "A little apart, with weight", []),
+        ("touch", ["fermata"], "Held longer than written", []), ("touch", ["breath-mark"], "A short gap after the note", []), ("touch", ["caesura"], "The music stops for a moment", []),
+        ("level", ["ppp"], "Softer than very soft", []), ("level", ["pp"], "Very soft", []), ("level", ["p"], "Soft", ["sotto_voce"]), ("level", ["mp"], "Rather soft", []), ("level", ["mf"], "Rather loud", []), ("level", ["f"], "Loud", []),
+        ("level", ["ff"], "Very loud", []), ("level", ["fff"], "Louder than very loud", []), ("level", ["sf", "sfz", "fz"], "This note or chord with force", ["accent", "strong-accent", "rf"]), ("level", ["rf"], "These notes stronger", ["sf"]),
+        ("level", ["fp"], "Loud, and soft right after it", ["sfp"]), ("level", ["sfp"], "With force, and soft right after it", ["fp"]),
+        ("change", ["crescendo", "cresc."], "Gradually louder", []), ("change", ["diminuendo", "dim."], "Gradually softer", ["morendo"]), ("change", ["rit."], "Gradually slower", ["allargando", "morendo", "meno_mosso"]),
+        ("change", ["accel."], "Gradually faster", ["più_mosso"]), ("change", ["a_tempo"], "Back to the speed before", []), ("change", ["più_mosso"], "Faster from here on", ["accel."]), ("change", ["meno_mosso"], "Slower from here on", ["rit.", "allargando"]),
+        ("change", ["allargando"], "Broader and slower", ["rit.", "meno_mosso", "morendo"]), ("change", ["morendo"], "Dying away", ["dim.", "rit.", "allargando"]), ("change", ["rubato"], "Freely in time", []), ("change", ["subito"], "At once", []), ("change", ["poco_a_poco"], "Little by little", []),
+        ("character", ["dolce"], "Sweetly, gently", ["grazioso"]), ("character", ["espress."], "With expression", ["cantabile"]), ("character", ["cantabile"], "Singing", ["espress."]), ("character", ["leggiero"], "Lightly", []), ("character", ["agitato"], "Restless", []),
+        ("character", ["tranquillo"], "Calm", []), ("character", ["con_fuoco"], "With fire", []), ("character", ["grazioso"], "Gracefully", ["dolce"]), ("character", ["sotto_voce"], "In a low voice, softly", ["p", "pp"]),
+        ("character", ["legato"], "Without gaps between the notes", []), ("character", ["marcato"], "Each note stressed", []), ("character", ["sostenuto"], "Sustained, a little held back", ["tenuto"]), ("character", ["simile"], "Go on in the same way", []),
+        ("hands", ["una_corda"], "With the left pedal", []), ("hands", ["tre_corde"], "Without the left pedal", []), ("hands", ["pedal", "con_pedale"], "With the right pedal", []), ("hands", ["senza_pedale"], "Without the right pedal", []),
+        ("hands", ["m.d."], "With the right hand", []), ("hands", ["m.s."], "With the left hand", []),
+    ]
+    /// Its own meaning among four others, first of those that are much like it, and where it stands.
+    static func meanings(for id: String) -> (all: [String], right: Int)? {
+        guard let own = meanings.first(where: { $0.ids.contains(id) }) else { return nil }
+        var some = [own]
+        for next in meanings.shuffled().sorted(by: { ($0.group == own.group ? 0 : 1) < ($1.group == own.group ? 0 : 1) }) where some.count < 5 && next.text != own.text {
+            if !some.contains(where: { !Set($0.not).isDisjoint(with: next.ids) || !Set(next.not).isDisjoint(with: $0.ids) }) { some.append(next) }
+        }
+        let all = some.map(\.text).shuffled()
+        return all.firstIndex(of: own.text).map { (all, $0) }
     }
 
     /// "alto:3": the clef, and the note that stands so many places above its lowest line.

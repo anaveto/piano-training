@@ -1,9 +1,10 @@
+import CoreGraphics
 import Foundation
 import Observation
 
 /// A printed book, and what its sources say of it.
 struct Book: Codable, Identifiable, Equatable {
-    /// The number under its barcode, 13 digits; "own-" and letters where none is known.
+    /// The number under its barcode, 13 digits, or the publisher's own; "own-" and letters where none is known.
     var id: String
     var title = "", composer = "", publisher = ""
     /// The publisher's own number, as HN 185.
@@ -12,9 +13,15 @@ struct Book: Codable, Identifiable, Equatable {
     var lines: [String] = []
     /// Pieces of the list that the user put in.
     var byHand: [String] = []
+    /// Pieces that a source or a picture named, and the user took out.
+    var without: [String]?
     var added = Date()
     /// When all catalogues answered last.
     var asked: Date?
+    /// Why it is not certain that this is the book with that number.
+    var unsure: String?
+    /// The user has said which book it is: no table changes that.
+    var isChosen: Bool?
 
     var name: String { title.isEmpty ? BookNumber.written(id) : title }
     var by: String { composer.split(separator: ",").reversed().map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " ") }
@@ -37,6 +44,13 @@ enum BookNumber {
         return signs
     }
 
+    /// Any number as it is compared: letters and digits, without a revision behind it ("817388-R100") and without the zero before a shop's twelve digits.
+    static func plain(_ text: String) -> String {
+        if let number = read(text) { return number }
+        let own = text.uppercased().replacingOccurrences(of: "\\s*-\\s*R\\s?\\d{2,3}\\s*$", with: "", options: .regularExpression).filter { $0.isASCII && ($0.isLetter || $0.isNumber) }
+        return own.count == 13 && own.hasPrefix("0") && own.allSatisfy(\.isNumber) ? String(own.dropFirst()) : own
+    }
+
     static func last(_ twelve: String) -> String { String((10 - twelve.enumerated().reduce(0) { $0 + ($1.offset % 2 == 0 ? 1 : 3) * ($1.element.wholeNumberValue ?? 0) } % 10) % 10) }
 
     static func written(_ number: String) -> String { number.hasPrefix("9790") ? "ISMN 979-0-\(number.dropFirst(4))" : number.hasPrefix("97") ? "ISBN \(number.prefix(3))-\(number.dropFirst(3))" : number }
@@ -48,42 +62,56 @@ enum BookNumber {
 /// The books that the app knows by itself.
 final class BookTable: Sendable {
     private struct File: Decodable {
-        struct Row: Decodable { let n: [String]?, p: Int, e: String?, c: String?, t: String, l: [String]? }
-        let publishers: [String], books: [Row]
+        struct Row: Decodable { let n: [String]?, p: Int, e: String?, c: String?, t: String, l: [String]?, g: String? }
+        let publishers: [String], books: [Row], given: [String]?, namesakes: [String]?
     }
     static let own = Bundle.main.url(forResource: "Books", withExtension: "list")
     static let shared = BookTable(own)
 
     let books: [Book]
+    /// Numbers of books that go into "My books" once.
+    let given: [String]
+    /// Another one for each state of the table.
+    let mark: String
+    /// Titles of the list that a better known work of somebody else has, too: "Easy Living", "Ebb Tide".
+    let namesakes: Set<Set<String>>
     private let numbers: [String: Int], editions: [String: Int], words: [[String]]
 
     init(_ file: URL?) {
-        var own = File(publishers: [], books: [])
+        var own = File(publishers: [], books: [], given: nil, namesakes: nil)
         if let file {
             do { own = try JSONDecoder().decode(File.self, from: (Data(contentsOf: file) as NSData).decompressed(using: .lzma) as Data) } catch { log.error("the table of books: \(error, privacy: .public)") }
         }
         var books: [Book] = [], numbers: [String: Int] = [:], editions: [String: Int] = [:]
         for (place, row) in own.books.enumerated() {
-            books.append(Book(id: row.n?.first ?? "own-\(own.publishers[row.p]) \(row.e ?? "") \(row.t)", title: row.t, composer: row.c ?? "", publisher: own.publishers[row.p], edition: row.e ?? "", lines: row.l ?? []))
-            for number in row.n ?? [] where numbers[number] == nil { numbers[number] = place }
+            books.append(Book(id: row.n?.first { BookNumber.read($0) != nil } ?? row.n?.first ?? "own-\(own.publishers[row.p]) \(row.e ?? "") \(row.t)", title: row.t, composer: row.c ?? "", publisher: own.publishers[row.p], edition: row.e ?? "", lines: row.l ?? [], unsure: row.g))
+            for number in (row.n ?? []).map(BookNumber.plain) where numbers[number] == nil { numbers[number] = place }
             if let edition = row.e.map(Self.plain), editions[edition] == nil { editions[edition] = place }
         }
-        (self.books, self.numbers, self.editions) = (books, numbers, editions)
+        (self.books, self.numbers, self.editions, given, mark) = (books, numbers, editions, own.given ?? [], Self.mark(file))
+        namesakes = Set((own.namesakes ?? []).map(BookReader.bareWords))
         words = books.map { PieceList.split([$0.composer, $0.title, $0.publisher, $0.edition].joined(separator: " ")) }
+    }
+
+    /// Its length and its last bytes, which hold its check sum: so it need not be read to see that it is the same.
+    static func mark(_ file: URL?) -> String {
+        guard let file, let data = try? Data(contentsOf: file, options: .mappedIfSafe) else { return "" }
+        return "\(data.count) \(data.suffix(28).base64EncodedString())"
     }
 
     private static func plain(_ edition: String) -> String { edition.uppercased().filter { $0.isLetter || $0.isNumber } }
 
-    /// By the number under the barcode; the book takes over that number.
-    subscript(_ number: String) -> Book? {
+    /// By the number under the barcode, or any other that stands on it; the book takes over an ISBN or ISMN.
+    subscript(_ text: String) -> Book? {
+        let number = BookNumber.plain(text)
         guard var book = (numbers[number] ?? BookNumber.edition(number).flatMap { editions[Self.plain($0)] }).map({ books[$0] }) else { return nil }
-        book.id = number
+        if BookNumber.read(number) != nil { book.id = number }
         return book
     }
 
     /// Books in which every word stands, or begins one; those with the shortest names first.
     func search(_ text: String, most: Int = 40) -> [Book] {
-        if let number = BookNumber.read(text) { return self[number].map { [$0] } ?? [] }
+        if BookNumber.read(text) != nil || numbers[BookNumber.plain(text)] != nil { return self[text].map { [$0] } ?? [] }
         let asked = PieceList.split(text)
         guard !asked.isEmpty else { return [] }
         let exact = editions[Self.plain(text)]
@@ -91,13 +119,21 @@ final class BookTable: Sendable {
         return ([exact].compactMap { $0 } + found.sorted { (words[$0].count, books[$0].edition.count, $0) < (words[$1].count, books[$1].edition.count, $1) }.prefix(most)).map { books[$0] }
     }
 
+    /// What else the book may be: the publisher's others, first those that are not certain either.
+    func others(than book: Book) -> [Book] {
+        let all = books.filter { $0.publisher == book.publisher && $0.title != book.title && !$0.title.isEmpty }, open = all.filter { $0.unsure != nil }
+        return Array((open + all.filter { $0.unsure == nil && open.count < 2 }).prefix(60))
+    }
+
     /// The same book under another number: composer, publisher and all words of the title agree.
     func like(_ book: Book) -> Book? {
-        let publisher = Set(PieceList.split(book.publisher)), title = Set(PieceList.split(book.title)).subtracting(publisher), composer = PieceList.split(book.composer).first
-        guard title.count > 1 || composer != nil, !publisher.isEmpty else { return nil }
+        let publisher = Set(PieceList.split(book.publisher)), title = Set(PieceList.split(book.title)).subtracting(publisher), composer = Set(PieceList.split(book.composer).filter { $0.count > 3 })
+        guard title.count > 1 || !composer.isEmpty, !publisher.isEmpty else { return nil }
+        /// In whatever order the name is written.
+        func isBy(_ name: String) -> Bool { let own = PieceList.split(name).filter { $0.count > 3 }; return own.isEmpty ? composer.isEmpty : !composer.isDisjoint(with: own) }
         return books.indices.first { place in
             let own = books[place]
-            return !own.lines.isEmpty && !publisher.isDisjoint(with: PieceList.split(own.publisher)) && composer == PieceList.split(own.composer).first && Set(PieceList.split(own.title)).subtracting(publisher) == title
+            return !own.lines.isEmpty && !publisher.isDisjoint(with: PieceList.split(own.publisher)) && isBy(own.composer) && Set(PieceList.split(own.title)).subtracting(publisher) == title
         }.map { books[$0] }
     }
 }
@@ -120,11 +156,28 @@ final class BookReader {
     private var byComposer: [Int: [Int]] = [:], entries: [Int: [Entry]] = [:]
     /// The composers by the sound of their names.
     private var named: [String: [Int]] = [:]
+    /// Who has a piece with this title, or with this number: for lines without a composer.
+    private lazy var titled: (names: [Set<String>: Set<Int>], numbers: [String: Set<Int>]) = {
+        var names: [Set<String>: Set<Int>] = [:], numbers: [String: Set<Int>] = [:]
+        for work in list.works {
+            for title in [work.t] + (work.also ?? []) { names[Self.bareWords(title), default: []].insert(work.c) }
+            for number in Self.numbers(in: work.n ?? "") where work.lists ?? 0 > 1 { numbers["\(number.kind) \(number.group) \(number.low)", default: []].insert(work.c) }
+        }
+        return (names, numbers)
+    }()
+    /// The same names by how they begin, and what was asked before: a page is read in several ways.
+    private lazy var begins = Dictionary(grouping: named.keys.map { ($0, Array($0.utf8)) }) { $0.1.prefix(3) }
+    private var known: [String: [Int]] = [:], nearly: [String: Int?] = [:]
 
-    init(_ list: PieceList) {
-        self.list = list
+    /// Read at the first title without a composer only.
+    private let table: BookTable?
+
+    init(_ list: PieceList, _ table: BookTable? = nil) {
+        (self.list, self.table) = (list, table)
         for (place, work) in list.works.enumerated() { byComposer[work.c, default: []].append(place) }
-        for (place, one) in list.composers.enumerated() where byComposer[place] != nil {
+        // "Folk song" and "Old French" stand in the list as if they were composers.
+        let words = Self.asWords.union(Self.common)
+        for (place, one) in list.composers.enumerated() where byComposer[place] != nil && !Set(PieceList.split(list.name(place))).isSubset(of: words) {
             for name in Set(([one.name] + (one.also ?? [])).compactMap { PieceList.split($0).last }) where name.count > 1 { named[PieceList.sound(name), default: []].append(place) }
         }
     }
@@ -132,26 +185,140 @@ final class BookReader {
     // MARK: A book
 
     func read(_ book: Book) -> [Line] {
-        contents(book) + (book.byHand.isEmpty ? [] : [Line(text: "", works: book.byHand.compactMap { list[$0] })])
+        let out = Set(book.without ?? [])
+        /// With a sonata its movements go too.
+        func isOut(_ work: ListedPiece) -> Bool { out.contains(work.id) || work.id.lastIndex(of: "-").map { out.contains(String(work.id[..<$0])) } ?? false }
+        let lines = out.isEmpty ? contents(book) : contents(book).map { line in Line(text: line.text, works: line.works.filter { !isOut($0) }) }
+        return lines + (book.byHand.isEmpty ? [] : [Line(text: "", works: book.byHand.compactMap { list[$0] })])
     }
 
     private func contents(_ book: Book) -> [Line] {
         // "Clementi -- Six Sonatinas", under the name of its editor; a composer that the list does not have stays unknown.
         let composer = composer(book.composer) ?? (book.title.firstRange(of: " -- ").flatMap { self.composer(in: String(book.title[..<$0.lowerBound])) })
-        let lines = book.lines.map { Line(text: $0, works: line($0, composer)) }, byLine = Set(lines.flatMap { $0.works.map(\.id) })
-        guard lines.isEmpty || !Self.numbers(in: book.title).isEmpty, let one = composer ?? (book.composer.isEmpty ? self.composer(in: book.title) : nil) else { return lines }
+        // "Louis Köhler: Sonatina Album": he put it together, and most lines name their own composer.
+        let isMixed = composer != nil && book.lines.count { isNamed($0) } * 2 > book.lines.count
+        // By somebody whom the list does not have: a title or a number alone would be another's piece.
+        let isForeign = composer == nil && Self.isPerson(book.composer) && !book.lines.contains(where: isNamed)
+        let lines = book.lines.map { text in
+            let own = line(text, isMixed ? nil : composer, isAlone: !isForeign)
+            // "Sonata / C.P.E. Bach" in his father's notebook.
+            return Line(text: text, works: own.isEmpty && composer != nil && !isMixed && isNamed(text) ? line(text, isAlone: false) : own)
+        }, byLine = Set(lines.flatMap { $0.works.map(\.id) })
+        guard !isMixed, lines.isEmpty || !Self.numbers(in: book.title).isEmpty, let one = composer ?? (book.composer.isEmpty ? self.composer(in: book.title) : nil) else { return lines }
         let works = whole(book.title, one), hasNames = book.lines.allSatisfy { Self.numbers(in: $0).isEmpty }
         // "Studies op. 100", with the names of the studies or one number wrong: the title knows more than the lines.
-        return !works.isEmpty && (hasNames ? works.count * 2 >= byLine.count : byLine.count * 5 >= works.count * 4 && byLine.isSubset(of: works.map(\.id))) ? [Line(text: "", works: works)] : lines
+        return !works.isEmpty && Self.units(works).count >= book.lines.count { !Self.isHeading($0, book) } - 1 && (hasNames ? works.count * 2 >= byLine.count : byLine.count * 5 >= works.count * 4 && byLine.isSubset(of: works.map(\.id))) ? [Line(text: "", works: works)] : lines
     }
 
-    /// What is shown of them: a sonata without its movements, a set by its pieces.
-    static func shown(_ works: [ListedPiece]) -> [ListedPiece] {
-        let works = once(works), byID = Dictionary(uniqueKeysWithValues: works.map { ($0.id, $0) })
-        func whole(_ work: ListedPiece) -> ListedPiece? { work.id.lastIndex(of: "-").flatMap { byID[String(work.id[..<$0])] } }
-        // A fugue of a prelude and fugue has the number of both.
-        let parts = Set(works.filter { work in whole(work).map { ($0.n == work.n || (work.n ?? "").contains("mvt")) } ?? false }.map(\.id)), sets = Set(works.filter { !parts.contains($0.id) }.compactMap { whole($0)?.id })
-        return works.filter { !parts.contains($0.id) && !sets.contains($0.id) }
+    /// Catalogues name a firm, too, or nobody: "Hal Leonard Corp", "Various".
+    private static func isPerson(_ name: String) -> Bool { !name.isEmpty && firms.isDisjoint(with: PieceList.split(name)) }
+    private static let firms: Set<String> = ["various", "varios", "divers", "diverse", "anonymous", "collection", "corp", "corporation", "hal", "abrsm", "trinity", "college", "association", "associated", "publishing", "publishers", "press"]
+
+    /// The line has its composer: "Clementi: Sonatina", "Für Elise / Beethoven", "Arietta (Grieg)".
+    private func isNamed(_ line: String) -> Bool {
+        let parts = [line.firstRange(of: ":").map { String(line[..<$0.lowerBound]) }, line.range(of: " / ", options: .backwards).map { String(line[$0.upperBound...]) }, line.hasSuffix(")") ? line.lastIndex(of: "(").map { String(line[$0...].dropFirst().dropLast()) } : nil]
+        return parts.contains { part in part.map { part in composers(in: part)?.contains { isName(part, $0) } ?? false } ?? false }
+    }
+
+    /// The pieces of a book as they stand in it: those of the list, the other lines, and how many they are together.
+    func pieces(_ book: Book, _ lines: [Line]) -> (works: [ListedPiece], others: [String], count: Int) {
+        let own = Self.pieces(book, lines, isOneEach: false)
+        // "17 well-known original pieces": the title has counted them. Then "op. 82" is one of its pieces and not all nine; or the list does not have all of "21 Hungarian Dances".
+        guard own.count > 0, book.byHand.isEmpty, let told = Self.told(book.title), told != own.count else { return own }
+        let single = Self.pieces(book, lines, isOneEach: true)
+        if abs(single.count - told) <= max(2, told / 10), single.count < own.count { return single }
+        return (own.works, own.others, book.lines.isEmpty && told > own.count ? told : own.count)
+    }
+
+    private static func pieces(_ book: Book, _ lines: [Line], isOneEach: Bool) -> (works: [ListedPiece], others: [String], count: Int) {
+        var works: [ListedPiece] = [], others: [String] = []
+        // A piece put in by hand that a line has, too, is there once.
+        let last = book.byHand.isEmpty ? nil : lines.indices.last, there = Set(lines.dropLast(last == nil ? 0 : 1).flatMap { $0.works.map(\.id) })
+        let units = lines.indices.map { at in units(at == last ? lines[at].works.filter { !there.contains($0.id) } : lines[at].works) }, each = Set(units.filter { $0.count == 1 }.map { $0[0].key })
+        /// What a line says beside its number.
+        func said(_ line: String) -> Set<String> { words(line).0.subtracting(plain).filter { $0.count > 2 && Int($0) == nil && catalogues[$0] == nil } }
+        var known: [String: [Set<String>]] = [:], inSets: Set<String> = []
+        for (line, own) in zip(lines, units) where own.count == 1 && !hasLetter(line.text) { known[own[0].key, default: []].append(said(line.text)) }
+        for (line, own) in zip(lines, units) {
+            if own.isEmpty {
+                guard !line.text.isEmpty, !isHeading(line.text, book) else { continue }
+                // "Etudes: f minor ; A flat major" are two.
+                let parts = line.text.components(separatedBy: " ; "), head = parts.count > 1 ? parts[0].range(of: ": ", options: .backwards).map { String(parts[0][..<$0.upperBound]) } ?? "" : ""
+                others += parts.enumerated().map { $0.offset == 0 ? $0.element : head + $0.element }
+                continue
+            }
+            // "Op. 68" above its numbers, "Sonatas K. 279-284" above the sonatas.
+            if own.count > 1, own.count(where: { each.contains($0.key) }) * 2 >= own.count, !line.text.isEmpty { continue }
+            if own.count == 1, hasLetter(line.text) {
+                // "WoO 6,1b" and "Invention 1 (Triplets) BWV 772a" are other ways to play a number that stands there, too; "Prelude BWV 902a" is not the Prelude and Fughetta.
+                let name = said(line.text), others = known[own[0].key]
+                known[own[0].key, default: []].append(name)
+                if let others, line.text.contains("(") || name.isEmpty || others.contains(name) { continue }
+            }
+            if own.count > 1, isOneEach || !isSet(line) { works.append(whole(line.works) ?? own[0].work); continue }
+            // Two lines for one piece of the list: the second one stands there as it is written.
+            for one in own {
+                if !works.contains(where: { $0.id == one.work.id }) { works.append(one.work) } else if own.count == 1, !line.text.isEmpty, !inSets.contains(one.work.id) { others.append(line.text) }
+                if own.count > 1 { inSets.insert(one.work.id) }
+            }
+        }
+        let count = works.count + others.count
+        return (works, others, count)
+    }
+
+    /// What of these is one piece in print: a sonata with its movements, a number with its arrangements and under each of its names; a set gives way to its numbers.
+    private static func units(_ works: [ListedPiece]) -> [(key: String, work: ListedPiece)] {
+        let numbers = Dictionary(uniqueKeysWithValues: once(works).map { ($0.id, number($0)) })
+        /// The sets of which numbers are here: "op 82".
+        let sets = Set(numbers.values.compactMap { $0 }.filter { $0.part != nil }.map(\.whole))
+        var order: [String] = [], best: [String: ListedPiece] = [:]
+        for work in once(works) {
+            let own = numbers[work.id]!
+            if let own, own.part == nil, sets.contains(own.whole) || own.high > own.low && numbers.values.contains(where: { $0.map { $0.high == $0.low && $0.low >= own.low && $0.low <= own.high } ?? false }) { continue }
+            let key = own.map { $0.part.map { part in "\(own!.whole) no \(part)" } ?? $0.whole } ?? work.id
+            guard let other = best[key] else { best[key] = work; order.append(key); continue }
+            func worth(_ one: ListedPiece) -> (Int, Int, Int) { (one.id.contains("-arr-") ? 0 : 1, (one.n ?? "").contains("mvt") ? 0 : 1, one.lists ?? 0) }
+            if worth(other) < worth(work) { best[key] = work }
+        }
+        let found = order.map { (key: $0, work: best[$0]!) }, places = found.map { numbers[$0.work.id]! }
+        // By their numbers, not by their letters: no. 2 before no. 10.
+        guard places.allSatisfy({ $0 != nil }) else { return found }
+        return zip(found, places).sorted { ($0.1!.low, $0.1!.part ?? 0) < ($1.1!.low, $1.1!.part ?? 0) }.map(\.0)
+    }
+    /// "BWV 787–801 No. 1" is BWV 787. Bach's and Mozart's numbers have no numbers within them.
+    private static func number(_ work: ListedPiece) -> (whole: String, low: Int, high: Int, part: Int?)? {
+        // "D 780, Op. 94 No. 1": the part belongs to both.
+        let all = numbers(in: (work.n ?? "").components(separatedBy: ", mvt")[0])
+        guard let own = all.first else { return nil }
+        let part = (own.parts.first ?? all.last?.parts.first).flatMap { $0.lowerBound > 0 ? $0.lowerBound : nil }, low = own.high > own.low ? part.map { own.low + $0 - 1 } ?? own.low : own.low
+        let isRange = own.high > own.low && part == nil
+        return ("\(own.kind) \(own.group) \(low)" + (isRange ? "-\(own.high)" : ""), low, isRange ? own.high : low, own.high > own.low || ["bwv", "k", "hob"].contains(own.kind) ? nil : part)
+    }
+    private static func whole(_ works: [ListedPiece]) -> ListedPiece? { works.first { work in number(work).map { $0.part == nil && !(work.n ?? "").contains("mvt") } ?? false } }
+    private static func hasLetter(_ line: String) -> Bool { line.firstMatch(of: #/\d[a-z]$/#) != nil }
+    /// "Appendix: Ornamented versions", "fragments", or the title once more; but not "Appendix: first version of KV 284".
+    private static func isHeading(_ line: String, _ book: Book) -> Bool {
+        let words = PieceList.split(line), first = words.first ?? "", rest = words.dropFirst()
+        if ["appendix", "anhang", "supplement", "fragments", "fragmente", "contents", "inhalt"].contains(first) { return rest.isEmpty || rest.contains { ["versions", "fassungen", "variants", "varianten", "facsimiles"].contains($0) } }
+        return !words.isEmpty && Set(words).isSubset(of: PieceList.split(book.title)) && words.contains(where: isMany)
+    }
+    private static let many: Set<String> = ["pieces", "stucke", "klavierstucke", "morceaux", "exercises", "ubungen", "fingerubungen", "etudes", "etuden", "etiudy", "studies", "studien", "preludes", "praludien", "nocturnes", "mazurkas", "mazurken", "waltzes", "valses", "polonaises", "ballades", "balladen", "scherzos", "scherzi", "impromptus", "sonatas", "sonaten", "sonates", "sonatinas", "sonatinen", "inventions", "inventionen", "sinfonias", "sinfonien", "bagatelles", "bagatellen", "fugues", "fugen", "fughettas", "fughetten", "songs", "lieder", "dances", "danses", "tanze", "tales", "miniatures", "rags", "duets", "tunes", "melodies", "marches", "marsche", "minuets", "menuets", "menuette", "ecossaises", "ecossaisen", "scenes", "szenen"]
+    /// The line means a set with all its numbers: "Etudes op. 10", "BWV 846-869", "op. 82", "Waldszenen op. 82"; but not "Vogel als Prophet op. 82".
+    private static func isSet(_ line: Line) -> Bool {
+        let numbers = numbers(in: line.text), said = words(line.text).0
+        // "1st and 2nd movement: K. 533; 3rd movement: K. 494" is one sonata.
+        guard !said.contains("movement") else { return false }
+        let named = said.subtracting(plain).filter { Int($0) == nil && $0.count > 1 && catalogues[$0] == nil }
+        if named.isEmpty || numbers.count > 1 && Set(numbers.map(\.kind)).count == 1 || numbers.contains(where: { $0.high > $0.low || $0.parts.count > 1 || $0.parts.contains { $0.count > 1 } }) || PieceList.split(line.text).contains(where: isMany) { return true }
+        return whole(line.works).map { set in ([set.t] + (set.also ?? [])).contains { let own = bareWords($0); return !own.isEmpty && own.isSubset(of: said) } } ?? false
+    }
+    private static func isMany(_ word: String) -> Bool { many.contains(word) || ["stucke", "tanze", "etuden", "lieder", "ubungen", "sonaten", "sonatinen", "walzer"].contains(where: word.hasSuffix) }
+    /// How many the title says there are: "51 Exercises", but not "op. 25" nor "35 Sonatas, Volume 2".
+    private static func told(_ title: String) -> Int? {
+        let words = tokens(title).map(\.text).filter { $0.first!.isLetter || $0.first!.isNumber }
+        guard ["volume", "vol", "band", "book", "books", "heft", "part", "teil"].allSatisfy({ !words.contains($0) }), numbers(in: title).allSatisfy({ $0.low == $0.high }) else { return nil }
+        let found = words.indices.filter { at in Int(words[at]).map { $0 > 1 && $0 < 400 } ?? false && (at == 0 || !(catalogues[words[at - 1]] != nil || ["no", "nr", "anh", "hn", "grade", "level"].contains(words[at - 1]))) && words[(at + 1)...].prefix(4).prefix { Int($0) == nil }.contains(where: isMany) }
+        return found.count == 1 ? Int(words[found[0]]) : nil
     }
 
     private static let part: Set<String> = ["volume", "vol", "volumes", "band", "bd", "bande", "book", "books", "heft", "hefte", "teil", "livre", "cahier", "tome", "part", "album", "auswahl", "ausgewahlte", "selected", "selection", "selections", "choix", "favorite", "favourite", "easy", "easier", "easiest", "leichte", "leichtere", "leichteste", "best", "popular", "beliebte", "first", "erste", "meine", "various", "excerpts", "extraits", "schonsten", "famous", "beginners", "introduction", "ii", "iii", "iv", "vi", "vii", "viii"]
@@ -178,21 +345,129 @@ final class BookReader {
         return all.map(\.work)
     }
 
+    // MARK: Names
+
+    /// A book as it is called in print: what comes from catalogues and shops has other names, capitals and advertisements in it. What the user typed stays.
+    func tidy(_ book: Book) -> Book {
+        guard !(book.publisher.isEmpty && book.edition.isEmpty && book.composer.isEmpty) else { return book }
+        var own = book
+        // "<Smyrne.>" is no mark of the web.
+        let title = book.title.contains("&") ? Catalogues.plain(book.title) : book.title
+        own.title = Self.tidy(title: title)
+        own.lines = book.lines.map { $0.contains("&") ? Catalogues.plain($0) : $0 }
+        // "Polka [Pyotr Il'yich Tchaikovsky]" at each line: he is the composer of the book.
+        let ends = Set(own.lines.map { line in line.hasSuffix("]") ? line.lastIndex(of: "[").map { String(line[$0...]) } ?? "" : "" })
+        if own.lines.count > 1, ends.count == 1, let end = ends.first, !end.isEmpty, composer(in: end) != nil {
+            own.lines = own.lines.map { $0.dropLast(end.count).trimmingCharacters(in: .whitespaces) }
+            if own.composer.isEmpty { own.composer = String(end.dropFirst().dropLast()) }
+        }
+        let name = own.composer.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        let by = Self.small(Book(id: "", composer: name).by), words = PieceList.split(by)
+        // Who edited it did not write it.
+        if Self.editors.contains(words.joined(separator: " ")) { own.composer = "" } else if ["various", "varios", "divers"].contains(words.first ?? "") { own.composer = "Various" } else {
+            let place = composers(in: name)?.filter { isHe(name, $0) }.max { byComposer[$0]?.count ?? 0 < byComposer[$1]?.count ?? 0 } ?? composer(name).flatMap { proves(own, $0) ? $0 : nil }
+            // The list has some with a first letter only: then the longer name stays.
+            own.composer = place.flatMap { place in (list.composers[place].given ?? "").contains { $0.isLowercase } && (Set(PieceList.split(list.name(place))) != Set(words) || name == name.uppercased()) ? list.name(place) : nil } ?? by
+        }
+        // Not "Sixth Edition" nor "Christmas Music", which stand in the list as if they were composers.
+        let known = own.composer.isEmpty ? (composers(in: own.title) ?? []).filter { place in list.composers[place].born != nil && Self.plain.union(Self.part).isDisjoint(with: PieceList.split(list.composers[place].name)) && (byComposer[place]?.count ?? 0 > 40 && list.composers[place].died ?? 3000 < 1980 || !Set(PieceList.split(list.composers[place].given ?? "").filter { $0.count > 2 }).isDisjoint(with: PieceList.split(own.title))) } : []
+        if let place = known.first, Set(known.map { PieceList.sound(list.composers[$0].name) }).count == 1 { own.composer = list.name(place) }
+        if own.composer.isEmpty, own.lines.count > 9 { own.composer = "Various" }
+        if isOnlyName(own) { own.title = Self.small(title) }
+        guard let place = composer(own.composer) else { return own }
+        // "Burgmüller -- 25 Progressive Pieces", "Tchaikovsky Album for the Young": his name stands beside the title already.
+        let surname = PieceList.split(list.composers[place].name).map(PieceList.sound), parts = own.title.split(separator: " ")
+        if parts.count > 2, let first = parts.first, PieceList.split(String(first)).map(PieceList.sound) == surname {
+            // Not "Chopin - Liszt - Hiller", nor "Bach and his sons".
+            if parts[1] == "--" || first.last == ":" || !["-", "–", "&", "and", "und", "et", "|", "/"].contains(String(parts[1])) && first.last?.isLetter ?? false {
+                let rest = parts.dropFirst(["--", ":"].contains(String(parts[1])) ? 2 : 1).joined(separator: " ")
+                own.title = rest.prefix(1).uppercased() + rest.dropFirst()
+            }
+        }
+        return own
+    }
+    /// The title says no more than who wrote it.
+    func isOnlyName(_ book: Book) -> Bool {
+        let own = PieceList.split(book.title).map(PieceList.sound)
+        return !own.isEmpty && Set(own).isSubset(of: PieceList.split(book.composer).map(PieceList.sound))
+    }
+    /// The surname is his, and the given names are not against him: "Prokofiev, Sergey", "BEETHOVEN  LUDWIG VA", but not "Bach, Johann Christian" nor "Lang, Lang".
+    private func isHe(_ name: String, _ place: Int) -> Bool {
+        let one = list.composers[place], given = PieceList.split(one.given ?? ""), surnames = ([one.name] + (one.also ?? [])).compactMap { PieceList.split($0).last }.map(PieceList.sound)
+        var words = PieceList.split(name).map { (Self.spelled[$0] ?? $0).filter { $0 != "ʹ" } }.filter { $0.count > 2 || name.contains(".") }
+        if name.contains(where: { "'’".contains($0) }) { words = PieceList.split(name.filter { !"'’ʹ".contains($0) }).filter { $0.count > 2 } }
+        guard let at = name.contains(",") ? words.indices.first(where: { surnames.contains(PieceList.sound(words[$0])) && $0 < PieceList.split(name.components(separatedBy: ",")[0]).count }) : words.indices.last(where: { surnames.contains(PieceList.sound(words[$0])) && ($0 == words.count - 1 || name == name.uppercased()) }) else { return false }
+        words.remove(at: at)
+        words.removeAll { surnames.contains(PieceList.sound($0)) || PieceList.split(one.name).contains($0) }
+        let isKnown = byComposer[place]?.count ?? 0 > 50
+        // "Chopin" alone is the one of whom everybody knows.
+        let short = PieceList.split(name).filter { $0.count < 3 && !["de", "da", "di", "du", "la", "le", "va", "jr", "dr"].contains($0) }
+        guard !words.isEmpty else { return isKnown && short.allSatisfy { word in given.contains { $0.first == word.first } } }
+        return words.enumerated().allSatisfy { at, word in given.enumerated().contains { place, own in
+            let slips = own.count < 3 ? 9 : PieceList.slips(Array(own.utf8), Array(word.utf8), most: 2)
+            // "Smyth, Ethel" is not Howard E. Smith.
+            return slips < 2 || isKnown && slips == 2 || own.first == word.first && (isKnown || (word.count < 3 || own.count < 3) && at == place)
+        } }
+    }
+    /// Its pieces are his: "Johann Burgmuller" of op. 100 is Friedrich.
+    private func proves(_ book: Book, _ place: Int) -> Bool {
+        var asked = book
+        asked.composer = list.name(place)
+        let works = contents(asked).flatMap(\.works)
+        return works.count > 4 && works.allSatisfy { $0.c == place }
+    }
+    private static let editors: Set<String> = ["howard ferguson", "maurice hinson", "willard palmer", "willard a palmer", "jane magrath", "barry cooper", "donald francis tovey", "donald tovey", "harold craxton", "margery halford", "joseph banowetz", "lynn freeman olson", "jan ekier", "carl mikuli", "gayle kowalchyk", "e l lancaster", "dale tucker", "richard jones", "hans von bulow", "giuseppe buonamici", "maxwell eckstein", "denes agay", "keith snell", "nancy bachus", "murray baylor", "stewart gordon", "hal leonard corp", "hal leonard corporation", "abrsm", "abrsm publishing", "trinity college london", "trinity college london press", "piano music collection"]
+
+    /// Without who edited it, its series, what is sold with it, and capitals throughout.
+    private static func tidy(title: String) -> String {
+        var own = small(title.replacingOccurrences(of: "[®™]", with: "", options: .regularExpression).split(whereSeparator: \.isWhitespace).joined(separator: " "))
+        let sold = "librar(?:y|ies)\\b|piano (?:technique|method|solo|solos|duet|collection)\\b|media online|online audio|audio online|book only|book/online|spiral|softcover|paperback|hardcover|sheet music|with (?:cd|online|audio)|masterworks? edition|for the piano$|hal leonard|piano adventures"
+        for (pattern, with) in [(" / (?:hrsg|herausg|edited|ed\\.|eds\\.|rev|arr|by |von |par |nach |finger|compiled by|selected by).*$", ""), ("(?<=\\b(\\d))\\s*\\((?:v|vol|bk)\\. ?\\1\\)", ""), ("\\s*\\((?:[^()]*\\b(?:s\\.|ser\\.|series|\(sold))[^()]*)\\)", ""), (" [-–] (?=[^():]*(?:\(sold))(?!.* [-–] )[^:]*$", ""), (" [-–] [^-–:]*(?:\(sold))[^:]*$", ""), (",? with (?:media|online|cd|audio)\\b.*$", "")] {
+            let cut = own.replacingOccurrences(of: pattern, with: with, options: [.regularExpression, .caseInsensitive]).trimmingCharacters(in: .whitespaces)
+            // What names a work stays: "Schumen - miniatures op. 29, piano solo".
+            if cut.count > 3, numbers(in: cut).count == numbers(in: own).count { own = cut }
+        }
+        return own
+    }
+    /// "LUDWIG VAN BEETHOVEN" and "BEETHOVEN  LUDWIG" in small letters; "BWV" stays.
+    private static func small(_ text: String) -> String {
+        guard text.contains(where: \.isLetter), text == text.uppercased(), text.filter(\.isLetter).count > 5 else { return text }
+        return text.split(separator: " ").enumerated().map { at, word in
+            let low = word.lowercased()
+            return low == "opus" ? "Opus" : ["op.", "no.", "nr."].contains(low) || at > 0 && ["of", "the", "and", "for", "in", "von", "van", "der", "die", "das", "de", "la", "le", "et", "und", "to", "a"].contains(low) ? low : catalogues[low] != nil || low.allSatisfy({ "ivx".contains($0) }) ? String(word) : word.prefix(1).uppercased() + String(low.dropFirst())
+        }.joined(separator: " ")
+    }
+
+    /// Made once: a pattern in a function is built anew at each call.
+    private enum Pattern {
+        nonisolated(unsafe) static let numbered = #/(?i)\bno\.? ?(\d{1,2})(?: in [^,(]{1,20})?,? (?:from|aus|of) /#
+        nonisolated(unsafe) static let movement = #/\(([IV]{1,3})[:)]/#
+        nonisolated(unsafe) static let asides = #/\(.*?\)|\[.*?\]|,?\s*\b(?:H|L|B|P|F|W|R|Wq|Kk|Falck)\.?\s*\d+[a-z]?(?:\/\d+)?/#
+        nonisolated(unsafe) static let from = #/(?i)\bfrom\b/#
+        nonisolated(unsafe) static let fromOther = #/(?i)\b(?:from|aus)\b/#
+        nonisolated(unsafe) static let key = #/\b[Ii]n ([A-G])(?:[ \-]?([Ff]lat|[Ss]harp|♭|♯))?(?![\w♭♯'’])(?![ \-]*(?i:major|minor|flat|sharp|dur|moll|maj|min))/#
+    }
+
     // MARK: A line
 
     /// What a piece for piano alone does not have in its title.
     private static let others: Set<String> = ["violin", "violoncello", "cello", "flute", "horn", "trio", "quartet", "quintet", "concerto", "orchestra", "symphony"]
     private static let some: Set<String> = ["from", "aus", "extrait", "extract", "excerpt", "excerpts", "movement", "mvt", "movt", "satz", "auswahl", "selections", "theme", "1st", "2nd", "3rd"]
+    private static let tempos: Set<String> = ["adagio", "allegro", "andante", "allegretto", "andantino", "moderato", "presto", "vivace", "largo", "lento", "larghetto", "grave", "finale", "rondo", "minuet", "trio", "scherzo", "gigue", "sarabande", "courante", "allemande", "gavotte", "bourree", "theme", "air", "aria"]
+    /// Words that say the kind of a piece and not which one.
+    private static let bare = kinds.union(common).union(tempos)
     private static let ordinals: [[String]] = [["1", "first", "erster", "premier"], ["2", "second", "zweiter"], ["3", "third", "dritter"], ["4", "fourth", "vierter"]]
 
     /// The pieces that a line names, whatever its order: "Chopin: Nocturne op. 9,2", "Für Elise (Beethoven)".
-    func line(_ text: String, _ composer: Int? = nil) -> [ListedPiece] {
+    func line(_ text: String, _ composer: Int? = nil, isAlone: Bool = true) -> [ListedPiece] {
         var numbers = Self.numbers(in: text), isNumbered = false
         // "No. 10 from Album for the young, op. 68"
-        if numbers.count == 1, numbers[0].parts.isEmpty, numbers[0].low == numbers[0].high, let part = text.firstMatch(of: #/(?i)\bno\.? ?(\d{1,2})(?: in [^,(]{1,20})?,? (?:from|aus|of) /#).flatMap({ Int($0.1) }) { (numbers[0].parts, isNumbered) = ([part...part], true) }
+        if numbers.count == 1, numbers[0].parts.isEmpty, numbers[0].low == numbers[0].high, let part = text.firstMatch(of: Pattern.numbered).flatMap({ Int($0.1) }) { (numbers[0].parts, isNumbered) = ([part...part], true) }
         // "Op. 9 No. 12 (D. 365)": the part belongs to both.
         if let parts = numbers.first(where: { !$0.parts.isEmpty }), numbers.count == 2 { for at in numbers.indices where numbers[at].parts.isEmpty && numbers[at].kind != parts.kind { numbers[at].parts = parts.parts } }
-        let found = composer.map { [$0] } ?? (composers(in: text) ?? []) + numbers.compactMap { Self.owners[$0.kind] }.compactMap { self.composer($0) }
+        let named = composer == nil ? composers(in: text) ?? [] : [], namesakes = Set(named.filter { isNamesake(text, $0) })
+        let found = composer.map { [$0] } ?? named.filter { !namesakes.contains($0) } + numbers.compactMap { Self.owners[$0.kind] }.compactMap { self.composer($0) }
+        if found.isEmpty, namesakes.isEmpty { return isAlone ? unnamed(text, numbers) : [] }
         for composer in found {
             let own = entries(composer), name = Set(PieceList.split(list.name(composer))), (words, key) = Self.words(text)
             let byNumber = numbers.flatMap { works($0, own) }
@@ -203,20 +478,27 @@ final class BookReader {
                     if !same.isEmpty { return Self.once(same.map(\.work)) }
                 }
                 // "Morning prayer (Album for children, op. 39)": its name does.
-                if byNumber.count > 3, numbers.allSatisfy(\.parts.isEmpty) {
+                if byNumber.count > 3, numbers.allSatisfy({ $0.parts.isEmpty && $0.low == $0.high }) {
                     let same = own.filter { entry in !entry.isMovement && entry.numbers.contains { !$0.parts.isEmpty } && byNumber.contains(entry.work) && entry.names.contains { name in
                         let own = name.subtracting(Self.plain).subtracting(entry.set).filter { Int($0) == nil }
                         return !own.isEmpty && own.isSubset(of: words)
                     } }
-                    if (1...2).contains(same.count) { return Self.once(same.map(\.work)) }
+                    // Not "Four Marches op. 76", where one is called March.
+                    if same.count == 1 || same.count == 2 && !same.allSatisfy({ $0.names[0].isSubset(of: Self.kinds.union(Self.plain)) }), !PieceList.split(text).contains(where: Self.isMany) { return Self.once(same.map(\.work)) }
                 }
+                // "Sonata in C major, K. 330 (I)", "(III: Rondo alla Turca)"
+                if let part = text.firstMatch(of: Pattern.movement).flatMap({ Self.roman(String($0.1).lowercased()) }), byNumber.contains(where: { ($0.n ?? "").contains("mvt") }) { return Self.once(own.filter { entry in entry.movement == part && byNumber.contains(entry.work) }.map(\.work)) }
                 if isNumbered { return Self.once(byNumber.filter { !($0.n ?? "").contains("mvt") }) }
-                guard !Self.some.isDisjoint(with: Self.all(text)) else { return Self.once(byNumber) }
+                guard !Self.some.isDisjoint(with: Self.all(text)), !words.contains("variation") else { return Self.once(byNumber) }
+                // "Scenes from Childhood op. 15" is called so.
+                if text.firstMatch(of: #/^[A-Z][a-z]+s from /#) != nil || own.contains(where: { entry in !entry.isMovement && byNumber.contains(entry.work) && entry.names.contains { !Self.some.isDisjoint(with: $0) && $0.subtracting(Self.plain).isSubset(of: words) } }) { return Self.once(byNumber) }
                 // Only a part of it stands in the book: the one whose name is in the line.
                 let said = Self.all(text), movement = said.firstIndex { ["movement", "mvt", "movt", "satz"].contains($0) }.flatMap { at in at == 0 ? nil : Self.ordinals.firstIndex { $0.contains(said[at - 1] == "st" || said[at - 1] == "nd" || said[at - 1] == "rd" ? said[max(0, at - 2)] : said[at - 1]) } }
                 if let movement { return Self.once(own.filter { entry in entry.movement == movement + 1 && byNumber.contains(entry.work) }.map(\.work)) }
-                let part = own.filter { entry in byNumber.contains(entry.work) && (entry.isMovement || entry.numbers.contains { !$0.parts.isEmpty }) && !entry.names[0].isEmpty && entry.names[0].isSubset(of: words) && (entry.key == nil || key == nil || entry.isMovement || entry.key == key) }
+                let part = own.filter { entry in byNumber.contains(entry.work) && (entry.isMovement || entry.numbers.contains { !$0.parts.isEmpty }) && !entry.names[0].isEmpty && entry.names[0].isSubset(of: words) && entry.names[0].allSatisfy { Int($0) == nil } && (entry.key == nil || key == nil || entry.isMovement || entry.key == key) }
                 let whole = part.contains { !$0.isMovement } && !words.contains("movement") ? part.filter { !$0.isMovement } : part
+                // "Arabesque from 25 studies, op. 100 no. 2" is the piece itself; "Adagio from the sonata op. 2 no. 1" is not the sonata.
+                if whole.isEmpty, !words.contains("movement"), Self.tempos.isDisjoint(with: Self.words(text.components(separatedBy: " from ")[0]).0), !Self.all(text).contains("auswahl"), byNumber.count { !($0.n ?? "").contains("mvt") } < 8 { return Self.once(byNumber.filter { !($0.n ?? "").contains("mvt") }) }
                 // Several of one name: which of them, the line does not say.
                 return whole.count > 1 && Set(whole.map { $0.names[0] }).count == 1 ? [] : Self.once(whole.map(\.work))
             }
@@ -225,7 +507,8 @@ final class BookReader {
             // The whole line, and its title alone: without the composer before a colon, without what stands in brackets or after "from".
             var title = Substring(text)
             if let colon = title.firstIndex(of: ":"), !name.isDisjoint(with: PieceList.split(String(title[..<colon]))) { title = title[title.index(after: colon)...] } else if let line = title.range(of: " / ", options: .backwards) { title = title[..<line.lowerBound] }
-            let short = title.replacing(#/\(.*?\)|\[.*?\]/#, with: " ").split(separator: #/(?i)\bfrom\b/#).first.map(String.init) ?? ""
+            // "H. 220" where the list counts by another catalogue.
+            let short = title.replacing(Pattern.asides, with: " ").split(separator: Pattern.from).first.map(String.init) ?? ""
             let asked = Set([words, Self.words(short).0].map { $0.subtracting(Self.plain).subtracting(name) }).filter { !$0.isEmpty }
             var best = 0.0, hits: [Entry] = []
             for entry in own where key == nil || entry.key == nil || key == entry.key {
@@ -238,11 +521,36 @@ final class BookReader {
             }
             // One piece may stand in the list under several names, but not many pieces under one: "Hungarian dance" is one of them.
             guard best >= 0.66, hits.count <= 3 || Self.kinds.isDisjoint(with: Self.all(text)) && Set(hits.compactMap { $0.numbers.first.map { "\($0.kind)\($0.group) \($0.low)" } }).count <= 1 else { continue }
+            // "Bourrée" by Handel, "Tarantelle" by Heller: he wrote several, and the line does not say which.
+            if numbers.isEmpty, asked.contains(where: { $0.isSubset(of: Self.bare) }) {
+                let alike = own.filter { entry in (key == nil || entry.key == key) && entry.names.contains { name in asked.contains { $0.isSubset(of: Self.bare) && $0.isSubset(of: name) } } }
+                guard Set(alike.map { entry in entry.numbers.first.map { "\($0.kind)\($0.group) \($0.low) \($0.parts)" } ?? entry.work.id }).count < (key == nil ? 3 : 4) else { continue }
+                // "Aria from Toccata seconda": the other work has to be there, too.
+                let from = title.split(separator: Pattern.fromOther).dropFirst().map(String.init).joined(separator: " "), rest = Self.words(from).0.subtracting(Self.plain).subtracting(Self.bare)
+                guard rest.isEmpty || hits.contains(where: { hit in !hit.set.union(hit.names.joined()).isDisjoint(with: rest) }) else { continue }
+            }
             let sets = hits.flatMap { hit in hit.numbers.first.map { number in hit.isMovement || !number.parts.isEmpty ? [] : works(number, own) } ?? [] }
             return Self.once(hits.map(\.work) + sets)
         }
-        return []
+        return namesakes.isEmpty ? [] : sameTitle(text, namesakes.sorted())
     }
+
+    /// "Arabesque, op. 100 no. 2", "A giddy girl": without a composer a title counts where it fits the pieces of one alone.
+    private func unnamed(_ text: String, _ numbers: [Number]) -> [ListedPiece] {
+        let words = Self.bareWords(text).filter { Int($0) == nil }, hasNumber = !numbers.isEmpty
+        guard hasNumber ? !words.isEmpty : words.count > 1 && !words.isSubset(of: Self.kinds.union(Self.common)) else { return [] }
+        // Two composers with a piece of this name: whose it is, the line does not say.
+        guard hasNumber || Set((titled.names[words] ?? []).map { list.composers[$0].name }).count == 1 && !(table ?? .shared).namesakes.contains(words) else { return [] }
+        var fits: [[ListedPiece]] = []
+        for one in hasNumber ? Set(numbers.flatMap { titled.numbers["\($0.kind) \($0.group) \($0.low)"] ?? [] }) : titled.names[words] ?? [] {
+            let own = line(text, one)
+            // The number alone is no proof: most composers have an op. 10. And one that stands in a single list may be any piece of that name (work: books.md, "Without a composer").
+            if own.contains(where: { $0.lists ?? 0 > 1 }), own.contains(where: { work in ([work.t] + (work.also ?? [])).contains { hasNumber ? !Self.words($0).0.isDisjoint(with: words) : Self.bareWords($0) == words } }) { fits.append(own) }
+        }
+        return fits.count == 1 ? fits[0] : []
+    }
+    /// Words that many titles have.
+    private static let common: Set<String> = ["piece", "song", "suite", "theme", "air", "aria", "adagio", "allegro", "andante", "allegretto", "andantino", "moderato", "presto", "vivace", "largo", "lento", "little", "small", "petite", "petit", "kleine", "kleiner", "kleines", "old", "new", "major", "minor", "movement", "one", "two", "three", "first", "second", "third", "album", "leaf", "lullaby", "berceuse", "romance", "serenade", "german", "french", "english", "spanish", "russian", "hungarian", "country", "folk", "without", "word", "lyric", "gavotte", "bourree", "musette", "sarabande", "gigue", "allemande", "courante", "burlesque", "humoresque", "elegy", "melody", "tempo", "con", "ma", "non", "moto", "grazioso", "di", "in", "extract"]
 
     private static func once(_ works: [ListedPiece]) -> [ListedPiece] {
         var seen: Set<String> = []
@@ -284,8 +592,14 @@ final class BookReader {
     private func composer(in text: String) -> Int? { composers(in: text)?.first }
 
     /// Those whose name stands in a text, the likeliest first: with the given name or its first letters, then the one with the most works.
-    private func composers(in text: String) -> [Int]? {
-        let words = Self.all(text)
+    func composers(in text: String) -> [Int]? {
+        if let own = known[text] { return own.isEmpty ? nil : own }
+        let own = search(text)
+        known[text] = own ?? []
+        return own
+    }
+    private func search(_ text: String) -> [Int]? {
+        let words = Self.all(text).map { Self.spelled[$0] ?? $0 }
         var found: [(place: Int, worth: Int)] = []
         for (at, word) in words.enumerated() where word.count > 1 {
             for place in named[PieceList.sound(word)] ?? [] where !found.contains(where: { $0.place == place }) {
@@ -301,12 +615,71 @@ final class BookReader {
         }
         return found.isEmpty ? nil : found.sorted { ($1.worth, $0.place) < ($0.worth, $1.place) }.map(\.place)
     }
-    private static let asWords: Set<String> = ["page", "march", "field", "bridge", "bull", "piece", "short", "song", "rose", "king", "english", "french", "russian", "traditional", "german", "book", "major", "minor", "etude", "dance", "waltz", "morning", "evening", "land", "winter", "summer", "young", "little", "big", "black", "white", "green", "brown", "wood", "stone", "bell", "bells", "fox", "wolf", "love", "day", "may", "moon", "star", "sea", "real", "classical", "piano", "grade", "level", "solo"]
+    /// Names that catalogues spell otherwise, and not by sound alone: "Skrâbin, Aleksandr", "Prokofʹev, Sergej".
+    private static let spelled = ["skrabin": "scriabin", "prokofʹev": "prokofiev", "rahmaninov": "rachmaninoff", "musorgskij": "mussorgsky", "metner": "medtner", "ladov": "lyadov", "bortkevic": "bortkiewicz", "glier": "gliere", "kui": "cui", "snitke": "schnittke", "roslavec": "roslavets", "hacaturan": "khachaturian", "khatchatourian": "khachaturian", "chostakovitch": "shostakovich", "rimski": "rimsky", "haendel": "handel"]
+    /// "Miles Davis: Blue in Green" is not Charles Davis's: the line names somebody of his surname with other given names.
+    private func isNamesake(_ text: String, _ place: Int) -> Bool {
+        let given = PieceList.split(list.composers[place].given ?? ""), surname = Set(PieceList.split(list.composers[place].name).map(PieceList.sound))
+        guard !given.isEmpty, let colon = text.firstRange(of: ": "), Set(given.filter { $0.count > 2 }).isDisjoint(with: PieceList.split(String(text[..<colon.lowerBound]))) else { return false }
+        let others = text[..<colon.lowerBound].split(whereSeparator: "&/,;+".contains).compactMap { one -> [Character]? in
+            // "attrib. Beethoven": a name begins with a capital.
+            let words = one.split { !$0.isLetter && $0 != "ʹ" }.map { (word: PieceList.split(String($0)).first.map { Self.spelled[$0] ?? $0 } ?? "", isLarge: $0.first!.isUppercase) }
+            guard let at = words.lastIndex(where: { surname.contains(PieceList.sound($0.word)) }) else { return nil }
+            return words[..<at].filter { $0.isLarge && $0.word.count > 2 && !surname.contains(PieceList.sound($0.word)) }.compactMap(\.word.first)
+        }
+        return !others.isEmpty && others.allSatisfy { !$0.isEmpty && Set($0).isDisjoint(with: given.compactMap(\.first)) }
+    }
+    /// The list has some works under another of that surname, who arranged them: "Freddie Freeloader". Its whole title has to stand in the line.
+    private func sameTitle(_ text: String, _ composers: [Int]) -> [ListedPiece] {
+        let said = Self.bareWords(text)
+        return Self.once(composers.flatMap { entries($0) }.filter { entry in !entry.isMovement && entry.names.contains { name in
+            let own = name.subtracting(Self.plain).subtracting(["arrangement", "arr"])
+            return own.count > 1 && !own.isSubset(of: Self.bare) && own.isSubset(of: said)
+        } }.map(\.work))
+    }
+    /// One of his given names stands there in full.
+    func hasGiven(_ text: String, _ place: Int) -> Bool { !Set(PieceList.split(list.composers[place].given ?? "").filter { $0.count > 2 }).isDisjoint(with: PieceList.split(text)) }
+    /// Nothing but the name of this composer, his years and the first letters of his names.
+    func isName(_ text: String, _ place: Int) -> Bool {
+        let one = list.composers[place], own = Set((PieceList.split(list.name(place)) + (one.also ?? []).flatMap(PieceList.split)).map(PieceList.sound))
+        return PieceList.split(text).map { Self.spelled[$0] ?? $0 }.allSatisfy { $0.count == 1 || Int($0).map { $0 > 1400 } ?? own.contains(PieceList.sound($0)) }
+    }
+    /// The composer whose name differs by one letter, as in a badly printed line: "Lisst", "Scriabine, A."; the text has nothing else in it.
+    func near(_ text: String) -> Int? {
+        if let own = nearly[text] { return own }
+        let own = nearest(text)
+        nearly[text] = .some(own)
+        return own
+    }
+    private func nearest(_ text: String) -> Int? {
+        let words = PieceList.split(text)
+        guard words.count < 5 else { return nil }
+        for word in words where word.count > 4 && !Self.asWords.contains(word) && !Self.tempos.contains(word) && !Self.common.contains(word) {
+            let own = Array(PieceList.sound(word).utf8), rest = words.filter { $0 != word }.joined(separator: " ")
+            let found = (begins[own.prefix(3)] ?? []).filter { PieceList.slips(own, $0.1, most: 1) <= 1 }.flatMap { named[$0.0]! }
+            /// "Turini, F." is not Joaquín Turina.
+            func fits(_ place: Int) -> Bool {
+                let first = Set(PieceList.split(list.composers[place].given ?? "").compactMap(\.first))
+                return isName(rest, place) && words.allSatisfy { $0.count > 1 || first.isEmpty || first.contains($0.first!) }
+            }
+            if let best = found.filter(fits).max(by: { byComposer[$0]?.count ?? 0 < byComposer[$1]?.count ?? 0 }), byComposer[best]?.count ?? 0 > 2 { return best }
+        }
+        return nil
+    }
+    private static let asWords: Set<String> = ["page", "march", "field", "bridge", "bull", "piece", "short", "song", "rose", "king", "english", "french", "russian", "traditional", "german", "book", "major", "minor", "etude", "dance", "waltz", "morning", "evening", "land", "winter", "summer", "young", "little", "big", "black", "white", "green", "brown", "wood", "stone", "bell", "bells", "fox", "wolf", "love", "day", "may", "moon", "star", "sea", "real", "classical", "piano", "grade", "level", "solo", "prelude", "variation", "sonata", "sonatina", "minuet", "mazurka", "nocturne", "scherzo", "ballad", "fugue", "rondo", "toccata", "polonaise", "contents", "page", "album", "volume", "music", "index", "compositions"]
 
     // MARK: Words
 
+    /// The words that tell one title from another.
+    static func bareWords(_ text: String) -> Set<String> { words(text).0.subtracting(plain) }
+
     /// The words of a title in one language and in the singular, and its key.
     static func words(_ text: String) -> (Set<String>, key: String?) {
+        // "Minuet in G", "Nocturne in B flat": major, as it is not said.
+        if text.contains("n "), let hit = text.firstMatch(of: Pattern.key) {
+            let sign = hit.2.map { "sS♯".contains($0.first!) ? " sharp" : " flat" } ?? ""
+            return words(text.replacingCharacters(in: hit.range, with: "in \(hit.1)\(sign) major"))
+        }
         var words = all(text).map { same[$0] ?? $0 }, key: String?
         if let at = words.indices.dropFirst().first(where: { words[$0] == "major" || words[$0] == "minor" }) {
             var tone = words[at - 1], from = at - 1
@@ -354,7 +727,7 @@ final class BookReader {
         return out
     }
 
-    private static let catalogues = ["op": "op", "opus": "op", "oeuvre": "op", "woo": "woo", "bwv": "bwv", "hwv": "hwv", "kv": "k", "k": "k", "d": "d", "hob": "hob", "s": "s", "wq": "wq", "l": "l", "sz": "sz", "bb": "bb", "b": "b", "z": "z", "rct": "rct", "twv": "twv", "buxwv": "buxwv", "h": "h", "jw": "jw", "m": "m"]
+    private static let catalogues = ["op": "op", "opus": "op", "oeuvre": "op", "woo": "woo", "bwv": "bwv", "hwv": "hwv", "kv": "k", "k": "k", "d": "d", "hob": "hob", "s": "s", "wq": "wq", "l": "l", "sz": "sz", "bb": "bb", "b": "b", "z": "z", "rct": "rct", "twv": "twv", "buxwv": "buxwv", "h": "h", "jw": "jw", "m": "m", "anh": "anh"]
 
     static func numbers(in text: String) -> [Number] {
         let all = tokens(text)
@@ -370,6 +743,8 @@ final class BookReader {
             // Not "op. posth. no. 2", which is no number of an opus.
             while word(next, ".", "posth", "post", "posthumous", ":") || word(next, "nr", "no") && !all[at..<next].contains(where: { $0.text.hasPrefix("post") }) { next += 1 }
             if word(next, "anh", "anhang", "app", "appendix") { (kind, next) = (kind + " anh", next + 1); while word(next, ".") { next += 1 } }
+            // "H. XVI No. 7"
+            if kind == "h", next < all.count, roman(all[next].text) != nil { kind = "hob" }
             if kind == "hob" || kind == "twv" {
                 guard next < all.count else { break }
                 let first = all[next]
@@ -377,8 +752,8 @@ final class BookReader {
                 next += 1
                 // XVIIa:1, XVI:es2
                 if next < all.count, all[next].number == nil, all[next].text.count == 1, all[next].text.first!.isLetter, !all[next].isApart { group += all[next].text; next += 1 }
-                guard word(next, ":", "/", ",", ".") else { continue }
-                while word(next, ":", "/", ",", ".") { next += 1 }
+                guard word(next, ":", "/", ",", ".", "no", "nr") else { continue }
+                while word(next, ":", "/", ",", ".", "no", "nr") { next += 1 }
                 if next < all.count, all[next].number == nil, all[next].text.count <= 2, number(next + 1) != nil { group += all[next].text; next += 1 }
             }
             guard number(next) != nil else { continue }
@@ -390,9 +765,11 @@ final class BookReader {
                 let hasLetter = next < all.count && all[next].number == nil && !all[next].isApart && all[next].text.count <= 2 && all[next].text.first!.isLetter
                 if hasLetter { next += 1 }
                 if word(next, "("), number(next + 1) != nil, let end = all[next...].firstIndex(where: { $0.text == ")" }), end - next < 5 { next = end + 1 }
-                if word(next, "-", "bis", "to", "through"), let last = number(next + 1) {
+                // "BWV 846-869", "BWV 846-BWV 869"
+                let end = next + (next + 1 < all.count && catalogues[all[next + 1].text] == kind ? 2 : 1)
+                if word(next, "-", "bis", "to", "through"), let last = number(end) {
                     let size = Int(pow(10, Double(String(last).count))), full = last > low ? last : low / size * size + last
-                    if full > low, full - low < 700 { (high, next) = (full, next + 2) }
+                    if full > low, full - low < 700 { (high, next) = (full, end + 1) }
                 }
                 if isPart { out[out.count - 1].parts.append(low...high) } else {
                     out.append(Number(kind: kind, group: group, low: low, high: high, hasLetter: hasLetter))
@@ -411,6 +788,8 @@ final class BookReader {
                 // Another one after a comma, but not "op. 118, 6 pieces".
                 guard word(next, ",", ";", "&", "+", "und", "and", "et", "u", "e", "y", "i"), number(next + 1) != nil else { break }
                 let after = next + 2 < all.count ? all[next + 2] : nil
+                // "KV 533 ; 3. Satz: KV 494": the third movement, not KV 3.
+                if word(next + 2, "."), word(next + 3, "satz", "mvt", "movt", "movement", "und", "u") { break }
                 if let after, after.number == nil, after.text.first!.isLetter, after.text.count > 1, !["und", "and", "et", "bis", "to", "for", "fur", "pour", "nr", "no", "op", "opus", "posth", "bwv", "kv"].contains(after.text) { break }
                 next += 1
             }
@@ -424,6 +803,72 @@ final class BookReader {
         guard !text.isEmpty, text.allSatisfy({ worth[$0] != nil }) else { return nil }
         let all = text.map { worth[$0]! }
         return all.indices.reduce(0) { $0 + ($1 + 1 < all.count && all[$1] < all[$1 + 1] ? -all[$1] : all[$1]) }
+    }
+}
+
+/// What the camera sees of one book after the other, until it is clear which number is the book's.
+struct BookScan {
+    enum Found: Equatable {
+        /// An ISBN, an ISMN, or a number that the table has; and the shop's barcode beside it, if that one went in before.
+        case book(String, instead: String?)
+        /// What the barcode holds; nobody knows it.
+        case unknown(String)
+    }
+    /// The table has this number.
+    let isKnown: (String) -> Bool
+    /// A barcode that is no book's number: since when it is seen, when last, and how often the print around it was read.
+    private var code: (text: String, since: Date, last: Date, reads: Int, isTaken: Bool)?
+    /// Shops' barcodes that stood beside the number of a book.
+    private var beside: [String: String] = [:]
+    /// An ISBN in print without a barcode counts once it was read twice.
+    private var printed = ""
+
+    init(_ isKnown: @escaping (String) -> Bool) { self.isKnown = isKnown }
+
+    /// The barcodes of one picture.
+    mutating func see(codes: [String], _ now: Date = .now) -> Found? {
+        if let number = codes.first(where: { BookNumber.read($0) != nil }) ?? codes.first(where: isKnown) ?? codes.compactMap({ beside[$0] }).first {
+            for other in codes where other != number { beside[other] = number }
+            return found(number, now)
+        }
+        guard let other = codes.first(where: { BookNumber.plain($0).count > 3 }) else { return nil }
+        if code?.text == other, now.timeIntervalSince(code!.last) < 3 { code!.last = now } else { code = (other, now, now, 0, false) }
+        return nil
+    }
+
+    /// The print of one picture, line by line.
+    mutating func see(print lines: [String], _ now: Date = .now) -> Found? {
+        let isBeside = code.map { now.timeIntervalSince($0.last) < 1.5 } ?? false, numbers = Set(lines.flatMap(Self.numbers))
+        if numbers.count == 1, let number = numbers.first {
+            if isBeside || printed == number { return found(number, now) }
+            printed = number
+            return nil
+        }
+        printed = ""
+        guard isBeside, !code!.isTaken else { return nil }
+        if let number = lines.first(where: { $0.filter(\.isNumber).count > 3 && isKnown($0) }) { return found(number, now) }
+        code!.reads += 1
+        guard code!.reads > 3, now.timeIntervalSince(code!.since) > 1.5 else { return nil }
+        code!.isTaken = true
+        return .unknown(code!.text)
+    }
+    /// The number beside the barcode is being looked for.
+    var isReading: Bool { code.map { !$0.isTaken } ?? false }
+
+    private mutating func found(_ number: String, _ now: Date) -> Found {
+        defer { (code, printed) = (nil, "") }
+        guard let code, now.timeIntervalSince(code.last) < 1.5 else { return .book(number, instead: nil) }
+        beside[code.text] = number
+        return .book(number, instead: code.isTaken ? code.text : nil)
+    }
+
+    /// ISBN and ISMN in a line of print: "ISBN 0-7390-2212-1", "M-2018-0185-8", "979-0-2018-0185-8".
+    static func numbers(_ line: String) -> [String] {
+        let line = line.uppercased().replacingOccurrences(of: "[–—‐]", with: "-", options: .regularExpression)
+        return Catalogues.matches("(?:IS[BM]N[-: ]*(?:1[03])?[-: ]*)((?:97[89][- ]?)?[0-9M][0-9OIL -]{7,14}[0-9X])(?![0-9])|(?<![0-9])(97[89][- ]?[0-9][0-9 -]{8,12}[0-9])(?![0-9])|(?<![A-Z0-9])(M[- ]?[0-9][0-9 -]{7,10}[0-9])(?![0-9])", line).compactMap { hit in
+            // In print, O and 0 look alike.
+            BookNumber.read((hit[1] + hit[2] + hit[3]).replacingOccurrences(of: "O", with: "0").replacingOccurrences(of: "[IL]", with: "1", options: .regularExpression))
+        }
     }
 }
 
@@ -482,7 +927,7 @@ struct Catalogues: Sendable {
         }
     }
 
-    private static func url(_ base: String, _ items: [String: String]) -> URL {
+    static func url(_ base: String, _ items: [String: String]) -> URL {
         var parts = URLComponents(string: base)!
         parts.queryItems = items.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         return parts.url!
@@ -496,6 +941,8 @@ struct Catalogues: Sendable {
     /// Text out of a page: without marks, with its signs in place.
     static func plain(_ text: String) -> String {
         var out = text.replacingOccurrences(of: "<[^>]+>", with: " ", options: .regularExpression)
+        // "Nanny&#8217;s Story"
+        for hit in Set(matches("&#(x?)([0-9a-f]+);", out)) { if let sign = UInt32(hit[2], radix: hit[1].isEmpty ? 10 : 16).flatMap(Unicode.Scalar.init) { out = out.replacingOccurrences(of: hit[0], with: String(sign)) } }
         for (from, to) in [("&lt;&lt;", ""), ("&gt;&gt;", ""), ("&nbsp;", " "), ("&#39;", "'"), ("&#039;", "'"), ("&rsquo;", "’"), ("&lsquo;", "‘"), ("&ldquo;", "“"), ("&rdquo;", "”"), ("&ndash;", "–"), ("&bull;", "•"), ("&eacute;", "é"), ("&egrave;", "è"), ("&uuml;", "ü"), ("&ouml;", "ö"), ("&auml;", "ä"), ("&quot;", "\""), ("&lt;", "<"), ("&gt;", ">"), ("&amp;", "&")] { out = out.replacingOccurrences(of: from, with: to) }
         return out.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
     }
@@ -591,20 +1038,81 @@ final class Books {
     private(set) var pieces: Set<String> = []
     /// Those that are being looked up.
     private(set) var asked: Set<String> = []
-    @ObservationIgnored private var read: [String: [BookReader.Line]] = [:]
+    @ObservationIgnored private var read: [String: [BookReader.Line]] = [:] { didSet { counted = [:] } }
+    /// Counted once for the list of books.
+    @ObservationIgnored private var counted: [String: (works: [ListedPiece], others: [String], count: Int)] = [:]
     @ObservationIgnored private let file: URL
     @ObservationIgnored private let given: BookTable?
     /// Read at the first search or scan only.
     var table: BookTable { given ?? .shared }
     @ObservationIgnored private let reader: BookReader
     @ObservationIgnored private let catalogues: Catalogues
+    /// Which table the books were compared with last, and the books that it gave: what the user takes away does not come back.
+    private struct Seen: Codable { var table = "", given: [String] = [] }
+    @ObservationIgnored private var seen = Seen()
+    @ObservationIgnored private let seenFile: URL
 
     init(_ root: URL = .applicationSupportDirectory, _ list: PieceList = .shared, _ table: BookTable? = nil, _ catalogues: Catalogues = Catalogues()) {
-        (file, given, reader, self.catalogues) = (root.appending(path: "books.json"), table, BookReader(list), catalogues)
+        (file, seenFile, given, reader, self.catalogues) = (root.appending(path: "books.json"), root.appending(path: "books-seen.json"), table, BookReader(list, table), catalogues)
         all = Kept.read([Book].self, file, "Your books") ?? []
-        for book in all { read[book.id] = reader.read(book) }
-        gather()
+        seen = Kept.read(Seen.self, seenFile, "What the table gave") ?? Seen()
+        compare()
+        guard !all.isEmpty else { return }
+        isReading = true
+        // A shelf of books takes a second or more: beside the page.
+        let books = all, isRead = Task.detached(priority: .userInitiated) { let reader = BookReader(list, table); return books.map { ($0.id, reader.read($0)) } }
+        reading = Task {
+            for (id, lines) in await isRead.value where read[id] == nil && self[id] != nil { read[id] = lines }
+            isReading = false
+            gather()
+        }
     }
+
+    /// With a new table, once: beside the page, as it takes half a second to read.
+    private func compare() {
+        let mark = given?.mark ?? BookTable.mark(BookTable.own)
+        guard !mark.isEmpty, mark != seen.table else { return }
+        Task { renew(await Task.detached { [given] in given ?? .shared }.value) }
+    }
+
+    /// What the table knows better than an old copy takes its place, and the books that it gives come in. Pieces put in by hand stay.
+    func renew(_ table: BookTable) {
+        guard table.mark != seen.table else { return }
+        var renewed: [String] = []
+        for place in all.indices {
+            let own = all[place]
+            var book = own
+            if let entry = table[own.id].map(reader.tidy) {
+                // What the user has said stays; the same book may get its contents.
+                guard own.isChosen != true || entry.title == own.title else { continue }
+                if own.isChosen != true { book.unsure = entry.unsure }
+                (book.title, book.composer, book.publisher, book.edition) = (entry.title, entry.composer, entry.publisher, entry.edition)
+                if !entry.lines.isEmpty { book.lines = entry.lines }
+            } else { book = reader.tidy(own) }
+            guard book != own else { continue }
+            (all[place], read[own.id]) = (book, reader.read(book))
+            renewed.append("\(own.id) “\(own.title)”, \(own.lines.count) lines: “\(book.title)”, \(book.lines.count) lines")
+        }
+        var came: [String] = []
+        for text in table.given.reversed() {
+            // A book may have several numbers: it is given once, by whichever.
+            let book = table[text].map(reader.tidy) ?? Book(id: BookNumber.plain(text)), numbers = Set([book.id, BookNumber.plain(text)]), isSeen = !numbers.isDisjoint(with: seen.given)
+            seen.given += numbers.subtracting(seen.given).sorted()
+            guard !isSeen, self[book.id] == nil else { continue }
+            read[book.id] = reader.read(book)
+            all.insert(book, at: 0)
+            came.append("\(book.id) “\(book.title)”")
+        }
+        seen.table = table.mark
+        log.notice("a new table of \(table.books.count) books: \(renewed.count) of mine renewed \(renewed, privacy: .public), \(came.count) given \(came, privacy: .public)")
+        // First the books: what is noted as given has to be there.
+        save()
+        do { try Kept.write(JSONEncoder().encode(seen), to: seenFile) } catch { log.error("what the table gave is not written: \(error, privacy: .public)") }
+    }
+    /// The books of the file are being read.
+    private(set) var isReading = false
+    @ObservationIgnored private var reading: Task<Void, Never>?
+    func ready() async { await reading?.value }
 
     private func gather() { pieces = Set(read.values.flatMap { $0.flatMap { $0.works.map(\.id) } }) }
 
@@ -617,11 +1125,19 @@ final class Books {
     }
 
     subscript(_ id: String) -> Book? { all.first { $0.id == id } }
-    func contents(_ book: Book) -> [BookReader.Line] { read[book.id] ?? reader.read(book) }
+    func contents(_ book: Book) -> [BookReader.Line] { read[book.id] ?? (isReading && self[book.id] != nil ? [] : reader.read(book)) }
     func books(with id: String) -> [Book] { pieces.contains(id) ? all.filter { read[$0.id]?.contains { $0.works.contains { $0.id == id } } ?? false } : [] }
     func names(with id: String) -> String { books(with: id).map { [$0.name, $0.edition].filter { !$0.isEmpty }.joined(separator: ", ") }.joined(separator: " · ") }
+    /// What is shown of a book, and how many pieces are in it.
+    func pieces(in book: Book) -> (works: [ListedPiece], others: [String], count: Int) {
+        guard self[book.id] == book else { return reader.pieces(book, contents(book)) }
+        if let own = counted[book.id] { return own }
+        let own = reader.pieces(book, contents(book))
+        counted[book.id] = own
+        return own
+    }
     /// No source has said what is in it.
-    func isOpen(_ book: Book) -> Bool { book.lines.isEmpty && !contents(book).contains { !$0.works.isEmpty && $0.works.map(\.id) != book.byHand } }
+    func isOpen(_ book: Book) -> Bool { !(isReading && read[book.id] == nil) && book.lines.isEmpty && !contents(book).contains { !$0.works.isEmpty && $0.works.map(\.id) != book.byHand } }
 
     func put(_ book: Book) {
         read[book.id] = reader.read(book)
@@ -642,21 +1158,63 @@ final class Books {
         put(book)
     }
 
+    /// Takes a piece out, whoever put it in.
+    func takeOut(_ id: String, _ work: ListedPiece) {
+        guard var book = self[id] else { return }
+        if book.byHand.contains(work.id) { book.byHand.removeAll { $0 == work.id } } else { book.without = (book.without ?? []) + [work.id] }
+        put(book)
+    }
+    /// Takes out a line that names no piece of the list.
+    func takeOut(_ id: String, line: String) {
+        guard var book = self[id] else { return }
+        book.lines.removeAll { $0 == line }
+        put(book)
+    }
+
+    /// Reads pictures of the contents pages, in their order, and adds their entries to the book. Gives back how many were new.
+    func read(_ id: String, _ pages: [CGImage]) async -> Int {
+        guard let book = self[id] else { return 0 }
+        let list = reader.list, table = given, began = Date()
+        let lines = await Task.detached(priority: .userInitiated) {
+            let reader = BookReader(list, table)
+            // An editor is no composer, and one who put pieces of others together shows in the page itself.
+            return ContentsPage(reader: reader, composer: reader.composer(book.composer).map(list.name) ?? "").lines(pages.map { page in
+                do { return try ContentsPage.words(in: page) } catch { log.error("contents page not read: \(error, privacy: .public)"); return [] }
+            })
+        }.value
+        guard var now = self[id] else { return 0 }
+        let new = lines.filter { !now.lines.contains($0) }
+        now.lines += new
+        put(now)
+        log.notice("book \(id, privacy: .public): \(pages.count) contents pages read in \(Int(1000 * Date().timeIntervalSince(began))) ms, \(new.count) lines, \(self.contents(now).filter { !$0.works.isEmpty }.count) with a piece")
+        return new.count
+    }
+
     /// The number stays, and what is known of another edition or of a typed title comes to it.
     func fill(_ id: String, _ other: Book) {
         guard let own = self[id] else { return }
         var book = other
-        (book.id, book.byHand, book.added, book.asked) = (own.id, own.byHand, own.added, own.asked)
+        (book.id, book.byHand, book.added, book.asked, book.unsure, book.isChosen) = (own.id, own.byHand, own.added, own.asked, nil, true)
         put(book)
     }
 
-    /// The number under a barcode, or a typed one: the book of the table, or its number alone until the catalogues have answered. Nothing if it is no book's number.
-    @discardableResult func add(number text: String) -> Book? {
-        guard let number = BookNumber.read(text) else { return nil }
-        if let own = self[number] { return own }
-        let book = table[number] ?? Book(id: number)
+    /// It is this book.
+    func settle(_ id: String) {
+        guard var book = self[id] else { return }
+        (book.unsure, book.isChosen) = (nil, true)
         put(book)
-        if isOpen(book) {
+    }
+    /// What else it may be, by the table.
+    func others(than book: Book) -> [Book] { table.others(than: book).map(reader.tidy) }
+
+    /// The number under a barcode, or a typed one: the book of the table, or its number alone until the catalogues have answered. Another number than ISBN or ISMN counts if the table has it, or with `isAny`.
+    @discardableResult func add(number text: String, isAny: Bool = false) -> Book? {
+        let found = table[text]
+        guard let number = found?.id ?? BookNumber.read(text) ?? (isAny ? BookNumber.plain(text) : nil), !number.isEmpty else { return nil }
+        if let own = self[number] { return own }
+        let book = found.map(reader.tidy) ?? Book(id: number)
+        put(book)
+        if isOpen(book), BookNumber.read(number) != nil {
             asked.insert(number)
             Task { await ask(number) }
         }
@@ -665,7 +1223,8 @@ final class Books {
 
     /// Asks the catalogues for the books of which nothing is known, each time that the books are looked at.
     func lookUp() async {
-        for book in all where isOpen(book) && book.id.hasPrefix("97") { await lookUp(book.id) }
+        await ready()
+        for book in all where isOpen(book) && BookNumber.read(book.id) != nil { await lookUp(book.id) }
     }
 
     func lookUp(_ number: String) async {
@@ -679,11 +1238,15 @@ final class Books {
         let began = Date()
         guard let answer = await catalogues.books(number: number), let own = self[number] else { return log.notice("book \(number, privacy: .public): no catalogue answered") }
         defer { log.notice("book \(number, privacy: .public): \(answer.books.count) answers\(answer.isWhole ? "" : ", not from all") in \(Int(1000 * Date().timeIntervalSince(began))) ms; “\(self[number]?.title ?? "", privacy: .public)”, \(self[number].map { self.contents($0).count } ?? 0) lines") }
-        var found = answer.books
+        // An answer that names the composer only counts where no other is.
+        let answers = answer.books.map(reader.tidy), named = answers.filter { !reader.isOnlyName($0) }
+        var found = named.isEmpty ? answers : named
         // The table may hold it under another number.
-        found += found.compactMap { table.like($0) }.map { var book = $0; book.id = number; return book }
+        found += found.compactMap { table.like($0) }.map { var book = reader.tidy($0); book.id = number; return book }
         func worth(_ book: Book) -> (Int, Int, Int) { (reader.read(book).filter { !$0.works.isEmpty }.flatMap(\.works).count, book.lines.count, book.composer.isEmpty ? 0 : 1) }
         var best = found.max { worth($0) < worth($1) } ?? own
+        // A name that is there stays, unless an answer knows more of the pieces.
+        if !own.title.isEmpty, !reader.isOnlyName(own) || reader.isOnlyName(best), (worth(best).0, worth(best).1) <= (worth(own).0, worth(own).1) { best = own }
         for other in found {
             if best.composer.isEmpty, best.lines.isEmpty { best.composer = other.composer }
             if best.publisher.isEmpty { best.publisher = other.publisher }
@@ -692,18 +1255,23 @@ final class Books {
         // A title that the user typed stays.
         if best.title.isEmpty { best = own }
         log.notice("book \(number, privacy: .public): \(found.map { "\($0.publisher) “\($0.title)”, \($0.lines.count) lines" }, privacy: .public)\(answer.isWhole ? "" : ", not every catalogue answered", privacy: .public); taken “\(best.title, privacy: .public)”, \(self.reader.read(best).flatMap(\.works).count) pieces")
-        (best.byHand, best.added, best.asked) = (own.byHand, own.added, answer.isWhole ? .now : own.asked)
+        (best.byHand, best.added, best.asked, best.isChosen) = (own.byHand, own.added, answer.isWhole ? .now : own.asked, own.isChosen)
         put(best)
     }
 
     /// Typed words: the table first; the catalogues only where it has nothing, or for `further` editions.
     func search(_ text: String, further: Bool = false) async -> [Book] {
-        let own = table.search(text)
+        let own = table.search(text).map(reader.tidy)
         guard own.isEmpty || further, BookNumber.read(text) == nil, text.count > 3 else { return own }
         var seen: Set<String> = []
-        return (await catalogues.books(title: text) ?? []).filter { seen.insert($0.id).inserted }
+        return (await catalogues.books(title: text) ?? []).map(reader.tidy).filter { !$0.title.isEmpty && seen.insert($0.id).inserted }
     }
 
     /// Out of a file with everything; what is here stays.
-    func take(_ books: [Book]) { for book in books where self[book.id] == nil { put(book) } }
+    func take(_ books: [Book]) {
+        for book in books where self[book.id] == nil { put(book) }
+        // An older file may hold older copies.
+        seen.table = ""
+        compare()
+    }
 }
