@@ -146,7 +146,9 @@ extension Course {
         Speeds.shared.climbs.filter { id, climb in climb.day == today() && patterns[part]?.contains(id) == true }.max { $0.value.keys.count < $1.value.keys.count }.map { ($0.key, $0.value) }
     }
     /// Keys of one of its exercises failed: they come again the next day, before all others.
-    func isAtWall(_ part: String) -> Bool { subject == .technique && patterns[part]?.contains { Speeds.shared.walls[$0]?.isEmpty == false && Speeds.shared.records[$0]?.isDone != true } == true }
+    func isAtWall(_ part: String) -> Bool {
+        subject == .technique && exercises(in: part).contains { Speeds.shared.walls[$0.id]?.isEmpty == false && Speeds.shared.records[$0.id]?.isDone != true && (isOpen($0) || smaller($0).map(isOpen) ?? false) }
+    }
 
     private func open(new: Int, most: Int) -> [(area: Area, strength: Double, isNew: Bool)] {
         let wanted = parts.filter { !Area(subject: subject, part: $0).isOff(settings) }, open = wanted.filter { !isTrained($0) && hasWork($0) }
