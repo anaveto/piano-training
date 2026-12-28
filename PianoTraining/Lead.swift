@@ -229,10 +229,12 @@ struct Leads: Codable, Equatable {
         return split(item).map { "\(name), \(signs($0.sharps))" } ?? name
     }
     static func pace(_ group: String) -> Double { LeadWay(rawValue: group)?.pace ?? Style.named[group]?.pace ?? 1 }
+    /// Behind which style, or which other way, those come that go on from them.
+    private static let firsts: [LeadWay: String] = [.chart: "push", .named: "shuffle", .choice: "named"]
     /// The item that has to go well before this one comes: "left:3" before "yours:3".
     static func before(_ item: String) -> String? {
         guard let (way, sharps) = split(item) else { return nil }
-        let before = style(item).map { $0.after ?? LeadWay.block.rawValue } ?? way.before?.rawValue ?? [.chart: "push", .named: "shuffle", .choice: LeadWay.named.rawValue][way]
+        let before = style(item).map { $0.after ?? LeadWay.block.rawValue } ?? way.before?.rawValue ?? firsts[way]
         return before.map { "\($0):\(sharps)" }
     }
     static func signs(_ sharps: Int) -> String { sharps == 0 ? "no signs" : "\(abs(sharps)) \(sharps > 0 ? "sharp" : "flat")\(abs(sharps) == 1 ? "" : "s")" }
