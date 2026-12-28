@@ -3127,8 +3127,8 @@ final class UITests: XCTestCase {
         shot("learning")
         // One that only scans hold: the page says so and offers what there is.
         app.navigationBars.buttons.firstMatch.tap()
-        searchAnew("rachmaninoff op 3 no 2")
-        let bare = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'in C-sharp minor' AND label CONTAINS 'Moscow'")).firstMatch
+        searchAnew("medtner op 55")
+        let bare = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Theme and Variations in C-sharp minor'")).firstMatch
         XCTAssertTrue(bare.waitForExistence(timeout: 10))
         bare.tap()
         XCTAssertTrue(any("reads them from the pages at IMSLP").waitForExistence(timeout: 10))
