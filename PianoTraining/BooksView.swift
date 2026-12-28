@@ -150,7 +150,8 @@ struct BookPage: View {
                         Section {
                             Text("Not certain: \(why)").foregroundStyle(.secondary)
                             Button("This is the book", systemImage: "checkmark") { books.settle(id) }
-                            Menu("Another book", systemImage: "books.vertical") { ForEach(books.others(than: book)) { other in Button(other.name) { books.fill(id, other) } } }
+                            // A tap anywhere in the row, as on the button above it.
+                            Menu { ForEach(books.others(than: book)) { other in Button(other.name) { books.fill(id, other) } } } label: { HStack { Label("Another book", systemImage: "books.vertical"); Spacer() }.contentShape(.rect) }
                         }
                     }
                     if books.asked.contains(id) || books.isOpen(book) { missing(book) }

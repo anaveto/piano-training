@@ -3043,8 +3043,10 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["This is the book"].waitForExistence(timeout: 5))
         shot("not certain")
         app.buttons["Another book"].tap()
+        let sonatinas = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sonatinen'")).firstMatch
+        XCTAssertTrue(sonatinas.waitForExistence(timeout: 5))
         shot("the choices")
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sonatinen'")).firstMatch.tap()
+        sonatinas.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Sonatinen'")).firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(unsure.waitForNonExistence(timeout: 5))
         shot("another book")
