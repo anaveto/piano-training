@@ -5660,6 +5660,59 @@ final class UITests: XCTestCase {
         begin("add B", chooses: "Piano-B")
     }
 
+    /// The two clicks of the metronome, on the beat and between slow beats, and their volume: on the home page, on the page of a training, and while it is
+    /// played, from the next click on. What the piano gets stands in the log of the test's keyboard.
+    func testMetronome() {
+        app.terminate()
+        app.launchArguments = ["-checkUp", "NO", "-output", "Everything on the keyboard", "-settings", "<" + Data(#"{"tempo":50,"autoKeys":false,"ahead":2}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        for name in ["leave", "add A", "exact"] { step(name) }
+        see("Connected")
+        let volume = app.steppers["Metronome volume"].firstMatch
+        func change(_ count: Int, _ button: Int, to text: String, line: UInt = #line) {
+            for _ in 0..<count { volume.buttons.element(boundBy: button).tap() }
+            XCTAssertTrue(any(text).waitForExistence(timeout: 3), text, line: line)
+            print("VOLUME \(text)")
+        }
+        home {
+            scroll(to: volume)
+            change(4, 1, to: "120%")
+            shot("home page")
+        }
+        app.buttons["Sight reading"].tap()
+        scroll(to: volume)
+        XCTAssertTrue(any("120%").exists)
+        change(4, 0, to: "100%")
+        shot("training")
+        step("pedal")
+        XCTAssertTrue(begun)
+        sleep(12)
+        app.buttons["Metronome volume"].tap()
+        XCTAssertTrue(volume.waitForExistence(timeout: 5))
+        shot("while it ticks")
+        change(12, 1, to: "160%")
+        sleep(6)
+        change(20, 0, to: "60%")
+        sleep(6)
+        let source = app.switches["Metronome from the piano"].firstMatch
+        source.switches.firstMatch.tap()
+        print("SOURCE the iPad")
+        sleep(6)
+        source.switches.firstMatch.tap()
+        print("SOURCE the piano")
+        sleep(6)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        shot("while it ticks, across")
+        app.terminate()
+        app.launch()
+        see("Connected")
+        home {
+            scroll(to: volume)
+            XCTAssertTrue(any("60%").exists)
+        }
+    }
+
     /// In the check-up of each training there is a way out of guessing: the next question comes, and soon the check-up is over.
     func testDontKnowQuestions() { dontKnow(["notes", "byEar", "chords", "theory"]) }
     func testDontKnowReading() { dontKnow(["keys", "rhythm", "technique"]) }

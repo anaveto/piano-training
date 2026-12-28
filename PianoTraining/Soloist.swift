@@ -129,7 +129,7 @@ final class Soloist {
         }
         halt()
         (phase, hits, struck) = (.playing, [], [])
-        player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)
+        player.startClicks(weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)
         // The app's part may begin long before the first bar.
         let lead = -seconds(-exercise.lead)
         let sounds = (exercise.backing + exercise.phrases).map { note in

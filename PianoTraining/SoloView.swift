@@ -47,6 +47,7 @@ struct SoloView: View {
                     Toggle("App plays the bass", nil, isOn: $settings.solo.bass).padding(.vertical, 6)
                     Swing(swing: $settings.solo.swing)
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                    MetronomeVolume().padding(.vertical, 6)
                     Waits(settings: $settings)
                 } header: { Text("How") } footer: { Text("Swing is for jazz and blues; there the metronome ticks on two and four, and on every beat when they are so slow that it ticks in between.") }
                 if !statistics.allTime(.solo).isEmpty {

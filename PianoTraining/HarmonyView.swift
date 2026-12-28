@@ -41,6 +41,7 @@ struct HarmonyView: View {
                 Section {
                     if !settings.autoHarmony { Number(.tempo, usual: nil, $settings.harmony.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                    MetronomeVolume().padding(.vertical, 6)
                     Toggle(.bass, isOn: $settings.harmony.bass).padding(.vertical, 6)
                     Number("Rounds of a short progression", "How often you play a progression of up to four bars in a row.", usual: Settings.first.harmony.rounds, $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
                     Toggle(.listen, isOn: $settings.harmony.listens).padding(.vertical, 6)
