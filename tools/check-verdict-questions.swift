@@ -33,7 +33,7 @@ func masked(_ text: String) -> String { text.replacingOccurrences(of: "-?[0-9]+\
 @MainActor func quick() -> Settings {
     var settings = Settings()
     (settings.firstWait, settings.spacing, settings.duration, settings.chordSpacing, settings.chordDuration, settings.chordHelpAfter) = (0.01, 0.03, 0.02, 0.05, 0.02, 60)
-    for subject in [Subject.byEar, .theory] { (settings[quiz: subject].tempo, settings[quiz: subject].spacing) = (240, 0.1) }
+    for subject in [Subject.notes, .byEar, .theory] { (settings[quiz: subject].tempo, settings[quiz: subject].spacing) = (240, 0.1) }
     return settings
 }
 
@@ -225,38 +225,26 @@ func taking() {
     print("taken as a whole: \(tried) questions of \(kinds.count) kinds, \(checks) checks")
 }
 
-/// What the page knows of a training.
-@MainActor protocol Asking: AnyObject {
-    var verdict: OwnVerdict { get }
-    var score: Score { get }
-    func enter()
-    func start(_ settings: Settings)
-    func stop()
-    func key(_ note: Int, _ down: Bool)
-}
-extension Trainer: Asking {}
-extension ChordTrainer: Asking {}
-extension Asker: Asking {}
-
 /// One training with its page, as far as that takes part: keys go to the verdict while it is open.
 @MainActor final class Rig {
     let subject: Subject, player: Player, statistics: Statistics, course: Course, folder: URL, trainer: any Asking
     var settings: Settings
-    var ear: Trainer? { trainer as? Trainer }
+    /// In Ear one of two asks: single notes, or what is short besides them.
+    var ear: Trainer? { (trainer as? EarTrainer).flatMap { $0.isNotes ? $0.notes : nil } }
     var chords: ChordTrainer? { trainer as? ChordTrainer }
-    var asker: Asker? { trainer as? Asker }
+    var asker: Asker? { trainer as? Asker ?? (trainer as? EarTrainer).flatMap { $0.isNotes ? nil : $0.short } }
     var verdict: OwnVerdict { trainer.verdict }
 
     init(_ subject: Subject, _ settings: Settings) {
         (self.subject, self.settings) = (subject, settings)
         (player, statistics, course, folder) = session(subject, settings)
-        trainer = switch subject { case .notes: Trainer(player, statistics, course); case .chords: ChordTrainer(player, statistics, course); default: Asker(player, statistics, course) }
+        trainer = switch subject { case .notes: EarTrainer(player, statistics, course); case .chords: ChordTrainer(player, statistics, course); default: Asker(player, statistics, course) }
         trainer.enter(); trainer.start(settings)
     }
 
     var isOpen: Bool { ear.map { $0.phase == .answering } ?? asker.map { $0.phase == .answering } ?? (chords!.chord != nil && chords!.answer.isEmpty) }
     /// Its notes stand there, or nothing is right or wrong.
-    var isShown: Bool { ear?.isNew ?? asker.map { $0.isNew || $0.helps || $0.question?.tune != nil } ?? !chords!.help.isEmpty }
+    var isShown: Bool { ear?.isNew ?? asker.map { $0.isNew || $0.isMet || $0.helps || $0.question?.tune != nil } ?? !chords!.help.isEmpty }
     var id: String { ear.map { "\($0.question)" } ?? asker.map { "\($0.question?.item ?? "-") \($0.question?.key.name ?? "-") \($0.question?.notes ?? [])" } ?? "\(chords!.chord?.id ?? "-") \(chords!.symbol)" }
     var given: PlayedAnswer? { ear.map(\.given) ?? asker.map(\.given) ?? chords!.given }
     /// All that could tell whether it was right: what the page shows, what is counted, what sounds.
@@ -455,14 +443,16 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
         var settings = quick()
         settings.verdictEverywhere = true
         (settings.showAnswer, settings.repeatCorrect, settings.chordShowAnswer, settings.chordRepeat, settings.chordHelp) = (shows, shows, shows, shows, shows)
-        for subject in [Subject.byEar, .theory] { (settings[quiz: subject].shows, settings[quiz: subject].repeats, settings[quiz: subject].help, settings[quiz: subject].tempo) = (shows, shows, 1, 3000) }
+        for subject in [Subject.notes, .byEar, .theory] { (settings[quiz: subject].shows, settings[quiz: subject].repeats, settings[quiz: subject].help, settings[quiz: subject].tempo) = (shows, shows, 1, 3000) }
         func run(_ name: String, _ subject: Subject, _ settings: Settings, _ ways: [String]) { asking("\(name)\(shows ? ", shows the answer" : "")", Rig(subject, settings), ways, shows: shows); count += ways.count }
         UserDefaults.standard.register(defaults: ["checkUp": false])
         (settings.autoNotes, settings.autoChords, settings.autoByEar, settings.autoTheory) = (false, false, false, false)
         for number in [1, 3] { settings.count = number; run("Ear, \(number) notes", .notes, settings, ways) }
         for kind in ["m", "7", "maj9", "5"] where ChordType(rawValue: kind) != nil { settings.chords = [ChordType(rawValue: kind)!]; settings.byFrequency = false; run("Chord notation, \(kind)", .chords, settings, ways) }
-        for (subject, all) in [(Subject.byEar, Quiz.items), (.theory, Quiz.theory)] {
-            for (_, own) in Dictionary(grouping: all, by: { Quiz.kind($0)!.rawValue }).sorted(by: { $0.key < $1.key }) {
+        // Ear besides its single notes, Playing by ear, and Theory.
+        settings.asksNotes = false
+        for subject in [Subject.notes, .byEar, .theory] {
+            for (_, own) in Dictionary(grouping: settings[quiz: subject].all, by: { Quiz.kind($0)!.rawValue }).sorted(by: { $0.key < $1.key }) {
                 for item in Set([own[0], own[own.count / 2], own.last!]).sorted() {
                     (settings[quiz: subject].chosen, settings[quiz: subject].kinds) = ([item], [Quiz.kind(item)!])
                     run("\(subject.rawValue) \(item)", subject, settings, item == own[0] ? ways : Array(ways.prefix(4)))

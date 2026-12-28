@@ -107,7 +107,7 @@ extension UITests {
     /// A piece of one's own, written by hand as in testPieces: its passages are asked about like all sheet music.
     func testVerdictPieces() {
         fresh(#"{"verdictEverywhere":true,"options":{}}"#, nil, ["exact"])
-        app.buttons["Pieces"].tap()
+        app.buttons["Learn a piece"].tap()
         app.buttons["Write by hand"].tap()
         XCTAssertTrue(app.staticTexts["Bar 1, press the next notes"].waitForExistence(timeout: 10))
         step("keys 60 62 64 65")
@@ -123,10 +123,10 @@ extension UITests {
 
     /// Each training by itself in Automatic practice, from its check-up on: the verdict is asked for there, too, and then the work goes on.
     func testVerdictPractice() {
-        let all = ["keys": "Sight reading", "rhythm": "Rhythm", "technique": "Technique", "harmony": "Progressions", "leads": "Lead sheets", "notes": "Ear", "byEar": "Playing by ear", "chords": "Chord notation", "theory": "Theory", "solo": "Improvisation"]
+        let all = ["keys": "Sight reading", "rhythm": "Rhythm", "technique": "Scales and exercises", "harmony": "Progressions", "leads": "Lead sheets", "transposing": "Transposing at sight", "notes": "Notes and chords by ear", "byEar": "Playing by ear", "chords": "Chord notation", "theory": "Keys, intervals, analysis", "solo": "Improvisation"]
         for (own, title) in all.sorted(by: { $0.key < $1.key }) {
             let others = (all.keys + ["passages"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
-            fresh("{\"verdictEverywhere\":true,\"waitForPedal\":false,\"practiceWithout\":[\(others)],\"options\":{}}", nil, checkUp: true)
+            fresh("{\"heard\":{},\"verdictEverywhere\":true,\"waitForPedal\":false,\"practiceWithout\":[\(others)],\"options\":{}}", nil, checkUp: true)
             app.buttons["Automatic practice"].tap()
             XCTAssertTrue(question.waitForExistence(timeout: 180), "\(title): not asked")
             nothingSaid(title)
