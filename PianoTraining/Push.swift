@@ -82,6 +82,8 @@ struct Climb: Codable, Equatable {
     private var kept: [Int: Alone]?
     /// Put away until the next day.
     private(set) var isOver = false
+    /// It had its turn today and is played all the same: nothing of this is kept.
+    var isExtra: Bool?
 
     /// `start`: the tempo of the very first time. `isNew`: that is now. `opens`: the keys are new and come one after the other as long as they go.
     init(day: Int, keys: [Int], start: Int, opens: Bool = false, goesOn: Bool = false, before: [Int: Int] = [:], limits: [Int: Int] = [:], walls: [Int: Int] = [:], slips: [Int: [Int]] = [:], most: Int = 400, isNew: Bool = false, _ push: Push) {
@@ -349,17 +351,19 @@ final class Speeds {
     func restsAnywhere(_ id: String) -> Bool { climbs.contains { ($0.key == id || $0.key.hasPrefix(id + ":") || id.hasPrefix($0.key + ":")) && $0.value.isOver && $0.value.day == today() } }
 
     /// Where it stands today: at the beginning, or where it was broken off; nothing if it is put away in all these keys. `start`: the tempo of the very first time; `isNew`: that is now.
-    /// `opens`, `goesOn`: see `Climb`.
-    func climb(_ id: String, _ keys: [Int], start: Int, most: Int = 400, isNew: Bool = false, opens: Bool = false, goesOn: Bool = false, _ push: Push) -> Climb? {
-        let open = keys.filter { !rests(id, $0) }, wall = walls[id, default: [:]].filter { open.contains($0.key) }
-        if let own = climbs[id], own.day == today(), !own.isOver, own.keys == (own.walls.isEmpty ? open : open.filter { own.walls[$0] != nil }) { return own.again(push) }
+    /// `opens`, `goesOn`: see `Climb`. `anyway`: also when it is put away.
+    func climb(_ id: String, _ keys: [Int], start: Int, most: Int = 400, isNew: Bool = false, opens: Bool = false, goesOn: Bool = false, anyway: Bool = false, _ push: Push) -> Climb? {
+        let open = keys.filter { anyway || !rests(id, $0) }, wall = walls[id, default: [:]].filter { open.contains($0.key) }
+        if !anyway, let own = climbs[id], own.day == today(), !own.isOver, own.keys == (own.walls.isEmpty ? open : open.filter { own.walls[$0] != nil }) { return own.again(push) }
         // The other keys rest as long as one of them has its wall, and on the day on which the last one got past it.
-        if open.isEmpty || climbs[id].map({ $0.day == today() && $0.isOver && !$0.walls.isEmpty }) == true || wall.isEmpty && keys.contains(where: { walls[id]?[$0] != nil }) { return nil }
+        if !anyway, open.isEmpty || climbs[id].map({ $0.day == today() && $0.isOver && !$0.walls.isEmpty }) == true || wall.isEmpty && keys.contains(where: { walls[id]?[$0] != nil }) { return nil }
         let before = Dictionary(uniqueKeysWithValues: open.compactMap { key in (last["\(id):\(key)"]?.tempo ?? best["\(id):\(key)"]?.tempo).map { (key, $0) } })
         let limits = Dictionary(uniqueKeysWithValues: open.compactMap { key in last["\(id):\(key)"]?.limit.map { (key, $0) } })
         let slips = Dictionary(uniqueKeysWithValues: open.compactMap { key in last["\(id):\(key)"]?.slips.map { (key, $0) } })
         let isUnplayed = before.isEmpty && limits.isEmpty && wall.isEmpty
-        return Climb(day: today(), keys: open, start: start, opens: opens && isUnplayed, goesOn: goesOn, before: before, limits: limits, walls: wall, slips: slips, most: most, isNew: isNew && isUnplayed, push)
+        var own = Climb(day: today(), keys: open, start: start, opens: opens && isUnplayed, goesOn: goesOn, before: before, limits: limits, walls: wall, slips: slips, most: most, isNew: isNew && isUnplayed, push)
+        if anyway { own.isExtra = true }
+        return own
     }
 
     /// It was played before, in any key.

@@ -24,6 +24,8 @@ struct TechniqueView: View {
     }
     private var pushed: [Technique.Exercise] { settings.autoTechnique || !own.pushes ? [] : own.exercises }
     private var hasExercises: Bool { settings.autoTechnique || (own.pushes ? pushed.contains { $0.climb(own.tempo, settings.push) != nil } : !own.list.isEmpty) }
+    /// By itself, too: of a few that are chosen each may have had its turn.
+    private var isResting: Bool { settings.autoTechnique ? !course.awaitsPlacement && course.isResting : resting > 0 && !hasExercises }
     /// How many of what is chosen are put away until tomorrow.
     private var resting: Int { pushed.filter { $0.climb(own.tempo, settings.push) == nil }.count }
     /// The keys that are still at their wall.
@@ -36,8 +38,8 @@ struct TechniqueView: View {
     }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "exercise", isEmpty: !hasExercises, isCovered: made.isCovered,
-                  note: resting == 0 ? nil : hasExercises ? "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow" : "Everything rests until tomorrow.") {
+        SetUpPage(player, statistics, course, $settings, errorsBy: "exercise", isEmpty: !hasExercises || isResting, isCovered: made.isCovered,
+                  note: isResting ? "Everything rests until tomorrow." : resting == 0 ? nil : "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow") {
             OwnExercisesRows(own: made, course: passages, settings: settings)
             Section {
                 AutomaticRows(course, isOn: $settings.autoTechnique, chosen: $settings.technique.chosen) {

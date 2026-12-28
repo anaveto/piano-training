@@ -176,10 +176,12 @@ struct SightReadingView: View {
     private let practice: Practice?
     /// A piece by itself.
     private let part: SightReader.Part?
+    /// What had its turn today.
+    private let anyway: Bool
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil) {
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil, anyway: Bool = false) {
         _reader = State(initialValue: SightReader(player, statistics, course))
-        (self.settings, self.waiting, self.practice, self.part) = (settings, waiting, practice, part)
+        (self.settings, self.waiting, self.practice, self.part, self.anyway) = (settings, waiting, practice, part, anyway)
     }
 
     var body: some View {
@@ -210,7 +212,7 @@ struct SightReadingView: View {
         }
         .safeAreaInset(edge: .bottom) { Foot(reader: reader) }
         .work(reader, settings, home: home, waiting: waiting, practice: practice, repeats: part != nil) { waits in
-            reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part) : reader.resume()
+            reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part, anyway: anyway) : reader.resume()
             // At once, so that the page opens with all of them.
             provide()
         }

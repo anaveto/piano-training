@@ -281,8 +281,23 @@ extension Course {
             log.notice("no turn of \(own.id, privacy: .public): its keys of today had theirs")
         }
         log.notice("no turn left in \(self.focus ?? "\(self.parts.count) parts", privacy: .public)")
+        return anyway ? extra(push) : nil
+    }
+
+    /// What had its turn today, each exercise once more; of a part that rests for longer the one that is at work.
+    private func extra(_ push: Push) -> Turn? {
+        for part in focus.map({ [$0] }) ?? own where part != Area.dynamics {
+            let all = exercises(in: part), had = all.filter { Speeds.shared.climbs[$0.id]?.day == today() }
+            guard let own = (had.isEmpty ? [all.last(where: isBegun) ?? all.first].compactMap { $0 } : had).first(where: { !skipped.contains($0.id) && leaving[$0.id] == nil && !$0.keys.isEmpty }).map(some),
+                  let climb = Speeds.shared.climb(own.id, own.now, start: Int(start(own).rounded()), most: own.goal, anyway: true, push) else { continue }
+            log.notice("\(own.id, privacy: .public) once more today: climb \(climb.account, privacy: .public)")
+            return .climb(own, climb)
+        }
         return nil
     }
+
+    /// Everything of it had its turn today, or rests for longer.
+    var isResting: Bool { !own.isEmpty && !own.contains { $0 == Area.dynamics ? !isTrained($0) : hasWork($0) } }
 
     // MARK: Rhythm
 

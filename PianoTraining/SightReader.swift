@@ -20,12 +20,13 @@ final class SightReader {
 
     /// A piece, or bars of it, by itself: at this tempo in the key with this signature, by one hand or both.
     struct Part: Hashable {
-        let id: String, bars: Range<Int>, tempo: Int
+        let id: String, bars: Range<Int>
+        var tempo: Int
         var sharps: Int?, hand: Int?
         /// No beat, the music waits for the notes; again and again.
         var isFree = false, repeats = false
-        /// Again and again, faster when it is clean.
-        var pushes = false
+        /// Again and again, faster when it is clean; `anyway`: also when that had its turn today.
+        var pushes = false, anyway = false
         /// The passage in the record of the fastest tempos.
         var speed: String { "\(id)/\(bars.lowerBound)-\(bars.upperBound):\(sharps.map(String.init) ?? "own"):\(hand ?? 2)" }
     }
@@ -198,9 +199,10 @@ final class SightReader {
     /// The exercise whose verdicts are given.
     private(set) var asked: Passage?
 
-    /// Begins a session with the first exercises ahead.
-    func start(_ settings: Settings, waiting: Bool, part: Part? = nil) {
+    /// Begins a session with the first exercises ahead. `anyway`: with those that had their turn today.
+    func start(_ settings: Settings, waiting: Bool, part: Part? = nil, anyway: Bool = false) {
         guard phase == .stopped else { return }
+        course.anyway = anyway
         log.notice("\(self.course.subject.rawValue) starts\(waiting ? ", waits for the pedal" : "")\(part.map { ": \($0.id)" } ?? "")")
         self.settings = settings
         self.part = part
@@ -243,10 +245,10 @@ final class SightReader {
         (runs, turns, questions, isWaiting) = ([], [:], [:], false)
         (practices, opening, seeds) = ([:], nil, [:])
         if let part, part.pushes, !part.isFree {
-            guard let climb = Speeds.shared.climb(part.speed, [0], start: part.tempo, settings.push) else { return log.notice("\(part.speed, privacy: .public) does not begin: it had its turn today") }
+            guard let climb = Speeds.shared.climb(part.speed, [0], start: part.tempo, settings.push) ?? (part.anyway ? Speeds.shared.climb(part.speed, [0], start: part.tempo, anyway: true, settings.push) : nil) else { return log.notice("\(part.speed, privacy: .public) does not begin: it had its turn today") }
             runs = [Run(climb: climb, way: climb, id: part.speed)]
         }
-        exercises = pushesTechnique ? settings.technique.exercises.reversed() : []
+        exercises = pushesTechnique ? settings.technique.exercises.filter { !anyway || $0.climb(settings.technique.tempo, settings.push) == nil }.reversed() : []
         (skills, things, heard, beaten, sounding, struck) = ([], [], nil, [:], [], [:])
         (chords, voiced, facts, shelves, move) = ([], [:], [:], [:], nil)
         while passages.count < ahead, more() {}
@@ -459,7 +461,7 @@ final class SightReader {
         // Of a piece also the bars that were reached count.
         if part != nil, answered < passages.count { answer() }
         log.notice("\(self.course.subject.rawValue) stops after \(self.answered) exercises")
-        (course.waiting, course.skipped) = ([], [])
+        (course.waiting, course.skipped, course.anyway) = ([], [], false)
         if isAutomatic { course.closeCheckUp() }
         phase = .stopped
         end()
@@ -858,7 +860,7 @@ final class SightReader {
                     // One that is pushed comes until it is put away for the day.
                     while pace?.climb.isOver != false {
                         guard let next = exercises.popLast() else { return nil }
-                        guard let climb = next.climb(settings.technique.tempo, settings.push) else {
+                        guard let climb = next.climb(settings.technique.tempo, anyway: course.anyway, settings.push) else {
                             log.notice("\(next.id, privacy: .public) is left out: it had its turn today")
                             continue
                         }
@@ -1702,10 +1704,10 @@ final class SightReader {
                 let exercise = runs[stood.run].pushed, wasPlayed = Speeds.shared.best["\(id):\(stood.key)"] != nil
                 turn = runs[stood.run].climb.count(passage.isClean ? .clean : .mistake, of: stood.key, at: stood.tempo, settings.push) { exercise?.name($0) ?? "" }
                 let climb = runs[stood.run].climb
-                if !isDone, Speeds.shared.keep(climb, of: id, clean: passage.isClean ? (stood.key, stood.tempo) : nil), wasPlayed { turn! += ", faster than ever" }
-                if !isDone, let climbing, climb.isOver { course.climbed(climbing, climb) }
+                if climb.isExtra == true { if climb.isOver { course.skipped.insert(id) } } else if !isDone, Speeds.shared.keep(climb, of: id, clean: passage.isClean ? (stood.key, stood.tempo) : nil), wasPlayed { turn! += ", faster than ever" }
+                if !isDone, climb.isExtra != true, let climbing, climb.isOver { course.climbed(climbing, climb) }
             }
-            if !passage.isClean, !passage.isBrokenOff, let climbing, climbing.variation == nil {
+            if !passage.isClean, !passage.isBrokenOff, runs[stood.run].climb.isExtra != true, let climbing, climbing.variation == nil {
                 let drill = played[answered - 1]?.drill, begins = part?.bars
                 let places = passage.faulty.compactMap { fault -> (place: Int, hand: Int)? in
                     (drill.map { $0.place(at: fault.tick, fault.staff, in: passage.piece.key) } ?? begins?.lastIndex { $0 <= fault.tick }).map { ($0, fault.staff) }
@@ -2091,7 +2093,7 @@ final class SightReader {
     private func finish() {
         record()
         answer()
-        (course.waiting, course.skipped) = ([], [])
+        (course.waiting, course.skipped, course.anyway) = ([], [], false)
         log.notice("\(self.course.subject.rawValue) stops after \(self.answered) exercises: the last one is over")
         phase = .stopped
         end()

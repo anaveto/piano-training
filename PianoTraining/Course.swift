@@ -111,6 +111,8 @@ final class Course {
     @ObservationIgnored var later: Set<String> = []
     /// What the player went past: it does not come again in this session.
     @ObservationIgnored var skipped: Set<String> = []
+    /// "Play it anyway": what had its turn today comes all the same.
+    @ObservationIgnored var anyway = false
     /// Of Lead sheets in automatic practice: the chords that are firm in Chord notation. Tunes with others come later.
     @ObservationIgnored var reads: Set<String>?
     @ObservationIgnored var arrange: (() -> Void)?
