@@ -547,7 +547,7 @@ struct Finder: Sendable {
         var order: [(entry: Int, sum: Float)] = []
         for entry in all.indices where sum[entry] > 0 && sum[entry] >= bar { 
             // A setting before a page, and before a tune or a place in an order.
-            if all[entry].name != typed { sum[entry] *= isListed[entry] ? 0.68 : isPage[entry] ? 0.86 : 1 }; order.append((entry, sum[entry])) }
+            if all[entry].name != typed, !meantSigns.contains(entry) { sum[entry] *= isListed[entry] ? 0.68 : isPage[entry] ? 0.86 : 1 }; order.append((entry, sum[entry])) }
         if order.count > 600 {
             var steps = [Int](repeating: 0, count: 257)
             let most = sum.max()!
