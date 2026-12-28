@@ -141,10 +141,10 @@ struct Guide: Equatable {
                 return Guide("Lead sheets: \(style.name)", style.task, [
                     "On the page": "The chord symbols" + (facts.shown == .notes ? " and the notes." : " over empty bars. The beginning is written out, to show the rhythm. It goes on in every bar." + later) + (settings.leads.tune ? " The tune is not there: the app plays it." : ""),
                     "The rhythm": style.task + " Where a chord begins in the middle of a bar, the same rhythm goes on with the new chord.",
-                    "What the app plays": band(style, settings.leads.bass, settings, facts, tune: settings.leads.tune),
+                    "What the app plays": band(style, settings.playsBass, settings, facts, tune: settings.leads.tune),
                     "Chord symbols": symbols + further,
                     "“Swing” over the music": style.isSwung ? swing : nil,
-                    "What counts": counts(style, octave(settings.leads.exact)),
+                    "What counts": counts(style, octave(settings.exact)),
                     "From easy to hard": order + " In the end you choose the style yourself."])
             }
             guard let way = LeadWay(rawValue: parts[0]) else { return nil }
