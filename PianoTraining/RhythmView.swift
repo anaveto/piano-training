@@ -37,7 +37,7 @@ struct RhythmView: View {
                         Choice("Exercise", "Read: play what is written. Echo: listen, then play the same. Polyrhythm: two rhythms at once, one in each hand.", Rhythm.Kind.allCases, $settings.rhythm.kind, \.rawValue)
                     }
                 } footer: {
-                    if settings.autoRhythm { Text("Play what is written. Any key counts: the right hand's keys begin at \(keyNames[own.split % 12])\(own.split / 12 - 1).") } else if own.kind == .echo { Text("The notes appear as you play.") }
+                    if settings.autoRhythm { Text("Play what is written. Where only a rhythm is written, any key counts: the right hand's keys begin at \(keyNames[own.split % 12])\(own.split / 12 - 1).") } else if own.kind == .echo { Text("The notes appear as you play.") }
                 }
                 if settings.autoRhythm ? own.chosen : own.kind != .against { skills }
                 if settings.autoRhythm, own.chosen { ratios }
