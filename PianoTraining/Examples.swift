@@ -28,7 +28,7 @@ struct Example {
     /// No chord is looked for in the coloured notes.
     var isFree = false
 
-    var title: String { extract.map { Library.shared.title($0) } ?? song.map { "“\($0.tune.title)”, \($0.tune.by)" } ?? "" }
+    var title: String { extract.map { Library.shared.title($0) } ?? song.map { "“\($0.tune.title)”\($0.tune.by.isEmpty ? "" : ", " + $0.tune.by)" } ?? "" }
 
     /// Draws it, and gives what sounds: from what is asked for on, or all of it.
     mutating func engrave(tempo: Int) throws -> [Sheet.Sounding] {
