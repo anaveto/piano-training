@@ -202,11 +202,12 @@ Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes
 By imitation first. The app plays bass and chords, and a short idea over them.
 
 - The player copies the idea, once together with the app and once alone. The next time one thing of it is changed: its rhythm, its last bar, or its place, so that it fits the other chords. Then comes a line that is like it.
-- Ideas of one's own come where imitation went well: over that progression, in that key and with those notes. The next progression begins with copying again.
+- Ideas of one's own come where imitation went well: over that progression, in that key and with those notes. The next progression begins with copying again. “What you do with an idea” keeps to one of these from the beginning on, also in the automatic mode.
+- The idea sounds before it is copied. Without “Listen first” it is copied from the staff, or together with the app.
 - The ideas come from the tunes of Lead sheets, those first that many tunes have. Without these files the app makes them up.
 - Ways to play: with two notes only; with the notes of each chord, over new chords one of them, then two, then all; with its scale; from third or seventh to third or seventh; in turn with the app every four bars; with a short motif that is carried through; or with altered scales over the chords that lead home.
 - From one chord up to all 81 progressions, in every key.
-- Then whole songs. The app plays a tune over its chords; the player plays its first half as it is and changes the second, later all of it. Or the player copies the first bars of a song and improvises a chorus to its end. The first one is a short song like those that the player plays, or a blues of twelve bars. Any song can be chosen.
+- Then whole songs. The app plays a tune over its chords; the player plays its first half as it is and changes the second, later all of it. Or the player copies the first bars of a song and improvises a chorus to its end. The first one is a short song like those that the player plays, or a blues of twelve bars. Any song can be chosen, in its own key or in others.
 - The app says how much of a copy was right, whether an idea is still there and what is new in it, whether the player kept going, and how many notes fit. It gives no marks for taste. A keyboard on the page shows the notes that fit, but not while an idea is copied.
 
 ## Pieces

@@ -310,6 +310,7 @@ struct Leads: Codable, Equatable {
     var timing = 120
     /// The automatic mode: only the chosen ways and keys; quarter notes a minute at the very start and at the most, and per cent by which that changes.
     var chosen = false
+    var oneKey = true
     var first = 60
     var most = 160
     var step = 5

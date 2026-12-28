@@ -244,8 +244,8 @@ struct Guide: Equatable {
             let step = facts.step, isOwn = step == .own
             return Guide("Improvisation: \(way.name.lowercased())", isOwn ? way.task : step.name + ".", [
                 "What it is": "Making up a line while the chords go by. You learn it like a language: first copy, then change what you copied, then speak.",
-                "1. Listen": isOwn && fours || !own.listens && !settings.autoSolo ? nil : "The app plays a short idea over the chords, once round, and counts you in.",
-                "2. Copy": isOwn && (fours || own.matches == 0) ? nil : "Play the same line" + (own.along ? " together with the app" : "") + ". Any octave will do." + (isOwn ? "" : " This time does not count yet."),
+                "1. Listen": isOwn && fours || !own.hears(step) ? nil : "The app plays a short idea over the chords, once round, and counts you in.",
+                "2. Copy": isOwn && (fours || own.matches == 0) ? nil : (own.hears(step) ? "Play the same line" : own.writes ? "Play the line on the staff" : "Play the line") + (own.along ? " together with the app" : "") + ". Any octave will do." + (isOwn ? "" : " This time does not count yet."),
                 "3. Alone": step == .copy ? "Once more, without the app." : nil,
                 "3. Change one thing": step == .change ? "The page says which: another rhythm for the same notes; another last bar; or the idea, which you heard over the first chord, moved so that it fits each of the others. Keep the rest, so that the idea is still there." : nil,
                 "3. One like it": step == .manner ? "A line of yours over the same chords: about as many notes as the idea, about as high, and not the idea itself." : nil,
@@ -257,7 +257,7 @@ struct Guide: Equatable {
                 "What counts": step == .copy ? "The right notes at the right time." : step == .change ? "That the idea is still there, that the one thing is new, that you keep going, and how many notes fit."
                     : step == .manner ? "That it is like the idea and no copy, that you keep going, and how many notes fit." : fours ? "How many notes fit." : "How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.",
                 "Where the ideas come from": Ideas.all.bars.isEmpty ? nil : "From the tunes of the app, those first that many tunes have.",
-                "From easy to hard": "Each progression in each key: copy, change, and twice one like it. Once that goes well, your own ideas come there, while the next progression begins with copying. Then tunes that are changed, and whole songs."])
+                "From easy to hard": "Each progression in each key: copy, change, and twice one like it. Once that goes well, your own ideas come there, while the next progression begins with copying. Then tunes that are changed, and whole songs. “What you do with an idea” on the page keeps to one of these."])
         }
     }
 
