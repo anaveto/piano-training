@@ -20,6 +20,10 @@ let cases = [
     Case(name: "rhythm by hand", subject: .rhythm, begin: { $0.autoRhythm = false }, none: { quiet(&$0); $0.timing = 40 }, rules: { $0.rhythm.timing = 45 }, other: { $0.rhythm.skills = ["triplets"] }),
     Case(name: "rhythm automatic", subject: .rhythm, begin: { _ in }, none: quiet, rules: { $0.rhythm.share = 20 }, other: { $0.rhythm.bars = 2 }),
     Case(name: "progressions by hand", subject: .harmony, begin: { $0.autoHarmony = false }, none: { quiet(&$0); $0.strict.share = 4 }, rules: { $0.harmony.exact = true }, other: { $0.harmony.keys = [MusicKey(rawValue: 3)] }),
+    Case(name: "reading automatic", subject: .keys, begin: { _ in }, none: { quiet(&$0); $0.rhythm.timing = 40 }, rules: { $0.judgeRests.toggle() }, other: { $0.tempo = 52 }),
+    Case(name: "lead sheets by hand", subject: .leads, begin: { $0.autoLeads = false }, none: { quiet(&$0); $0.timing = 40 }, rules: { $0.leads.timing = 55 }, other: { $0.leads.tempo = 66 }),
+    Case(name: "lead sheets automatic", subject: .leads, begin: { _ in }, none: { quiet(&$0); $0.leads.tempo = 66 }, rules: { $0.leads.bass.toggle() }, other: { $0.autoLeads = false }),
+    Case(name: "passages automatic", subject: .passages, begin: { _ in }, none: { quiet(&$0); $0.options.look = 3 }, rules: { $0.playing.isStrict = false }, other: { $0.playing.options.hands = 0 }),
     Case(name: "progressions automatic", subject: .harmony, begin: { _ in }, none: quiet, rules: { $0.divideBelow = 300 }, other: { $0.harmony.rounds = 1 }),
 ]
 
@@ -58,6 +62,7 @@ let cases = [
             case "rules": expect("\(name): it comes again whole", !isSame && isMusic && r.from == 0 && r.playing == number && now!.played.allSatisfy { $0[3] <= 0 } && r.answered == number)
             default: expect("\(name): another one, \(r.report ?? "nothing said")", !isSame && r.playing == number && r.from == 0 && r.report?.contains(title) == true && r.answered == number)
             }
+            if ["rules", "other"].contains(kind), number == 0 { expect("\(name): nothing of it is counted", r.accuracy == nil && r.tallies.isEmpty) }
             expect("\(name): \(r.passages.count) stand there, rows in order", r.passages.count > number && r.rows.indices.allSatisfy { r.rows[$0].id == $0 } && r.rows.allSatisfy { row in r.passages.contains { $0 === row.passage } } && r.turns.values.allSatisfy { r.runs.indices.contains($0.run) })
             if moment != "running" { r.resume() }
             s.hand.done = []; s.hand.queue = []
@@ -70,7 +75,50 @@ let cases = [
 }
 
 MainActor.assumeIsolated {
-for own in cases { part(own.name) { kinds(own) } }
+for own in cases {
+    part(own.name) {
+        var work = Work(id: Pieces.newID(), sheet: sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")]), source: .hand)
+        work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]; Pieces.shared.save(work)
+        kinds(own)
+    }
+}
+part("mistake") {
+    var (s, settings) = open(cases[2]); let r = s.r
+    s.hand.change = { number, tick, _, hit in number == 0 && tick < 481 ? [] : [hit] }
+    s.hand.go(Clock.now + 300) { r.answered == 1 && Clock.now > (r.passages[1].start + r.passages[1].end) / 2 }; r.pause()
+    let account = r.runs[0].climb.account, own = r.passages[1], tempo = own.tempo
+    settings.push.slips += 1; r.adopt(settings); expect("after a mistake a rule of the climb changes: the same goes on at \(tempo)", r.passages[1] === own && r.runs[0].climb.account == account)
+    settings.strict.share = 5; r.adopt(settings); expect("the climb stays: \(account)", r.passages[1] !== own && r.passages[1].tempo == tempo && r.runs[0].climb.account == account && r.turns[1]?.run == 0)
+    let climb = "\(r.runs[0].climb)"; r.resume(); s.hand.done = []; s.hand.go(Clock.now + 300) { r.answered == 3 }; expect("it climbs on: \(r.runs[0].climb.account)", r.answered == 3 && "\(r.runs[0].climb)" != climb)
+}
+part("practice round") {
+    var (s, settings) = open(cases[5]); let r = s.r, id = r.passages[1].id, own = r.passages[0], next = r.passages[1]
+    s.hand.go(Clock.now + 6); r.pause(); settings.rhythm.practice = .free; r.adopt(settings)
+    expect("a practice round comes again in free tempo, before the same exercise", own.isPractice && !own.isFree && r.passages[0].isPractice && r.passages[0].isFree && r.passages[1].id == id && r.passages[1].piece.notes.map(\.start) == next.piece.notes.map(\.start))
+    r.resume(); s.hand.done = []; s.hand.go(Clock.now + 300) { r.answered == 2 }; expect("the exercise after it is judged", r.answered == 2 && r.passages[1].isPlayed)
+}
+part("last one") {
+    for (name, change) in [("a rule of later ones", { $0.push.slips += 1 }), ("another one", { $0.rhythm.bars = 2 })] as [(String, Change)] {
+        var (s, settings) = open(cases[5]); let r = s.r; var ended = 0
+        (r.isOver, r.onEnd) = ({ _ in true }, { ended += 1 })
+        s.hand.go(Clock.now + 900) { r.isLast }; let count = r.passages.count
+        s.hand.go(Clock.now + 900) { r.playing == count - 1 && r.passages[count - 1].tick > 0 && Clock.now > r.passages[count - 1].start + 1 }; r.pause(); change(&settings); r.adopt(settings)
+        expect("the last one, \(name): \(count) stood there, \(r.passages.count) now", r.playing == count - 1 && r.passages.count >= count)
+        r.resume(); s.hand.done = []; s.hand.go(Clock.now + 900) { r.phase == .stopped }; expect("the last one, \(name): it ends once", r.phase == .stopped && ended == 1 && r.answered == r.passages.count)
+    }
+}
+part("area off") {
+    var (s, settings) = open(cases[5]) { $0.leavesAreas = true }; let r = s.r; var ended = 0; r.onEnd = { ended += 1 }
+    s.hand.go(Clock.now + 6); r.pause(); let own = r.passages[0]
+    settings.practiceWithoutAreas = [Area(subject: .rhythm, part: r.course.part(of: r.item(of: 0)!)).id]; r.adopt(settings)
+    let count = r.passages.count; expect("an area that is switched off: what stands open stays, \(count) on the page", r.passages[0] === own && count <= 2)
+    r.resume(); s.hand.done = []; s.hand.go(Clock.now + 300) { r.phase == .stopped }; expect("it is played and judged, then the area ends", ended == 1 && r.answered == count && r.passages[count - 1].isPlayed)
+}
+part("shown") {
+    var (s, settings) = open(cases[1]); let r = s.r
+    s.hand.go(r.passages[0].start + 1.5); r.pause(); let own = r.passages[0]
+    settings.scoresBars = false; r.adopt(settings); expect("the colours come note by note at once", r.passages[0] === own && own.isScored(at: Double(own.piece.ticks)))
+}
 
 part("list") {
     let paths = Settings().values.map(\.path)
@@ -126,6 +174,13 @@ part("questions") {
     (notes.kept, notes.settings) = (([64], false, false, true), settings); settings.theoryErrors = 7; notes.adopt(settings)
     expect("notes: the open question stays with its misses", notes.kept?.question == [64] && notes.kept?.isCounted == true)
     settings.keys = [0]; notes.adopt(settings); expect("notes: E goes where only C is chosen", notes.kept == nil)
+    settings.autoByEar = false
+    let asker = Asker(Player(), st, Course(.byEar, settings, folder.appending(path: "b"))); asker.settings = settings
+    if let item = settings.byEar.list.first, let key = settings.byEar.keys(for: item, all: false).first, let own = Question(item, in: key, tempo: 90, given: true, bass: 72, upper: 40) {
+        asker.kept = (own, false, false, 2, true); settings.chordErrors = 8; asker.adopt(settings)
+        expect("by ear: \(item) stays with its 2 misses", asker.kept?.misses == 2 && asker.kept?.isCounted == true)
+        settings.byEar.keys.remove(key); asker.adopt(settings); expect("by ear: \(key.name) is no longer chosen, its question goes", asker.kept == nil)
+    } else { expect("a question by ear is made", false) }
     chords.start(settings); let first = chords.chord?.id; chords.stop(); settings.chordSpacing = 2; chords.adopt(settings); chords.start(settings)
     expect("chords: \(first ?? "none") stays", first != nil && chords.chord?.id == first)
     settings.roots = [(chords.chord!.root + 1) % 12]; chords.adopt(settings); expect("chords: another root", chords.chord != nil && chords.chord?.id != first); chords.stop()
@@ -133,8 +188,8 @@ part("questions") {
 part("improvisation") {
     var settings = Settings(); settings.autoSolo = false
     let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString), own = Soloist(Player(), Statistics(folder.appending(path: "s")), Course(.solo, settings, folder.appending(path: "c")))
-    own.start(settings, waiting: true); let key = own.exercise?.key, bars = own.exercise?.bars
-    settings.solo.bars = 8; own.adopt(settings); expect("improvisation: the same key in \(own.exercise?.bars ?? 0) bars, before \(bars ?? 0)", key != nil && own.exercise?.key == key && own.exercise?.bars != bars && own.report == nil)
+    own.start(settings, waiting: true); let key = own.exercise?.key, sounds = own.exercise?.backing.count ?? 0
+    settings.solo.chords = false; own.adopt(settings); expect("improvisation: the same key with \(own.exercise?.backing.count ?? 0) notes of the app, before \(sounds)", key != nil && own.exercise?.key == key && own.exercise!.backing.count < sounds && own.report == nil)
     settings.solo.keys = [MusicKey(rawValue: key!.rawValue == 9 ? 6 : 9)]; own.adopt(settings); expect("improvisation: another key, \(own.report ?? "nothing said")", own.exercise != nil && own.exercise?.key != key && own.report != nil && own.phase == .ready)
 }
 part("session") {
@@ -146,6 +201,15 @@ part("session") {
     expect("Automatic practice: \(block?.title ?? "no block") stays and is steered", block != nil && own.block == block && own.stage == .training && own.settings.rhythm.share == 20 && own.settings.autoRhythm && !own.isOver())
     settings.practiceWithout = ["Rhythm", Subject.rhythm.rawValue]; own.adopt(settings); expect("Automatic practice: a training that is switched off ends", own.isOver())
     settings.practiceWithout = []; own.adopt(settings); expect("Automatic practice: and goes on when it is on again", !own.isOver())
+    @MainActor func second(_ isOff: Bool) -> Bool {
+    let folder = folder.appending(path: "\(isOff)"); var settings = settings
+    let two = Practice([.rhythm: Course(.rhythm, settings, folder.appending(path: "c2")), .harmony: Course(.harmony, settings, folder.appending(path: "c3"))], Statistics(folder.appending(path: "s2")), settings)
+    two.start(); let first = two.block!.subject, other: Subject = first == .rhythm ? .harmony : .rhythm; two.begin()
+    if isOff { settings.practiceWithout = [other.rawValue]; two.adopt(settings) }
+    for _ in 0..<6 where two.stage != .done { two.finish(share: 1); two.begin() }
+    return two.blocks.contains { $0.home == other }
+    }
+    let (on, off) = (second(false), second(true)); expect("Automatic practice: the other training comes \(on), and once it is switched off meanwhile \(off)", on && !off)
 }
 }
 print(failed == 0 ? "ALL OK" : "\(failed) FAILED")
