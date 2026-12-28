@@ -18,6 +18,8 @@ import SwiftUI
     func stop()
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int)
     func sustain(_ down: Bool, _ time: Double)
+    /// A pedal, or the key that stands for one, while it runs. `false`: it has no use for it now, and the middle one pauses.
+    func act(_ act: Act) -> Bool
 }
 
 extension Engine {
@@ -25,6 +27,7 @@ extension Engine {
     var usesRightPedal: Bool { false }
     func hold() { stop() }
     func sustain(_ down: Bool, _ time: Double) {}
+    func act(_ act: Act) -> Bool { false }
 }
 
 /// One that asks questions, with no beat.
@@ -50,6 +53,8 @@ extension ChordTrainer: Asking {
 }
 
 extension Asker: Asking {}
+
+extension Finder: Asking {}
 
 extension Soloist: Engine {
     var usesRightPedal: Bool { true }
@@ -139,6 +144,7 @@ struct WorkPage: ViewModifier {
                     engine.verdict.act(act)
                     return true
                 }
+                if running, engine.act(act) { return true }
                 guard act == .confirm else { return false }
                 if !isOn || midi.pressed != 64 || !engine.usesRightPedal { toggle() }
                 return true

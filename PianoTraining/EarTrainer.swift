@@ -34,6 +34,7 @@ final class EarTrainer: Asking {
     var course: Course { notes.course }
     var score: Score { notes.score + short.score }
     var isAttended: Bool { current.isAttended }
+    var verdict: OwnVerdict { current.verdict }
 
     func enter() {
         notes.enter()

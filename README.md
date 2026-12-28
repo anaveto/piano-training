@@ -1,6 +1,6 @@
 # Piano Training
 
-An iPad app for practice at a MIDI keyboard, over Bluetooth or USB. It has eleven trainings in six categories. The home screen has a card for each category, and at the top of a training's page the others of its category are one tap away:
+An iPad app for practice at a MIDI keyboard, over Bluetooth or USB. It has twelve trainings in six categories. The home screen has a card for each category, and at the top of a training's page the others of its category are one tap away:
 
 Reading:
 
@@ -11,6 +11,7 @@ Listening:
 
 - **Notes and chords by ear**: the app plays something, and you play it back, in every key: a note or a sequence of notes; only whether a note is higher or lower than the one before; intervals up, down and together; degrees of the scale after a cadence; 35 kinds of chords, the frequent ones with their inversions; bass lines; progressions; scales and modes; and two voices at once in 6 levels. The first note stands on the staff, the others appear as you find them. The middle pedal plays it again.
 - **Playing by ear**: phrases of tunes, played back in every key, in 12 levels.
+- **Finding mistakes**: a passage of real music sounds twice, once with a mistake as players make it, and you say which one is wrong, where, and what it is: a missing or extra note, a wrong key, the rhythm, a stop, and later a loud note, a covered tune, the pedal or the tempo. The mistakes get harder to notice; then there is one version only, with no, one or several mistakes; then no page; and at last what you played yourself that day. It needs a `.scores` file (below).
 
 Theory:
 

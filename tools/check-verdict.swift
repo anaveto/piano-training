@@ -257,7 +257,7 @@ func acts() {
     Subject.allCases.forEach { own.askVerdict(true, in: $0) }
     expect("in all, also those that come later", own.verdictEverywhere)
     own.askVerdict(false, in: .keys)
-    expect("in all but one", Subject.allCases.filter { !own.asksVerdict($0) } == [.keys])
+    expect("in all but one", Subject.allCases.filter { $0.hasVerdict && !own.asksVerdict($0) } == [.keys])
     expect("off at first, and no break but in automatic practice", !Subject.allCases.contains(where: Settings().asksVerdict) && Settings().otherBreak == 0 && Settings().practiceBreak == 30)
 }
 

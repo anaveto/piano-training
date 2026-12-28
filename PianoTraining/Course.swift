@@ -198,6 +198,7 @@ final class Course {
         case .chords: (Self.chords(settings), settings.chordOrder)
         case .byEar: (settings.byEar.path, settings.byEarOrder)
         case .theory: (settings.theory.path, settings.theoryOrder)
+        case .mistakes: (Finding.all, settings.findingOrder)
         case .keys: (Self.keys(settings), settings.keyOrder)
         case .technique: (settings.technique.items, settings.techniqueOrder)
         case .harmony: (settings.harmony.items, settings.harmonyOrder)
@@ -265,6 +266,8 @@ final class Course {
     /// Progressions, improvisations and rhythms: clean once, or tried so many times, and it rests until tomorrow.
     private var isDaily: Bool { [.harmony, .solo, .rhythm].contains(subject) }
     func isPutAway(_ item: String) -> Bool {
+        // Something of today that went a little wrong has to be there.
+        if subject == .mistakes, item == Finding.own { return OwnPlaying.shared.next(besides: seen) == nil }
         guard isDaily, !isPlacing else { return false }
         // A rhythm that is stuck rests for some days.
         if subject == .rhythm, let due = Speeds.shared.records[Self.id(rhythm: item)]?.due, due > today() { return true }
@@ -272,7 +275,7 @@ final class Course {
     }
 
     /// Nothing that could still come today.
-    var isSpent: Bool { isDaily && !isPlacing && !path.contains { isInTurn($0) && (self[$0].stage != .known || self[$0].due <= today()) } }
+    var isSpent: Bool { isDaily && !isPlacing && !path.contains { isInTurn($0) && (self[$0].stage != .known || self[$0].due <= today()) } || subject == .mistakes && focus == Finding.Step.own.rawValue && isPutAway(Finding.own) }
 
     /// Counts what was played or answered of an item. A part that was trained by itself for a while has had its turn, too.
     func count(of item: String, isClean: Bool? = nil) {
@@ -297,6 +300,7 @@ final class Course {
         case .chords: settings.chordRule
         case .byEar: settings.byEarRule
         case .theory: settings.theoryRule
+        case .mistakes: settings.findingRule
         case .keys: settings.keyRule
         case .technique: settings.techniqueRule
         case .harmony: settings.harmonyRule
@@ -696,6 +700,7 @@ final class Course {
         case .rhythm: return Rhythm.name(item) ?? item
         case .technique: return Drill.split(item).flatMap { group, key in Drill(group)?.title(in: key) } ?? item
         case .passages: return Pieces.shared.name(item) ?? item
+        case .mistakes: return Finding.name(item) ?? item
         }
     }
 

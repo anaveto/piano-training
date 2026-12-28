@@ -131,8 +131,8 @@ struct VerdictRows: View {
     var body: some View {
         if let subject {
             Section {
-                Toggle("Your own verdict first", Self.about, isOn: asks(subject))
-                if settings.asksVerdict(subject) { nearness }
+                if subject.hasVerdict { Toggle("Your own verdict first", Self.about, isOn: asks(subject)) }
+                if !subject.hasVerdict || settings.asksVerdict(subject) { nearness }
             }
         } else {
             Section {
@@ -141,7 +141,7 @@ struct VerdictRows: View {
                     Button("None") { (settings.verdictEverywhere, settings.verdictIn) = (false, []) }
                 }
                 .buttonStyle(.borderless)
-                ForEach(Subject.there) { Toggle($0.title, nil, isOn: asks($0)) }
+                ForEach(Subject.there.filter(\.hasVerdict)) { Toggle($0.title, nil, isOn: asks($0)) }
                 nearness
             } header: { Text("Your own verdict first") } footer: { Text(Self.about) }
         }

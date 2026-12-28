@@ -1,5 +1,5 @@
 // Counts answers over several days in a folder of its own, and reads them back as a new start of the app does.
-//   swiftc -swift-version 5 -o check-statistics check-statistics.swift(as main.swift) no-passages.swift ../PianoTraining/{Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,Engraver}.swift; check-statistics EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-statistics check-statistics.swift(as main.swift) no-passages.swift ../PianoTraining/{Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Finding,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,Engraver}.swift; check-statistics EMPTY_FOLDER
 import Foundation
 import os
 

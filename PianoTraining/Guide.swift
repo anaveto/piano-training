@@ -164,6 +164,22 @@ struct Guide: Equatable {
             // What the very item means, unless that would be the answer.
             if facts.isOpen || !Quiz.isAnswer(item), let text = Quiz.explained(item, besides: facts.isOpen ? nil : facts.asked) { own.rows.insert(Row(head: Quiz.name(item) ?? kind.title, text: text), at: 0) }
             return own
+        case .mistakes:
+            guard let (step, _) = Finding.split(item) else { return nil }
+            let one = settings[act: .left], other = settings[act: .right], names = step.isPair ? ("the first one", "the second one") : ("Incorrect", "Correct")
+            let task = step == .own ? "Something that you played today, as you played it. Say what went wrong." : step.isPair ? "The same music twice, once with a mistake. Say which one is wrong" + (step.asksPlace ? step.asksKind ? ", where, and what it is." : ", and where." : ".")
+                : step == .heart ? "First as it is written, then to be judged: is it the same? If not, say what is wrong." : "Is it as it is written? If not, say what is wrong."
+            return Guide("\(Subject.mistakes.title): \(step.name.lowercased())", task, [
+                "What to do": "Read along while it sounds. The answer need not wait for the end." + (step.asksPlace ? " A mistake is pointed out with a tap on its note, or with its key on the piano; the same key again takes the next place where it stands." : "")
+                    + (step.isPair ? "" : " There may be no mistake, one or several."),
+                "The pedals": (step == .own ? "" : "\(Act.title(one)): \(names.0). \(Act.title(other)): \(names.1). ") + (step.asksKind ? "After that the two go along the kinds of mistakes, and \(Act.names(settings[act: .confirm])) takes one." : ""),
+                "The kinds of mistakes": !step.asksKind ? nil : "Missing note: one that is written did not sound. Extra note: one sounded that is not written. Wrong key: another note in place of the written one. Rhythm: a note too early or too late. Stop: the music stood still for a moment."
+                    + (step < .played ? "" : " Loud note: one note sticks out. Tune covered: the left hand is louder than the tune. Pedal: it stays down too long, and the harmonies run into each other. Tempo: it gets faster."),
+                "What counts": step == .which ? "Which one is wrong." : "\(step.isPair ? "Which one, the place" : "Whether it is right, each place")\(step.asksKind ? " and the kind" : ""), all together. "
+                    + (settings.verdictNear == .note ? "The place is the note itself." : "The place is right on the same \(settings.verdictNear == .beat ? "beat" : "bar") in the same hand."),
+                "After the answer": "The place sounds once more, first with the mistake and then as it is written." + (step.asksKind && settings.finding.fix > 0 ? " Then the beat can be played as it should be; that is not judged." : ""),
+                "What it is good for": "To hear in your own playing what went wrong, where, and what it was: only that can be practised.",
+                "From easy to hard": "Which of two is wrong; where; what it is; two hands; how it is played; mistakes that are hard to notice; one version alone; without the page; your own playing of that day."])
         case .solo:
             guard let (_, way) = Solo.split(item) else { return nil }
             let own = settings.solo, fours = way == .fours
@@ -405,7 +421,7 @@ extension Guide {
                 "How it goes": climb,
                 "The first time": new(.passages, settings),
                 "From sight reading": "A bar that goes wrong twice in free tempo comes here by itself."])
-        case .notes, .chords, .byEar, .theory:
+        case .notes, .chords, .byEar, .theory, .mistakes:
             return Guide(subject!.title, "", [:])
         }
     }

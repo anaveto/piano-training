@@ -939,6 +939,70 @@ final class UITests: XCTestCase {
         app.buttons["Done"].tap()
     }
 
+    /// Finding mistakes: by touch and by pedals and keys, two versions and one, without the page, a check-up, and the settings.
+    func testFindingMistakes() {
+        func begin(_ own: String, _ steps: [String], checkUp: Bool = false) {
+            app.terminate()
+            app.launchArguments = ["-checkUp", checkUp ? "YES" : "NO", "-settings", "<" + Data("{\(own)}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A"] + steps { step(name) }
+            see("Connected")
+            enter(app.buttons["Finding mistakes"])
+        }
+        func hand(_ step: String) -> String { "\"autoFinding\":false,\"finding\":{\"chosen\":[\"\(step)\"],\"tempo\":120,\"spacing\":3}" }
+        func answered(_ seconds: Double = 60, line: UInt = #line) {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'The first one. ' OR label BEGINSWITH 'The second one. ' OR label BEGINSWITH 'Bar ' OR label == 'Nothing was wrong'")).firstMatch.waitForExistence(timeout: seconds), "no answer", line: line)
+        }
+        begin(hand("place"), ["silent"])
+        see("Which one is wrong, and where?")
+        shot("asked")
+        app.buttons["First"].tap()
+        see("Tap the note, or play its key")
+        shot("where")
+        let page = app.descendants(matching: .any)["Marked"].firstMatch
+        for (x, y) in [(0.5, 0.3), (0.6, 0.3), (0.4, 0.3), (0.5, 0.7), (0.6, 0.7), (0.4, 0.7), (0.7, 0.3), (0.7, 0.7)] where app.staticTexts["Tap the note, or play its key"].exists { page.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap() }
+        answered(3)
+        shot("answer by touch")
+        XCTAssertEqual(score().dropFirst().first, 1)
+
+        for (name, seconds) in [("hands", 50.0), ("alone", 60), ("heart", 60)] {
+            begin(hand(name), ["perfect", "loud"])
+            sleep(4)
+            shot("\(name) sounds")
+            answered(seconds)
+            shot("\(name) right")
+            XCTAssertEqual(score().last, 100, name)
+        }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        begin(hand("played"), ["silent"])
+        see("Which one is wrong, where, and what is it?")
+        sleep(3)
+        shot("upright and on its side")
+        app.buttons["First"].tap()
+        XCTAssertTrue(app.buttons["Tune covered"].waitForExistence(timeout: 5))
+        shot("kinds")
+        app.buttons["Tune covered"].tap()
+        answered(3)
+        shot("covered")
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        shot("settings")
+        app.buttons["Done"].tap()
+
+        begin("\"finding\":{\"tempo\":120}", ["perfect", "loud"], checkUp: true)
+        XCTAssertTrue(any("Check-up, question 1").waitForExistence(timeout: 15))
+        sleep(4)
+        shot("check-up")
+        sleep(40)
+        shot("check-up goes on")
+        XCTAssertEqual(score().last, 100)
+        XCTAssertGreaterThan(score().first ?? 0, 1)
+        app.buttons["What to do"].tap()
+        sleep(2)
+        shot("guide")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
     /// By itself: something new is named first; then intervals, chords and the first notes of the scale come in turns.
     func testAutomaticPlayingByEar() {
         app.terminate()

@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Finding,Slips,OwnPlaying,OwnVerdict,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead}.swift; check-practice
 // Each player runs in a process of their own, all at the same time. The app keeps the open session in one place, which they share: it is not read here. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -144,7 +144,7 @@ struct Report {
                         if tries[item]! > settings.tries { report.often.append("day \(number) \(item) \(tries[item]!) times") }
                     }
                     var result = 0.0, new = false
-                    let asked = [.notes, .byEar, .theory].contains(block.subject) ? course.next(not: previous.last.map { "\($0)" }) : ""
+                    let asked = [.notes, .byEar, .theory, .mistakes].contains(block.subject) ? course.next(not: previous.last.map { "\($0)" }) : ""
                     switch block.subject {
                     case .notes where Quiz.kind(asked) == nil:
                         let (question, isNew) = course.question(asked, after: previous); previous = question; new = isNew
@@ -155,8 +155,9 @@ struct Report {
                             let played = question.map { note in Double.random(in: 0..<1) < hold * meet("n\(note)", .notes) ? note : note + 1 }
                             course.answer(question, played, seconds: 1); result = played == question ? 1 : 0
                         }
-                    case .notes, .byEar, .theory:
-                        let item = asked, subject = block.subject; clock += 7
+                    case .notes, .byEar, .theory, .mistakes:
+                        // Two versions of a passage take longer than a chord.
+                        let item = asked, subject = block.subject; clock += subject == .mistakes ? 30 : 7
                         if let part = block.part, block.kind == .area, course.part(of: item) != part { report.often.append("day \(number) \(item) in \(part)") }
                         if course.isNew(item) { _ = meet("b" + item, subject); course.shown(item); new = true; break }
                         // The later in the path, the harder: from an octave to chords in every inversion and phrases over two octaves.

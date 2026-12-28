@@ -196,6 +196,7 @@ struct Settings: Codable, Equatable {
     var autoNotes = true
     var autoByEar = true
     var autoTheory = true
+    var autoFinding = true
     var autoSolo = true
     var autoChords = true
     var autoKeys = true
@@ -254,6 +255,8 @@ struct Settings: Codable, Equatable {
     /// Of what Notes and chords by ear asks besides single notes.
     var heardRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
     var theoryRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
+    /// Nobody finds version, place and kind by chance: fewer are enough.
+    var findingRule = Rule(known: 4, judgeSlow: false, firm: 2, most: 4, start: 2, days: 2)
     var keyRule = Rule(known: 4, distance: 0, nextDay: false, slips: 2, firm: 4, most: 4, start: 2, days: 1)
     var techniqueRule = Rule(known: 4, slips: 2, firm: 2, most: 6, start: 4, days: 2)
     var soloRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
@@ -273,6 +276,7 @@ struct Settings: Codable, Equatable {
     var noteOrder: [String] = []
     var byEarOrder: [String] = []
     var theoryOrder: [String] = []
+    var findingOrder: [String] = []
     var chordOrder: [String] = []
     var keyOrder: [String] = []
     var techniqueOrder: [String] = []
@@ -293,6 +297,8 @@ struct Settings: Codable, Equatable {
     var asksNotes = true
     var theoryErrors = 5
     var theory = Quiz(.theory)
+    var findingErrors = 5
+    var finding = Finding()
     var chordErrors = 5
     var keyErrors = 5
     var techniqueErrors = 5

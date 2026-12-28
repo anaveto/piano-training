@@ -47,8 +47,9 @@ struct Courses {
     let solo = Course(.solo, .load())
     let rhythm = Course(.rhythm, .load())
     let passages = Course(.passages, .load())
+    let mistakes = Course(.mistakes, .load())
 
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .chords: chords; case .harmony: harmony; case .leads: leads; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo } }
+    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .chords: chords; case .harmony: harmony; case .leads: leads; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo; case .mistakes: mistakes } }
 
     /// Those whose selection holds nothing that could be played: they would show an empty page.
     func empty(_ settings: Settings) -> [Subject] {
@@ -62,6 +63,7 @@ struct Courses {
     func all(_ settings: Settings) -> [Subject: Course] {
         var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo]
         if LeadBook.isThere { all[.leads] = leads }
+        if Finding.isThere { all[.mistakes] = mistakes }
         if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
         if !passages.path.isEmpty { all[.passages] = passages }
         let empty = empty(settings)
@@ -668,6 +670,8 @@ struct TrainingView<Question: View, Controls: View>: View {
     var isEmpty = false
     /// The most of the page's height that the settings take.
     var share = 0.38
+    /// The question needs the whole width: what else stands beside it goes below.
+    var isBroad = false
     @ViewBuilder let question: Question
     @ViewBuilder let controls: Controls
     @State private var showsProgress = false
@@ -679,25 +683,17 @@ struct TrainingView<Question: View, Controls: View>: View {
     var body: some View {
         GeometryReader { area in
             let wide = area.size.width > area.size.height
-            let layout = wide ? AnyLayout(HStackLayout(spacing: 24)) : AnyLayout(VStackLayout(spacing: 24))
+            let row = AnyLayout(HStackLayout(spacing: 24)), column = AnyLayout(VStackLayout(spacing: 24))
             VStack(spacing: 24) {
-                layout {
+                (wide && !isBroad ? row : column) {
                     question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
                         .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress || showsSettings, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
-                    ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors, color: settings.color(.wrong), showsProgress: $showsProgress)
-                        .padding(16)
-                        .background(Color.card, in: .rect(cornerRadius: 16))
-                        .frame(width: wide ? 400 : nil)
+                    if !(wide && isBroad) { errors(wide) }
                 }
-                // The question keeps its room: the settings scroll where they need more than theirs.
-                ViewThatFits(in: .vertical) {
-                    VStack(spacing: 16) { controls }.padding(24)
-                    ScrollView { VStack(spacing: 16) { controls }.padding(24) }.scrollIndicatorsFlash(onAppear: true)
+                (wide ? row : column) {
+                    if wide, isBroad { below(area.size.height).frame(maxHeight: .infinity, alignment: .top); errors(wide) } else { below(area.size.height) }
                 }
-                .font(.title3)
-                .frame(maxHeight: share * area.size.height)
                 .fixedSize(horizontal: false, vertical: true)
-                .background(Color.card, in: .rect(cornerRadius: 16))
             }
             .padding(24)
         }
@@ -719,6 +715,25 @@ struct TrainingView<Question: View, Controls: View>: View {
             settings.save()
             course.adopt(settings)
         }
+    }
+
+    private func errors(_ wide: Bool) -> some View {
+        ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : subject == .mistakes ? settings.findingErrors : settings.chordErrors, color: settings.color(.wrong), showsProgress: $showsProgress)
+            .padding(16)
+            .background(Color.card, in: .rect(cornerRadius: 16))
+            .frame(width: wide ? 400 : nil)
+    }
+
+    /// The question keeps its room: the settings scroll where they need more than theirs.
+    private func below(_ height: CGFloat) -> some View {
+        ViewThatFits(in: .vertical) {
+            VStack(spacing: 16) { controls }.padding(24)
+            ScrollView { VStack(spacing: 16) { controls }.padding(24) }.scrollIndicatorsFlash(onAppear: true)
+        }
+        .font(.title3)
+        .frame(maxHeight: share * height)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(Color.card, in: .rect(cornerRadius: 16))
     }
 }
 

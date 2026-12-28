@@ -60,6 +60,8 @@ extension Course {
         var order: [String] = [], all: [String: [String]] = [:]
         for item in path {
             let own = kind(of: item)
+            // Which of two is wrong is asked with the place of it, and one's own playing is not there to order.
+            if subject == .mistakes, ["which", "own"].contains(own) { continue }
             if all[own] == nil { order.append(own) }
             all[own, default: []].append(item)
         }
@@ -79,8 +81,8 @@ extension Course {
 
     private var most: Int { subject.isPlayed ? settings.placeExercises : settings.placeQuestions }
     /// So many harder questions have to be right before a whole kind is taken as learned: one alone may be luck, or the one that is known.
-    /// An exercise is no luck, and notes are counted together.
-    private func sure(_ item: String) -> Int { subject.isPlayed || isNote(item) ? 1 : 2 }
+    /// An exercise is no luck, nor are version, place and kind of a mistake, and notes are counted together.
+    private func sure(_ item: String) -> Int { subject.isPlayed || isNote(item) || subject == .mistakes ? 1 : 2 }
     /// A single note, or some in a row.
     private func isNote(_ item: String) -> Bool { subject == .notes && Quiz.kind(item) == nil }
 
@@ -377,6 +379,7 @@ extension Course {
                 unasked.append(kind.items[Self.easy(kind.items) - 1])
             }
         }
+        if subject == .mistakes { passed.formUnion(path.filter { $0.hasPrefix("which:") && passed.contains($0.replacing("which:", with: "place:")) }) }
         passed.subtract(own.missed)
         settled(path.filter(passed.contains), first: unasked, isWhole: isWhole || own.isOver || own.questions >= most)
         log.notice("check-up of \(self.subject.rawValue, privacy: .public) over after \(own.questions): \(passed.count) of \(self.path.count), not known \(own.unknown.joined(separator: " "), privacy: .public)")

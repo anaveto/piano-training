@@ -17,7 +17,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
 
 /// Left in the middle, the very first check-up goes on where it was.
 @MainActor func leftCheckUps() {
-    for subject in [Subject.chords, .notes, .byEar, .theory, .keys] {
+    for subject in [Subject.chords, .notes, .byEar, .theory, .mistakes, .keys] {
         let folder = root.appending(path: "left-\(subject.rawValue)")
         var course = Course(subject, Settings(), folder), last: Placement?
         course.begin()
@@ -25,7 +25,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             let item = course.next()
             switch subject {
             case .chords: course.answer(chord: item, right: true, seconds: 2)
-            case .notes, .byEar, .theory: hear(course, item, true)
+            case .notes, .byEar, .theory, .mistakes: hear(course, item, true)
             default: course.played(item, "2-\(item)", share: 1, staves: [1, 1], alone: false, tempo: 60, goal: 60, automatic: true)
             }
         }

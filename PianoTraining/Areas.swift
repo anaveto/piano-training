@@ -18,6 +18,7 @@ struct Area: Hashable, Identifiable {
         case .harmony: Voicing(rawValue: part)?.name ?? part
         case .solo: SoloWay(rawValue: part)?.name ?? part
         case .leads: LeadWay(rawValue: part)?.name ?? part
+        case .mistakes: Finding.Step(rawValue: part)?.name ?? part
         case .technique: part
         case .passages: Pieces.shared.find(part + ":heart").map { $0.piece.name($0.excerpt) } ?? part
         }
@@ -35,7 +36,7 @@ extension Course {
         switch subject {
         case .chords, .keys: ""
         case .notes: Quiz.kind(item)?.rawValue ?? ""
-        case .byEar, .theory, .rhythm, .leads, .passages: String(item.prefix { $0 != ":" })
+        case .byEar, .theory, .rhythm, .leads, .passages, .mistakes: String(item.prefix { $0 != ":" })
         case .harmony, .solo: item.split(separator: ":").dropFirst().first.map(String.init) ?? ""
         case .technique: Drill.split(item).flatMap { Drill($0.group)?.family.rawValue } ?? ""
         }

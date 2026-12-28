@@ -210,6 +210,37 @@ func playChord(_ id: String) {
     }
 }
 let start = Date()
+
+/// A pedal by its controller number: down and up again.
+func pedal(_ number: UInt32) {
+    guard let source = sources.first(where: { $0.name == selected })?.ref else { return }
+    send([0x20B0007F | number << 8], source)
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { send([0x20B00000 | number << 8], source) }
+}
+
+/// Finding mistakes, by pedals and keys alone: which version, then each mistake with its key, as often as it takes to come to its place, and its kind.
+var mistakesAsked = 0
+func find(_ text: String) {
+    mistakesAsked += 1
+    if silent { return }
+    func value(_ name: String) -> String { text.components(separatedBy: " " + name + "=").last!.split(separator: " ").first.map(String.init) ?? "" }
+    let isOne = ["alone", "heart", "own"].contains(value("step")), isWrong = !perfect && !isOne && mistakesAsked % 2 == 1, version = (value("version") == "0") != isWrong ? 0 : 1, kinds = value("kinds").split(separator: ",").map(String.init), asked = mistakesAsked
+    let marks = text.split(separator: " ").filter { $0.filter { $0 == ":" }.count == 3 }.map { $0.split(separator: ":").map(String.init) }
+    var time = 0.6
+    func next(_ work: @escaping () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + time) { if asked == mistakesAsked { work() } }
+        time += 0.45
+    }
+    if value("step") != "own" { next { pedal(version == 0 ? 67 : 64) } }
+    if isOne ? version == 1 : value("step") == "which" { return }
+    for mark in marks {
+        if let key = Int(mark[1]), key > 0 { for _ in 0..<Int(mark[2])! { next { press(key) } } }
+        if value("step") == "place" { if Int(mark[3])! > 1 { next { pedal(66) } }; continue }
+        for _ in 0...(kinds.firstIndex(of: mark[0]) ?? 0) { next { pedal(64) } }
+        next { pedal(66) }
+    }
+    if isOne { next { pedal(66) } }
+}
 /// A long piece in free tempo comes in several lines.
 var moments: [String] = []
 func handleLine(_ line: String) {
@@ -255,6 +286,7 @@ func handleLine(_ line: String) {
         }
         return
     }
+    if text.hasPrefix("mistakes ") { find(text); return }
     if text.hasPrefix("chord "), let asked = text.range(of: " asked ") { playChord(String(text[asked.upperBound...])); return }
     guard text.hasPrefix("sound ["), let open = text.firstIndex(of: "["), let close = text.firstIndex(of: "]") else { return }
     let notes = text[text.index(after: open)..<close].split(separator: ",").map { Int($0.trimmingCharacters(in: .whitespaces))! }
@@ -289,11 +321,8 @@ func command(_ line: String) {
     let words = line.split(separator: " ").map(String.init)
     switch words.first {
     case "pedal":
-        guard let source = sources.first(where: { $0.name == selected })?.ref else { return }
-        // By its controller number, the middle one if none is named.
-        let pedal = UInt32(words.dropFirst().first ?? "66")! << 8
-        send([0x20B0007F | pedal], source)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { send([0x20B00000 | pedal], source) }
+        // The middle one if none is named.
+        pedal(UInt32(words.dropFirst().first ?? "66")!)
     case "add":
         var source = MIDIEndpointRef()
         let status = MIDISourceCreateWithProtocol(client, words[1] as CFString, ._1_0, &source)

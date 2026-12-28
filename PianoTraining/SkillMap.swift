@@ -2,12 +2,12 @@ import Foundation
 import Observation
 
 /// Something that notes and answers tell about: "r.ledger.1.down" are the left hand's notes below the staff. The first letter is
-/// the training: r reading, f what stands in music, e notes and chords by ear, b playing by ear, y theory, c chords, h rhythm, p progressions, i improvisation, l lead sheets, t technique; the letter alone
+/// the training: r reading, f what stands in music, e notes and chords by ear, b playing by ear, y theory, c chords, h rhythm, p progressions, i improvisation, l lead sheets, t technique, m finding mistakes; the letter alone
 /// is all of it.
 struct Ability: Identifiable, Hashable {
     let id: String
 
-    static let trainings: [Character: Subject] = ["r": .keys, "f": .keys, "e": .notes, "b": .byEar, "y": .theory, "c": .chords, "h": .rhythm, "p": .harmony, "i": .solo, "l": .leads, "t": .technique]
+    static let trainings: [Character: Subject] = ["r": .keys, "f": .keys, "e": .notes, "b": .byEar, "y": .theory, "c": .chords, "h": .rhythm, "p": .harmony, "i": .solo, "l": .leads, "t": .technique, "m": .mistakes]
     var subject: Subject { Self.trainings[id.first!]! }
     private var parts: [String] { id.split(separator: ".", omittingEmptySubsequences: false).map(String.init) }
 
@@ -43,6 +43,7 @@ struct Ability: Identifiable, Hashable {
             if parts[1] == "root" { return "On \(Chord(root: Int(parts[2]) ?? 0, type: .major).symbol)" }
             return parts[1] == "kind" ? Chord(root: 0, type: ChordType(rawValue: parts[2]) ?? .major).symbol + " and the like" : parts[1] == "bass" ? "With a bass note" : "Other ways of writing"
         case "h": return parts[1] == "hand" ? (parts[2] == "0" ? "Right hand" : "Left hand") : parts[1] == "ratio" ? Ratio(parts[2])?.name ?? rest : Skill.named[parts[1]]?.name ?? rest
+        case "m": return parts[1] == "kind" ? Finding.Kind(rawValue: parts[2])?.name ?? rest : Finding.Step(rawValue: parts[2])?.name ?? rest
         case "l" where parts[1] == "way": return LeadWay(rawValue: parts[2])?.name ?? rest
         case "i" where parts[1] == "way": return SoloWay(rawValue: parts[2])?.name ?? rest
         case "p", "l", "i":
@@ -67,6 +68,7 @@ struct Ability: Identifiable, Hashable {
         case ("c", let kind):
             guard let chord = Chord(id: item) else { return false }
             return kind == "root" ? chord.root == Int(parts[2]) : kind == "kind" ? chord.type.rawValue == parts[2] : kind == "bass" && chord.bass != nil
+        case ("m", let what): return Finding.split(item).map { what == "kind" ? $0.kinds.map(\.rawValue).contains(parts[2]) : $0.step.rawValue == parts[2] } ?? false
         case ("h", "ratio"): return item == "\(parts[2]):0"
         case ("f", "c"): return Chord(id: item)?.type.rawValue == parts[2]
         case ("h", let skill): return item.hasPrefix(skill + ":")
@@ -217,6 +219,9 @@ final class SkillMap {
         } else if ["byear", "theory"].contains(kind), let answer = try? decoder.decode(Answer.self, from: line), let item = answer.chord {
             let sharps = answer.symbol.flatMap { Int($0) }.map { MusicKey(rawValue: $0).sharps } ?? 0
             add(Ability.heard(item).union(["\(Quiz.kind(item).map(Ability.letter) ?? "b").keys.\(abs(sharps) > 3 ? "many" : "few")"]), answer.right ? 1 : 0)
+        } else if kind == "finding", let answer = try? decoder.decode(Answer.self, from: line), let (step, kinds) = answer.chord.flatMap(Finding.split) {
+            // Of several kinds nothing says which was the hard one.
+            add(["m", "m.step.\(step.rawValue)"] + (kinds.count == 1 ? ["m.kind.\(kinds[0].rawValue)"] : []), answer.right ? 1 : 0)
         } else if kind == "chord", let answer = try? decoder.decode(Answer.self, from: line), let id = answer.chord, let chord = Chord(id: id) {
             var ids = ["c", "c.root.\(chord.root)", "c.kind.\(chord.type.rawValue)"]
             if chord.bass != nil { ids.append("c.bass") }
