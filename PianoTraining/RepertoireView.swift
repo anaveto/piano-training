@@ -44,7 +44,7 @@ struct RepertoireView: View {
                     Section {
                         ForEach(now) { row($0) }
                         if rest > 0 { Text(now.isEmpty ? "\(counted(rest, "piece")) kept ready can wait: what comes back has had its share of today." : "\(counted(rest, "more piece")) after that, as far as the day's share goes.").foregroundStyle(.secondary) }
-                    } header: { Text("To play again") } footer: { Text("Pieces you want to keep ready, the longest overdue first. “Step by step” begins with the hardest bars, then comes the whole piece. Each time, they come back later.") }
+                    } header: { Text("To play again") } footer: { Text("Pieces you want to keep ready, the longest overdue first. “Step by step” begins with the hardest bars, then comes the whole piece. After how many days each comes back is set on its page.") }
                 }
                 ForEach([OwnPiece.State.learning, .want, .can, .once]) { state in
                     let own = mine.all.filter { $0.state == state }.sorted { (mine.composer($0), mine.title($0)) < (mine.composer($1), mine.title($1)) }
@@ -485,10 +485,7 @@ struct RepertoirePiece: View {
                 if let own {
                     if own.isPlayed(on: .practice) { Said("Played today", "Undo") { mine.takeBack(id, .practice) } } else { Button("Played today") { mine.played(id) } }
                     NavigationLink { DaysView(id: id) } label: { LabeledContent("Days and dates", value: own.played.max().map { "last played \($0.formatted(date: .long, time: .omitted))" } ?? "no day yet") }
-                    if own.state == .can {
-                        Toggle("Keep it ready", "The piece comes back to be played again: first after 7 days, then after twice as long each time.", isOn: Binding { own.pause != nil } set: { on in change { $0.pause = on ? 7 : nil } })
-                        if let due = own.due { LabeledContent("Comes back", value: due.formatted(date: .long, time: .omitted)) }
-                    }
+                    KeepReady(own: own) { change($0) }
                     if work == nil {
                         TextField("Title", text: text(\.title), prompt: Text("Title").foregroundStyle(.secondary))
                         TextField("Composer", text: text(\.composer), prompt: Text("Composer").foregroundStyle(.secondary))

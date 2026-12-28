@@ -72,6 +72,20 @@ func check(_ right: Bool, _ what: String) {
         mine.remove(work.id)
     }
 
+    // The days until a piece comes back are the user's, for every status.
+    if let work = list.works.first(where: { $0.play != nil }) {
+        let kept = Repertoire(folder.appending(path: "ready"), list)
+        for (state, pause, isSteady) in [(OwnPiece.State.want, 1, true), (.learning, 3, false), (.once, 45, true), (.can, 400, false)] {
+            let last = Calendar.current.date(byAdding: .day, value: -pause, to: .practice)!
+            kept.put({ var own = kept.add(work, state); (own.pause, own.isSteady, own.played, own.through, own.before) = (pause, isSteady ? true : nil, [last], state == .can ? last : nil, nil); return own }())
+            let isDue = kept.due.map(\.id) == [work.id]
+            kept.played(work.id)
+            check(isDue && kept.due.isEmpty && kept[work.id]?.pause == (isSteady ? pause : 2 * pause), "\(state.rawValue): back after \(pause) days, then after \(kept[work.id]?.pause ?? 0)")
+        }
+        let new = OwnPiece(id: "x", title: "x", composer: "", added: Calendar.current.date(byAdding: .day, value: -8, to: .practice)!, pause: 7)
+        check(new.due.map { $0 <= .practice } ?? false && OwnPiece(id: "x", title: "x", composer: "").due == nil, "never played: from the day on which it was added; without days it does not come back")
+    }
+
     // The days: taken back, entered afterwards, also from before the app was there.
     if let work = list.works.first(where: { $0.play != nil }) {
         let kept = Repertoire(folder.appending(path: "days"), list), years = Calendar.current.date(from: DateComponents(year: 2011, month: 3, day: 5))!

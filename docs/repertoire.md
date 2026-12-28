@@ -12,12 +12,15 @@ Its lists, its scores and its notes for the search are files that are not in thi
 - What is nowhere to be found can be added by hand.
 - Each piece can go on the player's own list: want to play, learning, can play, once played.
 - What is played in Learn a piece is noted by itself, with its day. A clean play-through makes a piece "Can play": 95% of the notes right, at four fifths of the tempo or more, and no bar in which the music stood still.
-- "Keep it ready" brings a piece that can be played back after 7 days, then after longer times.
+- "Keep it ready" brings a piece back to be played again, whatever its status: after as many days as the player sets, 7 at first, then after twice as many each time or always after the same.
+- The days on which a piece was played, and when it was begun and learned, can be entered, changed and deleted, for any year.
+- Title, composer, levels and what a piece trains can be corrected. The player's words stand over the list's, also for the next pieces, until they are put back.
 - The list can be saved as a file or as a table, and taken in again.
 
 ## Next pieces
 
 - At the top of the page stand short pieces for the weakest areas by the app's records, each with its reason, and one to read at sight.
+- A piece that was swiped away, or read at sight, stands in a list and can be brought back.
 - They can be easier or harder; to learn in days, weeks or months; for a chosen area or period; or only from one's own books.
 - The page of a piece shows easier and harder ones of the same kind, and more like it.
 

@@ -315,6 +315,8 @@ struct OwnPiece: Codable, Identifiable, Equatable {
     var book = "", note = ""
     /// Of what is to stay ready: days until it comes back.
     var pause: Int?
+    /// Always after the same number of days, not after twice as many each time.
+    var isSteady: Bool?
     /// The piece in Pieces that it is worked on in.
     var work: String?
     /// When it was last played from beginning to end.
@@ -326,7 +328,12 @@ struct OwnPiece: Codable, Identifiable, Equatable {
     func isPlayed(on day: Date) -> Bool { played.contains { Calendar.current.isDate($0, inSameDayAs: day) } }
 
     /// It comes back on this day.
-    var due: Date? { guard state == .can, let pause, let last = through ?? learned else { return nil }; return Calendar.current.date(byAdding: .day, value: pause, to: last) }
+    var due: Date? {
+        guard let pause else { return nil }
+        // Of one that can be played only the whole counts, before that every day on which it was played.
+        let last = state == .can ? through ?? learned : [through, played.max()].compactMap { $0 }.max()
+        return Calendar.current.date(byAdding: .day, value: pause, to: last ?? added)
+    }
 }
 
 /// The user's own list, one file.
@@ -433,7 +440,7 @@ final class Repertoire {
             own.played.append(day)
         }
         if isWhole, own.through.map({ $0 <= day }) ?? true {
-            if isDue, let pause = own.pause { own.pause = pause * 2 }
+            if isDue, own.isSteady != true, let pause = own.pause { own.pause = pause * 2 }
             own.through = day
         }
         put(own)

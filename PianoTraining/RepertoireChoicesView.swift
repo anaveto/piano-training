@@ -149,3 +149,17 @@ struct CorrectionView: View {
         if mine.corrections[id]?[keyPath: part] != nil { Said("In the list: \(said(listed))", "As in the list") { mine.correct(id) { $0[keyPath: part] = nil } } }
     }
 }
+
+/// When a piece comes back to be played again, whatever its status.
+struct KeepReady: View {
+    let own: OwnPiece, change: ((inout OwnPiece) -> Void) -> Void
+
+    var body: some View {
+        Toggle("Keep it ready", "The piece comes back to be played again.", isOn: Binding { own.pause != nil } set: { on in change { $0.pause = on ? 7 : nil } })
+        if let pause = own.pause {
+            Number("Comes back after", nil, usual: nil, Binding { pause } set: { new in change { $0.pause = new } }, 1...max(3650, pause)) { counted($0, "day") }
+            Toggle("Later each time", "Twice as many days each time you have played it. Off: always the same number of days.", isOn: Binding { own.isSteady != true } set: { on in change { $0.isSteady = on ? nil : true } })
+            if let due = own.due { LabeledContent("Comes back on", value: due.formatted(date: .long, time: .omitted)) }
+        }
+    }
+}
