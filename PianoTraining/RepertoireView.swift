@@ -38,7 +38,12 @@ struct RepertoireView: View {
                     NavigationLink { MostListedView(player: player, statistics: statistics, courses: courses, centre: centre) } label: { Named(Words("Most listed pieces", "What exam boards and teachers name most often, level by level.")) }
                 }
                 if !mine.due.isEmpty {
-                    Section { ForEach(mine.due) { row($0) } } header: { Text("To play again today") } footer: { Text("Pieces you want to keep ready. “Step by step” begins with the hardest bars, then comes the whole piece. Each time, they come back later.") }
+                    // One at a time, and only while the day has room for what comes back.
+                    let now = Returning.shared.isOpen ? Array(mine.due.prefix(1)) : [], rest = mine.due.count - now.count
+                    Section {
+                        ForEach(now) { row($0) }
+                        if rest > 0 { Text(now.isEmpty ? "\(counted(rest, "piece")) kept ready can wait: what comes back has had its share of today." : "\(counted(rest, "more piece")) after that, as far as the day's share goes.").foregroundStyle(.secondary) }
+                    } header: { Text("To play again") } footer: { Text("Pieces you want to keep ready, the longest overdue first. “Step by step” begins with the hardest bars, then comes the whole piece. Each time, they come back later.") }
                 }
                 ForEach([OwnPiece.State.learning, .want, .can, .once]) { state in
                     let own = mine.all.filter { $0.state == state }.sorted { ($0.composer, $0.title) < ($1.composer, $1.title) }
@@ -335,6 +340,24 @@ struct Chosen<Value: Hashable>: View {
             // The app's own switch would stand there as grey rows that cannot be chosen.
             .toggleStyle(.automatic)
             .menuActionDismissBehavior(.disabled)
+        }
+    }
+}
+
+/// The time that a piece kept ready takes, once it has come back, belongs to the day's share for what comes back.
+struct ReturnCount: ViewModifier {
+    let work: String, isPlayed: Bool
+    @State private var isBack = false
+
+    func body(content: Content) -> some View {
+        content.onChange(of: isPlayed) {
+            if isPlayed {
+                isBack = Repertoire.shared.isDue(work: work)
+                if isBack { Returning.shared.count(isBack: false) }
+            } else if isBack {
+                isBack = false
+                Returning.shared.count(isBack: true)
+            }
         }
     }
 }

@@ -423,7 +423,10 @@ final class Repertoire {
         if isWhole, var own = self[own.id], own.state != .can { move(&own, .can); put(own) }
     }
 
-    /// What is to stay ready and comes back today.
+    /// Whether the piece of Pieces is one that is to stay ready and has come back.
+    func isDue(work: String) -> Bool { all.contains { $0.work == work && $0.due.map { $0 <= .practice } ?? false } }
+
+    /// What is to stay ready and comes back today, the longest overdue first.
     var due: [OwnPiece] { all.filter { $0.due.map { $0 <= .practice } ?? false }.sorted { $0.due! < $1.due! } }
 
     // MARK: Files
