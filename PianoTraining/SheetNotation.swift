@@ -220,16 +220,6 @@ extension Sheet {
                                              + (bar.opens == true ? [Node("repeat", ["direction": "forward"])] : [])))
             }
             var changes = bar.clefs.filter { $0.tick > 0 && $0.tick < whole }
-            // Verovio takes a clef right before grace notes for one after them: it stands before the rest that comes first, if there is one.
-            for (i, clef) in changes.enumerated() where !isFile {
-                let near = bar.voices.filter { $0.staff == clef.staff }.map { voice in
-                    let starts = Self.starts(voice.events, bar: whole)
-                    return voice.events.indices.map { (start: starts[$0], event: voice.events[$0]) }
-                }
-                if near.contains(where: { $0.contains { $0.start == clef.tick && $0.event.isGrace } }),
-                   let rest = near.flatMap({ $0 }).last(where: { $0.start < clef.tick && $0.event.pitches.isEmpty && !$0.event.isGrace })?.start, rest > 0,
-                   !near.contains(where: { $0.contains { rest..<clef.tick ~= $0.start && !$0.event.pitches.isEmpty } }) { changes[i].tick = rest }
-            }
             // Octave lines of its own; else far above the staff one takes the notes down, below the lower one up.
             var lift = [0, 0]
             let shifts = (bar.octaves ?? []).filter { $0.from < whole }.map { (staff: $0.staff, from: $0.from, to: min(whole, $0.to ?? whole), up: $0.up) }
@@ -298,7 +288,8 @@ extension Sheet {
                     measure.children.append(Node("note", ["print-object": "no"], [Node("rest"), Node("duration", text: "\(ticks)"), Node("voice", text: name), Node("type", text: type)] + around + [Node("staff", text: "\(staff + 1)")] + bracket))
                     now += ticks
                 }
-                if turns[staff] {
+                // A step that no plain rest fills Verovio takes for another length.
+                if turns[staff] || (tick - now) % 15 != 0 {
                     for stop in places.filter({ $0.staff == staff && $0.tick > now && $0.tick < tick }).map(\.tick).sorted() + [tick] {
                         if (stop - now) % 15 != 0, let (type, ticks) = [("quarter", 320), ("eighth", 160), ("16th", 80), ("32nd", 40), ("64th", 20)].first(where: { $0.1 <= stop - now && (stop - now - $0.1) % 15 == 0 }) {
                             rest(type, ticks, inThree: true)
@@ -311,23 +302,46 @@ extension Sheet {
                 }
                 go(to: tick)
             }
+            let lanes = max(4, bar.voices.filter { $0.staff == 0 }.count + 1)
+            // The clefs of a staff stand in one voice, in the order of their times, one that begins something at each of them: behind a longer note a clef would come too late.
+            // Where there is none, or it begins on the other staff, they have a voice of their own that is not seen; so they do beside a rest that only fills the staff.
+            let homes = (0...1).map { staff -> Int? in
+                let ticks = Set(changes.filter { $0.staff == staff }.map(\.tick))
+                return bar.voices.indices.first { v in
+                    let events = bar.voices[v].events
+                    return bar.voices[v].staff == staff && events.first { $0.gap == nil }?.pitches.first?.isAcross != true
+                        && ticks.isSubset(of: zip(events, Self.starts(events, bar: whole)).filter { $0.0.gap == nil && !$0.0.isGrace }.map(\.1))
+                }
+            }
+            func isFiller(_ voice: Voice) -> Bool {
+                !isFile && homes[voice.staff] == nil && voice.events.allSatisfy(\.pitches.isEmpty) && bar.voices.contains { other in other.staff != voice.staff && other.events.contains { $0.pitches.contains(where: \.isAcross) } }
+            }
             for (v, voice) in bar.voices.enumerated() {
-                let starts = Self.starts(voice.events, bar: whole), tuplets = Tuplets(voice.events), beams = beams(voice.events, starts, number, tuplets, metres[number]), pairs = Self.pairs(voice.events)
-                if voice.events.allSatisfy({ $0.gap != nil }) { continue }
+                let events = isFile ? voice.events : Self.filled(voice.events)
+                let starts = Self.starts(events, bar: whole), tuplets = Tuplets(events), beams = beams(events, starts, number, tuplets, metres[number]), pairs = Self.pairs(events)
+                if voice.events.allSatisfy({ $0.gap != nil }) || isFiller(voice) { continue }
                 if !empty, voice.events.allSatisfy(\.pitches.isEmpty), bar.voices.contains(where: { $0.staff == voice.staff && $0 != voice && $0.events.contains { !$0.pitches.isEmpty } && $0.events[0].gap == nil }) { continue }
-                let name = "\(voice.staff * 4 + bar.voices[..<v].filter { $0.staff == voice.staff }.count + 1)"
+                let name = "\(voice.staff * lanes + bar.voices[..<v].filter { $0.staff == voice.staff }.count + 1)"
                 if turns[voice.staff] { go(to: 0) }
-                for (e, written) in voice.events.enumerated() where written.gap == nil {
+                for (e, written) in events.enumerated() where written.gap == nil {
                     let event = written
                     let start = starts[e], ticks = event.isGrace ? 0 : min(starts[e + 1], max(whole, start + 1)) - start
                     if start >= whole, !event.isGrace { throw Unfit("bar \(number + 1) is too long") }
-                    for clef in changes where clef.staff == voice.staff && clef.tick <= start {
+                    for clef in changes where clef.staff == voice.staff && clef.tick <= start && (isFile || homes[clef.staff] == v) {
                         wait(to: clef.tick, name, voice.staff)
                         measure.children.append(Node("attributes", [:], [text(clef)]))
                         changes.removeAll { $0 == clef }
                     }
                     if !later.isEmpty { shift(to: start, voice.staff) }
                     wait(to: start, name, voice.staff)
+                    if event.marks.contains("hidden") {
+                        let marks = tuplets.marks[e].map { [Node("notations", [:], $0.map { Node("tuplet", ["type": $0, "bracket": "no"]) })] } ?? []
+                        measure.children.append(Node("note", ["print-object": "no"], [Node("rest"), Node("duration", text: "\(ticks)"), Node("voice", text: name), Node("type", text: Self.names[event.length.type]!)]
+                                                         + (0..<event.length.dots).map { _ in Node("dot") } + [Node("time-modification", [:], [Node("actual-notes", text: "\(event.length.actual)"), Node("normal-notes", text: "\(event.length.normal)")]),
+                                                                                                                Node("staff", text: "\(voice.staff + 1)")] + marks))
+                        now = start + ticks
+                        continue
+                    }
                     let own = curves[Place(bar: number, voice: v, event: e)]
                     var marks = (own?.stops ?? []).map { Node("slur", ["type": "stop", "number": "\($0)"]) } + (own?.starts ?? []).map { Node("slur", ["type": "start", "number": "\($0)"]) }
                     let ahead = event.marks.contains { ["glissando", "slide"].contains($0) } && next(after: Engraving.Spot(bar: number, voice: v, event: e, pitch: nil), before: range.upperBound)
@@ -365,7 +379,7 @@ extension Sheet {
                         if event.marks.contains("cue") { note.children.insert(Node("cue"), at: 0) }
                         note.children.append(Node("voice", text: name))
                         if event.length.type > 0 {
-                            note.children.append(Node("type", text: [1: "whole", 2: "half", 4: "quarter", 8: "eighth", 16: "16th", 32: "32nd", 64: "64th", 128: "128th"][pairs[e] == nil ? event.length.type : event.length.type / 2] ?? "quarter"))
+                            note.children.append(Node("type", text: Self.names[pairs[e] == nil ? event.length.type : event.length.type / 2] ?? "quarter"))
                             note.children += (0..<event.length.dots).map { _ in Node("dot") }
                             if pairs[e] != nil { note.children.append(Node("time-modification", [:], [Node("actual-notes", text: "2"), Node("normal-notes", text: "1")])) }
                             else if event.length.isTuplet { note.children.append(Node("time-modification", [:], [Node("actual-notes", text: "\(event.length.actual)"), Node("normal-notes", text: "\(event.length.normal)")])) }
@@ -381,6 +395,17 @@ extension Sheet {
                 if !later.isEmpty { shift(to: whole - 1, voice.staff) }
             }
             shift(to: whole, nil)
+            // The others have a voice of their own that is not seen.
+            for staff in 0...1 where !isFile && changes.contains(where: { $0.staff == staff }) {
+                let name = "\(staff * lanes + bar.voices.filter { $0.staff == staff }.count + 1)"
+                go(to: 0)
+                for clef in changes.filter({ $0.staff == staff }).sorted(by: { $0.tick < $1.tick }) {
+                    wait(to: clef.tick, name, staff)
+                    measure.children.append(Node("attributes", [:], [text(clef)]))
+                }
+                wait(to: whole, name, staff)
+                changes.removeAll { $0.staff == staff }
+            }
             for clef in changes {
                 go(to: clef.tick)
                 measure.children.append(Node("attributes", [:], [text(clef)]))
@@ -416,6 +441,22 @@ extension Sheet {
                 if let last = out.lastIndex(where: { $0.staff == own.staff }), out[last].end == from, out[last].up == own.up { out[last].end = to } else { out.append((from, to, own.staff, own.up)) }
             }
             begun += whole
+        }
+        return out
+    }
+
+    private static let names = [1: "whole", 2: "half", 4: "quarter", 8: "eighth", 16: "16th", 32: "32nd", 64: "64th", 128: "128th"]
+
+    /// Silence within a group such as a triplet, as a rest of the group that is not seen ("hidden").
+    private static func filled(_ events: [Event]) -> [Event] {
+        var out = events
+        for (e, event) in events.enumerated() {
+            guard let gap = event.gap, gap % 15 != 0, let near = [e - 1, e + 1].filter(events.indices.contains).map({ events[$0] }).first(where: { $0.gap == nil && $0.length.isTuplet })?.length else { continue }
+            let plain = Double(gap * near.actual) / Double(near.normal)
+            var length = Length.filling(Int(plain.rounded()))
+            guard abs(length.plain - plain) < 1 else { continue }
+            (length.actual, length.normal) = (near.actual, near.normal)
+            out[e] = Event(length: length, marks: ["hidden"])
         }
         return out
     }
