@@ -3000,7 +3000,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Baroque"].waitForExistence(timeout: 5))
         shot("periods")
         for name in ["Baroque", "Romantic"] { XCTAssertTrue(app.buttons[name].firstMatch.isEnabled, "\(name) can be chosen"); app.buttons[name].firstMatch.tap() }
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)).tap()
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.14)).tap()
         XCTAssertTrue(any("Baroque, Romantic").waitForExistence(timeout: 5))
         shot("two periods")
     }
@@ -3068,8 +3068,8 @@ final class UITests: XCTestCase {
         app.buttons["In the playing"].firstMatch.tap()
         app.buttons["Rubato"].firstMatch.tap()
         shot("rubato")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)).tap()
-        if app.buttons["Rubato"].exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)).tap() }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.14)).tap()
+        if app.buttons["Rubato"].exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.14)).tap() }
         for _ in 0..<4 { app.swipeDown(velocity: 800) }
         XCTAssertTrue(any("Rubato").waitForExistence(timeout: 15))
         shot("next pieces for rubato")
