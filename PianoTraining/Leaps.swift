@@ -123,9 +123,10 @@ struct Leap: Codable, Hashable {
             return tones.allSatisfy { (21...108).contains($0.key) } ? tones : nil
         }
         if kind == .mixed {
-            // Bass note, chord, the fifth of the chord, chord; the right hand the same upwards.
-            let octaves = max(1, reach / 12), root = index + way * 7 * octaves, fifth = staff == 0 ? (octaves > 2 ? -3 : 4) : octaves > 2 ? 4 : -3
-            guard let chord = take(index, 3), let first = take(root, 1), let second = take(root + fifth, 1) else { return nil }
+            // Bass note, chord, the fifth of the chord above that bass note, chord; the right hand the same upwards, with the fifth below. Within less than an octave two notes of the scale.
+            let near = (1...7).last { scale.indices.contains(index + way * $0) && abs(scale[index + way * $0].key - scale[index].key) <= reach } ?? 1
+            let far = reach < 12 ? near : 7 * (reach / 12), back = reach < 12 ? min(2, near - 1) : staff == 0 ? 3 : 4
+            guard back > 0, let chord = take(index, 3), let first = take(index + way * far, 1), let second = take(index + way * (far - back), 1) else { return nil }
             return [first, chord, second, chord]
         }
         let goal = scale[index].key + way * reach

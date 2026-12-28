@@ -1,5 +1,5 @@
 // Checks the figures of Scales and exercises and the octave lines of all music: where each pattern lies, the leaps, how far notes stand from the staff, and pictures.
-//   check-figures ranges | leaps | lines [every] | exercises | draw FOLDER     beside a folder `data` and Bravura.otf, see Engraver.swift, and the *.scores
+//   check-figures ranges | leaps | places PART PARTS | same | leads [every] | lines [every] | exercises | draw FOLDER     beside a folder `data` and Bravura.otf, see Engraver.swift, and the *.scores
 // Built with the files of check-course, and SheetNotation.
 import AppKit
 import os
@@ -52,6 +52,10 @@ func name(_ key: Int) -> String { ["C", "C♯", "D", "E♭", "E", "F", "F♯", "
                     let own = lines[staff].filter { !$0.isEmpty }, size = leap.kind == .mixed ? 4 : 2
                     if own.count != (leap.kind.isFind ? 8 : 16) / (inTurn ? 2 : 1) || lines[staff].count != 16 { bad.append("\(own.count) of \(lines[staff].count)"); continue }
                     if own.indices.contains(where: { own[$0] != own[$0 % size] }) || own[0] == own[1] { bad.append("not back and forth") }
+                    if leap.kind == .mixed {
+                        let far = own.enumerated().filter { $0.offset % 2 == 0 }.map { $0.element[0].key }, from = staff == 0 ? own[1][0].key : own[1].last!.key, ways = far.map { staff == 0 ? $0 - from : from - $0 }
+                        if ways[0] > leap.reach || ways[1] <= 0 || ways[1] >= ways[0] { bad.append("\(key.name) mixed \(ways.prefix(2))") }
+                    }
                     if leap.kind != .mixed, own[0].count != leap.kind.ends[0] || own[1].count != leap.kind.ends.last! { bad.append("sizes") }
                     let keys = own.map { $0.map(\.key) }, all = keys.joined(), home = keys[leap.kind == .mixed ? 1 : 0], away = keys[leap.kind == .mixed ? 0 : 1]
                     if !all.allSatisfy({ (21...108).contains($0) && scale.contains($0 % 12) }) { bad.append("\(key.name) \(keys.prefix(4))") }
@@ -73,13 +77,93 @@ func name(_ key: Int) -> String { ["C", "C♯", "D", "E♭", "E", "F", "F♯", "
 }
 
 /// How many ledger lines each note has as it is drawn, by its glyph.
-func ledgers(_ piece: Piece) -> [Int] {
-    piece.lines.flatMap { line in
-        line.glyphs.filter { $0.note >= 0 && (0xE0A2...0xE0A4).contains($0.code) }.map { head in
-            let top = line.staves[piece.notes[head.note].staff], space = Engraver.space
-            return max(0, top - head.y, head.y - top - 4 * space) / space
+func ledgers(_ piece: Piece) -> [Int] { piece.drawn.compactMap { $0.map { abs($0.ledgers) } } }
+
+/// Every leap in every key from every degree as it is drawn: no note beyond the third ledger line, each position in one way each time, and the hand of each note known.
+@MainActor func places(_ part: Int, _ parts: Int) {
+    let engraver = Library().engraver!
+    let all = Leap.Kind.allCases.flatMap { kind in (kind.isFind ? [0] : Leap.reaches).flatMap { [Leap(kind, $0, isApart: true), Leap(kind, $0)] } }.filter { $0.isApart || $0.fitsBoth }
+    var number = 0, notes = 0, across = 0, over: [Int: Int] = [:], none: Set<String> = [], bad: [String: Int] = [:]
+    for leap in all { for material in ["major", "harmonic"] { for key in 0..<15 { for seed in 0..<leap.passages { for figure in key == 7 && seed == 0 ? [1, 2] : [1] {
+        number += 1
+        if number % parts != part { continue }
+        var drill = Drill("\(material):\(leap.id)")!
+        (drill.hands, drill.figure, drill.seed) = (2, figure, seed)
+        let key = MusicKey(rawValue: key), lines = drill.hands(in: key)
+        if lines.contains(where: { $0.allSatisfy(\.isEmpty) }) { none.insert(leap.id); continue }
+        do {
+            let piece = try drill.piece(in: key, engraver), drawn = piece.drawn, sounding = piece.notes.indices.filter { piece.notes[$0].key > 0 }
+            for hand in 0...1 where sounding.filter({ piece.notes[$0].staff == hand }).map({ piece.notes[$0].key }).sorted() != lines[hand].joined().map(\.key).sorted() { bad["\(leap.id) hand \(hand)", default: 0] += 1 }
+            let steps = Dictionary(lines.joined().joined().map { ($0.key, $0.step) }) { a, _ in a }
+            var tops: [Int: Int] = [:], ways: [[Int]: Set<[Int]>] = [:]
+            for line in piece.lines { for head in line.glyphs where head.note >= 0 && (0xE0A0...0xE0A4).contains(head.code) { tops[head.note] = head.y - line.staves[piece.notes[head.note].place] } }
+            let moments = Dictionary(grouping: sounding) { [piece.notes[$0].staff, piece.notes[$0].start] }
+            for (moment, own) in moments {
+                let position = [moment[0]] + (leap.kind == .mixed ? [own.count] : own.map { piece.notes[$0].key }.sorted())
+                for note in own {
+                    guard let y = tops[note], let place = drawn[note] else { bad["\(leap.id) no head", default: 0] += 1; continue }
+                    notes += 1; over[abs(place.ledgers), default: 0] += 1
+                    if place.staff != moment[0] { across += 1 }
+                    if abs(place.ledgers) > 3 { bad["\(leap.id) \(key.name) from \(seed): \(place.ledgers) ledger lines", default: 0] += 1 }
+                    ways[position, default: []].insert([place.staff, steps[piece.notes[note].key]! - (place.staff == 0 ? 38 : 26) + y / 90])
+                }
+            }
+            if ways.values.contains(where: { $0.count > 1 }) { bad["\(leap.id) \(key.name) from \(seed): one position in two ways", default: 0] += 1 }
+        } catch { bad["\(leap.id) figure \(figure) \(error)", default: 0] += 1 }
+    } } } } }
+    print("part \(part): \(number) passages of all parts, \(notes) notes, ledger lines \(over.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }), on the other hand's staff \(across); no room on the keyboard: \(none.sorted())")
+    say(bad.isEmpty, "leaps as drawn \(bad.values.reduce(0, +)) \(bad.sorted { $0.key < $1.key }.prefix(8))")
+    let c = MusicKey(rawValue: 7)
+    func ledger(_ key: Int, _ hand: Int, _ drawn: [(staff: Int, ledgers: Int)?]) -> [String] { Ability.reading([(0, key, hand)], in: c, drawn: drawn)[0].filter { $0.hasPrefix("r.ledger") }.sorted() }
+    say(ledger(91, 0, []) == ["r.ledger.0.up"] && ledger(91, 0, [(0, 0)]) == [] && ledger(72, 1, [(0, 0)]) == [] && ledger(60, 0, [(0, -1)]) == [] && ledger(57, 0, [(0, -2)]) == ["r.ledger.0.down"], "the skill of ledger lines goes by the place as drawn")
+}
+
+/// The same exercise, key and number: the same notes. The sum at the end is the same in each run of the program.
+@MainActor func same() {
+    var bad: [String] = [], sum: UInt64 = 14_695_981_039_346_656_037, count = 0
+    func add(_ keys: [Int]) { for key in keys { sum = (sum ^ UInt64(key + 1)) &* 1_099_511_628_211 } }
+    for group in Set(Technique().items.map { $0.split(separator: ":").prefix(2).joined(separator: ":") }).sorted() {
+        for variation in [nil, "start", "repeats", "touches"] {
+            if variation == "start", Drill(group)!.source.steps.count < 2 { continue }
+            var different: Set<String> = []
+            for seed in 0..<12 {
+                func made() -> Drill { var own = Drill(group, speed: 200, hand: nil, variation: variation); own.seed = seed; return own }
+                let one = made(), notes = one.hands(in: one.keys[0])
+                count += 1
+                if one != made() || notes != made().hands(in: one.keys[0]) { bad.append("\(group) \(variation ?? "")") }
+                different.insert("\(one.start) \(one.repeats) \(one.touch)")
+                add(notes.joined().joined().map(\.key) + [one.start, one.repeats, one.touch == .legato ? 1 : 0])
+            }
+            if let variation, different.count != ["start": min(12, Drill(group)!.source.steps.count - 1), "repeats": 3, "touches": 2][variation]! { bad.append("\(group) \(variation): \(different.count) different") }
         }
     }
+    say(bad.isEmpty, "\(count) exercises of Technique by their number \(bad.prefix(5))")
+    bad = []; count = 0
+    for skill in Skill.all {
+        var different: Set<[Int]> = []
+        for seed in 0..<40 {
+            func made() -> RhythmExercise { Rhythm.exercise(skill, with: Skill.all, in: Array(Set(Skill.all.flatMap(\.metres))), bars: 4, .both, on: .scale, key: MusicKey(rawValue: 7), tempo: 60, seed: seed) }
+            let one = made(), other = made(), notes = one.sheet.bars.flatMap { $0.voices.flatMap { $0.events.flatMap { event in [Int(event.length.ticks)] + event.pitches.map(\.key) } } } + one.bends.map { Int(1000 * $0.to) }
+            count += 1
+            if one.sheet.bars != other.sheet.bars || "\(one.bends)" != "\(other.bends)" { bad.append(skill.id) }
+            different.insert(notes); add(notes)
+        }
+        if skill.bars.isEmpty, different.count < 5 { bad.append("\(skill.id): \(different.count) different of 40") }
+    }
+    say(bad.isEmpty, "\(count) rhythms by their number \(bad.prefix(5)); sum \(sum)")
+}
+
+/// Lead sheets in all keys and ways: how many notes stand beyond the third ledger line.
+@MainActor func leads(_ every: Int) {
+    let engraver = Library().engraver!, book = LeadBook([Bundle.main.bundleURL.appending(path: "Standards.leads"), Bundle.main.bundleURL.appending(path: "OpenEWLD.leads")])
+    var count = 0, over: [Int: Int] = [:], sheets = 0, unfit = 0
+    for index in stride(from: 0, to: book.all.count, by: every) { for way in LeadWay.allCases { for sharps in [-5, 0, 6] {
+        guard let own = LeadExercise(book.tunes[book.all[index].tune], book.all[index].extract, way, sharps: sharps, tempo: 80) else { continue }
+        guard let piece = try? own.sheet.engraved(engraver, flows: true).piece else { unfit += 1; continue }
+        sheets += 1
+        for lines in ledgers(piece) { count += 1; if lines > 3 { over[lines, default: 0] += 1 } }
+    } } }
+    say(unfit == 0 && sheets > 0, "\(sheets) lead sheets, \(count) notes, beyond the third ledger line \(over.sorted { $0.key < $1.key }), not drawn \(unfit)")
 }
 
 @MainActor func lines(_ every: Int) {
@@ -121,7 +205,7 @@ func ledgers(_ piece: Piece) -> [Int] {
         if let own = HarmonyExercise(progression, voicing, in: key, tempo: 60, start: 0) { add("\(voicing)") { try own.sheet.engraved(engraver, flows: true).piece } }
     } } }
     told("Progressions")
-    for skill in Skill.all { for key in 0..<15 { add(skill.id) { try Rhythm.exercise(skill, with: [], in: skill.metres, bars: 4, .right, on: .scale, key: MusicKey(rawValue: key), tempo: 60).sheet.engraved(engraver, flows: true).piece } } }
+    for skill in Skill.all { for key in 0..<15 { add(skill.id) { try Rhythm.exercise(skill, with: [], in: skill.metres, bars: 4, .right, on: .scale, key: MusicKey(rawValue: key), tempo: 60, seed: key).sheet.engraved(engraver, flows: true).piece } } }
     told("Rhythm")
 }
 
@@ -164,11 +248,25 @@ func ledgers(_ piece: Piece) -> [Int] {
     try technique("major:leap.1-1.48.a", 7, "leap-four-octaves")
     try technique("major:leap.4-4.24.a", 7, "leap-chords")
     try technique("major:leap.all.24.a", 9, "leap-mixed", seed: 1)
+    try technique("major:leap.all.36.a", 7, "leap-mixed-three-octaves")
+    // Of three octaves the key and the start with the most ledger lines.
+    var hardest = (key: 0, seed: 0, lines: -1)
+    for key in 0..<15 { for seed in 0..<7 {
+        var drill = Drill("major:leap.1-1.36.a")!
+        (drill.hands, drill.figure, drill.seed) = (2, 1, seed)
+        let lines = ledgers(try drill.piece(in: drill.keys[key], engraver)).reduce(0, +)
+        if lines > hardest.lines { hardest = (key, seed, lines) }
+    } }
+    try technique("major:leap.1-1.36.a", hardest.key, "leap-three-octaves", seed: hardest.seed)
+    let book = LeadBook([Bundle.main.bundleURL.appending(path: "Standards.leads")])
+    let sheets = stride(from: 0, to: book.all.count, by: 7).flatMap { index in [-5, 0, 6].compactMap { LeadExercise(book.tunes[book.all[index].tune], book.all[index].extract, .block, sharps: $0, tempo: 80)?.sheet } }
+    func top(_ sheet: Sheet) -> Int { sheet.bars.flatMap { $0.voices.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } } }.max() ?? 0 }
+    draw(try sheets.max { top($0) < top($1) }!.engraved(engraver, flows: true).piece, "lead-sheet-highest", to: folder)
     try technique("M:run", 6, "arpeggio-widest", speed: 480)
     try technique("major:run", 4, "scale-widest", speed: 480)
     try technique("major:leap.1-1.48.a", 5, "leap-four-octaves-B-flat")
     try technique("major:octaves", 0, "octaves-left-lowest", speed: 480)
-    let rhythm = Rhythm.exercise(Skill.all[8], with: [], in: Skill.all[8].metres, bars: 4, .right, on: .scale, key: MusicKey(rawValue: 7), tempo: 60)
+    let rhythm = Rhythm.exercise(Skill.all[8], with: [], in: Skill.all[8].metres, bars: 4, .right, on: .scale, key: MusicKey(rawValue: 7), tempo: 60, seed: 0)
     draw(try rhythm.sheet.engraved(engraver, flows: true).piece, "rhythm", to: folder)
     let progression = Progression.all[3], voicing = Voicing.allCases.first { $0.suits(progression) }!
     draw(try HarmonyExercise(progression, voicing, in: progression.keys[5], tempo: 60, start: 0)!.sheet.engraved(engraver, flows: true).piece, "progression", to: folder)
@@ -189,6 +287,9 @@ MainActor.assumeIsolated {
     case "ranges": ranges()
     case "leaps": leaps()
     case "exercises": exercises()
+    case "places": places(Int(arguments[2])!, Int(arguments[3])!)
+    case "same": same()
+    case "leads": leads(arguments.count > 2 ? Int(arguments[2])! : 7)
     case "lines": lines(arguments.count > 2 ? Int(arguments[2])! : 97)
     default: try! pictures(arguments[2])
     }

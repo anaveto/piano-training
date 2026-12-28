@@ -512,6 +512,7 @@ extension Sheet {
                             if pairs[e] != nil { note.children.append(Node("time-modification", [:], [Node("actual-notes", text: "\(2 * event.length.actual)"), Node("normal-notes", text: "\(event.length.normal)")])) }
                             else if event.length.isTuplet { note.children.append(Node("time-modification", [:], [Node("actual-notes", text: "\(event.length.actual)"), Node("normal-notes", text: "\(event.length.normal)")])) }
                         }
+                        if let way = ["up", "down"].first(where: { event.marks.contains("stem-\($0)") }) { note.children.append(Node("stem", text: way)) }
                         note.children.append(Node("staff", text: "\(staff + 1)"))
                         if p ?? 0 == 0, pairs[e] == nil { note.children += beams[e].enumerated().map { Node("beam", ["number": "\($0.offset + 1)"], text: $0.element) } }
                         if !notations.isEmpty { note.children.append(Node("notations", [:], notations)) }

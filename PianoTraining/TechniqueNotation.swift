@@ -5,7 +5,7 @@ import Foundation
 extension Drill {
     /// The exercise in a key, on as many lines as it needs, with the fingers above and below them.
     func piece(in key: MusicKey, _ engraver: Engraver, fingers: Technique.Fingers = .none) throws -> Piece {
-        let piece = try sheet(in: key).engraved(engraver).piece, hands = hands(in: key), lengths = hands.enumerated().map { cut == nil ? self.lengths(in: key)[$0] : $1.isEmpty ? [] : timed(part($1).count) }
+        let own = try sheet(in: key).engraved(engraver).piece, piece = form == .reach ? own.byHand : own, hands = hands(in: key), lengths = hands.enumerated().map { cut == nil ? self.lengths(in: key)[$0] : $1.isEmpty ? [] : timed(part($1).count) }
         if fingers == .none { return piece }
         return Piece(lines: [piece], numbers: (0...1).flatMap { staff -> [(staff: Int, tick: Int, fingers: [Int])] in
             let starts = Self.starts(lengths[staff])
@@ -30,7 +30,7 @@ extension Drill {
             }
             sheet.bars.append(own)
         }
-        Self.writeClefs(&sheet, within: form != .reach)
+        if form == .reach { writePlaces(&sheet) } else { Self.writeClefs(&sheet) }
         if form.isPedalled {
             let step = form == .joined ? bar / 2 : bar, last = (sheet.bars.count - 1) * bar
             for tick in stride(from: 0, through: last, by: step) { Self.add(tick == 0 ? "pedal start" : "pedal change", 1, tick, to: &sheet, bar) }
@@ -47,8 +47,8 @@ extension Drill {
     }
 
     /// The clefs of both staves: another one where the notes have far fewer ledger lines with it, at a bar where it can, else at a beat on which a note begins.
-    /// What lies far above a treble clef or far below a bass clef has an octave line. `within`: also inside a bar; of leaps not, it would change at each note.
-    private static func writeClefs(_ sheet: inout Sheet, within: Bool) {
+    /// What lies far above a treble clef or far below a bass clef has an octave line.
+    private static func writeClefs(_ sheet: inout Sheet) {
         for staff in 0...1 {
             var parts: [(bar: Int, tick: Int, steps: [Int])] = []
             for (number, bar) in sheet.bars.enumerated() {
@@ -58,7 +58,7 @@ extension Drill {
                     var now = 0.0
                     for event in voice.events {
                         let tick = Int(now.rounded())
-                        if within, voices.count == 1, tick > 0, tick % 480 == 0 { parts.append((number, tick, [])) }
+                        if voices.count == 1, tick > 0, tick % 480 == 0 { parts.append((number, tick, [])) }
                         parts[parts.count - 1].steps += event.pitches.map(\.step)
                         now += event.length.ticks
                     }
@@ -83,6 +83,44 @@ extension Drill {
             for (part, sign) in zip(parts, best[usual]!.weight <= best[usual == "G" ? "F" : "G"]!.weight ? best[usual]!.way : best[usual == "G" ? "F" : "G"]!.way) where sign != last {
                 sheet.bars[part.bar].clefs.append(Sheet.Clef(staff: staff, tick: part.tick, sign: sign, line: sign == "G" ? 2 : 4))
                 last = sign
+            }
+        }
+    }
+
+    /// Leaps keep their clefs, and each position of a hand stands in one way, each time: on the hand's staff, or on the other one where it has more than three ledger
+    /// lines between the staves; an octave nearer or two where it has more on the outer side. One line goes over all that then stands on the staff or next to it.
+    private func writePlaces(_ sheet: inout Sheet) {
+        sheet.bars[0].clefs = [Sheet.Clef(staff: 0, tick: 0, sign: "G", line: 2), Sheet.Clef(staff: 1, tick: 0, sign: "F", line: 4)]
+        for hand in 0...1 {
+            // Of the bass notes under chords the two are one position.
+            func position(_ event: Sheet.Event) -> [Int] { leap.kind == .mixed ? [event.pitches.count] : event.pitches.map(\.step) }
+            var steps: [[Int]: [Int]] = [:]
+            for event in sheet.bars.flatMap({ $0.voices[hand].events }) where !event.pitches.isEmpty { steps[position(event), default: []] += event.pitches.map(\.step) }
+            var ways = steps.mapValues { own -> (staff: Int, up: Int) in
+                let low = own.min()!, high = own.max()!, staff = hand == 0 && low < 23 ? 1 : hand == 1 && high > 33 ? 0 : hand
+                return (staff, staff == 0 ? max(0, (high - 39) / 7) : -max(0, (17 - low) / 7))
+            }
+            for staff in 0...1 {
+                let own = ways.filter { $0.value.staff == staff }.map(\.key)
+                guard let most = own.map({ ways[$0]!.up }).max(by: { abs($0) < abs($1) }), own.allSatisfy({ steps[$0]!.allSatisfy { staff == 0 ? $0 - 7 * most >= 27 : $0 - 7 * most <= 29 } }) else { continue }
+                own.forEach { ways[$0]!.up = most }
+            }
+            var runs: [(from: Int, to: Int, staff: Int, up: Int)] = []
+            for number in sheet.bars.indices {
+                let events = sheet.bars[number].voices[hand].events, starts = Self.starts(events.map(\.length))
+                for (e, event) in events.enumerated() where !event.pitches.isEmpty {
+                    let way = ways[position(event)]!, from = number * time.ticks + starts[e], to = from + Int(event.length.ticks.rounded())
+                    if let last = runs.last, last.staff == way.staff, last.up == way.up { runs[runs.count - 1].to = to } else { runs.append((from, to, way.staff, way.up)) }
+                    if way.staff == hand { continue }
+                    for p in event.pitches.indices { sheet.bars[number].voices[hand].events[e].pitches[p].isAcross = true }
+                    sheet.bars[number].voices[hand].events[e].marks.insert(hand == 1 ? "stem-down" : "stem-up")
+                }
+            }
+            for run in runs where run.up != 0 {
+                for number in run.from / time.ticks...(run.to - 1) / time.ticks {
+                    let start = number * time.ticks
+                    sheet.bars[number].octaves = (sheet.bars[number].octaves ?? []) + [Sheet.Octaves(staff: run.staff, from: max(0, run.from - start), to: run.to < start + time.ticks ? run.to - start : nil, up: run.up)]
+                }
             }
         }
     }
@@ -159,6 +197,13 @@ extension Drill {
 }
 
 extension Piece {
+    /// `staff` is the hand that plays, by the voice; `row` the staff on which the note stands.
+    fileprivate var byHand: Piece {
+        Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks,
+              notes: notes.map { Note(key: $0.key, start: $0.start, end: $0.end, staff: $0.voice > 4 ? 1 : 0, voice: $0.voice, touch: $0.touch, row: $0.staff, last: $0.last) },
+              lines: lines, signs: signs, sung: sung, swings: swings, isEither: isEither, counted: counted)
+    }
+
     /// Lines that were engraved one by one, as one piece. `numbers`: the fingers at a tick, from the lowest note up, in a row above
     /// the upper staff or below the lower one.
     init(lines parts: [Piece], numbers: [(staff: Int, tick: Int, fingers: [Int])] = []) {
@@ -166,7 +211,7 @@ extension Piece {
         for part in parts {
             let first = notes.count, start = ticks
             func moved(_ note: Int) -> Int { note < -1 ? note - first : note < 0 ? note : note + first }
-            notes += part.notes.map { Note(key: $0.key, start: $0.start + start, end: $0.end + start, staff: $0.staff, voice: $0.voice, touch: $0.touch, last: $0.last.map { $0 + start }) }
+            notes += part.notes.map { Note(key: $0.key, start: $0.start + start, end: $0.end + start, staff: $0.staff, voice: $0.voice, touch: $0.touch, row: $0.row, last: $0.last.map { $0 + start }) }
             lines += part.lines.map { line in
                 let here = numbers.filter { $0.tick >= line.start + start && $0.tick < line.end + start }, step = Engraver.space * 2
                 // The rows' room, for as many as stand above each other.

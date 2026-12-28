@@ -180,7 +180,9 @@ struct Drill: Codable, Hashable {
     var four = [1, 2, 3, 5]
     /// Of `reach`: what lies at both ends, and how far apart; `seed`: the number of the pair of positions, of `orders` that of the order; any number is taken.
     var leap = Leap()
-    var seed = 0
+    var seed = 0 { didSet { count() } }
+    /// The variation whose notes or touch go on with `seed`: "start", "repeats" or "touches".
+    var counted: String?
     var touch = Touch.plain
     /// The left hand's own.
     var leftTouch: Touch?
@@ -1030,7 +1032,6 @@ extension Drill {
         case "staccato": touch = .staccato
         case "legato": touch = .legato
         case "pairs": touch = .pairs
-        case "start": start = Int.random(in: 1..<source.steps.count)
         case "accents": accent = figure > 1 ? 3 : 2
         case "triplets": figure = speed < 400 ? 3 : 6
         case "contrary": motion = .contrary
@@ -1048,13 +1049,25 @@ extension Drill {
         case "dotted": (figure, lengths) = (figure == 4 ? 4 : 2, .dotted)
         case "snap": (figure, lengths) = (figure == 4 ? 4 : 2, .snap)
         case "swing": (figure, swing) = (form.isBass ? figure : 2, 67)
-        case "repeats": repeats = 2 + Int.random(in: 0...2)
         case "rolled": touch = .rolled
-        case "touches": (touch, leftTouch) = Bool.random() ? (.legato, .staccato) : (.staccato, .legato)
+        case "start", "repeats", "touches":
+            counted = variation
+            count()
         case "arch": loudness = .arch
         case "bowl": loudness = .bowl
         case "right": loudness = .right
         case "left": loudness = .left
+        default: break
+        }
+    }
+
+    /// One after the other: the notes to begin on, two to four times, and which hand is legato.
+    private mutating func count() {
+        func place(of count: Int) -> Int { (seed % count + count) % count }
+        switch counted {
+        case "start": start = 1 + place(of: source.steps.count - 1)
+        case "repeats": repeats = 2 + place(of: 3)
+        case "touches": (touch, leftTouch) = place(of: 2) == 0 ? (.legato, .staccato) : (.staccato, .legato)
         default: break
         }
     }
