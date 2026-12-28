@@ -26,6 +26,7 @@ def main(folder):
     rows, names = [], []
     head, notes = hard.read(folder + "Performances.data"); seen = collections.Counter()
     for e in head["performances"]:
+        if e["id"].startswith("LONG_"): continue   # a find of an earlier run is no witness for itself
         name = (e.get("style"), e["piece"]); seen[name] += 1
         if seen[name] <= 3: rows.append(make.grams(notes(e))); names.append((name, e["id"]))
     where = collections.defaultdict(list)
