@@ -8,17 +8,18 @@ let store = Performances(URL(fileURLWithPath: CommandLine.arguments[1])), file =
 struct Entry: Decodable { let id: String, offset: Int, length: Int }
 let length = Int(UInt32(littleEndian: file.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) })), entries = Dictionary(uniqueKeysWithValues: try! JSONDecoder().decode([Entry].self, from: file[8..<8 + length]).map { ($0.id, $0) })
 
-/// The playing with these bars slower, louder or shorter struck; what comes after moves along.
+/// The playing with these bars slower, louder, or with other lengths of notes; what comes after moves along. Lengths count from 0.35 to 2 of the written ones: notes that sound long are made shorter, short ones longer.
 func changed(_ take: Take, _ ground: Ground, _ bars: Range<Int>, _ side: Shaping.Side) -> [Stroke] {
     let from = take.laid.time(at: ground.begins[bars.lowerBound]), to = take.laid.time(at: ground.begins[bars.upperBound])
     func moved(_ time: Double) -> Double { time <= from ? time : time < to ? from + (time - from) * 1.35 : time + (to - from) * 0.35 }
+    let long = ground.bars.indices.filter { bars.contains(ground.bars[$0]) }.compactMap { take.shape[.length][$0] }.sorted(), factor = long.isEmpty || long[long.count / 2] > 0.85 ? 0.4 : 2.5
     return take.strokes.map { stroke in
         var new = stroke
         let isIn = stroke.on >= from - 0.02 && stroke.on < to - 0.02
         switch side {
         case .tempo: (new.on, new.off) = (moved(stroke.on), moved(stroke.off))
         case .loudness: if isIn { new.velocity = min(127, stroke.velocity + 18) }
-        case .length: if isIn { new.off = stroke.on + (stroke.off - stroke.on) * 0.4 }
+        case .length: if isIn { new.off = stroke.on + (stroke.off - stroke.on) * factor }
         case .tune: break
         }
         return new

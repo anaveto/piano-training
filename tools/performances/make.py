@@ -5,7 +5,7 @@
    The second also takes jazz and pop, without a score. Classical pieces that the app has no score of stand on the best known recording that most others agree with ("classical/...").
    A file over 95 MB goes on in Performances-2.data and so on: GitHub takes none over 100 MB.
 FOLDER holds candidates.json, heard.jsonl, names.json, shares.tsv, levels.json and the sources: raw.zip (PianoCoRe), majeppa/, pijama/ with pijama.csv."""
-import collections, csv, glob, json, lzma, os, re, struct, sys, unicodedata, zipfile
+import collections, csv, glob, json, lzma, os, re, string, struct, sys, unicodedata, zipfile
 import numpy as np
 from symusic import Score
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
@@ -111,9 +111,10 @@ def pop(folder, lost=collections.Counter()):
         if len(a) < 50: lost["fewer than 50 notes"] += 1; continue
         named = songs.song(own[0], found.get(video, []), own[1], covers=own[1] in covering); lost["asked"] += 1
         if named:
-            name, artist = (songs.LATIN.get(x, x) if x else x for x in named[:2]); far = named[0][0] > "\u2e80"
+            name, artist = (songs.latin(x) if x else x for x in named[:2]); far = named[0][0] > "\u2e80"
             # Deezer knows less of Korea and Japan: a fifth of the others' rank says as much there.
-            named = (name.strip(), artist and artist.strip(), named[2] * (5 if far else 1)) if name else None
+            if name and name.isupper() and len(name.split()) > 2: name = string.capwords(name)
+            named = (name.strip()[:1].upper() + name.strip()[1:], artist and artist.strip(), named[2] * (5 if far else 1)) if name else None
             if named and re.search(r"[\u2e80-\uffef]", named[0]): lost["song without a name in Latin letters"] += 1; named = None
         yield "jazz" if re.search(r"jazz|ragtime|swing|bossa|stride|blues", tag) and not re.search(r"\bpop\b|k-pop|anime|soundtrack", tag) else "pop", named and named[:2], named[2] if named else 0, re.sub(r" - Topic$|VEVO$", "", own[1]).strip(), video, a, "PIAST_" + video
 
@@ -192,8 +193,8 @@ def main():
             takes.sort(key=lambda t: bool(lead) and t["id"] != lead[0]["id"])   # the one that all others lie on opens the page
         else:
             some = [t for t in takes if t["video"] or t["player"]]
-            if piece.startswith("classical/") and not some: continue
-            takes = some + ([t for t in takes if not t["video"] and not t["player"] and t.get("refined")][:40 if piece.startswith("own-") else 10] if len({t["player"] for t in some}) < 6 else [])
+            nameless = [t for t in takes if not t["video"] and not t["player"]]; nameless = [t for t in nameless if t.get("refined")] or (nameless if piece.startswith("classical/") and not some else [])
+            takes = some + (nameless[:40 if piece.startswith("own-") else 10] if len({t["player"] for t in some}) < 6 else [])
         begun = len(head)
         for t in takes:
             if t.get("file"): data = open(t["file"], "rb").read() if os.path.exists(t["file"]) else None
@@ -291,13 +292,17 @@ def main():
             if others: group[root(i)] = root(max(others)[1])
         members = collections.defaultdict(list)
         for i in range(len(all_)): members[root(i)].append(i)
+        # A jazz tune is as well known as its most heard recording, whoever is named beside it: "As Time Goes By, Herman Hupfeld"; and one that a known pianist has recorded is known.
+        best = collections.Counter()
+        for _, x, rank, *_ in all_:
+            if x: best[tuple(songs.words(x[0]))] = max(best[tuple(songs.words(x[0]))], rank)
         for own in members.values():
             named = collections.Counter(all_[i][1] for i in own if all_[i][1])
             if not named: out["no known song"] += len(own); continue
             out["named by another recording with the same notes"] += sum(not all_[i][1] for i in own)
             style = max(("pop", "jazz"), key=lambda s: sum(all_[i][0] == s for i in own)); name, artist = max(named, key=lambda n: (named[n], n[1] is not None, max(all_[i][2] for i in own if all_[i][1] == n)))
             # The words ask for the most viewed. Deezer's rank stands in for that; it knows less of jazz.
-            if max(all_[i][2] for i in own if all_[i][1]) < (20000 if style == "jazz" else 100000): out["a song that is hardly heard"] += len(own); continue
+            if style == "pop" and max(all_[i][2] for i in own if all_[i][1]) < 100000 or style == "jazz" and tuple(songs.words(name)) not in standard and best[tuple(songs.words(name))] < 20000: out["a song that is hardly heard"] += len(own); continue
             title = name + (", " + artist if artist else "")
             tune = standard.get(tuple(songs.words(name))) if style == "jazz" else None
             title = tune or title
