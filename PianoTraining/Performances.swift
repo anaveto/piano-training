@@ -16,6 +16,13 @@ struct Performance: Decodable, Identifiable, Hashable {
     let ground: String?
     fileprivate let offset: Int, length: Int
 
+    /// A recording that the user added; its notes stand in a file of its own.
+    init(added id: String, piece: String, player: String, seconds: Double, style: String?) {
+        (self.piece, self.id, self.player, self.seconds, self.style) = (piece, id, player, seconds, style)
+        (year, video, start, isNamed, ground, offset, length) = (nil, nil, nil, nil, nil, -1, 0)
+    }
+    var isAdded: Bool { offset < 0 }
+
     static func == (a: Performance, b: Performance) -> Bool { a.id == b.id && a.piece == b.piece }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
@@ -48,6 +55,7 @@ final class Performances: Sendable {
 
     /// Its notes. A note that the pedal holds sounds on, as in the sources.
     func strokes(_ performance: Performance) throws -> [Stroke] {
+        if performance.isAdded { return try Recordings.strokes(performance.id) }
         let data = try (Data(file[performance.offset..<performance.offset + performance.length]) as NSData).decompressed(using: .lzma) as Data
         // By columns: how long after the note before (ms), how long it sounds (4 ms), key, velocity.
         let count = data.count / 6
