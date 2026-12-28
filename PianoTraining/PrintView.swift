@@ -95,7 +95,6 @@ struct PrintSheet: View, Identifiable {
                 HStack(spacing: 28) { choices }
                 VStack(spacing: 10) { choices }
             }
-            VStack(alignment: .leading, spacing: 4) { ForEach([staff, fingerings], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") } }
             HStack(spacing: 10) {
                 Text(note).foregroundStyle(.secondary)
                 if isMaking, score != nil { ProgressView() }
@@ -127,6 +126,8 @@ struct PrintSheet: View, Identifiable {
 
     private func pages(_ score: PrintedScore) -> some View {
         ScrollView {
+            // They go up with the first page: across there is little height for the pages.
+            VStack(alignment: .leading, spacing: 4) { ForEach([staff, fingerings], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") } }.padding([.horizontal, .top], 20)
             LazyVStack(spacing: 20) { ForEach(score.pages.indices, id: \.self) { PageView(score: score, page: $0, chosen: chosen, tap: writes ? { chosen = $0 } : nil) } }.padding(20)
         }
     }

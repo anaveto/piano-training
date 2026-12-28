@@ -24,7 +24,7 @@ struct OptionsSection: View {
             Toggle("Rhythm only: any key counts", "Only the moment at which each note begins is judged, not the key and not how long you hold it.", isOn: $options.rhythmOnly).padding(.vertical, 6)
         }
         Section {
-            Toggle("Transpose at sight", "The page stays in one key; the key to play in stands above it. Off: the music still comes in every key, written out in it.", isOn: $options.transposes).padding(.vertical, 6)
+            Toggle("Transpose at sight", "The page stays in one key; the key to play in is above it. Off: the music still comes in every key, written out in it.", isOn: $options.transposes).padding(.vertical, 6)
             if options.transposes { Number("Transpose by", "How many half steps higher or lower than written. “Changes each time”: up to five, by chance.", usual: nil, $options.shift, -6...6) { $0 == 0 ? "changes each time" : Options.steps($0) }.padding(.vertical, 6) }
         }
         Section {

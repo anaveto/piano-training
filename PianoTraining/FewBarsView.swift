@@ -458,7 +458,7 @@ struct OwnExercisesRows: View {
             Button { own.opened = work.id } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(work.name(excerpt)).foregroundStyle(Color.primary)
-                    Text([counted(excerpt.bars.count, "bar"), work.sheet.key(at: excerpt.bars.lowerBound).name, isOpen ? clean == 0 ? "not clean yet" : "clean at \(Int((clean * 100).rounded()))% of the tempo" : "put away until tomorrow"].joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                    Text([counted(excerpt.bars.count, "bar"), work.sheet.key(at: excerpt.bars.lowerBound).name, isOpen ? clean == 0 ? "not clean yet" : "clean at \(Int((clean * 100).rounded()))% of the tempo" : "rests until tomorrow"].joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
             }
@@ -471,7 +471,7 @@ struct OwnExercisesRows: View {
             Button("Start") { begin(excerpt.id) }.buttonStyle(.main).disabled(midi.connected == nil || !isOpen).accessibilityLabel("Start \(work.name(excerpt))")
         }
         .padding(.vertical, 4)
-        .swipeActions { Button("Delete", role: .destructive) { own.leaving = work } }
+        .swipeActions { Button("Delete", role: .destructive) { own.leaving = work }.tint(.badText) }
     }
 
     private func begin(_ excerpt: String) {

@@ -66,7 +66,7 @@ struct ScoreFinder: View {
                     }
                 }
             }
-            .alert("Not taken in", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
+            .alert("Not imported", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
         }
         .interactiveDismissDisabled(progress != nil)
         .task {
@@ -78,7 +78,7 @@ struct ScoreFinder: View {
 
     private var hint: String {
         switch place {
-        case .imslp: "Tap the arrow beside an edition, if there is one an urtext edition. Some files come only after 15 seconds. The app then reads the notes from the pages."
+        case .imslp: "Tap the arrow beside an edition, best an urtext edition. Some files take 15 seconds to come. The app then reads the notes from the pages."
         case .file: ""
         case .museScore: "Choose a version for piano, tap Download, then MusicXML. That needs a MuseScore subscription that includes downloads. If MuseScore refuses, try another version, or play the piece from your book."
         }
@@ -127,7 +127,7 @@ struct ScoreFinder: View {
                         } label: {
                             VStack(spacing: 4) {
                                 Thumb(page: own.page(at: number)).overlay { RoundedRectangle(cornerRadius: 6).stroke(isIn ? Color.good : Color.track, lineWidth: isIn ? 4 : 1) }
-                                Text("\(number + 1)").foregroundStyle(isIn ? .goodText : .secondary)
+                                Text("\(number + 1)").foregroundStyle(isIn ? .goodText : Color.reading)
                             }
                         }
                         .buttonStyle(.plain)
