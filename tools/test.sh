@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Runs the app in the iPad simulator from a fresh install, with tools/fakepiano.swift as the keyboard: the tests run
-# at the same time, two at most, each in its own simulator. The simulator starts without its call and system sound
+# at the same time, two unless SIMS names more simulators, each in its own. The simulator starts without its call and system sound
 # services: their sound stream made the Mac's speakers crackle (2026-12-25; none in the runs since). The app plays
 # nothing in the simulator.
 #   test.sh OUTPUT_DIR TEST...     TEST: testDefaults, testSettings, testChords, testChordAnswers, testSound, testEager,
@@ -202,6 +202,10 @@ PY
   grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"
   [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"
 }
-sims=("${SIM1:-iPad (10th generation)}" "${SIM2:-iPad Air 11-inch (M2)}")
-for test in ${@:2}; do run "$test" "${sims[1]}" & shift sims; done
+# Two simulators, or those of SIMS (names with commas between them): each takes the next test that none has taken.
+sims=("${(@s:,:)${SIMS:-${SIM1:-iPad (10th generation)},${SIM2:-iPad Air 11-inch (M2)}}}")
+taken="$(mktemp -d)"
+for sim in $sims; do
+  { for test in ${@:2}; do mkdir "$taken/$test" 2>/dev/null && run "$test" "$sim"; done } &
+done
 wait
