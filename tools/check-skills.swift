@@ -133,6 +133,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
         switch course.subject {
         case .chords: String(item.drop { $0 != ":" })
         case .notes: item.hasPrefix("x") ? "x" : ["1", "3", "6", "8", "10"].contains("\(Int(item)! % 12)") ? "black keys" : "white keys"
+        case .transposing: course.kind(of: item)
         default: course.part(of: item)
         }
     }

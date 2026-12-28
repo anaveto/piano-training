@@ -112,7 +112,7 @@ struct Guide: Equatable {
             guard let step = settings.transposing.step(item) else { return nil }
             let key = facts.key, isLead = step.kind == .leads, way = step.keepsLetters ? Self.byLetters : step.kind == .five ? Self.byFingers : [.line, .lines, .parts].contains(step.kind) ? Self.byFingers + " " + Self.byClef : Self.byPlaces
             return Guide("Transposition", key.map { "Play it in \($0), not in the key that is written." } ?? "First the tune as it is written. After it the same one comes in another key.", [
-                "On the page": (step.isKnown ? "A tune for one hand that you have played before, or one that comes as it is written first." : step.kind.name + ". " + step.kind.details) + (isLead ? " Of the chords only the first one is written out, for the place to begin. The symbols are written in the key of the page, too." + later : ""),
+                "On the page": (step.isKnown ? "A tune for one hand that you have played before, or one that comes as it is written first." : step.way == .roots ? "A tune over the notes I and V, all written out." : step.kind.name + ". " + step.kind.details) + (isLead ? " Of the chords only the first one is written out, for the place to begin. The symbols are written in the key of the page, too." + later : ""),
                 "What to play": "Every note as far up or down as the line above the music says. The page stays in its own key.",
                 "What the app plays": isLead && settings.leads.bass && settings.transposing.chords.voicing?.needsBass == true && settings.transposing.chords != .left ? "The bass note of each chord, in the key that is played." : nil,
                 "A way to do it": way,
