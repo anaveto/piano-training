@@ -35,6 +35,47 @@ extension Sheet {
         return out
     }
 
+    /// Whether the page is played in another order than bar after bar.
+    var hasRepeats: Bool { order != Array(bars.indices) }
+
+    /// The bars written out as they are played, one after the other, to be read and practised in one go; `bars`: which bar of the page each of them is.
+    var writtenOut: (sheet: Sheet, bars: [Int]) {
+        let order = order
+        guard var out = order.first.map({ excerpt($0..<$0 + 1) }) else { return (self, []) }
+        out.bars = []
+        // What follows on the page stays together: slurs and ties go on in it, and only where the music jumps it begins anew with its clefs, key and metre.
+        var from = 0
+        for to in 1...order.count where to == order.count || order[to] != order[to - 1] + 1 {
+            out.bars += excerpt(order[from]..<order[to - 1] + 1).bars
+            from = to
+        }
+        for bar in out.bars.indices {
+            (out.bars[bar].opens, out.bars[bar].closes, out.bars[bar].ending) = (nil, nil, nil)
+            out.bars[bar].signs?.removeAll { ["jump", "segno", "coda"].contains($0.name) }
+        }
+        return (out, order)
+    }
+
+    /// Where these bars of the page, played one after the other, go at another tempo than the first bar of the piece: as parts of it.
+    func bends(_ bars: [Int]) -> [Bend] {
+        var speeds: [Double] = [], now = Double(tempo)
+        for bar in self.bars.indices { speeds.append(now); for sign in self.bars[bar].signs ?? [] { if let own = sign.speed { now = own } } }
+        var out: [Bend] = [], at = 0
+        for bar in bars {
+            let whole = ticks(of: bar), changes = (self.bars[bar].signs ?? []).compactMap { sign in sign.speed.map { (tick: min(whole, sign.tick), speed: $0) } }.sorted { $0.tick < $1.tick }
+            var from = 0, speed = speeds[bar]
+            for next in changes + [(whole, 0)] {
+                let part = min(4, max(0.25, speed / Double(max(1, tempo))))
+                if next.tick > from, abs(part - 1) > 0.01 {
+                    if let last = out.last, last.end == at + from, last.to == part { out[out.count - 1] = Bend(start: last.start, end: at + next.tick, from: part, to: part) } else { out.append(Bend(start: at + from, end: at + next.tick, from: part, to: part)) }
+                }
+                (from, speed) = (next.tick, next.speed)
+            }
+            at += whole
+        }
+        return out
+    }
+
     /// The ticks of the page by the seconds in which they are played.
     struct Clock {
         fileprivate struct Span { let time: Double, tick: Int, end: Int, second: Double }

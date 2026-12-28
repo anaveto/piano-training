@@ -444,6 +444,8 @@ struct PieceView: View {
             Picker("How often", nil, selection: times) { ForEach(Times.allCases, id: \.self) { Text($0.rawValue) } }
         } label: { Label(times.wrappedValue.rawValue, systemImage: "repeat") }
             .fixedSize()
+        // Only the whole piece has them.
+        if chosen == nil, piece.sheet.hasRepeats { Toggle("Repeats as printed", nil, isOn: $settings.playing.asPrinted).fixedSize() }
     }
 
     private enum Times: String, CaseIterable { case once = "Once", again = "Again and again", faster = "Get faster when perfect" }
@@ -458,7 +460,7 @@ struct PieceView: View {
     private func shown(_ tempo: Int) -> String { (piece?.sheet.time(at: bars.lowerBound)).map { Piece.tempo(tempo, $0.beats, $0.unit) } ?? "\(tempo) quarter notes a minute" }
 
     private func part(at tempo: Int) -> SightReader.Part {
-        SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats, pushes: settings.playing.pushes)
+        SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats, pushes: settings.playing.pushes, asPrinted: settings.playing.asPrinted)
     }
 
     /// It was pushed to its limit today.
