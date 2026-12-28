@@ -1465,6 +1465,7 @@ final class SightReader {
         }
         if let sheet {
             report = reported(passage, "\(sheet.exercise.tune.title) in \(sheet.exercise.key.name)", share(score))
+            course.see(Songs.mark(sheet.exercise.tune.id))
             log.notice("report \(self.report!, privacy: .public)")
             if settings.autoLeads { course.played(harmony: sheet.item, share: share(score)) }
             return

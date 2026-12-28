@@ -48,7 +48,7 @@ extension Settings {
             resetJudging()
         case .solo:
             (soloRule, soloTarget, soloMargin, soloOrder) = (first.soloRule, first.soloTarget, first.soloMargin, first.soloOrder)
-            (solo.first, solo.most, solo.step, solo.source) = (first.solo.first, first.solo.most, first.solo.step, first.solo.source)
+            (solo.first, solo.most, solo.step, solo.source, solo.toolProgressions, solo.toolKeys) = (first.solo.first, first.solo.most, first.solo.step, first.solo.source, first.solo.toolProgressions, first.solo.toolKeys)
             (soloErrors, easySteps, scroll) = (first.soloErrors, first.easySteps, first.scroll)
         case .leads:
             (leadsRule, leadsTarget, leadsMargin, leadsOrder) = (first.leadsRule, first.leadsTarget, first.leadsMargin, first.leadsOrder)
@@ -379,6 +379,10 @@ struct SettingsSheet: View {
             Number("Fastest", $settings.solo.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
             Number("Tempo change", $settings.solo.step, 1...20) { "\($0)%, up to three times as much" }
         } header: { Text("Automatic mode") } footer: { Text("The keyboard on the page shows what fits until a progression is firm. Then only its chord symbols are there.") }
+        Section {
+            Number("Progressions that have to be known", $settings.solo.toolProgressions, 0...81) { $0 == 0 ? "none" : "\($0)" }
+            Number("Each of them in", $settings.solo.toolKeys, 0...15) { $0 == 1 ? "1 key" : "\($0) keys" }
+        } header: { Text("Before you play your own ideas") } footer: { Text("Until then you copy an idea, change one thing of it, and play one like it. The same holds for tunes that are changed, and for whole songs. 0: your own from the beginning.") }
         Section("Page") {
             Seconds(title: "Scroll to the next line", value: $settings.scroll, least: 0, most: 1, about: "How long the page takes to move up by a line. 0: at once.")
             Number("Rows under “Most errors”", $settings.soloErrors, 1...10) { "\($0)" }

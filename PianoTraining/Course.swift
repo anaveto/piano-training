@@ -105,6 +105,9 @@ final class Course {
     /// Items that do not come yet, because others have to come before them (Together.swift). Automatic practice sets them, anew before anything is brought in, and leaves none behind.
     @ObservationIgnored var later: Set<String> = []
     @ObservationIgnored var arrange: (() -> Void)?
+    /// Of Improvisation: tunes that were met, and songs whose progressions are firm. They come before the others of their area.
+    @ObservationIgnored var sooner: Set<String> = []
+    @ObservationIgnored private var toolsKnown: [SoloWay: Set<String>]?
     /// Automatic practice trains one part at a time.
     private(set) var focus: String?
     /// Of Sight reading the area in free tempo.
@@ -146,6 +149,7 @@ final class Course {
     /// Goes on by these settings. Items that they leave out keep what they have.
     func adopt(_ settings: Settings) {
         self.settings = settings
+        toolsKnown = nil
         let (all, order) = switch subject {
         case .notes: (Self.notes(settings), settings.noteOrder)
         case .chords: (Self.chords(settings), settings.chordOrder)
@@ -183,6 +187,8 @@ final class Course {
                 if members[part] == nil { parts.append(part) }
                 members[part, default: []].append(item)
             }
+            // Whole songs after every other way, wherever the first one stands in the path.
+            if subject == .solo { parts = parts.filter { SoloWay(rawValue: $0)?.isOnSongs != true } + SoloWay.onSongs.map(\.rawValue).filter { members[$0] != nil } }
         }
         // Only extracts can come once more, bar by bar.
         if subject == .keys, Library.isThere, settings.reading.chosen?.contains(where: { $0 != Reading.book }) ?? true { parts.append(Area.free) }
@@ -291,15 +297,60 @@ final class Course {
     var upcoming: String? {
         // A kind of chord that goes wrong in lead sheets comes before the more frequent ones.
         let called = subject == .chords ? SkillMap.shared.called(.chords) : [:]
-        return (called.isEmpty ? nil : path.first { self[$0].stage == .waiting && isOpen($0) && called[Chord(id: $0)?.type.rawValue ?? ""] != nil }) ?? path.first { self[$0].stage == .waiting && isOpen($0) }
+        return (called.isEmpty ? nil : path.first { self[$0].stage == .waiting && isOpen($0) && called[Chord(id: $0)?.type.rawValue ?? ""] != nil }) ?? sooner(path.first { self[$0].stage == .waiting && isOpen($0) })
+    }
+    private func sooner(_ item: String?) -> String? {
+        guard !sooner.isEmpty, let item, let way = SoloWay(rawValue: part(of: item)), way.isOnSongs else { return item }
+        return members[way.rawValue]?.first { sooner.contains($0) && self[$0].stage == .waiting && isOpen($0) } ?? item
     }
 
     /// A passage is learnt by heart once it is known in its own key, which stands before it in the list of its piece.
     private func isOpen(_ item: String) -> Bool {
-        guard isInTurn(item) else { return false }
+        guard isInTurn(item), !isTooSoon(item) else { return false }
         guard item.hasSuffix(":heart"), let (piece, excerpt, _) = Pieces.shared.find(item) else { return true }
         return self[Pieces.shared.items(of: excerpt, piece)[0]].stage == .known
     }
+
+    /// All of a tune is changed once its second half was, and that is firm.
+    func isTooSoon(_ item: String) -> Bool {
+        guard subject == .solo, let (song, way) = Songs.split(item) else { return false }
+        return !hasTools || way == .varied && !isFirm(song.item(.half))
+    }
+
+    // MARK: Improvisation: from copying to one's own
+
+    /// What is done with an idea over this progression: copied, changed, then one like it; one's own once the tools for it are there.
+    func step(solo item: String) -> SoloStep {
+        guard let way = Solo.way(item), !way.isOnSongs else { return .own }
+        let own = self[item]
+        if isPlacing { return .manner }
+        if own.stage != .known { return own.steps == 0 ? .copy : own.steps == 1 ? .change : .manner }
+        return way != .few && (tools[way]?.contains { item.hasPrefix($0 + ":") } ?? false) ? .own : .manner
+    }
+
+    /// How many notes of each chord: over new chords one, then two, then all of them; 0 for all.
+    func notes(solo item: String) -> Int {
+        let own = self[item]
+        return isPlacing || own.stage == .known || Solo.way(item) != .tones || own.steps > 1 ? 0 : own.steps + 1
+    }
+
+    /// Of each way of playing the progressions that are known in enough keys, once there are enough of them.
+    private var tools: [SoloWay: Set<String>] {
+        if let known = toolsKnown { return known }
+        let own = settings.solo, open = Dictionary(grouping: path.filter { Songs.split($0) == nil }) { Harmony.group($0) }
+        var out: [SoloWay: Set<String>] = [:]
+        for (group, items) in Dictionary(grouping: saved.items.filter { $0.value.stage == .known }.keys, by: { Harmony.group($0) }) {
+            guard let (progression, way) = Solo.split(group), items.count >= min(own.toolKeys, max(1, open[group]?.count ?? 0)) else { continue }
+            out[way, default: []].insert(progression.id)
+        }
+        // Where fewer were chosen, all of these.
+        out = out.filter { way, some in some.count >= min(own.toolProgressions, max(1, open.keys.filter { Solo.way($0) == way }.count)) }
+        if own.toolProgressions == 0 || own.toolKeys == 0 { for way in SoloWay.allCases { out[way] = Set(Progression.all.map(\.id)) } }
+        toolsKnown = out
+        return out
+    }
+    /// The whole songs wait for the tools of one way, whichever.
+    private var hasTools: Bool { tools.contains { $0.key != .few } }
 
     /// For someone to whom the next ones are too easy: the first chord of a kind that was not met yet, on whatever root; in turns with
     /// the next one, or the frequent chords would wait behind rare kinds.
@@ -603,6 +654,7 @@ final class Course {
     private func fill() {
         // There the exercises are chosen in Climbing.swift.
         if climbs { return }
+        toolsKnown = nil
         arrange?()
         // What is put away until tomorrow is still being learned; when nothing else is left, a new one comes all the same.
         func open() -> Int { items(.learning).filter { isDrilled($0) && (focus == nil || part(of: $0) == focus) && !later.contains($0) }.count }
@@ -615,6 +667,7 @@ final class Course {
     }
 
     private func save() {
+        toolsKnown = nil
         queue.async { [saved, file] in
             do {
                 try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -954,6 +1007,7 @@ extension Course {
         (state.stage, state.shown, state.due) = (isKnown ? .known : .learning, true, due)
         state.steps = isKnown ? needed : min(needed - 1, steps)
         saved.items[item] = state
+        toolsKnown = nil
     }
 
     /// The tempo at the very start and at the most, per cent by which it changes, and how much slower a harder one begins.
@@ -994,7 +1048,8 @@ extension Course {
         saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }
         if subject == .leads { saved.levels!["~tune"] = min(10, max(1, tuneLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
         log.notice("tempo of \(item, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.tempo(harmony: group, variation)): \(share)")
-        let steps = steps(share)
+        // An idea is copied and changed before one like it is played: none of these is left out.
+        let steps = subject == .solo && self[item].steps < 2 && Songs.split(item) == nil ? 1 : steps(share)
         if isPlacing {
             placed(item, share)
             return false

@@ -10,3 +10,9 @@ struct RhythmBook { static let things: Set<String> = [] }
 extension Rhythm {
     static let piece = 4, uses: [String: Double] = [:]
 }
+
+/// And without the counts of chords and progressions in songs (Together.swift): all as common as each other.
+enum Together {
+    static func share(_ own: Progression, in key: MusicKey, _ source: ChordSource) -> Double { 1 }
+    static func spelled(_ key: MusicKey) -> Double { 1 }
+}

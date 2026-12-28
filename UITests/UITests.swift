@@ -820,7 +820,7 @@ final class UITests: XCTestCase {
     func testImprovisation() {
         func begin(_ way: String, _ progression: String, _ steps: [String], _ more: String = "") {
             app.terminate()
-            let settings = "{\"autoSolo\":false,\"gap\":16,\"gapSame\":16,\"solo\":{\"progressions\":[\"\(progression)\"],\"ways\":[\"\(way)\"],\"tempo\":180\(more)}}"
+            let settings = "{\"autoSolo\":false,\"gap\":16,\"gapSame\":16,\"solo\":{\"progressions\":[\"\(progression)\"],\"ways\":[\"\(way)\"],\"goal\":\"own\",\"tempo\":180\(more)}}"
             app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
             for name in ["leave", "add A"] + steps { step(name) }
@@ -894,6 +894,174 @@ final class UITests: XCTestCase {
         shot("home landscape")
         XCUIDevice.shared.orientation = .portrait
     }
+    /// From copying to one's own, by itself: an idea is heard and played back; then one thing of it is changed, then one like it is played. Neither the staff nor
+    /// the keys show it while it counts. By hand each of the steps; a plain copy where something is to change.
+    func testImitation() {
+        func begin(_ goal: String, _ steps: [String], automatic: Bool, _ way: String = "tones") {
+            app.terminate()
+            let settings = "{\"autoSolo\":\(automatic),\"gap\":8,\"gapSame\":8,\"solo\":{\"progressions\":[\"I-V-vi-IV\"],\"ways\":[\"\(way)\"],\"goal\":\"\(goal)\",\"chosen\":true,\"tempo\":140,\"first\":140}}"
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A"] + steps { step(name) }
+            see("Connected")
+            if !app.buttons["Improvisation"].isHittable { app.swipeUp() }
+            app.buttons["Improvisation"].tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        }
+        func said(_ text: String, line: UInt = #line) {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", text)).firstMatch.waitForExistence(timeout: 60), text, line: line)
+        }
+        func isWritten() -> Bool { app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Line'")).firstMatch.exists }
+        func marked() -> String { app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Keys that fit'")).firstMatch.value as? String ?? "none" }
+
+        for (name, orientation) in [("upright", UIDeviceOrientation.portrait), ("on its side", .landscapeLeft)] {
+            XCUIDevice.shared.orientation = .portrait
+            begin("copy", ["exact"], automatic: true)
+            if name == "upright" { shot("imitation, page") }
+            app.buttons["Start"].tap()
+            see(sign)
+            XCUIDevice.shared.orientation = orientation
+            step("pedal")
+            see("Listen", 10)
+            // Over new chords.
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'one note of each chord'")).firstMatch.exists)
+            shot("heard \(name)")
+            see("Play it together with the app", 20)
+            sleep(1)
+            XCTAssertFalse(isWritten())
+            shot("together \(name)")
+            see("Now alone", 20)
+            sleep(1)
+            XCTAssertFalse(isWritten())
+            XCTAssertEqual(marked(), "")
+            shot("alone \(name)")
+            said(".*: 100 ?% right · ([0-9]+) of \\1 notes of the idea · (in|from) .*")
+            shot("copied \(name)")
+        }
+        XCUIDevice.shared.orientation = .portrait
+        // The first items are copied, then the ones after them; one that was copied comes back to be changed, and then for one like it.
+        said("Change its rhythm, and keep its notes|Keep it, but change its last bar|Take it through all the chords")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'two notes of each chord'")).firstMatch.exists)
+        shot("changed")
+        said(".*: (100|9[0-9]|8[0-9]) ?% right · (another rhythm|another end|the idea in 4 of 4 bars) · .*")
+        shot("changed, said")
+        see("Now one like it: keep going", 120)
+        shot("one like it")
+        said(".*: (100|9[0-9]|8[0-9]) ?% right · about as many notes as the idea · without a gap · .*")
+        shot("one like it, said")
+
+        begin("change", ["perfect"], automatic: false)
+        shot("by hand")
+        app.buttons["Start"].tap()
+        see(sign)
+        step("pedal")
+        said(".*: ([0-4]?[0-9]|50) ?% right · (the rhythm is as it was|the end is as it was|the idea in 1 of 4 bars) · .*")
+        shot("a plain copy is no change")
+        begin("manner", ["exact"], automatic: false, "scale")
+        app.buttons["Start"].tap()
+        see(sign)
+        step("pedal")
+        said(".*: (100|9[0-9]|8[0-9]) ?% right · about as many notes as the idea · without a gap · .*")
+    }
+
+    /// Over whole songs, upright and on its side: a tune whose second half is changed, once as it is asked and once as a plain copy, a tune that is
+    /// changed as a whole, and a chorus. The tune does not stand there while it is played, nor the notes that fit, where it counts.
+    func testImprovisationSongs() {
+        func begin(_ way: String, _ song: String, _ steps: [String], automatic: Bool = false, tempo: Int = 180) {
+            app.terminate()
+            let settings = "{\"autoSolo\":\(automatic),\"gap\":16,\"gapSame\":16,\"solo\":{\"progressions\":[],\"ways\":[\"\(way)\"],\"songs\":[\"\(song)\"],\"chosen\":true,\"tempo\":\(tempo),\"first\":\(tempo),\"toolProgressions\":0}}"
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A"] + steps { step(name) }
+            see("Connected")
+            if !app.buttons["Improvisation"].isHittable { app.swipeUp() }
+            app.buttons["Improvisation"].tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        }
+        func said(_ text: String, line: UInt = #line) {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", text)).firstMatch.waitForExistence(timeout: 90), text, line: line)
+        }
+        /// Whether the tune can be seen, and the keys that are marked.
+        func isWritten() -> Bool { app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Tune'")).firstMatch.exists }
+        func marked() -> String { app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Keys that fit'")).firstMatch.value as? String ?? "none" }
+
+        for (name, orientation) in [("upright", UIDeviceOrientation.portrait), ("on its side", .landscapeLeft)] {
+            XCUIDevice.shared.orientation = .portrait
+            begin("half", "ewld-201", ["exact"], automatic: true, tempo: 120)
+            if name == "upright" { shot("page") }
+            app.buttons["Start"].tap()
+            see(sign)
+            XCUIDevice.shared.orientation = orientation
+            step("pedal")
+            see("Listen to the tune", 20)
+            sleep(2)
+            XCTAssertTrue(isWritten())
+            shot("tune heard \(name)")
+            see("Play the tune as it is", 60)
+            sleep(1)
+            XCTAssertFalse(isWritten())
+            XCTAssertEqual(marked(), "")
+            shot("tune first half \(name)")
+            see("Change it from here on: keep going", 20)
+            sleep(1)
+            shot("tune second half \(name)")
+            said("Oh! Susanna: 100 ?% right · the first half is the tune · the second is changed · without a gap · ([0-9]+) of \\1 notes fit")
+            shot("tune said \(name)")
+        }
+        XCUIDevice.shared.orientation = .portrait
+        begin("half", "ewld-201", ["perfect"])
+        app.buttons["Start"].tap()
+        see(sign)
+        step("pedal")
+        said("Oh! Susanna: 50 ?% right · the first half is the tune · the second is the tune as it was · .*")
+        shot("a plain copy")
+
+        begin("varied", "ewld-437", ["exact"])
+        shot("chosen by hand")
+        app.buttons["Start"].tap()
+        see(sign)
+        step("pedal")
+        see("Play the tune as it is", 60)
+        see("Now change all of it: keep going", 60)
+        sleep(1)
+        shot("all changed, in three")
+        said("The Holly and the Ivy: 100 ?% right · the tune: ([0-9]+) of \\1 notes · the tune is changed · .*without a gap · ([0-9]+) of \\2 notes fit")
+
+        for (name, orientation) in [("upright", UIDeviceOrientation.portrait), ("on its side", .landscapeLeft)] {
+            begin("chorus", "ewld-4400", ["exact"], automatic: true, tempo: 200)
+            app.buttons["Start"].tap()
+            see(sign)
+            XCUIDevice.shared.orientation = orientation
+            step("pedal")
+            see("Listen to its first bars", 20)
+            sleep(1)
+            shot("chorus heard \(name)")
+            see("Play its first bars back", 20)
+            see("Improvise: bar 3 of 32", 30)
+            shot("chorus \(name)")
+            XCTAssertEqual(marked(), "")
+            see("Improvise: bar 27 of 32", 60)
+            shot("chorus near its end \(name)")
+            said("I Wish I Was in Dixie.s Land: 100 ?% right · its first bars: ([0-9]+) of \\1 notes · to the end of the song · without a gap · ([0-9]+) of \\2 notes fit")
+            shot("chorus said \(name)")
+            XCUIDevice.shared.orientation = .portrait
+        }
+
+        // Any song can be chosen.
+        XCUIDevice.shared.orientation = .portrait
+        begin("chorus", "ewld-4400", [])
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Songs'")).firstMatch
+        for _ in 0..<8 where !row.isHittable { app.swipeUp(velocity: 500) }
+        row.tap()
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("Sonnymoon")
+        let song = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sonnymoon For Two'")).firstMatch
+        XCTAssertTrue(song.waitForExistence(timeout: 5))
+        song.tap()
+        XCTAssertTrue(song.isSelected)
+        shot("a song is chosen")
+    }
+
     func testAutomaticImprovisation() {
         step("add A")
         step("exact")

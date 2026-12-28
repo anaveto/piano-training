@@ -74,7 +74,7 @@ struct Ability: Identifiable, Hashable {
             guard let (_, voicing) = Harmony.split(item), let key = Harmony.key(item) else { return false }
             return what == "voicing" ? voicing.rawValue == parts[2] : what == "keys" && (abs(key.sharps) > 3) == (parts[2] == "many")
         case ("i", let what):
-            guard let (_, way) = Solo.split(item), let key = Harmony.key(item) else { return false }
+            guard let way = Solo.way(item), let key = Harmony.key(item) else { return false }
             return what == "way" ? way.rawValue == parts[2] : what == "keys" && (abs(key.sharps) > 3) == (parts[2] == "many")
         case ("l", let what):
             guard let (way, sharps) = Leads.split(item) else { return false }

@@ -60,6 +60,8 @@ extension Course {
         var order: [String] = [], all: [String: [String]] = [:]
         for item in path {
             let own = kind(of: item)
+            // A song is played, not taken as learned with another one.
+            if subject == .solo, SoloWay(rawValue: own)?.isOnSongs == true { continue }
             if all[own] == nil { order.append(own) }
             all[own, default: []].append(item)
         }

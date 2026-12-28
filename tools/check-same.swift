@@ -44,7 +44,7 @@ func text(_ piece: Piece, _ from: Int = 0) -> String {
         chords.append((group, text(try exercise.sheet.engraved(engraver, flows: true).piece)))
     }
     same("Progressions", chords)
-    same("Improvisation", Set(Solo().items.map { $0.split(separator: ":").prefix(2).joined(separator: ":") }).sorted().map { group in
+    same("Improvisation", Set(Solo().items.filter { Songs.split($0) == nil }.map { $0.split(separator: ":").prefix(2).joined(separator: ":") }).sorted().map { group in
         let (own, way) = Solo.split(group)!
         return (group, own.chords.map { "\($0.text) \($0.beats)" }.joined(separator: ",") + "\(way)\(own.isMinor)")
     })

@@ -236,7 +236,7 @@ struct HomeView: View {
         case .rhythm: RhythmView(player, statistics, courses.rhythm)
         case .technique: TechniqueView(player, statistics, courses.technique)
         case .passages: PiecesView(player, statistics, courses.passages)
-        case .solo: SoloView(player, statistics, courses.solo)
+        case .solo: SoloView(player, statistics, courses.solo).onAppear { Songs.arrange([.solo: courses.solo, .chords: courses.chords, .harmony: courses.harmony, .leads: courses.leads, .byEar: courses.byEar], isStrict: false) }
         }
     }
 

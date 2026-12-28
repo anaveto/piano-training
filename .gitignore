@@ -2,6 +2,8 @@
 *.bank
 *.scores
 *.leads
+*.songs
+*.ideas
 *.passages
 *.rhythms
 # Made by tools/verovio/make.sh.

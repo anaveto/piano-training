@@ -1,5 +1,5 @@
 // Runs the automatic mode (Course.swift) with made-up answers and checks its rules; no app needed.
-//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead}.swift; check-course EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead}.swift; check-course EMPTY_FOLDER
 import Foundation
 import os
 
@@ -489,7 +489,72 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         let mean = shares.dropFirst(40).reduce(0, +) / 360
         expect("\(name): \(Int(100 * mean)) % right, first 40: \(Int(100 * shares.prefix(40).reduce(0, +) / 40)) %, tempo \(tempi.dropFirst(40).min()!) to \(tempi.max()!), \(it.items(.known).count) known, at last \(it.learning.first.map(it.name) ?? "-")", name.hasPrefix("good") || (0.74...0.88).contains(mean))
     }
+    songs()
     for it in [notes, chords, keys, one, ear, mix, read] { it.flush() }
+
+    /// Improvisation over whole songs; the list `Whole.songs` stands beside the check.
+    func songs() {
+        guard !Songs.all.isEmpty else { return print("     no songs beside the check: nothing of them was looked at") }
+        // The tools for ideas of one's own are there; check-ideas.swift has them.
+        var ready = Settings(); ready.solo.toolProgressions = 0
+        let solo = course(.solo, ready), chords = course(.chords), harmony = course(.harmony), leads = course(.leads), all = [Subject.solo: solo, .chords: chords, .harmony: harmony, .leads: leads]
+        let isSong = { (item: String) in Songs.split(item) != nil }, before = Array(solo.path.prefix { !isSong($0) })
+        func firm(_ course: Course, _ items: [String]) { for item in items { course.keep(item, isKnown: true, steps: 0, due: 999) } }
+        expect("the areas of Improvisation: the ways over progressions, then the songs: \(solo.parts.joined(separator: " "))", Set(solo.parts.prefix(7)) == Set(SoloWay.allCases.filter { !$0.isOnSongs }.map(\.rawValue)) && solo.parts.suffix(3) == ["half", "varied", "chorus"])
+        expect("the first song is item \(before.count + 1) of \(solo.path.count)", before.count > 7 && Set(solo.path).count == solo.path.count)
+        expect("nothing of a song in the beginning", !solo.learning.contains(where: isSong))
+        solo.startCheckUp()
+        expect("no song in the check-up: \(solo.placement?.plan?.joined(separator: " ") ?? "none")", solo.placement?.plan?.count == 7 && solo.placement?.plan?.contains { SoloWay(rawValue: $0)?.isOnSongs == true } == false)
+        for item in ["I-V-vi-IV:few:7", "I-V-vi-IV:tones:7"] { solo.placed(item, 1) }
+        solo.finishPlacing()
+        expect("nor is one taken as learned after it", !solo.path.contains { isSong($0) && solo[$0].stage != .waiting })
+
+        // What waits.
+        Songs.arrange(all, isStrict: true)
+        expect("Automatic practice: without firm chords all songs wait", Songs.all.allSatisfy { solo.later.contains($0.item(.chorus)) && solo.later.contains($0.item(.half)) } && !solo.hasWork("chorus") && !solo.hasWork("half"))
+        Songs.arrange(all, isStrict: false)
+        let blues = Songs.order(.chorus, .both)[0], place = blues.chords.map { chords.path.firstIndex(of: $0) ?? -1 }
+        expect("by itself: then only the choruses do, for the first one, a blues", solo.later == Set(Songs.all.filter { !$0.isBlues }.map { $0.item(.chorus) }))
+        expect("it is \(blues.title), \(blues.bars) bars; its chords stand at \(place.map { $0 + 1 }.sorted()) in Chord notation", blues.isBlues && blues.bars == 12 && !place.contains(-1))
+        firm(chords, Array(chords.path.prefix(8)))
+        Songs.arrange(all, isStrict: true)
+        expect("no other chorus before it, but tunes", !solo.hasWork("chorus") && solo.hasWork("half"))
+        firm(solo, [blues.item(.chorus)])
+        let known = Set(chords.path.prefix(8)), open = Songs.all.filter { Set($0.chords).isSubset(of: known) }
+        for isStrict in [true, false] {
+            Songs.arrange(all, isStrict: isStrict)
+            expect("eight firm chords open \(open.count) songs, \(isStrict ? "in Automatic practice" : "by itself"): \(open.prefix(4).map(\.title).joined(separator: ", "))", !open.isEmpty && Set(solo.path.filter { isSong($0) && !solo.later.contains($0) }.map { $0.prefix { $0 != ":" } }) == Set((open + [blues]).map { Substring($0.id) }))
+        }
+        expect("a tune is not changed as a whole before its second half was", solo.hasWork("half") && !solo.hasWork("varied"))
+        solo.focus(on: "half")
+        let first = solo.learning.first(where: isSong), easiest = Songs.order(.half, .both).first { song in open.contains { $0.id == song.id } }!
+        expect("the easiest of them comes first: \(first.map(solo.name) ?? "none")", first == easiest.item(.half))
+        firm(solo, [easiest.item(.half)])
+        expect("then that tune can be changed as a whole", solo.hasWork("varied"))
+        solo.focus(on: "varied")
+        expect("and is", solo.learning.first(where: isSong) == easiest.item(.varied))
+        solo.focus(on: "chorus")
+        expect("a chorus over the one whose chords and progressions come most: \(solo.learning.first(where: isSong).map(solo.name) ?? "none")", solo.learning.first(where: isSong) == Songs.order(.chorus, .both).first { song in open.contains { $0.id == song.id } }!.item(.chorus))
+
+        // What comes sooner.
+        let again = course(.solo, ready), met = Songs.order(.half, .both).filter { song in open.contains { $0.id == song.id } }.last!
+        leads.see(Songs.mark(met.id))
+        firm(again, [blues.item(.chorus)])
+        Songs.arrange([.solo: again, .chords: chords, .harmony: harmony, .leads: leads], isStrict: true)
+        again.focus(on: "half")
+        // As many come at once as the rule says, the others in the order of the path.
+        let begun = again.learning.filter(isSong)
+        expect("a tune that was met in Lead sheets is begun with the first \(begun.count), though it is the last of \(open.count): \(met.title)", begun.count < open.count && begun.contains(met.item(.half)))
+        let ready = Songs.order(.chorus, .both).last { song in open.contains { $0.id == song.id } && !song.progressions.isEmpty }!, items = ready.progressions.compactMap { name in harmony.path.first { item in Harmony.key(item).map { "\(item.prefix { $0 != ":" }):\(Together.tonic($0))" } == name } }
+        firm(harmony, items)
+        Songs.arrange([.solo: again, .chords: chords, .harmony: harmony, .leads: leads], isStrict: true)
+        again.focus(on: "chorus")
+        let choruses = again.learning.filter(isSong), firmOnes = Songs.order(.chorus, .both).filter { song in open.contains { $0.id == song.id } && !song.progressions.isEmpty && Set(song.progressions).isSubset(of: Set(ready.progressions)) }
+        expect("choruses over songs whose progressions are firm are begun first: \(choruses.map(again.name).joined(separator: ", "))", items.count == ready.progressions.count && choruses.count < open.count && Set(firmOnes.prefix(choruses.count).map { $0.item(.chorus) }).isSubset(of: Set(choruses)) && !firmOnes.isEmpty)
+        let part = again.path.first(where: isSong)!
+        again.played(harmony: part, share: 1)
+        expect("a song has a tempo of its own: \(Int(again.tempo(harmony: Harmony.group(part)))) after \(Int(Double(Settings().solo.first) * Solo.pace(part)))", again.tempo(harmony: Harmony.group(part)) > Double(Settings().solo.first) * Solo.pace(part) - 0.01)
+    }
 }
 MainActor.assumeIsolated { go() }
 print(bad == 0 ? "all checks passed" : "\(bad) BAD"); exit(bad == 0 ? 0 : 1)

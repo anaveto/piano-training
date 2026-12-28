@@ -34,6 +34,8 @@ struct Guide: Equatable {
         /// The piece whose left hand goes on under these chords.
         var under: String?
         var shown = Harmony.Shown.symbols, pattern = Harmony.Pattern.held
+        /// Of Improvisation: what is done with the idea.
+        var step = SoloStep.own
         /// The music waits for each note. It gets faster after each perfect time. A piece that was opened to be played.
         var waits = false, pushes = false, isPiece = false
         /// It is only read, and not graded.
@@ -166,19 +168,43 @@ struct Guide: Equatable {
             if facts.isOpen || !Quiz.isAnswer(item), let text = Quiz.explained(item, besides: facts.isOpen ? nil : facts.asked) { own.rows.insert(Row(head: Quiz.name(item) ?? kind.title, text: text), at: 0) }
             return own
         case .solo:
-            guard let (_, way) = Solo.split(item) else { return nil }
+            guard let way = Solo.way(item) else { return nil }
             let own = settings.solo, fours = way == .fours
-            return Guide("Improvisation: \(way.name.lowercased())", way.task, [
-                "What it is": "Making up a line while chords go by. It is learned as a language is: first copy, then speak.",
-                "1. Listen": fours || !own.listens ? nil : "The app plays a short line over the chords, once round. The next bar is counted down.",
-                "2. Copy": fours || own.matches == 0 ? nil : "Play the same line" + (own.along ? " together with the app" : "") + ". It stands on the staff, and its keys light up on the keyboard as they sound. Any octave will do.",
-                "3. Your own": fours || own.frees == 0 ? nil : "The chords go on, and the line is yours. Keep going: a simple line without a gap is better than a clever one with holes. Repeat a bit of the line you copied, change its rhythm, turn it round.",
-                "Trading fours": fours ? "The app plays four bars, then you play four, as an answer to what was heard, and so on." : nil,
+            if way.isOnSongs { return song(way, own, symbols + further) }
+            let step = facts.step, isOwn = step == .own
+            return Guide("Improvisation: \(way.name.lowercased())", isOwn ? way.task : step.name + ".", [
+                "What it is": "Making up a line while chords go by. It is learned as a language is: first copy, then change what you copied, then speak.",
+                "1. Listen": isOwn && fours || !own.listens && !settings.autoSolo ? nil : "The app plays a short idea over the chords, once round. The next bar is counted down.",
+                "2. Copy": isOwn && (fours || own.matches == 0) ? nil : "Play the same line" + (own.along ? " together with the app" : "") + ". Any octave will do." + (isOwn ? "" : " This time does not count yet."),
+                "3. Alone": step == .copy ? "Once more, without the app." : nil,
+                "3. Change one thing": step == .change ? "The page says which: another rhythm for the same notes; another last bar; or the idea, which you heard over the first chord, moved so that it fits each of the others. Keep the rest, so that the idea is still there." : nil,
+                "3. One like it": step == .manner ? "A line of yours over the same chords: about as many notes as the idea, about as high, and not the idea itself." : nil,
+                "3. Your own": !isOwn || fours || own.frees == 0 ? nil : "The chords go on, and the line is yours. Keep going: a simple line without a gap is better than a clever one with holes. Repeat a bit of the line you copied, change its rhythm, turn it round.",
+                "Trading fours": isOwn && fours ? "The app plays four bars, then you play four, as an answer to what was heard, and so on." : nil,
                 "Chord symbols": symbols + further,
                 "Which notes": way.details.prefix(1).uppercased() + way.details.dropFirst() + "." + (facts.shown == .notes ? " They are marked in blue on the keyboard on the page; the dark ones belong to the chord that sounds." : "") + " Orange is what the app plays, green a key of yours that fits, red one that does not.",
-                "What counts": fours ? "How many notes fit." : "How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.",
-                "From easy to hard": "One chord, two chords, whole progressions; first two notes and a rhythm, then the notes of the chord, its scale, thirds and sevenths that lead from chord to chord, trading fours, a motif, altered scales."])
+                "How many notes": way != .tones ? nil : "Over new chords one note of each chord, then two, then all of them; after that the scale. The page says how many. It is up to you which ones, once the line is yours.",
+                "What counts": step == .copy ? "The right notes at the right time." : step == .change ? "That the idea is still there, that the one thing is new, that you keep going, and how many notes fit."
+                    : step == .manner ? "That it is like the idea and no copy, that you keep going, and how many notes fit." : fours ? "How many notes fit." : "How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.",
+                "Where the ideas come from": Ideas.all.bars.isEmpty ? nil : "From the tunes of the app, those first that many tunes have.",
+                "From easy to hard": "Each progression four times: copy, change, and twice one like it. Your own ideas come once \(own.toolProgressions) progressions are known in \(own.toolKeys) keys each; the settings of the automatic mode have both numbers. Then tunes that are changed, and whole songs."])
         }
+    }
+
+    private static func song(_ way: SoloWay, _ own: Solo, _ symbols: String) -> Guide {
+        let isChorus = way == .chorus
+        return Guide("Improvisation: \(way.name.prefix(1).lowercased())\(way.name.dropFirst())", way.task, [
+            "What it is": isChorus ? "What a soloist does with a song: its chords go by once, from the first bar to the last, and the line over them is new."
+                : "What players have always done with a tune: they play it, and then play it in their own way. A changed note or rhythm is no mistake.",
+            "1. Listen": !own.listens ? nil : isChorus ? "The app plays the first four bars of the tune, and you play them back." : "The app plays the tune over its chords: once, or twice where you have not met it yet." + (own.writes ? " It stands on the staff until your turn comes." : ""),
+            "2. Your turn": isChorus ? "Bass and chords begin again and go on to the end of the song. Go with them, and come to rest with them."
+                : way == .half ? "The chords begin again. Play the first half of the tune as you remember it; then go on in your own way: other notes, another rhythm, more notes or fewer." : "The chords begin again. Play the tune once as it is; the time after that play around it: other notes, another rhythm, more notes or fewer.",
+            "How long": isChorus ? "A blues of twelve bars first, then the others, short ones before long ones." : "Eight bars at first, then sixteen, and all of the tune once it is known.",
+            "Chord symbols": symbols,
+            "Which notes": "Those of the tune, and those that go with the chord that sounds; a half step on the way counts, too.",
+            "What counts": (isChorus ? "Whether its first bars were right when you played them back, you kept going to the end of the song, and how many notes fit."
+                : way == .half ? "Whether the first half can be recognised, the second is no copy, you kept going, and how many of its notes fit." : "Whether it was the tune the first time, no half of it is a copy after that, you kept going, and how many notes fit.") + " There are no marks for taste.",
+            "From easy to hard": "Easy tunes first, and songs with the most frequent chords. They come once you have the tools for ideas of your own; in Automatic practice a song also waits until all its chords are firm."])
     }
 }
 
@@ -266,6 +292,21 @@ extension LeadWay {
     }
 }
 
+extension SoloExercise {
+    /// How many notes of each chord, where not all of them are asked for.
+    var limit: String? { notes == 0 ? nil : notes == 1 ? "one note of each chord" : "two notes of each chord" }
+
+    /// What is asked, under the title.
+    var task: String {
+        switch step {
+        case .copy: "Play back what you hear."
+        case .change: "Play back what you hear; then change one thing of it."
+        case .manner: "Play back what you hear; then play one like it."
+        case .own: way.task
+        }
+    }
+}
+
 extension SoloWay {
     var task: String {
         switch self {
@@ -274,8 +315,11 @@ extension SoloWay {
         case .guide: "Begin each new chord with its third or seventh."
         case .fours: "The app plays four bars; answer with four of your own."
         case .motif: "Take a short motif through the chords."
-        case .few: "Only two notes: make the line interesting by its rhythm."
+        case .few: "A line on two notes."
         case .altered: "Over each chord that leads home, play the altered scale: ♭9, ♯9, ♯11 and ♭13."
+        case .half: "Play the first half of the tune as it is, and change the second half."
+        case .varied: "Play the tune, and change it from beginning to end."
+        case .chorus: "Improvise over the whole song, from its first bar to its last one."
         }
     }
 }
@@ -397,7 +441,7 @@ extension Guide {
             return Guide("Improvisation", "Making up a line over chords that go by.", [
                 "What it is good for": "Playing without notes. It is learned as a language is: first copy, then speak.",
                 "How hard": share(settings.soloTarget),
-                "From easy to hard": "Two notes, the notes of each chord, its scale, the notes that lead from chord to chord, four bars in turns, a short idea that is changed, and the scales of the altered chords.",
+                "From easy to hard": "Over each progression first copy an idea, then change one thing of it, then play one like it; once enough of them are known, your own. The ideas have two notes, then the notes of each chord, then its scale. Then real music: a tune that is changed, and a chorus over a whole song.",
                 "By hand": own])
         case .passages:
             return Guide("Pieces", "Your own music, and the bars in it that went wrong.", [
