@@ -2477,7 +2477,13 @@ final class UITests: XCTestCase {
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '(.*: )?100 ?% right.*' OR label CONTAINS 'clean at '")).firstMatch.waitForExistence(timeout: wait), training)
             shot("\(training), after it")
         }
-        app.navigationBars.buttons.firstMatch.tap()
+        // Settings that come with the start hide what is changed afterwards.
+        app.terminate()
+        app.launchArguments = ["-checkUp", "NO"]
+        app.launch()
+        see("Connected")
+        app.buttons["Progressions"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
         func find(_ element: XCUIElement) { for _ in 0..<8 where !element.isHittable { app.swipeUp(velocity: 500) } }
         for name in ["Practice round before a new exercise", "First tempo", "Tries at the first tempo"] {
