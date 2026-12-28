@@ -1610,7 +1610,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 }
 
 /// What the player chooses for the automatic mode holds there: whether a key waits for the first one, whether an idea sounds first, what is done with it, and in which keys songs come.
-@MainActor func choices() {
+@MainActor func imitated() {
     UserDefaults.standard.register(defaults: ["checkUp": false])
     let first = Progression.named["I-V-vi-IV"]!
     for subject in [Subject.harmony, .leads, .solo] {
@@ -2273,7 +2273,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("marks", marks), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("leavingOut", leavingOut), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("shifted", shifted), ("solos", solos), ("choices", choices), ("yours", yours), ("logged", logged), ("transposed", transposed), ("moved", moved), ("leftAlone", leftAlone), ("sequences", sequences)]
+                                                  ("library", library), ("leavingOut", leavingOut), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("shifted", shifted), ("solos", solos), ("imitated", imitated), ("yours", yours), ("logged", logged), ("transposed", transposed), ("moved", moved), ("leftAlone", leftAlone), ("sequences", sequences)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")
