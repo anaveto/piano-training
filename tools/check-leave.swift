@@ -84,7 +84,7 @@ func beats() {
             for _ in 0..<6 {
                 var next: Passage?
                 reader.following = []
-                times.append(ContinuousClock().measure { next = reader.page() })
+                times.append(ContinuousClock().measure { next = reader.nextPage() })
                 guard let next, let spare = next.spare else { odd.append("none at \(one(level))"); continue }
                 shares.append(step.kind.map(spare.share) ?? spare.share); levels.append(next.level ?? 0); lines.append(1 + reader.following.count)
                 if step == .singer, next.sung.isEmpty { odd.append("nobody sings") }
