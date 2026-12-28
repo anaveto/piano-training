@@ -196,8 +196,12 @@ extension Sheet {
                     // Fewer bars than on the lines before are as wide as those, and the rest of the line stays empty; so does half of it beside a single bar.
                     let here = (first..<first + number).reduce(0) { $0 + ticks(of: $1) }, share = full > 0 ? Double(here) / Double(full) : bars.count == 1 ? 0.5 : 1
                     var piece: Piece?
-                    for share in number == end - first ? [share, 1.35 * share] : [] where piece == nil && share < 0.8 && (number > 1 || Double(places[first]) <= share * Double(Self.room)) {
-                        do { piece = try engraver.engrave(music, exercise: exercise, key: key(at: first), share: share, keeps: empty) } catch {}
+                    for wide in number < end - first ? [] : number > 1 ? [1, 1.35] : [1, 1.35, 1.8, 2.5] where piece == nil && wide * share < 0.8 && (number > 1 || Double(places[first]) <= wide * share * Double(Self.room)) {
+                        do {
+                            let own = try engraver.engrave(music, exercise: exercise, key: key(at: first), share: wide * share, keeps: empty)
+                            // The words of a bar can take the room of its notes.
+                            if own.least(own.lines[0]) >= 1 { piece = own }
+                        } catch {}
                     }
                     pieces.append(try piece ?? engraver.engrave(music, exercise: exercise, key: key(at: first), keeps: empty))
                     full = max(full, here)
@@ -396,6 +400,8 @@ extension Sheet {
                 sign.tick = min(sign.tick, whole)
                 let isStop = sign.name == "stop"
                 if isStop, open.remove(sign.number) == nil { continue }
+                // Longer than a line: the rest would not be seen, and pushes the notes together.
+                if !isFile, let text = sign.text, text.count > 110 { sign.text = text.prefix(109) + "…" }
                 go(to: sign.tick)
                 if sign.isHairpin, !isStop { open.insert(sign.number) }
                 measure.children.append(sign.node())
@@ -753,6 +759,14 @@ extension Sheet {
 extension Sheet.Place { var spot: Engraving.Spot { Engraving.Spot(bar: bar, voice: voice, event: event, pitch: nil) } }
 
 extension Piece {
+    /// The least distance on a line, in spaces, between two notes of a staff that follow each other.
+    func least(_ line: Line) -> Double {
+        (0...1).flatMap { staff in
+            let heads = Dictionary(line.heads.filter { let own = notes[$0.note]; return own.staff == staff && own.touch != .grace && own.end > own.start && own.last == nil }.map { (notes[$0.note].start, $0.x) }, uniquingKeysWith: min).sorted { $0.key < $1.key }
+            return zip(heads, heads.dropFirst()).map { Double($1.value - $0.value) / Double(Engraver.space) }
+        }.min() ?? .infinity
+    }
+
     /// Ties from one line to the next: one key held, as within a line, with a short curve at each side.
     fileprivate func tied(_ ties: [(line: Int, first: Int, next: Int)]) -> Piece {
         guard !ties.isEmpty else { return self }
