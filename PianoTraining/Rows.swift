@@ -394,3 +394,18 @@ extension Words {
     static let book = Words("Bach exercises, level to read", "How hard they are to read. The book's own number is in brackets.")
     static let range = Words("Range", "The lowest and the highest note that is asked.")
 }
+
+extension View {
+    /// A row that is deleted by a swipe once the question beside it is answered; `leaving` is the row that is asked about. The button in the swipe has no role: with
+    /// `.destructive` the list takes the row away at the tap and brings it back, because it is still there.
+    func deletes<ID: Equatable>(_ title: String, _ about: String, id: ID, leaving: Binding<ID?>, delete: @escaping () -> Void) -> some View {
+        swipeActions { Button("Delete") { leaving.wrappedValue = id }.tint(.badText) }
+            .confirmationDialog("Delete “\(title)”?", isPresented: Binding { leaving.wrappedValue == id } set: { if !$0 { leaving.wrappedValue = nil } }, titleVisibility: .visible) {
+                Button("Delete", role: .destructive) {
+                    // Answered first: a row that leaves with its question open asks once more.
+                    leaving.wrappedValue = nil
+                    withAnimation { delete() }
+                }
+            } message: { Text(about) }
+    }
+}

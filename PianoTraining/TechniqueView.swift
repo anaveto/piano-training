@@ -43,7 +43,7 @@ struct TechniqueView: View {
     var body: some View {
         VStack(spacing: 24) {
             PaperList {
-                OwnExercisesRows(own: made, course: passages)
+                OwnExercisesRows(own: made, course: passages, settings: settings)
                 Section {
                     Toggle(.automatic, isOn: $settings.autoTechnique).padding(.vertical, 6)
                     if settings.autoTechnique {
