@@ -1,12 +1,12 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing,OwnVerdict,Notices,Shift,Recall}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing,OwnVerdict,Notices,Shift,Recall,Returning}.swift; check-practice
 // Each player runs in a process of their own, all at the same time. The app keeps the open session in one place, which they share: it is not read here. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
 
 let log = Logger(OSLog.disabled)
 // Without check-ups (tools/check-skills.swift has them), unless one is asked for: `CHECKUPS=1`, and `FROM=folder` begins with the progress saved there (Application Support/course).
-// `check-practice 4 56` runs one player for so many days; `MINUTES=60 SPEED=80` give the player so much time on every day and such fingers, `ENDS=hand` ends each day in the middle of what comes; `SHARES=1` prints each area's minutes, longest wait and strength; `KEYS=15 GAP=30` set "Keys a day" of Technique and the days within which weak areas take turns.
+// `check-practice 4 56` runs one player for so many days; `MINUTES=60 SPEED=80` give the player so much time on every day and such fingers, `ENDS=hand` ends each day in the middle of what comes; `SHARES=1` prints each area's minutes, longest wait and strength; `KEYS=15 GAP=30 BACK=15` set "Keys a day" of Technique, the days within which weak areas take turns, and how much of a day goes to what was learned.
 let environment = ProcessInfo.processInfo.environment
 UserDefaults.standard.register(defaults: ["checkUp": environment["CHECKUPS"] != nil])
 UserDefaults.standard.setVolatileDomain(["openBlock": Data(), "notToday": [String: Any]()], forName: UserDefaults.argumentDomain)
@@ -32,6 +32,8 @@ struct Player {
 }
 
 struct Report {
+    /// Of each day: seconds that went to what was learned and came back, and all; at the end how many days each of those has waited that did not fit.
+    var back: [(own: Double, all: Double)] = [], waiting: [Int] = []
     /// What was right, and of how many.
     var clean: [Subject: (Double, Int)] = [:], time: [Subject: Double] = [:], free = 0.0, checked = 0.0
     /// Days on which something was wrong: an area twice, not the weakest first, an exercise more often than it should.
@@ -76,8 +78,9 @@ struct Report {
     var settings = Settings()
     if let own = environment["KEYS"].flatMap(Int.init) { settings.technique.keysADay = own }
     if let own = environment["GAP"].flatMap(Int.init) { settings.practiceGap = own }
+    if let own = environment["BACK"].flatMap(Int.init) { settings.practiceBack = own }
     var day = environment["FROM"] == nil ? 200 : 360, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!
-    (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
+    (Speeds.shared, Shades.shared, Returning.shared) = (Speeds(isKept: false), Shades(isKept: false), Returning(isKept: false))
     Speeds.shared.today = { day }; Shades.shared.today = { day }
     // Two passages of four bars in the middle of a piece.
     var piece = Work(id: "piece", sheet: Sheet(), source: .hand)
@@ -119,6 +122,7 @@ struct Report {
             UserDefaults.standard.removeObject(forKey: "openBlock")
             let practice = Practice(courses, statistics, settings)
             practice.now = { clock }; practice.start()
+            let ahead = min(0, Returning.shared.left)
             var trained: Set<String> = [], played: Set<String> = [], tries: [String: Int] = [:], before: Subject?, free = 0.0
             func isLate() -> Bool { isEnded && clock.timeIntervalSince(begin) >= Double(minutes) * 60 }
             for (subject, course) in courses {
@@ -338,12 +342,15 @@ struct Report {
                 }
             }
             report.free += free
+            // The rest of the count of the day (Returning.swift): what it got, less what is left of it.
+            report.back.append((practice.total * Double(settings.practiceBack) / 100 - Returning.shared.left + ahead, practice.total))
             report.days.append((trained.count, Practice.needs(courses).count, free))
         }
         day += 1
         clock = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: clock))! + 18 * 3600
     }
     report.stages.append((days, strengths()))
+    report.waiting = courses.values.filter { !$0.climbs }.flatMap { course in course.items(.known).map { day - course[$0].due }.filter { $0 > 0 } }.sorted()
     report.firm = [(begins, firm())]
     let watch = ContinuousClock().measure { for _ in 0..<10 { _ = Practice.needs(courses) } }
     print("   to find what is weakest: \((watch / 10).formatted(.units(allowed: [.milliseconds], fractionalPart: .show(length: 1))))")
@@ -395,6 +402,8 @@ struct Report {
             print("   \(subject.title): \(per(it.time[subject, default: 0] / sum)) of the time, right \(it.clean[subject].map { per($0.0 / Double($0.1)) } ?? "-"), firm by four weeks each: \(it.stages.map { per($0.strengths[subject] ?? 0) }.joined(separator: " "))")
         }
         print("   areas trained a day \(mean(last.map { Double($0.trained) }).formatted(.number.precision(.fractionLength(1)))), left over \(mean(last.map { Double($0.open) }).formatted(.number.precision(.fractionLength(1)))); time without end \(per(it.free / sum)); by quarters of the areas, weakest first: \(it.quarters.map { per($0 / sum) }.joined(separator: " "))")
+        func share(_ days: ArraySlice<(own: Double, all: Double)>) -> Double { days.reduce(0) { $0 + $1.own } / max(1, days.reduce(0) { $0 + $1.all }) }
+        print("   what was learned and came back: \(per(share(it.back[...]))) of the time, \(per(share(it.back.suffix(28)))) in the last days, on one day at most \(per(it.back.map { $0.own / max(1, $0.all) }.max() ?? 0)); at the end \(it.waiting.count) wait, for \(it.waiting.isEmpty ? 0 : it.waiting[it.waiting.count / 2]) days in the middle, at most \(it.waiting.last ?? 0)")
         print("   a block of Technique or Pieces: \(Int(mean(it.climbs))) s, at most \(Int(it.climbs.max() ?? 0)); blocks \(it.blocks)")
         if environment["SHARES"] != nil {
             let weeks = Double(days) / 7

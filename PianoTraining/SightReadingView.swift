@@ -5,10 +5,6 @@ struct SightSetupView: View {
     let player: Player
     let statistics: Statistics
     let course: Course
-    @State private var showsProgress = false
-    @State private var showsSettings = false
-    @State private var started = false
-    @State private var byPedal = false
     @State private var settings = Settings.load()
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
@@ -25,73 +21,46 @@ struct SightSetupView: View {
     }
 
     private var setup: some View {
-        VStack(spacing: 24) {
-            PaperList {
-                Section {
-                    Toggle(.automatic, isOn: $settings.autoKeys).padding(.vertical, 6)
-                    NavigationLink { ReadingView(settings: $settings, course: course) } label: {
-                        LabeledContent("What to read", value: settings.reading.name(settings.readings)).padding(.vertical, 6)
-                    }
-                    if settings.autoKeys {
-                        CourseView(course: course).padding(.vertical, 6)
-                        if !course.levels.isEmpty {
-                            LabeledContent("Your level to read", value: course.levels.sorted { $0.key < $1.key }.map { "\($0.key) \(Scale.reading.number($0.value))" }.joined(separator: " · ")).padding(.vertical, 6)
-                        }
-                        Number(.target, usual: Settings.first.target, $settings.target, 10...100) { "\($0)% right" }.padding(.vertical, 6)
-                    } else {
-                        // Each row only where its music was chosen.
-                        if !settings.reading.isBookAlone {
-                            Levels(.levels, .reading, $settings.levelLow, $settings.levelHigh).padding(.vertical, 6)
-                        }
-                        if settings.reading.hasBook, Bank.isThere {
-                            Choice(.book, Course.grades, $settings.grade, Course.title)
-                        }
-                    }
+        SetUpPage(player, statistics, course, $settings, errorsBy: "key", isEmpty: !hasKeys || !hasExercises) {
+            Section {
+                Toggle(.automatic, isOn: $settings.autoKeys).padding(.vertical, 6)
+                NavigationLink { ReadingView(settings: $settings, course: course) } label: {
+                    LabeledContent("What to read", value: settings.reading.name(settings.readings)).padding(.vertical, 6)
                 }
-                if !settings.autoKeys { Section("Keys") { SightKeyPicker(keys: $settings.sightKeys) } }
-                if !statistics.allTime(.keys).isEmpty {
-                    Section("Errors by key") {
-                        ErrorsView(subject: .keys, rows: settings.keyErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
+                if settings.autoKeys {
+                    CourseView(course: course).padding(.vertical, 6)
+                    if !course.levels.isEmpty {
+                        LabeledContent("Your level to read", value: course.levels.sorted { $0.key < $1.key }.map { "\($0.key) \(Scale.reading.number($0.value))" }.joined(separator: " · ")).padding(.vertical, 6)
                     }
-                }
-                Section("Beat") {
-                    Picker("Beat", nil, selection: $settings.readsFree) {
-                        Text("In time").tag(false)
-                        Text("Free tempo").tag(true)
+                } else {
+                    // Each row only where its music was chosen.
+                    if !settings.reading.isBookAlone {
+                        Levels(.levels, .reading, $settings.levelLow, $settings.levelHigh).padding(.vertical, 6)
                     }
-                    .pickerStyle(.segmented).padding(.vertical, 6)
-                    Explanation(about: "\(Words.free.name): \(Words.free.about!) Bars that went wrong come once more; wrong again, and they become an exercise in “Learn a piece”.").padding(.vertical, 6)
-                    Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
-                    if settings.autoKeys, course.tempo(settings.tempo) < settings.tempo {
-                        LabeledContent("Tempo now", value: "\(course.tempo(settings.tempo)) quarter notes a minute").padding(.vertical, 6)
+                    if settings.reading.hasBook, Bank.isThere {
+                        Choice(.book, Course.grades, $settings.grade, Course.title)
                     }
-                    Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
-                    Number("Exercises per key", "How many exercises follow each other in one key before the next key comes.", usual: Settings.first.perKey, $settings.perKey, 1...50) { "\($0) in a row" }.padding(.vertical, 6)
-                    Waits(settings: $settings)
-                }
-                OptionsSection(options: $settings.options, metronome: settings.metronome)
-                Strictness(settings: $settings)
-                Section("Sheet music") {
-                    NoteColors(settings: $settings)
                 }
             }
-            .font(.title3)
-            StartButton(settings: settings, isDisabled: !hasKeys || !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
-        }
-        .background(Color.paper)
-        .navigationTitle("Sight reading")
-        .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: settings) {
-            settings.save()
-            course.adopt(settings)
-        }
-        .toolbar { AboutButton(.keys, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .keys, color: settings.color(.wrong), course: course) }
-        .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
-        .onAppear {
-            // Another training may have changed them since this page was made.
-            settings = .load()
+            if !settings.autoKeys { Section("Keys") { SightKeyPicker(keys: $settings.sightKeys) } }
+        } more: {
+            Section("Beat") {
+                Picker("Beat", nil, selection: $settings.readsFree) {
+                    Text("In time").tag(false)
+                    Text("Free tempo").tag(true)
+                }
+                .pickerStyle(.segmented).padding(.vertical, 6)
+                Explanation(about: "\(Words.free.name): \(Words.free.about!) Bars that went wrong come once more; wrong again, and they become an exercise in “Learn a piece”.").padding(.vertical, 6)
+                Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+                if settings.autoKeys, course.tempo(settings.tempo) < settings.tempo {
+                    LabeledContent("Tempo now", value: "\(course.tempo(settings.tempo)) quarter notes a minute").padding(.vertical, 6)
+                }
+                Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                Number("Exercises per key", "How many exercises follow each other in one key before the next key comes.", usual: Settings.first.perKey, $settings.perKey, 1...50) { "\($0) in a row" }.padding(.vertical, 6)
+                Waits(settings: $settings)
+            }
+            OptionsSection(options: $settings.options, metronome: settings.metronome)
+            Strictness(settings: $settings, subject: .keys)
         }
     }
 }
@@ -122,20 +91,28 @@ struct SightKeyPicker: View {
     }
 }
 
-/// What is judged, the same for sight reading and Technique.
+/// What is judged, the same wherever there is sheet music; only how far off the beat is still green is set for each of three by itself.
 struct Strictness: View {
     @Binding var settings: Settings
+    let subject: Subject
+
+    private var timing: WritableKeyPath<Settings, Int> { switch subject { case .harmony: \.harmony.timing; case .leads: \.leads.timing; case .rhythm: \.rhythm.timing; default: \.timing } }
 
     var body: some View {
+        let isSymbols = [.harmony, .leads].contains(subject), usual = Settings.first[keyPath: timing]
         Section("Strictness") {
-            Limit(.timing, usual: Settings.first.timing, on: $settings.judgeTiming, $settings.timing, 25...300, step: 25) {
-                "\($0) ms early or late"
+            if isSymbols || subject == .rhythm {
+                Number(.timing, usual: usual, $settings[dynamicMember: timing], 10...300, step: 5) { "\($0) ms early or late" }.padding(.vertical, 6)
+            } else {
+                Limit(.timing, usual: usual, on: $settings.judgeTiming, $settings.timing, 10...300, step: 5) { "\($0) ms early or late" }
             }
             Limit(Words.noteLength.name, "\(Words.noteLength.about!) The number is for holding it too long. What is too short is set behind the gear.", usual: Settings.first.length, on: $settings.judgeLength, $settings.length, 5...100, step: 5) {
                 "held up to \(100 + $0)%"
             }
-            Toggle("Rests", "A key that you strike in a rest, or hold into it, turns the rest red.", isOn: $settings.judgeRests).padding(.vertical, 6)
-            Toggle("Wrong keys", "A key that is not in the music counts as a mistake and shows red. Off: only the written notes count.", isOn: $settings.judgeWrongKeys).padding(.vertical, 6)
+            if isSymbols { Toggle(.octave, isOn: $settings.exact).padding(.vertical, 6) } else if subject != .rhythm {
+                Toggle("Rests", "A key that you strike in a rest, or hold into it, turns the rest red.", isOn: $settings.judgeRests).padding(.vertical, 6)
+                Toggle("Wrong keys", "A key that is not in the music counts as a mistake and shows red. Off: only the written notes count.", isOn: $settings.judgeWrongKeys).padding(.vertical, 6)
+            }
         }
     }
 }
@@ -230,10 +207,6 @@ struct SightReadingView: View {
             reader.onClimb = { practice?.climb = $0 }
             reader.onEnd = { practice?.finish(share: reader.accuracy) }
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            // Its place stays at the end, when there is nothing to do any more: the music does not move.
-            if settings.showsTask, part == nil { ZStack { TaskLine(guide: reader.guide) }.padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40).background(Color.paper) }
-        }
         .safeAreaInset(edge: .bottom) { Foot(reader: reader) }
         .work(reader, settings, home: home, waiting: waiting, practice: practice, repeats: part != nil) { waits in
             reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part) : reader.resume()
@@ -243,15 +216,7 @@ struct SightReadingView: View {
         .background(Color.paper)
         .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? home.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                if let accuracy = reader.accuracy {
-                    Text(accuracy, format: .percent.precision(.fractionLength(0)))
-                        .font(.title2.bold()).monospacedDigit()
-                        .accessibilityLabel("Accuracy \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
-                }
-            }
-        }
+        .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: reader.accuracy) } }
     }
 
     private var subject: Subject { reader.course.subject }
@@ -396,13 +361,7 @@ private struct Foot: View {
 
     private var said: some View {
         HStack(spacing: 20) {
-            ZStack {
-                if let count = reader.count {
-                    Text("\(count)").font(.system(size: 44, weight: .bold)).monospacedDigit().frame(width: 64, height: 64).background(Color.accentColor.opacity(0.22), in: .circle)
-                        .accessibilityLabel("Count \(count)")
-                }
-            }
-            .frame(width: 64)
+            ZStack { CountBadge(left: reader.count) }.frame(width: 64)
             // To be read from the piano: the figures come only with the pause.
             VStack(alignment: .leading, spacing: 2) {
                 Text(reader.report ?? "").font(.title3).lineLimit(2).minimumScaleFactor(0.8)
@@ -413,6 +372,17 @@ private struct Foot: View {
             if reader.phase != .stopped, !reader.verdict.isOpen { PassButton(course: reader.course, action: reader.pass) }
         }
         .padding(.horizontal, 20).frame(height: 72)
+    }
+}
+
+/// The beats left of the count before the music.
+struct CountBadge: View {
+    let left: Int?
+
+    var body: some View {
+        if let left {
+            Text("\(left)").font(.system(size: 44, weight: .bold)).monospacedDigit().frame(width: 64, height: 64).background(Color.accentColor.opacity(0.22), in: .circle).accessibilityLabel("Count \(left)")
+        }
     }
 }
 
@@ -607,12 +577,10 @@ struct LineView: View {
             let scale = size.width / (Drawing.margin + reader.width)
             context.scaleBy(x: scale, y: scale)
             context.translateBy(x: Drawing.margin, y: 0)
-            row.drawing.ground.forEach { context.fill($0, with: .foreground) }
-            if isEnd { row.closing.forEach { context.fill($0, with: .foreground) } }
-            for (note, paths) in row.drawing.around where passage.isSeen(note) { paths.forEach { context.fill($0, with: .foreground) } }
-            for (note, paths) in row.drawing.notes where passage.isSeen(note) {
-                let plain: GraphicsContext.Shading = passage.isGrey(note) ? .color(Color.aside) : passage.isPlayed(note) ? .foreground : .color(Color.track)
-                paths.forEach { context.fill($0, with: colored ? passage.shown(note).map { .color(settings.color($0)) } ?? plain : plain) }
+            row.drawing.draw(in: context, with: (isEnd ? row.closing : []) + row.drawing.around.filter { passage.isSeen($0.note) }.flatMap(\.paths)) { note in
+                guard passage.isSeen(note) else { return nil }
+                if colored, let mark = passage.shown(note) { return .color(settings.color(mark)) }
+                return passage.isGrey(note) ? .color(Color.aside) : passage.isPlayed(note) ? .foreground : .color(Color.track)
             }
             for extra in colored && !passage.isPractice ? passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
                 row.drawing.paths(of: extra, in: row).forEach { context.fill($0, with: .color(settings.color(.wrong))) }
@@ -629,20 +597,7 @@ struct LineView: View {
         .overlay { if colored, saysWhy { ReasonsView(row: row, width: reader.width, settings: settings) } }
         .overlay { if passage === reader.asked { MarksView(row: row, width: reader.width, marks: reader.verdict.marks) } }
         .overlay {
-            if settings.showsBar, row.id == reader.current, reader.phase != .stopped {
-                TimelineView(.animation) { timeline in
-                    Canvas { context, size in
-                        // The date makes each frame a new drawing.
-                        _ = timeline.date
-                        guard let x = reader.position(in: row) else { return }
-                        let scale = size.width / (Drawing.margin + reader.width), space = Drawing.space * scale
-                        let top = Double(row.line.staves[0]) * scale - 3 * space
-                        let bar = CGRect(x: (Drawing.margin + x) * scale - 0.4 * space, y: top, width: 2 * space,
-                                         height: Double(row.line.staves.last!) * scale + 7 * space - top)
-                        context.fill(Path(roundedRect: bar, cornerRadius: space / 2), with: .color(.accentColor.opacity(0.22)))
-                    }
-                }
-            }
+            if settings.showsBar, row.id == reader.current, reader.phase != .stopped { MovingBar(line: row.line, width: Drawing.margin + reader.width) { _ in reader.position(in: row) } }
         }
         .overlay {
             if reader.choosing === passage {
@@ -663,6 +618,26 @@ struct LineView: View {
     }
 
     private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.shown($0.note) == mark }.count }
+}
+
+/// Where the music is in a line, at a time: from above the upper staff to below the lower one.
+struct MovingBar: View {
+    let line: Piece.Line
+    /// Of the whole line, in the units of the engraving.
+    let width: Double
+    let place: (Date) -> Double?
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            Canvas { context, size in
+                guard let x = place(timeline.date) else { return }
+                let scale = size.width / width, space = Drawing.space * scale, top = Double(line.staves[0]) * scale - 3 * space
+                let bar = CGRect(x: (Drawing.margin + x) * scale - 0.4 * space, y: top, width: 2 * space, height: Double(line.staves.last!) * scale + 7 * space - top)
+                context.fill(Path(roundedRect: bar, cornerRadius: space / 2), with: .color(.accentColor.opacity(0.22)))
+            }
+        }
+        .allowsHitTesting(false)
+    }
 }
 
 extension SightReader.Row {
@@ -735,6 +710,12 @@ struct Drawing {
         ground = paths.removeValue(forKey: -1) ?? []
         around = paths.filter { $0.key < -1 }.map { (-2 - $0.key, $0.value) }
         notes = paths.filter { $0.key >= 0 }.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
+    }
+
+    /// What stays black, with `more` of it, and each note in its own colour, or not at all.
+    func draw(in context: GraphicsContext, with more: [Path] = [], _ color: (Int) -> GraphicsContext.Shading?) {
+        (ground + more).forEach { context.fill($0, with: .foreground) }
+        for (note, paths) in notes { if let own = color(note) { paths.forEach { context.fill($0, with: own) } } }
     }
 
     /// Boxes a staff space wide around a shape.
