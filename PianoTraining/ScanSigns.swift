@@ -1054,8 +1054,8 @@ enum ScanTurn {
     /// What there is of staves in one position.
     struct Look: CustomStringConvertible {
         var staves = 0, clefs = 0, space = 0.0, isPale = false, edge = 0.0
-        /// Its lines are pale, or so soft that no clef is to be seen.
-        var isBlurred: Bool { clefs > 0 ? isPale : edge > 4.4 }
+        /// Its edges are soft; pale lines alone are a worn print. A few bars taken from close by have wide edges, too.
+        var isBlurred = false
         var description: String { staves == 0 ? "no staff seen" : "\(staves) staves seen, \(clefs) with a clef, lines \(String(format: "%.1f", space)) points apart\(isPale ? ", pale" : "")" + ", edges \(String(format: "%.1f", edge)) points wide\(isBlurred ? ": blurred" : "")" }
     }
 
@@ -1063,14 +1063,14 @@ enum ScanTurn {
     static func needed(_ picture: CGImage) -> (turns: Int, look: Look) {
         func look(_ turns: Int) -> Look {
             guard let own = turned(picture, turns, most: 2000).flatMap(ScanInk.init) else { return Look() }
-            return Look(staves: own.staves.count, clefs: own.staves.count { staff in staff.clefs.contains { $0.x < staff.left + 0.3 * (staff.right - staff.left) } }, space: own.space * max(1, Double(max(picture.width, picture.height)) / 2000), isPale: own.isPale, edge: turns == 0 ? own.edge : 0)
+            return Look(staves: own.staves.count, clefs: own.staves.count { staff in staff.clefs.contains { $0.x < staff.left + 0.3 * (staff.right - staff.left) } }, space: own.space * max(1, Double(max(picture.width, picture.height)) / 2000), isPale: own.isPale, edge: turns == 0 ? own.edge : 0, isBlurred: turns == 0 && own.edge > (own.staves.contains { !$0.clefs.isEmpty } ? max(4.3, 0.2 * own.space) : 4.3))
         }
         let own = look(0)
         if own.clefs > 0, 3 * own.clefs >= own.staves { return (0, own) }
         let best = (1...3).map { (turns: $0, seen: look($0)) }.max { ($0.seen.clefs, $0.seen.staves) < ($1.seen.clefs, $1.seen.staves) }!
         guard best.seen.clefs > own.clefs + 1, 3 * best.seen.clefs >= best.seen.staves else { return (0, own) }
         var seen = best.seen
-        seen.edge = own.edge
+        (seen.edge, seen.isBlurred) = (own.edge, own.isBlurred)
         return (best.turns, seen)
     }
 

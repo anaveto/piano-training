@@ -54,7 +54,11 @@ enum PhotoReader {
                 guard progress(number, 0) else { throw CancellationError() }
                 guard let own = page(number) else { note.say("page \(number + 1): no picture"); continue }
                 let (picture, isBlurred) = await prepared(own, number + 1, note)
-                if isBlurred, let blurred, await !blurred(number + 1) { throw CancellationError() }
+                if isBlurred, let blurred {
+                    note.say("page \(number + 1): asks, as it is blurred")
+                    guard await blurred(number + 1) else { throw CancellationError() }
+                    note.say("page \(number + 1): is read as it is")
+                }
                 do {
                     let (sheet, own, unclear) = try await read(picture, number + 1, note) { progress(number, $0) }
                     out.unclear += unclear.map { $0.moved(out.sheet.bars.count) }
