@@ -461,6 +461,8 @@ struct Settings: Codable, Equatable {
     /// Below so many beats a minute the metronome also ticks between them: so many times a minute at least and at most, and as loud as so many per cent of
     /// the beats after the first of a bar.
     var divides = true
+    /// After a fermata the beat waits for the next key.
+    var fermatas = true
     var divideBelow = 60
     var divideLeast = 80
     var divideMost = 300

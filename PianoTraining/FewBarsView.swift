@@ -109,8 +109,8 @@ private struct PageBars: View {
     }
 
     /// Where a page is wider than this, nothing more of its bar lines is seen; two pages one below the other have the same width.
-    private static let wide = 2000.0
-    private static func upright(_ picture: UIImage, _ wide: Double) -> UIImage { PhotoReader.upright(picture, most: wide * max(1, picture.size.height / max(1, picture.size.width))) }
+    private nonisolated static let wide = 2000.0
+    private nonisolated static func upright(_ picture: UIImage, _ wide: Double) -> UIImage { PhotoReader.upright(picture, most: wide * max(1, picture.size.height / max(1, picture.size.width))) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -420,7 +420,7 @@ final class OwnExercises {
     var showsCamera = false
     /// Its notes are changed, it is deleted, it is looked at, and it is practised.
     var changed: Draft?
-    var leaving: Work?
+    var leaving: String?
     var opened: String?
     var plays = false
     var problem: String?
@@ -453,6 +453,7 @@ struct OwnExercisesRows: View {
     @Bindable var own: OwnExercises
     /// The passages, among which they are practised.
     let course: Course
+    let settings: Settings
     @State private var pieces = Pieces.shared
 
     var body: some View {
@@ -491,13 +492,17 @@ struct OwnExercisesRows: View {
             .buttonStyle(.plain)
             Menu {
                 Button("Change notes", systemImage: "pencil") { own.changed = Draft(work, picture: UIImage(contentsOfFile: pieces.picture(work.id).path), isNew: false) }
-                Button("Delete", systemImage: "trash", role: .destructive) { own.leaving = work }
+                Button("Delete", systemImage: "trash", role: .destructive) { own.leaving = excerpt.id }
             } label: { Image(systemName: "ellipsis.circle").font(.title2).frame(width: 44, height: 44) }
                 .accessibilityLabel("More for \(work.name(excerpt))")
             Button("Start") { begin(excerpt.id) }.buttonStyle(.main).disabled(midi.connected == nil || !isOpen).accessibilityLabel("Start \(work.name(excerpt))")
         }
         .padding(.vertical, 4)
-        .swipeActions { Button("Delete", role: .destructive) { own.leaving = work }.tint(.badText) }
+        .deletes(work.title, "Its progress goes with it.", id: excerpt.id, leaving: $own.leaving) {
+            pieces.delete(work.id)
+            course.forget(passages: [work.id + "/"])
+            course.adopt(settings)
+        }
     }
 
     private func begin(_ excerpt: String) {
@@ -522,15 +527,6 @@ struct OwnExercisesPages: ViewModifier {
             .navigationDestination(isPresented: $own.plays) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal) }
             .navigationDestination(item: $own.opened) { PieceView(player: player, statistics: statistics, course: course, id: $0) }
             .alert("Not opened", isPresented: Binding { own.problem != nil } set: { if !$0 { own.problem = nil } }) {} message: { Text(own.problem ?? "") }
-            .alert("Delete “\(own.leaving?.title ?? "")”?", isPresented: Binding { own.leaving != nil } set: { if !$0 { own.leaving = nil } }) {
-                Button("Delete", role: .destructive) {
-                    if let leaving = own.leaving {
-                        Pieces.shared.delete(leaving.id)
-                        course.forget(passages: [leaving.id + "/"])
-                    }
-                    course.adopt(settings)
-                }
-            } message: { Text("Its progress goes with it.") }
             .onAppear {
                 course.adopt(settings)
                 if own.source == nil, let left = Draft.kept, left.work.isExercise == true { own.source = .draft(left) }
