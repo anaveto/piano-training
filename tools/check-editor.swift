@@ -268,6 +268,12 @@ func octaves() {
     var part = first
     _ = try! part.put("bass", on: Pick(bars: 0..<2, hand: 0))
     check(part.bars[2].clefs.map(\.sign) == ["G"] && keys(part, Pick(bars: 0..<3)) == keys(first, Pick(bars: 0..<3)), "for two bars, and the old clef after them")
+    // In a picture the heights of the other notes tell whether a clef was read wrong or only too late.
+    for isLate in [true, false] {
+        var page = sheet(["C4:4 E4:4 G3:4 C4:4", "C5:4 E5:4 G5:4 D5:4", "F5:4 E5:4 D5:4 C5:4"], ["C3:1", "C3:1", "C3:1"])
+        for bar in 0..<3 { for event in 0..<4 { let step = page.bars[bar].voices[0].events[event].pitches[0].step; page.bars[bar].voices[0].events[event].spot = CGPoint(x: 100 + 200 * bar + 40 * event, y: 300 - 5 * (step - (bar == 0 && isLate ? 18 : 30)) + event % 2) } }
+        check(page.keepsPlaces(Pick(bars: 0..<1, hand: 0), under: "F", in: CGSize(width: 900, height: 900)) == !isLate, "a clef that was read \(isLate ? "too late" : "wrong")")
+    }
     // The signature was misread: the notes keep their places.
     var key = first
     key.setSharps(1, at: 0, follows: true)

@@ -2850,6 +2850,7 @@ final class UITests: XCTestCase {
         app.buttons["Bass clef"].tap()
         sleep(1)
         print("CORRECTED \(state.label)")
+        XCTAssertFalse(state.label.contains("places"), "the reader had the keys right and the clef too late")
         if !app.buttons["Undo"].isEnabled {
             app.buttons["Touch"].tap()
             app.buttons["Tenuto"].tap()
@@ -2886,7 +2887,6 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["Picture"].firstMatch.exists)
         app.descendants(matching: .any)["Bar number 1"].firstMatch.tap()
         app.buttons["Left"].firstMatch.tap()
-        app.buttons["Notes"].firstMatch.tap()
         app.buttons["Higher"].tap()
         sleep(1)
         shot("read wrong")

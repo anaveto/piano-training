@@ -281,8 +281,9 @@ struct SheetEditor: View {
     private func put(_ id: String) {
         var new = sheet
         do {
-            let out = try new.put(id, on: target, rereads: isScan, onwards: isScan && keys == .change)
-            take(new, pick: keys == .change ? out.choice : nil, saying: out.text)
+            let isClef = ["treble", "bass"].contains(id), rereads = isScan && (!isClef || sheet.keepsPlaces(target, under: id == "treble" ? "G" : "F", in: picture!.size) ?? true)
+            let out = try new.put(id, on: target, rereads: rereads, onwards: isScan && keys == .change)
+            take(new, pick: keys == .change ? out.choice : nil, saying: out.text.map { isClef && isScan ? $0 + (rereads ? " The notes keep their places." : " The notes keep their keys.") : $0 })
         } catch { said = (error as? Pick.Refusal)?.text ?? "\(error)" }
     }
 
