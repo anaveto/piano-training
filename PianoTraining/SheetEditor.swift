@@ -290,8 +290,9 @@ struct SheetEditor: View {
     private var tools: some View {
         let event = target.flatMap { sheet.event($0) }, own = keys == .write ? length : event?.length ?? length
         return VStack(spacing: 10) {
+            Text(state).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 8) {
-                Text(state).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, alignment: .leading)
+                Spacer(minLength: 0)
                 if !odd.isEmpty { Button { goToOdd() } label: { Label("\(odd.count) to look at", systemImage: "arrow.right").lineLimit(1) }.buttonStyle(.tall).fixedSize().accessibilityLabel("Next bar to look at") }
                 Picker("Keys", selection: $keys) { ForEach(Keys.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
                 Button { record() } label: { Label("Play it in time", systemImage: "record.circle").lineLimit(1) }.buttonStyle(.tall).fixedSize().disabled(midi.connected == nil)
