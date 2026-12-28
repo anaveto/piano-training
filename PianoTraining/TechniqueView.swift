@@ -7,7 +7,6 @@ struct TechniqueView: View {
     let course: Course
     /// Among which the exercises from the user's own music are practised (FewBarsView.swift).
     let passages: Course
-    @Environment(Midi.self) private var midi
     @State private var made = OwnExercises()
     @State private var settings = Settings.load()
     /// A finger pattern of one's own, as it is typed.
@@ -37,7 +36,7 @@ struct TechniqueView: View {
     }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "exercise", isEmpty: !hasExercises || midi.connected == nil, isCovered: made.isCovered,
+        SetUpPage(player, statistics, course, $settings, errorsBy: "exercise", isEmpty: !hasExercises, isCovered: made.isCovered,
                   note: resting == 0 ? nil : hasExercises ? "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow" : "Everything rests until tomorrow.") {
             OwnExercisesRows(own: made, course: passages, settings: settings)
             Section {

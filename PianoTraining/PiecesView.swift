@@ -34,7 +34,7 @@ struct PiecesView: View {
     private var isDone: Bool { !course.own.isEmpty && !course.own.contains(where: course.hasWork) }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "passage", isEmpty: course.own.isEmpty || isDone || midi.connected == nil,
+        SetUpPage(player, statistics, course, $settings, errorsBy: "passage", isEmpty: course.own.isEmpty || isDone,
                   isCovered: draft != nil || page != nil || pages != nil || shelf != nil || showsFiles || showsCamera || showsChords, note: isDone ? "Everything rests until tomorrow." : nil, calls: calls) {
             Section { new } header: { Text("New") } footer: { Text(made.map { "“\($0)” is kept in Scales and exercises, under “Your exercises”." } ?? "Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key.") }
             if !course.own.isEmpty {

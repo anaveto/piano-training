@@ -352,19 +352,20 @@ struct StartButton: View {
     /// Another page stands above this one.
     var isCovered = false
     let start: (_ byPedal: Bool) -> Void
+    private var isOff: Bool { isDisabled || midi.connected == nil }
 
     var body: some View {
         VStack(spacing: 12) {
             Button { start(false) } label: { Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12) }
                 .buttonStyle(.main)
-                .disabled(isDisabled)
+                .disabled(isOff)
             ZStack {
-                PedalSign(settings: settings).opacity(isDisabled ? 0 : 1).accessibilityHidden(isDisabled)
+                PedalSign(settings: settings).opacity(isOff ? 0 : 1).accessibilityHidden(isOff)
                 // Why it cannot begin; what else keeps it stands on the page.
-                if isDisabled, midi.connected == nil { Text("Keyboard disconnected").font(.title3).foregroundStyle(.secondary) }
+                if midi.connected == nil { Text("Keyboard disconnected").font(.title3).foregroundStyle(.secondary) }
             }
         }
         .padding(.bottom, 24)
-        .onPedal { if !isDisabled, !isCovered { start(true) } }
+        .onPedal { if !isOff, !isCovered { start(true) } }
     }
 }

@@ -7,8 +7,6 @@ enum Place: Hashable, Identifiable {
     var id: String { subject?.rawValue ?? "repertoire" }
     var title: String { subject?.title ?? "Repertoire" }
     var subject: Subject? { if case .training(let subject) = self { subject } else { nil } }
-    /// Music can be photographed, changed and listened to without one.
-    var needsKeyboard: Bool { subject != nil && subject != .passages && subject != .technique }
 }
 
 extension Category {
@@ -32,7 +30,6 @@ extension Category {
 /// A card for each category, a list of its trainings; as high as it needs to be, in as many columns as the width has room for.
 struct CategoryCards: View {
     let courses: Courses, settings: Settings, width: CGFloat
-    @Environment(Midi.self) private var midi
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
@@ -61,7 +58,6 @@ struct CategoryCards: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(place.title)
-                .disabled(midi.connected == nil && place.needsKeyboard)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -159,7 +159,7 @@ struct HomeView: View {
             .frame(maxWidth: .infinity).padding(.vertical, 8)
         }
         .buttonStyle(.main)
-        .disabled(midi.connected == nil || chosen.isEmpty)
+        .disabled(chosen.isEmpty)
         .accessibilityLabel("Automatic practice")
     }
 
@@ -173,7 +173,7 @@ struct HomeView: View {
         }
     }
 
-    /// The keyboard's state, because without one no training opens.
+    /// The keyboard's state, because without one hardly anything begins.
     private var state: some View {
         HStack(spacing: 12) {
             if let keyboard = midi.keyboards.first(where: { $0.id == midi.selectedID }) {
@@ -661,7 +661,7 @@ struct ChordQuestion: View {
     }
 
     private var prompt: String {
-        if trainer.chord == nil { return "No chord is chosen" }
+        if trainer.chord == nil { return !settings.autoChords && !settings.byFrequency && (settings.roots.isEmpty || settings.chords.isEmpty) ? "No chord is chosen" : " " }
         if trainer.isTurned { return "The notes are right, the lowest one is not" }
         if let given = trainer.given { return given.isIncomplete ? "The chord was not complete" : " " }
         return !trainer.answer.isEmpty ? " " : !trainer.help.isEmpty ? "Play these notes" : settings.autoChords && trainer.course.isPlacing ? "\(trainer.course.placingText): Play the chord" : trainer.isNew ? "New chord"

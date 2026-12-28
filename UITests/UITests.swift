@@ -218,12 +218,9 @@ final class UITests: XCTestCase {
 
     /// First start, defaults, wrong then right answer, sheet music, replay by the sound button, score.
     func testDefaults() {
-        XCTAssertFalse(training.isEnabled)
-        XCTAssertFalse(app.buttons["Chord notation"].isEnabled)
         shot("no keyboard")
         step("add A")
         see("Connected")
-        XCTAssertTrue(training.isEnabled)
         shot("home")
         enter(training)
         manual(again: training)
@@ -254,6 +251,38 @@ final class UITests: XCTestCase {
         see("Play the note")
         // The count begins anew; the keyboard may have answered again.
         XCTAssertLessThanOrEqual(score().dropFirst().first ?? 0, 1)
+    }
+
+    /// Without a keyboard every page opens with its settings and errors; what needs keys says so and does not begin.
+    func testNoKeyboard() {
+        for title in ["Notes and chords by ear", "Playing by ear", "Chord notation", "Sight reading", "Lead sheets", "Progressions", "Rhythm", "Scales and exercises", "Transposing at sight", "Improvisation", "Learn a piece"] {
+            let button = app.buttons[title].firstMatch
+            for _ in 0..<4 where !button.isHittable { app.swipeUp(velocity: 500) }
+            XCTAssertTrue(button.isEnabled, title)
+            button.tap()
+            see("Keyboard disconnected")
+            let start = app.buttons["Start"].exists ? app.buttons["Start"] : app.buttons["Begin"]
+            XCTAssertTrue(start.exists && !start.isEnabled, title)
+            XCTAssertFalse(app.staticTexts[sign].exists, title)
+            XCTAssertFalse(app.staticTexts["No chord is chosen"].exists, title)
+            shot("\(title), no keyboard")
+            app.buttons["Settings"].firstMatch.tap()
+            XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5), title)
+            app.buttons["Done"].tap()
+            sleep(1)
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 10), title)
+        }
+        for _ in 0..<4 where !app.buttons["Automatic practice"].isHittable { app.swipeDown(velocity: 500) }
+        app.buttons["Automatic practice"].tap()
+        see("Keyboard disconnected")
+        XCTAssertFalse(app.buttons["Begin now"].isEnabled)
+        shot("Automatic practice, no keyboard")
+        // It goes on where it stands once there is one.
+        step("silent")
+        step("add A")
+        XCTAssertTrue(app.staticTexts["Keyboard disconnected"].waitForNonExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 30) || app.buttons["Begin"].exists)
     }
 
     /// The menu bar of iPadOS 26 and later, drawn down from the upper edge: the settings of the page that is open are in it.
@@ -419,7 +448,6 @@ final class UITests: XCTestCase {
     /// with by the middle pedal. The keyboard plays the first line right with one wrong key, nothing of the second, the
     /// third late, the others right (tools/fakepiano.swift).
     func testReading() {
-        XCTAssertFalse(app.buttons["Sight reading"].isEnabled)
         step("add A")
         see("Connected")
         XCUIDevice.shared.orientation = .landscapeLeft
