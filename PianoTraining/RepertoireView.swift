@@ -502,6 +502,7 @@ struct RepertoirePiece: View {
                 }
                 .pickerStyle(.menu)
                 .confirmationDialog("Remove “\(title)” from your list?", isPresented: $leaves, titleVisibility: .visible) { Button("Remove", role: .destructive) { mine.remove(id) } } message: { Text(own?.loss ?? "") }
+                if let moved = own?.moved, moved.isUndone != true { Said("Since \(moved.day.formatted(date: .long, time: .omitted)), because you \(moved.isThrough ? "played it from beginning to end" : "tapped “Work on it”").", "Undo") { mine.undoMove(id) } }
                 if mine.unwanted.contains(id) { Said("Swiped away: it is not suggested.", "Bring back") { mine.bringBack(id) } }
                 if let own {
                     if own.isPlayed(on: .practice) { Said("Played today", "Undo") { mine.takeBack(id, .practice) } } else { Button("Played today") { mine.played(id) } }
@@ -680,8 +681,7 @@ struct RepertoirePiece: View {
         do {
             let piece = try Pieces.shared.open(entry, of: shelf)
             log.notice("work on \(work.id, privacy: .public): score \(entry.id, privacy: .public) of \(shelf.id, privacy: .public), \(piece.sheet.bars.count) bars")
-            if isSight, own == nil { mine.readAtSight(id) } else if own == nil || own?.state == .want { mine.add(work, .learning) }
-            change { $0.work = piece.id }
+            if isSight, own == nil { mine.readAtSight(id) } else { mine.begin(work, in: piece.id) }
             opened = piece.id
         } catch {
             log.error("\(entry.title, privacy: .public): \(error, privacy: .public)")

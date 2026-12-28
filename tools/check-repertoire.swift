@@ -72,6 +72,29 @@ func check(_ right: Bool, _ what: String) {
         mine.remove(work.id)
     }
 
+    // The app changes the status by itself, says from what, and it can be undone; then it stays as the user has it.
+    if let work = list.works.first(where: { $0.play != nil }) {
+        let root = folder.appending(path: "moved"), kept = Repertoire(root, list)
+        kept.begin(work, in: "a score")
+        check(kept[work.id]?.state == .learning && kept[work.id]?.moved?.from == nil && kept[work.id]?.moved != nil && kept[work.id]?.begun != nil, "worked on: learning, and it says so")
+        kept.undoMove(work.id)
+        check(kept.all.isEmpty, "undone: it is not on the list, as before")
+        kept.begin(work, in: "a score")
+        kept.worked(on: "a score", isWhole: false)
+        kept.undoMove(work.id)
+        check(kept[work.id]?.state == .want && kept[work.id]?.work == "a score" && kept[work.id]?.begun == nil && kept[work.id]?.played.count == 1, "undone after a day of work: the day and the score are kept")
+        kept.begin(work, in: "a score")
+        check(kept[work.id]?.state == .want, "undone, the app leaves the status alone")
+        kept.add(work, .learning)
+        check(kept[work.id]?.moved == nil, "set by the user: nothing to undo")
+        kept.worked(on: "a score", isWhole: true)
+        check(Repertoire(root, list)[work.id]?.state == .can && kept[work.id]?.moved?.from == .learning && kept[work.id]?.learned != nil, "played from beginning to end: can play, and it says so")
+        kept.undoMove(work.id)
+        check(kept[work.id]?.state == .learning && kept[work.id]?.learned == nil && kept[work.id]?.played.count == 1, "undone: learning, the day is kept")
+        kept.worked(on: "a score", isWhole: true)
+        check(kept[work.id]?.state == .learning, "played once more, it stays so")
+    }
+
     // The days until a piece comes back are the user's, for every status.
     if let work = list.works.first(where: { $0.play != nil }) {
         let kept = Repertoire(folder.appending(path: "ready"), list)

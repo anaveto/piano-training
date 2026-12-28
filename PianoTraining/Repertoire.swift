@@ -324,6 +324,9 @@ struct OwnPiece: Codable, Identifiable, Equatable {
     /// What the last day changed, for when it is taken back.
     struct Before: Codable, Equatable { let day: Date; var through: Date?, pause: Int? }
     var before: Before?
+    /// The app changed the status by itself, from nothing if the piece was not on the list, and this is how it was. Once undone, the app leaves the status alone until the user sets one.
+    struct Moved: Codable, Equatable { let from: State?, begun: Date?, learned: Date?, day: Date, isThrough: Bool; var work: String?, isUndone: Bool? }
+    var moved: Moved?
 
     func isPlayed(on day: Date) -> Bool { played.contains { Calendar.current.isDate($0, inSameDayAs: day) } }
 
@@ -409,9 +412,36 @@ final class Repertoire {
     func move(_ own: inout OwnPiece, _ state: OwnPiece.State) {
         let line = "repertoire: \(own.id) from \(own.state.rawValue) to \(state.rawValue)"
         log.notice("\(line, privacy: .public)")
-        own.state = state
+        (own.state, own.moved) = (state, nil)
         if state == .learning, own.begun == nil { own.begun = .practice }
         if state == .can, own.learned == nil { own.learned = .practice }
+    }
+
+    /// The app changes the status, and the page of the piece says so.
+    private func follow(_ own: inout OwnPiece, _ state: OwnPiece.State, isNew: Bool = false, isThrough: Bool) {
+        guard own.state != state, own.moved?.isUndone != true else { return }
+        let moved = OwnPiece.Moved(from: isNew ? nil : own.state, begun: own.begun, learned: own.learned, day: .practice, isThrough: isThrough, work: own.work)
+        move(&own, state)
+        own.moved = moved
+    }
+
+    /// "Work on it": a piece that is not on the list yet, or that the user wants to play, is learned from now on.
+    func begin(_ work: ListedPiece, in score: String) {
+        let isNew = self[work.id] == nil
+        var own = add(work, self[work.id]?.state ?? .want)
+        own.work = score
+        if own.state == .want { follow(&own, .learning, isNew: isNew, isThrough: false) }
+        put(own)
+    }
+
+    /// As it was before the app changed the status. A piece that came onto the list with it goes, unless something is kept with it by now.
+    func undoMove(_ id: String) {
+        guard var own = self[id], let moved = own.moved, moved.isUndone != true else { return }
+        if moved.from == nil, own.work == moved.work, own.played.isEmpty, own.book.isEmpty, own.note.isEmpty, own.pause == nil { return remove(id) }
+        move(&own, moved.from ?? .want)
+        (own.begun, own.learned, own.moved) = (moved.begun, moved.learned, moved)
+        own.moved?.isUndone = true
+        put(own)
     }
 
     func remove(_ id: String) { log.notice("repertoire: \(id, privacy: .public) taken off the list"); all.removeAll { $0.id == id }; if list[id] == nil { corrections[id] = nil }; save() }
@@ -466,7 +496,7 @@ final class Repertoire {
         guard let own = all.first(where: { $0.work == work }) else { return }
         log.notice("repertoire: \(own.id, privacy: .public) played in Pieces\(isWhole ? ", from beginning to end" : "")")
         played(own.id, isWhole: isWhole)
-        if isWhole, var own = self[own.id], own.state != .can { move(&own, .can); put(own) }
+        if isWhole, var own = self[own.id], own.state != .can { follow(&own, .can, isThrough: true); put(own) }
     }
 
     /// Whether the piece of Pieces is one that is to stay ready and has come back.
