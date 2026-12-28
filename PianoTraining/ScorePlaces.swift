@@ -19,7 +19,6 @@ enum ScorePlace: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The page that looks for these words.
     /// Whether a page, by its title or its text, says that nothing was found.
     func isVain(_ page: String) -> Bool {
         switch self {
@@ -30,6 +29,7 @@ enum ScorePlace: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The page that looks for these words.
     func search(_ words: String) -> URL? {
         func page(_ address: String, _ fields: KeyValuePairs<String, String>) -> URL? {
             var parts = URLComponents(string: address)
