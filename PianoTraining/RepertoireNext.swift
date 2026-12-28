@@ -78,8 +78,20 @@ struct NextPieces {
         return min(11, max(0.5, level))
     }
 
-    func picks(_ wish: Wish = Wish()) -> [Pick] {
-        let centre = wish.aim(centre), known = Set(own.map(\.id)).union(unwanted), sets = Set(own.compactMap { list[$0.id]?.of })
+    /// The first ones and as many turns more as were asked for, no piece twice; `isAll`: there are no others.
+    func picks(_ wish: Wish, turns: Int) -> (picks: [Pick], isAll: Bool) {
+        var out = picks(wish)
+        for turn in 1..<max(1, turns) {
+            let more = picks(wish, besides: Set(out.map(\.id)), turn: turn)
+            if more.isEmpty { return (out, true) }
+            out += more
+        }
+        return (out, false)
+    }
+
+    /// Each turn goes on with the next weak areas.
+    func picks(_ wish: Wish = Wish(), besides: Set<String> = [], turn: Int = 0) -> [Pick] {
+        let centre = wish.aim(centre), known = Set(own.map(\.id)).union(unwanted).union(besides), sets = Set(own.compactMap { list[$0.id]?.of })
         let aims = (wish.aims ?? []).compactMap(PieceAim.init(id:)), reading = aims.contains(.sight), others = aims.filter { $0 != .sight }.sorted { $0.name < $1.name }
         // Reading at sight alone: several pieces for it, each by another composer.
         if reading, wish.focus.isEmpty, others.isEmpty {
@@ -88,7 +100,8 @@ struct NextPieces {
             return out
         }
         let isFree = wish.focus.isEmpty && others.isEmpty
-        let named = isFree ? Array(weak.filter { !liking.hidden.contains(PieceTag(.trains, $0.area.rawValue)) }.prefix(4)).map(\.area) : weak.map(\.area).filter(wish.focus.contains) + Trained.allCases.filter { area in wish.focus.contains(area) && !weak.contains { $0.area == area } }
+        let free = weak.map(\.area).filter { !liking.hidden.contains(PieceTag(.trains, $0.rawValue)) }
+        let named = isFree ? (0..<min(4, free.count)).map { free[(4 * turn + $0) % free.count] } : weak.map(\.area).filter(wish.focus.contains) + Trained.allCases.filter { area in wish.focus.contains(area) && !weak.contains { $0.area == area } }
         let takesUnknown = wish.unknown ?? false, areas = named.map { Goal(area: $0) } + others.map { Goal(aim: $0) } + (takesUnknown ? [Goal()] : [])
         let works = works, met = Set(own.compactMap { list[$0.id]?.era })
         // The longer way at the ends of the scale, where few pieces are.

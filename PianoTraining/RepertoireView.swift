@@ -13,6 +13,9 @@ struct RepertoireView: View {
     @State private var picks: [NextPieces.Pick] = []
     @State private var choosing: Task<Void, Never>?
     @State private var isChosen = false
+    /// How often "More pieces" was tapped, and one; nothing more fits.
+    @State private var turns = 1
+    @State private var isAll = false
     @State private var centre: Double?
     /// Likes and dislikes as the suggestions were made with them, and weak areas that the user left out.
     @State private var liking = Liking()
@@ -92,6 +95,7 @@ struct RepertoireView: View {
         .onAppear { choose() }
         .onChange(of: wish) {
             Kept.set(wish, "nextPieces")
+            turns = 1
             choose()
         }
         .onChange(of: SkillMap.shared.isRead) { choose() }
@@ -116,6 +120,7 @@ struct RepertoireView: View {
                 // Without the role `.destructive`: the list would take the row away by itself, and the next ones, coming in the middle of that, would leave a hole.
                 .swipeActions { Button("Not this one") { mine.refuse(pick.id); choose(moves: true) }.tint(.badText) }
             }
+            if !picks.isEmpty { if isAll { Text("Nothing more fits what is chosen here.").foregroundStyle(.secondary) } else { Button("More pieces", systemImage: "plus.circle") { turns += 1; choose(moves: true) } } }
             if picks.isEmpty { Text(isChosen ? wish.fromBooks ?? false ? "Nothing in your books fits what is chosen here." : "Nothing fits what is chosen here." : "Looking…").foregroundStyle(.secondary) }
             // What needs work is said also where the user left it out.
             ForEach(leftOut, id: \.self) { area in
@@ -150,18 +155,18 @@ struct RepertoireView: View {
     private func choose(moves: Bool = false) {
         guard PieceList.isThere else { return }
         let keys = courses.keys.levels.values, reads = keys.isEmpty ? nil : Scale.reading.level(keys.reduce(0, +) / Double(keys.count))
-        let next = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, seen: mine.seen, liking: mine.liking, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001), shifts: OwnLevels(mine.all, .shared, level: mine.level), corrections: mine.corrections, within: wish.fromBooks ?? false && !Books.shared.all.isEmpty ? Books.shared.pieces : nil), wish = wish
+        let next = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, seen: mine.seen, liking: mine.liking, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001), shifts: OwnLevels(mine.all, .shared, level: mine.level), corrections: mine.corrections, within: wish.fromBooks ?? false && !Books.shared.all.isEmpty ? Books.shared.pieces : nil), wish = wish, turns = turns
         liking = next.liking
         leftOut = wish.focus.isEmpty && wish.aims == nil ? next.weak.prefix(4).map(\.area).filter { next.liking.hidden.contains(PieceTag(.trains, $0.rawValue)) } : []
         choosing?.cancel()
         choosing = Task {
-            let new = await Task.detached(priority: .userInitiated) { next.picks(wish) }.value
+            let (new, isAll) = await Task.detached(priority: .userInitiated) { next.picks(wish, turns: turns) }.value
             guard !Task.isCancelled else { return }
             if new.map(\.id) != picks.map(\.id) {
                 log.notice("next pieces around level \(wish.aim(next.centre).formatted(.number.precision(.fractionLength(1)))), reads \(reads?.formatted(.number.precision(.fractionLength(1))) ?? "nothing yet", privacy: .public), wish \(wish.shift) \(wish.stay.rawValue, privacy: .public) \((wish.focus.map(\.rawValue) + (wish.aims ?? [])).joined(separator: "+"), privacy: .public); weakest \(next.weak.prefix(5).map { "\($0.area.rawValue) \($0.share.map { "\(Int(100 * $0))%" } ?? "unknown")" }.joined(separator: ", "), privacy: .public)")
                 for pick in new { log.notice("  \(pick.id, privacy: .public) for \(pick.area?.rawValue ?? "sight reading", privacy: .public), play \(pick.work.play ?? 0), read \(pick.work.read ?? 0), trains it \(pick.area.map(pick.work.strength) ?? 0)") }
             }
-            withAnimation(moves ? .default : nil) { (picks, isChosen, centre) = (new, true, next.centre) }
+            withAnimation(moves ? .default : nil) { (picks, isChosen, centre, self.isAll) = (new, true, next.centre, isAll) }
         }
     }
 

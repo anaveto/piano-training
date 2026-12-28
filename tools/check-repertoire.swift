@@ -132,6 +132,18 @@ func check(_ right: Bool, _ what: String) {
         let picks = next.picks(.init(stay: stay)).filter { $0.area != nil }
         check(!picks.isEmpty && picks.allSatisfy { $0.work.bars.map(stay.bars.contains) ?? (stay == .weeks) }, "to learn in \(stay.rawValue): " + picks.map { "\($0.work.title), \($0.work.bars ?? 0) bars" }.joined(separator: " · "))
     }
+    // More of them: no piece twice, the first ones stay, and all of the weak areas have their turn.
+    do {
+        let all = Trained.allCases.map { NextPieces.Weak(area: $0, share: nil, text: $0.name) }, many = NextPieces(list: list, own: [], unwanted: [], weak: all, reads: 4, day: 9000)
+        for wish in [NextPieces.Wish(), .init(focus: [.octaves]), .init(aims: [PieceAim.sight.id])] {
+            let first = many.picks(wish), more = many.picks(wish, turns: 4)
+            check(more.picks.prefix(first.count).map(\.id) == first.map(\.id) && more.picks.count >= 3 * first.count && Set(more.picks.map(\.id)).count == more.picks.count && !more.isAll, "more pieces: \(first.count), then \(more.picks.count)")
+        }
+        check(Set(many.picks(.init(), turns: 4).picks.compactMap(\.area)) == Set(Trained.allCases), "in four turns every area")
+        var few = next
+        few.within = Set(next.picks().map(\.id))
+        check(few.picks(.init(), turns: 9).isAll, "nothing more fits")
+    }
     // The level as a number of the user's own stands over what the pieces say.
     for level in [0.5, 4, 8.5, 11.5] {
         for stay in NextPieces.Stay.allCases {
