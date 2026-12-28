@@ -460,7 +460,8 @@ extension Sheet {
                 let asked = plain.map(\.beam)
                 for event in plain.indices { plain[event].beam = nil }
                 let usual = beams(plain, Self.starts(plain, bar: ticks(of: bar)), bar, Tuplets(plain))
-                for event in plain.indices { if let own = asked[event], !plain[event].isGrace, !plain[event].pitches.isEmpty, plain[event].length.type >= 8, own != ["continue", "end"].contains(usual[event].first) { plain[event].beam = own } }
+                let pairs = Self.pairs(plain)
+                for event in plain.indices { if let own = asked[event], pairs[event] == nil, !plain[event].pitches.isEmpty, plain[event].length.type >= 8, own != ["continue", "end"].contains(usual[event].first) { plain[event].beam = own } }
                 bars[bar].voices[voice].events = plain
             }
         }
@@ -499,6 +500,13 @@ extension Sheet {
                 let wide = !isCompound && time.unit == 4 && time.beats % 2 == 0 && shift == 0 && (group + [index]).allSatisfy { flags(events[$0]) == 1 && !events[$0].length.isTuplet } ? 2 * beat : beat
                 if event.beam == false || event.beam == nil && isApart(first, index, wide) { close() }
             }
+            group.append(index)
+        }
+        close()
+        // Small notes in a row have a beam of their own.
+        for (index, event) in events.enumerated() {
+            if !event.isGrace || event.pitches.isEmpty || flags(event) == 0 { close(); continue }
+            if event.beam == false { close() }
             group.append(index)
         }
         close()

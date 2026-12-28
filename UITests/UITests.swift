@@ -3011,12 +3011,11 @@ final class UITests: XCTestCase {
         fixed("another length", on("Quarter"))
         undo.tap()
         tap(3, "right", 1)
-        let old = state.label, from = note(3, "right", 1)
+        let from = note(3, "right", 1)
         from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -30)))
         taps += 1
         sleep(1)
-        print("MOVED \(old) to \(state.label)")
-        fixed("a note dragged up", state.label != old)
+        fixed("a note dragged up", here("Slur C–A").isEmpty && here("Slur D–A").count == 1)
         undo.tap()
         // What was confirmed is there when the piece is opened again.
         app.buttons["Confirm"].tap()
@@ -3026,6 +3025,16 @@ final class UITests: XCTestCase {
         app.swipeUp(velocity: 600)
         sleep(1)
         shot("the piece, further down")
+        // From bar 6 to a later one: all of them stay chosen when the notes are opened, and are seen.
+        line(3).coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap()
+        sleep(1)
+        shot("bars chosen in the piece")
+        app.buttons["Change notes"].tap()
+        XCTAssertTrue(state.waitForExistence(timeout: 15))
+        sleep(3)
+        print("OPENED \(state.label)")
+        shot("opened at these bars")
+        XCTAssertTrue(state.label.hasPrefix("Bars 6 to "), state.label)
     }
 
     /// A page from the photo library that is corrected, confirmed, played and judged like any other piece.
