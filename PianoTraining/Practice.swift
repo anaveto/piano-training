@@ -113,13 +113,10 @@ final class Practice {
     /// The trainings in the order in which they have their check-up.
     private static let order: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .keys, .technique, .harmony, .leads, .transposing, .solo, .passages]
 
-    /// Nobody plays from chord symbols who cannot read them: these trainings come after the first chords of Chord notation.
+    /// Nobody plays from chord symbols who cannot read them: these trainings come as soon as the chords of their first exercise are firm in Chord notation.
     static func waits(_ subject: Subject, _ courses: [Subject: Course]) -> Bool {
-        guard [.harmony, .leads, .solo].contains(subject), let chords = courses[.chords] else { return false }
-        guard !chords.awaitsPlacement else { return true }
-        guard subject == .harmony, let harmony = courses[.harmony] else { return !chords.readsChords }
-        // A progression of the most frequent chords comes before the rare ones, sevenths as well as triads.
-        return chords.path.lazy.filter(chords.isFirm).prefix(8).count < min(8, chords.path.count) || !Together.isReady(chords, harmony)
+        guard [.harmony, .leads, .solo].contains(subject), let chords = courses[.chords], let own = courses[subject] else { return false }
+        return chords.awaitsPlacement || !Together.isReady(chords, own)
     }
 
     /// All that waits for its turn today: first the check-ups, without which nobody knows what is weak, then the areas by their rank (Areas.swift).
@@ -131,7 +128,9 @@ final class Practice {
         return open.filter(\.awaitsPlacement).map { Need(subject: $0.subject, part: nil, kind: .checkUp, strength: 0, reason: "Check-up: finds where to begin") }
             + areas.map { course, own in
                 Need(subject: course.subject, part: own.area.part, kind: .area, strength: own.strength,
-                     reason: course.isAtWall(own.area.part) ? "The keys that failed last time" : course.call(own.area.part).map { "Goes wrong in music: \($0.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent($0.share)) right" } ?? (own.strength < 0.005 ? "New: not learned yet" : (own.isNew ? "New, and among the weakest: " : own.strength < Course.weak ? "Among the weakest: " : "") + "\(SkillReport.percent(own.strength)) learned" + (own.waited > 1 && !own.isNew ? ", last worked on \(own.waited) days ago" : "")), rank: own.rank)
+                     reason: course.isAtWall(own.area.part) ? "The keys that failed last time" : course.call(own.area.part).map { "Goes wrong in music: \($0.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent($0.share)) right" } ?? (own.strength < 0.005 ? "New: not learned yet" : (own.isNew ? "New, and among the weakest: " : own.strength < Course.weak ? "Among the weakest: " : "") + "\(SkillReport.percent(own.strength)) learned" + (own.waited > 1 && !own.isNew ? ", last worked on \(own.waited) days ago" : "")),
+                     // What was learned and comes back has had its share of the day (Returning.swift): it goes on when nothing else waits.
+                     rank: own.rank + (!Returning.shared.isOpen && course.hasOnlyBack(own.area.part) ? 10_000 : 0))
             }.sorted { $0.rank < $1.rank }
     }
 
@@ -144,7 +143,9 @@ final class Practice {
     /// Without what was put off for today.
     static func needed(_ courses: [Subject: Course]) -> Need? {
         let without = notToday
-        return arranged(courses, without) { needs(courses).first { !without.contains($0.home) } ?? free(courses.filter { !without.contains($0.key) }, 0, all: courses) }
+        return arranged(courses, without) {
+            needs(courses).first { !without.contains($0.home) } ?? free(courses.filter { !without.contains($0.key) }, 0, all: courses)
+        }
     }
 
     /// So many areas, the weakest at the top; those that had their turn today stand after all that still waits.
@@ -176,8 +177,9 @@ final class Practice {
     /// The first in line, and not the same training twice in a row while another one waits.
     private func choose() -> Need? {
         let open = courses.filter { !without.contains($0.key) }, all = waiting
-        if let next = all.first(where: { $0.kind == .checkUp }) ?? all.first(where: { $0.subject != block?.subject }) ?? all.first { return next }
-        return Self.free(open, blocks.filter { $0.kind == .free }.count, all: courses)
+        // Without another training that waits for the same turn: what was learned does not go before it.
+        let now = all.first.map { first in all.filter { ($0.rank < 10_000) == (first.rank < 10_000) } } ?? []
+        return now.first { $0.kind == .checkUp } ?? now.first { $0.subject != block?.subject } ?? now.first ?? Self.free(open, blocks.filter { $0.kind == .free }.count, all: courses)
     }
 
     // MARK: What is written down of it
@@ -208,7 +210,7 @@ final class Practice {
         let over = settings.practiceLength > 0 && total >= Double(settings.practiceLength) * 60
         // Bars that went wrong a moment ago may have become an exercise.
         courses[.passages]?.adopt(settings)
-        for subject in [Subject.chords, .harmony] { courses[subject]?.arrange = { [weak self] in self.map { Self.arrange($0.courses, $0.without) } } }
+        for subject in [Subject.chords, .harmony, .solo] { courses[subject]?.arrange = { [weak self] in self.map { Self.arrange($0.courses, $0.without) } } }
         Self.arrange(courses, without)
         guard !over, let next = choose() else {
             log.notice("no further block: \(over ? "the time is over" : "nothing waits", privacy: .public); \(Int(self.total)) s of \(self.settings.practiceLength) min, left out \(self.without.map(\.rawValue).sorted(), privacy: .public)")
@@ -226,6 +228,8 @@ final class Practice {
         guard let chords = courses[.chords], let harmony = courses[.harmony] else { return }
         let isBoth = !without.contains(.chords) && !without.contains(.harmony) && !harmony.awaitsPlacement && !waits(.harmony, courses)
         (chords.later, harmony.later) = isBoth ? Together.later(chords, harmony) : ([], [])
+        if let solo = courses[.solo] { solo.later = !without.contains(.chords) && !without.contains(.solo) && !solo.awaitsPlacement && !waits(.solo, courses) ? Together.waiting(chords, solo) : [] }
+        courses[.leads]?.reads = without.contains(.chords) ? nil : Set(chords.path.filter(chords.isFirm))
     }
 
     /// The same for one question from outside of a session; what was set stays as it was.
@@ -287,11 +291,13 @@ final class Practice {
         }
         if course.isPushing { return false }
         if over(course.isSpent, "nothing is left of it today") { return true }
+        // It came while there was time for what comes back: that is over now, and other areas have more to do.
+        if block.kind == .area, block.seconds >= short, !Returning.shared.isOpen, course.hasOnlyBack(block.part ?? ""), over(true, "what comes back has had its share of the day") { return true }
         let steps = steps(course)
         if steps > gain.steps { gain = (steps, block.seconds) }
         if over(block.seconds + after >= long, "its time is over") { return true }
         guard block.kind == .area else { return false }
-        if !aims.isEmpty, block.seconds >= short, aims.allSatisfy({ course.isFirm($0) && !course.due.contains($0) }) { return over(true, "all of it is learned") }
+        if !aims.isEmpty, block.seconds >= short, aims.allSatisfy({ course.isFirm($0) && !(Returning.shared.isOpen && course.due.contains($0)) }) { return over(true, "all of it is learned") }
         return over(block.seconds >= short && block.seconds - gain.at >= Double(60 * settings.practiceStall), "nothing gained for \(counted(settings.practiceStall, "minute"))")
     }
 
@@ -378,7 +384,7 @@ final class Practice {
             $0.steer(nil)
             $0.focus(on: nil)
         }
-        courses.values.forEach { ($0.arrange, $0.later) = (nil, []) }
+        courses.values.forEach { ($0.arrange, $0.later, $0.reads) = (nil, [], nil) }
         if stage != .done { write("over", seconds: total, strengths: strengths) }
         stage = .done
         keep()

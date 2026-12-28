@@ -942,11 +942,13 @@ final class SightReader {
         for _ in 0..<8 {
             let way: LeadWay, sharps: Int, item: String, tempo: Int, index: Int, listens: Bool, showsNotes: Bool
             /// By chance, but none of the last ones, and in Transposition none that was read before while there are others; with a level, of those near to it.
-            func any(_ level: Double?) -> Int {
+            /// In automatic practice first those whose chords can all be read: one that cannot counts like a whole level.
+            func any(_ level: Double?, sharps: Int = 0) -> Int {
                 let late = all.filter { !recent.contains($0) }, new = move == nil ? late : late.filter { !course.isSeen(book.id($0)) }, open = [new, late, all].first { !$0.isEmpty }!
                 guard let level else { return open.randomElement()! }
-                let sorted = open.sorted { abs(book.level($0) - level) < abs(book.level($1) - level) }
-                return sorted.prefix(max(12, sorted.prefix { abs(book.level($0) - level) < 0.6 }.count)).randomElement()!
+                let far = Dictionary(uniqueKeysWithValues: open.map { index in (index, abs(book.level(index) - level) + (course.reads.map { Double(book.unread(index, sharps: sharps, $0)) } ?? 0)) })
+                let sorted = open.sorted { far[$0]! < far[$1]! }
+                return sorted.prefix(max(12, sorted.prefix { far[$0]! < 0.6 }.count)).randomElement()!
             }
             if let move {
                 (item, sharps, way, index) = (move.item, move.sharps, move.step.way ?? settings.transposing.chords, any(isAutomatic ? course.tuneLevel : nil))
@@ -954,7 +956,7 @@ final class SightReader {
             } else if settings.autoLeads {
                 item = course.next()
                 guard let next = Leads.split(item) else { return nil }
-                (way, sharps, index) = (next.way, next.sharps, any(course.tuneLevel))
+                (way, sharps, index) = (next.way, next.sharps, any(course.tuneLevel, sharps: next.sharps))
                 tempo = Int(course.tempo(harmony: way.rawValue).rounded())
                 listens = settings.listens
                 showsNotes = settings.showsNew && course[item].steps == 0 && !course.isPlacing

@@ -315,7 +315,6 @@ struct SettingsSheet: View {
     @ViewBuilder private func comesBack(_ rule: Binding<Rule>, _ first: Rule) -> some View {
         Number("Back after", "The time until something that you have just come to know comes again.", usual: first.days, rule.days, 1...365) { counted($0, "day") }
         Factor("Longer each time", "How the days in between grow each time it is right. With 2: after 2 days, then 4, then 8.", usual: first.dayGrowth, rule.dayGrowth, 1...5) { "\($0) times as long" }
-        Number("At the longest", "The longest time until something known comes again, however often it was right.", usual: first.mostDays, rule.mostDays, 1...365) { counted($0, "day") }
     }
 
     private var order: Binding<[String]> {

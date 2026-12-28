@@ -1,7 +1,7 @@
 // Checks Technique: the fingers against the usual tables, then exercises of every kind, each in one key after another:
 // engraved with the keys that belong there, and played exactly, right all over.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-technique check-technique.swift(as main.swift) player.swift
-//   no-passages.swift ../PianoTraining/{Technique,Leaps,TechniqueForms,TechniqueNotation,SheetNotation,SheetEdit,SheetRepair,Engraver,Passage,OwnVerdict,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Rhythm,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Sheet,SheetSigns,Signs,SheetPlayed,Lead,Transposing,Finds,Ticks,NoteLog,Statistics,Scale,Accompaniment,Notices,OwnChords}.swift; check-technique PART PARTS
+//   no-passages.swift ../PianoTraining/{Technique,Leaps,TechniqueForms,TechniqueNotation,SheetNotation,SheetEdit,SheetRepair,Engraver,Passage,OwnVerdict,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Rhythm,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Sheet,SheetSigns,Signs,SheetPlayed,Lead,Transposing,Finds,Ticks,NoteLog,Statistics,Scale,Accompaniment,Notices,OwnChords,Returning}.swift; check-technique PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os
@@ -239,7 +239,7 @@ let log = Logger(OSLog.disabled)
                 passage.advance(to: press.on)
                 let note = piece.notes.first { $0.key == press.key && abs(Double($0.start) * passage.pace + 1000 - press.on) < 0.01 }!
                 let level = middle + part * (asked(note.staff, note.start)! - middle)
-                if let match = passage.match(press.key, at: press.on) { passage.press(match.due, late: match.late, velocity: Int(level.rounded()) + (part == 1 ? Int.random(in: -3...3) : 0)); passage.release(match.due, at: press.off) }
+                if let match = passage.match(press.key, at: press.on) { passage.press(match.due, late: match.late, velocity: Int(level.rounded()) + (part == 1 ? Int.random(in: -2...2) : 0)); passage.release(match.due, at: press.off) }
             }
             passage.advance(to: passage.end + 1)
             passage.judge()

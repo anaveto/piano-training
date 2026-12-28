@@ -35,7 +35,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         // Two trainings alone in Automatic practice, with a player who misses one in twenty.
         var settings = Settings(); settings.chordSource = source; settings.practiceLength = 40
         var day = 200, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!
-        (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
+        (Speeds.shared, Shades.shared, Returning.shared) = (Speeds(isKept: false), Shades(isKept: false), Returning(isKept: false))
         Speeds.shared.today = { day }; Shades.shared.today = { day }
         let folder = root.appending(path: "\(source)"), statistics = Statistics(folder.appending(path: "statistics"))
         var courses: [Subject: Course] = [:]
