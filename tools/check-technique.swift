@@ -119,50 +119,6 @@ let log = Logger(OSLog.disabled)
     for (name, all) in bad.sorted(by: { $0.key < $1.key }) { say(false, "\(name): \(all.count), as \(all.prefix(ProcessInfo.processInfo.environment["ALL"] == nil ? 4 : 999))") }
 }
 
-/// Leaps: as far as they are meant to go, in the hand's reach and field, without crossing; all starts, ways and relations of the hands come.
-@MainActor func leaps() {
-    func middle(_ tones: [Drill.Tone]) -> Double { Double(tones[0].key + tones.last!.key) / 2 }
-    for leap in Leap.ready {
-        var bad: [String] = [], first: Set<Int> = [], all: Set<Int> = [], ways = [0, 0], relations = [0, 0, 0], far: [Double] = [], drawn: Set<[[[Drill.Tone]]]> = [], number = 0
-        for key in 0..<15 { for hands in 0...2 { for seed in 0..<8 {
-            var drill = Drill("major:\(leap.id)")!
-            (drill.hands, drill.figure, drill.seed) = (hands, 1, 1000 * key + 100 * hands + seed)
-            let key = MusicKey(rawValue: key), lines = drill.hands(in: key), scale = Set((0..<7).map { Drill.pitch(of: Drill.tonic(key.sharps, drill.source)) + [0, 2, 4, 5, 7, 9, 11][$0] }.map { $0 % 12 })
-            number += 1
-            drawn.insert(lines)
-            if drill.group != "major:\(leap.id)" || Drill(drill.group)?.leap != leap { bad.append("its name \(drill.group)") }
-            if drill.hands(in: key) != lines { bad.append("the same number, other leaps") }
-            for (staff, line) in lines.enumerated() where hands == 2 || hands == staff {
-                let own = line.filter { !$0.isEmpty }
-                if own.count != (leap.kind.isFind ? hands == 2 && leap.isApart ? 2 : 4 : hands == 2 && leap.isApart ? 4 : 8) || line.count != 8 { bad.append("\(own.count) of \(line.count)") }
-                for tones in own {
-                    let keys = tones.map(\.key)
-                    if keys != keys.sorted() || Set(keys).count != keys.count || keys.last! - keys[0] > 12 { bad.append("no hand takes \(keys)") }
-                    if !leap.fields[staff].contains(keys[0]) || !leap.fields[staff].contains(keys.last!) || !keys.allSatisfy({ scale.contains($0 % 12) }) { bad.append("\(keys) in \(key.name), staff \(staff)") }
-                    all.insert(keys[0] % 12)
-                }
-                first.insert(own[0][0].key % 12)
-                for (a, b) in zip(own, own.dropFirst()) {
-                    let way = middle(b) - middle(a)
-                    if way == 0 || !leap.kind.isFind && abs(way) > Double(leap.reach) { bad.append("\(a.map(\.key)) to \(b.map(\.key))") }
-                    far.append(abs(way))
-                    ways[way > 0 ? 0 : 1] += 1
-                }
-            }
-            for (right, left) in zip(lines[0], lines[1]) where !right.isEmpty && !left.isEmpty { if right[0].key <= left.last!.key { bad.append("crossed \(right) \(left)") } }
-            if hands == 2, !leap.isApart, !leap.kind.isFind {
-                for index in 1..<lines[0].count {
-                    let right = middle(lines[0][index]) - middle(lines[0][index - 1]), left = middle(lines[1][index]) - middle(lines[1][index - 1])
-                    relations[abs(right - left) < 1.01 ? 0 : right * left > 0 ? 1 : 2] += 1
-                }
-            }
-        } } }
-        let mean = far.reduce(0, +) / Double(max(1, far.count))
-        let ok = bad.isEmpty && first.count == 12 && all.count == 12 && drawn.count > number * 98 / 100 && ways.min()! * 3 > ways.max()! && (relations.reduce(0, +) == 0 || relations[1] + relations[0] > 50 && relations[2] > 50)
-        say(ok, "\(leap.id) \(leap.name): \(number) drawn, \(drawn.count) different; begins on \(first.count) of 12 keys; up \(ways[0]), down \(ways[1]); on average \(String(format: "%.1f", mean)) half steps, at most \(far.max() ?? 0); both the same \(relations[0]), the same way \(relations[1]), opposite \(relations[2])\(bad.isEmpty ? "" : "; \(bad.count) wrong, as \(bad.prefix(3))")")
-    }
-}
-
 /// The left hand's patterns: notes of the chords, and what leads to the next root a half step below it.
 @MainActor func basses() {
     var bad: [String] = []
@@ -451,7 +407,7 @@ let log = Logger(OSLog.disabled)
 
 MainActor.assumeIsolated {
     let part = Int(CommandLine.arguments[1])!, parts = Int(CommandLine.arguments[2])!
-    if part == 0 { fingers(); evenness(); orders(); basses(); leaps(); loudness(); found(); try! cuts() }
+    if part == 0 { fingers(); evenness(); orders(); basses(); loudness(); found(); try! cuts() }
     if part == 0 || parts == 0 { voices(); pedal(); given() }
     if parts > 0 { check(part, parts) }
 }

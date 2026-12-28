@@ -16,7 +16,9 @@ struct HarmonyView: View {
     }
 
     private var own: Harmony { settings.harmony }
-    private var hasExercises: Bool { settings.autoHarmony || !own.list.isEmpty }
+    private var hasExercises: Bool { settings.autoHarmony || own.works.contains { $0.climb(own.tempo, settings.push) != nil } }
+    /// How many of what is chosen are put away until tomorrow.
+    private var resting: Int { settings.autoHarmony ? 0 : own.works.filter { $0.climb(own.tempo, settings.push) == nil }.count }
 
     var body: some View {
         VStack(spacing: 24) {
@@ -55,6 +57,7 @@ struct HarmonyView: View {
                 Section("Sheet music") { NoteColors(settings: $settings) }
             }
             .font(.title3)
+            Resting(count: resting, isAll: !hasExercises)
             StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
         }
         .onPaper()

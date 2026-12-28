@@ -246,7 +246,7 @@ struct Harmony: Codable, Equatable {
     /// per cent by which that changes, and of the firm exercises that come with only the numerals or in another pattern.
     var source = ChordSource.both
     var chosen = false
-    var practice = PracticeRound.beat
+    var practice = PracticeRound.free
     var most = 200
     var step = 5
     var varied = 50
@@ -280,6 +280,23 @@ struct Harmony: Codable, Equatable {
             let own = keys.intersection(open), all = own.isEmpty ? Set(keys.map(\.relative)) : own
             return order.sorted(Array(all), minor: progression.isMinor).map { (progression, voicing, $0) }
         }
+    }
+
+    /// One of those that are chosen by hand, with all its keys, in the record of the speeds by all that its notes depend on.
+    struct Work {
+        let id: String, progression: Progression, voicing: Voicing
+        var keys: [Int]
+        /// Where it stands on the way to the tempo that is set; nothing when it is put away.
+        @MainActor func climb(_ tempo: Int, _ push: Push) -> Climb? { Speeds.shared.climb(id, keys, start: min(push.firstTempo, tempo), upTo: tempo, push) }
+    }
+    var works: [Work] {
+        let left = fitting.first { $0.id == chosenOwn }
+        var out: [Work] = []
+        for (progression, voicing, key) in list {
+            let id = "set/\(progression.id):\(voicing.rawValue)/\(voicing == .close ? left.map { "own.\($0.id)" } ?? "\(pattern)" : "\(pattern)")/\(rounds)"
+            if out.last?.id == id { out[out.count - 1].keys.append(key.rawValue) } else { out.append(Work(id: id, progression: progression, voicing: voicing, keys: [key.rawValue])) }
+        }
+        return out
     }
 
     /// All items of the automatic mode, "I-V-vi-IV:close:7", the last number the key: the frequent ones and the easy voicings first, and the keys that occur most.

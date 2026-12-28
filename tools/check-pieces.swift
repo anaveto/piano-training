@@ -25,6 +25,9 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     return out.sorted { $0.lexicographicallyPrecedes($1) }
 }
 
+/// What a round of the ladder comes to: in free tempo it was played to its end.
+func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb.round { .free } else { isClean ? .clean : .mistake } }
+
 @MainActor func go() throws {
     let folder = URL(fileURLWithPath: CommandLine.arguments[1]), files = CommandLine.arguments.dropFirst(2).map { URL(fileURLWithPath: $0) }
     let engraver = Engraver(fonts: URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().appending(path: "data"))!
@@ -308,16 +311,19 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
     course.steer(0.8...0.9)
     for _ in 0..<120 {
-        if case .climb(let exercise, var climb)? = course.nextTurn(push) {
-            turns.append(exercise.variation ?? "keys")
-            if exercise.variation == "heart" { hearts.append(course.hidden(exercise)) }
+        var today: String?
+        while case .climb(let exercise, var climb)? = course.nextTurn(push), today ?? exercise.id == exercise.id {
+            if today == nil { turns.append(exercise.variation ?? "keys") }
+            if today == nil, exercise.variation == "heart" { hearts.append(course.hidden(exercise)) }
             while !climb.isOver {
-                let place = "\(exercise.id):\(climb.key)", able = skill[place] ?? 0.6 * Double(exercise.goal), right = Double(climb.tempo) <= able, key = climb.key, tempo = climb.tempo
-                _ = climb.count(right ? .clean : .mistake, push)
-                _ = Speeds.shared.keep(climb, of: exercise.id, clean: right ? (key, tempo) : nil)
+                let place = "\(exercise.id):\(climb.key)", able = skill[place] ?? 0.6 * Double(exercise.goal), right = Double(climb.tempo) <= able, tempo = climb.tempo, own = turn(climb, right)
+                climb.seconds += 20
+                _ = climb.count(own, push, isLate: Speeds.shared.climbs(today: exercise.id).filter { $0.key != climb.key }.reduce(climb.seconds) { $0 + $1.seconds } >= 600)
+                _ = Speeds.shared.keep(climb, of: exercise.id, clean: own == .clean ? tempo : nil)
                 skill[place] = able * 1.004
             }
             course.climbed(exercise, climb)
+            today = exercise.id
         }
         day += 1
     }
