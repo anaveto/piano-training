@@ -314,6 +314,10 @@ final class ScanInk {
         // The edge of the paper may look like one; its lines are much weaker.
         let usual = Self.median(inks)
         found = zip(found, inks).filter { $0.1 > 0.6 * usual }.map(\.0)
+        // A worn staff is found in pieces, one behind the other at one height.
+        found = found.sorted { $0.left < $1.left }.reduce(into: []) { all, new in
+            if let i = all.firstIndex(where: { $0.right < new.left && abs($0.top(at: new.left) - new.top(at: new.left)) < 1.5 * u }) { all[i] = Staff(xs: all[i].xs + new.xs, ys: all[i].ys + new.ys, gap: all[i].gap) } else { all.append(new) }
+        }
         // Pieces of a staff that is there already, and what is much shorter than the others, are none.
         let longest = found.map { $0.right - $0.left }.max() ?? 0
         var kept: [Staff] = []
