@@ -91,10 +91,10 @@ struct Leap: Codable, Hashable {
     // MARK: What is played
 
     /// Whether the keyboard has room for both hands at the same time, each going outwards.
-    var fitsBoth: Bool { reach < 24 || reach == 24 && (kind.ends.max() ?? 3) < 4 }
+    var fitsBoth: Bool { reach < 24 || reach == 24 && (kind.ends.max() ?? 3) < 3 }
     /// How many passages there are in a key: a start on each degree, and of what is found with three reaches.
     var passages: Int { kind.isFind ? 7 * Self.found.count : 7 }
-    private static let found = [12, 7, 24]
+    private static let found = [12, 7, 16]
 
     /// The same number gives the same chances.
     struct Dice: RandomNumberGenerator {
