@@ -580,7 +580,7 @@ func page(_ folder: String) {
 func explained(_ source: String) {
     let text = try! String(contentsOf: URL(fileURLWithPath: source), encoding: .utf8), signs = Set(NoteSign.all.map(\.name)), all = EditorWays.names.union(signs)
     // Those of the questions that the page asks, and of the page behind "Title, key, metre".
-    let others: Set = ["Done", "Leave", "Write it by hand", "Picture", "Notes follow the key"]
+    let others: Set = ["Done", "Leave", "Write it by hand", "Read it as it is", "Take it again", "Picture", "Notes follow the key"]
     var count = 0
     for name in text.matches(of: #/(SignButton|Button|Toggle)\("([^"\\]+)"/#).map({ String($0.output.2) }) + text.matches(of: #/accessibilityLabel\("([^"\\]+)"/#).map({ String($0.output.1) }) where !others.contains(name) {
         count += 1

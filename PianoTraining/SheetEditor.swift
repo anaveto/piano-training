@@ -196,7 +196,7 @@ struct SheetEditor: View {
     /// Title and composer of a page, as they were found; a tap offers the others that it may have.
     private var name: some View {
         Menu {
-            ForEach(names.filter { $0.title != sheet.title || $0.composer != sheet.composer }, id: \.self) { own in Button([own.title, own.composer].filter { !$0.isEmpty }.joined(separator: ", ")) { edit { ($0.title, $0.composer) = (own.title, own.composer) } } }
+            ForEach(names.filter { $0.title != sheet.title || $0.composer != sheet.composer }, id: \.self) { own in Button([own.title, own.composer].filter { !$0.isEmpty }.joined(separator: ", ")) { Touched.name = "The piece's name"; edit { ($0.title, $0.composer) = (own.title, own.composer) } } }
             Button("Another name", systemImage: "square.and.pencil") { showsFacts = true }
         } label: {
             HStack(spacing: 6) {
@@ -284,8 +284,11 @@ struct SheetEditor: View {
         work.take(sheet.fitted)
         // A passage by itself is practised from now on; a longer piece when its bars are chosen.
         if draft.isNew, work.excerpts.isEmpty, sheet.bars.count <= 8 { work.excerpts = [Excerpt(id: "\(work.id)/1", bars: 0..<sheet.bars.count)] }
+        work.photo = photo ?? work.photo
         Pieces.shared.save(work)
-        if let photo { log.notice("photo \(photo): became the piece \(work.id), \(sheet.bars.count) bars") }
+        if let photo {
+            log.notice("photo \(photo): became the piece \(work.id), \(sheet.bars.count) bars")
+        }
         if draft.isNew, let data = picture?.jpegData(compressionQuality: 0.8) { Pieces.shared.save(picture: data, of: work.id) }
         close()
     }
@@ -293,7 +296,7 @@ struct SheetEditor: View {
     // MARK: Changes
 
     /// One line for each step: by what, and what stood there and what came. For a piece from a photo with that photo's number.
-    private func note(_ text: String) { log.notice("editor \(draft.work.id)\(draft.work.photo.map { ", photo \($0)" } ?? ""): \(text)") }
+    private func note(_ text: String) { log.notice("editor \(draft.work.id)\((photo ?? draft.work.photo).map { ", photo \($0)" } ?? ""): \(text)") }
     private func change(from old: Sheet, by name: String? = nil) { note("\(name ?? Touched.name): \(sheet.told(from: old))") }
     /// A button or a gesture that does nothing says why, on the page and in the log.
     private func refuse(_ text: String) {
@@ -521,12 +524,12 @@ struct SheetEditor: View {
         return VStack(spacing: 0) {
             SwingMarks(plate.engraving.piece, plate.engraving.piece.lines[number], width: SheetLine.width - Drawing.margin)
             SheetLine.Numbers(line: own, chosen: keys == .change ? pick.bars : nil, name: { sheet.number($0) }) { choose(.tapped($0, pick.bars)) }
-            own.stands(in: places).overlay { names(plate, number) }.onGeometryChange(for: CGRect.self) { $0.frame(in: .named(BarPlaces.space)) } action: { lines.frames[number] = $0 }
+            own.stands(in: places).overlay { spoken(plate, number) }.onGeometryChange(for: CGRect.self) { $0.frame(in: .named(BarPlaces.space)) } action: { lines.frames[number] = $0 }
         }
     }
 
     /// Each note by its name and place, for those who do not see the page.
-    private func names(_ plate: Plate, _ number: Int) -> some View {
+    private func spoken(_ plate: Plate, _ number: Int) -> some View {
         let line = plate.engraving.piece.lines[number], heads = Dictionary(line.heads.map { (plate.engraving.spots[$0.note].place, $0) }) { a, _ in a }.sorted { $0.key < $1.key }
         return GeometryReader { area in
             let scale = area.size.width / SheetLine.width
