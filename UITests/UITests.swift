@@ -5538,7 +5538,8 @@ final class UITests: XCTestCase {
         let errors = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Most errors, all time'")).firstMatch
         for _ in 0..<8 where !errors.exists { app.swipeUp(velocity: 400) }
         XCTAssertTrue(errors.waitForExistence(timeout: 3))
-        app.buttons["Done"].tap()
+        app.navigationBars["Notes and chords by ear"].buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["All time"].waitForExistence(timeout: 5))
         app.swipeUp()
         sleep(1)
         shot("statistics, below")
