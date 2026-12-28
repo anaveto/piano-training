@@ -352,7 +352,7 @@ private struct BarcodeCamera: UIViewRepresentable {
         let view = Preview()
         (view.layer as? AVCaptureVideoPreviewLayer)?.videoGravity = .resizeAspectFill
         (view.layer as? AVCaptureVideoPreviewLayer)?.session = context.coordinator.session
-        context.coordinator.start()
+        context.coordinator.start { [weak view] in view?.camera = $0 }
         return view
     }
     func updateUIView(_ view: Preview, context: Context) { context.coordinator.owner = self }
@@ -361,11 +361,29 @@ private struct BarcodeCamera: UIViewRepresentable {
     final class Preview: UIView {
         override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
 
-        /// The picture stands upright however the iPad is held.
-        override func layoutSubviews() {
-            super.layoutSubviews()
-            let angle: CGFloat = switch window?.windowScene?.interfaceOrientation { case .landscapeRight: 0; case .landscapeLeft: 180; case .portraitUpsideDown: 270; default: 90 }
-            if let link = (layer as? AVCaptureVideoPreviewLayer)?.connection, link.isVideoRotationAngleSupported(angle) { link.videoRotationAngle = angle }
+        /// Set once the camera runs: before that nothing is there to turn.
+        var camera: AVCaptureDevice? { didSet { follow() } }
+        private var turn: AVCaptureDevice.RotationCoordinator?, watches: [NSKeyValueObservation] = []
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            follow()
+        }
+
+        /// The picture and the reading stand upright however the iPad is held: the system tells the angles now and at each turn, for a layer in a window only.
+        private func follow() {
+            (turn, watches) = (nil, [])
+            guard window != nil, let camera, let layer = layer as? AVCaptureVideoPreviewLayer else { return }
+            let turn = AVCaptureDevice.RotationCoordinator(device: camera, previewLayer: layer)
+            self.turn = turn
+            watches = [turn.observe(\.videoRotationAngleForHorizonLevelPreview, options: .initial) { [weak layer] turn, _ in
+                let angle = turn.videoRotationAngleForHorizonLevelPreview
+                log.notice("the picture of the camera for barcodes is turned by \(Int(angle))°")
+                if let link = layer?.connection, link.isVideoRotationAngleSupported(angle) { link.videoRotationAngle = angle }
+            }, turn.observe(\.videoRotationAngleForHorizonLevelCapture, options: .initial) { [weak layer] turn, _ in
+                let angle = turn.videoRotationAngleForHorizonLevelCapture
+                for link in layer?.session?.outputs.flatMap(\.connections) ?? [] where link.isVideoRotationAngleSupported(angle) { link.videoRotationAngle = angle }
+            }]
         }
     }
 
@@ -375,7 +393,7 @@ private struct BarcodeCamera: UIViewRepresentable {
         private let queue = DispatchQueue(label: "barcodes")
         init(_ owner: BarcodeCamera) { self.owner = owner }
 
-        func start() {
+        func start(_ runs: @escaping (AVCaptureDevice) -> Void) {
             AVCaptureDevice.requestAccess(for: .video) { [weak self] isAllowed in
                 guard let self else { return }
                 guard isAllowed else {
@@ -396,6 +414,7 @@ private struct BarcodeCamera: UIViewRepresentable {
                     }
                     self.session.commitConfiguration()
                     self.session.startRunning()
+                    DispatchQueue.main.async { runs(camera) }
                 }
             }
         }
