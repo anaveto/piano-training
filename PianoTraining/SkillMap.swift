@@ -271,7 +271,7 @@ final class SkillMap {
         let days = Statistics.last(84, now: now()).reversed().map { $0 }
         // Days without any practice say nothing about one training.
         if let last = days.firstIndex(where: { day in Subject.allCases.contains { statistics.seconds($0, on: day) > 0 } }), last < 7 {
-            for subject in Subject.allCases where subjects.contains(subject) {
+            for subject in Category.allCases.flatMap(\.subjects) where subjects.contains(subject) {
                 if let away = days.firstIndex(where: { statistics.seconds(subject, on: $0) > 0 }), away >= 7 { out.insert(Notice(id: subject.rawValue, subject: subject, text: "Not played for \(away) days"), at: min(2, out.count)) }
             }
         }

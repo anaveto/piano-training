@@ -82,7 +82,7 @@ struct TechniqueView: View {
             StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
         }
         .background(Color.paper)
-        .navigationTitle("Technique")
+        .navigationTitle(Subject.technique.title)
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {
             settings.save()
@@ -256,7 +256,7 @@ struct Shading: View {
     private var own: Binding<Shade> { Binding { shade ?? Shade() } set: { shade = $0 } }
 
     var body: some View {
-        Menued("Loudness", "How loud to play, such as p all through or a crescendo. Free: no loudness is asked for, or in Pieces the one in the music.", Drill.Loudness.allCases, Binding { shade?.shape ?? .free } set: { shape in
+        Menued("Loudness", "How loud to play, such as p all through or a crescendo. Free: no loudness is asked for, or in “Learn a piece” the one in the music.", Drill.Loudness.allCases, Binding { shade?.shape ?? .free } set: { shape in
             if shape == .free { shade = nil } else { own.wrappedValue.shape = shape }
         }, \.name)
         if let shade, !shade.shape.isVoice {

@@ -60,7 +60,7 @@ struct SightSetupView: View {
                         Text("Free tempo").tag(true)
                     }
                     .pickerStyle(.segmented).padding(.vertical, 6)
-                    Explanation(about: "\(Words.free.name): \(Words.free.about!) Bars that went wrong come once more; wrong again, and they become an exercise in Pieces.").padding(.vertical, 6)
+                    Explanation(about: "\(Words.free.name): \(Words.free.about!) Bars that went wrong come once more; wrong again, and they become an exercise in “Learn a piece”.").padding(.vertical, 6)
                     Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) beats a minute" }.padding(.vertical, 6)
                     if settings.autoKeys, course.tempo(settings.tempo) < settings.tempo {
                         LabeledContent("Tempo now", value: "\(course.tempo(settings.tempo)) beats a minute").padding(.vertical, 6)
@@ -346,7 +346,7 @@ struct SightReadingView: View {
         hear("As you played it", passage, false)
         hear("As written", passage, true)
         if let made = passage.made {
-            Label("In Pieces: \(made)", systemImage: "checkmark").font(.title3).foregroundStyle(.secondary).fixedSize()
+            Label("In “Learn a piece”: \(made)", systemImage: "checkmark").font(.title3).foregroundStyle(.secondary).fixedSize()
         } else if passage.music.flatMap({ passage.stumbled(in: $0.sheet) }) != nil {
             Button("Make an exercise", systemImage: "plus") { passage.makeExercise() }.font(.title3).fixedSize()
         }

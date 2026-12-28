@@ -7,14 +7,37 @@ import os
 enum Subject: String, CaseIterable, Identifiable {
     case notes, byEar, chords, harmony, leads, theory, keys, rhythm, technique, passages, solo
 
-    /// Those that this app has the material for.
-    static let there = allCases.filter { $0 != .leads || LeadBook.isThere }
+    /// Those that this app has the material for, in the order of the categories.
+    static let there = Category.allCases.flatMap(\.subjects).filter { $0 != .leads || LeadBook.isThere }
 
     var id: Self { self }
-    /// As on the button that opens it.
-    var title: String { ["notes": "Ear", "byEar": "Playing by ear", "chords": "Chord notation", "harmony": "Progressions", "leads": "Lead sheets", "theory": "Theory", "keys": "Sight reading", "rhythm": "Rhythm", "technique": "Technique", "passages": "Pieces", "solo": "Improvisation"][rawValue]! }
+    /// As on the home screen.
+    var title: String { ["notes": "Notes and chords by ear", "byEar": "Playing by ear", "chords": "Chord notation", "harmony": "Progressions", "leads": "Lead sheets", "theory": "Keys, intervals, analysis", "keys": "Sight reading", "rhythm": "Rhythm", "technique": "Scales and exercises", "passages": "Learn a piece", "solo": "Improvisation"][rawValue]! }
     /// Played from sheet music at a beat: how much of an exercise is right counts, not whether an answer is.
     var isPlayed: Bool { ![.notes, .byEar, .chords, .theory].contains(self) }
+}
+
+/// The six categories: a card of the home screen each, and the order of every list. A new training is one word in its line.
+enum Category: String, CaseIterable, Identifiable {
+    case reading = "Reading", listening = "Listening", theory = "Theory", technique = "Technique", music = "Making music", pieces = "Pieces"
+
+    var id: Self { self }
+
+    var subjects: [Subject] {
+        switch self {
+        case .reading: [.keys, .leads]
+        case .listening: [.notes, .byEar]
+        case .theory: [.chords, .harmony, .theory]
+        case .technique: [.technique, .rhythm]
+        case .music: [.solo]
+        case .pieces: [.passages]
+        }
+    }
+
+    /// Those of them that belong to it.
+    func among(_ all: [Subject]) -> [Subject] { subjects.filter(all.contains) }
+    /// The categories that have one of them.
+    static func of(_ all: [Subject]) -> [Category] { allCases.filter { !$0.among(all).isEmpty } }
 }
 
 struct Tally: Codable, Equatable {

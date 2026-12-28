@@ -9,6 +9,9 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
 @MainActor func go() {
     let folder = URL(fileURLWithPath: CommandLine.arguments[1]).appending(path: "statistics")
     func day(_ number: Int, _ hour: Int = 12) -> Date { Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: number, hour: hour))! }
+    let placed = Category.allCases.flatMap(\.subjects)
+    expect("each training stands in one category", placed.count == Subject.allCases.count && Set(placed) == Set(Subject.allCases))
+    expect("those of a list by category, and only the categories that have one", Category.of([.solo, .rhythm, .technique]) == [.technique, .music] && Category.technique.among([.solo, .rhythm, .technique]) == [.technique, .rhythm])
     var s = Statistics(folder)
     expect("nothing at first", s.history(.notes).isEmpty && s.allTime(.keys).isEmpty)
     s.begin(.notes, now: day(24))

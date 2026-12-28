@@ -72,7 +72,7 @@ struct PiecesView: View {
             StartButton(settings: settings, isDisabled: course.path.isEmpty || isDone || midi.connected == nil, isCovered: draft != nil || showsSettings || showsProgress || shelf != nil || showsFiles || showsCamera || showsChords) { (byPedal, started) = ($0, true) }
         }
         .background(Color.paper)
-        .navigationTitle("Pieces")
+        .navigationTitle(Subject.passages.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { AboutButton(.passages, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
@@ -512,7 +512,7 @@ struct PieceView: View {
         guard !bars.isEmpty else { return }
         pieces.add(bars, of: id, apart: apart)
         course.adopt(settings)
-        message = "\(piece.sheet.name(bars).capitalizedFirst)\(apart == nil ? "" : ", its theme in both hands"): in every key from now on, under “Pieces” and in Automatic practice."
+        message = "\(piece.sheet.name(bars).capitalizedFirst)\(apart == nil ? "" : ", its theme in both hands"): in every key from now on, under “Learn a piece” and in Automatic practice."
     }
 
     /// Its left hand goes under progressions, and under tunes in the same metre.

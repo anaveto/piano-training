@@ -385,7 +385,7 @@ extension Words {
     static let playAnswer = Words("Play the answer", "After a right answer the app plays the notes, so that you hear them once more.")
     static let showAnswer = Words("Show answer when incorrect", "The right answer is shown and the next question follows. Off: the same question stays until it is right.")
     static let firstWait = Words("Wait before the first question", "The silence between the start and the first question.")
-    static let staffSize = Words("Size of the staff", "How large the notes are. The same in Ear, Playing by ear, Theory and Chord notation.")
+    static let staffSize = Words("Size of the staff", "How large the notes are. The same in “Notes and chords by ear”, “Playing by ear”, “Chord notation” and “Keys, intervals, analysis”.")
     static let errors = Words("Rows under “Most errors”", "How many lines the list of most errors has. Each training has its own number.")
     static let frequent = Words("Most frequent chords", "How many of the most frequent chords are asked. The percentage: how much of all written chords they are.")
     static let levels = Words("Level to read", "Only music between these two levels comes. The scale is the same in the whole app: 0 is the easiest, 12 the hardest.")

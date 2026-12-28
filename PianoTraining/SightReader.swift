@@ -1281,7 +1281,7 @@ final class SightReader {
                 passage.makeExercise()
                 if let made = passage.made {
                     course.countMade()
-                    words.append("wrong again: now an exercise in Pieces, \(made)")
+                    words.append("wrong again: now an exercise in “Learn a piece”, \(made)")
                 }
             } else { words.append("not clean yet") }
         } else {

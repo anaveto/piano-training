@@ -58,53 +58,95 @@ struct TodayView: View {
 
     var body: some View {
         HomeCard(title: "Today", value: spoken(subjects.reduce(0) { $0 + statistics.seconds($1, on: .practice) }), isOpen: $isOpen) {} content: {
-            ForEach(subjects.filter { statistics.target($0) != nil }) { subject in
-                let seconds = statistics.seconds(subject, on: .practice), target = statistics.target(subject)!, reached = seconds >= target
-                HStack(spacing: 16) {
-                    Text(subject.title).frame(width: 150, alignment: .leading)
-                    GeometryReader { area in
-                        Capsule().fill(Color.track.opacity(0.6))
-                            .overlay(alignment: .leading) {
-                                Capsule().fill(subject.color).frame(width: seconds > 0 ? max(area.size.height, area.size.width * min(1, seconds / target)) : 0)
+            let shown = subjects.filter { statistics.target($0) != nil || statistics.seconds($0, on: .practice) > 0 }
+            if !shown.isEmpty {
+                // The bars beside the names, or under them where these leave no room.
+                ViewThatFits(in: .horizontal) {
+                    Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
+                        ForEach(Category.of(shown)) { category in
+                            GridRow {
+                                Text(category.rawValue).font(.callout.bold()).foregroundStyle(.secondary).accessibilityAddTraits(.isHeader)
+                                Color.clear.frame(height: 1)
+                                sum(category)
                             }
-                    }
-                    .frame(height: 16)
-                    HStack(spacing: 8) {
-                        // Whole minutes that are full: the target is not reached before it is.
-                        Text("\(Int(seconds / 60)) of \(Int(target / 60)) min").monospacedDigit()
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.good).opacity(reached ? 1 : 0)
-                    }
-                    .frame(width: 170, alignment: .trailing)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Today \(subject.title): \(Int(seconds / 60)) of \(Int(target / 60)) min\(reached ? ", reached" : "")")
-            }
-            // Those without a target stand here once they were practised, two beside each other.
-            let others = subjects.filter { statistics.target($0) == nil && statistics.seconds($0, on: .practice) > 0 }
-            if !others.isEmpty {
-                Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 10) {
-                    ForEach(Array(stride(from: 0, to: others.count, by: 2)), id: \.self) { first in
-                        GridRow {
-                            ForEach(others[first..<min(first + 2, others.count)]) { subject in
-                                HStack(spacing: 8) {
-                                    Circle().fill(subject.color).frame(width: 12, height: 12)
-                                    Text(subject.title).minimumScaleFactor(0.7)
-                                    Spacer(minLength: 8)
-                                    Text(spoken(statistics.seconds(subject, on: .practice))).monospacedDigit()
+                            .padding(.top, category == Category.of(shown).first ? 0 : 6)
+                            ForEach(category.among(shown)) { subject in
+                                GridRow {
+                                    name(subject).fixedSize()
+                                    bar(subject).frame(minWidth: 60, idealWidth: 60)
+                                    time(subject).fixedSize().gridColumnAlignment(.trailing)
                                 }
-                                .frame(maxWidth: .infinity)
-                                .accessibilityElement(children: .ignore)
-                                .accessibilityLabel("Today \(subject.title): \(spoken(statistics.seconds(subject, on: .practice)))")
                             }
-                            if first + 1 == others.count { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
+                        }
+                    }
+                    .lineLimit(1)
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(Category.of(shown)) { category in
+                            HStack {
+                                Text(category.rawValue).font(.callout.bold()).foregroundStyle(.secondary).accessibilityAddTraits(.isHeader)
+                                Spacer()
+                                sum(category)
+                            }
+                            ForEach(category.among(shown)) { subject in
+                                VStack(alignment: .leading, spacing: 6) {
+                                    HStack(spacing: 12) {
+                                        name(subject)
+                                        Spacer(minLength: 0)
+                                        time(subject).fixedSize()
+                                    }
+                                    if statistics.target(subject) != nil { bar(subject) }
+                                }
+                            }
                         }
                     }
                 }
-                .lineLimit(1)
-            } else if !subjects.contains(where: { statistics.target($0) != nil }) {
+            } else {
                 Text("Nothing was played yet today.").foregroundStyle(.secondary)
             }
         }
+    }
+
+    private func name(_ subject: Subject) -> some View {
+        HStack(spacing: 8) {
+            Circle().fill(subject.color).frame(width: 12, height: 12)
+            Text(subject.title)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Today \(subject.title): \(minutes(subject))\(statistics.isReached(subject, on: .practice) ? ", reached" : "")")
+    }
+
+    @ViewBuilder private func bar(_ subject: Subject) -> some View {
+        if let target = statistics.target(subject) {
+            let seconds = statistics.seconds(subject, on: .practice)
+            GeometryReader { area in
+                Capsule().fill(Color.track.opacity(0.6))
+                    .overlay(alignment: .leading) {
+                        Capsule().fill(subject.color).frame(width: seconds > 0 ? max(area.size.height, area.size.width * min(1, seconds / target)) : 0)
+                    }
+            }
+            .frame(height: 16).accessibilityHidden(true)
+        } else { Color.clear.frame(height: 1) }
+    }
+
+    private func time(_ subject: Subject) -> some View { checked(minutes(subject), statistics.isReached(subject, on: .practice)).accessibilityHidden(true) }
+
+    /// Of all its trainings.
+    private func sum(_ category: Category) -> some View {
+        checked(spoken(category.among(subjects).reduce(0) { $0 + statistics.seconds($1, on: .practice) }), false, .callout).foregroundStyle(.secondary)
+    }
+
+    /// The place of the check mark stays, so that the numbers stand under each other.
+    private func checked(_ text: String, _ isReached: Bool, _ font: Font = .title3) -> some View {
+        HStack(spacing: 8) {
+            Text(text).font(font).monospacedDigit()
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(.good).opacity(isReached ? 1 : 0).accessibilityHidden(true)
+        }
+    }
+
+    /// Whole minutes that are full: a target is not reached before it is.
+    private func minutes(_ subject: Subject) -> String {
+        let seconds = statistics.seconds(subject, on: .practice)
+        return statistics.target(subject).map { "\(Int(seconds / 60)) of \(Int($0 / 60)) min" } ?? spoken(seconds)
     }
 }
 
@@ -123,6 +165,8 @@ struct WeekView: View {
     let courses: Courses
     let subjects: [Subject]
     @Binding var isOpen: Bool
+    /// Of the names of a category with their times.
+    @ScaledMetric(relativeTo: .subheadline) private var wide = 235.0
 
     private func name(_ day: Date, _ days: [Date]) -> String { day == days.last ? "Today" : day.formatted(.dateTime.weekday(.abbreviated)) }
 
@@ -137,16 +181,32 @@ struct WeekView: View {
         return HStack(spacing: 8) {
             Circle().fill(subject.color).frame(width: 12, height: 12)
             Text(subject.title)
+            Spacer(minLength: 0)
             Text(spoken(sum)).foregroundStyle(.secondary).monospacedDigit()
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("7 days \(subject.title): \(spoken(sum))")
     }
 
+    /// The categories beside each other, each with its time over those of its trainings.
     private func sums(_ count: Int, _ days: [Date]) -> some View {
-        Grid(alignment: .leading, horizontalSpacing: subjects.count > 6 ? 10 : 16, verticalSpacing: 6) {
-            ForEach(Array(stride(from: 0, to: subjects.count, by: count)), id: \.self) { first in
-                GridRow { ForEach(subjects[first..<min(first + count, subjects.count)]) { sum($0, days) } }
+        let all = Category.of(subjects)
+        return HStack(alignment: .top, spacing: 24) {
+            ForEach(0..<count, id: \.self) { column in
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(Array(stride(from: column, to: all.count, by: count)), id: \.self) { index in
+                        let own = all[index].among(subjects)
+                        HStack {
+                            Text(all[index].rawValue).bold()
+                            Spacer(minLength: 8)
+                            Text(spoken(own.reduce(0) { all, subject in days.reduce(all) { $0 + statistics.seconds(subject, on: $1) } })).monospacedDigit()
+                        }
+                        .accessibilityElement(children: .combine)
+                        .padding(.top, index < count ? 0 : 6)
+                        ForEach(own) { sum($0, days) }
+                    }
+                }
+                .frame(minWidth: 0, idealWidth: wide, maxWidth: .infinity)
             }
         }
     }
@@ -174,14 +234,12 @@ struct WeekView: View {
                 }
             }
         } content: {
-            // In one row, or in as many as the names need.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 24) { ForEach(subjects) { sum($0, days) } }
                 sums(3, days)
                 sums(2, days)
                 sums(1, days)
             }
-            .font(subjects.count > 6 ? .subheadline : .body).lineLimit(1).minimumScaleFactor(0.6)
+            .font(.subheadline).lineLimit(1).minimumScaleFactor(0.6)
             Chart(parts) { part in
                 let seconds = part.seconds
                 if isStacked {
@@ -271,7 +329,7 @@ struct StatisticsPage: View {
         PaperList {
             Section {
                 Picker("Time", nil, selection: $span) { ForEach(Span.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), alignment: .leading)], spacing: 6) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 210), alignment: .leading)], spacing: 6) {
                     ForEach(Subject.there) { subject in
                         HStack(spacing: 8) {
                             Circle().fill(subject.color).frame(width: 10, height: 10)
@@ -288,8 +346,17 @@ struct StatisticsPage: View {
                 LabeledContent("The most in one day", value: spoken(sums.max() ?? 0))
                 LabeledContent("Days in a row", value: "\(streak.now) now, \(streak.longest) at most")
             }
-            Section("Trainings") {
-                ForEach(Subject.there) { subject in training(subject, days, all) }
+            ForEach(Category.of(Subject.there)) { category in
+                let own = category.among(Subject.there)
+                Section {
+                    ForEach(own) { subject in training(subject, days, all) }
+                } header: {
+                    HStack {
+                        Text(category.rawValue)
+                        Spacer()
+                        Text(spoken(own.reduce(0) { $0 + seconds($1, days) })).monospacedDigit()
+                    }
+                }
             }
             Section(byMonth ? "By month" : "By day") {
                 let shown = parts.reversed().filter { part in Subject.there.contains { seconds($0, part.days) > 0 } }

@@ -118,7 +118,7 @@ struct Guide: Equatable {
             guard let drill = Drill.split(item).flatMap({ Drill($0.group) }) else { return nil }
             let page: String? = settings.autoTechnique || settings.technique.page == .notes ? nil
                 : "The exercise that the line above the staves names. Its notes are hidden and are shown bar by bar, once they were played" + (settings.technique.page == .nothing ? "; the next key comes by itself, in the chosen order." : ".")
-            return Guide("Technique: \(drill.family.rawValue)", facts.waits ? "No beat: the music waits until each note is right\(loudness)." : "Play it perfectly: every note right, even, on the beat\(loudness).", [
+            return Guide("\(Subject.technique.title): \(drill.family.rawValue)", facts.waits ? "No beat: the music waits until each note is right\(loudness)." : "Play it perfectly: every note right, even, on the beat\(loudness).", [
                 "What to play": page ?? (drill.form == .reach ? drill.leap.kind.isFind ? "Each note or chord that is written, with the hands off the keys before it." : "The written notes. They are others each time." : drill.form.hasFingers ? "The written notes, with the fingers that stand at them." : "The written notes."),
                 "Where to look": drill.form == .reach ? "At the notes, not at the hands. The groups of two and three black keys tell the fingers where they are; the corner of the eye sees the rest. Go to the next place at once and be there before the beat." : nil,
                 "How loud": facts.loudness == nil ? nil : "As the signs between the staves say: pp very soft, p soft, mp and mf in between, f loud, ff very loud. crescendo: louder and louder. diminuendo: softer and softer.",
@@ -128,12 +128,12 @@ struct Guide: Equatable {
                 "How fast": "The aim is even sixteenth notes, four to a beat, at \(settings.technique.most / 4) beats a minute; less for chords, octaves and leaps. Beyond that it goes only when you set the tempo yourself."])
         case .passages:
             if facts.isPiece {
-                return Guide("Pieces", facts.waits ? "No beat: the music waits until each note is right." : "Play the bars perfectly: every note right, even, on the beat.", [
+                return Guide(Subject.passages.title, facts.waits ? "No beat: the music waits until each note is right." : "Play the bars perfectly: every note right, even, on the beat.", [
                     "“Swing” over the music": facts.isSwung ? swing : nil,
                     "What counts": facts.waits ? "Right notes. A bar is named again when one of its notes was wrong, or when the music stood still in it." : "Right notes, on the beat and even. " + colours,
                     "How it goes on": facts.waits ? nil : facts.pushes ? climb : steady])
             }
-            return Guide("Pieces", facts.waits ? "No beat: the music waits until each note is right." : item.hasSuffix(":heart") ? "Play it by heart: the notes disappear, more of them each time." : item.hasSuffix(":in") ? "Play the passage with the bars around it." : "Play the passage perfectly.", [
+            return Guide(Subject.passages.title, facts.waits ? "No beat: the music waits until each note is right." : item.hasSuffix(":heart") ? "Play it by heart: the notes disappear, more of them each time." : item.hasSuffix(":in") ? "Play the passage with the bars around it." : "Play the passage perfectly.", [
                 "What it is": "Bars from a piece that went wrong, or that were chosen: from Sight reading, from the scores, from a photo.",
                 "“Swing” over the music": facts.isSwung ? swing : nil,
                 "How it goes on": climb + " First each hand by itself, then both, then through all keys, at last by heart."])
@@ -147,7 +147,7 @@ struct Guide: Equatable {
                 "What counts": facts.waits ? "The right keys. " + colours : "The right keys, on the beat, held as long as they are written. " + colours,
                 "What helps": "Look at signature, metre and the hardest bar while it counts. Keep the eyes ahead of the hands."])
         case .notes:
-            return Guide("Ear", "Notes sound: play the same ones.", [
+            return Guide(Subject.notes.title, "Notes sound: play the same ones.", [
                 "What to do": "Listen, find the note on the piano, and play it, in the same octave. The first answer to a question counts, in the number at the top and for how soon the note comes again. The button with the loudspeaker plays the question again.",
                 "What helps": "Sing the note before you play it. New notes come one by one among those that are known already.",
                 "From easy to hard": "One note after the other, more octaves, then two and more notes in a row."])
@@ -361,7 +361,7 @@ extension Guide {
                 "The first time": new(.rhythm, settings),
                 "By hand": own])
         case .technique:
-            return Guide("Technique", "Exercises for the hands, through all keys, perfect before they get faster.", [
+            return Guide(Subject.technique.title, "Exercises for the hands, through all keys, perfect before they get faster.", [
                 "What it is good for": "Even and controlled playing: scales, arpeggios, chords, octaves, leaps without looking, trills, loudness, voices and pedal.",
                 "How it goes": climb + " When some keys fail, only they come on the next days, until they are past that tempo.",
                 "How fast": "The aim is even sixteenth notes at \(settings.technique.most / 4) beats a minute; less for chords, octaves and leaps.",
@@ -387,7 +387,7 @@ extension Guide {
                 "From easy to hard": "Two notes, the notes of each chord, its scale, the notes that lead from chord to chord, four bars in turns, a short idea that is changed, and the scales of the altered chords.",
                 "By hand": own])
         case .passages:
-            return Guide("Pieces", "Your own music, and the bars in it that went wrong.", [
+            return Guide(Subject.passages.title, "Your own music, and the bars in it that went wrong.", [
                 "What it is good for": "Turning a hard place of a piece into an exercise: each hand, both, in every key, by heart.",
                 "Where pieces come from": "A photo or a scan of the page, a file, notes that are written or played by hand, chords that are played, and the shelves of the app. Everything can be corrected before it is kept.",
                 "How it goes": climb,
