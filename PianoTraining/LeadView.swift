@@ -70,7 +70,7 @@ struct LeadView: View {
         }
         Section { StylesPage.link($settings.leads.rhythms) } footer: { Text("The app plays the tune and the drums, you accompany in the rhythm of the style. Each style has songs of its own; tunes that you choose under “Tunes” come instead, each in the styles of its metre. “One song, three styles” takes the styles that are on here first, and adds others where you chose fewer than three. A tune in 3/4 has two styles for it, one in 6/8 has one.") }
         Section {
-            Signatures(keys: $settings.leads.keys)
+            SignPicker(keys: $settings.leads.keys)
         } header: { Text("Keys") } footer: { Text("By their signs: a tune in minor comes in the minor key.") }
     }
 
@@ -83,8 +83,8 @@ struct LeadView: View {
     }
 }
 
-/// Keys by their signs, 7 flats to 7 sharps.
-struct Signatures: View {
+/// Keys by their signs, for music in major and in minor alike.
+struct SignPicker: View {
     @Binding var keys: Set<Int>
 
     var body: some View {

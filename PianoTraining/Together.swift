@@ -285,26 +285,28 @@ extension Songs {
     /// are firm. `isStrict`: as in Automatic practice; else nothing waits while no song has all its chords firm.
     @MainActor static func arrange(_ courses: [Subject: Course], isStrict: Bool) {
         guard let solo = courses[.solo], !all.isEmpty else { return }
+        let own = solo.settings.solo
+        func items(_ song: Entry, _ way: SoloWay) -> [String] { own.chosen ? own.items(song, way) : [song.item(way)] }
         let met = [Subject.leads, .byEar, .solo].reduce(into: Set<String>()) { $0.formUnion(courses[$1]?.seen ?? []) }
         let progressions = Set((courses[.harmony].map { own in own.items(.learning).filter(own.isFirm) + own.items(.known) } ?? []).compactMap { item in Harmony.key(item).map { "\(item.prefix { $0 != ":" }):\(Together.tonic($0))" } })
         solo.sooner = Set(all.flatMap { song in
-            (met.contains(mark(song.id)) ? [song.item(.half), song.item(.varied)] : []) + (!song.progressions.isEmpty && song.progressions.allSatisfy(progressions.contains) ? [song.item(.chorus)] : [])
+            (met.contains(mark(song.id)) ? items(song, .half) + items(song, .varied) : []) + (!song.progressions.isEmpty && song.progressions.allSatisfy(progressions.contains) ? items(song, .chorus) : [])
         })
         func isWaiting(_ item: String) -> Bool { solo[item].stage == .waiting || solo.isNew(item) }
         // A chord that is not in the path, since it was not chosen, holds up nothing.
         let chords = courses[.chords], known = Set(chords?.path ?? []), firm = Set(chords.map { own in (own.items(.learning) + own.items(.known)).filter(own.isFirm) } ?? [])
         let (ready, waiting) = all.reduce(into: ([Entry](), [Entry]())) { if $1.chords.allSatisfy({ firm.contains($0) || !known.contains($0) }) { $0.0.append($1) } else { $0.1.append($1) } }
         // One song to improvise over comes first, if there is one whose chords are firm; the others once it was played. Tunes to vary are not held up, nor songs that were chosen.
-        let path = Set(solo.path), own = solo.settings.solo, choruses = all.filter { path.contains($0.item(.chorus)) }
+        let path = Set(solo.path), choruses = all.filter { items($0, .chorus).contains(where: path.contains) }
         var held: Set<String> = []
-        if own.songs.isEmpty || !own.chosen, choruses.allSatisfy({ isWaiting($0.item(.chorus)) }) {
-            let style = played(courses[.leads], met: met), open = ready.filter { path.contains($0.item(.chorus)) }
-            if let first = choruses.first(where: { solo.isNew($0.item(.chorus)) }) ?? first(open, style) ?? first(choruses, style) { held = Set(choruses.map { $0.item(.chorus) }).subtracting([first.item(.chorus)]) }
+        if own.songs.isEmpty || !own.chosen, choruses.allSatisfy({ items($0, .chorus).allSatisfy(isWaiting) }) {
+            let style = played(courses[.leads], met: met), open = Set(choruses.map(\.id))
+            if let first = choruses.first(where: { items($0, .chorus).contains(where: solo.isNew) }) ?? first(ready.filter { open.contains($0.id) }, style) ?? first(choruses, style) { held = Set(choruses.filter { $0.id != first.id }.flatMap { items($0, .chorus) }) }
         }
         solo.sooner.subtract(held)
         guard chords != nil else { return solo.later = held }
-        guard isStrict || ready.contains(where: { song in SoloWay.onSongs.contains { isWaiting(song.item($0)) } }) else { return solo.later = held }
+        guard isStrict || ready.contains(where: { song in SoloWay.onSongs.contains { items(song, $0).contains(where: isWaiting) } }) else { return solo.later = held }
         // What was played once goes on.
-        solo.later = held.union(waiting.flatMap { song in SoloWay.onSongs.map(song.item).filter(isWaiting) })
+        solo.later = held.union(waiting.flatMap { song in SoloWay.onSongs.flatMap { items(song, $0) }.filter(isWaiting) })
     }
 }

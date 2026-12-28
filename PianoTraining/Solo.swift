@@ -42,6 +42,8 @@ struct Solo: Codable, Equatable {
     /// Whole songs, where none is chosen all; how many bars of a tune are varied, 0 for all of them.
     var songs: Set<String> = []
     var length = 8
+    /// The signatures in which the chosen songs come, one in minor in minor; none: each in its own key.
+    var songKeys: Set<Int> = []
     /// The notes that fit stand on the keyboard on the page.
     var shows = true
     /// Before the user's own line there is one to copy: the app plays it alone, then along with the user, so many times; then comes the
@@ -61,17 +63,30 @@ struct Solo: Codable, Equatable {
     var swing = 62
     /// What is done with an idea that was copied, by hand; in the automatic mode the course knows (Course.step).
     var goal = SoloStep.copy
+    /// The automatic mode does always the same with an idea; nothing: as it goes.
+    var always: SoloStep?
     /// Of each chord so many notes, by hand, in the way that asks for its notes; 3 for all of them.
     var notes = 3
     /// The automatic mode, as in Progressions.
     var chosen = false
+    var oneKey = true
     var first = 70
     var most = 200
     var step = 5
 
-    /// The songs for a way, in their order.
+    /// An idea sounds before it is copied, always where it is neither written nor played along: else nobody knows what to copy.
+    func hears(_ step: SoloStep) -> Bool { listens || isUnseen(step) }
+    func isUnseen(_ step: SoloStep) -> Bool { !writes && !along && (step != .own || matches > 0) }
+
+    /// The songs for a way, in their order: without keys of their own those that stand in a chosen one.
     func songs(_ way: SoloWay, _ source: ChordSource = .both) -> [Songs.Entry] {
-        Songs.order(way, source).filter { (songs.isEmpty || songs.contains($0.id)) && (keys.contains($0.key) || keys.contains($0.key.relative)) }
+        Songs.order(way, source).filter { (songs.isEmpty || songs.contains($0.id)) && (!songKeys.isEmpty || keys.contains($0.key) || keys.contains($0.key.relative)) }
+    }
+
+    /// A song in each key in which it comes; its own one first, then those that occur most.
+    func items(_ song: Songs.Entry, _ way: SoloWay) -> [String] {
+        guard !songKeys.isEmpty else { return [song.item(way)] }
+        return songKeys.map { MusicKey(rawValue: $0 + (song.key.isMinor ? 22 : 7)) }.sorted { ($0 == song.key ? 0 : 1, $0.place, $0.rawValue) < ($1 == song.key ? 0 : 1, $1.place, $1.rawValue) }.map { song.item(way, in: $0) }
     }
 
     /// "I-V-vi-IV:tones", as they are listed.
@@ -82,7 +97,7 @@ struct Solo: Codable, Equatable {
         groups.flatMap { group in
             let progression = Self.split(group)!.progression, open = Set(progression.keys), own = keys.intersection(open)
             return order.sorted(Array(own.isEmpty ? Set(keys.map(\.relative)) : own), minor: progression.isMinor).map { "\(group):\($0.rawValue)" }
-        } + SoloWay.onSongs.filter(ways.contains).flatMap { way in songs(way).map { $0.item(way) } }
+        } + SoloWay.onSongs.filter(ways.contains).flatMap { way in songs(way).flatMap { items($0, way) } }
     }
 
     /// "I-V-vi-IV:tones:7", the last number the key: the frequent progressions, the narrow choices and the keys that occur most first.
@@ -98,7 +113,7 @@ struct Solo: Codable, Equatable {
             }
         }
         let own = all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)
-        return Self.woven(own, some.map { way in (chosen ? songs(way, source) : Songs.order(way, source)).map { $0.item(way) } })
+        return Self.woven(own, some.map { way in chosen ? songs(way, source).flatMap { items($0, way) } : Songs.order(way, source).map { $0.item(way) } })
     }
 
     /// The songs come once the scales of a whole progression were met; from there on every third item is one: a tune, a song to improvise over, a tune that is
@@ -123,7 +138,10 @@ struct Solo: Codable, Equatable {
     }
     static func way(_ item: String) -> SoloWay? { item.split(separator: ":").dropFirst().first.flatMap { SoloWay(rawValue: String($0)) } }
     static func name(_ item: String) -> String? {
-        if let (song, way) = Songs.split(item) { return "\(song.title), \(way.name.prefix(1).lowercased())\(way.name.dropFirst())" }
+        if let (song, way) = Songs.split(item) {
+            let key = Harmony.key(item)
+            return "\(song.title)\(key == nil || key == song.key ? "" : " in \(key!.name)"), \(way.name.prefix(1).lowercased())\(way.name.dropFirst())"
+        }
         guard let (progression, way) = split(item) else { return nil }
         return "\(progression.name ?? progression.title)\(Harmony.key(item).map { " in \($0.name)" } ?? ""), \(way.name.prefix(1).lowercased())\(way.name.dropFirst())"
     }
