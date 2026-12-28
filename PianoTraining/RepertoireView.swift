@@ -83,7 +83,7 @@ struct RepertoireView: View {
     private var next: some View {
         Section {
             ForEach(picks) { pick in
-                NavigationLink { page(pick.work.id, isSight: pick.area == nil) } label: {
+                NavigationLink { page(pick.work.id, isSight: pick.isSight) } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(pick.work.title)
                         Text([list.composer(pick.work), pick.work.levels, Books.shared.names(with: pick.id)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
@@ -114,7 +114,7 @@ struct RepertoireView: View {
                 Stepper(wish.shift == 0 ? "as it suits you" : "\(abs(wish.shift)) step\(abs(wish.shift) == 1 ? "" : "s") \(wish.shift < 0 ? "easier" : "harder")", value: $wish.shift, in: -5...5).fixedSize()
             }
             Picker("To learn in", selection: $wish.stay) { ForEach(NextPieces.Stay.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu)
-            Chosen("Work on", Trained.allCases, $wish.focus, none: "Your weakest areas") { $0.name }
+            WorkOn(wish: $wish, kinds: list.kinds)
             if !Books.shared.all.isEmpty { Toggle("Only from my books", isOn: Binding { wish.fromBooks ?? false } set: { wish.fromBooks = $0 }) }
             Chosen("Period", ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
             NavigationLink { TasteView() } label: { LabeledContent("Your taste", value: mine.taste.isOn ? mine.ratings.isEmpty ? "No ratings yet" : "\(mine.ratings.count) rated" : "Off") }
@@ -126,13 +126,13 @@ struct RepertoireView: View {
         let keys = courses.keys.levels.values, reads = keys.isEmpty ? nil : Scale.reading.level(keys.reduce(0, +) / Double(keys.count))
         let next = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, seen: mine.seen, liking: mine.liking, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001), within: wish.fromBooks ?? false && !Books.shared.all.isEmpty ? Books.shared.pieces : nil), wish = wish
         liking = next.liking
-        leftOut = wish.focus.isEmpty ? next.weak.prefix(4).map(\.area).filter { next.liking.hidden.contains(PieceTag(.trains, $0.rawValue)) } : []
+        leftOut = wish.focus.isEmpty && wish.aims == nil ? next.weak.prefix(4).map(\.area).filter { next.liking.hidden.contains(PieceTag(.trains, $0.rawValue)) } : []
         choosing?.cancel()
         choosing = Task {
             let new = await Task.detached(priority: .userInitiated) { next.picks(wish) }.value
             guard !Task.isCancelled else { return }
             if new.map(\.id) != picks.map(\.id) {
-                log.notice("next pieces around level \(next.centre.formatted(.number.precision(.fractionLength(1)))), reads \(reads?.formatted(.number.precision(.fractionLength(1))) ?? "nothing yet", privacy: .public), wish \(wish.shift) \(wish.stay.rawValue, privacy: .public) \(wish.focus.map(\.rawValue).joined(separator: "+"), privacy: .public); weakest \(next.weak.prefix(5).map { "\($0.area.rawValue) \($0.share.map { "\(Int(100 * $0))%" } ?? "unknown")" }.joined(separator: ", "), privacy: .public)")
+                log.notice("next pieces around level \(next.centre.formatted(.number.precision(.fractionLength(1)))), reads \(reads?.formatted(.number.precision(.fractionLength(1))) ?? "nothing yet", privacy: .public), wish \(wish.shift) \(wish.stay.rawValue, privacy: .public) \((wish.focus.map(\.rawValue) + (wish.aims ?? [])).joined(separator: "+"), privacy: .public); weakest \(next.weak.prefix(5).map { "\($0.area.rawValue) \($0.share.map { "\(Int(100 * $0))%" } ?? "unknown")" }.joined(separator: ", "), privacy: .public)")
                 for pick in new { log.notice("  \(pick.id, privacy: .public) for \(pick.area?.rawValue ?? "sight reading", privacy: .public), play \(pick.work.play ?? 0), read \(pick.work.read ?? 0), trains it \(pick.area.map(pick.work.strength) ?? 0)") }
             }
             (picks, isChosen) = (new, true)
@@ -229,6 +229,39 @@ struct RepertoireView: View {
 }
 
 /// Several of a few, chosen in a menu that stays open.
+/// What Next pieces is set to: the weakest areas, or any of the areas, manners, styles and kinds.
+private struct WorkOn: View {
+    @Binding var wish: NextPieces.Wish
+    let kinds: [String]
+
+    var body: some View {
+        LabeledContent("Work on") {
+            Menu(said) {
+                Button("Your weakest areas") { (wish.focus, wish.aims) = ([], nil) }
+                toggle(.sight)
+                Menu("In the notes") { ForEach(Trained.allCases, id: \.self) { area in Toggle(area.name, isOn: Binding { wish.focus.contains(area) } set: { if $0 { wish.focus.insert(area) } else { wish.focus.remove(area) } }) } }
+                Menu("In the playing") { toggle(.rubato); toggle(.cantabile) }
+                Menu("Styles") { ForEach(Aim.styles.filter(kinds.contains), id: \.self) { toggle(.kind($0)) } }
+                Menu("Kinds of pieces") { ForEach(kinds.filter { !Aim.styles.contains($0) }, id: \.self) { toggle(.kind($0)) } }
+            }
+            .menuActionDismissBehavior(.disabled)
+        }
+    }
+
+    private func toggle(_ aim: Aim) -> some View {
+        Toggle(aim.name, isOn: Binding { wish.aims?.contains(aim.id) ?? false } set: { on in
+            var aims = wish.aims ?? []
+            if on { aims.insert(aim.id) } else { aims.remove(aim.id) }
+            wish.aims = aims.isEmpty ? nil : aims
+        })
+    }
+
+    private var said: String {
+        let names = Trained.allCases.filter(wish.focus.contains).map(\.name) + (wish.aims ?? []).compactMap(Aim.init(id:)).map(\.name).sorted()
+        return names.isEmpty ? "Your weakest areas" : names.joined(separator: ", ")
+    }
+}
+
 private struct Chosen<Value: Hashable>: View {
     let title: String, all: [Value], none: String, name: (Value) -> String
     @Binding var chosen: Set<Value>

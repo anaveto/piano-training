@@ -2583,6 +2583,20 @@ final class UITests: XCTestCase {
         sleep(2)
         shot("landscape")
         XCUIDevice.shared.orientation = .portrait
+        // Everything can be worked on, not only what is counted in the notes.
+        let work = app.buttons["Your weakest areas"].firstMatch
+        for _ in 0..<4 where !work.isHittable { app.swipeUp(velocity: 300) }
+        work.tap()
+        app.buttons["Sight reading"].firstMatch.tap()
+        shot("work on")
+        app.buttons["In the playing"].firstMatch.tap()
+        app.buttons["Rubato"].firstMatch.tap()
+        shot("rubato")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)).tap()
+        if app.buttons["Rubato"].exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)).tap() }
+        for _ in 0..<4 { app.swipeDown(velocity: 800) }
+        XCTAssertTrue(any("Rubato").waitForExistence(timeout: 15))
+        shot("next pieces for rubato")
     }
 
     /// The user's books, without a keyboard: by number and by title, one that nobody knows, pieces by hand, and what follows for the other pages. The camera is not in the simulator.
