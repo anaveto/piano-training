@@ -286,11 +286,14 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     var leapt: [Int] = [], kinds: [String] = []
     // In a few keys a day the first ones, which failed above, have several turns before that.
     for _ in 0..<40 {
-        if let own = climb({ own, _ in own.goal + 9 }) { leapt.append(ladder.firstIndex(of: own.group) ?? -1); kinds.append(own.group.hasPrefix("harmonic") ? "minor" : leapt.last! <= leapt.dropLast().max() ?? -1 ? "back" : "ahead") }
+        if let own = climb({ own, _ in own.goal + 9 }) {
+            let place = ladder.firstIndex(of: own.group) ?? -1, far = zip(leapt, kinds).filter { $0.1 != "minor" }.map(\.0).max() ?? -1
+            leapt.append(place); kinds.append(own.group.hasPrefix("harmonic") ? "minor" : place <= far ? "back" : "ahead")
+        }
         day += 1
     }
     let ahead = zip(leapt, kinds).filter { $0.1 == "ahead" }.map(\.0)
-    expect("leaps that are clean at once go ahead in growing steps: \(ahead)", ahead.count >= 5 && zip(ahead, ahead.dropFirst()).allSatisfy { $0 < $1 } && ahead.last! - ahead.first! > 2 * ahead.count)
+    expect("leaps that are clean at once go ahead in growing steps: \(ahead) of \(ladder.count)", ahead.count >= 5 && zip(ahead, ahead.dropFirst()).allSatisfy { $0 < $1 } && ahead.last! - ahead.first! > 2 * ahead.count)
     expect("in turn with them the same in minor and those that come back: \(kinds.joined(separator: ", "))", kinds.contains("minor") && zip(kinds, kinds.dropFirst()).allSatisfy { $0 != "ahead" || $1 != "ahead" })
     // One that goes wrong at the same place until that place was practised by itself.
     drills.focus(on: Drill.Family.scales.rawValue)
