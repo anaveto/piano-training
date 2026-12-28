@@ -15,13 +15,14 @@ func say(_ ok: Bool, _ what: String) {
 }
 
 @MainActor func cursor(_ name: String, _ piece: Piece, _ bars: [Int]) {
+    let beats = Beats(piece)
     for kind in Cursor.allCases {
         var early: [String] = [], off: [String] = [], back: [String] = []
         for line in piece.lines {
             let edges = line.edges
             var last = -Double.infinity
             for now in stride(from: line.start, to: line.end, by: 20) {
-                let x = line.cursor(Double(now), kind, beat: piece.beat, bars: bars, edges: edges), end = bars.first { $0 > now }!
+                let x = line.cursor(Double(now), kind, beat: beats[beats.number(at: Double(now))].tick, bars: bars, edges: edges), end = bars.first { $0 > now }!
                 // The first bar line right of where this bar begins.
                 let begin = line.x(Double(max(line.start, bars.last { $0 <= now }!)))
                 if let edge = edges.first(where: { $0 > begin }), end < line.end, x + 1.6 * 180 > edge, x > begin { early.append("\(now): \(Int(x)) of \(Int(edge))") }

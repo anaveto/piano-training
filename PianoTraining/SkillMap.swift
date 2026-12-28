@@ -2,12 +2,12 @@ import Foundation
 import Observation
 
 /// Something that notes and answers tell about: "r.ledger.1.down" are the left hand's notes below the staff. The first letter is
-/// the training: r reading, f what stands in music, e ear, b playing by ear, y theory, c chords, h rhythm, p progressions, i improvisation, l lead sheets, t technique; the letter alone
+/// the training: r reading, f what stands in music, e notes and chords by ear, b playing by ear, y theory, c chords, h rhythm, p progressions, i improvisation, l lead sheets, m transposing at sight, t technique; the letter alone
 /// is all of it.
 struct Ability: Identifiable, Hashable {
     let id: String
 
-    static let trainings: [Character: Subject] = ["r": .keys, "f": .keys, "e": .notes, "b": .byEar, "y": .theory, "c": .chords, "h": .rhythm, "p": .harmony, "i": .solo, "l": .leads, "t": .technique]
+    static let trainings: [Character: Subject] = ["r": .keys, "f": .keys, "e": .notes, "b": .byEar, "y": .theory, "c": .chords, "h": .rhythm, "p": .harmony, "i": .solo, "l": .leads, "m": .transposing, "t": .technique]
     var subject: Subject { Self.trainings[id.first!]! }
     private var parts: [String] { id.split(separator: ".", omittingEmptySubsequences: false).map(String.init) }
 
@@ -19,7 +19,6 @@ struct Ability: Identifiable, Hashable {
                                   "accidentals": "Accidentals", "ledger.0.up": "Right hand above the staff", "ledger.0.down": "Right hand below the staff", "ledger.1.up": "Left hand above the staff",
                                   "ledger.1.down": "Left hand below the staff", "leap": "Leaps of a sixth and more", "two": "Two notes in one hand", "chords": "Chords of three and more in one hand",
                                   "offbeat": "Entries off the beat", "syncopes": "Syncopation", "triplets": "Triplets", "sixteenths": "Sixteenths", "against": "Different rhythms in the hands", "score": "Three and four staves"]
-    private static let intervals = ["", "half step", "whole step", "minor third", "major third", "fourth", "tritone", "fifth", "minor sixth", "major sixth", "minor seventh", "major seventh", "octave"]
 
     var name: String {
         let parts = parts, rest = parts.dropFirst().joined(separator: ".")
@@ -29,10 +28,10 @@ struct Ability: Identifiable, Hashable {
         case "f":
             let own = parts[2], name = parts[1] == "t" ? Drill(own)?.name : parts[1] == "h" ? Ratio(own)?.name : ChordType(rawValue: own).map { "Chords like \(Chord(root: 0, type: $0).symbol)" }
             return "In music: " + (name ?? own)
-        case "e":
+        case "e" where ["note", "row", "up", "down"].contains(parts[1]):
             let number = Int(parts[2]) ?? 0
             return parts[1] == "note" ? keyNames[number] : parts[1] == "row" ? "\(number) notes in a row" : (number > 12 ? "More than an octave" : Self.intervals[number].prefix(1).uppercased() + Self.intervals[number].dropFirst()) + " \(parts[1])"
-        case "b", "y":
+        case "e", "b", "y":
             switch parts[1] {
             case "kind": return Quiz.Kind(rawValue: parts[2])?.title ?? rest
             case "keys": return parts[2] == "few" ? "Keys with up to 3 signs" : "Keys with 4 signs and more"
@@ -45,7 +44,9 @@ struct Ability: Identifiable, Hashable {
         case "h": return parts[1] == "hand" ? (parts[2] == "0" ? "Right hand" : "Left hand") : parts[1] == "ratio" ? Ratio(parts[2])?.name ?? rest : Skill.named[parts[1]]?.name ?? rest
         case "l" where parts[1] == "way": return LeadWay(rawValue: parts[2])?.name ?? rest
         case "i" where parts[1] == "way": return SoloWay(rawValue: parts[2])?.name ?? rest
-        case "p", "l", "i":
+        case "m" where parts[1] == "kind": return Transposing.name(parts[2]) ?? rest
+        case "m" where parts[1] == "by": return Int(parts[2]).map { by in let name = Options.steps(by).dropFirst(2); return name.prefix(1).uppercased() + name.dropFirst() } ?? rest
+        case "p", "l", "i", "m":
             return parts[1] == "hand" ? (parts[2] == "0" ? "Right hand" : "Left hand") : parts[1] == "keys" ? (parts[2] == "few" ? "Keys with up to 3 signs" : "Keys with 4 signs and more")
                 : parts[1] == "shown" ? (parts[2] == "notes" ? "With the notes" : parts[2] == "symbols" ? "By the chord symbols" : "By the numerals") : Voicing(rawValue: parts[2])?.name ?? rest
         case "t" where parts[1] == "loud": return parts[2] == "signs" ? "Dynamics of the music" : "Loudness: " + (Drill.Loudness.allCases.first { "\($0)" == parts[2] }?.rawValue.lowercased() ?? rest)
@@ -62,7 +63,7 @@ struct Ability: Identifiable, Hashable {
         switch (parts[0], parts[1]) {
         case ("e", "note"): return Int(item).map { $0 % 12 == Int(parts[2]) } ?? false
         case ("e", "row"): return item == "x\(parts[2])"
-        case ("b", let what), ("y", let what):
+        case ("e", let what), ("b", let what), ("y", let what):
             return what != "keys" && Self.heard(item).contains(id)
         case ("c", let kind):
             guard let chord = Chord(id: item) else { return false }
@@ -79,6 +80,7 @@ struct Ability: Identifiable, Hashable {
         case ("l", let what):
             guard let (way, sharps) = Leads.split(item) else { return false }
             return what == "way" ? way.rawValue == parts[2] : what == "keys" && (abs(sharps) > 3) == (parts[2] == "many")
+        case ("m", "kind"): return Transposing.kind(item)?.rawValue == parts[2]
         case ("t", let what):
             guard let (group, key) = Drill.split(item), let drill = Drill(group) else { return false }
             return what == "form" ? drill.form.short == parts[2] : what == "group" ? "\(drill.source.group)" == parts[2] : what == "keys" && (abs(key.sharps) > 3) == (parts[2] == "many")
@@ -89,19 +91,20 @@ struct Ability: Identifiable, Hashable {
         }
     }
 
-    /// What an item of Playing by ear trains.
+    /// What an item of Theory, or one that is heard, trains.
     static func heard(_ item: String) -> Set<String> {
         let parts = item.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
         guard parts.count > 1, let kind = Quiz.Kind(rawValue: parts[0]) else { return [] }
-        let letter = kind.isTheory ? "y" : "b"
+        let letter = Self.letter(kind)
         var out: Set = [letter, "\(letter).kind.\(kind.rawValue)"]
         switch parts[0] {
         case "interval", "degree", "above", "place", "numeral", "scale", "cadence", "tones", "figures": out.insert("\(letter).\(kind.rawValue).\(Quiz.rest(item))")
-        case "chord": out.formUnion(["b.chord.\(parts[1])", "b.turn.\(parts.last!)"])
+        case "chord": out.formUnion(["e.chord.\(parts[1])", "e.turn.\(parts.last!)"])
         default: break
         }
         return out
     }
+    static func letter(_ kind: Quiz.Kind) -> String { kind.isTheory ? "y" : kind.place == .notes ? "e" : "b" }
 
     static func signature(_ sharps: Int) -> String { sharps == 0 ? "r.signs.0" : "r.\(sharps > 0 ? "sharps" : "flats").\(abs(sharps) > 3 ? 4 : 1)" }
 
@@ -151,7 +154,7 @@ struct Ability: Identifiable, Hashable {
 final class SkillMap {
     /// Notes and answers that have the same abilities in them, counted together: "r r.left r.signs.0".
     typealias Rows = [String: Tally]
-    private struct Saved: Codable, Sendable { var version = 2, sizes: [String: Int] = [:], days: [String: Rows] = [:] }
+    private struct Saved: Codable, Sendable { var version = 3, sizes: [String: Int] = [:], days: [String: Rows] = [:] }
 
     /// The checks set another record.
     static var shared = SkillMap()
@@ -171,9 +174,20 @@ final class SkillMap {
     /// Reads what was played since the last time.
     func refresh() {
         queue.async { [saved, isRead, folder, file, names] in
-            let before = isRead ? saved : (try? JSONDecoder().decode(Saved.self, from: Data(contentsOf: file))).flatMap { $0.version == saved.version ? $0 : nil } ?? saved
+            func old() -> Saved? {
+                guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+                do {
+                    let old = try JSONDecoder().decode(Saved.self, from: Data(contentsOf: file))
+                    if old.version != saved.version { log.notice("skill map of version \(old.version), now \(saved.version): counted anew") }
+                    return old.version == saved.version ? old : nil
+                } catch {
+                    log.error("skill map not read, it is counted anew: \(error, privacy: .public)")
+                    return nil
+                }
+            }
+            let before = isRead ? saved : old() ?? saved
             let new = Self.read(before, folder), report = SkillReport((new ?? before).days, names)
-            if let new { try? JSONEncoder().encode(new).write(to: file, options: .atomic) }
+            if let new { do { try JSONEncoder().encode(new).write(to: file, options: .atomic) } catch { log.error("skill map not written: \(error, privacy: .public)") } }
             Task { @MainActor in (self.saved, self.report, self.isRead) = (new ?? before, report, true) }
         }
     }
@@ -188,7 +202,11 @@ final class SkillMap {
         var new = saved, isChanged = false
         for day in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.fileSizeKey])) ?? [] where day.pathExtension == "jsonl" {
             let name = day.deletingPathExtension().lastPathComponent, size = (try? day.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
-            guard size != saved.sizes[name], let data = try? Data(contentsOf: day) else { continue }
+            guard size != saved.sizes[name] else { continue }
+            guard let data = try? Data(contentsOf: day) else {
+                log.error("skill map without the day \(name, privacy: .public): its answers were not read")
+                continue
+            }
             var rows: Rows = [:]
             for line in data.split(separator: UInt8(ascii: "\n")) { count(Data(line), in: &rows) }
             (new.sizes[name], new.days[name], isChanged) = (size, rows, true)
@@ -204,7 +222,7 @@ final class SkillMap {
     nonisolated static func count(_ line: Data, in rows: inout Rows) {
         let decoder = JSONDecoder()
         func add(_ ids: some Sequence<String>, _ points: Double) { rows[ids.sorted().joined(separator: " "), default: Tally()] = rows[ids.sorted().joined(separator: " "), default: Tally()] + Tally(points: points, count: 1) }
-        guard let kind = try? decoder.decode(Kind.self, from: line).kind else { return }
+        guard let kind = try? decoder.decode(Kind.self, from: line).kind else { return log.error("skill map: an answer was not read: \(String(decoding: line.prefix(120), as: UTF8.self), privacy: .public)") }
         if kind == "ear", let answer = try? decoder.decode(Answer.self, from: line), let notes = answer.notes {
             for (index, note) in notes.enumerated() {
                 // After a wrong note the rest says nothing about the ear.
@@ -215,7 +233,7 @@ final class SkillMap {
             }
         } else if ["byear", "theory"].contains(kind), let answer = try? decoder.decode(Answer.self, from: line), let item = answer.chord {
             let sharps = answer.symbol.flatMap { Int($0) }.map { MusicKey(rawValue: $0).sharps } ?? 0
-            add(Ability.heard(item).union(["\(kind == "theory" ? "y" : "b").keys.\(abs(sharps) > 3 ? "many" : "few")"]), answer.right ? 1 : 0)
+            add(Ability.heard(item).union(["\(Quiz.kind(item).map(Ability.letter) ?? "b").keys.\(abs(sharps) > 3 ? "many" : "few")"]), answer.right ? 1 : 0)
         } else if kind == "chord", let answer = try? decoder.decode(Answer.self, from: line), let id = answer.chord, let chord = Chord(id: id) {
             var ids = ["c", "c.root.\(chord.root)", "c.kind.\(chord.type.rawValue)"]
             if chord.bass != nil { ids.append("c.bass") }
@@ -249,6 +267,10 @@ final class SkillMap {
             case "lead":
                 guard parts.count > 2 else { return }
                 ids = ["l", "l.way.\(parts[0])", "l.shown.\(parts[1])", "l.keys.\(abs(MusicKey(rawValue: exercise.key).sharps) > 3 ? "many" : "few")"]
+            case "transposed":
+                // By 0 half steps: a tune as it is written, before it is moved.
+                guard parts.count > 2, parts[1] != "0" else { return }
+                ids = ["m", "m.kind.\(parts[0])", "m.by.\(parts[1])", "m.keys.\(abs(MusicKey(rawValue: exercise.key).sharps) > 3 ? "many" : "few")"]
             case "technique":
                 ids = ["t", "t.keys.\(abs(MusicKey(rawValue: exercise.key).sharps) > 3 ? "many" : "few")"]
                 if parts.count > 1, let drill = Drill("\(parts[0]):\(parts[1])") { ids += ["t.form.\(drill.form.short)", "t.group.\(drill.source.group)"] }
@@ -271,7 +293,7 @@ final class SkillMap {
         let days = Statistics.last(84, now: now()).reversed().map { $0 }
         // Days without any practice say nothing about one training.
         if let last = days.firstIndex(where: { day in Subject.allCases.contains { statistics.seconds($0, on: day) > 0 } }), last < 7 {
-            for subject in Subject.allCases where subjects.contains(subject) {
+            for subject in Category.allCases.flatMap(\.subjects) where subjects.contains(subject) {
                 if let away = days.firstIndex(where: { statistics.seconds(subject, on: $0) > 0 }), away >= 7 { out.insert(Notice(id: subject.rawValue, subject: subject, text: "Not played for \(away) days"), at: min(2, out.count)) }
             }
         }

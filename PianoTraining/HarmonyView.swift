@@ -29,7 +29,7 @@ struct HarmonyView: View {
                         Toggle(.chosen, isOn: $settings.harmony.chosen).padding(.vertical, 6)
                     }
                 } footer: {
-                    Text(settings.autoHarmony ? "From easy to hard, each in all keys. \(settings.harmony.listens ? "Each is played to you first. " : "")\(settings.harmony.showsNew ? "A new one shows its notes; then only the chord symbols are there." : "")" : "Every chosen progression with every chosen voicing that suits it, in all chosen keys.")
+                    Text(settings.autoHarmony ? "From easy to hard, each in all keys. \(settings.harmony.listens ? "The app plays each one first. " : "")\(settings.harmony.showsNew ? "A new one shows its notes; later only the chord symbols." : "")" : "Every chosen progression with every chosen voicing that fits it, in all chosen keys.")
                 }
                 if !settings.autoHarmony || own.chosen { material }
                 if !settings.autoHarmony { how }
@@ -79,13 +79,13 @@ struct HarmonyView: View {
             ForEach(Voicing.allCases, id: \.self) { voicing in
                 Toggle(voicing.name, voicing.details, isOn: Binding { own.voicings.contains(voicing) } set: { _ in settings.harmony.voicings.formSymmetricDifference([voicing]) }).padding(.vertical, 4)
             }
-        } header: { Text("Voicings") } footer: { Text("Shell, rootless, fourths and Drop 2 are for chords with a seventh, the open chord for triads. Each chord comes in the position that is nearest to the one before.") }
+        } header: { Text("Voicings") } footer: { Text("Shell, rootless, fourths and Drop 2 are for chords with a seventh, the open chord for triads. Each chord comes in the position closest to the one before.") }
         Section("Keys") { SightKeyPicker(keys: $settings.harmony.keys) }
     }
 
     @ViewBuilder private var how: some View {
         Section {
-            Choice(.page, Harmony.Shown.allCases, $settings.harmony.shown, \.rawValue)
+            Choice(.page, Harmony.Shown.allCases, $settings.harmony.shown) { $0 == .numerals && settings.harmony.numbers ? "Numbers" : $0.rawValue }
             Choice("Rhythm of the chords", "Held: once, until the next chord. Quarter notes: on every beat. Charleston: long, then short off the beat. Broken: note by note.", Harmony.Pattern.allCases, $settings.harmony.pattern, \.rawValue)
             OwnAccompaniments(own: $settings.harmony.own, chosen: $settings.harmony.chosenOwn, all: own.fitting, way: Voicing.close.name)
             Menued(.order, Technique.Order.allCases, $settings.harmony.order, \.rawValue)

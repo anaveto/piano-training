@@ -5,16 +5,39 @@ import os
 /// What is counted: the notes of ear training, the chords, the keys of sight reading, the exercises of Technique, and the
 /// passages of pieces.
 enum Subject: String, CaseIterable, Identifiable {
-    case notes, byEar, chords, harmony, leads, theory, keys, rhythm, technique, passages, solo
+    case notes, byEar, chords, harmony, leads, theory, keys, transposing, rhythm, technique, passages, solo
 
-    /// Those that this app has the material for.
-    static let there = allCases.filter { $0 != .leads || LeadBook.isThere }
+    /// Those that this app has the material for, in the order of the categories.
+    static let there = Category.allCases.flatMap(\.subjects).filter { $0 != .leads || LeadBook.isThere }
 
     var id: Self { self }
-    /// As on the button that opens it.
-    var title: String { ["notes": "Ear", "byEar": "Playing by ear", "chords": "Chord notation", "harmony": "Progressions", "leads": "Lead sheets", "theory": "Theory", "keys": "Sight reading", "rhythm": "Rhythm", "technique": "Technique", "passages": "Pieces", "solo": "Improvisation"][rawValue]! }
+    /// As on the home screen.
+    var title: String { ["notes": "Notes and chords by ear", "byEar": "Playing by ear", "chords": "Chord notation", "harmony": "Progressions", "leads": "Lead sheets", "theory": "Keys, intervals, analysis", "keys": "Sight reading", "transposing": "Transposing at sight", "rhythm": "Rhythm", "technique": "Scales and exercises", "passages": "Learn a piece", "solo": "Improvisation"][rawValue]! }
     /// Played from sheet music at a beat: how much of an exercise is right counts, not whether an answer is.
     var isPlayed: Bool { ![.notes, .byEar, .chords, .theory].contains(self) }
+}
+
+/// The six categories: a card of the home screen each, and the order of every list. A new training is one word in its line.
+enum Category: String, CaseIterable, Identifiable {
+    case reading = "Reading", listening = "Listening", theory = "Theory", technique = "Technique", music = "Making music", pieces = "Pieces"
+
+    var id: Self { self }
+
+    var subjects: [Subject] {
+        switch self {
+        case .reading: [.keys, .leads, .transposing]
+        case .listening: [.notes, .byEar]
+        case .theory: [.chords, .harmony, .theory]
+        case .technique: [.technique, .rhythm]
+        case .music: [.solo]
+        case .pieces: [.passages]
+        }
+    }
+
+    /// Those of them that belong to it.
+    func among(_ all: [Subject]) -> [Subject] { subjects.filter(all.contains) }
+    /// The categories that have one of them.
+    static func of(_ all: [Subject]) -> [Category] { allCases.filter { !$0.among(all).isEmpty } }
 }
 
 struct Tally: Codable, Equatable {
@@ -63,8 +86,14 @@ final class Statistics {
         if let old = Kept.read([String: [String: Double]].self, timesFile, "Times") { times = old }
         for file in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] where file.pathExtension == "json" {
             let day = file.deletingPathExtension().lastPathComponent
-            if let own = Kept.read([String: Tally].self, file, "Statistics of " + day) { days[day] = own }
+            if let own = Kept.read([String: Tally].self, file, "Statistics of " + day) { days[day] = Dictionary(own.map { (Self.moved($0), $1) }, uniquingKeysWith: +) }
         }
+    }
+
+    /// Until version 34 the kinds of question besides single notes were counted for Playing by ear.
+    private static func moved(_ name: String) -> String {
+        guard name.hasPrefix("byEar "), Quiz.kind(String(name.dropFirst(6)))?.place == .notes else { return name }
+        return "notes " + name.dropFirst(6)
     }
 
     /// `now`: the checks set another day.
@@ -227,15 +256,17 @@ extension Subject {
     /// Notes count by their name, in whichever octave.
     func name(_ item: String) -> String? {
         switch self {
-        case .notes: return Int(item).map { keyNames[$0 % 12] }
+        case .notes: return Int(item).map { keyNames[$0 % 12] } ?? Quiz.name(item)
         case .byEar, .theory: return Quiz.name(item)
         case .keys: return Int(item).map { MusicKey(rawValue: $0).name }
         case .chords:
             return Chord(id: item)?.symbol
-        case .technique: return Drill(item)?.name
+        // One that was made of the user's own music stands there with its name.
+        case .technique: return Drill(item)?.name ?? (item.contains(" ") ? item : nil)
         case .harmony: return Harmony.name(item)
         case .solo: return Solo.name(item)
         case .leads: return Leads.name(item)
+        case .transposing: return Transposing.name(item)
         case .rhythm: return Rhythm.name(item)
         case .passages: return item
         }

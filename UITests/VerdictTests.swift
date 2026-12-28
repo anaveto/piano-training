@@ -34,7 +34,7 @@ extension UITests {
         step("add A")
         see("Connected")
         home {
-            let first = app.switches["Ear"]
+            let first = app.switches["Notes and chords by ear"]
             for _ in 0..<8 where !first.isHittable { app.swipeUp() }
             XCTAssertEqual(first.value as? String, "0", "off at first")
             shot("messages and verdict, home settings")
@@ -54,15 +54,15 @@ extension UITests {
         app.buttons["Done"].tap()
         app.navigationBars.buttons.firstMatch.tap()
         home {
-            for _ in 0..<8 where !app.switches["Ear"].isHittable { app.swipeUp() }
-            XCTAssertEqual(app.switches["Ear"].value as? String, "0", "off in this one alone")
+            for _ in 0..<8 where !app.switches["Notes and chords by ear"].isHittable { app.swipeUp() }
+            XCTAssertEqual(app.switches["Notes and chords by ear"].value as? String, "0", "off in this one alone")
             XCTAssertEqual(app.switches["Playing by ear"].value as? String, "1")
         }
     }
 
     /// Sheet music: the exercise stops, says nothing, and takes the verdict by pedal; a tap marks the place.
     func testVerdictReading() { music(["Sight reading", "Rhythm"]) }
-    func testVerdictDrills() { music(["Technique", "Progressions", "Lead sheets"]) }
+    func testVerdictDrills() { music(["Scales and exercises", "Progressions", "Lead sheets", "Transposing at sight"]) }
 
     private func music(_ titles: [String]) {
         for title in titles {
@@ -145,7 +145,7 @@ extension UITests {
 
     /// The trainings that ask, and Improvisation: the same panel in the same place.
     func testVerdictAnswers() {
-        for title in ["Ear", "Playing by ear", "Chord notation", "Theory", "Improvisation"] {
+        for title in ["Notes and chords by ear", "Playing by ear", "Chord notation", "Keys, intervals, analysis", "Improvisation"] {
             fresh(#"{"verdictEverywhere":true,"waitForPedal":false,"options":{}}"#, title)
             XCTAssertTrue(question.waitForExistence(timeout: 120), "\(title): not asked")
             nothingSaid(title)
@@ -181,7 +181,7 @@ extension UITests {
 
     /// Upright and on its side: where the panel, the notice and the pop-up stand.
     func testVerdictPages() {
-        for title in ["Sight reading", "Ear", "Playing by ear", "Chord notation", "Theory", "Improvisation"] {
+        for title in ["Sight reading", "Notes and chords by ear", "Playing by ear", "Chord notation", "Keys, intervals, analysis", "Improvisation"] {
             fresh(#"{"verdictEverywhere":true,"waitForPedal":false,"options":{}}"#, title)
             XCTAssertTrue(question.waitForExistence(timeout: 120), "\(title): not asked")
             step("leave")
@@ -240,7 +240,7 @@ extension UITests {
 
     /// In Automatic practice between two areas, with the first settings but for the times.
     func testMessageBetweenAreas() {
-        fresh(#"{"practiceBreak":1,"practiceShort":1,"practiceBlock":1,"waitForPedal":false,"practiceWithout":["keys","rhythm","technique","harmony","leads","passages","solo"],"options":{}}"#, nil, ["perfect"])
+        fresh(#"{"practiceBreak":1,"practiceShort":1,"practiceBlock":1,"waitForPedal":false,"practiceWithout":["keys","rhythm","technique","harmony","leads","transposing","passages","solo"],"options":{}}"#, nil, ["perfect"])
         app.buttons["Automatic practice"].tap()
         XCTAssertTrue(message.waitForExistence(timeout: 240), "no message between two areas")
         XCTAssertTrue(app.staticTexts["Next"].exists, "on the card between two areas")
@@ -250,7 +250,7 @@ extension UITests {
 
     /// The settings ask for a key and take the next one that is pressed; then the pedal and the key both start and pause.
     func testKeysLearnt() {
-        fresh(#"{"options":{}}"#, "Ear", ["silent"])
+        fresh(#"{"options":{}}"#, "Notes and chords by ear", ["silent"])
         app.buttons["Settings"].tap()
         func row(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch }
         for _ in 0..<15 where !(row("Middle pedal").exists && row("Middle pedal").isHittable) { app.swipeUp() }

@@ -1,6 +1,6 @@
 // Reads whole pieces from MusicXML and shows every bar: with all its notes, in its own key and another one; played exactly, all right.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-sheet check-sheet.swift(as main.swift) player.swift
-//   ../PianoTraining/{Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-sheet PART PARTS FILE.musicxml...
+//   no-passages.swift ../PianoTraining/{Sheet,SheetSigns,Signs,SheetEdit,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Transposing}.swift; check-sheet PART PARTS FILE.musicxml...
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os
@@ -73,7 +73,7 @@ func struck(_ root: Node) -> [[String]] {
                     let own = Passage(piece, Settings(), tempo: 60)
                     own.schedule(start: 1000, tick: own.pace)
                     let mine = piece.notes.indices.filter { own.isPlayed($0) }.map { piece.notes[$0] }
-                    let short = Set(mine.filter { note in note.touch == .staccato && !mine.contains { $0.key == note.key && $0.start == note.start && $0.touch != .staccato && $0.end >= note.end } }.map { [$0.key, $0.start] })
+                    let short = Set(mine.filter { note in note.touch == .staccato && !mine.contains { $0.key == note.key && $0.start == note.start && $0.touch != .staccato && $0.end >= note.end } }.map { [$0.key, Int(own.sounds($0.start).rounded())] })   // where it sounds: swung notes come later
                     let marks = perform(own, score(own).map { press in
                         short.contains([press.key, Int(((press.on - 1000) / own.tick).rounded())]) ? Press(key: press.key, on: press.on, off: (press.on + press.off) / 2) : press
                     })

@@ -5,6 +5,10 @@ struct TechniqueView: View {
     let player: Player
     let statistics: Statistics
     let course: Course
+    /// Among which the exercises from the user's own music are practised (FewBarsView.swift).
+    let passages: Course
+    @Environment(Midi.self) private var midi
+    @State private var made = OwnExercises()
     @State private var showsProgress = false
     @State private var showsSettings = false
     @State private var started = false
@@ -13,8 +17,8 @@ struct TechniqueView: View {
     /// A finger pattern of one's own, as it is typed.
     @State private var typed = ""
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course) {
-        (self.player, self.statistics, self.course) = (player, statistics, course)
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ passages: Course) {
+        (self.player, self.statistics, self.course, self.passages) = (player, statistics, course, passages)
     }
 
     private var own: Technique { settings.technique }
@@ -39,6 +43,7 @@ struct TechniqueView: View {
     var body: some View {
         VStack(spacing: 24) {
             PaperList {
+                OwnExercisesRows(own: made, course: passages)
                 Section {
                     Toggle(.automatic, isOn: $settings.autoTechnique).padding(.vertical, 6)
                     if settings.autoTechnique {
@@ -74,15 +79,15 @@ struct TechniqueView: View {
                 Section("Sheet music") {
                     Choice("Finger numbers", "Which notes have the number of the finger beside them.", Technique.Fingers.allCases, $settings.technique.fingers, \.rawValue)
                     NoteColors(settings: $settings)
-                    Toggle("Leaps: hide the next note", "The next note appears only when you have struck the one before it. The hand has to find it at once.", isOn: $settings.technique.oneByOne).padding(.vertical, 6)
+                    Toggle("Leaps: hide the next note", "The next note appears only when you have played the one before it. Your hand has to find it at once.", isOn: $settings.technique.oneByOne).padding(.vertical, 6)
                 }
             }
             .font(.title3)
-            if resting > 0 { Text(hasExercises ? "\(resting) put away until tomorrow" : "All of it is put away until tomorrow.").font(.title3).foregroundStyle(.secondary) }
-            StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
+            if resting > 0 { Text(hasExercises ? "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow" : "Everything rests until tomorrow.").font(.title3).foregroundStyle(.secondary) }
+            StartButton(settings: settings, isDisabled: !hasExercises || midi.connected == nil, isCovered: showsProgress || showsSettings || made.isCovered) { (byPedal, started) = ($0, true) }
         }
         .background(Color.paper)
-        .navigationTitle("Technique")
+        .navigationTitle(Subject.technique.title)
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) {
             settings.save()
@@ -92,6 +97,7 @@ struct TechniqueView: View {
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .technique, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
+        .modifier(OwnExercisesPages(own: made, player: player, statistics: statistics, course: passages, settings: settings))
         .onAppear {
             // Another training may have changed them since this page was made.
             settings = .load()
@@ -135,7 +141,7 @@ struct TechniqueView: View {
         } header: {
             Text("Played as")
         } footer: {
-            Text("Chords: of a triad or seventh chord its inversions, of a scale with seven notes the seventh chord on every step. What is pale does not go with the notes chosen above; the left hand's patterns go with \u{201C}\(Material.Group.changes.rawValue)\u{201D} there.")
+            Text("Chords: the inversions of a triad or a seventh chord, or the seventh chord on every step of a seven-note scale. Pale ones do not go with the notes chosen above; left-hand patterns go with \u{201C}\(Material.Group.changes.rawValue)\u{201D} there.")
         }
         if own.forms.contains(.pattern) { patterns }
         if own.forms.contains(.reach) { leaps }
@@ -151,7 +157,7 @@ struct TechniqueView: View {
                     }
                 }
                 .padding(.vertical, 6)
-            } header: { Text("Four notes in every order") } footer: { Text("Which four notes of the scale are played in all their 24 orders.") }
+            } header: { Text("Four notes in every order") } footer: { Text("Which four notes of the scale you play in all their 24 orders.") }
         }
         Section("Keys") { SightKeyPicker(keys: $settings.technique.keys) }
     }
@@ -174,7 +180,7 @@ struct TechniqueView: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 Text("Up to").foregroundStyle(.secondary)
-                HStack(spacing: 8) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 125), spacing: 8)], spacing: 8) {
                     ForEach(Leap.reaches, id: \.self) { reach in
                         let name = Leap.name(reach)
                         Chip(title: name.prefix(1).uppercased() + name.dropFirst(), on: own.reaches.contains(reach)) { settings.technique.reaches.formSymmetricDifference([reach]) }
@@ -186,7 +192,7 @@ struct TechniqueView: View {
         } header: {
             Text("Leaps")
         } footer: {
-            Text("Other leaps each time, up and down, from every note of the key. With both hands each one has leaps of its own.")
+            Text("New leaps each time, up and down, from every note of the key. With both hands, each has its own leaps.")
         }
     }
 
@@ -210,7 +216,7 @@ struct TechniqueView: View {
         } header: {
             Text("Finger patterns")
         } footer: {
-            Text("The notes of one place, counted from its lowest one, 1 to 9; then the same one step higher, and back down turned over. Hanon: \u{201C}The Virtuoso Pianist\u{201D}, numbers 1 to 30.")
+            Text("The notes of one position, counted from the lowest, 1 to 9; then the same a step higher, and mirrored on the way down. Hanon: \u{201C}The Virtuoso Pianist\u{201D}, numbers 1 to 30.")
         }
     }
     private var entered: Pattern? {
@@ -256,7 +262,7 @@ struct Shading: View {
     private var own: Binding<Shade> { Binding { shade ?? Shade() } set: { shade = $0 } }
 
     var body: some View {
-        Menued("Loudness", "How loud to play, such as p all through or a crescendo. Free: no loudness is asked for, or in Pieces the one in the music.", Drill.Loudness.allCases, Binding { shade?.shape ?? .free } set: { shape in
+        Menued("Loudness", "How loud to play, such as p all through or a crescendo. Free: no loudness is asked for, or in “Learn a piece” the one in the music.", Drill.Loudness.allCases, Binding { shade?.shape ?? .free } set: { shape in
             if shape == .free { shade = nil } else { own.wrappedValue.shape = shape }
         }, \.name)
         if let shade, !shade.shape.isVoice {

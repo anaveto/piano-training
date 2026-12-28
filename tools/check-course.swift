@@ -1,5 +1,5 @@
 // Runs the automatic mode (Course.swift) with made-up answers and checks its rules; no app needed.
-//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-course EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead,Transposing,RhythmPieces,RhythmOrder}.swift; check-course EMPTY_FOLDER
 import Foundation
 import os
 
@@ -19,13 +19,14 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     }
     // The paths.
     let notes = course(.notes), chords = course(.chords), keys = course(.keys)
-    expect("notes begin with C E G, all of a path once", notes.learning == ["60", "64", "67"] && [notes, chords, keys].allSatisfy { Set($0.path).count == $0.path.count })
-    expect("ear: 12 notes, two in a row, two octaves, three to eight in a row", notes.path.count == 43 && notes.path[12] == "x2" && notes.path[13] == "48" && notes.path[37] == "x3")
+    let ofNotes = notes.path.filter { Quiz.kind($0) == nil }
+    expect("notes begin with C and E, between them higher or lower, all of a path once", notes.learning == ["60", "side:12", "64"] && Array(ofNotes.prefix(3)) == ["60", "64", "67"] && [notes, chords, keys].allSatisfy { Set($0.path).count == $0.path.count })
+    expect("ear: 12 notes, two in a row, two octaves, three to eight in a row", ofNotes.count == 43 && ofNotes[12] == "x2" && ofNotes[13] == "48" && ofNotes[37] == "x3")
     expect("\(FrequentChord.all.count) chords from G and C on", chords.path.count == FrequentChord.all.count && chords.path.contains("0:|4") && chords.learning.map(chords.name) == ["G", "C"])
     expect("150 keys and grades", keys.path.count == 150)
     print("      ", keys.path.prefix(22).map(keys.name).joined(separator: " | "))
-    let level = { (item: String) in abs(Course.key(item)!.key.sharps) + 3 * Course.grades.firstIndex(of: Course.key(item)!.grade)! }
-    expect("few signs and easy grades first", zip(keys.path, keys.path.dropFirst()).allSatisfy { level($0) <= level($1) })
+    let level = { (item: String) in Course.key(item)!.key.place + 3 * Double(Course.grades.firstIndex(of: Course.key(item)!.grade)!) }
+    expect("frequent keys and easy grades first, C, G and F in major, Am, Dm and Em in minor: \(keys.path.prefix(6))", Array(keys.path.prefix(6)) == ["2:7", "2:22", "2:8", "2:21", "2:23", "2:6"] && zip(keys.path, keys.path.dropFirst()).allSatisfy { level($0) <= level($1) })
 
     // One item through its stages. `others`: so many questions to other chords.
     let one = course(.chords), g = "7:", c = "0:"
@@ -131,7 +132,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("two misses in a row until it is learned again", still == .known && back[g].stage == .learning && back[g].steps == 6)
     let calm = course(.chords, set { $0.chordRule.judgeSlow = false }), strict = course(.chords, set { $0.chordRule.slow = 1; $0.chordRule.quick = 0.5 })
     for it in [calm, strict] { for _ in 0..<12 { it.answer(chord: c, right: true, seconds: 1) }; it.answer(chord: g, right: true, seconds: 1.5) }
-    expect("slow: never, or from 1 times the usual time", calm[g].steps == 1 && calm.limit == nil && strict[g].steps == 0 && strict.limit == 1)
+    expect("slow: never, or from 1 times the usual time", calm[g].steps == 1 && calm.limit(g) == nil && strict[g].steps == 0 && strict.limit(g) == 1)
     let wide = course(.chords, set { $0.chordRule.start = 6; $0.chordRule.few = 5; $0.chordRule.firm = 1 })
     let first = wide.learning.count; wide.answer(chord: g, right: true, seconds: 1); wide.answer(chord: c, right: true, seconds: 1)
     expect("6 at the start, the next one when fewer than 5 are drilled", first == 6 && wide.learning.count == 7)
@@ -147,10 +148,13 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("the 10 most frequent chords; only chosen ones: \(own.path)", few.path.count == 10 && !own.path.isEmpty && plain.path == ["0:", "9:"] && own.path.contains("0:|4") && own.path.allSatisfy { $0.hasPrefix("0:") || $0.hasPrefix("9:") })
     let none = course(.chords, set { $0.autoChosen = true; $0.chords = [] })
     expect("none chosen: all", none.path.count == FrequentChord.all.count)
-    let low = course(.notes, set { $0.autoLow = 36; $0.autoHigh = 59; $0.autoCount = 3 }), tiny = course(.notes, set { $0.autoLow = 61; $0.autoHigh = 61; $0.autoCount = 1 })
-    expect("C2 to B3, at most three in a row", low.path.count == 26 && low.path.first == "48" && low.path.last == "x3" && low.standing == "0 of 12 notes")
-    expect("a single note", tiny.path == ["61"] && tiny.question(after: []).notes == [61] && tiny.room == [61])
-    let blind = course(.notes, set { $0.showNew = false })
+    // Single notes; what is asked besides them stands in turns with them, and Automatic practice trains each by itself.
+    func singles(_ settings: Settings = Settings()) -> Course { let own = course(.notes, settings); own.focus(on: ""); return own }
+    func onlyNotes(_ own: Course) -> [String] { own.path.filter { Quiz.kind($0) == nil } }
+    let low = singles(set { $0.autoLow = 36; $0.autoHigh = 59; $0.autoCount = 3 }), tiny = singles(set { $0.autoLow = 61; $0.autoHigh = 61; $0.autoCount = 1 })
+    expect("C2 to B3, at most three in a row", onlyNotes(low).count == 26 && onlyNotes(low).first == "48" && onlyNotes(low).last == "x3" && low.standing.hasPrefix("0 of 12 notes, 0 of "))
+    expect("a single note", onlyNotes(tiny) == ["61"] && tiny.question(after: []).notes == [61] && tiny.room == [61])
+    let blind = singles(set { $0.showNew = false })
     expect("new notes asked at once", !blind.question(after: []).new)
     let sight = course(.keys, set { $0.autoGrades = [4, 10]; $0.autoKeysChosen = true; $0.sightKeys = MusicKey.major; $0.gradeSigns = 7 })
     expect("grades 4 and 10, major keys, the harder one last", sight.path.count == 30 && sight.path.prefix(14).allSatisfy { $0.hasPrefix("4:") } && sight.path.last!.hasPrefix("10:"))
@@ -229,7 +233,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     var days: [[Course.Exercise]] = []
     for _ in 0..<3 {
         days.append([])
-        for _ in Drill.Family.allCases { if let own = climb({ own, key in Int(0.7 * Double(own.goal)) - 2 * abs(MusicKey(rawValue: key).sharps) }) { days[days.count - 1].append(own) } }
+        // Below the share of the goal at which other leaps come in.
+        for _ in Drill.Family.allCases { if let own = climb({ own, key in Int(0.55 * Double(own.goal)) - 2 * abs(MusicKey(rawValue: key).sharps) }) { days[days.count - 1].append(own) } }
         day += 1
     }
     let families = days.map { $0.map { Drill($0.group)!.family.rawValue } }
@@ -238,11 +243,12 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     // Leaps have an order of their own, see below.
     let again = days[0].first { Drill($0.group)!.family != .leaps }!
     drills.focus(on: Drill(again.group)!.family.rawValue)
-    // Until the walls are passed, then on so many days in a row at the tempo that is wanted.
+    // Until the walls are passed, then in each key on so many days at the tempo that is wanted; a few keys come on a day.
+    let round = (15 + settings.technique.keysADay - 1) / settings.technique.keysADay, times = (settings.goalDays - 1) * round + 1
     var daily: [String?] = [], atGoal: [Int] = []
-    for _ in 0..<12 where Speeds.shared.records[again.id]?.isDone != true { day += 1; daily.append(climb({ own, _ in own.goal + 9 })?.id); atGoal.append(Speeds.shared.records[again.id]?.atGoal ?? 0) }
-    expect("in one group: this one again every day, and done when it was clean at its tempo on \(settings.goalDays) days: \(atGoal)",
-           daily.allSatisfy { $0 == again.id } && Speeds.shared.records[again.id]!.isDone && atGoal.suffix(settings.goalDays) == Array(1...settings.goalDays)[...])
+    for _ in 0..<60 where Speeds.shared.records[again.id]?.isDone != true { day += 1; daily.append(climb({ own, _ in own.goal + 9 })?.id); atGoal.append(Speeds.shared.records[again.id]?.atGoal ?? 0) }
+    expect("in one group: this one again every day, and done when each key was clean at its tempo on \(settings.goalDays) days: \(atGoal)",
+           daily.allSatisfy { $0 == again.id } && Speeds.shared.records[again.id]!.isDone && atGoal.suffix(times) == Array(1...times)[...])
     let next = climb { own, _ in own.goal }
     expect("then the next one on the same day, \(next?.id ?? "none")", next != nil && next!.id != again.id)
     expect("what is done is known in all its keys, for \(Speeds.shared.records[again.id]!.gap) days", again.keys.allSatisfy { drills[again.item($0)].stage == .known })
@@ -250,16 +256,48 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     var stays: [String?] = []
     for _ in 0..<10 { day += 1; stays.append(climb({ own, _ in own.group == next!.group ? 60 : own.goal })?.group) }
     expect("an exercise that gets no faster comes every day all the same", stays.allSatisfy { $0 == next!.group })
+    // "Keys a day", from the smallest to the largest: so many come, each key once before any comes again; one that failed comes alone, whatever is set.
+    for some in [2, 3, 4, 14, 15] {
+        let kept = (Speeds.shared, Shades.shared, day)
+        (Speeds.shared, Shades.shared, day) = (Speeds(isKept: false), Shades(isKept: false), 500)
+        Speeds.shared.today = { day }; Shades.shared.today = { day }
+        let own = course(.technique, set { $0.technique.keysADay = some }), rounds = (15 + some - 1) / some
+        own.reach("major:run", 300); own.focus(on: Drill.Family.scales.rawValue)
+        var came: [[Int]] = [], first: String?, limits: [Bool] = []
+        while came.count < 200, first == nil || Speeds.shared.records[first!]?.isDone != true {
+            guard case .climb(let exercise, var climb)? = own.nextTurn(push) else { break }
+            first = first ?? exercise.id
+            came.append(climb.keys)
+            while !climb.isOver {
+                let key = climb.key, tempo = climb.tempo
+                // The very first key fails above half of the goal on the first day.
+                let isClean = !(came.count == 1 && key == came[0][0] && tempo > exercise.goal / 2)
+                _ = climb.count(isClean ? .clean : .mistake, push); _ = Speeds.shared.keep(climb, of: exercise.id, clean: isClean ? (key, tempo) : nil)
+            }
+            // Up to the limit, past it on the next day, and then up to the goal.
+            limits.append(came.count == 1 ? climb.limit != nil : climb.keys.allSatisfy { climb.reached[$0] ?? 0 >= (came.count == 2 ? exercise.goal / 2 : exercise.goal * 98 / 100) })
+            own.climbed(exercise, climb); day += 1
+        }
+        // The second day is the one of the key that failed.
+        let round = [came[0]] + came.dropFirst(2).prefix(rounds - 1)
+        expect("\(some) of the 15 keys a day: \(came.prefix(4)) …, done after \(came.count) days", came[0].count == some && came[1] == [came[0][0]] && Set(round.flatMap { $0 }).count == 15
+            && came.allSatisfy { $0.count <= some } && limits.allSatisfy { $0 } && Speeds.shared.records[first!]!.isDone)
+        (Speeds.shared, Shades.shared, day) = kept
+    }
     // Leaps: clean at once, the next ones come in growing steps; those that are clean enough come back in turn with the ones that go ahead, and with the same in minor.
     drills.focus(on: Drill.Family.leaps.rawValue)
     let ladder = drills.leaps
     var leapt: [Int] = [], kinds: [String] = []
-    for _ in 0..<16 {
-        if let own = climb({ own, _ in own.goal + 9 }) { leapt.append(ladder.firstIndex(of: own.group) ?? -1); kinds.append(own.group.hasPrefix("harmonic") ? "minor" : leapt.last! <= leapt.dropLast().max() ?? -1 ? "back" : "ahead") }
+    // In a few keys a day the first ones, which failed above, have several turns before that.
+    for _ in 0..<40 {
+        if let own = climb({ own, _ in own.goal + 9 }) {
+            let place = ladder.firstIndex(of: own.group) ?? -1, far = zip(leapt, kinds).filter { $0.1 != "minor" }.map(\.0).max() ?? -1
+            leapt.append(place); kinds.append(own.group.hasPrefix("harmonic") ? "minor" : place <= far ? "back" : "ahead")
+        }
         day += 1
     }
     let ahead = zip(leapt, kinds).filter { $0.1 == "ahead" }.map(\.0)
-    expect("leaps that are clean at once go ahead in growing steps: \(ahead)", ahead.count >= 5 && zip(ahead, ahead.dropFirst()).allSatisfy { $0 < $1 } && ahead.last! - ahead.first! > 2 * ahead.count)
+    expect("leaps that are clean at once go ahead in growing steps: \(ahead) of \(ladder.count)", ahead.count >= 5 && zip(ahead, ahead.dropFirst()).allSatisfy { $0 < $1 } && ahead.last! - ahead.first! > 2 * ahead.count)
     expect("in turn with them the same in minor and those that come back: \(kinds.joined(separator: ", "))", kinds.contains("minor") && zip(kinds, kinds.dropFirst()).allSatisfy { $0 != "ahead" || $1 != "ahead" })
     // One that goes wrong at the same place until that place was practised by itself.
     drills.focus(on: Drill.Family.scales.rawValue)
@@ -267,7 +305,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     for _ in 0..<2 { _ = climb { own, _ in own.goal + 9 }; day += 1 }
     marks = true
     var turns: [String] = [], reached: [Int] = [], slip: Course.Exercise?
-    for _ in 0..<16 {
+    for _ in 0..<40 where slip == nil || Speeds.shared.records[slip!.id]?.isDone != true {
         let own = climb { own, _ in
             if slip == nil, own.variation == nil, Drill(own.group)!.canBeCut { slip = own }
             return own.group != slip?.group || turns.contains("part") || own.variation == "part" ? own.goal + 9 : 100
@@ -290,6 +328,22 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         beats.played(rhythm: item, share: item == beats.path[0] ? 0.6 : 1, staves: [1, 1], alone: false)
     }
     expect("a rhythm once a day when it is clean, three times at most: \(often.values.sorted())", often[beats.path[0]] == settings.tries && often.filter { $0.key != beats.path[0] }.values.allSatisfy { $0 == 1 } && strange == 0 && beats.isSpent)
+    // A progression that never goes well, the very first tries of a new one with it: no more often on a day than is set, at the smallest value too.
+    for most in [1, 2, 3, 6] {
+        let own = course(.harmony, set { $0.tries = most }), before = day
+        var counts: [Int] = []
+        for _ in 0..<3 {
+            var tries: [String: Int] = [:], last: String?
+            for _ in 0..<60 {
+                let item = own.next(not: last)
+                if own.isPutAway(item) { break }
+                tries[item, default: 0] += 1; last = own.played(harmony: item, share: 0.5) ? nil : item
+            }
+            counts.append(tries.values.max() ?? 0); day += 1
+        }
+        expect("a progression that goes wrong comes \(most) times on a day at most: \(counts)", counts.allSatisfy { (1...most).contains($0) } && counts.contains(most))
+        day = before
+    }
     // As a rule it is pushed: perfect at 30, and at 36 a mistake; put away for the day, and the next day faster.
     let pushed = course(.rhythm), figure = pushed.path[0], rhythmDay = day
     func climbing(to limit: Int) -> [Int] {
@@ -345,7 +399,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("changed on the way: what is learned stays, the named one is next", Set(had).isSubset(of: Set(turned.learning)) && (turned.upcoming == nextOne || turned[nextOne].stage == .learning))
     turned.adopt(Settings())
     expect("default order again", turned.path == course(.chords).path)
-    let rowsFirst = course(.notes, set { $0.noteOrder = ["x4", "x2"] })
+    let rowsFirst = singles(set { $0.noteOrder = ["x4", "x2"] })
     var inside = true
     for _ in 0..<200 {
         let (question, _) = rowsFirst.question(after: []), room = rowsFirst.room
@@ -363,14 +417,14 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("a miss that is let go: again after 5 days", soonest[g].stage == .known && soonest[g].due == day + 5)
     let early = course(.chords, set { $0.chordRule.timesLeast = 3; $0.chordRule.times = 5 })
     for _ in 0..<2 { early.answer(chord: c, right: true, seconds: 4) }
-    let noLimit = early.limit
+    let noLimit = early.limit(c)
     for _ in 0..<5 { early.answer(chord: c, right: true, seconds: 1) }
-    expect("usual time from the last 5, from 3 answers on", noLimit == nil && early.limit == 2)
+    expect("usual time from the last 5, from 3 answers on", noLimit == nil && early.limit(c) == 2)
     for within in [1, 6] {
         var latest = 0
         for _ in 0..<60 {
             // E is known and not due: only the mistake brings it.
-            let it = course(.notes, set { $0.mistakenWithin = within; $0.noteRule.fresh = 0; $0.noteRule.known = 1 })
+            let it = singles(set { $0.mistakenWithin = within; $0.noteRule.fresh = 0; $0.noteRule.known = 1 })
             it.answer([64], [64], seconds: 1); it.answer([60], [64], seconds: 1)
             var waited = 0; while case let question = it.question(after: []).notes, question != [64], waited < 40 { waited += 1; it.answer(question, question, seconds: 1) }
             latest = max(latest, waited)
@@ -393,7 +447,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         ("nine of ten", .chords, 60, 60, { _ in 0.9 }), ("learns: 40 %, 100 % from the 20th time on", .chords, 60, 60, { min(1, 0.4 + 0.03 * Double($0)) }),
         ("learns the notes the same way", .notes, 60, 100, { min(1, 0.4 + 0.03 * Double($0)) }),
     ] as [(String, Subject, Int, Int, (Int) -> Double)] {
-        let it = course(subject); var last = "", twice = 0, waiting = 0, drilled = 0, asked = 0, right = 0, late = 0, times: [String: Int] = [:], ever: Set<String> = [], most = 0
+        let it = subject == .notes ? singles() : course(subject), all = subject == .notes ? onlyNotes(it).count : it.path.count; var last = "", twice = 0, waiting = 0, drilled = 0, asked = 0, right = 0, late = 0, times: [String: Int] = [:], ever: Set<String> = [], most = 0
         for _ in 0..<days {
             it.begin()
             for _ in 0..<perDay {
@@ -413,13 +467,13 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             late = max(late, it.items(.known).map { day - 1 - it[$0].due }.max() ?? 0)
         }
         let known = it.items(.known).count
-        expect("\(name): known \(known) of \(it.path.count) after \(days) days (ever \(ever.count)), met \(times.count), \(100 * right / asked) % right, \(100 * drilled / asked) % of the questions to the drilled ones, at most \(most); longest overdue \(late) days", twice == 0 && waiting == 0)
-        if name.hasPrefix("knows all n") { expect("  all known", known == it.path.count) }
+        expect("\(name): known \(known) of \(all) after \(days) days (ever \(ever.count)), met \(times.count), \(100 * right / asked) % right, \(100 * drilled / asked) % of the questions to the drilled ones, at most \(most); longest overdue \(late) days", twice == 0 && waiting == 0)
+        if name.hasPrefix("knows all n") { expect("  all known", known == all) }
         if name.hasPrefix("guesses") { expect("  guessing makes next to nothing known, and brings in little", known <= 1 && times.count < 20) }
     }
 
     // Ear training: new notes, sequences, the note that was heard instead.
-    let ear = course(.notes); var previous: [Int] = [], news: [Int] = [], sizes: [Int: Int] = [:], follows = 0, unknown = 0
+    let ear = singles(); var previous: [Int] = [], news: [Int] = [], sizes: [Int: Int] = [:], follows = 0, unknown = 0
     for _ in 0..<16 {
         ear.begin()
         for _ in 0..<300 {
@@ -433,18 +487,18 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         }
         day += 1
     }
-    let places = news.map { note in ear.path.firstIndex(of: "\(note)")! }
+    let places = news.map { note in onlyNotes(ear).firstIndex(of: "\(note)")! }
     expect("each new note is shown once, near its place in the path", news.count == 36 && Set(news).count == 36 && places.indices.allSatisfy { i in !places[..<i].contains { $0 > places[i] + 3 } })
     expect("no note follows itself, none unknown in a sequence", follows == 0 && unknown == 0)
-    if ear.items(.known).count < 43 { print("stuck:", news.count, ear.standing, ear.learning.map { "\(ear.name($0)) \(ear[$0])" }, "limit", ear.limit ?? 0) }
-    expect("up to eight in a row: \(sizes.sorted { $0.key < $1.key }.map { "\($0.key)x\($0.value)" })", ear.longest == 8 && ear.standing == "36 of 36 notes, 8 in a row")
-    let mix = course(.notes)
+    if ear.items(.known).count < 43 { print("stuck:", news.count, ear.standing, ear.learning.map { "\(ear.name($0)) \(ear[$0])" }, "limit", ear.limit("60") ?? 0) }
+    expect("up to eight in a row: \(sizes.sorted { $0.key < $1.key }.map { "\($0.key)x\($0.value)" })", ear.longest == 8 && ear.standing.hasPrefix("36 of 36 notes, 8 in a row, 0 of "))
+    let mix = course(.notes); mix.focus(on: "")
     for _ in 0..<8 { for note in [60, 64, 67, 62] { mix.shown("\(note)"); mix.answer([note], [note], seconds: 1) } }
     mix.answer([62], [64], seconds: 1)
     let after = mix["62"].steps
     var order: [Int] = []; for _ in 0..<12 { let next = mix.question(after: order.suffix(1)).notes[0]; order.append(next); mix.answer([next], [next], seconds: 1) }
     expect("D taken for E: both come back: \(order)", after == 0 && order.contains(62) && order.contains(64))
-    expect("quick is within twice the usual time: \(mix.limit ?? 0)", mix.limit == 2)
+    expect("quick is within twice the usual time: \(mix.limit("60") ?? 0)", mix.limit("60") == 2)
 
     // Sight reading: about 80 % right. The tempo, one hand alone, exercises played.
     let read = course(.keys), key = "2:7"
@@ -469,7 +523,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     for _ in 0..<3 { play(0.8, at: 60) }
     expect("three at the goal: not yet", read[key].stage == .learning && read[key].steps == 3)
     play(0.8, at: 60)
-    expect("the fourth: known, the next key comes in", read[key].stage == .known && read.learning.map(read.name) == ["Am, grade 2", "G, grade 2"])
+    expect("the fourth: known, the next key comes in", read[key].stage == .known && read.learning.map(read.name) == ["Am, \(Course.words(2))", "G, \(Course.words(2))"])
     let easy = course(.keys)
     for _ in 0..<2 { easy.played(key, "2-1", share: 0.95, staves: [0.95, 0.95], alone: false, tempo: 60, goal: 60, automatic: true) }
     expect("too easy: two are enough", easy[key].stage == .known)

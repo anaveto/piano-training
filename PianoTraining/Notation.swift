@@ -236,7 +236,7 @@ enum Glyph: UInt16, CaseIterable {
         let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as! [CTFontDescriptor]
         // An em of a music font is four staff spaces.
         let font = CTFontCreateWithFontDescriptor(descriptors[0], 4, nil)
-        let engraved = [0xE000...0xE001, 0xE050...0xE07F, 0xE080...0xE08B, 0xE0A0...0xE0A4, 0xE1E7...0xE1E7, 0xE220...0xE222, 0xE240...0xE24F, 0xE260...0xE264, 0xE4A0...0xE4CF, 0xE4E1...0xE4EA,
+        let engraved = [0xE000...0xE001, 0xE030...0xE033, 0xE040...0xE049, 0xE050...0xE07F, 0xE080...0xE08B, 0xE0A0...0xE0A4, 0xE1E7...0xE1E7, 0xE220...0xE224, 0xE240...0xE24F, 0xE260...0xE264, 0xE4A0...0xE4D5, 0xE4E1...0xE4EA,
                         0xE510...0xE51F, 0xE520...0xE54F, 0xE560...0xE59F, 0xE650...0xE65F, 0xE880...0xE88A, 0xEAA0...0xEAAF, 0xECA0...0xECB7, 0xED10...0xED15].joined().map(UInt16.init)
         return Dictionary(uniqueKeysWithValues: Set(allCases.map(\.rawValue) + engraved).compactMap { sign in
             var character = sign, glyph = CGGlyph()
@@ -247,6 +247,29 @@ enum Glyph: UInt16, CaseIterable {
             return CTFontCreatePathForGlyph(font, glyph, &flip).map { (sign, Path($0)) }
         })
     }()
+
+    /// Words beside the music, one part after the other, in the units of their sizes.
+    static func text(_ word: Piece.Word) -> Path {
+        var all = Path(), x = 0.0
+        for part in word.parts {
+            let name = part.isBold && part.isItalic ? "TimesNewRomanPS-BoldItalicMT" : part.isBold ? "TimesNewRomanPS-BoldMT" : part.isItalic ? "TimesNewRomanPS-ItalicMT" : "TimesNewRomanPSMT"
+            let font = part.isMusic ? CTFontCreateWithFontDescriptor(music, part.size, nil) : CTFontCreateWithName(name as CFString, part.size, nil)
+            let line = CTLineCreateWithAttributedString(NSAttributedString(string: part.text, attributes: [.init(kCTFontAttributeName as String): font]))
+            for run in CTLineGetGlyphRuns(line) as! [CTRun] {
+                let count = CTRunGetGlyphCount(run), own = (CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName as String] as! CTFont
+                var glyphs = [CGGlyph](repeating: 0, count: count), places = [CGPoint](repeating: .zero, count: count)
+                CTRunGetGlyphs(run, CFRange(), &glyphs)
+                CTRunGetPositions(run, CFRange(), &places)
+                for (glyph, place) in zip(glyphs, places) {
+                    var flip = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: x + place.x, ty: 0)
+                    if let path = CTFontCreatePathForGlyph(own, glyph, &flip) { all.addPath(Path(path)) }
+                }
+            }
+            x += CTLineGetTypographicBounds(line, nil, nil, nil)
+        }
+        return all.applying(CGAffineTransform(translationX: Double(word.x) - word.anchor * x, y: Double(word.y)))
+    }
+    private static let music = (CTFontManagerCreateFontDescriptorsFromURL(Bundle.main.url(forResource: "Bravura", withExtension: "otf")! as CFURL) as! [CTFontDescriptor])[0]
 
     static func path(_ code: UInt16) -> Path {
         if let path = paths[code] { return path }

@@ -134,7 +134,10 @@ final class Soloist {
     }
 
     private func play() {
-        guard let exercise else { return stop() }
+        guard let exercise else {
+            log.error("no exercise for improvisation: \(self.item ?? "\(self.settings.solo.list.count) chosen", privacy: .public)")
+            return stop()
+        }
         halt()
         // A message that waits comes before the count.
         if Notices.shared.gap() { return phase = .ready }
