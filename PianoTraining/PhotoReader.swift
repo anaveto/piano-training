@@ -34,7 +34,7 @@ enum PhotoReader {
     /// What was read from the pages of one go, which stand one below the other; `empty`: the numbers of those without notes.
     struct Reading {
         var sheet = Sheet(), fixes = ScanFixes(), pages: [UIImage] = [], empty: [Int] = []
-        /// The reading's number in the log (PhotoNote.swift).
+        /// The reading's number in the log.
         var number = 0
         /// Which piece it may be, the likeliest first (KnownPiece.swift).
         var names: [KnownPiece.Name] = []
@@ -91,10 +91,10 @@ enum PhotoReader {
     /// Upright, as the camera may hand over a page on its side; and whether its lines are too pale to be sharp.
     private static func prepared(_ picture: UIImage, _ page: Int, _ note: PhotoNote) async -> (picture: UIImage, isBlurred: Bool) {
         await Task.detached(priority: .userInitiated) {
-            note.keep(picture.jpegData(compressionQuality: 0.9), "page\(page).jpg")
+            let kept = note.keep(picture.jpegData(compressionQuality: 0.9), "page\(page).jpg")
             guard let image = picture.cgImage else { return (picture, false) }
             let (turns, look) = ScanTurn.needed(image)
-            note.say("page \(page): \(image.width) x \(image.height), turned by \(turns) quarters, \(look)")
+            note.say("page \(page): \(image.width) x \(image.height), turned by \(turns) quarters, \(look); kept as \(kept)")
             return (turns == 0 ? picture : ScanTurn.turned(image, turns).map { UIImage(cgImage: $0) } ?? picture, look.isPale)
         }.value
     }
@@ -154,8 +154,8 @@ enum PhotoReader {
             guard let text = photo_read(reader, bgr, width, height, { Unmanaged<Box>.fromOpaque($0!).takeUnretainedValue().call($1) }, box.toOpaque(), &failed) else { throw Sheet.Unfit("nothing was read") }
             defer { photo_text_free(text) }
             let words = String(cString: text)
-            note.keep(Data(words.utf8), "page\(page).musicxml")
-            note.say("page \(page): read in \(String(format: "%.1f", SystemClock.now() - began)) s\(failed == 0 ? "" : ", failed \(failed)"), \(words.components(separatedBy: "<measure").count - 1) bars, \(words.components(separatedBy: "<pitch>").count - 1) notes, \(words.components(separatedBy: "<rest").count - 1) rests")
+            let kept = note.keep(Data(words.utf8), "page\(page).musicxml")
+            note.say("page \(page): read in \(String(format: "%.1f", SystemClock.now() - began)) s\(failed == 0 ? "" : ", failed \(failed)"), \(words.components(separatedBy: "<measure").count - 1) bars, \(words.components(separatedBy: "<pitch>").count - 1) notes, \(words.components(separatedBy: "<rest").count - 1) rests; kept as \(kept)")
             guard failed == 0 else { throw Sheet.Unfit(words) }
             var sheet = try Sheet(file: Data(words.utf8))
             sheet.repairRhythm()
@@ -184,6 +184,25 @@ enum PhotoReader {
         return go(0, [])
     }
     #endif
+}
+
+/// One reading of a photo from its start to its end, for the time when something in it was wrong: each step is a line in the log with the number of the reading,
+/// and the pictures and what the reader wrote are kept beside the log, by the names that the lines give.
+final class PhotoNote: Sendable {
+    let number: Int
+    private let began = Date()
+
+    /// `source`: where the pictures come from.
+    init(_ source: String) {
+        number = UserDefaults.standard.integer(forKey: "photoNumber") + 1
+        UserDefaults.standard.set(number, forKey: "photoNumber")
+        say("from \(source)")
+    }
+
+    func say(_ text: String) { log.notice("photo \(self.number): \(text, privacy: .public), after \(String(format: "%.1f", -self.began.timeIntervalSinceNow), privacy: .public) s") }
+
+    /// Its name beside the log.
+    func keep(_ data: Data?, _ name: String) -> String { data.map { log.keep($0, "photo\(number)-\(name)") } ?? "nothing: \(name) could not be written" }
 }
 
 extension UIImage {
