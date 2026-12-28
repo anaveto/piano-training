@@ -23,6 +23,8 @@ final class Soloist {
     var accuracy: Double? { count == 0 ? nil : points / Double(count) }
 
     @ObservationIgnored private var item: String?
+    /// What stands open was made of it.
+    @ObservationIgnored private var chosen: (progression: Progression, way: SoloWay, key: MusicKey)?
     @ObservationIgnored private var hits: [SoloExercise.Hit] = []
     @ObservationIgnored private var struck: [(time: Double, key: Int, velocity: Int, lasted: Double)] = []
     @ObservationIgnored private var tallies: [String: Tally] = [:]
@@ -52,6 +54,28 @@ final class Soloist {
         log.notice("improvisation starts\(waiting ? ", waits for the pedal" : "")")
         if exercise == nil { choose() }
         waiting ? phase = .ready : play()
+    }
+
+    /// The settings were changed: the key that stands open begins again by them, unless they no longer ask for it.
+    func adopt(_ new: Settings) {
+        guard new != settings else { return }
+        let paths = new.changes(since: settings), act = paths.map { Act.of($0, in: .solo, isAutomatic: new.autoSolo && settings.autoSolo) }.max() ?? .none, wasAutomatic = settings.autoSolo
+        course.adopt(new)
+        settings = new
+        guard act != .none, let chosen, phase != .stopped else { return }
+        let runs = phase == .playing || phase == .said, own = new.solo
+        halt()
+        let stays = new.autoSolo == wasAutomatic && (new.autoSolo ? item.map(course.asks) ?? true : tempo == own.tempo && own.list.contains { $0.progression.id == chosen.progression.id && $0.way == chosen.way && $0.key == chosen.key })
+        if stays {
+            shows = own.shows && !(item.map(course.isFirm) ?? false)
+            make()
+        } else {
+            report = "“\(chosen.progression.name ?? chosen.progression.title) in \(chosen.key.name)” is gone: the new settings ask for another key or another tempo"
+            deck = []
+            choose()
+        }
+        log.notice("settings \(paths, privacy: .public): \(chosen.progression.id, privacy: .public) in \(chosen.key.name, privacy: .public) \(stays ? "begins again" : "is gone", privacy: .public)")
+        runs ? play() : (phase = .ready)
     }
 
     /// The pedal: begins, and stops; the key then begins anew.
@@ -106,7 +130,6 @@ final class Soloist {
     private func choose() {
         let own = settings.solo
         turn += 1
-        var chosen: (progression: Progression, way: SoloWay, key: MusicKey)?
         if settings.autoSolo {
             let next = course.next(not: item)
             chosen = Solo.split(next).flatMap { parts in Harmony.key(next).map { (parts.progression, parts.way, $0) } }
@@ -118,6 +141,11 @@ final class Soloist {
             chosen = deck.popLast()
             (item, tempo, shows) = (nil, own.tempo, own.shows)
         }
+        make()
+    }
+
+    private func make() {
+        let own = settings.solo
         exercise = chosen.map { SoloExercise($0.progression, $0.way, in: $0.key, bars: own.bars, turn: turn, chords: own.chords, bass: own.bass,
                                                plan: .init(listens: own.listens, matches: own.matches, frees: own.frees, along: own.along, rest: own.rest)) }
     }

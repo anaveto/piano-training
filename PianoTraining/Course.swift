@@ -191,6 +191,10 @@ final class Course {
     }
 
     /// Goes on by these settings. Items that they leave out keep what they have.
+    /// The settings ask for it; in Automatic practice what stands open of an area that was just switched off is still played.
+    func asks(_ item: String) -> Bool { path.contains(item) || isOff(item) }
+    func isOff(_ item: String) -> Bool { settings.leavesAreas && Area(subject: subject, part: part(of: item)).isOff(settings) }
+
     func adopt(_ settings: Settings) {
         self.settings = settings
         let (all, order) = switch subject {

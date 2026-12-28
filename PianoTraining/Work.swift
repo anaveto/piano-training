@@ -14,6 +14,8 @@ import SwiftUI
     func guide(_ settings: Settings) -> Guide?
     /// A pause: what stands open comes again when it goes on.
     func hold()
+    /// The settings were changed since it began: what stands open goes on, comes again or gives its place to another one.
+    func adopt(_ settings: Settings)
     func stop()
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int)
     func sustain(_ down: Bool, _ time: Double)
@@ -31,6 +33,8 @@ extension Engine {
 @MainActor protocol Asking: Engine {
     var score: Score { get }
     var isOver: (() -> Bool)? { get set }
+    /// Said where the page says what to do: of a question that went with a change of the settings.
+    var gone: String? { get }
     func enter()
     /// Begins, or asks again what stood open.
     func start(_ settings: Settings)
@@ -115,6 +119,8 @@ struct WorkPage: ViewModifier {
     private var isOver: Bool { isReady && engine.isAtEnd }
     private var name: String { engine.course.subject.rawValue }
     private var canStart: Bool { !isAway && !isEmpty && (!isOver || repeats) }
+    /// Something stands above the page.
+    private var isAbove: Bool { isCovered || isGuided }
 
     func body(content: Content) -> some View {
         content
@@ -156,7 +162,9 @@ struct WorkPage: ViewModifier {
             }
             .onChange(of: [runs, isAway, isEmpty], initial: true) { update() }
             .onChange(of: isOver) { if isOver { isOn = false } }
-            .onChange(of: settings) { if running { start(false) } }
+            // While a page stands above, the settings may still be changing, and back again.
+            .onChange(of: settings) { if !isAbove { engine.adopt(settings) } }
+            .onChange(of: isAbove) { if !isAbove { engine.adopt(settings) } }
             .task(id: running) {
                 while running, !Task.isCancelled {
                     if engine.isAttended { practised() }
@@ -177,6 +185,7 @@ struct WorkPage: ViewModifier {
         running = runs
         if running || !isReady && !isAway && !isEmpty {
             (isReady, began) = (true, began || running)
+            engine.adopt(settings)
             start(!running)
             // There is nothing to play.
             if engine.isAtEnd { practice?.finish(share: nil, isEmpty: true) }
