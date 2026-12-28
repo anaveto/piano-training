@@ -345,7 +345,7 @@ extension Sheet {
             // One staff alone is the hand that its clef belongs to.
             let alone = all.count == 1 && piano == nil && part.every("clef").first?.text("sign") == "F" ? 1 : 0
             for (index, measure) in part.all("measure").enumerated() {
-                var now = 0.0, last = 0.0, longest = 0.0, voices: [String: (staff: [Int: Int], events: [Event], end: Double)] = [:], order: [String] = [], place = 0
+                var now = 0.0, last = 0.0, longest = 0.0, voices: [String: (staff: [Int: Int], events: [Event], begun: Double, end: Double)] = [:], order: [String] = [], place = 0, chords: [String: String] = [:], isUnder = false
                 func staff(_ e: Node) -> Int { piano == nil ? (parts.count == 1 ? alone : number) : min(1, max(0, (e.number("staff") ?? 1) - 1)) }
                 func ticks(_ e: Node) -> Double {
                     let own = (Double(e.text("duration") ?? "") ?? 0) * 480 / divisions
@@ -384,6 +384,7 @@ extension Sheet {
                                 continue
                             }
                             let own = piano == nil ? (parts.count == 1 ? alone : number) : min(1, (Int(clef.attributes["number"] ?? "1") ?? 1) - 1)
+                            bars[index].clefs.removeAll { $0.staff == own && $0.tick == Int(now.rounded()) }
                             bars[index].clefs.append(Clef(staff: own, tick: Int(now.rounded()), sign: sign, line: clef.number("line") ?? (sign == "G" ? 2 : sign == "F" ? 4 : 3)))
                         }
                     case "backup": now -= ticks(e)
@@ -415,21 +416,55 @@ extension Sheet {
                             } else if let begun = ending { endings.append((begun.bar...index, begun.name)); ending = nil }
                         }
                     case "note":
-                        let voice = e.text("voice") ?? "1", length = ticks(e), isGrace = e.first("grace") != nil
+                        let name = e.text("voice") ?? "1", length = ticks(e), isGrace = e.first("grace") != nil
+                        // The played notes of an ornament, for one: what is not printed is silence.
+                        let isHidden = e.attributes["print-object"] == "no"
+                        var isChord = e.first("chord") != nil
+                        if isHidden, isGrace || isChord { continue }
+                        // The first note of its chord is not printed: this one stands in its place.
+                        if isChord, isUnder {
+                            (now, isChord) = (last, false)
+                            if let own = voices[name], own.events.last?.gap != nil, own.begun == max(0, last) {
+                                voices[name]!.events.removeLast()
+                                voices[name]!.end = own.begun
+                            }
+                        }
+                        if !isChord, !isGrace { isUnder = isHidden }
+                        let start = max(0, now)
+                        var voice = isChord ? chords[name] ?? name : name
+                        // Some files write over what stands in the same voice, by more than their rounding: a rest there is none, and a note over another has a voice of its own.
+                        if !isChord, !isGrace, let own = voices[name], start < own.end - 15 {
+                            if isHidden || e.first("rest") != nil {
+                                (last, now) = (now, now + length)
+                                longest = max(longest, now)
+                                continue
+                            }
+                            if own.events.last?.pitches.isEmpty == true {
+                                voices[name]!.events.removeLast()
+                                voices[name]!.end = own.begun
+                            }
+                            while let own = voices[voice], start < own.end - 15 { voice += "+" }
+                        }
+                        if !isChord { chords[name] = voice }
                         if voices[voice] == nil {
-                            voices[voice] = ([:], [], 0)
+                            voices[voice] = ([:], [], 0, 0)
                             order.append(voice)
                         }
                         var own = voices[voice]!
                         let hand = staff(e), pitch = Self.pitch(e, hand).map { sounds == 0 ? $0 : $0.moved(by: turn, sounds) }
                         if pitch == nil, e.first("rest") == nil { left["notes without a pitch", default: 0] += 1 }
-                        if e.first("chord") != nil, var event = own.events.popLast() {
+                        if isChord, var event = own.events.popLast() {
                             if let pitch { event.pitches.append(pitch) }
                             event.marks.formUnion(Self.marks(e))
                             slurs.read(e, voice: "\(number) \(voice)", staff: hand, at: Double(index) * 100_000 + last, into: &event)
                             own.events.append(event)
                         } else {
-                            if now - own.end > 0.5 { own.events.append(Event(gap: Int((now - own.end).rounded()))) }
+                            // A rest for the whole bar that something follows has a length.
+                            if let rest = own.events.last, rest.length.type == 0, rest.gap == nil { own.events[own.events.count - 1].length = Length.filling(Int((own.end - own.begun).rounded())) }
+                            if start - own.end > 0.5 {
+                                own.events.append(Event(gap: Int((start - own.end).rounded())))
+                                own.end = start
+                            }
                             var event = Event(pitches: pitch.map { [$0] } ?? [], isGrace: isGrace, marks: Self.marks(e))
                             let isWhole = e.first("rest")?.attributes["measure"] == "yes" || event.pitches.isEmpty && e.first("type") == nil
                             event.length = isWhole ? Length(type: 0) : Length(type: Self.types[e.text("type") ?? ""] ?? Length.filling(Int(length)).type, dots: e.first("type") == nil ? Length.filling(Int(length)).dots : e.all("dot").count,
@@ -441,7 +476,7 @@ extension Sheet {
                                 event.length = Self.length(for: length, like: event.length)
                                 left["lengths as they were written", default: 0] += 1
                             }
-                            if e.attributes["print-object"] == "no", event.pitches.isEmpty { event = Event(gap: Int(length.rounded())) }
+                            if isHidden { event = Event(gap: Int(length.rounded())) }
                             slurs.read(e, voice: "\(number) \(voice)", staff: hand, at: Double(index) * 100_000 + now, into: &event)
                             if isOwn { event.beam = ["continue", "end"].contains(e.all("beam").first { $0.attributes["number"] ?? "1" == "1" }?.text) }
                             let at = (e.attributes["comment"] ?? "").components(separatedBy: "imgpos:").dropFirst().first?.split(whereSeparator: { !"-0123456789".contains($0) }).prefix(2).compactMap { Int($0) } ?? []
@@ -449,7 +484,7 @@ extension Sheet {
                             own.events.append(event)
                             if !isGrace {
                                 (last, now) = (now, now + length)
-                                own.end = now
+                                (own.begun, own.end) = (start, start + length)
                             }
                         }
                         if !isGrace || own.staff.isEmpty { own.staff[hand, default: 0] += 1 }
@@ -532,11 +567,14 @@ extension Sheet {
 
     /// The way to write a length in ticks.
     private static func length(for ticks: Double, like written: Length) -> Length {
-        for (actual, normal) in [(1, 1), (3, 2), (6, 4), (5, 4), (7, 4), (7, 8), (9, 8), (2, 3), (4, 3)] {
-            for type in [1, 2, 4, 8, 16, 32, 64, 128] {
-                for dots in 0...2 {
-                    let own = Length(type: type, dots: dots, actual: actual, normal: normal)
-                    if abs(own.ticks - ticks) < 1 { return own }
+        // One that is nearly right adds up over many notes: only where there is no better one. A 256th is a 128th in a group twice as dense.
+        for bound in [0.2, 1] {
+            for (actual, normal) in [(1, 1), (written.actual, written.normal), (3, 2), (6, 4), (5, 4), (7, 4), (7, 8), (9, 8), (2, 3), (4, 3), (2 * written.actual, written.normal), (4 * written.actual, written.normal)] {
+                for type in [1, 2, 4, 8, 16, 32, 64, 128] {
+                    for dots in 0...2 {
+                        let own = Length(type: type, dots: dots, actual: actual, normal: normal)
+                        if abs(own.ticks - ticks) < bound { return own }
+                    }
                 }
             }
         }
