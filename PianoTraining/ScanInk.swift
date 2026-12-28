@@ -33,7 +33,8 @@ final class ScanInk {
         var right: Double { xs[xs.count - 1] }
         var middle: Double { ScanInk.median(ys) }
         func top(at x: Double) -> Double {
-            guard let next = xs.firstIndex(where: { $0 >= x }), next > 0 else { return x <= xs[0] ? ys[0] : ys[ys.count - 1] }
+            // Past its ends it goes on as it leans.
+            guard let next = xs.firstIndex(where: { $0 >= x }), next > 0 else { let end = x <= xs[0] ? 0 : xs.count - 1; return ys[end] + (x - xs[end]) * (ys[ys.count - 1] - ys[0]) / max(1, xs[xs.count - 1] - xs[0]) }
             return ys[next - 1] + (ys[next] - ys[next - 1]) * (x - xs[next - 1]) / (xs[next] - xs[next - 1])
         }
         /// The clef that holds there.
@@ -44,8 +45,16 @@ final class ScanInk {
     private var rows: [Int] = []
     private(set) lazy var spots: [Spot] = findSpots()
     private(set) var staves: [Staff] = []
+    /// Its lines are too pale for ink: the picture is blurred.
+    private(set) var isPale = false
     /// The page with its paper made even: 255 is paper.
     private let even: [UInt8]
+    /// How dark each point is, from 0 to 1: a blurred figure says more so than in black and white.
+    private(set) lazy var shade: Shape = {
+        var out = Shape(width, height)
+        for i in even.indices { out.values[i] = Float(255 - even[i]) / 255 }
+        return out
+    }()
     /// 1 where there is ink, or a thin line that is only darker than what is around it.
     private(set) lazy var fine: [UInt8] = {
         let mean = Self.box(even.map(Float.init), width, height, max(5, Int(1.2 * space) | 1))
@@ -100,7 +109,7 @@ final class ScanInk {
         staves = findStaves(runs, space)
         // In a blurred photo the lines are too pale for ink.
         let paler = Self.space(fine, width, height), pale = paler >= 5 ? findStaves(Self.runs(fine, width, height).runs, paler, long: 1, [0.91, 0.94, 0.97, 1, 1.03, 1.06, 1.09, 1.12]) : []
-        if pale.count > staves.count { (staves, space) = (pale, paler) }
+        if pale.count >= 2 * max(1, staves.count) { (staves, space, isPale) = (pale, paler, true) }
         for index in staves.indices { (staves[index].clefs, staves[index].hints) = clefs(of: staves[index]) }
     }
 

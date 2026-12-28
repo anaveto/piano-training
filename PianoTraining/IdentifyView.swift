@@ -109,7 +109,7 @@ final class PieceSearch {
             async let words = Self.words(pages[0])
             var sheet: Sheet?
             do {
-                sheet = try await PhotoReader.read(count) { page, share in
+                sheet = try await PhotoReader.read(count, from: "What is this piece") { page, share in
                     Task { @MainActor in if case .reading(let now) = self.phase { self.phase = .reading(max(now, (Double(page) + share) / Double(count))) } }
                     return true
                 } page: { pages[$0] }.sheet
