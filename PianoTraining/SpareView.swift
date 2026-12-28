@@ -30,12 +30,12 @@ struct SpareView: View {
                         CourseView(course: course).padding(.vertical, 6)
                         Number(.target, usual: Settings.first.spareTarget, $settings.spareTarget, 10...100) { "\($0)% of what counts" }.padding(.vertical, 6)
                     } else {
-                        Menued(Words("What has to be there", settings.spare.step.task), SpareStep.allCases, $settings.spare.step, \.name).padding(.vertical, 6)
+                        Menued(Words("What you have to play", settings.spare.step.task), SpareStep.allCases, $settings.spare.step, \.name).padding(.vertical, 6)
                         Levels(.levels, .reading, $settings.spare.levelLow, $settings.spare.levelHigh).padding(.vertical, 6)
                     }
                 } footer: {
-                    Text(settings.autoSpare ? "Music that is too hard for sight reading, in time. Black notes count, grey ones may be left out; with each step there is less help, and the music gets harder. Its level goes by yours in “Sight reading”."
-                         : "Black notes count, grey ones may be left out.")
+                    Text(settings.autoSpare ? "Music that is too hard to read at sight, played in time. Black notes count, and you may leave out the grey ones. Each step gives you less help and harder music. The level follows yours in “Sight reading”."
+                         : "Black notes count, and you may leave out the grey ones.")
                 }
                 if !statistics.allTime(.spare).isEmpty {
                     Section("Errors by step") {

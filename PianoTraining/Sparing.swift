@@ -27,19 +27,19 @@ enum SpareStep: String, Codable, CaseIterable, Identifiable {
     /// Between the staves and the keys: what to do, in a line.
     var task: String {
         switch self {
-        case .first: "Play the lowest note of each bar, on its first beat. The app plays the grey notes."
-        case .strong: "Play the lowest note on every strong beat. The app plays the grey notes."
-        case .outer: "Play the lowest note and the tune, both only on the strong beats."
+        case .first: "Play only the lowest note of each bar, on its first beat. The app plays the grey notes."
+        case .strong: "Play only the lowest note on each strong beat. The app plays the grey notes."
+        case .outer: "Play the lowest note and the tune, but only on the strong beats."
         case .tune: "Play the whole tune, and the lowest note on the strong beats."
-        case .chord: "Play tune and bass, and one more note of each chord."
-        case .octaves: "Leave out the grey notes: they double another one an octave away. Tune, bass and one note of each chord count."
-        case .repeats: "Leave out the grey notes: they were struck just before. Tune, bass and one note of each chord count."
-        case .figures: "Leave out the grey notes between the beats. Tune, bass and one note of each chord count."
-        case .inner: "Leave out the grey notes inside the chords. Tune, bass and one note of each chord count."
-        case .own: "Choose while it counts: the grey goes with the first beat. Tune, bass and one note of each chord count."
-        case .singer: "The app sings. Play bass and chords, and the tune only where nobody sings."
-        case .choir: "Play the highest and the lowest voice, and of the others what fits."
-        case .stage: "Tune, bass and one note of each chord count. Play as much more as fits."
+        case .chord: "Play the tune, the bass and one more note of each chord."
+        case .octaves: "Leave out the grey notes, which double others an octave away. You need the tune, the bass and one note of each chord."
+        case .repeats: "Leave out the grey notes, which you have just played. You need the tune, the bass and one note of each chord."
+        case .figures: "Leave out the grey notes between the beats. You need the tune, the bass and one note of each chord."
+        case .inner: "Leave out the grey notes inside the chords. You need the tune, the bass and one note of each chord."
+        case .own: "Choose what to leave out: the grey disappears on the first beat. You need the tune, the bass and one note of each chord."
+        case .singer: "The app sings. Play the bass and the chords, and the tune only where nobody sings."
+        case .choir: "Play the highest and the lowest voice, and as much of the others as you can."
+        case .stage: "Play the tune, the bass and one note of each chord, and as much more as you can."
         }
     }
 

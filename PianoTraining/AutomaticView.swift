@@ -145,7 +145,7 @@ private struct SessionView: View {
                 Circle().fill(block.subject.color).frame(width: 36, height: 36)
                 Text(block.title).font(.system(size: 64, weight: .bold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5).padding(.horizontal, 32)
                 Text(midi.connected == nil ? "Keyboard disconnected" : block.reason).font(.title2)
-                if practice.wantsBreak { Text("\(spoken(practice.total)) so far: time for a short break.\(waits ? "" : " Any key goes on.")").font(.title2).foregroundStyle(.secondary) }
+                if practice.wantsBreak { Text("\(spoken(practice.total)) so far: time for a short break.\(waits ? "" : " Any key to go on.")").font(.title2).foregroundStyle(.secondary) }
                 HStack(spacing: 24) {
                     Button("Begin now") { practice.begin(started: true) }.buttonStyle(.main).disabled(midi.connected == nil)
                     Button("End") { practice.end() }
@@ -179,7 +179,7 @@ private struct AskingBlock<Trainer: Asking, Question: View>: View {
                 trainer.enter()
                 trainer.isOver = { end(practice, trainer.score) }
             }
-            .toolbar { ScoreText(score: trainer.score) }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
     }
 }
 
@@ -206,7 +206,7 @@ private struct SoloBlock: View {
                     return true
                 }
             }
-            .toolbar { SoloAccuracy(trainer: trainer) }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { SoloAccuracy(trainer: trainer) } }
     }
 }
 

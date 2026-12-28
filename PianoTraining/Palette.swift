@@ -16,12 +16,49 @@ extension ShapeStyle where Self == Color {
     static var fair: Color { Color(hex: 0xC78B45) }
     static var bad: Color { Color(hex: 0xC4736A) }
     /// The same three as words: dark enough to be read on the page.
-    static var goodText: Color { Color(hex: 0x3F7A51) }
+    static var goodText: Color { Color(hex: 0x38704A) }
     static var fairText: Color { Color(hex: 0x8F5F22) }
     static var badText: Color { Color(hex: 0xA04E45) }
     static var on: Color { Color(hex: 0x8DBB98) }
-    /// Long text that is to be read, beside its heading: the system's grey is too light for that on paper.
-    static var reading: Color { Color(hex: 0x6B665D) }
+    /// Text beside its heading or below it: the system's grey is too light on paper, 3.3 to 1.
+    static var reading: Color { Color(hex: 0x605B53) }
+}
+
+/// `.foregroundStyle(.secondary)` in the whole app: `reading` in place of the system's grey.
+enum Grey { case secondary }
+
+extension View {
+    func foregroundStyle(_ grey: Grey) -> some View { foregroundStyle(Color.reading) }
+}
+
+extension Text {
+    func foregroundStyle(_ grey: Grey) -> Text { foregroundStyle(Color.reading) }
+}
+
+extension LabeledContent where Label == Text, Content == Text {
+    init(_ name: String, value: String) { self.init { Text(value).foregroundStyle(.secondary) } label: { Text(name) } }
+}
+
+/// Rows with a heading above them and words below, both in `reading`. It has the name of SwiftUI's own one, as `Toggle` in Rows.swift has.
+struct Section<Rows: View>: View {
+    let body: Rows
+
+    init<Content: View>(@ViewBuilder content: () -> Content) where Rows == SwiftUI.Section<EmptyView, Content, EmptyView> { body = SwiftUI.Section(content: content) }
+    init<Content: View>(_ title: String, @ViewBuilder content: () -> Content) where Rows == SwiftUI.Section<Read<Text>, Content, EmptyView> { self.init(content: content) { Text(title) } }
+    init<Header: View, Content: View>(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> Header) where Rows == SwiftUI.Section<Read<Header>, Content, EmptyView> {
+        body = SwiftUI.Section(content: content) { Read(content: header()) }
+    }
+    init<Content: View, Footer: View>(@ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) where Rows == SwiftUI.Section<EmptyView, Content, Read<Footer>> {
+        body = SwiftUI.Section(content: content, footer: { Read(content: footer()) })
+    }
+    init<Header: View, Content: View, Footer: View>(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> Header, @ViewBuilder footer: () -> Footer) where Rows == SwiftUI.Section<Read<Header>, Content, Read<Footer>> {
+        body = SwiftUI.Section(content: content) { Read(content: header()) } footer: { Read(content: footer()) }
+    }
+}
+
+struct Read<Content: View>: View {
+    let content: Content
+    var body: some View { content.foregroundStyle(.secondary) }
 }
 
 extension Color {
@@ -57,7 +94,7 @@ struct MainButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(Color.primary.opacity(isEnabled ? 1 : 0.35))
-            .padding(.horizontal, side).padding(.vertical, 8)
+            .padding(.horizontal, side).padding(.vertical, 8).frame(minHeight: 44)
             .background(isEnabled ? Color.button : Color.track.opacity(0.6), in: .rect(cornerRadius: 16))
             .opacity(configuration.isPressed ? 0.6 : 1)
     }

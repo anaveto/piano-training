@@ -145,6 +145,7 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
     // Theory.
     expect("a title and a description of each kind", Set(Quiz.Kind.allCases.map { $0.title + $0.details }).count == Quiz.Kind.allCases.count, "\(Quiz.Kind.allCases.map(\.title))")
     let theory = Quiz(.theory), questions = Quiz.theory
+    expect("theory: each kind belongs to one of the three parts, and each part has some", Quiz.Kind.theory.allSatisfy { $0.part != nil } && Set(Quiz.Kind.theory.compactMap(\.part)).count == 3 && !Quiz.Kind.all(in: .notes).contains { $0.part != nil })
     print("     \(questions.count) questions of theory: " + Quiz.Kind.theory.map { kind in "\(kind.title) \(questions.filter { Quiz.kind($0) == kind }.count)" }.joined(separator: ", "))
     print("     first: " + questions.prefix(40).map { Quiz.name($0) ?? "-" }.joined(separator: "; "))
     expect("each has a name of its own", Set(questions.compactMap(Quiz.name)).count == questions.count, "\(Dictionary(grouping: questions) { Quiz.name($0) ?? "-" }.filter { $0.value.count > 1 }) \(questions.filter { Quiz.name($0) == nil })")

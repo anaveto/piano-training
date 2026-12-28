@@ -7,8 +7,8 @@ enum SoloWay: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var name: String { ["few": "Two notes", "altered": "Altered scales", "tones": "Chord tones", "scale": "Scale of each chord", "guide": "Guide tones", "fours": "Trading fours", "motif": "A motif"][rawValue]! }
     var details: String {
-        ["few": "only two notes, the same over all chords: all that is free is the rhythm", "altered": "over each dominant chord that leads home its altered scale, with ♭9, ♯9, ♯11 and ♭13; over the others the scale of the chord",
-         "tones": "only notes of the chord that sounds", "scale": "all notes of the scale that goes with each chord; a half step on the way counts, too", "guide": "each new chord begins with its third or seventh on top; then any notes of its scale",
+        ["few": "only two notes, the same over all chords: you only choose the rhythm", "altered": "over each dominant chord that leads home, its altered scale, with ♭9, ♯9, ♯11 and ♭13; over the others, their own scale",
+         "tones": "only notes of the current chord", "scale": "all notes of the scale that goes with each chord; a half step on the way counts, too", "guide": "each new chord begins with its third or seventh on top; then any notes of its scale",
          "fours": "the app plays four bars, then you do", "motif": "a short motif in every bar, moved so that it fits the chord"][rawValue]!
     }
     var level: Double { [.few: -1.2, .altered: 4.5, .tones: 0, .scale: 1, .guide: 1.8, .fours: 2.4, .motif: 3][self]! }

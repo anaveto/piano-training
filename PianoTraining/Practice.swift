@@ -71,8 +71,8 @@ final class Practice {
         write("start", strengths: strengths)
         // The app was closed by the system or replaced in the middle of a block: it goes on.
         if let open = Self.open(), let subject = Subject(rawValue: open.subject), let course = courses[subject], open.part.map(course.parts.contains) ?? true, !without.contains(subject) {
-            blocks = [Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it was broken off", seconds: open.seconds)]
-            return write("choice", reason: "broken off before")
+            blocks = [Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it stopped", seconds: open.seconds)]
+            return write("choice", reason: "stopped before")
         }
         go()
     }
@@ -169,7 +169,7 @@ final class Practice {
         }
         guard !all.isEmpty else { return nil }
         let (subject, part) = all[turn % all.count]
-        return Need(subject: subject, part: part, kind: .free, strength: courses[subject]!.strength, reason: "All areas had their turn today; this can go on without end")
+        return Need(subject: subject, part: part, kind: .free, strength: courses[subject]!.strength, reason: "All areas had their turn today; this one never runs out")
     }
 
     /// The weakest, and not the same training twice in a row while another one waits.
@@ -266,7 +266,7 @@ final class Practice {
                 turns = done
                 return false
             }
-            return over(block.subject == .technique, "put away until another day") || over(!course.hasWork(block.part ?? ""), "nothing is left of it today")
+            return over(block.subject == .technique, "rests until another day") || over(!course.hasWork(block.part ?? ""), "nothing is left of it today")
         }
         if course.isPushing { return false }
         if over(course.isSpent, "nothing is left of it today") { return true }
@@ -285,7 +285,7 @@ final class Practice {
         guard stage == .training, let block, let course = courses[block.subject] else { return nil }
         if block.kind == .checkUp { return course.placingLeft }
         if course.climbs, block.part != Area.dynamics { return climb }
-        if course.isPushing, block.seconds >= longest(block) { return climb ?? Left(share: 1, text: "until this one is put away") }
+        if course.isPushing, block.seconds >= longest(block) { return climb ?? Left(share: 1, text: "until this one rests") }
         // The minutes stand at the top of the page.
         return Left(share: min(1, block.seconds / longest(block)), text: "")
     }

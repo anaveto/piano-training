@@ -515,16 +515,15 @@ struct SettingsSheet: View {
     }
 
     @ViewBuilder private var spare: some View {
-        let own = settings.spare
         Section {
             aim($settings.spareTarget, $settings.spareMargin, (first.spareTarget, first.spareMargin))
-            Number("Strong beats that need a note", "On so many of the strong beats a note that counts has to come, or the page is not good. Two in a row without one are a stop. Of the bass notes two of three have to come. Lower is easier.", usual: first.spare.beats, $settings.spare.beats, 50...100, step: 5) { "\($0)%" }
-            Number("Wrong keys, at most", "A key is wrong when it is neither on the page at that beat nor in its chord. One slip on a page is always allowed.", usual: first.spare.wrong, $settings.spare.wrong, 0...30) { "\($0)% of the keys" }
+            Number("Strong beats that need a note", "On this many of the strong beats you have to play a note that counts, or the page is not good. Missing two in a row counts as a stop. You also need two of three bass notes. Lower is easier.", usual: first.spare.beats, $settings.spare.beats, 50...100, step: 5) { "\($0)%" }
+            Number("Wrong keys, at most", "A key is wrong if it is neither on the page at that beat nor in its chord. One slip on each page is always allowed.", usual: first.spare.wrong, $settings.spare.wrong, 0...30) { "\($0)% of the keys" }
             leastPlayed
         } header: {
             Text("A good page")
         } footer: {
-            Text("After \(counted(settings.spareRule.firm, "good page")) in a row the next step comes, with less help and harder music. After a stop come the strong beats alone, on an easier page: it is good again with \(own.beats)% of them.")
+            Text("After \(counted(settings.spareRule.firm, "good page")) in a row the next step begins, with less help and harder music. After a stop you get an easier page, where you play only the bass on the strong beats.")
         }
     }
 
@@ -532,7 +531,7 @@ struct SettingsSheet: View {
         Section {
             Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300, step: 5) { "\($0) beats a minute" }
             Number("Tempo change in the check-up", "How much faster or slower the next exercise of the check-up is, after too many or too few right notes. The harder forms follow it, too.", usual: first.rhythm.step, $settings.rhythm.step, 1...20) { "\($0)%" }
-            Number("Harder forms of what goes well", "How often a rhythm that goes well comes with written notes in place of any key, or as two polyrhythms in turns.", usual: first.rhythm.varied, $settings.rhythm.varied, 0...100, step: 5) { "\($0)%" }
+            Number("Harder forms of what goes well", "How often a rhythm that goes well comes with written notes instead of any key, or as two polyrhythms in turn.", usual: first.rhythm.varied, $settings.rhythm.varied, 0...100, step: 5) { "\($0)%" }
             leastPlayed
         } header: {
             Text("Automatic mode")
@@ -617,7 +616,7 @@ struct SettingsSheet: View {
                 Number("Loudness of these ticks", "How loud they are beside the beats after the first of a bar. Lower is softer.", usual: first.betweenBeat, $settings.betweenBeat, 5...100, step: 5) { "\($0)% as loud as those" }
             }
         } header: { Text("Beat") } footer: {
-            Text("The ticks between sound small and high, a beat full and low. They go along with the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
+            Text("Ticks between beats sound light and high, a beat full and low. They follow the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
         }
     }
 
@@ -633,7 +632,7 @@ struct SettingsSheet: View {
             Toggle("What to play, in a line above the music", nil, isOn: $settings.showsTask)
             // The lines are engraved for the whole width: larger ones would not fit on the page.
             Number("Size of the music", "How wide a line of music is on the page. Smaller leaves room for more lines.", usual: first.lineSize, $settings.lineSize, 40...100, step: 5) { "\($0)% of the width" }
-            Number("Exercises ready, automatic mode", "How many exercises stand on the page in advance, more where it has room. With fewer, a result changes sooner what comes next.", usual: first.autoAhead, $settings.autoAhead, 2...12) { "\($0)" }
+            Number("Exercises ready, automatic mode", "How many exercises are on the page in advance, more where there is room. With fewer, a result changes sooner what comes next.", usual: first.autoAhead, $settings.autoAhead, 2...12) { "\($0)" }
             Number("Exercises ready, chosen keys", "The same when the app does not choose what comes.", usual: first.ahead, $settings.ahead, 2...12) { "\($0)" }
             Number(.errors, usual: Settings.first[keyPath: errors], $settings[dynamicMember: errors], 1...10) { "\($0)" }
         }
@@ -703,7 +702,7 @@ struct OrderView: View {
         .autocorrectionDisabled().textInputAutocapitalization(.never)
         .navigationTitle("Order")
         .toolbar {
-            ResetButton(title: "Default order", loss: "Your own order is given up. Answers and progress stay.") { order = [] }.disabled(order.isEmpty)
+            ResetButton(title: "Default order", loss: "Your own order is lost. Answers and progress stay.") { order = [] }.disabled(order.isEmpty)
         }
     }
 
