@@ -4,18 +4,18 @@ import Foundation
 struct Difference: Identifiable, Equatable {
     /// Bars of the sheet, from 0.
     let bars: Range<Int>
-    let side: Shape.Side
+    let side: Shaping.Side
     /// The first playing against the second, both seen from their own middle: above 0 faster, louder, longer, or with the tune more in front.
     let amount: Double
     var id: String { "\(bars.lowerBound)-\(bars.upperBound)-\(side.rawValue)" }
 
     /// What two pianists differ by in three of four bars, measured on 123 pairs (tools/check-alike.swift): tempo and length in powers of two, loudness and tune in steps of 127.
-    static let usual: [Shape.Side: Double] = [.tempo: 0.19, .loudness: 9, .length: 0.59, .tune: 7.8]
+    static let usual: [Shaping.Side: Double] = [.tempo: 0.19, .loudness: 9, .length: 0.59, .tune: 7.8]
 
     /// The places that differ most, the largest first; bars next to each other that differ in the same way are one. `beats`: the bar of each beat.
-    static func find(_ a: Shape, _ b: Shape, bars beats: [Int], most: Int = 8) -> [Difference] {
+    static func find(_ a: Shaping, _ b: Shaping, bars beats: [Int], most: Int = 8) -> [Difference] {
         var all: [Difference] = []
-        for side in Shape.Side.allCases {
+        for side in Shaping.Side.allCases {
             var sums: [Int: (Double, Int)] = [:]
             for beat in beats.indices {
                 guard let x = a.off(side, beat), let y = b.off(side, beat) else { continue }
@@ -88,11 +88,11 @@ struct Ground {
 
 /// A playing laid on a piece.
 struct Take {
-    let strokes: [Stroke], laid: Laid, shape: Shape
+    let strokes: [Stroke], laid: Laid, shape: Shaping
     init?(_ strokes: [Stroke], on ground: Ground) {
         guard let laid = Laid(strokes, on: ground.notes) else { return nil }
         (self.strokes, self.laid) = (strokes, laid)
-        shape = Shape(laid, strokes, on: ground.notes, beats: ground.beats)
+        shape = Shaping(laid, strokes, on: ground.notes, beats: ground.beats)
     }
     /// The bars that were played, those at the ends when at least their second half was.
     func bars(_ ground: Ground) -> Range<Int> { let a = ground.bar(at: laid.range.lowerBound), b = ground.bar(at: laid.range.upperBound); return a..<b + 1 }

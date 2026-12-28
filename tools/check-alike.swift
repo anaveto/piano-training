@@ -9,7 +9,7 @@ struct Entry: Decodable { let id: String, offset: Int, length: Int }
 let length = Int(UInt32(littleEndian: file.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) })), entries = Dictionary(uniqueKeysWithValues: try! JSONDecoder().decode([Entry].self, from: file[8..<8 + length]).map { ($0.id, $0) })
 
 /// The playing with these bars slower, louder or held longer; what comes after moves along.
-func changed(_ take: Take, _ ground: Ground, _ bars: Range<Int>, _ side: Shape.Side) -> [Stroke] {
+func changed(_ take: Take, _ ground: Ground, _ bars: Range<Int>, _ side: Shaping.Side) -> [Stroke] {
     let from = take.laid.time(at: ground.begins[bars.lowerBound]), to = take.laid.time(at: ground.begins[bars.upperBound])
     func moved(_ time: Double) -> Double { time <= from ? time : time < to ? from + (time - from) * 1.35 : time + (to - from) * 0.35 }
     return take.strokes.map { stroke in
@@ -25,7 +25,7 @@ func changed(_ take: Take, _ ground: Ground, _ bars: Range<Int>, _ side: Shape.S
     }
 }
 
-var found: [Shape.Side: (Int, Int)] = [:], selfs = 0, own = 0, pairs: [Int] = [], sides: [Shape.Side: Int] = [:], part = (0, 0), times: [Double] = [], values: [Shape.Side: [Double]] = [:]
+var found: [Shaping.Side: (Int, Int)] = [:], selfs = 0, own = 0, pairs: [Int] = [], sides: [Shaping.Side: Int] = [:], part = (0, 0), times: [Double] = [], values: [Shaping.Side: [Double]] = [:]
 let most = CommandLine.arguments.count > 3 ? Int(CommandLine.arguments[3])! : 40, names = store.order, chosen = stride(from: 0, to: names.count, by: max(1, names.count / most)).map { names[$0] }
 for piece in chosen {
     guard let entry = entries[piece], let text = try? (Data(file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data, let sheet = try? Sheet(file: text) else { continue }
@@ -38,7 +38,7 @@ for piece in chosen {
     if !Difference.find(first.shape, first.shape, bars: ground.bars).isEmpty { selfs += 1 }
     // In the middle of what the recording holds: some are only a part of the piece.
     let whole = first.bars(ground), middle = (whole.lowerBound + whole.upperBound) / 2, bars = middle..<min(middle + 2, whole.upperBound)
-    for side in [Shape.Side.tempo, .loudness, .length] {
+    for side in [Shaping.Side.tempo, .loudness, .length] {
         guard let new = Take(changed(first, ground, bars, side), on: ground) else { continue }
         let list = Difference.find(new.shape, first.shape, bars: ground.bars), old = found[side] ?? (0, 0)
         let isFound = list.first.map { $0.side == side && $0.bars.overlaps(bars) } ?? false
@@ -58,7 +58,7 @@ for piece in chosen {
     for second in all.dropFirst() where second.laid.share > 0.85 {
         let list = Difference.find(first.shape, second.shape, bars: ground.bars)
         pairs.append(list.count); for one in list { sides[one.side, default: 0] += 1 }
-        for side in Shape.Side.allCases {
+        for side in Shaping.Side.allCases {
             var sums: [Int: (Double, Int)] = [:]
             for beat in ground.bars.indices { if let x = first.shape.off(side, beat), let y = second.shape.off(side, beat) { let old = sums[ground.bars[beat]] ?? (0, 0); sums[ground.bars[beat]] = (old.0 + x - y, old.1 + 1) } }
             let each = sums.values.map { $0.0 / Double($0.1) }.sorted(); if each.count > 3 { let middle = each[each.count / 2]; values[side, default: []] += each.map { abs($0 - middle) } }

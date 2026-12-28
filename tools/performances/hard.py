@@ -13,7 +13,10 @@ def features(a):
                      key.max() - key.min(), len(set(key.tolist())), np.log(whole), np.log(len(on)), np.std(a[:, 2]), len(set((key % 12).tolist())) , np.log1p(np.percentile(strikes, 97))])
 
 def learn(X, y, weight=3.0):
-    middle, spread = X[:, 1:].mean(0), X[:, 1:].std(0) + 1e-9; Z = np.c_[np.ones(len(X)), (X[:, 1:] - middle) / spread]; own = np.linalg.solve(Z.T @ Z + weight * np.diag([0] + [1] * (Z.shape[1] - 1)), Z.T @ y)
+    # Few pieces of known level are easy: without weights every easy one is reckoned a level too hard.
+    band = np.clip(y.astype(int), 2, 9); w = (1 / np.bincount(band, minlength=10)[band]) ** 0.75; w *= len(y) / w.sum()
+    middle, spread = np.average(X[:, 1:], axis=0, weights=w), X[:, 1:].std(0) + 1e-9; Z = np.c_[np.ones(len(X)), (X[:, 1:] - middle) / spread]
+    own = np.linalg.solve((Z * w[:, None]).T @ Z + weight * np.diag([0] + [1] * (Z.shape[1] - 1)), (Z * w[:, None]).T @ y)
     return lambda x: np.clip(np.c_[np.ones(len(np.atleast_2d(x))), (np.atleast_2d(x)[:, 1:] - middle) / spread] @ own, 0.5, 10)
 
 def read(path):
@@ -27,6 +30,7 @@ def known(path, levels, shares, most=3):
     head, notes = read(path); X, y, piece, seen = [], [], [], {}
     for e in head["performances"]:
         p = e["piece"]
+        if p.endswith(("-prelude", "-fugue")): continue   # 90 pieces of one work would weigh too much
         if levels.get(p, 99) > 10 or shares.get((p, e["id"]), (0, 0))[0] < 0.85 or shares[(p, e["id"])][1] < 0.8 or shares[(p, e["id"])][2] < 0.6 or seen.get(p, 0) >= most: continue
         seen[p] = seen.get(p, 0) + 1; X.append(features(notes(e))); y.append(levels[p]); piece.append(p)
     return np.array(X), np.array(y), np.array(piece)
