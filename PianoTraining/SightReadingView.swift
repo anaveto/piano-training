@@ -309,6 +309,8 @@ struct SightReadingView: View {
     private func canHear(_ passage: Passage) -> Bool { reader.phase != .playing && reader.phase != .ready && passage.heard.count > 3 }
     private func isAtHand(_ passage: Passage) -> Bool { reader.canSkip && reader.rows.indices.contains(reader.current) && reader.rows[reader.current].passage === passage }
     private func hasButtons(_ passage: Passage) -> Bool { canHear(passage) || isAtHand(passage) || reader.canRepeat(passage) }
+    /// What is at hand can be heard as it is written before a key was played, but for what is to be found by heart.
+    private func isWritten(_ passage: Passage) -> Bool { canHear(passage) || reader.phase == .paused && passage.secret.isEmpty && !passage.isWithheld && reader.rows.indices.contains(reader.current) && reader.rows[reader.current].passage === passage }
     /// Nothing stands above it: what plays it again would push the music down there, and stands at the count-off after it.
     private func isBare(_ passage: Passage) -> Bool { passage.caption == nil && passage.target == nil && !passage.isPractice }
 
@@ -337,10 +339,8 @@ struct SightReadingView: View {
     }
 
     @ViewBuilder private func sounds(_ passage: Passage) -> some View {
-        if canHear(passage) {
-            hear("As you played it", passage, false)
-            hear("As written", passage, true)
-        }
+        if canHear(passage) { hear("As you played it", passage, false) }
+        if isWritten(passage) { hear("As written", passage, true) }
         // That there is one says that something went wrong.
         if !canHear(passage) || passage.isWithheld {} else if let made = passage.made {
             Label("In “Learn a piece”: \(made)", systemImage: "checkmark").font(.title3).foregroundStyle(.secondary).fixedSize()
