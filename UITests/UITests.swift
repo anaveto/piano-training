@@ -1015,6 +1015,21 @@ final class UITests: XCTestCase {
             ("word", "word:rit.", "What does “.*” ask for\\?", ".*: gradually slower")])
     }
 
+    /// Theory on several bars and on whole pieces.
+    func testTheoryPieces() {
+        passages([
+            ("chain", "chain:fifths", "How do the roots of the coloured chords move\\?", ".* – .*: down by fifths"),
+            ("carry", "carry:fifths", "The roots of the coloured chords move down by fifths, in the key of the signature. Play the root of the next chord", ".* – .*"),
+            ("carry", "carry:down1", "The coloured bars come again a step lower. Go on: play the next (three|four) notes at the top", "[A-G].*"),
+            ("moved", "moved:major:♭VI", "It begins in .* major. In which key does it end\\? Play the tonic", ".* major, the key of ♭VI"),
+            ("modal", "modal:dorian", "Which scale does the passage keep to\\? Its tonic is .*", ".* dorian"),
+            ("swap", "swap:tritone", "What does the coloured chord do here\\?", ".* before .*: in place of the dominant, a tritone away"),
+            ("long", "long:sonata:recapitulation", "The first line is how the movement begins. What begins below it, from later on\\?", "The first theme again, in its own key, from bar .*"),
+            ("long", "long:varied:minor", "The first line is the theme, and below it a variation begins. What has changed most\\?", "It is in minor, from bar .*"),
+            ("modern", "modern:wholetone", "What are the coloured notes made of\\?", "The whole-tone scale"),
+            ("subject", "subject:fifth-up", "With the coloured note a second voice brings the tune of the first one. Where does it begin\\?", "A fifth higher")])
+    }
+
     private func passages(_ rows: [(kind: String, item: String, title: String, answer: String)]) {
         for (kind, item, title, answer) in rows {
             app.terminate()
