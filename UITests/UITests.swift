@@ -3482,6 +3482,14 @@ final class UITests: XCTestCase {
         app.staticTexts["C · 2 bars"].tap()
         XCTAssertTrue(line(1).waitForExistence(timeout: 10))
         shot("piece")
+        // Swing or even: as the score has it, and turned round by a tap.
+        let swing = app.buttons["Swing"], word = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Swing' AND elementType != %d", XCUIElement.ElementType.button.rawValue)).firstMatch
+        XCTAssertTrue(swing.isHittable && !swing.isSelected && !word.exists)
+        swing.tap()
+        XCTAssertTrue(word.waitForExistence(timeout: 10) && swing.isSelected)
+        shot("swing")
+        swing.tap()
+        XCTAssertTrue(word.waitForNonExistence(timeout: 10) && !swing.isSelected)
         app.buttons["Free tempo"].tap()
         app.buttons["Play"].tap()
         let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '100% right · '")).firstMatch
@@ -3886,6 +3894,7 @@ final class UITests: XCTestCase {
         sleep(1)
         app.staticTexts["Autumn Leaves Jazz Piano"].firstMatch.tap()
         XCTAssertTrue(line(1).waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["Swing"].isHittable && app.buttons["Swing"].isSelected)
         shot("piece")
         choose(2)
         shot("first bar")

@@ -1,7 +1,7 @@
 // Lead sheets: every tune with every way of playing in every key has chords of its symbols, under the tune and in reach of the hand; engraved,
 // and played exactly, each one is right.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-leads check-leads.swift(as main.swift) player.swift
-//   no-passages.swift ../PianoTraining/{Lead,Transposing,Harmony,Styles,Voicing,Quiz,Finding,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Sheet,SheetSigns,Signs,SheetEdit,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Sparing,Others,OwnVerdict,Performing,Fingers,Fingering,FingerOrder,Wall}.swift; check-leads FILE.leads PART PARTS
+//   no-passages.swift ../PianoTraining/{Lead,Transposing,Harmony,Styles,Voicing,Quiz,Finding,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Sheet,SheetSigns,Signs,SheetEdit,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Sparing,Others,OwnVerdict,Performing,Fingers,Fingering,FingerOrder,Wall,Accompaniment,Ticks,NoteLog,Statistics,Scale,OwnChords,Notices,Library,Recall,Shift,SkillMap,Course,EarRows,Areas,FirstSteps,Pieces,Placement,Repertoire,Practice,Books,WorkTime}.swift; check-leads FILE.leads PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os
@@ -307,6 +307,57 @@ for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(w
     print("\(count) parts swung, played so at 30, 60, 120 and 200; played even, with an off-beat, less than all right: " + sums.sorted { $0.key < $1.key }.map { "\($0.value.even) of \($0.value.all) at \($0.key)" }.joined(separator: ", ") + "; the others, played even: right; \(turned) of them switched to swing, played so: right, and back")
     if CommandLine.arguments.count > 4 { try? rows.joined(separator: "\n").write(toFile: CommandLine.arguments[4], atomically: true, encoding: .utf8) }
 }
+/// Tunes that are played even and swung, at slow and middle tempos: even, swung by the curve and halfway between is all right, with the lengths that go with it;
+/// too early and too late is not. Beside it the same page judged as even alone.
+@MainActor func either(_ engraver: Engraver, _ settings: Settings) {
+    var count = 0, alone: [Int: (right: Int, all: Int, red: Int)] = [:]
+    for index in book.all.indices where index % parts == part {
+        let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract), name = "\(tune.title)/\(extract + 1)"
+        guard tune.either == true, let own = LeadExercise(tune, extract, .roots, sharps: index / parts % 15 - 7, tempo: 80), own.isEither else { continue }
+        guard let page = try? own.sheet.engraved(engraver, flows: true).piece, let asked = LeadExercise(tune, extract, .roots, sharps: index / parts % 15 - 7, tempo: 80, swings: true), !asked.isEither, let swungPage = try? asked.sheet.engraved(engraver, flows: true).piece else { fail("either", name); continue }
+        if !page.swings.isEmpty || !page.isEither { fail("a word over a tune that is played both ways", name) }
+        count += 1
+        for tempo in [40, 55, 60, 80, 100, 120, 200] {
+            func passage(_ isEither: Bool) -> Passage {
+                var page = page
+                page.isEither = isEither
+                let own = Passage(page, settings, tempo: tempo, extract: ("check", "", 0), tapping: Passage.Tapping(share: 100))
+                own.schedule(start: 100, tick: own.pace)
+                return own
+            }
+            // Where the page swings when it is asked for: a beat with sixteenths stays even.
+            let swung = Passage(swungPage, settings, tempo: tempo, extract: ("check", "", 0), tapping: Passage.Tapping(share: 100))
+            swung.schedule(start: 100, tick: swung.pace)
+            let offs = Set(page.notes.filter { $0.key > 0 && $0.end > $0.start }.map(\.start)).filter { swung.sounds($0) - Double($0) > 1 }
+            /// So much of the way from even to swung, each note until the next one or its end as it sounds then; and so many seconds off besides.
+            func play(_ passage: Passage, _ way: Double, off: Double = 0) -> (share: Double, red: Int) {
+                func at(_ time: Double) -> Double {
+                    let tick = (time - 100) / passage.tick, near = Int(tick.rounded())
+                    guard abs(tick - Double(near)) < 0.01 else { return time }
+                    return time + way * (swung.sounds(near) - Double(near)) * passage.tick + (offs.contains(near) ? off : 0)
+                }
+                perform(passage, score(passage).map { Press(key: $0.key, on: at($0.on), off: at($0.off)) })
+                passage.score(at: passage.end + 1)
+                passage.judge()
+                return (passage.score.points / Double(max(1, passage.score.count)), passage.marks.filter { $0 == .wrong }.count)
+            }
+            for way in [0, 0.25, 0.5, 0.75, 1] where play(passage(true), way).share < 1 { fail("both ways", "\(name) at \(tempo), \(way) of the way to swing") }
+            // Between slow beats sixths tick, in which both places lie, as long as they are not too fast.
+            if page.unit == 4, tempo < 60 {
+                let own = passage(true), ticks = own.ticks(after: 1, settings).map { $0 - own.beats[1].tick }
+                if ticks != [80, 160, 240, 320, 400] { fail("ticks between the beats", "\(name) at \(tempo): \(ticks)") }
+            }
+            guard !offs.isEmpty else { continue }
+            // The limit is 120 ms on either side.
+            for (way, off) in [(0.0, -0.15), (1.0, 0.15)] where tempo <= 60 && play(passage(true), way, off: off).share >= 1 { fail("too far off, yet right", "\(name) at \(tempo), \(off) s") }
+            let even = play(passage(false), 1)
+            alone[tempo, default: (0, 0, 0)].all += 1
+            if even.share >= 1 { alone[tempo]!.right += 1 }
+            if even.red > 0 { alone[tempo]!.red += 1 }
+        }
+    }
+    print("\(count) parts even or swung: right even, swung and between at 40 to 200; judged as even alone and played swung, all right: " + alone.sorted { $0.key < $1.key }.map { "\($0.value.right) of \($0.value.all) at \($0.key)" + ($0.value.red > 0 ? ", red notes in \($0.value.red)" : "") }.joined(separator: "; "))
+}
 func marks(_ piece: Piece?) -> [[Int]] { piece?.swings.map { [$0.tick, $0.unit] } ?? [] }
 
 MainActor.assumeIsolated {
@@ -436,6 +487,7 @@ MainActor.assumeIsolated {
     if waiting == 0, !early.isEmpty { fail("no whole tune that begins before its first chord", "") }
     print("\(played) of \(some.count) engraved and played; \(ledgers) ledger lines, the widest \(widest) of 180 a space")
     swings(engraver, &settings)
+    either(engraver, settings)
 }
 print(bad.isEmpty ? "all checks passed" : "bad: \(bad)")
 exit(bad.isEmpty ? 0 : 1)
