@@ -146,7 +146,7 @@ final class Library {
 
     func piece(_ index: Int, in key: MusicKey) throws -> Piece {
         guard let engraver else { throw Music.Unfit("no engraver") }
-        return try engraver.engrave(try music(index).transposed(to: key.sharps).opened(extracts[index].layout), exercise: index, key: key)
+        return try Sheet.engraved(try music(index).transposed(to: key.sharps), extracts[index].layout, engraver, exercise: index, key: key)
     }
 
     /// Its notes, to be changed; with `hand` those of one hand, and the other staff empty.
@@ -235,6 +235,8 @@ struct Shelf {
     var metre: String?, swing: Int?
     /// Half of the extracts have one of these difficulties, where there are such.
     private var favoured = 0
+    /// Transposed: the signature that is played, where the level is that of its key.
+    var signs: Int?
 
     init(_ reading: Reading, _ library: Library, hasBook: Bool, seen: Set<String>) {
         self.library = library
@@ -297,7 +299,7 @@ struct Shelf {
         guard let all = extracts[style]?.filter({ library.extracts[$0].isMinor == key.isMinor && (metre == nil || library.extracts[$0].metre == metre) && (swing == nil || library.extracts[$0].swing == swing) }), !all.isEmpty else { return nil }
         for wider in stride(from: 0, through: search == .new || search == .old ? slack : 10, by: 0.25) {
             let near = all.filter {
-                let own = self.level($0, sharps: key.sharps)
+                let own = self.level($0, sharps: signs ?? key.sharps)
                 guard own >= level.lowerBound - wider, own <= level.upperBound + wider else { return false }
                 return search == .any || library.extracts[$0].work != last && !popped.contains($0) && (search != .new || !seen.contains(library.id($0)))
             }
@@ -316,7 +318,9 @@ struct Shelf {
 
 extension Transposing.Kind {
     /// The public repository has no music but the tunes that the app makes.
-    static let there = allCases.filter { $0 == .five || ([.leads, .chords].contains($0) ? LeadBook.isThere : Library.isThere) }
+    static let there = allCases.filter { $0 == .five || ([.leads, .chords, .own].contains($0) ? LeadBook.isThere : Library.isThere) }
+    /// Whether it has music now: chords of one's own come once some were found.
+    var hasMusic: Bool { Self.there.contains(self) && (self != .own || !Harmonised.there.isEmpty) }
 }
 
 extension Transposing.Step {
@@ -331,7 +335,7 @@ extension Transposing.Step {
         case .tunes: return extract.marks & Self.chords != 0 && !isHymn && !isSong
         case .hymns: return isHymn
         case .songs: return isSong
-        case .leads, .chords: return false
+        case .leads, .chords, .own: return false
         }
     }
     private static let accidentals = Library.bits(["accidentals"]), chords = Library.bits(["chords", "octaves", "two parts in one hand"])
@@ -339,8 +343,8 @@ extension Transposing.Step {
 
 extension Transposing {
     /// The steps of the automatic mode.
-    var items: [String] { Self.steps.enumerated().filter { Kind.there.contains($1.kind) && !moves($1, isLimited: chosen).isEmpty }.map { "\($1.kind.rawValue):\($0 + 1)" } }
+    var items: [String] { Self.order.filter { $0.step.kind.hasMusic && !moves($0.step, isLimited: chosen).isEmpty }.map(\.item) }
 
     /// The music chosen by hand that has a key and a distance.
-    var list: [String] { Kind.there.filter { kind in step("\(kind.rawValue):0").map { !moves($0, isLimited: true).isEmpty } == true }.map { "\($0.rawValue):0" } }
+    var list: [String] { Kind.allCases.filter { kind in kind.hasMusic && step("\(kind.rawValue):0").map { !moves($0, isLimited: true).isEmpty } == true }.map { "\($0.rawValue):0" } }
 }

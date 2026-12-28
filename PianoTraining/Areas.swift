@@ -151,7 +151,7 @@ extension Course {
     /// How many keys come next time for each one of today: those that failed come alone, and past their wall all come back.
     func keysAhead(_ part: String) -> Double {
         guard let (own, last) = lastClimb(part), subject == .technique else { return 1 }
-        return Double(Speeds.shared.walls[own]?.count ?? min(settings.technique.keysADay, keysOf[own]?.count ?? last.keys.count)) / Double(max(1, last.keys.count))
+        return Double(ahead(of: own)) / Double(max(1, last.keys.count))
     }
     private func lastClimb(_ part: String) -> (String, Climb)? {
         Speeds.shared.climbs.filter { id, climb in climb.day == today() && patterns[part]?.contains(id) == true }.max { $0.value.keys.count < $1.value.keys.count }.map { ($0.key, $0.value) }
