@@ -814,20 +814,20 @@ struct BookScan {
         /// What the barcode holds; nobody knows it.
         case unknown(String)
     }
-    /// The table has this number.
-    let isKnown: (String) -> Bool
+    /// The book that the table has under this number.
+    let known: (String) -> String?
     /// A barcode that is no book's number: since when it is seen, when last, and how often the print around it was read.
     private var code: (text: String, since: Date, last: Date, reads: Int, isTaken: Bool)?
     /// Shops' barcodes that stood beside the number of a book.
     private var beside: [String: String] = [:]
-    /// An ISBN in print without a barcode counts once it was read twice.
-    private var printed = ""
+    /// A number in print without a barcode counts once it was read twice; between two readings the print is tried on its side.
+    private var printed: (text: String, at: Date)?
 
-    init(_ isKnown: @escaping (String) -> Bool) { self.isKnown = isKnown }
+    init(_ known: @escaping (String) -> String?) { self.known = known }
 
     /// The barcodes of one picture.
     mutating func see(codes: [String], _ now: Date = .now) -> Found? {
-        if let number = codes.first(where: { BookNumber.read($0) != nil }) ?? codes.first(where: isKnown) ?? codes.compactMap({ beside[$0] }).first {
+        if let number = codes.first(where: { BookNumber.read($0) != nil }) ?? codes.first(where: { known($0) != nil }) ?? codes.compactMap({ beside[$0] }).first {
             for other in codes where other != number { beside[other] = number }
             return found(number, now)
         }
@@ -839,24 +839,25 @@ struct BookScan {
     /// The print of one picture, line by line.
     mutating func see(print lines: [String], _ now: Date = .now) -> Found? {
         let isBeside = code.map { now.timeIntervalSince($0.last) < 1.5 } ?? false, numbers = Set(lines.flatMap(Self.numbers))
-        if numbers.count == 1, let number = numbers.first {
-            if isBeside || printed == number { return found(number, now) }
-            printed = number
-            return nil
-        }
-        printed = ""
+        if numbers.count == 1, let number = numbers.first { return isBeside || isAgain(number, now) ? found(number, now) : nil }
+        // The publisher's own number, as a line by itself: "817391", "KPSZ-0503-R100" are one book. Several books stand there in an advertisement.
+        let own = lines.filter { $0.filter(\.isNumber).count > 3 && known($0) != nil }, books = Set(own.compactMap(known))
+        if numbers.isEmpty, books.count == 1, let number = own.first, isBeside || isAgain(books.first!, now) { return found(number, now) }
         guard isBeside, !code!.isTaken else { return nil }
-        if let number = lines.first(where: { $0.filter(\.isNumber).count > 3 && isKnown($0) }) { return found(number, now) }
         code!.reads += 1
         guard code!.reads > 3, now.timeIntervalSince(code!.since) > 1.5 else { return nil }
         code!.isTaken = true
         return .unknown(code!.text)
     }
+    private mutating func isAgain(_ number: String, _ now: Date) -> Bool {
+        defer { printed = (number, now) }
+        return printed.map { $0.text == number && now.timeIntervalSince($0.at) < 4 } ?? false
+    }
     /// The number beside the barcode is being looked for.
     var isReading: Bool { code.map { !$0.isTaken } ?? false }
 
     private mutating func found(_ number: String, _ now: Date) -> Found {
-        defer { (code, printed) = (nil, "") }
+        defer { (code, printed) = (nil, nil) }
         guard let code, now.timeIntervalSince(code.last) < 1.5 else { return .book(number, instead: nil) }
         beside[code.text] = number
         return .book(number, instead: code.isTaken ? code.text : nil)
@@ -865,6 +866,8 @@ struct BookScan {
     /// ISBN and ISMN in a line of print: "ISBN 0-7390-2212-1", "M-2018-0185-8", "979-0-2018-0185-8".
     static func numbers(_ line: String) -> [String] {
         let line = line.uppercased().replacingOccurrences(of: "[–—‐]", with: "-", options: .regularExpression)
+        // The digits below the bars: "9 780739 022122", with the price behind them or not.
+        if let digits = Catalogues.matches("^\\s*(9\\s*7[89][0-9 >]{10,16}?)(?:\\s+[0-9]{2}|\\s+[0-9]{5})?\\s*>?\\s*$", line).first, let number = BookNumber.read(digits[1]) { return [number] }
         return Catalogues.matches("(?:IS[BM]N[-: ]*(?:1[03])?[-: ]*)((?:97[89][- ]?)?[0-9M][0-9OIL -]{7,14}[0-9X])(?![0-9])|(?<![0-9])(97[89][- ]?[0-9][0-9 -]{8,12}[0-9])(?![0-9])|(?<![A-Z0-9])(M[- ]?[0-9][0-9 -]{7,10}[0-9])(?![0-9])", line).compactMap { hit in
             // In print, O and 0 look alike.
             BookNumber.read((hit[1] + hit[2] + hit[3]).replacingOccurrences(of: "O", with: "0").replacingOccurrences(of: "[IL]", with: "1", options: .regularExpression))

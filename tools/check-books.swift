@@ -110,24 +110,27 @@ func printed(_ words: [(String, Double, Double)], slant: Double = 0) -> CGImage 
 
     // Any number that stands on a book.
     for (text, has) in [("817388", "817388"), ("KPSZ-0500-R100", "KPSZ0500"), ("815737-R100", "815737"), ("818189- R100", "818189"), ("0038081032634", "038081032634"), ("0 38081 03263 4", "038081032634"), ("0-7390-2212-1", "9780739022122"), ("kpsz 0087", "KPSZ0087"), ("", "")] { check(BookNumber.plain(text) == has, "“\(text)” is compared as “\(BookNumber.plain(text))”") }
-    for (line, has) in [("ISBN 0-7390-2212-1", ["9780739022122"]), ("ISBN-13: 978-0-7390-2212-2", ["9780739022122"]), ("ISBN 0-7390-22I2-1", ["9780739022122"]), ("ISMN 979-0-2018-0185-8", ["9790201801858"]), ("M-2018-0185-8", ["9790201801858"]), ("979-0-2018-0185-8", ["9790201801858"]), ("ISBN 0-7390-2212-2", []), ("38081 03263", []), ("$30.99 in USA", []), ("KPSZ-0500-R100", []), ("Tel. 0 7390 2212 1", [])] { check(BookScan.numbers(line) == has, "in print “\(line)”: \(BookScan.numbers(line))") }
+    for (line, has) in [("ISBN 0-7390-2212-1", ["9780739022122"]), ("ISBN-13: 978-0-7390-2212-2", ["9780739022122"]), ("ISBN 0-7390-22I2-1", ["9780739022122"]), ("ISMN 979-0-2018-0185-8", ["9790201801858"]), ("M-2018-0185-8", ["9790201801858"]), ("979-0-2018-0185-8", ["9790201801858"]), ("9 780739 022122", ["9780739022122"]), ("9 780793 525560 51295", ["9780793525560"]), ("9 790201 801858 >", ["9790201801858"]), ("9 780739 022123", []), ("ISBN 0-7390-2212-2", []), ("38081 03263", []), ("$30.99 in USA", []), ("KPSZ-0500-R100", []), ("Tel. 0 7390 2212 1", [])] { check(BookScan.numbers(line) == has, "in print “\(line)”: \(BookScan.numbers(line))") }
     // What the iPad saw of the books that were refused on 28 December: the barcode, the print around it, and what comes of it.
-    func scan(_ codes: [String], _ print: [String], _ known: Set<String> = [], from start: Double = 0) -> [BookScan.Found] {
-        var scan = BookScan { known.contains(BookNumber.plain($0)) }, out: [BookScan.Found] = []
-        for step in 0..<8 { let now = Date(timeIntervalSince1970: start + Double(step) * 0.7); out += [codes.isEmpty ? nil : scan.see(codes: codes, now), scan.see(print: print, now)].compactMap { $0 } }
+    func scan(_ codes: [String], _ print: [String], _ known: [String: String] = [:]) -> [BookScan.Found] {
+        var scan = BookScan { known[BookNumber.plain($0)] }, out: [BookScan.Found] = []
+        // Every second reading tries the print on its side, and finds nothing.
+        for step in 0..<8 { let now = Date(timeIntervalSince1970: Double(step) * 0.7); out += [codes.isEmpty ? nil : scan.see(codes: codes, now), scan.see(print: step % 2 == 0 ? print : [], now)].compactMap { $0 } }
         return out
     }
     let kawai = ["817388", "KPSZ-0500-R100", "Printed in Indonesia", "Not for Sale"], alfred = ["MOZART", "rly Advanced", "Imer) (1707)", "630", "$30.99 in USA", "38081 03263", "ISBN 0-7390-2212-1"]
-    check(scan(["817388"], kawai, ["817388"]).first == .book("817388", instead: nil), "Kawai's barcode, in the table")
-    check(scan(["815737-R100"], ["KPSZ-0139", "815737-R100"], ["815737"]).first == .book("815737-R100", instead: nil), "with a revision behind it")
-    check(scan(["999999"], kawai, ["KPSZ0500"]).first == .book("KPSZ-0500-R100", instead: nil), "by the number in print")
+    check(scan(["817388"], kawai, ["817388": "817388"]).first == .book("817388", instead: nil), "Kawai's barcode, in the table")
+    check(scan(["815737-R100"], ["KPSZ-0139", "815737-R100"], ["815737": "815737"]).first == .book("815737-R100", instead: nil), "with a revision behind it")
+    check(scan(["999999"], kawai, ["KPSZ0500": "817388"]).first == .book("KPSZ-0500-R100", instead: nil), "by the number in print")
     check(scan(["817388"], kawai) == [.unknown("817388")], "nobody knows it: its number, once: \(scan(["817388"], kawai))")
     check(scan(["0038081032634"], alfred).first == .book("9780739022122", instead: nil), "a shop's barcode, the ISBN in print below it")
-    check(scan(["0038081032634"], alfred, ["038081032634"]).first == .book("0038081032634", instead: nil), "a shop's barcode that the table has")
+    check(scan(["0038081032634"], alfred, ["038081032634": "9780739022122"]).first == .book("0038081032634", instead: nil), "a shop's barcode that the table has")
     check(scan(["0073999830590", "9780793525560"], []).first == .book("9780793525560", instead: nil), "two barcodes: the book's")
     check(scan([], ["Verlag", "ISMN 979-0-2018-0185-8"]).first == .book("9790201801858", instead: nil), "no barcode, a number in print")
-    check(scan([], ["ISBN 0-7390-2212-1", "ISBN 0-7935-2556-X"]).isEmpty && scan([], kawai, ["817388"]).isEmpty, "several numbers in print, or a publisher's own without its barcode: nothing")
-    var late = BookScan { _ in false }
+    check(scan([], ["ISBN 0-7390-2212-1", "ISBN 0-7935-2556-X"]).isEmpty, "several numbers in print: nothing")
+    check(scan([], kawai, ["817388": "817388", "KPSZ0500": "817388"]).first == .book("817388", instead: nil), "the barcode is not read, the publisher's number in print is: IMG_0319")
+    check(scan([], kawai + ["817389"], ["817388": "817388", "KPSZ0500": "817388", "817389": "817389"]).isEmpty && scan([], kawai).isEmpty, "numbers of two books in print, or of none that the table has: nothing")
+    var late = BookScan { _ in nil }
     for step in 0..<5 { _ = late.see(codes: ["0073999830590"], Date(timeIntervalSince1970: Double(step) * 0.7)); _ = late.see(print: [], Date(timeIntervalSince1970: Double(step) * 0.7)) }
     check(late.see(codes: ["9780793525560"], Date(timeIntervalSince1970: 3.5)) == .book("9780793525560", instead: "0073999830590") && late.see(codes: ["0073999830590"], Date(timeIntervalSince1970: 9)) == .book("9780793525560", instead: nil), "the shop's barcode went in first: the book takes its place, and it is known from then on")
 
