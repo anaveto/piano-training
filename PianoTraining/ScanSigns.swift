@@ -820,7 +820,7 @@ struct ScanSigns {
                 func off(_ line: Int) -> Double { y < top(line, x) ? top(line, x) - y : max(0, y - top(line + 1, x) - 4 * gap(line + 1)) }
                 guard let line = lines.min(by: { off($0) < off($1) }) else { continue }
                 let isAbove = y < top(line, x), isBelow = y > top(line + 1, x) + 4 * gap(line + 1)
-                guard x > self.start(line) - 6 * u, off(line) < (isAbove ? 9 : 7) * u, let at = time(line, x) else { continue }
+                guard x > self.start(line) - 6 * u, off(line) < (isAbove ? 9 : 7) * u, let at = time(line, x + u) else { continue }
                 let begins = columns.filter { $0.line == line }.map(\.bar).min().map { $0 == 0 || sheet.bars[$0].time != nil || sheet.bars[$0 - 1].edge != nil } ?? false, isFirst = isAbove && begins && x < self.start(line) + 16 * u && text.first!.isUppercase
                 // The heading of the page: title, composer.
                 if isAbove, !isFirst, off(line) > 4.5 * u { continue }
