@@ -84,11 +84,11 @@ for progression in Progression.all {
         }
     }
 }
-let clock = Date(); _ = Solo().items; print("listing the items: \(Int(Date().timeIntervalSince(clock) * 1000)) ms")
-print("\(count) exercises, \(Solo().items.count) items, notes of a scale \(sizes.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", ")); the app's keys \(lowest) to \(highest)")
+let clock = Date(); _ = Solo().items(); print("listing the items: \(Int(Date().timeIntervalSince(clock) * 1000)) ms")
+print("\(count) exercises, \(Solo().items().count) items, notes of a scale \(sizes.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", ")); the app's keys \(lowest) to \(highest)")
 for way in SoloWay.allCases where !way.isOnSongs { let all = random[way]!.sorted(); print("\(way.name): notes at random \(Int(100 * all[all.count / 2])) % right, \(Int(100 * all.first!)) to \(Int(100 * all.last!))") }
-if Set(Solo().items).count != Solo().items.count { fail("items twice") }
-for item in Solo().items where Solo.split(item) == nil && Songs.split(item) == nil || Harmony.key(item) == nil || Solo.name(item) == nil { fail(item) }
+if Set(Solo().items()).count != Solo().items().count { fail("items twice") }
+for item in Solo().items() where Solo.split(item) == nil && Songs.split(item) == nil || Harmony.key(item) == nil || Solo.name(item) == nil { fail(item) }
 
 // A line to copy, then one's own: written, within reach, of notes that fit; exact all is right, and each part counts by itself.
 var lines = 0
@@ -151,7 +151,7 @@ func show(_ id: String, _ sharps: Int, _ isMinor: Bool) {
     print("\(id) in \(key.name): " + own.moments.prefix(progression.chords.count).map { "\($0.symbol) = \(list($0.scale))" }.joined(separator: " | "))
 }
 songs()
-print(Solo().items.prefix(24).map { Solo.name($0)! }.joined(separator: "; "))
+print(Solo().items().prefix(24).map { Solo.name($0)! }.joined(separator: "; "))
 
 /// Whole songs.
 func songs() {
@@ -259,7 +259,7 @@ func songs() {
     say("a copy is no change, four notes of ten are one", changed[0]?.0 == 0 && changed[4].map { 10 * $0.0 >= 9 * $0.1 } ?? false)
 
     // The order, and what an item says.
-    let items = Solo().items, first = items.firstIndex { Songs.split($0) != nil }!
+    let items = Solo().items(), first = items.firstIndex { Songs.split($0) != nil }!
     say("the songs come after the scales of the first whole progression: item \(first + 1) of \(items.count), after \(Solo.name(items[first - 1]) ?? "none")", Solo.way(items[first - 1]) == .scale)
     let songs = items.indices.filter { Songs.split(items[$0]) != nil }
     say("from there on every third item is a song", zip(songs, songs.dropFirst()).allSatisfy { $1 - $0 == 3 })
@@ -270,7 +270,7 @@ func songs() {
     settings.songs = Set(all.prefix(3).map(\.id)); settings.keys = MusicKey.major.union(MusicKey.minor)
     say("three songs that were chosen", settings.list == all.prefix(3).map { $0.item(.chorus) })
     settings.chosen = true
-    say("only what is chosen in the automatic mode", Set(settings.items) == Set(settings.list))
+    say("only what is chosen in the automatic mode", Set(settings.items()) == Set(settings.list))
     say("names: \(Solo.name(items[first]) ?? "none")", Solo.name(items[first])?.contains(", a tune, its second half changed") == true)
 }
 
