@@ -79,10 +79,9 @@ class Slurs:
 
 
 class Score:
-    def __init__(self, path, sings=False, voices=False, piano=None):
+    def __init__(self, path, sings=False, piano=None):
         """`sings`: a song; the parts above the piano are not printed, but their notes go along for the app to play.
-        `voices`: four of them, which the hands share as they can. `piano`: of several pianos the number of the one that is taken, from 0."""
-        self.shared = voices
+        `piano`: of several pianos the number of the one that is taken, from 0."""
         if path.endswith('.mxl'):
             z = zipfile.ZipFile(path)
             root = ET.fromstring(z.read(next(n for n in z.namelist() if n.endswith(('.xml', '.musicxml')) and 'META' not in n)))

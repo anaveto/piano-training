@@ -233,7 +233,7 @@ struct EarRow {
     }
 
     nonisolated static func easy(_ library: Library) -> [Int] {
-        library.extracts.indices.filter { library.extracts[$0].layout == .two }.map { ($0, library.level($0, sharps: 0)) }.filter { $0.1 <= 5 }.sorted { $0.1 < $1.1 }.map(\.0)
+        library.extracts.indices.filter { library.extracts[$0].layout == .two && library.work($0).style != Reading.unknown }.map { ($0, library.level($0, sharps: 0)) }.filter { $0.1 <= 5 }.sorted { $0.1 < $1.1 }.map(\.0)
     }
 
     /// The checks have the files elsewhere.

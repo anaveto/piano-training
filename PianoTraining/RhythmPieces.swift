@@ -6,7 +6,7 @@ struct RhythmBook {
     /// `hands`: which have it, 1 the right one, 2 the left one, 3 both.
     /// `density`: how many notes one hand has in a beat at most. `isUneven`: 9/8 with beats of two and of three eighths; `changes`: where the tempo changes, "rit.", "accel."
     /// or "a tempo", and at last the end of the extract.
-    struct Row { let id: String, extract: Int, level: Double, hands: Int, isPlain: Bool, key: MusicKey, metre: String, density: Int, isUneven: Bool, changes: [(tick: Int, name: String)] }
+    struct Row { let id: String, extract: Int, level: Double, hands: Int, isPlain: Bool, key: MusicKey, metre: String, reach: Int, density: Int, isUneven: Bool, changes: [(tick: Int, name: String)] }
 
     private static let files = Bundle.main.urls(forResourcesWithExtension: "rhythms", subdirectory: nil) ?? []
     /// What there are extracts for, by the name of the rhythm or of the ratio.
@@ -31,13 +31,13 @@ struct RhythmBook {
             rows[thing] = all.compactMap { row in
                 guard row.count > 5, let id = row[0] as? String, let number = numbers[id], let level = (row[1] as? NSNumber)?.doubleValue, let hands = row[2] as? Int, let sharps = row[4] as? Int, let density = row[5] as? Int else { return nil }
                 let changes = (row.count > 7 ? row[7] as? [[Any]] : nil)?.compactMap { own in (own.first as? Int).map { (tick: $0, name: own.count > 1 ? own[1] as? String ?? "" : "") } }
-                return Row(id: id, extract: number, level: level, hands: hands, isPlain: row[3] as? Int == 1, key: MusicKey(rawValue: sharps + (library.extracts[number].isMinor ? 22 : 7)), metre: library.extracts[number].metre, density: density,
+                return Row(id: id, extract: number, level: level, hands: hands, isPlain: row[3] as? Int == 1, key: MusicKey(rawValue: sharps + (library.extracts[number].isMinor ? 22 : 7)), metre: library.extracts[number].metre, reach: library.extracts[number].reach, density: density,
                            isUneven: row.count > 6 && row[6] as? Int == 240, changes: changes ?? [])
             }.sorted { $0.level < $1.level }
         }
     }
 
-    func all(_ thing: String) -> [Row] { rows[thing] ?? [] }
+    func all(_ thing: String) -> [Row] { rows[thing]?.filter { $0.reach <= Library.shared.reach } ?? [] }
 
     /// One about as hard as `level`, with little beside the rhythm as long as there are such; where all are harder, one of the easiest. In one of the metres and one of
     /// the keys, if there is any. `hand`: with the rhythm in this hand.

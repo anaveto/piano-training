@@ -2,7 +2,7 @@
 
 Needs scikit-learn and pandas (pip). SOURCES.json: a list of pieces, {path, id, title, composer, style, collection, kind,
 source, licence}, `most` where harder extracts are not wanted, `least` where easier ones are not, `sings` for a song: the singer's notes go along,
-`piano`: of several pianos the number of the one that is taken, from 0. `bars`: only extracts around these bars, {thing: a bar
+`piano`: of several pianos the number of the one that is taken, from 0; `shared`: four voices, which the hands share as they can; `free`: music without a metre, as chant. `bars`: only extracts around these bars, {thing: a bar
 from 0 for each time that it comes}, with one of the things twice; `had`: the extracts of the piece that are there, [first bar, bars] (tools/make-rhythm.py). LEVELS.pkl: the model for the level of an extract (levels.py). CHECK: check-extracts.swift, built; DATA: Verovio's
 data. An extract has four bars. It goes in when it can be engraved on one line or two and read back note by note in all 15 keys. With `parts` (music for four voices,
 parts.py) also on three and on four staves, there with three or two bars where it is too wide.
@@ -12,7 +12,7 @@ DONE, a file for what is made, piece by piece: after a break the work goes on th
 
 The file, little-endian: "SRB4", UInt32 number of extracts, UInt32 offset of the names, UInt32 their length;
 per extract 28 bytes: UInt16 piece, first bar, difficulties (bits, see DIFFICULTIES), place in the text of its piece;
-UInt8 bars, minor (bit 0) and the widest chord of one hand in half steps (the other bits), notes to a quarter x 20, beats, beat type, and the level x 25 in each of the 15 keys, from seven flats to seven sharps;
+UInt8 bars, minor (bit 0) and the widest chord of one hand in half steps (the other bits), notes to a quarter x 20, beats, beat type (0 for music without a metre), and the level x 25 in each of the 15 keys, from seven flats to seven sharps;
 the texts of the pieces, each LZMA (xz): the extracts as MusicXML (Engraver.swift, Music), one a line;
 the names as JSON, xz: a list of {id, title, composer, style, collection, kind, source, licence, offset, length}.
 """
@@ -94,6 +94,9 @@ def rows(path):
     return out, {w['id']: w for w in names}
 
 
+def is_shared(piece): return 'parts' in sys.argv or piece.get('shared', False)
+
+
 def place(score, number, root):
     """From where to where an extract of the piece goes: by the number of its first bar and by its notes."""
     notes, long, upbeat = sounding(root); have = {(n[0], n[1]) for n in notes}; best = 0, None
@@ -112,7 +115,7 @@ def one(job):
     before = [(row, ET.fromstring(text)) for row, text in old]
     for _, root in before: met.add(alike(sounding(root)[0]))
     try:
-        score = extracts.Score(piece['path'], piece.get('sings', False), 'parts' in sys.argv, piece.get('piano'))
+        score = extracts.Score(piece['path'], piece.get('sings', False), piece.get('piano'))
         there = [(row[8], place(score, struct.unpack('<H', row[2:4])[0], root)) for row, root in before]; short = [at for bars, at in there if at and bars < 4]
         windows = score.around(piece['bars'], piece.get('had', ())) if 'bars' in piece else [(a, b, 4) for a, b in score.windows(4, [at for bars, at in there if at and bars == 4], [a for a, _ in short])]
     except extracts.Unfit as e: return index, out, collections.Counter({'piece left out: ' + str(e): 1})
@@ -142,8 +145,8 @@ def one(job):
         if answer != 'ok': why[answer[:60]] += 1; continue
         sharps = int(root.findtext('.//key/fifths')); met.add(same)
         first = next(i for i, bar in enumerate(score.bars) if bar['start'] >= a); taken.append((a, b))
-        out.append(dict(text=text, features=written, minor=is_minor(notes, sharps), reach=extracts.reach(root, shared='parts' in sys.argv), bar=score.number(first), bars=bars, flags=difficulties(root, notes) | THREE * ('hands' in root.attrib) | CHANGES * (len({(x.findtext('beats'), x.findtext('beat-type')) for x in root.iter('time')}) > 1),
-                        density=len(notes) * extracts.QUARTER / total, metre=(int(root.findtext('.//time/beats')), int(root.findtext('.//time/beat-type'))), home=sharps + 7,
+        out.append(dict(text=text, features=written, minor=is_minor(notes, sharps), reach=extracts.reach(root, shared=is_shared(piece)), bar=score.number(first), bars=bars, flags=difficulties(root, notes) | THREE * ('hands' in root.attrib) | CHANGES * (len({(x.findtext('beats'), x.findtext('beat-type')) for x in root.iter('time')}) > 1),
+                        density=len(notes) * extracts.QUARTER / total, metre=(int(root.findtext('.//time/beats')), 0 if piece.get('free') else int(root.findtext('.//time/beat-type'))), home=sharps + 7,
                         covers=[i for i, (bars_, at) in enumerate(there) if bars_ < bars and at and a <= at[0] and at[1] <= b]))
         why['good'] += 1
     return index, out, why
@@ -176,14 +179,14 @@ if __name__ == '__main__':
         covered = {i for *_, covers, _ in made[index] for i in covers}; mine = []
         for i, (row, text) in enumerate(old.get(piece['id'], [])):
             if i in covered: why['shorter, inside a new one'] += 1; continue
-            root = ET.fromstring(text); mine.append((row[:9] + bytes([row[9] & 1 | min(127, extracts.reach(root, shared='parts' in sys.argv)) << 1]) + row[10:], text, None, int(root.findtext('.//key/fifths')) + 7)); stay += 1
+            root = ET.fromstring(text); mine.append((row[:9] + bytes([row[9] & 1 | min(127, extracts.reach(root, shared=is_shared(piece))) << 1]) + row[10:], text, None, int(root.findtext('.//key/fifths')) + 7)); stay += 1
         mine += made[index]
         if not mine: continue
         for line, (row, _, _, home) in enumerate(mine):
             table.append(struct.pack('<H', len(names)) + row[2:6] + struct.pack('<H', line) + row[8:])
             count[piece['style'], min(10, max(1, round(row[13 + home] / 25)))] += 1; flags.update(name for i, name in enumerate(DIFFICULTIES) if struct.unpack('<H', row[4:6])[0] >> i & 1)
         blocks.append(lzma.compress('\n'.join(text for _, text, *_ in mine).encode(), preset=6))
-        names.append(known.get(piece['id']) or {**{k: v for k, v in piece.items() if k not in ('path', 'most', 'least', 'sings', 'piano', 'bars', 'had')}, 'title': titles.clean(piece['title'], piece['composer']), 'composer': titles.by(piece['composer'])})
+        names.append(known.get(piece['id']) or {**{k: v for k, v in piece.items() if k not in ('path', 'most', 'least', 'sings', 'piano', 'shared', 'free', 'bars', 'had')}, 'title': titles.clean(piece['title'], piece['composer']), 'composer': titles.by(piece['composer'])})
     offset = 16 + 28 * len(table)
     for name, block in zip(names, blocks): name['offset'], name['length'] = offset, len(block); offset += len(block)
     end = lzma.compress(json.dumps(names, ensure_ascii=False).encode(), preset=6)

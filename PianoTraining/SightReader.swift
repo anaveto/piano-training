@@ -206,6 +206,7 @@ final class SightReader {
         guard phase == .stopped else { return }
         log.notice("\(self.course.subject.rawValue) starts\(waiting ? ", waits for the pedal" : "")\(part.map { ": \($0.id)" } ?? "")")
         self.settings = settings
+        Library.shared.reach = settings.handReach
         self.part = part
         Expression.usual = settings.levels.map(Double.init)
         if course.subject != .keys {
@@ -1508,6 +1509,7 @@ final class SightReader {
     /// or at last to the key with the same signature in the other mode.
     private func find(_ shelf: inout Shelf, _ keys: [MusicKey], slack: Double, _ level: (String) -> ClosedRange<Double>, hand: Int? = nil, item: String? = nil, book: (MusicKey) -> Passage?) -> Passage? {
         let first = shelf.style(), styles = [first] + shelf.styles.filter { $0 != first }.shuffled()
+        shelf.isFree = isFree
         // Those in a row have the metre, the tempo and the swing of the first, where there is such a one; else at least its swing.
         if let common, series.left < perKey, !isFree, !course.isPlacing, let key = keys.first {
             (wanted, shelf.metre, shelf.swing) = (common, common.metre, common.swing)
@@ -1548,7 +1550,7 @@ final class SightReader {
             do {
                 let (piece, shade) = shaded(isAlone ? try shelf.library.sheet(index, in: key, alone: hand).engraved(shelf.library.engraver!, exercise: index).piece : try shelf.library.piece(index, in: key), hand), own = shelf.library.level(index, sharps: key.sharps)
                 // Some extracts leave one hand hardly anything, or lead it over to the other staff.
-                if isAlone, piece.notes.count(where: { $0.staff == hand && $0.key > 0 }) < 5 || piece.notes.contains(where: { $0.staff != hand && $0.key > 0 }) { continue }
+                if hand != nil, piece.notes.count(where: { $0.staff == hand && $0.key > 0 }) < 5 || isAlone && piece.notes.contains(where: { $0.staff != hand && $0.key > 0 }) { continue }
                 // Transposed, it is as hard to read as in the key that is played.
                 let played = step == nil ? key : key.moved(by: move!.by), words = Scale.reading.words(shelf.level(index, sharps: played.sharps, isKnown: true))
                 let parts = [key.name, step == nil ? words : words + " in \(played.name)", step?.kind == .parts ? Transposing.Step.instrument(move!.by).map { "as a part for \($0)" } : nil, isFree ? "in free tempo" : piece.tempo(settings.tempo),
