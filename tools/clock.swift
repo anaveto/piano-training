@@ -1,5 +1,5 @@
 // For the checks that run the engine of a training by itself (check-fingering.swift, check-wall.swift): a clock that goes on as soon as all wait for it, a player without
-// sound, a page that is only engraved, and a hand on the keys. Compiled beside player.swift, in place of Trainer.swift, Player.swift, Work.swift and SheetView.swift.
+// sound, a page that is only engraved, and a hand on the keys. Compiled beside player.swift, in place of Player.swift, Work.swift and SheetView.swift.
 import Foundation
 
 @MainActor protocol Engine: AnyObject {}
