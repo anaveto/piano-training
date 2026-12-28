@@ -6185,7 +6185,13 @@ final class UITests: XCTestCase {
             app.launchArguments = ["-checkUp", "NO", "-output", "Everything on the keyboard", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"] + more
             app.launch()
             for name in ["leave", keyboard, "exact"] { step(name) }
-            if let chooses { home { below(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", chooses)).firstMatch).tap() } }
+            if let chooses {
+                home {
+                    let other = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", chooses)).firstMatch
+                    scroll(to: other)
+                    other.tap()
+                }
+            }
             see("Connected")
             app.buttons["Sight reading"].tap()
             step("pedal")
