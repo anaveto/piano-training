@@ -267,6 +267,23 @@ struct Slips {
     }
 }
 
+extension Music {
+    /// Its first bars beside an upbeat; nothing where a tie, a slur or another sign runs on after them. Nearly all extracts have four bars, and two are easier to compare.
+    func first(_ bars: Int) -> Music? {
+        let root = root.copy()
+        guard let part = root.first("part"), let begin = part.first("measure") else { return nil }
+        let count = bars + (begin.attributes["implicit"] == "yes" ? 1 : 0)
+        guard part.all("measure").count > count else { return self }
+        part.children = Array(part.all("measure").prefix(count))
+        root.attributes["sung"] = nil
+        let isWhole = root.attributes["octaves"] == nil && ["tie", "tied", "slur", "wedge", "pedal", "ending"].allSatisfy { name in
+            let types = part.every(name).compactMap { $0.attributes["type"] }
+            return 2 * types.filter { $0 == "stop" }.count == types.count
+        }
+        return isWhole ? Music(root: root) : nil
+    }
+}
+
 extension Piece {
     /// What the foot taps to, in ticks.
     var pulse: Int { isCompound ? 3 * beat : beat }
@@ -355,11 +372,13 @@ extension Slipped {
         guard let (step, kinds) = Finding.split(item), step != .own else { return nil }
         // How many of them there are is not said.
         let count = step.isPair ? 1 : [isSure ? 1 : 0, 1, Int.random(in: 2...3)].randomElement()!, plain = plain(step, done)
-        for _ in 0..<60 {
-            guard let index = SlipShelf.of(library).take(level, bars: step.bars, seen), let music = try? library.music(index) else { return nil }
-            if kinds == [.pedal], music.root.every("pedal").isEmpty { continue }
-            let own = MusicKey(rawValue: music.sharps + 7 + (library.extracts[index].isMinor ? 15 : 0))
-            guard let piece = try? library.piece(index, in: own) else { continue }
+        var tried = seen
+        for number in 0..<60 {
+            guard let index = SlipShelf.of(library).take(level, tried), let engraver = library.engraver, let whole = try? library.music(index) else { return nil }
+            // What cannot be used does not come once more.
+            tried.insert("find " + library.id(index))
+            if kinds == [.pedal], whole.root.every("pedal").isEmpty { continue }
+            guard let music = whole.first(step.bars), let piece = try? engraver.engrave(music, exercise: index, key: MusicKey(rawValue: music.sharps + 7 + (library.extracts[index].isMinor ? 15 : 0))) else { continue }
             let hand = step.isOneHand ? Self.hand(piece) : nil
             guard !step.isOneHand || hand != nil, let slips = Slips(piece, hand: hand, tempo: tempo) else { continue }
             if hand == nil, !(0...1).allSatisfy({ staff in slips.right.contains { $0.staff == staff } }) { continue }
@@ -368,14 +387,15 @@ extension Slipped {
                 // Of several kinds those come most that players make most: a note too many 3.7 %, a missing one 3.5 %, a wrong key 1.6 %.
                 let some = kinds.count == 3 ? kinds + [.missed, .extra] : kinds
                 for kind in some.shuffled() {
-                    guard let one = slips.made(kind, in: played, plain: plain, isInner: step == .hard, besides: mistakes) else { continue }
+                    // As plain as it is asked for, where some music has it.
+                    guard let one = slips.made(kind, in: played, plain: plain, isInner: step == .hard, besides: mistakes), number >= 15 || plain.contains(one.mistake.plain) else { continue }
                     (played, mistakes) = (one.strokes, mistakes + [one.mistake])
                     break
                 }
             }
             guard mistakes.count >= min(1, count) else { continue }
             mistakes.sort { $0.tick < $1.tick }
-            return Slipped(item: item, step: step, id: library.id(index), title: library.title(index), slips: slips, played: played, mistakes: mistakes, wrong: Int.random(in: 0...1))
+            return Slipped(item: item, step: step, id: library.id(index), title: library.title(index, most: step.bars), slips: slips, played: played, mistakes: mistakes, wrong: Int.random(in: 0...1))
         }
         return nil
     }
@@ -390,7 +410,12 @@ extension Slipped {
 /// The extracts that this training takes: on two staves, not swung and without ornaments, by their style and level.
 final class SlipShelf {
     private let library: Library
-    private var pools: [Bool: [[(index: Int, level: Double)]]] = [:]
+    private lazy var pool: [[(index: Int, level: Double)]] = {
+        let ornaments = 1 << Library.difficulties.firstIndex(of: "ornaments")!
+        return library.styles.values.map { all in
+            all.filter { let own = library.extracts[$0]; return own.layout == .two && own.swing == 0 && own.marks & ornaments == 0 }.map { (index: $0, level: library.level($0, sharps: 0)) }
+        }.filter { !$0.isEmpty }
+    }()
     private var last: Int?
 
     @MainActor private static var shelves: [ObjectIdentifier: SlipShelf] = [:]
@@ -402,19 +427,8 @@ final class SlipShelf {
     }
     private init(_ library: Library) { self.library = library }
 
-    private func pool(isShort: Bool) -> [[(index: Int, level: Double)]] {
-        if let own = pools[isShort] { return own }
-        let ornaments = 1 << Library.difficulties.firstIndex(of: "ornaments")!
-        let own = library.styles.values.map { all in
-            all.filter { let own = library.extracts[$0]; return own.layout == .two && own.swing == 0 && own.marks & ornaments == 0 && (own.bars <= 2) == isShort }.map { ($0, library.level($0, sharps: 0)) }.sorted { $0.1 < $1.1 }
-        }.filter { !$0.isEmpty }
-        pools[isShort] = own
-        return own
-    }
-
     /// One of any style, each as often as the others: not harder than that, and none twice while there are others.
-    func take(_ level: ClosedRange<Double>, bars: Int, _ seen: Set<String>) -> Int? {
-        let pool = pool(isShort: bars <= 2)
+    func take(_ level: ClosedRange<Double>, _ seen: Set<String>) -> Int? {
         for wider in [0.0, 1, 3, 10] {
             let open = pool.map { style in style.filter { $0.level <= level.upperBound + wider && $0.level >= level.lowerBound - wider } }.filter { !$0.isEmpty }
             guard !open.isEmpty else { continue }

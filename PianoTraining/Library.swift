@@ -114,10 +114,10 @@ final class Library {
         return "\(works[extract.work].id):\(extract.bar)-\(extract.bars)" + ["", "/3", "/4", "/c"][extract.layout.rawValue]
     }
 
-    /// What it is from, to be found again.
-    func title(_ index: Int) -> String {
-        let extract = extracts[index], work = works[extract.work]
-        return "\(work.composer): \(work.title), " + (extract.bars == 1 ? "bar \(extract.bar)" : "bars \(extract.bar) to \(extract.bar + extract.bars - 1)")
+    /// What it is from, to be found again. `most`: only so many of its bars are there.
+    func title(_ index: Int, most: Int = .max) -> String {
+        let extract = extracts[index], work = works[extract.work], bars = min(most, extract.bars)
+        return "\(work.composer): \(work.title), " + (bars == 1 ? "bar \(extract.bar)" : "bars \(extract.bar) to \(extract.bar + bars - 1)")
             + ["", ", on three staves", ", on four staves", ", on four staves with alto and tenor clefs"][extract.layout.rawValue]
     }
 
