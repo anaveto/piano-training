@@ -2692,12 +2692,22 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'Likely'")).firstMatch.exists)
         let first = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Elise'")).firstMatch
         XCTAssertTrue(first.exists)
-        first.tap()
+        app.buttons["Play"].firstMatch.tap()
         sleep(1)
         shot("heard")
+        // The tap says what it did, and leads to the piece.
         app.buttons["Add"].firstMatch.tap()
-        see("Want to play")
-        app.buttons["About the piece"].firstMatch.tap()
+        XCTAssertTrue(any("is in your repertoire: Want to play").waitForExistence(timeout: 5))
+        shot("added")
+        app.buttons["Undo"].tap()
+        XCTAssertFalse(any("is in your repertoire").waitForExistence(timeout: 2))
+        app.buttons["Add"].firstMatch.tap()
+        app.buttons["Open"].firstMatch.tap()
+        see("Level to play")
+        shot("the piece")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Record more"].waitForExistence(timeout: 5))
+        first.tap()
         see("Level to play")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Record more"].waitForExistence(timeout: 5))
@@ -2876,7 +2886,7 @@ final class UITests: XCTestCase {
         prelude.tap()
         XCTAssertTrue(any("Level to play").waitForExistence(timeout: 10))
         XCTAssertTrue(any("first edition").exists)
-        app.buttons["Print"].tap()
+        app.buttons["Print the app's version"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["Page 1"].firstMatch.waitForExistence(timeout: 60))
         sleep(2)
         shot("print")
@@ -2893,7 +2903,7 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Step by step"].waitForExistence(timeout: 10))
         app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(any("Get it from IMSLP").waitForExistence(timeout: 5))
+        XCTAssertTrue(any("Its page there").waitForExistence(timeout: 5))
         shot("learning")
         // One that only scans hold: the page says so and offers what there is.
         app.navigationBars.buttons.firstMatch.tap()
@@ -2901,7 +2911,7 @@ final class UITests: XCTestCase {
         let bare = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'in C-sharp minor' AND label CONTAINS 'Moscow'")).firstMatch
         XCTAssertTrue(bare.waitForExistence(timeout: 10))
         bare.tap()
-        XCTAssertTrue(any("reads them from the pages at IMSLP").waitForExistence(timeout: 10))
+        XCTAssertTrue(any("The app's pick is IMSLP").waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Work on it"].exists)
         shot("only a scan")
         // A sonata leads to its movements.
@@ -2910,7 +2920,7 @@ final class UITests: XCTestCase {
         let sonata = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Waldstein'")).firstMatch
         XCTAssertTrue(sonata.waitForExistence(timeout: 10))
         sonata.tap()
-        XCTAssertTrue(any("The scores are with its parts below").waitForExistence(timeout: 10))
+        XCTAssertTrue(any("the scores that are with its parts below").waitForExistence(timeout: 10))
         XCTAssertTrue(any("Allegro con brio").exists)
         shot("parts")
         // One of the user's own scores stands for its piece: it opens without a download.
@@ -2936,7 +2946,7 @@ final class UITests: XCTestCase {
         let piece = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Squirrels at Play'")).firstMatch
         XCTAssertTrue(piece.waitForExistence(timeout: 10))
         piece.tap()
-        let choose = app.buttons["Choose pictures of them"]
+        let choose = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Choose pictures of the pages'")).firstMatch
         scroll(to: choose)
         shot("no notes")
         XCTAssertFalse(app.buttons["Work on it"].exists)
@@ -2947,6 +2957,10 @@ final class UITests: XCTestCase {
         app.coordinate(withNormalizedOffset: app.frame.width > 900 ? CGVector(dx: 0.39, dy: 0.49) : CGVector(dx: 0.36, dy: 0.3)).tap()
         sleep(1)
         app.buttons["Add"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Read the notes"].waitForExistence(timeout: 30))
+        sleep(2)
+        shot("the page")
+        app.buttons["Read the notes"].tap()
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 180))
         XCTAssertTrue(any("Squirrels at Play").exists, "the piece's own name")
         shot("read")
@@ -2956,6 +2970,101 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Work on it"].waitForExistence(timeout: 10))
         shot("tied to it")
+    }
+
+    func testScores() throws { try scores(.portrait) }
+    func testScoresAcross() throws { try scores(.landscapeLeft) }
+
+    /// A piece that the list knows by name alone has every way to a score. What comes from two of them stays side by side, its pages are printed without being read, and no way goes when a score is there.
+    func scores(_ held: UIDeviceOrientation) throws {
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        XCUIDevice.shared.orientation = held
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
+        write("godard au matin")
+        let piece = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Au matin'")).firstMatch
+        XCTAssertTrue(piece.waitForExistence(timeout: 10))
+        shot("search")
+        piece.tap()
+        XCTAssertTrue(any("Not on your list").waitForExistence(timeout: 10))
+        func way(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
+        func every(_ when: String) {
+            scroll(to: way("Choose pictures of the pages"))
+            for name in ["IMSLP", "MuseScore", "Internet Archive", "Other places", "Open a file"] { XCTAssertTrue(way(name).exists, "\(name) \(when)") }
+            shot(when)
+        }
+        every("without a score")
+        // The Internet Archive: the app loads the file by itself.
+        XCTAssertTrue(any("from libraries, free").waitForExistence(timeout: 30))
+        scroll(to: way("Internet Archive"))
+        way("Internet Archive").tap()
+        let scan = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Godard'")).firstMatch
+        XCTAssertTrue(scan.waitForExistence(timeout: 40))
+        shot("Internet Archive")
+        scan.tap()
+        XCTAssertTrue(app.buttons["Read the notes"].waitForExistence(timeout: 90))
+        sleep(3)
+        shot("pages of a scan")
+        app.buttons["Choose"].tap()
+        XCTAssertTrue(app.buttons["Page 2"].waitForExistence(timeout: 20))
+        app.buttons["Page 2"].tap()
+        app.buttons["Page 3"].tap()
+        XCTAssertEqual(app.textFields["Pages"].value as? String, "2-3")
+        shot("pages chosen")
+        app.buttons["Look at them"].tap()
+        app.buttons["Print"].firstMatch.tap()
+        sleep(12)
+        shot("print dialogue")
+        print("DIALOGUE \(app.debugDescription.contains("Copies"))")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.97)).tap()
+        sleep(2)
+        app.buttons["Done"].firstMatch.tap()
+        // It stays there, and every other way as well.
+        let original = way("Print the original pages")
+        XCTAssertTrue(original.waitForExistence(timeout: 10))
+        XCTAssertFalse(way("Work on it").exists)
+        every("with a scan")
+        // A file with notes from any page of the web.
+        way("Other places").tap()
+        app.buttons["The web"].tap()
+        let words = app.textFields["Words"]
+        XCTAssertTrue(words.waitForExistence(timeout: 10))
+        words.tap()
+        if let old = words.value as? String { words.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count)) }
+        words.typeText("https://raw.githubusercontent.com/musetrainer/library/master/scores/Chopin_-_Nocturne_Op_9_No_2_E_Flat_Major.mxl\n")
+        XCTAssertTrue(line(1).waitForExistence(timeout: 90))
+        sleep(1)
+        shot("notes from a file")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(way("Work on it").waitForExistence(timeout: 10))
+        XCTAssertTrue(original.exists)
+        XCTAssertTrue(way("Print the app's version").exists)
+        XCTAssertTrue(any("Notes from a file").exists)
+        shot("both side by side")
+        every("with notes")
+        // The way to IMSLP: the pages by name first, then its own search.
+        way("IMSLP").tap()
+        XCTAssertTrue(app.textFields["Words"].waitForExistence(timeout: 10))
+        sleep(6)
+        shot("IMSLP")
+        app.buttons["Done"].firstMatch.tap()
+        // Put on the list, taken off and put on again: the scores are still there.
+        for state in ["Want to play", "Not on your list", "Want to play"] {
+            let status = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Status'")).firstMatch
+            for _ in 0..<8 where !(status.exists && status.isHittable) { pullDown() }
+            status.tap()
+            app.buttons[state].firstMatch.tap()
+            sleep(1)
+            XCTAssertTrue(original.exists, state)
+            XCTAssertTrue(way("Work on it").exists, state)
+        }
+        shot("added again")
+        way("Work on it").tap()
+        XCTAssertTrue(line(1).waitForExistence(timeout: 30))
+        app.navigationBars.buttons["Scores"].tap()
+        XCTAssertTrue(any("Original pages").waitForExistence(timeout: 10))
+        shot("scores of the notes")
+        XCUIDevice.shared.orientation = .portrait
     }
 
     /// The user's books, without a keyboard: by number and by title, one that nobody knows, pieces by hand, and what follows for the other pages. The camera is not in the simulator.
@@ -4325,6 +4434,10 @@ final class UITests: XCTestCase {
         if here.waitForExistence(timeout: 20) { here.tap() }
         XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
         file.tap()
+        XCTAssertTrue(app.buttons["Read the notes"].waitForExistence(timeout: 30))
+        sleep(2)
+        shot("its pages")
+        app.buttons["Read the notes"].tap()
         graded()
     }
 

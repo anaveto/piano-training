@@ -11,6 +11,10 @@ struct ScorePages: View {
     let done: (Work) -> Void
 
     @AppStorage("printPaper") private var paper = PrintedScore.Paper.a4
+    @AppStorage("printCleans") private var cleans = true
+    /// A scan with a dark edge or yellow paper, and its pages without them as they are printed.
+    @State private var isStained = false
+    @State private var clean: PDFDocument?
     @State private var document: PDFDocument?
     @State private var chosen: [Int] = []
     @State private var written = ""
@@ -31,7 +35,7 @@ struct ScorePages: View {
         VStack(spacing: 0) {
             controls
             Divider()
-            if let document { if isChoosing { grid(document) } else { Pages(document: document, chosen: chosen).id(chosen).accessibilityIdentifier("Pages") } } else { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) }
+            if let document { if isChoosing { grid(document) } else { look(document) } } else { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) }
             if PhotoReader.isThere { Divider(); reader }
         }
         .background(Color.paper)
@@ -55,6 +59,7 @@ struct ScorePages: View {
             done(work)
         }) { SheetEditor(player: player, draft: $0) }
         .onAppear { open() }
+        .task(id: Wish(chosen: chosen, cleans: cleans)) { await prepare() }
         .onDisappear { if draft == nil { reading?.cancel() } }
     }
 
@@ -70,6 +75,34 @@ struct ScorePages: View {
         (document, written) = (own, Self.name(chosen))
     }
 
+    private struct Wish: Equatable { let chosen: [Int], cleans: Bool }
+
+    /// The pages as they are printed, where that is not as they came.
+    private func prepare() async {
+        clean = nil
+        guard let url = Originals.shared.url(of: taken), !chosen.isEmpty else { return }
+        // Not at each tap while pages are chosen.
+        try? await Task.sleep(for: .milliseconds(200))
+        guard !Task.isCancelled else { return }
+        let (chosen, cleans, title) = (chosen, cleans, taken.title)
+        let made = await Task.detached(priority: .userInitiated) { () -> (isStained: Bool, pages: Data?) in
+            guard let own = PDFDocument(url: url) else { return (false, nil) }
+            // A cover and a last page look otherwise than the music.
+            let some = Set([0, chosen.count / 2, chosen.count - 1]).compactMap { own.page(at: chosen[$0]) }
+            let isStained = some.contains { PagesOnPaper.look(at: $0, PagesOnPaper.size(of: $0)).isStained }
+            return (isStained, isStained && cleans ? try? PagesOnPaper.pdf(own, chosen, .a4, title: title, cleans: true) : nil)
+        }.value
+        guard !Task.isCancelled else { return }
+        (isStained, clean) = (made.isStained, made.pages.flatMap(PDFDocument.init))
+    }
+
+    @ViewBuilder private func look(_ own: PDFDocument) -> some View {
+        if isStained, cleans, clean == nil { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) } else {
+            let shown = isStained && cleans ? clean : nil
+            Pages(document: shown ?? own, chosen: shown.map { Array(0..<$0.pageCount) } ?? chosen).id("\(chosen) \(shown != nil)").accessibilityIdentifier("Pages")
+        }
+    }
+
     // MARK: Paper and pages
 
     private var controls: some View {
@@ -78,6 +111,7 @@ struct ScorePages: View {
                 HStack(spacing: 28) { choices }
                 VStack(spacing: 10) { choices }
             }
+            if isStained { Toggle("White paper, no dark edge", "The scan shows old paper or what lay around it. Off: printed as it is.", isOn: $cleans) }
             Text(isChoosing ? "Tap the first and the last page of the piece, or write the numbers, such as 3-7, 9." : note).font(.body).foregroundStyle(.secondary)
         }
         .font(.title3)
@@ -97,7 +131,7 @@ struct ScorePages: View {
 
     private var note: String {
         guard document != nil, !chosen.isEmpty else { return " " }
-        let pages = "Printed as published: " + counted(chosen.count, "page"), sides = paper.sides(chosen.count).count
+        let pages = "The pages as they were published: " + counted(chosen.count, "page"), sides = paper.sides(chosen.count).count
         guard paper == .booklet else { return pages }
         return sides == 1 ? "\(pages) on one side of A3" : "\(pages) on \(counted((sides + 1) / 2, "sheet")) of A3: print on both sides, turn on the short edge, fold in the middle"
     }
@@ -151,16 +185,16 @@ struct ScorePages: View {
     private func printOut() {
         guard let url = Originals.shared.url(of: taken) else { return }
         isMaking = true
-        let (chosen, paper, title) = (chosen, paper, taken.title)
+        let (chosen, paper, cleans, title) = (chosen, paper, cleans && isStained, taken.title)
         Task {
             let made = await Task.detached(priority: .userInitiated) { Result { () throws -> Data in
                 guard let own = PDFDocument(url: url) else { throw PrintedScore.Unprintable(description: "not opened") }
-                return try PagesOnPaper.pdf(own, chosen, paper, title: title)
+                return try PagesOnPaper.pdf(own, chosen, paper, title: title, cleans: cleans)
             } }.value
             isMaking = false
             switch made {
             case .success(let data):
-                log.notice("print of the pages \(Self.name(chosen)) of \(taken.id), \(taken.place): \(paper.rawValue), \(data.count) bytes")
+                log.notice("print of the pages \(Self.name(chosen)) of \(taken.id), \(taken.place): \(paper.rawValue)\(cleans ? ", cleaned" : ""), \(data.count) bytes")
                 if let wrong = printer.print(data, title, paper, sides: paper.sides(chosen.count).count, in: .general) { problem = wrong }
             case .failure(let error):
                 log.error("pages of \(taken.id) not printed: \(error)")

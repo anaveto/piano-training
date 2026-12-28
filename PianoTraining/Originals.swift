@@ -188,7 +188,21 @@ enum PagesOnPaper {
     /// What no printer reaches at the edge, in millimetres.
     static let edge = 5.0
 
-    static func pdf(_ document: PDFDocument, _ pages: [Int], _ paper: PrintedScore.Paper, title: String) throws -> Data {
+    /// How a scan looks, from a small picture of it. Places in points from the lower left corner of the page as it is read.
+    struct Look {
+        /// Where something is printed; a speck of dust does not count, nor does the dark edge.
+        var ink = CGRect.zero
+        /// The sheet without what lay around it.
+        var sheet = CGRect.zero
+        /// The colour of the sheet.
+        var paper = [1.0, 1.0, 1.0]
+        var hasEdge = false
+        /// Clean, it would look otherwise.
+        var isStained: Bool { hasEdge || paper.contains { $0 < 0.93 } }
+    }
+
+    /// `cleans`: without the dark edge of a scan, and its yellow paper white.
+    static func pdf(_ document: PDFDocument, _ pages: [Int], _ paper: PrintedScore.Paper, title: String, cleans: Bool = false) throws -> Data {
         let out = NSMutableData(), point = PrintedScore.point, area = CGSize(width: paper.page.width * point, height: paper.page.height * point)
         var box = CGRect(x: 0, y: 0, width: paper.sheet.width * point, height: paper.sheet.height * point)
         guard let consumer = CGDataConsumer(data: out), let context = CGContext(consumer: consumer, mediaBox: &box, [kCGPDFContextTitle: title] as CFDictionary) else { throw PrintedScore.Unprintable(description: "no PDF") }
@@ -199,7 +213,7 @@ enum PagesOnPaper {
                 context.saveGState()
                 context.translateBy(x: CGFloat(place) * area.width, y: 0)
                 context.clip(to: CGRect(origin: .zero, size: area))
-                draw(page, on: area, turns: paper != .booklet, in: context)
+                draw(page, on: area, turns: paper != .booklet, cleans: cleans, in: context)
                 context.restoreGState()
             }
             context.endPDFPage()
@@ -215,15 +229,23 @@ enum PagesOnPaper {
     }
 
     /// `turns`: a page that is wider than high lies along the paper.
-    private static func draw(_ page: PDFPage, on area: CGSize, turns: Bool, in context: CGContext) {
-        let own = size(of: page), lies = turns && own.width > own.height
-        guard own.width > 0, own.height > 0 else { return }
+    private static func draw(_ page: PDFPage, on area: CGSize, turns: Bool, cleans: Bool, in context: CGContext) {
+        let whole = size(of: page)
+        guard whole.width > 0, whole.height > 0 else { return }
+        let look = look(at: page, whole), box = cleans ? look.sheet : CGRect(origin: .zero, size: whole), lies = turns && box.width > box.height
         let area = lies ? CGSize(width: area.height, height: area.width) : area
         if lies { context.translateBy(x: area.height, y: 0); context.rotate(by: .pi / 2) }
-        let spot = place(own, ink(of: page, own), on: area)
+        let spot = place(box.size, look.ink.isEmpty ? .zero : look.ink.offsetBy(dx: -box.minX, dy: -box.minY), on: area)
         context.translateBy(x: spot.x, y: spot.y)
         context.scaleBy(x: spot.scale, y: spot.scale)
+        context.translateBy(x: -box.minX, y: -box.minY)
+        context.clip(to: box)
         page.draw(with: .cropBox, to: context)
+        guard cleans, look.isStained else { return }
+        // Each colour divided by that of the sheet: the sheet comes out white, and the ink as dark as it was.
+        context.setBlendMode(.colorDodge)
+        context.setFillColor(red: 1 - look.paper[0], green: 1 - look.paper[1], blue: 1 - look.paper[2], alpha: 1)
+        context.fill(box)
     }
 
     /// The whole page in the middle. Only where ink would lie at the edge, out of a printer's reach, is it moved or made smaller.
@@ -239,37 +261,45 @@ enum PagesOnPaper {
         return (shift(area.width, page.width, ink.minX, ink.maxX), shift(area.height, page.height, ink.minY, ink.maxY), scale)
     }
 
-    /// Where something is printed, in points from the lower left corner; a speck of dust does not count.
-    static func ink(of page: PDFPage, _ own: CGSize) -> CGRect {
+    static func look(at page: PDFPage, _ own: CGSize) -> Look {
+        var look = Look(sheet: CGRect(origin: .zero, size: own))
         let scale = 300 / max(own.width, own.height), width = max(1, Int(own.width * scale)), height = max(1, Int(own.height * scale))
-        var dots = [UInt8](repeating: 255, count: width * height)
-        let isDrawn = dots.withUnsafeMutableBytes { bytes -> Bool in
-            guard let context = CGContext(data: bytes.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+        var bytes = [UInt8](repeating: 255, count: 4 * width * height)
+        let isDrawn = bytes.withUnsafeMutableBytes { bytes -> Bool in
+            guard let context = CGContext(data: bytes.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 4 * width, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return false }
             context.setFillColor(gray: 1, alpha: 1)
             context.fill(CGRect(x: 0, y: 0, width: width, height: height))
             context.scaleBy(x: scale, y: scale)
             page.draw(with: .cropBox, to: context)
             return true
         }
-        guard isDrawn else { return .zero }
-        // Darker than the paper of the page, which may be yellow.
-        let paper = Int(dots.sorted()[dots.count * 3 / 4]), limit = UInt8(max(0, min(paper - 60, 170)))
+        guard isDrawn else { return look }
+        let dots = (0..<width * height).map { (Int(bytes[4 * $0]) + Int(bytes[4 * $0 + 1]) + Int(bytes[4 * $0 + 2])) / 3 }
+        // Paper is what most of the page is that is not dark.
+        let light = dots.filter { $0 > 110 }.sorted(), paper = light.isEmpty ? 255 : light[light.count / 2], limit = min(paper - 60, 170)
         var isInk = dots.map { $0 < limit }
-        // The dark edge of a scan is none: what hangs together with the border goes.
-        var edge = (0..<width).flatMap { [$0, (height - 1) * width + $0] } + (0..<height).flatMap { [$0 * width, $0 * width + width - 1] }
-        while let dot = edge.popLast() {
+        // The dark edge of a scan is no ink: all that hangs together with the border.
+        var next = (0..<width).flatMap { [$0, (height - 1) * width + $0] } + (0..<height).flatMap { [$0 * width, $0 * width + width - 1] }, isEdge = [Bool](repeating: false, count: dots.count)
+        while let dot = next.popLast() {
             guard isInk[dot] else { continue }
-            isInk[dot] = false
+            (isInk[dot], isEdge[dot]) = (false, true)
             let column = dot % width, row = dot / width
-            if column > 0 { edge.append(dot - 1) }
-            if column < width - 1 { edge.append(dot + 1) }
-            if row > 0 { edge.append(dot - width) }
-            if row < height - 1 { edge.append(dot + width) }
+            if column > 0 { next.append(dot - 1) }
+            if column < width - 1 { next.append(dot + 1) }
+            if row > 0 { next.append(dot - width) }
+            if row < height - 1 { next.append(dot + width) }
         }
-        var columns = [Int](repeating: 0, count: width), rows = [Int](repeating: 0, count: height)
-        for row in 0..<height { for column in 0..<width where isInk[row * width + column] { columns[column] += 1; rows[row] += 1 } }
-        guard let left = columns.firstIndex(where: { $0 > 1 }), let right = columns.lastIndex(where: { $0 > 1 }), let top = rows.firstIndex(where: { $0 > 1 }), let bottom = rows.lastIndex(where: { $0 > 1 }) else { return .zero }
-        // The first row of the dots is the upper one.
-        return CGRect(x: CGFloat(left) / scale, y: CGFloat(height - 1 - bottom) / scale, width: CGFloat(right - left + 1) / scale, height: CGFloat(bottom - top + 1) / scale)
+        /// The columns or rows of which this holds, from the first to the last.
+        func span(_ count: Int, _ holds: (Int) -> Bool) -> Range<Int>? { (0..<count).first(where: holds).flatMap { first in (0..<count).last(where: holds).map { first..<$0 + 1 } } }
+        /// The first row of the dots is the upper one.
+        func box(_ columns: Range<Int>, _ rows: Range<Int>) -> CGRect { CGRect(x: CGFloat(columns.lowerBound) / scale, y: CGFloat(height - rows.upperBound) / scale, width: CGFloat(columns.count) / scale, height: CGFloat(rows.count) / scale) }
+        if isEdge.count(where: { $0 }) * 50 > dots.count,
+           let columns = span(width, { column in (0..<height).count { !isEdge[$0 * width + column] } * 2 > height }), let rows = span(height, { row in (0..<width).count { !isEdge[row * width + $0] } * 2 > width }), columns.count * 3 > width, rows.count * 3 > height {
+            (look.hasEdge, look.sheet) = (true, box(columns, rows))
+        }
+        if let columns = span(width, { column in (0..<height).count { isInk[$0 * width + column] } > 1 }), let rows = span(height, { row in (0..<width).count { isInk[row * width + $0] } > 1 }) { look.ink = box(columns, rows).intersection(look.sheet) }
+        let near = (0..<dots.count).filter { abs(dots[$0] - paper) < 12 && !isEdge[$0] }
+        if !near.isEmpty { look.paper = (0..<3).map { part in Double(near.reduce(0) { $0 + Int(bytes[4 * $1 + part]) }) / Double(near.count) / 255 } }
+        return look
     }
 }

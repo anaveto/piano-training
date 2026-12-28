@@ -94,7 +94,7 @@ struct PieceScores: View {
     private var archived: String {
         switch desk.archive.state {
         case .asking: "Scans from libraries, free. Searching"
-        case .found(let all): all.isEmpty ? "Scans from libraries, free. Nothing with this title; other words can be tried" : "\(counted(all.count, "scan")) from libraries, free"
+        case .found: desk.archive.count == 0 ? "Scans from libraries, free. Nothing with this title; other words can be tried" : "\(counted(desk.archive.count ?? 0, "scan")) from libraries, free"
         case .failed: "Scans from libraries, free. It did not answer"
         }
     }

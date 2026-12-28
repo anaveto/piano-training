@@ -70,7 +70,7 @@ struct ScoreWords {
 
     /// What is asked for after these words found nothing: fewer, and at last the title alone.
     func next(after words: String) -> String? {
-        let order = [ways.first, "\(surname) \(plain)", plain].compactMap { $0 }
+        let order: [String] = [ways.first ?? "", "\(surname) \(plain)", plain]
         guard let place = order.lastIndex(of: words) else { return nil }
         return order[(place + 1)...].first { $0 != words && !$0.isEmpty }
     }
@@ -83,7 +83,13 @@ struct ScoreWords {
 
 /// The Internet Archive, which takes requests of programs (https://archive.org/developers/bots.html): scans that libraries put there.
 struct InternetArchive: Sendable {
-    struct Entry: Identifiable, Hashable, Sendable { let id: String, title: String, composer: String, year: String, pages: Int? }
+    struct Entry: Identifiable, Hashable, Sendable {
+        let id: String, title: String, composer: String, year: String, pages: Int?
+        /// Its PDF files, once they were asked for.
+        var files: [File]?
+        /// A file that is named after another composer: "Nocturnes, Op.27" holds one of Mendelssohn (28 December 2026).
+        var other: String?
+    }
     struct File: Identifiable, Hashable, Sendable { let name: String, size: Int?; var id: String { name } }
 
     /// The checks give answers of their own.
@@ -143,6 +149,12 @@ struct InternetArchive: Sendable {
         struct Answer: Decodable { struct Row: Decodable { let name: String, size: String? }; let result: [Row] }
         let all = try JSONDecoder().decode(Answer.self, from: await load(URL(string: "https://archive.org/metadata")!.appending(path: entry.id).appending(path: "files"))).result
         return all.filter { $0.name.lowercased().hasSuffix(".pdf") && !$0.name.lowercased().hasSuffix("_text.pdf") }.map { File(name: $0.name, size: $0.size.flatMap { Int($0) }) }
+    }
+
+    /// The name of another composer in the name of a file, and none of the piece's own one.
+    static func other(_ file: File, _ words: ScoreWords, _ composers: Set<String>) -> Bool {
+        let own = Set(PieceList.split(words.surname) + PieceList.split(words.title)), name = PieceList.split(file.name).filter { $0.count > 3 }
+        return own.isDisjoint(with: name) && !composers.isDisjoint(with: name)
     }
 
     func pages(_ file: File, of entry: Entry) async throws -> Data { try await load(URL(string: "https://archive.org/download")!.appending(path: entry.id).appending(path: file.name)) }

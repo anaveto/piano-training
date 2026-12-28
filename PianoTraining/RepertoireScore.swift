@@ -161,6 +161,7 @@ struct ScoreFinder: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(one.title)
                                 Text([one.composer, one.year, one.pages.map { counted($0, "page") } ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                                if let other = one.other { Text("Its file is named “\(other)”: it may be another piece. Look at the pages before you print.").font(.body).foregroundStyle(.fairText) }
                             }
                             Spacer()
                             if archive.loading == one.id { ProgressView() }
@@ -216,7 +217,8 @@ final class ArchiveSearch {
     private(set) var files: [InternetArchive.File] = []
     private(set) var loading: String?
     @ObservationIgnored private var asking: Task<Void, Never>?
-    var count: Int? { if case .found(let all) = state { all.count } else { nil } }
+    /// Without those whose file is named after another composer.
+    var count: Int? { if case .found(let all) = state { all.count { $0.other == nil } } else { nil } }
 
     func look(_ words: ScoreWords) {
         asking?.cancel()
@@ -227,6 +229,7 @@ final class ArchiveSearch {
                 guard !Task.isCancelled else { return }
                 log.notice("Internet Archive: \(all.count) for “\(words.composer) \(words.title)”: \(all.prefix(5).map(\.id))")
                 state = .found(all)
+                await check(words)
             } catch {
                 guard !Task.isCancelled else { return }
                 log.error("Internet Archive: “\(words.title)” not asked: \(error)")
@@ -235,12 +238,28 @@ final class ArchiveSearch {
         }
     }
 
+    /// The names of the files behind the first ones: one that names another composer goes last, with a word on it.
+    private func check(_ words: ScoreWords) async {
+        guard case .found(let all) = state else { return }
+        let composers = await Task.detached { Set(PieceList.shared.composers.compactMap { PieceList.split($0.name).last }.filter { $0.count > 4 }) }.value
+        for one in all.prefix(8) {
+            guard let files = try? await InternetArchive().files(of: one), !Task.isCancelled, case .found(var now) = state, let place = now.firstIndex(where: { $0.id == one.id }) else { continue }
+            now[place].files = files
+            if !words.composer.isEmpty, let file = files.first(where: { InternetArchive.other($0, words, composers) }) {
+                now[place].other = file.name
+                now.append(now.remove(at: place))
+                log.notice("Internet Archive: \(one.id) holds \(file.name)")
+            }
+            state = .found(now)
+        }
+    }
+
     /// The only file of an entry comes at once, of several one is chosen.
     func open(_ entry: InternetArchive.Entry, _ only: @escaping (InternetArchive.File) -> Void) {
         loading = entry.id
         asking = Task {
             do {
-                files = try await InternetArchive().files(of: entry)
+                files = if let known = entry.files { known } else { try await InternetArchive().files(of: entry) }
                 (opened, loading) = (entry, nil)
                 if files.count == 1 { only(files[0]) }
             } catch {
