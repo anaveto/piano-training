@@ -152,14 +152,13 @@ final class Soloist {
         if let (song, way) = Songs.split(item) {
             // A tune that was not met yet sounds twice.
             plan.tunes = course.isSeen(Songs.mark(song.id)) || course.sooner.contains(song.item(.half)) ? 1 : 2
-            let exercise = LeadBook.shared.tunes.first { $0.id == song.id }.flatMap { SoloExercise($0, way, bars: bars, chords: own.chords, bass: own.bass, plan: plan) }
+            let exercise = LeadBook.shared.tunes.first { $0.id == song.id }.flatMap { SoloExercise($0, way, in: Harmony.key(item), bars: bars, chords: own.chords, bass: own.bass, plan: plan) }
             if exercise == nil { log.error("no exercise over \(item, privacy: .public)") }
             return exercise
         }
         guard let (progression, way) = Solo.split(item), let key = Harmony.key(item) else { return nil }
         idea = nil
-        // The idea is heard where it counts.
-        (plan.step, plan.change, plan.listens) = (step, SoloChange.allCases[turn % SoloChange.allCases.count], own.listens || settings.autoSolo && step != .own)
+        (plan.step, plan.change, plan.listens) = (step, SoloChange.allCases[turn % SoloChange.allCases.count], own.hears(step))
         plan.notes = notes
         func made(_ idea: Idea?) -> SoloExercise { SoloExercise(progression, way, in: key, bars: own.bars, turn: turn, chords: own.chords, bass: own.bass, plan: plan, idea: idea) }
         // The first one that was not played yet and is what the way asks for; one of the others once all were.
