@@ -3084,6 +3084,8 @@ final class UITests: XCTestCase {
         let own = photos.cells.matching(NSPredicate(format: "label CONTAINS 'Piano Training'")).firstMatch
         XCTAssertTrue(own.waitForExistence(timeout: 5))
         own.tap()
+        // The app has to come by itself; the picture shows what stands there instead.
+        if !app.wait(for: .runningForeground, timeout: 30) { shot("the app does not come") }
         whole()
         XCTAssertTrue(app.staticTexts["Reading the notes"].waitForExistence(timeout: 30))
         shot("reading")
