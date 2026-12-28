@@ -4,12 +4,12 @@ import CoreML
 /// Writes down the notes of piano sound on the iPad itself: the network of Qiuqiang Kong and others (CC BY 4.0) in the CoreML form of Harmonia by Simon Chen (MIT),
 /// https://github.com/SimonChen026/Harmonia; the steps before and after it as there.
 struct NoteWriter {
-    static let isThere = Bundle.main.url(forResource: "NoteWriter", withExtension: "mlmodelc") != nil
+    static let isThere = Bundle.main.url(forResource: "Transcriber", withExtension: "mlmodelc") != nil
     static let rate = 16000, window = 160_000, hop = 80_000, perSecond = 100.0, most = 3600
     private static let curves = ["reg_onset_output", "reg_offset_output", "frame_output", "velocity_output"]
     private let model: MLModel
 
-    init?(_ url: URL? = Bundle.main.url(forResource: "NoteWriter", withExtension: "mlmodelc")) {
+    init?(_ url: URL? = Bundle.main.url(forResource: "Transcriber", withExtension: "mlmodelc")) {
         guard let url, let model = try? MLModel(contentsOf: url) else { return nil }
         self.model = model
     }
