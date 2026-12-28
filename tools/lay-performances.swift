@@ -32,8 +32,8 @@ DispatchQueue.concurrentPerform(iterations: store.all.count) { index in
     for performance in performances { lay(performance, piece, own.notes) }
     if !misfits.isEmpty { for other in others(piece) { if let ground = ground(other) { for performance in misfits { lay(performance, other, ground.notes, onlyIfFits: true) } } } }
 }
-/// Without a score: on the recording that takes its place.
-let solos = store.solos.filter { $0.value.contains { $0.ground != nil } }.sorted { $0.key < $1.key }
+/// Without a score: on the recording that takes its place, which may be the only one.
+let solos = store.solos.filter { $0.key.hasPrefix("classical/") }.sorted { $0.key < $1.key }
 DispatchQueue.concurrentPerform(iterations: solos.count) { index in
     let (piece, performances) = solos[index]
     guard let lead = performances.first(where: { $0.ground == nil }), let notes = (try? store.strokes(lead)).map(Ground.init)?.notes else { return }

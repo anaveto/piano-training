@@ -193,8 +193,8 @@ def main():
             takes.sort(key=lambda t: bool(lead) and t["id"] != lead[0]["id"])   # the one that all others lie on opens the page
         else:
             some = [t for t in takes if t["video"] or t["player"]]
-            if piece.startswith("classical/") and not some: continue
-            takes = some + ([t for t in takes if not t["video"] and not t["player"] and t.get("refined")][:40 if piece.startswith("own-") else 10] if len({t["player"] for t in some}) < 6 else [])
+            nameless = [t for t in takes if not t["video"] and not t["player"]]; nameless = [t for t in nameless if t.get("refined")] or (nameless if piece.startswith("classical/") and not some else [])
+            takes = some + (nameless[:40 if piece.startswith("own-") else 10] if len({t["player"] for t in some}) < 6 else [])
         begun = len(head)
         for t in takes:
             if t.get("file"): data = open(t["file"], "rb").read() if os.path.exists(t["file"]) else None
