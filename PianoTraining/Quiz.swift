@@ -315,6 +315,15 @@ struct Question {
         }
     }
 
+    /// What was played stands there, and what stood there before stays as right: the question may be asked again.
+    mutating func stand(_ played: [Set<Int>]) {
+        let before = answer
+        answer = answered(played)
+        guard answer != before else { return }
+        for place in others.keys where before[place] != answer[place] { others[place]!.append(before[place]) }
+        if !ways.isEmpty { ways.append(before) }
+    }
+
     /// A note so many letters and half steps above another one, without three signs.
     static func above(_ root: Written, _ letters: Int, _ semitones: Int) -> Written {
         let key = root.key + semitones

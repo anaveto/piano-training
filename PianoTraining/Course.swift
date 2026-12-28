@@ -1012,13 +1012,13 @@ extension Course {
         let own = settings.shifted, chosen = Shift.used(own.heardKeys)
         guard !isAutomatic || own.limited, !own.far.isEmpty || !chosen.isEmpty else { return nil }
         let usual = kind == .familiar || kind.isWhole ? Shift.tune(item).map { [heard($0, item, kind)] } : nil
-        let tries = chosen.isEmpty ? [(usual ?? keys, own.far), ((0..<30).map(MusicKey.init), own.far)] : [(chosen, own.far), (chosen, [])]
-        return tries.lazy.map { Shift.pairs($0.0, keys, $0.1) }.first { !$0.isEmpty }
+        let tries: [(heard: [MusicKey], far: Set<Int>)] = chosen.isEmpty ? [(usual ?? keys, own.far), ((0..<30).map(MusicKey.init), own.far)] : [(chosen, own.far), (chosen, [])]
+        return tries.lazy.map { Shift.pairs($0.heard, keys, $0.far) }.first { !$0.isEmpty }
     }
 
     /// The key in which a tune was begun stays as long as it is among the chosen ones, or none of these can take its place.
     func keeps(_ key: MusicKey, _ item: String, heard: MusicKey? = nil) -> Bool {
-        let own = settings[quiz: subject], isAutomatic = settings[autoQuiz: subject], all = own.keys(for: item, all: isAutomatic && !own.limited)
+        let (own, isAutomatic) = subject == .shift ? (settings.shifted, settings.autoShift) : (settings.byEar, settings.autoByEar), all = own.keys(for: item, all: isAutomatic && !own.limited)
         if let heard, let kind = Quiz.kind(item), let pairs = pairs(item, kind, among: all, isAutomatic: isAutomatic) { return pairs.contains { $0.key == key && $0.heard == heard } }
         return all.contains(key) || !all.contains { open in heard.map { !Shift.isSame($0, open) } ?? true }
     }
@@ -1141,7 +1141,8 @@ extension Course {
         self.count(of: "\(question[0])")
         self.note(question == played)
         // Of a question that was skipped every note is missing.
-        for (note, key) in zip(question, played.isEmpty ? question.map { _ in nil } : played.map(Optional.some)).dropFirst(isGiven && count > 1 ? 1 : 0) {
+        let keys: [Int?] = played.isEmpty ? Array(repeating: nil, count: count) : played
+        for (note, key) in zip(question, keys).dropFirst(isGiven && count > 1 ? 1 : 0) {
             answer("\(note)", right: note == key, seconds: each, usual: count == 1)
             // The note that it was taken for comes back beside it.
             if settings.askMistaken, let key, note != key, self["\(key)"].stage != .waiting { back["\(key)"] = saved.asked + Int.random(in: 1...max(1, settings.mistakenWithin)) }
