@@ -742,10 +742,8 @@ struct TrainingView<Question: View, Controls: View>: View {
         .background(Color.paper)
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong)) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .toolbar {
-            ScoreText(score: trainer.score)
-            SettingsButton(shows: $showsSettings)
-        }
+        .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
+        .toolbar { SettingsButton(shows: $showsSettings) }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

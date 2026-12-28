@@ -102,7 +102,7 @@ struct SoloPage: View {
             .background(Color.paper)
             .navigationTitle("Improvisation")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { SoloAccuracy(trainer: trainer) }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { SoloAccuracy(trainer: trainer) } }
             .onAppear { trainer.enter() }
     }
 }

@@ -179,7 +179,7 @@ private struct AskingBlock<Trainer: Asking, Question: View>: View {
                 trainer.enter()
                 trainer.isOver = { end(practice, trainer.score) }
             }
-            .toolbar { ScoreText(score: trainer.score) }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
     }
 }
 
@@ -206,7 +206,7 @@ private struct SoloBlock: View {
                     return true
                 }
             }
-            .toolbar { SoloAccuracy(trainer: trainer) }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { SoloAccuracy(trainer: trainer) } }
     }
 }
 

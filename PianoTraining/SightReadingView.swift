@@ -243,10 +243,12 @@ struct SightReadingView: View {
         .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if let accuracy = reader.accuracy {
-                Text(accuracy, format: .percent.precision(.fractionLength(0)))
-                    .font(.title2.bold()).monospacedDigit()
-                    .accessibilityLabel("Accuracy \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
+            ToolbarItem(placement: .topBarLeading) {
+                if let accuracy = reader.accuracy {
+                    Text(accuracy, format: .percent.precision(.fractionLength(0)))
+                        .font(.title2.bold()).monospacedDigit()
+                        .accessibilityLabel("Accuracy \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
+                }
             }
         }
     }
