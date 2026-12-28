@@ -73,5 +73,5 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 
 ## Settings and records
 
-- Nearly every number can be changed in the app.
+- Nearly every number can be changed in the app: with - and +, or typed after a tap on it.
 - Every answer and every note played is written to a file on the iPad, one for each day (`PianoTraining/NoteLog.swift`).

@@ -1743,6 +1743,24 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     }
 }
 
+/// A number that is typed for a setting means what the page shows, in each way in which a number stands there; what lies outside is not taken.
+@MainActor func numbers() {
+    let cases: [(name: String, range: ClosedRange<Int>, text: (Int) -> String, typed: [Double: Int?], ends: ClosedRange<Double>)] = [
+        ("a tempo in steps of 2", 20...240, { "\($0) quarter notes a minute" }, [61: 61, 240: 240, 19: nil, 241: nil], 20...240), ("per cent more than all", 5...100, { "held up to \(100 + $0)%" }, [110: 10, 117: 17, 10: nil], 105...200),
+        ("a day less", 1...60, { $0 == 1 ? "no day" : counted($0 - 1, "day") }, [0: 1, 1: 2, 7: 8, 59: 60, 60: nil], 0...59), ("counted from one", 0...7, { $0 == 0 ? "the first note" : "note \($0 + 1)" }, [1: 0, 2: 1, 8: 7, 0: nil], 1...8),
+        ("words for none and one", 0...8, { $0 == 0 ? "not" : $0 == 1 ? "once round" : "\($0) times round" }, [0: 0, 1: 1, 5: 5, 9: nil], 0...8), ("tenths", 5...30, { "\((Double($0) / 10).formatted()) step\($0 == 10 ? "" : "s") off" }, [0.9: 9, 3: 30, 0.4: nil, 9: nil], 0.5...3),
+        ("two numbers", 1...20, { $0 == 1 ? "1 other question" : "1 to \($0) other questions" }, [1: 1, 7: 7, 21: nil], 1...20), ("the number of another one", 0...10, { $0 == 0 ? "as in Automatic: 5" : "\($0)" }, [0: 0, 5: 5, 10: 10, 11: nil], 0...10),
+        ("odd numbers of keys", 0...7, { "\($0 == 0 ? 0 : 2 * $0 + 1) keys" }, [0: 0, 5: 2, 15: 7, 16: nil], 0...15), ("easier or harder", -5...5, { $0 == 0 ? "as it suits you" : "\(abs($0)) step\(abs($0) == 1 ? "" : "s") \($0 < 0 ? "easier" : "harder")" }, [-3: -3, 3: 3, 0: 0, 6: nil], -5...5),
+        ("a share and its rest", 50...75, { $0 == 50 ? "off" : "\($0) : \(100 - $0)" }, [67: 67, 50: 50, 33: nil], 50...75), ("a loudness", 4...124, { "mp (\($0) of 127)" }, [50: 50, 127: nil], 4...124)]
+    for own in cases {
+        let typing = Typing(range: own.range, text: own.text), found = own.typed.keys.sorted().map { ($0, typing.value($0)) }
+        expect("typed for \(own.name), \(typing.ends): \(found.map { "\($0.0.formatted()) is \($0.1.map { own.text($0) } ?? "not taken")" }.joined(separator: ", "))", typing.isThere && typing.ends == own.ends && found.allSatisfy { own.typed[$0.0]! == $0.1 })
+        let odd = own.range.filter { typing.value(typing.shown($0)) != $0 }
+        if own.name != "the number of another one" { expect("each number that stands there can be typed\(odd.isEmpty ? "" : ", but for \(odd)")", odd.isEmpty) }
+    }
+    expect("the name of a note is no number", !Typing(range: 36...84, text: { "\(keyNames[$0 % 12])\($0 / 12 - 1)" }).isThere)
+}
+
 /// Automatic practice: "Skip" uses up the turn of an area only after its least minutes, and one that was skipped before comes after all others, once more; a check-up that is skipped leaves the training there.
 @MainActor func skips() {
     func begun(_ subjects: [Subject], checkUp: Bool) -> (practice: Practice, courses: [Subject: Course]) {
@@ -2118,7 +2136,7 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("marks", marks), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("tapped", tapped), ("skipped", skipped), ("changed", changed), ("breaks", breaks), ("soloBreaks", soloBreaks), ("anyway", anyway), ("skips", skips), ("solos", solos), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("tapped", tapped), ("skipped", skipped), ("changed", changed), ("breaks", breaks), ("soloBreaks", soloBreaks), ("anyway", anyway), ("skips", skips), ("numbers", numbers), ("solos", solos), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")

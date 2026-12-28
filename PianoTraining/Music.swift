@@ -3,6 +3,38 @@ import Foundation
 /// "1 beat", "2 beats".
 func counted(_ number: Int, _ word: String) -> String { "\(number) \(word)\(number == 1 ? "" : "s")" }
 
+/// A number that is typed for a setting. It means what the page shows: "1 day" may be kept as 2, "held up to 110%" as 10.
+struct Typing {
+    let range: ClosedRange<Int>, text: (Int) -> String
+
+    static func numbers(_ text: String) -> [Double] { text.matches(of: #/\d+(?:[.,]\d+)?/#).compactMap { Double($0.output.replacing(",", with: ".")) } }
+
+    /// The number that stands there for a value; where words do, the one before the next.
+    func shown(_ value: Int) -> Double {
+        func own(_ value: Int) -> Double? {
+            let all = Self.numbers(text(value))
+            return all.contains(Double(value)) ? Double(value) : all.first
+        }
+        // A sign stands there in words, as "easier".
+        return range.lowerBound < 0 ? Double(value) : own(value) ?? (value < range.upperBound ? own(value + 1).map { $0 - 1 } : nil) ?? Double(value)
+    }
+
+    /// Names of notes have a number that is not theirs alone.
+    var isThere: Bool { range.count > 1 && shown(range.lowerBound) != shown(range.lowerBound + 1) }
+    var ends: ClosedRange<Double> {
+        // None may be told by the number of something else.
+        let ends = [shown(range.lowerBound), shown(range.upperBound), range.contains(0) && !Self.numbers(text(0)).isEmpty ? 0 : shown(range.lowerBound)]
+        return ends.min()!...ends.max()!
+    }
+
+    /// Nothing for what lies outside.
+    func value(_ typed: Double) -> Int? {
+        guard ends.contains(typed) else { return nil }
+        if let own = Int(exactly: typed), range.contains(own), own == 0 || shown(own) == typed { return own }
+        return range.min { abs(shown($0) - typed) < abs(shown($1) - typed) }
+    }
+}
+
 let keyNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"]
 let blackKeys: Set = [1, 3, 6, 8, 10]
 

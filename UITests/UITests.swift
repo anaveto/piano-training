@@ -1837,6 +1837,37 @@ final class UITests: XCTestCase {
         shot("climbed")
     }
 
+    /// A number of the settings is typed: a tap on it opens a field. One that is out of range is not taken, and an empty field changes nothing.
+    func testTypedNumber() {
+        app.buttons["Sight reading"].tap()
+        manual()
+        for _ in 0..<8 where !stepper("60 quarter notes a minute").isHittable { app.swipeUp(velocity: 400) }
+        func open(_ value: String) {
+            stepper(value).coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).tap()
+            XCTAssertTrue(app.textFields["Tempo"].waitForExistence(timeout: 5), "no field at \(value)")
+        }
+        open("60 quarter notes a minute")
+        see("From 20 to 240", 5)
+        shot("a field for the number")
+        app.textFields["Tempo"].typeText("61")
+        app.buttons["Done"].firstMatch.tap()
+        stands("61 quarter notes a minute")
+        open("61 quarter notes a minute")
+        app.textFields["Tempo"].typeText("900")
+        see("Only from 20 to 240", 5)
+        XCTAssertFalse(app.buttons["Done"].firstMatch.isEnabled)
+        shot("out of range")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.3)).tap()
+        XCTAssertTrue(app.textFields["Tempo"].waitForNonExistence(timeout: 5))
+        stands("61 quarter notes a minute")
+        open("61 quarter notes a minute")
+        app.buttons["Done"].firstMatch.tap()
+        stands("61 quarter notes a minute")
+        // The stepper stays.
+        stepper("61 quarter notes a minute").buttons.element(boundBy: 1).tap()
+        stands("63 quarter notes a minute")
+    }
+
     /// What had its turn today rests, and "Play it anyway" begins it all the same; afterwards it rests as before.
     func testPlayAnyway() {
         let today = Calendar.current.dateComponents([.day], from: DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!, to: .now - 4 * 3600).day!
