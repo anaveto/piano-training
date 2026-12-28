@@ -87,10 +87,10 @@ PY
                         for group in "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*; do
                           grep -q "FileProvider.LocalStorage" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null && mkdir -p "$group/File Provider Storage" && cp "$out/No music.pdf" "$group/File Provider Storage/"
                         done;;
-      # A file of 24 pages in Files, each as heavy to draw as a scan.
+      # A PDF of 200 pages in Files, all as heavy to draw as a scan.
       "STEP many pages"*) python3 -I - "$out/Many pages.pdf" <<'PY'
 import sys, zlib
-w, h, count = 8000, 11200, 24; rows = [bytes([250]) * w, bytes(60 if x % 170 > 30 else 250 for x in range(w))]
+w, h, count = 8000, 11200, 200; rows = [bytes([250]) * w, bytes(60 if x % 170 > 30 else 250 for x in range(w))]
 picture = zlib.compress(b"".join(rows[y % 200 < 70] for y in range(h))); marks = b"q 595 0 0 842 0 0 cm /I Do Q"
 parts = [b"<</Type/Catalog/Pages 2 0 R>>", b"<</Type/Pages/Kids[%s]/Count %d>>" % (b" ".join(b"%d 0 R" % (3 + 3 * n) for n in range(count)), count)]
 for n in range(count):

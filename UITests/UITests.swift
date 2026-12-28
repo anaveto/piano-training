@@ -4572,7 +4572,7 @@ final class UITests: XCTestCase {
         graded()
     }
 
-    /// A file of 24 heavy pages: the app goes on while their small pictures are drawn, and also when the page closes meanwhile. The log says how long it stood still.
+    /// A volume of 200 heavy pages: the app goes on while their small pictures are drawn, and also when the page closes meanwhile. The log says how long it stood still. A piece at its end is chosen by its numbers and printed by itself.
     func testManyPages() throws {
         step("add A")
         see("Connected")
@@ -4587,7 +4587,22 @@ final class UITests: XCTestCase {
             XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
             file.tap()
             XCTAssertTrue(app.buttons["Page 1"].waitForExistence(timeout: 60), "the small pages")
-            if turn == 2 { sleep(20); shot("pages") }
+            if turn == 2 {
+                sleep(20)
+                shot("pages")
+                app.textFields["Pages"].tap()
+                app.textFields["Pages"].typeText("197-199\n")
+                app.buttons["Look at them"].tap()
+                XCTAssertTrue(any("The pages as they were published: 3 pages").waitForExistence(timeout: 20))
+                sleep(3)
+                shot("the last piece")
+                app.buttons["Print"].firstMatch.tap()
+                sleep(12)
+                shot("print dialogue")
+                print("DIALOGUE \(app.debugDescription.contains("Copies"))")
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.97)).tap()
+                sleep(2)
+            }
             app.buttons["Done"].firstMatch.tap()
             XCTAssertTrue(app.buttons["Page 1"].waitForNonExistence(timeout: 60))
             sleep(3)
