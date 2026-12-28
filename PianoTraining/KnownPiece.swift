@@ -18,6 +18,7 @@ enum KnownPiece {
         let atRead: Double?, atKnown: Double?
         /// The reader saw something there: a rest.
         var isRest = false
+        var isSmall = false
         /// How much each sign stands before the note, by its alteration; and whether the read note and the known one need one.
         var signs: [Int: Double] = [:], readNeeds = false, knownNeeds = false
     }
@@ -85,10 +86,10 @@ enum KnownPiece {
     }
 
     /// Where only the notes of a piece are known, not its hands and lengths: the reading with these notes in place of its own, chord beside chord.
-    static func bars(_ read: Sheet, notes: [Identifier.Note]) -> Sheet {
-        var out = read
+    static func bars(_ read: Sheet, notes: [Identifier.Note]) -> (sheet: Sheet, places: Set<SIMD2<Int>>) {
+        var out = read, places: Set<SIMD2<Int>> = []
         let known = Identifier.Chords(notes)
-        guard known.count > 0 else { return out }
+        guard known.count > 0 else { return (out, places) }
         // The chords of both hands together, in their order.
         var chords: [(bar: Int, tick: Int, own: [Tone])] = []
         for bar in read.bars.indices {
@@ -96,7 +97,7 @@ enum KnownPiece {
             chords += Dictionary(grouping: own, by: \.tick).sorted { $0.key < $1.key }.map { (bar, $0.key, $0.value) }
         }
         let a = chords.map { Set($0.own.map(\.pitch.key)) }, b = (0..<known.count).map { place in Set(known.keys[known.starts[place]..<known.starts[place + 1]].map(Int.init)) }
-        guard !a.isEmpty else { return out }
+        guard !a.isEmpty else { return (out, places) }
         // As bits: many chords are held against many.
         func bits(_ keys: Set<Int>) -> SIMD2<UInt64> { keys.reduce(into: SIMD2()) { if 0..<128 ~= $1 { $0[$1 / 64] |= 1 << UInt64($1 % 64) } } }
         let x = a.map(bits), y = b.map(bits), sizes = (a.map { Double($0.count) }, b.map { Double($0.count) })
@@ -117,10 +118,12 @@ enum KnownPiece {
         while i > 0, j > 0 {
             if abs(cost[i][j] - cost[i - 1][j - 1] - apart(i - 1, j - 1)) < 1e-9 {
                 (i, j) = (i - 1, j - 1)
-                let (bar, _, own) = chords[i], extra = own.filter { !b[j].contains($0.pitch.key) }
+                let (bar, tick, own) = chords[i], extra = own.filter { !b[j].contains($0.pitch.key) }
                 var missing = b[j].subtracting(a[i]).sorted()
                 // A chord that has nothing in common is another place.
-                guard !a[i].isDisjoint(with: b[j]) || a[i].count == 1 && b[j].count == 1, !(extra.isEmpty && missing.isEmpty) else { continue }
+                guard !a[i].isDisjoint(with: b[j]) || a[i].count == 1 && b[j].count == 1 else { continue }
+                places.insert([bar, tick])
+                if extra.isEmpty, missing.isEmpty { continue }
                 for tone in extra.sorted(by: { $0.spot.event == $1.spot.event ? $0.spot.pitch! > $1.spot.pitch! : $0.spot.event > $1.spot.event }) {
                     let near = missing.min { abs($0 - tone.pitch.key) < abs($1 - tone.pitch.key) }
                     if let near, let rank = tone.spot.pitch {
@@ -131,7 +134,7 @@ enum KnownPiece {
                 for key in missing { if let near = own.min(by: { abs($0.pitch.key - key) < abs($1.pitch.key - key) }) { out.bars[bar].voices[near.spot.voice].events[near.spot.event].pitches.append(spelled(key, like: nil, read.sharps(at: bar), isAcross: near.pitch.isAcross)) } }
             } else if abs(cost[i][j] - cost[i - 1][j] - Double(a[i - 1].count) - 0.05) < 1e-9 { i -= 1 } else { j -= 1 }
         }
-        return out
+        return (out, places)
     }
 
     /// On the line or space where the note was read, if a sign makes it that key.
@@ -169,6 +172,13 @@ enum KnownPiece {
 
         /// By the staff lines where the picture has them, else by the notes that were read.
         func rows(_ sheet: Sheet, _ bar: Int, _ hand: Int) -> Rows? {
+            guard let rows = placed(sheet, bar, hand) else { return nil }
+            // Right only if heads stand where the notes would be that were read.
+            let heads = KnownPiece.tones(sheet, bar, hand).filter { !$0.isGrace }.compactMap { tone in tone.at.map { head(tone.pitch.step - 7 * sheet.up(bar, hand, tone.tick), near: Double($0.x), rows) } }
+            return heads.isEmpty || ScanInk.median(heads) >= 0.6 ? rows : nil
+        }
+
+        private func placed(_ sheet: Sheet, _ bar: Int, _ hand: Int) -> Rows? {
             // The reader gives one place for a chord, that of one of its notes.
             struct Mark { let x: Double, y: Double; var steps: [Int] }
             func marks(_ staff: Int, _ bar: Int) -> [Mark] {
@@ -298,7 +308,7 @@ enum KnownPiece {
                 return eye.signs(shown(tone.pitch.step, tick), near: at, rows)
             }
             for tone in extra { if let k = missing.firstIndex(where: { $0.pitch.step == tone.pitch.step }) {
-                out.append(Difference(kind: .sign, event: tone.spot, tick: tick, read: tone.pitch, known: missing[k].pitch, atRead: head(tone), atKnown: nil, signs: signs(tone), readNeeds: !isFree(tone.pitch, tick, own), knownNeeds: !isFree(missing[k].pitch, tick, others)))
+                out.append(Difference(kind: .sign, event: tone.spot, tick: tick, read: tone.pitch, known: missing[k].pitch, atRead: head(tone), atKnown: nil, isSmall: tone.isGrace, signs: signs(tone), readNeeds: !isFree(tone.pitch, tick, own), knownNeeds: !isFree(missing[k].pitch, tick, others)))
                 missing.remove(at: k)
                 extra.removeAll { $0.spot == tone.spot }
             } }
@@ -308,7 +318,7 @@ enum KnownPiece {
                 return best
             }
             while let near = nearest() {
-                out.append(Difference(kind: .other, event: near.0.spot, tick: tick, read: near.0.pitch, known: near.1.pitch, atRead: head(near.0), atKnown: head(near.1)))
+                out.append(Difference(kind: .other, event: near.0.spot, tick: tick, read: near.0.pitch, known: near.1.pitch, atRead: head(near.0), atKnown: head(near.1), isSmall: near.0.isGrace))
                 extra.removeAll { $0.spot == near.0.spot }
                 missing.removeAll { $0.spot == near.1.spot }
             }
@@ -318,18 +328,33 @@ enum KnownPiece {
         return out
     }
 
+    /// The signs that were read and that the piece has too: how they look in the picture.
+    static func agreed(_ read: Sheet, _ bar: Int, _ known: Sheet, _ other: Int, _ hand: Int, _ eye: Eye) -> [(alter: Int, signs: [Int: Double])] {
+        guard let rows = eye.rows(read, bar, hand) else { return [] }
+        let own = tones(read, bar, hand), sharps = read.sharps(at: bar)
+        return chords(own, tones(known, other, hand)).flatMap { pair in
+            pair.read.filter { tone in pair.known.contains { $0.pitch.key == tone.pitch.key } }.compactMap { tone -> (alter: Int, signs: [Int: Double])? in
+                let before = own.filter { $0.pitch.step == tone.pitch.step && $0.tick < tone.tick }.max { $0.tick < $1.tick }
+                guard tone.pitch.alter != before?.pitch.alter ?? MusicKey(rawValue: sharps + 7).sign(ofStep: ((tone.pitch.step % 7) + 7) % 7), let at = tone.at else { return nil }
+                return (tone.pitch.alter, eye.signs(tone.pitch.step - 7 * read.up(bar, hand, tone.tick), near: Double(at.x), rows))
+            }
+        }
+    }
+
     // MARK: What the known piece decides
 
     /// Another score or recording of the piece, laid over the reading: bar for bar the same, with its own notes.
     struct Witness {
         let sheet: Sheet
+        /// The chords that it has, by bar and tick; elsewhere it says nothing.
+        let places: Set<SIMD2<Int>>
         /// A recording may lack a note that was played too softly.
         let isTyped: Bool
 
         /// It has what was read there, or a score has not what the other one has.
         func speaks(against own: Difference, _ read: Sheet, _ bar: Int, _ hand: Int) -> Bool {
             let there = Set((0...1).flatMap { KnownPiece.tones(sheet, bar, $0) }.filter { $0.tick == own.tick }.map(\.pitch.key))
-            guard !there.isEmpty else { return false }
+            guard places.contains([bar, own.tick]), !own.isSmall else { return false }
             if let key = own.read?.key, there.contains(key) { return true }
             return isTyped && own.known.map { !there.contains($0.key) } ?? false
         }
@@ -567,7 +592,7 @@ enum KnownPiece {
     private static func witnesses(_ sheet: Sheet, _ parts: [Part], _ identifier: Identifier) -> [Witness] {
         let pieces = Set(parts.map(\.index))
         return identifier.items.indices.filter { pieces.contains(identifier.items[$0].piece) }.prefix(24).compactMap { item in
-            let own = Witness(sheet: bars(sheet, notes: identifier.notes(of: item)), isTyped: identifier.isTyped(item)), agreement = bars(sheet, own.sheet).agreement
+            let laid = bars(sheet, notes: identifier.notes(of: item)), own = Witness(sheet: laid.sheet, places: laid.places, isTyped: identifier.isTyped(item)), agreement = bars(sheet, own.sheet).agreement
             log.notice("known piece: beside it item \(item), \(own.isTyped ? "a score" : "a recording", privacy: .public), \(String(format: "%.2f", agreement), privacy: .public) of the notes the same")
             return agreement >= 0.85 ? own : nil
         }
@@ -593,7 +618,7 @@ enum KnownPiece {
         func first() -> Int { (out.fixes.items.map(\.id).max() ?? -1) + 1 }
         let others = identifier.map { witnesses(sheet, parts, $0) } ?? []
         if !known.bars.isEmpty { out.fixes.add(compared(sheet, with: known, eyes, first: first(), others: others), to: &out.sheet) }
-        if !notes.isEmpty { out.fixes.add(compared(out.sheet, with: bars(out.sheet, notes: notes), eyes, first: first(), hasLengths: false, others: others), to: &out.sheet) }
+        if !notes.isEmpty { out.fixes.add(compared(out.sheet, with: bars(out.sheet, notes: notes).sheet, eyes, first: first(), hasLengths: false, others: others), to: &out.sheet) }
         return out
     }
 }

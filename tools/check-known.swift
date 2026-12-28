@@ -48,7 +48,7 @@ for line in try String(contentsOfFile: files[1], encoding: .utf8).split(separato
         // NOTES=1: as if only the notes were known, without hands and lengths.
         if ProcessInfo.processInfo.environment["NOTES"] == nil { found.fixes.add(KnownPiece.compared(sheet, with: typed, [KnownPiece.Eye(image)].compactMap { $0 }, first: 1000), to: &found.sheet) } else {
             let notes = typed.sounding(tempo: 60).map { Identifier.Note(time: $0.on, key: $0.key, length: $0.off - $0.on) }
-            found.fixes.add(KnownPiece.compared(sheet, with: KnownPiece.bars(sheet, notes: notes), [KnownPiece.Eye(image)].compactMap { $0 }, first: 1000, hasLengths: false), to: &found.sheet)
+            found.fixes.add(KnownPiece.compared(sheet, with: KnownPiece.bars(sheet, notes: notes).sheet, [KnownPiece.Eye(image)].compactMap { $0 }, first: 1000, hasLengths: false), to: &found.sheet)
         }
     }
     let compared = worked() - start, known = found.fixes.items.filter { $0.change.kind == .known }

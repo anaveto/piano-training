@@ -106,13 +106,9 @@ final class PieceSearch {
     private static func keep(_ notes: [Identifier.Note], _ isPage: Bool, _ matches: [String]) {
         struct Search: Encodable { let time: Date, isPage: Bool, notes: [[Double]], matches: [String] }
         let own = Search(time: .now, isPage: isPage, notes: notes.map { [$0.time, Double($0.key), $0.length] }, matches: matches)
-        let folder = URL.libraryDirectory.appending(path: "Logs/kept/\(own.time.formatted(.iso8601.year().month().day()))")
-        Task.detached(priority: .utility) {
-            do {
-                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                try JSONEncoder().encode(own).write(to: folder.appending(path: "search-\(Int(own.time.timeIntervalSince1970)).json"), options: .atomic)
-            } catch { log.error("search not kept: \(error, privacy: .public)") }
-        }
+        guard let data = try? JSONEncoder().encode(own) else { return }
+        let name = log.keep(data, "search.json")
+        log.notice("what is this piece: its notes are kept as \(name, privacy: .public)")
     }
 
     func look(at picture: UIImage) {
