@@ -91,7 +91,7 @@ final class Practice {
     /// The settings of a session: every training by itself, and the band in place of the target of sight reading.
     private static func steered(_ settings: Settings) -> Settings {
         var settings = settings
-        (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads) = (true, true, true, true, true, true, true, true, true, true)
+        (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads, settings.autoFingers) = (true, true, true, true, true, true, true, true, true, true, true)
         (settings.readsFree, settings.leavesAreas) = (false, true)
         (settings.target, settings.margin) = ((settings.practiceLow + settings.practiceHigh) / 2, max(1, (settings.practiceHigh - settings.practiceLow) / 2))
         (settings.rhythmTarget, settings.rhythmMargin) = (settings.target, settings.margin)
@@ -113,7 +113,7 @@ final class Practice {
     }
 
     /// The trainings in the order in which they have their check-up.
-    private static let order: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .keys, .technique, .harmony, .leads, .solo, .passages]
+    private static let order: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .keys, .technique, .fingers, .harmony, .leads, .solo, .passages]
 
     /// Nobody plays from chord symbols who cannot read them: these trainings come after the first chords of Chord notation.
     static func waits(_ subject: Subject, _ courses: [Subject: Course]) -> Bool {

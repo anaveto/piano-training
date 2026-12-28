@@ -10,3 +10,6 @@ struct RhythmBook { static let things: Set<String> = [] }
 extension Rhythm {
     static let piece = 4, uses: [String: Double] = [:]
 }
+
+/// And without those of Fingering.
+extension Fingering { static let isThere = false }

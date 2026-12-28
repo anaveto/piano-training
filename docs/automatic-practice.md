@@ -21,11 +21,12 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 
 ## What has to be perfect
 
-An exercise of Scales and exercises, a rhythm and a passage have to be perfect.
+An exercise of Scales and exercises, a rhythm, a passage and the passages of Fingering have to be perfect.
 
 - It is worked at one tempo through its keys, faster until the first mistakes. Then only the keys that failed come, from slower up to just before that tempo. Then it rests until the next day.
 - It comes a little every day until it was perfect at its full tempo on three days. Leaps take turns, and wider ones come in before that.
 - If it brings no gain for some days, only the notes or bars where it goes wrong come, until they are faster than the whole was.
+- If it is no faster after 7 turns either, a trial shows [where it stops](how-it-judges.md#where-a-tempo-stops).
 
 In all other trainings 80 to 90% are to be right. Tempo and difficulty follow that.
 

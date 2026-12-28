@@ -1,6 +1,6 @@
 # The trainings in detail
 
-[README](../README.md) names the eleven trainings in short. This page says what each of them holds.
+[README](../README.md) names the twelve trainings in short. This page says what each of them holds.
 
 - Every training has an automatic mode, in which the app chooses what comes next and how hard it is, and the choice by hand: with "Automatic" off, everything on the training's first page can be set.
 - The info button on a first page says what the training is good for. The info button of an exercise says what is asked.
@@ -123,6 +123,21 @@ Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-a
 - **In real pieces:** bars of real pieces that have the pattern, easy ones first, harder ones as they go well. In the automatic mode they come right after an exercise that is fast enough; by hand, in place of the exercises. They need a file for Sight reading and one of their own; see [music-files.md](music-files.md).
 
 In the automatic mode the tempo follows how well it goes, and the groups (scales, arpeggios, chords, octaves, double notes, fingers, leaps, left hand) take turns from day to day.
+
+- **Where a tempo stops:** when an exercise gets no faster although all is clean below, the app finds the place in a trial of about a minute, names what stands there and shows another movement for it, with a moving drawing. Then both ways are played in turns, and the better one stays. "Where does it stop?" asks for it at any time. Fingering and Learn a piece have it, too; see [how it judges](how-it-judges.md#where-a-tempo-stops).
+
+### Fingering
+
+Which finger takes which key, in short passages from real pieces. They need a file for Sight reading and one of their own; see [music-files.md](music-files.md).
+
+- **Find it.** The player tries the passage, and nothing counts.
+- **Tell it.** The app hears keys, not fingers. So the fingers are played on five neighboring keys, C to G, in the rhythm of the passage. A tap on a note corrects its finger.
+- **Another way.** The fingers of the printed score where it has some, else those that the app finds for the player's hand, with the reason. A second one gets by without stretching. The app's way is one good way, not the right one.
+- **Both at speed.** Both ways are played in turns, slowly and then faster. The one that was clean more often is kept; without a clear difference it is the player's own.
+- **Later days.** The passage comes back without numbers and gets faster, until it runs at its speed.
+- **Ten stages,** what easy music needs most first: five keys; a little wider or closer; the same key again; a new place; thumb under; chords; a key held while others play; octaves; both hands; and passages of hard pieces, the player's own among them.
+- **Small and large hands.** The app asks once how far each hand reaches, when a passage needs it. What is too wide is rolled, jumped with the pedal, or shared with the other hand.
+- **Long runs** can be played in groups first, each in one place of the hand.
 
 ### Rhythm
 

@@ -73,6 +73,13 @@ extension Settings {
             (rhythm.judgesEvenness, rhythm.listens) = (first.rhythm.judgesEvenness, first.rhythm.listens)
             (rhythmErrors, weakHand, easySteps, leastPlayed) = (first.rhythmErrors, first.weakHand, first.easySteps, first.leastPlayed)
             resetJudging()
+        case .fingers:
+            (fingerRule, fingerOrder, fingerErrors, push) = (first.fingerRule, first.fingerOrder, first.fingerErrors, first.push)
+            // What the hands reach is no setting, and the stages stand on the page itself.
+            let (reach, tooWide, stages) = (fingering.reach, fingering.tooWide, fingering.stages)
+            fingering = first.fingering
+            (fingering.reach, fingering.tooWide, fingering.stages) = (reach, tooWide, stages)
+            resetJudging()
         case .passages:
             (passageRule, passageOrder, push) = (first.passageRule, first.passageOrder, first.push)
             (playing.practice, playing.newKeys, playing.made, playing.varied, playing.apart, playing.within, playing.heart) = (first.playing.practice, first.playing.newKeys, first.playing.made, first.playing.varied, first.playing.apart, first.playing.within, first.playing.heart)
@@ -185,6 +192,10 @@ struct SettingsSheet: View {
                     rule($settings.rhythmRule, Settings.first.rhythmRule, of: "rhythms")
                     judging
                     look
+                case .fingers:
+                    fingers
+                    rule($settings.fingerRule, Settings.first.fingerRule, of: "passages")
+                    judging
                 case .technique:
                     technique
                     FirstTime(settings: $settings, subject: subject)
@@ -229,7 +240,7 @@ struct SettingsSheet: View {
                 }
                 Toggle("The last one on another day", "The last of them has to be right on a later day. What you remember only for the moment does not count as known.", isOn: rule.nextDay)
                 Number(isKeys ? "Other exercises between the first two" : "Other questions between the first two",
-                       "How many others come after the first right one before the same one comes again. Higher is harder." + ([.harmony, .solo, .rhythm].contains(subject) ? " With nothing else left it comes sooner." : ""),
+                       "How many others come after the first right one before the same one comes again. Higher is harder." + ([.harmony, .solo, .rhythm, .fingers].contains(subject) ? " With nothing else left it comes sooner." : ""),
                        usual: first.distance, rule.distance, 0...100) { "\($0)" }
                 Factor("Longer in between each time", "How that number grows each time it is right. With 2: first 2 others, then 4, then 8.", usual: first.growth, rule.growth, 1...5) { "\($0) times as many" }
                 Number("By chance, more in between", "How many more may come in between, by chance. Without them it is easy to guess what comes next.", usual: first.chance, rule.chance, 0...100, step: 5) { "up to \($0)% more" }
@@ -292,7 +303,7 @@ struct SettingsSheet: View {
     }
 
     private var order: Binding<[String]> {
-        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
+        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .rhythm: $settings.rhythmOrder; case .fingers: $settings.fingerOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
     }
 
     /// The rule in numbers.
@@ -456,6 +467,35 @@ struct SettingsSheet: View {
             scroll
             Number(.errors, usual: first.soloErrors, $settings.soloErrors, 1...10) { "\($0)" }
         }
+    }
+
+    @ViewBuilder private var fingers: some View {
+        let own = settings.fingering, usual = first.fingering
+        Section {
+            Number("Passages of each stage", "How many different passages come of each of the ten stages.", usual: usual.count, $settings.fingering.count, 1...30) { "\($0)" }
+            Number("The next stage opens after", "So many passages of a stage have to be found before the next one begins. Less: it gets harder sooner.", usual: usual.opens, $settings.fingering.opens, 1...30) { $0 == 1 ? "1 passage" : "\($0) passages" }
+            Number("Done at", "A passage is done when it runs at this speed. Higher: you work longer on each.", usual: usual.goal, $settings.fingering.goal, 60...900, step: 20) { "\($0) notes a minute" }
+            Number("But no faster than", "Passages with few notes would get too fast otherwise.", usual: usual.most, $settings.fingering.most, 40...240, step: 5) { "\($0) quarter notes a minute" }
+            Toggle("A passage comes back without numbers", "On later days you play your fingers from memory, and a button shows them. Off: the numbers stay on the page.", isOn: $settings.fingering.hides)
+            Pushing(push: $settings.push)
+        } header: { Text("Automatic mode") } footer: { Text("The rows about mistakes and tempo are the same as in “\(Subject.technique.title)”.") }
+        Section {
+            Number("Tempos at which both ways are played", "Each of them once with your fingers and once with the other ones. More: the result is surer, and it takes longer.", usual: usual.rounds, $settings.fingering.rounds, 1...8) { "\($0)" }
+            Number("The slowest of them", "The last one is always the speed at which the passage is done.", usual: usual.first, $settings.fingering.first, 20...100, step: 5) { "\($0)% of it" }
+            Number("One way is better when it was clean", "With less than that between them your own fingers stay. When it is close, both come once more.", usual: usual.ahead, $settings.fingering.ahead, 1...8) { $0 == 1 ? "once more" : $0 == 2 ? "twice more" : "\($0) times more" }
+            Toggle("Also a way without stretching", "Beside the other way the app offers one in which the hand moves along instead of opening.", isOn: $settings.fingering.loose)
+            Seconds("Time to look before each round", "To see whose fingers come next.", usual: usual.look, $settings.fingering.look, least: 0, most: 20)
+        } header: { Text("Both ways at speed") }
+        Section("Page") {
+            Number("Runs in groups from", "For a long run in one hand the page offers to play it in groups that each lie under the hand.", usual: usual.groups, $settings.fingering.groups, 0...40) { $0 == 0 ? "never" : "\($0) notes on" }
+            Seconds("Wait before the next passage", "The time to read what was said of the last one.", usual: usual.wait, $settings.fingering.wait, least: 0, most: 60)
+            Number(.errors, usual: first.fingerErrors, $settings.fingerErrors, 1...10) { "\($0)" }
+        }
+        Section {
+            LabeledContent("Right hand", value: own.reached(0))
+            LabeledContent("Left hand", value: own.reached(1))
+            Button("Ask me again") { (settings.fingering.reach, settings.fingering.tooWide) = (usual.reach, usual.tooWide) }.disabled(own.reach == usual.reach && own.tooWide == usual.tooWide)
+        } header: { Text("How far your hands reach") } footer: { Text("The app asks when a passage needs an octave or more: you hold the two keys once, or say that it is too wide.") }
     }
 
     private var scroll: some View { Seconds(.scroll, usual: first.scroll, $settings.scroll, least: 0, most: 1) }
@@ -623,7 +663,7 @@ struct SettingsSheet: View {
     }
 
     private var errors: WritableKeyPath<Settings, Int> {
-        switch subject { case .technique: \.techniqueErrors; case .rhythm: \.rhythmErrors; case .harmony: \.harmonyErrors; case .leads: \.leadsErrors; case .passages: \.passageErrors; default: \.keyErrors }
+        switch subject { case .technique: \.techniqueErrors; case .rhythm: \.rhythmErrors; case .fingers: \.fingerErrors; case .harmony: \.harmonyErrors; case .leads: \.leadsErrors; case .passages: \.passageErrors; default: \.keyErrors }
     }
 }
 
@@ -756,5 +796,41 @@ struct PassButton: View {
 
     var body: some View {
         if course.isPlacing { Button(course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.tall).font(.title3) }
+    }
+}
+
+/// When a tempo is a limit that practice alone does not get past, and what comes then (Wall.swift).
+struct WallRules: View {
+    @Binding var rule: Wall.Rule
+    private let first = Wall.Rule()
+
+    var body: some View {
+        PaperForm {
+            Section {
+                Toggle("Look for the place where it stops", "It holds for “Scales and exercises”, “Fingering” and “Learn a piece”. The button “Where does it stop?” on the page of an exercise does the same at any time.", isOn: $rule.isOn)
+            }
+            if rule.isOn {
+                Section {
+                    Number("Turns without a gain", "So many days with an exercise, one after the other, on which it got no faster.", usual: first.turns, $rule.turns, 3...30) { "\($0) turns" }
+                    Number("All of them within", nil, usual: first.within, $rule.within, 3...90) { counted($0, "day") }
+                    Number("A gain is at least", "How much faster than before it has to have been clean.", usual: first.gain, $rule.gain, 1...20) { "\($0)%" }
+                    Number("At the same place on", "On so many of these days it went wrong at the same place. Slips fall anywhere.", usual: first.days, $rule.days, 1...max(1, rule.turns)) { counted($0, "day") }
+                    Number("Only mistakes near the limit", "What goes wrong slower than this does not count here.", usual: first.near, $rule.near, 50...100, step: 5) { "from \($0)% of it" }
+                    Number("Clean below the limit", "Otherwise the exercise is not learned yet, and needs time.", usual: first.clean, $rule.clean, 50...100, step: 5) { "\($0) of 100 times" }
+                    Number("Below the limit means", nil, usual: first.below, $rule.below, 50...100, step: 5) { "up to \($0)% of it" }
+                    Number("Not when it is nearly done", nil, usual: first.share, $rule.share, 50...100) { "from \($0)% of the goal" }
+                } header: { Text("When a tempo is a limit") } footer: { Text("Tried on invented players: of 100 with one place that stops them about 95 were found, and of 100 who simply learn 3 were stopped for nothing.") }
+                Section("Finding the place, and changing something there") {
+                    Number("How fast the short groups are", "The groups of the trial, and the tempo that the place has to reach.", usual: first.trial, $rule.trial, 100...150, step: 5) { "\($0)% of the limit" }
+                    Number("Your way and the new way begin at", nil, usual: first.slow, $rule.slow, 30...100, step: 5) { "\($0)% of the limit" }
+                    Number("Each way at each of three tempos", nil, usual: first.again, $rule.again, 1...10) { counted($0, "time") }
+                    Number("The whole exercise meanwhile", "It goes on every day, but no faster than this, so that you do not practise mistakes.", usual: first.cap, $rule.cap, 50...100, step: 5) { "up to \($0)% of the limit" }
+                    Number("The place has to be clean on", "Then the whole exercise gets faster again.", usual: first.sure, $rule.sure, 1...10) { counted($0, "day") }
+                    Number("Rest after two changes that did not help", nil, usual: first.rest, $rule.rest, 1...60) { counted($0, "day") }
+                }
+                Section { ResetButton(title: "Default values", loss: "The numbers on this page go back to their first values.") { rule = first } }
+            }
+        }
+        .navigationTitle("Where a tempo stops")
     }
 }

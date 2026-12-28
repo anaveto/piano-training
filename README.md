@@ -2,7 +2,7 @@
 
 Piano Training is an iPad app for people who learn or play the piano. The iPad is connected to a digital piano. The app shows or plays something, you play it on the piano, and the app shows which notes were right and what was wrong with the others.
 
-Its eleven trainings cover reading music, rhythm, playing by ear, chords and harmony, technique, improvisation, and difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces. Beginners can start with the names of the keys.
+Its twelve trainings cover reading music, rhythm, playing by ear, chords and harmony, technique, fingering, improvisation, and difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces. Beginners can start with the names of the keys.
 
 ![The home page: a large button "Automatic practice", below it the eleven trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
@@ -36,6 +36,7 @@ This page describes version 35 (December 2026). The practice times and results i
 **Technique**
 
 - **Scales and exercises.** Scales, arpeggios, chords, octaves, trills, leaps, finger patterns and pedal, in every key.
+- **Fingering** (needs music files). You find the fingers for short passages of real pieces, see another way, and keep the one that goes better at speed.
 - **Rhythm.** Written rhythms for one hand or two, from quarter notes to clave patterns and 7 against 5.
 
 **Making music**
@@ -127,6 +128,7 @@ In this repository or in the app that it builds:
 - Photo reader: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
 - Type on printed pages: Libre Bodoni, SIL Open Font License (`PianoTraining/LibreBodoni-OFL.txt`).
+- Fingers (`PianoTraining/Fingers.swift`, `PianoTraining/Fingers-v1.bin`): after [auto-fingering](https://github.com/sunstrikes/auto-fingering) by sunstrikes, Apache License 2.0, with its model of printed fingers from Mutopia (CC0), [RANOTE](https://ranote.zzxxccvv.com/en/about/sources) (CC BY 4.0) and PDMX (CC BY 4.0); ten of its weights after [PianoMotion Studio](https://github.com/shafranek-js/pianomotion-studio) by shafranek-js, MIT with attribution. Notices: `PianoTraining/Fingers-LICENSE.txt`.
 - Voicings (`PianoTraining/Voicing.swift`): after the voicing dictionary of [tonal](https://github.com/tonaljs/tonal), MIT.
 - Frequencies of chords (`PianoTraining/ChordOrder.swift`) and progressions (`PianoTraining/Harmony.swift`), counted from:
   - [Chordonomicon](https://huggingface.co/datasets/Musictheory94/Chordonomicon) (arXiv 2410.22046), CC BY-NC 4.0

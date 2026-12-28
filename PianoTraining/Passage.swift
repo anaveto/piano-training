@@ -547,6 +547,17 @@ final class Passage {
         return own.map { Sheet.Sounding(key: $0.key + shift, on: (sounds($0.start) - sounds(first)) * pace, off: (sounds($0.end) - sounds(first)) * pace) }
     }
 
+    /// Its notes for the test keyboard, with the loudness that is asked for; a log line holds about 1,000 characters.
+    func tell(_ notes: [Piece.Note], _ asked: ((_ staff: Int, _ tick: Int) -> Double?)? = nil) {
+        for first in stride(from: 0, to: notes.count, by: 50) {
+            let part = notes[first..<min(first + 50, notes.count)].map { note -> String in
+                let on = sounds(note.start), off = sounds(note.end)
+                return "\(note.key == 0 ? 0 : note.key + shift):\(Int(on.rounded())):\(Int((note.touch == .staccato ? (on + off) / 2 : off).rounded())):\(note.staff)" + (asked?(note.staff, note.start).map { ":\(Int($0.rounded()))" } ?? "")
+            }.joined(separator: " ")
+            log.debug("notes start=\(self.start) tick=\(self.tick) \(part, privacy: .public)")
+        }
+    }
+
     /// What is said of the loudness and the pedal when it is over, and how much harder than usual the keys were struck on the whole.
     func express(touch: Double) -> (text: String?, touch: Double?) {
         let options = settings.options

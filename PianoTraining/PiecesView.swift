@@ -94,7 +94,9 @@ struct PiecesView: View {
                 course.adopt(settings)
             }
         } message: { Text("Its passages and their progress go with it.") }
-        .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
+        .navigationDestination(isPresented: $started) {
+            Walls(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) { waits, ask in SightReadingView(player, statistics, course, settings, waiting: waits, ask: ask) }
+        }
         .onChange(of: settings) {
             settings.save()
             course.adopt(settings)

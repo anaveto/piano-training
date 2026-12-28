@@ -194,7 +194,9 @@ extension Course {
                 return .loudness
             }
             guard let own = next(in: part) else { continue }
-            if let climb = Speeds.shared.climb(own.id, own.now, start: Int(start(own).rounded()), most: own.goal, isNew: isNew(own), push) { return .climb(own, climb) }
+            // At a wall the whole of it goes no faster than it is clean.
+            let most = Speeds.shared.stops[own.id]?.most(own.goal, settings.wall) ?? own.goal
+            if let climb = Speeds.shared.climb(own.id, own.now, start: Int(start(own).rounded()), most: most, isNew: isNew(own), push) { return .climb(own, climb) }
         }
         return nil
     }
@@ -212,18 +214,41 @@ extension Course {
         return Speeds.shared.climb(Self.id(rhythm: item), [0], start: isNew ? settings.push.firstTempo : Int(tempo(rhythm: item).rounded()), most: goal(rhythm: item), isNew: isNew, settings.push)
     }
 
+    /// The name under which the speed of an item is kept that is pushed by itself: a rhythm, a fingering.
+    func pushed(_ item: String) -> String? { subject == .rhythm ? Self.id(rhythm: item) : subject == .fingers ? Self.id(fingers: item) : nil }
+
     /// One was begun and is not put away: it takes as long as it takes.
-    var isPushing: Bool { subject == .rhythm && !isPlacing && Speeds.shared.climbs.contains { $0.key.hasPrefix("rhythm/") && $0.value.day == today() && !$0.value.isOver && leaving[$0.key] == nil } }
+    var isPushing: Bool { pushed("").map { name in !isPlacing && Speeds.shared.climbs.contains { $0.key.hasPrefix(name) && $0.value.day == today() && !$0.value.isOver && leaving[$0.key] == nil } } ?? false }
 
     /// It was put away for today.
     func climbed(rhythm item: String, _ climb: Climb) {
-        let rule = rule, speeds = Speeds.shared, id = Self.id(rhythm: item), goal = goal(rhythm: item)
+        reach(item, Double(putAway(item, Self.id(rhythm: item), goal(rhythm: item))))
+    }
+    /// How far it is by its speed; the tempo at which it was clean.
+    private func putAway(_ item: String, _ id: String, _ goal: Int) -> Int {
+        let rule = rule, speeds = Speeds.shared
         speeds.settle(id, [0], goal: Int((0.99 * Double(goal)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays))
         let tempo = speeds.last["\(id):0"]?.tempo ?? Climb.slowest, record = speeds.records[id]!
-        reach(item, Double(tempo))
         keep(item, isKnown: record.isDone, steps: Int(Double(tempo) / Double(goal) * Double(needed)), due: record.due)
         turnsDone += 1
         log.notice("put away \(id, privacy: .public): \(tempo) of \(goal)")
+        return tempo
+    }
+
+    // MARK: Fingering
+
+    static func id(fingers item: String) -> String { "fingers/" + item }
+
+    /// Fingers that were found come back on another day, faster while they are clean, until the first mistake. `tempo`: at which they were clean when they were found. Nothing if it was today.
+    func climb(fingers item: String, tempo: Int, goal: Int) -> Climb? {
+        let id = Self.id(fingers: item), most = max(Climb.slowest + 1, goal)
+        return Speeds.shared.climb(id, [0], start: max(Climb.slowest, tempo * 3 / 4), most: Speeds.shared.stops[id]?.most(most, settings.wall) ?? most, settings.push)
+    }
+
+    /// It was put away for today.
+    func climbed(fingers item: String, goal: Int) {
+        _ = putAway(item, Self.id(fingers: item), goal)
+        watch(Self.id(fingers: item), [0], goal)
     }
 
     /// A pattern, or a passage in one hand or both, that was never played. Another way of playing it, more keys or less notes are not new.
@@ -265,7 +290,7 @@ extension Course {
             let isStuck = speeds.records[exercise.id]!.gap == settings.stuckDays && !speeds.records[exercise.id]!.isDone
             if speeds.records[exercise.id]!.isDone { speeds.lengthen(exercise.group) } else if isStuck { speeds.lengthen(exercise.group, after: settings.stuckDays) }
             // While some keys stand at a wall they alone come: past it all keys come back, not a part of them.
-        } else if exercise.variation == nil, speeds.walls[exercise.id] != nil, speeds.isStuck(exercise.id, settings.partTurns), speeds.spot(exercise.id) != nil, canBeSmaller(exercise) { speeds.shorten(exercise.id) }
+        } else if exercise.variation == nil, speeds.walls[exercise.id] != nil, speeds.isStuck(exercise.id, settings.partTurns), speeds.spot(exercise.id) != nil, speeds.stops[exercise.id]?.isAtWork != true, canBeSmaller(exercise) { speeds.shorten(exercise.id) }
         for key in exercise.keys where !exercise.isOnce && exercise.variation != "part" && (exercise.variation == nil || subject == .passages) {
             guard let tempo = speeds.last["\(exercise.id):\(key)"]?.tempo else { continue }
             let share = min(1, Double(tempo) / Double(exercise.goal))
@@ -276,10 +301,56 @@ extension Course {
             // Of a passage the share of the piece's tempo.
             if reached > 0 { reach(exercise.group, subject == .passages ? reached / Double(exercise.goal) : reached) }
         }
+        watch(exercise)
         train(part(of: exercise.item(exercise.keys[0])))
         owe(exercise)
         turnsDone += 1
         log.notice("put away \(exercise.id, privacy: .public): \(climb.clean ?? 0) of \(exercise.goal), walls \(climb.stand.count)")
+    }
+
+    // MARK: At a wall
+
+    /// The step that an exercise at a wall has today, beside the exercise itself: the trial, both ways, the place alone, or the last word.
+    var wallTurn: (id: String, wall: Wall)? {
+        let day = today(), stops = Speeds.shared.stops.filter { $0.value.isDue(day) }
+        guard settings.wall.isOn, !isPlacing, !stops.isEmpty else { return nil }
+        let ids = subject == .fingers ? path.map(Self.id(fingers:)) : climbs ? (focus.map { [$0] } ?? parts).flatMap { exercises(in: $0) }.map(\.id) : []
+        return ids.lazy.compactMap { id in stops[id].map { (id, $0) } }.first
+    }
+    /// The change that helped at a wall of it, in a few words.
+    func advice(_ group: String) -> String? { Speeds.shared.stops[group].flatMap { [.groups, .whole, .past].contains($0.step) ? $0.words : nil } }
+
+    /// An exercise was put away for today, or a smaller part of it: has it come to a wall, or past one?
+    private func watch(_ exercise: Exercise) {
+        // Leaps, and four notes in any order, are other ones each time: a place in them says nothing.
+        guard exercise.variation == nil || exercise.variation == "part", subject == .passages || Drill(exercise.group).map({ ![.reach, .orders].contains($0.form) }) == true else { return }
+        guard let whole = exercises(in: part(of: exercise.item(exercise.keys[0]))).first(where: { $0.id == exercise.group }) else { return }
+        watch(exercise.group, whole.keys, whole.goal)
+    }
+    private func watch(_ id: String, _ keys: [Int], _ goal: Int) {
+        guard settings.wall.isOn else { return }
+        let speeds = Speeds.shared, rule = settings.wall
+        if var own = speeds.stops[id] {
+            if own.step == .rest { (own.step, own.since) = (.whole, today() - 1) }
+            if [.whole, .teacher].contains(own.step) { own.passed(speeds.last["\(id):\(own.key)"]?.tempo ?? 0, rule) }
+            if own != speeds.stops[id] {
+                log.notice("wall \(id, privacy: .public): \(own.step.rawValue, privacy: .public)")
+                speeds.stop(own, id)
+            }
+            if own.isAtWork { return }
+            // It comes seldom from then on.
+            if own.step == .teacher { speeds.rest(id, days: 7) }
+        }
+        guard var wall = speeds.wall(id, keys, goal: goal, rule) else { return }
+        if var own = speeds.stops[id], own.key == wall.key, [.whole, .teacher].contains(own.step) {
+            own.again(rule, today())
+            wall = own
+        }
+        // The whole of it comes, not a part.
+        if speeds.records[id + "~part"] != nil { speeds.lengthen(id) }
+        if wall.step == .rest { speeds.rest(id, days: rule.rest) }
+        speeds.stop(wall, id)
+        log.notice("wall \(id, privacy: .public) key=\(wall.key) at \(wall.tempo) of \(goal), place \(wall.place) hand \(wall.hand): \(wall.step.rawValue, privacy: .public)")
     }
 
     private func canBeSmaller(_ exercise: Exercise) -> Bool {

@@ -72,6 +72,30 @@ A mistake at a tempo that was clean on the day before ends the climb of the day,
 
 The app keeps the fastest clean tempo.
 
+### Where a tempo stops
+
+A tempo is a limit, not too little practice, when four things hold:
+
+- in the last 7 turns, within 14 days, the fastest clean tempo rose by less than 3%;
+- on 5 of these days it went wrong at the same place;
+- up to 85% of that tempo at least 85 of 100 times were clean;
+- it is below 97% of the goal.
+
+Then the app plays no guess, but tries it out:
+
+1. Each group of notes comes by itself, up to the first note of the next one, at 115% of the limit, twice at most. Where one or two groups fail, it is that place; if both hands play there, each comes alone, too. Where none fails, it is the way from one group to the next. Where more fail, no place is slower than the rest, and all goes on as before.
+2. The app names what stands there, such as a leap or the thumb going under, and shows another movement or other fingers for it.
+3. Both ways are played in turns at 60, 100 and 115% of the limit, three times each. The new way stays when it was clean at least three times more.
+4. On the next days the place comes by itself, until it was clean at 115% on two days. The whole stays at 85% of the limit meanwhile. After that it gets faster again.
+
+After two changes that did not help it rests for 14 days. If it still stops there, it is one for a teacher who watches. The app hears the result, not the movement: it never says why something stops.
+
+## Fingering
+
+- The fingers that are told do not count, whatever they are. What counts is how the passage sounds: the right keys, in time, held for their length, as in Scales and exercises.
+- One way is better than the other when it was clean twice more. When it is close, both come once more.
+- In a check-up fingers that nobody would choose make a passage half right at most.
+
 ## Questions
 
 In Notes and chords by ear, Playing by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.

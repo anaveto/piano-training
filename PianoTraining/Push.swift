@@ -296,13 +296,21 @@ final class Speeds {
     private(set) var records: [String: Record]
     /// By the exercise and the key: the places at which it went wrong the last times, a note of an exercise or a bar of a passage, and in which hand.
     private(set) var spots: [String: [[Int]]]
+    /// By the exercise and the key: its last turns, try by try; and by the exercise the wall at which it stands (Wall.swift).
+    var turns: [String: [Wall.Turn]]
+    var stops: [String: Wall]
     /// The checks set another day.
     @ObservationIgnored var today: () -> Int = { Date.days(since: 2026) }
     @ObservationIgnored private let isKept: Bool
 
     init(isKept: Bool = true) {
         func saved<Value: Decodable>(_ key: String) -> [String: Value] { !isKept ? [:] : Kept.defaults([String: Value].self, key) ?? [:] }
-        (self.isKept, best, last, climbs, walls, records, spots) = (isKept, saved("speeds"), saved("lastSpeeds"), saved("climbs"), saved("walls"), saved("records"), saved("spots"))
+        (self.isKept, best, last, climbs, walls, records, spots, turns, stops) = (isKept, saved("speeds"), saved("lastSpeeds"), saved("climbs"), saved("walls"), saved("records"), saved("spots"), saved("turns"), saved("stops"))
+    }
+    func keepWalls() {
+        guard isKept else { return }
+        UserDefaults.standard.set(try? JSONEncoder().encode(turns), forKey: "turns")
+        UserDefaults.standard.set(try? JSONEncoder().encode(stops), forKey: "stops")
     }
 
     /// It was put away today in this key: it comes again tomorrow.
@@ -416,6 +424,12 @@ final class Speeds {
         for (value, key) in [(try? JSONEncoder().encode(last), "lastSpeeds"), (try? JSONEncoder().encode(climbs), "climbs"), (try? JSONEncoder().encode(walls), "walls"), (try? JSONEncoder().encode(spots), "spots")] { UserDefaults.standard.set(value, forKey: key) }
     }
 
+    /// It rests for so many days.
+    func rest(_ id: String, days: Int) {
+        records[id, default: Record()].due = today() + days
+        keepRecords()
+    }
+
     private func keepRecords() { if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(records), forKey: "records") } }
 
     /// What was deleted begins from the start if it comes again. `gone`: asked of the name of the exercise, without a key.
@@ -424,6 +438,8 @@ final class Speeds {
         func own(_ id: String) -> String { id.split(separator: ":").dropLast().joined(separator: ":") }
         (best, last) = (best.filter { !gone(name(own($0.key))) }, last.filter { !gone(name(own($0.key))) })
         (climbs, walls, records) = (climbs.filter { !gone(name($0.key)) }, walls.filter { !gone(name($0.key)) }, records.filter { !gone(name($0.key)) })
+        (turns, stops) = (turns.filter { !gone(name(own($0.key))) }, stops.filter { !gone($0.key) })
+        keepWalls()
         guard isKept else { return }
         func save(_ value: some Encodable, _ key: String) { UserDefaults.standard.set(try? JSONEncoder().encode(value), forKey: key) }
         save(best, "speeds"); save(last, "lastSpeeds"); save(climbs, "climbs"); save(walls, "walls"); save(records, "records")

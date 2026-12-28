@@ -215,6 +215,7 @@ final class Course {
         case .solo: (settings.solo.items, settings.soloOrder)
         case .leads: (settings.leads.items, settings.leadsOrder)
         case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
+        case .fingers: (settings.fingering.items, settings.fingerOrder)
         case .passages: (Pieces.shared.items.filter(settings.playing.takes), settings.passageOrder)
         }
         // In automatic practice areas that are off do not come, not even in the check-up.
@@ -273,15 +274,15 @@ final class Course {
 
     private var day: Day { saved.day.flatMap { $0.day == today() ? $0 : nil } ?? Day(day: today()) }
 
-    /// Progressions, improvisations and rhythms: clean once, or tried so many times, and it rests until tomorrow.
-    private var isDaily: Bool { [.harmony, .solo, .rhythm].contains(subject) }
+    /// Progressions, improvisations, rhythms and fingerings: clean once, or tried so many times, and it rests until tomorrow.
+    private var isDaily: Bool { [.harmony, .solo, .rhythm, .fingers].contains(subject) }
     /// So does a whole tune by ear.
     private func isDaily(_ item: String) -> Bool { isDaily || subject == .byEar && Quiz.isWhole(item) }
     private var isAtWholes: Bool { subject == .byEar && focus.map(Quiz.isWhole) == true }
     func isPutAway(_ item: String) -> Bool {
         guard isDaily(item), !isPlacing else { return false }
-        // A rhythm that is stuck rests for some days.
-        if subject == .rhythm, let due = Speeds.shared.records[Self.id(rhythm: item)]?.due, due > today() { return true }
+        // A rhythm or a fingering that is stuck rests for some days.
+        if let id = pushed(item), let due = Speeds.shared.records[id]?.due, due > today() { return true }
         return day.done.contains(item) || day.tries[item] ?? 0 >= settings.tries
     }
 
@@ -317,6 +318,7 @@ final class Course {
         case .solo: settings.soloRule
         case .leads: settings.leadsRule
         case .rhythm: settings.rhythmRule
+        case .fingers: settings.fingerRule
         case .passages: settings.passageRule
         }
     }
@@ -714,6 +716,7 @@ final class Course {
         case .solo: return Solo.name(item) ?? item
         case .leads: return Leads.name(item) ?? item
         case .rhythm: return Rhythm.name(item) ?? item
+        case .fingers: return Fingering.name(item) ?? item
         case .technique: return Drill.split(item).flatMap { group, key in Drill(group)?.title(in: key) } ?? item
         case .passages: return Pieces.shared.name(item) ?? item
         }
@@ -756,6 +759,11 @@ extension Course {
 
     /// A tune comes when phrases go well that are not much easier than its own, its bass when the tune itself was right once, and its chords after that. What the settings leave out holds nothing up.
     func isReached(_ item: String) -> Bool {
+        // A stage of Fingering opens when enough passages of the one before were found.
+        if subject == .fingers, self[item].stage == .waiting, let place = parts.firstIndex(of: part(of: item)), place > 0 {
+            let before = members[parts[place - 1]] ?? []
+            return before.filter { self[$0].shown }.count >= min(before.count, settings.fingering.opens)
+        }
         guard subject == .byEar, self[item].stage == .waiting, let kind = Quiz.kind(item), kind.isWhole else { return true }
         let id = Quiz.rest(item)
         for before in [Quiz.Kind.roots, .whole] where kind != .whole && before != kind && place["\(before.rawValue):\(id)"] != nil { return isBuilt("\(before.rawValue):\(id)") }
@@ -1046,7 +1054,7 @@ extension Course {
     /// It was never played but in a check-up. What one took as learned without asking for it was not played either.
     func isUnplayed(_ id: String) -> Bool {
         let whole = String(id.prefix { $0 != "~" })
-        return !Speeds.shared.knows(subject == .rhythm ? Self.id(rhythm: id) : id) && !saved.items.contains { $0.value.shown && $0.value.isTaken != true && unit($0.key) == whole }
+        return !Speeds.shared.knows(pushed(id) ?? id) && !saved.items.contains { $0.value.shown && $0.value.isTaken != true && unit($0.key) == whole }
     }
 
     /// It was not even seen: a round to read it comes first, which is not graded.
@@ -1186,6 +1194,22 @@ extension Course {
         note(share >= hard)
         count(of: item, isClean: share >= easy)
         answer(item, right: share >= hard, quick: old >= 0.95 * Rhythm.pace(item) * Double(settings.push.firstTempo) || self[item].steps + steps < needed - 1, steps: steps)
+    }
+
+    /// The fingers of a passage were found, and were clean at this tempo.
+    func found(_ item: String, tempo: Int, goal: Int) {
+        count(of: item, isClean: true)
+        keep(item, isKnown: false, steps: max(1, Int(Double(tempo) / Double(goal) * Double(needed))), due: today() + 1)
+        fill()
+        save()
+    }
+
+    /// One whose fingers were found before was played at speed.
+    func played(fingers item: String, climb: Climb, goal: Int) {
+        count(of: item, isClean: climb.isOver ? true : nil)
+        if climb.isOver { climbed(fingers: item, goal: goal) }
+        fill()
+        save()
     }
 
     /// The share of the piece's tempo at which a passage was clean in all keys.

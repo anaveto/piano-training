@@ -1,6 +1,6 @@
 // Checks how the speed is pushed: slowly at first, faster until the first mistake, back before it for the clean ones, put away until the
 // next day; through the keys, all at one tempo, then the ones with a mistake by themselves until they are past the wall.
-//   swiftc -O -swift-version 5 -o check-push check-push.swift(as main.swift) ../PianoTraining/{Push,Kept,Day}.swift; ./check-push
+//   swiftc -O -swift-version 5 -o check-push check-push.swift(as main.swift) no-passages.swift ../PianoTraining/{Music,Evenness,Push,Kept,Day,Shade,Expression,ChordTypes,ChordOrder,Bank,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Sheet,Engraver,Lead,Fingers,Fingering,FingerOrder,Wall}.swift; ./check-push
 import Foundation
 import os
 

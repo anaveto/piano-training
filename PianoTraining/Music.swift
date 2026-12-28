@@ -177,6 +177,7 @@ struct Settings: Codable, Equatable {
     var autoRhythm = true
     var autoHarmony = true
     var autoLeads = true
+    var autoFingers = true
     var duration = 0.2
     /// Time between two notes: in a sequence, from an answer to its replay, and from there to the next question.
     var spacing = 0.2
@@ -234,6 +235,7 @@ struct Settings: Codable, Equatable {
     var harmonyRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var leadsRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var rhythmRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
+    var fingerRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var passageRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 1, days: 2)
     /// The notes that the automatic mode brings in, and the most in a row.
     var autoLow = 48
@@ -254,6 +256,7 @@ struct Settings: Codable, Equatable {
     var soloOrder: [String] = []
     var leadsOrder: [String] = []
     var rhythmOrder: [String] = []
+    var fingerOrder: [String] = []
     var passageOrder: [String] = []
     /// Seconds before the first question, and before the count of sight reading.
     var firstWait = 0.5
@@ -274,6 +277,7 @@ struct Settings: Codable, Equatable {
     var soloErrors = 5
     var leadsErrors = 5
     var rhythmErrors = 5
+    var fingerErrors = 5
     var passageErrors = 5
     /// Per cent of the size that the staff has by itself, and of the page's width for sight reading.
     var staffSize = 100
@@ -321,6 +325,7 @@ struct Settings: Codable, Equatable {
     var rhythmTarget = 85
     var rhythmMargin = 5
     var rhythm = Rhythm()
+    var fingering = Fingering()
     /// And for passages.
     var playing = Playing()
     var tempoStep = 5
@@ -384,6 +389,8 @@ struct Settings: Codable, Equatable {
     /// After so many turns without a gain a smaller part of it comes; 0: never.
     var partTurns = 2
     var stuckDays = 1
+    /// When a tempo is a wall, and what comes then.
+    var wall = Wall.Rule()
     /// Trainings that the home screen does not show.
     var hidden: Set<String> = []
     /// The cards of the home screen that stand open, and the seconds in which parts of a page open, close and move.

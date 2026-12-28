@@ -5,6 +5,7 @@
 *.passages
 *.rhythms
 *.figures
+*.fingers
 # Made by tools/verovio/make.sh.
 /Verovio/
 build/

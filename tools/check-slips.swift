@@ -1,6 +1,6 @@
 // Measures what single slips do to the tempo of an exercise over eight weeks (Push.swift): a turn a day, in one key, two and fifteen, with a slip in 0 to 10 % of
 // the rounds, for a player who gets better, who stays, whose start was too fast, and who can do less after four weeks.
-//   swiftc -O -swift-version 5 -o check-slips check-slips.swift(as main.swift) ../PianoTraining/{Push,Kept,Day}.swift; ./check-slips
+//   swiftc -O -swift-version 5 -o check-slips check-slips.swift(as main.swift) no-passages.swift ../PianoTraining/{Music,Evenness,Push,Kept,Day,Shade,Expression,ChordTypes,ChordOrder,Bank,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Sheet,Engraver,Lead,Fingers,Fingering,FingerOrder,Wall}.swift; ./check-slips
 import Foundation
 import os
 

@@ -76,6 +76,7 @@ extension Subject {
         case .keys: 0xE6B27F
         case .rhythm: 0xE49690
         case .technique: 0x8FC8BF
+        case .fingers: 0xE3CF8F
         case .passages: 0x778CB7
         case .solo: 0x7EA87F
         }

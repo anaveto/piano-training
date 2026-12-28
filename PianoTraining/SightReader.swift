@@ -253,6 +253,14 @@ final class SightReader {
         return Guide.of(course.subject, passage.item ?? "", settings, facts)
     }
 
+    /// The exercise at hand whose speed is pushed, for the trial of a wall: not one hand alone, another touch, or music that is another one each time.
+    var stands: (id: String, key: Int, tempo: Int)? {
+        _ = current
+        guard phase != .stopped, settings.wall.isOn, let stood = turns[playing], runs.indices.contains(stood.run), let own = runs[stood.run].climbing, own.variation == nil || own.variation == "part",
+              course.subject == .passages || Drill(own.group).map({ ![.reach, .orders].contains($0.form) }) == true else { return nil }
+        return (own.group, stood.key, stood.tempo)
+    }
+
     func pause(judging: Bool = true) {
         guard phase == .playing else { return }
         advance(to: Self.now)
@@ -752,7 +760,7 @@ final class SightReader {
                 let title = page == .notes ? drill.title(in: key) : page == .symbol ? drill.symbol(in: key) : "\(drill.name): \(next)"
                 let figure = settings.autoTechnique ? Double(drill.figure) : 1, details = drill.details, remark = course.isPlacing ? course.remark(item) : nil, free = isFree
                 func heading(_ tempo: Int, _ more: String?, _ isKnown: Bool) -> String {
-                    "\(title)\n" + (details + [free ? "in free tempo" : Passage.blank("\(tempo) quarter notes a minute", unless: isKnown), remark ?? more ?? ""].filter { !$0.isEmpty }).joined(separator: " · ")
+                    "\(title)\n" + (details + [climbing.flatMap { course.advice($0.group) } ?? "", free ? "in free tempo" : Passage.blank("\(tempo) quarter notes a minute", unless: isKnown), remark ?? more ?? ""].filter { !$0.isEmpty }).joined(separator: " · ")
                 }
                 played[passages.count] = (drill, item, variation)
                 var settings = settings
@@ -1084,11 +1092,11 @@ final class SightReader {
                 if let some { sheet = sheet.excerpt(some) }
                 let engraving = try sheet.engraved(engraver), metre = engraving.piece
                 let first = key == nil ? max(0, own.bars.lowerBound - 2) : own.bars.lowerBound
-                parts[passages.count] = (item, own.id, piece.name(own), piece.id, first, sheet.begins, altered == nil && hand == nil && some == nil && (key == nil || key?.sharps == piece.sheet.sharps(at: own.bars.lowerBound)))
+                parts[passages.count] = (item, own.id, piece.name(own), piece.id, first + (some?.lowerBound ?? 0), sheet.begins, altered == nil && hand == nil && some == nil && (key == nil || key?.sharps == piece.sheet.sharps(at: own.bars.lowerBound)))
                 pace?.climb.per = Piece.quarters(metre.beats, metre.unit)
                 func heading(_ tempo: Int, _ more: String?, _ isKnown: Bool) -> String {
                     let share = Double(tempo) / Double(max(1, piece.sheet.tempo))
-                    let words = [key?.name ?? "within the piece", some.map { "only \(piece.sheet.name($0)), where it goes wrong" }, hidden > 0 ? hidden < 1 ? "by heart, \(Int((100 * hidden).rounded()))% of the notes hidden" : "by heart" : nil, hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }, altered.map { $0.rawValue.lowercased() },
+                    let words = [key?.name ?? "within the piece", some.map { "only \(piece.sheet.name($0)), where it goes wrong" }, hidden > 0 ? hidden < 1 ? "by heart, \(Int((100 * hidden).rounded()))% of the notes hidden" : "by heart" : nil, hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }, altered.map { $0.rawValue.lowercased() }, course.advice(exercise.group),
                              Passage.blank(metre.tempo(tempo) + (share < 0.995 ? ", \(Int((share * 100).rounded()))% of the piece's" : ""), unless: isKnown), more]
                     return piece.name(own) + "\n" + words.compactMap { $0 }.joined(separator: " · ")
                 }
@@ -1448,6 +1456,16 @@ final class SightReader {
         let stood = turns[number], isDone = stood.map { runs[$0.run].climb.isOver } ?? false
         if let stood {
             let id = runs[stood.run].id, climbing = runs[stood.run].climbing
+            // For a wall each turn counts, also the clean ones, and those of a smaller part.
+            if !passage.isBrokenOff, let climbing, climbing.variation == nil || climbing.variation == "part" {
+                let drill = played[answered - 1]?.drill, bars = part?.bars ?? []
+                // A part of a passage begins later in it, in bars of the same length.
+                let before = max(0, (part?.first ?? 0) - (Pieces.shared.find(climbing.group + ":heart")?.1.bars.lowerBound ?? 0)) * passage.piece.bar
+                let places = passage.isClean ? [] : passage.faulty.compactMap { fault -> (place: Int, hand: Int)? in
+                    (drill.map { $0.origin(at: fault.tick, fault.staff, in: passage.piece.key) } ?? (bars.isEmpty ? nil : (fault.tick + before) / Wall.grid)).map { ($0, fault.staff) }
+                }
+                Speeds.shared.tried(climbing.group, stood.key, at: stood.tempo, passage.isClean, places)
+            }
             if passage.isBrokenOff { turn = "stopped: \(passage.tempo) again" } else {
                 // The first time of all is no record.
                 let exercise = runs[stood.run].pushed, wasPlayed = Speeds.shared.best["\(id):\(stood.key)"] != nil
@@ -1621,14 +1639,7 @@ final class SightReader {
             return
         }
         let asked = settings.options.dynamics == .no || !piece.hasLevels ? nil : Expression.asked(piece.signs, ticks: piece.ticks)
-        // For the test keyboard; a log line holds about 1,000 characters.
-        for first in stride(from: 0, to: notes.count, by: 50) {
-            let part = notes[first..<min(first + 50, notes.count)].map { note -> String in
-                let on = passage.sounds(note.start), off = passage.sounds(note.end)
-                return "\(note.key == 0 ? 0 : note.key + passage.shift):\(Int(on.rounded())):\(Int((note.touch == .staccato ? (on + off) / 2 : off).rounded())):\(note.staff)" + (asked?(note.staff, note.start).map { ":\(Int($0.rounded()))" } ?? "")
-            }.joined(separator: " ")
-            log.debug("notes start=\(passage.start) tick=\(passage.tick) \(part, privacy: .public)")
-        }
+        passage.tell(notes, asked)
     }
 
     /// Counts the beats down, then the music begins or goes on.

@@ -198,10 +198,12 @@ struct SightReadingView: View {
     private let practice: Practice?
     /// A piece by itself.
     private let part: SightReader.Part?
+    /// Begins the trial for the exercise at hand (WallView.swift).
+    private let ask: StopButton.Ask?
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil) {
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil, ask: StopButton.Ask? = nil) {
         _reader = State(initialValue: SightReader(player, statistics, course))
-        (self.settings, self.waiting, self.practice, self.part) = (settings, waiting, practice, part)
+        (self.settings, self.waiting, self.practice, self.part, self.ask) = (settings, waiting, practice, part, ask)
     }
 
     var body: some View {
@@ -242,6 +244,7 @@ struct SightReadingView: View {
         .background(Color.paper)
         .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar { StopButton(stands: reader.stands, ask: ask) }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 if let accuracy = reader.accuracy {
