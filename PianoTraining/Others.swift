@@ -86,6 +86,8 @@ struct Others: Codable, Equatable {
     static func length(_ bars: Int) -> String { bars == 0 ? "As the step has it" : bars == whole ? "The whole piece" : "\(bars) bars" }
     /// Those that the automatic mode brings.
     var steps = Set(OthersStep.allCases)
+    /// The automatic mode: always so many quarter notes a minute; 0: as it goes.
+    var fixed = 0
     /// Without the automatic mode.
     var step = OthersStep.strict, stage = 1, level = 2.0, share = 80
     /// How often the same music comes until it is good; per cent of the distance that a stage allows; per cent of the app's loudness.

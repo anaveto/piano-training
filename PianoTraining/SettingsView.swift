@@ -617,6 +617,7 @@ struct SettingsSheet: View {
     }
 
     @ViewBuilder private var others: some View {
+        if settings.autoOthers { Section { SetTempo(tempo: $settings.others.fixed, words: .partnersTempo) } header: { Text("Automatic mode") } }
         Section {
             Number("The same music again, at most", "It comes again until it is good, but not more often than this. What goes wrong on purpose comes once.", usual: first.others.tries, $settings.others.tries, 1...8) { $0 == 1 ? "once" : "\($0) times" }
             Number("Distance allowed", "How far apart two notes that belong together may be, on average, in per cent of what each stage asks for: 80, 50 and 30 thousandths of a second in strict time, 100, 70 and 50 where the tempo is free. Higher is easier.", usual: first.others.close, $settings.others.close, 50...200, step: 10) { "\($0)%" }

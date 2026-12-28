@@ -280,6 +280,48 @@ for stage in 1...3 {
     ok(made.moments.allSatisfy { $0.keys.count == 1 } && made.notes.contains { $0.by == .piano } && made.notes.contains { $0.by == .bass }, "the tune over the band's chords, bass and drums, stage \(stage): \(made.mark)")
     all[.band]?.append(made)
 }
+// At a tempo that the user sets every step keeps it, also the free ones and the band; slower than by itself is told.
+var beside104: [String] = [], slows = 0, sets = 0
+for step in OthersStep.allCases {
+    for stage in 1...3 {
+        for (turn, tempo) in [(1, 30.0), (4, 60), (9, 132), (14, 240)] {
+            let share = [0.8, 0.9, 1][stage - 1]
+            var own: OthersExercise?, usual: Double?
+            if step == .band {
+                (own, usual) = (OthersExercise.band(stage, Others(), of: book, tempo: 100 * share, turn: turn, at: tempo, isSeen: { _ in false }), 100 * share)
+            } else if let (number, cut) = duets.choose(step, stage, level: 4, turn: turn, isSeen: { _ in false }), let music = try? duets.music(number) {
+                own = OthersExercise(step, stage, duets.pieces[number], cut, music, curves: duets.curves, turn: turn, tempo: share, at: tempo)
+                usual = OthersExercise(step, stage, duets.pieces[number], cut, music, curves: duets.curves, turn: turn, tempo: share)?.tempo
+            }
+            guard let own, let usual else { continue }
+            sets += 1
+            if own.isSlow { slows += 1 }
+            // The beat in the middle of all by their length: where one of the two is free, or a change is written, it is only near.
+            let paces = stride(from: 0, to: own.total, by: own.beat).map { (own.plan.time($0 + own.beat) - own.plan.time($0)) / (own.beat / 8 / tempo) }.sorted(), middle = paces[paces.count / 2]
+            if own.tempo != tempo || abs(middle - 1) > ([.free: 0.2, .changes: 0.35, .turns: 0.15][step] ?? 0.01) { beside104.append("\(step):\(stage) \(own.mark) \(own.tempo) in place of \(tempo), a beat \(middle)") }
+            if own.isSlow != (tempo < 0.95 * usual) { beside104.append("\(step):\(stage) \(own.mark): \(tempo) \(own.isSlow ? "" : "not ")slow against \(usual)") }
+        }
+    }
+}
+ok(beside104.isEmpty && sets >= 100, "a tempo that is set holds in \(sets) exercises, slower than by itself in \(slows); \(beside104.count) others: \(beside104.prefix(4))")
+UserDefaults.standard.register(defaults: ["checkUp": false])
+let folder = FileManager.default.temporaryDirectory.appending(path: "check-others-\(UUID().uuidString)")
+@MainActor func learned(_ isSlow: (Int) -> Bool) -> (isKnown: Bool, steps: Int, level: Double) {
+    let course = Course(.others, Settings(), folder.appending(path: UUID().uuidString))
+    var day = 0
+    course.today = { day }
+    for number in 0..<80 {
+        day = number
+        course.played(others: "strict:1", mark: "x\(number)", level: course.duetLevel(.strict), isGood: true, notes: 1, together: 1, isSlow: isSlow(number))
+    }
+    return (course["strict:1"].stage == .known, course["strict:1"].steps, course.duetLevel(.strict))
+}
+MainActor.assumeIsolated {
+    let slow = learned { _ in true }, quick = learned { _ in false }, late = learned { $0 < 40 }, start = Course(.others, Settings(), folder.appending(path: "new")).duetLevel(.strict)
+    ok(!slow.isKnown && slow.steps > 0, "80 good ones at a slower tempo: not known, \(slow.steps) steps")
+    ok(quick.isKnown && late.isKnown, "known at the tempo of the step, and then also after slower ones")
+    ok(slow.level > start && slow.level == quick.level, "the music gets harder at any tempo: level \(start) to \(slow.level)")
+}
 // Who begins has the duets that were written for that.
 let firsts = (0..<20).compactMap { duets.choose(.strict, 1, level: 1.5, turn: $0, isSeen: { _ in false }) }
 ok(2 * firsts.count(where: { duets.pieces[$0.piece].begins == true }) > firsts.count, "the first steps have duets for beginners \(firsts.count(where: { duets.pieces[$0.piece].begins == true })) of \(firsts.count) times")
