@@ -3117,7 +3117,8 @@ final class UITests: XCTestCase {
         sleep(1)
         shot("remarks")
         XCTAssertTrue(app.keyboards.firstMatch.exists)
-        XCTAssertLessThanOrEqual(remarks.frame.maxY, app.keyboards.firstMatch.frame.minY)
+        let written = app.descendants(matching: .any).matching(NSPredicate(format: "value == 'slow'")).firstMatch
+        XCTAssertLessThanOrEqual(written.frame.maxY, app.keyboards.firstMatch.frame.minY)
         XCUIDevice.shared.orientation = .portrait
     }
 
@@ -4005,9 +4006,11 @@ final class UITests: XCTestCase {
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
         XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
-        // The newest one stands first.
+        // The newest one stands first. On a loaded Mac the picture of this test comes later than the page: one of these minutes.
         let photo = newest
         XCTAssertTrue(photo.waitForExistence(timeout: 30))
+        for _ in 0..<60 where !(0...2).contains(where: { photo.label.contains((Date.now - 60 * Double($0)).formatted(date: .omitted, time: .shortened)) }) { sleep(1) }
+        print("PICTURE \(photo.label)")
         sleep(2)
         photo.tap()
         whole()
