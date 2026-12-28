@@ -332,6 +332,17 @@ func order() {
     check(got == [1, 2, 3, 4, 5, 2, 3, 6], "D.S. al Coda: \(got)")
     got = bars(5) { put(&$0, "repeat-end", 2...2); put(&$0, "Fine", 3...3); put(&$0, "D.C. al Fine", 5...5) }
     check(got == [1, 2, 1, 2, 3, 4, 5, 1, 2, 3], "after D.C. without the repeats: \(got)")
+    // A da capo that names another piece is no jump on this page.
+    func bar(_ text: String? = nil, _ name: String = "words") -> Sheet.Bar { var own = Sheet.Bar(); own.signs = text.map { [Sheet.Sign(name: name, staff: 0, tick: 0, text: $0)] }; return own }
+    func order(_ title: String, _ first: String?, _ last: String) -> Int {
+        var own = sheet(["C5:1"], ["C3:1"])
+        (own.title, own.bars) = (title, [bar(first), bar(), bar(last, "jump")])
+        return own.order.count
+    }
+    for (title, first, last, back) in [("Bourrée II", nil, "[Bourrée I da capo]", false), ("Trio", nil, "Menuett da capo.", false), ("Menuet II", nil, "Menuet I da capo", false), ("Water Music", "Minuet", "play repeat signs after D.C.", false),
+                                       ("Sonata", "MENUETTO.", "Menuetto D.C.", true), ("Sonata", "Scherzo", "Scherzo D. C.", true), ("Menuet", nil, "Menuetto da capo", true), ("Mazurka", nil, "D.C.", true), ("Study", "Fine", "Minore D.C. al Fine", true), ("Minuetto", nil, "Da Capo il Maggiore", true)] as [(String, String?, String, Bool)] {
+        check((order(title, first, last) > 3) == back, "\(title), “\(last)”: \(back ? "goes back to the beginning" : "no jump on this page")")
+    }
     // The clock goes through the page as the music does.
     var own = sheet(["C5:1", "D5:1", "E5:1"], ["C3:1", "C3:1", "C3:1"])
     own.tempo = 120

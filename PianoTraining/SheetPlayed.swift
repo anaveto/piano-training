@@ -10,10 +10,27 @@ extension Sheet {
         static let plain = Manner(isPlain: true, rolled: 0, grace: 0.03)
     }
 
+    /// Whether a jump leads to a place on this page. "Bourrée I da capo" at the end of Bourrée II means another piece, and "play repeats after D.C." is a remark: what stands before the jump has to be the name of something here, unless there is a Fine to go to.
+    private func isHere(_ jump: String) -> Bool {
+        func words(_ text: String) -> [String] { text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init) }
+        guard let begin = jump.range(of: #"(?i)\bd\. ?[cs]\b|\bd\.[cs]\.|\bda ?capo|\bdal ?segno"#, options: .regularExpression) else { return true }
+        let name = words(String(jump[..<begin.lowerBound]))
+        guard !name.isEmpty else { return true }
+        let texts = bars.flatMap { ($0.signs ?? []).compactMap { $0.text }.filter { $0 != jump } }
+        if words(jump).contains("fine") || words(jump).contains("fin"), texts.contains(where: { words($0) == ["fine"] }) { return true }
+        // "Menuett" names a "Menuetto", but "Menuet I" no "Menuet II".
+        func isSame(_ a: String, _ b: String) -> Bool { a == b || a.count > 4 && b.count > 4 && a.prefix(5) == b.prefix(5) }
+        return ([title] + texts).contains { text in
+            let all = words(text)
+            return all.count >= name.count && (0...all.count - name.count).contains { from in zip(all[from...], name).allSatisfy(isSame) }
+        }
+    }
+
     /// The bars as they come: repeats twice, or as often as they say; first and second endings; D.C. and D.S. once, without the repeats, up to Fine or over to the coda.
     var order: [Int] {
         func has(_ bar: Int, _ name: String, _ test: (String) -> Bool = { _ in true }) -> Bool { bars[bar].signs?.contains { $0.name == name && test(($0.text ?? "").lowercased().replacingOccurrences(of: " ", with: "")) } == true }
         func passes(_ bar: Int) -> [Int] { Self.passes(bars[bar].ending ?? "") }
+        func leads(_ bar: Int) -> Bool { bars[bar].signs?.contains { $0.name == "jump" && isHere($0.text ?? "") } ?? false }
         var out: [Int] = [], bar = 0, start = 0, time = 1, isBack = false, takesCoda = false
         while bar < bars.count, out.count < 20 * bars.count {
             if bars[bar].opens == true, start != bar { (start, time) = (bar, 1) }
@@ -27,8 +44,8 @@ extension Sheet {
             } else {
                 if let times = bars[bar].closes, time < max(times, own.max() ?? 0) { (bar, time) = (start, time + 1); continue }
                 if bars[bar].closes != nil { (start, time) = (bar + 1, bars.indices.contains(bar + 1) && !passes(bar + 1).isEmpty ? time : 1) } else if own.isEmpty, time > 1, bars[start...bar].contains(where: { $0.closes != nil }) { (start, time) = (bar, 1) }
-                if has(bar, "jump", { $0.contains("d.c") || $0.contains("dacapo") }) { (takesCoda, isBack, bar) = (true, true, 0); continue }
-                if has(bar, "jump", { $0.contains("d.s") || $0.contains("dalsegno") }), let segno = bars.indices.first(where: { has($0, "segno") }), segno <= bar { (takesCoda, isBack, bar) = (true, true, segno); continue }
+                if has(bar, "jump", { $0.contains("d.c") || $0.contains("dacapo") }), leads(bar) { (takesCoda, isBack, bar) = (true, true, 0); continue }
+                if has(bar, "jump", { $0.contains("d.s") || $0.contains("dalsegno") }), leads(bar), let segno = bars.indices.first(where: { has($0, "segno") }), segno <= bar { (takesCoda, isBack, bar) = (true, true, segno); continue }
             }
             bar += 1
         }

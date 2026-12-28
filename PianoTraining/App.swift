@@ -62,9 +62,11 @@ struct Courses {
         var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo]
         if LeadBook.isThere { all[.leads] = leads }
         if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
-        if !passages.path.isEmpty { all[.passages] = passages }
         let empty = empty(settings)
-        return all.filter { !settings.practiceWithout.contains($0.key.rawValue) && !empty.contains($0.key) }
+        all = all.filter { !settings.practiceWithout.contains($0.key.rawValue) && !empty.contains($0.key) }
+        // Passages of pieces, and the exercises that were made in Technique.
+        if passages.parts.contains(where: { !Area(subject: .passages, part: $0).isOff(settings) }) { all[.passages] = passages }
+        return all
     }
 }
 
@@ -238,7 +240,7 @@ struct HomeView: View {
         case .leads: LeadView(player, statistics, courses.leads)
         case .keys: SightSetupView(player, statistics, courses.keys)
         case .rhythm: RhythmView(player, statistics, courses.rhythm)
-        case .technique: TechniqueView(player, statistics, courses.technique)
+        case .technique: TechniqueView(player, statistics, courses.technique, courses.passages)
         case .passages: PiecesView(player, statistics, courses.passages)
         case .solo: SoloView(player, statistics, courses.solo)
         }
@@ -257,8 +259,8 @@ struct HomeView: View {
             Text(subject.title).font(font).lineLimit(type.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: isLow ? 36 : 44)
         }
         .buttonStyle(MainButton(side: 8))
-        // A piece can be photographed, changed and listened to without a keyboard.
-        .disabled(midi.connected == nil && subject != .passages)
+        // Music can be photographed, changed and listened to without a keyboard.
+        .disabled(midi.connected == nil && subject != .passages && subject != .technique)
     }
 }
 
@@ -440,7 +442,7 @@ private struct AreasPage: View {
         PaperForm {
             Section {} footer: { Text("An area is one skill, such as 3 against 2. One that is off does not come. The number says how well it is learned, from 0 to 100%; what comes most often in music counts most. The lowest number comes first.") }
             ForEach(Subject.there.filter { !settings.practiceWithout.contains($0.rawValue) }) { subject in
-                let course = courses[subject], areas = course.parts.map { Area(subject: subject, part: $0) }
+                let areas = ([subject] + (subject == .technique ? [.passages] : [])).flatMap { own in courses[own].parts.map { Area(subject: own, part: $0) } }.filter { $0.home == subject }
                 if !areas.isEmpty {
                     Section {
                         ForEach(areas) { area in
@@ -450,7 +452,7 @@ private struct AreasPage: View {
                                 HStack {
                                     Text(area.name)
                                     Spacer()
-                                    Text(state(course, area.part)).foregroundStyle(.secondary).monospacedDigit()
+                                    Text(state(courses[area.subject], area.part)).foregroundStyle(.secondary).monospacedDigit()
                                 }
                             }
                         }

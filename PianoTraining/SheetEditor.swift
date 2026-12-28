@@ -50,8 +50,11 @@ struct SheetEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(Midi.self) private var midi
+    static let nothingRead = "No notes were found in it. Take each page by itself, from straight above and so close that it fills the picture, and wait until its lines are sharp."
     let player: Player
     let draft: Draft
+    /// Where it is a part of another page: what was saved, and whether it begins at once.
+    var leave: ((_ saved: Work?, _ starts: Bool) -> Void)?
     @State private var sheet = Sheet()
     @State private var before: [Moment] = []
     @State private var after: [Moment] = []
@@ -151,7 +154,7 @@ struct SheetEditor: View {
             }
             .background(Color.paper)
             .background { typed }
-            .navigationTitle(!sheet.title.isEmpty ? sheet.title : draft.isNew ? "New piece" : draft.work.title)
+            .navigationTitle(!sheet.title.isEmpty ? sheet.title : !draft.isNew ? draft.work.title : draft.work.isExercise == true ? "New exercise" : "New piece")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
@@ -165,9 +168,10 @@ struct SheetEditor: View {
                         if isScan {
                             Button(isBeside ? "Picture above the notes" : "Picture beside the notes", systemImage: isBeside ? "rectangle.split.1x2" : "rectangle.split.2x1") { if isAcross { besideAcross.toggle() } else { besideUpright.toggle() } }
                         }
-                        Button("Title, key, metre") { showsFacts = true }
+                        // An exercise has two buttons for its end, and needs their room.
+                        if draft.work.isExercise == true { Button("Title, key, metre", systemImage: "character.cursor.ibeam") { showsFacts = true } } else { Button("Title, key, metre") { showsFacts = true } }
                         Button(listening == nil && recorder == nil ? "Listen" : "Stop", systemImage: listening == nil && recorder == nil ? "speaker.wave.2.fill" : "stop.fill") { recorder != nil ? stopRecording() : listening == nil ? listen() : hush() }
-                        Button("Confirm") { confirm() }.buttonStyle(.main).disabled(!hasNotes || recorder != nil)
+                        if draft.work.isExercise == true, draft.isNew, leave != nil { KeepButtons(isReady: hasNotes && recorder == nil) { confirm(starts: $0) } } else { Button(draft.work.isExercise == true ? "Done" : "Confirm") { confirm() }.buttonStyle(.main).disabled(!hasNotes || recorder != nil) }
                     }
                 }
             }
@@ -248,7 +252,7 @@ struct SheetEditor: View {
                 if !found.empty.isEmpty { said = "No notes were found on page \(found.empty.map(String.init).joined(separator: ", "))." }
             } catch is CancellationError { return close() } catch {
                 log.error("picture not read: \(error, privacy: .public)")
-                problem = "No notes were found in it. Take each page by itself, from straight above and so close that it fills the picture, and wait until its lines are sharp."
+                problem = Self.nothingRead
                 sheet.bars = [Sheet.Bar(clefs: [.treble, .bass], time: Sheet.Time(), sharps: 0)]
                 (keys, cursor) = (.write, Spot(bar: 0, voice: 0, event: 0, pitch: nil))
             }
@@ -274,17 +278,17 @@ struct SheetEditor: View {
     }
 
     /// The keys are free before the page below takes them.
-    private func close() {
+    private func close(_ saved: Work? = nil, starts: Bool = false) {
         // The question about a blurred page is still open: its answer closes.
         if goesOn != nil { return answer(false) }
         hush()
         Draft.forget()
         midi.onKey = nil
-        dismiss()
+        if let leave { leave(saved, starts) } else { dismiss() }
     }
 
     /// Only now something is saved.
-    private func confirm() {
+    private func confirm(starts: Bool = false) {
         note("Confirm, \(sheet.bars.count) bars, \(before.count) steps")
         // Bars that nothing was written into, at the end.
         while sheet.bars.count > 1, sheet.bars.last!.isBare { sheet.bars.removeLast() }
@@ -293,14 +297,14 @@ struct SheetEditor: View {
         sheet.sortChords()
         work.take(sheet.fitted)
         // A passage by itself is practised from now on; a longer piece when its bars are chosen.
-        if draft.isNew, work.excerpts.isEmpty, sheet.bars.count <= 8 { work.excerpts = [Excerpt(id: "\(work.id)/1", bars: 0..<sheet.bars.count)] }
+        if draft.isNew, work.excerpts.isEmpty, sheet.bars.count <= 8 || work.isExercise == true { work.excerpts = [Excerpt(id: "\(work.id)/1", bars: 0..<sheet.bars.count)] }
         work.photo = photo ?? work.photo
         Pieces.shared.save(work)
         if let photo {
             log.notice("photo \(photo): became the piece \(work.id), \(sheet.bars.count) bars")
         }
         if draft.isNew, let data = picture?.jpegData(compressionQuality: 0.8) { Pieces.shared.save(picture: data, of: work.id) }
-        close()
+        close(work, starts: starts)
     }
 
     // MARK: Changes
@@ -730,7 +734,8 @@ struct SheetEditor: View {
     private func signs(_ ids: [String]) -> some View {
         let on = target
         return ForEach(ids, id: \.self) { id in
-            if let text = Self.written[id] { SignButton(NoteSign.named[id]!.name, text: text) { entry = Entry(id: id, text: written(id)) } } else { SignButton(NoteSign.named[id]!, isOn: !on.isEmpty && sheet.has(id, on)) { put(id) } }
+            // Without its dots in the row of narrow buttons, where the letters would shrink below 13 points.
+            if let text = Self.written[id] { SignButton(NoteSign.named[id]!.name, text: ids == quick ? text.replacingOccurrences(of: "…", with: "") : text) { entry = Entry(id: id, text: written(id)) } } else { SignButton(NoteSign.named[id]!, isOn: !on.isEmpty && sheet.has(id, on)) { put(id) } }
         }
     }
 
