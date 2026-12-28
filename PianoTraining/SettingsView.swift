@@ -446,12 +446,12 @@ struct SettingsSheet: View {
     private var transposing: some View {
         let own = settings.transposing
         return Section {
-            Number("Target", $settings.transposingTarget, 10...100, about: "With fewer right notes the music gets easier and slower, with more harder and faster. Automatic practice has its own numbers.") { "\($0) % right" }
-            Number("Tolerance", $settings.transposingMargin, 0...50, about: "How far the result may be from the target before anything changes.") { "\($0) % more or less" }
+            Number("Target", $settings.transposingTarget, 10...100, about: "With fewer right notes the music gets easier and slower, with more harder and faster. Automatic practice has its own numbers.") { "\($0)% right" }
+            Number("Tolerance", $settings.transposingMargin, 0...50, about: "How far the result may be from the target before anything changes.") { "\($0)% more or less" }
             Number("Tempo at the very start", $settings.transposing.first, 20...own.most, step: 5, about: "The tempo of the very first exercises. After that it follows what is right. What is known was right at this tempo.") { "\($0) quarter notes a minute" }
             Number("Fastest", $settings.transposing.most, own.first...240, step: 5, about: "When all goes well the tempo grows up to here, and no further.") { "\($0) quarter notes a minute" }
-            Number("Tempo change", $settings.transposing.step, 1...20, about: "How much faster or slower the next exercise is, after too many or too few right notes. Far from the target it is up to three times as much.") { "\($0) %" }
-            Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5, about: "An exercise of which fewer notes were played, for example after stopping early, is left out of the results.") { "\($0) % of its notes" }
+            Number("Tempo change", $settings.transposing.step, 1...20, about: "How much faster or slower the next exercise is, after too many or too few right notes. Far from the target it is up to three times as much.") { "\($0)%" }
+            Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5, about: "An exercise of which fewer notes were played, for example after stopping early, is left out of the results.") { "\($0)% of its notes" }
         } header: {
             Text("Automatic mode")
         } footer: {

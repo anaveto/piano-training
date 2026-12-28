@@ -24,7 +24,7 @@ struct TransposingView: View {
                     Switch("Automatic", "The app chooses what comes next, by what went right and wrong before. Off: only what is chosen on this page.", isOn: $settings.autoTransposing)
                     if settings.autoTransposing {
                         CourseView(course: course).padding(.vertical, 6)
-                        Number("Target", $settings.transposingTarget, 10...100, about: "With fewer right notes the music gets easier and slower, with more harder and faster.") { "\($0) % right" }.padding(.vertical, 6)
+                        Number("Target", $settings.transposingTarget, 10...100, about: "With fewer right notes the music gets easier and slower, with more harder and faster.") { "\($0)% right" }.padding(.vertical, 6)
                         Switch("Only what is chosen", "The app keeps to what is ticked below. Off: it goes through everything, from easy to hard.", isOn: $settings.transposing.chosen)
                     }
                 } footer: {
@@ -109,7 +109,7 @@ struct Switch: View {
     var body: some View {
         Toggle(isOn: $isOn) {
             Text(title)
-            Text(about).font(.callout).foregroundStyle(.secondary)
+            Text(about).font(.callout)
         }
         .accessibilityLabel(title).accessibilityHint(about)
         .padding(.vertical, 6)
