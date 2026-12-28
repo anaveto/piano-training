@@ -1,0 +1,61 @@
+# Trial 2, written after the ranking and run once: nothing is changed for its sake.
+= Loudness of the app
+app volume | app voluem
+piano sound too loud | piano sound to loud
+make the app quieter | make the app queiter
+sound volume | sonud volume
+turn down the sound | trun down the sound
+= Swing
+swing feel | swign feel
+swung eighths | swung eigths
+jazz rhythm feel | jaz rhythm feel
+shuffle | shufle
+triplet swing | triplet swnig
+= Transpose by
+transpose up a third | transpoze up a third
+how many half steps to transpose | how many half steps to trasnpose
+transposition interval | transpositon interval
+play in a different key | play in a diffrent key
+transpose amount | transpsoe amount
+= dim7
+diminished seventh | diminshed seventh
+dim7 chord | dim7 chrod
+fully diminished | fully diminised
+°7 | o7
+diminished 7 | dimnished 7
+= F♯ major
+F# major | F# majro
+f sharp major | f shrap major
+F sharp | F sharpp
+G flat major | G flat mjaor
+scale of f# | sclae of f#
+= Evenness
+play evenly | play evnely
+uneven playing | unevne playing
+even notes | evne notes
+how even my notes are | how evn my notes are
+regularity | regularty
+= Cursor that moves with the music
+moving line in the music | movng line in the music
+hide the cursor | hide the curser
+follow along marker | folow along marker
+playhead | playhaed
+where am I in the score | where am I in the scoer
+= Show answer when incorrect
+show the right answer | show the rihgt answer
+reveal answer | reveal anwser
+show solution if wrong | show soluton if wrong
+correct answer after mistake | corect answer after mistake
+tell me the answer | tell me the asnwer
+= Only from my books
+my books | my boks
+only pieces I own | only peices I own
+limit to my books | limit to my bookss
+sheet music I have | sheet music I hvae
+just my own library | just my own libary
+= White paper, no dark edge
+white background | white backgroud
+dark mode | drak mode
+black border | black bordr
+page color | page colr
+background colour | backgruond colour

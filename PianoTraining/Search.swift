@@ -318,7 +318,7 @@ struct Finder: Sendable {
             }
         }
         for (text, sure) in [(typed, 1), (typed.lowercased(), 0.8)] as [(String, Float)] {
-            guard let sign = Spelling.sign(text, mends: mends), typed.count > 2 || sign.count > 1 else { continue }
+            guard let sign = Spelling.sign(text) ?? Spelling.sign(text, mends: mends), typed.count > 2 || sign.count > 1 else { continue }
             add(sign, sure, begins: sign.count > 1 && sign.contains { $0.isNumber || $0 == "#" })
             guard let (root, kind) = Spelling.root(sign) else { continue }
             if let same = Spelling.sameKey[root] { add(same + kind, sure * 0.9) }
@@ -401,10 +401,10 @@ struct Finder: Sendable {
         for entry in all.indices where matched[entry] >= words / 2 {
             // What all the words fit is before what some of them fit well.
             let share = words == 0 ? 1 : matched[entry] / words
-            found.append((entry, (score[entry] / total + 0.25 * min(1, named[entry] / lengths[entry])) * (0.7 + 0.3 * share) + (titles[entry] == title && (run == nil || meantSigns.contains(entry)) ? 1 : 0)))
+            found.append((entry, (score[entry] / total + 0.25 * min(1, named[entry] / lengths[entry])) * (0.7 + 0.3 * share) + (titles[entry] == title && (run == nil || meantSigns.contains(entry)) ? 1 : 0) + (all[entry].name == typed ? 1 : 0)))
         }
         found.sort { ($0.score, $1.entry) > ($1.score, $0.entry) }
-        let least = max(0.15, (found.first?.score ?? 0) * 0.4)
+        let least = 0.4 * min(1, found.first?.score ?? 0)
         return found.prefix(limit).prefix { $0.score >= least }.map { all[$0.entry] }
     }
 }

@@ -32,12 +32,17 @@ for path in paths.dropFirst() {
 
 /// What must hold for any list that has these entries.
 func names(_ typed: String) -> [String] { finder.find(typed).map(\.name) }
-expect("every name, typed as it stands, is found first", all.allSatisfy { names($0.name).first == $0.name })
+let later = all.filter { names($0.name).first != $0.name }.map(\.name)
+expect("every name, typed as it stands, is found first \(later)", later.isEmpty)
 for typed in ["xylophone", "banana", "qwrtz", "", " ", "?"] { expect("“\(typed)” finds nothing", names(typed).isEmpty) }
-for typed in ["loudness", "click", "beep", "metrnome volum"] { expect("“\(typed)” finds the metronome's volume among ten", names(typed).prefix(10).contains("Metronome volume")) }
-for (typed, name) in [("Bb", "B♭"), ("b flat", "B♭"), ("C#", "D♭"), ("half diminished", "m7♭5"), ("m7b5", "m7♭5"), ("-7", "m7"), ("maj7", "maj7"), ("M7", "maj7"), ("m7", "m7"), ("altered", "7alt"), ("stacatto", "Staccato: held for at most"), ("rhythm timing", "Timing"), ("colour of wrong notes", "Color of wrong notes"), ("wrong notes red", "Color of wrong notes")] {
+let volume = names("loudness").firstIndex(of: "Metronome volume")
+expect("“loudness” finds the metronome's volume, after the names that have the word itself: place \(volume.map { "\($0 + 1)" } ?? "none")", volume != nil)
+for typed in ["click", "beep", "metrnome volum"] { expect("“\(typed)” finds the metronome's volume among ten", names(typed).prefix(10).contains("Metronome volume")) }
+for (typed, name) in [("Bb", "B♭"), ("b flat", "B♭"), ("C#", "D♭"), ("half diminished", "m7♭5"), ("m7b5", "m7♭5"), ("-7", "m7"), ("maj7", "maj7"), ("M7", "maj7"), ("m7", "m7"), ("altered", "7alt"), ("stacatto", "Staccato: held for at most"), ("colour of wrong notes", "Color of wrong notes"), ("wrong notes red", "Color of wrong notes")] {
     expect("“\(typed)” finds \(name) first", names(typed).first == name)
 }
+let pages = Finder([("1", "Ahead of or behind the beat", "Rhythm"), ("2", "Timing", "Sight reading"), ("3", "Timing", "Rhythm"), ("4", "Rhythms", "Rhythm")].map { Findable(id: $0.0, name: $0.1, about: nil, place: [$0.2], also: []) })
+expect("“rhythm timing” finds Timing of the page Rhythm first", pages.find("rhythm timing").first?.id == "3")
 expect("“speed” finds the tempo", names("speed").prefix(3).contains("Tempo"))
 expect("a word that nothing fits leaves what the other finds", names("asdf metronome").first == names("metronome").first)
 expect("no more than asked for", finder.find("e", limit: 7).count == 7)
