@@ -168,7 +168,7 @@ struct Taken {
         return own
     }
 
-    /// What the app finds. Of notes one after the other as many as possible are right: a note too many or too few does not make all after it wrong.
+    /// What the app finds. Of notes one after the other as many as possible are right.
     var pairs: [PlayedAnswer.Pair] {
         let isExact = Attempt(question, exact: exact).exact
         guard isSingle, question.side == nil, !isRight else {
@@ -182,25 +182,8 @@ struct Taken {
         let shifts = isExact || !question.isLine ? [0] : Set(keys.flatMap { key in wanted.map { key - $0 } }.filter { $0 % 12 == 0 } + [0]).sorted { (abs($0), $0) < (abs($1), $1) }
         var best: (cost: Int, pairs: [PlayedAnswer.Pair]) = (.max, [])
         for shift in shifts {
-            func isRight(_ i: Int, _ j: Int) -> Bool { isBound ? keys[i] - wanted[j] == shift : (keys[i] - wanted[j]) % 12 == 0 }
-            // The least mistakes for the first i keys and the first j notes.
-            var costs = (0...keys.count).map { i in (0...wanted.count).map { i + $0 } }
-            for i in keys.indices { for j in wanted.indices { costs[i + 1][j + 1] = min(costs[i][j] + (isRight(i, j) ? 0 : 1), costs[i][j + 1] + 1, costs[i + 1][j] + 1) } }
-            var pairs: [PlayedAnswer.Pair] = [], i = keys.count, j = wanted.count
-            guard costs[i][j] < best.cost else { continue }
-            while i > 0 || j > 0 {
-                if i > 0, j > 0, costs[i][j] == costs[i - 1][j - 1] + (isRight(i - 1, j - 1) ? 0 : 1) {
-                    (i, j) = (i - 1, j - 1)
-                    pairs.append((i, j, isRight(i, j) ? nil : [keys[i]]))
-                } else if i > 0, costs[i][j] == costs[i - 1][j] + 1 {
-                    i -= 1
-                    pairs.append((i, nil, [keys[i]]))
-                } else {
-                    j -= 1
-                    pairs.append((nil, j, []))
-                }
-            }
-            best = (costs[keys.count][wanted.count], pairs.reversed())
+            let own = PlayedAnswer.lineUp(keys, wanted.count) { isBound ? keys[$0] - wanted[$1] == shift : (keys[$0] - wanted[$1]) % 12 == 0 }
+            if own.cost < best.cost { best = own }
         }
         return best.pairs
     }

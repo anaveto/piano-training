@@ -179,6 +179,71 @@ extension UITests {
         app.buttons["Confirm"].tap()
     }
 
+    /// What happens around the page while the verdict is asked for: its time, its settings, the keyboard, a message, and "Skip".
+    func testVerdictAround() {
+        let single = #""verdictEverywhere":true,"waitForPedal":false,"autoNotes":false,"count":1,"options":{}"#, ear = "Notes and chords by ear"
+        // The time that the verdict takes is no practice: more than a minute of it brings no message.
+        fresh("{\"otherBreak\":1,\(single)}", ear, ["perfect"])
+        for round in 0..<4 {
+            XCTAssertTrue(question.waitForExistence(timeout: 60), "round \(round): not asked")
+            sleep(25)
+            step("pedal right")
+            XCTAssertTrue(told.waitForExistence(timeout: 5))
+        }
+        XCTAssertFalse(message.waitForExistence(timeout: 5), "the time of the verdict counts as practice")
+
+        // Switched off behind the gear while it is open: the next answer is judged at once.
+        fresh("{\(single)}", ear, ["perfect"])
+        XCTAssertTrue(question.waitForExistence(timeout: 60), "not asked")
+        app.buttons["Settings"].tap()
+        let own = app.switches["Your own verdict first"]
+        for _ in 0..<12 where !own.isHittable { app.swipeUp() }
+        own.switches.firstMatch.tap()
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts["Correct"].waitForExistence(timeout: 30), "no answer is judged")
+        XCTAssertFalse(question.waitForExistence(timeout: 15), "asked although it is off")
+
+        // Without the keyboard nothing goes on; with it the verdict is asked for as before.
+        fresh("{\(single)}", ear, ["perfect"])
+        XCTAssertTrue(question.waitForExistence(timeout: 60), "not asked")
+        step("remove A")
+        see("Keyboard disconnected")
+        XCTAssertFalse(app.buttons["Correct"].exists, "the verdict can be given without the keyboard")
+        step("add A")
+        XCTAssertTrue(question.waitForExistence(timeout: 15), "the verdict is gone")
+        step("pedal right")
+        XCTAssertTrue(told.waitForExistence(timeout: 5))
+
+        // An answer in words under a message: the left pedal says incorrect.
+        fresh(#"{"otherBreak":1,"noticeSeconds":30,"verdictEverywhere":true,"waitForPedal":false,"autoTheory":false,"theory":{"isTheory":true,"kinds":["foreign"],"chosen":["foreign:suspension"]},"options":{}}"#, "Keys, intervals, analysis", ["silent"])
+        let answer = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'It is held over'")).firstMatch
+        for _ in 0..<8 where !message.exists {
+            XCTAssertTrue(answer.waitForExistence(timeout: 20))
+            sleep(20)
+            answer.tap()
+            step("pedal right")
+            XCTAssertTrue(told.waitForExistence(timeout: 5))
+            if !app.buttons["Continue"].waitForNonExistence(timeout: 4) { step("pedal") }
+            _ = message.waitForExistence(timeout: 3)
+        }
+        XCTAssertTrue(message.exists, "no message")
+        answer.tap()
+        XCTAssertTrue(question.waitForExistence(timeout: 5))
+        shot("an answer in words, after a message")
+        step("pedal left")
+        XCTAssertTrue(told.waitForExistence(timeout: 5), "the message took the pedal")
+        XCTAssertTrue(told.label.hasPrefix("You: incorrect."), told.label)
+
+        // Skipped while it is open: the answer counts in what the session says at its end.
+        fresh(#"{"verdictEverywhere":true,"waitForPedal":false,"practiceWithout":["keys","rhythm","technique","harmony","leads","transposing","passages","solo","byEar","chords","theory"],"options":{}}"#, nil, ["perfect"])
+        app.buttons["Automatic practice"].tap()
+        XCTAssertTrue(question.waitForExistence(timeout: 180), "not asked")
+        app.buttons["Skip"].tap()
+        if app.buttons["End"].waitForExistence(timeout: 5) { app.buttons["End"].tap() }
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right'")).firstMatch.waitForExistence(timeout: 5), "the answer is missing at the end")
+        shot("skipped with the verdict open")
+    }
+
     /// Upright and on its side: where the panel, the notice and the pop-up stand.
     func testVerdictPages() {
         for title in ["Sight reading", "Notes and chords by ear", "Playing by ear", "Chord notation", "Keys, intervals, analysis", "Improvisation"] {

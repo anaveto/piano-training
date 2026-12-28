@@ -41,6 +41,8 @@ final class Practice {
     var block: Block? { blocks.last }
     /// Trainings that the user wants no more of today.
     private(set) var without: Set<Subject>
+    /// Ends the training that is open: an answer that waits for the player's own verdict counts before the block does.
+    @ObservationIgnored var settle: (() -> Void)?
     /// Seconds that "More of this" adds to the block.
     private(set) var more = 0.0
     @ObservationIgnored private let courses: [Subject: Course]
