@@ -118,6 +118,19 @@ final class UITests: XCTestCase {
     /// The title of a section, which stands in capitals.
     func title(_ text: String) -> XCUIElement { app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", text)).firstMatch }
 
+    /// Scrolls to what stands further down: a list draws only what is near the page.
+    func scroll(to element: XCUIElement, line: UInt = #line) {
+        for _ in 0..<8 where !(element.waitForExistence(timeout: 1) && element.isHittable) { app.swipeUp(velocity: 500) }
+        XCTAssertTrue(element.exists, "not reached: \(element)", line: line)
+    }
+
+    /// Back to where the page of the repertoire begins.
+    func backUp(line: UInt = #line) {
+        let first = title("Next pieces")
+        for _ in 0..<8 where !(first.exists && first.isHittable) { app.swipeDown(velocity: 500) }
+        XCTAssertTrue(first.waitForExistence(timeout: 5), line: line)
+    }
+
     func plus(_ stepper: Int) { app.steppers.element(boundBy: stepper).buttons.element(boundBy: 1).tap() }
 
     func minus(_ stepper: Int) { app.steppers.element(boundBy: stepper).buttons.element(boundBy: 0).tap() }
@@ -2776,11 +2789,14 @@ final class UITests: XCTestCase {
         XCTAssertTrue(title("Want to play").waitForExistence(timeout: 5))
         app.buttons["Cancel"].tap()
         XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 5))
-        XCTAssertTrue(title("Want to play").waitForExistence(timeout: 5))
+        scroll(to: title("Want to play"))
         shot("list")
+        backUp()
+        scroll(to: app.steppers.firstMatch)
         app.steppers.firstMatch.buttons.element(boundBy: 1).tap()
         XCTAssertTrue(stepper("1 step harder").waitForExistence(timeout: 5))
         sleep(1)
+        backUp()
         shot("harder")
         app.buttons.matching(NSPredicate(format: "label CONTAINS 'hardly practised yet'")).firstMatch.tap()
         XCTAssertTrue(any("Level to play").waitForExistence(timeout: 15))
@@ -2795,16 +2811,19 @@ final class UITests: XCTestCase {
         app.swipeUp()
         shot("like it")
         app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(title("Can play").waitForExistence(timeout: 5))
+        scroll(to: title("Can play"))
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
+        backUp()
+        scroll(to: title("Can play"))
         shot("landscape")
         XCUIDevice.shared.orientation = .portrait
         // It is there after a new start.
         app.terminate()
         app.launch()
         app.buttons["Repertoire"].tap()
-        XCTAssertTrue(title("Can play").waitForExistence(timeout: 10))
+        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 10))
+        scroll(to: title("Can play"))
         shot("after a new start")
         // A score that the app has opens in Pieces.
         app.searchFields.firstMatch.tap()
@@ -2889,7 +2908,7 @@ final class UITests: XCTestCase {
         row("HN 185").tap()
         XCTAssertTrue(title("1 book").waitForExistence(timeout: 5))
         // Numbers as under a barcode: single works, the Real Book, and one that nobody has.
-        for number in ["9790201800325", "9780634060380", "9781480352636", "9790999999997"] { type(number + "\n") }
+        for number in ["9790201800325", "9780634060380", "9781554407125", "9790999999997"] { type(number + "\n") }
         XCTAssertTrue(title("5 books").waitForExistence(timeout: 5))
         XCTAssertTrue(row("Not found in any catalogue").waitForExistence(timeout: 40))
         shot("books")
@@ -2923,20 +2942,19 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         // Next pieces out of the books only.
         let only = app.switches["Only from my books"]
-        for _ in 0..<4 where !(only.waitForExistence(timeout: 1) && only.isHittable) { app.swipeUp() }
+        scroll(to: only)
         only.switches.firstMatch.tap()
         sleep(1)
-        app.swipeDown()
+        backUp()
         shot("only from my books")
-        XCTAssertTrue(row("Anthology of Easier Classical Piano").waitForExistence(timeout: 10))
+        XCTAssertTrue(row("Piano Repertoire 4").waitForExistence(timeout: 10))
         search.tap()
         search.typeText("chopin op 9 no 2")
         XCTAssertTrue(row("HN 185").waitForExistence(timeout: 10))
         shot("the book in the search")
         app.staticTexts["Nocturne in E-flat major, Op. 9 No. 2"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Level to play"].waitForExistence(timeout: 10))
-        for _ in 0..<4 where !title("In your books").waitForExistence(timeout: 1) { app.swipeUp() }
-        XCTAssertTrue(title("In your books").exists)
+        scroll(to: title("In your books"))
         shot("the book on the page of a piece")
         app.terminate()
         app.launch()
