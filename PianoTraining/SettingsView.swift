@@ -380,7 +380,7 @@ struct TrainingRows: Rowed {
             Toggle("Inversions, as C/E", "Also asks for chords with another of their notes at the bottom, such as C with E.", isOn: $settings.inversions)
             Toggle("Other bass notes, as C/D", "Also asks for chords over a note that is not their own, such as C over D.", isOn: $settings.otherBass)
             Toggle("Only chosen chords", "The app asks only for the chords that are ticked under “Chosen chords”. Off: for all, the most frequent first.", isOn: $settings.autoChosen)
-            When(settings.autoChosen || !settings.autoChords && !settings.byFrequency, "Only chosen chords") { Page("Chosen chords", nil, searches: true, entries: { ChordPicker.nodes(settings) }) { ChordPicker(settings: $settings) } }
+            When(settings.autoChosen || !settings.autoChords && !settings.byFrequency, "Only chosen chords") { Page("Chosen chords", nil, entries: { ChordPicker.nodes(settings) }) { ChordPicker(settings: $settings) } }
             Number("Other ways of writing, as CΔ for Cmaj7", "How often a chord comes with another symbol for it. 0: always the same symbol.", usual: first.otherWritings, $settings.otherWritings, 0...100, step: 1) { "\($0)%" }
             Toggle("Show the notes of a new chord", "The notes of a new chord are shown after a wrong answer, or when you do not answer.", isOn: $settings.chordHelp)
             When(settings.chordHelp, "Show the notes of a new chord") { Seconds("Show them after", "How long the app waits for an answer before it shows the notes.", usual: first.chordHelpAfter, $settings.chordHelpAfter, least: 0, most: 60) }

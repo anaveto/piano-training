@@ -31,6 +31,7 @@ struct AutomaticView: View {
 private struct SessionView: View {
     @Environment(Statistics.self) private var statistics
     @Environment(\.dismiss) private var dismiss
+    @State private var isSet = false
     let practice: Practice
     let player: Player
     let courses: Courses
@@ -124,6 +125,8 @@ private struct SessionView: View {
             }
         }
         .font(.title3)
+        .toolbar { SettingsButton(shows: $isSet) }
+        .sheet(isPresented: $isSet) { SettingsMenu(page: "Automatic practice", isSteered: true) }
         .safeAreaInset(edge: .bottom) {
             Button { dismiss() } label: { Text("Done").font(.title).frame(maxWidth: 400).padding(.vertical, 8) }
                 .buttonStyle(.main).padding(.bottom, 32)
