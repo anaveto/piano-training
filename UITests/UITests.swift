@@ -136,10 +136,13 @@ final class UITests: XCTestCase {
         XCTAssertTrue(element.exists, "not reached: \(element)", line: line)
     }
 
+    /// The page drawn down with a finger that begins in the list: a swipe over the whole app begins at its upper edge, where iPadOS 27 takes the window along.
+    func pullDown() { func at(_ y: Double) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: y)) }; at(0.45).press(forDuration: 0.01, thenDragTo: at(0.9), withVelocity: 800, thenHoldForDuration: 0) }
+
     /// Back to where the page of the repertoire begins.
     func backUp(line: UInt = #line) {
         let first = title("Next pieces")
-        for _ in 0..<8 where !(first.exists && first.isHittable) { app.swipeDown(velocity: 500) }
+        for _ in 0..<8 where !(first.exists && first.isHittable) { pullDown() }
         XCTAssertTrue(first.waitForExistence(timeout: 5), line: line)
     }
 
@@ -2377,7 +2380,7 @@ final class UITests: XCTestCase {
         app.searchFields.firstMatch.typeText("America the")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'America the Beautiful'")).firstMatch.tap()
         shot("tunes")
-        app.buttons["Cancel"].firstMatch.tap()
+        endSearch()
         app.navigationBars["Tunes"].buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Tunes, 1 chosen"].waitForExistence(timeout: 5))
         reach(way("Tune and chords"))
@@ -3169,7 +3172,8 @@ final class UITests: XCTestCase {
         let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '100% right · '")).firstMatch
         XCTAssertTrue(report.waitForExistence(timeout: 30))
         print("REPORT \(report.label)")
-        XCTAssertTrue(app.buttons["Again"].exists)
+        // On iPadOS 27 the buttons of the bar change with a movement.
+        XCTAssertTrue(app.buttons["Again"].waitForExistence(timeout: 5))
         shot("free tempo")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Metronome"].waitForExistence(timeout: 5))
@@ -3376,7 +3380,7 @@ final class UITests: XCTestCase {
         shot("search")
         app.buttons["Add"].firstMatch.tap()
         XCTAssertTrue(title("Want to play").waitForExistence(timeout: 5))
-        app.buttons["Cancel"].tap()
+        endSearch()
         XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 5))
         scroll(to: title("Want to play"))
         shot("list")
@@ -3443,9 +3447,7 @@ final class UITests: XCTestCase {
         shot("learning")
         // One that only scans hold: the page says so and offers what there is.
         app.navigationBars.buttons.firstMatch.tap()
-        app.searchFields.firstMatch.tap()
-        if app.buttons["Clear text"].exists { app.buttons["Clear text"].tap() }
-        app.searchFields.firstMatch.typeText("rachmaninoff op 3 no 2")
+        searchAnew("rachmaninoff op 3 no 2")
         let bare = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'in C-sharp minor' AND label CONTAINS 'Moscow'")).firstMatch
         XCTAssertTrue(bare.waitForExistence(timeout: 10))
         bare.tap()
@@ -3454,9 +3456,7 @@ final class UITests: XCTestCase {
         shot("only a scan")
         // A sonata leads to its movements.
         app.navigationBars.buttons.firstMatch.tap()
-        app.searchFields.firstMatch.tap()
-        app.buttons["Clear text"].tap()
-        app.searchFields.firstMatch.typeText("beethoven op 53")
+        searchAnew("beethoven op 53")
         let sonata = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Waldstein'")).firstMatch
         XCTAssertTrue(sonata.waitForExistence(timeout: 10))
         sonata.tap()
@@ -3465,9 +3465,7 @@ final class UITests: XCTestCase {
         shot("parts")
         // One of the user's own scores stands for its piece: it opens without a download.
         app.navigationBars.buttons.firstMatch.tap()
-        app.searchFields.firstMatch.tap()
-        app.buttons["Clear text"].tap()
-        app.searchFields.firstMatch.typeText("tiersen comptine")
+        searchAnew("tiersen comptine")
         let known = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Comptine'")).firstMatch
         XCTAssertTrue(known.waitForExistence(timeout: 10))
         known.tap()
@@ -3520,7 +3518,7 @@ final class UITests: XCTestCase {
         row("Beethoven").tap()
         XCTAssertTrue(row("In the book").waitForExistence(timeout: 5))
         shot("a piece by hand")
-        app.buttons["Cancel"].tap()
+        endSearch()
         XCTAssertTrue(title("Pieces").waitForExistence(timeout: 5))
         app.navigationBars.buttons.firstMatch.tap()
         XCUIDevice.shared.orientation = .landscapeLeft
@@ -3711,6 +3709,132 @@ final class UITests: XCTestCase {
         }
     }
 
+    /// Whether the words at a place stay there: pictures of the screen one after the other, for what is over before the page is still again.
+    private final class Watch {
+        private var goes = true
+        private let ended = DispatchGroup()
+        /// Of each picture, whether the words stood there.
+        private(set) var there: [Bool] = []
+        var gone: Int { there.filter { !$0 }.count }
+
+        /// Which points of a place on the screen are dark.
+        static func ink(_ frame: CGRect, in app: CGRect, of picture: XCUIScreenshot = XCUIScreen.main.screenshot()) -> [Bool]? {
+            // The screen as the app stands on it: the picture itself may lie on its side.
+            let own = picture.image, size = CGSize(width: Int(frame.width), height: Int(frame.height))
+            let format = UIGraphicsImageRendererFormat(); format.scale = 1
+            let part = UIGraphicsImageRenderer(size: size, format: format).image { _ in own.draw(in: CGRect(x: -frame.minX, y: -frame.minY, width: app.width, height: app.height)) }
+            guard let data = part.cgImage, let grey = CGContext(data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8, bytesPerRow: Int(size.width), space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0) else { return nil }
+            grey.draw(data, in: CGRect(origin: .zero, size: size))
+            let bytes = grey.data!.bindMemory(to: UInt8.self, capacity: Int(size.width * size.height))
+            return (0..<Int(size.width * size.height)).map { bytes[$0] < 110 }
+        }
+
+        init(_ frame: CGRect, in app: CGRect) {
+            let first = Self.ink(frame, in: app) ?? [], all = first.filter { $0 }.count
+            print("WATCHED \(all) dark points in \(frame)")
+            DispatchQueue.global(qos: .userInitiated).async(group: ended) { [self] in
+                while goes {
+                    guard let now = Self.ink(frame, in: app) else { continue }
+                    there.append(zip(first, now).filter { $0 && $1 }.count * 2 > all)
+                }
+            }
+        }
+
+        func stop() { goes = false; ended.wait() }
+    }
+
+    /// A row that is deleted stays until the question is answered, leaves once, and the question stands beside it.
+    func testDelete() throws {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        app.buttons["Learn a piece"].tap()
+        try XCTSkipUnless(app.buttons["Studies"].waitForExistence(timeout: 5), "this copy of the app has none")
+        let titles = ["51 Exercises, No. 1a", "51 Exercises, No. 24a"]
+        for title in titles {
+            app.buttons["Studies"].tap()
+            app.searchFields.firstMatch.tap()
+            app.searchFields.firstMatch.typeText(title)
+            XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 10), title)
+            app.staticTexts[title].firstMatch.tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+            sleep(1)
+        }
+        let rows = titles.map { app.staticTexts[$0].firstMatch }.sorted { $0.frame.minY < $1.frame.minY }, gone = rows[0], stays = rows[1], name = gone.label
+        shot("two pieces")
+        step("film")
+        addTeardownBlock { self.step("cut"); sleep(1) }
+        sleep(2)
+        for isMeant in [false, true] {
+            let place = stays.frame
+            gone.swipeLeft(velocity: .slow)
+            let delete = app.buttons["Delete"].firstMatch
+            XCTAssertTrue(delete.waitForExistence(timeout: 5))
+            shot("swiped")
+            let watch = Watch(place, in: app.frame)
+            delete.tap()
+            let question = app.sheets["Delete “\(name)”?"].firstMatch
+            XCTAssertTrue(question.waitForExistence(timeout: 5))
+            sleep(1)
+            watch.stop()
+            shot("asked")
+            print("ASKED at \(question.frame), row \(gone.frame), below it \(stays.frame); \(watch.gone) of \(watch.there.count) pictures without the row below")
+            XCTAssertTrue(gone.exists)
+            XCTAssertEqual(watch.gone, 0, "the row below moved before the answer")
+            XCTAssertGreaterThan(watch.there.count, 5)
+            XCTAssertLessThan(abs(question.frame.midY - gone.frame.midY), 160, "the question stands away from its row")
+            if isMeant { app.buttons.matching(identifier: "Delete").allElementsBoundByIndex.last!.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.97)).tap() }
+            XCTAssertTrue(question.waitForNonExistence(timeout: 5))
+            XCTAssertFalse(question.waitForExistence(timeout: 2), "the question comes once more")
+            shot(isMeant ? "deleted" : "kept")
+            XCTAssertEqual(gone.exists, !isMeant)
+            XCTAssertTrue(stays.exists)
+        }
+        sleep(1)
+    }
+
+    /// A row that is swiped away goes, others may come, and every one stands where the list has it: no hole in between. Suggestions, the user's own pieces, books.
+    func testRefuse() throws {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 20))
+        let search = app.searchFields.firstMatch
+        func type(_ text: String) { search.tap(); search.typeText(text) }
+        func away(_ button: String, _ part: String, _ times: Int) {
+            let rows = app.cells.containing(NSPredicate(format: "label CONTAINS %@", part))
+            scroll(to: rows.firstMatch)
+            sleep(2)
+            for _ in 0..<times {
+                let name = rows.firstMatch.staticTexts.firstMatch.label
+                rows.firstMatch.swipeLeft(velocity: .slow)
+                XCTAssertTrue(app.buttons[button].firstMatch.waitForExistence(timeout: 5))
+                app.buttons[button].firstMatch.tap()
+                sleep(2)
+                // Before anything is asked of the page, which can set it right.
+                let picture = XCUIScreen.main.screenshot()
+                shot("\(button): \(name)")
+                let names = rows.allElementsBoundByIndex.map(\.staticTexts.firstMatch).filter { $0.frame.maxY < app.frame.maxY - 30 }
+                let bare = names.filter { (Watch.ink($0.frame, in: app.frame, of: picture) ?? []).filter { $0 }.count < 40 }.map(\.label)
+                print("AWAY \(button) \(name): now \(names.map { "\($0.label) at \(Int($0.frame.minY))" }), not drawn there \(bare)")
+                XCTAssertFalse(names.contains { $0.label == name })
+                XCTAssertEqual(bare, [], "a hole in the list")
+            }
+        }
+        step("film")
+        addTeardownBlock { self.step("cut"); sleep(1) }
+        sleep(1)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' to play '")).firstMatch.waitForExistence(timeout: 20))
+        away("Not this one", " to play ", 3)
+        type("clementi op 36")
+        XCTAssertTrue(app.buttons["Add"].firstMatch.waitForExistence(timeout: 10))
+        for _ in 0..<4 { app.buttons["Add"].firstMatch.tap() }
+        endSearch()
+        away("Remove", "Op. 36", 2)
+        app.buttons["My books"].tap()
+        XCTAssertTrue(app.navigationBars["My books"].waitForExistence(timeout: 5))
+        for number in ["9790201800325", "9780634060380", "9781554407125"] { type(number + "\n") }
+        XCTAssertTrue(title("3 books").waitForExistence(timeout: 5))
+        away("Remove", " piece", 2)
+    }
+
     /// A picture handed over by another app: Photos, its share sheet, this app.
     func testShare() throws {
         app.terminate()
@@ -3761,10 +3885,25 @@ final class UITests: XCTestCase {
         XCTAssertTrue(training.waitForExistence(timeout: 20))
     }
 
+    /// The search is left: "Cancel" beside the field, or, from iPadOS 27 on, the sign in it that also clears it.
+    func endSearch() { let cancel = app.buttons["Cancel"].firstMatch; (cancel.exists ? cancel : app.buttons["Clear text"].firstMatch).tap() }
+
+    /// Another search in place of the one that stands there. Where the sign in the field also leaves the search, the field is tapped again.
+    func searchAnew(_ text: String) {
+        let field = app.searchFields.firstMatch
+        field.tap()
+        if app.buttons["Clear text"].waitForExistence(timeout: 2) { app.buttons["Clear text"].tap() }
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 2) { field.tap() }
+        field.typeText(text)
+    }
+
+    /// The picture that stands first in the photo library. Its name does not begin with "Photo, " in every version of iPadOS.
+    var newest: XCUIElement { app.images.matching(identifier: "PXGGridLayout-Info").firstMatch }
+
     /// The newest picture of the photo library, from the button that stands on the page; so many taps.
     @discardableResult func photo(_ button: String = "Photo or screenshot", line: UInt = #line) -> Int {
         app.buttons[button].tap()
-        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '")).firstMatch
+        let photo = newest
         XCTAssertTrue(photo.waitForExistence(timeout: 120), "the photo library", line: line)
         // Just after its start the simulator shows other pictures before the one of today.
         let today = Date.now.formatted(.dateTime.month(.wide).day())
@@ -3940,9 +4079,9 @@ final class UITests: XCTestCase {
         XCTAssertTrue(more.firstMatch.waitForExistence(timeout: 10))
         more.firstMatch.tap()
         app.buttons["Delete"].firstMatch.tap()
-        XCTAssertTrue(app.alerts.buttons["Delete"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.sheets.matching(NSPredicate(format: "label BEGINSWITH 'Delete “'")).firstMatch.waitForExistence(timeout: 5))
         shot("deleting")
-        app.alerts.buttons["Delete"].tap()
+        app.buttons.matching(identifier: "Delete").allElementsBoundByIndex.last!.tap()
         sleep(1)
         XCTAssertEqual(more.count, before - 1)
         shot("one left")
@@ -4016,7 +4155,7 @@ final class UITests: XCTestCase {
         app.buttons["Photo or screenshot"].tap()
         XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
         // The newest one stands first.
-        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '")).firstMatch
+        let photo = newest
         XCTAssertTrue(photo.waitForExistence(timeout: 30))
         sleep(2)
         photo.tap()
@@ -4584,7 +4723,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
-        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '")).firstMatch
+        let photo = newest
         XCTAssertTrue(photo.waitForExistence(timeout: 30))
         sleep(2)
         photo.tap()
@@ -4601,7 +4740,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
-        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '")).firstMatch
+        let photo = newest
         XCTAssertTrue(photo.waitForExistence(timeout: 30))
         sleep(2)
         photo.tap()
@@ -4661,7 +4800,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
-        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '")).firstMatch
+        let photo = newest
         XCTAssertTrue(photo.waitForExistence(timeout: 30))
         sleep(2)
         photo.tap()
@@ -4753,7 +4892,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
-        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '")).firstMatch
+        let photo = newest
         XCTAssertTrue(photo.waitForExistence(timeout: 30))
         sleep(2)
         photo.tap()
