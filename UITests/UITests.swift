@@ -3876,14 +3876,21 @@ final class UITests: XCTestCase {
             guard let own = all.values.min(by: { abs($0.midY - height) < abs($1.midY - height) }) else { return [] }
             return all.filter { abs($0.value.midY - own.midY) < 3 }.sorted { $0.key < $1.key }
         }
-        func along(_ what: String, _ line: [(key: Int, value: CGRect)], to part: Double) throws {
-            let first = try XCTUnwrap(line.first), last = try XCTUnwrap(line.last)
+        func along(_ what: String, _ line: some Collection<(key: Int, value: CGRect)>, to part: Double) throws {
+            let line = Array(line), first = try XCTUnwrap(line.first), last = try XCTUnwrap(line.last)
             origin.withOffset(CGVector(dx: first.value.midX, dy: first.value.midY)).press(forDuration: 0.6, thenDragTo: origin.withOffset(CGVector(dx: last.value.midX, dy: last.value.minY + part * last.value.height)), withVelocity: .default, thenHoldForDuration: 2)
             expect(what, first.key...last.key)
             XCTAssertEqual(bar(first.key).frame.minY, first.value.minY, accuracy: 2, "the page stays: \(what)")
             shot("on its side, \(what)")
         }
         try along("along a line to its end", line(near: page.frame.midY), to: 0.5)
+        // The handle at the end, back along the line.
+        let row = line(near: page.frame.midY)
+        if row.count > 2, let end = row.last?.value {
+            origin.withOffset(CGVector(dx: end.maxX, dy: end.maxY + 7)).press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: row[1].value.midX, dy: row[1].value.midY)), withVelocity: .default, thenHoldForDuration: 1)
+            expect("on its side, the handle at the end", row[0].key...row[1].key)
+            XCTAssertEqual(bar(row[0].key).frame.minY, row[0].value.minY, accuracy: 2, "the page stays under the handle")
+        }
         // The left hand's staff of the lower line, a little above the edge that scrolls.
         let staff = 0.78, edgeAbove = min(70, page.frame.height / 10)
         func low() -> [(key: Int, value: CGRect)] { line(near: page.frame.maxY - 100) }
@@ -3899,6 +3906,19 @@ final class UITests: XCTestCase {
         print("CHOICE the left hand stands \(room()) above the edge, which scrolls from \(edgeAbove)")
         XCTAssertEqual(room(), edgeAbove + 13, accuracy: 9, "the lower line stands near the edge")
         try along("to the left hand of the lower line", low(), to: staff)
+        // Turned the other way; there at the lower edge the page goes on, as upright.
+        XCUIDevice.shared.orientation = .landscapeRight
+        sleep(3)
+        page.swipeDown(velocity: .fast)
+        sleep(2)
+        try along("the other way round, along a line", line(near: page.frame.midY).suffix(2), to: 0.5)
+        let from = try XCTUnwrap(line(near: page.frame.midY).first), lowest = line(near: page.frame.maxY).last?.key ?? 77
+        origin.withOffset(CGVector(dx: from.value.midX, dy: from.value.midY)).press(forDuration: 0.6, thenDragTo: origin.withOffset(CGVector(dx: page.frame.midX, dy: page.frame.maxY - 12)), withVelocity: .default, thenHoldForDuration: 4)
+        sleep(1)
+        let further = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Bars \(from.key) to '")).firstMatch, end = further.exists ? Int(further.label.split(separator: " ").last ?? "") ?? 0 : 0
+        print("CHOICE on its side at the lower edge: \(from.key) to \(end), seen before to \(lowest)")
+        XCTAssertTrue(end > lowest, "the page goes on at the lower edge on its side: \(end)")
+        shot("on its side, gone on at the lower edge")
         XCUIDevice.shared.orientation = .portrait
     }
 
