@@ -281,7 +281,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("setup")
         app.swipeUp()
-        XCTAssertTrue(app.staticTexts["60 beats a minute"].exists)
+        XCTAssertTrue(app.staticTexts["60 quarter notes a minute"].exists)
         XCTAssertTrue(stepper("2 in a row").exists)
         XCTAssertTrue(app.staticTexts["Wait in the same key signature"].exists && stepper("4 beats").exists)
         XCTAssertTrue(app.staticTexts["Wait before another key signature"].exists && stepper("8 beats").exists)
@@ -2808,7 +2808,7 @@ final class UITests: XCTestCase {
         }
         XCTAssertTrue(app.buttons["With the metronome"].isSelected)
         shot("settings")
-        let first = stepper("60 beats a minute")
+        let first = stepper("60 quarter notes a minute")
         find(first)
         first.buttons.element(boundBy: 1).tap()
         app.buttons["Off"].tap()
@@ -2819,8 +2819,8 @@ final class UITests: XCTestCase {
         app.buttons["Settings"].tap()
         find(app.buttons["In free tempo"])
         XCTAssertTrue(app.buttons["In free tempo"].isSelected)
-        find(stepper("65 beats a minute"))
-        XCTAssertTrue(stepper("65 beats a minute").exists)
+        find(stepper("65 quarter notes a minute"))
+        XCTAssertTrue(stepper("65 quarter notes a minute").exists)
         shot("settings of Technique")
         app.buttons["Done"].tap()
     }
