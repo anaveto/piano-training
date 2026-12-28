@@ -17,7 +17,7 @@ extension Sheet {
         let name = words(String(jump[..<begin.lowerBound]))
         guard !name.isEmpty else { return true }
         let texts = bars.flatMap { ($0.signs ?? []).compactMap { $0.text }.filter { $0 != jump } }
-        if words(jump).contains("fine") || words(jump).contains("fin"), texts.contains(where: { words($0) == ["fine"] }) { return true }
+        if words(jump).contains("fine") || words(jump).contains("fin"), texts.contains(where: Sign.isFine) { return true }
         // "Menuett" names a "Menuetto", but "Menuet I" no "Menuet II".
         func isSame(_ a: String, _ b: String) -> Bool { a == b || a.count > 4 && b.count > 4 && a.prefix(5) == b.prefix(5) }
         return ([title] + texts).contains { text in
@@ -39,7 +39,7 @@ extension Sheet {
             if !own.isEmpty, isBack ? bars[bar].closes != nil && bars.indices.contains(bar + 1) && !passes(bar + 1).isEmpty || (bars[(bar + 1)...].first { $0.ending != bars[bar].ending }?.ending != nil) : !own.contains(time) { bar += 1; continue }
             out.append(bar)
             if isBack {
-                if has(bar, "jump", { $0 == "fine" }) { return out }
+                if bars[bar].signs?.contains(where: { $0.name == "jump" && Sign.isFine($0.text ?? "") }) == true { return out }
                 if takesCoda, has(bar, "jump", { $0.contains("tocoda") }), let coda = bars.indices.last(where: { has($0, "coda") }), coda > bar { (bar, takesCoda) = (coda, false); continue }
             } else {
                 if let times = bars[bar].closes, time < max(times, own.max() ?? 0) { (bar, time) = (start, time + 1); continue }
