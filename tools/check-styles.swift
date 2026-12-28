@@ -42,7 +42,7 @@ do {
     let steps = Style.Step.allCases.filter { step in !Style.all.contains { $0.step == step } }
     if !steps.isEmpty { fail("a step without a style", "\(steps)") }
     // The path: one chord first, then sequences; every style is reached, none before the one it builds on.
-    let harmony = Harmony().items, leads = Leads().items
+    let harmony = Harmony().items(), leads = Leads().items
     for style in Style.all {
         let places = harmony.indices.filter { Harmony.style(harmony[$0])?.id == style.id }, tunes = leads.filter { Leads.group($0) == style.id }
         if places.count != 15 * style.progressions.count { fail("its place in Progressions", "\(style.id): \(places.count) items of \(style.progressions.count) progressions") }
