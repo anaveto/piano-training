@@ -419,16 +419,17 @@ extension Sheet {
                         let voice = e.text("voice") ?? "1", length = ticks(e), isGrace = e.first("grace") != nil, isHidden = e.attributes["print-object"] == "no"
                         var isChord = e.first("chord") != nil
                         // What is not printed, such as the played notes of an ornament, is silence. Another note of its chord that is printed stands in its place.
-                        if isHidden, isGrace || isChord { break }
-                        if isChord, isUnder { (now, isChord) = (last, false) }
-                        if !isChord, !isGrace { isUnder = isHidden }
+                        if isHidden, isChord { break }
+                        if isChord, isUnder { (now, isChord) = (isGrace ? now : last, false) }
+                        if !isChord { isUnder = isHidden }
+                        if isHidden, isGrace { break }
                         let hand = staff(e), pitch = isHidden ? nil : Self.pitch(e, hand).map { sounds == 0 ? $0 : $0.moved(by: turn, sounds) }
                         if pitch == nil, !isHidden, e.first("rest") == nil { left["notes without a pitch", default: 0] += 1 }
                         // Nothing stands before its bar.
                         let begin = max(0, now)
-                        /// Lies beside what this voice has there, by more than a rounding.
+                        /// Lies beside what this voice has there, by more than a rounding; into a rest a note may reach by less.
                         func isBeside(_ own: (staff: [Int: Int], events: [Event], end: Double, last: (from: Double, length: Double, rest: Int?))) -> Bool {
-                            own.end - begin > 0.5 && own.end - begin >= 0.5 * min(own.last.length, isGrace ? .infinity : length)
+                            own.end - begin > 5 && (own.last.rest != nil || pitch == nil || own.end - begin >= 0.5 * min(own.last.length, isGrace ? .infinity : length))
                         }
                         if isChord { if lane.trimmingCharacters(in: ["'"]) != voice { lane = voice } } else {
                             // A voice can go back over itself. A rest beside its notes, as one for the whole bar, is none; notes beside notes are one more voice.
