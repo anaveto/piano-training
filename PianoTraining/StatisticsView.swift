@@ -19,7 +19,7 @@ struct ErrorsView: View {
             HStack(spacing: 16) {
                 Text("Most errors").font(.headline)
                 Spacer(minLength: 0)
-                Picker("Time", selection: $all) {
+                Picker("Time", nil, selection: $all) {
                     Text("Session").tag(false)
                     Text("All time").tag(true)
                 }
@@ -158,7 +158,7 @@ private struct ReadingLevels: View {
             .chartYAxis { AxisMarks(values: [1, 4, 7, 10]) }
             .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()) } }
             .frame(height: 200).padding(.vertical, 8)
-            Picker("Style", selection: $style) {
+            Picker("Style", nil, selection: $style) {
                 Text("All, on average").tag(String?.none)
                 ForEach(course.levels.keys.sorted(), id: \.self) { own in Text("\(own), \(course.levels[own]!.formatted(.number.precision(.fractionLength(1))))").tag(String?.some(own)) }
             }

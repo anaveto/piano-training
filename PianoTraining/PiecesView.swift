@@ -158,7 +158,7 @@ struct PiecesView: View {
     private func row(_ excerpt: Excerpt, of piece: Work) -> some View {
         let items = pieces.items(of: excerpt, piece).filter(settings.playing.takes), known = items.filter { course[$0].stage == .known }.count, clean = course.pace(of: excerpt.id)
         let keys = Set(pieces.items(of: excerpt, piece).compactMap { Int($0.split(separator: ":").last!) }).count
-        return Toggle(isOn: Binding { excerpt.isOn } set: { on in
+        return Toggle(Words(piece.name(excerpt), nil), isOn: Binding { excerpt.isOn } set: { on in
             var piece = piece
             if let index = piece.excerpts.firstIndex(where: { $0.id == excerpt.id }) { piece.excerpts[index].isOn = on }
             pieces.save(piece)
@@ -374,11 +374,16 @@ struct PieceView: View {
     }
 
     private func controls(_ piece: Work) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 28) { how; what(piece) }
-            VStack(spacing: 10) {
-                HStack(spacing: 28) { how }
-                HStack(spacing: 28) { what(piece) }
+        VStack(spacing: 10) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 28) { how; what(piece) }
+                VStack(spacing: 10) {
+                    HStack(spacing: 28) { how }
+                    HStack(spacing: 28) { what(piece) }
+                }
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach([Words.free, .pushes], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") }
             }
         }
         .font(.title3)
@@ -386,16 +391,16 @@ struct PieceView: View {
     }
 
     @ViewBuilder private var how: some View {
-        Picker("Beat", selection: $settings.playing.isFree) {
+        Picker("Beat", nil, selection: $settings.playing.isFree) {
             Text("Metronome").tag(false)
             Text("Free tempo").tag(true)
         }
         .pickerStyle(.segmented).fixedSize()
-        if !settings.playing.isFree { Stepper("\(settings.playing.tempo)% (\(shown(tempo).prefix { $0 != " " }))", value: $settings.playing.tempo, in: 20...150, step: 5).fixedSize().accessibilityLabel("Tempo") }
+        if !settings.playing.isFree { BareNumber("Tempo", nil, $settings.playing.tempo, 20...150, step: 5) { "\($0)% (\(shown(tempo).prefix { $0 != " " }))" } }
     }
 
     @ViewBuilder private func what(_ piece: Work) -> some View {
-        Picker("Hands", selection: $hand) {
+        Picker("Hands", nil, selection: $hand) {
             Text("Both").tag(2)
             Text("Right").tag(0)
             Text("Left").tag(1)
@@ -403,19 +408,19 @@ struct PieceView: View {
         .pickerStyle(.segmented).fixedSize()
         HStack(spacing: 4) {
             Text("Key")
-            Picker("Key", selection: $sharps) {
+            Picker("Key", nil, selection: $sharps) {
                 Text("\(piece.sheet.key(at: 0).name), its own").tag(Int?.none)
                 ForEach(-7...7, id: \.self) { own in Text(MusicKey(rawValue: own + (piece.sheet.isMinor ? 22 : 7)).name).tag(Int?.some(own)) }
             }
         }
         .fixedSize()
         Menu {
-            Picker("How often", selection: times) { ForEach(Times.allCases, id: \.self) { Text($0.rawValue) } }
+            Picker("How often", nil, selection: times) { ForEach(Times.allCases, id: \.self) { Text($0.rawValue) } }
         } label: { Label(times.wrappedValue.rawValue, systemImage: "repeat") }
             .fixedSize()
     }
 
-    private enum Times: String, CaseIterable { case once = "Once", again = "Again and again", faster = "Push the speed" }
+    private enum Times: String, CaseIterable { case once = "Once", again = "Again and again", faster = "Get faster when perfect" }
     /// Only with the metronome there is a speed to push.
     private var times: Binding<Times> {
         Binding { settings.playing.pushes && !settings.playing.isFree ? .faster : settings.playing.repeats ? .again : .once } set: {

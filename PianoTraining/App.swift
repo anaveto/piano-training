@@ -301,19 +301,21 @@ struct HomeSettings: View {
                     }
                     .accessibilityLabel("Automatic practice")
                     NavigationLink("Home screen and daily targets") { HomeChoice(settings: $settings) }
-                    Seconds(title: "Animations", value: $settings.motion, least: 0, most: 1,
-                            about: "How long parts of a page take to open, close or move. 0: at once. The scroll of the music has its own setting, behind the gear of each training.")
+                    Seconds("Animations", "How long parts of a page take to open, close or move. 0: at once. The scroll of the music has its own setting, behind the gear of each training.",
+                            usual: Settings.first.motion, $settings.motion, least: 0, most: 1)
                 }
                 Section {
-                    Picker("Sound", selection: $player.output) {
+                    let words = Words("Sound", "Where the app's notes and your keys sound. The metronome always comes from the iPad.")
+                    Explanation(about: words.about)
+                    Picker(words, selection: $player.output) {
                         ForEach(Output.allCases, id: \.self) { Text($0.rawValue) }
                     }
                     .pickerStyle(.inline)
                     .labelsHidden()
-                    Number("Loudness of the questions", $player.velocity, 4...124, step: 5) { "\(loudness($0)) (\($0) of 127)" }
+                    Number("Loudness of the app", "How loud all notes are that the app plays: questions, the other hand, bass and tunes. The keys of the piano stay as they are.", usual: 49, $player.velocity, 4...124, step: 5) { "\(loudness($0)) (\($0) of 127)" }
                     // The recordings play only then; the keyboard and the sampler end a note by themselves.
                     if player.output == .separate || player.output == .keyboard && midi.connected != nil && !midi.receives {
-                        Number("Each question note fades out in", $player.fading, 0...500, step: 10) { "\($0) ms" }
+                        Number("Each question note fades out in", "How long a note takes to die away when it ends. 0: it breaks off.", usual: 20, $player.fading, 0...500, step: 10) { "\($0) ms" }
                     }
                 } header: {
                     Text("Sound")
@@ -381,7 +383,7 @@ struct HomeChoice: View {
         PaperForm {
             Section {
                 ForEach(Subject.there) { subject in
-                    Toggle(subject.title, isOn: Binding { !settings.hidden.contains(subject.rawValue) } set: {
+                    Toggle(subject.title, nil, isOn: Binding { !settings.hidden.contains(subject.rawValue) } set: {
                         if $0 { settings.hidden.remove(subject.rawValue) } else if settings.hidden.count < Subject.there.count - 1 { settings.hidden.insert(subject.rawValue) }
                     })
                 }
@@ -392,14 +394,14 @@ struct HomeChoice: View {
             }
             Section {
                 ForEach(Subject.there) { subject in
-                    Number(subject.title, minutes(subject), 0...240, step: 5) { $0 == 0 ? "no target" : "\($0) minutes a day" }
+                    Number(subject.title, nil, usual: nil, minutes(subject), 0...240, step: 5) { $0 == 0 ? "no target" : "\($0) minutes a day" }
                 }
-                Number("Time without a key counts up to", $statistics.idle, 5...300, step: 5,
-                       about: "While a question waits for you, so many seconds without a key still count as practice. A longer wait does not count at all.") { "\($0) s" }
+                Number("Pauses count up to", "While a question waits for you, this many seconds without a key still count as practice. A longer wait does not count at all.",
+                       usual: 30, $statistics.idle, 5...300, step: 5) { "\($0) s" }
             } header: {
                 Text("Daily targets")
             } footer: {
-                Text("Count-offs count as practice. Time in which you paused does not.")
+                Text("How long you want to practise each training on a day. The home screen shows how much of it is done. Count-offs count as practice. Time in which you paused does not.")
             }
         }
         .font(.title3)
@@ -421,12 +423,13 @@ private struct AreasPage: View {
 
     var body: some View {
         PaperForm {
+            Section {} footer: { Text("An area is one skill, such as 3 against 2. One that is off does not come. The number says how well it is learned, from 0 to 100%; what comes most often in music counts most. The lowest number comes first.") }
             ForEach(Subject.there.filter { !settings.practiceWithout.contains($0.rawValue) }) { subject in
                 let course = courses[subject], areas = course.parts.map { Area(subject: subject, part: $0) }
                 if !areas.isEmpty {
                     Section {
                         ForEach(areas) { area in
-                            Toggle(isOn: Binding { !settings.practiceWithoutAreas.contains(area.id) } set: {
+                            Toggle(Words(area.name, nil), isOn: Binding { !settings.practiceWithoutAreas.contains(area.id) } set: {
                                 if $0 { settings.practiceWithoutAreas.remove(area.id) } else { settings.practiceWithoutAreas.insert(area.id) }
                             }) {
                                 HStack {
@@ -444,7 +447,6 @@ private struct AreasPage: View {
                     }
                 }
             }
-            Section {} footer: { Text("How well an area is learned, 0 to 100%: what is known of it, with what comes most often in music counting most. The lowest number comes first.") }
         }
         .font(.title3)
         .navigationTitle("Areas")
@@ -464,13 +466,14 @@ struct PracticeSettings: View {
     let courses: Courses
     @AppStorage("checkUp") private var checksUp = true
     @AppStorage("dayBegins") private var dayBegins = 4
+    private var first: Settings { .first }
 
     var body: some View {
         PaperForm {
             Section {
                 ForEach(Subject.there) { subject in
                     let isOn = !settings.practiceWithout.contains(subject.rawValue)
-                    Toggle(subject.title, isOn: Binding { isOn } set: {
+                    Toggle(subject.title, nil, isOn: Binding { isOn } set: {
                         if $0 { settings.practiceWithout.remove(subject.rawValue) } else { settings.practiceWithout.insert(subject.rawValue) }
                     })
                     // One is needed.
@@ -491,50 +494,50 @@ struct PracticeSettings: View {
                      + (off.contains(Subject.chords.rawValue) && played.contains { !off.contains($0.rawValue) } ? " Progressions, Lead sheets and Improvisation are played from chord symbols: with Chord notation off they come as for someone who can read them." : ""))
             }
             Section {
-                Number("Right, at least", $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0)%" }
-                Number("Right, at most", $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0)%" }
-                Number("Progressions and Improvisation: one exercise on a day, at most", $settings.tries, 1...20) { counted($0, "time") }
+                Number("Easier below", "With fewer right notes or answers than this, the app gives you easier questions, easier music or a slower tempo.", usual: first.practiceLow, $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0)%" }
+                Number("Harder above", "With more right notes or answers than this, the app gives you harder questions, harder music or a faster tempo.", usual: first.practiceHigh, $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0)%" }
+                Number("Progressions and Improvisation: one exercise on a day, at most", "An exercise rests until tomorrow once it went well, or after it came this many times.", usual: first.tries, $settings.tries, 1...20) { counted($0, "time") }
             } header: {
                 Text("Target for reading, ear, theory and chords")
             } footer: {
-                Text("Of the answers in Ear, Playing by ear, Chord notation and Theory, and of the notes in Sight reading, Progressions, Lead sheets and Improvisation. Below it gets easier, above it harder: other questions, easier music, another tempo.")
+                Text("It holds for the answers in Ear, Playing by ear, Chord notation and Theory, and for the notes in Sight reading, Progressions, Lead sheets and Improvisation.")
             }
             Section {
-                Number("Technique: fastest sixteenths", Binding { settings.technique.most / 4 } set: { settings.technique.most = 4 * $0 }, 30...300, step: 5) { "at \($0) beats a minute" }
-                Number("Rhythm: fastest sixteenths", $settings.rhythm.most, max(30, settings.push.firstTempo)...300, step: 5) { "at \($0) beats a minute" }
-                Number("An exercise is done when it is perfect at its tempo on", $settings.goalDays, 1...30) { counted($0, "day") }
-                Number("Only the part that goes wrong after", $settings.partTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
-                Number("Stuck after", $settings.stuckTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
-                Number("What is stuck rests for", $settings.stuckDays, 1...60) { $0 == 1 ? "no day" : counted($0 - 1, "day") }
+                Number(.goalScales, usual: first.technique.most / 4, Binding { settings.technique.most / 4 } set: { settings.technique.most = 4 * $0 }, 30...300, step: 5) { "sixteenths at \($0) beats a minute" }
+                Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, max(30, settings.push.firstTempo)...300, step: 5) { "\($0) beats a minute" }
+                Number("Done when perfect on", "On this many days an exercise of Technique, Rhythm or Pieces has to be perfect at its goal tempo. Then it is done and comes back seldom.", usual: first.goalDays, $settings.goalDays, 1...30) { counted($0, "day") }
+                Number("The hard spot alone after", "When an exercise of Technique or a passage gets no faster for this long, only the notes that go wrong come for a while.", usual: first.partTurns, $settings.partTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
+                Number("Put aside after", "When an exercise gets no faster for this many days, it is left out for a while.", usual: first.stuckTurns, $settings.stuckTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
+                Number("Put aside for", "How long such an exercise is left out. “No day”: it goes on as always.", usual: first.stuckDays, $settings.stuckDays, 1...60) { $0 == 1 ? "no day" : counted($0 - 1, "day") }
             } header: {
                 Text("Target for Technique, Rhythm and Pieces: perfect")
             } footer: {
-                Text("Every note right, on the beat and even. An exercise begins slowly and gets faster after each perfect time, until the first mistake; then it goes back to before that tempo and is put away until the next day. So it comes up over the days to the tempo that is set here. Faster than that only by hand, in the training itself. How large the steps are stands in the settings of Technique.")
+                Text("Perfect: every note right, on the beat and even. An exercise begins slowly and gets faster after each perfect time, until the first mistake. Then it goes back to just below that tempo and rests until the next day. So it gets up to its goal tempo over the days. It goes faster than that only when you set the tempo yourself, in the training itself. How large the steps are stands in the settings of Technique.")
             }
             Section {
-                Number("An area has its turn for at least", $settings.practiceShort, 1...settings.practiceBlock) { "\($0) min" }
-                Number("An area has its turn for at most", $settings.practiceBlock, settings.practiceShort...60) { "\($0) min" }
-                Number("New areas a day in each training", $settings.practiceNew, 0...10) { "\($0)" }
-                Number("Weak areas of one training at work at a time", $settings.practiceOpen, 1...20) { "\($0)" }
-                Number("A turn ends without a gain after", $settings.practiceStall, 1...30) { "\($0) min" }
-                Number("What comes next is announced for", $settings.practiceCard, 1...30) { "\($0) s" }
-                Number("A new day begins at", $dayBegins, 0...8) { "\($0):00" }
-                Number("Suggests a break after", $settings.practiceBreak, 0...120, step: 5) { $0 == 0 ? "never" : "\($0) min" }
-                Number("A session ends after", $settings.practiceLength, 0...180, step: 5) { $0 == 0 ? "no time" : "\($0) min" }
+                Number("An area has its turn for at least", "The time before the next area may come. Technique, Rhythm and Pieces take the time they need.", usual: first.practiceShort, $settings.practiceShort, 1...settings.practiceBlock) { "\($0) min" }
+                Number("An area has its turn for at most", "The time after which the next area comes. At the end of a session, what never runs out, such as Sight reading, gets twice as long.", usual: first.practiceBlock, $settings.practiceBlock, settings.practiceShort...60) { "\($0) min" }
+                Number("New areas a day in each training", "How many new skills are begun on one day in each training. 0: nothing new.", usual: first.practiceNew, $settings.practiceNew, 0...10) { "\($0)" }
+                Number("Weak areas of one training at work at a time", "No new skill is begun while this many of a training are still weak, under 25% learned.", usual: first.practiceOpen, $settings.practiceOpen, 1...20) { "\($0)" }
+                Number("Next area without progress for", "When you have learned nothing new for this long, the next area comes earlier. The least time of an area is kept.", usual: first.practiceStall, $settings.practiceStall, 1...30) { "\($0) min" }
+                Number("What comes next is announced for", "How long the name of the next area is shown before it opens.", usual: first.practiceCard, $settings.practiceCard, 1...30) { "\($0) s" }
+                Number("A new day begins at", "Practice after midnight still counts for the day before, until this hour.", usual: 4, $dayBegins, 0...8) { "\($0):00" }
+                Number("Suggests a break after", "After this much practice the app suggests a short break and waits until you go on.", usual: first.practiceBreak, $settings.practiceBreak, 0...120, step: 5) { $0 == 0 ? "never" : "\($0) min" }
+                Number("A session ends after", "Automatic practice ends by itself after this time, when the present area is over. “No time”: you end it yourself.", usual: nil, $settings.practiceLength, 0...180, step: 5) { $0 == 0 ? "no time" : "\($0) min" }
             } header: {
                 Text("Turns")
             } footer: {
-                Text("What is weakest comes first, for one short turn a day; then the next weakest, until everything was trained. After that comes what never runs out: sight reading, lead sheets, melodies by ear, improvisation. Progressions, Lead sheets and Improvisation wait until the first major and minor chords can be read. An exercise of Technique, Rhythm or Pieces takes as long as it takes. Only the time in which an exercise or a question is open counts for a turn and for a check-up: no count-off, no wait, no pause.")
+                Text("What is weakest comes first, for one short turn a day; then the next weakest, until everything was trained. After that comes what never runs out: sight reading, lead sheets, melodies by ear, improvisation. Progressions, Lead sheets and Improvisation wait until you can read the first major and minor chords. Only the time in which an exercise or a question is open counts for a turn and for a check-up: no count-off, no wait, no pause.")
             }
             Section {
-                Toggle("Check-up at the very start of a training", isOn: $checksUp)
-                Number("A check-up takes at most", $settings.placeMinutes, 3...60) { "\($0) min" }
-                Number("Questions, at most", $settings.placeQuestions, 10...300, step: 10) { "\($0)" }
-                Number("Exercises, at most", $settings.placeExercises, 4...60) { "\($0)" }
-                Number("An exercise is passed from", $settings.placeShare, 50...100, step: 5) { "\($0)% right" }
-                Number("Technique in the check-up: clean from", $settings.clean, 80...100) { "\($0)% right" }
+                Toggle("Check-up at the very start of a training", "The first time, exercises from easy to hard find out where to begin. Off: every training begins with the easiest.", isOn: $checksUp)
+                Number("A check-up takes at most", "The longest a check-up takes. Then the training begins with what was found until then.", usual: first.placeMinutes, $settings.placeMinutes, 3...60) { "\($0) min" }
+                Number("Questions in a check-up, at most", "The most questions in a check-up of Ear, Playing by ear, Theory or Chord notation. Most end before.", usual: first.placeQuestions, $settings.placeQuestions, 10...300, step: 10) { "\($0)" }
+                Number("Exercises in a check-up, at most", "The most exercises in a check-up of Rhythm, Progressions, Lead sheets or Improvisation. Sight reading ends after 10 at the latest.", usual: first.placeExercises, $settings.placeExercises, 4...60) { "\($0)" }
+                Number("Check-up: harder from", "In a check-up, an exercise with this much right counts as known, and a harder one follows.", usual: first.placeShare, $settings.placeShare, 50...100, step: 5) { "\($0)% right" }
+                Number("Technique check-up: faster from", "In the check-up, an exercise with this much right comes again, faster. With less, Technique begins at the last tempo that went well. Leaps have a limit of their own, 85%.", usual: first.clean, $settings.clean, 80...100) { "\($0)% right" }
             } footer: {
-                Text("In 3 to 10 minutes it finds where to begin: from the easiest up, in growing steps, until something goes wrong; what is known takes no time. What it passes counts as known once it was right on two later days.")
+                Text("It takes 3 to 10 minutes. What it passes counts as known once it was right on two later days.")
             }
             PedalRows(settings: $settings)
         }
@@ -882,22 +885,22 @@ struct SoundSettings: View {
     let course: Course
 
     var body: some View {
-        Toggle("Automatic", isOn: $settings.autoNotes)
+        Toggle(.automatic, isOn: $settings.autoNotes)
         if settings.autoNotes { CourseView(course: course) }
-        HStack(spacing: 32) {
-            Seconds(title: "Duration", value: $settings.duration, least: 0.1)
-            Seconds(title: "Spacing", value: $settings.spacing, least: 0)
+        HStack(alignment: .top, spacing: 32) {
+            Seconds("Length of each note", "How long each note of a question sounds. Shorter is harder.", usual: Settings.first.duration, $settings.duration, least: 0.1)
+            Seconds("Silence after each note", "The silence between the notes of a question, and before the next question. Shorter is harder.", usual: Settings.first.spacing, $settings.spacing, least: 0)
         }
         if !settings.autoNotes { material }
-        HStack(spacing: 32) {
-            Toggle("Repeat correct notes", isOn: $settings.repeatCorrect)
-            Toggle("Show answer when incorrect", isOn: $settings.showAnswer)
+        HStack(alignment: .top, spacing: 32) {
+            Toggle(.playAnswer, isOn: $settings.repeatCorrect)
+            Toggle(.showAnswer, isOn: $settings.showAnswer)
         }
     }
 
     @ViewBuilder private var material: some View {
-        HStack(spacing: 32) {
-            LabeledContent("Range") {
+        HStack(alignment: .top, spacing: 32) {
+            Labeled(.range) {
                 HStack(spacing: 6) {
                     NotePicker(title: "Lowest note", value: $settings.low, range: 21...settings.high)
                     Text("–")
@@ -905,11 +908,9 @@ struct SoundSettings: View {
                 }
                 .fixedSize()
             }
-            LabeledContent("Number of notes") {
-                Stepper("\(settings.count)", value: $settings.count, in: 1...Int.max).fixedSize()
-            }
+            Number("Notes in a row", "How many notes each question has, one after the other. More is harder.", usual: nil, $settings.count, 1...Int.max) { "\($0)" }
         }
-        KeyPicker(title: "Keys", keys: $settings.keys)
+        KeyPicker("Notes asked", "Which of the 12 notes come, in every octave of the range.", keys: $settings.keys)
     }
 }
 
@@ -919,27 +920,21 @@ struct ChordSettings: View {
     @Binding var chooses: Bool
 
     var body: some View {
-        HStack(spacing: 32) {
-            Toggle("Automatic", isOn: $settings.autoChords).fixedSize()
-            if settings.autoChords { Spacer(minLength: 0) } else {
-                Picker("Chords from", selection: $settings.byFrequency) {
-                    Text("Chosen").tag(false)
-                    Text("Most frequent").tag(true)
-                }
-                .pickerStyle(.segmented)
-            }
-            Seconds(title: "Spacing", value: $settings.chordSpacing, least: 0)
+        HStack(alignment: .top, spacing: 32) {
+            Toggle(.automatic, isOn: $settings.autoChords)
+            Seconds(.pause, usual: Settings.first.chordSpacing, $settings.chordSpacing, least: 0)
         }
         if settings.autoChords { CourseView(course: course) } else { material }
-        HStack(spacing: 32) {
-            Toggle("Repeat correct notes", isOn: $settings.chordRepeat)
-            Toggle("Show answer when incorrect", isOn: $settings.chordShowAnswer)
+        HStack(alignment: .top, spacing: 32) {
+            Toggle(.playAnswer, isOn: $settings.chordRepeat)
+            Toggle(.showAnswer, isOn: $settings.chordShowAnswer)
         }
     }
 
     @ViewBuilder private var material: some View {
+        Choice("Chords from", "“Most frequent”: the chords that stand most often in written music. “Chosen”: the ones that you ticked.", [false, true], $settings.byFrequency) { $0 ? "Most frequent" : "Chosen" }
         if settings.byFrequency {
-            ChordCount(title: "Number of chords", settings: settings, count: $settings.frequentCount)
+            ChordCount(.frequent, settings: settings, count: $settings.frequentCount)
             let chords = settings.frequent.prefix(settings.frequentCount), first = chords.prefix(150)
             let names = Text(first.compactMap { Chord(id: $0.id)?.symbol }.joined(separator: "   ") + (chords.count > first.count ? "   and \(chords.count - first.count) more" : ""))
                 .foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
@@ -965,7 +960,7 @@ struct ChordPicker: View {
 
     var body: some View {
         PaperForm {
-            Section("Roots") { VStack(spacing: 16) { KeyPicker(title: "Root notes", keys: $settings.roots) } }
+            Section("Roots") { VStack(spacing: 16) { KeyPicker("Root notes", nil, keys: $settings.roots) } }
             Section {
                 LabeledContent("Chords") {
                     HStack(spacing: 20) {
@@ -1000,37 +995,19 @@ struct ChordPicker: View {
     }
 }
 
-struct Seconds: View {
-    let title: String
-    @Binding var value: Double
-    let least: Double
-    var most = 10.0
-    /// What it does, under its name.
-    var about: String?
-
-    var body: some View {
-        LabeledContent {
-            Stepper("\(value.formatted(.number.precision(.fractionLength(1)))) s",
-                    value: Binding(get: { value }, set: { value = ($0 * 10).rounded() / 10 }), in: least...most, step: 0.1)
-            .fixedSize().accessibilityLabel(title)
-        } label: {
-            Text(title)
-            if let about { Text(about).font(.callout) }
-        }
-    }
-}
-
 struct KeyPicker: View {
-    let title: String
+    let words: Words
     @Binding var keys: Set<Int>
 
+    init(_ name: String, _ about: String?, keys: Binding<Set<Int>>) { (words, _keys) = (Words(name, about), keys) }
+
     var body: some View {
-        LabeledContent(title) {
+        Labeled(words) {
             HStack(spacing: 20) {
-                Button("All") { keys = Set(0..<12) }
-                Button("White") { keys = Set(0..<12).subtracting(blackKeys) }
-                Button("Black") { keys = blackKeys }
-                Button("None") { keys = [] }
+                ForEach([("All", Set(0..<12)), ("White", Set(0..<12).subtracting(blackKeys)), ("Black", blackKeys), ("None", Set())], id: \.0) { name, some in
+                    // With two lines beside them the buttons would lose the name.
+                    if words.about == nil { Button(name) { keys = some } } else { Button(name) { keys = some }.accessibilityLabel("\(words.name), \(name)") }
+                }
             }
         }
         HStack(spacing: 6) {
