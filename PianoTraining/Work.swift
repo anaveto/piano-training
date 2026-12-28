@@ -14,6 +14,8 @@ import SwiftUI
     func guide(_ settings: Settings) -> Guide?
     /// A pause: what stands open comes again when it goes on.
     func hold()
+    /// The settings were changed since it began: what stands open goes on, comes again or gives its place to another one.
+    func adopt(_ settings: Settings)
     func stop()
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int)
     func sustain(_ down: Bool, _ time: Double)
@@ -153,7 +155,9 @@ struct WorkPage: ViewModifier {
             }
             .onChange(of: [runs, isAway, isEmpty], initial: true) { update() }
             .onChange(of: isOver) { if isOver { isOn = false } }
-            .onChange(of: settings) { if running { start(false) } }
+            // While a page stands above, the settings may still be changing, and back again.
+            .onChange(of: settings) { if !isCovered, !isGuided { engine.adopt(settings) } }
+            .onChange(of: isCovered || isGuided) { if !isCovered, !isGuided { engine.adopt(settings) } }
             .task(id: running) {
                 while running, !Task.isCancelled {
                     if engine.isAttended { practised() }
@@ -174,6 +178,7 @@ struct WorkPage: ViewModifier {
         running = runs
         if running || !isReady && !isAway && !isEmpty {
             (isReady, began) = (true, began || running)
+            engine.adopt(settings)
             start(!running)
             // There is nothing to play.
             if engine.isAtEnd { practice?.finish(share: nil, isEmpty: true) }
