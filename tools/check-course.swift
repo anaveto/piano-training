@@ -469,7 +469,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     for _ in 0..<3 { play(0.8, at: 60) }
     expect("three at the goal: not yet", read[key].stage == .learning && read[key].steps == 3)
     play(0.8, at: 60)
-    expect("the fourth: known, the next key comes in", read[key].stage == .known && read.learning.map(read.name) == ["Am, grade 2", "G, grade 2"])
+    expect("the fourth: known, the next key comes in", read[key].stage == .known && read.learning.map(read.name) == ["Am, \(Course.words(2))", "G, \(Course.words(2))"])
     let easy = course(.keys)
     for _ in 0..<2 { easy.played(key, "2-1", share: 0.95, staves: [0.95, 0.95], alone: false, tempo: 60, goal: 60, automatic: true) }
     expect("too easy: two are enough", easy[key].stage == .known)
