@@ -80,8 +80,9 @@ final class SightReader {
     @ObservationIgnored private var part: Part?
     /// No beat: the music waits for the notes. In Sight reading the bars that went wrong come once more, and what goes wrong again becomes an exercise.
     @ObservationIgnored private var isFree = false
-    @ObservationIgnored private var again: (passage: Passage, bars: Range<Int>)?
-    @ObservationIgnored private var isSecond = false
+    /// These come after what stands on the page already; `seconds`: the exercises that they became.
+    @ObservationIgnored private var again: [(passage: Passage, bars: Range<Int>)] = []
+    @ObservationIgnored private var seconds: Set<ObjectIdentifier> = []
     /// An exercise whose speed is pushed: how far it is by what was played, and how far when all that stands on the page is clean.
     private struct Run {
         var climb: Climb, way: Climb
@@ -152,6 +153,8 @@ final class SightReader {
     @ObservationIgnored private var tallies: [String: Tally] = [:]
 
     let course: Course
+    /// Under which training its errors are counted.
+    @ObservationIgnored private var home = Subject.keys
     /// The beat runs, and no note was missed since the last key: with nobody at the piano the time ends with the first one.
     var isAttended: Bool { phase == .playing && !isFree && passages.indices.contains(playing) && !passages[playing].isFree && !passages.prefix(playing + 1).suffix(2).contains { $0.wasMissed(after: touched) } }
     @ObservationIgnored private var touched = 0.0
@@ -178,7 +181,7 @@ final class SightReader {
     /// Begins a session with the first exercises ahead.
     func start(_ settings: Settings, waiting: Bool, part: Part? = nil) {
         guard phase == .stopped else { return }
-        log.notice("\(course.subject.rawValue) starts\(waiting ? ", waits for the pedal" : "")\(part.map { ": \($0.id)" } ?? "")")
+        log.notice("\(self.course.subject.rawValue) starts\(waiting ? ", waits for the pedal" : "")\(part.map { ": \($0.id)" } ?? "")")
         self.settings = settings
         self.part = part
         Expression.usual = settings.levels.map(Double.init)
@@ -208,10 +211,11 @@ final class SightReader {
         settled = (0, 0, 0)
         accuracy = nil
         tallies = [:]
-        statistics.begin(course.subject)
+        home = Area(subject: course.subject, part: part?.id ?? course.focus ?? "").home
+        statistics.begin(home)
         course.begin(SkillMap.shared.gaps(course.subject))
         shelf?.favour(course.gaps)
-        (isFree, again, isSecond) = (part?.isFree == true || course.subject == .keys && !course.isPlacing && (settings.readsFree || course.readsFree) || course.subject == .technique && !settings.autoTechnique && settings.technique.isFree, nil, false)
+        (isFree, again, seconds) = (part?.isFree == true || course.subject == .keys && !course.isPlacing && (settings.readsFree || course.readsFree) || course.subject == .technique && !settings.autoTechnique && settings.technique.isFree, [], [])
         if isFree, part == nil { (self.settings.options.rhythmOnly, self.settings.options.accompanied, self.settings.options.transposes, self.settings.options.hidesPlayed, self.settings.options.sings, self.settings.options.look) = (false, false, false, false, false, 0) }
         (answered, shown, series.left, hidden) = (0, [], 0, 0)
         (drills, played, parts, report, figures) = ([], [:], [:], nil, nil)
@@ -356,7 +360,7 @@ final class SightReader {
         if answered < passages.count, passages[answered].isPractice, passages[answered].isThrough { answer() }
         // Of a piece also the bars that were reached count.
         if part != nil, answered < passages.count { answer() }
-        log.notice("\(course.subject.rawValue) stops after \(answered) exercises")
+        log.notice("\(self.course.subject.rawValue) stops after \(self.answered) exercises")
         course.waiting = []
         if isAutomatic { course.closeCheckUp() }
         phase = .stopped
@@ -937,7 +941,7 @@ final class SightReader {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
                 let bar = Sheet.Time(beats: tune.extracts[extract].time[0], unit: tune.extracts[extract].time[1]).ticks, fits = settings.harmony.own.filter { $0.ticks == bar }
                 let under = way != .left ? nil : settings.autoLeads ? course.isFirm(item) && Int.random(in: 0..<100) < settings.harmony.varied ? fits.randomElement() : nil : fits.first { $0.id == own.accompaniment }
-                guard let exercise = LeadExercise(tune, extract, way, sharps: sharps, tempo: tempo, own: under, start: Int.random(in: 0..<4)) else { throw Music.Unfit("no voicing in \(sharps) signs") }
+                guard let exercise = LeadExercise(tune, extract, way, sharps: sharps, tempo: tempo, swings: own.swings[tune.id], own: under, start: Int.random(in: 0..<4)) else { throw Music.Unfit("no voicing in \(sharps) signs") }
                 let piece = try exercise.sheet.engraved(engraver, flows: true).piece, first = exercise.symbols.dropFirst().first?.tick ?? 0
                 var tapping = Passage.Tapping(share: 100)
                 (tapping.symbols, tapping.tensions) = (exercise.symbols.map { ($0.tick, $0.name, $0.form) }, exercise.tensions)
@@ -1099,9 +1103,12 @@ final class SightReader {
 
     /// The whole piece with both hands: 95 % of the notes right as in a firm section, at four fifths of its tempo or more, and no bar in which it stood still.
     private func isThrough(_ passage: Passage, _ bars: [Int], of piece: String, stood: Bool) -> Bool {
-        guard let own = self.part, own.hand == nil, !stood, let sheet = Pieces.shared[piece]?.sheet, own.bars == 0..<sheet.bars.count else { return false }
+        guard let own = self.part, own.hand == nil, let sheet = Pieces.shared[piece]?.sheet, own.bars == 0..<sheet.bars.count else { return false }
+        guard !stood else { log.notice("whole piece \(piece, privacy: .public): no play-through, the music stood still"); return false }
         let all = passage.tallies(bars).compactMap(\.self), count = all.reduce(0) { $0 + $1.count }
-        return count > 0 && all.reduce(0) { $0 + $1.points } >= 0.95 * Double(count) && 5 * (own.isFree ? passage.ownTempo ?? 0 : passage.tempo) >= 4 * sheet.tempo
+        let right = count == 0 ? 0 : all.reduce(0) { $0 + $1.points } / Double(count), tempo = own.isFree ? passage.ownTempo ?? 0 : passage.tempo, isIt = right >= 0.95 && 5 * tempo >= 4 * sheet.tempo
+        log.notice("whole piece \(piece, privacy: .public): \(Int(1000 * right)) of 1000 right, tempo \(tempo) of \(sheet.tempo): \(isIt ? "a play-through" : "none, 950 and four fifths of the tempo are asked for")")
+        return isIt
     }
 
     /// A piece by itself: once, or again and again.
@@ -1115,7 +1122,7 @@ final class SightReader {
             if let sharps = part.sharps { sheet = try sheet.transposed(to: sharps) }
             // A loudness that is asked for takes the place of the piece's own.
             let shade = settings.playing.shade
-            if shade != nil { for bar in sheet.bars.indices { sheet.bars[bar].signs?.removeAll { !$0.name.hasPrefix("pedal") } } }
+            if shade != nil { for bar in sheet.bars.indices { sheet.bars[bar].signs?.removeAll(where: \.isLoudness) } }
             parts[passages.count]!.bars = sheet.begins
             let music = try sheet.engraved(engraver, tolerant: true).piece
             if pace != nil { pace!.climb.per = music.metre.quarters }
@@ -1290,14 +1297,14 @@ final class SightReader {
 
     /// In free tempo the bars of the last extract that went wrong, once more.
     private func second() -> Passage? {
-        guard let (passage, bars) = again else { return nil }
-        again = nil
+        guard !again.isEmpty else { return nil }
+        let (passage, bars) = again.removeFirst()
         guard let music = passage.music, let engraver = Library.shared.engraver else { return nil }
         do {
             let sheet = music.sheet.excerpt(bars), piece = try sheet.engraved(engraver, tolerant: true).piece
-            let next = Passage(piece, settings, tempo: passage.tempo, caption: (passage.caption?.split(separator: "\n").first.map(String.init) ?? sheet.title) + "\n" + [piece.key.name, "\(Work.name(bars)) of these, once more"].joined(separator: " · "), item: passage.item, extract: (passage.id, passage.style ?? "", passage.level ?? 0))
+            let next = Passage(piece, settings, tempo: passage.tempo, caption: (passage.caption?.split(separator: "\n").first.map(String.init) ?? sheet.title) + "\n" + [piece.key.name, "\(Work.name(bars)) once more"].joined(separator: " · "), item: passage.item, extract: (passage.id, passage.style ?? "", passage.level ?? 0))
             next.source = { Passage.Score(sheet: sheet, whole: music.sheet, first: bars.lowerBound) }
-            isSecond = true
+            seconds.insert(ObjectIdentifier(next))
             return next
         } catch {
             log.error("bars of \(passage.id, privacy: .public) once more: \(error, privacy: .public)")
@@ -1309,8 +1316,7 @@ final class SightReader {
     private func read(freely passage: Passage, _ share: Double) {
         let failed = passage.music.map { passage.failed(in: $0.sheet) } ?? []
         var words = [share.formatted(.percent.precision(.fractionLength(0))) + " right"] + (passage.ownTempo.map { [passage.piece.tempo($0)] } ?? [])
-        if isSecond {
-            isSecond = false
+        if seconds.remove(ObjectIdentifier(passage)) != nil {
             if failed.isEmpty { words.append("clean the second time") } else if course.madeToday < settings.playing.made {
                 passage.makeExercise()
                 if let made = passage.made {
@@ -1321,7 +1327,7 @@ final class SightReader {
         } else {
             if settings.autoKeys, let level = passage.level { course.played(free: passage.id, level: level, marks: passage.difficulties, sharps: passage.piece.key.sharps, share: passage.fluency ?? share) } else { course.see(passage.id) }
             if let first = failed.first, let last = failed.last, passage.level != nil {
-                again = (passage, first..<last + 1)
+                again.append((passage, first..<last + 1))
                 words.append("once more: \(Work.name(first..<last + 1))")
             }
         }
@@ -1464,7 +1470,7 @@ final class SightReader {
                 }
                 Speeds.shared.note(places, of: climbing.id, stood.key)
             }
-            log.notice("push \(id) \(passage.isClean ? "clean" : "mistake"): \(turn!)\(runs[stood.run].climb.isOver ? "; put away" : "")")
+            log.notice("push \(id) \(passage.isClean ? "clean" : "mistake"): \(self.turn!)\(self.runs[stood.run].climb.isOver ? "; put away" : "")")
         }
         statistics.notes.add(NoteLog.Exercise(kind: beat != nil ? "rhythm" : chords != nil ? "progression" : sheet != nil ? "lead" : own != nil ? "technique" : part == nil ? isFree ? "free" : "reading" : part!.item == nil ? "piece" : "passage", exercise: passage.id, key: passage.piece.key.rawValue, tempo: passage.tempo,
                                               beat: Int((1 / passage.pace * 60 / Double(passage.tempo)).rounded()), hand: passage.hand, share: share(score), notes: passage.played,
@@ -1532,7 +1538,7 @@ final class SightReader {
 
     /// How many exercises there are from the one that is played on: as many as the page shows, and the one after them. In the automatic mode what is
     /// played decides on the first that is not there yet.
-    private var ahead: Int { isFree && part == nil ? 1 : max(isAutomatic ? settings.autoAhead : settings.ahead, room) }
+    private var ahead: Int { max(isAutomatic ? settings.autoAhead : settings.ahead, room) }
 
     /// The seconds until what stands on the page is played.
     private var open: Double {
@@ -1702,9 +1708,10 @@ final class SightReader {
             }
             reckon()
             record()
-            // In reading what was played decides what comes.
+            // In reading the bars that went wrong come once more, after what stands on the page already and also when the time is over.
             if part == nil { answer() }
-            guard part != nil || again != nil || isOver?(open) != true, append() else { return finish() }
+            while passages.count < playing + 1 + ahead, part != nil || !again.isEmpty || isOver?(open) != true, append() {}
+            guard playing + 1 < passages.count else { return finish() }
             if part != nil { answer() }
             playing += 1
             passages[playing].free()
@@ -1758,7 +1765,7 @@ final class SightReader {
         record()
         answer()
         course.waiting = []
-        log.notice("\(course.subject.rawValue) stops after \(answered) exercises: the last one is over")
+        log.notice("\(self.course.subject.rawValue) stops after \(self.answered) exercises: the last one is over")
         phase = .stopped
         end()
         onEnd?()
@@ -1795,7 +1802,7 @@ final class SightReader {
     private func record() {
         var all = tallies
         for number in min(settled.passages, playing)...min(playing + 1, passages.count - 1) { count(number, in: &all) }
-        statistics.set(course.subject, all)
+        statistics.set(home, all)
     }
 
     /// Hands the beats up to a time to the player. Those before an exercise always sound.

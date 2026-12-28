@@ -61,7 +61,7 @@ final class Asker {
         let before = own.list
         if settings != self.settings { kept = nil }
         self.settings = settings
-        log.notice("\(course.subject.rawValue) starts")
+        log.notice("\(self.course.subject.rawValue) starts")
         if own.list != before { deck = [] }
         (phase, incorrect, isTurned, isNew, helps, question, attempt, done) = (.playing, false, false, false, false, kept?.question, nil, 0)
         // The settings may still be changing.
@@ -86,7 +86,7 @@ final class Asker {
     }
 
     func stop() {
-        if phase != .stopped { log.notice("\(course.subject.rawValue) stops") }
+        if phase != .stopped { log.notice("\(self.course.subject.rawValue) stops") }
         task?.cancel()
         drop()
         player.stop()

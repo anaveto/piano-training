@@ -72,10 +72,10 @@ func items(_ file: URL) -> [String: Plain] { json(file)["items"] as? [String: Pl
         let folder = root.appending(path: name)
         try! files.createDirectory(at: folder, withIntermediateDirectories: true)
         func state(_ steps: Int, _ when: Int) -> Plain { ["stage": steps > 4 ? "known" : "learning", "steps": steps, "when": when, "due": 370, "gap": 2, "misses": 0, "since": when - 5, "shown": true] }
-        var notes: Plain = ["version": 2, "asked": 400, "times": [1.5], "seen": [], "isPlaced": true, "ladder": 3, "trained": ["": 360], "turns": ["": 4],
+        var notes: Plain = ["version": 2, "asked": 400, "times": [1.5], "seen": [], "isPlaced": true, "ladder": 3, "trained": ["": 360], "broken": ["": 4],
                             "items": Dictionary(uniqueKeysWithValues: Settings().noteItems.prefix(14).enumerated().map { ($1, state($0 % 8, 390 + $0)) })]
         var byEar: Plain = ["version": 2, "asked": 900, "times": [], "seen": [], "isPlaced": true, "ladder": 3, "trained": ["interval": 361, "melody": 360], "began": ["interval": 350, "melody": 351],
-                            "turns": ["interval": 6, "melody": 5], "doubts": ["interval": 1, "melody": 1], "day": ["day": 361, "parts": ["interval": 30, "melody": 12], "tries": [String: Int](), "done": [String]()] as Plain,
+                            "broken": ["interval": 6, "melody": 5], "doubts": ["interval": 1, "melody": 1], "day": ["day": 361, "parts": ["interval": 30, "melody": 12], "tries": [String: Int](), "done": [String]()] as Plain,
                             "items": Dictionary(uniqueKeysWithValues: Quiz.items.prefix(60).enumerated().map { ($1, state($0 % 6, 880 + $0)) })]
         change(&notes, &byEar)
         for (subject, own) in [("notes", notes), ("byEar", byEar)] where !own.isEmpty { try! JSONSerialization.data(withJSONObject: own).write(to: folder.appending(path: subject + ".json")) }
@@ -85,7 +85,7 @@ func items(_ file: URL) -> [String: Plain] { json(file)["items"] as? [String: Pl
     check("made up", both, Settings())
     let moved = json(both.appending(path: "notes.json")), stayed = json(both.appending(path: "byEar.json"))
     func numbers(_ all: Plain, _ key: String) -> [String: Int] { all[key] as? [String: Int] ?? [:] }
-    expect("made up: the turns of each area go with it", numbers(moved, "trained") == ["": 360, "interval": 361] && numbers(moved, "turns") == ["": 4, "interval": 6] && numbers(moved, "doubts") == ["interval": 1]
+    expect("made up: the days of each area go with it", numbers(moved, "trained") == ["": 360, "interval": 361] && numbers(moved, "broken") == ["": 4, "interval": 6] && numbers(moved, "doubts") == ["interval": 1]
            && numbers(stayed, "trained") == ["melody": 360] && numbers(stayed, "began") == ["melody": 351])
     // Broken off after the first of the two files.
     let half = make("half") { _, _ in }
