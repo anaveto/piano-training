@@ -8,5 +8,5 @@ extension Question { static func example(_ item: String, in key: MusicKey, met: 
 /// And without the extracts of Rhythm.
 struct RhythmBook { static let things: Set<String> = [] }
 extension Rhythm {
-    static let piece = 4, uses: [String: Double] = [:]
+    static let piece = 4, notes = 5, uses: [String: Double] = [:]
 }

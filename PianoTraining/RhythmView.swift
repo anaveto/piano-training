@@ -37,7 +37,7 @@ struct RhythmView: View {
                         Choice("Exercise", Rhythm.Kind.allCases, $settings.rhythm.kind, \.rawValue)
                     }
                 } footer: {
-                    Text(settings.autoRhythm ? "Play what is written. Any key counts: the right hand's keys begin at middle C."
+                    Text(settings.autoRhythm ? "Play what is written. Where only a rhythm is written, any key counts: the right hand's keys begin at middle C."
                         : own.kind == .read ? "Play what is written." : own.kind == .echo ? "Listen, then play the same. The notes appear as you play." : "Two rhythms at once, one in each hand.")
                 }
                 if settings.autoRhythm ? own.chosen : own.kind != .against { skills }
