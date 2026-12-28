@@ -3180,7 +3180,8 @@ final class UITests: XCTestCase {
         shot("periods")
         for name in ["Baroque", "Romantic"] { XCTAssertTrue(app.buttons[name].firstMatch.isEnabled, "\(name) can be chosen"); app.buttons[name].firstMatch.tap() }
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.14)).tap()
-        XCTAssertTrue(any("Baroque, Romantic").waitForExistence(timeout: 5))
+        // More suggestions push the row down.
+        scroll(to: any("Baroque, Romantic"))
         shot("two periods")
     }
 
@@ -3462,6 +3463,7 @@ final class UITests: XCTestCase {
         shot("a refused book")
         scroll(to: app.buttons["Remove this book"])
         app.buttons["Remove this book"].tap()
+        app.buttons["Remove"].firstMatch.tap()
         XCTAssertTrue(title("\(all - 1) books").waitForExistence(timeout: 5))
         app.terminate()
         open()
