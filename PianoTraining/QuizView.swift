@@ -12,7 +12,7 @@ struct QuizView: View {
 
     var body: some View {
         TrainingView(title: trainer.course.subject.title, trainer: trainer, settings: $settings, isCovered: chooses,
-                     isEmpty: !settings[autoQuiz: trainer.course.subject] && settings[quiz: trainer.course.subject].list.isEmpty) {
+                     isEmpty: !settings[autoQuiz: trainer.course.subject] && settings[quiz: trainer.course.subject].list.isEmpty, share: 0.29) {
             AskedView(trainer: trainer, settings: settings)
         } controls: {
             QuizSettings(settings: $settings, course: trainer.course, chooses: $chooses)
@@ -162,12 +162,10 @@ struct QuizSettings: View {
     private var kinds: [Quiz.Kind] { course.subject == .theory ? Quiz.Kind.theory : Quiz.Kind.ear }
 
     var body: some View {
-        HStack(spacing: 16) {
-            Toggle("Automatic", isOn: automatic).fixedSize()
-            Spacer(minLength: 0)
-            LabeledContent("Tempo") { Stepper("\(own.wrappedValue.tempo)", value: own.tempo, in: 30...240, step: 5).fixedSize() }.fixedSize()
-            Spacer(minLength: 0)
-            Seconds(title: "Spacing", value: own.spacing, least: 0).fixedSize()
+        Toggle(.automatic, isOn: automatic)
+        HStack(alignment: .top, spacing: 32) {
+            Number(.tempo, usual: nil, own.tempo, 30...240, step: 5) { "\($0)" }
+            Seconds(.pause, usual: Settings.first[quiz: course.subject].spacing, own.spacing, least: 0)
         }
         if automatic.wrappedValue { CourseView(course: course) } else {
             HStack {
@@ -176,11 +174,10 @@ struct QuizSettings: View {
                 Button("Choose") { chooses = true }
             }
         }
-        HStack(spacing: 32) {
-            Toggle(course.subject == .theory ? "Play the answer" : "Repeat correct notes", isOn: own.repeats)
-            Toggle("Show answer when incorrect", isOn: own.shows)
+        HStack(alignment: .top, spacing: 32) {
+            Toggle(.playAnswer, isOn: own.repeats)
+            Toggle(.showAnswer, isOn: own.shows)
         }
-        .lineLimit(1).minimumScaleFactor(0.7)
     }
 }
 
@@ -194,10 +191,7 @@ struct QuizPicker: View {
         PaperForm {
             Section {
                 ForEach(kinds) { kind in
-                    Toggle(isOn: Binding { own.kinds.contains(kind) } set: { _ in own.kinds.formSymmetricDifference([kind]) }) {
-                        Text(kind.title)
-                        Text(kind.details)
-                    }
+                    Toggle(kind.title, kind.details, isOn: Binding { own.kinds.contains(kind) } set: { _ in own.kinds.formSymmetricDifference([kind]) })
                 }
             } header: { Text("Kinds") } footer: { if !limits { Text("Of each kind everything is asked, or only what is chosen below.") } }
             Section("Keys") { SightKeyPicker(keys: $own.keys) }
