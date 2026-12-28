@@ -378,7 +378,6 @@ struct PerformRows: View {
             Number("It opens the next one after", nil, usual: Settings.first.performRule.firm, $settings.performRule.firm, 1...20) { counted($0, "good day") }
             Number("Back after", "The time until a step that is done comes again in Automatic practice.", usual: Settings.first.performRule.days, $settings.performRule.days, 1...365) { counted($0, "day") }
             Factor("Longer each time", nil, usual: Settings.first.performRule.dayGrowth, $settings.performRule.dayGrowth, 1...5) { "\($0) times as long" }
-            Number("At the longest", nil, usual: Settings.first.performRule.mostDays, $settings.performRule.mostDays, 1...365) { counted($0, "day") }
             Number("In Automatic practice the result stands for", nil, usual: first.shown, $settings.performing.shown, 3...60) { "\($0) s" }
         } header: { Text("Steps") }
         Section("1. One take") {
