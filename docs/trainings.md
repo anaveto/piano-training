@@ -74,7 +74,7 @@ The whole tunes need a file for Lead sheets, the bars of real pieces one for Sig
 The app shows a chord symbol, and the player plays the chord.
 
 - 80 kinds of chords on 12 roots, with inversions, other bass notes and other ways of writing.
-- 2,508 chords, in the order of how often they are written in songs and jazz.
+- 2,508 chords, in the order of how often they are written in songs and jazz. A progression that more songs have comes before a rare chord.
 
 ### Progressions
 
@@ -83,7 +83,8 @@ Chords one after the other, in every key and in time.
 - One chord, then two chords, then the 54 most frequent progressions of songs, blues and jazz.
 - Thirteen with a moving bass, such as V over its third, and nine that lead into another key and end there.
 - Twelve voicings: the root alone, the chord on its root, close, open, shell, guide tones, rootless, fourths, drop 2, upper structures and others. A 9, 11 or 13 that a symbol names is in the hand above the root.
-- They are read from notes, from chord symbols or from numerals. Without notes, each chord appears on the staff after its beat, and any octave is right.
+- The most frequent come first, each in the keys in which most songs have it. A progression opens once its chords can be read.
+- They are read from notes, from chord symbols, from numerals, or from numbers (`1 5 6- 4`). Without notes, each chord appears on the staff after its beat, and any octave is right.
 - The app can play the bass, and it can play each progression first.
 
 ### Keys, intervals, analysis
@@ -126,7 +127,8 @@ In the automatic mode the tempo follows how well it goes, and the groups (scales
 
 Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes in every key.
 
-- 44 kinds, from quarter notes to clave patterns, among them uneven and changing metres, and getting slower and faster within the exercise.
+- 44 kinds, from quarter notes to clave patterns, among them uneven and changing metres, and getting slower and faster within the exercise. What music has most often comes first.
+- A rhythm is tapped alone first, then with the beat in the other hand. 3 against 2 and its like come on broken chords as well. After that it comes in extracts of real pieces that have it, easy ones first; these need a music file, see [music-files.md](music-files.md).
 - Metres of one's own.
 - Any 1 to 24 notes of one hand against 1 to 24 of the other.
 - The metronome can tick on some beats only. Below 60 beats a minute smaller, higher ticks stand between the beats, here and in every other training with a beat.

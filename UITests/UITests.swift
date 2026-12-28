@@ -3532,6 +3532,7 @@ final class UITests: XCTestCase {
             ("by oneself", "Rhythm", "\"autoRhythm\":false,\"rhythm\":{\"skills\":[\"alone\"]}"),
             ("falling bass, symbols", "Progressions", "\"autoHarmony\":false,\"harmony\":{\"progressions\":[\"I-V/3-vi-I/5-IV-I/3-ii-V\"]}"),
             ("falling bass, numerals", "Progressions", "\"autoHarmony\":false,\"harmony\":{\"progressions\":[\"I-V/3-vi-I/5-IV-I/3-ii-V\"],\"shown\":\"Numerals\"}"),
+            ("falling bass, numbers", "Progressions", "\"autoHarmony\":false,\"harmony\":{\"progressions\":[\"I-V/3-vi-I/5-IV-I/3-ii-V\"],\"shown\":\"Numerals\",\"numbers\":true}"),
         ]
         for (name, training, settings) in all {
             app.terminate()

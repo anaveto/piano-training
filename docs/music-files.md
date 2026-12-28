@@ -9,6 +9,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `NAME.scores`, `Bach-2.bank` to `Bach-10.bank` | Sight reading | the page says "No exercises" |
 | `NAME.leads` | Lead sheets | the home page has no Lead sheets; the melodies of Playing by ear are made up instead of cut from the tunes |
 | `NAME.passages` | questions on real pieces in Keys, intervals, analysis | the training has no such questions |
+| `NAME.rhythms` | the real pieces of Rhythm | Rhythm has no real pieces |
 | `Own.pieces`, `Studies.pieces` | ready scores in Learn a piece | these two shelves are missing |
 | `Repertoire.list` | the list of Repertoire | the home page has no Repertoire |
 | `Repertoire.pieces` | scores in Repertoire | no piece of the list has a score in the app |

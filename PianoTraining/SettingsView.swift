@@ -474,6 +474,9 @@ struct SettingsSheet: View {
             Text("Only the first chord is written out, so that you know where to begin.")
         }
         Section {
+            Toggle("Numbers instead of numerals", "1 5 6- 4 in place of I V vi IV, as bands in Nashville write chords. In minor the home chord is 6-.", isOn: $settings.harmony.numbers)
+        }
+        Section {
             Number(.timing, usual: first.harmony.timing, $settings.harmony.timing, 10...300, step: 10) { "\($0) ms early or late" }
             Toggle(.noteLength, isOn: $settings.harmony.judgeLength)
             Toggle(.octave, isOn: $settings.harmony.exact)
