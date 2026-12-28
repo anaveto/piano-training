@@ -996,6 +996,8 @@ struct SoundSettings: View {
                     Chip(title: name, on: settings.rowKinds.contains(kind)) { settings.rowKinds.formSymmetricDifference([kind]) }
                 }
             }
+            let items = settings.rowItems, without = ["p", "m", "b", "r"].filter { kind in settings.rowKinds.contains(kind) && !items.contains { $0.hasPrefix(kind) } }
+            if !without.isEmpty { Explanation(about: "The range is too small for: \(without.map { EarRow.together[$0]! }.joined(separator: ", ")). Both hands need an octave, bars of pieces two.") }
             if settings.rowKinds.contains("r") { Number("Bars of a piece at once", "85% of their notes are enough. They need a range of two octaves.", usual: Settings.first.rowBars, $settings.rowBars, 1...8) { "\($0)" } }
         }
         KeyPicker("Notes asked", "Which of the 12 notes come, in every octave of the range.", keys: $settings.keys)
