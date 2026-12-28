@@ -560,14 +560,21 @@ struct EarQuestion: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            NotationView(moments: trainer.phase == .shown || trainer.isNamed ? trainer.row.moments : trainer.row.isGiven ? [[trainer.row.moments[0][0]]] : [], room: room, size: Double(settings.staffSize) / 100)
-                .frame(maxHeight: .infinity)
-            Button(action: trainer.replay) {
-                Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
-                    .frame(width: 88, height: 52).contentShape(.rect)
+            if let given = trainer.given {
+                PlayedView(answer: given, verdict: trainer.verdict, settings: settings, room: room).frame(maxHeight: .infinity)
+            } else {
+                NotationView(moments: trainer.phase == .shown || trainer.isNamed ? trainer.row.moments : trainer.row.isGiven ? [[trainer.row.moments[0][0]]] : [], room: room, size: Double(settings.staffSize) / 100)
+                    .frame(maxHeight: .infinity)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Play again")
+            // While the player's own verdict is asked for, its room belongs to the notes.
+            if !trainer.verdict.isOpen {
+                Button(action: trainer.replay) {
+                    Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
+                        .frame(width: 88, height: 52).contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Play again")
+            }
             Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown ? true : nil, trainer.course, isAutomatic: settings.autoNotes, pass: trainer.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -586,6 +593,7 @@ struct EarQuestion: View {
         if trainer.incorrect, trainer.row.isPiece { return "\(SkillReport.percent(trainer.share)) of the notes; \(SkillReport.percent(EarRow.enough)) are enough" }
         if trainer.incorrect, trainer.isShifted { return trainer.question.count == 1 ? "The right note, in another octave" : "The right notes, in another octave" }
         if !settings.autoNotes, settings.notes.isEmpty { return "No chosen note in this range" }
+        if trainer.given != nil { return " " }
         switch trainer.phase {
         case .answering:
             let count = trainer.question.count, row = trainer.row, what = row.item.split(separator: ":").first
@@ -655,7 +663,7 @@ struct ChordQuestion: View {
                     .frame(maxWidth: .infinity)
                     Group {
                         let notes = trainer.answer.isEmpty ? trainer.help : trainer.answer
-                        if notes.isEmpty { Color.clear } else { NotationView(moments: [notes], size: Double(settings.staffSize) / 100) }
+                        if let given = trainer.given { PlayedView(answer: given, verdict: trainer.verdict, settings: settings) } else if notes.isEmpty { Color.clear } else { NotationView(moments: [notes], size: Double(settings.staffSize) / 100) }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
@@ -668,6 +676,7 @@ struct ChordQuestion: View {
     private var prompt: String {
         if trainer.chord == nil { return "No chord is chosen" }
         if trainer.isTurned { return "The notes are right, the lowest one is not" }
+        if let given = trainer.given { return given.isIncomplete ? "The chord was not complete" : " " }
         return !trainer.answer.isEmpty ? " " : !trainer.help.isEmpty ? "Play these notes" : settings.autoChords && trainer.course.isPlacing ? "\(trainer.course.placingText): Play the chord" : trainer.isNew ? "New chord"
             : trainer.newWriting != nil ? "New way of writing" : "Play the chord"
     }
@@ -761,9 +770,16 @@ struct Prompt: View {
             Text(text).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
             if isAutomatic { PassButton(course: course, action: pass) }
         }
-        .frame(maxWidth: .infinity)
+        // As high as the panel for the player's own verdict with a line above it, so that it covers no notes.
+        .frame(maxWidth: .infinity, minHeight: sign?.verdict == nil ? nil : 104)
         .opacity(sign == nil ? 1 : 0)
-        .overlay(alignment: .bottom) { sign }
+        .overlay(alignment: .bottom) {
+            VStack(spacing: 4) {
+                // The panel has the app's verdict; what else is said of the answer stands above it.
+                if sign?.verdict?.own.stage == .told { Text(text).font(.title2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5) }
+                sign
+            }
+        }
     }
 }
 
