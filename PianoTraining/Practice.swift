@@ -163,7 +163,7 @@ final class Practice {
 
     /// So many areas, the weakest at the top; those that had their turn today stand after all that still waits.
     static func weakest(_ courses: [Subject: Course], _ count: Int) -> [Need] {
-        let without = notToday, waiting = arranged(courses, without) { needs(courses).filter { !without.contains($0.home) } }.sorted { ($0.kind == .checkUp ? 0 : 1, $0.strength) < ($1.kind == .checkUp ? 0 : 1, $1.strength) }
+        let without = notToday, waiting = arranged(courses, without) { needs(courses).filter { !without.contains($0.home) }.sorted { ($0.kind == .checkUp ? 0 : 1, $0.strength) < ($1.kind == .checkUp ? 0 : 1, $1.strength) } }
         let had = courses.values.filter { !$0.awaitsPlacement }.flatMap { course in
             course.parts.filter { course.isTrained($0) && !Area(subject: course.subject, part: $0).isOff(course.settings) }.map {
                 Need(subject: course.subject, part: $0, kind: .area, strength: course.strength($0), reason: "\(SkillReport.percent(course.strength($0))) learned; it had its turn today")
