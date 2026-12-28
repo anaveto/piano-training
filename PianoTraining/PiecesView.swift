@@ -387,6 +387,8 @@ struct PieceView: View {
                     }
                     .padding(20)
                 }
+                // After a keyboard in a sheet the music else goes on under the buttons below (iPadOS 27.2, held across).
+                .clipped()
                 Divider()
                 actions(piece)
             }

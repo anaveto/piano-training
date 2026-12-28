@@ -3115,7 +3115,8 @@ final class UITests: XCTestCase {
         sleep(1)
         shot("remarks")
         XCTAssertTrue(app.keyboards.firstMatch.exists)
-        XCTAssertLessThanOrEqual(remarks.frame.maxY, app.keyboards.firstMatch.frame.minY)
+        let written = app.descendants(matching: .any).matching(NSPredicate(format: "value == 'slow'")).firstMatch
+        XCTAssertLessThanOrEqual(written.frame.maxY, app.keyboards.firstMatch.frame.minY)
         XCUIDevice.shared.orientation = .portrait
     }
 
@@ -3172,6 +3173,7 @@ final class UITests: XCTestCase {
     func scores(_ held: UIDeviceOrientation) throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
         XCUIDevice.shared.orientation = held
+        sleep(3)
         app.buttons["Repertoire"].tap()
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
         write("godard au matin")
@@ -3217,12 +3219,7 @@ final class UITests: XCTestCase {
         XCTAssertEqual(app.textFields["Pages"].value as? String, "2-3")
         shot("pages chosen")
         app.buttons["Look at them"].tap()
-        app.buttons["Print"].firstMatch.tap()
-        sleep(12)
-        shot("print dialogue")
-        print("DIALOGUE \(app.debugDescription.contains("Copies"))")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.97)).tap()
-        sleep(2)
+        dialogue(app.buttons["Print"].firstMatch)
         app.buttons["Done"].firstMatch.tap()
         // It stays there, and every other way as well.
         let original = way("Print the original pages")
@@ -3240,6 +3237,25 @@ final class UITests: XCTestCase {
         XCTAssertTrue(line(1).waitForExistence(timeout: 90))
         sleep(1)
         shot("notes from a file")
+        // On this way, after a keyboard in a sheet, music went on under the rows below it.
+        app.swipeUp(velocity: 6000)
+        app.swipeUp(velocity: 6000)
+        sleep(3)
+        shot("the last line")
+        app.buttons["Change notes"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 60))
+        sleep(3)
+        shot("the note editor")
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Confirm"].waitForNonExistence(timeout: 10))
+        sleep(2)
+        app.navigationBars.buttons["Print"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["Page 1"].firstMatch.waitForExistence(timeout: 60))
+        app.switches["Write fingerings"].switches.firstMatch.tap()
+        sleep(2)
+        shot("the app's version")
+        app.navigationBars["Print"].buttons["Done"].tap()
+        sleep(2)
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(original.waitForExistence(timeout: 10) || way("IMSLP").exists)
         for _ in 0..<6 where !(way("Work on it").exists && way("Work on it").isHittable) { pullDown() }
@@ -4008,9 +4024,11 @@ final class UITests: XCTestCase {
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
         XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
-        // The newest one stands first.
+        // The newest one stands first. That of this test is of this minute.
         let photo = newest
         XCTAssertTrue(photo.waitForExistence(timeout: 30))
+        for _ in 0..<60 where !(0...2).contains(where: { photo.label.contains((Date.now - 60 * Double($0)).formatted(date: .omitted, time: .shortened)) }) { sleep(1) }
+        print("PICTURE \(photo.label)")
         sleep(2)
         photo.tap()
         whole()
@@ -4018,6 +4036,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(line(1).waitForExistence(timeout: 30))
         sleep(2)
         shot("read, upright")
+        XCTAssertGreaterThan(app.buttons["Confirm"].frame.width, 60, "the bar has room for the whole word")
         let state = app.staticTexts["State"], undo = app.buttons["Undo"]
         XCTAssertTrue(app.descendants(matching: .any)["Picture"].firstMatch.exists, "the scan stands beside the reading")
         for way in ["upright", "across"] {
@@ -4719,12 +4738,7 @@ final class UITests: XCTestCase {
                 XCTAssertTrue(any("The pages as they were published: 3 pages").waitForExistence(timeout: 20))
                 sleep(3)
                 shot("the last piece")
-                app.buttons["Print"].firstMatch.tap()
-                sleep(12)
-                shot("print dialogue")
-                print("DIALOGUE \(app.debugDescription.contains("Copies"))")
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.97)).tap()
-                sleep(2)
+                dialogue(app.buttons["Print"].firstMatch)
             }
             app.buttons["Done"].firstMatch.tap()
             XCTAssertTrue(app.buttons["Page 1"].waitForNonExistence(timeout: 60))
@@ -5628,7 +5642,13 @@ final class UITests: XCTestCase {
             app.launchArguments = ["-checkUp", "NO", "-output", "Everything on the keyboard", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"] + more
             app.launch()
             for name in ["leave", keyboard, "exact"] { step(name) }
-            if let chooses { home { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", chooses)).firstMatch.tap() } }
+            if let chooses {
+                home {
+                    let other = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", chooses)).firstMatch
+                    scroll(to: other)
+                    other.tap()
+                }
+            }
             see("Connected")
             app.buttons["Sight reading"].tap()
             step("pedal")
@@ -5652,10 +5672,12 @@ final class UITests: XCTestCase {
         app.launch()
         for name in ["leave", "add A", "exact"] { step(name) }
         see("Connected")
-        let volume = app.steppers["Metronome volume"].firstMatch
+        // Its value stands before its name: "100%, Metronome volume".
+        let volume = app.steppers.matching(NSPredicate(format: "label ENDSWITH %@", "Metronome volume")).firstMatch
+        func stands(at text: String, line: UInt = #line) { XCTAssertTrue(app.steppers["\(text), Metronome volume"].firstMatch.waitForExistence(timeout: 3), "\(text): \(volume.label)", line: line) }
         func change(_ count: Int, _ button: Int, to text: String, line: UInt = #line) {
             for _ in 0..<count { volume.buttons.element(boundBy: button).tap() }
-            XCTAssertTrue(any(text).waitForExistence(timeout: 3), text, line: line)
+            stands(at: text, line: line)
             print("VOLUME \(text)")
         }
         home {
@@ -5665,7 +5687,7 @@ final class UITests: XCTestCase {
         }
         app.buttons["Sight reading"].tap()
         scroll(to: volume)
-        XCTAssertTrue(any("120%").exists)
+        stands(at: "120%")
         change(4, 0, to: "100%")
         shot("training")
         step("pedal")
@@ -5693,7 +5715,7 @@ final class UITests: XCTestCase {
         see("Connected")
         home {
             scroll(to: volume)
-            XCTAssertTrue(any("60%").exists)
+            stands(at: "60%")
         }
     }
 
@@ -5979,6 +6001,9 @@ final class UITests: XCTestCase {
         let page = app.descendants(matching: .any)["Page 1"].firstMatch
         XCTAssertTrue(page.waitForExistence(timeout: 60))
         shot("A4")
+        // The page below has a button of the same name, and it stays in sight on iPadOS 27.
+        let own = app.navigationBars["Print"].buttons["Print"].firstMatch
+        dialogue(own)
         for paper in ["A3 booklet", "Henle's size"] {
             app.buttons[paper].tap()
             sleep(6)
@@ -6020,11 +6045,19 @@ final class UITests: XCTestCase {
         app.buttons["4"].tap()
         sleep(5)
         shot("fingering")
-        // The page below has a button of the same name.
-        app.buttons.matching(identifier: "Print").allElementsBoundByIndex.last { $0.isHittable }?.tap()
-        sleep(8)
+        dialogue(own)
+    }
+
+    /// iPadOS's print dialogue opens, and a tap beside it closes it. "Print" in it is never tapped: the simulator reaches the printers of the house.
+    private func dialogue(_ button: XCUIElement) {
+        button.tap()
+        let isOpen = app.staticTexts["Copies"].firstMatch.waitForExistence(timeout: 30)
+        sleep(4)
         shot("print dialogue")
-        print("DIALOGUE \(app.debugDescription.contains("Copies")) \(app.staticTexts.allElementsBoundByIndex.map(\.label).suffix(12))")
+        print("DIALOGUE \(isOpen)")
+        XCTAssertTrue(isOpen, "iPadOS's print dialogue")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.97)).tap()
+        sleep(2)
     }
 
     func testAutomaticReading() {

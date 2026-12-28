@@ -20,6 +20,7 @@ struct ChordsView: View {
                 ScrollView {
                     if let plate { ForEach(plate.drawings.indices, id: \.self) { SheetLine(plate: plate, number: $0) } }
                 }
+                .clipped()
                 if let problem { Text(problem).foregroundStyle(.secondary) }
                 Toggle("In every position", "Each other note of the upper hand on top, as passages of their own.", isOn: $isEvery)
                 HStack(spacing: 16) {
@@ -36,7 +37,7 @@ struct ChordsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { Button("Cancel") { close() } }
-                ToolbarItem(placement: .topBarTrailing) { Button("Practise in every key") { save() }.buttonStyle(.main).disabled(own.chords.count < 2) }
+                ToolbarItem(placement: .topBarTrailing) { Button("Practise in every key") { save() }.buttonStyle(.main).fixedSize().disabled(own.chords.count < 2) }
             }
         }
         .interactiveDismissDisabled(!own.chords.isEmpty)
