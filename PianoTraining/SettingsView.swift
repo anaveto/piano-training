@@ -129,6 +129,24 @@ extension FocusedValues {
     @Entry var pageSettings: Binding<Bool>?
 }
 
+/// The search field of a page, which ⌘F opens too.
+private struct Search: ViewModifier {
+    @Binding var text: String
+    let placement: SearchFieldPlacement, prompt: String?
+    @State private var isTyping = false
+
+    func body(content: Content) -> some View {
+        content.searchable(text: $text, isPresented: $isTyping, placement: placement, prompt: prompt.map { Text($0) }).findKey($isTyping)
+    }
+}
+
+extension View {
+    func search(_ text: Binding<String>, placement: SearchFieldPlacement = .automatic, prompt: String? = nil) -> some View { modifier(Search(text: text, placement: placement, prompt: prompt)) }
+
+    /// ⌘F on an attached keyboard.
+    func findKey(_ isTyping: Binding<Bool>) -> some View { background { Button("Find") { isTyping.wrappedValue = true }.keyboardShortcut("f").opacity(0).accessibilityHidden(true) } }
+}
+
 /// The menu bar: below the system's "Settings…", which leads to the app's page in the Settings of the iPad, those of the page that is open.
 struct MenuBar: Commands {
     @FocusedBinding(\.pageSettings) private var shows
@@ -718,7 +736,7 @@ struct OrderView: View {
             }
         }
         .environment(\.editMode, .constant(.active))
-        .searchable(text: $search)
+        .search($search)
         .autocorrectionDisabled().textInputAutocapitalization(.never)
         .navigationTitle("Order")
         .toolbar {

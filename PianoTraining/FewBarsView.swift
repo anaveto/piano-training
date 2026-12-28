@@ -350,7 +350,7 @@ private struct PieceChoice: View {
                 }
             }
             .font(.title3)
-            .searchable(text: $search, prompt: "Title or composer")
+            .search($search, prompt: "Title or composer")
             .navigationTitle("From which piece?")
             .navigationBarTitleDisplayMode(.inline)
         }

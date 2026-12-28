@@ -129,6 +129,6 @@ struct TunesPage: View {
         .font(.title3)
         .navigationTitle("Tunes")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $search, prompt: "Title or composer")
+        .search($search, prompt: "Title or composer")
     }
 }

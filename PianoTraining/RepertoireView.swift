@@ -55,7 +55,7 @@ struct RepertoireView: View {
         }
         .font(.title3)
         // Below the bar: in it the field would push the names of the two pages aside, which stand in the middle on both.
-        .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Composer, title or number")
+        .search($text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Composer, title or number")
         .autocorrectionDisabled()
         .background(Color.paper)
         .navigationTitle("Repertoire")

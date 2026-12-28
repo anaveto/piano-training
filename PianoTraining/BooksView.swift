@@ -36,7 +36,7 @@ struct BooksView: View {
             }
         }
         .font(.title3)
-        .searchable(text: $text, isPresented: $isTyping, prompt: "Title or number")
+        .searchable(text: $text, isPresented: $isTyping, prompt: "Title or number").findKey($isTyping)
         .autocorrectionDisabled()
         .onSubmit(of: .search) { if BookNumber.read(text) != nil { add(text) } else if found.count == 1 { put(found[0]) } }
         .background(Color.paper)
@@ -200,7 +200,7 @@ struct BookPage: View {
             }
         }
         .font(.title3)
-        .searchable(text: $text, prompt: "Add a piece")
+        .search($text, prompt: "Add a piece")
         .autocorrectionDisabled()
         .background(Color.paper)
         .fullScreenCover(isPresented: $showsCamera) { Scanner(take: { read([$0]) }, takeEach: { read($0) }).ignoresSafeArea() }
