@@ -35,6 +35,18 @@ for part in ["Prelude in E minor, Op. 28 No. 4", "Für Elise", "K. 545, mvt 1", 
 }
 
 // Whole pieces as they are printed: written out bar by bar with their repeats, and at the tempos of the page.
+do {
+    func bar(_ text: String? = nil, _ name: String = "words") -> Sheet.Bar { var own = Sheet.Bar(); own.signs = text.map { [Sheet.Sign(name: name, staff: 0, tick: 0, text: $0)] }; return own }
+    func order(_ title: String, _ first: String?, _ last: String) -> Int {
+        var sheet = all[0].1
+        (sheet.title, sheet.bars) = (title, [bar(first), bar(), bar(last, "jump")])
+        return sheet.order.count
+    }
+    for (title, first, last, back) in [("Bourrée II", nil, "[Bourrée I da capo]", false), ("Trio", nil, "Menuett da capo.", false), ("Menuet II", nil, "Menuet I da capo", false), ("Water Music", "Minuet", "play repeat signs after D.C.", false),
+                                       ("Sonata", "MENUETTO.", "Menuetto D.C.", true), ("Sonata", "Scherzo", "Scherzo D. C.", true), ("Menuet", nil, "Menuetto da capo", true), ("Mazurka", nil, "D.C.", true), ("Study", "Fine", "Minore D.C. al Fine", true), ("Minuetto", nil, "Da Capo il Maggiore", true)] as [(String, String?, String, Bool)] {
+        check((order(title, first, last) > 3) == back, "\(title), “\(last)”: \(back ? "goes back to the beginning" : "no jump on this page")")
+    }
+}
 var repeated = 0, bent = 0, longest = (0.0, "")
 for (name, sheet) in all {
     let (written, order) = sheet.writtenOut, bends = sheet.bends(order)
