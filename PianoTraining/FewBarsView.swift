@@ -72,9 +72,9 @@ private struct PageBars: View {
     let picture: UIImage
     var whole: (() -> Void)?
     let read: (Draft) -> Void
-    /// The picture upright, as sharp as it is, and what the words over its music may name.
+    /// The picture upright, as sharp as it is, and its words.
     @State private var sharp: UIImage?
-    @State private var names: [KnownPiece.Name] = []
+    @State private var words: [KnownPiece.Line] = []
     /// The picture as it is shown, and in it the bars; nothing while they are looked for.
     @State private var page: UIImage?
     @State private var bars: PictureBars?
@@ -203,7 +203,7 @@ private struct PageBars: View {
             return (all, Self.upright(all, Self.wide))
         }.value
         (sharp, page) = (picture, shown)
-        Task { names = KnownPiece.names([], await PieceSearch.words(shown), .shared) }
+        Task { words = await PieceSearch.words(shown) }
         let began = SightReader.now, found = await Task.detached(priority: .userInitiated) { shown.cgImage.map(PictureBars.init) ?? PictureBars() }.value
         log.notice("\(found.count) bars in \(found.lines.count) lines found in the picture in \(SightReader.now - began) s")
         if found.count > 0 {
@@ -265,6 +265,8 @@ private struct PageBars: View {
                 guard let few = bars.read(own, of: all, from: cut.origin, scale: scale, below: head) else { throw Sheet.Unfit("no notes in these bars") }
                 log.notice("\(own.count) bars chosen, \(few.count) of \(all.bars.count) read are kept")
                 var (sheet, fixes) = all.few(few, found.fixes)
+                // A title stands over the music, not in it.
+                let names = KnownPiece.names([], words.filter { $0.y * page.size.height < bars.lines[0].frame.minY }, .shared)
                 (sheet.title, sheet.composer) = (names.first.map { FewBars.Source.alone($0.title) } ?? FewBars.Source.name("Photo of"), names.first?.composer ?? "")
                 let kept = await Task.detached(priority: .userInitiated) { Self.covered(part, cut, bars, own, scale, head) }.value
                 guard !stop.isSet else { return }
