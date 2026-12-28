@@ -34,7 +34,7 @@ struct BooksView: View {
             }
         }
         .font(.title3)
-        .searchable(text: $text, isPresented: $isTyping, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or number of a book")
+        .searchable(text: $text, isPresented: $isTyping, prompt: "Title or number")
         .autocorrectionDisabled()
         .onSubmit(of: .search) { if let number = BookNumber.read(text) { add(number) } else if found.count == 1 { put(found[0]) } }
         .background(Color.paper)
@@ -171,7 +171,7 @@ struct BookPage: View {
             }
         }
         .font(.title3)
-        .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Add a piece: composer, title or number")
+        .searchable(text: $text, prompt: "Add a piece")
         .autocorrectionDisabled()
         .background(Color.paper)
         .navigationTitle(books[id]?.name ?? "")

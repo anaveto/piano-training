@@ -263,7 +263,7 @@ private struct ShelfView: View {
                 }
             }
             .font(.title3)
-            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or composer")
+            .searchable(text: $search, prompt: "Title or composer")
             .navigationTitle(shelf.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
