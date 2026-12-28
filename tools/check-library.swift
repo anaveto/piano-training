@@ -73,7 +73,7 @@ let log = Logger(OSLog.disabled)
     try! names.joined(separator: "\n").write(to: list, atomically: true, encoding: .utf8)
     let marked = Library(files, halves: list)
     for (index, name) in zip(own, names) {
-        let key = MusicKey(rawValue: plain.extracts[index].isMinor ? 22 : 7)!
+        let key = MusicKey(rawValue: plain.extracts[index].isMinor ? 22 : 7)
         guard let before = try? plain.piece(index, in: key), let after = try? marked.piece(index, in: key) else { continue }
         func cuts(_ piece: Piece) -> Int { piece.lines.flatMap(\.glyphs).filter { $0.code == 0xE08B }.count }
         say(before.metre.lengths == [480, 480, 480, 480] && after.metre.lengths == [960, 960] && cuts(before) == 0 && cuts(after) > 0, "\(name) in halves: beats \(after.metre.lengths), \(cuts(after)) signs")
