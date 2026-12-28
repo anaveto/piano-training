@@ -24,8 +24,9 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 
 An exercise of Scales and exercises, a rhythm and a passage have to be perfect.
 
-- A new exercise begins in one key. The next key comes once that one goes at the first tempo. Whoever plays each new key right goes through all of them on the first day.
-- When all keys go, as many come on a day as fit into one turn, 5 minutes unless it is set otherwise, and the others on the next days. A setting brings all keys, or a number of them, every day.
+- A new exercise begins in one key. The next key comes once that one goes at the first tempo. Whoever plays each new key right goes through as many on that day as fit into one turn, 5 minutes unless it is set otherwise, and through the others on the next days.
+- If a new one does not go at the first tempo, it falls until it goes there without a mistake: halfway to the tempo that the check-up found each time, and in small steps below that.
+- When all keys go, as many come on a day as fit into one turn, from the slow beginning up to the limit and back. A setting brings all keys, or a number of them, every day.
 - It is worked at one tempo through the keys of the day, faster until the first mistakes. Then only the keys that failed come, from slower up to just before that tempo. Then it rests until the next day. "Play it anyway" begins it once more on the same day: it counts as practice of that day, and the next day begins as if it had not been.
 - It comes a little every day until it was perfect at its full tempo on three days. Leaps take turns, and wider ones come in before that.
 - If it brings no gain for some days, only the notes or bars where it goes wrong come, until they are faster than the whole was.

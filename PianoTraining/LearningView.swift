@@ -22,6 +22,15 @@ struct LearningView: View {
             if let piece {
                 let next = piece.next, way = piece.way ?? Way()
                 if midi.connected == nil { Text("Connect the keyboard to begin.").foregroundStyle(.secondary) }
+                let today = Date.days(since: 2026)
+                if piece.isBack(on: today) {
+                    Section {
+                        ForEach(piece.spots, id: \.self) { spot in
+                            row(piece.sheet.name(spot).capitalizedFirst, piece.isOver(spot, on: today) ? "Played today" : "Once right, or three tries", next == .spot(spot), hold: piece.isOver(spot, on: today) ? .firm : nil) { go(.spot(spot)) }
+                        }
+                        row("The whole piece with the metronome", way.wholes.last.map { "The last time \(words($0))" } ?? "", next == .whole) { go(.whole) }
+                    } header: { Text("It comes back today") } footer: { Text("The bars that were the hardest come first, then the whole piece.") }
+                }
                 Section {
                     row("First reading", way.readings.first.map(words) ?? "Your own tempo: the music waits for you", next == .firstReading, hold: way.readings.isEmpty ? nil : .done) { go(.firstReading) }
                     row("Second reading", way.readings.count > 1 ? compared(way.readings) : "Once more, to compare with the first", next == .secondReading, hold: way.readings.count > 1 ? .done : nil) { go(.secondReading) }
@@ -50,6 +59,7 @@ struct LearningView: View {
         .navigationTitle("Learn it step by step")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
+        .modifier(ReturnCount(work: id, isPlayed: part != nil))
         .sheet(isPresented: $changes) { SectionsView(id: id) }
         .onAppear {
             settings = .load()
@@ -88,7 +98,8 @@ struct LearningView: View {
         guard let piece else { return }
         let own = switch stage {
         case .section(let bars), .join(let bars): SightReader.Part.steady(section(bars, piece))
-        case .firstReading, .secondReading, .free, .whole: SightReader.Part(id: id, bars: 0..<piece.sheet.bars.count, tempo: max(10, piece.sheet.tempo), isFree: stage != .whole)
+        case .spot(let bars): SightReader.Part(id: id, bars: bars, tempo: max(10, piece.sheet.tempo))
+        case .firstReading, .secondReading, .free, .whole: SightReader.Part(id: id, bars: 0..<piece.sheet.bars.count, tempo: max(10, piece.sheet.tempo), isFree: stage != .whole, asPrinted: stage == .whole || stage == .free)
         }
         running = (stage, piece.plays)
         log.notice("step by step \(id, privacy: .public): \(String(describing: stage), privacy: .public), tempo \(own.tempo) of \(piece.sheet.tempo)\(own.pushes || own.isFree ? "" : ", steady", privacy: .public)")
@@ -122,7 +133,7 @@ struct LearningView: View {
         case .free:
             way.frees = (way.frees + [reading]).suffix(10)
             if let own = pieces.freely, own.id == id, own.first == 0 { way.curve = own.tempos }
-        case .section, .join: return
+        case .section, .join, .spot: return
         }
         piece.way = way
         pieces.save(piece)

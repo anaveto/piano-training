@@ -59,6 +59,9 @@ final class Passage {
         var bends: [Bend] = [], isSparse = false
     }
     private(set) var tapping: Tapping?
+    /// The same of a piece, where its page asks for another tempo; in free tempo the player has it.
+    @ObservationIgnored var bends: [Bend] = []
+    var turns: [Bend] { tapping.map(\.bends) ?? (isFree ? [] : bends) }
     /// Notes that are played from memory: each is hidden until it is played or was due.
     let secret: Set<Int>
     /// Each hidden note comes up when the one before it was struck, or its time is over.
@@ -197,7 +200,7 @@ final class Passage {
         var lines = (told?(tempo, nil, true).caption ?? head ?? "").components(separatedBy: "\n")
         if isFree { lines[lines.count - 1] = lines.last!.components(separatedBy: " · ").map { $0.contains(" a minute") ? "in free tempo" : $0 }.joined(separator: " · ") }
         let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: lines.joined(separator: "\n"), item: item, extract: (id, style ?? "", level ?? 0), accent: accent, tapping: plays, heart: isStepwise ? 1 : 0, isStepwise: isStepwise, isByHand: isByHand, swing: share)
-        (own.isPractice, own.isFree, own.keepsSecret, own.bars, own.source) = (true, isFree, keepsSecret, bars, source)
+        (own.isPractice, own.isFree, own.keepsSecret, own.bars, own.source, own.bends) = (true, isFree, keepsSecret, bars, source, bends)
         return own
     }
 
@@ -213,7 +216,7 @@ final class Passage {
         if let bass = plays?.bass { plays!.bass = bass.map { ($0.key - shift, $0.start, $0.end) } }
         let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: caption.map { $0.components(separatedBy: " · ").dropLast(words.count).joined(separator: " · ") }.flatMap { $0.isEmpty ? nil : $0 }, item: item,
                           extract: grade == nil ? (id, style ?? "", level ?? 0) : nil, strict: strict, accent: accent, shade: shade, tapping: plays, heart: heart, isStepwise: isStepwise, isByHand: isByHand, swing: share)
-        (own.isRepeated, own.isPractice, own.isFree, own.keepsSecret, own.bars, own.source, own.difficulties) = (true, isPractice, isFree, keepsSecret, bars, source, difficulties)
+        (own.isRepeated, own.isPractice, own.isFree, own.keepsSecret, own.bars, own.source, own.difficulties, own.bends) = (true, isPractice, isFree, keepsSecret, bars, source, difficulties, bends)
         return own
     }
 
@@ -348,7 +351,8 @@ final class Passage {
 
     /// Where a tick sounds: with swing the second note of a pair comes later.
     func sounds(_ tick: Int) -> Double {
-        if let bends = tapping?.bends, !bends.isEmpty {
+        let bends = turns
+        if !bends.isEmpty {
             var now = 0.0, at = 0
             for bend in bends where tick > bend.start {
                 now += Double(bend.start - at) + bend.time(Double(min(tick, bend.end) - bend.start))
@@ -361,7 +365,8 @@ final class Passage {
 
     /// The tick, as it is written, that sounds so many ticks after the beginning.
     func written(_ now: Double) -> Double {
-        if let bends = tapping?.bends, !bends.isEmpty {
+        let bends = turns
+        if !bends.isEmpty {
             for bend in bends.reversed() where now > sounds(bend.start) {
                 let end = sounds(bend.end)
                 return now > end ? Double(bend.end) + now - end : Double(bend.start) + bend.ticks(now - sounds(bend.start))

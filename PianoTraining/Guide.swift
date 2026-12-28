@@ -25,7 +25,7 @@ struct Guide: Equatable {
     /// Of Technique: how many of the keys come on a day.
     private static func keys(_ settings: Settings) -> String {
         switch settings.technique.keysADay {
-        case KeysADay.asItGoes: " A new exercise begins in one key. When that one goes at the first tempo, the next key comes. When all keys go, as many come on a day as fit into a short turn, and the others on the next days."
+        case KeysADay.asItGoes: " A new exercise begins in one key. When that one goes at the first tempo, the next key comes. As many keys come on a day as fit into a short turn, and the others on the next days."
         case KeysADay.all: ""
         case let some: " You play an exercise in \(counted(some, "key")) a day; the other keys have their turn on the next days."
         }

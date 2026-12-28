@@ -95,12 +95,35 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
         let some = opening(keys, push, days: 5, onPage: onPage) { key, day in key == 9 && day == 0 ? 45 : 90 }
         say(Set(some.days[0].map(\.key)) == Set(keys.prefix(4)) && Set(some.days[1].map(\.key)) == [9] && Set(some.days[2].map(\.key)) == Set(keys.dropFirst(4)) && Set(some.days[3].map(\.key)) == Set(keys),
             "D does not go: \(some.days.prefix(4).map { Set($0.map(\.key)).count }) keys on the first four days, D alone on the second")
-        say(some.texts.contains { $0.contains("no other key today") } && some.texts.contains { $0.hasSuffix("then faster") }, "and the page says so")
+        say(some.texts.contains { $0.contains("no other key today") } && some.texts.contains { $0.hasSuffix("new keys: rests until tomorrow") }, "and the page says so")
     }
     // Where something new begins: at 60, or at 60 % of what is expected; how many rounds it takes from there up to 120.
     func rounds(_ start: Double) -> Int { var climb = Climb(day: 0, keys: [7], start: Int(start), push), count = 0; while climb.tempo < 120 { _ = climb.count(.clean, push); count += 1 }; return count }
     let firsts = [0, 74, 100, 120, 160, 200].map { push.first(60, expected: $0) }
     say(firsts == [60, 60, 60, 72, 96, 120], "a new one begins at \(firsts.map { Int($0) }) where 0, 74, 100, 120, 160 and 200 are expected; up to 120 in \(firsts.map(rounds)) rounds")
+    // Not clean at 60 where the check-up found less: halfway down to it each time, then there, then step by step; it stays where it is clean. What was found is right, too low, too high, just
+    // below 60, or nothing. One key that opens, one by itself as a rhythm has, and all keys at once.
+    for (known, able, wanted) in [(20, 20, [40, 30, 25, 20]), (20, 27, [40, 30, 25]), (20, 45, [40]), (40, 34, [50, 40, 37, 34]), (58, 50, [56, 52, 48]), (45, 45, [52, 45]), (nil, 42, [56, 52, 48, 44, 41])] as [(Int?, Int, [Int])] {
+        for (name, some, opens) in [("a new key", keys, true), ("one by itself", [7], false), ("all keys", keys, false)] {
+            let speeds = Speeds(isKept: false)
+            var days: [[Int]] = [], first: [Int] = []
+            for day in 0..<2 {
+                speeds.today = { day }
+                guard var climb = speeds.climb("a", day == 0 ? some : [7], start: 60, isNew: day == 0, opens: opens && day == 0, known: known, push) else { break }
+                var tempos: [Int] = []
+                while !climb.isOver, tempos.count < 400 {
+                    let (key, tempo) = (climb.key, climb.tempo), isClean = tempo <= able
+                    tempos.append(tempo)
+                    if day == 0, key == 7, climb.isAlone { first.append(tempo) }
+                    _ = climb.count(isClean ? .clean : .mistake, push); _ = speeds.keep(climb, of: "a", clean: isClean ? (key, tempo) : nil)
+                }
+                days.append(tempos)
+            }
+            // The next day goes on from the last tempo that failed: up to what can be played, with one mistake.
+            say(first == wanted + Array(repeating: wanted.last!, count: push.fallen) && days.count == 2 && days[1].filter { $0 > able }.count == 1 && days[1].max()! < 60,
+                "\(name), \(known.map { "\($0)" } ?? "nothing") known, \(able) can be played: after 60, 60 come \(first), \(days[0].count) times in all; the next day \(days.count > 1 ? days[1] : [])")
+        }
+    }
     // With slips, on a page of one to three, from the slowest and from a fast first tempo: each key gets its turn in the end, none is lost, and no day is long before all go.
     for (onPage, start, slips) in [(1, 60, 0.03), (2, 60, 0.03), (3, 60, 0.03), (3, 60, 0.15), (2, 20, 0.05), (3, 240, 0.05)] {
         var longest = 0, late = 0

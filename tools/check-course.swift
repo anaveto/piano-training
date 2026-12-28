@@ -1,5 +1,5 @@
 // Runs the automatic mode (Course.swift) with made-up answers and checks its rules; no app needed.
-//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,Notices,NoteLog,OwnVerdict,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead,Transposing,RhythmPieces,RhythmOrder,Areas,Practice,Ticks,Scale,Together,WorkTime,Returning}.swift; check-course EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,ContentsPage,Taste,LevelGuess,OwnLevels,PieceLookup,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,Notices,NoteLog,OwnVerdict,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead,Transposing,RhythmPieces,RhythmOrder,Areas,Practice,Ticks,Scale,Together,WorkTime,Returning}.swift; check-course EMPTY_FOLDER
 import Foundation
 import os
 
@@ -296,8 +296,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             && came.allSatisfy { $0.count <= some } && limits.allSatisfy { $0 } && Speeds.shared.records[first!]!.isDone)
         (Speeds.shared, Shades.shared, day) = kept
     }
-    // As it goes, over the days: a scale, for one who cannot play it at the first tempo in C, then can; for one who can at once; and for one whom the fifth key stops. Once all keys go, as
-    // many come on a day as fit into the turn of an area, from the shortest turn to the longest, and each has its turn before any comes again.
+    // As it goes, over the days: a scale, for one who cannot play it at the first tempo in C, then can; for one who can at once; and for one whom the fifth key stops. New keys and those that
+    // go: as many come on a day as fit into the turn of an area, from the shortest turn to the longest, and each has its turn before any comes again.
     // The check-up found scales at 75, or at 120: then it begins at 60 % of that.
     for (name, speed, turn, able) in [("not at 60 in C for 12 days", 300, 5, { _, day in day < 12 ? 50 : 200 }), ("all keys at once", 300, 1, { _, _ in 200 }), ("all keys at once", 300, 5, { _, _ in 200 }), ("all keys at once", 300, 60, { _, _ in 200 }),
                                       ("all keys at once", 480, 5, { _, _ in 200 }), ("the fifth key fails for two days", 480, 5, { place, day in place == 4 && day < 2 ? 50 : 200 })] as [(String, Double, Int, (Int, Int) -> Double)] {
@@ -306,31 +306,37 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         Speeds.shared.today = { day }; Shades.shared.today = { day }
         let own = course(.technique, set { $0.practiceBlock = turn; $0.practiceShort = 1 })
         own.reach("major:run", speed); own.focus(on: Drill.Family.scales.rawValue)
-        var came: [[Int]] = [], starts: [Int] = [], figures: [Int] = [], keys: [Int] = [], minutes: [Double] = [], id = ""
+        var came: [[Int]] = [], starts: [Int] = [], figures: [Int] = [], keys: [Int] = [], minutes: [Double] = [], news: [[Double]] = [], id = ""
         while came.count < 40 {
             guard case .climb(let exercise, var climb)? = own.nextTurn(push), id.isEmpty || exercise.id == id else { break }
             (keys, id) = (exercise.keys, exercise.id)
             let drill = own.drill(exercise, climb)
             if climb.opens == true { starts.append(climb.tempo); figures.append(drill.figure) }
-            var heard: [Int] = [], time = 0.0
+            var heard: [Int] = [], time = 0.0, new: [Double] = []
             while !climb.isOver {
                 let key = climb.key, tempo = climb.tempo, isClean = Double(tempo) / Double(drill.figure) <= able(keys.firstIndex(of: key)!, day - first)
-                if !heard.contains(key) { heard.append(key) }
+                let isNew = !heard.contains(key), before = time
+                if isNew { heard.append(key) }
                 time += (Double(drill.lengths(in: MusicKey(rawValue: key)).map { $0.reduce(0) { $0 + $1.ticks } }.max()!) / 480 + Double(climb.isAlone ? settings.gapSame : settings.gap)) * Double(drill.figure) / Double(tempo)
+                if isNew { new.append(time - before) }
                 _ = climb.count(isClean ? .clean : .mistake, push); _ = Speeds.shared.keep(climb, of: exercise.id, clean: isClean ? (key, tempo) : nil)
             }
-            came.append(heard); minutes.append(time); own.climbed(exercise, climb); day += 1
+            came.append(heard); minutes.append(time); news.append(new); own.climbed(exercise, climb); day += 1
         }
         // The days on which its keys opened, and those after them.
         let opened = came.indices.first { Set(came[...$0].joined()).count == 15 } ?? 0, after = Array(came.dropFirst(opened + 1)), long = minutes.dropFirst(opened + 1).max() ?? 0
         let turns = keys.map { key in after.indices.filter { after[$0].contains(key) } }, rounds = zip(after.indices, after).allSatisfy { index, now in now.allSatisfy { key in keys.allSatisfy { other in
             // None comes a third time before each had its second one, and so on; with the day on which it is alone after it failed, twice as often.
             after[..<index].filter { $0.contains(key) }.count <= after[..<index].filter { $0.contains(other) }.count + 2 } } }
+        /// From this day to the one on which the last key opened: these keys in their order, each day as many as fit, and not one more.
+        func opens(from: Int, _ own: ArraySlice<Int>) -> Bool {
+            Array(came[from...max(from, opened)].joined()) == Array(own) && (from..<max(from, opened)).allSatisfy { minutes[$0] + news[$0 + 1][0] > Double(turn) } && (from...max(from, opened)).allSatisfy { came[$0].count == 1 || news[$0].reduce(0, +) <= Double(turn) }
+        }
         let isOpened = switch name {
-        case "all keys at once": came[0] == keys
-        case "the fifth key fails for two days": came[0] == Array(keys.prefix(5)) && came[1] == [keys[4]] && came[2] == [keys[4]] && came[3] == Array(keys.dropFirst(5))
+        case "all keys at once": opens(from: 0, keys[...])
+        case "the fifth key fails for two days": came[0] == Array(keys.prefix(5)) && came[1] == [keys[4]] && came[2] == [keys[4]] && opens(from: 3, keys.dropFirst(5))
         // On the first day of a faster player it may still fall short of the wall: its notes to a beat are those of the slow days.
-        default: came.firstIndex { $0 != [keys[0]] }.map { (13...14).contains($0) && came[$0] == Array(keys.dropFirst()) } == true
+        default: came.firstIndex { $0 != [keys[0]] }.map { (13...14).contains($0) && opens(from: $0, keys.dropFirst()) } == true
         }
         if ProcessInfo.processInfo.environment["DAYS"] != nil { print("DAYS \(name) \(turn): \(came)") }
         expect("as it goes, \(name), scales at \(Int(speed / 4)), turns of \(turn) min: \(came.map(\.count)) keys from day to day, each new one from \(Set(starts).sorted()) in \(Set(figures).sorted()) notes to a beat; then \((10 * long).rounded() / 10) min at most, each key again after \(turns.compactMap { zip($0, $0.dropFirst()).map { $1 - $0 }.max() }.max() ?? 0) days at most",
@@ -372,6 +378,24 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     let ahead = zip(leapt, kinds).filter { $0.1 == "ahead" }.map(\.0)
     expect("leaps that are clean at once go ahead in growing steps: \(ahead) of \(ladder.count)", ahead.count >= 5 && zip(ahead, ahead.dropFirst()).allSatisfy { $0 < $1 } && ahead.last! - ahead.first! > 2 * ahead.count)
     expect("in turn with them the same in minor and those that come back: \(kinds.joined(separator: ", "))", kinds.contains("minor") && zip(kinds, kinds.dropFirst()).allSatisfy { $0 != "ahead" || $1 != "ahead" })
+    // So they do where a day holds only a few of their new keys.
+    do {
+        let kept = (Speeds.shared, Shades.shared, day), own = course(.technique, set { $0.practiceBlock = 1; $0.practiceShort = 1 })
+        (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
+        Speeds.shared.today = { day }; Shades.shared.today = { day }
+        own.focus(on: Drill.Family.leaps.rawValue)
+        var places: [Int] = [], first: [Int] = []
+        for _ in 0..<60 {
+            guard case .climb(let exercise, var climb)? = own.nextTurn(push) else { day += 1; continue }
+            if climb.opens == true, first.count < 3 { first.append(climb.keys.count) }
+            while !climb.isOver { let key = climb.key, tempo = climb.tempo; _ = climb.count(.clean, push); _ = Speeds.shared.keep(climb, of: exercise.id, clean: (key, tempo)) }
+            own.climbed(exercise, climb)
+            if let place = own.leaps.firstIndex(of: exercise.group), !exercise.group.hasPrefix("harmonic"), place > places.max() ?? -1 { places.append(place) }
+            day += 1
+        }
+        expect("in turns of 1 min, \(first) new keys on the first days, they go ahead in growing steps, too: \(places)", first[0] < 15 && places.count >= 4 && places.last! - places.first! > 2 * places.count)
+        (Speeds.shared, Shades.shared, day) = kept
+    }
     // One that goes wrong at the same place until that place was practised by itself.
     drills.focus(on: Drill.Family.scales.rawValue)
     // The one at work gets done first.
