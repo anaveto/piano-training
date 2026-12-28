@@ -87,8 +87,9 @@ struct ScoreFinder: View {
     // MARK: The file
 
     private func take(_ file: URL) {
+        var data = Data()
         do {
-            let data = try Data(contentsOf: file)
+            data = try Data(contentsOf: file)
             try? FileManager.default.removeItem(at: file)
             if data.prefix(5) == Data("%PDF-".utf8) {
                 guard Self.readsScans else { throw Sheet.Unfit("this is a PDF; choose MusicXML at Download") }
@@ -98,8 +99,12 @@ struct ScoreFinder: View {
             }
             var sheet = try Sheet(file: data)
             (sheet.title, sheet.composer) = (title, composer)
+            log.notice("score of \(title) taken in: \(file.lastPathComponent), \(data.count) bytes, \(sheet.bars.count) bars")
             finish(Work(id: Pieces.newID(), sheet: sheet, source: .file))
-        } catch { problem = ["mscz", "mid", "mp3"].contains(file.pathExtension) ? "This is a file for \(file.pathExtension == "mscz" ? "the program MuseScore" : "listening"). Choose MusicXML at Download." : (error as? Sheet.Unfit)?.description ?? error.localizedDescription }
+        } catch {
+            log.error("score of \(title) not taken in: \(file.lastPathComponent), \(data.count) bytes\(data.isEmpty ? "" : ", kept as " + log.keep(data, file.lastPathComponent)): \(error)")
+            problem = ["mscz", "mid", "mp3"].contains(file.pathExtension) ? "This is a file for \(file.pathExtension == "mscz" ? "the program MuseScore" : "listening"). Choose MusicXML at Download." : (error as? Sheet.Unfit)?.description ?? error.localizedDescription
+        }
     }
 
     private func open(_ own: PDFDocument) {
@@ -272,6 +277,9 @@ private struct Browser: UIViewRepresentable {
             return file
         }
         func downloadDidFinish(_ download: WKDownload) { if let file = files.removeValue(forKey: ObjectIdentifier(download)) { owner.take(file) } }
-        func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) { owner.failed(error.localizedDescription) }
+        func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+            log.error("download failed: \(error)")
+            owner.failed(error.localizedDescription)
+        }
     }
 }
