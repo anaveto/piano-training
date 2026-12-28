@@ -485,7 +485,7 @@ struct SettingsSheet: View {
 
     @ViewBuilder private var rhythm: some View {
         Section {
-            Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300, step: 5) { "\($0) beats a minute" }
+            Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300, step: 5) { "\($0) quarter notes a minute" }
             Number("Tempo change in the check-up", "How much faster or slower the next exercise of the check-up is, after too many or too few right notes. The harder forms follow it, too.", usual: first.rhythm.step, $settings.rhythm.step, 1...20) { "\($0)%" }
             Number("Harder forms of what goes well", "How often a rhythm that goes well comes with written notes in place of any key, or as two polyrhythms in turns.", usual: first.rhythm.varied, $settings.rhythm.varied, 0...100, step: 5) { "\($0)%" }
             leastPlayed
@@ -613,8 +613,8 @@ struct FirstTime: View {
                 Picker(words, selection: $settings[practice: subject]) { ForEach(PracticeRound.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).labelsHidden()
             }
             .padding(.vertical, 4)
-            Number("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in Rhythm, Technique, Pieces and Progressions.",
-                   usual: Settings.first.push.firstTempo, $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most), step: 5) { "\($0) beats a minute" }
+            Number("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in Rhythm, Technique, Pieces and Progressions. In 6/8, 9/8 and 12/8: dotted quarter notes.",
+                   usual: Settings.first.push.firstTempo, $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most), step: 5) { "\($0) quarter notes a minute" }
             Number("Tries at the first tempo", "A new exercise gets slower only if the last try has a mistake. Each key has its own tries, but after three failed keys all get slower. Used in Rhythm, Technique, Pieces and Progressions.",
                    usual: Settings.first.push.tries, $settings.push.tries, 1...5) { "\($0)" }
         }
