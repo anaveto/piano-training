@@ -8,6 +8,7 @@ struct RhythmView: View {
     @State private var settings = Settings.load()
     /// The metre that is being put together.
     @State private var metre: Metre?
+    @State private var leaves = false
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (self.player, self.statistics, self.course) = (player, statistics, course)
@@ -94,10 +95,13 @@ struct RhythmView: View {
                 HStack(spacing: 24) {
                     Button("Another metre", systemImage: "plus") { metre = Metre([], 8) }
                     if !own.own.isEmpty {
-                        Button(role: .destructive) {
-                            settings.rhythm.metres.subtract(own.own)
-                            settings.rhythm.own = []
-                        } label: { Text("Remove your own ones").foregroundStyle(.badText) }
+                        Button("Remove your own ones", role: .destructive) { leaves = true }.foregroundStyle(.badText)
+                            .confirmationDialog("Remove your own metres?", isPresented: $leaves, titleVisibility: .visible) {
+                                Button("Remove", role: .destructive) {
+                                    settings.rhythm.metres.subtract(own.own)
+                                    settings.rhythm.own = []
+                                }
+                            }
                     }
                 }
                 .buttonStyle(.borderless).padding(.vertical, 6)

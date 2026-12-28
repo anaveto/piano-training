@@ -49,7 +49,7 @@ struct SetUpPage<Rows: View, More: View>: View {
         .background(Color.paper)
         .navigationTitle(subject.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { AboutButton(subject, settings); SettingsButton(shows: $showsSettings) }
+        .toolbar { SettingsButton(shows: $showsSettings); AboutButton(subject, settings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong), course: subject == .keys ? course : nil) }
         .navigationDestination(isPresented: $started) {

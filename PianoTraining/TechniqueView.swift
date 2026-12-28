@@ -39,7 +39,7 @@ struct TechniqueView: View {
     var body: some View {
         SetUpPage(player, statistics, course, $settings, errorsBy: "exercise", isEmpty: !hasExercises || midi.connected == nil, isCovered: made.isCovered,
                   note: resting == 0 ? nil : hasExercises ? "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow" : "Everything rests until tomorrow.") {
-            OwnExercisesRows(own: made, course: passages)
+            OwnExercisesRows(own: made, course: passages, settings: settings)
             Section {
                 AutomaticRows(course, isOn: $settings.autoTechnique, chosen: $settings.technique.chosen) {
                     if !course.levels.isEmpty {

@@ -127,7 +127,21 @@ struct SettingsButton: View {
     @Binding var shows: Bool
 
     var body: some View {
-        Button("Settings", systemImage: "gearshape") { shows = true }
+        Button("Settings", systemImage: "gearshape") { shows = true }.focusedSceneValue(\.pageSettings, $shows)
+    }
+}
+
+extension FocusedValues {
+    /// The settings of the page that is open.
+    @Entry var pageSettings: Binding<Bool>?
+}
+
+/// The menu bar: below the system's "Settings…", which leads to the app's page in the Settings of the iPad, those of the page that is open.
+struct MenuBar: Commands {
+    @FocusedBinding(\.pageSettings) private var shows
+
+    var body: some Commands {
+        CommandGroup(after: .appSettings) { Button("Settings of This Page…") { shows = true }.disabled(shows == nil) }
     }
 }
 
