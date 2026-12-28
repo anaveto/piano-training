@@ -203,7 +203,26 @@ final class UITests: XCTestCase {
         sleep(1)
     }
 
-    func play(_ output: String) { home { app.buttons[output].tap() } }
+    /// A page of the menu, opened from the one above it, and back.
+    func page(_ name: String, _ change: () -> Void) {
+        lead(to: name)
+        change()
+        app.navigationBars[name].buttons.firstMatch.tap()
+        sleep(1)
+    }
+
+    /// To a page of the menu; the links to the shared ones stand at the end of the page of a training.
+    func lead(to name: String, line: UInt = #line) {
+        let row = app.buttons[name].firstMatch
+        for _ in 0..<40 where !(row.exists && row.isHittable) { app.swipeUp(velocity: 600) }
+        row.tap()
+        XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5), name, line: line)
+    }
+
+    /// Where the sound comes from and how loud, in the menu of the home page.
+    func sound(_ change: () -> Void) { home { page("Sound and keyboard", change) } }
+
+    func play(_ output: String) { sound { app.buttons[output].tap() } }
 
     var sheet: XCUIElement { app.descendants(matching: .any)["Sheet music"].firstMatch }
     var empty: XCUIElement { app.descendants(matching: .any)["Empty staff"].firstMatch }
@@ -595,8 +614,8 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Cm"].isSelected)
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        lead(to: "Pedal")
         let waits = app.switches["Wait for the pedal to start"]
-        for _ in 0..<32 where !waits.isHittable { app.swipeUp() }
         waits.switches.firstMatch.tap()
         shot("settings, pedal")
         app.buttons["Done"].tap()
@@ -773,7 +792,7 @@ final class UITests: XCTestCase {
         see("Play the chord")
         step("add B")
         app.navigationBars.buttons.firstMatch.tap()
-        home {
+        sound {
             app.staticTexts["Piano-B"].tap()
             shot("two keyboards")
         }
@@ -2225,7 +2244,7 @@ final class UITests: XCTestCase {
             app.buttons["Home screen and daily targets"].firstMatch.tap()
             XCTAssertTrue(app.switches["Rhythm"].waitForExistence(timeout: 5))
             app.switches["Rhythm"].switches.firstMatch.tap()
-            app.navigationBars["Home screen"].buttons.firstMatch.tap()
+            app.navigationBars["Home screen and daily targets"].buttons.firstMatch.tap()
         }
         XCTAssertFalse(app.buttons["Rhythm"].exists)
         XCTAssertTrue(app.buttons["Progressions"].exists)
@@ -2324,7 +2343,7 @@ final class UITests: XCTestCase {
                 app.switches[name].switches.firstMatch.tap()
             }
             shot("shown trainings")
-            app.navigationBars["Home screen"].buttons.firstMatch.tap()
+            app.navigationBars["Home screen and daily targets"].buttons.firstMatch.tap()
         }
         shot("without three")
         XCTAssertFalse(app.buttons["Rhythm"].exists || app.buttons["Improvisation"].exists || app.buttons["Repertoire"].exists || app.staticTexts["Making music"].exists)
@@ -4898,17 +4917,15 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
         func find(_ element: XCUIElement) { for _ in 0..<16 where !element.isHittable { app.swipeUp(velocity: 500) } }
-        for name in ["Practice round before a new exercise", "First tempo", "Tries at the first tempo"] {
-            let row = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
-            find(row)
-            XCTAssertTrue(row.exists, name)
-        }
+        let round = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Practice round before a new exercise'")).firstMatch
+        find(round)
+        XCTAssertTrue(round.exists)
         XCTAssertTrue(app.buttons["With the metronome"].isSelected)
-        shot("settings")
-        let first = stepper("60 quarter notes a minute")
-        find(first)
-        first.buttons.element(boundBy: 1).tap()
         app.buttons["Off"].tap()
+        lead(to: "Tempo and practice round")
+        for name in ["First tempo", "Tries at the first tempo"] { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.waitForExistence(timeout: 5), name) }
+        shot("settings")
+        stepper("60 quarter notes a minute").buttons.element(boundBy: 1).tap()
         app.buttons["Done"].tap()
         app.navigationBars.buttons.firstMatch.tap()
         // The first tempo is that of Technique, too; the practice round is not.
@@ -4916,7 +4933,7 @@ final class UITests: XCTestCase {
         app.buttons["Settings"].tap()
         find(app.buttons["In free tempo"])
         XCTAssertTrue(app.buttons["In free tempo"].isSelected)
-        find(stepper("65 quarter notes a minute"))
+        lead(to: "Tempo and practice round")
         XCTAssertTrue(stepper("65 quarter notes a minute").exists)
         shot("settings of Technique")
         app.buttons["Done"].tap()
@@ -5049,8 +5066,8 @@ final class UITests: XCTestCase {
         }
         step("add A")
         see("Connected")
-        home {
-            XCTAssertTrue(stepper("soft (49 of 127)").exists)
+        sound {
+            XCTAssertTrue(stepper("soft (49 of 127)").waitForExistence(timeout: 5))
             stepper("soft (49 of 127)").buttons.element(boundBy: 1).tap()
             XCTAssertTrue(stepper("soft (54 of 127)").waitForExistence(timeout: 3))
             shot("home settings")
@@ -5076,13 +5093,13 @@ final class UITests: XCTestCase {
         app.terminate()
         app.launch()
         see("Connected")
+        sound { XCTAssertTrue(stepper("soft (54 of 127)").waitForExistence(timeout: 5)) }
         home {
-            XCTAssertTrue(stepper("soft (54 of 127)").exists)
-            for _ in 0..<8 where !app.buttons["Default values"].isHittable { app.swipeUp() }
-            reset("Default values")
-            for _ in 0..<8 where !stepper("soft (49 of 127)").exists { app.swipeDown() }
-            XCTAssertTrue(stepper("soft (49 of 127)").waitForExistence(timeout: 3))
+            let first = "Default values of home screen, automatic practice and sound"
+            for _ in 0..<8 where !app.buttons[first].isHittable { app.swipeUp() }
+            reset(first)
         }
+        sound { XCTAssertTrue(stepper("soft (49 of 127)").waitForExistence(timeout: 5)) }
         enter(training)
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         XCTAssertTrue(standing("Learning ").allSatisfy { $0.hasSuffix(" of 7") })
@@ -5117,6 +5134,7 @@ final class UITests: XCTestCase {
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'The tempo stays from 76 to 86%'")).firstMatch.waitForExistence(timeout: 5))
         pages("reading", 4)
+        lead(to: "Count-off and metronome")
         set("4 beats, Count before the start", 0, 2)
         XCTAssertTrue(stepper("2 beats, Count before the start").waitForExistence(timeout: 3))
         app.buttons["Done"].tap()
@@ -5132,6 +5150,146 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// The one menu: from the home page at its top, from each training at its own page, back, into another training, and what is changed there holds on its page.
+    func testSettingsMenu() {
+        step("add A")
+        see("Connected")
+        let trainings = ["Notes and chords by ear", "Playing by ear", "Chord notation", "Keys, intervals, analysis", "Rhythm", "Scales and exercises", "Progressions", "Lead sheets", "Improvisation"]
+        home {
+            XCTAssertTrue(app.navigationBars["Settings"].exists)
+            XCTAssertTrue(app.searchFields.firstMatch.isHittable)
+            for name in ["Automatic practice", "Home screen and daily targets", "Sound and keyboard"] { XCTAssertTrue(app.buttons[name].exists, name) }
+            shot("top of the menu")
+        }
+        for name in trainings {
+            enter(app.buttons[name])
+            XCTAssertTrue(app.buttons["Settings"].firstMatch.waitForExistence(timeout: 10), name)
+            app.buttons["Settings"].firstMatch.tap()
+            XCTAssertTrue(app.navigationBars[name].buttons["Done"].waitForExistence(timeout: 5), "\(name): not its own page")
+            shot("menu at \(name)")
+            app.navigationBars[name].buttons.firstMatch.tap()
+            XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "\(name): no way up")
+            app.buttons["Done"].firstMatch.tap()
+            sleep(1)
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(app.buttons["Automatic practice"].firstMatch.waitForExistence(timeout: 10), name)
+        }
+        // From Rhythm into Sight reading.
+        enter(app.buttons["Rhythm"])
+        app.buttons["Settings"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Rhythm"].buttons["Done"].waitForExistence(timeout: 5))
+        app.navigationBars["Rhythm"].buttons.firstMatch.tap()
+        sleep(1)
+        lead(to: "Sight reading")
+        scroll(to: stepper("80% right, Target"))
+        stepper("80% right, Target").buttons.element(boundBy: 1).tap()
+        app.buttons["Done"].firstMatch.tap()
+        sleep(1)
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Sight reading"].tap()
+        XCTAssertTrue(stepper("81% right, Target").waitForExistence(timeout: 5))
+        shot("changed from another training")
+    }
+
+    /// The search: a name, a part of one, another word, a mistyped one, nothing; what it finds is changed where it leads to.
+    func testSettingsSearch() {
+        step("add A")
+        see("Connected")
+        func find(_ text: String, _ name: String, tap: Bool = true) {
+            let field = app.searchFields.firstMatch
+            XCTAssertTrue(field.waitForExistence(timeout: 5))
+            field.tap()
+            field.typeText(text)
+            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 5), "\(text): \(name) is not found")
+            shot("found \(text)")
+            if tap { row.tap() } else { field.buttons.firstMatch.tap() }
+            sleep(2)
+        }
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        find("Metronome volume", "Metronome volume")
+        XCTAssertTrue(app.navigationBars["Count-off and metronome"].exists || app.navigationBars["Sound and keyboard"].exists)
+        XCTAssertTrue(stepper("100%, Metronome volume").isHittable)
+        stepper("100%, Metronome volume").buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(stepper("95%, Metronome volume").waitForExistence(timeout: 3))
+        // From a page below, over all settings.
+        find("staccato", "Staccato: held for at most")
+        XCTAssertTrue(app.navigationBars["Strictness"].exists)
+        XCTAssertTrue(app.staticTexts["Staccato: held for at most"].firstMatch.isHittable)
+        shot("led to staccato")
+        find("beep", "Metronome volume", tap: false)
+        find("metronme", "Metronome", tap: false)
+        let field = app.searchFields.firstMatch
+        field.tap()
+        field.typeText("xylophone")
+        XCTAssertTrue(app.staticTexts["Nothing found for “xylophone”."].waitForExistence(timeout: 5))
+        field.buttons.firstMatch.tap()
+        // Behind a switch that is off: to the switch.
+        find("Show them after", "Show them after", tap: false)
+        app.navigationBars["Strictness"].buttons.firstMatch.tap()
+        sleep(1)
+        lead(to: "Count-off and metronome")
+        let ticks = app.switches["Ticks between slow beats"]
+        scroll(to: ticks)
+        if app.staticTexts["Ticks between beats below"].exists { ticks.switches.firstMatch.tap() }
+        find("Ticks between beats below", "Ticks between beats below")
+        XCTAssertTrue(ticks.isHittable)
+        ticks.switches.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Ticks between beats below"].firstMatch.waitForExistence(timeout: 5))
+        // One entry of a list.
+        find("Cm7♭5", "Cm7♭5")
+        shot("one chord")
+        app.buttons["Done"].firstMatch.tap()
+    }
+
+    /// The gear while something is played: the work is held, and goes on once the menu closes.
+    func testSettingsWhileWorking() {
+        func gear(_ name: String, line: UInt = #line) {
+            app.buttons["Settings"].firstMatch.tap()
+            XCTAssertTrue(app.navigationBars[name].buttons["Done"].waitForExistence(timeout: 5), "\(name): the menu does not open at it", line: line)
+            sleep(3)
+            shot("menu over \(name)")
+            app.buttons["Done"].firstMatch.tap()
+            sleep(1)
+        }
+        step("add A")
+        see("Connected")
+        enter(app.buttons["Rhythm"])
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        app.buttons["Start"].tap()
+        // Standing ready, in the count-off, in the middle, and in a pause.
+        gear("Rhythm")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 10))
+        gear("Rhythm")
+        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 10), "no count-off after the menu")
+        sleep(6)
+        gear("Rhythm")
+        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 10), "it does not go on by itself")
+        app.buttons["Pause"].tap()
+        gear("Rhythm")
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5), "a pause stays one")
+        app.navigationBars.buttons.firstMatch.tap()
+        sleep(1)
+        app.navigationBars.buttons.firstMatch.tap()
+        // In Automatic practice, on the card and in the check-up that the first training begins with.
+        app.buttons["Automatic practice"].tap()
+        XCTAssertTrue(app.buttons["Begin now"].waitForExistence(timeout: 10))
+        app.buttons["Settings"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        sleep(12)
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Begin now"].waitForExistence(timeout: 5), "the card went on under the menu")
+        app.buttons["Begin now"].tap()
+        XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 10))
+        app.buttons["Settings"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        shot("menu in Automatic practice")
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 5))
+    }
+
     /// Another colour for the right notes, picked as the user does; the pictures show it on the staff.
     func testColor() {
         step("add A")
@@ -5140,8 +5298,7 @@ final class UITests: XCTestCase {
         book()
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
-        sleep(1)
-        for _ in 0..<40 where !(app.colorWells.firstMatch.exists && app.colorWells.firstMatch.isHittable) { app.swipeUp(velocity: 500) }
+        lead(to: "Sheet music and colors")
         app.colorWells.firstMatch.tap()
         let grid = app.otherElements["Color Spectrum"].firstMatch
         XCTAssertTrue(grid.waitForExistence(timeout: 5))
@@ -5168,14 +5325,17 @@ final class UITests: XCTestCase {
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
-        sleep(1)
-        // The colours stand in the middle of a long page, the button at its end; each is there only near what the page shows.
-        for _ in 0..<40 where !app.colorWells.firstMatch.exists { app.swipeUp(velocity: 500) }
+        lead(to: "Sheet music and colors")
         XCTAssertTrue(right().contains("blue"), right())
-        for _ in 0..<30 where !(app.buttons["Default values"].exists && app.buttons["Default values"].isHittable) { app.swipeUp(velocity: 800) }
-        reset("Default values")
+        app.navigationBars.buttons.firstMatch.tap()
+        // Up to the top page, where the first values of what all trainings share are.
         sleep(1)
-        for _ in 0..<20 where !app.colorWells.firstMatch.exists { app.swipeDown(velocity: 400) }
+        app.navigationBars.buttons.firstMatch.tap()
+        let shared = "Default values of what all trainings share"
+        for _ in 0..<12 where !(app.buttons[shared].exists && app.buttons[shared].isHittable) { app.swipeUp(velocity: 600) }
+        reset(shared)
+        for _ in 0..<8 where !(app.buttons["Sheet music and colors"].exists && app.buttons["Sheet music and colors"].isHittable) { app.swipeDown(velocity: 400) }
+        lead(to: "Sheet music and colors")
         XCTAssertTrue(right().contains("green"), right())
     }
 
@@ -5325,7 +5485,7 @@ final class UITests: XCTestCase {
             for _ in 0..<8 where !(target.exists && target.isHittable) { app.swipeUp(velocity: 300) }
             target.buttons.element(boundBy: 0).tap()
             shot("targets")
-            app.navigationBars["Home screen"].buttons.firstMatch.tap()
+            app.navigationBars["Home screen and daily targets"].buttons.firstMatch.tap()
         }
         XCTAssertEqual(label("Today Chord notation"), "Today Chord notation: 0 of 5 min")
         // Without a target and without any time it has no row.
@@ -5661,7 +5821,7 @@ final class UITests: XCTestCase {
             XCTAssertTrue(any(text).waitForExistence(timeout: 3), text, line: line)
             print("VOLUME \(text)")
         }
-        home {
+        sound {
             scroll(to: volume)
             change(4, 1, to: "120%")
             shot("home page")
@@ -5694,7 +5854,7 @@ final class UITests: XCTestCase {
         app.terminate()
         app.launch()
         see("Connected")
-        home {
+        sound {
             scroll(to: volume)
             XCTAssertTrue(any("60%").exists)
         }

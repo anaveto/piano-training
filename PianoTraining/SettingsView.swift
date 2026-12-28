@@ -153,7 +153,7 @@ struct TrainingRows: Rowed {
             Section {
                 ChordAsks()
                 ChordAnswers()
-                When(!settings.autoChords, "Automatic", "off") { ChordFrom() }
+                Titled("Without “Automatic”") { ChordFrom() }
             }
             rule($settings.chordRule, Settings.first.chordRule, of: "chords")
             chords
@@ -169,7 +169,7 @@ struct TrainingRows: Rowed {
             Section {
                 Toggle(.automatic, isOn: $settings.autoKeys)
                 When(!settings.autoKeys, "Automatic", "off") {
-                    ReadingLevels()
+                    ReadingRange()
                     Page("Keys", nil, entries: { SightKeyPicker(keys: .constant([])).nodes }) { PaperForm { SightKeyPicker(keys: $settings.sightKeys) } }
                 }
                 Page("What to read", "The books, pieces and kinds of music that come.", entries: { ReadingView.nodes }) { ReadingView(settings: $settings, course: course) }
@@ -328,8 +328,14 @@ struct TrainingRows: Rowed {
     /// The times of answers are kept.
     private var isTimed: Bool { [.notes, .chords].contains(subject) }
 
+    /// Several may have one name; the search leads to the first.
+    private static func once(_ names: [String]) -> [Leaf] {
+        var seen: Set<String> = []
+        return names.filter { seen.insert($0).inserted }.map { Leaf($0) }
+    }
+
     private var orderLink: some Part {
-        Page("Order", "The order in which new ones come in. You can drag each to another place or put it next.", searches: true, entries: { course.path.map { Leaf(course.name($0)) } }) { OrderView(course: course, order: order) }
+        Page("Order", "The order in which new ones come in. You can drag each to another place or put it next.", searches: true, entries: { Self.once(course.path.map(course.name)) }) { OrderView(course: course, order: order) }
     }
 
     /// The days until something known comes once more.

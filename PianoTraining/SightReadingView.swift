@@ -39,7 +39,7 @@ struct SightSetupView: View {
                         }
                         Number(.target, usual: Settings.first.target, $settings.target, 10...100) { "\($0)% right" }.padding(.vertical, 6)
                     } else {
-                        ReadingLevels()
+                        ReadingRange()
                     }
                 }
                 if !settings.autoKeys { Section("Keys") { SightKeyPicker(keys: $settings.sightKeys) } }
@@ -759,7 +759,7 @@ struct Drawing {
 }
 
 /// How hard the music is without the automatic mode.
-struct ReadingLevels: Rowed {
+struct ReadingRange: Rowed {
     @Stored var settings
 
     var rows: some Part {

@@ -10,6 +10,8 @@ struct Leaf: Identifiable {
     let also: [String]
     /// The names of the pages above it.
     var place: [String] = []
+    /// The section, where a page has the same name in several.
+    var section: String?
     var needs: Needs?
     /// A page: what stands on it, given its own place.
     var open: (@MainActor ([String]) -> AnyView)?
@@ -18,8 +20,12 @@ struct Leaf: Identifiable {
     init(_ name: String, also: [String] = []) { self.init(Words(name, nil), also: also) }
 
     var route: [String] { place + [words.name] }
-    var id: String { route.joined(separator: " › ") }
-    var findable: Findable { Findable(id: id, name: words.name, about: words.about, place: place, also: also) }
+    /// The place as it is told: the pages and the section.
+    var told: [String] { place + [section].compactMap { $0 } }
+    /// Where its row is marked with `spot`.
+    var key: String { told.dropFirst(place.count).joined() + words.name }
+    var id: String { (told + [words.name]).joined(separator: " › ") }
+    var findable: Findable { Findable(id: id, name: words.name, about: words.about, place: told, also: also) }
 
     /// Shown only at another choice on the same page.
     func needing(_ name: String, _ how: String) -> Leaf {
@@ -118,6 +124,22 @@ struct Changed<Shown: View>: Part {
     let nodes: [Leaf], body: Shown
 
     fileprivate init(_ nodes: [Leaf], _ body: Shown) { (self.nodes, self.body) = (nodes, body) }
+}
+
+/// A section that says its name to the search, since the same names stand in another one.
+struct Titled<Content: Part>: Part {
+    let title: String, content: Content
+
+    init(_ title: String, @Tree _ content: () -> Content) { (self.title, self.content) = (title, content()) }
+
+    var body: some View { content.environment(\.section, title) }
+    var nodes: [Leaf] {
+        content.nodes.map { node in
+            var node = node
+            if node.place.isEmpty { node.section = title }
+            return node
+        }
+    }
 }
 
 /// The section of a page of settings; there it is called `Section`.
@@ -232,6 +254,8 @@ struct Elsewhere: Part {
 extension EnvironmentValues {
     /// The names of the pages down to the one that is shown.
     @Entry var place: [String] = []
+    /// The name that `Titled` gives.
+    @Entry var section: String?
     /// The row that a search has led to.
     @Entry var light: String?
     /// The same before the page is laid out, for a list that has it folded away.
@@ -240,10 +264,12 @@ extension EnvironmentValues {
 
 private struct Spot: ViewModifier {
     @Environment(\.light) private var light
+    @Environment(\.section) private var section
     let name: String
+    private var key: String { (section ?? "") + name }
 
     func body(content: Content) -> some View {
-        content.background { if light == name { RoundedRectangle(cornerRadius: 8).fill(Color.on.opacity(0.3)).padding(-8) } }.id(name)
+        content.background { if light == key { RoundedRectangle(cornerRadius: 8).fill(Color.on.opacity(0.3)).padding(-8) } }.id(key)
     }
 }
 
@@ -270,7 +296,14 @@ extension View {
     var path: [[String]]
     var sought: Sought?
     @ObservationIgnored private let top: SettingsPages
-    @ObservationIgnored private(set) lazy var nodes = top.nodes
+    @ObservationIgnored private(set) lazy var nodes = top.nodes { didSet { ids = nil } }
+    @ObservationIgnored private var ids: [String: Leaf]?
+    var byID: [String: Leaf] {
+        if let ids { return ids }
+        let made = Dictionary(nodes.map { ($0.id, $0) }) { first, _ in first }
+        ids = made
+        return made
+    }
 
     init(_ top: SettingsPages, at page: String?) { (self.top, path) = (top, page.map { [[$0]] } ?? []) }
 
@@ -288,7 +321,7 @@ extension View {
     func go(to node: Leaf) {
         let place = node.needs?.place ?? (node.open == nil ? node.place : node.route)
         path = place.indices.map { Array(place[...$0]) }
-        sought = node.needs.map { Sought(place: place, name: $0.name) } ?? (node.open == nil ? Sought(place: place, name: node.words.name) : nil)
+        sought = node.needs.map { Sought(place: place, name: $0.name) } ?? (node.open == nil ? Sought(place: place, name: node.key) : nil)
     }
 }
 
@@ -361,17 +394,19 @@ struct PageView<Content: View>: View {
         .navigationTitle(place.last ?? "Settings")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { close() } } }
-        .onChange(of: typed.isEmpty) {
-            guard !typed.isEmpty else { return }
+        // The first letter stands there before the list is made: it has every place in every order.
+        .task(id: typed.isEmpty) {
+            guard !typed.isEmpty, (try? await Task.sleep(for: .milliseconds(30))) != nil else { return }
             desk.renew()
-            finder = Finder(desk.nodes.map(\.findable))
+            let all = desk.nodes.map(\.findable)
+            finder = await Task.detached(priority: .userInitiated) { Finder(all) }.value
         }
     }
 
     @ViewBuilder private var results: some View {
-        let nodes = Dictionary(desk.nodes.map { ($0.id, $0) }) { first, _ in first }, found = finder?.find(typed).compactMap { nodes[$0.id] } ?? []
+        let nodes = desk.byID, found = finder?.find(typed).compactMap { nodes[$0.id] } ?? []
         PaperList {
-            if found.isEmpty { Text("Nothing found for “\(typed)”.").foregroundStyle(.secondary) }
+            if finder == nil { ProgressView() } else if found.isEmpty { Text("Nothing found for “\(typed)”.").foregroundStyle(.secondary) }
             ForEach(found) { node in
                 Button {
                     (typed, isTyping) = ("", false)
@@ -379,7 +414,7 @@ struct PageView<Content: View>: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(node.words.name)
-                        if !node.place.isEmpty { Text(node.place.joined(separator: " › ")).font(.callout).foregroundStyle(.secondary) }
+                        if !node.told.isEmpty { Text(node.told.joined(separator: " › ")).font(.callout).foregroundStyle(.secondary) }
                         if let needs = node.needs { Text("with “\(needs.name)” \(needs.how)").font(.callout).foregroundStyle(.secondary) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
@@ -429,7 +464,9 @@ extension SettingsPages {
     /// Every setting with its place, as JSON.
     func write(to file: URL) {
         struct Line: Encodable { let id: String, name: String, about: String?, place: [String], also: [String], condition: String? }
-        let lines = nodes.map { Line(id: $0.id, name: $0.words.name, about: $0.words.about, place: $0.place, also: $0.also, condition: $0.needs.map { "\($0.name) \($0.how)" }) }, coder = JSONEncoder()
+        let start = Date.now, nodes = nodes
+        print("made in \(Int(Date.now.timeIntervalSince(start) * 1000)) ms")
+        let lines = nodes.map { Line(id: $0.id, name: $0.words.name, about: $0.words.about, place: $0.told, also: $0.also, condition: $0.needs.map { "\($0.name) \($0.how)" }) }, coder = JSONEncoder()
         coder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         do { try coder.encode(lines).write(to: file) } catch { log.error("settings not listed: \(error, privacy: .public)") }
     }

@@ -26,7 +26,10 @@ struct PianoTrainingApp: App {
         }
         _ = ScreenKeyboard.shared
         // For the checks: every setting with its place, as `-listSettings <file>` asks for.
-        if let file = UserDefaults.standard.string(forKey: "listSettings") { SettingsPages(midi: midi, player: _player.wrappedValue, statistics: _statistics.wrappedValue).write(to: URL(filePath: file)) }
+        if let file = UserDefaults.standard.string(forKey: "listSettings") {
+            SettingsPages(midi: midi, player: _player.wrappedValue, statistics: _statistics.wrappedValue).write(to: URL(filePath: file))
+            exit(0)
+        }
     }
 
     var body: some Scene {
@@ -298,7 +301,7 @@ struct SoundRows: Rowed {
                 Aside { Explanation(about: words.about) }
                 Setting(words, also: Output.allCases.map(\.rawValue)) { Picker(words, selection: $player.output) { ForEach(Output.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.inline).labelsHidden() }
                 Number("Loudness of the app", "How loud all notes are that the app plays: questions, the other hand, bass and tunes. The keys of the piano stay as they are.", usual: 49, $player.velocity, 4...124, step: 5) { "\(loudness($0)) (\($0) of 127)" }
-                MetronomeVolume()
+                Aside { MetronomeVolume() }
                 When(player.output == .keyboard, "Sound", "from the keyboard") { Toggle(.pianoClicks, isOn: $player.clicksOnKeyboard) }
                 // The recordings play only then; the keyboard and the sampler end a note by themselves.
                 When(player.output == .separate || player.output == .keyboard && midi.connected != nil && !midi.receives, "Sound", "from the iPad") {
@@ -354,6 +357,7 @@ struct HomeRows: Rowed {
             } footer: {
                 Text("Automatic practice has its own choice of trainings.")
             }
+            Titled("Daily targets") {
             Section {
                 Each(Category.of(Subject.there)) { category in
                     Aside { CategoryName(category) }
@@ -367,6 +371,7 @@ struct HomeRows: Rowed {
                 Text("Daily targets")
             } footer: {
                 Text("How long you want to practise each training on a day. The home screen shows how much of it is done. Count-offs count as practice. Time in which you paused does not.")
+            }
             }
     }
 }
@@ -396,6 +401,7 @@ struct AreaRows: Rowed {
             Each(Subject.there.filter { !settings.practiceWithout.contains($0.rawValue) }) { subject in
                 let areas = ([subject] + (subject == .technique ? [.passages] : [])).flatMap { own in courses[own].parts.map { Area(subject: own, part: $0) } }.filter { $0.home == subject }
                 Only(!areas.isEmpty) {
+                    Titled(subject.title) {
                     Section {
                         Each(areas) { area in
                             Toggle(Words(area.name, nil), isOn: Binding { !settings.practiceWithoutAreas.contains(area.id) } set: {
@@ -413,6 +419,7 @@ struct AreaRows: Rowed {
                             Circle().fill(subject.color).frame(width: 12, height: 12)
                             Text(subject.title)
                         }
+                    }
                     }
                 }
             }
@@ -938,7 +945,7 @@ struct ChordSettings: View {
     }
 }
 
-/// The roots and the kinds of chords, by group./// The time of single notes.
+/// The time of single notes.
 struct NoteAsks: Rowed {
     @Stored var settings
 
@@ -1011,11 +1018,12 @@ struct ChordFrom: Rowed {
     }
 }
 
+/// The roots and the kinds of chords, by group.
 struct ChordPicker: View {
     @Binding var settings: Settings
 
     static func nodes(_ settings: Settings) -> [Leaf] {
-        keyNames.map { Leaf($0, also: SightKeyPicker.said($0)) } + ChordType.groups.flatMap { group in group.types.map { Leaf("C" + $0.rawValue, also: [$0.rawValue, group.name] + $0.writings) } }
+        keyNames.map { Leaf("Root notes \($0)", also: SightKeyPicker.said($0)) } + ChordType.groups.flatMap { group in group.types.map { Leaf("C" + $0.rawValue, also: [$0.rawValue, group.name] + $0.writings) } }
     }
 
     var body: some View {
@@ -1072,7 +1080,7 @@ struct KeyPicker: View {
         }
         HStack(spacing: 6) {
             ForEach(0..<12, id: \.self) { key in
-                Chip(title: keyNames[key], on: keys.contains(key)) { keys.formSymmetricDifference([key]) }.spot(keyNames[key])
+                Chip(title: keyNames[key], on: keys.contains(key)) { keys.formSymmetricDifference([key]) }.spot("\(words.name) \(keyNames[key])")
             }
         }
     }
