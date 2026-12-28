@@ -84,6 +84,9 @@ extension Settings {
             (transposing.first, transposing.most, transposing.step) = (first.transposing.first, first.transposing.most, first.transposing.step)
             (transposingErrors, easySteps, leastPlayed) = (first.transposingErrors, first.easySteps, first.leastPlayed)
             resetJudging()
+        case .others:
+            (othersRule, othersOrder, othersErrors, scroll) = (first.othersRule, first.othersOrder, first.othersErrors, first.scroll)
+            (others.tries, others.close, others.loud, others.steps) = (first.others.tries, first.others.close, first.others.loud, first.others.steps)
         case .rhythm:
             (rhythmRule, rhythmTarget, rhythmMargin, rhythmOrder) = (first.rhythmRule, first.rhythmTarget, first.rhythmMargin, first.rhythmOrder)
             (rhythm.practice, rhythm.most, rhythm.step, rhythm.varied) = (first.rhythm.practice, first.rhythm.most, first.rhythm.step, first.rhythm.varied)
@@ -212,6 +215,10 @@ struct SettingsSheet: View {
                     rule($settings.transposingRule, Settings.first.transposingRule, of: "steps")
                     judging
                     look
+                case .others:
+                    others
+                    FirstTime(settings: $settings, subject: subject)
+                    rule($settings.othersRule, Settings.first.othersRule, of: "steps")
                 case .rhythm:
                     rhythm
                     FirstTime(settings: $settings, subject: subject)
@@ -326,7 +333,7 @@ struct SettingsSheet: View {
     }
 
     private var order: Binding<[String]> {
-        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .shift: $settings.shiftOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .spare: $settings.spareOrder; case .transposing: $settings.transposingOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder; case .mistakes: $settings.findingOrder }
+        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .shift: $settings.shiftOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .spare: $settings.spareOrder; case .others: $settings.othersOrder; case .transposing: $settings.transposingOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder; case .mistakes: $settings.findingOrder }
     }
 
     /// The rule in numbers.
@@ -590,6 +597,26 @@ struct SettingsSheet: View {
         }
     }
 
+    @ViewBuilder private var others: some View {
+        Section {
+            Number("The same music again, at most", "It comes again until it is good, but not more often than this. What goes wrong on purpose comes once.", usual: first.others.tries, $settings.others.tries, 1...8) { $0 == 1 ? "once" : "\($0) times" }
+            Number("Distance allowed", "How far apart two notes that belong together may be, on average, in per cent of what each stage asks for: 80, 50 and 30 thousandths of a second in strict time, 100, 70 and 50 where the tempo is free. Higher is easier.", usual: first.others.close, $settings.others.close, 50...200, step: 10) { "\($0)%" }
+            Number("Loudness of the other part", "In per cent of how loud the app plays elsewhere.", usual: first.others.loud, $settings.others.loud, 40...160, step: 5) { "\($0)%" }
+        } header: { Text("A good performance") } footer: { Text("You are near enough to each other, enough of your notes come in time, and after a slip you are back in the next bar. The first stage asks for 70% of your notes, the second for 80%, the third for 85%.") }
+        Section {
+            ForEach(OthersStep.allCases) { step in
+                Toggle(step.name, step.details, isOn: Binding { settings.others.steps.contains(step) } set: { _ in
+                    settings.others.steps.formSymmetricDifference([step])
+                    if settings.others.steps.isEmpty { settings.others.steps = [step] }
+                }).padding(.vertical, 4)
+            }
+        } header: { Text("Steps that come") } footer: { Text("In the automatic mode. One at least stays on.") }
+        Section("Page") {
+            scroll
+            Number(.errors, usual: first.othersErrors, $settings.othersErrors, 1...10) { "\($0)" }
+        }
+    }
+
     @ViewBuilder private var rhythm: some View {
         Section {
             Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300, step: 5) { "\($0) quarter notes a minute" }
@@ -705,7 +732,7 @@ struct SettingsSheet: View {
     }
 
     private var errors: WritableKeyPath<Settings, Int> {
-        switch subject { case .technique: \.techniqueErrors; case .rhythm: \.rhythmErrors; case .harmony: \.harmonyErrors; case .leads: \.leadsErrors; case .spare: \.spareErrors; case .transposing: \.transposingErrors; case .passages: \.passageErrors; default: \.keyErrors }
+        switch subject { case .technique: \.techniqueErrors; case .rhythm: \.rhythmErrors; case .harmony: \.harmonyErrors; case .leads: \.leadsErrors; case .spare: \.spareErrors; case .others: \.othersErrors; case .transposing: \.transposingErrors; case .passages: \.passageErrors; default: \.keyErrors }
     }
 }
 

@@ -1008,6 +1008,85 @@ final class UITests: XCTestCase {
         shot("home landscape")
         XCUIDevice.shared.orientation = .portrait
     }
+    /// The app plays the other part and says how far the two were apart: by hand each kind of step, with a stand-in keyboard that plays the user's part when it is due.
+    func testWithOthers() {
+        func begin(_ step: String, _ stage: Int, _ steps: [String] = ["exact"], _ more: String = "") {
+            app.terminate()
+            let settings = "{\"autoOthers\":false,\"gap\":16,\"others\":{\"step\":\"\(step)\",\"stage\":\(stage),\"level\":2,\"share\":100,\"tries\":1\(more)}}"
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A"] + steps { self.step(name) }
+            see("Connected")
+            for _ in 0..<3 where !app.buttons["Playing with others"].isHittable { app.swipeUp() }
+            app.buttons["Playing with others"].tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+            if step == "strict" { shot("choose") }
+            app.buttons["Start"].tap()
+            see(sign)
+            self.step("pedal")
+        }
+        func said(_ text: String, line: UInt = #line) {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", text)).firstMatch.waitForExistence(timeout: 90), text, line: line)
+        }
+        let near = "[0-9]{1,2} thousandths of a second apart.*"
+        begin("strict", 1)
+        sleep(6)
+        shot("in strict time")
+        said(near + "(9[0-9]|100)% of your notes in time.*")
+        shot("in strict time, said")
+        XCTAssertTrue(app.staticTexts["Well together"].exists)
+
+        begin("goesOn", 2)
+        sleep(5)
+        shot("covered bars")
+        said(near + "back in after ([0-9]) of \\1 covered bars?")
+
+        begin("entries", 2)
+        sleep(4)
+        shot("an entry")
+        said(near)
+
+        begin("changes", 2)
+        sleep(5)
+        shot("written changes")
+        said(near)
+
+        begin("free", 2)
+        sleep(5)
+        shot("a free singer")
+        said(near)
+
+        begin("leads", 2)
+        sleep(6)
+        shot("the user leads")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("the user leads, on its side")
+        XCUIDevice.shared.orientation = .portrait
+        // The keyboard keeps one tempo, where the page asks for another one.
+        said(".*you hardly slowed down where the page asks for it.*")
+
+        begin("turns", 1)
+        sleep(5)
+        shot("in turns")
+        said(near)
+
+        begin("band", 2)
+        sleep(6)
+        shot("with a band")
+        said(near)
+
+        begin("trouble", 1)
+        said("The .* (came in a bar late|left out a bar|went back [0-9] bars)")
+        shot("things go wrong")
+        said(near + "found each other again 1 of 1 time.*")
+
+        // Nobody plays: the other part goes on to its end all the same.
+        begin("strict", 1, ["silent"])
+        said("Nothing was played")
+        shot("nothing played")
+    }
+
     /// From copying to one's own, by itself: an idea is heard and played back; then one thing of it is changed, then one like it is played. Neither the staff nor
     /// the keys show it while it counts. By hand each of the steps; a plain copy where something is to change.
     func testImitation() {
@@ -1619,7 +1698,7 @@ final class UITests: XCTestCase {
     /// plays: that bar comes once more, and where it happens again it becomes an exercise.
     func testFreeReading() {
         app.terminate()
-        let others = ["solo", "mistakes", "notes", "byEar", "shift", "chords", "theory", "harmony", "leads", "transposing", "spare", "rhythm", "technique", "passages"].map { "\"\($0)\"" }.joined(separator: ",")
+        let others = ["solo", "others", "mistakes", "notes", "byEar", "shift", "chords", "theory", "harmony", "leads", "transposing", "spare", "rhythm", "technique", "passages"].map { "\"\($0)\"" }.joined(separator: ",")
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"practiceWithout\":[\(others)],\"practiceWithoutAreas\":[\"keys\"]}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
         step("add A")
@@ -2741,7 +2820,7 @@ final class UITests: XCTestCase {
 
     /// The six cards of the home screen with what stands on them.
     private let cards = [("Reading", ["Sight reading", "Leaving notes out", "Lead sheets", "Transposing at sight"]), ("Listening", ["Notes and chords by ear", "Playing by ear", "Transposing by ear", "Finding mistakes"]), ("Theory", ["Chord notation", "Progressions", "Keys, intervals, analysis"]),
-                         ("Technique", ["Scales and exercises", "Rhythm"]), ("Making music", ["Improvisation"]), ("Pieces", ["Learn a piece", "Repertoire", "Great performances"])]
+                         ("Technique", ["Scales and exercises", "Rhythm"]), ("Making music", ["Improvisation", "Playing with others"]), ("Pieces", ["Learn a piece", "Repertoire", "Great performances"])]
     /// Two of them have their line where the app has their files.
     private let lists = ["Repertoire", "Great performances"]
 
@@ -5161,7 +5240,7 @@ final class UITests: XCTestCase {
         see("Connected")
         app.terminate()
         // Major scales in no major key: nothing. With Theory beside it, then alone.
-        for others in [["solo", "mistakes", "notes", "byEar", "shift", "chords", "harmony", "leads", "transposing", "keys", "spare", "rhythm", "passages"], ["solo", "mistakes", "notes", "byEar", "shift", "chords", "harmony", "leads", "transposing", "keys", "spare", "rhythm", "passages", "theory"]] {
+        for others in [["solo", "others", "mistakes", "notes", "byEar", "shift", "chords", "harmony", "leads", "transposing", "keys", "spare", "rhythm", "passages"], ["solo", "others", "mistakes", "notes", "byEar", "shift", "chords", "harmony", "leads", "transposing", "keys", "spare", "rhythm", "passages", "theory"]] {
             app.launchArguments = ["-checkUp", "YES", "-settings", "<" + Data("{\"practiceWithout\":[\(others.map { "\"\($0)\"" }.joined(separator: ","))],\"technique\":{\"chosen\":true,\"materials\":[\"major\"],\"keys\":[15,16]}}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
             see("Connected")
@@ -5312,13 +5391,13 @@ final class UITests: XCTestCase {
     /// In the check-up of each training there is a way out of guessing: the next question comes, and soon the check-up is over.
     func testDontKnowQuestions() { dontKnow(["notes", "byEar", "shift", "chords", "theory", "mistakes"]) }
     func testDontKnowReading() { dontKnow(["keys", "spare", "transposing", "rhythm", "technique"]) }
-    func testDontKnowHarmony() { dontKnow(["harmony", "leads", "solo"]) }
+    func testDontKnowHarmony() { dontKnow(["harmony", "leads", "solo", "others"]) }
 
     private func dontKnow(_ trainings: Set<String>) {
         step("silent")
         step("add A")
         see("Connected")
-        let all = ["solo": "Improvisation", "mistakes": "Finding mistakes", "notes": "Notes and chords by ear", "byEar": "Playing by ear", "shift": "Transposing by ear", "chords": "Chord notation", "theory": "Keys, intervals, analysis", "harmony": "Progressions", "leads": "Lead sheets", "transposing": "Transposing at sight", "keys": "Sight reading", "spare": "Leaving notes out",
+        let all = ["solo": "Improvisation", "others": "Playing with others", "mistakes": "Finding mistakes", "notes": "Notes and chords by ear", "byEar": "Playing by ear", "shift": "Transposing by ear", "chords": "Chord notation", "theory": "Keys, intervals, analysis", "harmony": "Progressions", "leads": "Lead sheets", "transposing": "Transposing at sight", "keys": "Sight reading", "spare": "Leaving notes out",
                    "rhythm": "Rhythm", "technique": "Scales and exercises"], questions: Set = ["notes", "byEar", "shift", "chords", "theory", "mistakes"]
         for (own, title) in all.sorted(by: { $0.key < $1.key }) where trainings.contains(own) {
             app.terminate()
@@ -5425,7 +5504,7 @@ final class UITests: XCTestCase {
         step("silent")
         step("add A")
         see("Connected")
-        let all = ["solo": "Improvisation", "mistakes": "Finding mistakes", "notes": "Notes and chords by ear", "byEar": "Playing by ear", "shift": "Transposing by ear", "chords": "Chord notation", "theory": "Keys, intervals, analysis", "harmony": "Progressions", "leads": "Lead sheets", "transposing": "Transposing at sight", "keys": "Sight reading", "spare": "Leaving notes out", "rhythm": "Rhythm", "technique": "Scales and exercises"]
+        let all = ["solo": "Improvisation", "others": "Playing with others", "mistakes": "Finding mistakes", "notes": "Notes and chords by ear", "byEar": "Playing by ear", "shift": "Transposing by ear", "chords": "Chord notation", "theory": "Keys, intervals, analysis", "harmony": "Progressions", "leads": "Lead sheets", "transposing": "Transposing at sight", "keys": "Sight reading", "spare": "Leaving notes out", "rhythm": "Rhythm", "technique": "Scales and exercises"]
         for (own, title) in all.sorted(by: { $0.key > $1.key }) {
             app.terminate()
             let others = (all.keys + ["passages"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")

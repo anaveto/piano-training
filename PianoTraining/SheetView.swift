@@ -17,9 +17,10 @@ struct Plate {
     let edges: [[Double]]
     let beats: Beats
 
-    init(_ sheet: Sheet, most: Int = 4, tolerant: Bool = true, empty: Bool = false, stops: Set<Int> = []) throws {
+    /// `above`: another one's part of the same bars, over these.
+    init(_ sheet: Sheet, most: Int = 4, tolerant: Bool = true, empty: Bool = false, stops: Set<Int> = [], above: Sheet? = nil) throws {
         guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-        let own = try sheet.engraved(engraver, most: most, tolerant: tolerant, flows: true, empty: empty, stops: stops)
+        let own = try sheet.engraved(engraver, most: most, tolerant: tolerant, flows: true, empty: empty, stops: stops, above: above)
         (engraving, begins, drawings) = (own, sheet.begins, own.piece.lines.map { Drawing($0, of: own.piece) })
         (edges, beats) = (own.piece.lines.map(\.edges), Beats(own.piece))
         guard !own.reasons.isEmpty else { return }
@@ -80,7 +81,7 @@ struct SheetLine: View {
                 context.translateBy(x: Drawing.margin, y: 0)
                 for bar in bars {
                     guard let color = tint(bar) else { continue }
-                    let span = span(bar), top = Double(line.staves[0]) - 2 * Drawing.space, bottom = Double(line.staves[1]) + 6 * Drawing.space
+                    let span = span(bar), top = Double(line.staves[0]) - 2 * Drawing.space, bottom = Double(line.staves.last!) + 6 * Drawing.space
                     context.fill(Path(roundedRect: CGRect(x: span.lowerBound, y: top, width: span.upperBound - span.lowerBound, height: bottom - top), cornerRadius: Drawing.space / 2), with: .color(color))
                 }
                 plate.drawings[number].ground.forEach { context.fill($0, with: .foreground) }
@@ -109,7 +110,7 @@ struct SheetLine: View {
                             guard let tick = position(timeline.date), tick >= Double(line.start), tick < Double(line.end) else { return }
                             let space = Drawing.space * scale, top = Double(line.staves[0]) * scale - 3 * space
                             let x = line.cursor(tick, cursor, beat: plate.beats[plate.beats.number(at: tick)].tick, bars: plate.begins, edges: plate.edges[number])
-                            context.fill(Path(roundedRect: CGRect(x: (Drawing.margin + x) * scale - 0.4 * space, y: top, width: 2 * space, height: Double(line.staves[1]) * scale + 7 * space - top),
+                            context.fill(Path(roundedRect: CGRect(x: (Drawing.margin + x) * scale - 0.4 * space, y: top, width: 2 * space, height: Double(line.staves.last!) * scale + 7 * space - top),
                                               cornerRadius: space / 2), with: .color(.accentColor.opacity(0.22)))
                         }
                     }

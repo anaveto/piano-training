@@ -1,0 +1,407 @@
+import Foundation
+
+/// Ticks and seconds of one who plays, from point to point.
+struct Timeline {
+    private(set) var points: [(tick: Double, time: Double)]
+
+    init(_ points: [(tick: Double, time: Double)]) { self.points = points }
+    /// One tempo all the time, in quarter notes a minute.
+    init(from: Double, to: Double, tempo: Double) { points = [(from, from / 8 / tempo), (max(to, from + 1), max(to, from + 1) / 8 / tempo)] }
+
+    /// The point at which the stretch with a value begins; before the first and after the last one the tempo of its neighbours goes on.
+    private func place(_ value: Double, _ of: (((tick: Double, time: Double)) -> Double)) -> Int {
+        var low = 0, high = points.count - 2
+        while low < high {
+            let middle = (low + high + 1) / 2
+            if of(points[middle]) <= value { low = middle } else { high = middle - 1 }
+        }
+        return low
+    }
+    func time(_ tick: Double) -> Double {
+        let at = place(tick) { $0.tick }, (a, b) = (points[at], points[at + 1])
+        return a.time + (tick - a.tick) * (b.time - a.time) / (b.tick - a.tick)
+    }
+    func tick(_ time: Double) -> Double {
+        let at = place(time) { $0.time }, (a, b) = (points[at], points[at + 1])
+        return a.tick + (time - a.time) * (b.tick - a.tick) / max(1e-6, b.time - a.time)
+    }
+    /// Seconds for a tick.
+    func pace(_ tick: Double) -> Double {
+        let at = place(tick) { $0.tick }, (a, b) = (points[at], points[at + 1])
+        return (b.time - a.time) / (b.tick - a.tick)
+    }
+
+    /// `paces`: how much longer than usual a tick takes at a place; `holds`: seconds that are waited from a place on.
+    init(from: Double, to: Double, tempo: Double, holds: [Double: Double] = [:], paces: (Double) -> Double) {
+        var all: [(tick: Double, time: Double)] = [(from, 0)], now = from, time = 0.0
+        let step = 60.0, held = holds.sorted { $0.key < $1.key }
+        while now < to {
+            let next = min(to, now + step)
+            time += (next - now) / 8 / tempo * paces((now + next) / 2) + held.filter { now <= $0.key && $0.key < next }.map(\.value).reduce(0, +)
+            now = next
+            all.append((now, time))
+        }
+        if all.count < 2 { all.append((from + 1, 1 / 8 / tempo)) }
+        points = all
+        let zero = self.time(0)
+        points = points.map { ($0.tick, $0.time - zero) }
+    }
+
+    /// Through the times of bar lines, without a corner at any of them, and without going back (Fritsch and Carlson).
+    init(through lines: [(tick: Double, time: Double)], tempo: Double) {
+        guard lines.count > 2 else { self.init(from: lines.first?.tick ?? 0, to: lines.last?.tick ?? 480, tempo: tempo); return }
+        let slopes = zip(lines, lines.dropFirst()).map { ($1.time - $0.time) / ($1.tick - $0.tick) }
+        var ends = [slopes[0]] + zip(slopes, slopes.dropFirst()).map { 2 * $0 * $1 / ($0 + $1) } + [slopes.last!]
+        for (at, slope) in slopes.enumerated() { (ends[at], ends[at + 1]) = (min(ends[at], 3 * slope), min(ends[at + 1], 3 * slope)) }
+        var all: [(tick: Double, time: Double)] = []
+        for (at, (a, b)) in zip(lines, lines.dropFirst()).enumerated() {
+            let long = b.tick - a.tick, count = max(1, Int(long / 60))
+            for part in 0..<count {
+                let x = Double(part) / Double(count), x2 = x * x, x3 = x2 * x
+                all.append((a.tick + long * x, (2 * x3 - 3 * x2 + 1) * a.time + (x3 - 2 * x2 + x) * long * ends[at] + (3 * x2 - 2 * x3) * b.time + (x3 - x2) * long * ends[at + 1]))
+            }
+        }
+        points = all + [lines.last!]
+        let zero = self.time(0)
+        points = points.map { ($0.tick, $0.time - zero) }
+    }
+}
+
+/// Some bars with a partner. Times are ticks, 480 to a quarter, in the order in which it is performed: 0 is the first bar on the page, before it the partner may
+/// play alone, and where things go wrong the order is another one than that of the page.
+struct OthersExercise {
+    /// What the user has to play at a time. `isFree`: it says nothing, because the partner has just jumped.
+    struct Moment { let tick: Double, keys: Set<Int>, page: Int; var isFree = false }
+    struct Note { let key: Int, on: Double, off: Double; var force = 1.0, isSung = false }
+    struct Word: Hashable { let tick: Int, text: String }
+    struct Jump { let at: Double, what: String }
+    /// The page asks the leader for something.
+    struct Ask { enum Kind { case slower, hold }; let kind: Kind, from: Double, to: Double }
+
+    let step: OthersStep, stage: Int, title: String, partner: String, mark: String, level: Double, tempo: Double
+    /// The page: the user's part, and the partner's staff above it.
+    let sheet: Sheet
+    var above: Sheet?
+    var moments: [Moment] = [], notes: [Note] = [], plan: Timeline
+    /// Where it begins, and where it ends.
+    var from = 0.0, total: Double
+    /// The bar lines in the order of the performance, with the tick on the page that stands there.
+    var lines: [(tick: Double, page: Int)] = []
+    /// On the page: what is covered, and what stands above the bars.
+    var covered: [Range<Int>] = [], words: [Word] = []
+    var leads: [Range<Double>] = [], asks: [Ask] = [], jumps: [Jump] = []
+    /// The partner waits there for the user.
+    var cues: [Double] = []
+    /// Where the partner breathes, for the sign on the page.
+    var breaths: [Double] = []
+    /// Only there the distance counts, where that is said.
+    var windows: [Range<Double>] = []
+    /// The bars in which the user plays what they like.
+    var solos: [Range<Double>] = []
+    var symbols: [Word] = []
+    let beat: Double
+    /// How strongly the partner follows, 1 for as much as a good accompanist does.
+    var give = 0.0
+    /// How much of the distance that the stage allows the settings give.
+    var loose = 1.0
+    var limit: Int { Int((Double(step.limits[stage - 1]) * loose).rounded()) }
+    /// The drums tick on each beat.
+    var hasDrums: Bool { step == .band }
+    var showsBreath: Bool { !breaths.isEmpty && !(step == .entries && stage == 3) }
+
+    func leads(at tick: Double) -> Bool { leads.contains { $0.contains(tick) } }
+    /// The place on the page at a time of the performance.
+    func page(_ tick: Double) -> Double {
+        guard let line = lines.last(where: { $0.tick <= tick }) else { return tick }
+        return Double(line.page) + tick - line.tick
+    }
+
+    // MARK: From a piece
+
+    init?(_ step: OthersStep, _ stage: Int, _ piece: Duet, _ cut: Duet.Cut, _ music: (own: Sheet, other: Sheet), curves: [[Double]], turn: Int, tempo share: Double) {
+        let count = min(music.own.bars.count, music.other.bars.count), bars = cut.bars.clamped(to: 0..<count)
+        guard bars.count > 1 else { return nil }
+        // Bars that the partner has before the user comes in stand before the page.
+        let isCounted = step == .entries && cut.kind != "entry", alone = !isCounted ? 0 : cut.kind == "wait" ? min(cut.count, bars.count - 1) : min(bars.count - 1, [1 + turn / 2 % 2, 4, 4][stage - 1])
+        let shown = bars.lowerBound + alone..<bars.upperBound, begins = music.own.begins, zero = begins[shown.lowerBound]
+        let metre = music.own.time(at: shown.lowerBound)
+        (self.step, self.stage, level, mark, partner) = (step, stage, cut.level, Duets.mark(piece, cut), piece.partner)
+        title = piece.name + (shown.count == count ? "" : ", bars \(shown.lowerBound + 1) to \(shown.upperBound)")
+        beat = metre.unit >= 8 && metre.beats % 3 == 0 && metre.beats > 3 ? 3 * 1920 / Double(metre.unit) : 1920 / Double(metre.unit)
+        tempo = max(20, Double(piece.tempo) * share)
+        sheet = music.own.excerpt(shown)
+        above = piece.isSung ? music.other.excerpt(shown) : nil
+        total = Double(begins[shown.upperBound] - zero)
+        from = Double(begins[bars.lowerBound] - zero)
+        plan = Timeline(from: from, to: total, tempo: tempo)
+
+        // A quarter a second, so that seconds are quarters.
+        func played(_ sheet: Sheet) -> [(on: Double, off: Double, key: Int)] { sheet.sounding(tempo: 60).map { ((480 * $0.on).rounded() - Double(zero), (480 * $0.off).rounded() - Double(zero), $0.key) } }
+        var graces: Set<[Int]> = []
+        for bar in bars { for voice in music.own.bars[bar].voices { for (event, start) in zip(voice.events, Sheet.starts(voice.events, bar: music.own.ticks(of: bar))) where event.isGrace { event.pitches.forEach { graces.insert([begins[bar] - zero + max(0, start - 60), $0.key]) } } } }
+        let mine = played(music.own).filter { $0.on >= from && $0.on < total && !graces.contains([Int($0.on), $0.key]) }, theirs = played(music.other).filter { $0.on >= from && $0.on < total }
+        func moments(_ all: [(on: Double, off: Double, key: Int)], _ isFree: Bool = false, at shift: Double = 0) -> [Moment] {
+            Dictionary(grouping: all) { $0.on }.map { Moment(tick: $0.key + shift, keys: Set($0.value.map(\.key)), page: Int($0.key), isFree: isFree) }.sorted { $0.tick < $1.tick }
+        }
+        self.moments = moments(mine.filter { $0.on >= 0 })
+        // The app's voice reaches up to D♯6; what lies higher is played by its piano.
+        let isSung = piece.isSung && (theirs.map(\.key).max() ?? 0) <= 88
+        notes = theirs.map { Note(key: $0.key, on: $0.on, off: min($0.off, total), isSung: isSung) }
+        lines = (shown.lowerBound...shown.upperBound).map { (Double(begins[$0] - zero), begins[$0] - zero) }
+        /// The user's own part is played by the app where the user counts.
+        if alone > 0 { notes += mine.filter { $0.on < 0 }.map { Note(key: $0.key, on: $0.on, off: min($0.off, 0), force: 0.8) } }
+        // Where the partner comes in after a silence of a beat.
+        var last = -Double.infinity, entries: [Double] = []
+        for note in theirs { if note.on - last >= beat - 5 { entries.append(note.on) }; last = max(last, note.off) }
+        let tempo = tempo, total = total, from = from, beat = beat
+        breaths = piece.isSung ? entries.filter { $0 >= beat || $0 > 0 && step == .entries } : []
+        /// Bars at which the partner begins a phrase, two bars at least from one to the next.
+        var phrases: [Int] = [0]
+        for bar in 1..<max(2, shown.count) where bar < shown.count {
+            let line = lines[bar].tick, early = entries.contains { $0 > line - (lines[bar].tick - lines[bar - 1].tick) / 2 && $0 <= line + beat }
+            if bar - phrases.last! >= 2 && early && shown.count - bar >= 2 || bar - phrases.last! >= 4 && shown.count - bar >= 2 { phrases.append(bar) }
+        }
+        let lines = lines, long = lines.count > 1 ? lines[1].tick - lines[0].tick : 1920
+        func random(_ number: Int) -> Double { let x = sin(Double(turn * 37 + number * 101 + 7)) * 43758.5453; return x - x.rounded(.down) }
+
+        switch step {
+        case .strict: break
+        case .goesOn:
+            // Never the first bar, never the last one, and never two of them side by side.
+            let open = Array(1..<shown.count - 1), wanted = stage == 1 ? 1 : 2
+            guard !open.isEmpty else { return nil }
+            var holes: [Int] = []
+            for number in 0..<8 where holes.count < min(wanted, max(1, open.count / 2)) {
+                let own = open[Int(random(number) * Double(open.count))]
+                if !holes.contains(where: { abs($0 - own) < 2 }) { holes.append(own) }
+            }
+            covered = holes.sorted().map { lines[$0].page..<lines[$0 + 1].page }
+            let covered = covered
+            self.moments.removeAll { own in covered.contains { $0.contains(own.page) } }
+        case .entries:
+            // The entry itself counts, and two bars after it.
+            let entry = alone > 0 ? 0 : entries.first { $0 >= Double(cut.count) * long - beat } ?? 0
+            windows = [entry - 1..<entry + 2 * long + 1]
+            if alone > 0 { words = [] }
+        case .changes:
+            let share = stage == 1 ? 0.5 : stage == 2 ? 1 : [0.7, 1, 1.35][Int(random(1) * 3)]
+            let marks = piece.changes.filter { bars.contains($0.bar) }.map { (tick: Double(begins[$0.bar] + $0.tick - zero), what: $0.what) }
+            plan = Self.changed(marks, from: from, to: total, tempo: tempo, bar: long, beat: beat, share: share)
+            words = marks.filter { $0.tick >= 0 }.map { Word(tick: Int($0.tick), text: ["slow": "rit.", "fast": "accel.", "slower": "meno mosso", "faster": "più mosso", "back": "a tempo", "hold": "𝄐"][$0.what] ?? $0.what) }
+            windows = marks.filter { $0.what != "back" }.map { $0.tick - 1..<$0.tick + 2.5 * long }
+        case .free:
+            let share = stage == 1 ? 0.5 : 1.0, all = piece.timing ?? []
+            var parts: [Double], whole = long / 8 / tempo
+            if !all.isEmpty {
+                let row = all[turn % all.count], here = Array(row[min(shown.lowerBound, max(0, row.count - 1))..<min(row.count, shown.upperBound)])
+                guard here.count > 1 else { return nil }
+                whole = Double(here.sorted()[here.count / 2]) / 100
+                parts = here.map { Double($0) / 100 / whole }
+            } else {
+                guard !curves.isEmpty else { return nil }
+                // A phrase begins where one began there: at a multiple of four bars.
+                let row = curves[turn % curves.count], first = max(0, min(row.count - shown.count, 4 * Int(random(2) * Double(row.count / 4))))
+                parts = shown.indices.map { row[(first + $0 - shown.lowerBound) % row.count] }
+            }
+            while parts.count < shown.count { parts.append(1) }
+            var time = 0.0, through: [(tick: Double, time: Double)] = [(0, 0)]
+            for bar in 0..<shown.count {
+                time += max(0.3, 1 + (min(2, max(0.6, parts[bar])) - 1) * share) * whole * (lines[bar + 1].tick - lines[bar].tick) / long
+                through.append((lines[bar + 1].tick, time))
+            }
+            plan = Timeline(through: through, tempo: tempo)
+            if stage == 3 {
+                let base = plan, extra = entries.filter { $0 > beat }.enumerated().map { (tick: $1, wait: 0.1 + 0.15 * random($0 + 5)) }
+                plan = Timeline(base.points.map { point in (point.tick, point.time + extra.map { min(1, max(0, (point.tick - $0.tick + beat / 2) / (beat / 2))) * $0.wait }.reduce(0, +)) })
+            }
+        case .balance:
+            let size = shown.count
+            notes = notes.map { note in
+                var note = note
+                let bar = max(0, lines.lastIndex { $0.tick <= note.on } ?? 0)
+                note.force = switch stage {
+                case 1: (bar < size / 2) == (turn % 2 == 0) ? 1.05 : 0.6
+                case 2: (bar / 2 + turn) % 2 == 0 ? 1.05 : 0.6
+                default: 0.83 + 0.25 * cos(2 * .pi * note.on / (4 * long) + (turn % 2 == 0 ? 0 : .pi))
+                }
+                return note
+            }
+        case .leads:
+            leads = [-Double.infinity..<Double.infinity]
+            give = [1, 0.75, 0.5][stage - 1]
+            cues = self.moments.first.map { [$0.tick] } ?? []
+            let end = shown.count
+            if stage == 1 || end < 6 {
+                asks = [Ask(kind: .slower, from: lines[end - 2].tick, to: total)]
+                words = [Word(tick: lines[end - 2].page, text: "slow down")]
+            } else {
+                let middle = end / 2 - 1
+                asks = [Ask(kind: .slower, from: lines[middle].tick, to: lines[middle + 1].tick)]
+                words = [Word(tick: lines[middle].page, text: "slow down"), Word(tick: lines[middle + 1].page, text: "in tempo")]
+                // The first note of the last bar but one is held, and all wait for what comes after it.
+                let first = self.moments.filter { $0.tick >= lines[end - 2].tick }
+                if first.count > 1, first[1].tick - first[0].tick <= 2 * beat {
+                    asks.append(Ask(kind: .hold, from: first[0].tick, to: first[1].tick))
+                    words.append(Word(tick: first[0].page, text: "hold"))
+                    cues.append(first[1].tick)
+                }
+            }
+        case .turns:
+            let isFirst = turn % 2 == 0, ends = phrases.dropFirst().map { lines[$0].tick } + [Double.infinity]
+            var ranges: [(range: Range<Double>, isUser: Bool)] = []
+            for (number, end) in ends.enumerated() { ranges.append((number == 0 ? -Double.infinity..<end : lines[phrases[number]].tick..<end, (number % 2 == 0) == isFirst)) }
+            leads = ranges.filter(\.isUser).map(\.range)
+            (give, cues) = (0.9, isFirst ? self.moments.first.map { [$0.tick] } ?? [] : [])
+            let much = [0.12, 0.2, 0.2][stage - 1], theirs = ranges.filter { !$0.isUser }.map { max(0, $0.range.lowerBound)..<min(total, $0.range.upperBound) }.filter { $0.upperBound > $0.lowerBound }
+            // A phrase of the partner's goes on a little in the middle, and slows down to its end.
+            plan = Timeline(from: from, to: total, tempo: tempo) { tick in
+                guard let own = theirs.first(where: { $0.contains(tick) }) else { return 1 }
+                let place = (tick - own.lowerBound) / (own.upperBound - own.lowerBound)
+                return 1 - 0.4 * much * sin(.pi * min(1, place / 0.7)) + (place > 0.7 ? much * (place - 0.7) / 0.3 : 0)
+            }
+            words = ranges.enumerated().filter { stage < 3 || $0.offset == 0 }.map { Word(tick: Int(max(0, $1.range.lowerBound)), text: $1.isUser ? "you lead" : "\(piece.partner) leads") }
+        case .trouble:
+            // The performance goes from stretch to stretch of the page.
+            var stretches: [(from: Int, to: Int, what: String?, isFree: Bool)] = [], now = 0
+            let size = shown.count, every = max(4, size / (stage + 1))
+            for number in 0..<stage {
+                let bar = (number + 1) * every
+                guard bar < size - 1, bar > now + 1 else { continue }
+                let kind = (turn + number) % 3
+                stretches.append((now, bar, nil, false))
+                switch kind {
+                // It comes in a bar late: the bar before is played once more.
+                case 0: stretches.append((bar - 1, bar, "came in a bar late", true)); now = bar
+                case 1: now = bar + 1; stretches.append((now, now, "left out a bar", true))
+                default:
+                    let back = phrases.last { $0 <= bar - 2 } ?? max(0, bar - 2)
+                    now = max(back, bar - 4)
+                    stretches.append((now, now, "went back \(bar - now) bars", true))
+                }
+            }
+            stretches.append((now, size, nil, false))
+            var at = 0.0, order: [(tick: Double, page: Int)] = [], own: [Moment] = [], sung: [Note] = [], free = -1.0
+            for stretch in stretches {
+                if let what = stretch.what { jumps.append(Jump(at: at, what: what)); free = at }
+                guard stretch.to > stretch.from else { continue }
+                let begin = lines[stretch.from].tick, end = lines[stretch.to].tick, shift = at - begin
+                order += (stretch.from..<stretch.to).map { (lines[$0].tick + shift, lines[$0].page) }
+                own += self.moments.filter { begin <= $0.tick && $0.tick < end }.map { Moment(tick: $0.tick + shift, keys: $0.keys, page: $0.page, isFree: $0.tick + shift < free + long && free >= 0) }
+                if !stretch.isFree { sung += notes.filter { begin <= $0.on && $0.on < end }.map { Note(key: $0.key, on: $0.on + shift, off: min($0.off, end) + shift, force: $0.force, isSung: $0.isSung) } }
+                at += end - begin
+            }
+            guard !jumps.isEmpty else { return nil }
+            (self.moments, notes, self.lines, self.total) = (own, sung, order + [(at, lines[size].page)], at)
+            breaths = []
+            plan = Timeline(from: 0, to: at, tempo: tempo)
+        case .band: return nil
+        }
+        notes.sort { ($0.on, $0.key) < ($1.on, $1.key) }
+        guard self.moments.contains(where: { !$0.isFree }), !notes.isEmpty else { return nil }
+    }
+
+    /// The tempo as a singer changes it at these signs.
+    static func changed(_ marks: [(tick: Double, what: String)], from: Double, to: Double, tempo: Double, bar: Double, beat: Double, share: Double) -> Timeline {
+        struct Span { let from: Double, to: Double, first: Double, last: Double }
+        var spans: [Span] = [], base = 1.0, holds: [Double: Double] = [:]
+        for (at, mark) in marks.enumerated() {
+            let next = marks[(at + 1)...].first { $0.what != "hold" }?.tick ?? .infinity
+            switch mark.what {
+            case "hold": holds[mark.tick] = share * beat / 8 / tempo
+            case "slow": spans.append(Span(from: mark.tick, to: min(next, mark.tick + 2 * bar), first: base, last: base * (1 + 0.45 * share)))
+            case "fast": spans.append(Span(from: mark.tick, to: min(next, mark.tick + 2 * bar), first: base, last: base * (1 - 0.2 * share)))
+            case "slower": base = 1 + 0.25 * share; spans.append(Span(from: mark.tick, to: .infinity, first: base, last: base))
+            case "faster": base = 1 - 0.15 * share; spans.append(Span(from: mark.tick, to: .infinity, first: base, last: base))
+            default: base = 1; spans.append(Span(from: mark.tick, to: .infinity, first: 1, last: 1))
+            }
+        }
+        let all = spans
+        return Timeline(from: from, to: to, tempo: tempo, holds: holds) { tick in
+            // After a written change without "a tempo" the tempo from before comes back.
+            guard let own = all.last(where: { $0.from <= tick && tick < $0.to }) else { return 1 }
+            return own.to == .infinity ? own.last : own.first + (own.last - own.first) * (tick - own.from) / (own.to - own.from)
+        }
+    }
+
+    // MARK: With a band
+
+    /// Chords without their root over the bass and the drums; the app plays the tune.
+    init?(band tune: Tune, extract: Int, stage: Int, tempo: Double, turn: Int) {
+        guard let made = LeadExercise(tune, extract, .spread, sharps: tune.extracts[extract].sharps, tempo: Int(tempo)) else { return nil }
+        let metre = made.sheet.time(at: 0), whole = metre.ticks, count = made.sheet.bars.count, own = Double(whole)
+        guard metre.unit == 4, metre.beats >= 3, count >= 4 else { return nil }
+        (step, self.stage, title, partner, mark) = (.band, stage, "\(tune.by.isEmpty ? "" : tune.by + ": ")\(tune.title)", "the band", "w:\(tune.id):\(extract)")
+        (level, self.tempo, beat, total) = (min(10, tune.extracts[extract].level), tempo, 480, own * Double(count))
+        /// The chords from the page of Lead sheets: when each begins, and what each hand has.
+        var chords: [(tick: Int, hands: [[Sheet.Pitch]])] = []
+        for (number, bar) in made.sheet.bars.enumerated() {
+            for voice in bar.voices {
+                for (event, start) in zip(voice.events, Sheet.starts(voice.events, bar: whole)) where !event.pitches.isEmpty && !event.isGrace {
+                    let tick = number * whole + start, pitches = event.pitches.map { Sheet.Pitch(step: $0.step, alter: $0.alter) }
+                    if let at = chords.firstIndex(where: { $0.tick == tick }) { chords[at].hands[voice.staff] = pitches } else { chords.append((tick, voice.staff == 0 ? [pitches, []] : [[], pitches])) }
+                }
+            }
+        }
+        chords.sort { $0.tick < $1.tick }
+        guard chords.count > 1 else { return nil }
+        // Each chord sounds until the next one; four bars are the user's own; a push comes half a beat early; after a stop the band is silent to the end of the bar.
+        let solo = stage == 3 ? stride(from: 4, to: count, by: 8).map { $0..<min(count, $0 + 4) } : [], stops = stage == 2 ? stride(from: 3, to: count - 1, by: 4).map { $0 } : []
+        var played: [(from: Int, to: Int, hands: [[Sheet.Pitch]])] = []
+        for (at, chord) in chords.enumerated() {
+            let bar = chord.tick / whole, end = min(at + 1 < chords.count ? chords[at + 1].tick : count * whole, (bar + 1) * whole)
+            if solo.contains(where: { $0.contains(bar) }) || stops.contains(bar) && chord.tick % whole != 0 { continue }
+            let isPushed = stage == 2 && chord.tick > 0 && chord.tick % whole == 0 && (bar + turn) % 2 == 0 && !stops.contains(bar - 1) && !stops.contains(bar), from = chord.tick - (isPushed ? 240 : 0)
+            if isPushed, let last = played.indices.last, played[last].to > from { played[last].to = from }
+            played.append((from, stops.contains(bar) ? chord.tick + 480 : end, chord.hands))
+        }
+        var page = Sheet()
+        (page.title, page.composer, page.tempo, page.isMinor) = (tune.title, tune.by, Int(tempo), tune.minor)
+        for bar in 0..<count {
+            let begin = bar * whole, end = begin + whole
+            page.bars.append(Sheet.Bar(voices: (0...1).map { staff in
+                var events: [Sheet.Event] = [], now = begin
+                func add(_ pitches: [Sheet.Pitch], to tick: Int, isTied: Bool) {
+                    // What no single note is long enough for is tied; a note over the middle of the bar is easier to read so, too.
+                    while now < tick {
+                        let part = Sheet.Length.filling(tick - now), last = now + Int(part.ticks.rounded()) >= tick
+                        events.append(Sheet.Event(pitches: pitches.map { Sheet.Pitch(step: $0.step, alter: $0.alter, isTied: !last || isTied) }, length: part))
+                        now += max(1, Int(part.ticks.rounded()))
+                    }
+                }
+                for chord in played where chord.to > begin && chord.from < end && !chord.hands[staff].isEmpty {
+                    if chord.from > now { add([], to: chord.from, isTied: false) }
+                    add(chord.hands[staff], to: min(end, chord.to), isTied: chord.to > end)
+                }
+                if now == begin { events = [Sheet.Event(length: Sheet.Length(type: 0))] } else if now < end { add([], to: end, isTied: false) }
+                return Sheet.Voice(staff: staff, events: events)
+            }, time: bar == 0 ? metre : nil, sharps: bar == 0 ? made.sheet.sharps(at: 0) : nil))
+        }
+        for staff in 0...1 where !page.bars[0].clefs.contains(where: { $0.staff == staff }) { page.bars[0].clefs.append(made.sheet.clef(staff, at: 0)) }
+        sheet = page
+        moments = played.map { Moment(tick: Double($0.from), keys: Set($0.hands.flatMap { $0 }.map(\.key)), page: $0.from) }
+        symbols = made.symbols.map { Word(tick: $0.tick, text: $0.name) }
+        lines = (0...count).map { (Double($0 * whole), $0 * whole) }
+        func isStopped(_ tick: Int) -> Bool { stops.contains(tick / whole) && tick % whole >= 480 }
+        func cutOff(_ start: Int, _ end: Int) -> Int { stops.contains(start / whole) ? min(end, start / whole * whole + 480) : end }
+        // In the user's four bars there is only the bass.
+        notes = made.line.filter { note in !isStopped(note.start) && !solo.contains { $0.contains(note.start / whole) } }.map { Note(key: $0.key, on: Double($0.start), off: Double(cutOff($0.start, $0.end)), force: 0.85) }
+        // A root on each chord, and its fifth or the root once more on the third beat.
+        for (at, note) in made.bass.enumerated() where !isStopped(note.start) {
+            let end = at + 1 < made.bass.count ? made.bass[at + 1].start : note.end, half = note.start + 960
+            let first = end - note.start > 960 && metre.beats == 4 ? half : end, isEarly = played.contains { $0.from == note.start - 240 }, on = note.start - (isEarly ? 240 : 0)
+            notes.append(Note(key: note.key, on: Double(on), off: Double(cutOff(note.start, first)), force: 0.95))
+            if first == half, !isStopped(half) { notes.append(Note(key: note.key + 7 <= 55 ? note.key + 7 : note.key - 5, on: Double(half), off: Double(end), force: 0.85)) }
+        }
+        notes.sort { ($0.on, $0.key) < ($1.on, $1.key) }
+        solos = solo.map { Double($0.lowerBound * whole)..<Double($0.upperBound * whole) }
+        words = solo.flatMap { [Word(tick: $0.lowerBound * whole, text: "your own")] + ($0.upperBound < count ? [Word(tick: $0.upperBound * whole, text: "chords")] : []) } + stops.map { Word(tick: $0 * whole, text: "stop") }
+        plan = Timeline(from: 0, to: total, tempo: tempo)
+        guard !moments.isEmpty else { return nil }
+    }
+
+    /// The drums: a beat of each bar, but for what follows a stop.
+    func isStop(_ tick: Double) -> Bool {
+        guard step == .band, stage == 2, let line = lines.last(where: { $0.tick <= tick }) else { return false }
+        return words.contains { $0.text == "stop" && Double($0.tick) == line.tick } && tick - line.tick >= beat
+    }
+}

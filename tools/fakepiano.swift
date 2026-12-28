@@ -146,6 +146,7 @@ func answer(_ moments: [[Int]], after last: Double) {
 
 /// Improvisation: what the app says about the exercise, then what is played over it. Each fourth note does not fit, unless all is to be right.
 var solo: (way: String, tempo: Double, swing: Double) = ("", 60, 50)
+var duetBegin = 0.0
 var changes: [(from: Double, to: Double, tones: [Int], scale: [Int], guide: [Int])] = []
 /// Where the second half of a tune begins, which is to be changed; how long its first bars are played back before; what is done with an idea,
 /// and with how many notes of each chord, 0 for all.
@@ -336,6 +337,26 @@ func handleLine(_ line: String) {
     if text.hasPrefix("heard ") {
         let words = text.split(separator: " ").dropFirst().map(String.init)
         answer(words.dropLast().map { $0.split(separator: "+").compactMap { Int($0) } }, after: Double(words.last!.dropFirst(5)) ?? 0)
+        return
+    }
+    // Playing with others: when the music begins, and then what the user has to play, in seconds from there.
+    if text.hasPrefix("duet ") {
+        let words = text.split(separator: " ").dropFirst().map(String.init)
+        if words[0].hasPrefix("begin=") {
+            leave()
+            duetBegin = Double(words[0].dropFirst(6))!
+            starts.append(duetBegin)
+            return
+        }
+        guard !silent, let source = sources.first(where: { $0.name == selected })?.ref else { return }
+        for (index, moment) in words.enumerated() {
+            let parts = moment.split(separator: ":"), time = duetBegin + Double(parts[0])!
+            for key in parts[1].split(separator: "+").compactMap({ Int($0) }) {
+                let struck = UInt32(!exact && !perfect && index % 4 == 3 ? key + 1 : key) << 8
+                planned.append((time, duetBegin, false, { send([0x20900030 | struck], source, at: time) }))
+                planned.append((time + 0.15, duetBegin, true, { send([0x20900000 | struck], source) }))
+            }
+        }
         return
     }
     if text.hasPrefix("solo ") || text.hasPrefix("over ") || text.hasPrefix("improvise ") {

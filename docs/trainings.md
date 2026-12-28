@@ -1,6 +1,6 @@
 # The trainings in detail
 
-[README](../README.md) names the fifteen trainings in short. This page says what each of them holds.
+[README](../README.md) names the sixteen trainings in short. This page says what each of them holds.
 
 - Every training has an automatic mode, in which the app chooses what comes next and how hard it is, and the choice by hand: with "Automatic" off, everything on the training's first page can be set.
 - The info button on a first page says what the training is good for. The info button of an exercise says what is asked.
@@ -238,6 +238,30 @@ By imitation first. The app plays bass and chords, and a short idea over them.
 - From one chord up to all 81 progressions, in every key.
 - Then whole songs. The app plays a tune over its chords; the player plays its first half as it is and changes the second, later all of it. Or the player copies the first bars of a song and improvises a chorus to its end, over a blues of twelve bars first. Any song can be chosen.
 - The app says how much of a copy was right, whether an idea is still there and what is new in it, whether the player kept going, and how many notes fit. It gives no marks for taste. A keyboard on the page shows the notes that fit, but not while an idea is copied.
+
+### Playing with others
+
+The app sings or plays one part, and the player plays the piano part. The partner's staff stands above the player's own, smaller.
+
+- **In strict time:** the partner is never slower and never faster.
+- **Going on:** some bars are covered. The player lets them go and comes back in on time; the partner never waits.
+- **Entries:** the player plays alone before the singer comes in, or counts 1, 2, 4 or 8 bars and comes in.
+- **Written changes of tempo:** the partner slows down, speeds up and holds notes where the page says so.
+- **A free singer:** the partner breathes and stretches as singers did on nine recordings of Schubert's *Winterreise*. In songs of which there are no such recordings, the way of stretching is taken from them.
+- **Balance:** the singer gets softer and louder, and the player stays a little softer.
+- **You lead:** the player sets the tempo, slows down and holds. The app follows, though not all the way.
+- **Leading in turns:** the player leads one phrase and follows in the next.
+- **With a band:** bass and drums play with the player, over the tunes of Lead sheets: chords without their root, then chords that come early and stops, then four bars of the player's own in turns with the band.
+- **Things go wrong:** the singer comes in late, skips a bar or goes back. Both find each other again within a bar.
+
+Each of the ten comes in three stages, with less help and a closer limit each time.
+
+- **The music:** songs with their singer, hymns with their tune or without their bass, and pieces for four hands or with a violin, a cello or a flute. The app's voice sings the line of these instruments; what is too high for it, the piano plays.
+- **The sign for a breath:** a circle beside the music fills in the beat before an entry, as a singer breathes in before the first note. It can be switched off.
+- **What counts:** how far apart two notes are that belong together, see [How it judges](how-it-judges.md#playing-with-others). Nobody stops: after a slip the player goes on.
+- **After each try** the page says how far apart the notes were, who was first, and how much was in time. The same music comes up to three times, until it is good.
+- The tempo is 80% of the usual one in the first stage, 90% in the second and 100% in the third.
+- The check-up, the level of the music, the steps, the distance that is allowed, the partner's staff and loudness, a metronome and a bar that moves with the music are in the settings.
 
 ## Pieces
 

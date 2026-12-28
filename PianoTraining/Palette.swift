@@ -84,6 +84,7 @@ extension Subject {
         case .solo: 0x7EA87F
         case .spare: 0xE8CE8F
         case .mistakes: 0xE3D491
+        case .others: 0xA9CBB4
         }
         return Color(hex: hex)
     }

@@ -47,6 +47,7 @@ private struct SessionView: View {
                         case .byEar, .shift, .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
                         case .mistakes: AskingBlock(trainer: Finder(player, statistics, courses.mistakes), practice: practice) { FoundView(finder: $0, settings: practice.settings) }
                         case .solo: SoloBlock(practice, player, statistics, courses.solo)
+                        case .others: OthersBlock(practice, player, statistics, courses.others)
                         case .harmony, .leads, .keys, .transposing, .rhythm, .technique, .passages, .spare: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
                         }
                     }
@@ -211,6 +212,33 @@ private struct SoloBlock: View {
                 }
             }
             .toolbar { ToolbarItem(placement: .topBarLeading) { SoloAccuracy(trainer: trainer) } }
+    }
+}
+
+private struct OthersBlock: View {
+    @State private var trainer: Duettist
+    private let practice: Practice
+
+    init(_ practice: Practice, _ player: Player, _ statistics: Statistics, _ course: Course) {
+        self.practice = practice
+        _trainer = State(initialValue: Duettist(player, statistics, course))
+    }
+
+    var body: some View {
+        // As with Improvisation: what is empty never appears, and would never start.
+        ZStack { OthersStage(trainer: trainer, settings: practice.settings) }
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { trainer.start(practice.settings, waiting: $0) }
+            .onAppear {
+                trainer.enter()
+                trainer.isOver = {
+                    guard practice.isOver() else { return false }
+                    Task { practice.finish(share: trainer.accuracy) }
+                    return true
+                }
+            }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { OthersAccuracy(trainer: trainer) } }
     }
 }
 

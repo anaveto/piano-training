@@ -2,9 +2,9 @@
 
 Piano Training is an iPad app for people who learn or play the piano. The iPad is connected to a digital piano. The app shows or plays something, you play it, and the app shows which notes were right and what was wrong with the others.
 
-Its fifteen trainings go from the names of the keys to difficult bars of your own pieces.
+Its sixteen trainings go from the names of the keys to difficult bars of your own pieces.
 
-![The home page: a large button "Automatic practice", below it the fifteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
+![The home page: a large button "Automatic practice", below it the sixteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
 This page describes version 35 (December 2026). The practice times and results in the pictures are made up.
 
@@ -13,7 +13,7 @@ This page describes version 35 (December 2026). The practice times and results i
 - An iPad with iPadOS 18 or later.
 - A digital piano or keyboard with MIDI, connected by Bluetooth or by cable, best with 88 keys. The app does not use the microphone, so an acoustic piano does not work.
 - A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account repeat this every 7 days; your progress stays.
-- For Sight reading, Leaving notes out, Lead sheets, Finding mistakes and Repertoire, files that are not in this repository, because part of the music is under copyright. You can [make them](docs/music-files.md) yourself, except those of Repertoire. Everything else works without them.
+- For Sight reading, Leaving notes out, Lead sheets, Finding mistakes, Playing with others and Repertoire, files that are not in this repository, because part of the music is under copyright. You can [make them](docs/music-files.md) yourself, except those of Repertoire. Everything else works without them.
 
 ## The trainings
 
@@ -22,7 +22,7 @@ This page describes version 35 (December 2026). The practice times and results i
 - **Sight reading.** Extracts of real pieces and songs that are new to you, first for one hand and three notes.
 - **Leaving notes out.** Music that is too hard at sight, kept in time: bass, tune and one note of each chord stay.
 - **Lead sheets.** You add an accompaniment of your own to a tune with chord symbols, at last to whole songs from memory.
-- **Transposing at sight.** You read in one key and play in another, from tunes for five fingers to songs and hymns.
+- **Transposing at sight.** You read in one key and play in another, from five-finger tunes to hymns.
 
 **Listening**
 
@@ -35,16 +35,17 @@ This page describes version 35 (December 2026). The practice times and results i
 
 - **Chord notation.** You play the chord of a symbol such as Cm7: 80 kinds, the most frequent first.
 - **Progressions.** Chord sequences from songs, blues and jazz, in every key.
-- **Keys, intervals, analysis.** Written questions, answered on the piano, from the names of the keys to chords in real pieces.
+- **Keys, intervals, analysis.** Written questions, answered on the piano, up to chords in real pieces.
 
 **Technique**
 
 - **Scales and exercises.** Scales, arpeggios, chords, octaves, trills, leaps, finger patterns and pedal, in every key.
-- **Rhythm.** Written rhythms for one hand or two, from quarter notes to clave patterns and 7 against 5.
+- **Rhythm.** Written rhythms for one hand or two, up to 7 against 5.
 
 **Making music**
 
 - **Improvisation.** You copy short ideas over bass and chords, change them, and later play your own, at last over whole songs.
+- **Playing with others.** The app sings or plays the other part. You follow, lead, and find your way back.
 
 **Pieces**
 
@@ -133,6 +134,7 @@ In this repository or in the app that it builds:
 - Photo reader: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
 - Type on printed pages: Libre Bodoni, SIL Open Font License (`PianoTraining/LibreBodoni-OFL.txt`).
+- The partner that follows (`PianoTraining/OthersRun.swift`): after the rule of [ACCompanion](https://github.com/CPJKU/accompanion) by the Institute of Computational Perception, Johannes Kepler University Linz, Apache-2.0; changed and written anew in Swift.
 - Voicings (`PianoTraining/Voicing.swift`): after the voicing dictionary of [tonal](https://github.com/tonaljs/tonal), MIT.
 - Frequencies of chords (`PianoTraining/ChordOrder.swift`) and progressions (`PianoTraining/Harmony.swift`), counted from:
   - [Chordonomicon](https://huggingface.co/datasets/Musictheory94/Chordonomicon) (arXiv 2410.22046), CC BY-NC 4.0
@@ -145,6 +147,7 @@ In the author's own copy of the app only; the files are not in this repository:
 - Songs with their singer's line: [OpenScore Lieder Corpus](https://github.com/OpenScore/Lieder), CC0.
 - Pieces for piano: [PDMX](https://github.com/pnlong/PDMX), of which only what is in the public domain or CC0 is taken, and masses by Palestrina from the corpus of [music21](https://github.com/cuthbertLab/music21).
 - Hymns and chorales: [Open Hymnal Project](http://openhymnal.org), public domain; [Bach_chorale_FB](https://github.com/juyaolongpaul/Bach_chorale_FB) by Yaolong Ju and others, CC BY 4.0.
+- Playing with others: the songs, hymns and chorales above, pieces for four hands and duets from PDMX, and the bar times of nine recordings of *Winterreise* from the [Schubert Winterreise Dataset](https://zenodo.org/records/10839767) by Christof Weiß and others, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 - Tunes of Lead sheets: [OpenEWLD](https://github.com/00sapo/OpenEWLD), lead sheets in the public domain; and jazz standards typed by users of [MuseScore](https://musescore.com), taken where their chords are those of the iRealPro Corpus (above).
 - Which of them are swing: the names of styles in [JazzStandards](https://github.com/mikeoliphant/JazzStandards).
 - Scores of Repertoire: [first editions of Chopin](https://github.com/pl-wnifc/humdrum-chopin-first-editions) of the Chopin Institute, CC BY 4.0; [DCML](https://github.com/DCMLab), Lausanne, CC BY-NC-SA 4.0 where stated; encodings by [Craig Sapp](https://github.com/craigsapp), Stanford, part of them CC BY-NC-SA 4.0; the [Digital Interactive Mozart Edition](https://dme.mozarteum.at/movi/en), CC BY-NC-SA 4.0; [TROMPA](https://github.com/trompamusic-encodings), CC BY 4.0; and free files by users of MuseScore. The app names the source of each score.

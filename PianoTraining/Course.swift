@@ -237,6 +237,7 @@ final class Course {
         case .leads: (settings.leads.items, settings.leadsOrder)
         case .spare: (SpareStep.allCases.map(\.rawValue), settings.spareOrder)
         case .transposing: (settings.transposing.items, settings.transposingOrder)
+        case .others: (settings.others.path, settings.othersOrder)
         case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
         case .passages: (Pieces.shared.items.filter(settings.playing.takes), settings.passageOrder)
         }
@@ -367,6 +368,7 @@ final class Course {
         case .leads: settings.leadsRule
         case .spare: settings.spareRule
         case .transposing: settings.transposingRule
+        case .others: settings.othersRule
         case .rhythm: settings.rhythmRule
         case .passages: settings.passageRule
         }
@@ -831,6 +833,7 @@ final class Course {
         case .leads: return Leads.name(item) ?? item
         case .spare: return SpareStep(rawValue: item)?.name ?? item
         case .transposing: return Transposing.name(item) ?? item
+        case .others: return OthersStep.split(item).map { "\($0.step.name), stage \($0.stage)" } ?? item
         case .rhythm: return Rhythm.name(item) ?? item
         case .technique: return Drill.split(item).flatMap { group, key in Drill(group)?.title(in: key) } ?? item
         case .passages: return Pieces.shared.name(item) ?? item
@@ -1316,6 +1319,30 @@ extension Course {
         saved.levels = (saved.levels ?? [:]).merging(["~more": max(-2, min(1, old + step))]) { $1 }
         log.notice("page of \(item, privacy: .public)\(isLow ? ", strong beats alone" : "", privacy: .public) \(isGood ? "good" : result.isStopped ? "stopped" : "not good", privacy: .public): \(result.words, privacy: .public); level \(old) to \(max(-2, min(1, old + step)))")
         if isLow { save() } else { answer(item, right: isGood, quick: true) }
+    }
+
+    // MARK: Playing with others
+
+    /// How hard the music with a partner is: at the beginning a level easier than what is read at sight, since the ears have to be with the other one.
+    func duetLevel(_ step: OthersStep) -> Double {
+        let own = saved.levels?["~others"] ?? min(6, max(1.5, (reading?.ownLevel ?? 2.5) - 1))
+        // A whole song in one try is easier music, and so is what the user has to lead.
+        return max(1, own - (step == .trouble ? 0.5 : 0))
+    }
+
+    /// Counts what was played with a partner. `isGood`: near enough together, with enough of the notes, and back after each slip. Two good ones in a row, or as
+    /// many as are set, are firm. `notes`: how much of the user's part came in time, by which the music gets harder or easier.
+    func played(others item: String, mark: String, level given: Double, isGood: Bool, notes: Double, together: Double) {
+        see(pages: [mark])
+        if isPlacing { return placed(item, isGood ? 1 : min(0.6, notes * together)) }
+        note(isGood)
+        count(of: item, isClean: isGood)
+        // Music that is easier or harder than the level asked for says less about it.
+        let own = saved.levels?["~others"] ?? duetLevel(.strict), step = notes < 0.6 ? -0.4 : notes < 0.75 ? -0.15 : isGood ? 0.2 : notes > 0.9 ? 0.05 : 0
+        let new = min(10, max(1, own + (step > 0 && given < own - 1 || step < 0 && given > own + 1 ? step / 2 : step)))
+        saved.levels = (saved.levels ?? [:]).merging(["~others": new]) { $1 }
+        log.notice("with others \(item, privacy: .public) \(isGood ? "good" : "not good", privacy: .public) at level \(given); level \(own) to \(new)")
+        answer(item, right: isGood, quick: true)
     }
 
     // MARK: The first time

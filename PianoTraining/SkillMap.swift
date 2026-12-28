@@ -2,12 +2,12 @@ import Foundation
 import Observation
 
 /// Something that notes and answers tell about: "r.ledger.1.down" are the left hand's notes below the staff. The first letter is
-/// the training: r reading, f what stands in music, e notes and chords by ear, b playing by ear, s transposing by ear, y theory, c chords, h rhythm, p progressions, i improvisation, l lead sheets, o leaving notes out, m transposing at sight, t technique, w finding mistakes; the letter alone
+/// the training: r reading, f what stands in music, e notes and chords by ear, b playing by ear, s transposing by ear, y theory, c chords, h rhythm, p progressions, i improvisation, l lead sheets, o leaving notes out, m transposing at sight, t technique, w finding mistakes, g playing with others; the letter alone
 /// is all of it.
 struct Ability: Identifiable, Hashable {
     let id: String
 
-    static let trainings: [Character: Subject] = ["r": .keys, "f": .keys, "e": .notes, "b": .byEar, "s": .shift, "y": .theory, "c": .chords, "h": .rhythm, "p": .harmony, "i": .solo, "l": .leads, "o": .spare, "m": .transposing, "t": .technique, "w": .mistakes]
+    static let trainings: [Character: Subject] = ["r": .keys, "f": .keys, "e": .notes, "b": .byEar, "s": .shift, "y": .theory, "c": .chords, "h": .rhythm, "p": .harmony, "i": .solo, "l": .leads, "o": .spare, "m": .transposing, "t": .technique, "w": .mistakes, "g": .others]
     var subject: Subject { Self.trainings[id.first!]! }
     private var parts: [String] { id.split(separator: ".", omittingEmptySubsequences: false).map(String.init) }
 
@@ -47,6 +47,7 @@ struct Ability: Identifiable, Hashable {
         case "l" where parts[1] == "way": return LeadWay(rawValue: parts[2])?.name ?? Style.named[parts[2]]?.name ?? rest
         case "i" where parts[1] == "way": return SoloWay(rawValue: parts[2])?.name ?? rest
         case "o" where parts[1] == "step": return SpareStep(rawValue: parts[2])?.name ?? rest
+        case "g": return OthersStep(rawValue: parts[2])?.name ?? rest
         case "o" where parts[1] == "part": return ["The bass", "The tune", "The note of the chord"][min(2, Int(parts[2]) ?? 0)]
         case "m" where parts[1] == "kind": return Transposing.name(parts[2]) ?? rest
         case "m" where parts[1] == "by": return Int(parts[2]).map { by in let name = Options.steps(by).dropFirst(2); return name.prefix(1).uppercased() + name.dropFirst() } ?? rest
@@ -88,6 +89,7 @@ struct Ability: Identifiable, Hashable {
             return what == "way" ? Leads.group(item) == parts[2] : what == "keys" && (abs(sharps) > 3) == (parts[2] == "many")
         case ("o", "step"): return item == parts[2]
         case ("m", "kind"): return Transposing.kind(item)?.rawValue == parts[2]
+        case ("g", "step"): return item.hasPrefix(parts[2] + ":")
         case ("t", let what):
             guard let (group, key) = Drill.split(item), let drill = Drill(group) else { return false }
             return what == "form" ? drill.form.short == parts[2] : what == "group" ? "\(drill.source.group)" == parts[2] : what == "keys" && (abs(key.sharps) > 3) == (parts[2] == "many")
@@ -289,6 +291,11 @@ final class SkillMap {
                 // By 0 half steps: a tune as it is written, before it is moved.
                 guard parts.count > 2, parts[1] != "0" else { return }
                 ids = ["m", "m.kind.\(parts[0])", "m.by.\(parts[1])", "m.keys.\(abs(MusicKey(rawValue: exercise.key).sharps) > 3 ? "many" : "few")"]
+            case "others":
+                // How many of the notes that belong together were near enough, for each of them.
+                guard let step = parts.first else { return }
+                for _ in notes { add(["g", "g.step.\(step)"], exercise.share ?? 0) }
+                return
             case "technique":
                 ids = ["t", "t.keys.\(abs(MusicKey(rawValue: exercise.key).sharps) > 3 ? "many" : "few")"]
                 if parts.count > 1, let drill = Drill("\(parts[0]):\(parts[1])") { ids += ["t.form.\(drill.form.short)", "t.group.\(drill.source.group)"] }

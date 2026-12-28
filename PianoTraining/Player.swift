@@ -54,6 +54,8 @@ final class Player {
     private var softer: Float { pow(Float(strength) / 80, 2) }
 
     private var onKeyboard: Bool { output == .keyboard && midi.receives }
+    /// How long before a note sounds it has to go out where one plays along that nobody can foresee: a slice of the music, and what headphones need.
+    var ahead: Double { 0.07 + (onKeyboard ? 0 : AVAudioSession.sharedInstance().outputLatency) }
     /// When everything sounds from the keyboard, the metronome too: a Kawai piano has one that it plays on being told, also in its headphones.
     var clicksOnKeyboard = UserDefaults.standard.object(forKey: "clicksOnKeyboard") as? Bool ?? true {
         didSet { UserDefaults.standard.set(clicksOnKeyboard, forKey: "clicksOnKeyboard") }
@@ -234,7 +236,7 @@ final class Player {
             sent = ((follows ? sent.notes : []) + there.filter { !$0.isSung && !$0.isDrum }.map(\.key), (follows ? sent.sung : []) + there.filter(\.isSung).map(\.key), Date() + begin + last)
         }
         let isSung = here.contains(where: \.isSung)
-        if notes.contains(where: \.isSung) { log.notice("the singer sounds from \(isSung ? "the iPad" : "the piano", privacy: .public)") }
+        if !follows, notes.contains(where: \.isSung) { log.notice("the singer sounds from \(isSung ? "the iPad" : "the piano", privacy: .public)") }
         guard !here.isEmpty else { return now + begin }
         #if !targetEnvironment(simulator)
         if here.contains(where: { !$0.isSung && !$0.isDrum }) { try loadPiano() }

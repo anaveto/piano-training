@@ -82,6 +82,19 @@ A page is good when all of this holds. The numbers can be changed in the setting
 
 These cost nothing: a gray note, played or not; a bass note or a note of the chord in another octave or with the other hand; one more note of the same chord; a note of a broken chord that comes on the beat already. How long and how loud a note is does not count.
 
+## Playing with others
+
+A try is good when all of this holds.
+
+- **Together:** two notes that belong together are not far apart. This is the average distance over the whole piece, early or late alike. In strict tempo it may be 80 thousandths of a second in the first stage, 50 in the second and 30 in the third. Where the tempo is free it may be 100, 70 and 50. The setting "Distance allowed" makes this wider or closer.
+- **Own notes in time:** 70% of the player's notes in the first stage, 80% in the second and 85% in the third.
+- **Back in the next bar:** after a bar in which less than half was played, the next bar is there again. Stopping, repeating a note or going back costs more than a wrong note.
+- **What the step asks for:** the entry on its beat, the softer sound under the singer, the slower bar where the player leads.
+
+Two players are usually [30 to 50 thousandths of a second](https://www.frontiersin.org/articles/10.3389/fnhum.2013.00253) apart. A single wrong note costs nothing.
+
+When the app follows, it takes up 70% of the distance at once and changes its tempo by a part of it, as the program [ACCompanion](https://github.com/CPJKU/accompanion) does. It also goes back a little to its own tempo, as a singer would. When the player stops, it waits up to six seconds and goes on from the place where the player goes on.
+
 ## Questions
 
 In Notes and chords by ear, Playing by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.

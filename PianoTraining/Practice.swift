@@ -92,7 +92,7 @@ final class Practice {
     private static func steered(_ settings: Settings) -> Settings {
         var settings = settings
         (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoShift, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads, settings.autoSpare, settings.autoTransposing) = (true, true, true, true, true, true, true, true, true, true, true, true, true)
-        (settings.autoFinding, settings.readsFree, settings.leavesAreas) = (true, false, true)
+        (settings.autoFinding, settings.autoOthers, settings.readsFree, settings.leavesAreas) = (true, true, false, true)
         (settings.target, settings.margin) = ((settings.practiceLow + settings.practiceHigh) / 2, max(1, (settings.practiceHigh - settings.practiceLow) / 2))
         (settings.rhythmTarget, settings.rhythmMargin) = (settings.target, settings.margin)
         (settings.harmonyTarget, settings.harmonyMargin) = (settings.target, settings.margin)
@@ -116,17 +116,17 @@ final class Practice {
     }
 
     /// The trainings in the order in which they have their check-up.
-    private static let order: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .shift, .keys, .spare, .mistakes, .technique, .harmony, .leads, .transposing, .solo, .passages]
+    private static let order: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .shift, .keys, .spare, .mistakes, .technique, .harmony, .leads, .transposing, .solo, .others, .passages]
 
-    /// Nobody plays from chord symbols who cannot read them: these trainings come after the first chords of Chord notation. And notes are left out by those who
-    /// read music for two hands, past the first steps of Sight reading.
+    /// Nobody plays from chord symbols who cannot read them: these trainings come after the first chords of Chord notation. And notes are left out, and music is
+    /// played with others, by those who read music for two hands, past the first steps of Sight reading.
     static func waits(_ subject: Subject, _ courses: [Subject: Course]) -> Bool {
         // Nor plays in another key what cannot be found in its own.
         if subject == .shift, let tunes = courses[.byEar] {
             let phrases = tunes.path.filter { Quiz.kind($0) == .melody }
             return tunes.awaitsPlacement || !phrases.isEmpty && !phrases.contains(where: tunes.isFirm)
         }
-        if subject == .spare, let keys = courses[.keys] { return keys.awaitsPlacement || keys.ownLevel.map { $0 < FirstSteps.end } ?? false }
+        if [.spare, .others].contains(subject), let keys = courses[.keys] { return keys.awaitsPlacement || keys.ownLevel.map { $0 < FirstSteps.end } ?? false }
         guard [.harmony, .leads, .solo].contains(subject), let chords = courses[.chords] else { return false }
         guard !chords.awaitsPlacement else { return true }
         if subject == .leads, let leads = courses[.leads], chords.readsChords { return leads.path.allSatisfy(Together.later(chords, leads: leads).contains) }
@@ -149,7 +149,7 @@ final class Practice {
     }
 
     /// Reading and transposing take always other music, a lead sheet another tune, a melody by ear and a mistake to find another phrase, in whatever key, and what is made up is never the same.
-    private static let endless: [(subject: Subject, part: String?)] = [(.keys, nil), (.keys, Area.free), (.spare, nil), (.transposing, nil), (.leads, nil), (.byEar, Quiz.Kind.melody.rawValue), (.byEar, Quiz.Kind.whole.rawValue), (.shift, Quiz.Kind.phrase.rawValue), (.shift, Quiz.Kind.memory.rawValue), (.mistakes, nil), (.solo, nil)]
+    private static let endless: [(subject: Subject, part: String?)] = [(.keys, nil), (.keys, Area.free), (.spare, nil), (.transposing, nil), (.leads, nil), (.byEar, Quiz.Kind.melody.rawValue), (.byEar, Quiz.Kind.whole.rawValue), (.shift, Quiz.Kind.phrase.rawValue), (.shift, Quiz.Kind.memory.rawValue), (.mistakes, nil), (.solo, nil), (.others, nil)]
 
     /// What a session would begin with now.
     var needed: Need? { Self.needed(courses) }
