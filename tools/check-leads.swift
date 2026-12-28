@@ -60,6 +60,45 @@ if part == 0 {
     }
     if longest > 16 { fail("a symbol that never ends", "\(longest) bars") }
     print("\(wholes) whole tunes with a free left hand (\(book.songs.count) of \(songs) in 5 keys), \(upbeats) with an upbeat without a chord; \(asked) symbols, the longest over \(longest) bars, \(alone) with room for the bass note alone")
+    // Progressions in tunes: where one was found, the symbols of the tune name its roots in a row, major or minor as it says.
+    var stands = 0, without: [String] = [], some = 0, begin = Date(); _ = book.places(of: Progression.all[1]); let once = Date().timeIntervalSince(begin)
+    func merged(_ all: [String]) -> [String] { all.reduce(into: []) { if $0.last != $1 { $0.append($1) } } }
+    func plain(_ root: Int, _ type: String) -> String { "\(root % 12)" + (type.hasPrefix("m") && !type.hasPrefix("maj") || type.hasPrefix("dim") ? "m" : "") }
+    begin = Date()
+    let having = Progression.all.filter { $0.chords.count > 1 }.map { ($0, book.places(of: $0)) }
+    print("   looked up \(having.count) progressions in \(book.all.count + book.songs.count) places: \(Int(1000 * once)) ms the first one, \(Int(1000 * Date().timeIntervalSince(begin))) ms all")
+    for (own, places) in having {
+        let eight = places.filter { $0.key.extract != nil }, tunes = Set(eight.keys.map(\.tune)), whole = Set(places.filter { $0.key.extract == nil }.keys.map(\.tune))
+        print("   \(own.group.rawValue): \(own.label): eight bars of \(tunes.count) tunes, \(whole.count) whole tunes")
+        if eight.isEmpty { without.append(own.title) }
+        some += eight.isEmpty ? 0 : 1
+        for (place, shifts) in places.sorted(by: { ($0.key.tune, $0.key.extract ?? -1) < ($1.key.tune, $1.key.extract ?? -1) }).enumerated().filter({ $0.offset % max(1, places.count / 12) == 0 }).map(\.element) {
+            let sharps = place.tune % 11 - 5
+            guard let it = LeadExercise(book.tunes[place.tune], book.music(place), .position, sharps: sharps, tempo: 80) else { fail("a progression without chords to play", "\(book.tunes[place.tune].title) \(own.title)"); continue }
+            let names = merged(it.symbols.map { symbol in
+                let name = symbol.name, signs = name.dropFirst().prefix { "♯♭".contains($0) }, root = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11][name.first!]!
+                return plain(root + signs.map { $0 == "♯" ? 1 : 11 }.reduce(0, +), String(name.dropFirst(1 + signs.count)))
+            })
+            for shift in shifts {
+                stands += 1
+                let home = Together.tonic(it.key) + shift, looked = merged(own.chords.prefix(own.group == .blues ? own.chords.lastIndex { $0.semitones == 0 }! + 1 : 99).map { plain(home + $0.semitones, $0.type.rawValue) })
+                if !names.indices.contains(where: { names[$0...].starts(with: looked) }) { fail("a progression that is not there", "\(book.tunes[place.tune].title) in \(it.key.name), \(own.title) \(shift) above: \(looked) in \(names)") }
+            }
+        }
+    }
+    print("\(some) of \(having.count) progressions stand in eight bars of a tune, \(stands) places looked at; in none: \(without.joined(separator: ", "))")
+    // A whole tune with chords under it, while the app plays the tune.
+    var under = 0
+    for (number, place) in book.songs.enumerated() {
+        for way in LeadWay.allCases where way.group == .accompany {
+            let tune = book.tunes[place.tune], sharps = [-6, -1, 0, 3, 5][number % 5]
+            guard let it = LeadExercise(tune, book.music(place), way, sharps: sharps, tempo: 80) else { fail("no whole tune with chords under it", "\(tune.title) \(way) \(sharps)"); continue }
+            under += 1
+            if it.sheet.bars.count != tune.song!.count || it.sheet.bars.indices.contains(where: { it.sheet.excess($0) != 0 }) { fail("bars not full", "\(tune.title) whole \(way) \(sharps)") }
+            if it.line.count != tune.song!.line.count { fail("the tune that the app plays", "\(tune.title) \(way): \(it.line.count) of \(tune.song!.line.count) notes") }
+        }
+    }
+    print("\(under) whole tunes with chords under them, each in one key")
     // The order: the rarest chord of each tune occurs no more often than that of the one before.
     for sharps in [0, 3, -5] {
         let sorted = book.byChords(book.all, sharps: sharps, .both), some = book.known(book.all, sharps: sharps) { Together.share(chord: $0, .both) >= 300 }
@@ -183,7 +222,8 @@ for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(w
     passage.schedule(start: 100, tick: passage.pace)
     if tapping.secret.contains(where: passage.isSeen) { fail("hidden", "a chord is seen before it is played") }
     func time(_ tick: Int) -> Double { passage.start + Double(tick) * passage.tick }
-    let tune = score(passage).filter { press in let tick = Int(((press.on - passage.start) / passage.tick).rounded()); return piece.notes.contains { $0.staff == 0 && $0.key == press.key && $0.start == tick } }
+    // The second note of a swung pair sounds later than it is written.
+    let tune = score(passage).filter { press in let tick = (press.on - passage.start) / passage.tick; return piece.notes.contains { $0.staff == 0 && $0.key == press.key && abs(passage.sounds($0.start) - tick) < 1 } }
     // Tied over a bar line one key has several notes.
     func model(_ own: Under) -> [Int] { Set(piece.notes.filter { $0.staff == 1 && $0.start == own.from && $0.key > 0 }.map(\.key)).sorted() }
     // What a chord asks for does not come up before it was played or its time is over.
@@ -379,6 +419,21 @@ MainActor.assumeIsolated {
             played += 1
         } catch { fail("engraving", "\(tune.title)/\(extract + 1) \(way) \(sharps): \(error)") }
     }
+    // Whole tunes with chords under them, played as they are written; half of them begin before their first chord.
+    var whole = 0, waiting = 0
+    let early = book.songs.filter { book.music($0).bars[0].c.first?.tick != 0 }, late = book.songs.filter { book.music($0).bars[0].c.first?.tick == 0 }
+    for (number, place) in [early, late].flatMap({ $0.enumerated().filter { $0.offset % parts == part }.prefix(5) }) {
+        let way = [LeadWay.position, .block, .guide, .spread, .bass][number / parts % 5], tune = book.tunes[place.tune]
+        guard let it = LeadExercise(tune, book.music(place), way, sharps: number % 9 - 4, tempo: 80), let piece = try? it.sheet.engraved(engraver, flows: true).piece else { fail("engraving", "\(tune.title) whole \(way)"); continue }
+        let secret = Set(piece.notes.indices.filter { it.isChord(staff: piece.notes[$0].staff, start: piece.notes[$0].start, key: piece.notes[$0].key) })
+        for (share, extras) in [playedExactly(piece, settings), playedExactly(piece, settings, secret: secret)] where share < 1 || extras > 0 { fail("not right", "\(tune.title) whole \(way): \(share), \(extras) wrong keys") }
+        let first = it.symbols[0].tick
+        if piece.notes.contains(where: { $0.key > 0 && $0.start < first }) { fail("a chord before the first symbol", "\(tune.title) whole \(way)") }
+        whole += 1
+        if first > 0 { waiting += 1 }
+    }
+    print("\(whole) whole tunes with chords under them played, \(waiting) of them begin before their first chord")
+    if waiting == 0, !early.isEmpty { fail("no whole tune that begins before its first chord", "") }
     print("\(played) of \(some.count) engraved and played; \(ledgers) ledger lines, the widest \(widest) of 180 a space")
     swings(engraver, &settings)
 }
