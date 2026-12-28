@@ -49,8 +49,13 @@ final class Fingerer {
     let course: Course
     /// Asked before each passage: automatic practice goes on to another training.
     @ObservationIgnored var isOver: (() -> Bool)?
+    /// The passage that comes next was chosen by hand, and whether one was when the page opened: then no other one comes by itself.
+    @ObservationIgnored private var picked: Fingering.Line?
+    private let isPicked: Bool
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course) { (rounds, self.statistics, self.course) = (RoundPlayer(player, statistics), statistics, course) }
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ picked: Fingering.Line? = nil) {
+        (rounds, self.statistics, self.course, self.picked, isPicked) = (RoundPlayer(player, statistics), statistics, course, picked, picked != nil)
+    }
 
     /// Counts anew.
     func enter() {
@@ -59,7 +64,7 @@ final class Fingerer {
         course.begin()
     }
 
-    private var isPlacing: Bool { settings.autoFingers && course.isPlacing }
+    var isPlacing: Bool { settings.autoFingers && course.isPlacing }
     /// The passage that came back, for the trial of a wall.
     var stands: (id: String, key: Int, tempo: Int)? { phase == .play && !isPlacing && settings.wall.isOn ? item.map { (Course.id(fingers: $0), 0, tempo) } : nil }
     var guide: Guide? { line.flatMap { Guide.of(.fingers, "\($0.stage.rawValue):1", settings, .init(isPractice: false, isCheckUp: isPlacing)) } }
@@ -73,6 +78,8 @@ final class Fingerer {
         // What a hand reached since the page opened.
         let kept = Settings.load().fingering
         (self.settings.fingering.reach, self.settings.fingering.tooWide, self.settings.fingering.speed) = (kept.reach, kept.tooWide, course.fastness())
+        // What was chosen by hand does not hold where the app chooses.
+        if settings.autoFingers { let first = Fingering(); (self.settings.fingering.hands, self.settings.fingering.keys, self.settings.fingering.beats) = (first.hands, first.keys, first.beats) }
         if phase == .stopped { log.notice("fingering starts\(waiting ? ", waits for the pedal" : "")") }
         if line == nil { choose() }
         isOn = !waiting
@@ -105,7 +112,7 @@ final class Fingerer {
         task?.cancel()
         switch phase {
         case .compare, .play: task = Task { try? await round() }
-        case .said: task = Task {
+        case .said where !isPicked: task = Task {
             guard (try? await pause(settings.fingering.wait)) != nil else { return }
             next()
         }
@@ -130,7 +137,9 @@ final class Fingerer {
             item = next
         } else {
             let all = Fingering.stagesThere.filter(own.stages.contains)
-            line = all.randomElement().flatMap { own.line($0, Int.random(in: 1...max(1, own.count)), not: last) }
+            line = picked ?? all.randomElement().flatMap { own.line($0, Int.random(in: 1...max(1, own.count)), not: last) }
+            // Its fingers are kept under a name of its own, but for one that the automatic mode has.
+            (item, picked) = (line.map { Fingering.Shelf.shared.item(of: $0) }, nil)
         }
         guard let line else { return leave() }
         (self.line, isEmpty) = (line, false)
@@ -145,7 +154,7 @@ final class Fingerer {
         }
         if let item, !isPlacing, let found = Fingering.Shelf.shared[item], found.source == line.source {
             (told, climb, phase) = (found.fingers, course.climb(fingers: item, tempo: found.tempo, goal: own.tempo(line)), .play)
-            (isShown, tempo) = (!own.hides, climb?.tempo ?? found.tempo)
+            (isShown, tempo) = (!own.hides, climb?.tempo ?? (own.beats > 0 ? own.beats : found.tempo))
         } else { phase = .find }
     }
 
@@ -168,10 +177,20 @@ final class Fingerer {
         go()
     }
 
-    /// "Another passage": this one is not kept, and its item takes another one.
+    /// "Another passage", at any time: this one is not kept, and its item takes another one; one that was found before stays as it is. A round that waits for the player's verdict counts.
     func leaveOut() {
         log.notice("fingering: another passage instead of \(self.line?.source ?? "", privacy: .public)")
+        settle()
         halt()
+        choose()
+        go()
+    }
+    /// The same passage once more, where the app does not choose.
+    var repeats: Bool { phase == .said && !settings.autoFingers }
+    func again() {
+        guard repeats else { return }
+        halt()
+        picked = line
         choose()
         go()
     }
@@ -202,6 +221,8 @@ final class Fingerer {
     /// The passage was tried: which fingers was it?
     func tell() {
         guard let line, let hand = line.hands.first else { return }
+        // Also for a passage whose fingers were found before: the ones that win take their place.
+        if phase == .play { halt() }
         told = [[], []]
         rounds.clear()
         begin(telling: hand)
@@ -382,13 +403,13 @@ final class Fingerer {
         report = !isTwo ? clean.map { "Clean at \($0): kept." } ?? "Kept. It was not clean yet, so the next day begins slower."
             : winner == 1 ? "The other way is kept: clean \(say(times(1))), yours \(say(times(0)))." : winner == 0 ? "Your fingers stay: clean \(say(times(0))), the other way \(say(times(1)))."
             : clean == nil ? "Neither way was clean yet. Your fingers stay, and the next day begins slower." : "No difference: your fingers stay."
-        if item != nil { report! += " It comes back tomorrow, without numbers." }
+        if item != nil { report! += settings.autoFingers ? " It comes back tomorrow, without numbers." : " It stands in the list of passages, and comes back without numbers when you tap it." }
         log.notice("fingering kept \(winner == 1 ? "the other way" : "the own way", privacy: .public): \(self.report!, privacy: .public)")
         told = way
         if let item {
             let tempo = clean ?? max(Climb.slowest, settings.fingering.tempos(line)[0] * 3 / 4)
             Fingering.Shelf.shared[item] = .init(source: line.source, from: line.from, bars: line.sheet.bars.count, hand: line.hand, fingers: way, tempo: tempo, day: course.today(), isOwn: winner != 1,
-                                                 sheet: line.source.hasPrefix("own/") ? line.sheet : nil, title: line.source.hasPrefix("own/") ? line.title : nil, notes: clean.map { notes(line, $0) }, moved: line.moved.isEmpty ? nil : line.moved)
+                                                 sheet: line.source.hasPrefix("own/") || line.isMoved ? line.sheet : nil, title: line.source.hasPrefix("own/") || line.isMoved ? line.title : nil, notes: clean.map { notes(line, $0) }, moved: line.moved.isEmpty ? nil : line.moved, isMoved: line.isMoved ? true : nil)
             course.found(item, tempo: tempo, goal: settings.fingering.tempo(line))
         }
         said()

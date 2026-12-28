@@ -2263,6 +2263,16 @@ final class UITests: XCTestCase {
         shot("find")
         app.buttons["Tell my fingers"].tap()
         let done = app.buttons["That’s it"], page = app.descendants(matching: .any)["Passage"].firstMatch
+        // Not this one: another passage comes, and its fingers are told.
+        text("which fingers were they?")
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        let typed = Date.now + 60
+        while !done.isEnabled, .now < typed { usleep(300_000) }
+        shot("tell, or another passage")
+        app.buttons["Another passage"].tap()
+        text("Nothing counts yet.")
+        XCTAssertFalse(done.exists, "it was not left")
+        app.buttons["Tell my fingers"].tap()
         for number in 0..<2 where number == 0 || done.exists {
             text("which fingers were they?")
             XCTAssertTrue(done.waitForExistence(timeout: 5))
@@ -2321,16 +2331,57 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(4)
         shot("the next day, on its side")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        // By hand: one of the list, for the right hand, in F, at a tempo that was set; and one whose fingers were found.
+        app.navigationBars.buttons.firstMatch.tap()
+        let list = app.buttons["List of passages"]
+        for _ in 0..<6 where !list.exists || !list.isHittable { app.swipeUp(velocity: 400) }
+        list.tap()
+        XCTAssertTrue(app.buttons["None"].waitForExistence(timeout: 5), "no list")
+        app.segmentedControls.buttons["Right"].firstMatch.tap()
+        stepper("Tempo").buttons.element(boundBy: 1).tap()
+        text("20 quarter notes a minute")
+        app.buttons["None"].tap()
+        app.buttons["F"].firstMatch.tap()
+        shot("list")
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS ' to read'")).firstMatch
+        for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeUp(velocity: 400) }
+        print("LIST \(row.label)")
+        shot("list, its passages")
+        row.tap()
+        see(sign, 5)
+        step("pedal")
+        text("Nothing counts yet.")
+        text("right hand")
+        sleep(1)
+        shot("one of the list")
+        app.navigationBars.buttons.firstMatch.tap()
+        let menu = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Passages'")).firstMatch
+        for _ in 0..<8 where !menu.exists || !menu.isHittable { app.swipeDown(velocity: 800) }
+        menu.tap()
+        app.buttons["All whose fingers you found"].tap()
+        let found = app.buttons.matching(NSPredicate(format: "label CONTAINS 'quarter notes a minute' AND label CONTAINS 'hand'")).firstMatch
+        for _ in 0..<6 where !found.exists || !found.isHittable { app.swipeUp(velocity: 400) }
+        print("FOUND \(found.label)")
+        shot("list, those that were found")
+        found.tap()
+        see(sign, 5)
+        step("pedal")
+        text("from memory")
+        XCTAssertTrue(app.buttons["Other fingers"].exists && app.buttons["Another passage"].exists)
+        shot("one that was found, by a tap")
     }
 
     /// "Where does it stop?" on the page of an exercise: the groups, the place, what to change there, both ways, and back to the exercises. The second group always goes wrong, and the old way.
-    func testWhereItStops() { whereItStops("Scales and exercises", "Each group by itself") }
+    func testWhereItStops() { whereItStops("Scales and exercises", "Each group by itself", other: ("each group goes to the next beat", "The groups do not begin on the beat")) }
     /// The same at a progression, whose groups are the changes from one chord to the next.
     func testWhereAProgressionStops() { whereItStops("Progressions", "Each change of chords by itself") }
     /// Leaps are others each time: one distance stops them.
     func testWhereLeapsStop() { whereItStops("Scales and exercises", "Each leap by itself", ",\"technique\":{\"chosen\":true,\"materials\":[\"major\"],\"forms\":[\"Leaps, without a look at the keys\"],\"leaps\":[\"1-1\"],\"reaches\":[12]}") }
 
-    private func whereItStops(_ training: String, _ each: String, _ more: String = "") {
+    /// `other`: a change that is chosen by hand, and what the page says of it.
+    private func whereItStops(_ training: String, _ each: String, _ more: String = "", other: (name: String, says: String)? = nil) {
         app.terminate()
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"gap\":4,\"gapSame\":4\(more)}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
@@ -2365,6 +2416,15 @@ final class UITests: XCTestCase {
         shot("change, on its side")
         XCUIDevice.shared.orientation = .portrait
         sleep(2)
+        if let other {
+            app.buttons["Something else"].tap()
+            let choice = app.buttons[other.name]
+            XCTAssertTrue(choice.waitForExistence(timeout: 5), "it is not in the menu")
+            shot("something else")
+            choice.tap()
+            text(other.says)
+            shot("another change")
+        }
         app.buttons["Play both ways"].tap()
         text("Now your way")
         text("Now the new way", 60)

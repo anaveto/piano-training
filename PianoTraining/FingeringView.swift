@@ -27,7 +27,11 @@ struct FingeringView: View {
                         Toggle(stage.name, stage.task, isOn: Binding { settings.fingering.stages.contains(stage) } set: { _ in settings.fingering.stages.formSymmetricDifference([stage]) }).padding(.vertical, 4)
                     }
                 }
+                FingerRows(own: $settings.fingering)
             }
+            Section {
+                NavigationLink { FingerList(player: player, statistics: statistics, course: course, settings: $settings) } label: { Text("List of passages") }.padding(.vertical, 6)
+            } footer: { Text("Every passage behind each stage, and those whose fingers you found. A tap plays one.") }
         } more: {
             Section("Beat") { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
             Section("Can the camera see your fingers?") {
@@ -39,15 +43,148 @@ struct FingeringView: View {
     }
 }
 
-/// One passage after the other.
+/// Where the player chooses: which hand plays, how fast a passage is done, and in which keys.
+private struct FingerRows: View {
+    @Binding var own: Fingering
+    /// The lowest value stands for the tempo of the app.
+    private static let least = 18
+
+    var body: some View {
+        Section("How") {
+            Choice("Hands", "Both: as the passage is written, for one hand or for two.", [2, 0, 1], $own.hands) { ["Right", "Left", "Both"][$0] }
+            Number("Tempo", "At which a passage is done. It begins slower.", usual: nil, Binding { own.beats == 0 ? Self.least : own.beats } set: { own.beats = $0 <= Self.least ? 0 : $0 }, Self.least...300, step: 2) { $0 <= Self.least ? "as fast as your scales go" : "\($0) quarter notes a minute" }.padding(.vertical, 6)
+        }
+        Section { SightKeyPicker(keys: $own.keys) } header: { Text("Keys") } footer: {
+            Text("A passage in another key is moved to one of these, major to major and minor to minor. Its printed fingers are left out then: they are meant for the key in which it is written. With none chosen it stays in its own key.")
+        }
+    }
+}
+
+/// The passages behind the stages, and those whose fingers were found: a tap plays one of them.
+private struct FingerList: View {
+    /// A new one with each tap.
+    private struct Pick: Hashable {
+        let id = UUID(), line: Fingering.Line
+        static func == (one: Pick, other: Pick) -> Bool { one.id == other.id }
+        func hash(into hasher: inout Hasher) { hasher.combine(id) }
+    }
+
+    let player: Player, statistics: Statistics, course: Course
+    @Binding var settings: Settings
+    /// Nothing for those that were found, of all stages.
+    @State private var stage: Fingering.Stage?
+    @State private var search = ""
+    @State private var rows: [Fingering.Listed] = []
+    @State private var owns: [Fingering.Listed] = []
+    @State private var picked: Pick?
+    @State private var isMissing = false
+
+    init(player: Player, statistics: Statistics, course: Course, settings: Binding<Settings>) {
+        (self.player, self.statistics, self.course, _settings) = (player, statistics, course, settings)
+        let own = settings.wrappedValue.fingering.stages
+        _stage = State(initialValue: Fingering.stagesThere.first(where: own.contains) ?? Fingering.stagesThere.first)
+    }
+
+    private struct Shown: Equatable { let stage: Fingering.Stage?, own: Fingering, pick: UUID? }
+
+    var body: some View {
+        // By source, bar and hand: a tap on one of these plays it without numbers.
+        let found = Set(Fingering.Shelf.shared.all.values.filter { $0.isMoved != true }.map { "\($0.source)/\($0.from)/\($0.hand ?? 2)" })
+        PaperList {
+            Section {
+                Menued("Passages", "Those that you found come back without numbers, up to their tempo.", Fingering.stagesThere + [nil], $stage) { $0?.name ?? "All whose fingers you found" }
+            } footer: { if isMissing { Text("This passage is not there any more: its piece was changed or deleted.") } }
+            FingerRows(own: $settings.fingering)
+            if !owns.isEmpty { Section("Your own pieces") { list(owns, found) } }
+            let some = rows.filter(isWanted)
+            Section(counted(some.count, "passage")) { list(some, found) }
+        }
+        .font(.title3)
+        .navigationTitle("Passages")
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $search, prompt: "Title or composer")
+        .task(id: Shown(stage: stage, own: settings.fingering, pick: picked?.id)) {
+            guard picked == nil else { return }
+            (rows, owns) = (stage.map { settings.fingering.listed($0) } ?? Fingering.found(), [])
+            guard stage == .page else { return }
+            // Each bar of them is looked at, a piece at a time.
+            for work in Pieces.shared.all {
+                await Task.yield()
+                if Task.isCancelled { return }
+                owns += settings.fingering.listed(work)
+            }
+        }
+        .navigationDestination(item: $picked) { pick in
+            let own = byHand(pick.line.stage)
+            Walls(player, statistics, course, own, waiting: own.waitForPedal, item: Fingering.Shelf.shared.item(of: pick.line)) { waits, ask in FingerPage(player, statistics, course, own, waiting: waits, pick: pick.line, ask: ask) }
+        }
+    }
+
+    /// After it come others of its stage.
+    private func byHand(_ stage: Fingering.Stage) -> Settings {
+        var own = settings
+        (own.autoFingers, own.fingering.stages) = (false, [stage])
+        return own
+    }
+
+    private func isWanted(_ one: Fingering.Listed) -> Bool { search.isEmpty || title(one).localizedStandardContains(search) }
+
+    private func list(_ all: [Fingering.Listed], _ found: Set<String>) -> some View {
+        ForEach(all.filter(isWanted)) { one in
+            Button {
+                let line = settings.fingering.line(one)
+                (picked, isMissing) = (line.map { Pick(line: $0) }, line == nil)
+            } label: {
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text(title(one)).foregroundStyle(Color.primary)
+                        Text(about(one)).font(.callout).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    if isFound(one, found) { Image(systemName: "checkmark").bold().foregroundStyle(Color.accentColor).accessibilityLabel("found") }
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func title(_ one: Fingering.Listed) -> String {
+        switch one {
+        case .row(let row, _): Library.shared.title(row.extract)
+        case .own(let work, let bars): "\(work.title), \(work.sheet.name(bars))"
+        case .found(_, let found): found.title ?? Library.shared.index(of: found.source).map { Library.shared.title($0) } ?? found.source
+        }
+    }
+    private func about(_ one: Fingering.Listed) -> String {
+        let own = settings.fingering, hands = ["right hand", "left hand", "both hands"]
+        switch one {
+        case .row(let row, _):
+            let isMoved = !own.keys.contains(row.key) && own.keys.contains { $0.isMinor == row.key.isMinor }
+            return [hands[hand(row) ?? 2], (isMoved ? "moved from " : "in ") + row.key.name, Scale.reading.words(row.level), row.printed.isEmpty || isMoved ? nil : "with printed fingers"].compactMap { $0 }.joined(separator: " · ")
+        case .own: return own.alone.map { hands[$0] } ?? "as it is written"
+        case .found(let item, let found): return [Fingering.split(item)?.stage.name, hands[found.hand ?? 2], "\(found.tempo) quarter notes a minute"].compactMap { $0 }.joined(separator: " · ")
+        }
+    }
+    private func hand(_ row: RhythmBook.Row) -> Int? { row.hands == 3 ? settings.fingering.alone : row.hands - 1 }
+    private func isFound(_ one: Fingering.Listed, _ found: Set<String>) -> Bool {
+        switch one {
+        case .row(let row, _): found.contains("\(row.id)/\(row.from)/\(hand(row) ?? 2)")
+        case .own(let work, let bars): found.contains { $0.hasPrefix("own/\(work.id)/\(bars.lowerBound)/\(bars.lowerBound)/") }
+        case .found: true
+        }
+    }
+}
+
+/// One passage after the other. `pick`: the one that was chosen in the list comes first, and no other one by itself.
 struct FingerPage: View {
     @State private var trainer: Fingerer
     private let settings: Settings
     private let waiting: Bool
     private let ask: StopButton.Ask
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, ask: @escaping StopButton.Ask) {
-        _trainer = State(initialValue: Fingerer(player, statistics, course))
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, pick: Fingering.Line? = nil, ask: @escaping StopButton.Ask) {
+        _trainer = State(initialValue: Fingerer(player, statistics, course, pick))
         (self.settings, self.waiting, self.ask) = (settings, waiting, ask)
     }
 
@@ -170,8 +307,8 @@ struct FingerStage: View {
             VStack(spacing: 14) {
                 Buttons {
                     Button("Tell my fingers") { trainer.tell() }.buttonStyle(.main)
-                    if !trainer.course.isPlacing { Button("Another passage") { trainer.leaveOut() }.buttonStyle(.tall) }
-                    PassButton(course: trainer.course, action: trainer.pass)
+                    another
+                    if trainer.isPlacing { PassButton(course: trainer.course, action: trainer.pass) }
                 }
                 if let refusal = trainer.refusal { Text(refusal).font(.callout).foregroundStyle(.secondary) }
             }
@@ -181,13 +318,17 @@ struct FingerStage: View {
                 Buttons {
                     Button("That’s it") { trainer.confirm() }.buttonStyle(.main).disabled(trainer.telling?.isDone != true)
                     Button("Once more") { trainer.tellAgain() }.buttonStyle(.tall).disabled(trainer.telling?.fingers.isEmpty != false)
+                    another
                 }
                 Text(trainer.telling?.isDone == true ? "Is it right? A tap on a note corrects its finger. A black key says yes, too." : "A tap on a note corrects its finger.").font(.callout).foregroundStyle(.secondary)
             }
         case .reach(let hand, let low, let high):
             VStack(spacing: 14) {
                 KeysPicture(strong: [], light: [], pressed: Dictionary(uniqueKeysWithValues: Self.shown(low, high).map { ($0, Color.button) }), sounding: []).frame(maxWidth: 700, maxHeight: 130)
-                Button("Too wide for my \(Self.hands[hand]) hand") { trainer.measured(isHeld: false) }.buttonStyle(.main)
+                Buttons {
+                    Button("Too wide for my \(Self.hands[hand]) hand") { trainer.measured(isHeld: false) }.buttonStyle(.main)
+                    another
+                }
                 Text("Nothing is wrong with that: the app then looks for ways round it. If it hurts, stop.").font(.callout).foregroundStyle(.secondary)
             }
         case .answer:
@@ -200,20 +341,38 @@ struct FingerStage: View {
                         if !trainer.groups.isEmpty { Button("In groups first") { trainer.inGroups() }.buttonStyle(.tall) }
                         Button("Other fingers") { trainer.tell() }.buttonStyle(.tall)
                     }
+                    another
                 }
             }
-        case .groups: Button("Enough of that") { trainer.leaveGroups() }.buttonStyle(.tall)
+        case .groups:
+            Buttons {
+                Button("Enough of that") { trainer.leaveGroups() }.buttonStyle(.tall)
+                another
+            }
         case .compare, .play:
             VStack(spacing: 10) {
                 // The count before the music.
                 Text(trainer.beat.map { $0 < 0 ? "\(-$0)" : " " } ?? " ").font(.largeTitle.bold()).monospacedDigit()
                 if let trial = trainer.trial, trainer.phase == .compare { Text("Round \(min(trial.number + 1, trial.rounds.count)) of \(trial.rounds.count)").foregroundStyle(.secondary) }
-                if trainer.phase == .play, !trainer.isShown, !trainer.course.isPlacing { Button("Show my fingers") { trainer.show() }.buttonStyle(.tall) }
-                PassButton(course: trainer.course, action: trainer.pass)
+                // While the player's own verdict is asked for its buttons stand there.
+                if !trainer.verdict.isOpen {
+                    Buttons {
+                        if trainer.phase == .play, !trainer.isShown, !trainer.isPlacing { Button("Show my fingers") { trainer.show() }.buttonStyle(.tall) }
+                        if trainer.phase == .play, !trainer.isPlacing { Button("Other fingers") { trainer.tell() }.buttonStyle(.tall) }
+                        another
+                    }
+                }
+                if trainer.isPlacing { PassButton(course: trainer.course, action: trainer.pass) }
             }
-        case .said: Button("Next passage") { trainer.next() }.buttonStyle(.main)
+        case .said:
+            Buttons {
+                Button("Next passage") { trainer.next() }.buttonStyle(.main)
+                if trainer.repeats { Button("Once more") { trainer.again() }.buttonStyle(.tall) }
+            }
         }
     }
+    /// In a check-up it is “I can’t play this”.
+    @ViewBuilder private var another: some View { if !trainer.isPlacing { Button("Another passage") { trainer.leaveOut() }.buttonStyle(.tall) } }
 
     /// Within the picture of the keyboard, which begins at C3.
     private static func shown(_ low: Int, _ high: Int) -> [Int] {
@@ -314,7 +473,7 @@ struct FingerSheet: View {
         }
         .aspectRatio(SheetLine.width / Double(max(1, lines.reduce(0) { $0 + $1.height })), contentMode: .fit)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onChange(of: Shown(source: "\(line.source) \(line.from) \(line.hand ?? 2)", moved: line.moved, numbers: numbers, brackets: brackets, arrows: arrows), initial: true) { drawn = plate.numbered(rows, groups: brackets, arrows: arrows) }
+        .onChange(of: Shown(source: line.id, moved: line.moved, numbers: numbers, brackets: brackets, arrows: arrows), initial: true) { drawn = plate.numbered(rows, groups: brackets, arrows: arrows) }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Passage")
         .accessibilityValue(line.hands.map { hand in numbers[hand].map { $0.map(String.init).joined() }.joined(separator: " ") }.joined(separator: ", ") + (line.moved.isEmpty ? "" : ", \(counted(line.moved.count, "note")) in the other hand"))

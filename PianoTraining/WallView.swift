@@ -12,11 +12,13 @@ struct Walls<Exercises: View>: View {
     /// Whether the page waits for the pedal: only the first one.
     @State private var waits: Bool
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, @ViewBuilder exercises: @escaping (_ waits: Bool, _ ask: @escaping StopButton.Ask) -> Exercises) {
+    /// `item`: the passage of Fingering that was chosen by hand.
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, item: String? = nil, @ViewBuilder exercises: @escaping (_ waits: Bool, _ ask: @escaping StopButton.Ask) -> Exercises) {
         (self.player, self.statistics, self.course, self.settings, self.practice, self.exercises) = (player, statistics, course, settings, practice, exercises)
         _waits = State(initialValue: waiting)
         let isAutomatic = switch course.subject { case .technique: settings.autoTechnique; case .fingers: settings.autoFingers; case .rhythm: settings.autoRhythm; case .harmony: settings.autoHarmony; default: true }
-        let due = isAutomatic ? course.wallTurn : nil, own = due.flatMap { course.walled($0.id, $0.wall) }
+        let id = item.map(Course.id(fingers:)) ?? "", picked = Speeds.shared.stops[id].flatMap { settings.wall.isOn && $0.isDue(course.today()) ? (id: id, wall: $0) : nil }
+        let due = isAutomatic ? course.wallTurn : picked, own = due.flatMap { course.walled($0.id, $0.wall) }
         if let due, own == nil { log.error("wall without music: \(due.id, privacy: .public)") }
         _showing = State(initialValue: own.map { .wall(Stop(own: $0, wall: due!.wall, isAsked: false)) } ?? .exercises)
     }
@@ -208,6 +210,9 @@ struct WallStage: View {
         case .change:
             Buttons {
                 Button("Play both ways") { waller.compare() }.buttonStyle(.main)
+                if !waller.choices.isEmpty {
+                    Menu { ForEach(waller.choices, id: \.index) { choice in Button(choice.name) { waller.choose(choice.index) } } } label: { Text("Something else").frame(minHeight: 30) }.menuStyle(.button).buttonStyle(.bordered)
+                }
                 Button("Not now") { waller.later() }.buttonStyle(.tall)
             }
         case .trial, .ways, .place:

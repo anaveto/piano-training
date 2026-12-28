@@ -240,7 +240,8 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
         return await Clock.run(60 * minutes + 600, each: {
             hands.see(trainer.passage) { slips(trainer, $0) }
             if trainer.verdict.isOpen { return judges(trainer) }
-            guard trainer.phase != asked || now > at + 5 else { return }
+            // The answer is worked out beside the clock.
+            guard trainer.phase != asked || now > at + 5, trainer.phase != .answer || trainer.answer != nil else { return }
             (asked, at) = (trainer.phase, now)
             // Time to think.
             func later(_ go: @escaping () -> Void) { Clock.at(now + 4, go) }
@@ -354,6 +355,102 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
     } }
     expect("the check-up begins where it stops being easy: \(share(exact, runs)), one stage beside it \(share(near, runs)); \(questions.min() ?? 0) to \(questions.max() ?? 0) passages", 10 * near >= 9 * runs)
     UserDefaults.standard.set(false, forKey: "checkUp")
+
+    // MARK: By hand
+    // The list: every passage behind a stage gives its music; for one hand and in other keys it is the same music, moved as a whole.
+    let every = Fingering.stagesThere.flatMap { own.listed($0) }, behind = Fingering.stagesThere.reduce(0) { $0 + Fingering.book.all($1.rawValue).count }
+    var there = 0, asIs: [String: Fingering.Line] = [:]
+    for one in every { if case .row(let row, let stage) = one, let line = own.line(one), line.source == row.id, line.from == row.from, line.stage == stage, !line.isMoved { there += 1; asIs[one.id] = line } }
+    expect("the list gives each passage behind the stages: \(share(there, behind))", there == behind && every.count == behind && behind > 0)
+    var single = own, wanted = 0, fits = 0, absent = 0, wrong: [String: Int] = [:]
+    (single.keys, single.beats) = ([.init(rawValue: 7), .init(rawValue: 22)], 88)
+    for hand in 0...1 {
+        single.hands = hand
+        for one in Fingering.stagesThere.flatMap({ single.listed($0) }) {
+            guard let old = asIs[one.id] else { continue }
+            wanted += 1
+            guard let line = single.line(one) else { absent += 1; continue }
+            let steps = Set(zip(line.moments[hand], old.moments[hand]).flatMap { zip($0.keys, $1.keys).map { $0 - $1 } }), isSame = line.moments[hand].map(\.tick) == old.moments[hand].map(\.tick) && line.moments[hand].map(\.keys.count) == old.moments[hand].map(\.keys.count)
+            let faults = [("hand", line.hands != [hand] || line.hand != hand), ("key", !single.keys.contains(line.key)), ("notes", !isSame || steps.count != 1), ("tempo", single.tempo(line) != 88 || single.tempos(line).last != 88),
+                                    ("printed", line.isMoved ? line.printed.joined().joined().contains { $0 > 0 } : line.printed[hand] != old.printed[hand])].filter(\.1).map(\.0)
+            for fault in faults { wrong[fault, default: 0] += 1 }
+            if faults.isEmpty { fits += 1 }
+        }
+    }
+    expect("one hand, C major or A minor, 88 a minute, by hand: \(share(fits, wanted))", fits == wanted && wanted > behind / 2, "\(wrong), \(absent) not there")
+
+    /// Leads a trainer to a phase, with the app's fingers and clean.
+    func name(_ phase: Fingerer.Phase) -> String { String("\(phase)".prefix { $0.isLetter }) }
+    func lead(_ trainer: Fingerer, _ settings: Settings, to goal: String) async -> Bool {
+        let hands = Hands { trainer.key($0, $1, at: $2) }
+        var asked: Fingerer.Phase?
+        trainer.enter(); trainer.start(settings, waiting: false)
+        return await Clock.run(3600, each: {
+            hands.see(trainer.passage) { _ in [] }
+            guard name(trainer.phase) != goal, trainer.phase != asked, trainer.phase != .answer || trainer.answer != nil else { return }
+            asked = trainer.phase
+            Clock.at(now + 4) {
+                guard trainer.phase == asked, let line = trainer.line else { return }
+                switch trainer.phase {
+                case .find: trainer.tell()
+                case .tell(let hand): type(Settings().fingering.solve(line)[hand], hand, into: trainer); trainer.confirm()
+                case .reach: trainer.measured(isHeld: true)
+                case .answer: if goal == "groups" { trainer.inGroups() } else { trainer.compare() }
+                default: break
+                }
+            }
+        }) { name(trainer.phase) == goal }
+    }
+    /// Nobody was asked for the reach of a hand yet.
+    func forgetReach() { var kept = Settings.load(); (kept.fingering.reach, kept.fingering.tooWide) = ([0, 0], [0, 0]); kept.save() }
+    var byHand = Settings()
+    (byHand.autoFingers, byHand.fingering.stages) = (false, Set(Fingering.stagesThere))
+    let wide = asIs.values.filter { own.asks($0) != nil }.sorted { $0.id < $1.id }, long = asIs.values.filter { !own.groups($0, own.solve($0)).isEmpty }.sorted { $0.id < $1.id }, whole = asIs.values.sorted { $0.id < $1.id }
+    var left: [String: [Int]] = [:], faulty: Set<String> = [], comes = 0, again = 0, tries = 0
+    for isAutomatic in [true, false] {
+        for goal in ["find", "tell", "reach", "answer", "groups", "compare", "play"] where !isAutomatic || !["reach", "groups"].contains(goal) {
+            for run in 0..<(isLook ? 2 : 6) {
+                (Speeds.shared, Fingering.Shelf.shared) = (Speeds(isKept: false), Fingering.Shelf(isKept: false)); Speeds.shared.today = { day }
+                forgetReach()
+                let settings = isAutomatic ? Settings() : byHand, path = course(settings), from = goal == "reach" ? wide : goal == "groups" ? long : whole
+                guard !from.isEmpty else { faulty.insert("no passage for \(goal)"); continue }
+                let pick = from[run * 7919 % from.count], title = "\(goal), \(isAutomatic ? "automatic" : "by hand")"
+                var trainer = Fingerer(Player(), statistics, path, isAutomatic ? nil : pick)
+                if goal == "play" {
+                    // Found on one day; it comes back on the next one, or by a tap in the list.
+                    guard await lead(trainer, settings, to: "said"), let found = trainer.line else { faulty.insert("not found: \(title)"); continue }
+                    trainer.stop()
+                    day += 1
+                    let listed = Fingering.found()
+                    if !isAutomatic {
+                        tries += 1
+                        guard listed.count == 1, let line = own.line(listed[0]) else { faulty.insert("not in the list"); continue }
+                        if line.id == found.id, line.sheet == found.sheet, line.id == pick.id { comes += 1 }
+                        trainer = Fingerer(Player(), statistics, path, line)
+                        trainer.start(settings, waiting: false)
+                        if trainer.phase == .play, trainer.told == Fingering.Shelf.shared.all.values.first?.fingers, trainer.numbers == nil, path.next().hasPrefix(Fingering.stagesThere[0].rawValue + ":") { again += 1 }
+                        trainer.stop()
+                    }
+                    trainer = Fingerer(Player(), statistics, path, isAutomatic ? nil : found)
+                }
+                guard await lead(trainer, settings, to: goal), let line = trainer.line else { faulty.insert("never there: \(title)"); trainer.stop(); continue }
+                if !isAutomatic, line.id != pick.id { faulty.insert("another one than the chosen one: \(title)") }
+                let shelf = Fingering.Shelf.shared.all
+                trainer.leaveOut()
+                let isOther = trainer.line != nil && trainer.line?.id != line.id && [.find, .play].contains(trainer.phase) && trainer.trial == nil && trainer.telling == nil
+                // A round that was counted off does not come to its end, and nothing is kept of it.
+                let end = now + 30
+                Clock.at(end) {}
+                _ = await Clock.run(60) { now >= end }
+                left[title, default: [0, 0]][1] += 1
+                if isOther, Fingering.Shelf.shared.all == shelf { left[title]![0] += 1 }
+                trainer.stop()
+            }
+        }
+    }
+    Settings().save()
+    expect("“Another passage” in every phase: \(left.sorted { $0.key < $1.key }.map { "\($0.key) \(share($0.value[0], $0.value[1]))" }.joined(separator: "; "))", faulty.isEmpty && left.count == 12 && left.values.allSatisfy { $0[0] == $0[1] }, faulty.sorted().joined(separator: "; "))
+    expect("one found by hand stands in the list \(share(comes, tries)), comes back without numbers by a tap \(share(again, tries)), and the automatic mode goes its way", tries > 0 && comes == tries && again == tries)
 
     // MARK: Numbers from a file
     let numbers = root.appending(path: "some.fingering")

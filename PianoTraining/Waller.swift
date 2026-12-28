@@ -413,9 +413,9 @@ final class Waller {
     /// What is changed now.
     private(set) var change: Wall.Change?
     /// The new way in a few words.
-    var words: String? {
-        guard let change else { return nil }
-        return change.fingers.map { way in "\(Fingering.name(line.moments[hand][moments.lowerBound].keys[0], line.sharps)) with \(moments.map { way[hand][$0].map(String.init).joined(separator: "+") }.joined(separator: " "))" } ?? change.kind.short
+    var words: String? { change.map(called) }
+    private func called(_ change: Wall.Change) -> String {
+        change.fingers.map { way in "\(Fingering.name(line.moments[hand][moments.lowerBound].keys[0], line.sharps)) with \(moments.map { way[hand][$0].map(String.init).joined(separator: "+") }.joined(separator: " "))" } ?? change.kind.short
     }
 
     /// From the answer to the change; of a passage the fingers of the place are asked for first, without them half of the changes cannot be named.
@@ -446,6 +446,18 @@ final class Waller {
         change = wall.table[min(wall.change, wall.table.count - 1)]
         phase = .change
         log.notice("wall change \(self.wall.change): \(self.change!.kind.rawValue, privacy: .public)\(self.change!.fingers == nil ? "" : ", other fingers", privacy: .public)")
+    }
+    /// What else there is for it, each once: those that come later, and those that were tried.
+    var choices: [(index: Int, name: String)] {
+        guard phase == .change, let change else { return [] }
+        return wall.table.indices.filter { index in wall.table[index] != change && !wall.table[(index + 1)...].contains(wall.table[index]) }.map { ($0, called(wall.table[$0])) }
+    }
+    /// Another one of them, chosen by hand: it comes now, and the one that stands there after it. One that was tried comes once more.
+    func choose(_ index: Int) {
+        guard choices.contains(where: { $0.index == index }) else { return }
+        wall.table.insert(index > wall.change ? wall.table.remove(at: index) : wall.table[index], at: min(wall.change, wall.table.count))
+        save(wall)
+        show()
     }
 
     // MARK: Both ways

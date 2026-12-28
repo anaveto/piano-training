@@ -215,7 +215,7 @@ Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-a
 
 In the automatic mode a new exercise begins in one key, and the next key comes once that one goes; see [Automatic practice](automatic-practice.md#what-has-to-be-perfect). The tempo follows how well it goes, and the groups (scales, arpeggios, chords, octaves, double notes, fingers, leaps, left hand) take turns from day to day.
 
-- **Where a tempo stops:** when an exercise gets no faster although all is clean below, the app finds the place in a trial of about a minute, names what stands there and shows another movement for it, with a moving drawing. Where no place is slower than the rest, one thing changes in all of it. Then both ways are played in turns, and the better one stays. If the limit still stands, the exercise rests and the next change comes, until each one that fits has had its turn. "Where does it stop?" asks for it at any time. Fingering, Learn a piece, Rhythm and Progressions have it, too; see [how it judges](how-it-judges.md#where-a-tempo-stops).
+- **Where a tempo stops:** when an exercise gets no faster although all is clean below, the app finds the place in a trial of about a minute, names what stands there and shows another movement for it, with a moving drawing; "Something else" lists the other changes that fit. Where no place is slower than the rest, one thing changes in all of it. Then both ways are played in turns, and the better one stays. If the limit still stands, the exercise rests and the next change comes, until each one that fits has had its turn. "Where does it stop?" asks for it at any time. Fingering, Learn a piece, Rhythm and Progressions have it, too; see [how it judges](how-it-judges.md#where-a-tempo-stops).
 
 ### Fingering
 
@@ -229,6 +229,7 @@ Which finger takes which key, in short passages from real pieces. They need a fi
 - **Ten stages,** what easy music needs most first: five keys; a little wider or closer; the same key again; a new place; thumb under; chords; a key held while others play; octaves; both hands; and passages of hard pieces, the player's own among them.
 - **Small and large hands.** The app asks once how far each hand reaches, when a passage needs it. What is too wide is rolled, jumped with the pedal, or shared with the other hand.
 - **Long runs** can be played in groups first, each in one place of the hand.
+- **By hand:** the stages, the hand, the keys and the tempo. A list shows every passage behind each stage and those whose fingers were found; a tap plays one. "Another passage" leaves the one at hand at any time.
 - **One look through the camera** on the front of the iPad says how many hands and fingertips it sees from the music stand. The pictures are not kept.
 
 ### Rhythm

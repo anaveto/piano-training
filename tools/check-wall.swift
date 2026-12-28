@@ -654,6 +654,35 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
         if (drill.form == .reach) != (wall.kinds.first { $0 != .together } == .leap) { ends["wrong kind: \(group) \(wall.kinds)", default: 0] += 1 }
         if wall.drawn != walled.drawn || wall.table.count < 2 && drill.form == .orders { ends["wrong notes: \(group), \(wall.table.count) changes", default: 0] += 1 }
     }
+    // "Something else": a change that comes later, and then one that was tried, each chosen by hand. It is compared at once, and none is lost.
+    var chosen = [0, 0], choices = 0
+    for (run, group) in ["major:run", "minor:run", "major:broken", "major:octaves"].enumerated() {
+        Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }; day = 10
+        let own = course(), begun = Wall(key: 7, tempo: 300, place: 6, hand: 0, day: day)
+        guard let walled = own.walled(group, begun) else { ends["no music for \(group)", default: 0] += 1; continue }
+        let waller = Waller(Player(), statistics, own, walled, begun, isAsked: run % 2 == 0), hands = Hands { waller.key($0, $1, at: $2) }, bad = walled.line.moments[0][6].tick
+        waller.start(settings, waiting: false)
+        for number in 0...1 {
+            var phase: Waller.Phase?
+            let isThere = await Clock.run(3600, each: {
+                hands.see(waller.passage) { passage in isEasy(waller, 300, false) || passage.hand == 1 ? [] : [[0, bad - (waller.part?.begins ?? 0)]] }
+                guard waller.phase != phase else { return }
+                phase = waller.phase
+                Clock.at(now + 3) { if waller.phase == .notice { waller.test() } else if [.answer, .said].contains(waller.phase) { waller.proceed() } }
+            }) { waller.phase == .change || waller.isDone }
+            guard isThere, waller.phase == .change, let stood = waller.change, let other = number == 0 ? waller.choices.last : waller.choices.first(where: { $0.index < waller.wall.change }) else { ends["wrong choice: none for \(group), \(number)", default: 0] += 1; break }
+            let table = waller.wall.table, wanted = table[other.index], names = Set(waller.choices.map(\.name))
+            choices += waller.choices.count
+            waller.choose(other.index)
+            let left = waller.wall.table
+            if waller.phase == .change, waller.change == wanted, left[waller.wall.change] == wanted, left[waller.wall.change + 1] == stood, left.count == table.count + number, table.allSatisfy(left.contains), number == 1 || names.count == table.count - 1,
+               waller.words == other.name, !waller.choices.contains(where: { $0.name == other.name }), Speeds.shared.stops[group]?.table == left { chosen[number] += 1 }
+            // It is tried, does not help, and the next one comes.
+            waller.compare()
+        }
+        waller.stop()
+    }
+    expect("something else is chosen by hand: one that comes later \(chosen[0]) of 4, one that was tried \(chosen[1]) of 4; \(choices) stood in the menus", chosen == [4, 4])
     for end in ends.sorted(by: { $0.key < $1.key }) { print("     \(end.value) × \(end.key)") }
     for text in asked.reduce(into: [String]())({ if !$0.contains($1) { $0.append($1) } }).prefix(30) { print("     \(text)") }
     lasted.sort()

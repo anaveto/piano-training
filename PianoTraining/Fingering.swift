@@ -46,6 +46,8 @@ struct Fingering: Codable, Equatable {
 
     /// Without the automatic mode: the stages that come.
     var stages: Set<Stage> = [.five]
+    /// Without it, and for a passage of the list: which hand plays, 2 as the passage is written; in which keys it may stand; and quarter notes a minute at which it is done, 0 as the scales go.
+    var hands = 2, keys = MusicKey.major.union(MusicKey.minor), beats = 0
     /// Passages of each stage, and how many of them have to be found before the next stage opens.
     var count = 6, opens = 3
     /// Per cent of the speed at which this player's scales and pieces go by now: there a passage is done. And beats a minute at most.
@@ -100,12 +102,13 @@ struct Fingering: Codable, Equatable {
 
     static var stagesThere: [Stage] { Stage.allCases.filter { fingersInPieces[$0.rawValue] != nil } }
     var items: [String] { Self.stagesThere.flatMap { stage in (1...max(1, count)).map { "\(stage.rawValue):\($0)" } } }
+    /// 0 for one that was not chosen by the automatic mode (`Line.id`).
     static func split(_ item: String) -> (stage: Stage, slot: Int)? {
-        let parts = item.split(separator: ":").map(String.init)
-        guard parts.count == 2, let stage = Stage(rawValue: parts[0]), let slot = Int(parts[1]) else { return nil }
-        return (stage, slot)
+        let parts = item.split(separator: ":", maxSplits: 1).map(String.init)
+        guard parts.count == 2, let stage = Stage(rawValue: parts[0]) else { return nil }
+        return (stage, Int(parts[1]) ?? 0)
     }
-    static func name(_ item: String) -> String? { split(item).map { "\($0.stage.name), passage \($0.slot)" } }
+    static func name(_ item: String) -> String? { split(item).map { $0.stage.name + ($0.slot > 0 ? ", passage \($0.slot)" : "") } }
 
     /// What one hand strikes at a moment, from the lowest key up. Notes that are tied are one.
     struct Moment: Equatable { let tick: Int; var keys: [Int], ends: [Int], voices: [Int] }
@@ -126,14 +129,28 @@ struct Fingering: Codable, Equatable {
         var printed: Numbers
         /// The notes that the player gave to the other hand. They stay where they stand.
         let moved: [Moved]
+        /// It stands in another key than in the piece.
+        let isMoved: Bool
         private let text: String
 
-        init(_ sheet: Sheet, _ stage: Stage, item: String? = nil, source: String, from: Int = 0, title: String, level: Double, hand: Int?, printed: String = "", moved: [Moved] = []) {
+        init(_ sheet: Sheet, _ stage: Stage, item: String? = nil, source: String, from: Int = 0, title: String, level: Double, hand: Int?, printed: String = "", moved: [Moved] = [], isMoved: Bool = false) {
             let own = hand.map(sheet.alone) ?? sheet, moments = [0, 1].map { own.moments(staff: $0) }
-            (self.item, self.stage, self.source, self.from, self.title, self.level, self.sheet, self.hand, self.moved, text) = (item, stage, source, from, title, level, own, hand, moved, printed)
+            (self.item, self.stage, self.source, self.from, self.title, self.level, self.sheet, self.hand, self.moved, self.isMoved, text) = (item, stage, source, from, title, level, own, hand, moved, isMoved, printed)
             (self.moments, self.printed) = Fingering.divided(moments, Fingering.numbers(printed, moments), moved)
         }
-        func with(_ moved: [Moved]) -> Line { Line(sheet, stage, item: item, source: source, from: from, title: title, level: level, hand: hand, printed: text, moved: moved) }
+        func with(_ moved: [Moved]) -> Line { Line(sheet, stage, item: item, source: source, from: from, title: title, level: level, hand: hand, printed: text, moved: moved, isMoved: isMoved) }
+
+        /// What it is kept by when the player chose it, and not the automatic mode.
+        var id: String { "\(stage.rawValue):\(source)/\(from)/\(hand ?? 2)" + (isMoved ? "/\(key.rawValue)" : "") }
+        /// As it was asked for: one hand of it alone, and in one of these keys where it is written in another one of the same mode. Its printed fingers were meant for the written key.
+        /// Nothing where that hand rests.
+        func asked(_ alone: Int?, _ keys: Set<MusicKey>) -> Line? {
+            if let alone, !hands.contains(alone) { return nil }
+            let other = keys.contains(key) ? nil : keys.filter { $0.isMinor == key.isMinor }.randomElement(), there = other.flatMap { try? sheet.transposed(to: $0.sharps) }
+            guard there != nil || alone != nil && hand == nil else { return self }
+            let halves = text.split(separator: "|", omittingEmptySubsequences: false).enumerated().map { alone == nil || $0.offset == alone ? String($0.element) : "" }
+            return Line(there ?? sheet, stage, item: item, source: source, from: from, title: title + (there == nil ? "" : ", in \(other!.name)"), level: level, hand: hand ?? alone, printed: there == nil ? halves.joined(separator: "|") : "", isMoved: there != nil || isMoved)
+        }
 
         /// The same with one more note in the other hand, or with that one back in its own. Nothing where a hand would have more than five keys at once, or one of them twice.
         func moving(_ hand: Int, _ moment: Int, _ key: Int) -> Line? {
@@ -188,7 +205,7 @@ struct Fingering: Codable, Equatable {
     static func text(_ numbers: Numbers) -> String { numbers.map { $0.joined().map(String.init).joined() }.joined(separator: "|") }
 
     /// Quarter notes a minute at which the passage is done.
-    func tempo(_ line: Line) -> Int { max(Climb.slowest + 1, min(most, Int((speed.notes(line.stage) * Double(share) / 100 / max(0.5, line.density)).rounded()))) }
+    func tempo(_ line: Line) -> Int { beats > 0 ? max(Climb.slowest + 1, beats) : max(Climb.slowest + 1, min(most, Int((speed.notes(line.stage) * Double(share) / 100 / max(0.5, line.density)).rounded()))) }
     /// The tempos at which two ways are compared.
     func tempos(_ line: Line) -> [Int] {
         let goal = Double(tempo(line)), least = Double(min(100, max(10, first))) / 100
