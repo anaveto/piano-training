@@ -199,9 +199,22 @@ final class Passage {
     /// Its time stands.
     var isScheduled: Bool { tick > 0 }
 
-    /// The same music to be read before it counts: with the metronome, or in free tempo; then the app plays nothing with it.
+    /// The same music to be read before it counts: with the metronome, or in free tempo.
     func practice(isFree: Bool, keepsSecret: Bool) -> Passage {
-        var settings = settings, plays = tapping
+        let own = again(isFree: isFree)
+        (own.isPractice, own.keepsSecret) = (true, keepsSecret)
+        return own
+    }
+
+    /// "Listen" or "Your turn", before its heading.
+    func head(_ word: String) { caption = caption.map { "\(word): \($0)" } }
+
+    /// The same music once more: in free tempo, where the app plays nothing with it, or played by the app, with nothing hidden.
+    func again(isFree: Bool = false, isHeard: Bool = false) -> Passage {
+        var settings = settings, plays = isHeard ? tapping ?? Tapping() : tapping
+        // It goes to the other key anew.
+        if let bass = plays?.bass { plays!.bass = bass.map { ($0.key - shift, $0.start, $0.end) } }
+        if isHeard { (plays!.isHeard, plays!.secret) = (true, []) }
         (settings.options.transposes, settings.options.shift) = (shift != 0, shift)
         if isFree {
             (settings.options.accompanied, settings.options.sings, settings.options.rhythmOnly) = (false, false, false)
@@ -215,7 +228,7 @@ final class Passage {
         var lines = (told?(tempo, nil, true).caption ?? head ?? "").components(separatedBy: "\n")
         if isFree { lines[lines.count - 1] = lines.last!.components(separatedBy: " · ").map { $0.contains(" a minute") ? "in free tempo" : $0 }.joined(separator: " · ") }
         let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: lines.joined(separator: "\n"), item: item, extract: (id, style ?? "", level ?? 0), accent: accent, tapping: plays, heart: isStepwise ? 1 : 0, isStepwise: isStepwise, isByHand: isByHand, swing: share)
-        (own.isPractice, own.isFree, own.keepsSecret, own.bars, own.source) = (true, isFree, keepsSecret, bars, source)
+        (own.isFree, own.bars, own.source) = (isFree, bars, source)
         return own
     }
 
@@ -406,7 +419,7 @@ final class Passage {
     var sung: [(key: Int, start: Int, end: Int)] { settings.options.sings && tapping == nil ? piece.sung.map { ($0.key + shift, $0.start, $0.end) } : [] }
 
     /// The key that it has to be played in, where that is another one than the written one.
-    var target: MusicKey? { shift == 0 ? nil : piece.key.moved(by: shift) }
+    var target: MusicKey? { shift == 0 ? nil : settings.options.into.map { MusicKey(rawValue: $0 + (piece.key.isMinor ? 22 : 7)) } ?? piece.key.moved(by: shift) }
 
     /// Seconds that the second note of a pair may be off where the page wants it swung: a share of the pair, less where the limit is set closer.
     private func room(_ on: Int) -> Double {
