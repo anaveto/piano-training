@@ -113,11 +113,11 @@ struct WorkPage: ViewModifier {
 
     private var isAway: Bool { midi.connected == nil || scenePhase != .active }
     private var runs: Bool { isOn && !isAway && !isCovered && !isGuided && !isEmpty }
-    /// Something stands above the page.
-    private var isAbove: Bool { isCovered || isGuided }
     private var isOver: Bool { isReady && engine.isAtEnd }
     private var name: String { engine.course.subject.rawValue }
     private var canStart: Bool { !isAway && !isEmpty && (!isOver || repeats) }
+    /// Something stands above the page.
+    private var isAbove: Bool { isCovered || isGuided }
 
     func body(content: Content) -> some View {
         content
