@@ -1009,7 +1009,7 @@ enum ScanTurn {
     static func needed(_ picture: CGImage) -> (turns: Int, look: Look) {
         func look(_ turns: Int) -> Look {
             guard let own = turned(picture, turns, most: 2000).flatMap(ScanInk.init) else { return Look() }
-            return Look(staves: own.staves.count, clefs: own.staves.count { staff in staff.clefs.contains { $0.x < staff.left + 4 * own.space } }, space: own.space * max(1, Double(max(picture.width, picture.height)) / 2000), isPale: own.isPale)
+            return Look(staves: own.staves.count, clefs: own.staves.count { staff in staff.clefs.contains { $0.x < staff.left + 0.3 * (staff.right - staff.left) } }, space: own.space * max(1, Double(max(picture.width, picture.height)) / 2000), isPale: own.isPale)
         }
         let own = look(0)
         if own.clefs > 0, 3 * own.clefs >= own.staves { return (0, own) }
