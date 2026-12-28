@@ -141,7 +141,7 @@ struct TunesPage: View {
                         if tune.canSwing { Chip(title: "Swing", on: own.isSwung(tune)) { settings.leads.turnSwing(of: tune) }.frame(width: 84).accessibilityLabel("Swing, \(tune.title)") }
                     }
                 }
-            } header: { Text("\(found.count) tune\(found.count == 1 ? "" : "s")") } footer: { Text("Jazz standards from MuseScore, their chords compared with those of the collection iRb; other songs from MuseScore and its collection PDMX, and from OpenEWLD.") }
+            } header: { Text("\(found.count) tune\(found.count == 1 ? "" : "s")") } footer: { Text("Jazz standards from MuseScore, OpenBook and other open collections, their chords compared with those of the collection iRb; other songs from MuseScore and its collection PDMX, and from OpenEWLD.") }
         }
         .font(.title3)
         .navigationTitle("Tunes")
