@@ -71,6 +71,8 @@ run() {
       # A picture for the photo library: that of the test in the file $PICTURES (lines "TEST PATH"; of several the one numbered $TURN), else $PICTURE, or what is on the screen now.
       "STEP picture"*) own="$(awk -v t="$test" -v n="${TURN:-1}" '$1 == t && ++k == n {sub(/^[^ ]+ /, ""); print}' "${PICTURES:-/dev/null}")"; own="${own:-${PICTURE:-}}"
                        [[ -n "$own" ]] && cp "$own" "$out/$test.photo.png" || xcrun simctl io "$sim" screenshot "$out/$test.photo.png" 2>/dev/null
+                       # The library takes the same file only once: with KEEP a later test's picture would stay the newest.
+                       print -n "$(date +%s)$RANDOM" >> "$out/$test.photo.png"
                        xcrun simctl addmedia "$sim" "$out/$test.photo.png";;
       # A page with lines of grey bars and no staff: as the newest photo, and as a file of two pages in Files.
       "STEP no music"*) python3 -I - "$out/$test.photo.png" "$out/No music.pdf" <<'PY'
