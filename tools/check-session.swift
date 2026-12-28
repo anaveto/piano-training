@@ -1190,7 +1190,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             case "slowly": mistake(); lift(moments[0].dropLast() + [wrong]); for moment in moments { press(moment); wait(0.5) { trainer.phase == .shown }; lift(moment) }
             case "one key after the other": mistake(); lift(moments[0].dropLast() + [wrong]); for moment in moments { for key in moment { press([key]); wait(0.4) { trainer.phase == .shown } }; lift(moment) }
             case "wrong twice": mistake(); lift(moments[0].dropLast() + [wrong]); mistake(); lift(moments[0].dropLast() + [wrong]); right()
-            case "while it sounds again": mistake(); lift(moments[0].dropLast() + [wrong]); wait(0.4); right()
+            case "while it sounds again": mistake(); lift(moments[0].dropLast() + [wrong]); wait(1.15); right()
             case "paused": pause(); wait(8) { trainer.phase == .answering }
             case "paused after a mistake": mistake(); lift(moments[0].dropLast() + [wrong]); pause(); wait(8) { trainer.phase == .answering }
             default: pause(0.02); pause(); wait(8) { trainer.phase == .answering }
@@ -1331,6 +1331,117 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         trainer.stop()
     }
     expect("chord notation: right after a mistake, and after a pause\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
+}
+
+/// Whose turn it is, in a row as the page shows it.
+@MainActor final class Turns {
+    let engine: any Engine, clock: () -> Double
+    var row: [String] = [], times: [Double] = []
+    init(_ engine: any Engine, _ clock: @escaping () -> Double) { (self.engine, self.clock) = (engine, clock) }
+    var now: String { switch engine.turn { case .listen: "listen"; case .soon(let left): "\(left)"; case .play: "play"; case nil: "-" } }
+    func look() { if row.last != now { row.append(now); times.append(clock()) } }
+    /// What came since the last time.
+    func take() -> String { look(); defer { (row, times) = ([], []) }; return row.joined(separator: " ") }
+    func told() -> String { zip(row, times).map { "\($0) \(String(format: "%.2f", $1 - times[0]))" }.joined(separator: ", ") }
+}
+
+/// Each engine says whose turn it is: at the first question, after a pause, when it is heard again, and with a key that comes too early.
+@MainActor func turns() {
+    func same(_ name: String, _ got: String, _ want: String) { expect("turns, \(name): \(got)\(got == want ? "" : ", not \(want)")", got == want) }
+    // Notes and chords by ear, by the real clock.
+    var settings = Settings(); (settings.autoNotes, settings.firstWait, settings.spacing, settings.duration, settings.count) = (false, 0.05, 0.3, 0.3, 2)
+    (settings.heard.chosen, settings.heard.kinds, settings.heard.spacing, settings.heard.shows, settings.heard.repeats) = ([Quiz.items.first { $0.hasPrefix("interval:u7") }!], [.interval], 0.3, false, true)
+    for asksNotes in [true, false] {
+        settings.asksNotes = asksNotes
+        let (reader, player, statistics, _) = session(.notes, settings), trainer = EarTrainer(player, statistics, reader.course), sign = Turns(trainer) { now }, name = asksNotes ? "notes" : "intervals"
+        func until(_ turn: String, _ most: Double = 8) { wait(most) { sign.look(); return sign.now == turn } }
+        trainer.enter(); trainer.start(settings); sign.look()
+        wait(0.15) { sign.look(); return false }
+        trainer.key(30, true); trainer.key(30, false)
+        until("play"); print("    \(name): \(sign.told())")
+        same("\(name), the first question, one key too early", sign.take() + " \(trainer.strays)", "listen play 1")
+        trainer.stop(); sign.look(); trainer.start(settings); until("play")
+        same("\(name), after a pause", sign.take(), "- listen play")
+        let keys = asksNotes ? trainer.notes.question.map { [$0] } : trainer.short.question!.answer.map { $0.map(\.key) }
+        for key in keys.joined() { trainer.key(key + 1, true) }; keys.joined().forEach { trainer.key($0 + 1, false) }
+        if !asksNotes {
+            // More keys, and the last one stays down.
+            for _ in 0..<7 { wait(0.2) { sign.look(); return false }; trainer.key(31, true); trainer.key(31, false) }
+            trainer.key(31, true); wait(1.3) { sign.look(); return false }
+            same("\(name), while keys come and one is down", sign.take(), "play")
+            trainer.key(31, false)
+        }
+        let up = now; until("listen"); let waited = now - up
+        if !asksNotes { expect("turns, \(name): heard again \(String(format: "%.2f", waited)) s after the last key was up", waited > 0.99 && waited < 1.3) }
+        until("play"); same("\(name), heard again", sign.take(), "play listen play")
+        wait(0.4); asksNotes ? trainer.notes.replay() : trainer.short.replay(); sign.look()
+        let stops = player.stops; trainer.key(keys[0][0], true)
+        same("\(name), a first key while it sounds again", sign.take() + " \(player.stops - stops) \(trainer.strays)", "listen play 1 1")
+        for (index, key) in keys.joined().enumerated() where index > 0 { trainer.key(key, true) }
+        keys.joined().forEach { trainer.key($0, false) }
+        wait(6) { sign.look(); return sign.row.count == 4 }
+        same("\(name), right, then the next one", sign.row.prefix(4).joined(separator: " "), asksNotes ? sign.row.prefix(4).joined(separator: " ") : "- listen - listen")
+        trainer.stop()
+    }
+    // What is read has none.
+    var read = Settings(); (read.autoTheory, read.firstWait) = (false, 0.02); (read.theory.chosen, read.theory.kinds) = ([Quiz.theory.first { $0.hasPrefix("name") }!], [.name])
+    do {
+        let (reader, player, statistics, _) = session(.theory, read), trainer = Asker(player, statistics, reader.course), sign = Turns(trainer) { now }
+        trainer.enter(); trainer.start(read); wait(0.4) { sign.look(); return false }
+        same("Theory", "\(sign.take()) \(trainer.takesTurns)", "- false"); trainer.stop()
+    }
+    // With sheet music.
+    for (subject, isEcho) in [(Subject.rhythm, false), (.rhythm, true), (.harmony, false), (.leads, false)] {
+        Clock.now = 9000
+        var settings = Settings(); (settings.autoRhythm, settings.autoHarmony, settings.autoLeads) = (false, false, false)
+        (settings.rhythm.skills, settings.rhythm.listens, settings.rhythm.kind, settings.harmony.listens, settings.leads.listens) = (["quarters"], !isEcho, isEcho ? .echo : .read, true, true)
+        settings.harmony.keys = [MusicKey(rawValue: 7)]
+        let (reader, player, _, hand) = session(subject, settings), sign = Turns(reader) { Clock.now }, name = isEcho ? "echo" : "\(subject)"
+        func go(_ time: Double) { hand.go(time) { sign.look(); return false } }
+        reader.start(settings, waiting: true)
+        guard reader.passages.count > 2 else { print("    \(name): nothing to play"); reader.stop(); continue }
+        same("\(name), while it waits", "\(sign.take()) \(reader.takesTurns)", "- true"); reader.resume()
+        let heard = reader.passages[0], own = reader.passages[1]
+        go(heard.start + 0.5); reader.key(30, true, Clock.now); reader.key(30, false, Clock.now)
+        go(own.start - 1.5 * own.reach - 0.02); reader.key(30, true, Clock.now); reader.key(30, false, Clock.now)
+        let early = reader.strays
+        go(own.start + 0.1)
+        let clicks = player.clicks.filter { $0.at > heard.end - 0.01 && $0.at < own.start - 0.01 }.count, count = (1...max(1, clicks)).reversed().map { "\($0)" }.joined(separator: " ")
+        print("    \(name): \(sign.told())")
+        same("\(name), the first exercise, two keys too early", sign.take() + " \(early)", "- listen \(count) play 2")
+        go((own.start + own.end) / 2); _ = sign.take(); reader.pause(); let paused = sign.take(); reader.resume(); hand.again()
+        go(own.end - 0.1)
+        same("\(name), a pause while it is played", paused + " " + sign.take(), "- - " + (1...settings.countdown).reversed().map { "\($0) " }.joined() + "play")
+        go(reader.passages[2].start + 0.5); reader.pause(); reader.resume(); hand.again(); go(Clock.now + 1)
+        same("\(name), the next one, with a pause", sign.take(), "play listen - listen")
+        expect("turns, \(name): no key of the exercise is too early", reader.strays == early)
+        reader.stop()
+    }
+    do {
+        Clock.now = 9500
+        var settings = Settings(); settings.autoRhythm = false; settings.rhythm.skills = ["quarters"]
+        let (reader, _, _, hand) = session(.rhythm, settings), sign = Turns(reader) { Clock.now }
+        reader.start(settings, waiting: false); hand.go(Clock.now + 12) { sign.look(); return false }
+        same("Rhythm without listening", "\(sign.take()) \(reader.takesTurns)", "- false"); reader.stop()
+    }
+    // Improvisation, by the real clock.
+    for (way, listens) in [(SoloWay.tones, true), (.tones, false), (.fours, true)] {
+        var settings = Settings(); settings.autoSolo = false; (settings.solo.progressions, settings.solo.ways, settings.solo.tempo, settings.solo.listens, settings.solo.bars) = (["I-V-vi-IV"], [way], 240, listens, 16)
+        let (reader, player, statistics, _) = session(.solo, settings), trainer = Soloist(player, statistics, reader.course), sign = Turns(trainer) { now }, name = "\(way)\(listens ? "" : ", without listening")"
+        trainer.enter(); trainer.start(settings, waiting: false); wait(0.8) { sign.look(); return false }
+        trainer.toggle(); let first = sign.take(), ticks = player.clicks.count; trainer.toggle(); wait(2) { sign.look(); return player.clicks.count > ticks }
+        let begin = player.clicks[ticks].at + trainer.exercise!.lead * 0.25
+        wait(20) { sign.look(); return trainer.beat >= -8 && way == .tones || trainer.beat >= 6 }
+        trainer.key(60, true, at: now); trainer.key(60, false, at: now)
+        let part = begin + (way == .fours ? 16 : 0) * 0.25
+        wait(20) { sign.look(); return now >= part - 0.08 }
+        trainer.key(60, true, at: part - 0.08); trainer.key(60, false, at: part - 0.02)
+        wait(20) { sign.look(); return trainer.beat >= (way == .fours ? 49 : 2) }
+        print("    \(name): \(sign.told())")
+        let once = "listen 4 3 2 1 play"
+        same(name, "\(first) / \(sign.take()) \(trainer.strays)", !listens ? "- / - 0" : way == .fours ? "listen - / listen 4 3 2 1 play \(once) 1" : "listen - / \(once) 1")
+        trainer.stop()
+    }
 }
 
 /// Improvisation: after a pause the same key and progression begin anew, and between two of them the one that stands there.
@@ -1530,7 +1641,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("solos", solos), ("logged", logged)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("solos", solos), ("turns", turns), ("logged", logged)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")

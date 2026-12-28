@@ -142,7 +142,7 @@ final class Asker {
             if !searches { task?.cancel() }
             hush()
             (incorrect, isTurned) = (false, false)
-        }
+        } else if down, isSounding { hush() }
         let verdict = attempt!.key(note, down)
         if down || pending?.rest == true { drop() }
         done = attempt!.done
