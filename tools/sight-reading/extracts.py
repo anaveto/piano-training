@@ -36,6 +36,27 @@ class Item:
     sounds = property(lambda self: self.notes[0].find('pitch') is not None)
 
 
+class Slurs:
+    """Finds the two ends of each slur by their numbers, in the order of the document (as SlurReader in SheetSigns.swift). The same number
+    may be open in both hands, and inside a bar an end may stand before its beginning."""
+    def __init__(self): self.open, self.early, self.found = [], [], []
+
+    def read(self, note, voice, staff, time, item):
+        """`item`: what is written of the note, or nothing where it is hidden: its slur is none, but its number is taken."""
+        for slur in sorted(note.findall('notations/slur'), key=lambda s: s.get('type') != 'stop'):
+            number, own = slur.get('number', '1'), (slur.get('number', '1'), voice, staff, time, item)
+            if slur.get('type') == 'start':
+                end = next((x for x in reversed(self.early) if x[0] == number and (x[3] > time or x[3] == time and x[1] != voice)), None)
+                if end: self.early.remove(end); self.found.append((item, end[4])); continue
+                # The one before it with this number never ended.
+                self.open = [x for x in self.open if (x[0], x[1]) != (number, voice)] + [own]
+            elif slur.get('type') == 'stop':
+                mine = [x for x in reversed(self.open) if x[0] == number and x[3] <= time]
+                begun = next((x for x in mine if x[1] == voice), None) or next((x for x in mine if x[2] == staff), None) or (mine[0] if mine else None)
+                if begun: self.open.remove(begun); self.found.append((begun[4], item))
+                else: self.early.append(own)
+
+
 class Score:
     def __init__(self, path, sings=False, voices=False):
         """`sings`: a song; the parts above the piano are not printed, but their notes go along for the app to play.
@@ -53,7 +74,7 @@ class Score:
             for part in parts[:-1]: self.sung += self.voice(part)
             parts, staves = parts[-1:], staves[-1:]
         if staves not in ([2], [1, 1]): raise Unfit(f'staves {staves}')
-        self.bars, self.items, self.marks, self.clefs, self.keys = [], [], [], [], []
+        self.bars, self.items, self.marks, self.clefs, self.keys, self.slurs = [], [], [], [], [], []
         for number, part in enumerate(parts): self.read(part, number if len(parts) == 2 else None)
         self.items.sort(key=lambda i: i.start)
         self.starting = [i.start for i in self.items]
@@ -84,7 +105,7 @@ class Score:
 
     def read(self, part, staff):
         """`staff`: the only one of this part, or nothing when the part has both."""
-        division, start, metre, fifths = 1, Fraction(0), (4, 4), 0
+        division, start, metre, fifths, slurs = 1, Fraction(0), (4, 4), 0, Slurs()
         for index, bar in enumerate(part.findall('measure')):
             now = longest = Fraction(0); last = None; double = repeat = ending = False
             if bar.find('attributes/divisions') is not None: division = int(bar.findtext('attributes/divisions'))
@@ -100,7 +121,8 @@ class Score:
                     longest = max(longest, now)
                     if e.find('cue') is not None and not grace: raise Unfit('cue notes')
                     if not grace and e.find('type') is not None and e.find('type').get('size') in ('cue', 'grace-cue'): e.set('small', 'yes')
-                    if e.get('print-object') == 'no': continue
+                    seen, own = e.get('print-object') != 'no', (e, e.findtext('voice') or '1', place(e, now), tick(start + begin))
+                    if not seen: slurs.read(*own, None); continue
                     e = copy.deepcopy(e)
                     if staff is not None:
                         if e.find('staff') is None: ET.SubElement(e, 'staff')
@@ -110,6 +132,7 @@ class Score:
                     else:
                         last = Item(tick(start + begin), tick(start + begin + length), voice, [e], grace); last.begin = begin
                         self.items.append(last)
+                    slurs.read(*own, last)
                 elif e.tag == 'backup': now -= Fraction(int(e.findtext('duration')), division)
                 elif e.tag == 'forward':
                     now += Fraction(int(e.findtext('duration')), division); longest = max(longest, now)
@@ -136,6 +159,7 @@ class Score:
             else:
                 if index >= len(self.bars) or abs(self.bars[index]['length'] - tick(longest)) > 2: raise Unfit('parts of different length')
             start += longest
+        self.slurs += [(a, b) for a, b in slurs.found if a and b]
         self.end = round(start * QUARTER)
         if self.sung and abs(self.sings_until - self.end) > 2: raise Unfit('parts of different length')
 
@@ -153,7 +177,7 @@ class Score:
             if bar['length'] == bar['full']:
                 for offset in upbeats: times.setdefault(bar['start'] + offset, i)
         times[self.end] = len(self.bars); walls.add(self.end)
-        slurs, ties, melody = self.slurs(), [], []
+        slurs, ties, melody = self.slurs, [], []
         lengths = [i.end - i.start for i in self.items if i.sounds and not i.grace and i.staff == 1]
         usual = sorted(lengths)[len(lengths) // 2] if lengths else 1
         edges, sounding = set(), []
@@ -191,19 +215,6 @@ class Score:
 
     def inside(self, a, b):
         first = self.bars.index(self.bar(a)); return [x for x in self.bars[first:first + 9] if a < x['start'] + x['length'] and x['start'] < b]
-
-    def slurs(self):
-        if hasattr(self, 'slurred'): return self.slurred
-        open_, self.slurred = {}, []
-        for item in self.items:
-            for kind in ('stop', 'start'):
-                for note in item.notes:
-                    for slur in note.findall('notations/slur'):
-                        if slur.get('type') != kind: continue
-                        number = slur.get('number', '1')
-                        if kind == 'start': open_[number] = item
-                        elif number in open_: self.slurred.append((open_.pop(number), item))
-        return self.slurred
 
     def windows(self, bars=4):
         """The best row of extracts that do not overlap."""
@@ -290,22 +301,8 @@ class Score:
                     if any(t.get('type') == kind for t in n.findall('tie')): continue
                     tie = ET.Element('tie', type=kind); n.insert(max(i for i, e in enumerate(n) if e.tag in ('grace', 'chord', 'pitch', 'duration', 'tie')) + 1, tie)
                     ET.SubElement(n.find('notations'), 'tied', type=kind)
-        # Slurs: what goes over an edge is cut there.
-        inside, number = set(map(id, items)), 0
-        spans = []
-        for x, y in self.slurs():
-            if y.start < a or x.start >= b: continue
-            row = [i for i in items if i.voice == x.voice and i.sounds and (x.start, not x.grace) <= (i.start, not i.grace) and i.start <= y.start]
-            first, last = (x if id(x) in inside else row[0] if row else None), (y if id(y) in inside else row[-1] if row else None)
-            if first is None or last is None or first is last or (first.start, not first.grace) >= (last.start, not last.grace): continue
-            spans.append((first, last))
-        used = []
-        for first, last in sorted(set(spans), key=lambda s: (s[0].start, not s[0].grace)):
-            number = next((k for k, (end, _) in enumerate(used) if end < first.start), len(used))
-            if number == len(used): used.append(None)
-            used[number] = (last.start, 0)
-            if number > 5: continue
-            for item, kind in ((first, 'start'), (last, 'stop')): ET.SubElement(copies[id(item.notes[0])].find('notations'), 'slur', type=kind, number=str(number + 1))
+        for first, last, number in self.curves(items, a, b):
+            for item, kind in ((first, 'start'), (last, 'stop')): ET.SubElement(copies[id(item.notes[0])].find('notations'), 'slur', type=kind, number=str(number))
         for n in copies.values():
             if len(n.find('notations')) == 0: n.remove(n.find('notations'))
         root = ET.Element('score-partwise', version='4.0')
@@ -395,6 +392,30 @@ class Score:
         self.signs(part, fifths=bars[0]['fifths'])
         for e in root.iter(): e.tail = None; e.text = (e.text or '').strip() or None
         return root
+
+    def curves(self, items, a, b):
+        """The slurs of an extract, [(first item, last item, number)]: what goes over an edge is cut there."""
+        inside, spans, used, out = set(map(id, items)), {}, [], []
+        for x, y in self.slurs:
+            if y.start < a or x.start >= b: continue
+            # In the voice of the end that is inside; Verovio has no slurs at rests.
+            voice = x.voice if id(x) in inside or id(y) not in inside else y.voice
+            row = [i for i in items if i.voice == voice and i.sounds and (x.start, not x.grace) <= (i.start, not i.grace) and i.start <= y.start]
+            first, last = (x if id(x) in inside and x.sounds else row[0] if row else None), (y if id(y) in inside and y.sounds else row[-1] if row else None)
+            if first is None or last is None or first is last: continue
+            # Among the small notes before a note, which have no time of their own, the file has the order.
+            x, y = (first.start, not first.grace), (last.start, not last.grace)
+            if x > y or x == y and not (first.grace and first.voice == last.voice): continue
+            spans[first, last] = None
+        bar = lambda item: self.bar(item.start)['start']
+        for first, last in sorted(spans, key=lambda s: (s[0].start, not s[0].grace)):
+            # The same number again only behind the slur before it, by the clock and in the order of the document: in a later bar, or in the same voice.
+            alone = first.voice if first.voice == last.voice else None
+            number = next((k for k, (end, voice) in enumerate(used) if bar(end) < bar(first) or voice and voice == alone and end.start < first.start), len(used))
+            if number == len(used): used.append(None)
+            used[number] = last, alone
+            if number < 16: out.append((first, last, number + 1))
+        return out
 
     @staticmethod
     def clef(head, clef, staff):

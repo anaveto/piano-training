@@ -173,11 +173,15 @@ extension Sheet {
         let part = Node("part", ["id": "P1"]), root = Node("score-partwise", ["version": "4.0"], [Node("part-list", [:], [Node("score-part", ["id": "P1"], [Node("part-name")])]), part])
         var spots: [Engraving.Spot] = [], octaves: [Int] = [], begun = 0, open: Set<Int> = []
         let metres = metres
-        // The slurs of each event by numbers that no other one has nearby; hairpins that the line before left open go on from its first note.
-        var curves: [Place: (stops: [Int], starts: [Int])] = [:], hairpins: [Int: String] = [:]
-        for (index, own) in slurs(in: range, of: all).enumerated() {
-            curves[own.from, default: ([], [])].starts.append(index % 16 + 1)
-            curves[own.to, default: ([], [])].stops.append(index % 16 + 1)
+        // The slurs of each event by numbers, the same one again only where the slur before it has ended, also in the order of the file: in an earlier bar, or
+        // before it in its voice. Hairpins that the line before left open go on from its first note.
+        var curves: [Place: (stops: [Int], starts: [Int])] = [:], hairpins: [Int: String] = [:], numbers: [Slur] = []
+        for own in slurs(in: range, of: all).sorted(by: { ($0.from, $0.to) < ($1.from, $1.to) }) {
+            let bar = own.from.bar, voice = own.from.voice
+            let index = numbers.firstIndex { $0.to.bar < bar || $0.to.bar == bar && $0.to.event < own.from.event && [$0.from, $0.to, own.to].allSatisfy { $0.bar != bar || $0.voice == voice } } ?? numbers.count
+            if index < numbers.count { numbers[index] = own } else { numbers.append(own) }
+            curves[own.from, default: ([], [])].starts.append(index + 1)
+            curves[own.to, default: ([], [])].stops.append(index + 1)
         }
         for bar in bars[..<range.lowerBound] {
             for sign in bar.signs ?? [] where sign.isHairpin { hairpins[sign.number] = sign.name == "stop" ? nil : sign.name }
@@ -302,7 +306,8 @@ extension Sheet {
                 }
                 go(to: tick)
             }
-            let lanes = max(4, bar.voices.filter { $0.staff == 0 }.count + 1)
+            // Four to a staff, as MuseScore counts them; more get numbers that neither staff has.
+            func called(_ place: Int, _ staff: Int) -> String { "\(place < 4 ? 4 * staff + place + 1 : 2 * place + staff + 1)" }
             // The clefs of a staff stand in one voice, in the order of their times, one that begins something at each of them: behind a longer note a clef would come too late.
             // Where there is none, or it begins on the other staff, they have a voice of their own that is not seen; so they do beside a rest that only fills the staff.
             let homes = (0...1).map { staff -> Int? in
@@ -321,7 +326,7 @@ extension Sheet {
                 let starts = Self.starts(events, bar: whole), tuplets = Tuplets(events), beams = beams(events, starts, number, tuplets, metres[number]), pairs = Self.pairs(events)
                 if voice.events.allSatisfy({ $0.gap != nil }) || isFiller(voice) { continue }
                 if !empty, voice.events.allSatisfy(\.pitches.isEmpty), bar.voices.contains(where: { $0.staff == voice.staff && $0 != voice && $0.events.contains { !$0.pitches.isEmpty } && $0.events[0].gap == nil }) { continue }
-                let name = "\(voice.staff * lanes + bar.voices[..<v].filter { $0.staff == voice.staff }.count + 1)"
+                let name = called(bar.voices[..<v].count { $0.staff == voice.staff }, voice.staff)
                 if turns[voice.staff] { go(to: 0) }
                 for (e, written) in events.enumerated() where written.gap == nil {
                     let event = written
@@ -397,7 +402,7 @@ extension Sheet {
             shift(to: whole, nil)
             // The others have a voice of their own that is not seen.
             for staff in 0...1 where !isFile && changes.contains(where: { $0.staff == staff }) {
-                let name = "\(staff * lanes + bar.voices.filter { $0.staff == staff }.count + 1)"
+                let name = called(bar.voices.count { $0.staff == staff }, staff)
                 go(to: 0)
                 for clef in changes.filter({ $0.staff == staff }).sorted(by: { $0.tick < $1.tick }) {
                     wait(to: clef.tick, name, staff)
