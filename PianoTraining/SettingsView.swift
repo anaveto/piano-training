@@ -71,7 +71,7 @@ extension Settings {
             resetJudging()
         case .spare:
             (spareRule, spareOrder) = (first.spareRule, first.spareOrder)
-            (spare.beats, spare.wrong, leastPlayed) = (first.spare.beats, first.spare.wrong, first.leastPlayed)
+            (spare.beats, spare.wrong, spare.easier, leastPlayed) = (first.spare.beats, first.spare.wrong, first.spare.easier, first.leastPlayed)
         case .transposing:
             (transposingRule, transposingOrder) = (first.transposingRule, first.transposingOrder)
             (transposing.first, transposing.most, transposing.step) = (first.transposing.first, first.transposing.most, first.transposing.step)
@@ -80,7 +80,7 @@ extension Settings {
             (rhythmRule, rhythmOrder) = (first.rhythmRule, first.rhythmOrder)
             (rhythm.practice, rhythm.most, rhythm.step, rhythm.varied) = (first.rhythm.practice, first.rhythm.most, first.rhythm.step, first.rhythm.varied)
             (push.firstTempo, push.tries) = (first.push.firstTempo, first.push.tries)
-            (rhythm.share, rhythm.split, rhythm.judgesEvenness) = (first.rhythm.share, first.rhythm.split, first.rhythm.judgesEvenness)
+            (rhythm.share, rhythm.split, rhythm.judgesEvenness, rhythm.bending) = (first.rhythm.share, first.rhythm.split, first.rhythm.judgesEvenness, first.rhythm.bending)
             weakHand = first.weakHand
             resetJudging()
         case .passages:
@@ -529,10 +529,11 @@ struct SettingsSheet: View {
             Number("Strong beats that need a note", "On this many of the strong beats you have to play a note that counts, or the page is not good. Missing two in a row counts as a stop. You also need two of three bass notes. Lower is easier.", usual: first.spare.beats, $settings.spare.beats, 50...100, step: 5) { "\($0)%" }
             Number("Wrong keys, at most", "A key is wrong if it is neither on the page at that beat nor in its chord. One slip on each page is always allowed.", usual: first.spare.wrong, $settings.spare.wrong, 0...30) { "\($0)% of the keys" }
             leastPlayed
+            Toggle("Easier page after a stop", "The next page is easier, and you play only the bass on the strong beats. Off: the same step goes on.", isOn: $settings.spare.easier)
         } header: {
             Text("A good page")
         } footer: {
-            Text("After \(counted(settings.spareRule.firm, "good page")) in a row the next step begins, with less help and harder music. After a stop you get an easier page, where you play only the bass on the strong beats.")
+            Text("After \(counted(settings.spareRule.firm, "good page")) in a row the next step begins, with less help and harder music.")
         }
     }
 
@@ -561,6 +562,17 @@ struct SettingsSheet: View {
             Text("A rhythm gets faster while it is perfect, in other bars each time, until the first mistake. Then it goes back to just below that tempo and rests until the next day. It is known when it was perfect at its goal tempo on \(counted(settings.goalDays, "day")). How large the steps are stands in the settings of “Scales and exercises”.")
         }
         Section {
+            let usual = first.rhythm.bending, end = { (share: Int) in "to \(share)% of the tempo" }
+            Number("A ritardando within a bar", "How slow the music is at its end.", usual: usual.slowShort, $settings.rhythm.bending.slowShort, 40...90, step: 5, text: end)
+            Number("A ritardando over two bars or more", nil, usual: usual.slowLong, $settings.rhythm.bending.slowLong, 40...90, step: 5, text: end)
+            Number("An accelerando within a bar", "How fast the music is at its end.", usual: usual.fastShort, $settings.rhythm.bending.fastShort, 110...200, step: 5, text: end)
+            Number("An accelerando over two bars or more", nil, usual: usual.fastLong, $settings.rhythm.bending.fastLong, 110...200, step: 5, text: end)
+        } header: {
+            Text(Skill.Group.tempo.rawValue)
+        } footer: {
+            Text("So it is in real pieces, whose words give only the direction. On other notes it is another number each time, near these. The number stands above the staves.")
+        }
+        Section {
             Number("Timing of fast notes", "Where notes follow fast, the leeway for timing is no more than this, so that a late note is not taken for the next one.", usual: first.rhythm.share, $settings.rhythm.share, 5...50, step: 5) { "\($0)% of the time to the next note" }
             Toggle(.evenness, isOn: $settings.rhythm.judgesEvenness)
             Number("The right hand's keys begin at", "This key and all above it count as the right hand, all below as the left. C4 is middle C.", usual: nil, $settings.rhythm.split, 36...84) { "\(keyNames[$0 % 12])\($0 / 12 - 1)" }
@@ -577,7 +589,7 @@ struct SettingsSheet: View {
             Number("The check-up begins at", "The check-up begins at this tempo and gets faster while it goes well.", usual: first.technique.first, $settings.technique.first, 20...own.most, step: 10) { "\($0) notes a minute" }
             Goal(settings: $settings, subject: .technique)
             Pushing(push: $settings.push)
-            Number("Keys a day", "As it goes: a new exercise begins in one key, and the next key comes once that one goes at the first tempo. When all 15 go, as many come on a day as fit into one turn of Automatic practice. All: all 15 every day.", usual: first.technique.keysADay, $settings.technique.keysADay, KeysADay.asItGoes...KeysADay.all, text: KeysADay.name)
+            Number("Keys a day", "As it goes: a new exercise begins in one key, and the next key comes once that one goes at the first tempo. On a day come as many keys as fit into one turn of Automatic practice. All: all 15 every day.", usual: first.technique.keysADay, $settings.technique.keysADay, KeysADay.asItGoes...KeysADay.all, text: KeysADay.name)
             Number("Wider leaps come when these are clean at", "When the present leaps are perfect at this share of their goal tempo, wider ones come in. Lower: sooner.", usual: first.technique.opens, $settings.technique.opens, 20...100, step: 5) { "\($0)% of the goal tempo" }
             Number("Done ones that come back in another way", "How often an exercise that is done comes back with another touch, with accents, in triplets or in contrary motion.", usual: first.technique.varied, $settings.technique.varied, 0...100, step: 5) { "\($0)%" }
         } header: {

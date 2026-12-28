@@ -24,7 +24,7 @@ struct Guide: Equatable {
     /// Of Technique: how many of the keys come on a day.
     private static func keys(_ settings: Settings) -> String {
         switch settings.technique.keysADay {
-        case KeysADay.asItGoes: " A new exercise begins in one key. When that one goes at the first tempo, the next key comes. When all keys go, as many come on a day as fit into a short turn, and the others on the next days."
+        case KeysADay.asItGoes: " A new exercise begins in one key. When that one goes at the first tempo, the next key comes. As many keys come on a day as fit into a short turn, and the others on the next days."
         case KeysADay.all: ""
         case let some: " You play an exercise in \(counted(some, "key")) a day; the other keys have their turn on the next days."
         }
@@ -201,14 +201,19 @@ struct Guide: Equatable {
                 "What helps": "While it counts, look at signature, metre and the hardest bar. Keep your eyes ahead of your hands."])
         case .spare:
             guard let step = SpareStep(rawValue: parts[0]) else { return nil }
+            let own = settings.options
             let help = step.kind != nil ? "Only the notes that this step is about are grey. You may leave out black notes, too, except the tune, the bass and one note of each chord."
                 : step == .stage ? "The page as it is printed. After each bar, the notes that you could have left out turn grey." : step.isOpen ? "The notes that you may leave out are grey until the first beat, and again after each bar." : "Black notes count. You may leave out the grey ones."
-            return Guide("Leaving notes out: \(step.name.prefix(1).lowercased() + step.name.dropFirst())", step.task + " Keep going.", [
+            let plays = step.sounds ? "The grey notes, and the metronome." : step == .singer && own.sings ? "The singer’s line." : own.accompanied && own.hands < 2 ? "The other hand." : "Only the metronome."
+            let counts = facts.waits ? "The notes that must be there. The music waits for each of them, and the page does not count for the next step. "
+                : "Above all that the beat goes on. Then the notes that must be there, on time. How long you hold them does not count. "
+            return Guide("Leaving notes out: \(step.name.prefix(1).lowercased() + step.name.dropFirst())", step.task(isAlone: facts.waits, sings: own.sings) + (facts.waits ? "" : " Keep going."), [
                 "On the page": "Real piano music, harder than what you can read at sight. " + help,
                 "The strong beats": "1 and 3 in 4/4, both beats in 6/8, 1 in 2/4 and 3/4.",
                 "One note of each chord": [.first, .strong, .outer, .tune, .choir].contains(step) ? nil : "If bass and tune do not have it, play the third above the bass: it makes the chord major or minor. If there is none, play the seventh. Any octave is right. You may play a note of a broken chord early, on the beat.",
-                "What the app plays": step.sounds ? "The grey notes, and the metronome." : step == .singer ? "The singer’s line." : "Only the metronome.",
-                "What counts": "Above all that the beat goes on. Then the notes that must be there, on time. How long you hold them does not count. " + colours,
+                "In another key": facts.key.map { "All notes move by the same distance: the piece sounds the same, only higher or lower. Think in \($0), and of the steps between the notes." },
+                "What the app plays": facts.waits ? nil : plays,
+                "What counts": counts + colours,
                 "What costs nothing": "Leaving out a grey note, or playing it. Playing the bass or a note of the chord in another octave or with the other hand. Adding a note of the same chord.",
                 "The wrong line": step.hasTune ? "The app takes the top line of the right hand for the tune. If the tune is somewhere else: stop, tap “The tune is another line”, then tap one of its notes. The app remembers it." : nil])
         case .notes where Quiz.kind(item) == nil:
