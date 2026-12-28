@@ -905,6 +905,8 @@ final class UITests: XCTestCase {
     func testAutomaticEar() {
         step("add A")
         see("Connected")
+        // The made-up player waits until the page was read.
+        step("silent")
         enter(training)
         let new = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New note: '")).firstMatch
         // It is heard first; its name comes with the first answer.
@@ -915,14 +917,18 @@ final class UITests: XCTestCase {
         XCTAssertEqual(app.steppers.count, 2)
         XCTAssertEqual(standing("Learning ").map { String($0.prefix(11)) }, ["Learning C4", "Learning E4", "Learning G4"])
         XCTAssertEqual(standing("Known: "), ["Known: 0 of 12 notes"])
+        step("keys 61")
         see("Incorrect")
         XCTAssertTrue(new.waitForExistence(timeout: 5))
-        XCTAssertTrue(["C4", "E4", "G4"].contains { new.label.hasSuffix($0) }, new.label)
+        let named = ["C4": 60, "E4": 64, "G4": 67][String(new.label.suffix(2))]
+        XCTAssertNotNil(named, new.label)
         XCTAssertTrue(sheet.exists)
         shot("named")
         // Playing a new note is no answer.
         XCTAssertEqual(score(), [])
         step("perfect")
+        step("loud")
+        step("keys \(named ?? 60)")
         sleep(25)
         shot("goes on")
         let learning = standing("Learning ")
