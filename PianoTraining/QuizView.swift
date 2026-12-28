@@ -50,8 +50,7 @@ struct AskedView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Play again")
             }
-            Verdict(correct: trainer.incorrect ? false : trainer.phase == .shown ? true : nil)
-            Prompt(prompt, trainer.course, isAutomatic: settings[autoQuiz: trainer.course.subject], pass: trainer.pass)
+            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown ? true : nil, trainer.course, isAutomatic: settings[autoQuiz: trainer.course.subject], pass: trainer.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -112,6 +111,8 @@ struct AskedView: View {
         if trainer.isTurned { return "The notes are right, the lowest one is not" }
         let check = settings[autoQuiz: trainer.course.subject] && trainer.course.isPlacing ? "\(trainer.course.placingText): " : ""
         switch trainer.phase {
+        // The tune's own chords stand above, unless the user found others.
+        case .shown where question.tune != nil && (trainer.found.count != question.answer.count || trainer.found.map(\.name) == question.names): return question.tune!.title
         case .shown: return question.says.isEmpty || question.names == [question.says] ? " " : question.says
         case .answering where question.tune != nil: return check + "Play any chord that fits: \(trainer.done) of \(question.answer.count)"
         case .answering:
@@ -195,7 +196,7 @@ struct QuizPicker: View {
                 ForEach(kinds) { kind in
                     Toggle(isOn: Binding { own.kinds.contains(kind) } set: { _ in own.kinds.formSymmetricDifference([kind]) }) {
                         Text(kind.title)
-                        Text(kind.details).foregroundStyle(.secondary)
+                        Text(kind.details)
                     }
                 }
             } header: { Text("Kinds") } footer: { if !limits { Text("Of each kind everything is asked, or only what is chosen below.") } }

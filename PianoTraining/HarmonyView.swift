@@ -25,7 +25,7 @@ struct HarmonyView: View {
                     Toggle("Automatic", isOn: $settings.autoHarmony).padding(.vertical, 6)
                     if settings.autoHarmony {
                         CourseView(course: course).padding(.vertical, 6)
-                        Number("Target", $settings.harmonyTarget, 10...100) { "\($0) % right" }.padding(.vertical, 6)
+                        Number("Target", $settings.harmonyTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6)
                         Toggle("Only what is chosen", isOn: $settings.harmony.chosen).padding(.vertical, 6)
                     }
                 } footer: {
@@ -79,7 +79,7 @@ struct HarmonyView: View {
             ForEach(Voicing.allCases, id: \.self) { voicing in
                 Toggle(isOn: Binding { own.voicings.contains(voicing) } set: { _ in settings.harmony.voicings.formSymmetricDifference([voicing]) }) {
                     Text(voicing.name)
-                    Text(voicing.details).font(.callout).foregroundStyle(.secondary)
+                    Text(voicing.details).font(.callout)
                 }
                 .padding(.vertical, 4)
             }
@@ -112,13 +112,14 @@ struct OwnAccompaniments: View {
                 Text("The usual one").tag(String?.none)
                 ForEach(all) { Text("As in \($0.name)").tag(Optional($0.id)) }
             }
+            .pickerStyle(.menu)
             .padding(.vertical, 6)
             ForEach(all) { one in
                 LabeledContent("From \(one.name)") {
-                    Button("Remove", role: .destructive) {
+                    Button(role: .destructive) {
                         own.removeAll { $0.id == one.id }
                         if chosen == one.id { chosen = nil }
-                    }
+                    } label: { Text("Remove").foregroundStyle(.badText) }
                     .buttonStyle(.borderless)
                 }
                 .padding(.vertical, 6)
