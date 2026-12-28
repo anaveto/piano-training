@@ -33,6 +33,7 @@ struct ScoreFinder: View {
     @State private var problem: String?
     @State private var reading: Task<Void, Never>?
     @State private var read = ""
+    @State private var web = Web()
 
     private var address: URL {
         switch place {
@@ -53,7 +54,7 @@ struct ScoreFinder: View {
                 if let progress { wait(progress) } else if let pages { choice(pages) } else if place.isFile { Color.clear } else {
                     VStack(spacing: 0) {
                         Text(hint).font(.body).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.vertical, 10).background(Color.card)
-                        Browser(address: address) { take($0) } failed: { problem = $0 }
+                        Browser(web: web, address: address) { take($0) } failed: { problem = $0 }
                     }
                 }
             }
@@ -62,9 +63,19 @@ struct ScoreFinder: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(progress == nil && pages != nil ? "Back" : "Cancel") {
-                        reading?.cancel()
-                        if place.isFile, progress == nil || pages == nil { dismiss() } else if progress != nil { progress = nil } else if pages != nil { pages = nil } else { dismiss() }
+                    if progress == nil, pages != nil, !place.isFile { Button("Back", systemImage: "chevron.backward") { pages = nil } } else {
+                        Button("Cancel") {
+                            reading?.cancel()
+                            if progress != nil, pages != nil { progress = nil } else { dismiss() }
+                        }
+                    }
+                }
+                if progress == nil, pages == nil, !place.isFile {
+                    ToolbarItemGroup(placement: .bottomBar) {
+                        Button("Page before", systemImage: "chevron.backward") { web.view.goBack() }.disabled(!web.goesBack)
+                        Button("Page after", systemImage: "chevron.forward") { web.view.goForward() }.disabled(!web.goesOn)
+                        Spacer()
+                        Button("Load again", systemImage: "arrow.clockwise") { web.view.reload() }
                     }
                 }
             }
@@ -210,13 +221,27 @@ private struct Thumb: View {
 }
 
 /// A web page whose downloads come to the app.
+/// The page of the browser, and whether there is one before and after it.
+@MainActor @Observable private final class Web {
+    private(set) var goesBack = false
+    private(set) var goesOn = false
+    @ObservationIgnored private var watched: [NSKeyValueObservation] = []
+    /// Made once it is seen.
+    @ObservationIgnored private(set) lazy var view: WKWebView = {
+        let view = WKWebView()
+        watched = [view.observe(\.canGoBack) { [weak self] view, _ in MainActor.assumeIsolated { self?.goesBack = view.canGoBack } }, view.observe(\.canGoForward) { [weak self] view, _ in MainActor.assumeIsolated { self?.goesOn = view.canGoForward } }]
+        return view
+    }()
+}
+
 private struct Browser: UIViewRepresentable {
+    let web: Web
     let address: URL
     let take: (URL) -> Void
     let failed: (String) -> Void
 
     func makeUIView(context: Context) -> WKWebView {
-        let view = WKWebView()
+        let view = web.view
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
         view.allowsBackForwardNavigationGestures = true

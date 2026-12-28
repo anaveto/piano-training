@@ -722,7 +722,7 @@ extension Sheet {
         // The neighbour of an ornament has it.
         if id.contains(" ") { return spots.filter { !event($0)!.marks.isDisjoint(with: Self.turning) } }
         if id.hasPrefix("tremolo-to") {
-            let all = spots.filter { spot in event(after: spot).map { $0.bar == spot.bar && event($0)!.length == event(spot)!.length && !event($0)!.pitches.isEmpty && !event($0)!.isGrace && event(spot)!.length.type > 1 && !event(spot)!.length.isTuplet } ?? false }.sorted { ($0.bar, $0.voice, $0.event) < ($1.bar, $1.voice, $1.event) }
+            let all = spots.filter { spot in event(after: spot).map { $0.bar == spot.bar && event($0)!.length == event(spot)!.length && !event($0)!.pitches.isEmpty && !event($0)!.isGrace && event(spot)!.length.type > 1 } ?? false }.sorted { ($0.bar, $0.voice, $0.event) < ($1.bar, $1.voice, $1.event) }
             return all.reduce(into: []) { out, spot in if out.last.map({ $0.bar != spot.bar || $0.voice != spot.voice || $0.event + 1 != spot.event }) ?? true { out.append(spot) } }
         }
         if id == "glissando" {

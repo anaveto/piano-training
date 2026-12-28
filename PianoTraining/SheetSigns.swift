@@ -197,6 +197,11 @@ extension Sheet {
         return own.isEmpty ? nil : own.joined(separator: "-")
     }
 
+    /// Two neighbours that are played in turn, as one tremolo: the first one has the mark.
+    static func areTurned(_ a: Event, _ b: Event) -> Bool {
+        a.marks.contains { $0.hasPrefix("tremolo-to-") } && [a, b].allSatisfy { !$0.isGrace && !$0.pitches.isEmpty && $0.length.type > 1 } && a.length.actual == b.length.actual && a.length.normal == b.length.normal
+    }
+
     /// Its marks as MusicXML has them. `strokes`: of a tremolo between it and the next note ("start"), or the one before ("stop"). `glides`: whether the next note is there.
     static func notations(_ event: Event, tremolo: (type: String, strokes: String)?, glides: Bool) -> [Node] {
         var out: [Node] = []

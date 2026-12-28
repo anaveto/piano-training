@@ -109,8 +109,8 @@ private struct PageBars: View {
     }
 
     /// Where a page is wider than this, nothing more of its bar lines is seen; two pages one below the other have the same width.
-    private static let wide = 2000.0
-    private static func upright(_ picture: UIImage, _ wide: Double) -> UIImage { PhotoReader.upright(picture, most: wide * max(1, picture.size.height / max(1, picture.size.width))) }
+    private nonisolated static let wide = 2000.0
+    private nonisolated static func upright(_ picture: UIImage, _ wide: Double) -> UIImage { PhotoReader.upright(picture, most: wide * max(1, picture.size.height / max(1, picture.size.width))) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -350,7 +350,7 @@ private struct PieceChoice: View {
                 }
             }
             .font(.title3)
-            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or composer")
+            .searchable(text: $search, prompt: "Title or composer")
             .navigationTitle("From which piece?")
             .navigationBarTitleDisplayMode(.inline)
         }

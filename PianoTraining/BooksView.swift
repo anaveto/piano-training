@@ -16,6 +16,7 @@ struct BooksView: View {
     /// The catalogues were asked for other editions too.
     @State private var hasAll = false
     @State private var scans = false
+    @State private var leaving: String?
 
     var body: some View {
         PaperList {
@@ -28,14 +29,14 @@ struct BooksView: View {
                     Section("\(books.all.count) book\(books.all.count == 1 ? "" : "s")") {
                         ForEach(books.all) { book in
                             NavigationLink { BookPage(player: player, statistics: statistics, course: course, id: book.id) } label: { BookRow(book: book, state: Self.state(book)) }
-                                .swipeActions { Button("Remove", role: .destructive) { books.remove(book.id) }.tint(.badText) }
+                                .deletes(book.name, book.loss, word: "Remove", id: book.id, leaving: $leaving) { books.remove(book.id) }
                         }
                     }
                 }
             }
         }
         .font(.title3)
-        .searchable(text: $text, isPresented: $isTyping, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or number of a book")
+        .searchable(text: $text, isPresented: $isTyping, prompt: "Title or number")
         .autocorrectionDisabled()
         .onSubmit(of: .search) { if BookNumber.read(text) != nil { add(text) } else if found.count == 1 { put(found[0]) } }
         .background(Color.paper)
@@ -135,6 +136,7 @@ struct BookPage: View {
     @State private var text = ""
     @State private var found: [ListedPiece] = []
     @State private var title = ""
+    @State private var leaves = false
     /// Books by the typed title.
     @State private var others: [Book] = []
     @State private var showsCamera = false
@@ -190,12 +192,15 @@ struct BookPage: View {
                     }
                     if !unknown.isEmpty { Section("Also in the book, not in the list of pieces") { ForEach(Array(unknown.enumerated()), id: \.offset) { unlisted($0.element, book) } } }
                     if !books.asked.contains(id), !books.isOpen(book) { Section { pictures } footer: { Text("Is something missing? Pictures of the contents pages add what they name.") } }
-                    Section { Button("Remove this book", role: .destructive) { dismiss(); books.remove(id) }.foregroundStyle(.badText) }
+                    Section {
+                        Button("Remove this book", role: .destructive) { leaves = true }.foregroundStyle(.badText)
+                            .confirmationDialog("Remove “\(book.name)”?", isPresented: $leaves, titleVisibility: .visible) { Button("Remove", role: .destructive) { dismiss(); books.remove(id) } } message: { Text(book.loss) }
+                    }
                 }
             }
         }
         .font(.title3)
-        .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Add a piece: composer, title or number")
+        .searchable(text: $text, prompt: "Add a piece")
         .autocorrectionDisabled()
         .background(Color.paper)
         .fullScreenCover(isPresented: $showsCamera) { Scanner(take: { read([$0]) }, takeEach: { read($0) }).ignoresSafeArea() }
@@ -478,3 +483,5 @@ private struct BarcodeCamera: UIViewRepresentable {
         }
     }
 }
+
+private extension Book { var loss: String { byHand.isEmpty ? "Nothing else goes with it." : "The pieces that you added to it by hand go with it." } }

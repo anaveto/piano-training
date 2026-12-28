@@ -197,7 +197,7 @@ extension Sheet {
                         continue
                     }
                     // The second of a tremolo's two chords is in the first one's time already.
-                    if !manner.isPlain, index > 0, voice.events[index - 1].marks.contains(where: { $0.hasPrefix("tremolo-to-") }), voice.events[index - 1].length == event.length { continue }
+                    if !manner.isPlain, index > 0, Self.areTurned(voice.events[index - 1], event) { continue }
                     let order = event.marks.contains("arpeggiate-down") ? pitches.reversed() : pitches, isRolled = event.marks.contains("arpeggiate") || event.marks.contains("arpeggiate-down")
                     let step = isRolled ? min(manner.rolled, length / 2 / Double(max(1, order.count))) : 0
                     all += order.enumerated().map { (on + Double($0.offset) * step, off, $0.element, force, $0.element.isTied && !isShort) }
@@ -245,8 +245,8 @@ extension Sheet {
             let own = min(manner.quick, length / 6), start = to - 4 * own
             return rest + [(main, from, start)] + [near(first), main, near(!first), main].enumerated().map { ($0.element, start + Double($0.offset) * own, start + Double($0.offset + 1) * own) }
         }
-        if event.marks.contains(where: { $0.hasPrefix("tremolo-to-") }), let next, next.length == event.length, !next.pitches.isEmpty {
-            let own = 2 * length, count = max(2, Int(own * manner.trill) / 2 * 2)
+        if let next, Self.areTurned(event, next) {
+            let own = length * (1 + next.length.ticks / event.length.ticks), count = max(2, Int(own * manner.trill) / 2 * 2)
             return (0..<count).flatMap { place in (place % 2 == 0 ? pitches : next.pitches).map { ($0, from + Double(place) * own / Double(count), from + Double(place + 1) * own / Double(count)) } }
         }
         if let mark = event.marks.first(where: { $0.hasPrefix("tremolo-") && !$0.contains("to") }) {

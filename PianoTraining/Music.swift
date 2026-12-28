@@ -88,6 +88,14 @@ struct Reading: Codable, Equatable {
     var hasBook: Bool { takes(Self.book) && kinds.isEmpty && metres.isEmpty && marks.isEmpty }
 }
 
+/// In how many of its keys an exercise, or a passage, comes on one day.
+enum KeysADay {
+    /// One at first, and the next one as soon as it goes there at the first tempo; all of them once each does.
+    static let asItGoes = 0
+    static let all = 15
+    static func name(_ count: Int) -> String { count == asItGoes ? "as it goes" : count == all ? "all" : "\(count)" }
+}
+
 /// The first time with an exercise it is only read: with the metronome, or the music waits for the notes. That round is not graded.
 enum PracticeRound: String, Codable, CaseIterable { case off = "Off", beat = "With the metronome", free = "In free tempo" }
 
@@ -95,7 +103,7 @@ enum PracticeRound: String, Codable, CaseIterable { case off = "Off", beat = "Wi
 struct Playing: Codable, Equatable {
     /// Before a new passage; and the new keys that one goes on to a day.
     var practice = PracticeRound.free
-    var newKeys = 3
+    var newKeys = KeysADay.asItGoes
     /// Exercises that Sight reading in free tempo makes a day of bars that went wrong twice.
     var made = 1
     /// Per cent of the firm passages that come in another rhythm.
@@ -525,6 +533,9 @@ struct Settings: Codable, Equatable {
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["leftButton"] == nil {
             if pedal == leftButton { leftButton = 66 }
             if pedal == rightButton { rightButton = 66 }
+            // All keys, and three new ones, were what the app came with before they came as it goes.
+            if technique.keysADay == KeysADay.all { technique.keysADay = KeysADay.asItGoes }
+            if playing.newKeys == 3 { playing.newKeys = KeysADay.asItGoes }
         }
         let first = Settings()
         // Until version 35 several trainings had these each for itself: what was set in one of them is now that of all.
