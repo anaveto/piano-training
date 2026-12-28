@@ -44,7 +44,8 @@ struct Look: Codable, Equatable {
     enum Phase { case ready, looking, seen(Look, Look.Picture), refused, missing(String) }
     private(set) var phase = Phase.ready
     @ObservationIgnored private let eye = Eye()
-    @ObservationIgnored private var held: Set<Int> = [], task: Task<Void, Never>?
+    @ObservationIgnored private var held: Set<Int> = []
+    @ObservationIgnored private var task: Task<Void, Never>?
 
     func enter() {
         (phase, held) = (.ready, [])

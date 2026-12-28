@@ -174,8 +174,8 @@ extension Course {
     func asked(_ id: String, _ key: Int, _ tempo: Int) -> Wall {
         // Of four notes in any order the step that went wrong most.
         if key == Drill.marked, Drill(id)?.form == .orders {
-            let all = Speeds.shared.turns, own = Drill.everyMark.max { one, other in
-                func times(_ mark: Int) -> Int { all["\(id):\(mark)"]?.suffix(settings.wall.turns).flatMap(\.missed).filter { $0.count > 1 && $0[1] == mark - Drill.marked }.count ?? 0 }
+            let all = Speeds.shared.turns, last = settings.wall.turns, own = Drill.everyMark.max { one, other in
+                func times(_ mark: Int) -> Int { all["\(id):\(mark)"]?.suffix(last).flatMap(\.missed).filter { $0.count > 1 && $0[1] == mark - Drill.marked }.count ?? 0 }
                 return times(one) < times(other)
             }!
             return asked(id, own, tempo)
