@@ -23,9 +23,9 @@ private let sameWords = """
     countdown count_off count_in lead_in pre_roll > count
     turn_down turn_up > volume
     level difficulty hard easy grade simple challenge
-    transpose key
+    transpose transposition key
     key scale tonality
-    dark night theme appearance background white > paper color
+    dark night theme appearance background white border > paper color page
     remind reminder notification notify alert suggest announce
     length duration long short
     order sequence sort random shuffle chance
@@ -44,14 +44,15 @@ private let sameWords = """
     staccato detached
     crescendo diminuendo swell
     rhythm beat groove
-    swing shuffle
+    swing shuffle swung jazz triplet
+    book library
     bar measure
     meter signature
     animation motion effect transition
     repeat again back review
     new introduce add
     scroll move follow
-    cursor pointer playhead
+    cursor pointer playhead marker
     chosen choose select pick filter only
     most maximum limit
     least minimum
@@ -68,7 +69,7 @@ private let pairs = sameWords.split(whereSeparator: \.isWhitespace).filter { $0.
 
 /// Words that say little: they help to rank and are not asked for.
 private let small = Set("""
-    a an the of to in on at is are be it its i my me you your we for and or with do does how what when where which who can could would should want need make let get set
+    a an the of to in on at is am are be it its i my me you your we for and or with do does how what when where which who can could would should want need make let get set
     change turn setting settings option options please up down so that this these there too very as by from if not no app take give have has while will
     """.split(whereSeparator: \.isWhitespace).map(String.init))
 
@@ -339,7 +340,7 @@ struct Finder: Sendable {
         search: for count in stride(from: min(pieces.count, 7), to: 0, by: -1) {
             for start in 0...(pieces.count - count) {
                 let run = pieces[start..<(start + count)].joined(separator: " ")
-                if count == 1, small.contains(run.lowercased()) { continue }
+                if count == 1, pieces.count > 1, small.contains(run.lowercased()) { continue }
                 chord = signed(run)
                 guard !chord.isEmpty else { continue }
                 // Its words are asked for as one.
@@ -392,13 +393,15 @@ struct Finder: Sendable {
             // A rare word says more than one that stands everywhere, and one that nothing fits lowers all alike; a number does not.
             let most = best.max() ?? 0, count = best.reduce(0) { $1 > 0.9 * most ? $0 + 1 : $0 }
             if most == 0, Letters(word).isSign, asked.count > 1 { continue }
-            let weight = most == 0 ? 0.4 : max(0.5, min(1, log(Float(all.count + 1) / Float(count)) / log(Float(all.count + 1)) + 0.2))
+            let weight = most == 0 ? 0.4 : max(0.5, min(1, Foundation.log(Float(all.count + 1) / Float(count)) / Foundation.log(Float(all.count + 1)) + 0.2))
             total += weight; words += 1
             for entry in all.indices where best[entry] > 0 { score[entry] += weight * best[entry]; matched[entry] += 1; named[entry] += inName[entry] }
         }
         guard total > 0 else { return [] }
         var found: [(entry: Int, score: Float)] = []
-        for entry in all.indices where matched[entry] >= words / 2 {
+        // Half of the words have to fit, or as many as fit anywhere.
+        let needed = min(words / 2, matched.max() ?? 0)
+        for entry in all.indices where matched[entry] > 0 && matched[entry] >= needed || words == 0 {
             // What all the words fit is before what some of them fit well.
             let share = words == 0 ? 1 : matched[entry] / words
             found.append((entry, (score[entry] / total + 0.25 * min(1, named[entry] / lengths[entry])) * (0.7 + 0.3 * share) + (titles[entry] == title && (run == nil || meantSigns.contains(entry)) ? 1 : 0) + (all[entry].name == typed ? 1 : 0)))

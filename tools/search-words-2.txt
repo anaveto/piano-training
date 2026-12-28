@@ -1,4 +1,4 @@
-# Trial 2, written after the ranking and run once: nothing is changed for its sake.
+# Trial 2, written after the ranking and run once before anything was changed for it: 47 first, 18 second or third, 7 to the tenth, 28 not among ten.
 = Loudness of the app
 app volume | app voluem
 piano sound too loud | piano sound to loud
