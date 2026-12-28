@@ -21,28 +21,51 @@ struct Engraving {
 
 extension Sheet {
     /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line. `tolerant`: a bar that
-    /// cannot be drawn stays empty, in place of an error. `flows`: the metre may change within a line.
+    /// cannot be drawn stays empty, in place of an error, and a line that cannot is broken. `flows`: the metre may change within a line.
     /// `empty`: also the rests of a voice that has nothing else, beside another one. `stops`: bars that begin a line in any case.
     func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false, flows: Bool = false, empty: Bool = false, stops: Set<Int> = []) throws -> Engraving {
-        var sheet = self, reasons: [Int: String] = [:]
+        var sheet = self, reasons: [Int: String] = [:], stops = stops
         while true {
             do {
                 var out = try sheet.engrave(engraver, most, exercise, flows, empty, stops)
                 (out.missing, out.reasons) = (Set(reasons.keys), reasons)
                 return out
             } catch let error as Broken where tolerant {
-                // The bars that do not even stand alone; if each does, all of the line.
+                // The bars that do not even stand alone. If each does, the line is broken in two; a bar that fails only in its place is empty, too.
                 let held = sheet.ties(), alone = error.bars.filter { bar in
                     do {
                         _ = try engraver.engrave(sheet.music(bar..<bar + 1, ties: held, empty: empty).0, exercise: 0, key: sheet.key(at: bar), keeps: empty)
                         return false
                     } catch { return true }
                 }
+                if alone.isEmpty, error.bars.count > 1 {
+                    stops.insert(error.bars.lowerBound + error.bars.count / 2)
+                    continue
+                }
                 let bad = Set(alone.isEmpty ? Array(error.bars) : alone).subtracting(reasons.keys)
                 guard !bad.isEmpty else { throw error.reason }
-                for bar in bad { (sheet.bars[bar].voices, reasons[bar]) = (Bar().voices, "\(error.reason)") }
+                for bar in bad {
+                    let plain = sheet.plain(bar)
+                    if plain != sheet.bars[bar] {
+                        log.notice("\(self.title, privacy: .public), bar \(bar + 1) without its small notes and tremolos: \(String(describing: error.reason), privacy: .public)")
+                        sheet.bars[bar] = plain
+                    } else { (sheet.bars[bar].voices, reasons[bar]) = (Bar().voices, "\(error.reason)") }
+                }
             } catch let error as Broken { throw error.reason }
         }
+    }
+
+    /// A bar without the small notes beside the piece and without tremolos between two notes: they do not always fit into its time, or under a new clef.
+    private func plain(_ bar: Int) -> Bar {
+        var own = bars[bar]
+        for v in own.voices.indices {
+            let starts = Self.starts(own.voices[v].events, bar: ticks(of: bar))
+            for e in own.voices[v].events.indices {
+                if own.voices[v].events[e].marks.contains("cue") { own.voices[v].events[e] = Event(gap: starts[e + 1] - starts[e]) }
+                own.voices[v].events[e].marks = own.voices[v].events[e].marks.filter { !$0.hasPrefix("tremolo-to-") }
+            }
+        }
+        return own
     }
 
     /// A line that cannot be drawn.
@@ -64,7 +87,7 @@ extension Sheet {
                     let here = (first..<first + number).reduce(0) { $0 + ticks(of: $1) }, share = full > 0 ? Double(here) / Double(full) : bars.count == 1 ? 0.5 : 1
                     var piece: Piece?
                     for share in number == end - first ? [share, 1.35 * share] : [] where piece == nil && share < 0.8 {
-                        do { piece = try engraver.engrave(music, exercise: exercise, key: key(at: first), share: share, keeps: empty) } catch is Engraver.Wide {}
+                        do { piece = try engraver.engrave(music, exercise: exercise, key: key(at: first), share: share, keeps: empty) } catch {}
                     }
                     pieces.append(try piece ?? engraver.engrave(music, exercise: exercise, key: key(at: first), keeps: empty))
                     full = max(full, here)
@@ -214,7 +237,8 @@ extension Sheet {
             // Octave lines of its own; else far above the staff one takes the notes down, below the lower one up.
             var lift = [0, 0]
             let shifts = (bar.octaves ?? []).filter { $0.from < whole }.map { (staff: $0.staff, from: $0.from, to: min(whole, $0.to ?? whole), up: $0.up) }
-            for staff in 0...1 where !isFile && !shifts.contains(where: { $0.staff == staff }) && !bar.clefs.contains(where: { $0.staff == staff && $0.tick > 0 }) {
+            for staff in 0...1 where !isFile && !shifts.contains(where: { $0.staff == staff }) && !bar.clefs.contains(where: { $0.staff == staff && $0.tick > 0 })
+                && !bar.voices.contains(where: { $0.staff == staff && $0.events.last?.isGrace == true }) {
                 let low = clef(staff, at: number).low
                 let steps = bar.voices.flatMap { voice in voice.events.flatMap { $0.pitches.filter { ($0.isAcross ? 1 - voice.staff : voice.staff) == staff }.map { $0.step - low } } }
                 if staff == 0, let top = steps.max(), top > 19, steps.min()! > 4 { lift[0] = top > 26 && steps.min()! > 11 ? 2 : 1 }

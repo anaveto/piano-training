@@ -284,6 +284,16 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             && came.allSatisfy { $0.count <= some } && limits.allSatisfy { $0 } && Speeds.shared.records[first!]!.isDone)
         (Speeds.shared, Shades.shared, day) = kept
     }
+    // Each leap weighs as much as it is frequent in music: whoever has those up to an octave is strong, the widest hardly count.
+    for (name, reaches, wanted) in [("up to an octave", 1...12, 0.8...0.9), ("two octaves", 13...24, 0.08...0.16), ("three and four octaves", 25...48, 0.001...0.01)] {
+        let kept = Speeds.shared
+        Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
+        let own = course(.technique)
+        for exercise in own.exercises(in: Drill.Family.leaps.rawValue) where reaches.contains(Drill(exercise.group)!.leap.reach) { Speeds.shared.take(exercise.id, exercise.keys, tempo: exercise.goal, due: day, push) }
+        let strength = own.strength(Drill.Family.leaps.rawValue)
+        expect("leaps, only those of \(name) at their tempo: \((1000 * strength).rounded() / 10) % learned", wanted.contains(strength))
+        Speeds.shared = kept
+    }
     // Leaps: clean at once, the next ones come in growing steps; those that are clean enough come back in turn with the ones that go ahead, and with the same in minor.
     drills.focus(on: Drill.Family.leaps.rawValue)
     let ladder = drills.leaps
