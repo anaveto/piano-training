@@ -90,17 +90,11 @@ final class Practice {
         Kept.set(open, "openBlock")
     }
 
-    /// The settings of a session: every training by itself, and the band in place of the target of sight reading.
+    /// The settings of a session: every training by itself.
     private static func steered(_ settings: Settings) -> Settings {
         var settings = settings
         (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads, settings.autoTransposing) = (true, true, true, true, true, true, true, true, true, true, true)
         (settings.readsFree, settings.leavesAreas) = (false, true)
-        (settings.target, settings.margin) = ((settings.practiceLow + settings.practiceHigh) / 2, max(1, (settings.practiceHigh - settings.practiceLow) / 2))
-        (settings.rhythmTarget, settings.rhythmMargin) = (settings.target, settings.margin)
-        (settings.harmonyTarget, settings.harmonyMargin) = (settings.target, settings.margin)
-        (settings.leadsTarget, settings.leadsMargin) = (settings.target, settings.margin)
-        (settings.transposingTarget, settings.transposingMargin) = (settings.target, settings.margin)
-        (settings.soloTarget, settings.soloMargin) = (settings.target, settings.margin)
         return settings
     }
 

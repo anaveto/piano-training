@@ -43,6 +43,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 ## Starting and pausing
 
 - In every training the middle pedal starts, pauses and goes on, or another pedal that is chosen. The page says so while it waits. The same question or exercise waits, too.
+- Sheet music goes on where it was paused, and Improvisation with the bar in which it was paused. Both count off before it.
 - The right pedal, if it is chosen, does not pause where it is part of the playing: sheet music and Improvisation. The Pause button does it there.
 - The next exercises stand on the page before they are needed.
 

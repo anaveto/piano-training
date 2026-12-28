@@ -464,8 +464,7 @@ struct PracticeSettings: View {
                      + (off.contains(Subject.chords.rawValue) && played.contains { !off.contains($0.rawValue) } ? " Progressions, Lead sheets and Improvisation are played from chord symbols: with Chord notation off, the app assumes that you can read them." : ""))
             }
             Section {
-                Number("Easier below", "With fewer right notes or answers than this, the app gives you easier questions, easier music or a slower tempo.", usual: first.practiceLow, $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0)%" }
-                Number("Harder above", "With more right notes or answers than this, the app gives you harder questions, harder music or a faster tempo.", usual: first.practiceHigh, $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0)%" }
+                Aim(settings: $settings)
                 Number("Progressions and Improvisation: one exercise on a day, at most", "An exercise rests until tomorrow once it went well, or after it came this many times.", usual: first.tries, $settings.tries, 1...20) { counted($0, "time") }
             } header: {
                 Text("Target for reading, ear, theory and chords")
@@ -473,8 +472,8 @@ struct PracticeSettings: View {
                 Text("It holds for the answers in “Notes and chords by ear”, “Playing by ear”, “Chord notation” and “Keys, intervals, analysis”, and for the notes in “Sight reading”, “Transposing at sight”, “Lead sheets”, “Progressions” and “Improvisation”.")
             }
             Section {
-                Number(.goalScales, usual: first.technique.most / 4, Binding { settings.technique.most / 4 } set: { settings.technique.most = 4 * $0 }, 30...300, step: 5) { "sixteenths at \($0) beats a minute" }
-                Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, max(30, settings.push.firstTempo)...300, step: 5) { "\($0) quarter notes a minute" }
+                Goal(settings: $settings, subject: .technique)
+                Goal(settings: $settings, subject: .rhythm)
                 Number("Done when perfect on", "On this many days an exercise of “Scales and exercises” or “Rhythm”, or a passage of “Learn a piece”, has to be perfect at its goal tempo. Then it is done and comes back seldom.", usual: first.goalDays, $settings.goalDays, 1...30) { counted($0, "day") }
                 Number("The hard spot alone after", "When an exercise of “Scales and exercises” or a passage gets no faster for this long, only the notes that go wrong come for a while.", usual: first.partTurns, $settings.partTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
                 Number("Put aside after", "When an exercise gets no faster for this many days, it is left out for a while.", usual: first.stuckTurns, $settings.stuckTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
@@ -701,7 +700,7 @@ struct TrainingView<Question: View, Controls: View>: View {
                 layout {
                     question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
                         .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress || showsSettings, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
-                    ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors, color: settings.color(.wrong), showsProgress: $showsProgress)
+                    ErrorsView(subject: subject, rows: settings.errors, color: settings.color(.wrong), showsProgress: $showsProgress)
                         .padding(16)
                         .background(Color.card, in: .rect(cornerRadius: 16))
                         .frame(width: wide ? 400 : nil)
@@ -769,15 +768,18 @@ struct Prompt: View {
     }
 }
 
+/// How much was right since the start, beside Back: of answers their number, too; of notes it would say little.
 struct ScoreText: View {
-    let score: Score
+    private let score: Score?, share: Double?
+
+    init(score: Score) { (self.score, share) = (score, score.answers == 0 ? nil : Double(score.right) / Double(score.answers)) }
+    init(share: Double?) { (score, self.share) = (nil, share) }
 
     var body: some View {
-        if score.answers > 0 {
-            let share = (Double(score.right) / Double(score.answers)).formatted(.percent.precision(.fractionLength(0)))
-            Text("\(score.right)/\(score.answers)   \(share)")
+        if let text = share?.formatted(.percent.precision(.fractionLength(0))) {
+            Text((score.map { "\($0.right)/\($0.answers)   " } ?? "") + text)
                 .font(.title2.bold()).monospacedDigit()
-                .accessibilityLabel("Score \(score.right) of \(score.answers), \(share)")
+                .accessibilityLabel(score.map { "Score \($0.right) of \($0.answers), \(text)" } ?? "Accuracy \(text)")
         }
     }
 }
