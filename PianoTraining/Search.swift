@@ -66,9 +66,24 @@ private let sameWords = """
     explain why reason
     listen hear ear
     default reset
+    = 2 second
+    = 4 fourth
+    = 5 fifth
+    = 6 sixth
+    = 7 seventh
+    = 9 ninth
+    = 11 eleventh
+    = 13 thirteenth
+    = 3rds thirds
+    = 7ths sevenths
+    arpeggio arpeggiated > broken chords
     """
 
 private let pairs = sameWords.split(whereSeparator: \.isWhitespace).filter { $0.contains("_") }.map { Letters($0.replacingOccurrences(of: "_", with: "")) }
+
+/// The keys that a number of signs stands for: "E♭ major" finds "3 flats".
+private let signatures = Dictionary(uniqueKeysWithValues: zip(1..., zip(["G", "D", "A", "E", "B", "F♯", "C♯"], ["E", "B", "F♯", "C♯", "G♯", "D♯", "A♯"])).flatMap { count, sharp in [("\(count) sharp\(count > 1 ? "s" : "")", ["\(sharp.0) major", "\(sharp.1) minor"])] }
+    + zip(1..., zip(["F", "B♭", "E♭", "A♭", "D♭", "G♭", "C♭"], ["D", "G", "C", "F", "B♭", "E♭", "A♭"])).flatMap { count, flat in [("\(count) flat\(count > 1 ? "s" : "")", ["\(flat.0) major", "\(flat.1) minor"])] })
 
 /// Words that say little: they help to rank and are not asked for.
 private let small = Set("""
@@ -238,7 +253,8 @@ struct Finder: Sendable {
     /// Which entries are one of a long list, and which have others under them.
     private let isListed: [Bool], isPage: [Bool]
 
-    init(_ all: [Findable], meaning: Meaning? = Meaning.table) {
+    init(_ given: [Findable], meaning: Meaning? = Meaning.table) {
+        let all = given.map { one in signatures[one.name].map { Findable(id: one.id, name: one.name, about: one.about, place: one.place, also: one.also + $0) } ?? one }
         self.all = all
         self.meaning = meaning
         var numbers: [String: Int] = [:], texts: [String] = [], spots: [[Spot]] = [], joints: [Int] = [], lengths: [Float] = [], titles: [String] = [], signs: [String: [Spot]] = [:], known: [String: [String]] = [:]
@@ -480,13 +496,19 @@ struct Finder: Sendable {
             }
             // The single words of a chord count too, less than the chord: "minor" for whatever else is so called.
             let parts = word.split(separator: " ").map(String.init)
+            // "B diminished seventh" stands in "B diminished seventh, tremolo" with all its words.
+            var whole = [Float](repeating: 0, count: place == run && parts.count > 1 ? all.count : 0)
             for part in parts {
+                var own = whole.isEmpty ? [] : [Float](repeating: 0, count: all.count)
+                defer { for entry in whole.indices { whole[entry] += own[entry] / Float(parts.count) } }
                 for (number, sure) in meant(part) {
-                    add(spots[number], place == run ? sure * 0.9 / Float(parts.count) : sure)
+                    if whole.isEmpty { add(spots[number], place == run ? sure * 0.9 : sure) } else { for spot in spots[number] { own[Int(spot.entry)] = max(own[Int(spot.entry)], spot.weight * sure) } }
                     // "B♭ minor" before "B♭m" where it is typed so.
                     if place == run { for spot in spots[number] where spot.weight >= 1 { score[Int(spot.entry)] += 0.02 * sure } }
                 }
             }
+            // All of them count nearly as the chord itself, some of them little.
+            for entry in whole.indices where whole[entry] > 0 { best[entry] = max(best[entry], whole[entry] > 0.85 ? 0.95 * whole[entry] : 0.5 * whole[entry]) }
             if !onlySmall, small.contains(word) {
                 for entry in all.indices where inName[entry] > 0.9 { named[entry] += 0.05 }
                 continue
@@ -512,19 +534,20 @@ struct Finder: Sendable {
         guard let near else { return found.sorted { ($0.score, $1.entry) > ($1.score, $0.entry) }.prefix(limit).map { all[$0.entry] } }
         // One word says little of what is meant: its letters count more, and what they miss has to be nearer.
         // Of those with one word in common the setting that stands nearer to the first page is likelier meant.
-        let isOne = asked.count == 1, gain: Float = isOne ? 0 : 3.7, enough: Float = isOne ? 0.5 : 0.19
+        let isOne = asked.count == 1, gain: Float = isOne ? 0 : 3.7, enough: Float = isOne ? 0.5 : 0.24
         // What the letters find gains by what it means; what they miss comes in where it means nearly the same.
         var sum = [Float](repeating: 0, count: all.count)
         for one in found { sum[one.entry] = one.score * (isOne && all[one.entry].name != typed ? 1 - 0.06 * Float(min(2, max(0, all[one.entry].place.count - 1))) : 1) }
-        // A sign that is typed means itself.
-        for spot in chord where sum[Int(spot.entry)] > 0 { sum[Int(spot.entry)] += gain * 0.18 * spot.weight }
+        // A tune, a chord, a place in an order has no meaning in the table. Where its letters hold all that is typed, it is as near as the nearest setting.
+        let nearest = max(0, near.max() ?? 0)
+        if !isOne { for one in found where rows[one.entry].isEmpty { sum[one.entry] += gain * nearest * 0.96 * pow(min(1, score[one.entry] / max(total, 0.1)), 0.4) } }
         for entry in all.indices where sum[entry] > 0 || near[entry] > enough { sum[entry] += isOne && sum[entry] == 0 ? near[entry] : gain * max(0, near[entry]) }
         // What is far behind the best is left out; of a word that thousands have, the best few hundred are put in order.
         let bar = 0.45 * (sum.max() ?? 0)
         var order: [(entry: Int, sum: Float)] = []
         for entry in all.indices where sum[entry] > 0 && sum[entry] >= bar { 
             // A setting before a page, and before a tune or a place in an order.
-            if all[entry].name != typed { sum[entry] *= isListed[entry] ? 0.81 : isPage[entry] ? 0.86 : 1 }; order.append((entry, sum[entry])) }
+            if all[entry].name != typed { sum[entry] *= isListed[entry] ? 0.68 : isPage[entry] ? 0.86 : 1 }; order.append((entry, sum[entry])) }
         if order.count > 600 {
             var steps = [Int](repeating: 0, count: 257)
             let most = sum.max()!

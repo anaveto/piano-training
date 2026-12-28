@@ -1,0 +1,121 @@
+# Trial 6: 60 other settings drawn with the number 6 from the list of the app's own tree, words made as those of trial 3. Not yet run.
+= Color of notes off the beat or the length
+orange colour | ornage colour
+= Key signatures
+quiz key signature | quiz key signatrue
+= New keys a day
+too many scales a day | too many scales a dya
+= Show the notes of new exercises
+show chords written out | show chrods written out
+= Tune and walking bass
+melody walking bass | melody walkin bass
+= Sight reading
+daily sight reading | daily sihgt reading
+= Home screen and daily targets
+choose home screen and daily goal | choose home screen and daly goal
+= Copy the line
+call and response repeats | call and respnse repeats
+= Melodies, about level 4.0 by ear
+medium ear playback | medium ear plabyack
+= F
+only F major | olny F major
+= Accompany: root and chord
+simple chords for singer | simple chords for snger
+= Play the answer
+hear answer again | hear anwser again
+= At the end within the piece
+practise with surrounding bars | practise with surounding bars
+= Known after
+reading mastered too soon | reading matsered too soon
+= Rounds of a short progression
+repeat ii V I longer | repeat ii V I longre
+= Ticks between beats below
+metronome subdivide slow tempo | metronome subdivde slow tempo
+= Ticks a minute, at least
+more clicks slow music | more clikcs slow music
+= Harmonising tunes
+how to harmonise a melody | how to harmonise a meldoy
+= Weaker hand alone
+left hand exercises | left hnad exercises
+= f
+accent strength | accnet strength
+= ppp
+pianissimo volume | pianisimo volume
+= Note length
+dont score note length jazz | dont score note lenght jazz
+= Phrase endings
+phrase ending questions | phrase endign questions
+= Times in each key
+scale repetitions | scale repetitons
+= A♭m
+only A flat minor | only A flat mnior
+= Guide tones, relatives, substitutes
+theory quiz tritone substitution | theory quiz tritone substituion
+= Loudness of the chords above
+chords too loud over bass | chords too loud ovre bass
+= Progressions, voicings, keys
+choose chord progressions and voicings | choose chord progresions and voicings
+= App plays the bass
+rootless play bass note speaker | rootless play bass note speakr
+= Get faster when perfect
+speed up drills | speed up drlls
+= Levels of the Bach exercises
+only easy Bach reading | only easy Bahc reading
+= Never slow up to
+more thinking time | more thinkign time
+= Changes of key
+modulation questions | modulaton questions
+= Chords
+quiz chords three notes | quiz chrods three notes
+= By chance, more in between
+random order questions | random oder questions
+= A♯m
+only C sharp major minor key | only C shrap minor
+= By heart
+memorise piece | memorsie piece
+= Levels follow your own results
+jumps difficulty rating | jumps dificulty rating
+= Uneven notes
+uneven runs tolerance | uneven runs tolerence
+= Colors for a whole bar, when the next one begins
+hide colours while playing | hide colours whiel playing
+= Too short: always when let go earlier than
+releasing long notes early | releasing long ntoes early
+= Chords under the tune
+block chords under melody | block chords uder melody
+= 5 sharps
+jazz key B major | jazz key B majro
+= Long and short notes
+dotted rhythm scales | dotted rythm scales
+= What to play back
+choose ear training items | choose ear traning items
+= G♯m
+only G sharp minor | only G shapr minor
+= Trading fours
+trading fours | trading fuors
+= Too short: next to shorter notes
+note held too short wrong | note held to short wrong
+= A crescendo or diminuendo: at least
+crescendo not detected | cresendo not detected
+= Chord tones
+improvise chord tones only | improvise chrod tones only
+= Length of each note
+question sound longer | question sound longre
+= G♭
+only G flat | olny G flat
+= Melodies, about level 6.3 by ear
+hard ear playback | hard ear playbakc
+= Hands apart at first
+new piece hands separately | new piece hands seperately
+= viiø7 III7 vi7 in G, chord on its root, left hand
+m7b5 III VI in G left hand | m7b5 III VI in G left hnad
+= B♭sus2/F
+Bbsus2 over F | Bbsus2 ovre F
+= A♯ minor seventh, broken chords
+A#m7 arpeggio up down | A#m7 arpegio up down
+= vi7 II7 ii7 V7 in C, chord on its root, left hand
+VI ii ii V C left hand | VI ii ii V C left hadn
+= Jazz blues in A, a motif
+blues in A motif | blues in A motfi
+= Twelve bars in A, chord tones
+blues A chord notes only | blues A chord ntoes only
