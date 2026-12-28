@@ -285,13 +285,15 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 5))
         shot("count")
-        sleep(16)
-        shot("first line")
-        // Two in one key, 4 beats between them; then 8 beats, and another key.
-        func key(_ number: Int) -> String { line(number).label.components(separatedBy: ", ").last ?? "" }
-        XCTAssertTrue(line(2).exists)
+        // Two in one key, 4 beats between them; then 8 beats, and another key. All of them stand there from the beginning.
+        let keys = (1...4).map { line($0).label.components(separatedBy: ", ").last ?? "" }
+        func key(_ number: Int) -> String { keys[number - 1] }
         XCTAssertEqual(key(1), key(2))
-        for _ in 0..<8 { shot("bar") }
+        XCTAssertNotEqual(key(2), key(3))
+        XCTAssertEqual(key(3), key(4))
+        sleep(14)
+        shot("first line")
+        shot("bar")
         shot("second line")
         XCTAssertTrue(app.staticTexts["Count 2"].waitForExistence(timeout: 50))
         shot("wait in the same key")
@@ -301,8 +303,6 @@ final class UITests: XCTestCase {
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label IN {'Count 5', 'Count 6', 'Count 7', 'Count 8'}")).firstMatch.waitForExistence(timeout: 50))
         }
         shot("wait before another key")
-        XCTAssertNotEqual(key(2), key(3))
-        XCTAssertEqual(key(3), key(4))
         sleep(14)
         shot("third line")
         hold(150) { !line(4).exists || colours(4)[0] < 8 }
@@ -350,8 +350,7 @@ final class UITests: XCTestCase {
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
         XCTAssertEqual(accuracy(), -1)
-        for number in 1...3 { XCTAssertEqual(colours(number), [0, 0, 0, 0]) }
-        XCTAssertFalse(line(5).exists)
+        for number in 1...4 { XCTAssertEqual(colours(number), [0, 0, 0, 0]) }
         shot("new session")
     }
 
