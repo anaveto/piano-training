@@ -166,13 +166,14 @@ How to accompany a song in the way of its style. Each one comes on a single chor
 | 6 | swing over the app's walking bass; blues shuffle; walking bass and chords |
 | 7 | gospel, slow and fast; soul; funk |
 | 8 | bossa nova; samba; montuno over the clave |
-| 9 | one song, three styles: the app names a style and plays two bars of drums, and nothing is written |
+| 9 | one song, three styles: the app names a style and plays two bars of drums, and nothing is written; styles and song can be chosen |
 | 10 | a whole song in a style of the player's choice, and in another one from the middle on |
 
 - The app plays the drums, and the bass where the left hand has none.
 - The first bars are written out. After that the page shows only the symbols.
 - Up to step 8 all notes of the chord and the bass note count, in the rhythm of the style. The same chord at another moment is wrong.
-- In steps 9 and 10 any rhythm of the style is right, and bass note and third or seventh are enough for each chord. The app compares each bar with 59 rhythms of 13 styles.
+- In steps 9 and 10 any rhythm of the style is right, and bass note and third or seventh are enough for each chord. The app compares each bar with 59 rhythms of 13 styles in 4/4, with those of two styles in 3/4 (waltz, ballad) and with one in 6/8.
+- "One song, three styles" takes the ticked styles first, then those that go well, then easy ones; a tune in 3/4 has two rounds, one in 6/8 one. Tunes that were chosen by hand come as they are; without a choice the app takes tunes in 4/4.
 - A style comes in Lead sheets once one of its progressions goes well.
 - The order of the first steps goes by how many songs have the rhythm. For gospel, soul, funk and Latin nobody has counted it: they come in the order of the teachers.
 - The strokes of the drums follow the [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) where it has enough grooves of a style (347 in all). Bossa nova, reggae, country, gospel and salsa, with three or fewer, follow what teachers write.

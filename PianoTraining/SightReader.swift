@@ -1055,13 +1055,17 @@ final class SightReader {
             /// None of the last ones. In the automatic mode one near to the level, and of those one whose chords occur most; in Automatic practice only of those
             /// whose chords are firm in Chord notation. A whole tune in a new key is no longer than two pages.
             func any(_ way: LeadWay, _ sharps: Int, _ item: String?, _ style: Style?) -> LeadBook.Place? {
-                var all = book.takes(own, whole: way.isWhole)
-                if let style { all = style.tunes(all, of: book) }
-                if way.group == .styles {
-                    // In four, where most styles are; and three of them in one that was met before.
-                    all = all.filter { place in Style.Metre(place.extract.map { book.tunes[place.tune].extracts[$0].time } ?? book.tunes[place.tune].song!.time) == .four }
-                    let met = way == .named ? all.filter { course.seen.contains(Songs.mark(book.tunes[$0.tune].id)) } : []
-                    if met.count > 3 { all = met }
+                var all = book.takes(own, way, style)
+                // Tunes that the user chose come as they are.
+                if own.tunes.isEmpty {
+                    if let style { all = style.tunes(all, of: book) }
+                    if way.group == .styles {
+                        // In four, where most styles are; and three of them in one that was met before.
+                        let four = all.filter { Style.Metre(book.time($0)) == .four }
+                        if !four.isEmpty { all = four }
+                        let met = way == .named ? all.filter { course.seen.contains(Songs.mark(book.tunes[$0.tune].id)) } : []
+                        if met.count > 3 { all = met }
+                    }
                 }
                 guard let item else { return all.filter { !recent.contains($0) }.randomElement() ?? all.randomElement() }
                 let known = course.knows.map { book.known(all, sharps: sharps, $0) } ?? all, open = known.isEmpty ? all : known, level = course.tuneLevel(for: item)
@@ -1084,14 +1088,15 @@ final class SightReader {
                 showsNotes = settings.showsNew && course[item].steps == 0 && !course.isPlacing && !way.isFree && way != .chart
             } else {
                 // Chosen tunes come from their beginning to their end, all others by chance.
-                if sheets.isEmpty { sheets = own.list.flatMap { next in own.tunes.isEmpty ? [(next.way, next.style, next.sharps, nil)] : book.takes(own, whole: next.way.isWhole).map { (next.way, next.style, next.sharps, $0) } }.reversed() }
+                if sheets.isEmpty { sheets = own.list.flatMap { next in own.tunes.isEmpty ? [(next.way, next.style, next.sharps, nil)] : book.takes(own, next.way, next.style).map { (next.way, next.style, next.sharps, $0) } }.reversed() }
                 guard let next = sheets.popLast() else { return nil }
                 guard let tune = next.tune ?? any(next.way, next.sharps, nil, next.style) else { continue }
                 (way, sharps, place, style) = (next.way, next.sharps, tune, next.style)
                 (item, tempo, listens, showsNotes, turn) = ("\(style?.id ?? way.rawValue):\(sharps)", own.tempo, settings.listens, own.showsNotes && !way.isFree && way != .chart, nil)
             }
             recent = (recent + [place]).suffix(60)
-            let tune = book.tunes[place.tune], alone = book.music(place), kinds = way == .named ? self.kinds() : [], music = way == .named ? alone.rounds(kinds.map { Style.rhythms($0)[0].style.isSwung }) : alone
+            let tune = book.tunes[place.tune], alone = book.music(place), styles = way == .named ? self.styles(for: alone.time) : [], music = way == .named ? alone.rounds(styles.map(\.isSwung)) : alone, metre = Style.Metre(alone.time) ?? .four
+            guard way != .named || !styles.isEmpty else { continue }
             log.notice("tune \(book.id(place), privacy: .public) for \(item, privacy: .public): level \(book.level(place))\(self.settings.autoLeads ? ", \(self.course.tuneLevel(for: item)) asked" : ", one of those chosen", privacy: .public)")
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
@@ -1124,19 +1129,19 @@ final class SightReader {
                 if way == .named {
                     // Two bars of drums, then the tune, in one style after the other.
                     let round = (alone.bars.count + 2) * time.ticks
-                    for (number, kind) in kinds.enumerated() {
-                        let from = number * round, begin = from + 2 * time.ticks, first = Style.rhythms(kind)[0].style
-                        tapping.feels.append(.init(from: begin, to: from + round, kind: kind))
-                        tapping.drums += first.beats(alone.bars.count + 2, from: from)
-                        tapping.symbols.append((from, kind.rawValue, ""))
+                    for (number, style) in styles.enumerated() {
+                        let from = number * round, begin = from + 2 * time.ticks
+                        tapping.feels.append(.init(from: begin, to: from + round, kind: style.kind, metre: metre))
+                        if settings.harmony.drums { tapping.drums += style.drums.isEmpty ? style.count(settings.metronome ? alone.bars.count + 2 : 2, from: from) : style.beats(alone.bars.count + 2, from: from) }
+                        tapping.symbols.append((from, style.kind.rawValue, ""))
                     }
                     tapping.symbols.sort { $0.tick < $1.tick }
-                    (tapping.drumming, tapping.plays) = (settings.harmony.drumming, "the tune and the drums")
+                    (tapping.drumming, tapping.plays) = (settings.harmony.drumming, tapping.drums.isEmpty ? "the tune" : "the tune and the drums")
                 } else if way == .choice {
-                    // The other half begins with four bars of the song, as its parts do.
-                    let half = max(1, Int((Double(alone.bars.count) / 8).rounded())) * 4, turn = min(half, alone.bars.count - 1) * time.ticks
-                    tapping.feels = [.init(from: 0, to: turn), .init(from: turn, to: alone.bars.count * time.ticks, isOther: true)]
-                    if let first = tapping.symbols.firstIndex(where: { $0.tick >= turn && $0.tick < turn + time.ticks }) { tapping.symbols[first].more = "another style from here" } else {
+                    // The other half begins with four bars of the song, as its parts do. In 6/8 there is one style only.
+                    let half = max(1, Int((Double(alone.bars.count) / 8).rounded())) * 4, turn = min(half, alone.bars.count - 1) * time.ticks, hasOther = Style.Kind.heard(in: metre).count > 1
+                    tapping.feels = [.init(from: 0, to: turn, metre: metre), .init(from: turn, to: alone.bars.count * time.ticks, isOther: hasOther, metre: metre)]
+                    if let first = tapping.symbols.firstIndex(where: { $0.tick >= turn && $0.tick < turn + time.ticks }) { if hasOther { tapping.symbols[first].more = "another style from here" } } else if hasOther {
                         tapping.symbols.insert((turn, "–", "another style from here"), at: tapping.symbols.firstIndex { $0.tick > turn } ?? tapping.symbols.count)
                     }
                     tapping.plays = "the tune"
@@ -1176,11 +1181,9 @@ final class SightReader {
         return nil
     }
 
-    /// Three styles for one song: of those that are firm here, or of the first ones, in another order each time.
-    private func kinds() -> [Style.Kind] {
-        let firm = Set(course.path.filter(course.isFirm).compactMap { Leads.style($0) }.filter { !$0.drums.isEmpty }.map(\.kind)).filter(\.isMarked), first = Style.all.filter { !$0.drums.isEmpty }.map(\.kind).filter(\.isMarked)
-        let more = first.filter { !firm.contains($0) }.reduce(into: [Style.Kind]()) { if !$0.contains($1) { $0.append($1) } }
-        return Array((firm.shuffled() + more).prefix(3)).shuffled()
+    /// The styles of "One song, three styles". Those that are ticked count where the page shows them.
+    private func styles(for time: [Int]) -> [Style] {
+        Style.three(for: time, ticked: settings.autoLeads && !settings.leads.chosen ? [] : settings.leads.rhythms, firm: Set(course.path.filter(course.isFirm).compactMap { Leads.style($0)?.id }))
     }
 
     // MARK: Leaving notes out

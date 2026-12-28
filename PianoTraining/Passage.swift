@@ -876,7 +876,7 @@ final class Passage {
     // MARK: The style of a rhythm that is free
 
     /// `kind`: the style that was asked for; none where the player chooses. `isOther`: it has to be another one than before.
-    struct Feel { let from: Int, to: Int; var kind: Style.Kind?, isOther = false }
+    struct Feel { let from: Int, to: Int; var kind: Style.Kind?, isOther = false, metre = Style.Metre.four }
     /// What was heard there: the style that comes nearest, whether it is the one that is right, and the bars that were in it.
     struct Felt { let asked: Style.Kind?, heard: Style.Kind?, isRight: Bool, right: Int, count: Int }
     @ObservationIgnored private(set) var felt: [Felt] = []
@@ -895,7 +895,7 @@ final class Passage {
             }
             let asked = zip(begins, ends).map { from, to in dues.filter { begin($0) < to && begin($0) >= from }.count }
             // Before the first chord nothing has to be played, and a chord that goes on has a rhythm, too.
-            let first = asked.firstIndex { $0 > 0 } ?? 0, open = Array(struck.indices.dropFirst(first)), near = Style.heard(open.map { struck[$0] }, swing: swing, slack: slack)
+            let first = asked.firstIndex { $0 > 0 } ?? 0, open = Array(struck.indices.dropFirst(first)), near = Style.heard(open.map { struck[$0] }, in: feel.metre, swing: swing, slack: slack)
             let best = near.max { $0.value.whole < $1.value.whole }, before = felt.last?.heard
             let own = feel.kind.flatMap { near[$0] } ?? best?.value, name = feel.kind ?? best?.key
             let isNearest = feel.kind == nil || (best?.value.whole ?? 0) - (own?.whole ?? 0) < Style.margin, isNew = !feel.isOther || name != before

@@ -2858,8 +2858,8 @@ final class UITests: XCTestCase {
         func harmony(_ style: String, _ progression: String, _ more: String = "") -> String {
             "\"autoHarmony\":false,\"harmony\":{\"progressions\":[\"\(progression)\"],\"voicings\":[],\"rhythms\":[\"\(style)\"],\"keys\":[7],\"tempo\":110,\"listens\":false\(more)}"
         }
-        func leads(_ way: String, _ keys: String, _ tune: String, _ tempo: Int) -> String {
-            "\"autoLeads\":false,\"leads\":{\"ways\":[\(way.isEmpty ? "" : "\"\(way)\"")],\"rhythms\":[\(way.isEmpty ? "\"push\"" : "")],\"keys\":[\(keys)],\"tunes\":[\(tune.isEmpty ? "" : "\"\(tune)\"")],\"tempo\":\(tempo),\"listens\":false}"
+        func leads(_ way: String, _ keys: String, _ tune: String, _ tempo: Int, _ styles: [String] = []) -> String {
+            "\"autoLeads\":false,\"leads\":{\"ways\":[\(way.isEmpty ? "" : "\"\(way)\"")],\"rhythms\":[\((way.isEmpty ? ["push"] : styles).map { "\"\($0)\"" }.joined(separator: ","))],\"keys\":[\(keys)],\"tunes\":[\(tune.isEmpty ? "" : "\"\(tune)\"")],\"tempo\":\(tempo),\"listens\":false}"
         }
         // Where they are chosen.
         begin("{\(common),\(harmony("country", "I-IV-V-I"))}", "Progressions")
@@ -2917,6 +2917,14 @@ final class UITests: XCTestCase {
         shot("three styles, played")
         said("(?s).*% right.*(: more like |: not heard).*", 120)
         shot("three styles, judged")
+        // The song that was chosen, in the styles that are ticked; one in 3/4 in the two that there are.
+        for (tune, title, names) in [("ewld-1110", "Aloha Oe", ["Country", "Bossa nova", "Funk"]), ("ewld-1093", "The Black Velvet Band", ["Waltz", "Ballad"])] {
+            play("Lead sheets", leads("named", "0", tune, 180, ["country", "bossa", "funk"]), title + ".*one song, three styles.*")
+            sleep(6)
+            shot("\(title) in chosen styles")
+            said("(?s)" + names.map { "(?=.*\($0)(:| right))" }.joined() + ".*% right.*", 120)
+            shot("\(title) in chosen styles, judged")
+        }
         play("Lead sheets", leads("choice", "0", "ewld-1110", 180), "Aloha Oe.*whole song in your own style.*")
         sleep(4)
         shot("one's own style")

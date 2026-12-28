@@ -107,6 +107,7 @@ final class LeadBook {
         return "\(tune.id)/" + (place.extract.map { "\(tune.extracts[$0].number ?? $0 + 1)" } ?? "song")
     }
     func level(_ place: Place) -> Double { place.extract.map { tunes[place.tune].extracts[$0].level } ?? tunes[place.tune].level }
+    func time(_ place: Place) -> [Int] { place.extract.map { tunes[place.tune].extracts[$0].time } ?? tunes[place.tune].song!.time }
     /// Its bars.
     func music(_ place: Place) -> Tune.Extract {
         let tune = tunes[place.tune]
@@ -143,6 +144,11 @@ final class LeadBook {
             return (settings.tunes.isEmpty || settings.tunes.contains(tune.id)) && (settings.styles.isEmpty || !settings.styles.isDisjoint(with: tune.styles))
                 && (!settings.byLevel || level(place) >= Double(settings.levelLow) / 10 && level(place) <= Double(settings.levelHigh) / 10)
         }
+    }
+
+    /// Those of them that a way can take, or the style in its place: a style has its own metre, and where the rhythm is free the app has to know some for the metre.
+    func takes(_ settings: Leads, _ way: LeadWay, _ style: Style?) -> [Place] {
+        takes(settings, whole: way.isWhole).filter { place in style?.suits(time(place)) ?? (way.group != .styles || Style.Metre(time(place)) != nil) }
     }
 
     private func tonic(_ place: Place, _ sharps: Int) -> Int { Together.tonic(MusicKey(rawValue: sharps + (tunes[place.tune].minor ? 22 : 7))) }
@@ -260,7 +266,7 @@ enum LeadWay: String, Codable, CaseIterable, Identifiable {
          "stride": "the left hand has the bass note on the strong beats and the chord on the others", "walking": "the left hand walks from chord to chord, a note on each beat; it is written out", "fills": "where the tune pauses, the right hand fills in with chord notes, written out; the left hand has the chords",
          "yours": "only the tune and the symbols stand there; to each symbol the left hand plays its bass note and the third or seventh, in whatever pattern",
          "whole": "the same from the first bar to the last, over as many pages as it takes", "heart": "notes and symbols disappear, more of them each time that it goes well, until none is left",
-         "chart": "a whole song as a page of numbers, 1 5 6- 4, four bars to a line; the key is said before the start, and you play root and chord", "named": "the app names a style and gives two bars of drums; you accompany eight bars in it, then the same bars in two other styles",
+         "chart": "a whole song as a page of numbers, 1 5 6- 4, four bars to a line; the key is said before the start, and you play root and chord", "named": "the app names a style and gives two bars of drums; you accompany eight bars in it, then the same bars in two other styles; those that you choose under “Styles” come first",
          "choice": "you see the tune, the symbols and the tempo; you choose the style, and another one from the middle of the song on"][rawValue]!
     }
     /// How much harder than the first one, in steps of the path, and how fast against it.
@@ -307,17 +313,24 @@ struct Leads: Codable, Equatable {
         var all: [(level: Double, item: String)] = []
         let hasSongs = !LeadBook.isThere || !LeadBook.shared.takes(self, whole: true).isEmpty
         let isAll = !chosen || ways.isEmpty && rhythms.isEmpty
+        // Of tunes that were chosen no style comes that has another metre.
+        let isCut = LeadBook.isThere && !(tunes.isEmpty && styles.isEmpty && !byLevel)
+        func metres(whole: Bool) -> Set<Style.Metre> { isCut ? Set(LeadBook.shared.takes(self, whole: whole).compactMap { Style.Metre(LeadBook.shared.time($0)) }) : [.four, .three, .six] }
+        let parts = metres(whole: false), songs = metres(whole: true)
+        let own = LeadWay.allCases.filter { way in (isAll || ways.contains(way)) && (hasSongs || !way.isWhole) && (way.group != .styles || !(way.isWhole ? songs : parts).isEmpty) }.map { (id: $0.rawValue, level: $0.level) }
         // The styles go on from the held chord.
-        for way in LeadWay.allCases.filter({ (isAll || ways.contains($0)) && (hasSongs || !$0.isWhole) }).map({ (id: $0.rawValue, level: $0.level) }) + Style.all.filter({ isAll || rhythms.contains($0.id) }).map({ (id: $0.id, level: LeadWay.block.level + $0.level) }) {
+        for way in own + Style.all.filter({ (isAll || rhythms.contains($0.id)) && parts.contains($0.metre) }).map({ (id: $0.id, level: LeadWay.block.level + $0.level) }) {
             for sharps in chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey.place(signs: sharps), "\(way.id):\(sharps)")) }
         }
         return all.sorted { ($0.level, $0.item) < ($1.level, $1.item) }.map(\.item)
     }
 
+    /// The chosen ways, and the chosen styles in the place of a way.
+    var plays: [(way: LeadWay, style: Style?)] { LeadWay.allCases.filter(ways.contains).map { ($0, nil) } + Style.all.filter { rhythms.contains($0.id) }.map { (.block, $0) } }
     /// Everything once, but for the tunes: those come by chance.
     var list: [(way: LeadWay, style: Style?, sharps: Int)] {
         let own = order.sorted(keys.map { MusicKey(rawValue: $0 + 7) }, minor: false).map(\.sharps)
-        return LeadWay.allCases.filter(ways.contains).flatMap { way in own.map { (way, nil, $0) } } + Style.all.filter { rhythms.contains($0.id) }.flatMap { style in own.map { (.block, style, $0) } }
+        return plays.flatMap { play in own.map { (play.way, play.style, $0) } }
     }
 
     static func split(_ item: String) -> (way: LeadWay, sharps: Int)? {

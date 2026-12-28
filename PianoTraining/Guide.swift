@@ -159,12 +159,14 @@ struct Guide: Equatable {
                     "What helps": "Before you begin, play 1, 4, 5 and 6- of the key once: most songs need little more."])
             }
             if way.group == .styles {
-                let known = Style.Kind.heard.map { $0 == .pop ? "Pop with chords held or on every beat" : $0.rawValue }.joined(separator: ", ")
+                let known = Style.Kind.heard(in: .four).map { $0 == .pop ? "Pop with chords held or on every beat" : $0.rawValue }.joined(separator: ", ")
+                let drums = settings.harmony.drums ? "The tune and the drums. They begin two bars before you: they show the tempo and the style. A ballad has no drums: ticks show its tempo." : "The tune. You switched the drums off: two empty bars come before it."
                 return Guide("Lead sheets: \(way == .named ? "one song, three styles" : "your own style")", way.task, [
                     "On the page": "The tune with its chord symbols. No rhythm is written for you.",
                     "What to play": way.task + (way == .named ? " Keep the style until the drums stop. After that comes the same music in another style." : ""),
-                    "What the app plays": facts.waits ? nil : way == .named ? "The tune and the drums. They begin two bars before you: they show the tempo and the style." : "The tune.",
-                    "The styles that the app knows": known + ". You learned their rhythms in the steps before; other common ones of each style are right, too.",
+                    "What the app plays": facts.waits ? nil : way == .named ? drums : "The tune.",
+                    "Which styles come": way == .named ? "First those that you chose under “Styles” on the first page, then those that go well, then easy ones. Which song comes you can choose there, too, under “Tunes”." : nil,
+                    "The styles that the app knows": known + ". In 3/4: Waltz and Ballad, in 6/8: Slow in six. You learned their rhythms in the steps before; other common ones of each style are right, too.",
                     "Chord symbols": symbols + further,
                     "“Swing” over the music": facts.isSwung ? swing : nil,
                     "What counts": "Two things. The rhythm: when you strike bass and chords is compared with the rhythms of the style, bar by bar. And the chords: to each symbol its bass note, and the third or the seventh, at any time before the next symbol. " + (way == .choice ? "The second half has to be in another style than the first. " : "") + colours,
