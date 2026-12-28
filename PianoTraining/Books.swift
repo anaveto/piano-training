@@ -123,7 +123,6 @@ final class BookReader {
     private var byComposer: [Int: [Int]] = [:], entries: [Int: [Entry]] = [:]
     /// The composers by the sound of their names.
     private var named: [String: [Int]] = [:]
-    /// The same names by how they begin, and what was asked before: a page is read in several ways.
     /// Who has a piece with this title, or with this number: for lines without a composer.
     private lazy var titled: (names: [Set<String>: Set<Int>], numbers: [String: Set<Int>]) = {
         var names: [Set<String>: Set<Int>] = [:], numbers: [String: Set<Int>] = [:]
@@ -133,6 +132,7 @@ final class BookReader {
         }
         return (names, numbers)
     }()
+    /// The same names by how they begin, and what was asked before: a page is read in several ways.
     private lazy var begins = Dictionary(grouping: named.keys.map { ($0, Array($0.utf8)) }) { $0.1.prefix(3) }
     private var known: [String: [Int]] = [:], nearly: [String: Int?] = [:]
 
