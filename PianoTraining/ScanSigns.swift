@@ -24,6 +24,8 @@ struct ScanSigns {
     private var said: [String] = []
     /// Small notes at which the picture does not show whether they have the stroke.
     private var unclear: [Sheet.Place] = []
+    /// Where something stands that may be a finger: it is not written, only shown.
+    private var doubts: [ScanRepair.Change] = []
 
     struct Column {
         let bar: Int, staff: Int, tick: Int, isGrace: Bool, line: Int
@@ -37,9 +39,9 @@ struct ScanSigns {
     }
 
     /// `said`: what was found, for the log.
-    static func added(to sheet: Sheet, ink: ScanInk, picture: CGImage) -> (sheet: Sheet, said: [String], unclear: [Sheet.Place]) {
+    static func added(to sheet: Sheet, ink: ScanInk, picture: CGImage) -> (sheet: Sheet, said: [String], unclear: [Sheet.Place], doubts: [ScanRepair.Change]) {
         let staves = "\(ink.staves.count) staves, \(ink.staves.count { !$0.clefs.isEmpty }) with a clef, lines \(String(format: "%.1f", ink.space)) points apart\(ink.isPale ? ", pale" : "")"
-        guard var own = ScanSigns(sheet, ink, picture) else { return (sheet, [staves + ": no signs looked for"], []) }
+        guard var own = ScanSigns(sheet, ink, picture) else { return (sheet, [staves + ": no signs looked for"], [], []) }
         own.said.insert(staves + ", \(own.columns.count { $0.isSure }) of \(own.columns.count) heads found again", at: 0)
         own.words()
         own.fingers()
@@ -47,7 +49,7 @@ struct ScanSigns {
         own.slurs()
         own.strokes()
         own.ornaments()
-        return (own.sheet, own.said, own.unclear)
+        return (own.sheet, own.said, own.unclear, own.doubts)
     }
 
     private init?(_ sheet: Sheet, _ ink: ScanInk, _ picture: CGImage) {
@@ -665,7 +667,7 @@ struct ScanSigns {
             for one in own { let part = soft.part(Int((one.x - Double(wide) / 2).rounded()), Int((one.y - Double(size) / 2).rounded()), wide, size); for i in sum.values.indices { sum.values[i] += part.values[i] / Float(own.count) } }
             shapes.append((digit, sum))
         }
-        var unsure = 0
+        var unsure = 0, maybe: Set<Int> = []
         // Where one touches a slur or another figure it is looked for with the page's own shapes.
         for i in columns.indices where !ink.isPale {
             let c = columns[i], staff = index(c), over = min(c.top, top(staff, c.x)), under = max(c.bottom, top(staff, c.x) + 4 * gap(staff))
@@ -684,12 +686,20 @@ struct ScanSigns {
                 for one in best.sorted(by: { $0.like > $1.like }) where !found.contains(where: { abs($0.digit.x - one.x) < 0.8 * u && abs($0.digit.y - one.y) < 0.6 * high }) {
                     guard !boxes.contains(where: { $0.contains(CGPoint(x: one.x, y: one.y)) }), let column = column(of: one, isAlone: false) else { continue }
                     let c = columns[column], off = abs(one.x - c.x) / u, far = min(abs(one.y - min(c.top, top(index(c), c.x))), abs(one.y - max(c.bottom, top(index(c), c.x) + 4 * gap(index(c))))) / u
-                    if (0.4...4.5).contains(far), one.like > (one.digit == 1 ? 0.86 : 0.84) && off <= 0.5 || one.like > (one.digit == 1 ? 0.86 : 0.8) && off <= 0.36 { found.append((one, column)) } else { unsure += 1; Self.trace("unsure \(one.digit) \(one.like) at \(one.x) \(one.y) bar \(columns[column].bar + 1)") }
+                    if (0.4...(one.like > 0.88 ? 6 : 4.5)).contains(far), one.like > (one.digit == 1 ? 0.86 : 0.84) && off <= 0.5 || one.like > (one.digit == 1 ? 0.86 : 0.8) && off <= 0.36 { found.append((one, column)) } else {
+                        unsure += 1
+                        if off <= 0.36, c.heads.allSatisfy({ abs($0 + c.down - one.y) > 1.25 * u }) { maybe.insert(column) }
+                        Self.trace("unsure \(one.digit) \(one.like) at \(one.x) \(one.y) bar \(columns[column].bar + 1)") }
                 }
             }
         }
         for one in found { let c = columns[one.column]; Self.trace("finger \(one.digit.digit) like \(one.digit.like) at \(one.digit.x) \(one.digit.y) for \(c.bar + 1) \(c.staff) \(c.tick) \(c.isGrace ? 1 : 0) note \(c.x) \(c.top) \(c.bottom)") }
-        said.append("\(found.count) fingers, \(unsure) places not sure")
+        maybe.subtract(found.map(\.column))
+        said.append("\(found.count) fingers, \(unsure) places not sure, \(maybe.count) of them likely")
+        // Many of them on one page are something else.
+        if maybe.count <= 12 {
+            doubts = maybe.sorted().enumerated().map { ScanRepair.Change(id: $0, kind: .bar, bars: columns[$1].bar...columns[$1].bar, staff: columns[$1].staff, text: "A finger number in @ is not clear.", notes: []) }
+        }
         for (i, own) in Dictionary(grouping: found, by: \.column) {
             // High figures belong to high notes.
             let c = columns[i], fingers = own.map(\.digit).sorted { $0.y > $1.y }
@@ -996,7 +1006,9 @@ struct ScanSigns {
         }
         said.append("\(count) places read for words")
     }
-    nonisolated(unsafe) static var trace: (String) -> Void = { _ in }
+    /// For tools/check-picture: what was seen where, and what became of it.
+    nonisolated(unsafe) static var traced: ((String) -> Void)?
+    private static func trace(_ text: @autoclosure () -> String) { if let traced { traced(text()) } }
 }
 
 /// How a page lies in a picture: taken from above it may come on its side or upside down.
