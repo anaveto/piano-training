@@ -87,13 +87,13 @@ struct RepertoireView: View {
                 .swipeActions { Button("Not this one", role: .destructive) { mine.refuse(pick.id); choose() } }
             }
             if picks.isEmpty { Text(isChosen ? wish.fromBooks ?? false ? "Nothing in your books fits what is chosen here." : "Nothing fits what is chosen here." : "Looking…").foregroundStyle(.secondary) }
-            LabeledContent("Easier or harder") {
-                Stepper(wish.shift == 0 ? "as it suits you" : "\(abs(wish.shift)) step\(abs(wish.shift) == 1 ? "" : "s") \(wish.shift < 0 ? "easier" : "harder")", value: $wish.shift, in: -5...5).fixedSize()
+            Number("Easier or harder", "The app looks for pieces that you can learn soon. One step makes them about one level easier or harder.", usual: nil, $wish.shift, -5...5) {
+                $0 == 0 ? "as it suits you" : "\(abs($0)) step\(abs($0) == 1 ? "" : "s") \($0 < 0 ? "easier" : "harder")"
             }
-            Picker("To learn in", selection: $wish.stay) { ForEach(NextPieces.Stay.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu)
-            Chosen("Work on", Trained.allCases, $wish.focus, none: "Your weakest areas") { $0.name }
-            if !Books.shared.all.isEmpty { Toggle("Only from my books", isOn: Binding { wish.fromBooks ?? false } set: { wish.fromBooks = $0 }) }
-            Chosen("Period", ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
+            Picker("To learn in", "How long one piece may take you. Days: short, easier pieces. Months: long, harder ones.", selection: $wish.stay) { ForEach(NextPieces.Stay.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu)
+            Chosen("Work on", "What the pieces train. “Your weakest areas”: where the least was right so far.", Trained.allCases, $wish.focus, none: "Your weakest areas") { $0.name }
+            if !Books.shared.all.isEmpty { Toggle("Only from my books", "Only pieces in the books under “My books” come. Off: any piece of the list.", isOn: Binding { wish.fromBooks ?? false } set: { wish.fromBooks = $0 }) }
+            Chosen("Period", nil, ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
         } header: { Text("Next pieces") } footer: { Text("Short pieces that train what goes least well, easy enough to be learned soon. Swipe a piece away and it does not come again.") }
     }
 
@@ -199,17 +199,17 @@ struct RepertoireView: View {
 
 /// Several of a few, chosen in a menu that stays open.
 private struct Chosen<Value: Hashable>: View {
-    let title: String, all: [Value], none: String, name: (Value) -> String
+    let words: Words, all: [Value], none: String, name: (Value) -> String
     @Binding var chosen: Set<Value>
 
-    init(_ title: String, _ all: [Value], _ chosen: Binding<Set<Value>>, none: String, name: @escaping (Value) -> String) { (self.title, self.all, _chosen, self.none, self.name) = (title, all, chosen, none, name) }
+    init(_ title: String, _ about: String?, _ all: [Value], _ chosen: Binding<Set<Value>>, none: String, name: @escaping (Value) -> String) { (words, self.all, _chosen, self.none, self.name) = (Words(title, about), all, chosen, none, name) }
 
     var body: some View {
-        LabeledContent(title) {
+        Labeled(words) {
             Menu(chosen.isEmpty ? none : all.filter(chosen.contains).map(name).joined(separator: ", ")) {
                 Button(none) { chosen = [] }
                 ForEach(all, id: \.self) { one in
-                    Toggle(name(one), isOn: Binding { chosen.contains(one) } set: { if $0 { chosen.insert(one) } else { chosen.remove(one) } })
+                    Toggle(name(one), nil, isOn: Binding { chosen.contains(one) } set: { if $0 { chosen.insert(one) } else { chosen.remove(one) } })
                 }
             }
             .menuActionDismissBehavior(.disabled)
@@ -287,7 +287,7 @@ struct RepertoirePiece: View {
                 }
             }
             Section {
-                Picker("Status", selection: Binding { own?.state } set: { set($0) }) {
+                Picker("Status", "How far you are with this piece. What you can play or once played tells the app how hard the next ones may be.", selection: Binding { own?.state } set: { set($0) }) {
                     Text("Not on your list").tag(OwnPiece.State?.none)
                     ForEach(OwnPiece.State.allCases) { Text($0.rawValue).tag(OwnPiece.State?.some($0)) }
                 }
@@ -295,15 +295,13 @@ struct RepertoirePiece: View {
                     Button("Played today") { mine.played(id) }.disabled(own.played.contains { Calendar.current.isDate($0, inSameDayAs: .practice) })
                     if let last = own.played.max() { LabeledContent("Last played", value: last.formatted(date: .long, time: .omitted)) }
                     if own.state == .can {
-                        Toggle("Keep it ready", isOn: Binding { own.pause != nil } set: { on in change { $0.pause = on ? 7 : nil } })
+                        Toggle("Keep it ready", "The piece comes back to be played again: first after 7 days, then after twice as long each time, up to 120 days.", isOn: Binding { own.pause != nil } set: { on in change { $0.pause = on ? 7 : nil } })
                         if let due = own.due { LabeledContent("Comes back", value: due.formatted(date: .long, time: .omitted)) }
                     }
                     if work == nil {
                         TextField("Title", text: text(\.title))
                         TextField("Composer", text: text(\.composer))
-                        LabeledContent("Level to play") {
-                            Stepper(own.level?.formatted(.number.precision(.fractionLength(1))) ?? "not set", value: Binding { own.level ?? 0 } set: { new in change { $0.level = new == 0 ? nil : new } }, in: 0...12, step: 0.5).fixedSize()
-                        }
+                        OwnLevel("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest. It helps the app to choose the next ones.", Binding { own.level } set: { new in change { $0.level = new } })
                     }
                     TextField("Book", text: text(\.book))
                     TextField("Remarks", text: text(\.note), axis: .vertical)

@@ -587,7 +587,7 @@ struct SheetEditor: View {
                 if !standing.isEmpty { here }
                 if let bar = first?.bar, sheet.bars[bar].ticks == nil, sheet.excess(bar) != 0 { Button("Make it fit") { var new = sheet; let done = new.fit(bar); take(new, saying: done ?? "Nothing fits by itself: please compare with the page.") }.buttonStyle(.tall).fixedSize() }
                 if keys == .change, pick.bars != nil {
-                    Picker("Hands", selection: Binding { pick.hand } set: { (hand, pick.hand) = ($0, $0) }) {
+                    Picker("Hands", nil, selection: Binding { pick.hand } set: { (hand, pick.hand) = ($0, $0) }) {
                         Text("Both").tag(2)
                         Text("Right").tag(0)
                         Text("Left").tag(1)
@@ -596,7 +596,7 @@ struct SheetEditor: View {
                 } else if keys == .change, let earlier, pick.notes.count == 1, let own = pick.notes.first, own.place != earlier.place {
                     Button("Choose up to here") { (pick, self.earlier) = (sheet.choice(from: earlier, to: own), nil) }.buttonStyle(.tall).fixedSize()
                 } else if keys == .change, !pick.isEmpty { Button("All like this") { (pick, fingered) = (sheet.alike(pick), 0) }.buttonStyle(.tall).fixedSize() }
-                if keys == .change { Toggle("Several", isOn: $adds).toggleStyle(.button).buttonStyle(.bordered).fixedSize() }
+                if keys == .change { Toggle("Several", nil, isOn: $adds).toggleStyle(.button).buttonStyle(.bordered).fixedSize() }
                 if !odd.isEmpty { Button { goToOdd() } label: { Label("\(odd.count) to look at", systemImage: "arrow.right").lineLimit(1) }.buttonStyle(.tall).fixedSize().accessibilityLabel("Next bar to look at") }
             }
             // What is put in or taken out most often stands here in any case.
@@ -644,7 +644,7 @@ struct SheetEditor: View {
     /// What the keys of the piano do.
     private var keyboard: some View {
         HStack(spacing: 12) {
-            Picker("Keys", selection: $keys) { ForEach(Keys.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
+            Picker("Keys", nil, selection: $keys) { ForEach(Keys.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
                 .onChange(of: keys) { if keys == .write { cursor = sheet.chosen(pick, rests: true).first?.spot ?? Spot(bar: sheet.bars.count - 1, voice: 0, event: 0, pitch: nil) } else { pick = Pick(Set([cursor].compactMap { $0 })) } }
             Button("Play it in time", systemImage: "record.circle") { record() }.buttonStyle(.tall).disabled(midi.connected == nil)
             Spacer(minLength: 0)
@@ -941,24 +941,24 @@ private struct Facts: View {
                 Section {
                     TextField("Title", text: $sheet.title)
                     TextField("Composer", text: $sheet.composer)
-                    Number("Tempo", $sheet.tempo, 20...300, step: 2) { Piece.tempo($0, sheet.time(at: 0).beats, sheet.time(at: 0).unit) }
+                    Number("Tempo", nil, usual: nil, $sheet.tempo, 20...300, step: 2) { Piece.tempo($0, sheet.time(at: 0).beats, sheet.time(at: 0).unit) }
                 }
                 Section {
-                    if bar > 0 { Toggle("From \(sheet.name(bar..<bar + 1)) on, not from the beginning", isOn: $isHere) }
-                    Picker("Mode", selection: $sheet.isMinor) {
+                    if bar > 0 { Toggle("From \(sheet.name(bar..<bar + 1)) on, not from the beginning", nil, isOn: $isHere) }
+                    Picker("Mode", nil, selection: $sheet.isMinor) {
                         Text("Major").tag(false)
                         Text("Minor").tag(true)
                     }
                     .pickerStyle(.segmented)
                     LabeledContent("Key") {
-                        Picker("", selection: Binding { sheet.sharps(at: from) } set: { sheet.setSharps($0, at: from, follows: follows) }) {
+                        Picker("", nil, selection: Binding { sheet.sharps(at: from) } set: { sheet.setSharps($0, at: from, follows: follows) }) {
                             ForEach(-7...7, id: \.self) { own in Text("\(MusicKey(rawValue: own + (sheet.isMinor ? 22 : 7)).name) (\(own == 0 ? "no signs" : "\(abs(own)) \(own > 0 ? "♯" : "♭")"))").tag(own) }
                         }
                         .pickerStyle(.menu)
                     }
-                    Number("Beats in a bar", Binding { sheet.time(at: from).beats } set: { sheet.setTime(Sheet.Time(beats: $0, unit: sheet.time(at: from).unit), at: from) }, 1...15) { "\($0)" }
+                    Number("Beats in a bar", nil, usual: nil, Binding { sheet.time(at: from).beats } set: { sheet.setTime(Sheet.Time(beats: $0, unit: sheet.time(at: from).unit), at: from) }, 1...15) { "\($0)" }
                     LabeledContent("Each beat") {
-                        Picker("Each beat", selection: Binding { sheet.time(at: from).unit } set: { sheet.setTime(Sheet.Time(beats: sheet.time(at: from).beats, unit: $0), at: from) }) {
+                        Picker("Each beat", nil, selection: Binding { sheet.time(at: from).unit } set: { sheet.setTime(Sheet.Time(beats: sheet.time(at: from).beats, unit: $0), at: from) }) {
                             Text("Half").tag(2)
                             Text("Quarter").tag(4)
                             Text("Eighth").tag(8)
@@ -966,8 +966,8 @@ private struct Facts: View {
                         }
                         .pickerStyle(.segmented).fixedSize()
                     }
-                    Toggle("With another key the notes keep their places on the staff", isOn: $follows)
-                } footer: { Text(follows ? "Notes without a sign of their own take the signs of the new key, as where the signature was misread." : "Another key changes the signature; the notes keep their pitch.") }
+                    Toggle("Notes follow the key", "Another key also changes the notes that have no sign of their own, as where the page's key was misread. Off: every note keeps its pitch.", isOn: $follows)
+                }
             }
             .font(.title3)
             .navigationTitle("Title, key, metre")

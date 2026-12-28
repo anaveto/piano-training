@@ -307,7 +307,7 @@ extension Sheet {
         case "grace-short": return !events.isEmpty && events.allSatisfy { $0.isGrace && $0.marks.contains("slash") }
         case "grace-long": return !events.isEmpty && events.allSatisfy { $0.isGrace && $0.marks.contains("long") }
         case _ where id.hasPrefix("finger-"): return !own.isEmpty && own.allSatisfy { note in event(note.spot)!.pitches.enumerated().contains { note.pitches?.contains($0) != false && $1.finger == String(id.last!) } }
-        case _ where NoteSign.octaves[id] != nil: return id != "loco" && stretches(choice).allSatisfy { isUnder(NoteSign.octaves[id]!, $0) }
+        case _ where NoteSign.octaves[id] != nil: let own = stretches(choice).filter { $0.from < $0.to }; return id != "loco" && !own.isEmpty && own.allSatisfy { isUnder(NoteSign.octaves[id]!, $0) }
         case "repeat-begin": return bars[range.lowerBound].opens == true
         case "repeat-end": return bars[range.upperBound - 1].closes != nil
         case "ending-1", "ending-2": return bars[range].allSatisfy { $0.ending == String(id.last!) }
@@ -342,13 +342,19 @@ extension Sheet {
         case _ where NoteSign.octaves[id] != nil:
             let old = self
             for own in stretches(choice) { do { try put(isOn ? 0 : NoteSign.octaves[id]!, over: own) } catch { self = old; throw error } }
-        case "repeat-begin": bars[range.lowerBound].opens = isOn ? nil : true
-        case "repeat-end": bars[range.upperBound - 1].closes = isOn ? nil : 2
+        case "repeat-begin":
+            bars[range.lowerBound].opens = isOn ? nil : true
+            if !isOn { settle(before: range.lowerBound) }
+        case "repeat-end":
+            bars[range.upperBound - 1].closes = isOn ? nil : 2
+            if !isOn { settle(before: range.upperBound) }
         case "ending-1", "ending-2":
             for bar in range { bars[bar].ending = isOn ? nil : String(id.last!) }
             // A first ending goes back.
             if id == "ending-1", !isOn, bars[range.upperBound - 1].closes == nil { bars[range.upperBound - 1].closes = 2 }
-        case "light-light", "light-heavy": bars[range.upperBound - 1].edge = isOn ? nil : id
+        case "light-light", "light-heavy":
+            bars[range.upperBound - 1].edge = isOn ? nil : id
+            if !isOn { settle(before: range.upperBound) }
         case "segno", "coda": sign(Sign(name: id, staff: 0, tick: 0), in: range.lowerBound, isOn: !isOn) { $0.name == id }
         case "D.C.", "D.C. al Fine", "D.S.", "D.S. al Coda", "To Coda", "Fine":
             let bar = range.upperBound - 1, last = bars[bar].voices.filter { $0.staff == 0 }.flatMap { voice in zip(voice.events, Self.starts(voice.events, bar: ticks(of: bar))).filter { $0.0.gap == nil && !$0.0.isGrace }.map(\.1) }.max() ?? 0
@@ -379,6 +385,7 @@ extension Sheet {
         // What it is by its words, as a file has it.
         let name = !["words", "tempo"].contains(id) ? id : Sign.isJump(text) ? "jump" : Sign.isTempo(text) ? "tempo" : id
         let staff = name == "words" ? self.staff(first.spot) : 0
+        if name == "movement", !text.isEmpty { settle(before: at.bar) }
         sign(Sign(name: name, number: number, staff: staff, tick: at.tick, text: name == "harmony" ? Self.tidy(harmony: text) : text), in: at.bar, isOn: !text.isEmpty) { $0.tick == at.tick && ($0.name == name || $0.name == id) && $0.staff == staff }
     }
 
@@ -524,6 +531,14 @@ extension Sheet {
 
     /// How many octaves higher than it stands a note sounds.
     func up(_ bar: Int, _ staff: Int, _ tick: Int) -> Int { bars[bar].octaves?.first { $0.staff == staff && $0.from <= tick && tick < $0.to ?? .max }?.up ?? 0 }
+
+    /// Where a part ends and the next one begins, the bars beside the line may be shorter than their metre: with both hands of one length, a bar is as long as they are.
+    private mutating func settle(before next: Int) {
+        for bar in next - 1...next where bars.indices.contains(bar) && bars[bar].ticks == nil {
+            let whole = ticks(of: bar), ends = (0...1).map { staff in bars[bar].voices.filter { $0.staff == staff }.map { Self.starts($0.events, bar: whole).last! }.max() ?? 0 }
+            if ends[0] == ends[1], ends[0] > 0, ends[0] < whole { bars[bar].ticks = ends[0] }
+        }
+    }
 
     private func isUnder(_ up: Int, _ own: Stretch) -> Bool {
         let begins = begins

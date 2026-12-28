@@ -22,11 +22,11 @@ struct HarmonyView: View {
         VStack(spacing: 24) {
             PaperList {
                 Section {
-                    Toggle("Automatic", isOn: $settings.autoHarmony).padding(.vertical, 6)
+                    Toggle(.automatic, isOn: $settings.autoHarmony).padding(.vertical, 6)
                     if settings.autoHarmony {
                         CourseView(course: course).padding(.vertical, 6)
-                        Number("Target", $settings.harmonyTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6)
-                        Toggle("Only what is chosen", isOn: $settings.harmony.chosen).padding(.vertical, 6)
+                        Number(.target, usual: Settings.first.harmonyTarget, $settings.harmonyTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6)
+                        Toggle(.chosen, isOn: $settings.harmony.chosen).padding(.vertical, 6)
                     }
                 } footer: {
                     Text(settings.autoHarmony ? "From easy to hard, each in all keys. \(settings.harmony.listens ? "Each is played to you first. " : "")\(settings.harmony.showsNew ? "A new one shows its notes; then only the chord symbols are there." : "")" : "Every chosen progression with every chosen voicing that suits it, in all chosen keys.")
@@ -39,17 +39,17 @@ struct HarmonyView: View {
                     }
                 }
                 Section {
-                    if !settings.autoHarmony { Number("Tempo", $settings.harmony.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
-                    Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
-                    Toggle("The app plays the bass where the voicing has no root", isOn: $settings.harmony.bass).padding(.vertical, 6)
-                    Number("Rounds of a short progression", $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
-                    Toggle("Listen to each exercise first", isOn: $settings.harmony.listens).padding(.vertical, 6)
+                    if !settings.autoHarmony { Number(.tempo, usual: nil, $settings.harmony.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
+                    Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                    Toggle(.bass, isOn: $settings.harmony.bass).padding(.vertical, 6)
+                    Number("Rounds of a short progression", "How often you play a progression of up to four bars in a row.", usual: Settings.first.harmony.rounds, $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
+                    Toggle(.listen, isOn: $settings.harmony.listens).padding(.vertical, 6)
                     Waits(settings: $settings)
                 } header: { Text("Beat") }
                 Section("Strictness") {
-                    Number("Right up to", $settings.harmony.timing, 10...300, step: 10) { "\($0) ms early or late" }.padding(.vertical, 6)
-                    Toggle("Note length", isOn: $settings.harmony.judgeLength).padding(.vertical, 6)
-                    Toggle("The octave has to be right, also without the notes", isOn: $settings.harmony.exact).padding(.vertical, 6)
+                    Number(.timing, usual: Settings.first.harmony.timing, $settings.harmony.timing, 10...300, step: 10) { "\($0) ms early or late" }.padding(.vertical, 6)
+                    Toggle(.noteLength, isOn: $settings.harmony.judgeLength).padding(.vertical, 6)
+                    Toggle(.octave, isOn: $settings.harmony.exact).padding(.vertical, 6)
                 }
                 Section("Sheet music") { NoteColors(settings: $settings) }
             }
@@ -77,11 +77,7 @@ struct HarmonyView: View {
         ProgressionPicker(chosen: $settings.harmony.progressions, source: own.source)
         Section {
             ForEach(Voicing.allCases, id: \.self) { voicing in
-                Toggle(isOn: Binding { own.voicings.contains(voicing) } set: { _ in settings.harmony.voicings.formSymmetricDifference([voicing]) }) {
-                    Text(voicing.name)
-                    Text(voicing.details).font(.callout)
-                }
-                .padding(.vertical, 4)
+                Toggle(voicing.name, voicing.details, isOn: Binding { own.voicings.contains(voicing) } set: { _ in settings.harmony.voicings.formSymmetricDifference([voicing]) }).padding(.vertical, 4)
             }
         } header: { Text("Voicings") } footer: { Text("Shell, rootless, fourths and Drop 2 are for chords with a seventh, the open chord for triads. Each chord comes in the position that is nearest to the one before.") }
         Section("Keys") { SightKeyPicker(keys: $settings.harmony.keys) }
@@ -89,11 +85,11 @@ struct HarmonyView: View {
 
     @ViewBuilder private var how: some View {
         Section {
-            Choice("Shown", Harmony.Shown.allCases, $settings.harmony.shown, \.rawValue)
-            Choice("Played", Harmony.Pattern.allCases, $settings.harmony.pattern, \.rawValue)
+            Choice(.page, Harmony.Shown.allCases, $settings.harmony.shown, \.rawValue)
+            Choice("Rhythm of the chords", "Held: once, until the next chord. Quarter notes: on every beat. Charleston: long, then short off the beat. Broken: note by note.", Harmony.Pattern.allCases, $settings.harmony.pattern, \.rawValue)
             OwnAccompaniments(own: $settings.harmony.own, chosen: $settings.harmony.chosenOwn, all: own.fitting, way: Voicing.close.name)
-            Menued("From key to key", Technique.Order.allCases, $settings.harmony.order, \.rawValue)
-        } header: { Text("How") } footer: { Text("Without the notes only the first chord is written out. The others appear after they were due.") }
+            Menued(.order, Technique.Order.allCases, $settings.harmony.order, \.rawValue)
+        } header: { Text("How") } footer: { Text("Without the notes only the first chord is written out.") }
     }
 }
 
@@ -108,7 +104,7 @@ struct OwnAccompaniments: View {
 
     var body: some View {
         if !all.isEmpty {
-            Picker("Left hand in “\(way)”", selection: $chosen) {
+            Picker("Left hand in “\(way)”", "What the left hand has under the tune or the chords: the usual notes, or those of a piece it was taken from.", selection: $chosen) {
                 Text("The usual one").tag(String?.none)
                 ForEach(all) { Text("As in \($0.name)").tag(Optional($0.id)) }
             }

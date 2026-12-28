@@ -487,6 +487,13 @@ func page(_ folder: String) {
             check(other.slurs == own.slurs.filter { $0 != one }, "bar \(bar + 1): \(slur.name) goes alone")
         } }
     }
+    // The half bars at the end of a part and at the beginning of the next one are as long as they are.
+    var parts = own
+    try! parts.write("movement", "Romanze", on: Pick(bars: 34..<35))
+    _ = try! parts.put("repeat-begin", on: Pick(bars: 43..<44))
+    check(own.excess(34) != 0 && own.excess(43) != 0 && parts.excess(34) == 0 && parts.excess(43) == 0, "half bars: \([34, 43].map { (own.excess($0), parts.excess($0)) })")
+    done(parts, "half bars at a movement and at a repeat")
+    check(!["8va", "8vb"].contains { own.has($0, Pick([at(67, 0, 2, own)])) }, "a small note alone is under no octave line")
     // Two small notes stand under one beam, and one chosen apart has its flag.
     let small = Pick(Set(own.chosen(Pick(bars: 66..<67, hand: 0)).filter { own.event($0.spot)!.isGrace }.map(\.spot)))
     func smallBeams() -> [String] { try! own.whole().all("part/measure")[66].all("note").filter { $0.first("grace") != nil }.map { $0.first("beam")?.text ?? "-" } }
