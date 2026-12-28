@@ -167,9 +167,10 @@ for (number, item) in items.enumerated() where number % parts == part {
     // A chord also as it is met for the first time.
     for key in quiz.keys(for: item, all: true) { for round in 0..<(Quiz.kind(item) == .made ? 2 : 1) * times {
         let isMet = Quiz.kind(item) == .made && round % 2 == 1
+        let from = Date()
         guard var own = Question.example(item, in: key, met: isMet, most: isMet ? 3 : most) else { none.append("\(item) in \(key.name)"); continue }
         asked += 1
-        let from = Date(), isDrawn = own.engrave(tempo: 90)
+        let isDrawn = own.engrave(tempo: 90)
         seconds.append(Date().timeIntervalSince(from))
         guard isDrawn, let example = own.example, let piece = example.piece else { undrawn.append("\(item) \(own.example?.id ?? "")"); continue }
         if let extract = example.extract { levels.append(Library.shared.level(extract, sharps: example.key.sharps)) }
