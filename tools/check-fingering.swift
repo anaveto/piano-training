@@ -371,8 +371,12 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
             wanted += 1
             guard let line = single.line(one) else { absent += 1; continue }
             let steps = Set(zip(line.moments[hand], old.moments[hand]).flatMap { zip($0.keys, $1.keys).map { $0 - $1 } }), isSame = line.moments[hand].map(\.tick) == old.moments[hand].map(\.tick) && line.moments[hand].map(\.keys.count) == old.moments[hand].map(\.keys.count)
-            let faults = [("hand", line.hands != [hand] || line.hand != hand), ("key", !single.keys.contains(line.key)), ("notes", !isSame || steps.count != 1), ("tempo", single.tempo(line) != 88 || single.tempos(line).last != 88),
-                                    ("printed", line.isMoved ? line.printed.joined().joined().contains { $0 > 0 } : line.printed[hand] != old.printed[hand])].filter(\.1).map(\.0)
+            var faults: [String] = []
+            if line.hands != [hand] || line.hand != hand { faults.append("hand") }
+            if !single.keys.contains(line.key) { faults.append("key") }
+            if !isSame || steps.count != 1 { faults.append("notes") }
+            if single.tempo(line) != 88 || single.tempos(line).last != 88 { faults.append("tempo") }
+            if line.isMoved ? line.printed.joined().joined().contains(where: { $0 > 0 }) : line.printed[hand] != old.printed[hand] { faults.append("printed") }
             for fault in faults { wrong[fault, default: 0] += 1 }
             if faults.isEmpty { fits += 1 }
         }
