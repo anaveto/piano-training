@@ -45,14 +45,14 @@ enum PhotoReader {
     /// Each page is read by itself, as large as the reader takes it, repaired, and put below the ones before. `page` is asked for each when its turn comes.
     /// `source`: where the pictures come from, for the log. `knows`: which piece it is, is looked for. `keepsEmpty`: a page without notes stays in the picture. `blurred`: a page is not sharp; false ends the reading.
     @MainActor static func read(_ count: Int, from source: String, keepsEmpty: Bool = false, knows: Bool = true, blurred: ((Int) async -> Bool)? = nil, progress: @escaping @Sendable (Int, Double) -> Bool,
-                                page: (Int) -> UIImage?) async throws -> Reading {
+                                page: (Int) async -> UIImage?) async throws -> Reading {
         let note = PhotoNote("\(source), \(count) page\(count == 1 ? "" : "s")")
         var out = Reading(), top: CGFloat = 0, failure: Error?
         out.number = note.number
         do {
             for number in 0..<count {
                 guard progress(number, 0) else { throw CancellationError() }
-                guard let own = page(number) else { note.say("page \(number + 1): no picture"); continue }
+                guard let own = await page(number) else { note.say("page \(number + 1): no picture"); continue }
                 let (picture, isBlurred) = await prepared(own, number + 1, note)
                 if isBlurred, let blurred {
                     note.say("page \(number + 1): asks, as it is blurred")
