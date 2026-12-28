@@ -129,7 +129,7 @@ struct Drill: Codable, Hashable {
             case .open: "The notes of the chord spread over more than an octave."
             case .leaps: "From the first note to each of the others in turn, a wider leap each time."
             case .held: "The thumb holds its key down while the other fingers play."
-            case .reach: "The hands leap from place to place, new places each time, so that you have to read them."
+            case .reach: "Each hand leaps from one position to another and back, again and again, always the same two. The next passage begins on the next note of the key."
             case .five: "The first five notes of the scale, a finger on each: the hand stays in place, without thumb under."
             case .repeated: "You play each key four times, or three times in triplets, with changing fingers: 4 3 2 1."
             case .joined: "The pedal joins one chord to the next: lift it as you play the new chord, not before, and press it again at once, while your fingers still hold the keys."
@@ -178,7 +178,7 @@ struct Drill: Codable, Hashable {
     var pattern = "h1"
     var order = 0
     var four = [1, 2, 3, 5]
-    /// Of `reach`: what lies at both ends, and how far apart; other leaps for each number.
+    /// Of `reach`: what lies at both ends, and how far apart; `seed`: the number of the pair of positions, any number is taken.
     var leap = Leap()
     var seed = 0
     var touch = Touch.plain
@@ -440,7 +440,7 @@ extension Drill {
     func hands(in key: MusicKey) -> [[[Tone]]] {
         if form.isBass { return bass(in: key).enumerated().map { staff, line in hands == 1 - staff ? [] : line.map(\.tones) } }
         // All notes of the key, from below the keyboard up.
-        if form == .reach { return leap.lines((0..<70).map { tone($0, key.sharps, base: 0) }, hands: hands, figure: figure, seed: seed) }
+        if form == .reach { return leap.lines((0..<70).map { tone($0, key.sharps, base: 0) }, hands: hands, figure: figure, number: seed) }
         return placed(in: key).hands
     }
 
@@ -849,7 +849,7 @@ struct Technique: Codable, Equatable {
                     // Every key has the next order of the four notes.
                     if own.form == .orders { (own.order, orders) = (orders % 24, orders + 1) }
                     if own.form == .locked || own.form == .reach { own.motion = .octave }
-                    if own.form == .reach { (own.octaves, own.start, own.seed) = (1, 0, Int.random(in: 0..<1_000_000)) }
+                    if own.form == .reach { (own.octaves, own.start, own.seed) = (1, 0, 0) }
                     if own.form == .reach, own.leap.kind.isFind { (own.figure, own.lengths) = (1, .even) }
                     return (own, key)
                 }
@@ -1066,7 +1066,7 @@ extension Drill {
     /// What is asked for beside its name.
     var details: [String] {
         var out = [hands == 0 ? "right hand" : hands == 1 ? "left hand" : motion == .octave || form.isBass ? "" : motion == .contrary ? "contrary motion" : motion.rawValue.prefix(1).lowercased() + motion.rawValue.dropFirst()]
-        if form == .reach, hands == 2 { out = [leap.isApart ? "one hand after the other" : "both hands, each with its own"] }
+        if form == .reach, hands == 2 { out = [leap.isApart || !leap.fitsBoth ? "one hand after the other" : "both hands, in mirror image"] }
         out += [form.isBass || form == .reach || form == .five ? "" : range == 1 ? "1 octave" : "\(range) octaves", start > 0 ? "from note \(start + 1)" : ""]
         out.append(leftTouch.map { "right \(touch.rawValue.lowercased()), left \($0.rawValue.lowercased())" } ?? (touch == .plain ? "" : touch.rawValue.lowercased()))
         out += [accent > 0 ? "accent on every \(accent == 2 ? "2nd" : accent == 3 ? "3rd" : "\(accent)th") note" : "", lengths == .even ? "" : lengths.rawValue.lowercased(), swing == 50 ? "" : "swing \(swing) : \(100 - swing)"]

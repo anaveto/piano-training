@@ -189,11 +189,11 @@ struct TechniqueView: View {
                 }
             }
             .padding(.vertical, 6)
-            if own.drill.hands == 2 { Toggle("One hand after the other", "The hands leap in turns. Off: both at the same time, which is harder.", isOn: $settings.technique.drill.leap.isApart).padding(.vertical, 6) }
+            if own.drill.hands == 2 { Toggle("One hand after the other", "The hands leap in turns, two bars each. Off: both at the same time, which is harder; the widest leaps come in turns in any case, the keyboard has no room for them.", isOn: $settings.technique.drill.leap.isApart).padding(.vertical, 6) }
         } header: {
             Text("Leaps")
         } footer: {
-            Text("New leaps each time, up and down, from every note of the key. With both hands, each has its own leaps.")
+            Text("From one position to another and back, the same two for four bars. Both hands go outwards and back in mirror image.")
         }
     }
 
