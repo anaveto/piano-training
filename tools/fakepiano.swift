@@ -94,7 +94,7 @@ func read(_ line: String) {
         starts.append(start)
     }
     let part = starts.firstIndex(of: start)!
-    let slips = staff == nil && !exact
+    let slips = staff == nil && !exact && goesWrong == nil
     if part == 1, slips { return }
     let shift = part == 2 && slips ? 0.2 : 0
     let notes = line.split(separator: " ").filter { [3, 4].contains($0.filter { $0 == ":" }.count) }.map { $0.split(separator: ":").map { Int($0)! } }
@@ -102,10 +102,12 @@ func read(_ line: String) {
     func at(_ time: Double, up: Bool = false, _ work: @escaping () -> Void) { planned.append((time, start, up, work)) }
     let source = sources.first { $0.name == selected }!.ref
     let moments = Set(notes.map { $0[1] }).sorted()
+    // The second note that a hand strikes in a round that is to go wrong: the key beside it.
+    let hand = notes.map { $0[3] }.min() ?? 0, slip = goesWrong == true && !exact && isNew ? notes.filter { $0[3] == hand && $0[1] > notes.filter { $0[3] == hand }.map { $0[1] }.min()! }.min { $0[1] < $1[1] } : nil
     for (place, group) in Dictionary(grouping: notes, by: { [$0[0], $0[1]] }) {
         let next = notes.filter { $0[0] == place[0] && $0[1] > place[1] }.map { $0[1] }.min() ?? .max
         let isBass = misses && group[0][3] == 1 && !notes.contains { $0[3] == 1 && $0[1] == place[1] && $0[0] < place[0] }
-        let end = min(group.map { $0[2] }.max()!, next), key = UInt32(isBass ? place[0] - 1 : place[0]) << 8
+        let end = min(group.map { $0[2] }.max()!, next), key = UInt32(slip.map { [$0[0], $0[1]] } == place ? place[0] + 1 : isBass ? place[0] - 1 : place[0]) << 8
         // A key that was struck again since stays down: the exercise played late may reach into the next one.
         var strike = 0
         let number = moments.firstIndex(of: place[1])!, off = uneven ? [0, 0.016, -0.014, 0][number % 4] : 0
@@ -122,6 +124,20 @@ func read(_ line: String) {
         let used = Set(notes.map { $0[0] }), key = UInt32((first[0]...).first { !used.contains($0) }!) << 8
         at(start + 3.3) { send([0x20900050 | key], source) }
         at(start + 3.5, up: true) { send([0x20900000 | key], source) }
+    }
+}
+
+/// Fingering and the wall: whether the round at hand is to go wrong; nothing in all else.
+var goesWrong: Bool?
+/// Where the groups of a trial begin.
+var groups: [Int] = []
+/// The fingers of a passage on C D E F G, one after the other as if nobody had thought about them, and of notes that sound together 1, 3 and 5.
+func tell(_ hand: Int, _ counts: [Int]) {
+    let keys = [[60, 62, 64, 65, 67], [55, 53, 52, 50, 48]][hand]
+    for (index, count) in counts.enumerated() {
+        for key in count == 1 ? [keys[index % 5]] : count == 2 ? [keys[0], keys[2]] : count == 3 ? [keys[0], keys[2], keys[4]] : Array(keys.prefix(count)) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 + 0.25 * Double(index)) { press(key) }
+        }
     }
 }
 
@@ -336,6 +352,23 @@ func handleLine(_ line: String) {
         return
     }
     if text.hasPrefix("quiz "), text.contains(" asked ") { fresh = true; return }
+    // The own way goes wrong, the other one is clean; of the groups at a wall the second one stops, with the right hand.
+    if text.hasPrefix("fingering round tempo=") { goesWrong = text.contains("way=0"); return }
+    if text.hasPrefix("wall round "), text.contains(" from=") {
+        let from = Int(text.components(separatedBy: " from=")[1].split(separator: " ")[0])!
+        if text.contains("trial"), !groups.contains(from) { groups.append(from) }
+        goesWrong = text.contains("ways ") ? text.hasSuffix("way=0") : text.contains("trial") && groups.firstIndex(of: from) == 1 && !text.contains("hand=1 ")
+        return
+    }
+    if text.hasPrefix("wall trial: ") { groups = []; return }
+    if text.hasPrefix("exercise ") { goesWrong = nil }
+    if text.hasPrefix("fingering "), text.contains(" hand=") {
+        func value(_ name: String) -> String { String(text.components(separatedBy: " " + name + "=").last!.split(separator: " ")[0]) }
+        if silent { return }
+        if text.hasPrefix("fingering tell ") { tell(Int(value("hand"))!, value("counts").split(separator: ",").map { Int($0)! }) }
+        if text.hasPrefix("fingering reach ") { DispatchQueue.main.asyncAfter(deadline: .now() + 2) { press(Int(value("low"))!, held: 1); press(Int(value("high"))!, held: 1) } }
+        return
+    }
     if text.hasPrefix("heard ") {
         let words = text.split(separator: " ").dropFirst().map(String.init)
         answer(words.dropLast().map { $0.split(separator: "+").compactMap { Int($0) } }, after: Double(words.last!.dropFirst(5)) ?? 0)

@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,Styles,OwnChords,Accompaniment,Voicing,Quiz,Finding,Slips,OwnPlaying,OwnVerdict,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing,Others,Notices,Figures,FigureOrder,Finds,Stumbles,Recall,Shift,Performing}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,Styles,OwnChords,Accompaniment,Voicing,Quiz,Finding,Slips,OwnPlaying,OwnVerdict,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing,Others,Notices,Figures,FigureOrder,Finds,Stumbles,Recall,Shift,Performing,Fingers,Fingering,FingerOrder,Wall,FingerPassages}.swift; check-practice
 // Each player runs in a process of their own, all at the same time. The app keeps the open session in one place, which they share: it is not read here. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -307,6 +307,26 @@ struct Report {
                             course.played(rhythm: item, share: turn == .clean ? 1 : 0.9, staves: [1, 1], alone: false, climb: climb)
                         }
                         plays[item] = 1.03 * able; new = true
+                    case .fingers:
+                        // A new passage is found, told and compared, which takes two minutes; one that comes back is pushed until its first mistake, and each day of work adds three per cent.
+                        let item = course.next(), id = Course.id(fingers: item), goal = 80, begins = 0.7 * Double(goal) * player.speed / 250 * worse("fingers.\(course.part(of: item))")
+                        if course.isPlacing { clock += 45; result = attempt(60, begins); course.placed(item, result); break }
+                        if !played.insert(id).inserted { report.often.append("day \(number) \(id) again") }
+                        guard let able = plays[id].map({ min(1.3 * Double(goal), $0) }) else {
+                            clock += 120; practice.practise(); plays[id] = begins; new = true
+                            course.found(item, tempo: max(Climb.slowest, Int(min(begins, Double(goal)))), goal: goal)
+                            break
+                        }
+                        guard var climb = course.climb(fingers: item, tempo: Int(able), goal: goal) else { report.often.append("day \(number) \(item) again"); rounds = 3000; continue }
+                        while !climb.isOver {
+                            let tempo = Double(climb.tempo), off = tempo / (able * .random(in: 0.98...1.02))
+                            clock += 12 * 60 / tempo + 3; practice.practise()
+                            let turn: Climb.Turn = off <= 1 ? .random(in: 0..<1) < 0.03 ? .mistake : .clean : .mistake
+                            _ = climb.count(turn, settings.push)
+                            _ = Speeds.shared.keep(climb, of: id, clean: turn == .clean ? (0, Int(tempo)) : nil)
+                            course.played(fingers: item, climb: climb, goal: goal)
+                        }
+                        plays[id] = 1.03 * able; new = true
                     case .harmony:
                         // Each progression gets easier with every time and in every key, up to twice the tempo that it begins at; a key not met yet takes a tenth.
                         let item = course.next(), group = Harmony.group(item), tempo = course.tempo(harmony: group); clock += course.isNew(item) ? 50 : 28
@@ -439,7 +459,7 @@ struct Report {
         expect("no area has two turns on a day \(it.twice.prefix(3))", it.twice.isEmpty)
         expect("the weakest and what waited longest first, what never ends only when all had their turn \(it.unordered.prefix(3))", it.unordered.isEmpty)
         expect("nothing is played more often on a day than it should \(it.often.count) \(it.often.prefix(3))", it.often.isEmpty)
-        expect("right between 72 and 95 % in each", it.clean.filter { ![.technique, .passages, .rhythm].contains($0.key) && $0.value.1 > 100 }.allSatisfy { (0.72...0.95).contains($0.value.0 / Double($0.value.1)) })
+        expect("right between 72 and 95 % in each", it.clean.filter { ![.technique, .passages, .rhythm, .fingers].contains($0.key) && $0.value.1 > 100 }.allSatisfy { (0.72...0.95).contains($0.value.0 / Double($0.value.1)) })
         // Weak ones catch up: at the end the trainings lie nearer to each other than what they gained.
         let end = it.stages.last!.strengths, start = it.stages.first!.strengths
         expect("the weakest training gained \(per(end.values.min()! - start.values.min()!))", end.values.min()! > start.values.min()! + 0.01)

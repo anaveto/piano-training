@@ -83,7 +83,7 @@ struct Guide: Equatable {
         }
         guard facts.isCheckUp else { return own }
         own.isCheckUp = true
-        let kept: Set = ["Practice round", "On the page", "What to play", "What the app plays", "What counts", "What costs nothing", "The strong beats", "1. Listen", "2. Copy", "3. Your own", "Trading fours"]
+        let kept: Set = ["Practice round", "On the page", "What to play", "What the app plays", "What counts", "What costs nothing", "The strong beats", "1. Listen", "2. Copy", "3. Your own", "Trading fours", "1. Find", "2. Tell"]
         own.rows = own.rows.filter { kept.contains($0.head) || subject == .notes && Quiz.kind(item) == nil && $0.head == "What to do" }
         if subject == .chords { own.rows.append(Row(head: "What counts", text: "All notes of the chord, in one hand or both, in any position.")) }
         own.rows.append(Row(head: "In a check-up", text: "Nothing is explained yet: what you do not know is explained when you work on it."))
@@ -353,6 +353,19 @@ struct Guide: Equatable {
                     : step == .manner ? "That it is like the idea and no copy, that you keep going, and how many notes fit." : fours ? "How many notes fit." : "How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.",
                 "Where the ideas come from": Ideas.all.bars.isEmpty ? nil : "From the tunes of the app, those first that many tunes have.",
                 "From easy to hard": "Each progression four times: copy, change, and twice one like it. Your own ideas come once \(own.toolProgressions) progressions are known in \(own.toolKeys) keys each; the settings of the automatic mode have both numbers. Then tunes that are changed, and whole songs."])
+        case .fingers:
+            guard let (stage, _) = Fingering.split(item) else { return nil }
+            let own = settings.fingering
+            return Guide("Fingering: \(stage.name.lowercased())", stage.task, [
+                "On the page": "A short passage from a real piece. The numbers are fingers: 1 is the thumb, 5 the little finger. Those of the right hand stand above the notes, those of the left hand below.",
+                "1. Find": "Try it as often as you like. Nothing counts, and the music waits for you.",
+                "2. Tell": "The app hears keys, not fingers. So you play your fingers on C D E F G in the rhythm of the passage: right hand with the thumb on C, left hand with the little finger on C. Notes that sound together are told together. A tap on a note corrects its finger.",
+                "3. Look": "Beside your fingers stands another way, with the reason: from the printed score where it has numbers, else from the app. The app’s way is one good way, not the right one: of two good pianists each often takes another finger.",
+                "4. Play both": "Slowly, then faster, \(own.rounds) tempos, in turns. The way that was clean more often is kept; without a clear difference yours stays.",
+                "What counts": "How it sounds: the right keys, in time, held for their length. \(colours)",
+                "How it goes on": "On later days the passage comes back" + (own.hides ? " without numbers" : "") + ". \(climb)",
+                "If it hurts": "Stop and rest. A finger that hurts is the wrong one for you.",
+                "In which order": Fingering.stagesThere.map(\.name).joined(separator: ". ") + "."])
         }
     }
 
@@ -594,6 +607,23 @@ extension Quiz.Kind {
 }
 
 extension Guide {
+    private static func stops(_ settings: Settings) -> String? {
+        settings.wall.isOn ? "If it stands still for \(counted(settings.wall.turns, "turn")) although all is clean below, a trial of about a minute shows where it stops, and you try something else there. “Where does it stop?” on the page of an exercise asks for it at any time." : nil
+    }
+
+    /// Beside what comes at a wall.
+    static func wall(_ rule: Wall.Rule) -> Guide {
+        Guide("Where a tempo stops", "Find the place, change something there, and let the piano decide.", [
+            "Why it comes": "The exercise got no faster for some time, though all is clean below, and it went wrong at the same place. More of the same seldom helps then; doing something else there often does.",
+            "1. Find the place": "Short groups, each by itself up to the first note of the next one, a little faster than your limit. Each has two tries. If one hand is enough to stop it, the app finds that out, too.",
+            "2. Change something": "One movement, or other fingers, for this kind of place. The drawing shows it at half the tempo. Begin without sound, then two notes, then the group.",
+            "3. Play both ways": "Yours and the new one, in turns, slowly, at your limit and faster. The new way stays only if it is clearly clean more often.",
+            "4. The days after": "The place comes by itself for \(counted(rule.sure, "day")) or more, until it is clean faster than your limit. The whole exercise stays below the limit meanwhile, then it gets faster again.",
+            "If it does not help": "Something else comes, then a rest of \(counted(rule.rest, "day")). After that it is one for a teacher who watches.",
+            "What the app knows": "It hears the result, not the movement. It names the place and what often helps there, never a cause.",
+            "If it hurts": "Stop and rest."])
+    }
+
     /// What a training is for and how it goes on, for the page on which it is set up; of none, the automatic practice.
     static func about(_ subject: Subject?, _ settings: Settings) -> Guide {
         func share(_ target: Int) -> String { "So hard that you get about \(target)% right: easier after mistakes, harder when it goes well." }
@@ -624,9 +654,19 @@ extension Guide {
                 "What it is good for": "Even and controlled playing: scales, arpeggios, chords, octaves, leaps without looking, trills, loudness, voices and pedal.",
                 "From your music": "A few bars of a page in a photo, of a piece, or written by hand become an exercise of their own: first each hand, then both, then every key. No piece is added.",
                 "How it goes": climb + Self.keys(settings) + " Keys that fail come alone on the next days, until they are past that tempo.",
+                "When it gets no faster": stops(settings),
                 "In real pieces": settings.technique.pieces ? "Once an exercise is clean at \(settings.technique.piecesFrom)% of its goal, some bars of a real piece with the same pattern come after it, easy ones first." : nil,
                 "How fast": "The goal is even sixteenth notes at \(settings.technique.most / 4) beats a minute; slower for chords, octaves and leaps.",
                 "The first time": new(.technique, settings),
+                "By hand": own])
+        case .fingers:
+            return Guide(Subject.fingers.title, "Which finger takes which key: you find it, compare it and keep it.", [
+                "What it is good for": "A passage that is hard is often only fingered badly. Good fingers make it easier at once, and the same patterns come in every piece.",
+                "How it goes": "You find your own fingers, tell them to the app, and see another way. Where they differ you play both, slowly and then faster, and what goes better stays.",
+                "From easy to hard": "Five neighbouring keys first, then what easy music has most: an open hand, a key that comes again, a new place, thumb under. Then chords, held keys, octaves, both hands, and hard pieces, your own among them. In real pieces from the first day.",
+                "Small and large hands": "The app asks once how far each hand reaches, when a passage needs it, and then looks for fingers that fit your hand.",
+                "How fast": "A passage is done at \(settings.fingering.goal) notes a minute.",
+                "When it gets no faster": stops(settings),
                 "By hand": own])
         case .harmony:
             return Guide("Progressions", "Chords one after the other, from symbols, in every key.", [
@@ -681,6 +721,7 @@ extension Guide {
                 "What it is good for": "Turning a hard spot in a piece into an exercise: each hand, both, in every key, by heart.",
                 "Where pieces come from": "A photo or a scan of the page, a file, notes that you write or play, chords that you play, and the app's own scores. You can correct everything before you save it.",
                 "How it goes": climb,
+                "When it gets no faster": stops(settings),
                 "The first time": new(.passages, settings),
                 "From sight reading": "A bar that goes wrong twice in free tempo comes here by itself."])
         case .performing:

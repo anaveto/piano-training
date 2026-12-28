@@ -80,6 +80,7 @@ extension Subject {
         case .transposing: 0xD9C77E
         case .rhythm: 0xE49690
         case .technique: 0x8FC8BF
+        case .fingers: 0xC9B8A8
         case .passages: 0x778CB7
         case .solo: 0x7EA87F
         case .performing: 0xD8A79B

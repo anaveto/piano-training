@@ -47,9 +47,12 @@ private struct SessionView: View {
                         case .byEar, .shift, .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
                         case .mistakes: AskingBlock(trainer: Finder(player, statistics, courses.mistakes), practice: practice) { FoundView(finder: $0, settings: practice.settings) }
                         case .solo: SoloBlock(practice, player, statistics, courses.solo)
+                        case .fingers: Walls(player, statistics, courses.fingers, practice.settings, waiting: practice.waits, practice: practice) { FingerBlock(practice, player, statistics, courses.fingers, waiting: $0, ask: $1) }
                         case .others: OthersBlock(practice, player, statistics, courses.others)
                         case .performing: TakePage(step: block.part.flatMap(Performing.Step.init) ?? .take, player: player, courses: courses, practice: practice)
-                        case .harmony, .leads, .keys, .transposing, .rhythm, .technique, .passages, .spare: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
+                        case .technique, .passages:
+                            Walls(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice) { SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: $0, practice: practice, ask: $1) }
+                        case .harmony, .leads, .keys, .transposing, .rhythm, .spare: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
                         }
                     }
                 }
@@ -241,6 +244,33 @@ private struct OthersBlock: View {
                 }
             }
             .toolbar { ToolbarItem(placement: .topBarLeading) { OthersAccuracy(trainer: trainer) } }
+    }
+}
+
+/// The same for Fingering.
+private struct FingerBlock: View {
+    @State private var trainer: Fingerer
+    private let practice: Practice, waiting: Bool, ask: StopButton.Ask
+
+    init(_ practice: Practice, _ player: Player, _ statistics: Statistics, _ course: Course, waiting: Bool, ask: @escaping StopButton.Ask) {
+        (self.practice, self.waiting, self.ask) = (practice, waiting, ask)
+        _trainer = State(initialValue: Fingerer(player, statistics, course))
+    }
+
+    var body: some View {
+        ZStack { FingerStage(trainer: trainer, settings: practice.settings) }
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .work(trainer, practice.settings, waiting: waiting, practice: practice) { trainer.start(practice.settings, waiting: $0) }
+            .toolbar { StopButton(stands: trainer.stands, ask: ask) }
+            .onAppear {
+                trainer.enter()
+                trainer.isOver = {
+                    guard practice.isOver() else { return false }
+                    Task { practice.finish(share: trainer.accuracy) }
+                    return true
+                }
+            }
     }
 }
 

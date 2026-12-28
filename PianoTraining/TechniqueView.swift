@@ -107,7 +107,9 @@ struct TechniqueView: View {
         .toolbar { AboutButton(.technique, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .technique, color: settings.color(.wrong)) }
-        .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
+        .navigationDestination(isPresented: $started) {
+            Walls(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) { waits, ask in SightReadingView(player, statistics, course, settings, waiting: waits, ask: ask) }
+        }
         .modifier(OwnExercisesPages(own: made, player: player, statistics: statistics, course: passages, settings: settings))
         .onAppear {
             // Another training may have changed them since this page was made.

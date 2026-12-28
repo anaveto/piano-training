@@ -18,3 +18,6 @@ enum Together {
     static func share(chord: String, _ source: ChordSource) -> Double { 1 }
     static func tonic(_ key: MusicKey) -> Int { 0 }
 }
+
+/// And without those of Fingering.
+extension Fingering { static let isThere = false }

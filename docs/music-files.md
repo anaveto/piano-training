@@ -1,6 +1,6 @@
 # Music files
 
-The app has room for music that is not in this repository: part of it is under copyright, and part of the files may not be passed on. Without them the app runs. Sight reading, Lead sheets, Playing with others and Repertoire need such files. Everything else works without them.
+The app has room for music that is not in this repository: part of it is under copyright, and part of the files may not be passed on. Without them the app runs. Sight reading, Lead sheets, Fingering, Playing with others and Repertoire need such files. Everything else works without them.
 
 All files go to `PianoTraining/` before the app is built. The first lines of each tool say what it takes, what it needs and what it writes.
 
@@ -12,6 +12,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `NAME.passages` | questions on real pieces in Keys, intervals, analysis | the training has no such questions |
 | `NAME.rhythms` | the real pieces of Rhythm | Rhythm has no real pieces |
 | `NAME.figures` | the real pieces of Scales and exercises | no real pieces come after the exercises |
+| `NAME.fingers` | the passages of Fingering | the home page has no Fingering |
 | `Own.pieces`, `Studies.pieces` | ready scores in Learn a piece | these two shelves are missing |
 | `Whole.songs`, `Tunes.ideas` | Improvisation | it has no whole songs; the app makes up the ideas to copy |
 | `Repertoire.list` | the list of Repertoire | the home page has no Repertoire |
@@ -79,6 +80,11 @@ Sight reading takes both kinds, each by itself or both together.
 
 - Extracts of the `.scores` files with what an exercise trains, such as a scale run or an Alberti bass.
 - `tools/count-figures.swift` finds them, and `tools/make-figures.py` chooses among them. It also makes the order by how many pieces have each, `FigureOrder.swift`.
+
+## Passages for Fingering: NAME.fingers
+
+- Up to four bars of an extract in a `.scores` file, for one hand or both, with what they ask of the fingers and the fingers that stand in the printed score.
+- `tools/count-fingers.swift` finds them, and `tools/make-fingers.py` chooses among them. It also makes the order, `FingerOrder.swift`. `tools/printed-fingers.py` reads the printed fingers from MusicXML files.
 
 ## Ready scores for Learn a piece: Own.pieces and Studies.pieces
 

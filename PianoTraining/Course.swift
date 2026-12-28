@@ -256,6 +256,7 @@ final class Course {
         case .transposing: (settings.transposing.items, settings.transposingOrder)
         case .others: (settings.others.path, settings.othersOrder)
         case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
+        case .fingers: (settings.fingering.items, settings.fingerOrder)
         case .passages: (Pieces.shared.items.filter(settings.playing.takes), settings.passageOrder)
         case .performing: (Performing.items(hasExtracts: !Library.shared.extracts.isEmpty, hasPieces: !Pieces.shared.listed.isEmpty), settings.performOrder)
         }
@@ -328,8 +329,8 @@ final class Course {
 
     private var day: Day { saved.day.flatMap { $0.day == today() ? $0 : nil } ?? Day(day: today()) }
 
-    /// Progressions, improvisations and rhythms: clean once, or tried so many times, and it rests until tomorrow.
-    private var isDaily: Bool { [.harmony, .solo, .rhythm, .performing].contains(subject) }
+    /// Progressions, improvisations, rhythms and fingerings: clean once, or tried so many times, and it rests until tomorrow.
+    private var isDaily: Bool { [.harmony, .solo, .rhythm, .fingers, .performing].contains(subject) }
     /// So does a whole tune by ear.
     private func isDaily(_ item: String) -> Bool { isDaily || hasWholes && Quiz.isWhole(item) }
     var hasWholes: Bool { subject == .byEar || subject == .shift }
@@ -338,8 +339,8 @@ final class Course {
         // Something of today that went a little wrong has to be there.
         if subject == .mistakes, item == Finding.own { return OwnPlaying.shared.next(besides: seen) == nil }
         guard isDaily(item), !isPlacing else { return false }
-        // A rhythm that is stuck rests for some days.
-        if subject == .rhythm, let due = Speeds.shared.records[Self.id(rhythm: item)]?.due, due > today() { return true }
+        // A rhythm or a fingering that is stuck rests for some days.
+        if let id = pushed(item), let due = Speeds.shared.records[id]?.due, due > today() { return true }
         if subject == .performing, let step = Performing.Step(rawValue: item), isThere?(step, settings.performing) == false { return true }
         return day.done.contains(item) || day.tries[item] ?? 0 >= settings.tries
     }
@@ -392,6 +393,7 @@ final class Course {
         case .transposing: settings.transposingRule
         case .others: settings.othersRule
         case .rhythm: settings.rhythmRule
+        case .fingers: settings.fingerRule
         case .passages: settings.passageRule
         case .performing: settings.performRule
         }
@@ -859,6 +861,7 @@ final class Course {
         case .transposing: return Transposing.name(item) ?? item
         case .others: return OthersStep.split(item).map { "\($0.step.name), stage \($0.stage)" } ?? item
         case .rhythm: return Rhythm.name(item) ?? item
+        case .fingers: return Fingering.name(item) ?? item
         case .technique: return Drill.split(item).flatMap { group, key in Drill(group)?.title(in: key) } ?? item
         case .passages: return Pieces.shared.name(item) ?? item
         case .performing: return subject.name(item) ?? item
@@ -912,6 +915,11 @@ extension Course {
             // The cold start holds nothing up where it is not wanted.
             guard self[item].stage == .waiting, let before = path[..<(place[item] ?? 0)].last(where: { $0 != Performing.Step.cold.rawValue || settings.performing.isShown || settings.performing.isFirst }) else { return true }
             return isFirm(before)
+        }
+        // A stage of Fingering opens when enough passages of the one before were found.
+        if subject == .fingers, self[item].stage == .waiting, let place = parts.firstIndex(of: part(of: item)), place > 0 {
+            let before = members[parts[place - 1]] ?? []
+            return before.filter { self[$0].shown }.count >= min(before.count, settings.fingering.opens)
         }
         // Of Leaving notes out a new step comes once the one before it is firm: each takes help away.
         if subject == .spare { return self[item].stage != .waiting || place[item].map { $0 == 0 || isFirm(path[$0 - 1]) } ?? false }
@@ -1397,7 +1405,7 @@ extension Course {
     /// It was never played but in a check-up. What one took as learned without asking for it was not played either.
     func isUnplayed(_ id: String) -> Bool {
         let whole = String(id.prefix { $0 != "~" })
-        return !Speeds.shared.knows(subject == .rhythm ? Self.id(rhythm: id) : id) && !saved.items.contains { $0.value.shown && $0.value.isTaken != true && unit($0.key) == whole }
+        return !Speeds.shared.knows(pushed(id) ?? id) && !saved.items.contains { $0.value.shown && $0.value.isTaken != true && unit($0.key) == whole }
     }
 
     /// It was not even seen: a round to read it comes first, which is not graded.
@@ -1597,6 +1605,22 @@ extension Course {
         note(share >= hard)
         count(of: item, isClean: share >= easy)
         answer(item, right: share >= hard, quick: old >= 0.95 * Rhythm.pace(item) * Double(settings.push.firstTempo) || self[item].steps + steps < needed - 1, steps: steps)
+    }
+
+    /// The fingers of a passage were found, and were clean at this tempo.
+    func found(_ item: String, tempo: Int, goal: Int) {
+        count(of: item, isClean: true)
+        keep(item, isKnown: false, steps: max(1, Int(Double(tempo) / Double(goal) * Double(needed))), due: today() + 1)
+        fill()
+        save()
+    }
+
+    /// One whose fingers were found before was played at speed.
+    func played(fingers item: String, climb: Climb, goal: Int) {
+        count(of: item, isClean: climb.isOver ? true : nil)
+        if climb.isOver { climbed(fingers: item, goal: goal) }
+        fill()
+        save()
     }
 
     /// The share of the piece's tempo at which a passage was clean in all keys.

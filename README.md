@@ -2,9 +2,9 @@
 
 Piano Training is an iPad app for people who learn or play the piano. The iPad is connected to a digital piano. The app shows or plays something, you play it, and the app shows which notes were right and what was wrong with the others.
 
-Its seventeen trainings go from the names of the keys to a recital.
+Its eighteen trainings go from the names of the keys to a recital.
 
-![The home page: a large button "Automatic practice", below it the seventeen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
+![The home page: a large button "Automatic practice", below it the eighteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
 This page describes version 35 (December 2026). The practice times and results in the pictures are made up.
 
@@ -13,7 +13,7 @@ This page describes version 35 (December 2026). The practice times and results i
 - An iPad with iPadOS 18 or later.
 - A digital piano or keyboard with MIDI, connected by Bluetooth or cable, best with 88 keys. An acoustic piano does not work.
 - A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account repeat this every 7 days; your progress stays.
-- For Sight reading, Leaving notes out, Lead sheets, Finding mistakes, Playing with others and Repertoire, files that are not in this repository, because part of the music is under copyright. You can [make them](docs/music-files.md) yourself, except those of Repertoire. Everything else works without them.
+- For Sight reading, Leaving notes out, Lead sheets, Finding mistakes, Fingering, Playing with others and Repertoire, files that are not in this repository, because part of the music is under copyright. You can [make them](docs/music-files.md) yourself, except those of Repertoire. Everything else works without them.
 
 ## The trainings
 
@@ -40,6 +40,7 @@ This page describes version 35 (December 2026). The practice times and results i
 **Technique**
 
 - **Scales and exercises.** Scales, arpeggios, chords, octaves, trills, leaps, finger patterns and pedal, in every key.
+- **Fingering.** You find fingers for real passages and compare them with another way.
 - **Rhythm.** Written rhythms for one hand or two, up to 7 against 5.
 
 **Making music**
@@ -63,7 +64,7 @@ This page describes version 35 (December 2026). The practice times and results i
 After one tap the app leads you through the trainings.
 
 - The first time, a training begins with a short check-up.
-- Your weakest area comes first, then the next.
+- Your weakest area comes first.
 - A new exercise begins with an ungraded practice round.
 - Scales and exercises, rhythms and your pieces have to be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
 - A pedal or button starts and pauses.
@@ -76,7 +77,7 @@ After one tap the app leads you through the trainings.
 
 ## Repertoire
 
-Repertoire needs files that cannot be made with this repository. Without them you can still learn and print your own pieces.
+Without its files you can still learn and print your own pieces.
 
 - **Find.** 31,000 piano pieces with their level. The app suggests short ones for your weakest areas, or only from your own books.
 - **Learn and print.** 1,600 of them have a score in the app, to practice or print.
@@ -85,7 +86,7 @@ Repertoire needs files that cannot be made with this repository. Without them yo
 
 | ![The page of a piece, Chopin's Prelude in E minor: its level to play and to read, what it trains, its status "Learning", buttons to work on it and to print it, and easier pieces of the same kind](docs/pictures/repertoire.png) | ![The print page: buttons for paper and size, a switch for fingerings, and the first page of the prelude as it will be printed](docs/pictures/print.png) |
 | --- | --- |
-| **A piece.** Level 5 is about grade 5 of the ABRSM exams. | **Print.** The same prelude by Chopin, on A4. |
+| **A piece.** Level 5 is about grade 5 of the ABRSM exams. | **Print.** The same prelude, on A4. |
 
 [Repertoire, levels and printing in detail](docs/repertoire.md)
 
@@ -138,6 +139,7 @@ In this repository or in the app that it builds:
 - Photo reader: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
 - Type on printed pages: Libre Bodoni, SIL Open Font License (`PianoTraining/LibreBodoni-OFL.txt`).
+- Fingers (`PianoTraining/Fingers.swift`, `PianoTraining/Fingers-v1.bin`): after [auto-fingering](https://github.com/sunstrikes/auto-fingering) by sunstrikes, Apache License 2.0, with its model of printed fingers from Mutopia (CC0), [RANOTE](https://ranote.zzxxccvv.com/en/about/sources) (CC BY 4.0) and PDMX (CC BY 4.0); ten of its weights after [PianoMotion Studio](https://github.com/shafranek-js/pianomotion-studio) by shafranek-js, MIT with attribution. Notices: `PianoTraining/Fingers-LICENSE.txt`.
 - The partner that follows (`PianoTraining/OthersRun.swift`): after the rule of [ACCompanion](https://github.com/CPJKU/accompanion) by the Institute of Computational Perception, Johannes Kepler University Linz, Apache-2.0; changed and written anew in Swift.
 - Voicings (`PianoTraining/Voicing.swift`): after the voicing dictionary of [tonal](https://github.com/tonaljs/tonal), MIT.
 - Frequencies of chords (`PianoTraining/ChordOrder.swift`) and progressions (`PianoTraining/Harmony.swift`), counted from:

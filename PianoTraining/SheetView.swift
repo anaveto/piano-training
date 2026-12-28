@@ -36,6 +36,33 @@ struct Plate {
         (self.begins, drawings, edges, beats) = (begins, piece.lines.map { Drawing($0, of: piece, secret: hidden) }, piece.lines.map(\.edges), Beats(piece))
     }
 
+    /// A group of notes of one hand, from the tick of its first to that of its last one.
+    struct Bracket: Equatable { let staff: Int, from: Int, to: Int }
+    struct Arrow: Equatable { let staff: Int, tick: Int }
+
+    /// The same with fingers above the upper staff and below the lower one, from the lowest note up, brackets over groups of a hand, and arrows to single notes.
+    func numbered(_ numbers: [(staff: Int, tick: Int, fingers: [Int])], groups: [Bracket] = [], arrows: [Arrow] = []) -> Plate {
+        // A row of its own for the brackets, outside the numbers.
+        let rows = numbers.map { row -> (staff: Int, tick: Int, fingers: [Int]) in
+            guard groups.contains(where: { $0.staff == row.staff }) || arrows.contains(where: { $0.staff == row.staff }) else { return row }
+            return (row.staff, row.tick, row.staff == 0 ? row.fingers + [0] : [0] + row.fingers)
+        }
+        let own = Piece(lines: [engraving.piece], numbers: rows), lines = own.lines.map { line -> Piece.Line in
+            let space = Engraver.space, strokes = groups.filter { $0.from < line.end && $0.to >= line.start }.flatMap { group -> [Piece.Stroke] in
+                let left = Int(line.x(Double(max(line.start, group.from)))), right = Int(line.x(Double(group.to))) + space * 5 / 4, y = group.staff == 0 ? space : line.height - space, end = group.staff == 0 ? y + space * 2 / 3 : y - space * 2 / 3
+                return [.init(note: -1, x1: left, y1: y, x2: right, y2: y, width: 24), .init(note: -1, x1: left, y1: y, x2: left, y2: end, width: 24), .init(note: -1, x1: right, y1: y, x2: right, y2: end, width: 24)]
+            }
+            let heads = arrows.filter { $0.tick >= line.start && $0.tick < line.end }.flatMap { arrow -> [Piece.Stroke] in
+                let x = Int(line.x(Double(arrow.tick))) + space * 5 / 8, side = arrow.staff == 0 ? 1 : -1, begin = arrow.staff == 0 ? space : line.height - space, tip = begin + side * space * 3 / 2, back = tip - side * space * 2 / 3
+                return [.init(note: -1, x1: x, y1: begin, x2: x, y2: tip, width: 30), .init(note: -1, x1: x - space / 2, y1: back, x2: x, y2: tip, width: 30), .init(note: -1, x1: x + space / 2, y1: back, x2: x, y2: tip, width: 30)]
+            }
+            return .init(start: line.start, end: line.end, height: line.height, staves: line.staves, columns: line.columns, glyphs: line.glyphs, strokes: line.strokes + strokes + heads, shapes: line.shapes, words: line.words)
+        }
+        let plain = engraving.piece, piece = Piece(exercise: own.exercise, key: own.key, beats: own.beats, unit: own.unit, upbeat: plain.upbeat, ticks: own.ticks, notes: own.notes, lines: lines, signs: own.signs, sung: plain.sung, swings: plain.swings, extras: plain.extras, counted: plain.counted)
+        return Plate(Engraving(piece: piece, spots: engraving.spots, lines: engraving.lines, missing: engraving.missing), begins, piece.lines.map { Drawing($0, of: piece) }, edges, beats)
+    }
+    private init(_ engraving: Engraving, _ begins: [Int], _ drawings: [Drawing], _ edges: [[Double]], _ beats: Beats) { (self.engraving, self.begins, self.drawings, self.edges, self.beats) = (engraving, begins, drawings, edges, beats) }
+
     /// The notes of the drawing that stand for a note, or a chord, of the sheet.
     func notes(_ spot: Engraving.Spot) -> Set<Int> {
         Set(engraving.spots.indices.filter { let own = engraving.spots[$0]; return own.bar == spot.bar && own.voice == spot.voice && own.event == spot.event && (spot.pitch == nil || own.pitch == spot.pitch) })
@@ -50,7 +77,7 @@ struct SheetLine: View {
     let number: Int
     /// The colour behind a bar, and the notes that are chosen.
     var tint: (Int) -> Color? = { _ in nil }
-    var chosen: Set<Int> = [], hidden: Set<Int> = []
+    var chosen: Set<Int> = [], hidden: Set<Int> = [], colors: [Int: Color] = [:]
     /// Where the bar that moves stands, in ticks, at a time.
     var position: ((Date) -> Double?)?
     var cursor = Cursor.notes
@@ -86,7 +113,7 @@ struct SheetLine: View {
                 }
                 plate.drawings[number].ground.forEach { context.fill($0, with: .foreground) }
                 for (note, paths) in plate.drawings[number].notes where !hidden.contains(note) {
-                    let color: GraphicsContext.Shading = chosen.contains(note) ? .color(.accentColor) : .foreground
+                    let color: GraphicsContext.Shading = chosen.contains(note) ? .color(.accentColor) : colors[note].map { .color($0) } ?? .foreground
                     paths.forEach { context.fill($0, with: color) }
                 }
             }

@@ -48,6 +48,7 @@ struct Courses {
     let transposing = Course(.transposing, .load())
     let solo = Course(.solo, .load())
     let rhythm = Course(.rhythm, .load())
+    let fingers = Course(.fingers, .load())
     let passages = Course(.passages, .load())
     let performing = {
         let course = Course(.performing, .load())
@@ -63,7 +64,7 @@ struct Courses {
         (spare.reading, others.reading) = (keys, keys)
     }
 
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .shift: shift; case .chords: chords; case .harmony: harmony; case .leads: leads; case .transposing: transposing; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo; case .spare: spare; case .mistakes: mistakes; case .others: others; case .performing: performing } }
+    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .shift: shift; case .chords: chords; case .harmony: harmony; case .leads: leads; case .transposing: transposing; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .fingers: fingers; case .passages: passages; case .solo: solo; case .spare: spare; case .mistakes: mistakes; case .others: others; case .performing: performing } }
 
     /// Those whose selection holds nothing that could be played: they would show an empty page.
     func empty(_ settings: Settings) -> [Subject] {
@@ -77,6 +78,7 @@ struct Courses {
     func all(_ settings: Settings) -> [Subject: Course] {
         var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .shift: shift, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo, .transposing: transposing]
         if LeadBook.isThere { all[.leads] = leads }
+        if Fingering.isThere { all[.fingers] = fingers }
         if Finding.isThere { all[.mistakes] = mistakes }
         if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
         if !performing.path.isEmpty { all[.performing] = performing }
@@ -129,6 +131,7 @@ struct HomeView: View {
             .onAppear {
                 midi.scan(true)
                 SkillMap.shared.refresh()
+                Speeds.shared.readTurns()
                 Inbox.shared.isOpen = false
             }
             .onDisappear { midi.scan(false) }
@@ -315,7 +318,7 @@ struct HomeSettings: View {
                         (settings.practiceCard, settings.practiceStall, settings.placeMinutes) = (first.practiceCard, first.practiceStall, first.placeMinutes)
                         (settings.placeQuestions, settings.placeExercises, settings.placeShare) = (first.placeQuestions, first.placeExercises, first.placeShare)
                         (settings.clean, settings.tries, settings.goalDays, settings.partTurns, settings.stuckTurns, settings.stuckDays) = (first.clean, first.tries, first.goalDays, first.partTurns, first.stuckTurns, first.stuckDays)
-                        (settings.technique.most, settings.rhythm.most) = (first.technique.most, first.rhythm.most)
+                        (settings.technique.most, settings.rhythm.most, settings.wall) = (first.technique.most, first.rhythm.most, first.wall)
                         UserDefaults.standard.removeObject(forKey: "checkUp")
                         (settings.hidden, settings.homeOpen, settings.motion) = ([], [], first.motion)
                         (settings.otherBreak, settings.breakLength, settings.noticeHolds, settings.noticeSeconds) = (first.otherBreak, first.breakLength, first.noticeHolds, first.noticeSeconds)
@@ -494,8 +497,13 @@ struct PracticeSettings: View {
             Section {
                 Number(.goalScales, usual: first.technique.most / 4, Binding { settings.technique.most / 4 } set: { settings.technique.most = 4 * $0 }, 30...300, step: 5) { "sixteenths at \($0) beats a minute" }
                 Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, max(30, settings.push.firstTempo)...300, step: 5) { "\($0) quarter notes a minute" }
-                Number("Done when perfect on", "On this many days an exercise of “Scales and exercises” or “Rhythm”, or a passage of “Learn a piece”, has to be perfect at its goal tempo. Then it is done and comes back seldom.", usual: first.goalDays, $settings.goalDays, 1...30) { counted($0, "day") }
+                Number("Done when perfect on", "On this many days an exercise of “Scales and exercises”, “Fingering” or “Rhythm”, or a passage of “Learn a piece”, has to be perfect at its goal tempo. Then it is done and comes back seldom.", usual: first.goalDays, $settings.goalDays, 1...30) { counted($0, "day") }
                 Number("The hard spot alone after", "When an exercise of “Scales and exercises” or a passage gets no faster for this long, only the notes that go wrong come for a while.", usual: first.partTurns, $settings.partTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
+                NavigationLink { WallRules(rule: $settings.wall) } label: {
+                    Text("Where a tempo stops")
+                    Explanation(about: "When an exercise or a passage gets no faster although all is clean below, a trial of about a minute shows the place. Then you try another movement or other fingers there, and the piano decides.")
+                }
+                .accessibilityLabel("Where a tempo stops")
                 Number("Put aside after", "When an exercise gets no faster for this many days, it is left out for a while.", usual: first.stuckTurns, $settings.stuckTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
                 Number("Put aside for", "How long such an exercise is left out. “No day”: it goes on as always.", usual: first.stuckDays, $settings.stuckDays, 1...60) { $0 == 1 ? "no day" : counted($0 - 1, "day") }
             } header: {
@@ -504,7 +512,7 @@ struct PracticeSettings: View {
                 Text("Perfect: every note right, on the beat and even. An exercise begins slowly and gets faster after each perfect time, until the first mistake. Then it goes back to just below that tempo and rests until the next day. So it gets up to its goal tempo over the days. It goes faster than that only when you set the tempo yourself, in the training itself. How large the steps are stands in the settings of “Scales and exercises”.")
             }
             Section {
-                Number("An area has its turn for at least", "The time before the next area may come. “Scales and exercises”, “Rhythm” and “Learn a piece” take the time they need.", usual: first.practiceShort, $settings.practiceShort, 1...settings.practiceBlock) { "\($0) min" }
+                Number("An area has its turn for at least", "The time before the next area may come. “Scales and exercises”, “Fingering”, “Rhythm” and “Learn a piece” take the time they need.", usual: first.practiceShort, $settings.practiceShort, 1...settings.practiceBlock) { "\($0) min" }
                 Number("An area has its turn for at most", "The time after which the next area comes. At the end of a session, what never runs out, such as Sight reading, gets twice as long.", usual: first.practiceBlock, $settings.practiceBlock, settings.practiceShort...60) { "\($0) min" }
                 Number("New areas a day in each training", "How many new skills are begun on one day in each training. 0: nothing new.", usual: first.practiceNew, $settings.practiceNew, 0...10) { "\($0)" }
                 Number("Weak areas of one training at work at a time", "No new skill is begun while this many of a training are still weak, under 25% learned. The groups of Scales and exercises take months and are begun all the same.", usual: first.practiceOpen, $settings.practiceOpen, 1...20) { "\($0)" }

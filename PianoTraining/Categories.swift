@@ -163,6 +163,7 @@ struct CategoryPage: View {
         case .training(.others): OthersView(player, statistics, courses.others)
         case .training(.rhythm): RhythmView(player, statistics, courses.rhythm)
         case .training(.technique): TechniqueView(player, statistics, courses.technique, courses.passages)
+        case .training(.fingers): FingeringView(player, statistics, courses.fingers)
         case .training(.passages): PiecesView(player, statistics, courses.passages)
         case .training(.solo):
             SoloView(player, statistics, courses.solo).onAppear {

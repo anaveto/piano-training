@@ -5,7 +5,8 @@ struct RhythmBook {
     /// `isPlain`: nothing stands beside it that music has less often.
     /// `density`: how many notes one hand has in a beat at most. `pulse`: 240 where eighths are counted, and not what the metre says; `changes`: where the tempo changes, "rit.", "accel."
     /// or "a tempo", and at last the end of the extract.
-    struct Row { let id: String, extract: Int, level: Double, isPlain: Bool, key: MusicKey, density: Int, pulse: Int, changes: [(tick: Int, name: String)] }
+    /// Of Fingering: the hands that play, 1 the right, 2 the left, 3 both; the bars of the extract that come, and the fingers printed there (`Fingering.numbers`).
+    struct Row { let id: String, extract: Int, level: Double, isPlain: Bool, key: MusicKey, density: Int; var pulse = 0, changes: [(tick: Int, name: String)] = [], hands = 3, from = 0, bars = 0, printed = "" }
 
     private static let files = Bundle.main.urls(forResourcesWithExtension: "rhythms", subdirectory: nil) ?? []
     /// What there are extracts for, by the name of the rhythm or of the ratio.
@@ -29,8 +30,12 @@ struct RhythmBook {
         for (thing, all) in read {
             rows[thing] = all.compactMap { row in
                 guard row.count > 5, let id = row[0] as? String, let number = numbers[id], let level = (row[1] as? NSNumber)?.doubleValue, let sharps = row[4] as? Int, let density = row[5] as? Int else { return nil }
-                let changes = (row.count > 7 ? row[7] as? [[Any]] : nil)?.compactMap { own in (own.first as? Int).map { (tick: $0, name: own.count > 1 ? own[1] as? String ?? "" : "") } }
-                return Row(id: id, extract: number, level: level, isPlain: row[3] as? Int == 1, key: MusicKey(rawValue: sharps + (library.extracts[number].isMinor ? 22 : 7)), density: density, pulse: row.count > 6 ? row[6] as? Int ?? 0 : 0, changes: changes ?? [])
+                var out = Row(id: id, extract: number, level: level, isPlain: row[3] as? Int == 1, key: MusicKey(rawValue: sharps + (library.extracts[number].isMinor ? 22 : 7)), density: density)
+                if row.count > 8, let hands = row[2] as? Int, let from = row[6] as? Int, let bars = row[7] as? Int, let printed = row[8] as? String { (out.hands, out.from, out.bars, out.printed) = (hands, from, bars, printed) } else {
+                    out.pulse = row.count > 6 ? row[6] as? Int ?? 0 : 0
+                    out.changes = (row.count > 7 ? row[7] as? [[Any]] : nil)?.compactMap { own in (own.first as? Int).map { (tick: $0, name: own.count > 1 ? own[1] as? String ?? "" : "") } } ?? []
+                }
+                return out
             }.sorted { $0.level < $1.level }
         }
     }

@@ -53,6 +53,13 @@ extension Drill {
         return sheet
     }
 
+    /// Which of the notes or chords of the whole exercise begins at this tick or lasts there, also where only some of them come.
+    func origin(at tick: Int, _ staff: Int, in key: MusicKey) -> Int? {
+        guard let cut else { return place(at: tick, staff, in: key) }
+        let hands = hands(in: key), lengths = timed(part(hands[staff].isEmpty ? hands[1 - staff] : hands[staff]).count)
+        return Self.starts(lengths).lastIndex { $0 <= tick % Self.length(lengths) }.map { $0 + cut.lowerBound }
+    }
+
     /// How often some notes of it come in a row.
     private static let times = 3
     /// In ticks, to the end of the last bar.
@@ -137,8 +144,9 @@ extension Piece {
                 let here = numbers.filter { $0.tick >= line.start + start && $0.tick < line.end + start }, step = Engraver.space * 2
                 // The rows' room, for as many as stand above each other.
                 let room = (0...1).map { staff in (here.filter { $0.staff == staff }.map(\.fingers.count).max() ?? 0) * step }, down = room[0]
+                // 0 keeps the room of a number that is not known yet.
                 let signs = here.flatMap { staff, tick, fingers in
-                    fingers.enumerated().map { place, finger in
+                    fingers.enumerated().filter { $0.element > 0 }.map { place, finger in
                         Glyph(note: -1, code: 0xED10 + finger, x: Int(line.x(Double(tick - start)) + Double(Engraver.space) * 0.3),
                               y: staff == 0 ? down - place * step - Engraver.space / 4 : down + line.height + (fingers.count - place) * step - Engraver.space / 4)
                     }

@@ -1,0 +1,505 @@
+import Foundation
+import Observation
+
+/// Leads through a passage of Fingering: it is found, told on five keys, answered, compared at speed and kept; one that was kept is played without numbers, faster and faster.
+@MainActor @Observable
+final class Fingerer {
+    /// `find`: nothing counts. `tell`: the fingers of a hand on five keys. `reach`: an interval is held, or it is too wide. `groups`: a run in parts, then joined. `compare`: both ways at speed.
+    /// `play`: one that came back, or that of a check-up. `said`: between two passages, with what there is to say of the last one.
+    enum Phase: Equatable { case stopped, find, tell(Int), reach(Int, low: Int, high: Int), answer, groups, compare, play, said }
+
+    private(set) var phase = Phase.stopped
+    /// Switched by the pedal: nothing is heard while it is off.
+    private(set) var isOn = false
+    private(set) var line: Fingering.Line?
+    private(set) var plate: Plate?
+    private(set) var told: Fingering.Numbers = [[], []]
+    private(set) var telling: Fingering.Telling?
+    private(set) var answer: Fingering.Answer?
+    /// The other way of the comparison is the one without stretching.
+    private(set) var takesLoose = false
+    private(set) var walk: Fingering.Walk?
+    private(set) var trial: Fingering.Trial?
+    private(set) var climb: Climb?
+    private let rounds: RoundPlayer
+    var passage: Passage? { rounds.passage }
+    var beat: Int? { rounds.beat }
+    let verdict = OwnVerdict()
+    /// The round that the player judges first; it counts when both verdicts were seen, or when the page is left before.
+    @ObservationIgnored private var asked: Passage?
+    private(set) var tempo = 60
+    private(set) var report: String?
+    /// The numbers of a passage that came back were asked for.
+    private(set) var isShown = false
+    private(set) var pressed: Set<Int> = []
+    private(set) var points = 0.0
+    private(set) var count = 0
+    /// There is nothing to play: no passages for what is chosen.
+    private(set) var isEmpty = false
+    /// Nobody played: the round waits for a key.
+    private(set) var isResting = false
+    var accuracy: Double? { count == 0 ? nil : points / Double(count) }
+
+    @ObservationIgnored private var settings = Settings()
+    @ObservationIgnored private var item: String?
+    @ObservationIgnored private var tallies: [String: Tally] = [:]
+    @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var loading: Task<Void, Never>?
+    @ObservationIgnored private let statistics: Statistics
+    let course: Course
+    /// Asked before each passage: automatic practice goes on to another training.
+    @ObservationIgnored var isOver: (() -> Bool)?
+
+    init(_ player: Player, _ statistics: Statistics, _ course: Course) { (rounds, self.statistics, self.course) = (RoundPlayer(player, statistics), statistics, course) }
+
+    /// Counts anew.
+    func enter() {
+        (points, count, tallies, report) = (0, 0, [:], nil)
+        statistics.begin(.fingers)
+        course.begin()
+    }
+
+    private var isPlacing: Bool { settings.autoFingers && course.isPlacing }
+    /// The passage that came back, for the trial of a wall.
+    var stands: (id: String, key: Int, tempo: Int)? { phase == .play && !isPlacing && settings.wall.isOn ? item.map { (Course.id(fingers: $0), 0, tempo) } : nil }
+    var guide: Guide? { line.flatMap { Guide.of(.fingers, "\($0.stage.rawValue):1", settings, .init(isPractice: false, isCheckUp: isPlacing)) } }
+    /// It is played, not counted off.
+    var isAttended: Bool { [.compare, .play].contains(phase) && (beat ?? 0) < 0 }
+
+    func start(_ settings: Settings, waiting: Bool) {
+        isOn = false
+        settle()
+        self.settings = settings
+        // What a hand reached since the page opened.
+        let kept = Settings.load().fingering
+        (self.settings.fingering.reach, self.settings.fingering.tooWide) = (kept.reach, kept.tooWide)
+        if phase == .stopped { log.notice("fingering starts\(waiting ? ", waits for the pedal" : "")") }
+        if line == nil { choose() }
+        isOn = !waiting
+        if isOn { go() }
+    }
+
+    /// The pedal, or another page: the round at hand begins anew when it goes on.
+    func hold() {
+        isOn = false
+        halt()
+    }
+
+    func stop() {
+        if phase != .stopped { log.notice("fingering stops") }
+        isOn = false
+        settle()
+        halt()
+    }
+
+    private func halt() {
+        task?.cancel()
+        pressed = []
+        rounds.halt(forgets: [.compare, .play].contains(phase))
+    }
+
+    /// What runs by itself: a round at speed, or the time to read what was said.
+    private func go() {
+        isResting = false
+        guard isOn else { return }
+        task?.cancel()
+        switch phase {
+        case .compare, .play: task = Task { try? await round() }
+        case .said: task = Task {
+            guard (try? await pause(settings.fingering.wait)) != nil else { return }
+            next()
+        }
+        default: break
+        }
+    }
+
+    // MARK: What comes
+
+    private func choose() {
+        let own = settings.fingering, last = line?.source
+        var line: Fingering.Line?
+        (told, telling, answer, takesLoose, walk, trial, climb, isShown, plate, item) = ([[], []], nil, nil, false, nil, nil, nil, false, nil, nil)
+        rounds.clear()
+        if settings.autoFingers {
+            let next = course.next(not: self.line?.item)
+            guard let (stage, slot) = Fingering.split(next) else { return leave() }
+            // A check-up asks with passages of its own.
+            line = own.line(stage, slot, item: course.isPlacing ? nil : next, not: last)
+            item = next
+        } else {
+            let all = Fingering.stagesThere.filter(own.stages.contains)
+            line = all.randomElement().flatMap { own.line($0, Int.random(in: 1...max(1, own.count)), not: last) }
+        }
+        guard let line else { return leave() }
+        (self.line, isEmpty) = (line, false)
+        log.notice("fingering \(line.stage.rawValue, privacy: .public) \(line.source, privacy: .public) from=\(line.from) bars=\(line.sheet.bars.count) hand=\(line.hand ?? 2) printed=\(line.printed.joined().joined().contains { $0 > 0 }) goal=\(own.tempo(line))")
+        let sheet = line.sheet
+        loading = Task { [weak self] in
+            let plate = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value
+            guard let self, self.line == line else { return }
+            if plate == nil { log.error("fingering not engraved: \(line.source, privacy: .public)") }
+            self.plate = plate
+        }
+        if let item, !isPlacing, let found = Fingering.Shelf.shared[item], found.source == line.source {
+            (told, climb, phase) = (found.fingers, course.climb(fingers: item, tempo: found.tempo, goal: own.tempo(line)), .play)
+            (isShown, tempo) = (!own.hides, climb?.tempo ?? found.tempo)
+        } else { phase = .find }
+    }
+
+    private func leave() {
+        log.error("fingering: nothing to play")
+        (line, plate, phase, isEmpty) = (nil, nil, .stopped, true)
+    }
+
+    /// On to the next passage, unless another training comes.
+    func next() {
+        task?.cancel()
+        halt()
+        if isOver?() == true { return stop() }
+        // A message that waits comes first; then the pause between two passages begins anew.
+        if Notices.shared.gap() { return }
+        let last = line?.source
+        choose()
+        // The course has no other one: it stands there again only when it is due.
+        if last == line?.source, phase == .find { log.notice("fingering: the same passage again") }
+        go()
+    }
+
+    /// "Another passage": this one is not kept, and its item takes another one.
+    func leaveOut() {
+        log.notice("fingering: another passage instead of \(self.line?.source ?? "", privacy: .public)")
+        halt()
+        choose()
+        go()
+    }
+
+    /// "I can't play this", in a check-up.
+    func pass() {
+        guard isPlacing, !verdict.isOpen, let item else { return }
+        halt()
+        course.pass(item)
+        (phase, report) = (.said, nil)
+        next()
+    }
+
+    // MARK: Finding and telling
+
+    /// The passage was tried: which fingers was it?
+    func tell() {
+        guard let line, let hand = line.hands.first else { return }
+        told = [[], []]
+        rounds.clear()
+        begin(telling: hand)
+    }
+
+    private func begin(telling hand: Int) {
+        guard let line else { return }
+        (telling, phase) = (Fingering.Telling(line.moments[hand], hand), .tell(hand))
+        log.debug("fingering tell hand=\(hand) counts=\(line.moments[hand].map { "\($0.keys.count)" }.joined(separator: ","), privacy: .public)")
+    }
+
+    /// The moment that a note of the page belongs to is told once more; the next key, or one of the buttons, says its finger.
+    func mend(_ moment: Int) { telling?.mend(moment) }
+    func tell(finger: Int) { telling?.tell(finger) }
+    func tellAgain() { telling?.clear() }
+
+    /// "That's it".
+    func confirm() {
+        guard let line, case .tell(let hand) = phase, let telling, telling.isDone else { return }
+        told[hand] = telling.fingers
+        log.notice("fingering told hand=\(hand) \(Fingering.text(self.told), privacy: .public)")
+        if let other = line.hands.first(where: { $0 > hand }) { return begin(telling: other) }
+        self.telling = nil
+        // Nothing is explained in a check-up: it is played once.
+        if isPlacing {
+            (phase, tempo) = (.play, settings.fingering.tempos(line)[settings.fingering.rounds / 2])
+            return go()
+        }
+        measure()
+    }
+
+    private func measure() {
+        guard let line else { return }
+        if let next = settings.fingering.asks(line) {
+            phase = .reach(next.hand, low: next.low, high: next.high)
+            return log.debug("fingering reach hand=\(next.hand) low=\(next.low) high=\(next.high)")
+        }
+        (phase, answer) = (.answer, nil)
+        let own = settings.fingering, told = told
+        Task { [weak self] in
+            let answer = await Task.detached(priority: .userInitiated) { own.answer(line, told) }.value
+            guard let self, self.line == line, self.phase == .answer else { return }
+            self.answer = answer
+            log.notice("fingering answer \("\(answer.kind)", privacy: .public) other=\(answer.other.map(Fingering.text) ?? "", privacy: .public) loose=\(answer.loose.map(Fingering.text) ?? "", privacy: .public): \(answer.text, privacy: .public)")
+        }
+    }
+
+    /// The interval was held, or it is too wide. The app keeps it for each hand.
+    func measured(isHeld: Bool) {
+        guard case .reach(let hand, let low, let high) = phase else { return }
+        settings.fingering.measured(hand, [low, high], isHeld: isHeld)
+        // Automatic practice has settings of its own: only the reach goes into the ones that are kept.
+        var kept = Settings.load()
+        (kept.fingering.reach, kept.fingering.tooWide) = (settings.fingering.reach, settings.fingering.tooWide)
+        kept.save()
+        log.notice("reach hand=\(hand) \(isHeld ? "held" : "too wide", privacy: .public) \(Fingering.span([low, high]))")
+        measure()
+    }
+
+    // MARK: Comparing
+
+    /// The way beside the player's own.
+    var other: Fingering.Numbers? { takesLoose ? answer?.loose : answer?.other }
+    var groups: [Range<Int>] { phase == .answer ? line.map { settings.fingering.groups($0, told) } ?? [] : [] }
+
+    func inGroups() {
+        guard let line, let hand = line.hands.first, !groups.isEmpty else { return }
+        walk = Fingering.Walk(line.moments[hand].map(\.keys), groups)
+        phase = .groups
+    }
+
+    func leaveGroups() { (walk, phase) = (nil, .answer) }
+
+    /// Both ways, or where there is no other one the own one alone, slowly and then faster.
+    func compare(loose: Bool = false) {
+        guard let line, let answer else { return }
+        takesLoose = loose
+        let isTwo = (loose ? answer.loose : answer.other) != nil
+        trial = Fingering.Trial(settings.fingering.tempos(line), ways: isTwo ? 2 : 1, ahead: settings.fingering.ahead)
+        (phase, tempo) = (.compare, trial!.next!.tempo)
+        go()
+    }
+
+    /// The numbers that stand on the page in a round.
+    var numbers: Fingering.Numbers? {
+        switch phase {
+        case .compare: trial?.next?.way == 1 ? other : told
+        case .play: isShown ? told : nil
+        case .said: told
+        default: nil
+        }
+    }
+    func show() { isShown = true }
+
+    // MARK: At speed
+
+    private func round() async throws {
+        await loading?.value
+        guard let line, let plate, !Task.isCancelled else { return }
+        tempo = phase == .compare ? trial?.next?.tempo ?? tempo : climb?.tempo ?? tempo
+        let own = settings.fingering, wide = line.hands.flatMap { hand in line.moments[hand].filter { own.isTooWide($0, hand) }.map { (staff: hand, tick: $0.tick) } }
+        var judged = settings
+        (judged.options.rhythmOnly, judged.options.accompanied, judged.options.transposes, judged.options.hidesPlayed, judged.options.sings, judged.options.hands) = (false, false, false, false, false, 2)
+        let passage = Passage(plate.engraving.piece.rolled(wide), judged, tempo: tempo, hand: line.hand, item: line.item, extract: (line.source, Subject.fingers.title, line.level), strict: settings.strict)
+        log.notice("fingering round tempo=\(self.tempo) way=\(self.trial?.next?.way ?? 0) hand=\(line.hand ?? 2)")
+        // Time to read whose fingers come.
+        passage.isWithheld = settings.asksVerdict(.fingers)
+        try await rounds.play(passage, settings, look: max(settings.countWait, settings.fingering.look))
+        asked = passage
+        guard passage.isWithheld, passage.isPlayed else { return settle() }
+        verdict.ask(.fingers, settings, .init(places: passage.places) {
+            passage.isWithheld = false
+            return passage.judged
+        } goOn: { [weak self] in self?.settle() })
+    }
+
+    private func settle() {
+        guard let passage = asked else { return }
+        (asked, passage.isWithheld) = (nil, false)
+        finish(passage)
+    }
+
+    private func finish(_ passage: Passage) {
+        guard let line else { return }
+        // Nobody was there.
+        guard passage.isPlayed else {
+            log.notice("fingering round not played")
+            (report, isResting) = ("Nothing was played. Any key goes on.", true)
+            return
+        }
+        let score = passage.score, share = score.count == 0 ? 1 : score.points / Double(score.count), isClean = passage.isClean
+        (points, count) = (points + score.points, count + score.count)
+        tallies[line.stage.rawValue + ":1"] = tallies[line.stage.rawValue + ":1", default: Tally()] + Tally(points: score.points, count: score.count)
+        statistics.set(.fingers, tallies)
+        let way = phase == .compare && trial?.next?.way == 1 ? other ?? told : told
+        statistics.notes.add(NoteLog.Exercise(kind: "fingers", exercise: "\(line.stage.rawValue):\(line.source)", key: line.key.rawValue, tempo: passage.tempo, beat: Int((1 / passage.pace * 60 / Double(passage.tempo)).rounded()), hand: line.hand, share: share,
+                                              notes: passage.played, wrong: passage.extras.map { [Int($0.tick), $0.key, $0.staff] }, uneven: passage.evenly?.problems, even: passage.evenShare, fingers: Fingering.text(way), automatic: settings.autoFingers))
+        log.notice("fingering round right \(share) \(isClean ? "clean" : "not clean", privacy: .public) at \(passage.tempo)")
+        if phase == .compare {
+            trial!.count(isClean, share)
+            guard trial!.next == nil else { return go() }
+            return decide()
+        }
+        if isPlacing, let item {
+            // Fingers that nobody would choose are a part of the answer: then it is half right at most.
+            let isCareless = settings.fingering.doubt(line, told) > Fingering.careless
+            log.notice("fingering check-up right \(share)\(isCareless ? ", fingers not chosen" : "", privacy: .public)")
+            course.placed(item, isCareless ? min(0.5, share) : share)
+            report = "\(share.formatted(.percent.precision(.fractionLength(0)))) right"
+            return said()
+        }
+        guard let item, var climb else { return said() }
+        let id = Course.id(fingers: item), before = climb.tempo
+        Speeds.shared.tried(id, 0, at: before, isClean, isClean ? [] : passage.faulty.map { ($0.tick / Wall.grid, $0.staff) })
+        report = climb.count(isClean ? .clean : .mistake, settings.push).capitalizedFirst
+        self.climb = climb
+        _ = Speeds.shared.keep(climb, of: id, clean: isClean ? (0, before) : nil)
+        if !isClean { Speeds.shared.note(passage.faulty.compactMap { fault in line.moments[fault.staff].lastIndex { $0.tick <= fault.tick }.map { ($0, fault.staff) } }, of: id, 0) }
+        course.played(fingers: item, climb: climb, goal: settings.fingering.tempo(line))
+        log.notice("push \(id, privacy: .public) \(isClean ? "clean" : "mistake", privacy: .public): \(self.report!, privacy: .public)\(climb.isOver ? "; put away" : "", privacy: .public)")
+        if climb.isOver {
+            var found = Fingering.Shelf.shared[item]
+            found?.tempo = max(climb.reached[0] ?? 0, Climb.slowest)
+            Fingering.Shelf.shared[item] = found
+            return said()
+        }
+        go()
+    }
+
+    /// The comparison is over: the way that was clean more often is kept; without a difference it is the player's own.
+    private func decide() {
+        guard let line, let trial else { return }
+        let isTwo = other != nil && trial.rounds.contains { $0.way == 1 }, winner = trial.winner, way = winner == 1 ? other! : told
+        func times(_ way: Int) -> Int { trial.rounds.filter { $0.way == way && $0.isClean == true }.count }
+        func say(_ count: Int) -> String { ["not once", "once", "twice"].indices.contains(count) ? ["not once", "once", "twice"][count] : "\(count) times" }
+        let clean = [trial.clean(winner == 1 ? 1 : 0), winner == nil && isTwo ? trial.clean(1) : nil].compactMap { $0 }.max()
+        report = !isTwo ? clean.map { "Clean at \($0): kept." } ?? "Kept. It was not clean yet, so the next day begins slower."
+            : winner == 1 ? "The other way is kept: clean \(say(times(1))), yours \(say(times(0)))." : winner == 0 ? "Your fingers stay: clean \(say(times(0))), the other way \(say(times(1)))."
+            : clean == nil ? "Neither way was clean yet. Your fingers stay, and the next day begins slower." : "No difference: your fingers stay."
+        if item != nil { report! += " It comes back tomorrow, without numbers." }
+        log.notice("fingering kept \(winner == 1 ? "the other way" : "the own way", privacy: .public): \(self.report!, privacy: .public)")
+        told = way
+        if let item {
+            let tempo = clean ?? max(Climb.slowest, settings.fingering.tempos(line)[0] * 3 / 4)
+            Fingering.Shelf.shared[item] = .init(source: line.source, from: line.from, bars: line.sheet.bars.count, hand: line.hand, fingers: way, tempo: tempo, day: course.today(), isOwn: winner != 1,
+                                                 sheet: line.source.hasPrefix("own/") ? line.sheet : nil, title: line.source.hasPrefix("own/") ? line.title : nil)
+            course.found(item, tempo: tempo, goal: settings.fingering.tempo(line))
+        }
+        said()
+    }
+
+    private func said() {
+        phase = .said
+        go()
+    }
+
+    // MARK: Keys
+
+    func key(_ key: Int, _ down: Bool, at time: Double, velocity: Int = 0) {
+        guard isOn else { return pressed = [] }
+        if down { pressed.insert(key) } else { pressed.remove(key) }
+        if isResting {
+            if down { go() }
+            return
+        }
+        switch phase {
+        case .tell where down:
+            // Of the white keys five say a finger; when all is told, a black one says that this is it.
+            if telling?.isDone == true, Fingers.isBlack(key) { confirm() } else { telling?.press(key) }
+        case .reach(_, let low, let high):
+            // Held in any octave, and wider is as good.
+            if down, pressed.count == 2, Fingering.span(Array(pressed)) >= Fingering.span([low, high]) - 0.3 { measured(isHeld: true) }
+        case .groups where down:
+            walk?.press(key)
+            if walk?.isOver == true { leaveGroups() }
+        case .compare, .play: rounds.key(key, down, at: time, velocity: velocity)
+        default: break
+        }
+    }
+
+    func sustain(_ down: Bool, _ time: Double) { rounds.sustain(down, time) }
+}
+
+/// Plays a passage at its tempo, counted off and with the metronome, and judges it: a round of Fingering, or a group of notes at a wall.
+@MainActor @Observable
+final class RoundPlayer {
+    private(set) var passage: Passage?
+    /// Beats until the music begins, 0 and more once it has.
+    private(set) var beat: Int?
+    @ObservationIgnored private var held: [Int: Int] = [:]
+    @ObservationIgnored private var isPedalDown = false
+    @ObservationIgnored private let player: Player
+    @ObservationIgnored private let statistics: Statistics
+
+    init(_ player: Player, _ statistics: Statistics) { (self.player, self.statistics) = (player, statistics) }
+
+    /// `forgets`: what was begun leaves no colours.
+    func halt(forgets: Bool) {
+        player.stopClicks()
+        (beat, held) = (nil, [:])
+        if forgets, passage?.isScheduled == true { passage = nil }
+    }
+    func clear() { passage = nil }
+
+    /// Ends when the last note is over. `look`: seconds before the count.
+    func play(_ passage: Passage, _ settings: Settings, look: Double) async throws {
+        self.passage = passage
+        let before = max(1, settings.countdown), piece = passage.piece
+        player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)
+        let start = now + 0.4 + look - passage.sounds(passage.beats[-before].tick) * passage.pace
+        passage.schedule(start: start, tick: passage.pace)
+        (beat, held) = (-before, [:])
+        passage.tell(piece.notes.filter { $0.touch != .grace })
+        for number in (-before)... {
+            let own = passage.beats[number], at = start + passage.sounds(own.tick) * passage.pace
+            guard own.tick < piece.ticks else { break }
+            try await pause(at - 0.1 - now)
+            if number < 0 || settings.metronome {
+                player.click(at: at, strong: own.isStrong)
+                for tick in passage.ticks(after: number, settings) { player.click(at: start + passage.sounds(tick) * passage.pace, strong: false, between: true) }
+            }
+            try await pause(at - now)
+            beat = number
+            passage.advance(to: now)
+            passage.score(at: now)
+        }
+        // A last note may still come late, and a key may still be down.
+        try await pause(passage.end + 0.7 - now)
+        passage.advance(to: now)
+        passage.score(at: passage.end + 1)
+        passage.judge()
+        _ = passage.express(touch: 0)
+        player.stopClicks()
+        beat = nil
+        try Task.checkCancellation()
+    }
+
+    func key(_ key: Int, _ down: Bool, at time: Double, velocity: Int) {
+        guard let passage, passage.isScheduled, beat != nil else { return }
+        let struck = velocity > 0 ? velocity : statistics.notes.velocities([key]).first ?? 64
+        passage.keep(key, down, struck, at: time)
+        passage.advance(to: time)
+        guard down else {
+            if let due = held.removeValue(forKey: key) { passage.release(due, at: time, pedal: isPedalDown) }
+            return
+        }
+        let own = passage.own(key, at: time)
+        if let match = passage.match(own, at: time) {
+            passage.press(match.due, late: match.late, velocity: struck)
+            held[key] = match.due
+        } else if time > passage.start - passage.reach { passage.pressWrong(own, at: time) }
+    }
+
+    func sustain(_ down: Bool, _ time: Double) {
+        isPedalDown = down
+        if let passage, passage.isScheduled, beat != nil { passage.keep(pedal: down, at: time) }
+    }
+}
+
+extension Fingerer: Engine {
+    var usesRightPedal: Bool { true }
+    var isAtEnd: Bool { isEmpty }
+    func guide(_ settings: Settings) -> Guide? { guide }
+}
+
+extension Piece {
+    /// The same, with these moments of a hand rolled: their notes may come one after the other.
+    func rolled(_ moments: [(staff: Int, tick: Int)]) -> Piece {
+        guard !moments.isEmpty else { return self }
+        let own = notes.map { note in
+            guard note.key > 0, [.plain, .legato].contains(note.touch), moments.contains(where: { $0.staff == note.staff && $0.tick == note.start }) else { return note }
+            return Note(key: note.key, start: note.start, end: note.end, staff: note.staff, voice: note.voice, touch: .rolled, row: note.row, last: note.last)
+        }
+        return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: own, lines: lines, signs: signs, sung: sung, swings: swings, extras: extras, counted: counted)
+    }
+}

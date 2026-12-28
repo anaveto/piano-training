@@ -124,6 +124,13 @@ final class Library {
         return "\(works[extract.work].id):\(extract.bar)-\(extract.bars)" + ["", "/3", "/4", "/c"][extract.layout.rawValue]
     }
 
+    /// The extract of this name, if this version has it.
+    func index(of id: String) -> Int? {
+        guard let end = id.lastIndex(of: ":") else { return nil }
+        let work = id[..<end]
+        return extracts.indices.first { works[extracts[$0].work].id == work && self.id($0) == id }
+    }
+
     /// What it is from, to be found again. `most`: only so many of its bars are there.
     func title(_ index: Int, most: Int = .max) -> String {
         let extract = extracts[index], work = works[extract.work], bars = min(most, extract.bars)

@@ -24,6 +24,13 @@ struct Log: Sendable {
 }
 let log = Log()
 struct Drawing { init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []) {} }
+struct Plate {
+    let engraving: Engraving
+    init(_ sheet: Sheet) throws {
+        guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
+        engraving = try sheet.engraved(engraver, tolerant: true, flows: true)
+    }
+}
 @MainActor final class Player {
     var clicks: [(at: Double, strong: Bool)] = [], performed: [(at: Double?, notes: [Sheet.Sounding])] = [], stops = 0
     /// `cut`: how many times something that sounded was stopped for what came next.
