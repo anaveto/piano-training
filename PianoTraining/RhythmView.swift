@@ -162,7 +162,7 @@ struct RhythmView: View {
             if own.kind == .against {
                 Choice("Hands", [Rhythm.Hands.right, .left, .both], $settings.rhythm.pair, \.rawValue)
             } else {
-                Picker("Hands", selection: $settings.rhythm.hands) { ForEach(Rhythm.Hands.allCases, id: \.self) { Text($0.rawValue) } }.padding(.vertical, 6)
+                Picker("Hands", selection: $settings.rhythm.hands) { ForEach(Rhythm.Hands.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu).padding(.vertical, 6)
             }
             if own.chosenHands.alone != nil {
                 Toggle(own.kind == .against ? "The app plays the other hand" : "The app plays the beat with the other hand", isOn: $settings.rhythm.accompanied).padding(.vertical, 6)

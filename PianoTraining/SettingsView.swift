@@ -245,7 +245,7 @@ struct SettingsSheet: View {
     @ViewBuilder private var notes: some View {
         Section("Ear training") {
             LabeledContent("Range") {
-                HStack(spacing: 0) {
+                HStack(spacing: 6) {
                     NotePicker(title: "Lowest note", value: $settings.autoLow, range: 21...settings.autoHigh)
                     Text("–")
                     NotePicker(title: "Highest note", value: $settings.autoHigh, range: settings.autoLow...108)
@@ -732,7 +732,7 @@ struct NotePicker: View {
         Picker(title, selection: $value) {
             ForEach(range, id: \.self) { Text("\(keyNames[$0 % 12])\($0 / 12 - 1)").tag($0) }
         }
-        .labelsHidden()
+        .pickerStyle(.menu).labelsHidden()
     }
 }
 

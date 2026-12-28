@@ -161,6 +161,7 @@ private struct ReadingLevels: View {
                 Text("All, on average").tag(String?.none)
                 ForEach(course.levels.keys.sorted(), id: \.self) { own in Text("\(own), \(course.levels[own]!.formatted(.number.precision(.fractionLength(1))))").tag(String?.some(own)) }
             }
+            .pickerStyle(.menu)
         }
         if let fit = course.fit, !gaps(fit).isEmpty {
             Section {

@@ -540,6 +540,7 @@ private struct Facts: View {
                         Picker("", selection: Binding { sheet.sharps(at: from) } set: { sheet.setSharps($0, at: from) }) {
                             ForEach(-7...7, id: \.self) { own in Text("\(MusicKey(rawValue: own + (sheet.isMinor ? 22 : 7)).name) (\(own == 0 ? "no signs" : "\(abs(own)) \(own > 0 ? "♯" : "♭")"))").tag(own) }
                         }
+                        .pickerStyle(.menu)
                     }
                     Number("Beats in a bar", Binding { sheet.time(at: from).beats } set: { sheet.setTime(Sheet.Time(beats: $0, unit: sheet.time(at: from).unit), at: from) }, 1...15) { "\($0)" }
                     LabeledContent("Each beat") {

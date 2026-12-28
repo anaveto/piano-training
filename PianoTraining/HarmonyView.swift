@@ -112,6 +112,7 @@ struct OwnAccompaniments: View {
                 Text("The usual one").tag(String?.none)
                 ForEach(all) { Text("As in \($0.name)").tag(Optional($0.id)) }
             }
+            .pickerStyle(.menu)
             .padding(.vertical, 6)
             ForEach(all) { one in
                 LabeledContent("From \(one.name)") {

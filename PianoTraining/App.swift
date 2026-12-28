@@ -897,7 +897,7 @@ struct SoundSettings: View {
     @ViewBuilder private var material: some View {
         HStack(spacing: 32) {
             LabeledContent("Range") {
-                HStack(spacing: 0) {
+                HStack(spacing: 6) {
                     NotePicker(title: "Lowest note", value: $settings.low, range: 21...settings.high)
                     Text("–")
                     NotePicker(title: "Highest note", value: $settings.high, range: settings.low...108)
