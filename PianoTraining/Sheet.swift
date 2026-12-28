@@ -502,6 +502,11 @@ extension Sheet {
                     if own.events.contains(where: { $0.gap == nil || $0.slurs != nil }) { bars[index].voices.append(Voice(staff: staff, events: own.events)) }
                     place += 1
                 }
+                // Times that a file rounds: a clef, or the end of an octave line, that is meant for a note has the note's time.
+                let begins = Set(bars[index].voices.suffix(place).flatMap { voice in zip(voice.events, Self.starts(voice.events, bar: Int(longest))).filter { $0.0.gap == nil }.map(\.1) })
+                func near(_ tick: Int) -> Int { tick == 0 || begins.contains(tick) ? tick : begins.filter { abs($0 - tick) <= 5 }.min { abs($0 - tick) < abs($1 - tick) } ?? tick }
+                for own in bars[index].clefs.indices { bars[index].clefs[own].tick = near(bars[index].clefs[own].tick) }
+                for own in shifts.indices where shifts[own].bar == index { shifts[own].tick = near(shifts[own].tick) }
                 if abs(longest - Double(time.ticks)) > 1, longest > 0, piano != nil || number == 0 { bars[index].ticks = Int(longest.rounded()) }
             }
             // A file goes voice by voice: the end of a line can stand in it before its beginning. A line that never ends reaches to the end of its bar.
