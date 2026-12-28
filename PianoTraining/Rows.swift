@@ -43,8 +43,8 @@ struct Toggle<Name: View>: View {
     init(_ words: Words, isOn: Binding<Bool>, @ViewBuilder name: () -> Name) { (_isOn, self.words, self.name) = (isOn, words, name()) }
 
     var body: some View {
-        // It is called by its name alone, and the rest is said after it.
-        if Name.self == Named.self { SwiftUI.Toggle(isOn: $isOn) { name }.accessibilityLabel(words.name).accessibilityHint(words.about ?? "") } else { SwiftUI.Toggle(isOn: $isOn) { name } }
+        // It is called by its name alone, and the rest is said after it. A menu shows a switch only by its bare name: what is said beside it makes grey rows there.
+        if Name.self == Named.self, words.about == nil { SwiftUI.Toggle(words.name, isOn: $isOn) } else if Name.self == Named.self { SwiftUI.Toggle(isOn: $isOn) { name }.accessibilityLabel(words.name).accessibilityHint(words.about ?? "") } else { SwiftUI.Toggle(isOn: $isOn) { name } }
     }
 }
 

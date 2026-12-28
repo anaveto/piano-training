@@ -2985,6 +2985,26 @@ final class UITests: XCTestCase {
         for own in [app.switches["Repeats as printed"], app.buttons["Both"]] { XCTAssertTrue(own.exists && page.contains(own.frame), "\(own) stands on the page") }
     }
 
+    /// The menu "Period" of the repertoire: two of them chosen.
+    func testPeriod() throws {
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 20))
+        try period()
+    }
+
+    func period() throws {
+        let menu = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Period' OR label == 'All'")).firstMatch
+        scroll(to: menu)
+        menu.tap()
+        XCTAssertTrue(app.buttons["Baroque"].waitForExistence(timeout: 5))
+        shot("periods")
+        for name in ["Baroque", "Romantic"] { XCTAssertTrue(app.buttons[name].isEnabled, name); app.buttons[name].tap() }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)).tap()
+        XCTAssertTrue(any("Baroque, Romantic").waitForExistence(timeout: 5))
+        shot("two periods")
+    }
+
     /// A piece is rated and given its reasons; the suggestions show them, and a word is left out.
     func testTaste() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
@@ -3053,6 +3073,8 @@ final class UITests: XCTestCase {
         for _ in 0..<4 { app.swipeDown(velocity: 800) }
         XCTAssertTrue(any("Rubato").waitForExistence(timeout: 15))
         shot("next pieces for rubato")
+        // Every other menu of the page: what is chosen stands in its row.
+        try period()
         for _ in 0..<6 where !any("Most listed pieces").isHittable { app.swipeUp(velocity: 500) }
         any("Most listed pieces").tap()
         XCTAssertTrue(app.navigationBars["Most listed pieces"].waitForExistence(timeout: 5))
