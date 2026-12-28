@@ -124,10 +124,11 @@ struct SoloStage: View {
     let trainer: Soloist
     let settings: Settings
     @State private var plate: Plate?
+    private static let held = Color(hex: 0xB3A4C8), ring = Color(hex: 0x4E7F98)
 
     var body: some View {
         if let exercise = trainer.exercise {
-            let now = exercise.moment(at: place(exercise)), own = exercise.moments[now], isOn = trainer.phase == .playing
+            let now = exercise.moment(at: place(exercise)), own = exercise.moments[now], isOn = trainer.phase == .playing, asks = settings.asksVerdict(.solo), panel = trainer.verdict.isOpen && sign?.verdict != nil, text = line(exercise)
             VStack(spacing: 18) {
                 VStack(spacing: 4) {
                     Text("\(exercise.way.name) in \(exercise.key.full)").font(.title.bold())
@@ -146,12 +147,15 @@ struct SoloStage: View {
                         .accessibilityElement().accessibilityLabel(exercise.line.isEmpty ? "Motif" : "Line")
                 }
                 chart(exercise, isOn ? now : nil)
-                Text(line(exercise)).font(.title2.bold()).foregroundStyle(isOn && trainer.beat >= 0 && !exercise.isUsers(trainer.beat) ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary)).lineLimit(1).minimumScaleFactor(0.5)
+                Text(text).font(.title2.bold()).foregroundStyle(isOn && trainer.beat >= 0 && !exercise.isUsers(trainer.beat) ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary)).multilineTextAlignment(.center).lineLimit(text.contains("\n") ? 2 : 1).minimumScaleFactor(0.5)
                     // It says nothing while the work waits. At the lower end the sign would take its height from the keys.
-                    .frame(maxWidth: .infinity).overlay { sign?.fixedSize(horizontal: false, vertical: true) }
+                    .frame(maxWidth: .infinity).overlay { if !panel { sign?.fixedSize(horizontal: false, vertical: true) } }
+                // Between the chords, which are tapped, and the keyboard, which gives it its height.
+                if panel, let sign { sign.clipShape(.rect(cornerRadius: 16)) }
                 Spacer(minLength: 0)
                 KeysPicture(strong: trainer.shows ? exercise.way == .guide ? own.guide : own.tones : [], light: trainer.shows ? exercise.way == .tones ? [] : exercise.way == .guide ? own.scale : own.scale.subtracting(own.tones) : [],
-                            pressed: trainer.pressed.mapValues { settings.color($0 ? .right : .wrong) }, sounding: trainer.sounding)
+                            // Whether a key fits is not said before the player's own verdict.
+                            pressed: trainer.pressed.mapValues { asks ? Self.held : settings.color($0 ? .right : .wrong) }, sounding: trainer.sounding)
                     .frame(maxHeight: 220)
                 if trainer.phase != .stopped { PassButton(course: trainer.course, action: trainer.pass).opacity(sign == nil ? 1 : 0) }
             }
@@ -172,7 +176,8 @@ struct SoloStage: View {
     private func line(_ exercise: SoloExercise) -> String {
         switch trainer.phase {
         case .stopped, .ready: return " "
-        case .said: return trainer.report ?? " "
+        // What it says of the exercise before is not meant for this one.
+        case .said: return trainer.verdict.isAsking ? " " : trainer.report ?? " "
         case .playing:
             // Counted down in the last bar before.
             let left = Int((-trainer.beat).rounded(.up)), count = trainer.beat < 0 && left <= 4 ? "\(left)" : nil
@@ -181,29 +186,36 @@ struct SoloStage: View {
             case .listen: return "Listen" + (count.map { " · \($0)" } ?? "")
             case .copy: return "Copy the line" + (settings.solo.along ? ", the app plays along" : "")
             case .own where exercise.round > 0: return "Your own line now: keep going"
-            case .own: return exercise.way == .fours ? "You play" : trainer.report ?? " "
+            case .own: return exercise.way == .fours ? "You play" : settings.asksVerdict(.solo) ? " " : trainer.report ?? " "
             case .app: return "The app plays"
             }
         }
     }
 
-    /// One round of the progression, four bars in a row.
+    /// One round of the progression, four bars in a row. In the player's own verdict a tap on a chord marks what was played over it, in whichever round.
     private func chart(_ exercise: SoloExercise, _ now: Int?) -> some View {
-        let count = exercise.progression.chords.count, bars = exercise.progression.bars, first = Array(exercise.moments.prefix(count).enumerated())
+        let count = exercise.progression.chords.count, bars = exercise.progression.bars, first = Array(exercise.moments.prefix(count).enumerated()), verdict = trainer.verdict
         return LazyVGrid(columns: Array(repeating: GridItem(spacing: 8), count: 4), spacing: 8) {
             ForEach(0..<bars, id: \.self) { bar in
                 let from = Double(4 * bar), here = first.filter { $0.element.from < from + 4 && $0.element.to > from }
                 HStack(spacing: 4) {
                     ForEach(here, id: \.offset) { index, own in
-                        let isNow = now.map { $0 % count == index } == true && Int(max(0, trainer.beat) / 4) % bars == bar
+                        let isNow = now.map { $0 % count == index } == true && Int(max(0, trainer.beat) / 4) % bars == bar, place = exercise.place(of: index), isMarked = verdict.marks.contains(place), fault = trainer.faults[index]
                         Text(own.from >= from ? own.symbol : "–").font(.title.weight(isNow ? .bold : .regular)).lineLimit(1).minimumScaleFactor(0.4)
                             .frame(maxWidth: .infinity, minHeight: 52)
-                            .background(isNow ? Color.button : Color.card, in: .rect(cornerRadius: 8))
+                            .background(fault.map { settings.color($0) } ?? (isNow ? Color.button : Color.card), in: .rect(cornerRadius: 8))
+                            .overlay { if isMarked { RoundedRectangle(cornerRadius: 8).strokeBorder(Self.ring, lineWidth: 2.5) } }
+                            .contentShape(.rect)
+                            .onTapGesture { verdict.mark(place) }
+                            .allowsHitTesting(verdict.stage == .marking)
+                            .accessibilityAddTraits(verdict.stage == .marking ? .isButton : [])
+                            .accessibilityAddTraits(isMarked ? .isSelected : [])
+                            .accessibilityValue(fault.map { $0 == .wrong ? "red" : "yellow" } ?? "")
                     }
                 }
             }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: verdict.isOpen ? .contain : .combine)
         .accessibilityLabel("Chords")
         .accessibilityValue(now.map { exercise.moments[$0].symbol } ?? "")
     }
