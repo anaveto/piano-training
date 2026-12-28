@@ -62,7 +62,7 @@ struct SkillsPage: View {
             if !report.moved.isEmpty || !report.stuck.isEmpty {
                 Section {
                     ForEach(report.moved) { change($0, $0.now > $0.before ? ("arrow.up.right", .good) : ("arrow.down.right", .fair)) }
-                    ForEach(report.stuck) { change($0, ("arrow.right", .secondary)) }
+                    ForEach(report.stuck) { change($0, ("arrow.right", .reading)) }
                 } header: { Text("This week") } footer: { Text("Arrows up and down: the past 7 days against the three weeks before. Arrows to the side: below 75% and no better for two weeks.") }
             }
             ForEach(subjects) { subject in

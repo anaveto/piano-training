@@ -111,7 +111,7 @@ struct ScoreFinder: View {
                         } label: {
                             VStack(spacing: 4) {
                                 Thumb(page: own.page(at: number)).overlay { RoundedRectangle(cornerRadius: 6).stroke(isIn ? Color.good : Color.track, lineWidth: isIn ? 4 : 1) }
-                                Text("\(number + 1)").foregroundStyle(isIn ? .goodText : .secondary)
+                                Text("\(number + 1)").foregroundStyle(isIn ? .goodText : Color.reading)
                             }
                         }
                         .buttonStyle(.plain)

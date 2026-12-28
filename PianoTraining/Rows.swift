@@ -10,7 +10,7 @@ struct Words {
     func usual(_ value: String?) -> Words { value.map { Words(name, [about, "Usual: \($0)."].compactMap { $0 }.joined(separator: " ")) } ?? self }
 }
 
-/// The name, and the explanation under it. In the label of a row the system dims the second line.
+/// The name, and the explanation under it.
 struct Named: View {
     let words: Words
 
@@ -18,11 +18,11 @@ struct Named: View {
 
     var body: some View {
         Text(words.name)
-        if let about = words.about { Text(about).font(.callout) }
+        if let about = words.about { Text(about).font(.callout).foregroundStyle(.secondary) }
     }
 }
 
-/// The same where the system does not dim it.
+/// The explanation by itself.
 struct Explanation: View {
     let about: String?
 

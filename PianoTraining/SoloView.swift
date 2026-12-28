@@ -146,7 +146,7 @@ struct SoloStage: View {
                         .accessibilityElement().accessibilityLabel(exercise.line.isEmpty ? "Motif" : "Line")
                 }
                 chart(exercise, isOn ? now : nil)
-                Text(line(exercise)).font(.title2.bold()).foregroundStyle(isOn && trainer.beat >= 0 && !exercise.isUsers(trainer.beat) ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary)).lineLimit(1).minimumScaleFactor(0.5)
+                Text(line(exercise)).font(.title2.bold()).foregroundStyle(isOn && trainer.beat >= 0 && !exercise.isUsers(trainer.beat) ? Color.reading : .primary).lineLimit(1).minimumScaleFactor(0.5)
                     // It says nothing while the work waits. At the lower end the sign would take its height from the keys.
                     .frame(maxWidth: .infinity).overlay { sign?.fixedSize(horizontal: false, vertical: true) }
                 Spacer(minLength: 0)

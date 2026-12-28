@@ -72,7 +72,7 @@ struct ReadingView: View {
                 toggle(row, on: on < row.places.count)
             } label: {
                 Image(systemName: on == 0 ? "circle" : on < row.places.count ? "minus.circle.fill" : "checkmark.circle.fill").font(.title2)
-                    .foregroundStyle(on == 0 ? Color.secondary : Color.accentColor)
+                    .foregroundStyle(on == 0 ? Color.reading : Color.accentColor)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(row.title)

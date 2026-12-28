@@ -1048,7 +1048,7 @@ struct Chip: View {
                 .lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(on ? Color.button : Color.track.opacity(0.5), in: .rect(cornerRadius: 8))
-                .foregroundStyle(on ? .primary : .secondary)
+                .foregroundStyle(on ? .primary : Color.reading)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])

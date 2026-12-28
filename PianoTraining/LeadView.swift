@@ -147,7 +147,7 @@ struct TunesPage: View {
                         HStack {
                             VStack(alignment: .leading) {
                                 Text(tune.title).foregroundStyle(Color.primary)
-                                Text([tune.by, tune.year ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.callout).foregroundStyle(Color.secondary)
+                                Text([tune.by, tune.year ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.callout).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if own.tunes.contains(tune.id) { Image(systemName: "checkmark").bold() }
