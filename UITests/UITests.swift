@@ -3454,6 +3454,30 @@ final class UITests: XCTestCase {
         shot("another key without a wait")
     }
 
+    /// Everything on the keyboard: the metronome and the singer sound from a piano that answers, else from the iPad (what the piano gets stands in the log of
+    /// the test's keyboard), and the switch puts the metronome back on the iPad.
+    func testPianoSounds() {
+        func begin(_ keyboard: String, _ more: [String] = [], chooses: String? = nil) {
+            app.terminate()
+            let settings = #"{"tempo":100,"ahead":2,"reading":{"kinds":["Accompaniment"]},"options":{"sings":true}}"#
+            app.launchArguments = ["-checkUp", "NO", "-output", "Everything on the keyboard", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"] + more
+            app.launch()
+            for name in ["leave", keyboard, "exact"] { step(name) }
+            if let chooses { home { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", chooses)).firstMatch.tap() } }
+            see("Connected")
+            app.buttons["Sight reading"].tap()
+            step("pedal")
+            sleep(12)
+            step("pedal")
+            sleep(2)
+        }
+        begin("add A")
+        app.navigationBars.buttons.firstMatch.tap()
+        home { shot("the switch"); XCTAssertTrue(app.switches["Metronome from the piano"].exists || app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Metronome from the piano'")).firstMatch.exists) }
+        begin("add A", ["-clicksOnKeyboard", "NO"])
+        begin("add B", chooses: "Piano-B")
+    }
+
     /// In the check-up of each training there is a way out of guessing: the next question comes, and soon the check-up is over.
     func testDontKnowQuestions() { dontKnow(["notes", "byEar", "chords", "theory"]) }
     func testDontKnowReading() { dontKnow(["keys", "rhythm", "technique"]) }
