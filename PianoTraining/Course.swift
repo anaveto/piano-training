@@ -75,6 +75,8 @@ final class Course {
         /// And the one on which a turn of it was broken off after its least time.
         var broken: [String: Int]?
         var began: [String: Int]?
+        /// How many seconds the next turn of each will take, by its last one.
+        var ahead: [String: Double]?
         var day: Day?
         /// The check-up that runs (Placement.swift), and whether there was one.
         var placement: Placement?
@@ -296,12 +298,15 @@ final class Course {
     var firstDay: Int? { saved.began?.values.min() }
     var begunToday: Int { (saved.began ?? [:]).values.filter { $0 == today() }.count }
 
-    /// It has had its turn today.
-    func train(_ part: String) {
+    /// It has had its turn today, of so many seconds.
+    func train(_ part: String, seconds: Double = 0) {
         if !isAtWork(part) || trained[part] == nil { saved.began = (saved.began ?? [:]).merging([part: today()]) { old, _ in old } }
         saved.trained = (saved.trained ?? [:]).merging([part: today()]) { $1 }
+        saved.ahead = (saved.ahead ?? [:]).merging([part: seconds * keysAhead(part)]) { $1 }
         save()
     }
+
+    func ahead(_ part: String) -> Double { saved.ahead?[part] ?? 0 }
 
     /// Its turn was broken off: today it can go on, but tomorrow it does not go before those that had none.
     func breakOff(_ part: String) {

@@ -52,11 +52,10 @@ extension Sheet {
         return out.sorted { ($0.start, $0.spot.voice, $0.spot.bar, $0.spot.event) < ($1.start, $1.spot.voice, $1.spot.bar, $1.spot.event) }
     }
 
-    /// The bars that it reaches over.
+    /// The bars that it reaches over, of those that are there.
     func bars(of choice: Pick) -> Range<Int>? {
-        if let own = choice.bars { return own.clamped(to: 0..<bars.count) }
-        guard let first = choice.notes.map(\.bar).min(), let last = choice.notes.map(\.bar).max() else { return nil }
-        return first..<last + 1
+        let notes = choice.notes.map(\.bar), own = choice.bars ?? notes.min().map { $0..<notes.max()! + 1 }
+        return own.map { $0.clamped(to: 0..<bars.count) }.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     /// Chosen notes that follow each other without another one between, as one stretch, for each staff; whole bars are one.

@@ -136,7 +136,7 @@ struct Report {
                     let mine = all.first { $0.subject == block.subject && $0.part == block.part }?.strength ?? 0, weaker = all.filter { $0.kind == .area && $0.strength < mine - 0.01 }
                     report.order["turns", default: 0] += 1
                     if let least = weaker.filter({ $0.subject != before }).min(by: { $0.strength < $1.strength }) {
-                        let mark = course.trained[block.part ?? ""], other = courses[least.subject]!.trained[least.part ?? ""]
+                        let mark = course.last(block.part ?? ""), other = courses[least.subject]!.last(least.part ?? "")
                         report.order[mark == nil ? "first turn" : mark! < other ?? -1 ? "waited longer" : "no reason", default: 0] += 1
                         if mine >= 0.25, least.strength < 0.25, mark != nil { report.order["firm before weak", default: 0] += 1 }
                         if mark != nil, mark! >= other ?? -1 { report.passed.append("day \(number) \(own) \(Int((100 * mine).rounded())) % before \(least.id) \(Int((100 * least.strength).rounded())) %") }
