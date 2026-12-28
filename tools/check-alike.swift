@@ -36,7 +36,8 @@ for piece in chosen {
     guard let first = all.first, first.laid.share > 0.85, sheet.bars.count > 11 else { continue }
     own += 1
     if !Difference.find(first.shape, first.shape, bars: ground.bars).isEmpty { selfs += 1 }
-    let bars = sheet.bars.count / 2..<sheet.bars.count / 2 + 2
+    // In the middle of what the recording holds: some are only a part of the piece.
+    let whole = first.bars(ground), middle = (whole.lowerBound + whole.upperBound) / 2, bars = middle..<min(middle + 2, whole.upperBound)
     for side in [Shape.Side.tempo, .loudness, .length] {
         guard let new = Take(changed(first, ground, bars, side), on: ground) else { continue }
         let list = Difference.find(new.shape, first.shape, bars: ground.bars), old = found[side] ?? (0, 0)
@@ -45,8 +46,15 @@ for piece in chosen {
         found[side] = (old.0 + (isFound ? 1 : 0), old.1 + 1)
     }
     // Only a passage of it, as somebody plays who practises: found at its place.
-    let cut = sheet.bars.count / 3..<sheet.bars.count / 3 + 4, some = first.passage(cut, ground).strokes.map { Stroke(key: $0.key, on: $0.on, off: $0.off, velocity: $0.velocity ?? 64) }
-    if let take = Take(some, on: ground) { part = (part.0 + (take.bars(ground).clamped(to: cut) == cut || take.bars(ground).overlaps(cut) && abs(take.bars(ground).lowerBound - cut.lowerBound) < 2 ? 1 : 0), part.1 + 1) } else { part.1 += 1 }
+    let third = whole.lowerBound + whole.count / 3, cut = third..<min(third + 4, whole.upperBound), some = first.passage(cut, ground).strokes.map { Stroke(key: $0.key, on: $0.on, off: $0.off, velocity: $0.velocity ?? 64) }
+    if let take = Take(some, on: ground) {
+        let there = take.bars(ground), isFound = abs(there.lowerBound - cut.lowerBound) < 2
+        // The same notes stand there as well: a repeated passage.
+        func keys(_ bars: Range<Int>) -> [Int] { ground.notes.filter { $0.on >= ground.begins[bars.lowerBound] - 0.01 && $0.on < ground.begins[bars.upperBound] - 0.01 }.map(\.key) }
+        let same = !isFound && Set(keys(there)).symmetricDifference(keys(cut)).count < 4
+        if !isFound { print("  \(piece) bars \(cut.lowerBound + 1)-\(cut.upperBound) found at \(there.lowerBound + 1)-\(there.upperBound)\(same ? ", the same notes" : ""), share \(String(format: "%.2f", take.laid.share))") }
+        part = (part.0 + (isFound || same ? 1 : 0), part.1 + 1)
+    } else { print("  \(piece) bars \(cut) not found"); part.1 += 1 }
     for second in all.dropFirst() where second.laid.share > 0.85 {
         let list = Difference.find(first.shape, second.shape, bars: ground.bars)
         pairs.append(list.count); for one in list { sides[one.side, default: 0] += 1 }
