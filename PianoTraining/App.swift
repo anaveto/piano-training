@@ -629,16 +629,22 @@ struct ChordTrainingView: View {
     }
 }
 
+extension EnvironmentValues {
+    /// Whether the page lies across, where the settings under a question change its height.
+    @Entry var isAcross: Bool?
+}
+
 struct ChordQuestion: View {
     @Environment(Midi.self) private var midi
+    @Environment(\.isAcross) private var isAcross
     let trainer: ChordTrainer
     let settings: Settings
 
     var body: some View {
         VStack(spacing: 16) {
             GeometryReader { area in
-                // In landscape there is no height for the notes below the symbol.
-                let layout = area.size.width > 2 * area.size.height ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 16))
+                // In landscape there is no height for the notes below the symbol; upright only with many rows of errors, as the notes need 160 points.
+                let layout = isAcross ?? (area.size.width > 2 * area.size.height) || area.size.height < 330 ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 16))
                 layout {
                     VStack(spacing: 4) {
                         Text(trainer.chord == nil ? " " : trainer.symbol).font(.system(size: 96, weight: .medium))
@@ -696,7 +702,7 @@ struct TrainingView<Question: View, Controls: View>: View {
             let layout = wide ? AnyLayout(HStackLayout(spacing: 24)) : AnyLayout(VStackLayout(spacing: 24))
             VStack(spacing: 24) {
                 layout {
-                    question.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
                         .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress || showsSettings, isEmpty: isEmpty) { if !$0 { trainer.start(settings) } }
                     ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors, color: settings.color(.wrong), showsProgress: $showsProgress)
                         .padding(16)
