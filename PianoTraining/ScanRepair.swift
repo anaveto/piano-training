@@ -68,15 +68,15 @@ enum ScanRepair {
 
     // MARK: Octave lines in the picture
 
-    struct OctaveLine { var from: Double, to: Double, y: Double, toY: Double, isBelow = false, count: Int }
+    struct OctaveLine { var from: Double, to: Double, y: Double, toY: Double, isBelow = false, count: Int, octaves = 1 }
 
-    /// Rows of even dots or dashes that begin at an 8. `isBelow`: 8vb, the line belongs to the staff above it.
+    /// Rows of even dots or dashes that begin at an 8 or a 15. `isBelow`: 8vb, the line belongs to the staff above it.
     static func octaveLines(_ ink: ScanInk) -> [OctaveLine] {
-        struct Row { var x0: Double, x1: Double, y0: Double, y1: Double, gap: Double, count: Int, eights: [(gap: Double, holes: Int, like: Double, height: Double)] = [], isShort = false, down = 0.0, up = 0.0, isStaff = false }
+        struct Row { var x0: Double, x1: Double, y0: Double, y1: Double, gap: Double, count: Int, eights: [(gap: Double, holes: Int, like: Double, height: Double, five: Double)] = [], isShort = false, down = 0.0, up = 0.0, isStaff = false, isThin = false }
         let u = ink.space, spots = ink.spots
         let dots = spots.indices.filter { i in
             let s = spots[i], (w, h) = (Double(s.width), Double(s.height))
-            return (0.08 * u...0.62 * u).contains(h) && (0.1 * u...2 * u).contains(w) && Double(s.area) >= 0.02 * u * u && Double(s.area) > 0.5 * w * h
+            return (0.04 * u...0.62 * u).contains(h) && (0.1 * u...2 * u).contains(w) && Double(s.area) >= 0.012 * u * u && Double(s.area) > 0.5 * w * h
         }.sorted { spots[$0].x < spots[$1].x }
         let tall = spots.indices.filter { (0.9 * u...2.6 * u).contains(Double(spots[$0].height)) && (0.4 * u...3.2 * u).contains(Double(spots[$0].width)) }
         /// An 8 that touches its first dash is looked at alone.
@@ -105,7 +105,10 @@ enum ScanRepair {
             let own = chain.map { spots[dots[$0]] }, gaps = zip(own, own.dropFirst()).map { $1.x - $0.x }, gap = ScanInk.median(gaps)
             guard Double(gaps.count { abs($0 - gap) < 0.3 * gap }) >= 0.7 * Double(gaps.count), own.last!.x - own[0].x >= 1.8 * u, gap <= 2.2 * u else { continue }
             used.formUnion(chain)
-            rows.append(Row(x0: own[0].x, x1: own.last!.x, y0: own[0].y, y1: own.last!.y, gap: gap, count: own.count))
+            // A worn slur falls into dots too, but it bends.
+            let bend = own.map { abs($0.y - own[0].y - (own.last!.y - own[0].y) * ($0.x - own[0].x) / (own.last!.x - own[0].x)) }.max()!
+            if bend > 0.3 * u, own.count < 20 { continue }
+            rows.append(Row(x0: own[0].x, x1: own.last!.x, y0: own[0].y, y1: own.last!.y, gap: gap, count: own.count, isThin: 5 * own.count { Double($0.height) < 0.08 * u || Double($0.area) < 0.02 * u * u } >= own.count))
         }
         // Joined where the row goes on after a slur or a sign that lies over it.
         var joined: [Row] = []
@@ -132,8 +135,8 @@ enum ScanRepair {
             for i in tall {
                 let s = spots[i], gap = Double(s.left + wide(i)) - row.x0
                 guard -5.5 * u < gap, gap < 0.6 * u, Double(s.top) - 0.9 * u < row.y0, row.y0 < Double(s.bottom) + 0.9 * u else { continue }
-                let shape = ink.shape(of: i, width: wide(i)), holes = shape.holes, like = Double(s.height) > 0.85 * Double(shape.width) ? likeEight(shape) : 0
-                if gap >= -3.2 * u || holes == 2 || like > 0.5 { row.eights.append((gap / u, holes, like, Double(s.height) / u)) }
+                let shape = ink.shape(of: i, width: wide(i)), holes = shape.holes, isTall = Double(s.height) > 0.85 * Double(shape.width), like = isTall ? likeness(shape, eights) : 0
+                if gap >= -3.2 * u || holes == 2 || like > 0.5 { row.eights.append((gap / u, holes, like, Double(s.height) / u, isTall && holes == 0 ? likeness(shape, fives) : 0)) }
             }
             // A broken staff line has others beside it.
             row.isStaff = [row.y1 - u, row.y1 + u].allSatisfy { y in
@@ -155,7 +158,7 @@ enum ScanRepair {
             guard (1.35 * u...2.2 * u).contains(bottom - top), bottom - top > 0.85 * (right - left),
                   !joined.contains(where: { $0.x0 - 3.4 * u < left && left < $0.x1 && $0.y0 - 2.5 * u < top && top < $0.y0 + u && $0.count >= 5 }) else { continue }
             let shape = ink.shape(of: i, width: wide(i))
-            guard shape.holes == 2, likeEight(shape) >= 0.25 else { continue }
+            guard shape.holes == 2, likeness(shape, eights) >= 0.25 else { continue }
             var chain: [ScanInk.Spot] = []
             let near = spots.filter { b in
                 (0.06 * u...0.5 * u).contains(Double(b.height)) && (0.1 * u...1.3 * u).contains(Double(b.width)) && (right - 0.3 * u...right + 5 * u).contains(Double(b.left)) && (top - 0.5 * u...bottom + 0.3 * u).contains(b.y)
@@ -165,32 +168,42 @@ enum ScanRepair {
             }
             guard let first = chain.first, let last = chain.last else { continue }
             var row = Row(x0: first.x, x1: last.x, y0: first.y, y1: last.y, gap: chain.count > 1 ? ScanInk.median(zip(chain, chain.dropFirst()).map { $1.x - $0.x }) : 1.1 * u, count: chain.count)
-            row.eights = [(0, 2, 1, (bottom - top) / u)]
+            row.eights = [(0, 2, 1, (bottom - top) / u, 0)]
             if corner(&row) || chain.count >= 3 { row.isShort = true; joined.append(row) }
         }
         return joined.compactMap { row in
-            let eight = row.eights.filter { 1.35...2.2 ~= $0.height }.max { ($0.holes >= 1 && $0.like > 0.2 ? 1 : 0, $0.like) < ($1.holes >= 1 && $1.like > 0.2 ? 1 : 0, $1.like) }
-            let isEight = eight.map { $0.holes == 2 && $0.like > 0.2 || $0.like > 0.55 } ?? false, hasText = row.eights.contains { $0.height < 1.35 && $0.gap > -2.5 }
-            let isRow = 0.4 * u...1.4 * u ~= row.gap && (isEight && row.count >= 5 || (eight?.gap ?? -9) > -3.2 && row.count >= 12 || (eight?.like ?? 0) > 0.3 && row.count >= 8 || row.count >= 15 && !hasText)
+            let tall = row.eights.filter { 1.35...2.2 ~= $0.height || 1.2...2.2 ~= $0.height && $0.holes == 2 && $0.like > 0.5 }
+            let eight = tall.max { ($0.holes >= 1 && $0.like > 0.2 ? 1 : 0, $0.like) < ($1.holes >= 1 && $1.like > 0.2 ? 1 : 0, $1.like) }
+            let isEight = eight.map { $0.holes == 2 && $0.like > 0.2 || $0.like > 0.55 } ?? false
+            // A 5 right before the row, and a 1 before that.
+            let five = row.eights.first { 1.2...2.2 ~= $0.height && $0.gap > -1.5 && $0.five > 0.6 && $0.five > $0.like }, isFifteen = five.map { five in row.eights.contains { -1.6 ..< -0.3 ~= $0.gap - five.gap && abs($0.height - five.height) < 0.3 && $0.holes == 0 } } ?? false
+            let hasText = row.eights.contains { $0.height < 1.35 && $0.gap > -2.5 }, first = isFifteen ? five : eight
+            let isRow = 0.4 * u...1.4 * u ~= row.gap && ((isEight || isFifteen) && row.count >= 5 || (eight?.gap ?? -9) > -3.2 && row.count >= 12 || (eight?.like ?? 0) > 0.3 && row.count >= 8 || row.count >= 15 && !hasText)
             guard row.isShort || isEight && row.count >= 8 && row.gap <= 1.9 * u || isRow, !row.isStaff, row.x1 - row.x0 >= u else { return nil }
-            return OctaveLine(from: row.x0 - (eight.map { max(2, 1.2 - $0.gap) } ?? 0.5) * u, to: row.x1 + 0.3 * row.gap, y: row.y0, toY: row.y1, isBelow: row.up > row.down + 0.4 && row.up > 0.5, count: row.count)
+            // Dashes as thin as a hair are also what is left of a worn staff line.
+            if row.isThin, row.count < (isEight && eight!.holes == 2 && eight!.like > 0.6 || isFifteen ? 12 : 20) { return nil }
+            return OctaveLine(from: row.x0 - (first.map { max(2, 1.2 - $0.gap) } ?? 0.5) * u, to: row.x1 + 0.3 * row.gap, y: row.y0, toY: row.y1, isBelow: row.up > row.down + 0.4 && row.up > 0.5, count: row.count, octaves: isFifteen ? 2 : 1)
         }
     }
 
-    /// Upright and slanted, thick and thin: what an 8 looks like at 16 by 24 points.
-    private static let eights: [[Float]] = ["TimesNewRomanPS-BoldMT", "TimesNewRomanPSMT", "Helvetica", "Helvetica-Bold"].flatMap { name -> [[Float]] in
-        let font = CTFontCreateWithName(name as CFString, 1, nil)
-        var character: UniChar = 0x38, glyph = CGGlyph()
-        guard CTFontGetGlyphsForCharacters(font, &character, &glyph, 1) else { return [] }
-        return [0, 0.2, 0.4].compactMap { slant in
-            var lean = CGAffineTransform(a: 1, b: 0, c: slant, d: 1, tx: 0, ty: 0)
-            return CTFontCreatePathForGlyph(font, glyph, &lean).flatMap { ScanInk.drawn($0, scale: 90, edge: 0) }.map { ScanInk.figure($0, 16, 24) }
+    /// Upright and slanted, thick and thin: what an 8 and a 5 look like at 16 by 24 points.
+    private static let eights = figures("8"), fives = figures("5")
+    private static func figures(_ digit: Character) -> [[Float]] {
+        ["TimesNewRomanPS-BoldMT", "TimesNewRomanPSMT", "Helvetica", "Helvetica-Bold"].flatMap { name -> [[Float]] in
+            let font = CTFontCreateWithName(name as CFString, 1, nil)
+            var character = digit.utf16.first!, glyph = CGGlyph()
+            guard CTFontGetGlyphsForCharacters(font, &character, &glyph, 1) else { return [] }
+            return [0, 0.2, 0.4].compactMap { slant in
+                var lean = CGAffineTransform(a: 1, b: 0, c: slant, d: 1, tx: 0, ty: 0)
+                return CTFontCreatePathForGlyph(font, glyph, &lean).flatMap { ScanInk.drawn($0, scale: 90, edge: 0) }.map { ScanInk.figure($0, 16, 24) }
+            }
         }
     }
-    private static func likeEight(_ shape: ScanInk.Shape) -> Double {
+    private static func likeness(_ shape: ScanInk.Shape, _ figures: [[Float]]) -> Double {
         let own = ScanInk.figure(shape, 16, 24)
-        return eights.map { Double(zip($0, own).reduce(0) { $0 + $1.0 * $1.1 }) }.max() ?? 0
+        return figures.map { Double(zip($0, own).reduce(0) { $0 + $1.0 * $1.1 }) }.max() ?? 0
     }
+
     // MARK: The page as it was read
 
     /// A note as the reader wrote it, with its own place in the picture.
@@ -319,7 +332,7 @@ enum ScanRepair {
                 guard let staff = near.min(by: { $0.value < $1.value }), staff.value <= (line.count > 1 ? 16 : 5) * u else { continue }
                 for chord in Dictionary(grouping: notes.indices.filter { notes[$0].staff == staff.key[1] }, by: { [Double(notes[$0].bar), notes[$0].time] }).values {
                     let spot = CGPoint(x: ScanInk.median(chord.map { notes[$0].spot.x }), y: ScanInk.median(chord.map { notes[$0].spot.y }))
-                    if line.from - u...line.to + 0.7 * u ~= spot.x, -3 * u < below(spot), below(spot) < staff.value + 11 * u { for i in chord { (lines[i], own[i]) = (line.isBelow ? -1 : 1, number) } }
+                    if line.from - u...line.to + 0.7 * u ~= spot.x, -3 * u < below(spot), below(spot) < staff.value + 11 * u { for i in chord { (lines[i], own[i]) = (line.isBelow ? -line.octaves : line.octaves, number) } }
                 }
             }
             // One change for each line of the picture, and for each line of the reader that goes out.
@@ -328,7 +341,7 @@ enum ScanRepair {
             for (last, i) in zip(order, order.dropFirst()) { runs[i] = runs[last] + (notes[last].staff == notes[i].staff && notes[last].line == notes[i].line ? 0 : 1) }
             for i in order where notes[i].line != lines[i] { groups[lines[i] == 0 ? [0, runs[i]] : [1, own[i], notes[i].line], default: []].append(i) }
             for group in groups.values.sorted(by: { (notes[$0[0]].bar, notes[$0[0]].time, $0[0]) < (notes[$1[0]].bar, notes[$1[0]].time, $1[0]) }) {
-                let (was, now) = (notes[group[0]].line, lines[group[0]]), name = (now == 0 ? was : now) > 0 ? "8va" : "8vb"
+                let (was, now) = (notes[group[0]].line, lines[group[0]]), name = [-2: "15mb", -1: "8vb", 1: "8va", 2: "15ma"][now == 0 ? was : now] ?? "8va"
                 let new = change(.octaveLine, group.map { (notes[$0], 7 * (now - was), notes[$0].alter) }, now == 0 ? "No \(name) in @." : "\(name) in @.")
                 // Off the keyboard it cannot be.
                 let keys = group.map { Sheet.Pitch(step: notes[$0].step + 7 * now, alter: notes[$0].alter).key }

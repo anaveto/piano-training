@@ -1,6 +1,6 @@
 // Checks the plain corrections of a page that was read from a picture.
-//   check-scan LIST FOLDER [LIBRARY]     LIST: lines of NAME, picture and what the reader wrote, with tabs between; FOLDER/NAME.json: bar, place and key before
-//   and after of every note, and the changes. LIBRARY: a folder of MusicXML files without pictures.     (Bravura.otf stands beside the program)
+//   check-scan LIST FOLDER     LIST: lines of NAME, picture and what the reader wrote, with tabs between; FOLDER/NAME.json: bar, place and key before
+//   and after of every note, and the changes. LINES=1 prints the octave lines.     (Bravura.otf stands beside the program)
 import Foundation
 import ImageIO
 import os
@@ -27,6 +27,7 @@ for line in lines {
     let start = Date(), (new, changes, doubts) = ScanRepair.plain(sheet, file: file, picture: image)
     times.append(Date().timeIntervalSince(start))
     count += changes.count
+    if ProcessInfo.processInfo.environment["LINES"] != nil, let ink = ScanInk(image) { for l in ScanRepair.octaveLines(ink) { print("       line from \(Int(l.from)) to \(Int(l.to)) at \(Int(l.y)), \(l.count) dots, \(l.octaves) \(l.isBelow ? "below" : "above")") } }
     for change in changes { kinds[change.kind.rawValue, default: 0] += 1 }
     // All taken back, in any order, is what it was; each one alone goes back and forth.
     let back = changes.reversed().reduce(new) { $1.undone(in: $0) }, mixed = changes.reduce(new) { $1.undone(in: $0) }
