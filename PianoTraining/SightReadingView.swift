@@ -412,7 +412,7 @@ private struct Foot: View {
             .frame(width: 64)
             // To be read from the piano: the figures come only with the pause.
             VStack(alignment: .leading, spacing: 2) {
-                Text(reader.report ?? "").font(.title3).lineLimit(reader.phase == .playing || reader.figures == nil ? 2 : 1).minimumScaleFactor(0.8)
+                Text(reader.report ?? "").font(.title3).lineLimit(2).minimumScaleFactor(0.8)
                 if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7) }
             }
             .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
