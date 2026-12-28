@@ -739,7 +739,7 @@ struct SheetEditor: View {
     private var corrected: some View {
         let shown = fixes.items.indices.filter { fixes.items[$0].isDoubt || correctsScans }, now = shown.isEmpty ? nil : shown[min(looked, shown.count - 1)]
         return HStack(spacing: 10) {
-            Toggle(NoteSign.fixing.name, isOn: Binding { correctsScans } set: { on in
+            Toggle(NoteSign.fixing.name, nil, isOn: Binding { correctsScans } set: { on in
                 remember()
                 (correctsScans, looked) = (on, 0)
                 fixes.set(on, in: &sheet)
