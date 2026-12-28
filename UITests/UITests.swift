@@ -2517,8 +2517,8 @@ final class UITests: XCTestCase {
     /// The left hand of one's own. A whole tune over several pages, with an upbeat without a chord, upright and on its side, all right; from memory until all of it is
     /// hidden; eight bars in the automatic mode; and with a wrong bass note to each chord.
     func testLeadsYours() {
-        func play(_ way: String, _ tune: String, tempo: Int, _ caption: String) {
-            begin("{\"gap\":2,\"gapSame\":2,\"waitForPedal\":true,\"autoLeads\":false,\"leads\":{\"ways\":[\"\(way)\"],\"keys\":[0],\"tunes\":[\"\(tune)\"],\"tempo\":\(tempo)}}", "Lead sheets")
+        func play(_ way: String, _ tune: String, tempo: Int, whole: Bool = false, _ caption: String) {
+            begin("{\"gap\":2,\"gapSame\":2,\"waitForPedal\":true,\"autoLeads\":false,\"leads\":{\"whole\":\(whole),\"ways\":[\"\(way)\"],\"keys\":[0],\"tunes\":[\"\(tune)\"],\"tempo\":\(tempo)}}", "Lead sheets")
             XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
             step("pedal")
             said("(?s)" + caption, 20)
@@ -2543,6 +2543,9 @@ final class UITests: XCTestCase {
         said("(?s).*all of it hidden.*", 90)
         sleep(4)
         shot("from memory, all of it")
+        play("shell", "ewld-1110", tempo: 180, whole: true, "Aloha Oe.*")
+        said("(?s).*: 100 ?% right.*", 90)
+        shot("a whole tune with shells")
         begin(#"{"gap":2,"gapSame":2,"waitForPedal":true,"leads":{"chosen":true,"ways":["yours"]}}"#, "Lead sheets")
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("page, automatic")

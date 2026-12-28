@@ -995,11 +995,12 @@ final class SightReader {
             /// None of the last ones. In the automatic mode one near to the level, and of those one whose chords occur most; in Automatic practice only of those
             /// whose chords are firm in Chord notation. A whole tune in a new key is no longer than two pages.
             func any(_ way: LeadWay, _ sharps: Int, _ item: String?) -> LeadBook.Place? {
-                let all = book.takes(own, whole: way.isWhole)
+                // A check-up asks for a few bars.
+                let isWhole = own.isWhole(way, automatic: settings.autoLeads) && (way.isWhole || !course.isPlacing), all = book.takes(own, whole: isWhole)
                 guard let item else { return all.filter { !recent.contains($0) }.randomElement() ?? all.randomElement() }
                 let known = course.knows.map { book.known(all, sharps: sharps, $0) } ?? all, open = known.isEmpty ? all : known, level = course.tuneLevel(for: item)
                 if way == .heart, let id = course.tuneByHeart(sharps, among: Set(open.map { book.tunes[$0.tune].id })) { return open.first { book.tunes[$0.tune].id == id } }
-                let short = way.isWhole && !course.isFirm(item) ? open.filter { book.tunes[$0.tune].song!.count <= 36 } : open
+                let short = isWhole && !course.isFirm(item) ? open.filter { book.tunes[$0.tune].song!.count <= 36 } : open
                 return book.pick(short.isEmpty ? open : short, near: level, not: recent, sharps: sharps, settings.chordSource)
             }
             if let move {
@@ -1017,7 +1018,7 @@ final class SightReader {
                 showsNotes = settings.showsNew && course[item].steps == 0 && !course.isPlacing && way.group != .yours
             } else {
                 // Chosen tunes come from their beginning to their end, all others by chance.
-                if sheets.isEmpty { sheets = own.list.flatMap { next in own.tunes.isEmpty ? [(next.way, next.sharps, nil)] : book.takes(own, whole: next.way.isWhole).map { (next.way, next.sharps, $0) } }.reversed() }
+                if sheets.isEmpty { sheets = own.list.flatMap { next in own.tunes.isEmpty ? [(next.way, next.sharps, nil)] : book.takes(own, whole: own.isWhole(next.way, automatic: false)).map { (next.way, next.sharps, $0) } }.reversed() }
                 guard let next = sheets.popLast() else { return nil }
                 guard let tune = next.tune ?? any(next.way, next.sharps, nil) else { continue }
                 (way, sharps, place) = (next.way, next.sharps, tune)

@@ -48,7 +48,7 @@ Real piano music that is too hard to read at sight, played in time with fewer no
 
 ### Lead sheets
 
-Eight bars of a tune with chord symbols, or a whole tune, in every key and in time. The tunes are not in this repository; see [music-files.md](music-files.md).
+Eight bars of a tune with chord symbols, or a whole tune in any way of playing, in every key and in time. The tunes are not in this repository; see [music-files.md](music-files.md).
 
 - The player plays the tune with bass notes, chords, shells or rootless chords in the left hand; or with chords under the tune in the right hand; or accompanies the tune that the app plays.
 - Where a symbol names another bass note, the left hand has it at the bottom.
