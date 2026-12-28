@@ -11,7 +11,7 @@ This page describes version 35 (December 2026). The practice times and results i
 ## What you need
 
 - An iPad with iPadOS 18 or later.
-- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable, best with 88 keys. The app does not use the microphone, so an acoustic piano does not work.
+- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable, best with 88 keys. An acoustic piano does not work.
 - A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account repeat this every 7 days; your progress stays.
 - For Sight reading, Leaving notes out, Lead sheets, Finding mistakes, Playing with others and Repertoire, files that are not in this repository, because part of the music is under copyright. You can [make them](docs/music-files.md) yourself, except those of Repertoire. Everything else works without them.
 
@@ -80,7 +80,7 @@ Repertoire needs files that cannot be made with this repository. Without them yo
 - **Find.** 31,000 piano pieces with their level. The app suggests short ones for your weakest areas, or only from your own books.
 - **Learn and print.** 1,600 of them have a score in the app, to practice or print.
 - **What is this piece?** The app finds it from a few bars or a photo.
-- **Great performances.** Play after pianists in videos, and see where you differ.
+- **Great performances.** Play after pianists in videos or in recordings that you add, and see where you differ.
 
 | ![The page of a piece, Chopin's Prelude in E minor: its level to play and to read, what it trains, its status "Learning", buttons to work on it and to print it, and easier pieces of the same kind](docs/pictures/repertoire.png) | ![The print page: buttons for paper and size, a switch for fingerings, and the first page of the prelude as it will be printed](docs/pictures/print.png) |
 | --- | --- |
@@ -109,6 +109,8 @@ Needs Xcode 27 and an iPad with iPadOS 18 or later.
 3. Open `PianoTraining.xcodeproj`, choose your team and a bundle identifier of your own, and run.
 
 To let Learn a piece read photos of sheet music, run `tools/photo-reader/make.sh` before step 3. It needs Rust and takes some minutes the first time. It writes a library into `PhotoScore/` and its models (160 MB) into `PianoTraining/`. Without it the app runs, but Learn a piece has no camera and no photos.
+
+To let Great performances take in recordings of your own, run `tools/note-writer/make.sh` before step 3. It loads the network that writes down the notes of piano sound (75 MB) into `PianoTraining/`. Without it the app runs, but has no "Add a recording".
 
 ### Exercises
 
@@ -152,4 +154,5 @@ In the author's own copy of the app only; the files are not in this repository:
 - Which of them are swing: the names of styles in [JazzStandards](https://github.com/mikeoliphant/JazzStandards).
 - Scores of Repertoire: [first editions of Chopin](https://github.com/pl-wnifc/humdrum-chopin-first-editions) of the Chopin Institute, CC BY 4.0; [DCML](https://github.com/DCMLab), Lausanne, CC BY-NC-SA 4.0 where stated; encodings by [Craig Sapp](https://github.com/craigsapp), Stanford, part of them CC BY-NC-SA 4.0; the [Digital Interactive Mozart Edition](https://dme.mozarteum.at/movi/en), CC BY-NC-SA 4.0; [TROMPA](https://github.com/trompamusic-encodings), CC BY 4.0; and free files by users of MuseScore. The app names the source of each score.
 - Great performances (`Performances.data`): the notes of recordings, written down by programs, from [PianoCoRe](https://zenodo.org/records/19186016) by Ilya Borovik, CC BY-NC-SA 4.0, which joins [ATEPP](https://github.com/tangjjbetsy/ATEPP) (CC BY 4.0), [Aria-MIDI](https://huggingface.co/datasets/loubb/aria-midi) (CC BY-NC-SA 4.0) and others; [PiJAMA](https://github.com/almostimplemented/PiJAMA), CC BY-NC 3.0; [PIAST](https://github.com/Hayeonbang/PIAST), CC BY-NC 4.0; and [MAJEPPA](https://huggingface.co/datasets/kkwsts/MAJEPPA-Dataset), mixed terms. The videos play in YouTube's own player. Names and order of songs and pianists come from [Deezer](https://developers.deezer.com). To switch between two playings at the same place is the idea of [trackswitch.js](https://github.com/audiolabs/trackswitch.js); to lay a playing on its score note by note is that of [parangonar](https://github.com/sildater/parangonar). No code of theirs is in the app.
+- Notes of recordings that you add: the network of [Qiuqiang Kong and others](https://zenodo.org/records/4034264), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), in the CoreML form of [Harmonia](https://github.com/SimonChen026/Harmonia) by Simon Chen, MIT License; the steps before and after the network follow Harmonia.
 - "What is this piece?" (`Identify.notes`): the notes of typed scores (DCML, PDMX, Humdrum and MEI collections) and of recordings ([Aria-MIDI](https://huggingface.co/datasets/loubb/aria-midi)); parts of them are under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

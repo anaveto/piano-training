@@ -284,6 +284,7 @@ Pianists play a piece, and the player plays after them. There is no mark and no 
 - **The way:** the player's own playing first, then one pianist after the other in the video, each with a playing after it, and the own way again at the end. Then comes the next harder piece.
 - **Side by side:** the app finds the passage that was played and shows time and loudness of both over the bars. It names at most eight places that differ more than two pianists usually do there. Each can be heard from both, one after the other, on the same piano sound, or in the video.
 - **Without a score** the recording takes its place: a passage is learned from it note for note, and places are named by the time in it.
+- **A recording of your own choice:** a sound file or a film, or music in the room through the iPad's microphone. The app writes down its notes on the iPad and does not keep the sound. The recording stands beside the pianists of its piece, or on its own under My recordings. One piano alone is what the app can write down; from far away or with noise more notes are missed.
 
 The recordings are not in this repository; see [music-files.md](music-files.md).
 
