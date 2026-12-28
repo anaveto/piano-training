@@ -150,7 +150,7 @@ struct RepertoireView: View {
         NavigationLink { page(own.id) } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(own.title)
-                Text([own.composer, list[own.id]?.levels ?? own.level.map { "to play \($0.formatted(.number.precision(.fractionLength(1))))" } ?? "", own.played.max().map { "played \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "", own.book]
+                Text([own.composer, list[own.id]?.levels ?? own.level.map { own.isGuessed == true ? "to play about \(Int($0.rounded()))" : "to play \($0.formatted(.number.precision(.fractionLength(1))))" } ?? "", own.played.max().map { "played \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "", own.book]
                     .filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
             }
         }
@@ -188,20 +188,20 @@ struct RepertoireView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(one.title)
-                            Text(list.name(one.c)).font(.body).foregroundStyle(.secondary)
+                            Text([list.name(one.c), one.level.map { "to play about \(Int($0.rounded()))" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        AddButton { hand(one.title, list.name(one.c)) }
+                        AddButton { hand(one.title, list.name(one.c), one.level) }
                     }
                 }
-            } header: { Text("Without a level") }
+            } header: { Text("Not graded by anyone") }
         }
     }
 
     private func page(_ id: String, isSight: Bool = false) -> some View { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, isSight: isSight) }
 
-    private func hand(_ title: String, _ composer: String) {
-        mine.put(OwnPiece(id: "own-" + Pieces.newID(), title: title, composer: composer))
+    private func hand(_ title: String, _ composer: String, _ level: Double? = nil) {
+        mine.put(OwnPiece(id: "own-" + Pieces.newID(), title: title, composer: composer, level: level, isGuessed: level == nil ? nil : true))
         text = ""
     }
 
@@ -392,7 +392,8 @@ struct RepertoirePiece: View {
                     if work == nil {
                         TextField("Title", text: text(\.title), prompt: Text("Title").foregroundStyle(.secondary))
                         TextField("Composer", text: text(\.composer), prompt: Text("Composer").foregroundStyle(.secondary))
-                        OwnLevel("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest. It helps the app to choose the next ones.", Binding { own.level } set: { new in change { $0.level = new } })
+                        OwnLevel("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest. It helps the app to choose the next ones.", Binding { own.level } set: { new in change { ($0.level, $0.isGuessed) = (new, false) } })
+                        if own.isGuessed == true { Text("The app's estimate, from the composer and the title. Set it if you know better.").font(.body).foregroundStyle(.secondary) }
                     }
                     TextField("Book", text: text(\.book), prompt: Text("Book").foregroundStyle(.secondary))
                     TextField("Remarks", text: text(\.note), prompt: Text("Remarks").foregroundStyle(.secondary), axis: .vertical)

@@ -88,6 +88,14 @@ func check(_ right: Bool, _ what: String) {
         let picks = next.picks(.init(stay: stay)).filter { $0.area != nil }
         check(!picks.isEmpty && picks.allSatisfy { $0.work.bars.map(stay.bars.contains) ?? (stay == .weeks) }, "to learn in \(stay.rawValue): " + picks.map { "\($0.work.title), \($0.work.bars ?? 0) bars" }.joined(separator: " · "))
     }
+    // A level for pieces that nobody has graded, where the list brings it.
+    if list.bare.contains(where: { $0.level != nil }) {
+        check(list.bare.allSatisfy { $0.level.map { (0...11).contains($0) } ?? false }, "every bare title has a level")
+        for (title, composer, range) in [("Transcendental Étude no. 13", "Franz Liszt", 8.0...11.0), ("Little Waltz for Children", "Unknown Person", 0.0...4.5), ("chopin nocturne in c", "", 5.0...8.5)] {
+            let level = list.guess(title, by: composer)
+            check(level.map(range.contains) ?? false, "\(title), \(composer): about \(level.map { String(format: "%.1f", $0) } ?? "none")")
+        }
+    }
     // What a piece took corrects its level for the user.
     do {
         let even = OwnLevels(tries: ["a": (3, 8), "b": (5, 16), "c": (4, 11.3), "d": (6, 22.6)])
