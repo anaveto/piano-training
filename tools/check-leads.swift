@@ -14,6 +14,30 @@ func fail(_ kind: String, _ text: String) { bad[kind, default: 0] += 1; if bad[k
 let part = Int(CommandLine.arguments[2])!, parts = Int(CommandLine.arguments[3])!
 let book = LeadBook([URL(fileURLWithPath: CommandLine.arguments[1])])
 if part == 0 { print("\(book.tunes.count) tunes, \(book.all.count) extracts, styles \(book.styles)") }
+if part == 0 {
+    // The whole songs: full bars, phrases that hold all notes, and each eight bars of one can be played.
+    var songs = 0, lengths: [Int] = [], sizes: [Int] = [], ends = 0, unbuilt = 0, pieces = 0
+    for tune in book.tunes {
+        guard let song = tune.song else { continue }
+        songs += 1; lengths.append(song.count)
+        for (number, bar) in song.bars.enumerated() {
+            let ticks = bar.n.map { $0[2] == 0 ? Double(song.whole) : 1920 / Double($0[2]) * (2 - pow(0.5, Double($0[3]))) * Double($0[5]) / Double($0[4]) }.reduce(0, +)
+            if abs(ticks - Double(song.whole)) > 1 { fail("a bar of a song is not full", "\(tune.title) \(number): \(ticks) of \(song.whole)") }
+        }
+        let line = song.line, held = song.parts.map { part in line.filter { part.contains($0.start) }.count }
+        sizes += held
+        if held.reduce(0, +) != line.count || held.contains(where: { $0 < 3 }) { fail("phrases", "\(tune.title): \(held) of \(line.count)") }
+        if song.changes.isEmpty || song.changes.contains(where: { $0.to <= $0.from }) { fail("chords of a song", tune.title) }
+        if line.last!.end > song.count * song.whole { ends += 1 }
+        for from in stride(from: 0, to: song.count, by: 8) {
+            pieces += 1
+            let own = song.extract(from..<min(song.count, from + 8), level: tune.level)
+            if LeadExercise(tune, own, .left, sharps: song.sharps, tempo: 80) == nil { unbuilt += 1 }
+        }
+    }
+    print("\(songs) whole songs of \(lengths.min()!) to \(lengths.max()!) bars; \(sizes.count) phrases of \(sizes.min()!) to \(sizes.max()!) notes, \(sizes.sorted()[sizes.count / 2]) in the middle; \(unbuilt) of \(pieces) parts of eight bars without a chord at their beginning, or without a left hand")
+    if ends > 0 { fail("a song goes on after its last bar", "\(ends)") }
+}
 var built = 0, none: [LeadWay: Int] = [:], moves: [LeadWay: [Int]] = [:], lows: [LeadWay: (Int, Int)] = [:], some: [(Tune, Int, LeadWay, Int)] = []
 for index in book.all.indices where index % parts == part {
     let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract), own = tune.extracts[extract], whole = 1920 * own.time[0] / own.time[1]
