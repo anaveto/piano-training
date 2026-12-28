@@ -1,5 +1,5 @@
 diff --git a/src/calcalignmentpitchposfunctor.cpp b/src/calcalignmentpitchposfunctor.cpp
-index 27ab4dc..f5a6c25 100644
+index 27ab4dc..1b7d33c 100644
 --- a/src/calcalignmentpitchposfunctor.cpp
 +++ b/src/calcalignmentpitchposfunctor.cpp
 @@ -12,6 +12,7 @@
@@ -10,7 +10,7 @@ index 27ab4dc..f5a6c25 100644
  #include "layer.h"
  #include "mrest.h"
  #include "nc.h"
-@@ -56,6 +57,24 @@ FunctorCode CalcAlignmentPitchPosFunctor::VisitLayerElement(LayerElement *layerE
+@@ -56,6 +57,26 @@ FunctorCode CalcAlignmentPitchPosFunctor::VisitLayerElement(LayerElement *layerE
          layerElementY = layerElement->m_crossLayer->GetAtPos(layerElement->GetDrawingX());
          staffY = layerElement->m_crossStaff;
          layerY = layerElement->m_crossLayer;
@@ -22,12 +22,14 @@ index 27ab4dc..f5a6c25 100644
 +        if (!clefs.empty() && timed && timed->GetAlignment()) {
 +            layerElementY = NULL;
 +            Fraction latest(0);
++            // Silence before a clef may be rounded
++            const Fraction until = timed->GetAlignment()->GetTime() + Fraction(1, 512);
 +            for (Object *object : clefs) {
 +                Clef *clef = vrv_cast<Clef *>(object);
 +                assert(clef);
 +                if (clef->HasSameas() || !clef->GetAlignment()) continue;
 +                const Fraction time = clef->GetAlignment()->GetTime();
-+                if ((time > timed->GetAlignment()->GetTime()) || (time < latest)) continue;
++                if ((time > until) || (time < latest)) continue;
 +                latest = time;
 +                layerElementY = clef;
 +            }
