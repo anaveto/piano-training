@@ -130,10 +130,10 @@ struct RhythmView: View {
                 HStack(spacing: 24) {
                     Button("Another metre", systemImage: "plus") { metre = Metre([], 8) }
                     if !own.own.isEmpty {
-                        Button("Remove your own ones", role: .destructive) {
+                        Button(role: .destructive) {
                             settings.rhythm.metres.subtract(own.own)
                             settings.rhythm.own = []
-                        }
+                        } label: { Text("Remove your own ones").foregroundStyle(.badText) }
                     }
                 }
                 .buttonStyle(.borderless).padding(.vertical, 6)

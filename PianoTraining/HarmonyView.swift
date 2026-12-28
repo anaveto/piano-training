@@ -115,10 +115,10 @@ struct OwnAccompaniments: View {
             .padding(.vertical, 6)
             ForEach(all) { one in
                 LabeledContent("From \(one.name)") {
-                    Button("Remove", role: .destructive) {
+                    Button(role: .destructive) {
                         own.removeAll { $0.id == one.id }
                         if chosen == one.id { chosen = nil }
-                    }
+                    } label: { Text("Remove").foregroundStyle(.badText) }
                     .buttonStyle(.borderless)
                 }
                 .padding(.vertical, 6)
