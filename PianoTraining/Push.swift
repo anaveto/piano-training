@@ -162,7 +162,7 @@ struct Climb: Codable, Equatable {
     /// The very first time: which try at the first tempo the next one is.
     var attempt: Int? { !isOver && top == nil && clean == nil && tries ?? 1 > 1 ? (tried?[key] ?? 0) + 1 : nil }
 
-    /// The new key that has to go before others are put on the page: the first one of the day, and one whose first try was not clean.
+    /// The new key that tells whether another one comes: the first one of the day, and one whose first try was not clean.
     var unsure: Int? { opens != true || clean != nil || limit != nil || isOver ? nil : queue.first { tried?[$0] != nil } ?? (reached.isEmpty ? queue.first : nil) }
 
     /// What is played next.

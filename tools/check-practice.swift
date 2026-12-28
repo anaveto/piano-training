@@ -66,6 +66,8 @@ struct Report {
     /// one was clean there.
     struct Way { let begun: Int, tempo: Int, keys: Int; var went: [Int: Int] = [:], early = 0, turns: [Int: [Int]] = [:] }
     var ways: [String: Way] = [:]
+    /// After each new key that decides what comes, by "first" or "later" key of the day: how often, how often another row took the place of the one that stood there, and how often none stood.
+    var rows: [String: (all: Int, others: Int, none: Int)] = [:]
     /// Seconds of the climbs of Technique, and those of keys that went without a mistake at tempos that they had already on days before.
     var spent = (all: 0.0, known: 0.0)
     /// What the check-ups found: how strong each area is, and whether it was at work already.
@@ -262,6 +264,8 @@ struct Report {
                         let isKnown = Speeds.shared.knows(exercise.id), begins = climb.tempo
                         var plays: [(key: Int, tempo: Int, seconds: Double, isClean: Bool)] = []
                         var keys: Set<Int> = [], count = 0, steps: Set<Int> = [], alone = 0, waits = 0.0
+                        // The page thinks so, too (SightReader, `Run.likely`).
+                        let isDoubtful = block.subject == .technique && course.speed(exercise.group) < Double(begins)
                         let started = clock, isFirst = !isKnown, isNew = climb.before.isEmpty && climb.walls.isEmpty, beat = block.subject == .technique ? Double(Drill(exercise.group, speed: 200, hand: nil, variation: nil).figure) : 1
                         while !climb.isOver, !isLate() {
                             let key = climb.key, tempo = Double(climb.tempo)
@@ -274,7 +278,14 @@ struct Report {
                             practice.practise(); keys.insert(key); count += 1
                             let turn: Climb.Turn = off <= 1 ? .random(in: 0..<1) < 0.03 ? .mistake : .clean : off < 1.03 && Bool.random() ? .clean : .mistake
                             plays.append((key, Int(tempo), clock.timeIntervalSince(at), turn == .clean))
+                            var shown = climb
+                            let isUnsure = climb.unsure == key, opens = climb.opens == true && climb.clean == nil, isFirstKey = climb.reached.isEmpty
+                            _ = shown.count(isUnsure && isDoubtful ? .mistake : .clean, settings.push)
                             _ = climb.count(turn, settings.push)
+                            if opens, !climb.isOver {
+                                let old = report.rows[isFirstKey ? "first" : "later"] ?? (0, 0, 0)
+                                report.rows[isFirstKey ? "first" : "later"] = (old.all + 1, old.others + (!shown.isOver && shown.key != climb.key ? 1 : 0), old.none + (shown.isOver ? 1 : 0))
+                            }
                             _ = Speeds.shared.keep(climb, of: exercise.id, clean: turn == .clean ? (key, Int(tempo)) : nil)
                         }
                         if block.subject == .technique, exercise.variation == nil {
@@ -443,6 +454,7 @@ struct Report {
             // Of the exercises whose keys all go: how long each key waited for its next turn.
             let next = ways.filter { $0.went.count == $0.keys }.flatMap { way in way.turns.values.flatMap { turns in zip(turns.filter { $0 >= way.went.values.max()! }, turns.filter { $0 >= way.went.values.max()! }.dropFirst()).map { $1 - $0 } } }.sorted()
             print("AGAIN once all keys go, each has its next turn after \(next.isEmpty ? "-" : "\(next[next.count / 2])") days in the middle, \(next.isEmpty ? "-" : "\(next[Int(0.9 * Double(next.count - 1))])") in nine of ten, \(next.last ?? 0) at most")
+            print("ROWS after a new key | \(["first", "later"].map { kind in let own = it.rows[kind] ?? (0, 0, 0); return "\(kind) key of the day: \(own.all) times, another row took the place of the one that stood there \(own.others), none stood there \(own.none)" }.joined(separator: " | "))")
             for kind in ["first", "new keys", "all keys", "walls"] {
                 let own = it.turns.filter { $0.kind == kind }
                 func middle(_ value: (Int) -> Double) -> String { own.isEmpty ? "-" : fixed(own.indices.map(value).reduce(0, +) / Double(own.count)) }

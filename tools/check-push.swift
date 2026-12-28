@@ -61,13 +61,14 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
             while plays.count < 2000 {
                 var way = climb
                 for key in page { _ = way.count(.clean, of: key, at: way.standing(key, push).tempo, push) }
-                // As the page does (SightReader, `more`).
-                while page.count < onPage, !way.isOver, climb.unsure.map(page.contains) != true { page.append(way.key); _ = way.count(.clean, of: way.key, at: way.tempo, push) }
+                while page.count < onPage, !way.isOver { page.append(way.key); _ = way.count(.clean, of: way.key, at: way.tempo, push) }
                 if page.isEmpty { break }
                 let key = page.removeFirst(), next = climb.standing(key, push), isClean = next.tempo <= limits(key, out.count) && Double.random(in: 0..<1) >= slips
                 if !climb.isOver { plays.append((key, next.tempo)) }
                 texts.append(climb.count(isClean ? .clean : .mistake, of: key, at: next.tempo, push, name: { names[$0]! }))
                 _ = speeds.keep(climb, of: "a", clean: isClean ? (key, next.tempo) : nil)
+                // As the page does (SightReader, `relay`): what comes now takes the place of what stands there.
+                if climb.opens == true, !climb.isOver, let there = page.first, there != climb.key { page = [] }
             }
         }
         out.append(plays)
@@ -92,9 +93,7 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
         }
         // The fourth key does not go: those after it wait, those before it are not asked again until all go.
         let some = opening(keys, push, days: 5, onPage: onPage) { key, day in key == 9 && day == 0 ? 45 : 90 }
-        // Those that stood on the page already were clean there: they are open, too.
-        let heard = Set(some.days[0].map(\.key))
-        say(heard == Set(keys.prefix(3 + onPage)) && Set(some.days[1].map(\.key)) == [9] && Set(some.days[2].map(\.key)) == Set(keys.dropFirst(3 + onPage)) && Set(some.days[3].map(\.key)) == Set(keys),
+        say(Set(some.days[0].map(\.key)) == Set(keys.prefix(4)) && Set(some.days[1].map(\.key)) == [9] && Set(some.days[2].map(\.key)) == Set(keys.dropFirst(4)) && Set(some.days[3].map(\.key)) == Set(keys),
             "D does not go: \(some.days.prefix(4).map { Set($0.map(\.key)).count }) keys on the first four days, D alone on the second")
         say(some.texts.contains { $0.contains("no other key today") } && some.texts.contains { $0.hasSuffix("then faster") }, "and the page says so")
     }

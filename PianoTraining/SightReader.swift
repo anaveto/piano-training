@@ -94,6 +94,11 @@ final class SightReader {
         var climb: Climb, way: Climb
         let id: String
         var pushed: Technique.Exercise?, climbing: Course.Exercise?, beating = "", altered: Sheet.Rhythm?
+        /// It begins faster than what is expected of the player: its first key does not go, as likely as not.
+        var isDoubtful = false
+
+        /// How the one that stands there will go, as likely as not: the row after it is written by that.
+        func likely(_ key: Int, _ way: Climb) -> Climb.Turn { isDoubtful && way.unsure == key ? .mistake : .clean }
     }
     @ObservationIgnored private var runs: [Run] = []
     /// By the number on the page: which of them it belongs to, in which key, and at which tempo of the climb.
@@ -138,7 +143,7 @@ final class SightReader {
     /// After the end of an exercise its last notes may still be held or late.
     private static let settling = 1.0
     /// Seconds at least between two exercises where the second one waits for the first one to be judged, and until it is.
-    private static let breath = 2.0, judging = 0.6
+    private static let breath = 2.0, judging = 0.6, reading = 3.1
     @ObservationIgnored private var settings = Settings()
     @ObservationIgnored private var task: Task<Void, Never>?
     /// Where the music began or goes on in the passage `playing`, in ticks; the countdown comes before it.
@@ -552,12 +557,6 @@ final class SightReader {
         going = runs.indices.first { !runs[$0].way.isOver } ?? (part?.repeats == true ? runs.indices.last : nil)
         let own = going.map { runs[$0] }
         (pace, pushed, climbing, beating, altered) = (own.map { ($0.way, $0.id) }, own?.pushed, own?.climbing, own?.beating ?? "", own?.altered)
-        // Whether another new key comes, the one that stands there tells.
-        if let own, let key = own.climb.unsure, turns.contains(where: { $0.key >= answered && $0.value.run == going && $0.value.key == key && !passages[$0.key].isBefore }) {
-            isWaiting = true
-            log.notice("no exercise after the \(self.passages.count) on the page: a new key decides whether others come")
-            return false
-        }
         ask()
         let isPlacing = isAutomatic && course.isPlacing, open = runs.filter { !$0.climb.isOver }
         course.leaving = Dictionary(open.map { run in (run.id, run.climbing.map { course.part(of: $0.item($0.keys[0])) } ?? "") }) { $1 }
@@ -618,7 +617,8 @@ final class SightReader {
         let id = unread(passage), late = passage.comesLate, stands = passages.count - playing, seconds = passages.isEmpty ? 0 : open
         if passage.told != nil, let pace {
             if let going, runs[going].id == pace.id { (runs[going].climb.per, runs[going].pushed) = (pace.climb.per, pushed) } else {
-                runs.append(Run(climb: pace.climb, way: pace.climb, id: pace.id, pushed: pushed, climbing: climbing, beating: beating, altered: altered))
+                runs.append(Run(climb: pace.climb, way: pace.climb, id: pace.id, pushed: pushed, climbing: climbing, beating: beating, altered: altered,
+                                isDoubtful: pace.climb.opens == true && climbing.map { course.subject == .technique && course.speed($0.group) < Double(pace.climb.tempo) } == true))
                 going = runs.count - 1
             }
         }
@@ -674,13 +674,14 @@ final class SightReader {
     private func settle() {
         let push = settings.push, last = playing
         for index in runs.indices {
-            var way = runs[index].climb, ways = [way]
+            // What stands after a new key that may not go is known when that one is over.
+            var way = runs[index].climb, ways = [way], hangs = false
             for number in min(answered, passages.count)..<passages.count {
                 guard let own = turns[number], own.run == index else { continue }
                 let passage = passages[number], next = way.standing(own.key, push)
                 // The one that is played, or counted off, stays as it is.
                 if phase == .ready || phase == .stopped || number > last || !passage.hasTempo {
-                    let isKnown = Set(ways.map { $0.standing(own.key, push).tempo }).count == 1 && ways.count <= 64, isNow = number == last && !passage.hasTempo
+                    let isKnown = !hangs && Set(ways.map { $0.standing(own.key, push).tempo }).count == 1 && ways.count <= 64, isNow = number == last && !passage.hasTempo
                     turns[number]!.tempo = next.tempo
                     passage.tell(next.tempo, next.isNext ? pushing(next.climb) : "once more", isKnown)
                     if isNow {
@@ -691,7 +692,8 @@ final class SightReader {
                 }
                 if passage.tapping?.isHeard == true { continue }
                 func count(_ climb: inout Climb, _ turn: Climb.Turn, at tempo: Int) { _ = climb.count(turn, of: own.key, at: tempo, push) }
-                count(&way, .clean, at: turns[number]!.tempo)
+                hangs = hangs || way.unsure == own.key
+                count(&way, runs[index].likely(own.key, way), at: turns[number]!.tempo)
                 if ways.count <= 64 {
                     ways = ways.flatMap { climb in [Climb.Turn.clean, .mistake].map { turn in var own = climb; count(&own, turn, at: climb.standing(turns[number]!.key, push).tempo); return own } }
                 }
@@ -704,6 +706,35 @@ final class SightReader {
             let start = beginning(of: passages[number], after: passages[number - 1])
             if start != passages[number].start || passages[number].tick != passages[number].pace { schedule(passages[number], at: start) }
         }
+    }
+
+    /// A new key was played: where another row stands than the one that comes now, that one takes its place while the beats before it are counted, with time to read it.
+    private func relay() {
+        let next = answered
+        guard phase == .playing, next > 0, next >= playing, next < passages.count, let own = turns[next], case let climb = runs[own.run].climb, climb.opens == true, !climb.isOver, climb.key != own.key, Self.now < passages[next].start else { return }
+        let old = (passages, rows, runs, turns, played, facts, parts, practices)
+        func cut<Value>(_ all: inout [Int: Value]) { all = all.filter { $0.key < next } }
+        cut(&turns); cut(&played); cut(&facts); cut(&parts); cut(&practices)
+        rows.removeAll { row in passages[next...].contains { $0 === row.passage } }
+        passages.removeSubrange(next...)
+        runs.removeSubrange((own.run + 1)...)
+        (isWaiting, isLast) = (false, false)
+        // As it will go from here on.
+        settle()
+        guard more() else {
+            (passages, rows, runs, turns, played, facts, parts, practices) = old
+            return log.error("no row in place of \(next)")
+        }
+        let passage = passages[next], last = passages[next - 1]
+        passage.breath = Self.now - last.end + Self.reading
+        schedule(passage, at: beginning(of: passage, after: last))
+        if playing == next {
+            (from, counted) = (0, gap(before: passage, after: last))
+            isBetween = counted > 0
+            tellGap()
+        }
+        while passages.count < next + ahead, more() {}
+        log.notice("row \(next) is \(passage.id, privacy: .public) now, in place of \(old.0[next].id, privacy: .public): \(passage.start - Self.now) s to read it")
     }
 
     private var pushesTechnique: Bool { course.subject == .technique && !settings.autoTechnique && settings.technique.pushes && !settings.technique.isFree }
@@ -1530,6 +1561,7 @@ final class SightReader {
         let number = answered
         defer {
             (course.answers, isWaiting) = (nil, false)
+            relay()
             settle()
             tellClimb()
         }
@@ -1731,7 +1763,7 @@ final class SightReader {
             return (judged, all - judged)
         }
         let judged = Int(Self.judging * second + 0.1) + 1
-        let all = max(judged + max(own - judged, min(3, own)), Int((Self.breath * second).rounded(.up))), counted = min(own, all - judged)
+        let all = max(judged + max(own - judged, min(3, own)), Int(((passage.breath ?? Self.breath) * second).rounded(.up))), counted = min(own, all - judged)
         return (all - counted, counted)
     }
 
