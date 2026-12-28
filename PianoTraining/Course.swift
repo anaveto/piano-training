@@ -89,6 +89,10 @@ final class Course {
         /// Whole tunes by ear: the key of each, and how far it was built up.
         var walks: [String: Walk]?
         var tried: [String: Int]?
+        /// Of Scales and exercises: how hard the real pieces with a pattern are, 1 to 10, and how many came; and the exercises whose piece is still to come.
+        var pieces: [String: Double]?
+        var piecesPlayed: [String: Int]?
+        var owed: [String]?
     }
 
     struct Walk: Codable, Equatable { var key: Int, step = 0 }
@@ -1125,6 +1129,37 @@ extension Course {
         let first = settings.push.firstTempo, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / Rhythm.pace($0) }.sorted()
         let tempo = saved.levels?[item] ?? Rhythm.pace(item) * (others.isEmpty ? Double(first) : 0.9 * others[others.count / 2])
         return min(Double(max(first, settings.rhythm.most)), max(20, tempo))
+    }
+
+    /// Of Scales and exercises: how hard the extracts with a pattern are, 1 to 10. The first ones find the level in large steps.
+    func pieceLevel(figure: String) -> Double { saved.pieces?[figure] ?? 1 }
+    /// The exercises after which a real piece is still to come.
+    var owed: [String] { saved.owed ?? [] }
+
+    /// An extract with the pattern of a group was played.
+    func played(piece group: String, share: Double) {
+        guard let figure = Figures.name(group) else { return }
+        let old = pieceLevel(figure: figure), count = saved.piecesPlayed?[figure] ?? 0
+        saved.pieces = (saved.pieces ?? [:]).merging([figure: min(10, max(1, old + (count < 4 ? 0.6 : 0.25) * off(share)))]) { $1 }
+        saved.piecesPlayed = (saved.piecesPlayed ?? [:]).merging([figure: 1], uniquingKeysWith: +)
+        log.notice("pieces with \(figure, privacy: .public): \(share) at level \(old), now \(self.pieceLevel(figure: figure))")
+        save()
+    }
+
+    /// After an exercise that goes well enough one real piece with its pattern comes.
+    func owe(_ exercise: Exercise) {
+        guard subject == .technique, settings.technique.pieces, !owed.contains(exercise.group), Figures.name(exercise.group) != nil else { return }
+        let slowest = exercise.keys.map { Speeds.shared.last["\(exercise.group):\($0)"]?.tempo ?? 0 }.min() ?? 0
+        guard 100 * slowest >= settings.technique.piecesFrom * goal(exercise.group) else { return }
+        saved.owed = owed + [exercise.group]
+        save()
+    }
+    /// Takes the next one, of the area that is trained.
+    func takePiece() -> String? {
+        guard settings.technique.pieces, let next = owed.first(where: { group in focus == nil || patterns[focus!]?.contains(group) == true }) else { return nil }
+        saved.owed = owed.filter { $0 != next }
+        save()
+        return Figures.name(next) == nil ? nil : next
     }
 
     /// Of Rhythm: how hard the extracts of real pieces are, 1 to 10. It goes up and down with what is right, as in Lead sheets; a rhythm begins in easier ones.

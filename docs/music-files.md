@@ -10,6 +10,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `NAME.leads` | Lead sheets | the home page has no Lead sheets; the melodies of Playing by ear are made up instead of cut from the tunes |
 | `NAME.passages` | questions on real pieces in Keys, intervals, analysis | the training has no such questions |
 | `NAME.rhythms` | the real pieces of Rhythm | Rhythm has no real pieces |
+| `NAME.figures` | the real pieces of Scales and exercises | no real pieces come after the exercises |
 | `Own.pieces`, `Studies.pieces` | ready scores in Learn a piece | these two shelves are missing |
 | `Repertoire.list` | the list of Repertoire | the home page has no Repertoire |
 | `Repertoire.pieces` | scores in Repertoire | no piece of the list has a score in the app |
@@ -44,6 +45,11 @@ Sight reading takes both kinds, each by itself or both together.
 - Places in the extracts of a `.scores` file, with the chord, the key, the ending or the kind of note there.
 - `tools/make-theory.py` makes it from pieces whose harmony experts have written down (the DCML corpora).
 - `tools/count-theory.py` makes the order of all questions, `TheoryOrder.swift`.
+
+## Real pieces after the exercises: NAME.figures
+
+- Extracts of the `.scores` files with what an exercise trains, such as a scale run or an Alberti bass.
+- `tools/count-figures.swift` finds them, and `tools/make-figures.py` chooses among them. It also makes the order by how many pieces have each, `FigureOrder.swift`.
 
 ## Ready scores for Learn a piece: Own.pieces and Studies.pieces
 

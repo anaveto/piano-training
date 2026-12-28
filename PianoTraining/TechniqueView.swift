@@ -23,8 +23,14 @@ struct TechniqueView: View {
         let best = own.exercises.flatMap { own in own.keys.compactMap { key in Speeds.shared.best["\(own.id):\(key.rawValue)"].map { (name: own.drill.title(in: key), tempo: $0.tempo) } } }.sorted { $0.tempo > $1.tempo }
         return best.prefix(3).map { "\($0.name) \($0.tempo)" }.joined(separator: " · ") + (best.count > 3 ? " · and \(best.count - 3) more" : "")
     }
+    /// What is chosen and stands in no piece of the app.
+    private var missing: [String] {
+        var out: [String] = []
+        for group in own.groups where Figures.name(group) == nil { if let name = Drill(group)?.name, !out.contains(name) { out.append(name) } }
+        return out
+    }
     private var pushed: [Technique.Exercise] { settings.autoTechnique || !own.pushes ? [] : own.exercises }
-    private var hasExercises: Bool { settings.autoTechnique || (own.pushes ? pushed.contains { $0.climb(own.tempo, settings.push) != nil } : !own.list.isEmpty) }
+    private var hasExercises: Bool { settings.autoTechnique || own.inPieces && own.groups.contains { Figures.name($0) != nil } || !own.inPieces && (own.pushes ? pushed.contains { $0.climb(own.tempo, settings.push) != nil } : !own.list.isEmpty) }
     /// How many of what is chosen are put away until tomorrow.
     private var resting: Int { pushed.filter { $0.climb(own.tempo, settings.push) == nil }.count }
     /// The keys that are still at their wall.
@@ -49,6 +55,11 @@ struct TechniqueView: View {
                         }
                         Toggle(.chosen, isOn: $settings.technique.chosen).padding(.vertical, 6)
                     }
+                }
+                if !settings.autoTechnique, !figuresInPieces.isEmpty {
+                    Section {
+                        Toggle("In real pieces", "In place of the exercises, bars of real pieces that have them. Easy ones first, harder ones as they go well.", isOn: $settings.technique.inPieces).padding(.vertical, 6)
+                    } footer: { if own.inPieces, !missing.isEmpty { Text("No pieces with: \(missing.joined(separator: ", ")).") } }
                 }
                 if !settings.autoTechnique || own.chosen { material }
                 if !settings.autoTechnique { how }

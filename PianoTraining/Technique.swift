@@ -813,6 +813,10 @@ struct Technique: Codable, Equatable {
     var varied = 50
     /// Per cent of its last tempo at which leaps have to be clean in every key before wider ones, or those of more notes, come in.
     var opens = 60
+    /// Real pieces that have the pattern of an exercise: by hand in its place; in the automatic mode after it, once its slowest key is clean at so many per cent of its goal.
+    var inPieces = false
+    var pieces = true
+    var piecesFrom = 40
 
     /// The hands one after the other or together is chosen with the hands.
     private var chosenLeaps: [Leap] {

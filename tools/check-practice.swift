@@ -190,6 +190,7 @@ struct Report {
                             break
                         }
                         guard let next = course.nextTurn(settings.push) else { report.often.append("day \(number) nothing in \(own), work \(course.hasWork(block.part ?? "")), \(Int(practice.block!.seconds)) s"); rounds = 3000; continue }
+                        if case .piece(let group) = next { course.played(piece: group, share: .random(in: 0.7...0.98)); clock += 30; result = 0.85; break }
                         guard case .climb(let exercise, var climb) = next else {
                             // For the loudness: a chance that rises with each time.
                             let (group, key) = course.simple(), shade = Shades.shared.next { _ in true }!, right = Double.random(in: 0..<1) < 0.4 + 0.6 * meet("l" + shade.id, .notes)

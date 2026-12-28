@@ -61,6 +61,8 @@ final class SightReader {
     /// to play, and when each hand struck last.
     @ObservationIgnored private var skills: [Skill] = []
     @ObservationIgnored private var heard: Passage?
+    /// Of Scales and exercises: the pattern for which a real piece came, by the number of the passage.
+    @ObservationIgnored private var pieced: [Int: String] = [:]
     /// The extract that Rhythm took last.
     @ObservationIgnored private var lastPiece: String?
     @ObservationIgnored private var beaten: [Int: (exercise: RhythmExercise, variation: String?, isPushed: Bool)] = [:]
@@ -245,7 +247,7 @@ final class SightReader {
         let passage = passages[playing]
         var facts = facts[playing] ?? .init()
         (facts.isCheckUp, facts.isPractice) = (isAutomatic && course.isPlacing, passage.isPractice)
-        (facts.waits, facts.pushes, facts.isPiece) = (isFree || passage.isFree, isAutomatic || !runs.isEmpty, part != nil)
+        (facts.waits, facts.pushes, facts.isPiece) = (isFree || passage.isFree, isAutomatic || !runs.isEmpty, part != nil || pieced[playing] != nil)
         (facts.hasKeys, facts.loudness, facts.key) = (passage.tapping?.split == nil, passage.shade?.name, passage.target?.name)
         facts.isSwung = !isFree && passage.piece.swings.contains { $0.unit > 0 }
         return Guide.of(course.subject, passage.item ?? "", settings, facts)
@@ -686,6 +688,9 @@ final class SightReader {
                             climb.per = Double(drill.figure)
                             (pushed, climbing, pace) = (Technique.Exercise(drill: drill, keys: own.keys.map(MusicKey.init)), own, (climb, own.id))
                         case .loudness: variation = "loudness"
+                        case .piece(let group):
+                            if let next = piece(with: group) { return next }
+                            continue
                         case nil: return nil
                         }
                     }
@@ -713,6 +718,12 @@ final class SightReader {
                 } else {
                     if drills.isEmpty { drills = settings.technique.list.reversed() }
                     guard let next = drills.popLast() else { return nil }
+                    if settings.technique.inPieces {
+                        // One for each pattern, not for each key: a piece has its own.
+                        while drills.last?.drill.group == next.drill.group { drills.removeLast() }
+                        if let own = piece(with: next.drill.group) { return own }
+                        continue
+                    }
                     (drill, key, tempo) = (next.drill, next.key, settings.technique.tempo)
                 }
                 item = "\(drill.group):\(key.rawValue)"
@@ -758,6 +769,22 @@ final class SightReader {
             }
         }
         return nil
+    }
+
+    /// An extract of a real piece with the pattern of a group, about as hard as what went well with it before; judged as what is read, not as an exercise.
+    private func piece(with group: String) -> Passage? {
+        guard let figure = Figures.name(group), let row = Figures.row(group, course.pieceLevel(figure: figure), not: lastPiece), let drill = Drill(group) else { return nil }
+        do {
+            let library = Library.shared, piece = try library.piece(row.extract, in: row.key), tempo = settings.autoTechnique ? Figures.tempo(course.speed(group), row) : settings.technique.tempo, free = isFree
+            var own = settings
+            (own.options.rhythmOnly, own.options.hands, own.options.transposes, own.options.sings) = (false, 2, false, false)
+            (lastPiece, pieced[passages.count]) = (row.id, group)
+            let caption = "\(drill.name.capitalizedFirst) in a real piece\n\(library.title(row.extract)) · \(free ? "in free tempo" : "\(tempo) quarter notes a minute")"
+            return Passage(piece, own, tempo: tempo, caption: caption, item: "\(group):\(row.key.rawValue)", extract: (row.id, library.work(row.extract).style, row.level))
+        } catch {
+            log.error("piece \(row.id, privacy: .public): \(error, privacy: .public)")
+            return nil
+        }
     }
 
     // MARK: Rhythm
@@ -1487,6 +1514,13 @@ final class SightReader {
             if isAutomatic, course.isPlacing { course.placed(drill: Drill.split(own.item)!.group, share(score)) } else if settings.autoTechnique { course.played(loudness: own.item) }
             return
         }
+        if let group = pieced[answered - 1] {
+            report = [share(score).formatted(.percent.precision(.fractionLength(0))) + " right", passage.loss, expression.text].compactMap { $0 }.joined(separator: " · ")
+            log.notice("report \(self.report!, privacy: .public)")
+            if settings.autoTechnique { course.played(loudness: passage.item!) }
+            course.played(piece: group, share: share(score))
+            return
+        }
         if isFree { return read(freely: passage, share(score)) }
         report = [share(score).formatted(.percent.precision(.fractionLength(0))) + " right", passage.loss, expression.text].compactMap { $0 }.joined(separator: " · ")
         log.notice("report \(self.report!, privacy: .public)")
@@ -1752,7 +1786,7 @@ final class SightReader {
 
     /// By key, in Technique and for passages by what is played.
     private func count(_ number: Int, in tallies: inout [String: Tally]) {
-        let passage = passages[number], score = passage.score, item = beaten[number]?.exercise.item ?? voiced[number].map { Harmony.group($0.item) } ?? led[number].map { Leads.group($0.item) } ?? played[number].map { "\($0.drill.material):\($0.drill.form.short)" } ?? parts[number]?.name ?? "\(passage.piece.key.rawValue)"
+        let passage = passages[number], score = passage.score, item = beaten[number]?.exercise.item ?? voiced[number].map { Harmony.group($0.item) } ?? led[number].map { Leads.group($0.item) } ?? played[number].map { "\($0.drill.material):\($0.drill.form.short)" } ?? pieced[number] ?? parts[number]?.name ?? "\(passage.piece.key.rawValue)"
         if score.count > 0 { tallies[item] = tallies[item, default: Tally()] + Tally(points: score.points, count: score.count) }
     }
 

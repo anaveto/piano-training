@@ -302,7 +302,8 @@ struct PieceView: View {
     /// An exercise of Technique for what a passage needs.
     private struct Exercise: Hashable {
         let settings: Settings
-        static func == (a: Exercise, b: Exercise) -> Bool { a.settings == b.settings }
+        var subject = Subject.technique
+        static func == (a: Exercise, b: Exercise) -> Bool { a.settings == b.settings && a.subject == b.subject }
         func hash(into hasher: inout Hasher) { hasher.combine(settings.technique.materials) }
     }
 
@@ -462,7 +463,17 @@ struct PieceView: View {
                     Button("All bars") { (chosen, first) = (nil, nil) }.buttonStyle(.tall)
                     if first == nil {
                         ForEach(piece.sheet.finds(bars).prefix(3)) { find in
-                            if let material = find.material, let form = find.form { Button(find.name, systemImage: "figure.strengthtraining.traditional") { train(material, form, find.repeats) }.buttonStyle(.tall) } else { Text(find.name).foregroundStyle(.secondary) }
+                            if let material = find.material, let form = find.form {
+                                if find.repeats == 1, Figures.name("\(material):\(form.short)") != nil {
+                                    Menu(find.name, systemImage: "figure.strengthtraining.traditional") {
+                                        Button("As an exercise") { train(material, form, 1) }
+                                        Button("In easier music") { train(material, form, 1, inPieces: true) }
+                                    }
+                                    .buttonStyle(.tall)
+                                } else { Button(find.name, systemImage: "figure.strengthtraining.traditional") { train(material, form, find.repeats) }.buttonStyle(.tall) }
+                            } else if let ratio = find.ratio {
+                                Button(find.name, systemImage: "metronome") { train(ratio) }.buttonStyle(.tall)
+                            } else { Text(find.name).foregroundStyle(.secondary) }
                         }
                     }
                 }
@@ -490,7 +501,7 @@ struct PieceView: View {
         }
         .font(.title3)
         .padding(.horizontal, 20).padding(.vertical, 14)
-        .navigationDestination(item: $drill) { SightReadingView(player, statistics, Course(.technique, $0.settings), $0.settings, waiting: false) }
+        .navigationDestination(item: $drill) { SightReadingView(player, statistics, Course($0.subject, $0.settings), $0.settings, waiting: false) }
     }
 
     /// Chosen bars, else how the last plays of a bar went.
@@ -529,12 +540,22 @@ struct PieceView: View {
         part = part(at: tempo)
     }
 
-    private func train(_ material: String, _ form: Drill.Form, _ repeats: Int) {
+    private func train(_ material: String, _ form: Drill.Form, _ repeats: Int, inPieces: Bool = false) {
         hush()
         var own = settings
         own.autoTechnique = false
         (own.technique.materials, own.technique.forms, own.technique.drill.repeats) = ([material], [form], repeats)
+        own.technique.inPieces = inPieces
         drill = Exercise(settings: own)
+    }
+
+    /// Two hands that divide the beat differently: on broken chords.
+    private func train(_ ratio: Ratio) {
+        hush()
+        var own = settings
+        own.autoRhythm = false
+        (own.rhythm.kind, own.rhythm.ratio, own.rhythm.switches, own.rhythm.pair, own.rhythm.on) = (.against, ratio, false, .both, .broken)
+        drill = Exercise(settings: own, subject: .rhythm)
     }
 
     private func listen(_ piece: Work) {
