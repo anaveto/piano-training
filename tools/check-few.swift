@@ -1,5 +1,7 @@
-// Checks the bars that are found in the picture of a page, and what is taken of them.
-//   check-few LIST [FOLDER]     LIST: lines of NAME, picture and what the reader wrote of it, with tabs between; FOLDER/NAME.png shows the bars found.     (Bravura.otf stands beside the program)
+// Checks the exercises that are made from a few bars: what is taken of a piece or a reading, where they stand and come, whose minutes they count for;
+// and the bars that are found in the picture of a page.
+//   check-few FOLDER [LIST [PICTURES]]     FOLDER: empty; LIST: lines of NAME, picture and what the reader wrote of it, with tabs between; PICTURES/NAME.png shows the
+//   bars found.     (Bravura.otf stands beside the program)
 import Foundation
 import ImageIO
 import os
@@ -33,14 +35,128 @@ func draw(_ found: PictureBars, on image: CGImage, to path: String) {
     CGImageDestinationFinalize(out)
 }
 
-let lines = try String(contentsOfFile: CommandLine.arguments[1], encoding: .utf8).split(separator: "\n").map { $0.components(separatedBy: "\t") }, wide = Double(ProcessInfo.processInfo.environment["WIDE"] ?? "2000")!
+@MainActor func exercises(_ folder: URL) throws {
+    UserDefaults.standard.register(defaults: ["checkUp": false])
+    var sheet = Sheet()
+    sheet.title = "Sonatina"
+    sheet.bars = (0..<12).map { number in
+        var bar = Sheet.Bar()
+        bar.voices = (0...1).map { staff in Sheet.Voice(staff: staff, events: (0..<4).map { Sheet.Event(pitches: [Sheet.Pitch(key: 60 - 12 * staff + (number + $0) % 12, sharps: 0)], length: .init(type: 4), spot: CGPoint(x: 100 * number + 20 * $0 + 10, y: 50 + 100 * staff)) }) }
+        return bar
+    }
+    (sheet.bars[0].time, sheet.bars[0].sharps, sheet.bars[4].sharps, sheet.bars[0].clefs) = (Sheet.Time(beats: 4, unit: 4), 1, -2, [.treble, .bass])
+    Pieces.shared = Pieces(folder.appending(path: "pieces"))
+    var piece = Work(id: "piece", sheet: sheet, source: .hand)
+    piece.excerpts = [Excerpt(id: "piece/1", bars: 0..<4)]
+    Pieces.shared.save(piece)
+
+    // Every choice of bars, from one to all.
+    var isRight = true
+    for first in sheet.bars.indices {
+        for end in first + 1...sheet.bars.count {
+            let own = piece.exercise(first..<end)
+            isRight = isRight && own.isExercise == true && own.sheet.bars.map(\.notes) == sheet.bars[first..<end].map(\.notes) && own.excerpts.map(\.bars) == [0..<end - first] && own.sheet.sharps(at: 0) == (first < 4 ? 1 : -2) && own.sheet.clef(1, at: 0).sign == "F"
+        }
+    }
+    check(isRight, "any bars of a piece become an exercise with their key and their clefs")
+    let own = piece.exercise(5..<8), id = own.excerpts[0].id
+    check(own.title == "Bars 6 to 8 of Sonatina", "its name: \(own.title)")
+
+    // What the app corrected goes along, or goes.
+    isRight = true
+    for bar in sheet.bars.indices {
+        for (first, end) in [(bar, bar + 1), (0, bar + 1), (bar, 12), (max(0, bar - 1), min(12, bar + 2))] {
+            var fixes = ScanFixes()
+            fixes.items = sheet.bars.indices.map { ScanFixes.Item(change: ScanRepair.Change(id: $0, kind: .clef, bars: $0...$0, staff: 0, text: "", notes: []), isMade: false, isDoubt: true, id: $0) }
+            let few = sheet.few(first..<end, fixes)
+            if few.sheet.bars.map(\.notes) != sheet.bars[first..<end].map(\.notes) || few.fixes.items.map(\.id) != Array(first..<end) || few.fixes.items.map(\.change.bars.lowerBound) != Array(0..<end - first) {
+                isRight = false
+                print("     bars \(first + 1) to \(end): \(few.fixes.items.map { "\($0.id) at \($0.change.bars)" })")
+            }
+        }
+    }
+    check(isRight, "each correction stays with its bar")
+
+    // Only the notes of the chosen bars are taken of a reading; a bar that was read twice is not.
+    let picture = PictureBars(lines: [.init(frame: CGRect(x: 0, y: 0, width: 1200, height: 200), bars: (0..<12).map { CGFloat(100 * $0)...CGFloat(100 * $0 + 100) }, space: 10)])
+    isRight = true
+    for first in 0..<12 { for end in first + 1...12 { isRight = isRight && picture.read(first..<end, of: sheet, from: .zero, scale: 1) == first..<end } }
+    check(isRight, "the bars that were chosen in the picture are taken of the reading")
+    var twice = sheet
+    twice.bars.append(sheet.bars[2])
+    check(picture.read(0..<12, of: twice, from: .zero, scale: 1) == 0..<12, "a bar that was read twice is left out")
+
+    // Where they stand and come.
+    Pieces.shared.save(own)
+    Pieces.shared.flush()
+    check(Pieces(folder.appending(path: "pieces")).all == Pieces.shared.all, "it is read back as it was saved")
+    check(Pieces.shared.listed.map(\.id) == ["piece"] && Pieces.shared.exercises.map(\.id) == [own.id], "Pieces does not show it, Technique does")
+    var settings = Settings(), day = 100
+    let course = Course(.passages, settings, folder.appending(path: "course")), statistics = Statistics(folder.appending(path: "statistics"))
+    course.today = { day }
+    Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
+    course.steer(0.8...0.9)
+    func turns(_ focus: String?) -> Set<String> {
+        course.focus(on: focus)
+        var out: Set<String> = []
+        for _ in 0..<12 {
+            if case .climb(let exercise, var climb)? = course.nextTurn(settings.push) {
+                out.insert(exercise.group)
+                while !climb.isOver { _ = climb.count(.mistake, settings.push) }
+                _ = Speeds.shared.keep(climb, of: exercise.id, clean: nil)
+                course.climbed(exercise, climb)
+            }
+            day += 1
+        }
+        course.focus(on: nil)
+        return out
+    }
+    check(course.parts.sorted() == ["piece/1", id].sorted() && course.own == ["piece/1"], "both are practised; Pieces by itself takes only its own")
+    check(turns(nil) == ["piece/1"] && turns(id) == [id], "a session of Pieces leaves it out, Start in Technique takes nothing else")
+    check(Area(subject: .passages, part: id).home == .technique && Area(subject: .passages, part: "piece/1").home == .passages, "it counts for Technique")
+
+    // Automatic practice: with Technique, not with Pieces.
+    for (off, wanted) in [([], ["piece/1", id]), (["technique"], ["piece/1"]), (["passages"], [id]), (["passages", "technique"], [])] as [(Set<String>, [String])] {
+        settings.practiceWithout = off
+        course.adopt(settings)
+        let parts = course.parts.filter { !Area(subject: .passages, part: $0).isOff(settings) }
+        check(Set(parts) == Set(wanted) && Set(course.areas(new: 9, most: 9).map(\.area.part)).isSubset(of: wanted), "without \(off.isEmpty ? "nothing" : off.sorted().joined(separator: " and ")): \(parts)")
+    }
+    settings.practiceWithout = ["passages"]
+    var clock = Date.now
+    let practice = Practice([.passages: course], statistics, settings)
+    practice.now = { clock }
+    practice.start()
+    check(practice.block?.part == id && practice.block?.title == "Technique: Bars 6 to 8 of Sonatina", "its card: \(practice.block?.title ?? "none")")
+    practice.begin(started: true)
+    for _ in 0..<30 { practice.practise(); clock += 2 }
+    practice.rest()
+    check(statistics.today(.technique, now: clock) > 50 && statistics.today(.passages, now: clock) == 0, "its minutes: Technique \(Int(statistics.today(.technique, now: clock))) s, Pieces \(Int(statistics.today(.passages, now: clock))) s")
+    practice.leaveOut()
+    check(practice.without == [.technique], "not today: \(practice.without.map(\.rawValue))")
+    UserDefaults.standard.removeObject(forKey: "notToday")
+
+    // Bars that are added belong to it.
+    var longer = own.sheet
+    longer.insertBar(after: 2)
+    var changed = own
+    changed.take(longer)
+    check(changed.excerpts.map(\.bars) == [0..<4], "a bar that is added is practised, too")
+}
+try MainActor.assumeIsolated { try exercises(URL(fileURLWithPath: CommandLine.arguments[1])) }
+
+guard CommandLine.arguments.count > 2 else {
+    print(failed == 0 ? "all right" : "\(failed) bad")
+    exit(failed == 0 ? 0 : 1)
+}
+let lines = try String(contentsOfFile: CommandLine.arguments[2], encoding: .utf8).split(separator: "\n").map { $0.components(separatedBy: "\t") }, wide = Double(ProcessInfo.processInfo.environment["WIDE"] ?? "2000")!
 var (pages, bars, alone, times) = (0, 0, 0, [Double]())
 for line in lines {
     guard let image = picture(line[1]) else { check(false, "no picture \(line[0])"); continue }
     let scale = min(1, wide / Double(image.width)), start = Date(), found = PictureBars(scale < 1 ? scaled(image, scale) : image).scaled(by: 1 / scale)
     times.append(Date().timeIntervalSince(start))
     if ProcessInfo.processInfo.environment["LINES"] != nil, let ink = ScanInk(scale < 1 ? scaled(image, scale) : image) { print("       space \(ink.space), staves \(ink.staves.map { "\(Int($0.left)) to \(Int($0.right)) at \(Int($0.middle))" })") }
-    if CommandLine.arguments.count > 2 { draw(found, on: image, to: CommandLine.arguments[2] + "/" + line[0] + ".png") }
+    if CommandLine.arguments.count > 3 { draw(found, on: image, to: CommandLine.arguments[3] + "/" + line[0] + ".png") }
     // Any place in a bar is that bar, and each bar lies on the picture.
     let page = CGRect(x: 0, y: 0, width: image.width, height: image.height)
     for bar in 0..<found.count {

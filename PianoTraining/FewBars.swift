@@ -54,7 +54,6 @@ struct PictureBars: Equatable {
     init(_ picture: CGImage) {
         guard let ink = ScanInk(picture) else { return }
         lines = Self.lines(of: Self.posts(ink), ink, Self.light(picture))
-        if lines.isEmpty { lines = ink.staves.compactMap { Self.line($0, ink) } }
     }
 
     /// An upright line: where it stands at its middle, and from where to where it goes.
@@ -118,9 +117,9 @@ struct PictureBars: Equatable {
             left.removeAll { post in best.contains { $0.x == post.x && $0.top == post.top } }
         }
         // What is much lower or higher than the others is none; of two in one place the one with more bar lines is it.
-        let heights = groups.flatMap { group in group.map { $0.bottom - $0.top } }, usual = ScanInk.median(heights)
+        let heights = groups.flatMap { group in group.map { $0.bottom - $0.top } }, usual = ScanInk.median(heights), wide = groups.map { $0[$0.count - 1].x - $0[0].x }.max() ?? 0
         var kept: [[Post]] = []
-        for group in groups.sorted(by: { $0.count > $1.count }) where (0.6...1.7).contains(ScanInk.median(group.map { $0.bottom - $0.top }) / usual) {
+        for group in groups.sorted(by: { $0.count > $1.count }) where (0.6...1.7).contains(ScanInk.median(group.map { $0.bottom - $0.top }) / usual) && group[group.count - 1].x - group[0].x > 0.3 * wide {
             let middle = ScanInk.median(group.map(\.middle))
             if kept.allSatisfy({ abs(ScanInk.median($0.map(\.middle)) - middle) > 0.6 * usual }) { kept.append(group) }
         }
@@ -129,7 +128,7 @@ struct PictureBars: Equatable {
         return kept.indices.compactMap { index in
             let group = kept[index], top = group.map(\.top).min()!, bottom = group.map(\.bottom).max()!
             // A line begins and ends where those beside it do.
-            let beside = [index - 1, index + 1].filter(kept.indices.contains).map { kept[$0] }, first = beside.map { $0[0].left }.max(), end = beside.map { $0[$0.count - 1].right }.min()
+            let beside = [index - 1, index + 1].filter(kept.indices.contains).map { kept[$0] }, first = beside.map { $0[0].left }.min(), end = beside.map { $0[$0.count - 1].right }.max()
             /// Whether notes stand there, on the upper staff: more than the lines of the staves, the brace or a name before the first line.
             func hasNotes(_ from: Double, _ to: Double) -> Bool {
                 ink.spots.filter { $0.x > from && $0.x < to && $0.y > top && $0.y < top + 5 * u && Double($0.width) < 8 * u }.reduce(0) { $0 + $1.area } > Int(1.5 * u * u)
@@ -186,23 +185,6 @@ struct PictureBars: Equatable {
         return Line(frame: CGRect(x: first.lowerBound, y: top, width: last.upperBound - first.lowerBound, height: bottom - top), bars: bars, space: u)
     }
 
-    /// A staff by itself: its bar lines go from its first line to its last, where a stem goes on above or below.
-    private static func line(_ staff: ScanInk.Staff, _ ink: ScanInk) -> Line? {
-        let u = ink.space, near = max(1, Int((0.08 * u).rounded()))
-        func share(_ x: Int, _ from: Double, _ to: Double) -> Double {
-            let rows = max(0, Int(from))...max(0, min(ink.height - 1, Int(to)))
-            return Double(rows.count { y in (max(0, x - near)...min(ink.width - 1, x + near)).contains { ink.black[y * ink.width + $0] == 1 } }) / Double(rows.count)
-        }
-        var ends = [staff.left - 3 * u...staff.left - 3 * u]
-        for x in max(0, Int(staff.left - 2 * u))...min(ink.width - 1, Int(staff.right + 3 * u)) {
-            let top = staff.top(at: Double(x)), at = Double(x)
-            guard share(x, top + 0.2 * u, top + 3.8 * u) > 0.95, share(x, top - 0.9 * u, top - 0.4 * u) < 0.5, share(x, top + 4.4 * u, top + 4.9 * u) < 0.5 else { continue }
-            if at - ends[ends.count - 1].upperBound < 2 * u { ends[ends.count - 1] = ends[ends.count - 1].lowerBound...at } else { ends.append(at...at) }
-        }
-        if ends[ends.count - 1].upperBound < staff.right - 2 * u { ends.append(staff.right + 3 * u...staff.right + 3 * u) }
-        return line(ends, staff.ys.min()!, staff.ys.max()! + 4 * u, u)
-    }
-
     // MARK: By what was read
 
     /// Where the drawing does not tell the bars, the notes do: a bar goes to the middle between its last note and the first one of the next.
@@ -246,7 +228,9 @@ extension Sheet {
     func few(_ range: Range<Int>, _ fixes: ScanFixes) -> (sheet: Sheet, fixes: ScanFixes) {
         var fixes = fixes
         // First what comes after them: so each bar that stays finds its place.
-        let begun = excerpt(0..<range.upperBound), own = begun.excerpt(range)
+        var begun = self
+        begun.bars.removeSubrange(range.upperBound...)
+        let own = begun.excerpt(range)
         fixes.follow(from: self, to: begun)
         fixes.follow(from: begun, to: own)
         return (own, fixes)
