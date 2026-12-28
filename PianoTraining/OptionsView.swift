@@ -17,7 +17,7 @@ struct OptionsSection: Rowed {
                 When(options.silentBars > 0, "Bars without the metronome") { Number("Bars with the metronome", "How many bars tick before the silent ones come.", usual: Options().clickBars, $options.clickBars, 1...16) { "\($0)" }.padding(.vertical, 6) }
             }
             Only(hasHands) {
-                Choice("Hands", nil, [2, 0, 1], $options.hands) { ["Right", "Left", "Both"][$0] }
+                Choice("Hands", "Which hand you play. The app can play the other one.", [2, 0, 1], $options.hands) { ["Right", "Left", "Both"][$0] }
             }
             Toggle(.otherHand, isOn: $options.accompanied).padding(.vertical, 6)
             Only(hasHands) { Toggle("App plays the singer's part", "In songs for voice and piano the app plays the voice along with your part. You do not play those notes.", isOn: $options.sings).padding(.vertical, 6) }

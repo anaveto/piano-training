@@ -94,17 +94,17 @@ struct RhythmWays: Rowed {
             Aside { if let grid = own.ratio.grid { LabeledContent("Together", value: grid).padding(.vertical, 6) } }
             Toggle("In turns with another one", "Two polyrhythms follow each other, such as 3 against 2 and 4 against 3.", isOn: $settings.rhythm.switches).padding(.vertical, 6)
             When(own.switches, "In turns with another one") {
-                Number("Its right hand", nil, usual: nil, $settings.rhythm.other.right, 1...24) { "\($0) notes" }.padding(.vertical, 6)
-                Number("Its left hand", nil, usual: nil, $settings.rhythm.other.left, 1...24) { "\($0) notes" }.padding(.vertical, 6)
+                Number("Its right hand", "How many even notes the right hand plays in the second one.", usual: nil, $settings.rhythm.other.right, 1...24) { "\($0) notes" }.padding(.vertical, 6)
+                Number("Its left hand", "How many even notes the left hand plays in the second one.", usual: nil, $settings.rhythm.other.left, 1...24) { "\($0) notes" }.padding(.vertical, 6)
             }
         } header: { Text("Right against left") } footer: { Text("B both hands, R right, L left, in equal parts of the time.") }
         }
         When(!settings.autoRhythm, "Automatic", "off") {
         Section("How") {
             if own.kind == .against {
-                Choice("Hands", nil, [Rhythm.Hands.right, .left, .both], $settings.rhythm.pair, \.rawValue)
+                Choice("Hands", "Which hand plays its part of the rhythm.", [Rhythm.Hands.right, .left, .both], $settings.rhythm.pair, \.rawValue)
             } else {
-                Menued("Hands", nil, Rhythm.Hands.allCases, $settings.rhythm.hands, \.rawValue)
+                Menued("Hands", "Which hand plays the rhythm, and whether the other one keeps the beat.", Rhythm.Hands.allCases, $settings.rhythm.hands, \.rawValue)
             }
             When(own.chosenHands.alone != nil, "Hands", "at one hand") {
                 Toggle(own.kind == .against ? .otherHand : Words(Words.otherHand.name, "The app plays the beat with the hand that you do not use."), isOn: $settings.rhythm.accompanied).padding(.vertical, 6)
@@ -127,7 +127,7 @@ struct RhythmBeat: Rowed {
                     OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
                     OnStart { MetronomeVolume().padding(.vertical, 6) }
                     Number(.swing, usual: nil, $settings.rhythm.swing, 52...75) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
-                    Number("Bars of an exercise", nil, usual: nil, $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)
+                    Number("Bars of an exercise", "How long one exercise is.", usual: nil, $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)
                     When(settings.autoRhythm || own.kind != .echo, "Exercise", "other than Echo") { Toggle(.listen, isOn: $settings.rhythm.listens).padding(.vertical, 6) }
                     OnStart { Waits(settings: $settings) }
                 }

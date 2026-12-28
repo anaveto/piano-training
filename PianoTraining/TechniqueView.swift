@@ -100,9 +100,9 @@ struct Shading: Rowed {
         }, \.name)
         let shade = shade ?? Shade()
         When(self.shade != nil && !shade.shape.isVoice, "Loudness") {
-            Menued(shade.shape == .level ? "How loud" : "Softest", nil, Array(1...(shade.shape == .level ? 6 : 5)), own.low) { Shade.names[$0] ?? "" }
+            Menued(shade.shape == .level ? "How loud" : "Softest", shade.shape == .level ? "The sign for the whole exercise, from very soft to very loud." : "The sign at the softest place, or for the softer hand.", Array(1...(shade.shape == .level ? 6 : 5)), own.low) { Shade.names[$0] ?? "" }
             When(shade.shape != .level, "Loudness", "changing") {
-                Menued("Loudest", nil, Array(2...6), own.high) { Shade.names[$0] ?? "" }
+                Menued("Loudest", "The sign at the loudest place, or for the louder hand.", Array(2...6), own.high) { Shade.names[$0] ?? "" }
                 Only(![.right, .left].contains(shade.shape)) { Menued(shade.shape == .echo ? "Each lasts" : "Each change lasts", shade.shape == .echo ? "How long the loud and the soft part each take." : "How long one crescendo or diminuendo takes.", Shade.lengths, own.beats) { $0 == 0 ? shade.shape == .echo ? "A bar" : "The whole exercise" : counted($0, "beat") } }
             }
         }
@@ -304,18 +304,18 @@ struct TechniqueWays: Rowed {
         Section {
             Menued(.order, Technique.Order.allCases, $settings.technique.order, \.rawValue)
             Menued(.page, Technique.Page.allCases, $settings.technique.page, \.rawValue)
-            Number("Times in each key", nil, usual: nil, $settings.technique.times, 1...20) { "\($0)" }.padding(.vertical, 6)
+            Number("Times in each key", "How often an exercise comes in one key before the next key.", usual: nil, $settings.technique.times, 1...20) { "\($0)" }.padding(.vertical, 6)
         }
         Section("How") {
-            Choice("Hands", nil, [2, 0, 1], $settings.technique.drill.hands) { ["Right", "Left", "Both"][$0] }
+            Choice("Hands", "Which hand plays the exercise.", [2, 0, 1], $settings.technique.drill.hands) { ["Right", "Left", "Both"][$0] }
             When(own.drill.hands == 2, "Hands", "at both") { Menued("Hands together", "How the hands go side by side: at some distance, against each other, crossed, or the left one with chords.", Drill.Motion.allCases, $settings.technique.drill.motion, \.rawValue) }
             When(own.forms.contains(where: \.isSplit), "Notes and ways of playing", "at chords in two parts") { Toggle("Chords in two parts: the second part first", "Where a chord is played in two parts, they come the other way round.", isOn: $settings.technique.drill.turned).padding(.vertical, 6) }
-            Choice("Octaves", nil, [1, 2, 3, 4], $settings.technique.drill.octaves) { "\($0)" }
+            Choice("Octaves", "How many octaves it goes up before it turns round.", [1, 2, 3, 4], $settings.technique.drill.octaves) { "\($0)" }
             Number("Begin and turn on", "The scale or the chord begins and turns round on this note of it, not on the first one.", usual: nil, $settings.technique.drill.start, 0...7) { $0 == 0 ? "the first note" : "note \($0 + 1)" }.padding(.vertical, 6)
-            Choice("Notes to a beat", nil, Array(1...9), $settings.technique.drill.figure) { "\($0)" }
+            Choice("Notes to a beat", "How fast the notes are: 1 is quarter notes, 2 eighths, 3 triplets, 4 sixteenths.", Array(1...9), $settings.technique.drill.figure) { "\($0)" }
             Menued("Long and short notes", "Even notes, or long and short ones in turn, as practice for even fingers.", Drill.Lengths.allCases, $settings.technique.drill.lengths, \.rawValue)
             Swing(swing: $settings.technique.drill.swing)
-            Choice("Each note or chord", nil, [1, 2, 3, 4], $settings.technique.drill.repeats) { ["Once", "2 times", "3 times", "4 times"][$0 - 1] }
+            Choice("Each note or chord", "How often each one is struck before the next.", [1, 2, 3, 4], $settings.technique.drill.repeats) { ["Once", "2 times", "3 times", "4 times"][$0 - 1] }
             Choice(own.drill.leftTouch == nil ? "Touch" : "Right hand's touch", touch, Drill.Touch.allCases, $settings.technique.drill.touch, \.rawValue)
             When(own.drill.hands == 2, "Hands", "at both") {
                 Menued("Left hand's touch", touch, [nil] + Drill.Touch.allCases.map(Optional.some), $settings.technique.drill.leftTouch) { $0?.rawValue ?? "The same" }

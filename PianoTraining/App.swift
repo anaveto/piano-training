@@ -242,11 +242,11 @@ struct SettingsPages: Rowed {
     var rows: some Part {
         let off = Subject.there.filter { settings.practiceWithout.contains($0.rawValue) }
         Section {
-            Page("Automatic practice", nil, detail: off.isEmpty ? "With all \(Subject.there.count) trainings" : "Without " + off.map(\.title).joined(separator: " · ")) { PracticeRows(courses: courses) }
-            Page("Home screen and daily targets", nil) { HomeRows(statistics: statistics) }
+            Page("Automatic practice", "Which trainings come, for how long, and in which order.", detail: off.isEmpty ? "With all \(Subject.there.count) trainings" : "Without " + off.map(\.title).joined(separator: " · ")) { PracticeRows(courses: courses) }
+            Page("Home screen and daily targets", "Which trainings the home screen shows, and how many minutes a day each one gets.") { HomeRows(statistics: statistics) }
             Only(PieceList.isThere) { Page("Repertoire", "What the app suggests to learn next.") { Section { WishRows() } } }
-            Page("Print", nil) { Section { PrintRows() } }
-            Page("Sound and keyboard", nil) { SoundRows(midi: midi, player: player) }
+            Page("Print", "The paper, and how large the staff is on it.") { Section { PrintRows() } }
+            Page("Sound and keyboard", "What plays the sound and how loud, and which keyboard the app listens to.") { SoundRows(midi: midi, player: player) }
             Seconds("Animations", "How long parts of a page take to open, close or move. 0: at once. The scroll of the music has its own setting, in “Sheet music and colors”.",
                     usual: Settings.first.motion, $settings.motion, least: 0, most: 1)
         }
@@ -254,18 +254,18 @@ struct SettingsPages: Rowed {
             Section(category.rawValue) { Each(category.among(Subject.there)) { subject in Page(subject.title, nil) { TrainingRows(course: courses[subject]) } } }
         }
         Section("The same in all trainings") {
-            Page("Strictness", "What is right, early, late, too short or too long, and how even it has to be.") { StrictRows() }
-            Page("Count-off and metronome", nil) { BeatRows() }
-            Page("Tempo and practice round", nil) { TempoRows() }
-            Page("Loudness signs", nil) { LoudnessRows() }
-            Page("Sheet music and colors", nil) { LookRows() }
-            Page("Questions", "The wait before the first one, and the size of the staff.") {
+            Page(.strictness) { StrictRows() }
+            Page(.beat) { BeatRows() }
+            Page(.gettingFaster) { TempoRows() }
+            Page(.signs) { LoudnessRows() }
+            Page(.look) { LookRows() }
+            Page(.questions) {
                 Section {
                     Seconds(.firstWait, usual: Settings.first.firstWait, $settings.firstWait, least: 0)
                     Number(.staffSize, usual: Settings.first.staffSize, $settings.staffSize, 40...200, step: 10) { "\($0)%" }
                 }
             }
-            Page("Pedal", nil) { PedalRows(settings: $settings) }
+            Page(.pedals) { PedalRows(settings: $settings) }
         }
         Aside {
             SwiftUI.Section {
@@ -504,7 +504,7 @@ struct PracticeRows: Rowed {
             } footer: {
                 Text("It takes 3 to 10 minutes. What it passes counts as known once it was right on two later days.")
             }
-        Section("The same in all trainings") { Elsewhere("Pedal", nil) }
+        Section("The same in all trainings") { Elsewhere(.pedals) }
     }
 }
 

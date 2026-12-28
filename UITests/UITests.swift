@@ -211,6 +211,9 @@ final class UITests: XCTestCase {
         sleep(1)
     }
 
+    /// The bar of the menu: held across, the page below it is seen beside it and has a bar of the same name.
+    var menuBar: XCUIElement { app.navigationBars.containing(NSPredicate(format: "label == 'Done'")).firstMatch }
+
     /// To a page of the menu; the links to the shared ones stand at the end of the page of a training.
     func lead(to name: String, line: UInt = #line) {
         let row = app.buttons[name].firstMatch
@@ -5372,7 +5375,7 @@ final class UITests: XCTestCase {
         shot("before a change")
         // The volume: the exercise goes on.
         change {
-            app.navigationBars["Rhythm"].buttons.firstMatch.tap()
+            menuBar.buttons.firstMatch.tap()
             sleep(1)
             lead(to: "Count-off and metronome")
             scroll(to: stepper("100%, Metronome volume"))
@@ -5384,7 +5387,7 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         // Another count-off: it comes again whole, with six beats before it.
         change {
-            app.navigationBars["Rhythm"].buttons.firstMatch.tap()
+            menuBar.buttons.firstMatch.tap()
             sleep(1)
             lead(to: "Count-off and metronome")
             shot("menu across")

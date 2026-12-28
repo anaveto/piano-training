@@ -385,6 +385,17 @@ extension Settings {
     static let first = Settings()
 }
 
+/// The pages that several trainings lead to.
+extension Words {
+    static let strictness = Words("Strictness", "What is right, early, late, too short or too long, and how even it has to be.")
+    static let beat = Words("Count-off and metronome", "The count before the start, the ticks while you play, how loud they are, and more of them where the beats are slow.")
+    static let gettingFaster = Words("Tempo and practice round", "How fast a new exercise begins, how often it is tried there, and by which steps it gets faster.")
+    static let signs = Words("Loudness signs", "How hard a key is struck for each sign, from ppp to fff.")
+    static let look = Words("Sheet music and colors", "The colors of right and wrong notes, the size of the music, the cursor, and when the page moves on.")
+    static let questions = Words("Questions", "The wait before the first one, and the size of the staff.")
+    static let pedals = Words("Pedal", "Which pedal starts and pauses, and whether an exercise waits for it.")
+}
+
 /// Settings that stand on more than one page: the same words everywhere.
 extension Words {
     static let automatic = Words("Automatic", "The app chooses what comes next, by what went right and wrong before. Off: only what is chosen on this page.")
@@ -399,7 +410,7 @@ extension Words {
     static let goalScales = Words("Goal tempo for scales", "A scale gets faster up to here and is done when it is perfect at this tempo. Chords, octaves and leaps are done at less.")
     static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures are done at less. In 6/8, 9/8 and 12/8: dotted quarter notes.")
 
-    static let tempo = Words("Tempo", nil)
+    static let tempo = Words("Tempo", "How fast it goes, in beats a minute.")
     static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8. Off: only the count before the start ticks.")
     static let pianoClicks = Words("Metronome from the piano", "The piano ticks with two clicks of its own, also in its headphones. Off, or where the piano does not answer: the iPad ticks with its two.")
     static let listen = Words("Listen first", "The app plays the exercise, or the line to copy, once before you play it.")

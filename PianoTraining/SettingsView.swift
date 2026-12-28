@@ -129,7 +129,7 @@ struct TrainingRows: Rowed {
         case .notes:
             Section {
                 Toggle(.automatic, isOn: $settings.autoNotes)
-                When(!settings.autoNotes, "Automatic", "off") { Choice("What is asked", nil, [true, false], $settings.asksNotes) { $0 ? "Single notes" : "Intervals, chords and more" } }
+                When(!settings.autoNotes, "Automatic", "off") { Choice("What is asked", "One note at a time, or intervals, chords, scales and more.", [true, false], $settings.asksNotes) { $0 ? "Single notes" : "Intervals, chords and more" } }
                 NoteAsks()
                 NoteAnswers()
                 Page("Without “Automatic”", "Which notes come while the app does not choose.", entries: { NoteMaterial().nodes + [Leaf(SoundSettings.asked)] }) {
@@ -170,7 +170,7 @@ struct TrainingRows: Rowed {
                 Toggle(.automatic, isOn: $settings.autoKeys)
                 When(!settings.autoKeys, "Automatic", "off") {
                     ReadingRange()
-                    Page("Keys", nil, entries: { SightKeyPicker(keys: .constant([])).nodes }) { PaperForm { SightKeyPicker(keys: $settings.sightKeys) } }
+                    Page("Keys", "The keys in which the music is written.", entries: { SightKeyPicker(keys: .constant([])).nodes }) { PaperForm { SightKeyPicker(keys: $settings.sightKeys) } }
                 }
                 Page("What to read", "The books, pieces and kinds of music that come.", entries: { ReadingView.nodes }) { ReadingView(settings: $settings, course: course) }
                 Choice(.free, [false, true], $settings.readsFree) { $0 ? "Free tempo" : "In time" }
@@ -230,14 +230,14 @@ struct TrainingRows: Rowed {
         }
         Section("The same in all trainings") {
             Only(subject.isPlayed) {
-                Elsewhere("Strictness", "What is right, early, late, too short or too long, and how even it has to be.")
-                Elsewhere("Count-off and metronome", nil)
-                Elsewhere("Tempo and practice round", nil)
-                Elsewhere("Loudness signs", nil)
-                Elsewhere("Sheet music and colors", nil)
+                Elsewhere(.strictness)
+                Elsewhere(.beat)
+                Elsewhere(.gettingFaster)
+                Elsewhere(.signs)
+                Elsewhere(.look)
             }
-            Only(!subject.isPlayed) { Elsewhere("Questions", "The wait before the first one, and the size of the staff.") }
-            Elsewhere("Pedal", nil)
+            Only(!subject.isPlayed) { Elsewhere(.questions) }
+            Elsewhere(.pedals)
         }
         Aside {
             SwiftUI.Section {
@@ -380,7 +380,7 @@ struct TrainingRows: Rowed {
             Toggle("Inversions, as C/E", "Also asks for chords with another of their notes at the bottom, such as C with E.", isOn: $settings.inversions)
             Toggle("Other bass notes, as C/D", "Also asks for chords over a note that is not their own, such as C over D.", isOn: $settings.otherBass)
             Toggle("Only chosen chords", "The app asks only for the chords that are ticked under “Chosen chords”. Off: for all, the most frequent first.", isOn: $settings.autoChosen)
-            When(settings.autoChosen || !settings.autoChords && !settings.byFrequency, "Only chosen chords") { Page("Chosen chords", nil, entries: { ChordPicker.nodes(settings) }) { ChordPicker(settings: $settings) } }
+            When(settings.autoChosen || !settings.autoChords && !settings.byFrequency, "Only chosen chords") { Page("Chosen chords", "Which kinds of chord come, and on which notes.", entries: { ChordPicker.nodes(settings) }) { ChordPicker(settings: $settings) } }
             Number("Other ways of writing, as CΔ for Cmaj7", "How often a chord comes with another symbol for it. 0: always the same symbol.", usual: first.otherWritings, $settings.otherWritings, 0...100, step: 1) { "\($0)%" }
             Toggle("Show the notes of a new chord", "The notes of a new chord are shown after a wrong answer, or when you do not answer.", isOn: $settings.chordHelp)
             When(settings.chordHelp, "Show the notes of a new chord") { Seconds("Show them after", "How long the app waits for an answer before it shows the notes.", usual: first.chordHelpAfter, $settings.chordHelpAfter, least: 0, most: 60) }
@@ -411,14 +411,14 @@ struct TrainingRows: Rowed {
             Number("Show the notes after", "How many wrong answers it takes until the right notes are shown.", usual: first.help, own.help, 1...20) { $0 == 1 ? "1 miss" : "\($0) misses" }
             Toggle(.octave, isOn: own.exact)
             Toggle("Only chosen kinds and keys", "The app keeps to the kinds and keys ticked below. Off: it goes through all, from easy to hard.", isOn: own.limited)
-            When(own.limited.wrappedValue, "Only chosen kinds and keys") { Page("Kinds and keys", nil, entries: { QuizPicker.nodes(own.wrappedValue) }) { QuizPicker(own: own, limits: true) } }
+            When(own.limited.wrappedValue, "Only chosen kinds and keys") { Page("Kinds and keys", "What is asked, and in which keys.", entries: { QuizPicker.nodes(own.wrappedValue) }) { QuizPicker(own: own, limits: true) } }
         } header: { Text(subject == .notes ? "Questions" : subject.title) } footer: {
             if subject == .byEar { Text("Without the right octave a melody may be played in any one, as long as it stays in it.") }
         }
         Only(subject == .notes) {
             Section("Bass lines") {
                 Number("Loudness of the bass notes", "The louder the bass is beside the chords, the easier it is to follow.", usual: first.bassLevel, own.bassLevel, 1...127) { "\($0) of 127" }
-                Number("Loudness of the chords above", nil, usual: first.chordLevel, own.chordLevel, 1...127) { "\($0) of 127" }
+                Number("Loudness of the chords above", "How loud the chords sound over the bass line. Lower lets the bass stand out.", usual: first.chordLevel, own.chordLevel, 1...127) { "\($0) of 127" }
             }
         }
         Only(subject != .notes) {
@@ -675,14 +675,14 @@ struct LookRows: Rowed {
     var rows: some Part {
         Section("Note colors") { NoteColors(settings: $settings) }
         Section("Sheet music") {
-            Tint("Color of right notes", nil, $settings.rightColor)
-            Tint("Color of notes off the beat or the length", nil, $settings.offColor)
-            Tint("Color of wrong notes", nil, $settings.wrongColor)
+            Tint("Color of right notes", "The right key at the right time.", $settings.rightColor)
+            Tint("Color of notes off the beat or the length", "The right key, but too early, too late, too short or too long.", $settings.offColor)
+            Tint("Color of wrong notes", "A wrong key, or a note that was left out.", $settings.wrongColor)
             Toggle("Cursor that moves with the music", "An upright bar shows where the music is.", isOn: $settings.showsBar)
             When(settings.showsBar, "Cursor that moves with the music") { Choice("Cursor moves", "It jumps to each note, each beat or each bar, or it glides along without a stop.", Cursor.allCases, $settings.cursor, \.rawValue) }
             Seconds(.scroll, usual: first.scroll, $settings.scroll, least: 0, most: 1)
             Toggle("Colors for a whole bar, when the next one begins", "This way they do not distract you while you play a bar. Off: each note is colored at once.", isOn: $settings.scoresBars)
-            Toggle("What to play, in a line above the music", nil, isOn: $settings.showsTask)
+            Toggle("What to play, in a line above the music", "One sentence that says what the exercise asks of you.", isOn: $settings.showsTask)
             // The lines are engraved for the whole width: larger ones would not fit on the page.
             Number("Size of the music", "How wide a line of music is on the page. Smaller leaves room for more lines.", usual: first.lineSize, $settings.lineSize, 40...100, step: 5) { "\($0)% of the width" }
             Number("Exercises ready, automatic mode", "How many exercises are on the page in advance, more where there is room. With fewer, a result changes sooner what comes next.", usual: first.autoAhead, $settings.autoAhead, 2...12) { "\($0)" }

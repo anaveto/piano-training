@@ -13,8 +13,6 @@ struct Leaf: Identifiable {
     /// The section, where a page has the same name in several.
     var section: String?
     var needs: Needs?
-    /// What the section and the page say of all their rows: a search has it where a row has no explanation of its own.
-    var around: String?
     /// A page: what stands on it, given its own place.
     var open: (@MainActor ([String]) -> AnyView)?
 
@@ -27,20 +25,12 @@ struct Leaf: Identifiable {
     /// Where its row is marked with `spot`.
     var key: String { told.dropFirst(place.count).joined() + words.name }
     var id: String { (told + [words.name]).joined(separator: " › ") }
-    var findable: Findable { Findable(id: id, name: words.name, about: words.about ?? around, place: told, also: also) }
+    var findable: Findable { Findable(id: id, name: words.name, about: words.about, place: told, also: also) }
 
     /// Shown only at another choice on the same page.
     func needing(_ name: String, _ how: String) -> Leaf {
         var node = self
         node.needs = Needs(name: name, how: how)
-        return node
-    }
-
-    /// On a page or in a section of which `about` is said. What stands on a page below has the words of that one.
-    fileprivate func within(_ about: String?) -> Leaf {
-        guard let about, place.isEmpty else { return self }
-        var node = self
-        node.around = [around, about].compactMap { $0 }.joined(separator: " ")
         return node
     }
 
@@ -53,7 +43,13 @@ struct Leaf: Identifiable {
 }
 
 /// A part of the settings: what is shown, and what a search finds of it. Menu, pages and search are made from these alone.
-@MainActor protocol Part: View { var nodes: [Leaf] { get } }
+@MainActor protocol Part: View {
+    var nodes: [Leaf] { get }
+    /// Whether anything of it is on the page by now: a section without rows has no title either.
+    func isSeen(atStart: Bool) -> Bool
+}
+
+@MainActor extension Part { func isSeen(atStart: Bool) -> Bool { true } }
 
 /// One row with its name and its explanation. `said`: the values to choose from, by their names.
 @MainActor protocol Row: Part {
@@ -82,6 +78,7 @@ struct Leaf: Identifiable {
     typealias Section = Block
     var body: Rows { rows }
     var nodes: [Leaf] { rows.nodes }
+    func isSeen(atStart: Bool) -> Bool { rows.isSeen(atStart: atStart) }
 }
 
 /// Only what a search finds compiles here. There is no plain `if`: the rows behind it would be lost to the search. `When` keeps them, `Only` is for what a training does not have at all.
@@ -106,6 +103,10 @@ struct Parts<each P: Part>: Part {
         for part in repeat each parts { all += part.nodes }
         return all
     }
+    func isSeen(atStart: Bool) -> Bool {
+        for part in repeat each parts { if part.isSeen(atStart: atStart) { return true } }
+        return false
+    }
 }
 
 enum Either<A: Part, B: Part>: Part {
@@ -113,6 +114,7 @@ enum Either<A: Part, B: Part>: Part {
 
     var body: some View { switch self { case .first(let part): part; case .second(let part): part } }
     var nodes: [Leaf] { switch self { case .first(let part): part.nodes; case .second(let part): part.nodes } }
+    func isSeen(atStart: Bool) -> Bool { switch self { case .first(let part): part.isSeen(atStart: atStart); case .second(let part): part.isSeen(atStart: atStart) } }
 }
 
 /// A row that a search can lead to and light up.
@@ -150,12 +152,13 @@ struct Titled<Content: Part>: Part {
             return node
         }
     }
+    func isSeen(atStart: Bool) -> Bool { content.isSeen(atStart: atStart) }
 }
 
 /// The section of a page of settings; there it is called `Section`.
 struct Block<Header: View, Content: Part, Footer: View>: Part {
+    @Environment(\.place) private var place
     let header: Header, content: Content, footer: Footer
-    private var title: String?
 
     init(@Tree _ content: () -> Content, @ViewBuilder header: () -> Header, @ViewBuilder footer: () -> Footer) { (self.header, self.content, self.footer) = (header(), content(), footer()) }
     init(@Tree _ content: () -> Content, @ViewBuilder header: () -> Header) where Footer == EmptyView { self.init(content, header: header) { EmptyView() } }
@@ -163,11 +166,11 @@ struct Block<Header: View, Content: Part, Footer: View>: Part {
     init(@Tree _ content: () -> Content) where Header == EmptyView, Footer == EmptyView { self.init(content, header: { EmptyView() }) { EmptyView() } }
     init(_ title: String, @Tree _ content: () -> Content) where Header == Text, Footer == EmptyView {
         self.init(content, header: { Text(title) }) { EmptyView() }
-        self.title = title
     }
 
-    var body: some View { SwiftUI.Section { content } header: { header } footer: { footer } }
-    var nodes: [Leaf] { title.map { title in content.nodes.map { $0.within(title + ".") } } ?? content.nodes }
+    var body: some View { if isSeen(atStart: place.isEmpty) { SwiftUI.Section { content } header: { header } footer: { footer } } }
+    var nodes: [Leaf] { content.nodes }
+    func isSeen(atStart: Bool) -> Bool { content.isSeen(atStart: atStart) }
 }
 
 /// Rows that are shown only while a switch is on. A search finds them all the same and leads to the switch, which stands on the same page.
@@ -180,6 +183,7 @@ struct When<Content: Part>: Part {
     var nodes: [Leaf] {
         isOn ? content.nodes : content.nodes.map { $0.needing(name, how) }
     }
+    func isSeen(atStart: Bool) -> Bool { isOn && content.isSeen(atStart: atStart) }
 }
 
 /// Rows that a training has or has not.
@@ -190,6 +194,7 @@ struct Only<Content: Part>: Part {
 
     var body: some View { if isThere { content() } }
     var nodes: [Leaf] { isThere ? content().nodes : [] }
+    func isSeen(atStart: Bool) -> Bool { isThere && content().isSeen(atStart: atStart) }
 }
 
 struct Each<Value, ID: Hashable, Content: Part>: Part {
@@ -200,6 +205,7 @@ struct Each<Value, ID: Hashable, Content: Part>: Part {
 
     var body: some View { ForEach(values, id: id) { content($0) } }
     var nodes: [Leaf] { values.flatMap { content($0).nodes } }
+    func isSeen(atStart: Bool) -> Bool { values.contains { content($0).isSeen(atStart: atStart) } }
 }
 
 /// A row of its own making; it shows its words itself.
@@ -230,8 +236,9 @@ struct Page<Content: Part>: Part {
     init(_ name: String, _ about: String?, detail: String? = nil, @Tree _ content: @escaping () -> Content) {
         (words, self.detail) = (Words(name, about), detail)
         open = { place in AnyView(PageView(place: place) { PaperForm { content() } }) }
-        inside = { content().nodes.map { $0.within(about) } }
+        inside = { content().nodes }
     }
+    init(_ words: Words, @Tree _ content: @escaping () -> Content) { self.init(words.name, words.about, content) }
     /// `entries` are lit where they have their `spot`. `searches`: the list has a field of its own.
     init<Shown: View>(_ name: String, _ about: String?, detail: String? = nil, searches: Bool = false, entries: @escaping @MainActor () -> [Leaf], @ViewBuilder list: @escaping () -> Shown) where Content == Parts< > {
         (words, self.detail) = (Words(name, about), detail)
@@ -241,10 +248,7 @@ struct Page<Content: Part>: Part {
     }
 
     var body: some View {
-        NavigationLink(value: place + [words.name]) {
-            Text(words.name)
-            Explanation(about: detail ?? words.about)
-        }
+        NavigationLink(value: place + [words.name]) { Named(Words(words.name, detail ?? words.about), stacked: true) }
         .accessibilityLabel(words.name)
     }
     var nodes: [Leaf] { [Leaf(words, open: open)] + inside().map { $0.under(words.name) } }
@@ -254,13 +258,10 @@ struct Page<Content: Part>: Part {
 struct Elsewhere: Part {
     let name: String, about: String?
 
-    init(_ name: String, _ about: String?) { (self.name, self.about) = (name, about) }
+    init(_ words: Words) { (name, about) = (words.name, words.about) }
 
     var body: some View {
-        NavigationLink(value: [name]) {
-            Text(name)
-            Explanation(about: about)
-        }
+        NavigationLink(value: [name]) { Named(Words(name, about), stacked: true) }
         .accessibilityLabel(name)
     }
     var nodes: [Leaf] { [] }
@@ -480,6 +481,7 @@ struct OnStart<Content: View>: Part {
 
     var body: some View { if place.isEmpty { content } }
     var nodes: [Leaf] { [] }
+    func isSeen(atStart: Bool) -> Bool { atStart }
 }
 
 extension [Leaf] {
@@ -515,7 +517,7 @@ extension SettingsPages {
         _ = timed("with all entries, the first time") { all }
         let nodes = timed("with all entries, again") { all }
         timed("a change taken over by all trainings") { Courses.shared.adopt(settings) }
-        let lines = nodes.map { Line(id: $0.id, name: $0.words.name, about: $0.findable.about, place: $0.told, also: $0.also, condition: $0.needs.map { "\($0.name) \($0.how)" }) }, coder = JSONEncoder()
+        let lines = nodes.map { Line(id: $0.id, name: $0.words.name, about: $0.words.about, place: $0.told, also: $0.also, condition: $0.needs.map { "\($0.name) \($0.how)" }) }, coder = JSONEncoder()
         coder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         do { try coder.encode(lines).write(to: file) } catch { log.error("settings not listed: \(error, privacy: .public)") }
     }

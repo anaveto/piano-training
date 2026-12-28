@@ -408,7 +408,7 @@ struct Finder: Sendable {
         // Another word for it.
         var also: [Int: Float] = [:]
         for number in found where sure[number] > (length < 4 ? 0.9 : 0.6) || !isKnown && !isBegun && sure[number] > 0.4 {
-            for line in lines[stems[number]] { for other in others[line] { also[other] = max(also[other] ?? 0, (equal[line] ? 1 : 0.6) * sure[number]) } }
+            for line in lines[stems[number]] { for other in others[line] { also[other] = max(also[other] ?? 0, (equal[line] ? 0.96 : 0.6) * sure[number]) } }
         }
         for (stem, value) in also { for number in families[stem] { add(number, value) } }
         return found.map { ($0, sure[$0]) }
@@ -479,6 +479,8 @@ struct Finder: Sendable {
         let meantSigns = Set(chord.lazy.filter { $0.weight >= 0.95 }.map { Int($0.entry) })
         var score = [Float](repeating: 0, count: all.count), named = score, matched = score, total: Float = 0, words: Float = 0
         let onlySmall = asked.allSatisfy(small.contains)
+        // The one word typed stands in the name itself: before a name that says the same with another word.
+        var stands = [Bool](repeating: false, count: asked.count == 1 ? all.count : 0)
         for (place, word) in asked.enumerated() {
             // `told`: a single word that the explanation has as well.
             var best = [Float](repeating: 0, count: all.count), inName = best, told = asked.count == 1 ? best : []
@@ -488,6 +490,7 @@ struct Finder: Sendable {
                     if worth > best[entry] { best[entry] = worth }
                     if !told.isEmpty, spot.weight == 0.5, sure > told[entry] { told[entry] = sure }
                     if spot.weight >= 0.95, sure > inName[entry] { inName[entry] = sure }
+                    if sure == 1, spot.weight >= 1, !stands.isEmpty { stands[entry] = true }
                 }
             }
             if place == run {
@@ -527,7 +530,7 @@ struct Finder: Sendable {
         for entry in all.indices where matched[entry] > 0 && matched[entry] >= needed || words == 0 {
             // What all the words fit is before what some of them fit well.
             let share = words == 0 ? 1 : matched[entry] / words
-            found.append((entry, (score[entry] / max(total, 0.1) + 0.29 * min(1, named[entry] / lengths[entry])) * (0.45 + 0.55 * share) + (titles[entry] == title && (run == nil || meantSigns.contains(entry)) ? 1 : 0) + (all[entry].name == typed ? 1 : 0)))
+            found.append((entry, (score[entry] / max(total, 0.1) + 0.29 * min(1, named[entry] / lengths[entry])) * (0.45 + 0.55 * share) + (titles[entry] == title && (run == nil || meantSigns.contains(entry)) ? 1 : 0) + (all[entry].name == typed ? 1 : 0) + (!stands.isEmpty && stands[entry] ? 0.25 : 0)))
         }
         let least = 0.4 * min(1, found.reduce(0) { max($0, $1.score) })
         found.removeAll { $0.score < least }
