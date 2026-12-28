@@ -2696,10 +2696,179 @@ final class UITests: XCTestCase {
         let own = photos.cells.matching(NSPredicate(format: "label CONTAINS 'Piano Training'")).firstMatch
         XCTAssertTrue(own.waitForExistence(timeout: 5))
         own.tap()
+        whole()
         XCTAssertTrue(app.staticTexts["Reading the notes"].waitForExistence(timeout: 30))
         shot("reading")
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 120))
         shot("read")
+    }
+
+    /// After a photo in Pieces: all of it.
+    func whole(line: UInt = #line) {
+        let all = app.buttons["The whole piece"]
+        XCTAssertTrue(all.waitForExistence(timeout: 60), "the choice after the photo", line: line)
+        shot("all or some")
+        all.tap()
+    }
+
+    /// The newest picture of the photo library, from the button that stands on the page; so many taps.
+    @discardableResult func photo(line: UInt = #line) -> Int {
+        app.buttons["Photo or screenshot"].tap()
+        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '")).firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 30), line: line)
+        sleep(2)
+        photo.tap()
+        return 2
+    }
+
+    /// The first and the last bar in the picture, each tapped at another place in it; the editor shows them and no other.
+    @discardableResult func bars(_ first: Int, _ last: Int, at place: CGVector = CGVector(dx: 0.5, dy: 0.5), _ name: String, line: UInt = #line) -> Int {
+        func bar(_ number: Int) -> XCUIElement { app.descendants(matching: .any)["Bar \(number) in the picture"].firstMatch }
+        XCTAssertTrue(bar(1).waitForExistence(timeout: 60), "the bars of the picture", line: line)
+        sleep(1)
+        shot("\(name), the picture")
+        for own in [first, last] {
+            for _ in 0..<8 where !bar(own).isHittable { app.swipeUp(velocity: 300) }
+            bar(own).coordinate(withNormalizedOffset: place).tap()
+            if own == first { XCTAssertTrue(app.staticTexts["Tap the last bar. For one bar alone tap it again."].waitForExistence(timeout: 5), line: line); shot("\(name), the first bar") }
+        }
+        let began = Date.now
+        shot("\(name), the last bar")
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 240), "the editor", line: line)
+        print("READ in \(Date.now.timeIntervalSince(began)) s")
+        XCTAssertTrue(self.line(1).waitForExistence(timeout: 30), line: line)
+        sleep(2)
+        shot("\(name), to correct")
+        let count = last - first + 1
+        XCTAssertTrue(app.descendants(matching: .any)["Bar number \(count)"].firstMatch.exists, "\(count) bars", line: line)
+        XCTAssertFalse(app.descendants(matching: .any)["Bar number \(count + 1)"].firstMatch.exists, "only \(count) bars", line: line)
+        return 2
+    }
+
+    /// From the page Technique to an exercise from a few bars of a photo, upright and across; Pieces has no new piece, and the minutes count for Technique. $PICTURE: a page whose first line has five bars.
+    func testFewBars() throws {
+        step("add A")
+        see("Connected")
+        step("picture")
+        sleep(8)
+        step("exact")
+        app.buttons["Technique"].tap()
+        XCTAssertTrue(app.staticTexts["Make an exercise from your music"].waitForExistence(timeout: 10))
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        shot("Technique")
+        photo()
+        bars(1, 5, at: CGVector(dx: 0.5, dy: 0.5), "upright")
+        // One of them is corrected as in any piece.
+        app.descendants(matching: .any)["Bar number 1"].firstMatch.tap()
+        app.buttons["Touch"].firstMatch.tap()
+        app.buttons["Tenuto"].firstMatch.tap()
+        sleep(1)
+        XCTAssertTrue(app.buttons["Undo"].isEnabled)
+        app.buttons["Undo"].tap()
+        app.buttons["Done"].tap()
+        XCTAssertTrue(title("Your exercises").waitForExistence(timeout: 10))
+        let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start 5 bars, photo of '")).firstMatch
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        XCTAssertTrue(start.isEnabled)
+        shot("kept")
+        // The same across, another line, and it begins at once.
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        shot("Technique, across")
+        var taps = photo() + bars(7, 8, at: CGVector(dx: 0.2, dy: 0.1), "across")
+        app.buttons["Practise"].tap()
+        taps += 1
+        XCTAssertTrue(app.buttons["Begin"].waitForExistence(timeout: 20))
+        print("TAPS from Technique to the exercise: \(taps)")
+        XCTAssertLessThanOrEqual(taps, 5)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Technique'")).firstMatch.exists || any("Technique").exists)
+        shot("ready, across")
+        app.buttons["Begin"].tap()
+        sleep(25)
+        shot("played, across")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCUIDevice.shared.orientation = .portrait
+        sleep(3)
+        shot("back in Technique")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Pieces"].waitForExistence(timeout: 10))
+        let today = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Today Technique'")).firstMatch
+        if !today.exists { any("Today").tap(); sleep(1) }
+        print("TODAY \(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Today '")).allElementsBoundByIndex.map(\.label))")
+        XCTAssertTrue(today.waitForExistence(timeout: 5), "the minutes count for Technique")
+        XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Today Pieces'")).firstMatch.exists, "not for Pieces")
+        shot("home")
+        app.buttons["Pieces"].tap()
+        XCTAssertTrue(app.buttons["Write by hand"].waitForExistence(timeout: 10))
+        sleep(1)
+        shot("Pieces")
+        XCTAssertFalse(any(" bars, photo of ").exists, "no piece was added")
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' bars'")).firstMatch.exists, "no piece was added")
+    }
+
+    /// In Pieces a photo can become a piece, or an exercise from some bars; and some bars of a piece that is there become an exercise from Technique.
+    func testFewBarsPieces() throws {
+        step("add A")
+        see("Connected")
+        step("picture")
+        sleep(8)
+        app.buttons["Pieces"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        photo()
+        let some = app.buttons["Only some bars"]
+        XCTAssertTrue(some.waitForExistence(timeout: 60))
+        XCTAssertTrue(app.buttons["The whole piece"].exists)
+        shot("all or some")
+        some.tap()
+        // One bar alone.
+        bars(3, 3, "from Pieces")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(any("is kept in Technique").waitForExistence(timeout: 10))
+        shot("kept in Technique")
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' bars'")).firstMatch.exists, "no piece was added")
+        // A piece that is there, from the shelves.
+        try XCTSkipUnless(app.buttons["Studies"].exists, "no pieces in this copy")
+        app.buttons["Studies"].tap()
+        sleep(2)
+        app.cells.element(boundBy: 0).tap()
+        sleep(2)
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Technique"].tap()
+        XCTAssertTrue(app.buttons["From one of your pieces"].waitForExistence(timeout: 10))
+        shot("Technique with a piece")
+        app.buttons["From one of your pieces"].tap()
+        XCTAssertTrue(app.staticTexts["Tap the first bar."].waitForExistence(timeout: 20))
+        XCTAssertTrue(line(1).waitForExistence(timeout: 20))
+        line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5)).tap()
+        sleep(1)
+        line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["Practise"].waitForExistence(timeout: 5))
+        shot("bars of a piece")
+        app.buttons["Practise"].tap()
+        XCTAssertTrue(app.buttons["Begin"].waitForExistence(timeout: 20))
+        shot("ready")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(title("Your exercises").waitForExistence(timeout: 10))
+        sleep(1)
+        shot("two exercises")
+        // Its notes, and away with it.
+        let more = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'More for '")), before = more.count
+        XCTAssertEqual(before, 2)
+        more.firstMatch.tap()
+        app.buttons["Change notes"].tap()
+        XCTAssertTrue(line(1).waitForExistence(timeout: 20))
+        sleep(1)
+        shot("changed")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(more.firstMatch.waitForExistence(timeout: 10))
+        more.firstMatch.tap()
+        app.buttons["Delete"].firstMatch.tap()
+        sleep(1)
+        shot("deleting")
+        app.buttons["Delete"].firstMatch.tap()
+        sleep(1)
+        XCTAssertEqual(more.count, before - 1)
+        shot("one left")
     }
 
     /// Read from a picture, compared, changed and confirmed.
@@ -2717,6 +2886,7 @@ final class UITests: XCTestCase {
         shot("picker")
         // The newest one; its elements change while the picker loads.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.36, dy: 0.3)).tap()
+        whole()
         XCTAssertTrue(app.staticTexts["Reading the notes"].waitForExistence(timeout: 20))
         shot("reading")
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 120))
@@ -2750,6 +2920,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(photo.waitForExistence(timeout: 30))
         sleep(2)
         photo.tap()
+        whole()
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 240))
         XCTAssertTrue(line(1).waitForExistence(timeout: 30))
         sleep(2)
@@ -2855,6 +3026,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(photo.waitForExistence(timeout: 30))
         sleep(2)
         photo.tap()
+        whole()
         graded()
     }
 
@@ -2936,6 +3108,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(photo.waitForExistence(timeout: 30))
         sleep(2)
         photo.tap()
+        whole()
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 400))
         XCTAssertTrue(line(1).waitForExistence(timeout: 30))
         app.descendants(matching: .any)["Bar number 1"].firstMatch.tap()

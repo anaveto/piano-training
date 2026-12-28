@@ -91,12 +91,12 @@ extension Course {
 
     /// The exercises that were begun and are not done yet, with how far each is on the way to its tempo in all keys.
     var atWork: [(name: String, share: Double)] {
-        parts.flatMap(exercises).filter { isBegun($0) && !isDone($0) }.map { (title($0), Speeds.shared.share($0.id, $0.keys, goal: $0.goal, expected: 0)) }
+        own.flatMap(exercises).filter { isBegun($0) && !isDone($0) }.map { (title($0), Speeds.shared.share($0.id, $0.keys, goal: $0.goal, expected: 0)) }
     }
 
     /// The next one that was not begun: of Technique in the weakest group.
     var newest: String? {
-        let all = subject == .technique ? parts.map { (part: $0, strength: strength($0)) }.sorted { $0.strength < $1.strength }.map(\.part) : parts
+        let all = subject == .technique ? parts.map { (part: $0, strength: strength($0)) }.sorted { $0.strength < $1.strength }.map(\.part) : own
         return all.lazy.flatMap(self.exercises).first { !self.isBegun($0) && self.isOpen($0) }.map(title)
     }
 
@@ -185,7 +185,7 @@ extension Course {
         }
         if focus == Area.dynamics { return .loudness }
         // Groups that were trained today come again when all were: another exercise of them.
-        for part in focus.map({ [$0] }) ?? parts.map({ (part: $0, strength: strength($0)) }).sorted(by: { (isTrained($0.part) ? 1 : 0, $0.strength) < (isTrained($1.part) ? 1 : 0, $1.strength) }).map(\.part) {
+        for part in focus.map({ [$0] }) ?? own.map({ (part: $0, strength: strength($0)) }).sorted(by: { (isTrained($0.part) ? 1 : 0, $0.strength) < (isTrained($1.part) ? 1 : 0, $1.strength) }).map(\.part) {
             if part == Area.dynamics {
                 if isTrained(part) { continue }
                 train(part)

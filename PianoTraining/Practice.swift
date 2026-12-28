@@ -22,7 +22,8 @@ final class Practice {
         /// The share of right answers, and what has become firm or known.
         var share: Double?
         var learned: [String] = []
-        @MainActor var title: String { part.map { Area(subject: subject, part: $0) }.flatMap { $0.part.isEmpty || $0.name == subject.title ? nil : "\(subject.title): \($0.name)" } ?? subject.title }
+        @MainActor var title: String { part.map { Area(subject: subject, part: $0) }.flatMap { $0.part.isEmpty || $0.name == subject.title ? nil : "\(home.title): \($0.name)" } ?? subject.title }
+        @MainActor var home: Subject { Area(subject: subject, part: part ?? "").home }
     }
 
     enum Stage: Equatable { case card, training, done }
@@ -70,7 +71,7 @@ final class Practice {
         guard blocks.isEmpty else { return }
         write("start", strengths: strengths)
         // The app was closed by the system or replaced in the middle of a block: it goes on.
-        if let open = Self.open(), let subject = Subject(rawValue: open.subject), courses[subject] != nil, !without.contains(subject) {
+        if let open = Self.open(), let subject = Subject(rawValue: open.subject), courses[subject] != nil, !without.contains(Area(subject: subject, part: open.part ?? "").home) {
             blocks = [Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it was broken off", seconds: open.seconds)]
             return write("choice", reason: "broken off before")
         }
@@ -110,6 +111,7 @@ final class Practice {
         var rank = 0.0
         @MainActor var title: String { Block(id: 0, subject: subject, part: part, reason: "").title }
         var id: String { "\(subject.rawValue).\(part ?? "")" }
+        @MainActor var home: Subject { Area(subject: subject, part: part ?? "").home }
     }
 
     /// The trainings in the order in which they have their check-up.
@@ -143,14 +145,14 @@ final class Practice {
     /// Without what was put off for today.
     static func needed(_ courses: [Subject: Course]) -> Need? {
         let without = notToday
-        return needs(courses).first { !without.contains($0.subject) } ?? free(courses.filter { !without.contains($0.key) }, 0, all: courses)
+        return needs(courses).first { !without.contains($0.home) } ?? free(courses.filter { !without.contains($0.key) }, 0, all: courses)
     }
 
     /// So many areas, the one that comes first at the top; those that had their turn today stand after all that still waits.
     static func weakest(_ courses: [Subject: Course], _ count: Int) -> [Need] {
-        let without = notToday, waiting = needs(courses).filter { !without.contains($0.subject) }
+        let without = notToday, waiting = needs(courses).filter { !without.contains($0.home) }
         let had = courses.values.filter { !$0.awaitsPlacement }.flatMap { course in
-            course.parts.filter { course.isTrained($0) && !course.settings.practiceWithoutAreas.contains(Area(subject: course.subject, part: $0).id) }.map {
+            course.parts.filter { course.isTrained($0) && !Area(subject: course.subject, part: $0).isOff(course.settings) }.map {
                 Need(subject: course.subject, part: $0, kind: .area, strength: course.strength($0), reason: "\(SkillReport.percent(course.strength($0))) learned; it had its turn today")
             }
         }
@@ -169,9 +171,12 @@ final class Practice {
         return Need(subject: subject, part: part, kind: .free, strength: courses[subject]!.strength, reason: "All areas had their turn today; this can go on without end")
     }
 
+    /// All that waits, without what is put off for today: an exercise made in Technique goes with Technique.
+    private var waiting: [Need] { Self.needs(courses.filter { $0.key == .passages || !without.contains($0.key) }, all: courses).filter { !without.contains($0.home) } }
+
     /// The weakest, and not the same training twice in a row while another one waits.
     private func choose() -> Need? {
-        let open = courses.filter { !without.contains($0.key) }, all = Self.needs(open, all: courses)
+        let open = courses.filter { !without.contains($0.key) }, all = waiting
         if let next = all.first(where: { $0.kind == .checkUp }) ?? all.first(where: { $0.subject != block?.subject }) ?? all.first { return next }
         return Self.free(open, blocks.filter { $0.kind == .free }.count, all: courses)
     }
@@ -208,7 +213,7 @@ final class Practice {
         blocks.append(Block(id: blocks.count, subject: next.subject, part: next.part, kind: next.kind, reason: next.reason))
         stage = .card
         keep()
-        let all = Self.needs(courses.filter { !without.contains($0.key) }, all: courses).map { (Area(subject: $0.subject, part: $0.part ?? "").id, $0.strength) }
+        let all = waiting.map { (Area(subject: $0.subject, part: $0.part ?? "").id, $0.strength) }
         write("choice", reason: next.reason, needs: Dictionary(all) { first, _ in first })
     }
 
@@ -238,7 +243,7 @@ final class Practice {
     /// A sign of practice: the time since the last one counts for the block as it does for the day.
     func practise() {
         guard stage == .training, let block else { return }
-        blocks[blocks.count - 1].seconds += statistics.practise(block.subject, now: now())
+        blocks[blocks.count - 1].seconds += statistics.practise(block.home, now: now())
     }
 
     /// A pause began: it does not count from its first second on.
@@ -290,7 +295,7 @@ final class Practice {
     /// The time of the block; `today`: of its training.
     func time(_ today: Double) -> WorkTime? {
         guard stage == .training, let block, let course = courses[block.subject] else { return nil }
-        let seconds = block.seconds + statistics.waited(block.subject, now: now()), limit = longest(block)
+        let seconds = block.seconds + statistics.waited(block.home, now: now()), limit = longest(block)
         if block.kind == .checkUp { return .block(seconds, limit: Double(settings.placeMinutes) * 60, word: "at most ", share: course.placingLeft?.share, today: today) }
         // What gets faster goes on until it is put away, a rhythm that is begun as well.
         if course.climbs && block.part != Area.dynamics || course.isPushing && seconds >= limit { return WorkTime(spent: seconds, today: today, isEndless: true) }
@@ -308,7 +313,7 @@ final class Practice {
         guard stage == .training, let block, let course = courses[block.subject] else { return }
         if isEmpty {
             log.error("\(block.title, privacy: .public): nothing to play")
-            without.insert(block.subject)
+            without.insert(block.home)
         }
         rest()
         blocks[blocks.count - 1].share = share
@@ -330,7 +335,7 @@ final class Practice {
     /// No more of this training today.
     func leaveOut() {
         guard let block else { return }
-        putOff(block.subject)
+        putOff(block.home)
         write("not today")
     }
 

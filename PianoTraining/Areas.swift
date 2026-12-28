@@ -7,6 +7,10 @@ struct Area: Hashable, Identifiable {
     /// Empty for a training that is not divided.
     let part: String
     var id: String { part.isEmpty ? subject.rawValue : "\(subject.rawValue).\(part)" }
+    /// Under which training it stands, and whose minutes it counts for: an exercise made in Technique is practised like a passage.
+    @MainActor var home: Subject { subject == .passages && Pieces.shared.isExercise(part) ? .technique : subject }
+    /// It never comes in automatic practice.
+    @MainActor func isOff(_ settings: Settings) -> Bool { settings.practiceWithoutAreas.contains(id) || settings.practiceWithout.contains(home.rawValue) }
 
     @MainActor var name: String {
         switch subject {
@@ -118,7 +122,7 @@ extension Course {
     }
 
     private func open(new: Int, most: Int) -> [(area: Area, strength: Double, isNew: Bool)] {
-        let wanted = parts.filter { !settings.practiceWithoutAreas.contains(Area(subject: subject, part: $0).id) }, open = wanted.filter { !isTrained($0) && hasWork($0) }
+        let wanted = parts.filter { !Area(subject: subject, part: $0).isOff(settings) }, open = wanted.filter { !isTrained($0) && hasWork($0) }
         let work = open.filter { isAtWork($0) || call($0) != nil }.map { (Area(subject: subject, part: $0), strength($0), false) }
         let fresh = begunToday < new ? open.filter { !isAtWork($0) && call($0) == nil } : []
         // The exercises of Technique take months: after five days others are begun beside them. The loudness stands beside all of it.
