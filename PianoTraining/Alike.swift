@@ -143,8 +143,21 @@ struct Shaping {
             while beat < count, notes[pair.note].on >= beats[beat + 1] - 0.001 { beat += 1 }
             if beat < count { own[beat].append(pair) }
         }
+        var asked = [Int](repeating: 0, count: count)
+        beat = 0
+        for note in notes.sorted(by: { $0.on < $1.on }) {
+            while beat < count, note.on >= beats[beat + 1] - 0.001 { beat += 1 }
+            if beat < count { asked[beat] += 1 }
+        }
+        let used = Set(laid.pairs.map(\.stroke)), others = strokes.indices.filter { !used.contains($0) }.map { strokes[$0].on }.sorted()
         for beat in 0..<count {
             let (a, b) = (beats[beat], beats[beat + 1])
+            // A beat says something only where most of its notes were found, and where the playing does not go elsewhere in between, as in a repeat.
+            guard Double(own[beat].count) >= 0.7 * Double(asked[beat]) else { continue }
+            if a >= laid.range.lowerBound - 0.001, b <= laid.range.upperBound + 0.001 {
+                let from = laid.time(at: a) + 0.03, to = laid.time(at: b) - 0.03
+                guard others.count(where: { $0 >= from && $0 < to }) <= own[beat].count else { continue }
+            }
             if a >= laid.range.lowerBound - 0.001, b <= laid.range.upperBound + 0.001, !own[beat].isEmpty {
                 let seconds = laid.time(at: b) - laid.time(at: a)
                 if seconds > 0.02 { tempo[beat] = 60 * (b - a) / seconds }

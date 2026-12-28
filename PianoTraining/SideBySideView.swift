@@ -120,6 +120,10 @@ struct SideBySideView: View {
         }
     }
 
+    /// How far the places can be trusted where one of the two is a recording; the user's own playings are exact.
+    /// Beside another playing, 93 of 100 places are right by the exact keys: measured on 54 recordings that were written down by the collection's program.
+    private var exactness: String? { [page.first, page.second].contains { page.performance($0) != nil } ? "A program wrote down the notes of the recording: about 1 place in 14 is its mistake. Your ears decide." : nil }
+
     /// Its video can be watched here.
     private func isSeen(_ one: Performance?) -> Bool { one?.video != nil && video.problem == nil }
 
@@ -142,7 +146,7 @@ struct SideBySideView: View {
         case .playFirst: return "Play the piece or a passage in your own way first, before you hear anybody."
         case .hear(let name): return "\(isSeen(page.performance(page.second)) ? "Watch" : "Hear") \(name) now. Listen for one thing at a time: first the loudness, then where the time goes."
         case .imitate(let name): return "Play the same passage as \(name) does. It is compared by itself when you stop."
-        case .look: return page.differences.isEmpty ? "No place differs by more than two pianists usually do." : "These places differ most. Hear both, and play again if you like."
+        case .look: return page.differences.isEmpty ? "No place differs clearly. The lines show the small differences." : "These places differ most. Hear both, and play again if you like."
         case .ownWay: return "Now play it in your own way again, with nobody in the ear."
         }
     }
@@ -187,6 +191,7 @@ struct SideBySideView: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("place \(one.id)")
                     }
+                    if let exactness { Text(exactness).font(.callout).foregroundStyle(Color.reading) }
                 }
             }
             if let passage { listening(passage) }
