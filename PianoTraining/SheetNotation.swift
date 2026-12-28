@@ -17,6 +17,8 @@ struct Engraving {
     var missing: Set<Int> = []
     /// Why each of them cannot be drawn, for the log.
     var reasons: [Int: String] = [:]
+    /// Bars that are drawn, but not as the engraver should have done it, and why, for the log.
+    var unread: [Int: String] = [:]
 }
 
 /// The one rule for octave lines, in music and in questions.
@@ -32,62 +34,156 @@ enum OctaveLine {
 }
 
 extension Sheet {
-    /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line. `tolerant`: a bar that
-    /// cannot be drawn stays empty, in place of an error, and a line that cannot is broken. `flows`: the metre may change within a line.
-    /// `empty`: also the rests of a voice that has nothing else, beside another one. `stops`: bars that begin a line in any case.
+    /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line. A bar with more notes than
+    /// a line has room for goes over several. `tolerant`: so does one that cannot be drawn on one line, in place of an error.
+    /// `flows`: the metre may change within a line. `empty`: also the rests of a voice that has nothing else, beside another one. `stops`: bars that begin a line in any case.
     func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false, flows: Bool = false, empty: Bool = false, stops: Set<Int> = []) throws -> Engraving {
-        var sheet = self, reasons: [Int: String] = [:], stops = stops
+        var sheet = self, reasons: [Int: String] = [:]
         while true {
             do {
-                var out = try sheet.engrave(engraver, most, exercise, flows, empty, stops)
+                var out = try sheet.engrave(engraver, most, exercise, tolerant, flows, empty, stops)
                 (out.missing, out.reasons) = (Set(reasons.keys), reasons)
+                if !out.unread.isEmpty { log.error("\(self.title, privacy: .public): drawn without being read back: \(out.unread.sorted { $0.key < $1.key }.map { "bar \($0.key + 1), \($0.value)" }.joined(separator: "; "), privacy: .public)") }
                 return out
-            } catch let error as Broken where tolerant {
-                // The bars that do not even stand alone. If each does, the line is broken in two; a bar that fails only in its place is empty, too.
-                let held = sheet.ties(), alone = error.bars.filter { bar in
-                    do {
-                        _ = try engraver.engrave(sheet.music(bar..<bar + 1, ties: held, empty: empty).0, exercise: 0, key: sheet.key(at: bar), keeps: empty)
-                        return false
-                    } catch { return true }
-                }
-                if alone.isEmpty, error.bars.count > 1 {
-                    stops.insert(error.bars.lowerBound + error.bars.count / 2)
-                    continue
-                }
-                let bad = Set(alone.isEmpty ? Array(error.bars) : alone).subtracting(reasons.keys)
-                guard !bad.isEmpty else { throw error.reason }
-                for bar in bad {
-                    let plain = sheet.plain(bar)
-                    if plain != sheet.bars[bar] {
-                        log.notice("\(self.title, privacy: .public), bar \(bar + 1) without its small notes and tremolos: \(String(describing: error.reason), privacy: .public)")
-                        sheet.bars[bar] = plain
-                    } else { (sheet.bars[bar].voices, reasons[bar]) = (Bar().voices, "\(error.reason)") }
-                }
-            } catch let error as Broken { throw error.reason }
-        }
-    }
-
-    /// A bar without the small notes beside the piece and without tremolos between two notes: they do not always fit into its time, or under a new clef.
-    private func plain(_ bar: Int) -> Bar {
-        var own = bars[bar]
-        for v in own.voices.indices {
-            let starts = Self.starts(own.voices[v].events, bar: ticks(of: bar))
-            for e in own.voices[v].events.indices {
-                if own.voices[v].events[e].marks.contains("cue") { own.voices[v].events[e] = Event(gap: starts[e + 1] - starts[e]) }
-                own.voices[v].events[e].marks = own.voices[v].events[e].marks.filter { !$0.hasPrefix("tremolo-to-") }
+            } catch let error as Broken {
+                guard tolerant, reasons[error.bar] == nil else { throw error.reason }
+                (sheet.bars[error.bar].voices, reasons[error.bar]) = (Bar().voices, "\(error.reason)")
             }
         }
-        return own
     }
 
-    /// A line that cannot be drawn.
-    private struct Broken: Error { let bars: Range<Int>, reason: Error }
+    // MARK: A bar over several lines
 
-    private func engrave(_ engraver: Engraver, _ most: Int, _ exercise: Int, _ flows: Bool, _ empty: Bool, _ stops: Set<Int>) throws -> Engraving {
+    /// Where in its bar each event of a voice stands: a long run of small notes takes the time between the notes around it.
+    private static func places(_ events: [Event], bar whole: Int) -> [Int] {
+        var out = starts(events, bar: whole), run: [Int] = [], from = 0
+        func spread(to end: Int) {
+            if run.count >= 16 { for (number, event) in run.enumerated() { out[event] = from + (end - from) * (number + 1) / (run.count + 1) } }
+            run = []
+        }
+        for (index, event) in events.enumerated() {
+            if event.isGrace { run.append(index); continue }
+            spread(to: out[index])
+            from = out[index]
+        }
+        spread(to: whole)
+        return out
+    }
+
+    /// The times in a bar at which notes stand, with the number of places that they take there: small notes stand before one another.
+    private func moments(_ bar: Int) -> [(tick: Int, places: Int)] {
+        let whole = ticks(of: bar)
+        var out: [Int: Int] = [:]
+        for voice in bars[bar].voices {
+            var own: [Int: Int] = [:], last = 0
+            for (event, place) in zip(voice.events, Self.places(voice.events, bar: whole)) where event.gap == nil {
+                // Small notes at the bar's end stand after its last note.
+                if place < whole { last = place }
+                own[last, default: 0] += 1
+            }
+            out.merge(own) { max($0, $1) }
+        }
+        return out.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
+    }
+
+    /// So many places are clear of one another on a line.
+    private static let room = 64
+
+    /// Where the lines of a bar end, all filled alike, on a beat if there is one near.
+    private func breaks(_ bar: Int, _ parts: Int) -> [Int] {
+        let moments = moments(bar), sum = moments.reduce(0) { $0 + $1.places }
+        if parts >= moments.count { return moments.dropFirst().map(\.tick) }
+        var out: [Int] = [], before: [(tick: Int, count: Int)] = [], count = 0
+        for own in moments { before.append((own.tick, count)); count += own.places }
+        for part in 1..<max(1, parts) {
+            func cost(_ own: (tick: Int, count: Int)) -> Double { abs(Double(own.count) - Double(sum * part) / Double(parts)) + (own.tick % 480 == 0 ? 0 : 0.2 * Double(sum) / Double(parts)) }
+            if let best = before.filter({ $0.tick > out.last ?? 0 }).min(by: { cost($0) < cost($1) }) { out.append(best.tick) }
+        }
+        return out
+    }
+
+    /// The part of a bar between two times, as if it were the bar. What stands outside is silence, so that every event keeps its number.
+    private func part(_ bar: Int, _ from: Int, _ to: Int) -> Sheet {
+        var out = self
+        let whole = ticks(of: bar), isLast = to >= whole
+        for v in bars[bar].voices.indices {
+            let starts = Self.starts(bars[bar].voices[v].events, bar: whole), places = Self.places(bars[bar].voices[v].events, bar: whole)
+            for (e, event) in bars[bar].voices[v].events.enumerated() where event.gap != nil || places[e] < from || places[e] >= to && !isLast {
+                out.bars[bar].voices[v].events[e] = Event(gap: event.isGrace ? 0 : max(0, min(starts[e + 1], to) - max(starts[e], from)))
+            }
+        }
+        let clefs = bars[bar].clefs, signs = bars[bar].signs ?? []
+        out.bars[bar].clefs = (0...1).map { staff in var own = clefs.last { $0.staff == staff && $0.tick <= from } ?? clef(staff, at: bar); own.tick = 0; return own }
+            + clefs.filter { from < $0.tick && $0.tick < to }.map { var own = $0; own.tick -= from; return own }
+        // A hairpin that is open goes on, one that has ended does not begin again.
+        let hairpins = Dictionary(signs.filter { $0.isHairpin && $0.tick < from }.map { ($0.number, $0) }) { $1 }.values.sorted { $0.number < $1.number }
+        out.bars[bar].signs = (hairpins + signs.filter { $0.tick >= from && ($0.tick < to || isLast) }).map { var own = $0; own.tick = max(0, own.tick - from); return own }
+        out.bars[bar].octaves = bars[bar].octaves?.compactMap { own in
+            let end = min(own.to ?? whole, to)
+            return max(own.from, from) < end ? Octaves(staff: own.staff, from: max(own.from, from) - from, to: end < to ? end - from : nil, up: own.up) : nil
+        }
+        out.bars[bar].ticks = to - from
+        if from > 0 { out.bars[bar].opens = nil }
+        if !isLast { (out.bars[bar].closes, out.bars[bar].edge) = (nil, "none") }
+        return out
+    }
+
+    /// The slurs of a bar for one of its parts: over the edge they begin or end with the first or last note there of their voice.
+    private func slurs(_ all: [Slur], of bar: Int, from: Int, in part: Sheet) -> [Slur] {
+        func isIn(_ place: Place) -> Bool { !part.bars[bar].voices[place.voice].events[place.event].pitches.isEmpty }
+        func isBefore(_ place: Place) -> Bool { place.bar < bar || place.bar == bar && !isIn(place) && Self.places(bars[bar].voices[place.voice].events, bar: ticks(of: bar))[place.event] < from }
+        func edge(_ place: Place, first: Bool) -> Place? {
+            let events = part.bars[bar].voices[place.voice].events, all = events.indices.filter { !events[$0].pitches.isEmpty }, plain = all.filter { !events[$0].isGrace }, notes = plain.isEmpty ? all : plain
+            return (first ? notes.first : notes.last).map { Place(bar: bar, voice: place.voice, event: $0) }
+        }
+        return all.compactMap { own in
+            guard own.from.bar <= bar, own.to.bar >= bar, !isBefore(own.to), own.from.bar < bar || isIn(own.from) || isBefore(own.from) else { return nil }
+            let begin = own.from.bar < bar || isIn(own.from) ? own.from : edge(own.from, first: true), end = own.to.bar > bar || isIn(own.to) ? own.to : edge(own.to, first: false)
+            guard let begin, let end, begin != end else { return nil }
+            return Slur(from: begin, to: end)
+        }
+    }
+
+    /// A bar that cannot be drawn.
+    private struct Broken: Error { let bar: Int, reason: Error }
+
+    private func engrave(_ engraver: Engraver, _ most: Int, _ exercise: Int, _ tolerant: Bool, _ flows: Bool, _ empty: Bool, _ stops: Set<Int>) throws -> Engraving {
         var pieces: [Piece] = [], spots: [Engraving.Spot] = [], lines: [Range<Int>] = [], broken: [(line: Int, spot: Engraving.Spot, next: Engraving.Spot)] = []
-        var first = 0, full = 0
-        let held = self.ties(), slurs = self.slurs
+        var first = 0, full = 0, rows: [Engraving.Spot: Int] = [:], split: Set<Int> = [], unread: [Int: String] = [:]
+        let held = self.ties(), slurs = self.slurs, places = bars.indices.map { moments($0).reduce(0) { $0 + $1.places } }, crowds = places.map { max(1, ($0 + Self.room - 1) / Self.room) }, stops = stops.union(bars.indices.filter { crowds[$0] > 1 }.flatMap { [$0, $0 + 1] })
+
+        /// A bar over so many lines.
+        func parts(_ bar: Int, _ count: Int, checks: Bool) throws -> [(Piece, [Engraving.Spot])] {
+            let edges = [0] + breaks(bar, count) + [ticks(of: bar)]
+            return try zip(edges, edges.dropFirst()).map { from, to in
+                let own = part(bar, from, to)
+                func isIn(_ spot: Engraving.Spot) -> Bool { spot.bar == bar && !own.bars[bar].voices[spot.voice].events[spot.event].pitches.isEmpty }
+                let (music, notes) = try own.music(bar..<bar + 1, ties: held.filter { isIn($0.key) && isIn($0.value) }, slurs: self.slurs(slurs, of: bar, from: from, in: own), empty: empty, continues: from > 0)
+                return (try engraver.engrave(music, exercise: exercise, key: key(at: bar), keeps: empty, checks: checks), notes)
+            }
+        }
+        /// A bar that has no room on one line, or cannot be drawn there: over more lines, at last without a look at what is drawn.
+        func alone(_ bar: Int, _ reason: Error?) throws {
+            var reason = reason, own: [(Piece, [Engraving.Spot])]?
+            for checks in tolerant ? [true, false] : [true] {
+                for count in tolerant ? [1, 2, 4].map({ $0 * crowds[bar] }) : [crowds[bar]] where own == nil && (reason == nil || !checks || count > 1) {
+                    do { own = try parts(bar, count, checks: checks) } catch { reason = reason ?? error }
+                }
+                if own != nil, !checks { unread[bar] = reason.map { "\($0)" } }
+            }
+            guard let own else { throw Broken(bar: bar, reason: reason!) }
+            for (piece, notes) in own {
+                pieces.append(piece)
+                for spot in notes { rows[spot] = lines.count }
+                spots += notes
+                lines.append(bar..<bar + 1)
+            }
+            if own.count > 1 { split.insert(bar) }
+            full = max(full, ticks(of: bar))
+            first = bar + 1
+        }
         while first < bars.count {
+            if crowds[first] > 1 { try alone(first, nil); continue }
             // The one beat after a passage stands on its last line.
             let most = first + most + 1 == bars.count && ticks(of: bars.count - 1) < time(at: bars.count - 1).ticks ? most + 1 : most
             let end = (first + 1..<min(bars.count, first + most) + 1).first { $0 == bars.count || stops.contains($0) || bars[$0].sharps.map { $0 != sharps(at: first) } ?? false || !flows && bars[$0].time.map { $0 != time(at: first) } ?? false || bars[$0].signs?.contains { $0.name == "movement" && $0.tick == 0 } == true } ?? min(bars.count, first + most)
@@ -98,24 +194,38 @@ extension Sheet {
                     // Fewer bars than on the lines before are as wide as those, and the rest of the line stays empty; so does half of it beside a single bar.
                     let here = (first..<first + number).reduce(0) { $0 + ticks(of: $1) }, share = full > 0 ? Double(here) / Double(full) : bars.count == 1 ? 0.5 : 1
                     var piece: Piece?
-                    for share in number == end - first ? [share, 1.35 * share] : [] where piece == nil && share < 0.8 {
+                    for share in number == end - first ? [share, 1.35 * share] : [] where piece == nil && share < 0.8 && (number > 1 || Double(places[first]) <= share * Double(Self.room)) {
                         do { piece = try engraver.engrave(music, exercise: exercise, key: key(at: first), share: share, keeps: empty) } catch {}
                     }
                     pieces.append(try piece ?? engraver.engrave(music, exercise: exercise, key: key(at: first), keeps: empty))
                     full = max(full, here)
+                    for spot in own { rows[spot] = lines.count }
                     spots += own
+                    lines.append(first..<first + number)
+                    first += number
                     break
-                } catch is Engraver.Wide where number > 1 { number -= 1 } catch { throw Broken(bars: first..<first + number, reason: error) }
+                } catch is Engraver.Wide where number > 1 { number -= 1 } catch {
+                    if number > 1, tolerant { number = (number + 1) / 2 } else {
+                        try alone(first, error)
+                        break
+                    }
+                }
             }
-            lines.append(first..<first + number)
-            first += number
         }
-        for (from, to) in held where lines.first(where: { $0.contains(from.bar) })?.contains(to.bar) == false { broken.append((lines.firstIndex { $0.contains(from.bar) }!, from, to)) }
+        for (from, to) in held { if let row = rows[from], let next = rows[to], row != next { broken.append((row, from, to)) } }
         // A bar shorter than its metre at the beginning is an upbeat.
         let time = time(at: 0), upbeat = ticks(of: 0) < time.ticks ? ticks(of: 0) : 0
         var piece = Piece(lines: pieces)
-        // Under a slur that goes on in the next line, a line's last note is no end.
         var notes = piece.notes
+        // Over the end of a line within its bar a note sounds on, and under a slur a line's last note is no end.
+        for index in spots.indices where split.contains(spots[index].bar) && spots[index].pitch != nil && notes[index].touch != .grace {
+            let spot = spots[index], own = notes[index], edge = piece.lines[rows[spot]!].end, end = begins[spot.bar] + Self.starts(bars[spot.bar].voices[spot.voice].events, bar: ticks(of: spot.bar))[spot.event + 1]
+            func change(_ index: Int, end: Int? = nil, touch: Piece.Touch? = nil) { let own = notes[index]; notes[index] = Piece.Note(key: own.key, start: own.start, end: end ?? own.end, staff: own.staff, voice: own.voice, touch: touch ?? own.touch, row: own.row, last: own.last) }
+            // One that is tied to the note before it has no time of its own.
+            if end > edge, let long = own.end > own.start ? index : notes.indices.first(where: { notes[$0].key == own.key && notes[$0].start < own.start && notes[$0].end == edge }), notes[long].end == edge { change(long, end: end) }
+            if own.touch == .plain, own.end > own.start, slurs.contains(where: { ($0.from.bar, $0.from.event) <= (spot.bar, spot.event) && (spot.bar, spot.event) < ($0.to.bar, $0.to.event) && lane($0.from.bar, $0.from.voice) == lane(spot.bar, spot.voice) }) { change(index, touch: .legato) }
+        }
+        // Under a slur that goes on in the next line, a line's last note is no end.
         for line in lines.dropLast() {
             for own in slurs where own.from.bar < line.upperBound && own.to.bar >= line.upperBound {
                 let lane = lane(own.from.bar, own.from.voice)
@@ -123,7 +233,7 @@ extension Sheet {
                 let voice = last.voice
                 for index in spots.indices where spots[index].bar == last.bar && spots[index].voice == voice && spots[index].event == last.event && notes[index].touch == .plain && notes[index].end > notes[index].start {
                     let own = notes[index]
-                    notes[index] = Piece.Note(key: own.key, start: own.start, end: own.end, staff: own.staff, voice: own.voice, touch: .legato, last: own.last)
+                    notes[index] = Piece.Note(key: own.key, start: own.start, end: own.end, staff: own.staff, voice: own.voice, touch: .legato, last: own.last, marks: own.marks)
                 }
             }
         }
@@ -135,13 +245,13 @@ extension Sheet {
         // Where a line has one note alone of a slur, there is a short curve beside it.
         piece = piece.slurred(lines.enumerated().flatMap { number, line in
             slurs.compactMap { own in
-                guard own.from.bar < line.lowerBound || own.to.bar >= line.upperBound, let part = clipped(own, to: line), part.from == part.to else { return nil }
+                guard !split.contains(line.lowerBound), own.from.bar < line.lowerBound || own.to.bar >= line.upperBound, let part = clipped(own, to: line), part.from == part.to else { return nil }
                 return (number, Set(spots.indices.filter { spots[$0].place == part.from && spots[$0].pitch != nil }), own.from.bar < line.lowerBound)
             }
         })
         piece.extras = extras
         piece.counted = zip(begins, metres).map { ($0, $1) }
-        return Engraving(piece: piece, spots: spots, lines: lines)
+        return Engraving(piece: piece, spots: spots, lines: lines, unread: unread)
     }
 
     /// Each tied note with the one that holds it on: in the same voice, or in another one of the staff.
@@ -181,7 +291,7 @@ extension Sheet {
     }
 
     /// Bars as MusicXML for one line, and what each of its notes is here. `isFile`: for other programs, and for this one to read again.
-    private func music(_ range: Range<Int>, ties: [Engraving.Spot: Engraving.Spot], slurs all: [Slur]? = nil, empty: Bool = false, isFile: Bool = false) throws -> (Music, [Engraving.Spot]) {
+    private func music(_ range: Range<Int>, ties: [Engraving.Spot: Engraving.Spot], slurs all: [Slur]? = nil, empty: Bool = false, isFile: Bool = false, continues: Bool = false) throws -> (Music, [Engraving.Spot]) {
         let part = Node("part", ["id": "P1"]), root = Node("score-partwise", ["version": "4.0"], [Node("part-list", [:], [Node("score-part", ["id": "P1"], [Node("part-name")])]), part])
         var spots: [Engraving.Spot] = [], octaves: [Int] = [], begun = 0, open: Set<Int> = []
         let metres = metres
@@ -215,7 +325,7 @@ extension Sheet {
                 now = tick
             }
             if number == range.lowerBound {
-                let time = time(at: number), isNew = number == 0 || bar.time != nil && bar.time != self.time(at: number - 1)
+                let time = time(at: number), isNew = !continues && (number == 0 || bar.time != nil && bar.time != self.time(at: number - 1))
                 measure.children.append(Node("attributes", [:], [
                     Node("divisions", text: "480"), Node("key", [:], [Node("fifths", text: "\(sharps)")] + (isFile ? [Node("mode", text: isMinor ? "minor" : "major")] : [])),
                     Node("time", (isNew ? [:] : ["print-object": "no"]).merging(time.sign) { a, _ in a }, [Node("beats", text: "\(time.beats)"), Node("beat-type", text: "\(time.unit)")]), Node("staves", text: "2"),
@@ -236,21 +346,11 @@ extension Sheet {
                                              + (bar.opens == true ? [Node("repeat", ["direction": "forward"])] : [])))
             }
             var changes = bar.clefs.filter { $0.tick > 0 && $0.tick < whole }
-            // Verovio takes a clef right before grace notes for one after them: it stands before the rest that comes first, if there is one.
-            for (i, clef) in changes.enumerated() where !isFile {
-                let near = bar.voices.filter { $0.staff == clef.staff }.map { voice in
-                    let starts = Self.starts(voice.events, bar: whole)
-                    return voice.events.indices.map { (start: starts[$0], event: voice.events[$0]) }
-                }
-                if near.contains(where: { $0.contains { $0.start == clef.tick && $0.event.isGrace } }),
-                   let rest = near.flatMap({ $0 }).last(where: { $0.start < clef.tick && $0.event.pitches.isEmpty && !$0.event.isGrace })?.start, rest > 0,
-                   !near.contains(where: { $0.contains { rest..<clef.tick ~= $0.start && !$0.event.pitches.isEmpty } }) { changes[i].tick = rest }
-            }
             // Octave lines of its own; else far above the staff one takes the notes down, below the lower one up.
             var lift = [0, 0]
             let shifts = (bar.octaves ?? []).filter { $0.from < whole }.map { (staff: $0.staff, from: $0.from, to: min(whole, $0.to ?? whole), up: $0.up) }
             for staff in 0...1 where !isFile && !shifts.contains(where: { $0.staff == staff }) && !bar.clefs.contains(where: { $0.staff == staff && $0.tick > 0 })
-                && !bar.voices.contains(where: { $0.staff == staff && $0.events.last?.isGrace == true }) {
+                && ![number, number - 1].contains(where: { range.contains($0) && bars[$0].voices.contains { $0.staff == staff && $0.events.last?.isGrace == true } }) {
                 let low = clef(staff, at: number).low
                 let steps = bar.voices.flatMap { voice in voice.events.flatMap { $0.pitches.filter { ($0.isAcross ? 1 - voice.staff : voice.staff) == staff }.map { $0.step - low } } }
                 lift[staff] = OctaveLine.up(steps, isUpper: staff == 0, beyond: 5)
@@ -302,6 +402,22 @@ extension Sheet {
                 go(to: whole)
                 open.sorted().forEach { measure.children.append(Sign(name: "stop", number: $0, staff: 0, tick: whole).node()) }
             }
+            // The clefs of a staff stand in one voice, in the order of their times, one that begins something at each of them: behind a longer note a clef would come too late.
+            // Where there is none, or it begins on the other staff, they have a voice of their own that is not seen; so they do beside a rest that only fills the staff.
+            let homes = (0...1).map { staff -> Int? in
+                let ticks = Set(changes.filter { $0.staff == staff }.map(\.tick))
+                return bar.voices.indices.first { v in
+                    let events = bar.voices[v].events
+                    return bar.voices[v].staff == staff && events.first { $0.gap == nil }?.pitches.first?.isAcross != true
+                        && ticks.isSubset(of: zip(events, Self.starts(events, bar: whole)).filter { $0.0.gap == nil && !$0.0.isGrace }.map(\.1))
+                }
+            }
+            // There at a time that plain rests reach, before the note: a rounded one could come after it.
+            let onsets = bar.voices.flatMap { Self.starts($0.events, bar: whole) }
+            for (i, clef) in changes.enumerated() where !isFile && homes[clef.staff] == nil {
+                let plain = clef.tick / 15 * 15
+                if plain > onsets.filter({ $0 < clef.tick }).max() ?? 0 { changes[i].tick = plain }
+            }
             // Verovio puts a clef after the note or rest that ends there or next, in every voice of its staff: there a voice that is
             // silent for a while has rests that are not seen.
             let places = changes
@@ -313,7 +429,8 @@ extension Sheet {
                     measure.children.append(Node("note", ["print-object": "no"], [Node("rest"), Node("duration", text: "\(ticks)"), Node("voice", text: name), Node("type", text: type)] + around + [Node("staff", text: "\(staff + 1)")] + bracket))
                     now += ticks
                 }
-                if turns[staff] {
+                // A step that no plain rest fills Verovio takes for another length.
+                if turns[staff] || (tick - now) % 15 != 0 {
                     for stop in places.filter({ $0.staff == staff && $0.tick > now && $0.tick < tick }).map(\.tick).sorted() + [tick] {
                         if (stop - now) % 15 != 0, let (type, ticks) = [("quarter", 320), ("eighth", 160), ("16th", 80), ("32nd", 40), ("64th", 20)].first(where: { $0.1 <= stop - now && (stop - now - $0.1) % 15 == 0 }) {
                             rest(type, ticks, inThree: true)
@@ -326,24 +443,37 @@ extension Sheet {
                 }
                 go(to: tick)
             }
+            // Four to a staff, as MuseScore counts them; more get numbers that neither staff has.
+            func called(_ place: Int, _ staff: Int) -> String { "\(place < 4 ? 4 * staff + place + 1 : 2 * place + staff + 1)" }
+            func isFiller(_ voice: Voice) -> Bool {
+                !isFile && homes[voice.staff] == nil && voice.events.allSatisfy(\.pitches.isEmpty) && bar.voices.contains { other in other.staff != voice.staff && other.events.contains { $0.pitches.contains(where: \.isAcross) } }
+            }
             for (v, voice) in bar.voices.enumerated() {
-                let starts = Self.starts(voice.events, bar: whole), tuplets = Tuplets(voice.events), beams = beams(voice.events, starts, number, tuplets, metres[number]), pairs = Self.pairs(voice.events)
-                if voice.events.allSatisfy({ $0.gap != nil }) { continue }
+                let events = isFile ? voice.events : Self.filled(voice.events)
+                let starts = Self.starts(events, bar: whole), tuplets = Tuplets(events), usual = beams(events, starts, number, tuplets, metres[number]), beams = isFile ? usual : Self.nested(usual, events, tuplets), pairs = Self.pairs(events)
+                if voice.events.allSatisfy({ $0.gap != nil }) || isFiller(voice) { continue }
                 if !empty, voice.events.allSatisfy(\.pitches.isEmpty), bar.voices.contains(where: { $0.staff == voice.staff && $0 != voice && $0.events.contains { !$0.pitches.isEmpty } && $0.events[0].gap == nil }) { continue }
-                // Four to a staff, as MuseScore counts them; more get numbers that neither staff has.
-                let place = bar.voices[..<v].count { $0.staff == voice.staff }, name = "\(place < 4 ? 4 * voice.staff + place + 1 : 2 * place + voice.staff + 1)"
-                if turns[voice.staff] { go(to: 0) }
-                for (e, written) in voice.events.enumerated() where written.gap == nil {
+                let name = called(bar.voices[..<v].count { $0.staff == voice.staff }, voice.staff)
+                if turns[voice.staff] || !isFile { go(to: 0) }
+                for (e, written) in events.enumerated() where written.gap == nil {
                     let event = written
-                    let start = starts[e], ticks = event.isGrace ? 0 : min(starts[e + 1], max(whole, start + 1)) - start
+                    let start = event.isGrace ? min(starts[e], whole) : starts[e], ticks = event.isGrace ? 0 : min(starts[e + 1], max(whole, start + 1)) - start
                     if start >= whole, !event.isGrace { throw Unfit("bar \(number + 1) is too long") }
-                    for clef in changes where clef.staff == voice.staff && clef.tick <= start {
+                    for clef in changes where clef.staff == voice.staff && clef.tick <= start && (isFile || homes[clef.staff] == v) {
                         wait(to: clef.tick, name, voice.staff)
                         measure.children.append(Node("attributes", [:], [text(clef)]))
                         changes.removeAll { $0 == clef }
                     }
                     if !later.isEmpty { shift(to: start, voice.staff) }
                     wait(to: start, name, voice.staff)
+                    if event.marks.contains("hidden") {
+                        let marks = tuplets.marks[e].map { [Node("notations", [:], $0.map { Node("tuplet", ["type": $0, "bracket": "no"]) })] } ?? []
+                        measure.children.append(Node("note", ["print-object": "no"], [Node("rest"), Node("duration", text: "\(ticks)"), Node("voice", text: name), Node("type", text: Self.names[event.length.type]!)]
+                                                         + (0..<event.length.dots).map { _ in Node("dot") } + [Node("time-modification", [:], [Node("actual-notes", text: "\(event.length.actual)"), Node("normal-notes", text: "\(event.length.normal)")]),
+                                                                                                                Node("staff", text: "\(voice.staff + 1)")] + beams[e].enumerated().map { Node("beam", ["number": "\($0.offset + 1)"], text: $0.element) } + marks))
+                        now = start + ticks
+                        continue
+                    }
                     let own = curves[Place(bar: number, voice: v, event: e)]
                     var marks = (own?.stops ?? []).map { Node("slur", ["type": "stop", "number": "\($0)"]) } + (own?.starts ?? []).map { Node("slur", ["type": "start", "number": "\($0)"]) }
                     let ahead = event.marks.contains { ["glissando", "slide"].contains($0) } && next(after: Engraving.Spot(bar: number, voice: v, event: e, pitch: nil), before: range.upperBound)
@@ -381,13 +511,13 @@ extension Sheet {
                         if event.marks.contains("cue") { note.children.insert(Node("cue"), at: 0) }
                         note.children.append(Node("voice", text: name))
                         if event.length.type > 0 {
-                            note.children.append(Node("type", text: [1: "whole", 2: "half", 4: "quarter", 8: "eighth", 16: "16th", 32: "32nd", 64: "64th", 128: "128th"][pairs[e] == nil ? event.length.type : event.length.type / 2] ?? "quarter"))
+                            note.children.append(Node("type", text: Self.names[pairs[e] == nil ? event.length.type : event.length.type / 2] ?? "quarter"))
                             note.children += (0..<event.length.dots).map { _ in Node("dot") }
                             if pairs[e] != nil { note.children.append(Node("time-modification", [:], [Node("actual-notes", text: "2"), Node("normal-notes", text: "1")])) }
                             else if event.length.isTuplet { note.children.append(Node("time-modification", [:], [Node("actual-notes", text: "\(event.length.actual)"), Node("normal-notes", text: "\(event.length.normal)")])) }
                         }
                         note.children.append(Node("staff", text: "\(staff + 1)"))
-                        if p == 0, pairs[e] == nil { note.children += beams[e].enumerated().map { Node("beam", ["number": "\($0.offset + 1)"], text: $0.element) } }
+                        if p ?? 0 == 0, pairs[e] == nil { note.children += beams[e].enumerated().map { Node("beam", ["number": "\($0.offset + 1)"], text: $0.element) } }
                         if !notations.isEmpty { note.children.append(Node("notations", [:], notations)) }
                         measure.children.append(note)
                     }
@@ -397,6 +527,17 @@ extension Sheet {
                 if !later.isEmpty { shift(to: whole - 1, voice.staff) }
             }
             shift(to: whole, nil)
+            // The others have a voice of their own that is not seen.
+            for staff in 0...1 where !isFile && changes.contains(where: { $0.staff == staff }) {
+                let name = called(bar.voices.count { $0.staff == staff }, staff)
+                go(to: 0)
+                for clef in changes.filter({ $0.staff == staff }).sorted(by: { $0.tick < $1.tick }) {
+                    wait(to: clef.tick, name, staff)
+                    measure.children.append(Node("attributes", [:], [text(clef)]))
+                }
+                wait(to: whole, name, staff)
+                changes.removeAll { $0.staff == staff }
+            }
             for clef in changes {
                 go(to: clef.tick)
                 measure.children.append(Node("attributes", [:], [text(clef)]))
@@ -418,6 +559,7 @@ extension Sheet {
             first = end
         }
         if !isFile { root.attributes["tempo"] = "shown" }
+        if continues { root.attributes["continues"] = "yes" }
         if !octaves.isEmpty { root.attributes["octaves"] = octaves.map(String.init).joined(separator: " ") }
         return (Music(root: root), spots)
     }
@@ -432,6 +574,22 @@ extension Sheet {
                 if let last = out.lastIndex(where: { $0.staff == own.staff }), out[last].end == from, out[last].up == own.up { out[last].end = to } else { out.append((from, to, own.staff, own.up)) }
             }
             begun += whole
+        }
+        return out
+    }
+
+    private static let names = [1: "whole", 2: "half", 4: "quarter", 8: "eighth", 16: "16th", 32: "32nd", 64: "64th", 128: "128th"]
+
+    /// Silence within a group such as a triplet, as a rest of the group that is not seen ("hidden").
+    private static func filled(_ events: [Event]) -> [Event] {
+        var out = events
+        for (e, event) in events.enumerated() {
+            guard let gap = event.gap, gap % 15 != 0, let near = [e - 1, e + 1].filter(events.indices.contains).map({ events[$0] }).first(where: { $0.gap == nil && $0.length.isTuplet })?.length else { continue }
+            let plain = Double(gap * near.actual) / Double(near.normal)
+            var length = Length.filling(Int(plain.rounded()))
+            guard abs(length.plain - plain) < 1 else { continue }
+            (length.actual, length.normal) = (near.actual, near.normal)
+            out[e] = Event(length: length, marks: ["hidden"])
         }
         return out
     }
@@ -470,9 +628,8 @@ extension Sheet {
             /// One that lacks a note has its number, too, or nobody sees why the bar does not add up.
             func close() {
                 defer { first = nil }
-                guard let begin = first else { return }
+                guard let begin = first, events.count > 1 else { return }
                 loose += events.indices[begin...last].filter { !events[$0].isGrace }
-                guard begin < last else { return }
                 marks[begin, default: []].append("start")
                 marks[last, default: []].append("stop")
                 all.append(begin...last)
@@ -515,6 +672,24 @@ extension Sheet {
         }
     }
 
+    /// For the page: a rest at the edge of a group whose beam goes on past it stands under the beam.
+    private static func nested(_ beams: [[String]], _ events: [Event], _ tuplets: Tuplets) -> [[String]] {
+        var out = beams
+        for own in tuplets.all {
+            let inside = own.filter { !events[$0].isGrace }, beamed = inside.filter { !out[$0].isEmpty }
+            guard let first = beamed.first, let last = beamed.last else { continue }
+            if first > inside[0], out[first][0] == "begin", out[last][0] == "continue" {
+                for index in inside where index < first { out[index] = [index == inside[0] ? "begin" : "continue"] }
+                out[first][0] = "continue"
+            }
+            if last < inside.last!, out[last][0] == "end", out[first][0] == "continue" {
+                for index in inside where index > last { out[index] = [index == inside.last! ? "end" : "continue"] }
+                out[last][0] = "continue"
+            }
+        }
+        return out
+    }
+
     /// The beams of each event, from the outer one: within a beat, a quarter in 2/2 too, plain eighths in two quarters of 4/4 and 2/2, three in 6/8.
     private func beams(_ events: [Event], _ starts: [Int], _ bar: Int, _ tuplets: Tuplets, _ metre: Metre) -> [[String]] {
         var out = [[String]](repeating: [], count: events.count), group: [Int] = []
@@ -531,6 +706,12 @@ extension Sheet {
             return (starts[a] + late) / wide != (starts[b] + late) / wide
         }
         func flags(_ event: Event) -> Int { [8: 1, 16: 2, 32: 3, 64: 4, 128: 5][event.length.type] ?? 0 }
+        /// Verovio takes a beam and a group such as a triplet one inside the other: a beam that begins within a group ends with it, one from before ends before a group that has longer notes.
+        func crosses(_ index: Int) -> Bool {
+            if let first = group.first, let last = group.last, let own = tuplets.all.first(where: { $0.upperBound == last }), own.contains(first),
+               events[own.lowerBound..<first].contains(where: { !$0.isGrace && !$0.pitches.isEmpty }) { return true }
+            return tuplets.all.first { $0.lowerBound == index }.map { events[$0].contains { !$0.isGrace && !$0.pitches.isEmpty && flags($0) == 0 } } ?? false
+        }
         func close() {
             defer { group = [] }
             guard group.count > 1 else { return }
@@ -546,7 +727,7 @@ extension Sheet {
             guard event.gap == nil, !event.pitches.isEmpty, flags(event) > 0 else { close(); continue }
             if let first = group.first {
                 let wide = !isCompound && (time.unit < 4 || time.unit == 4 && time.beats % 2 == 0) && shift == 0 && (group + [index]).allSatisfy { flags(events[$0]) == 1 && !events[$0].length.isTuplet } ? 2 * beat : beat
-                if event.beam == false || event.beam == nil && isApart(first, index, wide) { close() }
+                if event.beam == false || crosses(index) || event.beam == nil && isApart(first, index, wide) { close() }
             }
             group.append(index)
         }
@@ -575,7 +756,7 @@ extension Piece {
             // Two voices may be tied to one note.
             let end = ends[tie.next] ?? b.end, last = b.end > b.start ? b.last ?? b.start : a.last, begin = b.end > b.start || ends[tie.next] == nil ? b.start : a.end
             ends[tie.next] = end
-            notes[tie.first] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch, last: last)
+            notes[tie.first] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch, last: last, marks: a.marks.union(b.marks.intersection(.fermata)))
             // With those that the line holds on from there: they have no time of their own.
             for index in notes.indices where index == tie.next || notes[index].key == b.key && notes[index].start == b.start && notes[index].end == b.start && notes[index].touch != .grace {
                 notes[index] = Note(key: b.key, start: a.start, end: a.start, staff: notes[index].staff, voice: notes[index].voice, touch: .plain)
