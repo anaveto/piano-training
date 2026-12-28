@@ -1086,7 +1086,7 @@ extension Drill {
         if form == .reach, hands == 2 { out = [leap.isApart ? "one hand after the other" : "both hands, each with its own"] }
         out += [form.isBass || form == .reach || form == .five ? "" : range == 1 ? "1 octave" : "\(range) octaves", start > 0 ? "from note \(start + 1)" : ""]
         out.append(leftTouch.map { "right \(touch.rawValue.lowercased()), left \($0.rawValue.lowercased())" } ?? (touch == .plain ? "" : touch.rawValue.lowercased()))
-        out += [accent > 0 ? "accent on every \(accent == 2 ? "2nd" : accent == 3 ? "3rd" : "\(accent)th") note" : "", lengths == .even ? "" : lengths.rawValue.lowercased(), swing == 50 ? "" : "swing \(swing) : \(100 - swing)"]
+        out += [accent > 0 ? "accent on every \(accent == 2 ? "2nd" : accent == 3 ? "3rd" : "\(accent)th") note" : "", lengths == .even || form == .held ? "" : lengths.rawValue.lowercased(), swing == 50 ? "" : "swing \(swing) : \(100 - swing)"]
         out += [cut == nil ? "" : "only the notes where it goes wrong, three times", struck == 1 ? "" : "each \(struck) times", shade?.name ?? "", given.isEmpty || form == .held || form == .trills && more > 0 ? "" : "fingers " + given.map(String.init).joined(separator: " ")]
         return out.filter { !$0.isEmpty }
     }
