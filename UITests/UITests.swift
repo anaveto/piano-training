@@ -1826,6 +1826,8 @@ final class UITests: XCTestCase {
             ("staff", "Keys, intervals, analysis", #"{"autoTheory":false,"theory":{"isTheory":true,"kinds":["staff"],"chosen":["staff:bass:2"],"spacing":2.5}}"#, "Play the note, bass clef", "B.?2")] {
             begin(settings.replacingOccurrences(of: "MOVING", with: "I-IV-V-I-vi-II7-V*2"), page)
             step("perfect")
+            XCTAssertTrue(app.buttons["Begin"].waitForExistence(timeout: 5))
+            step("pedal")
             said(title)
             shot("\(name) asked")
             said(answer)
