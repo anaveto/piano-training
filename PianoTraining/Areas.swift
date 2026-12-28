@@ -46,11 +46,12 @@ extension Course {
     }
 
     /// What the check-up asks about one by one: a kind of chord, or all of them over another bass note; notes by their octave, the first one by
-    /// its colour; all ratios of the two hands; else the area.
+    /// its colour; melodies level by level; all ratios of the two hands; else the area.
     func kind(of item: String) -> String {
         switch subject {
         case .chords: item.contains("|") ? "|" : String(item.drop { $0 != ":" }.dropFirst())
         case .notes: Int(item).map { "\($0 / 12)" + ($0 / 12 == 5 && [1, 3, 6, 8, 10].contains($0 % 12) ? "b" : "") } ?? Quiz.kind(item)?.rawValue ?? item
+        case .byEar: item
         case .rhythm: isRatio(part(of: item)) ? "ratio" : part(of: item)
         case .keys: String(item.prefix { $0 != ":" })
         default: part(of: item)
