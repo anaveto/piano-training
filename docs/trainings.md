@@ -68,7 +68,9 @@ The page stays in its key, and the player plays it in another one, whose name st
 - Each kind of music comes a whole step away first, then a third, then a half step, and first in the keys that most music is in.
 - From the second step on the music is new each time.
 - A wrong key is named as it was played, with the note that is written. In a pause an exercise that went wrong stands there once more in the key that was to be played.
-- The level follows the player, on the one scale of the app. By hand its limits, the music, the distances, signs, hands and tempo can be chosen. The option in Sight reading goes its own way.
+- The level follows the player, on the one scale of the app. By hand its limits, the music, the hands and the tempo can be chosen. The option in Sight reading goes its own way.
+- By hand, and in the automatic mode with "Only what is chosen", the distances from a half step to an octave, the most sharps or flats up to seven, and both keys by name: that of the page and that to play in. An exercise comes where all of them fit together.
+- "Listen first": the app plays each exercise in the key that is to be played. "Free tempo": the music waits for each note. In the automatic mode the tempo goes by what is right, or stays at one that is set.
 
 ## Listening
 

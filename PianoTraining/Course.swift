@@ -1473,12 +1473,13 @@ extension Course {
 
     /// Counts a progression, whose tempo changes as the speed in Technique does. The last steps to being known need the tempo of the very start.
     /// The first tries of a new one that would make it slower change nothing: then it comes once more, and that is said here.
-    @discardableResult func played(harmony item: String, _ variation: String? = nil, share: Double) -> Bool {
+    /// `at`: the tempo at which it was played, where that was not the one from here, which stays then.
+    @discardableResult func played(harmony item: String, _ variation: String? = nil, share: Double, at own: Double? = nil) -> Bool {
         guard place[item] != nil else {
             log.notice("not counted: \(item, privacy: .public) is not in what \(self.subject.rawValue, privacy: .public) trains now")
             return false
         }
-        let group = group(item), old = tempo(harmony: group, variation), new = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
+        let group = group(item), old = tempo(harmony: group, variation), new = own == nil ? old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share)) : old
         if subject == .harmony, !isPlacing, variation == nil, new < old, isUnplayed(group), saved.tried?[group] ?? 0 < settings.push.tries - 1 {
             saved.tried = (saved.tried ?? [:]).merging([group: 1], uniquingKeysWith: +)
             // It is one of the times that it may come on a day.
@@ -1488,7 +1489,7 @@ extension Course {
             return once == item
         }
         let level = variation.map { ("~" + $0, min(1.2, new / tempo(harmony: group))) } ?? (group, new)
-        saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }
+        saved.levels = (saved.levels ?? [:]).merging(own == nil ? [level.0: level.1] : [:]) { $1 }
         if subject == .leads {
             let own = LeadWay(rawValue: group)?.group == .yours ? "~yours" : "~tune"
             saved.levels![own] = min(10, max(1, (saved.levels![own] ?? 1) + (isPlacing ? 0.6 : 0.2) * off(share)))
@@ -1502,7 +1503,7 @@ extension Course {
         }
         note(share >= hard)
         count(of: item, isClean: share >= hard)
-        answer(item, right: share >= hard, quick: old >= 0.95 * beat.pace(group) * Double(beat.first) || self[item].steps + steps < needed - 1, steps: steps)
+        answer(item, right: share >= hard, quick: own ?? old >= 0.95 * beat.pace(group) * Double(beat.first) || self[item].steps + steps < needed - 1, steps: steps)
         return false
     }
 
