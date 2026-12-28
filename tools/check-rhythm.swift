@@ -1,5 +1,5 @@
 // Rhythm's exercises: every bar is full, all can be engraved, and played exactly each one is right.
-//   swiftc -swift-version 5 -o check-rhythm check-rhythm.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,Notices,NoteLog,OwnVerdict,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead,Transposing,RhythmPieces,RhythmOrder,Areas,Practice,Ticks,Scale,Together,WorkTime,Returning}.swift; beside it a folder `data`, see Engraver.swift.
+//   swiftc -swift-version 5 -o check-rhythm check-rhythm.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,ContentsPage,Taste,LevelGuess,OwnLevels,PieceLookup,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,Notices,NoteLog,OwnVerdict,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead,Transposing,RhythmPieces,RhythmOrder,Areas,Practice,Ticks,Scale,Together,WorkTime,Returning}.swift; beside it a folder `data`, see Engraver.swift.
 import Foundation
 import os
 
@@ -237,8 +237,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("4 against 3, both hands on whatever keys", played { [(($0 == 0 ? 60...96 : 30...59).randomElement()!, $1)] } == 1)
     let swapped = played { [($0 == 0 ? 40 : 70, $1)] }
     expect("with the hands changed over it is not right: \(swapped)", swapped < 0.75)
-    let even = played { staff, time in [(staff == 0 ? 70 : 40, staff == 0 ? time : (time * 2).rounded() / 2)] }
-    expect("the left hand in even half seconds is not right: \(even)", even < 0.75)
+    let halves = played { staff, time in [(staff == 0 ? 70 : 40, staff == 0 ? time : (time * 2).rounded() / 2)] }
+    expect("the left hand in even half seconds is not right: \(halves)", halves < 0.75)
     let more = played { [($0 == 0 ? 70 : 40, $1)] + ($0 == 0 ? [(70, $1 + 0.25)] : []) }
     expect("strokes too many count: \(more)", more < 0.7)
 
