@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Playing by ear and Theory: the question, and what is asked.
+/// Playing by ear and Theory: the question, and what is asked. Notes and chords by ear has the same questions on its page.
 struct QuizView: View {
     @State private var trainer: Asker
     @State private var settings = Settings.load()
@@ -17,12 +17,21 @@ struct QuizView: View {
         } controls: {
             QuizSettings(settings: $settings, course: trainer.course, chooses: $chooses)
         }
-        .sheet(isPresented: $chooses) {
-            NavigationStack {
-                QuizPicker(own: $settings[dynamicMember: \.[quiz: trainer.course.subject]]).navigationTitle(trainer.course.subject == .theory ? "What to ask" : "What to play back").toolbar { Button("Done") { chooses = false } }
-            }
-            .presentationSizing(.page)
+        .sheet(isPresented: $chooses) { QuizChoice(settings: $settings, subject: trainer.course.subject, chooses: $chooses) }
+    }
+}
+
+/// The page on which the questions are chosen.
+struct QuizChoice: View {
+    @Binding var settings: Settings
+    let subject: Subject
+    @Binding var chooses: Bool
+
+    var body: some View {
+        NavigationStack {
+            QuizPicker(own: $settings[dynamicMember: \.[quiz: subject]]).navigationTitle(subject == .theory ? "What to ask" : "What to play back").toolbar { Button("Done") { chooses = false } }
         }
+        .presentationSizing(.page)
     }
 }
 
@@ -42,7 +51,7 @@ struct AskedView: View {
             if let figures = trainer.question?.figures { Text(figures).font(.system(size: 44, weight: .medium, design: .serif)) }
             // The chords by their places in the key, as far as they are found.
             Text(names).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.4)
-            if trainer.course.subject == .byEar || trainer.question?.tune != nil {
+            if trainer.course.subject != .theory || trainer.question?.tune != nil {
                 Button(action: trainer.replay) {
                     Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
                         .frame(width: 88, height: 48).contentShape(.rect)
@@ -157,17 +166,30 @@ struct QuizSettings: View {
     @Binding var settings: Settings
     let course: Course
     @Binding var chooses: Bool
-    private var own: Binding<Quiz> { $settings[dynamicMember: \.[quiz: course.subject]] }
     private var automatic: Binding<Bool> { $settings[dynamicMember: \.[autoQuiz: course.subject]] }
-    private var kinds: [Quiz.Kind] { course.subject == .theory ? Quiz.Kind.theory : Quiz.Kind.ear }
 
     var body: some View {
         Toggle(.automatic, isOn: automatic)
+        QuizRows(settings: $settings, subject: course.subject, course: course, chooses: $chooses)
+    }
+}
+
+/// How they are asked, and by hand what is.
+struct QuizRows: View {
+    @Binding var settings: Settings
+    let subject: Subject
+    /// Where it stands is shown here.
+    var course: Course?
+    @Binding var chooses: Bool
+    private var own: Binding<Quiz> { $settings[dynamicMember: \.[quiz: subject]] }
+    private var kinds: [Quiz.Kind] { Quiz.Kind.all(in: settings[quiz: subject].place) }
+
+    var body: some View {
         HStack(alignment: .top, spacing: 32) {
             Number(.tempo, usual: nil, own.tempo, 30...240, step: 5) { "\($0)" }
-            Seconds(.pause, usual: Settings.first[quiz: course.subject].spacing, own.spacing, least: 0)
+            Seconds(.pause, usual: Settings.first[quiz: subject].spacing, own.spacing, least: 0)
         }
-        if automatic.wrappedValue { CourseView(course: course) } else {
+        if settings[autoQuiz: subject] { if let course { CourseView(course: course) } } else {
             HStack {
                 Text(kinds.filter(own.wrappedValue.kinds.contains).map(\.title).joined(separator: ", ")).lineLimit(1).minimumScaleFactor(0.6)
                 Spacer()
@@ -185,7 +207,7 @@ struct QuizSettings: View {
 struct QuizPicker: View {
     @Binding var own: Quiz
     var limits = false
-    private var kinds: [Quiz.Kind] { own.isTheory ? Quiz.Kind.theory : Quiz.Kind.ear }
+    private var kinds: [Quiz.Kind] { Quiz.Kind.all(in: own.place) }
 
     var body: some View {
         PaperForm {

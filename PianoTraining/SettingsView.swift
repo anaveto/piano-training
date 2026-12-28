@@ -12,6 +12,13 @@ extension Settings {
         }
     }
 
+    private mutating func resetQuiz(_ subject: Subject) {
+        let first = Settings()[quiz: subject]
+        (self[quiz: subject].given, self[quiz: subject].exact, self[quiz: subject].help) = (first.given, first.exact, first.help)
+        (self[quiz: subject].showNew, self[quiz: subject].limited) = (first.showNew, first.limited)
+        (self[quiz: subject].bassLevel, self[quiz: subject].chordLevel) = (first.bassLevel, first.chordLevel)
+    }
+
     /// The first values again for all that stands behind the gear of one training.
     mutating func reset(_ subject: Subject) {
         let first = Settings()
@@ -19,7 +26,8 @@ extension Settings {
         case .notes:
             (noteRule, autoLow, autoHigh, autoCount) = (first.noteRule, first.autoLow, first.autoHigh, first.autoCount)
             (showNew, askMistaken, mistakenWithin, firstWait) = (first.showNew, first.askMistaken, first.mistakenWithin, first.firstWait)
-            (noteOrder, noteErrors, staffSize) = (first.noteOrder, first.noteErrors, first.staffSize)
+            (noteOrder, noteErrors, staffSize, heardRule) = (first.noteOrder, first.noteErrors, first.staffSize, first.heardRule)
+            resetQuiz(subject)
         case .chords:
             (chordRule, autoFrequent, autoChosen) = (first.chordRule, first.autoFrequent, first.autoChosen)
             (chordOrder, chordErrors, staffSize) = (first.chordOrder, first.chordErrors, first.staffSize)
@@ -28,11 +36,10 @@ extension Settings {
             (omissions, rootless, rootLowest) = (first.omissions, first.rootless, first.rootLowest)
         case .byEar:
             (byEarRule, byEarOrder, byEarErrors, staffSize, firstWait) = (first.byEarRule, first.byEarOrder, first.byEarErrors, first.staffSize, first.firstWait)
-            (byEar.given, byEar.exact, byEar.help, byEar.showNew, byEar.limited) = (first.byEar.given, first.byEar.exact, first.byEar.help, first.byEar.showNew, first.byEar.limited)
-            (byEar.bassLevel, byEar.chordLevel) = (first.byEar.bassLevel, first.byEar.chordLevel)
+            resetQuiz(subject)
         case .theory:
             (theoryRule, theoryOrder, theoryErrors, staffSize, firstWait) = (first.theoryRule, first.theoryOrder, first.theoryErrors, first.staffSize, first.firstWait)
-            (theory.exact, theory.help, theory.showNew, theory.limited) = (first.theory.exact, first.theory.help, first.theory.showNew, first.theory.limited)
+            resetQuiz(subject)
         case .technique:
             (techniqueRule, techniqueOrder) = (first.techniqueRule, first.techniqueOrder)
             (technique.first, technique.most, technique.varied, technique.opens, technique.practice, push) = (first.technique.first, first.technique.most, first.technique.varied, first.technique.opens, first.technique.practice, first.push)
@@ -124,6 +131,19 @@ struct SettingsSheet: View {
                 case .notes:
                     rule($settings.noteRule, Settings.first.noteRule, of: "notes")
                     notes
+                    Section {
+                        NavigationLink {
+                            PaperForm {
+                                rule($settings.heardRule, Settings.first.heardRule, of: "questions", isTimed: false)
+                                quiz
+                            }
+                            .font(.title3).navigationTitle("Intervals, chords and more")
+                        } label: {
+                            Text("Intervals, chords and more")
+                            Explanation(about: "The same settings for all that is asked besides single notes.")
+                        }
+                        .accessibilityLabel("Intervals, chords and more")
+                    }
                 case .chords:
                     rule($settings.chordRule, Settings.first.chordRule, of: "chords")
                     chords
@@ -188,8 +208,8 @@ struct SettingsSheet: View {
 
     // MARK: The automatic mode
 
-    @ViewBuilder private func rule(_ rule: Binding<Rule>, _ first: Rule, of items: String) -> some View {
-        let isKeys = subject.isPlayed, value = rule.wrappedValue
+    @ViewBuilder private func rule(_ rule: Binding<Rule>, _ first: Rule, of items: String, isTimed: Bool? = nil) -> some View {
+        let isKeys = subject.isPlayed, value = rule.wrappedValue, isTimed = isTimed ?? self.isTimed
         // There the exercises are chosen in Climbing.swift, and only what stands here has a say.
         if course.climbs {
             Section("New \(items)") { orderLink }
@@ -283,7 +303,7 @@ struct SettingsSheet: View {
     }
 
     @ViewBuilder private var notes: some View {
-        Section("Ear training") {
+        Section("Single notes") {
             Labeled(.range) {
                 HStack(spacing: 6) {
                     NotePicker(title: "Lowest note", value: $settings.autoLow, range: 21...settings.autoHigh)
@@ -341,25 +361,27 @@ struct SettingsSheet: View {
     @ViewBuilder private var quiz: some View {
         let own = $settings[dynamicMember: \.[quiz: subject]], first = first[quiz: subject]
         Section {
-            if subject == .byEar { Toggle("Show the first note", "The first note is shown; of a chord the lowest one, of a progression the first chord. Off: only your ear helps.", isOn: own.given) }
+            if subject == .notes { Toggle("Show the first note", "The first note is shown; of a chord the lowest one, of a progression the first chord. Off: only your ear helps.", isOn: own.given) }
             Toggle("Show something new first", "A question of a new kind comes with its name and its answer the first time.", isOn: own.showNew)
             Number("Show the notes after", "How many wrong answers it takes until the right notes are shown.", usual: first.help, own.help, 1...20) { $0 == 1 ? "1 miss" : "\($0) misses" }
             Toggle(.octave, isOn: own.exact)
             Toggle("Only chosen kinds and keys", "The app keeps to the kinds and keys ticked below. Off: it goes through all, from easy to hard.", isOn: own.limited)
             if own.limited.wrappedValue { NavigationLink("Kinds and keys") { QuizPicker(own: own, limits: true).navigationTitle("Kinds and keys") } }
-        } header: { Text(subject.title) } footer: {
+        } header: { Text(subject == .notes ? "Questions" : subject.title) } footer: {
             if subject == .byEar { Text("Without the right octave a melody may be played in any one, as long as it stays in it.") }
         }
-        if subject == .byEar {
+        if subject == .notes {
             Section("Bass lines") {
                 Number("Loudness of the bass notes", "The louder the bass is beside the chords, the easier it is to follow.", usual: first.bassLevel, own.bassLevel, 1...127) { "\($0) of 127" }
                 Number("Loudness of the chords above", nil, usual: first.chordLevel, own.chordLevel, 1...127) { "\($0) of 127" }
             }
         }
-        Section("Page") {
-            Seconds(.firstWait, usual: Settings.first.firstWait, $settings.firstWait, least: 0)
-            staffSize
-            Number(.errors, usual: subject == .theory ? Settings.first.theoryErrors : Settings.first.byEarErrors, subject == .theory ? $settings.theoryErrors : $settings.byEarErrors, 1...10) { "\($0)" }
+        if subject != .notes {
+            Section("Page") {
+                Seconds(.firstWait, usual: Settings.first.firstWait, $settings.firstWait, least: 0)
+                staffSize
+                Number(.errors, usual: subject == .theory ? Settings.first.theoryErrors : Settings.first.byEarErrors, subject == .theory ? $settings.theoryErrors : $settings.byEarErrors, 1...10) { "\($0)" }
+            }
         }
     }
 

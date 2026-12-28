@@ -1043,7 +1043,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 @MainActor func questions() {
     RunLoop.main.add(Port(), forMode: .default)
     var settings = Settings(); settings.firstWait = 0.05
-    let items = [(Subject.byEar, ["interval:u7", "chord:m:0", "mode:major", "progression:ii7-V7-Imaj7", "degree:major4"]), (.theory, ["name", "scale", "cadence", "numeral", "signature"])]
+    let items = [(Subject.notes, ["interval:u7", "chord:m:0", "mode:major", "progression:ii7-V7-Imaj7", "degree:major4"]), (.theory, ["name", "scale", "cadence", "numeral", "signature"])]
     for (subject, starts) in items { for start in starts {
         guard let item = Quiz.items.first(where: { $0.hasPrefix(start) }) ?? Quiz.theory.first(where: { $0.hasPrefix(start) }) else { expect("\(start) is there", false); continue }
         (settings[autoQuiz: subject], settings[quiz: subject].chosen, settings[quiz: subject].kinds) = (false, [item], [Quiz.kind(item)!])
@@ -1091,7 +1091,71 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         }
         expect("\(subject.rawValue) \(item): right after a mistake, and after a pause\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
     } }
-    ears(); chords()
+    ears(); mixed(); chords()
+}
+
+/// Notes and chords by ear: single notes and the other questions come in turns, each asked by its own trainer, none twice and none without an answer that counts; a pause between
+/// them keeps the one that stands open; by hand it is one of the two; and with one area only that.
+@MainActor func mixed() {
+    var settings = Settings(); (settings.firstWait, settings.spacing, settings.duration, settings.showNew) = (0.02, 0.02, 0.02, false)
+    (settings.heard.spacing, settings.heard.tempo, settings.heard.showNew) = (0.02, 240, false)
+    let (reader, player, statistics, _) = session(.notes, settings), trainer = EarTrainer(player, statistics, reader.course)
+    trainer.course.settled([])
+    /// Answers what stands open, right or wrong, and tells of which of the two it was.
+    func answer(_ right: Bool) -> Bool? {
+        wait(20) { trainer.isNotes ? trainer.notes.phase == .answering : trainer.short.phase == .answering }
+        let before = trainer.score, isNotes = trainer.isNotes
+        if isNotes {
+            guard trainer.notes.phase == .answering else { return nil }
+            for (index, note) in trainer.notes.question.enumerated() { trainer.key(note + (right || index > 0 ? 0 : 1), true); trainer.key(note, false) }
+        } else {
+            guard trainer.short.phase == .answering, let question = trainer.short.question else { return nil }
+            if question.item.hasPrefix("side:") {
+                let keys = question.notes, side = (keys.last! - (question.given.first?.first?.key ?? keys[0])).signum()
+                trainer.key(question.given[0][0].key + (right ? side : side == 0 ? 1 : -side), true)
+            } else {
+                for moment in question.answer { moment.forEach { trainer.key($0.key + (right ? 0 : 1), true) }; wait(0.1); moment.forEach { trainer.key($0.key + (right ? 0 : 1), false) }; if !right { break } }
+            }
+        }
+        wait(3) { trainer.score.answers > before.answers }
+        let isCounted = trainer.score.answers == before.answers + 1 && trainer.score.right == before.right + (right ? 1 : 0)
+        if !right { (trainer.isNotes ? trainer.notes.question.map { [$0] } : trainer.short.question?.answer.map { $0.map(\.key) } ?? []).forEach { m in m.forEach { trainer.key($0, true) }; wait(0.4); m.forEach { trainer.key($0, false) } } }
+        return isCounted ? isNotes : nil
+    }
+    trainer.enter(); trainer.start(settings)
+    var kinds: [Bool] = [], failed = 0
+    for number in 0..<40 { if let own = answer(number % 9 != 8) { kinds.append(own) } else { failed += 1 } }
+    expect("notes and chords by ear: \(kinds.filter { $0 }.count) single notes and \(kinds.filter { !$0 }.count) other questions in turns, each counted once, \(failed) not", failed == 0 && kinds.contains(true) && kinds.contains(false))
+    // Paused at a question of either kind, and in the moment between two.
+    var odd: [String] = []
+    for want in [true, false] {
+        for _ in 0..<60 where trainer.isNotes != want { _ = answer(true); wait(0.05) }
+        wait(20) { trainer.isNotes ? trainer.notes.phase == .answering : trainer.short.phase == .answering }
+        let before = trainer.isNotes ? "\(trainer.notes.question)" : trainer.short.question?.item ?? "-", own = trainer.isNotes
+        trainer.stop(); wait(0.1); trainer.start(settings)
+        wait(20) { trainer.isNotes ? trainer.notes.phase == .answering : trainer.short.phase == .answering }
+        let after = trainer.isNotes ? "\(trainer.notes.question)" : trainer.short.question?.item ?? "-"
+        if own != trainer.isNotes || before != after { odd.append("\(before) then \(after)") }
+    }
+    expect("a pause keeps the question, of single notes and of the others\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
+    trainer.stop()
+    for part in ["", "interval", "progression"] {
+        let (reader, player, statistics, _) = session(.notes, settings), own = EarTrainer(player, statistics, reader.course)
+        own.course.settled([]); own.course.focus(on: part)
+        own.enter(); own.start(settings)
+        wait(20) { own.isNotes ? own.notes.phase == .answering : own.short.phase == .answering }
+        let found = own.isNotes ? "" : own.short.question.flatMap { Quiz.kind($0.item)?.rawValue } ?? "-"
+        expect("one area by itself: \(part.isEmpty ? "single notes" : part)", found == part)
+        own.stop()
+    }
+    settings.autoNotes = false
+    for isNotes in [false, true, false] {
+        settings.asksNotes = isNotes
+        trainer.start(settings)
+        wait(20) { trainer.isNotes ? trainer.notes.phase == .answering : trainer.short.phase == .answering }
+        expect("by hand: \(isNotes ? "single notes" : "the others")", trainer.isNotes == isNotes && (isNotes ? !trainer.notes.question.isEmpty : trainer.short.question != nil))
+    }
+    trainer.stop()
 }
 
 @MainActor func ears() {

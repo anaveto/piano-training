@@ -146,7 +146,7 @@ struct Guide: Equatable {
                 "What the app plays": facts.waits ? nil : own.sings ? "In songs, the singer's part." : own.accompanied ? "The other hand." : "Only the metronome.",
                 "What counts": facts.waits ? "The right keys. " + colours : "The right keys, on the beat, held as long as they are written. " + colours,
                 "What helps": "Look at signature, metre and the hardest bar while it counts. Keep the eyes ahead of the hands."])
-        case .notes:
+        case .notes where Quiz.kind(item) == nil:
             return Guide("Ear", "Notes sound: play the same ones.", [
                 "What to do": "Listen, find the note on the piano, and play it, in the same octave. The first answer to a question counts, in the number at the top and for how soon the note comes again. The button with the loudspeaker plays the question again.",
                 "What helps": "Sing the note before you play it. New notes come one by one among those that are known already.",
@@ -156,11 +156,11 @@ struct Guide: Equatable {
                 "What to do": "All notes of the chord, in one hand or in both, in any position. Only a letter behind a stroke, as in C/E, asks for that bass note.",
                 "Chord symbols": symbols + further,
                 "From easy to hard": "Major and minor chords first, then sevenths, then all others, by how often they stand in music."])
-        case .byEar, .theory:
+        case .notes, .byEar, .theory:
             guard let kind = Quiz.kind(item) else { return nil }
             var own = Guide(kind.title, kind.task, [
                 "What to do": kind.help,
-                "What counts": kind == .side ? "Only the side: any key that is higher or lower than the first note, or the same key." : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the octave in which they are written." : (subject == .byEar ? settings.byEar.exact : settings.theory.exact) ? ", in the right octave." : ", in any octave.") + (subject == .byEar ? " The first try counts. The button with the loudspeaker plays the question again." : "")])
+                "What counts": kind == .side ? "Only the side: any key that is higher or lower than the first note, or the same key." : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the octave in which they are written." : (subject == .theory ? settings.theory : subject == .notes ? settings.heard : settings.byEar).exact ? ", in the right octave." : ", in any octave.") + (subject == .byEar ? " The first try counts. The button with the loudspeaker plays the question again." : "")])
             // What the very item means, unless that would be the answer.
             if facts.isOpen || !Quiz.isAnswer(item), let text = Quiz.explained(item, besides: facts.isOpen ? nil : facts.asked) { own.rows.insert(Row(head: Quiz.name(item) ?? kind.title, text: text), at: 0) }
             return own
