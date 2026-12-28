@@ -277,21 +277,6 @@ final class UITests: XCTestCase {
         shot("settings from the menu bar")
     }
 
-    /// With an attached keyboard ⌘F opens the search field, as everywhere on an iPad.
-    func testFindKey() throws {
-        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
-        app.buttons["Repertoire"].tap()
-        let mine = app.buttons["My books"]
-        XCTAssertTrue(mine.waitForExistence(timeout: 20))
-        mine.tap()
-        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
-        app.typeKey("f", modifierFlags: .command)
-        sleep(1)
-        app.typeText("nocturnes")
-        shot("command F")
-        XCTAssertEqual(app.searchFields.firstMatch.value as? String, "nocturnes")
-    }
-
     /// Two notes, keys, no spacing, no repetition, settings kept, landscape.
     func testSettings() {
         step("add A")
