@@ -233,7 +233,11 @@ final class Practice {
     private static func arrange(_ courses: [Subject: Course], _ without: Set<Subject>) {
         Songs.arrange(courses, isStrict: true)
         guard let chords = courses[.chords] else { return }
-        if let leads = courses[.leads] { (leads.later, leads.knows) = chords.awaitsPlacement ? ([], nil) : (Together.later(chords, leads: leads), Together.knows(chords)) }
+        if let leads = courses[.leads] {
+            // A style is learned on a common sequence before a song has it.
+            let first = without.contains(.harmony) ? nil : courses[.harmony]
+            (leads.later, leads.knows) = chords.awaitsPlacement ? ([], nil) : (Together.later(chords, leads: leads, harmony: first), Together.knows(chords))
+        }
         guard let harmony = courses[.harmony] else { return }
         let isBoth = !without.contains(.chords) && !without.contains(.harmony) && !harmony.awaitsPlacement && !waits(.harmony, courses)
         (chords.later, harmony.later) = isBoth ? Together.later(chords, harmony) : ([], [])

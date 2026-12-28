@@ -519,6 +519,15 @@ final class SightReader {
         return passages[number + 1].goesOn ? .goesOn : .counted(gap(before: passages[number + 1], after: row.passage))
     }
 
+    /// The tick of an exercise that is played now; nothing before it and after it.
+    func tick(of passage: Passage) -> Double? {
+        guard phase == .playing else { return nil }
+        if isFree || passage.isFree { return passage === passages[playing] && !passage.isWithheld ? passage.waiting.map(Double.init) : nil }
+        guard passage.isScheduled else { return nil }
+        let tick = passage.written((Self.now - passage.start) / passage.tick)
+        return tick >= 0 && tick < Double(passage.piece.ticks) ? tick : nil
+    }
+
     /// How many of the beats before the next exercise have begun.
     func counted(after row: Row) -> Int {
         guard phase == .playing, let next = passages.firstIndex(where: { $0 === row.passage }).map({ $0 + 1 }), next < passages.count, next <= playing + 1 else { return 0 }
@@ -1013,7 +1022,7 @@ final class SightReader {
                 (item, tempo, listens, showsNotes) = ("\(style?.id ?? way.rawValue):\(sharps)", own.tempo, own.listens, own.showsNotes && !way.isFree && way != .chart)
             }
             recent = (recent + [place]).suffix(60)
-            let tune = book.tunes[place.tune], alone = book.music(place), kinds = way == .named ? kinds() : [], music = way == .named ? alone.rounds(kinds.map { Style.rhythms($0)[0].style.isSwung }) : alone
+            let tune = book.tunes[place.tune], alone = book.music(place), kinds = way == .named ? self.kinds() : [], music = way == .named ? alone.rounds(kinds.map { Style.rhythms($0)[0].style.isSwung }) : alone
             log.notice("tune \(book.id(place), privacy: .public) for \(item, privacy: .public): level \(book.level(place))\(self.settings.autoLeads ? ", \(self.course.tuneLevel(for: item)) asked" : ", one of those chosen", privacy: .public)")
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
@@ -1026,7 +1035,10 @@ final class SightReader {
                 let line = own.tune ? exercise.line : [], bass = own.bass ? exercise.bass : []
                 tapping.bass = line + bass
                 tapping.plays = line.isEmpty ? bass.isEmpty ? nil : "the bass" : bass.isEmpty ? "the tune" : "the tune and the bass"
-                if let style { accompany(style, [], exercise.drums, &tapping) }
+                if let style {
+                    tapping.plays = line.isEmpty ? nil : "the tune"
+                    accompany(style, [], exercise.drums, &tapping)
+                }
                 if way == .chart { (tapping.chart, tapping.symbols) = (exercise.chart, []) }
                 let chords = piece.notes.indices.filter { exercise.isChord(staff: piece.notes[$0].staff, start: piece.notes[$0].start, key: piece.notes[$0].key) }
                 if !showsNotes { (tapping.secret, tapping.shown, tapping.isAnywhere) = (Set(chords), way == .chart ? 0 : first, !own.exact) }
@@ -1065,7 +1077,7 @@ final class SightReader {
                 (judged.timing, judged.judgeTiming, judged.judgeLength, judged.judgeRests, judged.judgeWrongKeys) = (own.timing, true, own.judgeLength && way != .chart && style?.isDry != false, false, true)
                 func passage(_ tapping: Passage.Tapping, _ word: String?) -> Passage {
                     let words = [word, tune.title + (tune.by.isEmpty ? "" : ", \(tune.by)")].compactMap { $0 }.joined(separator: ": ")
-                    let name = style?.name ?? way.name, details = [exercise.key.name, name.prefix(1).lowercased() + name.dropFirst(), under.map { "left hand as in \($0.name)" }, piece.tempo(tempo), Scale.lead.words(book.level(place)), hidden == 0 ? nil : hidden < 1 ? "\(Int((100 * hidden).rounded()))% hidden" : "all of it hidden",
+                    let name = style?.name ?? way.name, details = [way == .chart ? nil : exercise.key.name, name.prefix(1).lowercased() + name.dropFirst(), under.map { "left hand as in \($0.name)" }, piece.tempo(tempo), Scale.lead.words(book.level(place)), hidden == 0 ? nil : hidden < 1 ? "\(Int((100 * hidden).rounded()))% hidden" : "all of it hidden",
                                    settings.autoLeads ? course.remark(item) : nil]
                     let next = Passage(piece, judged, tempo: tempo, hand: way.group == .styles ? 1 : nil, caption: words + "\n" + details.compactMap { $0 }.joined(separator: " · "), item: item,
                                        extract: ("\(style?.id ?? way.rawValue):\(showsNotes ? "notes" : "symbols"):\(book.id(place))", course.subject.title, book.level(place)), tapping: tapping)

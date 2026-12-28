@@ -367,6 +367,8 @@ extension Words {
     static let listen = Words("Listen first", "The app plays the exercise, or the line to copy, once before you play it.")
     static let tune = Words("App plays the tune", "Where you only accompany, the app plays the tune. Off: you play the chords with the metronome alone.")
     static let bass = Words("App plays the bass", "Where the hands leave out the lowest note of a chord, the app plays it. You do not play that note.")
+    static let drums = Words("App plays the drums", "In the styles, such as rock or bossa nova, drums play with you. Off: the metronome ticks. A ballad has none.")
+    static let drumming = Words("Loudness of the drums", nil)
     static let otherHand = Words("App plays the other hand", "If you play with one hand, the app plays the part of the other one.")
     static let free = Words("Free tempo", "The music waits until each note is right. Otherwise it goes on in time, whatever you play.")
     static let pushes = Words("Get faster when perfect", "After each perfect time it gets faster, until the first mistake. Then it goes back to just below that tempo.")

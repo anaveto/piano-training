@@ -45,13 +45,13 @@ struct Ability: Identifiable, Hashable {
             return parts[1] == "kind" ? Chord(root: 0, type: ChordType(rawValue: parts[2]) ?? .major).symbol + " and the like" : parts[1] == "bass" ? "With a bass note" : "Other ways of writing"
         case "h": return parts[1] == "hand" ? (parts[2] == "0" ? "Right hand" : "Left hand") : parts[1] == "ratio" ? Ratio(parts[2])?.name ?? rest : Skill.named[parts[1]]?.name ?? rest
         case "m": return parts[1] == "kind" ? Finding.Kind(rawValue: parts[2])?.name ?? rest : Finding.Step(rawValue: parts[2])?.name ?? rest
-        case "l" where parts[1] == "way": return LeadWay(rawValue: parts[2])?.name ?? rest
+        case "l" where parts[1] == "way": return LeadWay(rawValue: parts[2])?.name ?? Style.named[parts[2]]?.name ?? rest
         case "i" where parts[1] == "way": return SoloWay(rawValue: parts[2])?.name ?? rest
         case "o" where parts[1] == "step": return SpareStep(rawValue: parts[2])?.name ?? rest
         case "o" where parts[1] == "part": return ["The bass", "The tune", "The note of the chord"][min(2, Int(parts[2]) ?? 0)]
         case "p", "l", "i":
             return parts[1] == "hand" ? (parts[2] == "0" ? "Right hand" : "Left hand") : parts[1] == "keys" ? (parts[2] == "few" ? "Keys with up to 3 signs" : "Keys with 4 signs and more")
-                : parts[1] == "shown" ? (parts[2] == "notes" ? "With the notes" : parts[2] == "symbols" ? "By the chord symbols" : "By the numerals") : Voicing(rawValue: parts[2])?.name ?? rest
+                : parts[1] == "shown" ? (parts[2] == "notes" ? "With the notes" : parts[2] == "symbols" ? "By the chord symbols" : "By the numerals") : Voicing(rawValue: parts[2])?.name ?? Style.named[parts[2]]?.name ?? rest
         case "t" where parts[1] == "loud": return parts[2] == "signs" ? "Dynamics of the music" : "Loudness: " + (Drill.Loudness.allCases.first { "\($0)" == parts[2] }?.rawValue.lowercased() ?? rest)
         case "t" where parts[1] == "even": return "Evenness"
         default: return parts[1] == "hand" ? (parts[2] == "0" ? "Right hand" : "Left hand") : parts[1] == "keys" ? (parts[2] == "few" ? "Keys with up to 3 signs" : "Keys with 4 signs and more")
@@ -78,13 +78,13 @@ struct Ability: Identifiable, Hashable {
         case ("h", let skill): return item.hasPrefix(skill + ":")
         case ("p", let what):
             guard let (_, voicing) = Harmony.split(item), let key = Harmony.key(item) else { return false }
-            return what == "voicing" ? voicing.rawValue == parts[2] : what == "keys" && (abs(key.sharps) > 3) == (parts[2] == "many")
+            return what == "voicing" ? (Harmony.style(item)?.id ?? voicing.rawValue) == parts[2] : what == "keys" && (abs(key.sharps) > 3) == (parts[2] == "many")
         case ("i", let what):
             guard let way = Solo.way(item), let key = Harmony.key(item) else { return false }
             return what == "way" ? way.rawValue == parts[2] : what == "keys" && (abs(key.sharps) > 3) == (parts[2] == "many")
         case ("l", let what):
-            guard let (way, sharps) = Leads.split(item) else { return false }
-            return what == "way" ? way.rawValue == parts[2] : what == "keys" && (abs(sharps) > 3) == (parts[2] == "many")
+            guard let (_, sharps) = Leads.split(item) else { return false }
+            return what == "way" ? Leads.group(item) == parts[2] : what == "keys" && (abs(sharps) > 3) == (parts[2] == "many")
         case ("o", "step"): return item == parts[2]
         case ("t", let what):
             guard let (group, key) = Drill.split(item), let drill = Drill(group) else { return false }

@@ -2316,6 +2316,85 @@ final class UITests: XCTestCase {
         shot("wrong bass notes, judged")
     }
 
+    /// Styles: where they are chosen; one in Progressions and one in Lead sheets, played as written, all right; a song as a page of numbers, upright and on its side; one
+    /// song in three styles, whose rhythm nobody plays here, and a whole one in a style of one's own.
+    func testStyles() {
+        let common = #""gap":2,"gapSame":2,"waitForPedal":true"#
+        func play(_ page: String, _ settings: String, _ caption: String) {
+            begin("{\(common),\(settings)}", page)
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+            step("pedal")
+            said("(?s)" + caption, 20)
+        }
+        func harmony(_ style: String, _ progression: String, _ more: String = "") -> String {
+            "\"autoHarmony\":false,\"harmony\":{\"progressions\":[\"\(progression)\"],\"voicings\":[],\"rhythms\":[\"\(style)\"],\"keys\":[7],\"tempo\":110,\"listens\":false\(more)}"
+        }
+        func leads(_ way: String, _ keys: String, _ tune: String, _ tempo: Int) -> String {
+            "\"autoLeads\":false,\"leads\":{\"ways\":[\(way.isEmpty ? "" : "\"\(way)\"")],\"rhythms\":[\(way.isEmpty ? "\"push\"" : "")],\"keys\":[\(keys)],\"tunes\":[\(tune.isEmpty ? "" : "\"\(tune)\"")],\"tempo\":\(tempo),\"listens\":false}"
+        }
+        // Where they are chosen.
+        begin("{\(common),\(harmony("country", "I-IV-V-I"))}", "Progressions")
+        let link = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Styles'")).firstMatch
+        for _ in 0..<14 where !link.isHittable { app.swipeUp(velocity: 700) }
+        shot("the row of the styles")
+        link.tap()
+        XCTAssertTrue(app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Chords on 1 and 3'")).firstMatch.waitForExistence(timeout: 5))
+        shot("the styles")
+        let last = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Salsa: montuno'")).firstMatch
+        for _ in 0..<14 where !last.isHittable { app.swipeUp(velocity: 700) }
+        shot("the last styles")
+        // In Progressions.
+        for (style, progression, name) in [("country", "I-IV-V-I", ".*country: bass and chord in turn.*"), ("swing", "ii7-V7-Imaj7*2", ".*swing: 1 and the and after 2.*"), ("waltz", "I-IV-V-I", ".*waltz.*"), ("bossa", "ii7-V7-Imaj7*2", ".*bossa nova.*")] {
+            play("Progressions", harmony(style, progression), name)
+            shot("\(style) begins")
+            sleep(6)
+            shot("\(style) played")
+            if style == "country" {
+                app.buttons["What to do"].tap()
+                sleep(2)
+                shot("\(style), what to do")
+                begin("{\(common),\(harmony(style, progression))}", "Progressions")
+                step("pedal")
+            }
+            said("(?s).*100 ?% right.*", 90)
+        }
+        // Under a tune.
+        play("Lead sheets", leads("", "0", "", 110), ".*rock: 1 and the and after 2.*")
+        sleep(8)
+        shot("a song in a style")
+        said("(?s).*: 100 ?% right.*", 90)
+        // A page of numbers.
+        for side in ["upright", "on its side"] {
+            XCUIDevice.shared.orientation = side == "upright" ? .portrait : .landscapeLeft
+            play("Lead sheets", leads("chart", "-3", "ewld-1110", 180), "Aloha Oe.*number chart.*")
+            shot("numbers, \(side), begin")
+            XCTAssertTrue(app.staticTexts["In E♭ major"].exists)
+            XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Aloha' AND label CONTAINS 'major'")).firstMatch.exists, "the key stays on the page")
+            sleep(12)
+            shot("numbers, \(side), played")
+            said("(?s).*: 100 ?% right.*", 90)
+            shot("numbers, \(side), judged")
+        }
+        XCUIDevice.shared.orientation = .portrait
+        step("bass")
+        play("Lead sheets", leads("chart", "2", "ewld-1110", 180), "Aloha Oe.*number chart.*")
+        said("(?s).*: [0-9]{1,2} ?% right.*", 90)
+        shot("numbers with wrong bass notes, judged")
+        // The rhythm is the player's.
+        play("Lead sheets", leads("named", "0", "", 160), ".*one song, three styles.*")
+        sleep(3)
+        shot("three styles, the drums")
+        sleep(8)
+        shot("three styles, played")
+        said("(?s).*% right.*(: more like |: not heard).*", 120)
+        shot("three styles, judged")
+        play("Lead sheets", leads("choice", "0", "ewld-1110", 180), "Aloha Oe.*whole song in your own style.*")
+        sleep(4)
+        shot("one's own style")
+        said("(?s).*First half: no style that the app knows.*", 120)
+        shot("one's own style, judged")
+    }
+
     private func begin(_ settings: String, _ page: String, checkUp: Bool = false) {
         app.terminate()
         app.launchArguments = ["-checkUp", checkUp ? "YES" : "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]

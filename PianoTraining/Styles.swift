@@ -7,6 +7,12 @@ struct Style: Identifiable {
     enum Step: Int, CaseIterable {
         case held, ballad, rock, fine, offbeat, swing, soul, latin
         var name: String { ["Held chords", "Ballad", "Rock and pop", "Sixteenths, and in three", "Off the beat", "Swing and blues", "Gospel, soul and funk", "Latin"][rawValue] }
+        /// Of the practice: all its rhythms are one part of a training.
+        var part: String { "style-\(self)" }
+        init?(part: String) {
+            guard let own = Self.allCases.first(where: { $0.part == part }) else { return nil }
+            self = own
+        }
     }
     /// What a band calls it. Several rhythms belong to one kind.
     enum Kind: String, CaseIterable {
@@ -64,6 +70,8 @@ struct Style: Identifiable {
     /// So many bars until it begins anew.
     var bars: Int { max(1, right.split(separator: "|").count) }
     var hasBass: Bool { !left.isEmpty }
+    /// What the hands do, as a sentence.
+    var task: String { details.prefix(1).uppercased() + details.dropFirst() + "." }
 
     static let named = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
 

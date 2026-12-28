@@ -62,7 +62,7 @@ extension Settings {
             (harmony.practice, harmony.most, harmony.step, harmony.varied, harmony.source) = (first.harmony.practice, first.harmony.most, first.harmony.step, first.harmony.varied, first.harmony.source)
             (push.firstTempo, push.tries) = (first.push.firstTempo, first.push.tries)
             (harmony.timing, harmony.judgeLength, harmony.exact) = (first.harmony.timing, first.harmony.judgeLength, first.harmony.exact)
-            (harmony.showsNew, harmony.listens) = (first.harmony.showsNew, first.harmony.listens)
+            (harmony.showsNew, harmony.listens, harmony.drums, harmony.drumming) = (first.harmony.showsNew, first.harmony.listens, first.harmony.drums, first.harmony.drumming)
             (harmonyErrors, easySteps, leastPlayed) = (first.harmonyErrors, first.easySteps, first.leastPlayed)
             resetJudging()
         case .solo:
@@ -73,7 +73,7 @@ extension Settings {
             (leadsRule, leadsTarget, leadsMargin, leadsOrder) = (first.leadsRule, first.leadsTarget, first.leadsMargin, first.leadsOrder)
             (leads.first, leads.most, leads.step) = (first.leads.first, first.leads.most, first.leads.step)
             (leads.timing, leads.judgeLength, leads.exact) = (first.leads.timing, first.leads.judgeLength, first.leads.exact)
-            (leads.showsNew, leads.listens) = (first.leads.showsNew, first.leads.listens)
+            (leads.showsNew, leads.listens, harmony.drums, harmony.drumming) = (first.leads.showsNew, first.leads.listens, first.harmony.drums, first.harmony.drumming)
             (leadsErrors, easySteps, leastPlayed) = (first.leadsErrors, first.easySteps, first.leastPlayed)
             resetJudging()
         case .spare:
@@ -518,6 +518,7 @@ struct SettingsSheet: View {
         Section {
             Toggle("Numbers instead of numerals", "1 5 6- 4 in place of I V vi IV, as bands in Nashville write chords. In minor the home chord is 6-.", isOn: $settings.harmony.numbers)
         }
+        Section("Styles") { Drums(settings: $settings) }
         Section {
             Number(.timing, usual: first.harmony.timing, $settings.harmony.timing, 10...300, step: 10) { "\($0) ms early or late" }
             Toggle(.noteLength, isOn: $settings.harmony.judgeLength)
@@ -541,6 +542,7 @@ struct SettingsSheet: View {
         } footer: {
             Text("Of the chords only the first one is written out, and none where the left hand is yours. The tempo and the level of the tunes follow how much is right.")
         }
+        Section("Styles") { Drums(settings: $settings) }
         Section {
             Number(.timing, usual: first.leads.timing, $settings.leads.timing, 10...300, step: 10) { "\($0) ms early or late" }
             Toggle(.noteLength, isOn: $settings.leads.judgeLength)
@@ -800,6 +802,42 @@ struct Waits: View {
                usual: Settings.first.gap, $settings.gap, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
         Number("Wait in the same key signature", "Beats between two exercises in the same key. At 0 they follow each other as one piece where metre and tempo stay the same.",
                usual: Settings.first.gapSame, $settings.gapSame, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
+    }
+}
+
+/// The drums of the styles, the same in Progressions and in Lead sheets.
+struct Drums: View {
+    @Binding var settings: Settings
+
+    var body: some View {
+        Toggle(.drums, isOn: $settings.harmony.drums).padding(.vertical, 6)
+        if settings.harmony.drums { Number(.drumming, usual: Settings.first.harmony.drumming, $settings.harmony.drumming, 10...100, step: 5) { "\($0)%" }.padding(.vertical, 6) }
+    }
+}
+
+/// Which styles, from easy to hard.
+struct StylesPage: View {
+    @Binding var chosen: Set<String>
+
+    var body: some View {
+        PaperList {
+            ForEach(Style.Step.allCases, id: \.self) { step in
+                Section(step.name) {
+                    ForEach(Style.all.filter { $0.step == step }) { style in
+                        Toggle(style.name, style.details, isOn: Binding { chosen.contains(style.id) } set: { _ in chosen.formSymmetricDifference([style.id]) }).padding(.vertical, 4)
+                    }
+                }
+            }
+        }
+        .font(.title3)
+        .navigationTitle("Styles")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    static func link(_ chosen: Binding<Set<String>>) -> some View {
+        NavigationLink { StylesPage(chosen: chosen) } label: {
+            LabeledContent("Styles") { Text(chosen.wrappedValue.isEmpty ? "None" : chosen.wrappedValue.count == 1 ? Style.named[chosen.wrappedValue.first!]?.name ?? "1 chosen" : "\(chosen.wrappedValue.count) chosen") }.padding(.vertical, 6)
+        }
     }
 }
 

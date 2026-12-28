@@ -259,23 +259,29 @@ struct SightReadingView: View {
     private func line(_ row: SightReader.Row, _ width: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if row.line.start == 0, !row.passage.goesOn || reader.phase != .playing { heading(row.passage) }
-            SwingMarks(row.passage.piece, row.line, width: reader.width)
-            if let own = row.passage.tapping?.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
             let ending = reader.ending(of: row)
-            LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
-                .overlay(alignment: .trailing) { if ending == .goesOn { GoesOn() } }
+            if isChart(row) { ChartView(row: row, reader: reader, settings: settings) } else {
+                SwingMarks(row.passage.piece, row.line, width: reader.width)
+                if let own = row.passage.tapping?.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
+                LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
+                    .overlay(alignment: .trailing) { if ending == .goesOn { GoesOn() } }
+            }
             if case .counted(let beats) = ending {
                 CountOff(row: row, reader: reader, beats: beats)
                     .overlay(alignment: .trailing) { if canHear(row.passage), isBare(row.passage) { HStack(spacing: 24) { again(row.passage) }.padding(.leading, 12).background(Color.paper) } }
             }
         }
         .frame(width: width)
-        .padding(.vertical, 10)
+        .padding(.vertical, isChart(row) ? 0 : 10)
     }
+
+    /// Numbers stand in place of the staves.
+    private func isChart(_ row: SightReader.Row) -> Bool { row.passage.tapping?.chart.isEmpty == false }
 
     /// The height of a row while it is played.
     private func high(_ row: SightReader.Row, _ width: Double) -> Double {
         let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
+        if isChart(row) { return Double(words) + ChartView.height(row) + (reader.ending(of: row).map { $0 == .goesOn } == false ? CountOff.height + 4 : 0) }
         return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
             + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4)
             + (reader.ending(of: row).map { $0 == .goesOn } == false ? CountOff.height + 4 : 0)
@@ -301,7 +307,9 @@ struct SightReadingView: View {
         guard rows.indices.contains(reader.current) else { return rows[...] }
         func fits(_ range: ClosedRange<Int>) -> Bool { rows[range].reduce(0) { $0 + high($1, width) } <= height }
         // Where there is room, the line before always stays, above the present one and the next.
-        let now = reader.current, first = now > 0 && (fits(now - 1...min(now + 1, rows.count - 1)) || reader.top < now && fits(now - 1...now)) ? now - 1 : now
+        // A page of numbers stands still, as long as all of it has room.
+        let now = reader.current, own = isChart(rows[now]) ? rows.indices.filter { rows[$0].passage === rows[now].passage } : []
+        let first = !own.isEmpty && fits(own.first!...own.last!) ? own.first! : now > 0 && (fits(now - 1...min(now + 1, rows.count - 1)) || reader.top < now && fits(now - 1...now)) ? now - 1 : now
         var last = first, room = height
         while last < rows.count, room > 0 { (room, last) = (room - high(rows[last], width), last + 1) }
         return rows[first..<min(last + 1, rows.count)]

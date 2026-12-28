@@ -252,7 +252,7 @@ struct LeadExercise {
     /// Where the left hand is free: what it has to play. The notes of its staff are one way to do so.
     let unders: [Under]
     /// In a style: the drums. Of a number chart: each bar with its chords, as they stand in it.
-    let drums: [Style.Beat], chart: [(tick: Int, names: [String])]
+    let drums: [Style.Beat], chart: [(tick: Int, names: [String], chords: [String])]
     /// The chord notes, which nobody has to read: by staff, beginning and key.
     private let chords: Set<[Int]>
 
@@ -572,11 +572,11 @@ struct LeadExercise {
         self.line = way.group == .accompany ? line : []
         drums = styled?.drums ?? []
         chart = way != .chart ? [] : own.bars.indices.map { bar in
-            let here = changes.filter { $0.from / whole == bar }
-            return (bar * whole, here.map { change in
-                let chord = Numeral(letter: change.chord.letter, semitones: change.chord.semitones, type: change.chord.type)
-                return chord.number(isMinor: tune.minor) + (change.chord.bass.map { "/" + Numeral.place($0.letter, $0.semitones, isMinor: tune.minor) } ?? "")
-            })
+            let here = changes.indices.filter { changes[$0].from / whole == bar }
+            return (bar * whole, here.map { index in
+                let own = changes[index].chord, chord = Numeral(letter: own.letter, semitones: own.semitones, type: own.type)
+                return chord.number(isMinor: tune.minor) + (own.bass.map { "/" + Numeral.place($0.letter, $0.semitones, isMinor: tune.minor) } ?? "")
+            }, here.map { index in symbols.first { $0.0 == changes[index].from }?.1 ?? "" })
         }
         self.bass = styled?.bass ?? (way.voicing?.needsBass == true && way != .left ? zip(bass, changes).map { ($0.key, $1.from, $1.to) } : [])
     }

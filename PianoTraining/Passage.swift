@@ -59,8 +59,8 @@ final class Passage {
         var drums: [Style.Beat] = [], drumming = 60
         /// Where the rhythm is free: the style that it has to have, from tick to tick.
         var feels: [Feel] = []
-        /// A page of numbers in place of the staves: each bar with its chords.
-        var chart: [(tick: Int, names: [String])] = []
+        /// A page of numbers in place of the staves (ChartView.swift): each bar with its chords, also by their names.
+        var chart: [(tick: Int, names: [String], chords: [String])] = []
         /// From memory: the ticks of the symbols that are hidden until their chord was due.
         var hidden: Set<Int> = []
         /// The part of a beat that the first of two eighths has.

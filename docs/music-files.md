@@ -41,7 +41,8 @@ Sight reading takes both kinds, each by itself or both together.
 
       python3 -I tools/sight-reading/make-leads.py LIST.json PianoTraining/NAME.leads
 
-- `tools/sight-reading/make-songs.py` adds the whole tunes, which the ways with whole tunes need.
+- `tools/sight-reading/make-songs.py` adds the whole tunes, which the ways with whole tunes and the number charts need.
+- Which tune comes in which [style](trainings.md#styles) goes by its title (`songs` in `Styles.swift`), then by the style that the file names for it (`tags`), then by its metre alone.
 - Two files for Improvisation are made from the `.leads` files, and have to be made again when one of these changes: `order-songs.py` lists the whole tunes in `Whole.songs`, `make-ideas.py` writes the ideas to copy into `Tunes.ideas`:
 
       python3 -I tools/sight-reading/order-songs.py PianoTraining
