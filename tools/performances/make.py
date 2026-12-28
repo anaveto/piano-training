@@ -166,7 +166,7 @@ def main():
         for c in all_: groups[c["double"] or c["path"] or c["id"]].append(c)
         takes = []
         for group in groups.values():
-            lead = next((c for c in group if c["video"]), group[0]); known = [heard[c["id"]] for c in group if c["id"] in heard]
+            lead = next((c for c in group if c["video"]), None) or next((c for c in group if (piece, c["id"]) in shares), group[0]); known = [heard[c["id"]] for c in group if c["id"] in heard]
             player = next((c["player"] for c in group if c["player"]), "") or names.get(lead["video"] or "", "")
             years = [int(y) for y in [lead["year"]] + [k["year"] for k in known] if y and y.isdigit() and int(y) > 1900]
             takes.append(dict(lead, player=player, rank=max([k["rank"] or 0 for k in known], default=None), year=min(years, default=None), mates=[c for c in group if c["path"]], better=sorted((c for c in group if c["path"] and c is not lead and (c.get("exact") or 0) > (lead.get("exact") or 0) + 0.02), key=lambda c: -c["exact"]) if lead["path"] else [], named=lead["id"][:3] not in ("MAJ", "Gia", "Ari", "LON")))
