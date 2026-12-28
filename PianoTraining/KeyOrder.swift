@@ -11,4 +11,9 @@ extension MusicKey {
     }
     /// Its place among the keys of its mode, the most frequent first, on the measure of signs: 0 for the first one, 7 for the last.
     var place: Double { Self.places[rawValue] }
+
+    /// The place of a signature on the same measure, for music that is taken by its signs whatever its mode: a major key and its relative minor counted together.
+    static func place(signs: Int) -> Double { Double(signatures.firstIndex(of: signs)!) / 2 }
+    private static let signatures = (-7...7).sorted { (-both($0), $0) < (-both($1), $1) }
+    private static func both(_ signs: Int) -> Double { uses[signs + 7] + uses[signs + 22] }
 }

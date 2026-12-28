@@ -287,21 +287,15 @@ struct Leads: Codable, Equatable {
     var tempo = 80
     /// Which accompaniment that was taken from a piece the left hand plays in "Tune and chords".
     var accompaniment: String?
-    var listens = false
     /// The app plays the tune that is accompanied.
     var tune = true
-    /// The app plays the bass where the voicing has none; the octave of a chord has to be right, too; milliseconds that are still green.
-    var bass = true
-    var exact = false
+    /// Milliseconds off the beat that are still green.
     var timing = 120
-    var judgeLength = true
     /// The automatic mode: only the chosen ways and keys; quarter notes a minute at the very start and at the most, and per cent by which that changes.
     var chosen = false
     var first = 60
     var most = 160
     var step = 5
-    /// What is new comes with all its notes written down, until it was right once.
-    var showsNew = false
     /// The styles that were chosen (Styles.swift).
     var rhythms: Set<String> = []
 
@@ -315,7 +309,7 @@ struct Leads: Codable, Equatable {
         let isAll = !chosen || ways.isEmpty && rhythms.isEmpty
         // The styles go on from the held chord.
         for way in LeadWay.allCases.filter({ (isAll || ways.contains($0)) && (hasSongs || !$0.isWhole) }).map({ (id: $0.rawValue, level: $0.level) }) + Style.all.filter({ isAll || rhythms.contains($0.id) }).map({ (id: $0.id, level: LeadWay.block.level + $0.level) }) {
-            for sharps in chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey(rawValue: sharps + 7).place, "\(way.id):\(sharps)")) }
+            for sharps in chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey.place(signs: sharps), "\(way.id):\(sharps)")) }
         }
         return all.sorted { ($0.level, $0.item) < ($1.level, $1.item) }.map(\.item)
     }

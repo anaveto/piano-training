@@ -46,11 +46,6 @@ extension Course {
     func remark(_ item: String) -> String? { isPlacing ? "check-up" : isNew(item) ? "new" : nil }
     /// One comes the next time that the training begins.
     var awaitsPlacement: Bool { isPlacing || (isUntouched || isOutdated || lacksSpeeds || lacksLeaps) && Self.checksUp && ![.passages, .performing].contains(subject) }
-    /// Chord notation: major and minor chords can be read, from which playing by chord symbols begins.
-    var readsChords: Bool {
-        let first = path.filter { ["", "m"].contains(Chord(id: $0)?.type.rawValue) }
-        return first.filter(isFirm).count >= min(8, first.count)
-    }
     private var readsLevels: Bool { subject == .keys && !settings.reading.isBookAlone }
     /// The check-up goes by kinds; Technique by speeds, and extracts by levels.
     var hasKinds: Bool { !climbs && !readsLevels }

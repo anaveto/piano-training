@@ -406,6 +406,9 @@ func handleLine(_ line: String) {
             let line = value("line").split(separator: ",").map { $0.split(whereSeparator: { "@:".contains($0) }).map { Double($0)! } }
             half = Double(value("half"))!; modelled = Double(value("modelled"))!; goal = value("goal"); change = value("change"); notes = Int(value("notes"))!
             improvise(Double(value("begin"))!, list("motif"), list("steps").map { Int($0) }, copied: Double(value("copied"))!, line: line.map { (Int($0[0]), $0[1], $0[2]) })
+            // After a pause it goes on with a bar in the middle.
+            let first = Double(value("begin"))! + Double(value("from"))! * 60 / solo.tempo - 0.02
+            planned.removeAll { $0.time < first }
         }
         return
     }

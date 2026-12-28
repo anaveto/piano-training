@@ -111,11 +111,7 @@ struct SheetLine: View {
                     let span = span(bar), top = Double(line.staves[0]) - 2 * Drawing.space, bottom = Double(line.staves.last!) + 6 * Drawing.space
                     context.fill(Path(roundedRect: CGRect(x: span.lowerBound, y: top, width: span.upperBound - span.lowerBound, height: bottom - top), cornerRadius: Drawing.space / 2), with: .color(color))
                 }
-                plate.drawings[number].ground.forEach { context.fill($0, with: .foreground) }
-                for (note, paths) in plate.drawings[number].notes where !hidden.contains(note) {
-                    let color: GraphicsContext.Shading = chosen.contains(note) ? .color(.accentColor) : colors[note].map { .color($0) } ?? .foreground
-                    paths.forEach { context.fill($0, with: color) }
-                }
+                plate.drawings[number].draw(in: context) { hidden.contains($0) ? nil : chosen.contains($0) ? .color(.accentColor) : colors[$0].map { .color($0) } ?? .foreground }
             }
             .contentShape(.rect)
             .gesture(SpatialTapGesture().onEnded { value in
@@ -132,16 +128,10 @@ struct SheetLine: View {
                     .position(middle)
                 }
                 if let position {
-                    TimelineView(.animation) { timeline in
-                        Canvas { context, _ in
-                            guard let tick = position(timeline.date), tick >= Double(line.start), tick < Double(line.end) else { return }
-                            let space = Drawing.space * scale, top = Double(line.staves[0]) * scale - 3 * space
-                            let x = line.cursor(tick, cursor, beat: plate.beats[plate.beats.number(at: tick)].tick, bars: plate.begins, edges: plate.edges[number])
-                            context.fill(Path(roundedRect: CGRect(x: (Drawing.margin + x) * scale - 0.4 * space, y: top, width: 2 * space, height: Double(line.staves.last!) * scale + 7 * space - top),
-                                              cornerRadius: space / 2), with: .color(.accentColor.opacity(0.22)))
-                        }
+                    MovingBar(line: line, width: Self.width) { date in
+                        guard let tick = position(date), tick >= Double(line.start), tick < Double(line.end) else { return nil }
+                        return line.cursor(tick, cursor, beat: plate.beats[plate.beats.number(at: tick)].tick, bars: plate.begins, edges: plate.edges[number])
                     }
-                    .allowsHitTesting(false)
                 }
             }
         }

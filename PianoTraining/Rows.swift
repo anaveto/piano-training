@@ -352,8 +352,6 @@ extension Settings {
 extension Words {
     static let automatic = Words("Automatic", "The app chooses what comes next, by what went right and wrong before. Off: only what is chosen on this page.")
     static let chosen = Words("Only what is chosen", "The app keeps to what is ticked below. Off: it goes through everything, from easy to hard.")
-    static let target = Words("Target", "With fewer right notes than this the exercises get easier or slower, with more they get harder or faster. Automatic practice has its own numbers.")
-    static let leeway = Words("Leeway around the target", "How far the result may be from the target before anything changes. With 80 and 5, nothing changes from 75 to 85% right.")
     static let counts = Words("An exercise counts from", "If you play fewer notes than this, for example because you stop early, the exercise is left out of the results.")
     static let source = Words("Most frequent in", "Which music tells how frequent a chord or a progression is. The most frequent ones come first.")
     static let firstTempo = Words("Tempo at the very start", "The tempo of the very first exercises. After that it follows how much is right.")
@@ -390,7 +388,7 @@ extension Words {
     static let showAnswer = Words("Show answer when incorrect", "The right answer is shown and the next question follows. Off: the same question stays until it is right.")
     static let firstWait = Words("Wait before the first question", "The silence between the start and the first question.")
     static let staffSize = Words("Size of the staff", "How large the notes are. The same in “Notes and chords by ear”, “Playing by ear”, “Transposing by ear”, “Chord notation” and “Keys, intervals, analysis”.")
-    static let errors = Words("Rows under “Most errors”", "How many lines the list of most errors has. Each training has its own number.")
+    static let errors = Words("Rows under “Most errors”", "How many lines the list of most errors has, in every training.")
     static let frequent = Words("Most frequent chords", "How many of the most frequent chords are asked. The percentage: how much of all written chords they are.")
     static let levels = Words("Level to read", "Only music between these two levels comes. The scale is the same in the whole app: 0 is the easiest, 12 the hardest.")
     static let tunes = Words("Level to read", "Only tunes between these two levels come. The scale is the same in the whole app, from 0 to 12; the tunes here go up to 6.")

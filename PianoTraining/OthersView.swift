@@ -5,10 +5,6 @@ struct OthersView: View {
     let player: Player
     let statistics: Statistics
     let course: Course
-    @State private var showsProgress = false
-    @State private var showsSettings = false
-    @State private var started = false
-    @State private var byPedal = false
     @State private var settings = Settings.load()
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
@@ -16,50 +12,29 @@ struct OthersView: View {
     private var own: Others { settings.others }
 
     var body: some View {
-        VStack(spacing: 24) {
-            PaperList {
-                Section {
-                    Toggle(.automatic, isOn: $settings.autoOthers).padding(.vertical, 6)
-                    if settings.autoOthers { CourseView(course: course).padding(.vertical, 6) } else {
-                        Menued(Words("What you practise", own.step.details), OthersStep.allCases, $settings.others.step, \.name).padding(.vertical, 6)
-                        Number("Stage", "Each step has three: less help, and a smaller distance.", usual: nil, $settings.others.stage, 1...3) { "\($0): \(own.step.stage($0))" }.padding(.vertical, 6)
-                        if own.step != .band {
-                            Picker("How hard the music is", "As in Sight reading. The next piece is the one that comes nearest.", selection: $settings.others.level) { ForEach(Array(stride(from: 1.0, through: 9.0, by: 0.5)), id: \.self) { Text("Level \($0.formatted())").tag($0) } }.pickerStyle(.menu).padding(.vertical, 6)
-                        }
-                        Number(.tempo, usual: nil, $settings.others.share, 40...120, step: 5) { "\($0)% of the tempo on the page" }.padding(.vertical, 6)
+        SetUpPage(player, statistics, course, $settings, errorsBy: "step", isEmpty: false) {
+            Section {
+                Toggle(.automatic, isOn: $settings.autoOthers).padding(.vertical, 6)
+                if settings.autoOthers { CourseView(course: course).padding(.vertical, 6) } else {
+                    Menued(Words("What you practise", own.step.details), OthersStep.allCases, $settings.others.step, \.name).padding(.vertical, 6)
+                    Number("Stage", "Each step has three: less help, and a smaller distance.", usual: nil, $settings.others.stage, 1...3) { "\($0): \(own.step.stage($0))" }.padding(.vertical, 6)
+                    if own.step != .band {
+                        Picker("How hard the music is", "As in Sight reading. The next piece is the one that comes nearest.", selection: $settings.others.level) { ForEach(Array(stride(from: 1.0, through: 9.0, by: 0.5)), id: \.self) { Text("Level \($0.formatted())").tag($0) } }.pickerStyle(.menu).padding(.vertical, 6)
                     }
-                } footer: {
-                    Text("The app plays the other part: a singer, the second player at the piano, a band. It never stops for a mistake. Afterwards it says how far apart your notes were, in thousandths of a second. Two good players are usually 30 to 50 apart.")
+                    Number(.tempo, usual: nil, $settings.others.share, 40...120, step: 5) { "\($0)% of the tempo on the page" }.padding(.vertical, 6)
                 }
-                Section {
-                    Toggle("The other part on the page", "Its notes stand above yours, as in real piano parts of songs.", isOn: $settings.others.voice).padding(.vertical, 6)
-                    Toggle("Sign for the breath", "A circle that fills in the beat before the singer comes in. It stands for the breath that you would see and hear.", isOn: $settings.others.breath).padding(.vertical, 6)
-                    Toggle("Mark the place", "A bar moves with the music. It makes it easier not to get lost, and you listen less.", isOn: $settings.others.cursor).padding(.vertical, 6)
-                    Toggle("Metronome while you play", "Only where the other part keeps one tempo. Off: you hear the beat from the other part, as in real life.", isOn: $settings.others.clicks).padding(.vertical, 6)
-                    if settings.autoOthers ? own.steps.contains(.band) : own.step == .band { Drums(settings: $settings) }
-                    Waits(settings: $settings)
-                } header: { Text("How") }
-                if !statistics.allTime(.others).isEmpty {
-                    Section("Errors by step") { ErrorsView(subject: .others, rows: settings.othersErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6) }
-                }
+            } footer: {
+                Text("The app plays the other part: a singer, the second player at the piano, a band. It never stops for a mistake. Afterwards it says how far apart your notes were, in thousandths of a second. Two good players are usually 30 to 50 apart.")
             }
-            .font(.title3)
-            StartButton(settings: settings, isDisabled: false, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
-        }
-        .background(Color.paper)
-        .navigationTitle(Subject.others.title)
-        .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: settings) {
-            settings.save()
-            course.adopt(settings)
-        }
-        .toolbar { AboutButton(.others, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .others, color: settings.color(.wrong)) }
-        .navigationDestination(isPresented: $started) { OthersPage(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
-        .onAppear {
-            // Another training may have changed them since this page was made.
-            settings = .load()
+        } more: {
+            Section {
+                Toggle("The other part on the page", "Its notes stand above yours, as in real piano parts of songs.", isOn: $settings.others.voice).padding(.vertical, 6)
+                Toggle("Sign for the breath", "A circle that fills in the beat before the singer comes in. It stands for the breath that you would see and hear.", isOn: $settings.others.breath).padding(.vertical, 6)
+                Toggle("Mark the place", "A bar moves with the music. It makes it easier not to get lost, and you listen less.", isOn: $settings.others.cursor).padding(.vertical, 6)
+                Toggle("Metronome while you play", "Only where the other part keeps one tempo. Off: you hear the beat from the other part, as in real life.", isOn: $settings.others.clicks).padding(.vertical, 6)
+                if settings.autoOthers ? own.steps.contains(.band) : own.step == .band { Drums(settings: $settings) }
+                Waits(settings: $settings)
+            } header: { Text("How") }
         }
     }
 }
@@ -83,19 +58,8 @@ struct OthersPage: View {
             .background(Color.paper)
             .navigationTitle(Subject.others.title)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarLeading) { OthersAccuracy(trainer: trainer) } }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: trainer.accuracy) } }
             .onAppear { trainer.enter() }
-    }
-}
-
-struct OthersAccuracy: View {
-    let trainer: Duettist
-
-    var body: some View {
-        if let accuracy = trainer.accuracy {
-            Text(accuracy, format: .percent.precision(.fractionLength(0))).font(.title2.bold()).monospacedDigit()
-                .accessibilityLabel("Together \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
-        }
     }
 }
 

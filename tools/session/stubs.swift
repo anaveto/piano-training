@@ -50,7 +50,7 @@ struct Plate {
     func play(sound name: String, _ level: Float) throws { sounds.append(name) }
     /// The ticks between the beats.
     var between: [Double] = []
-    func startClicks(_ level: Float, weak: Float, between: Float, sings: Bool = false) {}
+    func startClicks(_ settings: Settings, sings: Bool = false) {}
     func click(at time: Double, strong: Bool, between isBetween: Bool = false) { if isBetween { between.append(time) } else { clicks.append((time, strong)) } }
     func stopClicks() {}
 }

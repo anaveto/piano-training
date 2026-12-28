@@ -6,7 +6,7 @@ Its eighteen trainings go from the names of the keys to a recital.
 
 ![The home page: a large button "Automatic practice", below it the eighteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
-This page describes version 35 (December 2026). The practice times and results in the pictures are made up.
+This page describes version 35.1 (December 2026). The practice times and results in the pictures are made up.
 
 ## What you need
 
@@ -128,6 +128,10 @@ The music for Sight reading and Lead sheets and the files of Repertoire are not 
 
 ## Credits and licenses
 
+**This project is in the public domain** ([LICENSE](LICENSE)). Anyone may use, change, share and sell it, for any purpose, without asking and without naming anyone.
+
+What others made keeps its own license and is named here. An app that is built with the photo reader may be passed on only as AGPL-3.0 asks, with its source; without the photo reader that does not apply.
+
 In this repository or in the app that it builds:
 
 - Voice (the singer of a song): [VocalSet](https://zenodo.org/records/1442513) by Julia Wilkins, Prem Seetharaman, Alison Wahl and Bryan Pardo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changed: three long tones of one singer moved to a note every three half steps, and looped (`tools/make-voice.py`).
@@ -141,7 +145,7 @@ In this repository or in the app that it builds:
 - Type on printed pages: Libre Bodoni, SIL Open Font License (`PianoTraining/LibreBodoni-OFL.txt`).
 - Fingers (`PianoTraining/Fingers.swift`, `PianoTraining/Fingers-v1.bin`): after [auto-fingering](https://github.com/sunstrikes/auto-fingering) by sunstrikes, Apache License 2.0, with its model of printed fingers from Mutopia (CC0), [RANOTE](https://ranote.zzxxccvv.com/en/about/sources) (CC BY 4.0) and PDMX (CC BY 4.0); ten of its weights after [PianoMotion Studio](https://github.com/shafranek-js/pianomotion-studio) by shafranek-js, MIT with attribution. Notices: `PianoTraining/Fingers-LICENSE.txt`.
 - The partner that follows (`PianoTraining/OthersRun.swift`): after the rule of [ACCompanion](https://github.com/CPJKU/accompanion) by the Institute of Computational Perception, Johannes Kepler University Linz, Apache-2.0; changed and written anew in Swift.
-- Voicings (`PianoTraining/Voicing.swift`): after the voicing dictionary of [tonal](https://github.com/tonaljs/tonal), MIT.
+- Voicings (`PianoTraining/Voicing.swift`): after the voicing dictionary of [tonal](https://github.com/tonaljs/tonal) by Felix Roos, MIT (`PianoTraining/Voicing-MIT.txt`).
 - Frequencies of chords (`PianoTraining/ChordOrder.swift`) and progressions (`PianoTraining/Harmony.swift`), counted from:
   - [Chordonomicon](https://huggingface.co/datasets/Musictheory94/Chordonomicon) (arXiv 2410.22046), CC BY-NC 4.0
   - the Real Book statistics of [ChoCo](https://github.com/smashub/choco)

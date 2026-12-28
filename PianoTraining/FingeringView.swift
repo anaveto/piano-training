@@ -5,10 +5,6 @@ struct FingeringView: View {
     let player: Player
     let statistics: Statistics
     let course: Course
-    @State private var showsProgress = false
-    @State private var showsSettings = false
-    @State private var started = false
-    @State private var byPedal = false
     @State private var settings = Settings.load()
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
@@ -16,46 +12,23 @@ struct FingeringView: View {
     private var hasExercises: Bool { settings.autoFingers || !settings.fingering.stages.isEmpty }
 
     var body: some View {
-        VStack(spacing: 24) {
-            PaperList {
-                Section {
-                    Toggle(.automatic, isOn: $settings.autoFingers).padding(.vertical, 6)
-                    if settings.autoFingers { CourseView(course: course).padding(.vertical, 6) }
-                } footer: {
-                    Text("Short passages from real pieces. You find your own fingers and tell them to the app on five keys. Then you see another way, from the printed score or from the app, play both slowly and faster, and keep the one that goes better. On later days you play it without numbers, until it runs.")
-                }
-                if !settings.autoFingers {
-                    Section("What to find fingers for") {
-                        ForEach(Fingering.stagesThere) { stage in
-                            Toggle(stage.name, stage.task, isOn: Binding { settings.fingering.stages.contains(stage) } set: { _ in settings.fingering.stages.formSymmetricDifference([stage]) }).padding(.vertical, 4)
-                        }
+        SetUpPage(player, statistics, course, $settings, errorsBy: "stage", isEmpty: !hasExercises) {
+            Section {
+                Toggle(.automatic, isOn: $settings.autoFingers).padding(.vertical, 6)
+                if settings.autoFingers { CourseView(course: course).padding(.vertical, 6) }
+            } footer: {
+                Text("Short passages from real pieces. You find your own fingers and tell them to the app on five keys. Then you see another way, from the printed score or from the app, play both slowly and faster, and keep the one that goes better. On later days you play it without numbers, until it runs.")
+            }
+            if !settings.autoFingers {
+                Section("What to find fingers for") {
+                    ForEach(Fingering.stagesThere) { stage in
+                        Toggle(stage.name, stage.task, isOn: Binding { settings.fingering.stages.contains(stage) } set: { _ in settings.fingering.stages.formSymmetricDifference([stage]) }).padding(.vertical, 4)
                     }
                 }
-                Section("How") {
-                    Number("Done at", "A passage is done when it runs at this speed.", usual: Settings.first.fingering.goal, $settings.fingering.goal, 60...900, step: 20) { "\($0) notes a minute" }.padding(.vertical, 6)
-                    Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
-                }
-                if !statistics.allTime(.fingers).isEmpty {
-                    Section("Errors by stage") { ErrorsView(subject: .fingers, rows: settings.fingerErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6) }
-                }
             }
-            .font(.title3)
-            StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
+        } more: {
+            Section("Beat") { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
         }
-        .background(Color.paper)
-        .navigationTitle(Subject.fingers.title)
-        .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: settings) {
-            settings.save()
-            course.adopt(settings)
-        }
-        .toolbar { AboutButton(.fingers, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .fingers, color: settings.color(.wrong)) }
-        .navigationDestination(isPresented: $started) {
-            Walls(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) { waits, ask in FingerPage(player, statistics, course, settings, waiting: waits, ask: ask) }
-        }
-        .onAppear { settings = .load() }
     }
 }
 

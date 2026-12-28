@@ -67,14 +67,13 @@ struct Solo: Codable, Equatable {
     var toolProgressions = 5
     var toolKeys = 3
     /// The automatic mode, as in Progressions.
-    var source = ChordSource.both
     var chosen = false
     var first = 70
     var most = 200
     var step = 5
 
     /// The songs for a way, in their order.
-    func songs(_ way: SoloWay) -> [Songs.Entry] {
+    func songs(_ way: SoloWay, _ source: ChordSource = .both) -> [Songs.Entry] {
         Songs.order(way, source).filter { (songs.isEmpty || songs.contains($0.id)) && (keys.contains($0.key) || keys.contains($0.key.relative)) }
     }
 
@@ -90,7 +89,7 @@ struct Solo: Codable, Equatable {
     }
 
     /// "I-V-vi-IV:tones:7", the last number the key: the frequent progressions, the narrow choices and the keys that occur most first.
-    var items: [String] {
+    func items(_ source: ChordSource = .both) -> [String] {
         let some = chosen ? SoloWay.onSongs.filter(ways.contains) : SoloWay.onSongs, every = chosen && !(groups.isEmpty && some.isEmpty) ? Set(groups) : nil
         var all: [(level: Double, item: String)] = []
         for (own, level) in Progression.ladder(source) {
@@ -102,7 +101,7 @@ struct Solo: Codable, Equatable {
             }
         }
         let own = all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)
-        return Self.woven(own, some.map { way in (chosen ? songs(way) : Songs.order(way, source)).map { $0.item(way) } })
+        return Self.woven(own, some.map { way in (chosen ? songs(way, source) : Songs.order(way, source)).map { $0.item(way) } })
     }
 
     /// The songs come once the scales of a whole progression were met; from there on every third item is one: a tune, a song to improvise over, a tune that is
@@ -181,6 +180,8 @@ struct SoloExercise {
     var rest = 3.0
 
     var beats: Double { bar * Double(bars) }
+    /// Where something sounds first, or is played back: before the first bar what the app plays alone, and the bars that are copied from it.
+    var first: Double { -modelled - listened }
     func isUsers(_ beat: Double) -> Bool { way != .fours || step != .own || Int(beat / 16) % 2 == 1 }
     func moment(at beat: Double) -> Int { moments.lastIndex { $0.from <= beat } ?? 0 }
 
