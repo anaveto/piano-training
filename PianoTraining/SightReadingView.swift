@@ -247,7 +247,7 @@ struct SightReadingView: View {
             ToolbarItem(placement: .topBarLeading) {
                 if let accuracy = reader.accuracy {
                     Text(accuracy, format: .percent.precision(.fractionLength(0)))
-                        .font(.title2.bold()).monospacedDigit()
+                        .font(.title2.bold()).monospacedDigit().fixedSize()
                         .accessibilityLabel("Accuracy \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
                 }
             }
