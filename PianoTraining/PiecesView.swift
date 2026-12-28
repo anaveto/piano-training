@@ -402,7 +402,8 @@ struct PieceView: View {
             Text("Free tempo").tag(true)
         }
         .pickerStyle(.segmented).fixedSize()
-        if !settings.playing.isFree { BareNumber("Tempo", nil, $settings.playing.tempo, 20...150, step: 5) { "\($0)% (\(shown(tempo).prefix { $0 != " " }))" } }
+        // Its place stays, so that nothing beside it moves.
+        BareNumber("Tempo", nil, $settings.playing.tempo, 20...150, step: 5) { "\($0)% (\(shown(tempo).prefix { $0 != " " }))" }.opacity(settings.playing.isFree ? 0 : 1).disabled(settings.playing.isFree)
     }
 
     @ViewBuilder private func what(_ piece: Work) -> some View {
@@ -422,7 +423,7 @@ struct PieceView: View {
         .fixedSize()
         Menu {
             Picker("How often", nil, selection: times) { ForEach(Times.allCases, id: \.self) { Text($0.rawValue) } }
-        } label: { Label(times.wrappedValue.rawValue, systemImage: "repeat") }
+        } label: { Label(times.wrappedValue.rawValue, systemImage: "repeat").frame(minWidth: 244, alignment: .leading) }
             .fixedSize()
     }
 
