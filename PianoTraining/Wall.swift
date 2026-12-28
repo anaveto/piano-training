@@ -404,10 +404,10 @@ extension Speeds {
     }
 
     /// The days before the app kept the turns stand in the log of the notes: read once, beside what else goes on.
-    func readTurns(_ folder: URL = .applicationSupportDirectory.appending(path: "notes")) {
+    func readTurns(_ settings: Settings, _ folder: URL = .applicationSupportDirectory.appending(path: "notes")) {
         guard UserDefaults.standard.object(forKey: "turns") == nil else { return }
         keepWalls()
-        let today = today(), settings = Settings.load()
+        let today = today()
         Task {
             let old = await Task.detached(priority: .utility) { Wall.turns(folder, today: today, settings) }.value
             guard !old.isEmpty else { return }

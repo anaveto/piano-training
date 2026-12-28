@@ -10,6 +10,10 @@ import Foundation
     func stopClicks() {}
 }
 
+extension Settings {
+    static func load() -> Settings { UserDefaults.standard.data(forKey: "settings").flatMap { try? Settings(saved: $0) } ?? Settings() }
+}
+
 struct Plate {
     let engraving: Engraving
     init(_ sheet: Sheet) throws {

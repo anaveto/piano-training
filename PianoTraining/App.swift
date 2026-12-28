@@ -134,7 +134,7 @@ struct HomeView: View {
             .onAppear {
                 midi.scan(true)
                 SkillMap.shared.refresh()
-                Speeds.shared.readTurns()
+                Speeds.shared.readTurns(.load())
                 Inbox.shared.isOpen = false
             }
             .onDisappear { midi.scan(false) }
