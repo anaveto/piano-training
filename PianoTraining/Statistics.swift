@@ -145,6 +145,7 @@ final class Statistics {
         pending += gap
         active = (subject, now)
         Date.practised(at: now)
+        Notices.shared.practised(gap, now: now)
         if pending >= 10 { keep(now) }
         return gap
     }

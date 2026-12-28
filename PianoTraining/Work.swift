@@ -9,6 +9,9 @@ import SwiftUI
     var isAtEnd: Bool { get }
     /// The right pedal is a part of what is played.
     var usesRightPedal: Bool { get }
+    /// What the player says before the app does, where the settings ask for it. After an exercise or an answer the engine gives nothing away, asks with
+    /// `verdict.ask`, and shows its own verdict only when `judge` is called; it says how it goes on.
+    var verdict: OwnVerdict { get }
     func guide(_ settings: Settings) -> Guide?
     /// A pause: what stands open comes again when it goes on.
     func hold()
@@ -64,7 +67,8 @@ extension SightReader: Engine {
 }
 
 extension EnvironmentValues {
-    /// While the work waits for the pedal: the sign for it. Each page has a place at its lower end where nothing else stands then.
+    /// While the work waits for the pedal: the sign for it; while it waits for the player's own verdict: the panel for that. Each page has a place at its
+    /// lower end where nothing else stands then.
     @Entry var sign: PedalSign?
 }
 
@@ -101,15 +105,20 @@ struct WorkPage: ViewModifier {
         _isOn = State(initialValue: !waiting)
     }
 
+    private let notices = Notices.shared
     private var isAway: Bool { midi.connected == nil || scenePhase != .active }
-    private var runs: Bool { isOn && !isAway && !isCovered && !isGuided && !isEmpty }
+    private var runs: Bool { isOn && !isAway && !isCovered && !isGuided && !isEmpty && !notices.holds }
     private var isOver: Bool { isReady && engine.isAtEnd }
     private var name: String { engine.course.subject.rawValue }
+    private var sign: PedalSign? {
+        if isOn { return engine.verdict.isOpen ? PedalSign(settings: settings, verdict: (engine.verdict, engine.course.subject)) : nil }
+        return canStart ? PedalSign(settings: settings, sparesRight: engine.usesRightPedal) : nil
+    }
     private var canStart: Bool { !isAway && !isEmpty && (!isOver || repeats) }
 
     func body(content: Content) -> some View {
         content
-            .environment(\.sign, !isOn && canStart ? PedalSign(settings: settings, sparesRight: engine.usesRightPedal) : nil)
+            .environment(\.sign, sign)
             .overlay {
                 if midi.connected == nil { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
             }
@@ -123,10 +132,21 @@ struct WorkPage: ViewModifier {
                 }
                 if let practice { Button("End") { practice.end() } }
             }
-            .onPedal { if !isOn || settings.pedal != 64 || !engine.usesRightPedal { toggle() } }
+            .onAct { act in
+                if running, engine.verdict.isOpen {
+                    engine.verdict.act(act)
+                    return true
+                }
+                guard act == .confirm else { return false }
+                if !isOn || settings.pedal != 64 || !engine.usesRightPedal { toggle() }
+                return true
+            }
             .onAppear {
                 before = before ?? statistics.today(engine.course.subject)
+                tell()
+                engine.verdict.note = { statistics.notes.add($0) }
                 midi.onKey = { note, down, time, velocity in
+                    if down, running, engine.verdict.isOpen { return engine.verdict.key(note) }
                     if down { statistics.notes.strike(note, velocity) }
                     engine.key(note, down, at: time, velocity: velocity)
                     if running { practised() }
@@ -138,16 +158,26 @@ struct WorkPage: ViewModifier {
             .onDisappear {
                 (midi.onKey, midi.onSustain) = (nil, nil)
                 if practice == nil { UIApplication.shared.isIdleTimerDisabled = false }
+                engine.verdict.drop()
                 engine.stop()
                 rest()
+                notices.isAtWork = false
                 log.notice("work on \(name, privacy: .public) closes")
             }
             .onChange(of: [runs, isAway, isEmpty], initial: true) { update() }
             .onChange(of: isOver) { if isOver { isOn = false } }
-            .onChange(of: settings) { if running { start(false) } }
+            .onChange(of: settings) {
+                tell()
+                if running {
+                    engine.verdict.drop()
+                    start(false)
+                }
+            }
+            // The time of the exercise ends where the player's verdict begins.
+            .onChange(of: engine.verdict.isOpen) { if engine.verdict.isOpen { rest() } else if running { practised() } }
             .task(id: running) {
                 while running, !Task.isCancelled {
-                    if engine.isAttended { practised() }
+                    if engine.isAttended, !engine.verdict.isOpen { practised() }
                     try? await Task.sleep(for: .seconds(1))
                 }
             }
@@ -163,6 +193,12 @@ struct WorkPage: ViewModifier {
         if isAway, isReady, settings.waitForPedal { isOn = false }
         let ran = running
         running = runs
+        notices.isAtWork = running
+        if engine.verdict.isOpen {
+            running ? engine.verdict.resume() : engine.verdict.hold()
+            if !running { rest() }
+            return
+        }
         if running || !isReady && !isAway && !isEmpty {
             (isReady, began) = (true, began || running)
             start(!running)
@@ -179,6 +215,9 @@ struct WorkPage: ViewModifier {
         rest()
     }
 
+    /// What a notice goes by while this page is open. In Automatic practice a break comes only between two areas.
+    private func tell() { (notices.settings, notices.breakAfter) = (settings, practice == nil ? settings.otherBreak : 0) }
+
     private func practised() { if let practice { practice.practise() } else { statistics.practise(engine.course.subject) } }
     private func rest() { if let practice { practice.rest() } else { statistics.rest() } }
 }
@@ -190,32 +229,46 @@ extension View {
     }
 
     /// What the pedal does on this page, until another page stands above it.
-    func onPedal(_ action: @escaping () -> Void) -> some View { modifier(PedalAction(action: action)) }
+    func onPedal(_ action: @escaping () -> Void) -> some View {
+        onAct { act in
+            if act == .confirm { action() }
+            return act == .confirm
+        }
+    }
+
+    /// The same for all acts; `false`: this one has no use here.
+    func onAct(_ action: @escaping (Act) -> Bool) -> some View { modifier(PedalAction(action: action)) }
 }
 
 private struct PedalAction: ViewModifier {
     /// The action of the page as it is now, and not as it was when it appeared.
-    final class Latest { var action: () -> Void = {} }
+    final class Latest { var action: (Act) -> Bool = { _ in false } }
     @Environment(Midi.self) private var midi
     @State private var latest = Latest()
-    let action: () -> Void
+    let action: (Act) -> Bool
 
     func body(content: Content) -> some View {
         latest.action = action
         return content
-            .onAppear { midi.pedalActions = midi.pedalActions.filter { $0.id != ObjectIdentifier(latest) } + [(ObjectIdentifier(latest), { [latest] in latest.action() })] }
+            .onAppear { midi.pedalActions = midi.pedalActions.filter { $0.id != ObjectIdentifier(latest) } + [(ObjectIdentifier(latest), { [latest] in latest.action($0) })] }
             .onDisappear { midi.pedalActions.removeAll { $0.id == ObjectIdentifier(latest) } }
     }
 }
 
-/// Says which pedal starts and pauses: before the start and in every pause, in every training.
+/// Says which pedal starts and pauses: before the start and in every pause, in every training. While the player's own verdict is asked for, the panel
+/// for it stands in the same place.
 struct PedalSign: View {
     let settings: Settings
     /// The right pedal is played with there, so that it cannot pause.
     var sparesRight = false
+    var verdict: (own: OwnVerdict, subject: Subject)?
 
     var body: some View {
-        Text("Press the \(pedalNames[settings.pedal] ?? "middle") pedal to start. " + (sparesRight && settings.pedal == 64 ? "The Pause button pauses." : "Press it again to pause."))
+        if let verdict { VerdictPanel(verdict: verdict.own, subject: verdict.subject, settings: settings) } else { words }
+    }
+
+    private var words: some View {
+        Text("Press \(Act.name(settings.pedal)) to start. " + (sparesRight && settings.pedal == 64 ? "The Pause button pauses." : "Press it again to pause."))
             .font(.title2).lineLimit(1).minimumScaleFactor(0.6)
             .padding(.horizontal, 24).padding(.vertical, 14)
             .background(Color.track, in: .capsule)
@@ -231,9 +284,18 @@ struct PedalRows: View {
     var body: some View {
         Section {
             Toggle("Wait for the pedal to start", "Nothing begins before you press the pedal. Off: the music begins by itself.", isOn: $settings.waitForPedal)
-            Choice("Pedal that starts and pauses", "One press starts, the next one pauses. The right pedal only starts in trainings where it belongs to the music.", [67, 66, 64], $settings.pedal) { pedalNames[$0]!.capitalized }
-        } header: { Text("Pedal") } footer: { Text("The same in every training and in Automatic practice.") }
-        .onChange(of: settings.pedal) { midi.pedal = settings.pedal }
+            row("Starts, pauses and confirms", "One press starts, the next one pauses. It also takes a message away and goes on after a question. The right pedal only starts in trainings where it belongs to the music.", .confirm)
+            row("Left button", "Where two buttons stand on the page, as for your own verdict, it presses the left one.", .left)
+            row("Right button", "It presses the right one. While you play, the right pedal stays a pedal.", .right)
+        } header: { Text("Pedals") } footer: { Text("The same in every training and in Automatic practice. An outermost key of the piano can do it, too; then it is no note any more. If you choose one that is taken, the two change places.") }
+        .onChange(of: settings.acts) { midi.acts = settings.acts }
+    }
+
+    private func row(_ name: String, _ about: String, _ act: Act) -> some View {
+        Menued(name, about, Act.choices, $settings[act: act]) { number in
+            let name = Act.name(number).replacing("the ", with: "", maxReplacements: 1)
+            return name.prefix(1).uppercased() + name.dropFirst()
+        }
     }
 }
 
