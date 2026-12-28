@@ -1,12 +1,14 @@
 import Foundation
-nonisolated(unsafe) var P: [Float] = [3.4, 7.2, 0, 0.37, 0.67, 1, 0.36, 0.45]
 
 /// What can be found: a setting, an entry of a list, or a page.
 struct Findable: Identifiable, Sendable { let id: String, name: String, about: String?, place: [String], also: [String] }
 
 /// Words that say the same here, of music and of practising: one of a line finds the others, in every setting there is and will be. "_" joins two that are typed apart or as one.
-/// Those before ">" find those after it, and not the other way round.
+/// Those before ">" find those after it, and not the other way round. "=" begins a line of words for the very same thing.
 private let sameWords = """
+    = loud soft volume
+    = metronome tick click beep
+    = tempo speed bpm
     loud louder volume quiet quieter soft softer silent noise sound dynamics
     metronome tick click beep tock pulse clack
     tempo speed bpm pace fast faster slow slower quick rapid hurry
@@ -108,7 +110,7 @@ private enum Spelling {
 
     private static let spoken = ["half": "half", "diminished": "dim", "dim": "dim", "augmented": "aug", "aug": "aug", "minor": "m", "min": "m", "mi": "m", "major": "maj", "maj": "maj", "ma": "maj", "dominant": "", "dom": "",
         "suspended": "sus", "sus": "sus", "added": "add", "add": "add", "flat": "b", "sharp": "#", "seventh": "7", "seven": "7", "ninth": "9", "nine": "9", "eleventh": "11", "eleven": "11", "thirteenth": "13", "thirteen": "13",
-        "sixth": "6", "six": "6", "fifth": "5", "five": "5", "fourth": "4", "four": "4", "second": "2", "two": "2", "altered": "alt", "alt": "alt", "chord": "", "chords": ""]
+        "sixth": "6", "six": "6", "fifth": "5", "five": "5", "fourth": "4", "four": "4", "second": "2", "two": "2", "fully": "full", "altered": "alt", "alt": "alt", "chord": "", "chords": ""]
     private static let long = spoken.keys.filter { $0.count > 2 }.sorted().map { ($0, Letters($0)) }
 
     /// A chord or a key in one writing, whichever it is in: "B♭−7", "Bbm7" and "b flat minor seventh" are "bbm7". Nothing where it is something else. `mends`: which words may be one of these mistyped.
@@ -134,19 +136,22 @@ private enum Spelling {
                 while end < all.count, all[end].isLetter { end += 1 }
                 let run = String(all[(at - 1)..<end]), low = run.lowercased()
                 if before.isNumber, ["th", "nd"].contains(low) { at = end; continue }
+                if low == "o", after.isNumber || end < all.count && all[end].isNumber { said.append("dim"); at = end; continue }
                 if let word = spoken[low] { said.append(word); at = end; continue }
                 if low.count > 2, mends(low), let near = long.map({ ($0.0, Letters(low).cost(to: $0.1, atMost: low.count > 6 ? 22 : low.count > 3 ? 13 : 8).whole) }).min(by: { $0.1 < $1.1 }), near.1 < 100 { said.append(spoken[near.0]!); at = end; continue }
                 var rest = Substring(run)
                 while let first = rest.first {
                     if let part = ["maj", "min", "dim", "aug", "sus", "add", "dom", "alt", "ma", "mi"].first(where: { rest.lowercased().hasPrefix($0) }) { said.append(spoken[part]!); rest = rest.dropFirst(part.count); continue }
-                    if said.isEmpty, "abcdefgABCDEFG".contains(first) { said.append(first.lowercased()) } else if first == "M" { said.append("maj") } else if first == "m" { said.append("m") } else if first == "b" { said.append("b") } else { return nil }
+                    // "Dmja9": two letters swapped.
+                    if !said.isEmpty, rest.count > 2, let part = ["maj", "min", "dim", "aug", "sus", "add"].first(where: { Letters(rest.prefix(3).lowercased()).cost(to: Letters($0), atMost: 8).whole <= 8 }) { said.append(spoken[part]!); rest = rest.dropFirst(3); continue }
+                    if said.isEmpty, "abcdefgABCDEFG".contains(first) { said.append(first.lowercased()) } else if first == "M" { said.append("maj") } else if first == "m" { said.append("m") } else if first == "b" { said.append("b") } else if first == "o", rest.count == 1, end < all.count, all[end].isNumber { said.append("dim") } else { return nil }
                     rest = rest.dropFirst()
                 }
                 at = end
             default: return nil
             }
         }
-        let one = said.joined().replacingOccurrences(of: "halfdim7", with: "m7b5").replacingOccurrences(of: "halfdim", with: "m7b5")
+        let one = said.joined().replacingOccurrences(of: "fulldim7", with: "dim7").replacingOccurrences(of: "fulldim", with: "dim7").replacingOccurrences(of: "full", with: "").replacingOccurrences(of: "halfdim7", with: "m7b5").replacingOccurrences(of: "halfdim", with: "m7b5").replacingOccurrences(of: "79", with: "9")
         return one.contains("half") ? nil : one
     }
 
@@ -218,12 +223,12 @@ struct Finder: Sendable {
     /// The number of a word without its ending, the words that share it, and how long the first of two words is that stand here as one.
     private var stems: [Int] = [], families: [[Int]] = [], joints: [Int] = [], stemNumbers: [String: Int] = [:]
     /// For each word without its ending the lines of `sameWords` that it stands in, and for each line those found by it.
-    private var lines: [[Int]] = [], others: [[Int]] = []
+    private var lines: [[Int]] = [], others: [[Int]] = [], equal: [Bool] = []
     /// Chords and keys in one writing, by the alphabet, each with its entries.
     private let signs: [(sign: String, spots: [Spot])]
-    /// What the texts and the words mean, where there is a table for it: a row for each text that differs, and which rows an entry has.
+    /// What the texts mean, where there is a table for it: a row for each text that differs, and which rows an entry has.
     private let meaning: Meaning?
-    private var texts: [Float] = [], rows: [[Int32]] = [], senses: [Float] = [], sensed: [Int] = []
+    private var texts: [Float] = [], rows: [[Int32]] = []
 
     init(_ all: [Findable], meaning: Meaning? = Meaning.table) {
         self.all = all
@@ -235,6 +240,9 @@ struct Finder: Sendable {
             known[text] = words
             return words
         }
+        // The rows of a page, which say what it is about.
+        var under: [[String]: [String]] = [:]
+        for one in all where Spelling.sign(one.name)?.isEmpty != false { under[one.place, default: []].append(one.name) }
         for (entry, one) in all.enumerated() {
             var weights: [Int: Float] = [:]
             func add(_ word: String, _ weight: Float, joint: Int = 0) {
@@ -243,10 +251,10 @@ struct Finder: Sendable {
                 weights[number] = max(weights[number] ?? 0, weight)
             }
             let name = split(one.name)
-            for (words, weight) in [(name, 1)] + one.also.map({ (split($0), 0.85) }) + [(split(one.about ?? ""), 0.5)] + one.place.map({ (split($0), 0.45) }) as [([String], Float)] {
+            for (words, weight) in [(name, 1)] + one.also.map({ (split($0), 0.85) }) + [(split(one.about ?? ""), 0.5)] + (under[one.place + [one.name]] ?? []).map { (split($0), 0.3) } + one.place.map({ (split($0), 0.45) }) as [([String], Float)] {
                 for (at, word) in words.enumerated() { add(word, at == 0 && weight == 1 ? 1.05 : weight) }
                 // Two words typed as one: "sightreading".
-                if weight != 0.5 { for (a, b) in zip(words, words.dropFirst()) where a.count + b.count > 5 && !small.contains(a) && !small.contains(b) { add(a + b, weight * 0.95, joint: a.count) } }
+                if weight > 0.5 { for (a, b) in zip(words, words.dropFirst()) where a.count + b.count > 5 && !small.contains(a) && !small.contains(b) { add(a + b, weight * 0.95, joint: a.count) } }
             }
             for (number, weight) in weights { spots[number].append(Spot(entry: Int32(entry), weight: weight)) }
             lengths.append(Float(max(name.filter { !small.contains($0) }.count, 1)))
@@ -258,7 +266,8 @@ struct Finder: Sendable {
                 if let (_, kind) = Spelling.root(sign), kind.count > 1 { signs[kind, default: []].append(Spot(entry: Int32(entry), weight: weight * 0.6)) }
             }
         }
-        let sides = sameWords.split(separator: "\n").map { $0.split(separator: ">").map { $0.split(separator: " ").map { Spelling.american($0.replacingOccurrences(of: "_", with: "")) } } }
+        let equal = sameWords.split(separator: "\n").map { $0.hasPrefix("=") }
+        let sides = sameWords.split(separator: "\n").map { $0.drop { $0 == "=" }.split(separator: ">").map { $0.split(separator: " ").map { Spelling.american($0.replacingOccurrences(of: "_", with: "")) } } }
         for word in sides.joined().joined() where numbers[word] == nil { numbers[word] = texts.count; texts.append(word); spots.append([]); joints.append(0) }
         var stems: [Int] = [], families: [[Int]] = [], stemNumbers: [String: Int] = [:]
         for (number, text) in texts.enumerated() {
@@ -271,27 +280,23 @@ struct Finder: Sendable {
             for stem in Set(side[0].map { stems[numbers[$0]!] }) { lines[stem].append(others.count) }
             others.append(Set(side.last!.map { stems[numbers[$0]!] }).sorted())
         }
-        (self.lengths, self.titles, self.spots, self.joints, self.lines, self.others) = (lengths, titles, spots, joints, lines, others)
+        (self.lengths, self.titles, self.spots, self.joints, self.lines, self.others, self.equal) = (lengths, titles, spots, joints, lines, others, equal)
         (words, self.stems, self.families, self.stemNumbers) = (texts.map(Letters.init), stems, families, stemNumbers)
         self.signs = signs.map { ($0.key, $0.value) }.sorted { $0.sign < $1.sign }
         guard let meaning else { return }
-        var known2: [[String]: Int32] = [:]
+        var rowOf: [[String]: Int32] = [:]
         func row(_ words: [String]) -> [Int32] {
-            if let row = known2[words] { return row < 0 ? [] : [row] }
+            if let row = rowOf[words] { return row < 0 ? [] : [row] }
             let vector = meaning.vector(words)
-            known2[words] = vector == nil ? -1 : Int32(self.texts.count / meaning.size)
+            rowOf[words] = vector == nil ? -1 : Int32(self.texts.count / meaning.size)
             self.texts += vector ?? []
-            return vector == nil ? [] : [known2[words]!]
+            return vector == nil ? [] : [rowOf[words]!]
         }
         // A chord or a key is a sign, which no word is near to.
         rows = all.map { one in
             if Spelling.sign(one.name)?.isEmpty == false { return [] }
             let name = split(one.name), about = split(one.about ?? ""), place = one.place.last.map(split) ?? []
-            return row(name) + (about.isEmpty ? [] : row(name + about)) + row(place + name + one.also.flatMap(split) + about)
-        }
-        for (number, text) in texts.enumerated() where !spots[number].isEmpty && joints[number] == 0 && !words[number].isSign && text.count > 2 && !small.contains(text) {
-            guard let vector = meaning.vector([text]) else { continue }
-            senses += vector; sensed.append(number)
+            return row(name) + (about.isEmpty ? [] : row(name + about)) + row(place + name + one.also.flatMap(split) + about) + (under[one.place + [one.name]].map({ row(name + name + $0.prefix(12).flatMap(split)) }) ?? [])
         }
     }
 
@@ -299,16 +304,18 @@ struct Finder: Sendable {
     private func mended(_ typed: String) -> String {
         guard let meaning, typed.count > 2, stemNumbers[Spelling.stem(typed)] == nil else { return typed }
         let own = Letters(typed), length = own.codes.count
-        guard !own.isSign, !meaning.has(typed) else { return typed }
+        guard !own.isSign else { return typed }
         var best: (cost: Float, codes: [UInt8])?
-        let limit = length < 4 ? 8 : length < 7 ? 13 : length < 11 ? 22 : 30
+        // A word as rare as "jaz" is more likely one mistyped.
+        if let rank = meaning.rank(typed) { if rank < 12000 { return typed }; best = (9, own.codes) }
+        let limit = length < 4 ? 10 : length < 7 ? 13 : length < 11 ? 22 : 30
         for (number, word) in words.enumerated() where joints[number] == 0 && !word.isSign && word.codes.count > 2 {
             if word.codes.count > length, word.codes.starts(with: own.codes) { return typed }
             let cost = Float(own.cost(to: word, atMost: limit).whole)
-            if cost < 1000, cost - P[0] < best?.cost ?? 1000 { best = (cost - P[0], word.codes) }
+            if cost < 1000, cost < best?.cost ?? 1000 { best = (cost, word.codes) }
         }
         for (word, rank) in meaning.words {
-            let cost = Float(own.cost(to: word, atMost: limit).whole) + P[1] * Float(rank) / 30000
+            let cost = Float(own.cost(to: word, atMost: limit).whole) + 2.5 * Float(rank) / 30000
             if cost < best?.cost ?? 1000 { best = (cost, word.codes) }
         }
         return best.map { String(decoding: $0.codes, as: UTF8.self) } ?? typed
@@ -320,7 +327,7 @@ struct Finder: Sendable {
         let near = products(vector, texts)
         return rows.map { rows in
             guard let name = rows.first else { return 0 }
-            return P[2] * near[Int(name)] + (1 - P[2]) * rows.dropFirst().reduce(-1) { max($0, near[Int($1)]) }
+            return 0.65 * near[Int(name)] + 0.35 * rows.dropFirst().reduce(-1) { max($0, near[Int($1)]) }
         }
     }
 
@@ -351,7 +358,8 @@ struct Finder: Sendable {
         }
         // A word that is one is not another one mistyped.
         if !isKnown, !own.isSign, length > 2 {
-            let limit = length < 4 ? 8 : length < 7 ? 13 : length < 11 ? 22 : 30
+            // "weather" is no "weaker"; "cord" may be a chord.
+            let limit = length < 4 ? 8 : meaning?.rank(typed) != nil ? 10 : length < 7 ? 13 : length < 11 ? 22 : 30
             var near: [(word: Int, cost: Int)] = [], least = 1000
             for (number, word) in words.enumerated() where !word.isSign && word.codes.count > 2 {
                 let (whole, begun) = own.cost(to: word, atMost: limit), cost = min(whole, length > 4 ? begun + 4 : 1000)
@@ -362,12 +370,9 @@ struct Finder: Sendable {
         // Another word for it.
         var also: [Int: Float] = [:]
         for number in found where sure[number] > (length < 4 ? 0.9 : 0.6) || !isKnown && !isBegun && sure[number] > 0.4 {
-            for line in lines[stems[number]] { for other in others[line] { also[other] = max(also[other] ?? 0, 0.6 * sure[number]) } }
+            for line in lines[stems[number]] { for other in others[line] { also[other] = max(also[other] ?? 0, (equal[line] ? 0.97 : 0.6) * sure[number]) } }
         }
         for (stem, value) in also { for number in families[stem] { add(number, value) } }
-        if !own.isSign, length > 2, P[3] > 0, let vector = meaning?.vector([typed]) {
-            for (row, near) in products(vector, senses).enumerated() where near > P[4] { add(sensed[row], P[3] * (near - P[4]) / (1 - P[4]) + 0.1) }
-        }
         return found.map { ($0, sure[$0]) }
     }
 
@@ -389,6 +394,8 @@ struct Finder: Sendable {
             guard let sign = Spelling.sign(text) ?? Spelling.sign(text, mends: mends), typed.count > 2 || sign.count > 1 else { continue }
             add(sign, sure, begins: sign.count > 1 && sign.contains { $0.isNumber || $0 == "#" })
             guard let (root, kind) = Spelling.root(sign) else { continue }
+            // A root alone may be a key.
+            if kind.isEmpty { add(root + "maj", sure * 0.95); add(root + "m", sure * 0.8) }
             if let same = Spelling.sameKey[root] { add(same + kind, sure * 0.9) }
             if kind.count > 1 { add(kind, sure * 0.7) }
         }
@@ -424,7 +431,8 @@ struct Finder: Sendable {
         // Two words that are written as one elsewhere: "count off", "pre-roll", and "cont off" too.
         for at in asked.indices.dropLast().reversed() where at + 1 < asked.count && asked[at].count > 1 && asked[at] != together && asked[at + 1] != together {
             let both = asked[at] + asked[at + 1], own = Letters(both)
-            if stemNumbers[Spelling.stem(both)].map({ families[$0].contains { joints[$0] == 0 && words[$0].codes == own.codes } }) == true { asked.replaceSubrange(at...(at + 1), with: [both]) } else if both.count > 5, let pair = pairs.first(where: { own.cost(to: $0, atMost: 10).whole <= 10 }) { asked.replaceSubrange(at...(at + 1), with: [String(decoding: pair.codes, as: UTF8.self)]) }
+            // "am I" is no A minor, written "ami".
+            if !(small.contains(asked[at]) && small.contains(asked[at + 1])), stemNumbers[Spelling.stem(both)].map({ families[$0].contains { joints[$0] == 0 && words[$0].codes == own.codes } }) == true { asked.replaceSubrange(at...(at + 1), with: [both]) } else if both.count > 5, let pair = pairs.first(where: { own.cost(to: $0, atMost: 10).whole <= 10 }) { asked.replaceSubrange(at...(at + 1), with: [String(decoding: pair.codes, as: UTF8.self)]) }
         }
         for (at, word) in asked.enumerated() where word != together { asked[at] = mended(word) }
         let run = together.flatMap { asked.firstIndex(of: $0) }
@@ -479,10 +487,20 @@ struct Finder: Sendable {
         let least = 0.4 * min(1, found.first?.score ?? 0)
         found = Array(found.prefix { $0.score >= least })
         guard let near else { return found.prefix(limit).map { all[$0.entry] } }
+        // One word says little of what is meant: its letters count more, and what they miss has to be nearer.
+        // Of those with one word in common the setting that stands nearer to the first page is likelier meant.
+        let isOne = asked.count == 1, gain: Float = isOne ? 0 : 2.9, enough: Float = isOne ? 0.5 : 0.17
         // What the letters find gains by what it means; what they miss comes in where it means nearly the same.
-        var total2 = [Float](repeating: 0, count: all.count)
-        for one in found { total2[one.entry] = one.score }
-        for entry in all.indices where total2[entry] > 0 || near[entry] > P[6] { total2[entry] += P[5] * max(0, near[entry] - P[7]) }
-        return all.indices.filter { total2[$0] > 0 }.sorted { (total2[$0], $1) > (total2[$1], $0) }.prefix(limit).map { all[$0] }
+        var sum = [Float](repeating: 0, count: all.count)
+        for one in found { sum[one.entry] = one.score * (isOne && all[one.entry].name != typed ? 1 - 0.1 * Float(min(2, max(0, all[one.entry].place.count - 1))) : 1) }
+        // A sign that is typed means itself.
+        for spot in chord where sum[Int(spot.entry)] > 0 { sum[Int(spot.entry)] += gain * 0.18 * spot.weight }
+        for entry in all.indices where sum[entry] > 0 || near[entry] > enough { sum[entry] += isOne && sum[entry] == 0 ? near[entry] : gain * max(0, near[entry]) }
+        var order = all.indices.filter { sum[$0] > 0 }.sorted { (sum[$0], $1) > (sum[$1], $0) }
+        // One name on many pages leaves room for others: each further one counts less.
+        var times: [String: Int] = [:]
+        for entry in order { sum[entry] *= pow(0.45, Float(times[titles[entry], default: 0])); times[titles[entry], default: 0] += 1 }
+        order.sort { (sum[$0], $1) > (sum[$1], $0) }
+        return order.prefix(limit).map { all[$0] }
     }
 }

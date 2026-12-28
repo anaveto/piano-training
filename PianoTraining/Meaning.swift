@@ -76,5 +76,6 @@ struct Meaning: Sendable {
         return isEmpty || length == 0 ? nil : sum.map { $0 / length }
     }
 
-    func has(_ word: String) -> Bool { place(Array(word.utf8)[...], goesOn: false) != nil }
+    /// The place of a whole word by how frequent it is; nil where the table does not have it.
+    func rank(_ word: String) -> Int? { place(Array(word.utf8)[...], goesOn: false).map { Int(ranks[$0]) } }
 }

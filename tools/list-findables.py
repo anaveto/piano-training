@@ -16,12 +16,24 @@ pages = {"SightReadingView": "Sight reading", "ReadingView": "Sight reading", "R
 
 def plain(s): return re.sub(r"\\\((.*?\)?)\)", "chords", s or "").replace('\\"', '"').strip()
 
+# The values of a choice, by the name of its setting, as the tree of the app gives them.
+code, values = {file.stem: file.read_text() for file in sorted(app.glob("*.swift"))}, {}
+whole = "\n".join(code.values())
+named = {m[1]: m[2] for m in re.finditer(r'static let (\w+) = Words\("([^"]+)"', whole)}
+cases = {}
+for m in re.finditer(r"enum (\w+): String[^{]*\{(.*?)\n(?=\s*\n|\s*(?:var|static|func|init)\b|\s*\})", whole, re.S):
+    cases.setdefault(m[1], re.findall(r'(?:case |, )\w+ = "([^"]+)"', m[2]))
+for m in re.finditer(r'(?:Menued|Choice)\((?:\.(\w+)|"([^"]+)")[^\n]*?([A-Z]\w*)\.allCases', whole):
+    if (name := m[2] or named.get(m[1])): values.setdefault(name, []).extend(cases.get(m[3], []))
+for m in re.finditer(r'\bPicker\((?:\.(\w+)|"([^"]+)")[^\n]*\{\n((?:\s*Text\("[^\n]*\n)+)', whole):
+    if (name := m[2] or named.get(m[1])): values.setdefault(name, []).extend(re.findall(r'Text\("([^"\\]+)"\)', m[3]))
+
 found, seen = [], set()
 def add(name, about, place, also=()):
     key = (name, tuple(place))
     if not name or key in seen: return
     seen.add(key)
-    found.append(dict(id=str(len(found)), name=name, about=about or None, place=place, also=list(also)))
+    found.append(dict(id=str(len(found)), name=name, about=about or None, place=place, also=list(dict.fromkeys([*also, *(values.get(name, []) if name else [])]))))
 
 for file in sorted(app.glob("*.swift")):
     page, section = pages.get(file.stem, "General"), None
