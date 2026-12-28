@@ -1,4 +1,5 @@
 import Foundation
+nonisolated(unsafe) var P: [Float] = [3.4, 7.2, 0, 0.37, 0.67, 1, 0.36, 0.45]
 
 /// What can be found: a setting, an entry of a list, or a page.
 struct Findable: Identifiable, Sendable { let id: String, name: String, about: String?, place: [String], also: [String] }
@@ -160,7 +161,7 @@ private enum Spelling {
 }
 
 /// A word as its letters, with a mark for each letter in it that rules most others out at once.
-private struct Letters: Sendable {
+struct Letters: Sendable {
     let codes: [UInt8], marks: UInt64
     /// With a number or a sharp in it: such a sign is right or wrong, never nearly right.
     let isSign: Bool
@@ -220,9 +221,13 @@ struct Finder: Sendable {
     private var lines: [[Int]] = [], others: [[Int]] = []
     /// Chords and keys in one writing, by the alphabet, each with its entries.
     private let signs: [(sign: String, spots: [Spot])]
+    /// What the texts and the words mean, where there is a table for it: a row for each text that differs, and which rows an entry has.
+    private let meaning: Meaning?
+    private var texts: [Float] = [], rows: [[Int32]] = [], senses: [Float] = [], sensed: [Int] = []
 
-    init(_ all: [Findable]) {
+    init(_ all: [Findable], meaning: Meaning? = Meaning.table) {
         self.all = all
+        self.meaning = meaning
         var numbers: [String: Int] = [:], texts: [String] = [], spots: [[Spot]] = [], joints: [Int] = [], lengths: [Float] = [], titles: [String] = [], signs: [String: [Spot]] = [:], known: [String: [String]] = [:]
         func split(_ text: String) -> [String] {
             if let words = known[text] { return words }
@@ -269,6 +274,65 @@ struct Finder: Sendable {
         (self.lengths, self.titles, self.spots, self.joints, self.lines, self.others) = (lengths, titles, spots, joints, lines, others)
         (words, self.stems, self.families, self.stemNumbers) = (texts.map(Letters.init), stems, families, stemNumbers)
         self.signs = signs.map { ($0.key, $0.value) }.sorted { $0.sign < $1.sign }
+        guard let meaning else { return }
+        var known2: [[String]: Int32] = [:]
+        func row(_ words: [String]) -> [Int32] {
+            if let row = known2[words] { return row < 0 ? [] : [row] }
+            let vector = meaning.vector(words)
+            known2[words] = vector == nil ? -1 : Int32(self.texts.count / meaning.size)
+            self.texts += vector ?? []
+            return vector == nil ? [] : [known2[words]!]
+        }
+        // A chord or a key is a sign, which no word is near to.
+        rows = all.map { one in
+            if Spelling.sign(one.name)?.isEmpty == false { return [] }
+            let name = split(one.name), about = split(one.about ?? ""), place = one.place.last.map(split) ?? []
+            return row(name) + (about.isEmpty ? [] : row(name + about)) + row(place + name + one.also.flatMap(split) + about)
+        }
+        for (number, text) in texts.enumerated() where !spots[number].isEmpty && joints[number] == 0 && !words[number].isSign && text.count > 2 && !small.contains(text) {
+            guard let vector = meaning.vector([text]) else { continue }
+            senses += vector; sensed.append(number)
+        }
+    }
+
+    /// A word as it is meant to be: itself where it is one, else the word that it begins, else the nearest one, of the app or of the language, the frequent before the rare.
+    private func mended(_ typed: String) -> String {
+        guard let meaning, typed.count > 2, stemNumbers[Spelling.stem(typed)] == nil else { return typed }
+        let own = Letters(typed), length = own.codes.count
+        guard !own.isSign, !meaning.has(typed) else { return typed }
+        var best: (cost: Float, codes: [UInt8])?
+        let limit = length < 4 ? 8 : length < 7 ? 13 : length < 11 ? 22 : 30
+        for (number, word) in words.enumerated() where joints[number] == 0 && !word.isSign && word.codes.count > 2 {
+            if word.codes.count > length, word.codes.starts(with: own.codes) { return typed }
+            let cost = Float(own.cost(to: word, atMost: limit).whole)
+            if cost < 1000, cost - P[0] < best?.cost ?? 1000 { best = (cost - P[0], word.codes) }
+        }
+        for (word, rank) in meaning.words {
+            let cost = Float(own.cost(to: word, atMost: limit).whole) + P[1] * Float(rank) / 30000
+            if cost < best?.cost ?? 1000 { best = (cost, word.codes) }
+        }
+        return best.map { String(decoding: $0.codes, as: UTF8.self) } ?? typed
+    }
+
+    /// How near each entry is to what is typed, by what the words mean.
+    private func near(_ typed: [String]) -> [Float]? {
+        guard let vector = meaning?.vector(typed) else { return nil }
+        let near = products(vector, texts)
+        return rows.map { rows in
+            guard let name = rows.first else { return 0 }
+            return P[2] * near[Int(name)] + (1 - P[2]) * rows.dropFirst().reduce(-1) { max($0, near[Int($1)]) }
+        }
+    }
+
+    private func products(_ one: [Float], _ all: [Float]) -> [Float] {
+        let size = one.count
+        return one.withUnsafeBufferPointer { a in all.withUnsafeBufferPointer { b in
+            (0..<(all.count / size)).map { row in
+                var sum = SIMD8<Float>.zero
+                for at in stride(from: 0, to: size, by: 8) { sum += UnsafeRawPointer(a.baseAddress! + at).loadUnaligned(as: SIMD8<Float>.self) * UnsafeRawPointer(b.baseAddress! + row * size + at).loadUnaligned(as: SIMD8<Float>.self) }
+                return sum.sum()
+            }
+        } }
     }
 
     /// The words that one typed word may mean, each with how sure that is, from 0 to 1.
@@ -301,6 +365,9 @@ struct Finder: Sendable {
             for line in lines[stems[number]] { for other in others[line] { also[other] = max(also[other] ?? 0, 0.6 * sure[number]) } }
         }
         for (stem, value) in also { for number in families[stem] { add(number, value) } }
+        if !own.isSign, length > 2, P[3] > 0, let vector = meaning?.vector([typed]) {
+            for (row, near) in products(vector, senses).enumerated() where near > P[4] { add(sensed[row], P[3] * (near - P[4]) / (1 - P[4]) + 0.1) }
+        }
         return found.map { ($0, sure[$0]) }
     }
 
@@ -359,7 +426,9 @@ struct Finder: Sendable {
             let both = asked[at] + asked[at + 1], own = Letters(both)
             if stemNumbers[Spelling.stem(both)].map({ families[$0].contains { joints[$0] == 0 && words[$0].codes == own.codes } }) == true { asked.replaceSubrange(at...(at + 1), with: [both]) } else if both.count > 5, let pair = pairs.first(where: { own.cost(to: $0, atMost: 10).whole <= 10 }) { asked.replaceSubrange(at...(at + 1), with: [String(decoding: pair.codes, as: UTF8.self)]) }
         }
+        for (at, word) in asked.enumerated() where word != together { asked[at] = mended(word) }
         let run = together.flatMap { asked.firstIndex(of: $0) }
+        let near = near(asked)
 
         let meantSigns = Set(chord.lazy.filter { $0.weight >= 0.95 }.map { Int($0.entry) })
         var score = [Float](repeating: 0, count: all.count), named = score, matched = score, total: Float = 0, words: Float = 0
@@ -397,17 +466,23 @@ struct Finder: Sendable {
             total += weight; words += 1
             for entry in all.indices where best[entry] > 0 { score[entry] += weight * best[entry]; matched[entry] += 1; named[entry] += inName[entry] }
         }
-        guard total > 0 else { return [] }
+        guard total > 0 || near != nil else { return [] }
         var found: [(entry: Int, score: Float)] = []
         // Half of the words have to fit, or as many as fit anywhere.
         let needed = min(words / 2, matched.max() ?? 0)
         for entry in all.indices where matched[entry] > 0 && matched[entry] >= needed || words == 0 {
             // What all the words fit is before what some of them fit well.
             let share = words == 0 ? 1 : matched[entry] / words
-            found.append((entry, (score[entry] / total + 0.25 * min(1, named[entry] / lengths[entry])) * (0.7 + 0.3 * share) + (titles[entry] == title && (run == nil || meantSigns.contains(entry)) ? 1 : 0) + (all[entry].name == typed ? 1 : 0)))
+            found.append((entry, (score[entry] / max(total, 0.1) + 0.25 * min(1, named[entry] / lengths[entry])) * (0.7 + 0.3 * share) + (titles[entry] == title && (run == nil || meantSigns.contains(entry)) ? 1 : 0) + (all[entry].name == typed ? 1 : 0)))
         }
         found.sort { ($0.score, $1.entry) > ($1.score, $0.entry) }
         let least = 0.4 * min(1, found.first?.score ?? 0)
-        return found.prefix(limit).prefix { $0.score >= least }.map { all[$0.entry] }
+        found = Array(found.prefix { $0.score >= least })
+        guard let near else { return found.prefix(limit).map { all[$0.entry] } }
+        // What the letters find gains by what it means; what they miss comes in where it means nearly the same.
+        var total2 = [Float](repeating: 0, count: all.count)
+        for one in found { total2[one.entry] = one.score }
+        for entry in all.indices where total2[entry] > 0 || near[entry] > P[6] { total2[entry] += P[5] * max(0, near[entry] - P[7]) }
+        return all.indices.filter { total2[$0] > 0 }.sorted { (total2[$0], $1) > (total2[$1], $0) }.prefix(limit).map { all[$0] }
     }
 }
