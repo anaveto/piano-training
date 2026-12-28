@@ -60,10 +60,10 @@ struct SightSetupView: View {
                         Text("Free tempo").tag(true)
                     }
                     .pickerStyle(.segmented).padding(.vertical, 6)
-                    Explanation(about: "\(Words.free.name): \(Words.free.about!) Bars that went wrong come once more; wrong again, and they become an exercise in Pieces.").padding(.vertical, 6)
-                    Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) beats a minute" }.padding(.vertical, 6)
+                    Explanation(about: "\(Words.free.name): \(Words.free.about!) Bars that went wrong come once more; wrong again, and they become an exercise in “Learn a piece”.").padding(.vertical, 6)
+                    Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
                     if settings.autoKeys, course.tempo(settings.tempo) < settings.tempo {
-                        LabeledContent("Tempo now", value: "\(course.tempo(settings.tempo)) beats a minute").padding(.vertical, 6)
+                        LabeledContent("Tempo now", value: "\(course.tempo(settings.tempo)) quarter notes a minute").padding(.vertical, 6)
                     }
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     Number("Exercises per key", "How many exercises follow each other in one key before the next key comes.", usual: Settings.first.perKey, $settings.perKey, 1...50) { "\($0) in a row" }.padding(.vertical, 6)
@@ -129,7 +129,7 @@ struct Strictness: View {
     var body: some View {
         Section("Strictness") {
             Limit(.timing, usual: Settings.first.timing, on: $settings.judgeTiming, $settings.timing, 25...300, step: 25) {
-                "up to \($0) ms early or late"
+                "\($0) ms early or late"
             }
             Limit(Words.noteLength.name, "\(Words.noteLength.about!) The number is for holding it too long. What is too short is set behind the gear.", usual: Settings.first.length, on: $settings.judgeLength, $settings.length, 5...100, step: 5) {
                 "held up to \(100 + $0)%"
@@ -146,7 +146,7 @@ struct NoteColors: View {
 
     var body: some View {
         Toggle("Note colors", "Each note is colored once you have played it: green right, yellow a little early, late, short or long, red wrong or missing.", isOn: $settings.noteColors).padding(.vertical, 6)
-        if settings.noteColors { Toggle("Say why a note is yellow or red", "A sign stands beside it: early, late, short, long, or the key that you played. Tap the sign and it says so in words.", isOn: $settings.saysWhy).padding(.vertical, 6) }
+        if settings.noteColors { Toggle("Say why a note is yellow or red", "A sign beside it: early, late, short, long, or the key you played instead. Tap the sign to read it in words.", isOn: $settings.saysWhy).padding(.vertical, 6) }
     }
 }
 
@@ -178,7 +178,7 @@ struct Evenly: View {
 /// How a session pushes the speed.
 struct Pushing: View {
     @Binding var push: Push
-    static let about = "An exercise begins slowly, goes through all its keys and comes faster until the first mistake or uneven beat: that is the limit of the day. The keys with a mistake are then played alone, from slower back up to before the limit. Then it is put away until tomorrow. On the next days only these keys come, until they are perfect at the limit; then all of them again. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there. The first time it begins at the tempo that is set."
+    static let about = "An exercise begins slowly, goes through all its keys and gets faster until the first mistake or uneven beat: that is the limit of the day. You then play the keys with a mistake alone, from slower up to just below the limit. Then it rests until tomorrow. On the next days only these keys come, until they are perfect at the limit; then all of them again. If even the first tempo is too fast, it gets slower step by step until it is perfect, and stays there. The first time it begins at the tempo that you set."
 
     var body: some View {
         let first = Settings.first.push
@@ -187,6 +187,7 @@ struct Pushing: View {
         Number("A key with a mistake begins again at", "That key is then played alone, from this share of the tempo at which the mistake came.", usual: first.alone, $push.alone, 30...100, step: 5) { "\($0)% of the limit" }
         Number("Perfect times before it rests", "How often an exercise has to be perfect just below the tempo of its mistake. Then it rests until tomorrow.", usual: first.again, $push.again, 1...10) { "\($0)" }
         Number("After a start that was too fast", "When even the first tempo was too fast, you play the exercise this many times more at the first tempo that was perfect.", usual: first.fallen, $push.fallen, 0...10) { "\($0) more" }
+        Number("Bad days before it gets slower", "A mistake at a tempo that you already played perfectly is taken as a slip: the next day begins as before. After this many slips in a row in one key, that key gets slower.", usual: first.slips, $push.slips, 1...20) { "\($0)" }
     }
 }
 
@@ -210,7 +211,7 @@ struct SightReadingView: View {
             if reader.phase == .playing {
                 // Laid out from its first row on: a page that scrolls goes no further than there is music below, and what comes next may not be there yet.
                 let all = reader.rows, rows = open(page.size.height, width)
-                Lines(top: rows.startIndex, end: rows.endIndex, seconds: settings.scroll) { line(all[$0], width) }
+                Lines(top: rows.startIndex, end: rows.endIndex, seconds: settings.scroll) { line(all[$0], width).modifier(ComesIn(passage: all[$0].passage, height: page.size.height, seconds: settings.scroll)) }
                     .frame(width: page.size.width, height: page.size.height)
                     .clipped()
             } else {
@@ -243,10 +244,12 @@ struct SightReadingView: View {
         .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if let accuracy = reader.accuracy {
-                Text(accuracy, format: .percent.precision(.fractionLength(0)))
-                    .font(.title2.bold()).monospacedDigit()
-                    .accessibilityLabel("Accuracy \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
+            ToolbarItem(placement: .topBarLeading) {
+                if let accuracy = reader.accuracy {
+                    Text(accuracy, format: .percent.precision(.fractionLength(0)))
+                        .font(.title2.bold()).monospacedDigit()
+                        .accessibilityLabel("Accuracy \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
+                }
             }
         }
     }
@@ -346,7 +349,7 @@ struct SightReadingView: View {
         hear("As you played it", passage, false)
         hear("As written", passage, true)
         if let made = passage.made {
-            Label("In Pieces: \(made)", systemImage: "checkmark").font(.title3).foregroundStyle(.secondary).fixedSize()
+            Label("In “Learn a piece”: \(made)", systemImage: "checkmark").font(.title3).foregroundStyle(.secondary).fixedSize()
         } else if passage.music.flatMap({ passage.stumbled(in: $0.sheet) }) != nil {
             Button("Make an exercise", systemImage: "plus") { passage.makeExercise() }.font(.title3).fixedSize()
         }
@@ -385,7 +388,7 @@ private struct Foot: View {
             // To be read from the piano: the figures come only with the pause.
             VStack(alignment: .leading, spacing: 2) {
                 Text(reader.report ?? "").font(.title3).lineLimit(2).minimumScaleFactor(0.8)
-                if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7) }
+                if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82) }
             }
             .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
             if reader.phase != .stopped { PassButton(course: reader.course, action: reader.pass) }
@@ -410,8 +413,6 @@ struct Lines<Line: View>: View {
         Scrolled(top: Double(top)) {
             ForEach(min(from, top)..<max(end, top), id: \.self) { number in
                 line(number)
-                    // Only the page moves: what changes in a line, as the cursor, does so at once.
-                    .transaction { $0.animation = nil }
                     .accessibilityHidden(number < top)
                     .transition(.identity)
                     .layoutValue(key: Scrolled.Place.self, value: number)
@@ -420,6 +421,24 @@ struct Lines<Line: View>: View {
         // Back to the beginning goes at once.
         .animation(seconds > 0 && top > from ? .easeInOut(duration: seconds) : nil, value: top)
         .onChange(of: top, initial: true) { turn = ($0, $1) }
+    }
+}
+
+/// A line that was not there when the page had room for it comes in from below, once.
+struct ComesIn: ViewModifier {
+    let passage: Passage, height: Double, seconds: Double
+    @State private var isBelow: Bool
+
+    init(passage: Passage, height: Double, seconds: Double) {
+        (self.passage, self.height, self.seconds, _isBelow) = (passage, height, seconds, State(initialValue: passage.comesIn && seconds > 0))
+    }
+
+    func body(content: Content) -> some View {
+        content
+            // Only the page moves: what changes in a line, as the cursor, does so at once.
+            .transaction { $0.animation = nil }
+            .offset(y: isBelow ? height : 0)
+            .onAppear { if isBelow { withAnimation(.easeInOut(duration: seconds)) { isBelow = false } } }
     }
 }
 

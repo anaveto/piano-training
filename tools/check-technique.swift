@@ -1,7 +1,7 @@
 // Checks Technique: the fingers against the usual tables, then exercises of every kind, each in one key after another:
 // engraved with the keys that belong there, and played exactly, right all over.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-technique check-technique.swift(as main.swift) player.swift
-//   ../PianoTraining/{Technique,Leaps,TechniqueForms,TechniqueNotation,SheetNotation,SheetEdit,SheetRepair,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Rhythm,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,Lead,Finds}.swift; check-technique PART PARTS
+//   no-passages.swift ../PianoTraining/{Technique,Leaps,TechniqueForms,TechniqueNotation,SheetNotation,SheetEdit,SheetRepair,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Rhythm,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Sheet,Lead,Finds}.swift; check-technique PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os
@@ -138,7 +138,7 @@ let log = Logger(OSLog.disabled)
                 for tones in own {
                     let keys = tones.map(\.key)
                     if keys != keys.sorted() || Set(keys).count != keys.count || keys.last! - keys[0] > 12 { bad.append("no hand takes \(keys)") }
-                    if keys[0] < [55, 29][staff] || keys.last! > [93, 67][staff] || !keys.allSatisfy({ scale.contains($0 % 12) }) { bad.append("\(keys) in \(key.name), staff \(staff)") }
+                    if !leap.fields[staff].contains(keys[0]) || !leap.fields[staff].contains(keys.last!) || !keys.allSatisfy({ scale.contains($0 % 12) }) { bad.append("\(keys) in \(key.name), staff \(staff)") }
                     all.insert(keys[0] % 12)
                 }
                 first.insert(own[0][0].key % 12)

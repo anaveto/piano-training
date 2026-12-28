@@ -1,7 +1,7 @@
 // Lead sheets: every tune with every way of playing in every key has chords of its symbols, under the tune and in reach of the hand; engraved,
 // and played exactly, each one is right.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-leads check-leads.swift(as main.swift) player.swift
-//   ../PianoTraining/{Lead,Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm}.swift; check-leads FILE.leads PART PARTS
+//   no-passages.swift ../PianoTraining/{Lead,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm}.swift; check-leads FILE.leads PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os
@@ -105,7 +105,7 @@ for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(w
 
 /// `secret`: the notes of the chords are hidden, and are played an octave lower.
 @MainActor func playedExactly(_ piece: Piece, _ settings: Settings, secret: Set<Int> = []) -> (Double, Int) {
-    var tapping = Passage.Tapping(share: 100, pulse: 480)
+    var tapping = Passage.Tapping(share: 100)
     (tapping.secret, tapping.isAnywhere) = (secret, !secret.isEmpty)
     let passage = Passage(piece, settings, tempo: 80, extract: ("check", "", 0), tapping: tapping)
     passage.schedule(start: 100, tick: passage.pace)

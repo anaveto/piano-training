@@ -28,7 +28,7 @@ let log = Logger(OSLog.disabled)
                 let mine = piece.notes.indices.filter { passage.isPlayed($0) }.map { piece.notes[$0] }
                 let short = Set(mine.filter { note in
                     note.touch == .staccato && !mine.contains { $0.key == note.key && $0.start == note.start && $0.touch != .staccato && $0.end >= note.end }
-                }.map { [$0.key, $0.start] })
+                }.map { [$0.key, Int(passage.sounds($0.start).rounded())] })   // where it sounds: swung notes come later
                 return perform(passage, presses(score(passage).map { press in
                     let start = Int(((press.on - 1000) / passage.tick).rounded())
                     return short.contains([press.key, start]) ? Press(key: press.key, on: press.on, off: (press.on + press.off) / 2) : press
@@ -66,5 +66,20 @@ let log = Logger(OSLog.disabled)
     if bad.isEmpty { say(true, "part \(part)") }
 }
 
+/// An extract in 4/4 that the list names shows the sign for it and is counted in halves.
+@MainActor func halves(_ files: [URL]) {
+    let plain = Library(files), list = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).list")
+    let own = plain.extracts.indices.lazy.filter { plain.extracts[$0].metre == "4/4" }.prefix(20), names = own.map { plain.id($0) }
+    try! names.joined(separator: "\n").write(to: list, atomically: true, encoding: .utf8)
+    let marked = Library(files, halves: list)
+    for (index, name) in zip(own, names) {
+        let key = MusicKey(rawValue: plain.extracts[index].isMinor ? 22 : 7)!
+        guard let before = try? plain.piece(index, in: key), let after = try? marked.piece(index, in: key) else { continue }
+        func cuts(_ piece: Piece) -> Int { piece.lines.flatMap(\.glyphs).filter { $0.code == 0xE08B }.count }
+        say(before.metre.lengths == [480, 480, 480, 480] && after.metre.lengths == [960, 960] && cuts(before) == 0 && cuts(after) > 0, "\(name) in halves: beats \(after.metre.lengths), \(cuts(after)) signs")
+    }
+}
+
 let words = CommandLine.arguments.dropFirst()
-MainActor.assumeIsolated { check(words.dropLast(2).map { URL(fileURLWithPath: $0) }, Int(words[words.endIndex - 2])!, Int(words.last!)!) }
+MainActor.assumeIsolated { check(words.dropLast(2).map { URL(fileURLWithPath: $0) }, Int(words[words.endIndex - 2])!, Int(words.last!)!)
+    if words[words.endIndex - 2] == "0" { halves(words.dropLast(2).map { URL(fileURLWithPath: $0) }) } }

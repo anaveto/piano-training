@@ -23,6 +23,7 @@ struct Performance: Decodable, Identifiable, Hashable {
 /// The performances in the app's private files, those of a piece in the order in which they are proposed.
 final class Performances: Sendable {
     static let shared = Performances(Bundle.main.url(forResource: "Performances", withExtension: "data"))
+    static let isThere = Bundle.main.url(forResource: "Performances", withExtension: "data") != nil
 
     let all: [String: [Performance]]
     /// The pieces with two performances or more, the easiest first.

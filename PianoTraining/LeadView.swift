@@ -29,8 +29,8 @@ struct LeadView: View {
                         Toggle(.chosen, isOn: $settings.leads.chosen).padding(.vertical, 6)
                     }
                 } footer: {
-                    Text(settings.autoLeads ? "Eight bars of a tune with its chord symbols, in all keys. In a new key the notes of the chords stand there; then they appear once they are played. Tempo and tunes get harder with what is right."
-                         : "Every chosen way in every chosen key. Tunes come by chance; chosen ones from beginning to end.")
+                    Text(settings.autoLeads ? "Eight bars of a tune with its chord symbols, in all keys. In a new key the chords are written out; later they appear once you have played them. Tempo and tunes get harder as you improve."
+                         : "Every chosen way in every chosen key. Tunes come at random; chosen ones from beginning to end.")
                 }
                 tunes
                 if !settings.autoLeads || own.chosen { ways }
@@ -43,6 +43,7 @@ struct LeadView: View {
                 Section {
                     if !settings.autoLeads { Number(.tempo, usual: nil, $settings.leads.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                    Toggle(.tune, isOn: $settings.leads.tune).padding(.vertical, 6)
                     Toggle(.bass, isOn: $settings.leads.bass).padding(.vertical, 6)
                     Toggle(.listen, isOn: $settings.leads.listens).padding(.vertical, 6)
                     Waits(settings: $settings)
@@ -141,13 +142,13 @@ struct TunesPage: View {
                 .padding(.vertical, 6)
             }
             Section {
-                if !own.tunes.isEmpty { Button("Choose none, so that all come") { settings.leads.tunes = [] }.padding(.vertical, 6) }
+                if !own.tunes.isEmpty { Button("Clear the choice: all come") { settings.leads.tunes = [] }.padding(.vertical, 6) }
                 ForEach(found, id: \.id) { tune in
                     Button { settings.leads.tunes.formSymmetricDifference([tune.id]) } label: {
                         HStack {
                             VStack(alignment: .leading) {
                                 Text(tune.title).foregroundStyle(Color.primary)
-                                Text([tune.by, tune.year ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.callout).foregroundStyle(Color.secondary)
+                                Text([tune.by, tune.year ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.callout).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if own.tunes.contains(tune.id) { Image(systemName: "checkmark").bold() }

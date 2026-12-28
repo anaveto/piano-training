@@ -121,21 +121,21 @@ struct Drill: Codable, Hashable {
             switch self {
             case .solid: "All notes of the chord together, then the same chord in its next position."
             case .broken: "The notes of the chord one after the other, then the same in its next position."
-            case .falling: "Broken chords whose notes fall while the positions rise, and rise while they fall."
-            case .outer: "Only the lowest and the highest note of each position of the chord; the hand keeps its shape over the one in between."
+            case .falling: "Broken chords whose notes go down while the positions go up, and the other way round."
+            case .outer: "Only the lowest and the highest note of each position; the hand keeps the shape of the whole chord."
             case .splitOuter, .splitLow, .splitHigh: "Each position of the chord in two parts, one after the other, evenly: the hand stays where it is."
             case .full: "The chord with its lowest note doubled at the octave, four notes in each hand."
-            case .locked: "The right hand plays chords, the left one the highest note of each an octave lower."
+            case .locked: "The right hand plays chords, the left their highest note an octave lower."
             case .open: "The notes of the chord spread over more than an octave."
             case .leaps: "From the first note to each of the others in turn, a wider leap each time."
             case .held: "The thumb holds its key down while the other fingers play."
-            case .reach: "The hands go from place to place, other places each time, so that they have to be read."
-            case .five: "The first five notes of the scale, a finger on each: the hand stays where it is, and no thumb passes under."
-            case .repeated: "Each key is struck four times, or three times in triplets, by one finger after the other: 4 3 2 1."
-            case .joined: "The pedal joins one chord to the next: it comes up as the new keys go down, not before, and goes down again at once, while the fingers still hold them."
-            case .spread: "One hand after the other. The pedal holds the whole chord, and changes with the first note of the next one."
-            case .sunk: "The left hand leaves the bass note and goes up to the chords: the pedal holds it, and changes with the next bass note."
-            case .orders: "The same four notes in one of their 24 orders; the next key has the next order."
+            case .reach: "The hands leap from place to place, new places each time, so that you have to read them."
+            case .five: "The first five notes of the scale, a finger on each: the hand stays in place, without thumb under."
+            case .repeated: "You play each key four times, or three times in triplets, with changing fingers: 4 3 2 1."
+            case .joined: "The pedal joins one chord to the next: lift it as you play the new chord, not before, and press it again at once, while your fingers still hold the keys."
+            case .spread: "One hand after the other. The pedal holds the whole chord and changes with the first note of the next."
+            case .sunk: "The left hand moves from the bass note up to the chords: the pedal holds the bass and changes with the next one."
+            case .orders: "The same four notes in one of their 24 orders; each new key has the next order."
             default: nil
             }
         }
@@ -214,7 +214,7 @@ struct Drill: Codable, Hashable {
     /// What it is, where its name does not say it.
     var help: String? {
         guard form == .run, let other else { return form == .held ? "The \(["", "thumb", "second finger", "third finger", "fourth finger", "fifth finger"][holder]) holds its key down while the other fingers play." : form.help }
-        return "The scale with fingers \(other.given.map(String.init).joined(separator: " ")) again and again: the thumb passes under the \([2: "second", 3: "third", 4: "fourth", 5: "fifth"][other.given.count]!) one, and the hand stays quiet. It takes black keys, too."
+        return "The scale with fingers \(other.given.map(String.init).joined(separator: " ")) again and again: the thumb goes under the \([2: "second", 3: "third", 4: "fourth", 5: "fifth"][other.given.count]!) one, and the hand stays quiet. It takes black keys, too."
     }
 
     /// The key signatures that it can have, major or minor ones; a mode has that of the scale it is a part of.
@@ -886,8 +886,8 @@ struct Technique: Codable, Equatable {
         var all: [(level: Double, item: String)] = []
         for group in every {
             let drill = Drill(group)!, open = !chosen || keys.isEmpty ? drill.keys : drill.keys(for: keys)
-            for key in open.sorted(by: { (abs($0.sharps), -$0.sharps) < (abs($1.sharps), -$1.sharps) }) {
-                all.append((drill.source.level + drill.level + 0.35 * Double(abs(key.sharps)), "\(group):\(key.rawValue)"))
+            for key in open.sorted(by: { $0.place < $1.place }) {
+                all.append((drill.source.level + drill.level + 0.35 * key.place, "\(group):\(key.rawValue)"))
             }
         }
         return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)

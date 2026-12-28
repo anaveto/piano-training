@@ -22,7 +22,7 @@ final class Practice {
         /// The share of right answers, and what has become firm or known.
         var share: Double?
         var learned: [String] = []
-        @MainActor var title: String { part.map { Area(subject: subject, part: $0) }.flatMap { $0.part.isEmpty || $0.name == subject.title ? nil : "\(subject.title): \($0.name)" } ?? subject.title }
+        @MainActor var title: String { part.map { Area(subject: subject, part: $0) }.flatMap { $0.name == subject.title ? nil : "\(subject.title): \($0.name)" } ?? subject.title }
     }
 
     enum Stage: Equatable { case card, training, done }
@@ -70,10 +70,11 @@ final class Practice {
         guard blocks.isEmpty else { return }
         write("start", strengths: strengths)
         // The app was closed by the system or replaced in the middle of a block: it goes on.
-        if let open = Self.open(), let subject = Subject(rawValue: open.subject), courses[subject] != nil, !without.contains(subject) {
-            blocks = [Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it was broken off", seconds: open.seconds)]
-            return write("choice", reason: "broken off before")
+        if let open = Self.open(), let subject = Subject(rawValue: open.subject), let course = courses[subject], open.part.map(course.parts.contains) ?? true, !without.contains(subject) {
+            blocks = [Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it stopped", seconds: open.seconds)]
+            return write("choice", reason: "stopped before")
         }
+        if let data = UserDefaults.standard.data(forKey: "openBlock") { log.notice("the block that was open does not go on, off today are \(self.without.map(\.rawValue).sorted(), privacy: .public): \(String(decoding: data, as: UTF8.self), privacy: .public)") }
         go()
     }
 
@@ -85,7 +86,7 @@ final class Practice {
     private func keep() {
         guard stage == .training, let block else { return UserDefaults.standard.removeObject(forKey: "openBlock") }
         let open = Open(day: Statistics.name(.practice), subject: block.subject.rawValue, part: block.part, isFree: block.kind == .free, isCheckUp: block.kind == .checkUp, seconds: block.seconds)
-        UserDefaults.standard.set(try? JSONEncoder().encode(open), forKey: "openBlock")
+        Kept.set(open, "openBlock")
     }
 
     /// The settings of a session: every training by itself, and the band in place of the target of sight reading.
@@ -166,7 +167,7 @@ final class Practice {
         }
         guard !all.isEmpty else { return nil }
         let (subject, part) = all[turn % all.count]
-        return Need(subject: subject, part: part, kind: .free, strength: courses[subject]!.strength, reason: "All areas had their turn today; this can go on without end")
+        return Need(subject: subject, part: part, kind: .free, strength: courses[subject]!.strength, reason: "All areas had their turn today; this one never runs out")
     }
 
     /// The weakest, and not the same training twice in a row while another one waits.
@@ -204,7 +205,10 @@ final class Practice {
         let over = settings.practiceLength > 0 && total >= Double(settings.practiceLength) * 60
         // Bars that went wrong a moment ago may have become an exercise.
         courses[.passages]?.adopt(settings)
-        guard !over, let next = choose() else { return end() }
+        guard !over, let next = choose() else {
+            log.notice("no further block: \(over ? "the time is over" : "nothing waits", privacy: .public); \(Int(self.total)) s of \(self.settings.practiceLength) min, left out \(self.without.map(\.rawValue).sorted(), privacy: .public)")
+            return end()
+        }
         blocks.append(Block(id: blocks.count, subject: next.subject, part: next.part, kind: next.kind, reason: next.reason))
         stage = .card
         keep()
@@ -233,7 +237,7 @@ final class Practice {
         write("begin")
     }
 
-    private func steps(_ course: Course) -> Int { course.items(.learning).reduce(course.items(.known).count * course.needed) { $0 + course[$1].steps } }
+    private func steps(_ course: Course) -> Int { course.items(.learning).reduce(course.items(.known).reduce(0) { $0 + course.needed($1) }) { $0 + course[$1].steps } }
 
     /// A sign of practice: the time since the last one counts for the block as it does for the day.
     func practise() {
@@ -263,7 +267,7 @@ final class Practice {
                 turns = done
                 return false
             }
-            return over(block.subject == .technique, "put away until another day") || over(!course.hasWork(block.part ?? ""), "nothing is left of it today")
+            return over(block.subject == .technique, "rests until another day") || over(!course.hasWork(block.part ?? ""), "nothing is left of it today")
         }
         if course.isPushing { return false }
         if over(course.isSpent, "nothing is left of it today") { return true }
@@ -282,7 +286,7 @@ final class Practice {
         guard stage == .training, let block, let course = courses[block.subject] else { return nil }
         if block.kind == .checkUp { return course.placingLeft }
         if course.climbs, block.part != Area.dynamics { return climb }
-        if course.isPushing, block.seconds >= longest(block) { return climb ?? Left(share: 1, text: "until this one is put away") }
+        if course.isPushing, block.seconds >= longest(block) { return climb ?? Left(share: 1, text: "until this one rests") }
         // The minutes stand at the top of the page.
         return Left(share: min(1, block.seconds / longest(block)), text: "")
     }
@@ -308,6 +312,7 @@ final class Practice {
         guard stage == .training, let block, let course = courses[block.subject] else { return }
         if isEmpty {
             log.error("\(block.title, privacy: .public): nothing to play")
+            log.notice("nothing to play of \(block.part ?? "all", privacy: .public) in \(block.subject.rawValue, privacy: .public): \(course.path.count) items, \(course.learning.count) being learned, \(course.due.count) due, \(course.items(.waiting).count) waiting\(course.isSpent ? ", nothing left today" : "", privacy: .public)\(course.awaitsPlacement ? ", before its check-up" : "", privacy: .public)")
             without.insert(block.subject)
         }
         rest()

@@ -63,7 +63,7 @@ struct ScoreFinder: View {
                     }
                 }
             }
-            .alert("Not taken in", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
+            .alert("Not imported", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
         }
         .interactiveDismissDisabled(progress != nil)
         .fullScreenCover(item: $draft, onDismiss: { if let work = Pieces.shared[read] { done(work); dismiss() } }) { SheetEditor(player: player, draft: $0) }
@@ -71,7 +71,7 @@ struct ScoreFinder: View {
 
     private var hint: String {
         switch place {
-        case .imslp: "Tap the arrow beside an edition, if there is one an urtext edition. Some files come only after 15 seconds. The app then reads the notes from the pages."
+        case .imslp: "Tap the arrow beside an edition, best an urtext edition. Some files take 15 seconds to come. The app then reads the notes from the pages."
         case .museScore: "Choose a version for piano, tap Download, then MusicXML. That needs a MuseScore subscription that includes downloads. If MuseScore refuses, try another version, or play the piece from your book."
         }
     }
@@ -79,8 +79,9 @@ struct ScoreFinder: View {
     // MARK: The file
 
     private func take(_ file: URL) {
+        var data = Data()
         do {
-            let data = try Data(contentsOf: file)
+            data = try Data(contentsOf: file)
             try? FileManager.default.removeItem(at: file)
             if data.prefix(5) == Data("%PDF-".utf8) {
                 guard Self.readsScans else { throw Sheet.Unfit("this is a PDF; choose MusicXML at Download") }
@@ -94,8 +95,12 @@ struct ScoreFinder: View {
             }
             var sheet = try Sheet(file: data)
             (sheet.title, sheet.composer) = (title, composer)
+            log.notice("score of \(title) taken in: \(file.lastPathComponent), \(data.count) bytes, \(sheet.bars.count) bars")
             finish(Work(id: Pieces.newID(), sheet: sheet, source: .file))
-        } catch { problem = ["mscz", "mid", "mp3"].contains(file.pathExtension) ? "This is a file for \(file.pathExtension == "mscz" ? "the program MuseScore" : "listening"). Choose MusicXML at Download." : (error as? Sheet.Unfit)?.description ?? error.localizedDescription }
+        } catch {
+            log.error("score of \(title) not taken in: \(file.lastPathComponent), \(data.count) bytes\(data.isEmpty ? "" : ", kept as " + log.keep(data, file.lastPathComponent)): \(error)")
+            problem = ["mscz", "mid", "mp3"].contains(file.pathExtension) ? "This is a file for \(file.pathExtension == "mscz" ? "the program MuseScore" : "listening"). Choose MusicXML at Download." : (error as? Sheet.Unfit)?.description ?? error.localizedDescription
+        }
     }
 
     /// Which pages are the piece: a file may hold a whole volume.
@@ -111,7 +116,7 @@ struct ScoreFinder: View {
                         } label: {
                             VStack(spacing: 4) {
                                 Thumb(page: own.page(at: number)).overlay { RoundedRectangle(cornerRadius: 6).stroke(isIn ? Color.good : Color.track, lineWidth: isIn ? 4 : 1) }
-                                Text("\(number + 1)").foregroundStyle(isIn ? .goodText : .secondary)
+                                Text("\(number + 1)").foregroundStyle(isIn ? .goodText : Color.reading)
                             }
                         }
                         .buttonStyle(.plain)
@@ -260,6 +265,9 @@ private struct Browser: UIViewRepresentable {
             return file
         }
         func downloadDidFinish(_ download: WKDownload) { if let file = files.removeValue(forKey: ObjectIdentifier(download)) { owner.take(file) } }
-        func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) { owner.failed(error.localizedDescription) }
+        func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+            log.error("download failed: \(error)")
+            owner.failed(error.localizedDescription)
+        }
     }
 }

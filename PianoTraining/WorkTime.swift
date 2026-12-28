@@ -38,7 +38,6 @@ struct WorkTime: Equatable {
 
 /// The title of a training's page with its time below it, at the top of the page in every training, alone and in Automatic practice.
 struct WorkTitle: View {
-    @Environment(Statistics.self) private var statistics
     let subject: Subject
     let practice: Practice?
     /// Of today, when the page opened.
@@ -47,12 +46,26 @@ struct WorkTitle: View {
     var body: some View {
         VStack(spacing: 0) {
             Text(practice == nil ? subject.title : "Automatic practice").font(.headline)
-            TimelineView(.periodic(from: .now, by: 5)) { _ in
-                let today = statistics.today(subject)
-                Text((practice?.time(today) ?? .alone(today - before, today: today, target: statistics.target(subject))).words).font(.callout).monospacedDigit().foregroundStyle(.secondary)
-            }
+            WorkMinutes(subject: subject, practice: practice, before: before)
         }
         .lineLimit(1).minimumScaleFactor(0.7)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The time by itself.
+struct WorkMinutes: View {
+    @Environment(Statistics.self) private var statistics
+    let subject: Subject
+    let practice: Practice?
+    /// Of today, when the page opened.
+    let before: Double
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 5)) { _ in
+            let today = statistics.today(subject)
+            Text((practice?.time(today) ?? .alone(today - before, today: today, target: statistics.target(subject))).words).font(.callout).monospacedDigit().foregroundStyle(.secondary)
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
     }
 }

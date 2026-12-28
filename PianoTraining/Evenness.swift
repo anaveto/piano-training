@@ -177,7 +177,7 @@ struct Evenness {
             for onset in hands.joined() {
                 guard let louder = onset.louder else { continue }
                 let most = Double(limits.loudness)
-                if onset.loudest.isAccented { if louder < most / 3 { blame(onset, .soft, "an accent stands there"); weak += 1 } } else if abs(louder) > most {
+                if onset.loudest.isAccented { if louder < most / 3 { blame(onset, .soft, "there is an accent"); weak += 1 } } else if abs(louder) > most {
                     blame(onset, louder > 0 ? .loud : .soft, "\(Int(abs(louder).rounded())) of 127 steps \(louder > 0 ? "above" : "below") its neighbours")
                     if louder > 1.6 * most { loud += 1 } else if louder < -1.6 * most { soft += 1 }
                 }

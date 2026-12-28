@@ -8,12 +8,20 @@ struct Plate {
     let drawings: [Drawing]
     /// Where the bar lines of each line stand, without the first one.
     let edges: [[Double]]
+    let beats: Beats
 
     init(_ sheet: Sheet, tolerant: Bool = true, empty: Bool = false) throws {
         guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
         let own = try sheet.engraved(engraver, tolerant: tolerant, empty: empty)
         (engraving, begins, drawings) = (own, sheet.begins, own.piece.lines.map { Drawing($0, of: own.piece) })
-        edges = own.piece.lines.map(\.edges)
+        (edges, beats) = (own.piece.lines.map(\.edges), Beats(own.piece))
+    }
+
+    /// Music that is no sheet, as an extract to read; notes that are left out, with their stems.
+    init(_ piece: Piece, without hidden: Set<Int> = []) {
+        let begins = Array(stride(from: 0, to: piece.ticks, by: piece.bar)) + [piece.ticks]
+        engraving = Engraving(piece: piece, spots: [], lines: piece.lines.map { line in (begins.lastIndex { $0 <= line.start } ?? 0)..<max(1, begins.firstIndex { $0 >= line.end } ?? begins.count - 1) })
+        (self.begins, drawings, edges, beats) = (begins, piece.lines.map { Drawing($0, of: piece, secret: hidden) }, piece.lines.map(\.edges), Beats(piece))
     }
 
     /// The notes of the drawing that stand for a note, or a chord, of the sheet.
@@ -30,7 +38,7 @@ struct SheetLine: View {
     let number: Int
     /// The colour behind a bar, and the notes that are chosen.
     var tint: (Int) -> Color? = { _ in nil }
-    var chosen: Set<Int> = []
+    var chosen: Set<Int> = [], hidden: Set<Int> = []
     /// Where the bar that moves stands, in ticks, at a time.
     var position: ((Date) -> Double?)?
     var cursor = Cursor.notes
@@ -63,7 +71,7 @@ struct SheetLine: View {
                     context.fill(Path(roundedRect: CGRect(x: span.lowerBound, y: top, width: span.upperBound - span.lowerBound, height: bottom - top), cornerRadius: Drawing.space / 2), with: .color(color))
                 }
                 plate.drawings[number].ground.forEach { context.fill($0, with: .foreground) }
-                for (note, paths) in plate.drawings[number].notes {
+                for (note, paths) in plate.drawings[number].notes where !hidden.contains(note) {
                     let color: GraphicsContext.Shading = chosen.contains(note) ? .color(.accentColor) : .foreground
                     paths.forEach { context.fill($0, with: color) }
                 }
@@ -87,7 +95,7 @@ struct SheetLine: View {
                         Canvas { context, _ in
                             guard let tick = position(timeline.date), tick >= Double(line.start), tick < Double(line.end) else { return }
                             let space = Drawing.space * scale, top = Double(line.staves[0]) * scale - 3 * space
-                            let x = line.cursor(tick, cursor, beat: plate.engraving.piece.isCompound ? 3 * plate.engraving.piece.beat : plate.engraving.piece.beat, bars: plate.begins, edges: plate.edges[number])
+                            let x = line.cursor(tick, cursor, beat: plate.beats[plate.beats.number(at: tick)].tick, bars: plate.begins, edges: plate.edges[number])
                             context.fill(Path(roundedRect: CGRect(x: (Drawing.margin + x) * scale - 0.4 * space, y: top, width: 2 * space, height: Double(line.staves[1]) * scale + 7 * space - top),
                                               cornerRadius: space / 2), with: .color(.accentColor.opacity(0.22)))
                         }
