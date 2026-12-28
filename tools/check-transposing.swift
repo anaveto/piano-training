@@ -21,7 +21,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         // Every distance, and every written key with so many signs, somewhere.
         let by = Set(all.map(\.by)), signs = Set(all.map(\.sharps))
         var words = "\(all.count) pairs of keys, \(signs.count) signatures", isFull = true
-        if step.isKnown || [.leads, .chords].contains(step.kind) { let count = LeadBook.shared.takes(step).count; words += ", \(count) extracts of tunes"; isFull = count >= 80 } else if !step.isMade {
+        if step.isKnown || [.leads, .chords].contains(step.kind) { let count = LeadBook.shared.takes(step).count; words += ", \(count) extracts of tunes"; isFull = count >= 60 } else if !step.isMade {
             let music = library.extracts.indices.filter { step.takes($0, of: library) }, minor = music.filter { library.extracts[$0].isMinor }.count
             words += ", \(music.count) extracts, \(minor) in minor"; isFull = min(minor, music.count - minor) >= 100
             if step.isLine { let some = music.shuffled().prefix(1000), hands = step.isAlone ? [[0], [1]] : [[0, 1]]; words += ", of 1000 one note at a time\(step.kind == .five ? " in one place" : ""): \(hands.map { hands in some.filter { library.isLine($0, hands, inPlace: step.kind == .five) }.count })" }

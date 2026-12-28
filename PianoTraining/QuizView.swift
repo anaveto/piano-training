@@ -112,8 +112,8 @@ struct AskedView: View {
                     // Beside each other, so that the passage has the height that it needs for the width of the page.
                     HStack {
                         if !trainer.verdict.isOpen { again }
-                        if let given = trainer.given { PlayedView(answer: given, verdict: trainer.verdict, settings: settings, room: room, share: 0.6).frame(height: 120) } else {
-                            NotationView(moments: shown, room: room, signature: 0, clef: nil, size: 0.6 * Double(settings.staffSize) / 100).frame(height: 120)
+                        if let given = trainer.given { PlayedView(answer: given, verdict: trainer.verdict, settings: settings, room: room, share: 0.9).frame(height: 190) } else {
+                            NotationView(moments: shown, room: room, signature: 0, clef: nil, size: 0.9 * Double(settings.staffSize) / 100).frame(height: 190)
                         }
                         if !trainer.verdict.isOpen { again.hidden() }
                     }

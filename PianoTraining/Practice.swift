@@ -41,6 +41,8 @@ final class Practice {
     var block: Block? { blocks.last }
     /// Trainings that the user wants no more of today.
     private(set) var without: Set<Subject>
+    /// Ends the training that is open: an answer that waits for the player's own verdict counts before the block does.
+    @ObservationIgnored var settle: (() -> Void)?
     /// Seconds that "More of this" adds to the block.
     private(set) var more = 0.0
     @ObservationIgnored private let courses: [Subject: Course]
@@ -135,7 +137,7 @@ final class Practice {
         return open.filter(\.awaitsPlacement).map { Need(subject: $0.subject, part: nil, kind: .checkUp, strength: 0, reason: "Check-up: finds where to begin") }
             + areas.map { course, own in
                 Need(subject: course.subject, part: own.area.part, kind: .area, strength: own.strength,
-                     reason: course.call(own.area.part).map { "Goes wrong in music: \($0.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent($0.share)) right" } ?? (own.strength < 0.005 ? "New: not learned yet" : (own.isNew ? "New, and among the weakest: " : own.strength < Course.weak ? "Among the weakest: " : "") + "\(SkillReport.percent(own.strength)) learned" + (own.waited > 1 && !own.isNew ? ", last worked on \(own.waited) days ago" : "")), rank: own.rank)
+                     reason: course.isAtWall(own.area.part) ? "The keys that failed last time" : course.call(own.area.part).map { "Goes wrong in music: \($0.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent($0.share)) right" } ?? (own.strength < 0.005 ? "New: not learned yet" : (own.isNew ? "New, and among the weakest: " : own.strength < Course.weak ? "Among the weakest: " : "") + "\(SkillReport.percent(own.strength)) learned" + (own.waited > 1 && !own.isNew ? ", last worked on \(own.waited) days ago" : "")), rank: own.rank)
             }.sorted { $0.rank < $1.rank }
     }
 
@@ -340,7 +342,7 @@ final class Practice {
         // Skipped: it goes on another day. After its time what was passed until then counts.
         if block.kind == .checkUp, course.awaitsPlacement, !isLate(block) { if !isEmpty { putOff(block.subject) } } else { course.finishPlacing() }
         blocks[blocks.count - 1].learned = block.kind == .checkUp ? course.awaitsPlacement ? [] : [course.begins] : course.path.filter { course.isFirm($0) && !firm.contains($0) }.map(course.name)
-        if block.kind == .area, !isEmpty { course.train(block.part ?? "") }
+        if block.kind == .area, !isEmpty { course.train(block.part ?? "", seconds: blocks[blocks.count - 1].seconds) }
         course.steer(nil)
         course.focus(on: nil)
         write("end", reason: ending ?? "skipped", seconds: block.seconds, share: share, learned: blocks[blocks.count - 1].learned)

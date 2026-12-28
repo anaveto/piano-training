@@ -320,6 +320,12 @@ extension Settings {
         return all.reduce(0) { $0 + (items.contains($1.id) ? $1.share(chordSource) : 0) } / all.reduce(0) { $0 + $1.share(chordSource) }
     }
 
+    /// The level of the tunes whose symbols can be read with these chords, whatever the settings leave out.
+    @MainActor func symbolLevel(of items: [String]) -> String {
+        let items = Set(items), known = FrequentChord.all.reduce(0) { $0 + (items.contains($1.id) ? $1.share(.both) : 0) }
+        return Scale.symbols.number(100 * known / FrequentChord.all.reduce(0) { $0 + $1.share(.both) })
+    }
+
     @MainActor func coverage(_ count: Int) -> Double {
         let all = frequent
         return all.prefix(count).reduce(0) { $0 + $1.share(chordSource) } / all.reduce(0) { $0 + $1.share(chordSource) }

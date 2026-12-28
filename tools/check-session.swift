@@ -1529,6 +1529,21 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     Pieces.shared.save(work); Pieces.shared.flush()
     Pieces.shared = Pieces(folder)
     expect("a piece with its word, also one from before: \(marks.compactMap { $0 })", marks.contains(8) && Pieces.shared[work.id]!.sheet.bars.map(\.swing) == marks)
+    // The switch at a piece, and back; saved, and with a bar put in before.
+    do {
+        let read = Pieces.shared[work.id]!, old = read.sheet.bars.map(\.swing); defer { Pieces.shared.save(read); Pieces.shared.flush() }
+        var off = read; off.turnSwing()
+        Pieces.shared.save(off); Pieces.shared.flush()
+        let kept = Pieces(folder)[work.id]!
+        var back = kept; back.turnSwing()
+        var plain = read; for bar in plain.sheet.bars.indices { plain.sheet.bars[bar].swing = nil }
+        var on = plain; on.turnSwing()
+        var again = on; again.turnSwing()
+        var moved = kept, longer = moved.sheet; longer.bars.insert(Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: [Sheet.Event(length: Sheet.Length(type: 1))])]), at: 0)
+        moved.take(longer); moved.turnSwing()
+        expect("the switch at a piece: \(old.compactMap { $0 }), off \(kept.sheet.bars.compactMap(\.swing)), back \(back.sheet.bars.compactMap(\.swing)); one without a word: on \(on.sheet.bars.compactMap(\.swing)), back \(again.sheet.bars.compactMap(\.swing))",
+               read.isSwung && kept.canSwing && !kept.isSwung && back == read && !plain.isSwung && on.sheet.bars[0].swing == 8 && again == plain && moved.sheet.bars.dropFirst().map(\.swing) == old)
+    }
     for (tempo, isEven) in [(10, false), (10, true), (30, false), (50, false), (100, false), (100, true), (180, false), (180, true), (300, false), (300, true)] {
         Clock.now = 2000; var settings = Settings(); settings.options.dynamics = .no; settings.divides = true; settings.playing.isStrict = false
         let (reader, player, _, hand) = session(.passages, settings); reader.start(settings, waiting: false, part: .init(id: work.id, bars: 0..<min(8, marks.count), tempo: tempo))

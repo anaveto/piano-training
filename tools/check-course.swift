@@ -263,7 +263,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         Speeds.shared.today = { day }; Shades.shared.today = { day }
         let own = course(.technique, set { $0.technique.keysADay = some }), rounds = (15 + some - 1) / some
         own.reach("major:run", 300); own.focus(on: Drill.Family.scales.rawValue)
-        var came: [[Int]] = [], first: String?, limits: [Bool] = []
+        var came: [[Int]] = [], first: String?, limits: [Bool] = [], turns: [Double] = [], ranks: [(first: String, rank: Double)] = []
         while came.count < 200, first == nil || Speeds.shared.records[first!]?.isDone != true {
             guard case .climb(let exercise, var climb)? = own.nextTurn(push) else { break }
             first = first ?? exercise.id
@@ -276,8 +276,14 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             }
             // Up to the limit, past it on the next day, and then up to the goal.
             limits.append(came.count == 1 ? climb.limit != nil : climb.keys.allSatisfy { climb.reached[$0] ?? 0 >= (came.count == 2 ? exercise.goal / 2 : exercise.goal * 98 / 100) })
-            own.climbed(exercise, climb); day += 1
+            own.climbed(exercise, climb)
+            // Two minutes for each key: how long the next turn will be, and what comes first on the next day.
+            if came.count < 3 { own.train(Drill.Family.scales.rawValue, seconds: 120 * Double(climb.keys.count)); turns.append(own.turns(Drill.Family.scales.rawValue)) }
+            day += 1
+            if came.count < 3 { let all = own.areas(new: 9, most: 99).sorted { $0.rank < $1.rank }; ranks.append((all[0].area.part, all.first { $0.area.part == Drill.Family.scales.rawValue }!.rank)) }
         }
+        expect("\(some) keys a day, the next turn after a key failed and after it is past its wall: \(turns.map { "\($0) × 5 min" }), in the day's order \(ranks.map { "\($0.rank)" })",
+               turns == [1, max(1, 2 * Double(some) / 5)] && ranks[0] == (Drill.Family.scales.rawValue, 0) && ranks[1].rank >= turns[1])
         // The second day is the one of the key that failed.
         let round = [came[0]] + came.dropFirst(2).prefix(rounds - 1)
         expect("\(some) of the 15 keys a day: \(came.prefix(4)) …, done after \(came.count) days", came[0].count == some && came[1] == [came[0][0]] && Set(round.flatMap { $0 }).count == 15
