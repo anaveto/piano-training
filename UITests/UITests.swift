@@ -4020,6 +4020,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(line(1).waitForExistence(timeout: 30))
         sleep(2)
         shot("read, upright")
+        XCTAssertGreaterThan(app.buttons["Confirm"].frame.width, 60, "the bar has room for the whole word")
         let state = app.staticTexts["State"], undo = app.buttons["Undo"]
         XCTAssertTrue(app.descendants(matching: .any)["Picture"].firstMatch.exists, "the scan stands beside the reading")
         for way in ["upright", "across"] {
@@ -6022,11 +6023,12 @@ final class UITests: XCTestCase {
         app.buttons["4"].tap()
         sleep(5)
         shot("fingering")
-        // The page below has a button of the same name.
-        app.buttons.matching(identifier: "Print").allElementsBoundByIndex.last { $0.isHittable }?.tap()
-        sleep(8)
+        // The page below has a button of the same name, and it stays in sight on iPadOS 27.
+        app.navigationBars["Print"].buttons["Print"].firstMatch.tap()
+        let isOpen = any("Copies").waitForExistence(timeout: 30)
         shot("print dialogue")
-        print("DIALOGUE \(app.debugDescription.contains("Copies")) \(app.staticTexts.allElementsBoundByIndex.map(\.label).suffix(12))")
+        print("DIALOGUE \(isOpen)")
+        XCTAssertTrue(isOpen, "iPadOS's print dialogue")
     }
 
     func testAutomaticReading() {
