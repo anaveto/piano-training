@@ -323,7 +323,7 @@ extension Sheet {
             }
             for (v, voice) in bar.voices.enumerated() {
                 let events = isFile ? voice.events : Self.filled(voice.events)
-                let starts = Self.starts(events, bar: whole), tuplets = Tuplets(events), beams = beams(events, starts, number, tuplets, metres[number]), pairs = Self.pairs(events)
+                let starts = Self.starts(events, bar: whole), tuplets = Tuplets(events), usual = beams(events, starts, number, tuplets, metres[number]), beams = isFile ? usual : Self.nested(usual, events, tuplets), pairs = Self.pairs(events)
                 if voice.events.allSatisfy({ $0.gap != nil }) || isFiller(voice) { continue }
                 if !empty, voice.events.allSatisfy(\.pitches.isEmpty), bar.voices.contains(where: { $0.staff == voice.staff && $0 != voice && $0.events.contains { !$0.pitches.isEmpty } && $0.events[0].gap == nil }) { continue }
                 let name = called(bar.voices[..<v].count { $0.staff == voice.staff }, voice.staff)
@@ -343,7 +343,7 @@ extension Sheet {
                         let marks = tuplets.marks[e].map { [Node("notations", [:], $0.map { Node("tuplet", ["type": $0, "bracket": "no"]) })] } ?? []
                         measure.children.append(Node("note", ["print-object": "no"], [Node("rest"), Node("duration", text: "\(ticks)"), Node("voice", text: name), Node("type", text: Self.names[event.length.type]!)]
                                                          + (0..<event.length.dots).map { _ in Node("dot") } + [Node("time-modification", [:], [Node("actual-notes", text: "\(event.length.actual)"), Node("normal-notes", text: "\(event.length.normal)")]),
-                                                                                                                Node("staff", text: "\(voice.staff + 1)")] + marks))
+                                                                                                                Node("staff", text: "\(voice.staff + 1)")] + beams[e].enumerated().map { Node("beam", ["number": "\($0.offset + 1)"], text: $0.element) } + marks))
                         now = start + ticks
                         continue
                     }
@@ -390,7 +390,7 @@ extension Sheet {
                             else if event.length.isTuplet { note.children.append(Node("time-modification", [:], [Node("actual-notes", text: "\(event.length.actual)"), Node("normal-notes", text: "\(event.length.normal)")])) }
                         }
                         note.children.append(Node("staff", text: "\(staff + 1)"))
-                        if p == 0, pairs[e] == nil { note.children += beams[e].enumerated().map { Node("beam", ["number": "\($0.offset + 1)"], text: $0.element) } }
+                        if p ?? 0 == 0, pairs[e] == nil { note.children += beams[e].enumerated().map { Node("beam", ["number": "\($0.offset + 1)"], text: $0.element) } }
                         if !notations.isEmpty { note.children.append(Node("notations", [:], notations)) }
                         measure.children.append(note)
                     }
@@ -502,7 +502,6 @@ extension Sheet {
                 defer { first = nil }
                 guard let begin = first else { return }
                 loose += events.indices[begin...last].filter { !events[$0].isGrace }
-                guard begin < last else { return }
                 marks[begin, default: []].append("start")
                 marks[last, default: []].append("stop")
                 all.append(begin...last)
@@ -545,6 +544,24 @@ extension Sheet {
         }
     }
 
+    /// For the page: a rest at the edge of a group whose beam goes on past it stands under the beam.
+    private static func nested(_ beams: [[String]], _ events: [Event], _ tuplets: Tuplets) -> [[String]] {
+        var out = beams
+        for own in tuplets.all {
+            let inside = own.filter { !events[$0].isGrace }, beamed = inside.filter { !out[$0].isEmpty }
+            guard let first = beamed.first, let last = beamed.last else { continue }
+            if first > inside[0], out[first][0] == "begin", out[last][0] == "continue" {
+                for index in inside where index < first { out[index] = [index == inside[0] ? "begin" : "continue"] }
+                out[first][0] = "continue"
+            }
+            if last < inside.last!, out[last][0] == "end", out[first][0] == "continue" {
+                for index in inside where index > last { out[index] = [index == inside.last! ? "end" : "continue"] }
+                out[last][0] = "continue"
+            }
+        }
+        return out
+    }
+
     /// The beams of each event, from the outer one: within a beat, a quarter in 2/2 too, plain eighths in two quarters of 4/4 and 2/2, three in 6/8.
     private func beams(_ events: [Event], _ starts: [Int], _ bar: Int, _ tuplets: Tuplets, _ metre: Metre) -> [[String]] {
         var out = [[String]](repeating: [], count: events.count), group: [Int] = []
@@ -561,6 +578,12 @@ extension Sheet {
             return (starts[a] + late) / wide != (starts[b] + late) / wide
         }
         func flags(_ event: Event) -> Int { [8: 1, 16: 2, 32: 3, 64: 4, 128: 5][event.length.type] ?? 0 }
+        /// Verovio takes a beam and a group such as a triplet one inside the other: a beam that begins within a group ends with it, one from before ends before a group that has longer notes.
+        func crosses(_ index: Int) -> Bool {
+            if let first = group.first, let last = group.last, let own = tuplets.all.first(where: { $0.upperBound == last }), own.contains(first),
+               events[own.lowerBound..<first].contains(where: { !$0.isGrace && !$0.pitches.isEmpty }) { return true }
+            return tuplets.all.first { $0.lowerBound == index }.map { events[$0].contains { !$0.isGrace && !$0.pitches.isEmpty && flags($0) == 0 } } ?? false
+        }
         func close() {
             defer { group = [] }
             guard group.count > 1 else { return }
@@ -576,7 +599,7 @@ extension Sheet {
             guard event.gap == nil, !event.pitches.isEmpty, flags(event) > 0 else { close(); continue }
             if let first = group.first {
                 let wide = !isCompound && (time.unit < 4 || time.unit == 4 && time.beats % 2 == 0) && shift == 0 && (group + [index]).allSatisfy { flags(events[$0]) == 1 && !events[$0].length.isTuplet } ? 2 * beat : beat
-                if event.beam == false || event.beam == nil && isApart(first, index, wide) { close() }
+                if event.beam == false || crosses(index) || event.beam == nil && isApart(first, index, wide) { close() }
             }
             group.append(index)
         }
