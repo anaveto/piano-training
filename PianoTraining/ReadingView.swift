@@ -23,8 +23,8 @@ struct ReadingView: View {
     var body: some View {
         PaperList {
             Section {
-                Toggle("Everything", isOn: Binding { reading.chosen == nil } set: { settings.reading.chosen = $0 ? nil : [] })
-                Toggle("Each style as often as the others", isOn: Binding { !reading.byAmount } set: { settings.reading.byAmount = !$0 })
+                Toggle("Everything", "All styles, also those of later versions. Off: only the styles ticked below.", isOn: Binding { reading.chosen == nil } set: { settings.reading.chosen = $0 ? nil : [] })
+                Toggle("Each style as often as the others", "Off: a style with more music comes more often.", isOn: Binding { !reading.byAmount } set: { settings.reading.byAmount = !$0 })
             } footer: {
                 Text("Every exercise comes in all keys. The numbers are the extracts that you have not read yet, and how many of them are near your level.")
             }
@@ -33,9 +33,9 @@ struct ReadingView: View {
                     line(row)
                 }
             }
-            chips("Kinds", Set(library.works.map(\.kind)).sorted(), $settings.reading.kinds)
-            chips("Metres", ["2/4", "3/4", "4/4", "2/2", "3/8", "6/8", "9/8", "12/8"], $settings.reading.metres)
-            chips("Only with", Library.difficulties, $settings.reading.marks)
+            chips("Kinds", nil, Set(library.works.map(\.kind)).sorted(), $settings.reading.kinds)
+            chips("Metres", nil, ["2/4", "3/4", "4/4", "2/2", "3/8", "6/8", "9/8", "12/8"], $settings.reading.metres)
+            chips("Only music with", "Only music that has at least one of the ticked things comes, such as leaps.", Library.difficulties, $settings.reading.marks)
             Section("Saved selections") {
                 ForEach(settings.readings.keys.sorted(), id: \.self) { name in
                     Button { settings.reading = settings.readings[name]! } label: {
@@ -45,7 +45,7 @@ struct ReadingView: View {
                             if settings.readings[name] == reading { Image(systemName: "checkmark") }
                         }
                     }
-                    .swipeActions { Button("Delete", role: .destructive) { settings.readings[name] = nil } }
+                    .swipeActions { Button("Delete", role: .destructive) { settings.readings[name] = nil }.tint(.badText) }
                 }
                 Button("Save this selection") { asksName = true }
             }
@@ -72,7 +72,7 @@ struct ReadingView: View {
                 toggle(row, on: on < row.places.count)
             } label: {
                 Image(systemName: on == 0 ? "circle" : on < row.places.count ? "minus.circle.fill" : "checkmark.circle.fill").font(.title2)
-                    .foregroundStyle(on == 0 ? Color.secondary : Color.accentColor)
+                    .foregroundStyle(on == 0 ? Color.reading : Color.accentColor)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(row.title)
@@ -104,7 +104,7 @@ struct ReadingView: View {
         settings.reading.chosen = next.isSuperset(of: every) ? nil : next
     }
 
-    private func chips(_ title: String, _ all: [String], _ chosen: Binding<Set<String>>) -> some View {
+    private func chips(_ title: String, _ about: String?, _ all: [String], _ chosen: Binding<Set<String>>) -> some View {
         Section {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))], spacing: 8) {
                 ForEach(all, id: \.self) { name in
@@ -112,7 +112,7 @@ struct ReadingView: View {
                 }
             }
             .padding(.vertical, 6)
-        } header: { Text(title) } footer: { if chosen.wrappedValue.isEmpty { Text("None chosen: all of them.") } }
+        } header: { Text(title) } footer: { Text([about, chosen.wrappedValue.isEmpty ? "None chosen: all of them." : nil].compactMap { $0 }.joined(separator: " ")) }
     }
 
     /// The rows with what is left to read under the filters, whatever is chosen.

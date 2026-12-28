@@ -9,9 +9,10 @@ struct Score {
         answers += 1
         if correct { right += 1 }
     }
+    static func + (one: Score, other: Score) -> Score { Score(right: one.right + other.right, answers: one.answers + other.answers) }
 }
 
-/// Ear training: plays a random sequence, compares it with what the keyboard sends, then goes on or repeats it.
+/// Single notes by ear: plays a random sequence, compares it with what the keyboard sends, then goes on or repeats it.
 @MainActor @Observable
 final class Trainer {
     /// `shown`: from a correct answer to the next question, and after a wrong one if so set; the sheet music stands then.
@@ -43,6 +44,8 @@ final class Trainer {
     let course: Course
     /// Asked before each question: automatic practice goes on to another training.
     @ObservationIgnored var isOver: (() -> Bool)?
+    /// Told what comes next; true when it is a question that another trainer asks (EarTrainer.swift).
+    @ObservationIgnored var isOther: ((String) -> Bool)?
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (self.player, self.statistics, self.course) = (player, statistics, course)
@@ -70,6 +73,12 @@ final class Trainer {
             try await pause(self.settings.firstWait)
             try await self.ask(self.kept)
         }
+    }
+
+    /// The other trainer hands over: this comes now.
+    func ask(_ item: String, _ settings: Settings) {
+        self.settings = settings
+        run { try await self.ask(item: item) }
     }
 
     func stop() {
@@ -162,14 +171,16 @@ final class Trainer {
         }
     }
 
-    private func ask(_ again: (question: [Int], isNew: Bool, isCounted: Bool)? = nil) async throws {
-        if again == nil, isOver?() == true { return stop() }
+    private func ask(_ again: (question: [Int], isNew: Bool, isCounted: Bool)? = nil, item: String? = nil) async throws {
+        if again == nil, item == nil, isOver?() == true { return stop() }
+        let item = item ?? (again == nil && settings.autoNotes ? course.next(not: question.last.map { "\($0)" }) : nil)
+        if let item, isOther?(item) == true { return stop() }
         kept = nil
         phase = .playing
         played = []
         incorrect = false
         if let again { (question, isNew) = (again.question, again.isNew) } else if settings.autoNotes {
-            (question, isNew) = course.question(after: question)
+            (question, isNew) = course.question(item, after: question)
         } else {
             question = nextQuestion(from: settings.notes, count: settings.count, after: question)
         }

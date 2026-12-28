@@ -4,8 +4,9 @@ import Observation
 /// How the speed of an exercise is pushed. It begins slowly and goes through all its keys at one tempo; while all are clean it comes
 /// faster. The first tempo with a mistake is the limit of the day, a wall. The keys that had one are then played by themselves, from a
 /// slower tempo back up to the one before the wall. After that the exercise rests until the next day. On the days that follow it is only
-/// these keys, until each of them is clean at its wall; then all keys come back, to find the next one. Where already the first tempo is too
-/// fast, it falls step by step to one that is clean, and stays there. An exercise that was never played has more than one try at its first tempo.
+/// these keys, until each of them is clean at its wall; then all keys come back, to find the next one. A mistake at a tempo that was clean before
+/// ends the day too, but it is a slip and no limit, unless many come in a row. Where already the first tempo is too fast, it falls step by step
+/// to one that is clean, and stays there. An exercise that was never played has more than one try at its first tempo.
 struct Push: Codable, Equatable {
     /// The very first time: beats a minute, and how often a key is tried there before a mistake makes it slower.
     var firstTempo = 60
@@ -36,6 +37,10 @@ struct Climb: Codable, Equatable {
     let limits: [Int: Int]?
     /// The tempos at which these keys failed on a day before: today it is only about them.
     let walls: [Int: Int]
+    /// The tempos at which a key slipped, today and on the days before: it was not clean there although it had been that fast, and not since either.
+    private(set) var slips: [Int: [Int]]?
+    /// So many of them in a row are no slips any more.
+    static let slipsMost = 6
     /// Faster than that it need not be.
     let most: Int
     /// The very first time: how many tries each key has at the first tempo, and how many were not clean.
@@ -70,10 +75,10 @@ struct Climb: Codable, Equatable {
     private(set) var isOver = false
 
     /// `start`: the tempo of the very first time. `isNew`: that is now.
-    init(day: Int, keys: [Int], start: Int, before: [Int: Int] = [:], limits: [Int: Int] = [:], walls: [Int: Int] = [:], most: Int = 400, isNew: Bool = false, _ push: Push) {
+    init(day: Int, keys: [Int], start: Int, before: [Int: Int] = [:], limits: [Int: Int] = [:], walls: [Int: Int] = [:], slips: [Int: [Int]] = [:], most: Int = 400, isNew: Bool = false, _ push: Push) {
         let keys = walls.isEmpty ? keys : keys.filter { walls[$0] != nil }
         tries = isNew ? push.tries : nil
-        (self.day, self.keys, self.before, self.limits, self.walls, self.most, queue) = (day, keys, before, limits, walls.mapValues { min($0, most) }, most, keys)
+        (self.day, self.keys, self.before, self.limits, self.walls, self.slips, self.most, queue) = (day, keys, before, limits, walls.mapValues { min($0, most) }, slips, most, keys)
         tempo = min(most, max(Self.slowest, start))
         if !walls.isEmpty { begin(push) } else if let last = keys.compactMap(found).min() { tempo = begins(last, push) }
     }
@@ -117,6 +122,7 @@ struct Climb: Codable, Equatable {
         guard !isOver else { return "\(turn == .clean ? "clean" : "not clean") at \(say(now)) once more" }
         self.turn(to: key, push)
         if queue.first == key, tempo == now { return count(turn, push, name: name) }
+        slip(turn, key, at: now)
         let best = max(fastest?[key] ?? 0, reached[key] ?? 0)
         if turn == .clean { (reached[key], fastest) = (max(reached[key] ?? 0, now), (fastest ?? [:]).merging([key: max(best, now)]) { $1 }) } else if now >= best { missed = (missed ?? [:]).merging([key: now]) { min($0, $1) } }
         return "\(turn == .clean ? "clean" : "not clean") at \(say(now)) once more"
@@ -145,7 +151,19 @@ struct Climb: Codable, Equatable {
     /// The keys that had a mistake are played by themselves.
     var isAlone: Bool { top != nil }
     /// The walls that stand after today: of the keys that failed, and of those that are not past theirs.
-    var stand: [Int: Int] { walls.filter { reached[$0.key] ?? 0 < $0.value }.merging(limit.map { limit in failed.map { ($0, limit) } } ?? []) { $1 } }
+    var stand: [Int: Int] { walls.filter { reached[$0.key] ?? 0 < $0.value }.merging(limit.map { limit in failed.filter { limit > before[$0] ?? 0 || isSlower($0) }.map { ($0, limit) } } ?? []) { $1 } }
+
+    /// A mistake at a tempo that was clean before, and faster than what is clean today; clean there, it is forgotten.
+    private mutating func slip(_ turn: Turn, _ key: Int, at now: Int) {
+        let best = max(fastest?[key] ?? 0, reached[key] ?? 0)
+        if turn == .clean { slips?[key]?.removeAll { $0 <= now } } else if now > best, now <= before[key] ?? 0 { slips = (slips ?? [:]).merging([key: [now]], uniquingKeysWith: +) }
+    }
+    private func isSlower(_ key: Int) -> Bool { slips?[key]?.count ?? 0 >= Self.slipsMost }
+    /// What the next day begins from. A slip ends the climb of the day, but the limit stays, and what was clean before; so it does where another key ended the climb.
+    func kept(_ key: Int) -> (tempo: Int, limit: Int?, slips: [Int])? {
+        guard let last = before[key], !isSlower(key) else { return (reached[key] ?? (isOver ? Self.slowest : before[key])).map { ($0, missed?[key] ?? limits?[key], []) } }
+        return (max(last, reached[key] ?? 0), missed?[key].flatMap { $0 > last ? $0 : nil } ?? limits?[key], slips?[key] ?? [])
+    }
 
     private func faster(_ push: Push) -> Int {
         let before = top == nil ? before.values.min() : queue.first.flatMap { self.before[$0] }, step = tempo < before ?? 0 ? 2 * push.faster : push.faster, next = max(tempo + 1, Int((Double(tempo) * (1 + Double(step) / 100)).rounded()))
@@ -167,6 +185,7 @@ struct Climb: Codable, Equatable {
             tried = (tried ?? [:]).merging([key: 1], uniquingKeysWith: +)
             return "\(keys.count == 1 || name(key).isEmpty ? "" : name(key) + " ")not clean at \(say(now)): once more at \(say(now))"
         }
+        slip(turn, key, at: now)
         let best = max(fastest?[key] ?? 0, reached[key] ?? 0)
         if turn == .clean { (reached[key], fastest) = (now, (fastest ?? [:]).merging([key: max(best, now)]) { $1 }) } else if now >= best { missed = (missed ?? [:]).merging([key: now]) { min($0, $1) } }
         if let top { return alone(turn == .clean, key, top, push, name) }
@@ -174,13 +193,12 @@ struct Climb: Codable, Equatable {
         let all = keys.count > 2 ? " in all \(keys.count) keys" : keys.count == 2 ? " in both keys" : ""
         if turn != .clean {
             limit = now
-            // Of a new one each key has its tries first.
-            if clean == nil, tries == nil || queue.count == 1, failed.count + 1 >= min(3, keys.count), 2 * (failed.count + 1) > keys.count - queue.count + 1 {
+            if clean == nil, failed.count + 1 >= min(3, keys.count), 2 * (failed.count + 1) > keys.count - queue.count + 1 {
                 // The first time through, and more keys fail than not: it began too fast. These, and those that were not heard yet, each by itself.
                 (queue, failed) = (failed + queue, [])
                 guard now > Self.slowest else {
                     isOver = true
-                    return "not clean at \(say(now)): put away until tomorrow"
+                    return "not clean at \(say(now)): rests until tomorrow"
                 }
                 fallen = slower(now, push)
                 begin(push)
@@ -194,19 +212,19 @@ struct Climb: Codable, Equatable {
             failed.append(key)
         }
         queue.removeFirst()
-        guard queue.isEmpty else { return turn == .clean ? "clean at \(say(now))" : "\(say(now)) is the wall today" }
+        guard queue.isEmpty else { return turn == .clean ? "clean at \(say(now))" : "\(say(now)) is the limit today" }
         guard failed.isEmpty else {
             // At the first tempo already: these keys come slower, the others were fine.
             if clean == nil { fallen = slower(now, push) }
             queue = failed
             begin(push)
-            return "\(say(now)) is the wall today: \(Self.list(failed.map(name))) alone now, " + (clean.map { "from \(say(tempo)) up to \(say($0))" } ?? "now \(say(tempo))")
+            return "\(say(now)) is the limit today: \(Self.list(failed.map(name))) alone now, " + (clean.map { "from \(say(tempo)) up to \(say($0))" } ?? "now \(say(tempo))")
         }
         clean = now
         let next = min(most, faster(push))
         if now >= most {
             isOver = true
-            return "clean\(all) at \(say(now)), as fast as it has to be: put away until tomorrow"
+            return "clean\(all) at \(say(now)), fast enough: rests until tomorrow"
         }
         (tempo, queue) = (next, keys)
         return "clean\(all) at \(say(now)), now \(say(next))"
@@ -235,14 +253,14 @@ struct Climb: Codable, Equatable {
 
     /// On to the next key that had a mistake, or away with it until tomorrow.
     private mutating func done(_ text: String, _ push: Push, _ name: (Int) -> String) -> String {
-        let key = queue.removeFirst(), text = text + (walls[key].map { reached[key] ?? 0 >= $0 ? ", past the wall" : "" } ?? "")
+        let key = queue.removeFirst(), text = text + (walls[key].map { reached[key] ?? 0 >= $0 ? ", past the old limit" : "" } ?? "")
         // After a start that was too fast for most keys the next one begins where the best of these was clean.
         if fallen != nil, failed.isEmpty, let limit, let best = reached.values.filter({ $0 < limit }).max() { fallen = best }
         guard let next = queue.first else {
             isOver = true
             // Tomorrow it is only about the keys whose wall stands.
             let stand = keys.count > 1 || !walls.isEmpty ? keys.filter { self.stand[$0] != nil } : []
-            return text + (keys.count == 1 && walls.isEmpty ? missed?[key].map { ", before the limit of \(say($0))" } ?? "" : "") + ": put away until tomorrow" + (stand.isEmpty ? walls.isEmpty ? "" : ", then all keys again" : ", then \(Self.list(stand.map(name))) again")
+            return text + (keys.count == 1 && walls.isEmpty ? missed?[key].map { ", below the limit of \(say($0))" } ?? "" : "") + ": rests until tomorrow" + (stand.isEmpty ? walls.isEmpty ? "" : ", then all keys again" : ", then \(Self.list(stand.map(name))) again")
         }
         begin(push)
         return "\(text); \(name(next)) alone now, " + (fallen == nil ? "from \(say(tempo)) up to \(say(top!))" : "\(say(tempo))")
@@ -258,8 +276,8 @@ struct Climb: Codable, Equatable {
 @MainActor @Observable
 final class Speeds {
     struct Best: Codable, Equatable { let tempo: Int, at: Date }
-    /// What was clean in a key at the end of its last day, whether it was put away then, and the limit on the last day that had one.
-    struct Last: Codable, Equatable { var tempo: Int, day: Int, isOver: Bool, limit: Int? = nil }
+    /// What was clean in a key at the end of its last day, whether it was put away then, the limit on the last day that had one, and the slips since.
+    struct Last: Codable, Equatable { var tempo: Int, day: Int, isOver: Bool, limit: Int? = nil, slips: [Int]? = nil }
 
     /// An exercise of the automatic mode, over the days: at which tempo all its keys were clean after each of its last turns, whether it is
     /// done, and when it comes back. `atGoal`: on how many days it was clean in all keys at the tempo that is wanted.
@@ -301,7 +319,8 @@ final class Speeds {
         if open.isEmpty || climbs[id].map({ $0.day == today() && $0.isOver && !$0.walls.isEmpty }) == true || wall.isEmpty && keys.contains(where: { walls[id]?[$0] != nil }) { return nil }
         let before = Dictionary(uniqueKeysWithValues: open.compactMap { key in (last["\(id):\(key)"]?.tempo ?? best["\(id):\(key)"]?.tempo).map { (key, $0) } })
         let limits = Dictionary(uniqueKeysWithValues: open.compactMap { key in last["\(id):\(key)"]?.limit.map { (key, $0) } })
-        return Climb(day: today(), keys: open, start: start, before: before, limits: limits, walls: wall, most: most, isNew: isNew && before.isEmpty && limits.isEmpty && wall.isEmpty, push)
+        let slips = Dictionary(uniqueKeysWithValues: open.compactMap { key in last["\(id):\(key)"]?.slips.map { (key, $0) } })
+        return Climb(day: today(), keys: open, start: start, before: before, limits: limits, walls: wall, slips: slips, most: most, isNew: isNew && before.isEmpty && limits.isEmpty && wall.isEmpty, push)
     }
 
     /// It was played before, in any key.
@@ -320,7 +339,9 @@ final class Speeds {
     func settle(_ id: String, _ keys: [Int], goal: Int, days: Int = 1, enough: Int? = nil, gaps: (first: Int, growth: Double, most: Int), stuck: (turns: Int, days: Int)) {
         var record = records[id] ?? Record()
         let before = record.count ?? record.turns.count
-        let reached = keys.map { last["\(id):\($0)"]?.tempo ?? 0 }.min() ?? 0, walls = walls[id]?.count ?? 0
+        // What was clean today, not what is kept of the days before.
+        let own = climbs[id].flatMap { $0.day == today() ? $0 : nil }
+        let reached = keys.map { own?.keys.contains($0) == true ? own!.reached[$0] ?? 0 : last["\(id):\($0)"]?.tempo ?? 0 }.min() ?? 0, walls = walls[id]?.count ?? 0
         let longer = record.gap > 0 ? min(gaps.most, max(record.gap + 1, Int((Double(record.gap) * gaps.growth).rounded()))) : gaps.first
         let isThere = reached >= goal && walls == 0
         if isThere { record.atGoal = (record.atGoal ?? 0) + 1 }
@@ -344,9 +365,9 @@ final class Speeds {
         if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(records), forKey: "records") }
     }
 
-    /// The check-up passed it at this tempo.
+    /// The check-up passed it at this tempo. It was not played there: the first mistake up to it is no slip.
     func take(_ id: String, _ keys: [Int], tempo: Int, due: Int) {
-        for key in keys where last["\(id):\(key)"] == nil { last["\(id):\(key)"] = Last(tempo: tempo, day: 0, isOver: false) }
+        for key in keys where last["\(id):\(key)"] == nil { last["\(id):\(key)"] = Last(tempo: tempo, day: 0, isOver: false, slips: Array(repeating: tempo, count: Climb.slipsMost - 1)) }
         records[id] = Record(due: due, opened: today())
         keepRecords()
         if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(last), forKey: "lastSpeeds") }
@@ -413,8 +434,8 @@ final class Speeds {
         climbs = climbs.filter { $0.value.day == climb.day }
         climbs[id] = climb
         for key in climb.keys {
-            guard let tempo = climb.reached[key] ?? climb.before[key] ?? (climb.isOver ? Climb.slowest : nil) else { continue }
-            last["\(id):\(key)"] = Last(tempo: tempo, day: climb.day, isOver: climb.isOver, limit: climb.missed?[key] ?? last["\(id):\(key)"]?.limit)
+            guard let own = climb.kept(key) else { continue }
+            last["\(id):\(key)"] = Last(tempo: own.tempo, day: climb.day, isOver: climb.isOver, limit: own.limit, slips: own.slips)
         }
         // A wall stands until its key is past it.
         for key in climb.keys { walls[id, default: [:]][key] = climb.stand[key] }

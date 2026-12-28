@@ -23,6 +23,12 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("jazz: ii V I in F comes before F♯7", Together.share(own("ii7-V7-Imaj7*2"), in: key("F"), .jazz) > Together.share(chord: "6:7", .jazz))
     expect("keys that sound the same have the same, and one of the two is hardly written", Together.tonic(key("C♭")) == Together.tonic(key("B")) && Together.spelled(key("B")) > 0.8 && Together.spelled(key("C♭")) < 0.2)
     let keys = (0..<30).map { MusicKey(rawValue: $0) }
+    // Chords by number, as bands in Nashville write them.
+    func numbers(_ words: String, isMinor: Bool = false) -> String { words.split(separator: " ").map { Numeral(String($0)).number(isMinor: isMinor) }.joined(separator: " ") }
+    expect("numbers: \(numbers("I V/3 vi I/5 IV I/3 ii7 V7 ♭VII Imaj7"))", numbers("I V/3 vi I/5 IV I/3 ii7 V7 ♭VII Imaj7") == "1 5/7 6- 1/5 4 1/3 2-7 57 ♭7 1maj7")
+    expect("numbers in minor: \(numbers("i ♭VI ♭III ♭VII iv V7", isMinor: true))", numbers("i ♭VI ♭III ♭VII iv V7", isMinor: true) == "6- 4 1 5 2- 37")
+    let written = Set(Progression.all.flatMap { own in own.chords.map { $0.number(isMinor: own.isMinor) } })
+    expect("numbers: each of \(written.count) has its place, and no m is left", written.allSatisfy { one in one.contains { "1234567".contains($0) } && !one.replacingOccurrences(of: "maj", with: "").contains("m") })
     expect("every progression has a share in every key", Progression.all.allSatisfy { own in keys.filter { $0.isMinor == own.isMinor }.allSatisfy { key in [ChordSource.both, .songs, .jazz].allSatisfy { Together.share(own, in: key, $0) > 0 } } })
 
     for source in sources {

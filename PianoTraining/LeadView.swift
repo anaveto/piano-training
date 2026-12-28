@@ -22,15 +22,15 @@ struct LeadView: View {
         VStack(spacing: 24) {
             PaperList {
                 Section {
-                    Toggle("Automatic", isOn: $settings.autoLeads).padding(.vertical, 6)
+                    Toggle(.automatic, isOn: $settings.autoLeads).padding(.vertical, 6)
                     if settings.autoLeads {
                         CourseView(course: course).padding(.vertical, 6)
-                        Number("Target", $settings.leadsTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6)
-                        Toggle("Only what is chosen", isOn: $settings.leads.chosen).padding(.vertical, 6)
+                        Number(.target, usual: Settings.first.leadsTarget, $settings.leadsTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6)
+                        Toggle(.chosen, isOn: $settings.leads.chosen).padding(.vertical, 6)
                     }
                 } footer: {
-                    Text(settings.autoLeads ? "Eight bars of a tune with its chord symbols, in all keys. In a new key the notes of the chords stand there; then they appear once they are played. When tune and chords go well the left hand is yours, first in eight bars, then in whole tunes, then from memory. Tempo and tunes get harder with what is right."
-                         : "Every chosen way in every chosen key. Tunes come by chance; chosen ones from beginning to end.")
+                    Text(settings.autoLeads ? "Eight bars of a tune with its chord symbols, in all keys. In a new key the chords are written out; later they appear once you have played them. When tune and chords go well, the left hand is yours: first in eight bars, then in whole tunes, then from memory. Tempo and tunes get harder as you improve."
+                         : "Every chosen way in every chosen key. Tunes come at random; chosen ones from beginning to end.")
                 }
                 tunes
                 if !settings.autoLeads || own.chosen { ways }
@@ -41,16 +41,16 @@ struct LeadView: View {
                     }
                 }
                 Section {
-                    if !settings.autoLeads { Number("Tempo", $settings.leads.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
-                    Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
-                    Toggle("The app plays the bass where the chords have no root", isOn: $settings.leads.bass).padding(.vertical, 6)
-                    Toggle("Listen to each exercise first", isOn: $settings.leads.listens).padding(.vertical, 6)
+                    if !settings.autoLeads { Number(.tempo, usual: nil, $settings.leads.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
+                    Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                    Toggle(.bass, isOn: $settings.leads.bass).padding(.vertical, 6)
+                    Toggle(.listen, isOn: $settings.leads.listens).padding(.vertical, 6)
                     Waits(settings: $settings)
                 } header: { Text("Beat") }
                 Section("Strictness") {
-                    Number("Right up to", $settings.leads.timing, 10...300, step: 10) { "\($0) ms early or late" }.padding(.vertical, 6)
-                    Toggle("Note length", isOn: $settings.leads.judgeLength).padding(.vertical, 6)
-                    Toggle("The octave of the chords has to be right, also without their notes", isOn: $settings.leads.exact).padding(.vertical, 6)
+                    Number(.timing, usual: Settings.first.leads.timing, $settings.leads.timing, 10...300, step: 10) { "\($0) ms early or late" }.padding(.vertical, 6)
+                    Toggle(.noteLength, isOn: $settings.leads.judgeLength).padding(.vertical, 6)
+                    Toggle(.octave, isOn: $settings.leads.exact).padding(.vertical, 6)
                 }
                 Section("Sheet music") { NoteColors(settings: $settings) }
             }
@@ -84,11 +84,8 @@ struct LeadView: View {
                 LabeledContent("Tunes") { Text(own.tunes.isEmpty ? own.styles.isEmpty ? "All" : own.styles.sorted().joined(separator: ", ") : "\(own.tunes.count) chosen") }.padding(.vertical, 6)
             }
             if !settings.autoLeads {
-                Toggle("By difficulty", isOn: $settings.leads.byLevel).padding(.vertical, 6)
-                if own.byLevel {
-                    Number("From", $settings.leads.lowest, 1...own.highest) { "\($0)" }.padding(.vertical, 6)
-                    Number("To", $settings.leads.highest, own.lowest...10) { "\($0)" }.padding(.vertical, 6)
-                }
+                Toggle("Only tunes of some levels", "Off: tunes of every level come.", isOn: $settings.leads.byLevel).padding(.vertical, 6)
+                if own.byLevel { Levels(.tunes, .lead, $settings.leads.levelLow, $settings.leads.levelHigh).padding(.vertical, 6) }
             }
         } footer: { Text("\(count) exercise\(count == 1 ? "" : "s") from \(tunes) tune\(tunes == 1 ? "" : "s")\(whole == 0 ? "" : " and \(whole) whole tune\(whole == 1 ? "" : "s")") to choose from") }
     }
@@ -97,11 +94,7 @@ struct LeadView: View {
         ForEach(LeadWay.Group.allCases, id: \.self) { group in
             Section(group.rawValue) {
                 ForEach(LeadWay.allCases.filter { $0.group == group }) { way in
-                    Toggle(isOn: Binding { own.ways.contains(way) } set: { _ in settings.leads.ways.formSymmetricDifference([way]) }) {
-                        Text(way.name)
-                        Text(way.details).font(.callout)
-                    }
-                    .padding(.vertical, 4)
+                    Toggle(way.name, way.details, isOn: Binding { own.ways.contains(way) } set: { _ in settings.leads.ways.formSymmetricDifference([way]) }).padding(.vertical, 4)
                 }
             }
         }
@@ -124,9 +117,9 @@ struct LeadView: View {
 
     @ViewBuilder private var how: some View {
         Section("How") {
-            Toggle("Show the notes of the chords", isOn: $settings.leads.showsNotes).padding(.vertical, 6)
+            Toggle("Show the notes of the chords", "The chords are written out in notes. Off: only their symbols, and the notes are shown after you played them.", isOn: $settings.leads.showsNotes).padding(.vertical, 6)
             OwnAccompaniments(own: $settings.harmony.own, chosen: $settings.leads.accompaniment, all: settings.harmony.own, way: LeadWay.left.name)
-            Menued("From key to key", Technique.Order.allCases, $settings.leads.order, \.rawValue)
+            Menued(.order, Technique.Order.allCases, $settings.leads.order, \.rawValue)
         }
     }
 }
@@ -149,13 +142,13 @@ struct TunesPage: View {
                 .padding(.vertical, 6)
             }
             Section {
-                if !own.tunes.isEmpty { Button("Choose none, so that all come") { settings.leads.tunes = [] }.padding(.vertical, 6) }
+                if !own.tunes.isEmpty { Button("Clear the choice: all come") { settings.leads.tunes = [] }.padding(.vertical, 6) }
                 ForEach(found, id: \.id) { tune in
                     Button { settings.leads.tunes.formSymmetricDifference([tune.id]) } label: {
                         HStack {
                             VStack(alignment: .leading) {
                                 Text(tune.title).foregroundStyle(Color.primary)
-                                Text([tune.by, tune.year ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.callout).foregroundStyle(Color.secondary)
+                                Text([tune.by, tune.year ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.callout).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if own.tunes.contains(tune.id) { Image(systemName: "checkmark").bold() }
