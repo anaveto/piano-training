@@ -369,6 +369,17 @@ extension UITests {
         row("Middle pedal").tap()
         XCTAssertTrue(app.buttons["A key of the piano…"].waitForExistence(timeout: 5))
         shot("pedals and keys to choose")
+        // Each pedal stands there once. The right one changes places with the middle one, and back.
+        let menu = app.collectionViews.containing(.button, identifier: "A key of the piano…").firstMatch
+        XCTAssertEqual(menu.buttons.allElementsBoundByIndex.map(\.label), ["Left pedal", "Middle pedal", "Right pedal", "A key of the piano…"])
+        for (name, other) in [("Right pedal", "Middle pedal"), ("Middle pedal", "Right pedal")] {
+            menu.buttons[name].tap()
+            XCTAssertTrue(app.buttons["A key of the piano…"].waitForNonExistence(timeout: 5))
+            XCTAssertLessThan(row(name).frame.minY, row(other).frame.minY, "\(name) starts and pauses")
+            row(name).tap()
+            XCTAssertTrue(app.buttons["A key of the piano…"].waitForExistence(timeout: 5))
+        }
+        shot("pedals and keys to choose, again")
         app.buttons["A key of the piano…"].tap()
         XCTAssertTrue(row("Press it on the piano now").waitForExistence(timeout: 5))
         shot("waits for a key")

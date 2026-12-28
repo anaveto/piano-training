@@ -20,7 +20,9 @@ extension Drill {
         let hands = hands(in: key).map(part), lengths = cut == nil ? lengths(in: key) : hands.map { $0.isEmpty ? [] : timed($0.count) }, thumbs = thumbs(in: key), bar = time.ticks
         var sheet = Sheet()
         (sheet.title, sheet.isMinor) = (name, source.isMinor)
-        let voices = (0...1).map { staff in hands[staff].isEmpty ? [] : bars(hands[staff], lengths[staff], staff) }, count = max(voices[0].count, voices[1].count)
+        // What is held stands in a voice of its own.
+        let moving = zip(hands, thumbs).map { line, held in form == .heldOctaves && !held.isEmpty ? line.enumerated().map { $0 < line.count - 1 ? [$1[0], $1.last!] : $1 } : line }
+        let voices = (0...1).map { staff in moving[staff].isEmpty ? [] : bars(moving[staff], lengths[staff], staff) }, count = max(voices[0].count, voices[1].count)
         var clefs = ["", ""]
         for number in 0..<count {
             var own = Sheet.Bar()

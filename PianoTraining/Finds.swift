@@ -20,7 +20,7 @@ extension Sheet {
         let minor = isMinor
         for staff in staves {
             // What one hand plays, moment by moment.
-            var moments: [(tick: Int, keys: [Int], steps: [Int])] = [], begun = 0
+            var moments: [(tick: Int, keys: [Int], steps: [Int])] = [], begun = 0, lasting: [(key: Int, from: Int, to: Int)] = []
             for bar in range {
                 let whole = ticks(of: bar)
                 var own: [Int: [Pitch]] = [:]
@@ -28,6 +28,7 @@ extension Sheet {
                     for (event, start) in zip(voice.events, Self.starts(voice.events, bar: whole)) where !event.isGrace {
                         let pitches = event.pitches.filter { ($0.isAcross ? 1 - voice.staff : voice.staff) == staff }
                         if !pitches.isEmpty { own[start, default: []] += pitches }
+                        lasting += pitches.map { ($0.key, begun + start, begun + start + Int(event.length.ticks)) }
                     }
                 }
                 moments += own.sorted { $0.key < $1.key }.map { tick, pitches in
@@ -61,6 +62,13 @@ extension Sheet {
             if brokenOctaves { add(Find(name: "Broken octaves", material: minor ? "harmonic" : "major", form: .brokenOctaves)) }
             func isOctave(_ i: Int) -> Bool { moments[i].keys.count == 2 && moments[i].keys[1] - moments[i].keys[0] == 12 }
             if !rows(3, { isOctave($0) && isOctave($0 - 1) && moments[$0].keys != moments[$0 - 1].keys }).isEmpty { add(Find(name: "Octaves", material: minor ? "harmonic" : "major", form: .octaves)) }
+            /// An octave over a key between its two that the hand holds from before.
+            func isOverHeld(_ i: Int) -> Bool {
+                let now = moments[i]
+                guard let low = now.keys.first(where: { now.keys.contains($0 + 12) }) else { return false }
+                return lasting.contains { $0.from < now.tick && $0.to > now.tick && low < $0.key && $0.key < low + 12 && !now.keys.contains($0.key) }
+            }
+            if !rows(3, isOverHeld).isEmpty { add(Find(name: "Octaves with held notes inside", material: minor ? "harmonic" : "major", form: .heldOctaves)) }
             if !rows(3, { moments[$0].keys.count > 2 && moments[$0 - 1].keys.count > 2 }).isEmpty { add(Find(name: "Block chords", material: minor ? "m" : "M", form: .solid)) }
 
             /// Two keys at once, so many letters apart, that move.
