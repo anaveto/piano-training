@@ -756,9 +756,18 @@ final class SightReader {
                 return passage
             } catch {
                 log.error("exercise \(drill.id, privacy: .public) in \(key.name, privacy: .public): \(error, privacy: .public)")
+                if variation == "loudness" { course.loudness = nil }
+                leaveOut()
             }
         }
         return nil
+    }
+
+    /// What cannot be drawn makes room for another one: it would be the same again.
+    private func leaveOut() {
+        guard let own = pace else { return }
+        Speeds.shared.leaveOut(own.id, own.climb.key)
+        pace = nil
     }
 
     // MARK: Rhythm
@@ -808,6 +817,8 @@ final class SightReader {
                 return passage(tapping, "Listen")
             } catch {
                 log.error("rhythm \(exercise.item, privacy: .public): \(error, privacy: .public)")
+                // Other bars of it.
+                if let pace { Speeds.shared.learned(bars: settings.autoRhythm ? beating : pace.id) }
             }
         }
         return nil
@@ -878,6 +889,7 @@ final class SightReader {
                 return passage(tapping, "Listen")
             } catch {
                 log.error("progression \(item, privacy: .public): \(error, privacy: .public)")
+                leaveOut()
             }
         }
         return nil
@@ -1089,7 +1101,10 @@ final class SightReader {
                 (pace, climbing) = (nil, nil)
                 guard case .climb(let own, let climb) = course.nextTurn(settings.push) else { return nil }
                 (climbing, pace) = (own, (climb, own.id))
-                altered = own.variation == nil && Speeds.shared.records[own.id]?.isDone == true && Int.random(in: 0..<100) < settings.playing.varied ? Sheet.Rhythm.allCases.randomElement() : nil
+                // The same way each time until it was at its tempo once more.
+                let record = Speeds.shared.records[own.id]
+                var dice = Leap.Dice(state: own.id.utf8.reduce(UInt64(record?.atGoal ?? 0)) { $0 &* 31 &+ UInt64($1) })
+                altered = own.variation == nil && record?.isDone == true && Int.random(in: 0..<100, using: &dice) < settings.playing.varied ? Sheet.Rhythm.allCases.randomElement(using: &dice) : nil
             }
             guard let exercise = climbing, let climb = pace?.climb, let (piece, own, _) = Pieces.shared.find(exercise.group + ":heart") else { return nil }
             let item = exercise.variation == "in" ? "\(exercise.group):in" : "\(exercise.group):\(climb.key)"
@@ -1113,7 +1128,7 @@ final class SightReader {
                 return next
             } catch {
                 log.error("passage \(item, privacy: .public): \(error, privacy: .public)")
-                (pace, climbing) = (nil, nil)
+                leaveOut()
             }
         }
         return nil

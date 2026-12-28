@@ -113,6 +113,13 @@ func day(_ climb: Climb, _ push: Push = Push(), late: Int = .max, _ plays: (_ te
     order = keys([7, 8, 6], seconds: 200) { _, _ in true }
     say(order == [8], "the key that is much slower comes first, and no further one after ten minutes: \(order)")
     say(speeds.last["x:7"]?.goals == 1, "a key at its tempo has one day there")
+    today = 4
+    let first = speeds.nextKey("x", [7, 8, 6], most: 100, push)!
+    speeds.leaveOut("x", first)
+    let second = speeds.nextKey("x", [7, 8, 6], most: 100, push)
+    say(second != nil && second != first, "a key that cannot be drawn makes room for another one: \(first), \(second.map(String.init) ?? "none")")
+    for key in [7, 8, 6] { speeds.leaveOut("x", key) }
+    say(speeds.nextKey("x", [7, 8, 6], most: 100, push) == nil, "none is left when none can be drawn")
 }
 MainActor.assumeIsolated { run() }
 print(bad == 0 ? "PASS" : "FAIL: \(bad)")
