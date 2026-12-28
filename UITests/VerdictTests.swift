@@ -27,12 +27,11 @@ extension UITests {
 
     /// Nothing on the page says how it went.
     private func nothingSaid(_ title: String) {
-        // The line of a tune is an element of its own for a moment, until the chords stand there to be marked.
         sleep(1)
         for text in ["Correct", "Incorrect"] { XCTAssertEqual(app.staticTexts.matching(identifier: text).count, app.buttons[text].staticTexts.matching(identifier: text).count, "\(title): \(text) stands beside the buttons, too") }
         XCTAssertFalse(told.exists, title)
-        // A line of the exercise says that it is not judged; one that was left out before it, or a practice round, may say more.
-        let lines = app.otherElements.matching(NSPredicate(format: "label BEGINSWITH 'Line '"))
+        // A line of the exercise says that it is not judged; one that was left out before it, or a practice round, may say more. That of a printed tune, "Line 1, bars 1 to 4", is never judged.
+        let lines = app.otherElements.matching(NSPredicate(format: "label BEGINSWITH 'Line ' AND NOT label CONTAINS ', bars '"))
         if lines.count > 0 { XCTAssertTrue(lines.matching(NSPredicate(format: "value == 'not judged yet'")).count > 0, "\(title): \(lines.allElementsBoundByIndex.prefix(3).map { $0.value ?? "" })") }
     }
 
@@ -214,7 +213,7 @@ extension UITests {
     private func markOne(_ title: String) {
         sleep(1)
         guard !told.exists else { return shot("\(title), one note") }
-        let place = app.buttons.matching(NSPredicate(format: "label MATCHES '[A-G].*' AND NOT label IN {'Back', 'Confirm', 'Choose'}")).firstMatch
+        let place = app.buttons.matching(NSPredicate(format: "label MATCHES '[A-G].*' AND NOT label IN {'Back', 'Confirm', 'Choose', 'Chord notation', 'All time'}")).firstMatch
         XCTAssertTrue(place.waitForExistence(timeout: 3), "\(title): nothing to mark")
         print("MARKS \(title): \(place.label)")
         place.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
