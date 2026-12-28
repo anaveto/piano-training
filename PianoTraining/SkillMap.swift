@@ -172,9 +172,20 @@ final class SkillMap {
     /// Reads what was played since the last time.
     func refresh() {
         queue.async { [saved, isRead, folder, file, names] in
-            let before = isRead ? saved : (try? JSONDecoder().decode(Saved.self, from: Data(contentsOf: file))).flatMap { $0.version == saved.version ? $0 : nil } ?? saved
+            func old() -> Saved? {
+                guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+                do {
+                    let old = try JSONDecoder().decode(Saved.self, from: Data(contentsOf: file))
+                    if old.version != saved.version { log.notice("skill map of version \(old.version), now \(saved.version): counted anew") }
+                    return old.version == saved.version ? old : nil
+                } catch {
+                    log.error("skill map not read, it is counted anew: \(error, privacy: .public)")
+                    return nil
+                }
+            }
+            let before = isRead ? saved : old() ?? saved
             let new = Self.read(before, folder), report = SkillReport((new ?? before).days, names)
-            if let new { try? JSONEncoder().encode(new).write(to: file, options: .atomic) }
+            if let new { do { try JSONEncoder().encode(new).write(to: file, options: .atomic) } catch { log.error("skill map not written: \(error, privacy: .public)") } }
             Task { @MainActor in (self.saved, self.report, self.isRead) = (new ?? before, report, true) }
         }
     }
@@ -189,7 +200,11 @@ final class SkillMap {
         var new = saved, isChanged = false
         for day in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.fileSizeKey])) ?? [] where day.pathExtension == "jsonl" {
             let name = day.deletingPathExtension().lastPathComponent, size = (try? day.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
-            guard size != saved.sizes[name], let data = try? Data(contentsOf: day) else { continue }
+            guard size != saved.sizes[name] else { continue }
+            guard let data = try? Data(contentsOf: day) else {
+                log.error("skill map without the day \(name, privacy: .public): its answers were not read")
+                continue
+            }
             var rows: Rows = [:]
             for line in data.split(separator: UInt8(ascii: "\n")) { count(Data(line), in: &rows) }
             (new.sizes[name], new.days[name], isChanged) = (size, rows, true)
@@ -205,7 +220,7 @@ final class SkillMap {
     nonisolated static func count(_ line: Data, in rows: inout Rows) {
         let decoder = JSONDecoder()
         func add(_ ids: some Sequence<String>, _ points: Double) { rows[ids.sorted().joined(separator: " "), default: Tally()] = rows[ids.sorted().joined(separator: " "), default: Tally()] + Tally(points: points, count: 1) }
-        guard let kind = try? decoder.decode(Kind.self, from: line).kind else { return }
+        guard let kind = try? decoder.decode(Kind.self, from: line).kind else { return log.error("skill map: an answer was not read: \(String(decoding: line.prefix(120), as: UTF8.self), privacy: .public)") }
         if kind == "ear", let answer = try? decoder.decode(Answer.self, from: line), let notes = answer.notes {
             for (index, note) in notes.enumerated() {
                 // After a wrong note the rest says nothing about the ear.

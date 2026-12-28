@@ -365,6 +365,7 @@ extension Words {
     static let tempo = Words("Tempo", nil)
     static let metronome = Words("Metronome", "Ticks while you play. Off: only the count before the start ticks.")
     static let listen = Words("Listen first", "The app plays the exercise, or the line to copy, once before you play it.")
+    static let tune = Words("App plays the tune", "Where you only accompany, the app plays the tune. Off: you play the chords with the metronome alone.")
     static let bass = Words("App plays the bass", "Where the hands leave out the lowest note of a chord, the app plays it. You do not play that note.")
     static let otherHand = Words("App plays the other hand", "If you play with one hand, the app plays the part of the other one.")
     static let free = Words("Free tempo", "The music waits until each note is right. Otherwise it goes on in time, whatever you play.")
