@@ -206,13 +206,16 @@ extension Course {
     func enough(_ exercise: Exercise) -> Int? {
         exercise.variation == nil && Drill(exercise.group)?.form == .reach ? min(exercise.goal, exercise.goal * settings.technique.opens / 100) : nil
     }
+    /// The keys that tell how fast it goes: not those that only opened, or were taken as clean enough because other leaps were.
+    private func climbed(_ exercise: Exercise) -> [Speeds.Last] {
+        let speeds = Speeds.shared, first = speeds.records[exercise.id]?.first
+        return exercise.keys.compactMap { speeds.last["\(exercise.id):\($0)"] }.filter { $0.day > 0 && $0.tempo != first }
+    }
     private func isEnough(_ exercise: Exercise) -> Bool {
         guard let enough = enough(exercise) else { return false }
         // Of the keys that came last, as many as come on a day: the first ones, from when it was new, have to wait until all others had their turn.
-        let speeds = Speeds.shared, last = exercise.keys.compactMap { speeds.last["\(exercise.id):\($0)"] }.sorted { $0.day > $1.day }
-        // Those that only opened, or were taken as clean enough by others, tell nothing as soon as one was climbed.
-        let first = speeds.records[exercise.id]?.first, climbed = keysADay == KeysADay.asItGoes ? last.filter { $0.day > 0 && $0.tempo != first } : []
-        let some = climbed.isEmpty ? last : climbed, keys = climbed.isEmpty ? keysADay == KeysADay.asItGoes ? exercise.keys.count : many(exercise) : min(many(exercise), climbed.count)
+        let last = exercise.keys.compactMap { Speeds.shared.last["\(exercise.id):\($0)"] }.sorted { $0.day > $1.day }, climbed = climbed(exercise).sorted { $0.day > $1.day }
+        let some = climbed.isEmpty ? last : climbed, keys = keysADay != KeysADay.asItGoes ? many(exercise) : climbed.isEmpty ? exercise.keys.count : min(many(exercise), climbed.count)
         return last.count >= keys && 5 * some.prefix(keys).filter { $0.tempo >= enough }.count >= 4 * keys
     }
 
@@ -363,7 +366,7 @@ extension Course {
         if isFirst, subject == .technique, exercise.variation == nil { speeds.shape(exercise.id, speed(exercise.group), first: climb.opens == true ? climb.limit ?? climb.clean : nil) }
         // Where the new keys all went, nothing tells yet how fast it goes.
         if exercise.variation == nil, climb.opens != true || climb.limit != nil || climb.goesOn == true {
-            let tempos = exercise.keys.map { speeds.last["\(exercise.id):\($0)"]?.tempo }, reached = Double((subject == .technique ? tempos.filter { $0 != nil } : tempos).map { $0 ?? 0 }.min() ?? 0)
+            let reached = Double((subject == .technique ? climbed(exercise).map(\.tempo) : exercise.keys.map { speeds.last["\(exercise.id):\($0)"]?.tempo ?? 0 }).min() ?? 0)
             // Of a passage the share of the piece's tempo.
             if reached > 0 { reach(exercise.group, subject == .passages ? reached / Double(exercise.goal) : reached) }
         }
