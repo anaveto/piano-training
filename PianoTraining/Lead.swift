@@ -279,8 +279,8 @@ enum LeadWay: String, Codable, CaseIterable, Identifiable {
          "stride": "the left hand has the bass note on the strong beats and the chord on the others", "walking": "the left hand walks from chord to chord, a note on each beat; it is written out", "fills": "where the tune pauses, the right hand fills in with chord notes, written out; the left hand has the chords",
          "yours": "only the tune and the symbols stand there; to each symbol the left hand plays its bass note and the third or seventh, in whatever pattern",
          "whole": "the same from the first bar to the last, over as many pages as it takes", "heart": "notes and symbols disappear, more of them each time that it goes well, until none is left",
-         "chart": "a whole song as a page of numbers, 1 5 6- 4, four bars to a line; the key is said before the start, and you play root and chord", "named": "the app names a style and gives two bars of drums; you accompany eight bars in it, then the same bars in two other styles",
-         "choice": "you see the tune, the symbols and the tempo; you choose the style, and another one from the middle of the song on"][rawValue]!
+         "chart": "a whole song as a page of numbers, 1 5 6- 4, four bars to a line; the key is said before the start, each time another one, and you play root and chord", "named": "the app names a style and gives two bars of drums; you accompany eight bars in it, then the same bars in two other styles",
+         "choice": "you see the tune, the symbols and the tempo; you choose the style, and another one for the part between, or for the chorus: the app finds where the tune comes back"][rawValue]!
     }
     /// How much harder than the first one, in steps of the path, and how fast against it.
     var level: Double { [.bass: -2, .position: -1, .roots: 0, .left: 1, .block: 1.5, .shell: 2, .guide: 2.5, .under: 3.5, .rootless: 4.5, .spread: 5.5, .stride: 5, .walking: 6, .fills: 6.5, .yours: 1.2, .whole: 2.2, .heart: 3.2, .chart: 4, .named: 8.8, .choice: 9.4][self]! }
@@ -332,7 +332,8 @@ struct Leads: Codable, Equatable {
         let isAll = !chosen || ways.isEmpty && rhythms.isEmpty
         // The styles go on from the held chord.
         for way in LeadWay.allCases.filter({ (isAll || ways.contains($0)) && (hasSongs || !$0.isWhole) }).map({ (id: $0.rawValue, level: $0.level) }) + Style.all.filter({ isAll || rhythms.contains($0.id) }).map({ (id: $0.id, level: LeadWay.block.level + $0.level) }) {
-            for sharps in chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey.place(signs: sharps), "\(way.id):\(sharps)")) }
+            // Number charts have another key each time (Course.chartKey), so they are one item.
+            for sharps in way.id == LeadWay.chart.rawValue ? [0] : chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey.place(signs: sharps), "\(way.id):\(sharps)")) }
         }
         return all.sorted { ($0.level, $0.item) < ($1.level, $1.item) }.map(\.item)
     }
@@ -353,7 +354,7 @@ struct Leads: Codable, Equatable {
     static func group(_ item: String) -> String { String(item.prefix { $0 != ":" }) }
     static func name(_ item: String) -> String? {
         guard let name = LeadWay(rawValue: group(item))?.name ?? style(item)?.name else { return nil }
-        return split(item).map { "\(name), \(signs($0.sharps))" } ?? name
+        return split(item).flatMap { $0.way == .chart ? nil : "\(name), \(signs($0.sharps))" } ?? name
     }
     static func pace(_ group: String) -> Double { LeadWay(rawValue: group)?.pace ?? Style.named[group]?.pace ?? 1 }
     /// Behind which style, or which other way, those come that go on from them.

@@ -47,6 +47,8 @@ final class Passage {
         var isHeard = false, isAccompanied = false
         /// Of a progression: what stands above the staves, from which tick on, a second line under it; the notes that the app plays with it, and their name.
         var symbols: [(tick: Int, name: String, more: String)] = [], bass: [(key: Int, start: Int, end: Int)] = [], plays: String?
+        /// In a style: what a bass plays, with a sound of its own.
+        var bassist: [(key: Int, start: Int, end: Int)] = []
         /// A chord may lie in any octave. Hidden notes are shown up to this tick from the beginning.
         var isAnywhere = false, shown = 0
         /// The notes that are hidden until they are scored: of an echo or a progression all, of a lead sheet those of the chords. Only they may lie in any octave.
@@ -248,7 +250,7 @@ final class Passage {
         let options = settings.options, shift = options.moved(piece)
         var tapping = tapping
         // What the app plays of a tune goes to the other key as well.
-        if shift != 0, let bass = tapping?.bass { tapping!.bass = bass.map { ($0.key + shift, $0.start, $0.end) } }
+        if shift != 0, let own = tapping { (tapping!.bass, tapping!.bassist) = (own.bass.map { ($0.key + shift, $0.start, $0.end) }, own.bassist.map { ($0.key + shift, $0.start, $0.end) }) }
         (self.piece, self.shift, beats) = (piece, shift, Beats(piece))
         (self.tapping, self.strict, self.accent, self.shade, self.isStepwise, self.isByHand, self.spare) = (tapping, strict, accent, shade, isStepwise, isByHand, spare)
         secret = heart > 0 ? piece.secret(heart, hand, rests: settings.judgeRests) : tapping?.secret ?? []
@@ -265,7 +267,7 @@ final class Passage {
         share = piece.unit < 8 ? max(swing, tapping?.swing ?? 0.5) : 0.5
         let sung = options.sings && tapping == nil ? piece.sung : []
         swung = Swung(piece.swings, share: share, upbeat: piece.upbeat, pace: 60 / Double(tempo) / Double(self.grade == nil ? Piece.quarter : piece.beat),
-                      times: piece.notes.flatMap { [$0.start, $0.end] } + ((tapping?.bass ?? []) + sung).flatMap { [$0.start, $0.end] })
+                      times: piece.notes.flatMap { [$0.start, $0.end] } + ((tapping?.bass ?? []) + (tapping?.bassist ?? []) + sung).flatMap { [$0.start, $0.end] })
         other = piece.isEither && piece.swings.isEmpty && share == 0.5 && piece.unit < 8
             ? Swung([Piece.Swing(tick: 0, unit: 8)], upbeat: piece.upbeat, pace: 60 / Double(tempo) / Double(Piece.quarter), times: piece.notes.flatMap { [$0.start, $0.end] }) : nil
         let words = [caption, share > 0.5 && caption?.contains("swing") != true ? "swing" : nil].compactMap { $0 }
@@ -421,7 +423,7 @@ final class Passage {
     }
 
     /// The app plays something: all of it, the other hand, or notes of its own.
-    var isPerformed: Bool { tapping.map { $0.isHeard || $0.isAccompanied || !$0.bass.isEmpty || !$0.drums.isEmpty || !$0.feels.isEmpty } ?? (settings.options.accompanied && hand != nil || !sung.isEmpty || spare?.step.sounds == true) }
+    var isPerformed: Bool { tapping.map { $0.isHeard || $0.isAccompanied || !$0.bass.isEmpty || !$0.bassist.isEmpty || !$0.drums.isEmpty || !$0.feels.isEmpty } ?? (settings.options.accompanied && hand != nil || !sung.isEmpty || spare?.step.sounds == true) }
     /// What of it the app plays, in words.
     var plays: String? {
         if tapping?.isHeard == true { return "The app plays it" }
@@ -893,10 +895,11 @@ final class Passage {
 
     // MARK: The style of a rhythm that is free
 
-    /// `kind`: the style that was asked for; none where the player chooses. `isOther`: it has to be another one than before.
+    /// `kind`: the style that was asked for; none where the player chooses. Then the song has two parts in turns, one of them `isOther`: each keeps its style, and they are not the same.
     struct Feel { let from: Int, to: Int; var kind: Style.Kind?, isOther = false }
-    /// What was heard there: the style that comes nearest, whether it is the one that is right, and the bars that were in it.
-    struct Felt { let asked: Style.Kind?, heard: Style.Kind?, isRight: Bool, right: Int, count: Int }
+    /// What was heard there: the style that comes nearest, whether it is the one that is right, and the bars that were in it. `kept`: the style that this part had before.
+    /// `from`, `to`: its bars, from 1 on.
+    struct Felt { let asked: Style.Kind?, heard: Style.Kind?, isRight: Bool, right: Int, count: Int, kept: Style.Kind?, from: Int, to: Int }
     @ObservationIgnored private(set) var felt: [Felt] = []
 
     /// Each bar in which something is due counts once more for its rhythm, as much as its notes.
@@ -904,6 +907,7 @@ final class Passage {
         guard let feels = tapping?.feels, !feels.isEmpty, tick > 0 else { return }
         (felt, expressed) = ([], Expression.Result())
         let second = 1 / tick, slack = max(60, min(110, Double(settings.timing) / 1000 * second)), swing = Piece.Swing.share(Double(tempo))
+        var chosen: [Bool: Style.Kind] = [:]
         for feel in feels {
             let begins = bars.filter { $0 >= feel.from && $0 < feel.to }, ends = begins.map { begin in bars.first { $0 > begin } ?? piece.ticks }
             // A bar has the strokes from a little before it on.
@@ -914,12 +918,14 @@ final class Passage {
             let asked = zip(begins, ends).map { from, to in dues.filter { begin($0) < to && begin($0) >= from }.count }
             // Before the first chord nothing has to be played, and a chord that goes on has a rhythm, too.
             let first = asked.firstIndex { $0 > 0 } ?? 0, open = Array(struck.indices.dropFirst(first)), near = Style.heard(open.map { struck[$0] }, swing: swing, slack: slack)
-            let best = near.max { $0.value.whole < $1.value.whole }, before = felt.last?.heard
-            let own = feel.kind.flatMap { near[$0] } ?? best?.value, name = feel.kind ?? best?.key
-            let isNearest = feel.kind == nil || (best?.value.whole ?? 0) - (own?.whole ?? 0) < Style.margin, isNew = !feel.isOther || name != before
+            let best = near.max { $0.value.whole < $1.value.whole }, kept = feel.kind == nil ? chosen[feel.isOther] : nil, asks = feel.kind ?? kept
+            let own = asks.flatMap { near[$0] } ?? best?.value, name = asks ?? best?.key
+            let isNearest = asks == nil || (best?.value.whole ?? 0) - (own?.whole ?? 0) < Style.margin, isNew = feel.kind != nil || name != chosen[!feel.isOther]
             let isRight = (own?.whole ?? 0) >= Style.least && isNearest && isNew
             let right = isRight ? own!.bars.filter { $0 >= Style.least - 0.1 }.count : 0
-            felt.append(Felt(asked: feel.kind, heard: best.flatMap { $0.value.whole >= Style.least ? $0.key : nil }, isRight: isRight, right: right, count: open.count))
+            if feel.kind == nil, isRight { chosen[feel.isOther] = name }
+            let place = bars.firstIndex { $0 >= feel.from } ?? 0
+            felt.append(Felt(asked: feel.kind, heard: best.flatMap { $0.value.whole >= Style.least ? $0.key : nil }, isRight: isRight, right: right, count: open.count, kept: kept, from: place + 1, to: place + begins.count))
             let weight = 2
             (expressed.right, expressed.count) = (expressed.right + weight * right, expressed.count + weight * open.count)
         }
@@ -930,9 +936,9 @@ final class Passage {
         guard !felt.isEmpty else { return nil }
         return felt.enumerated().map { number, own in
             if let asked = own.asked { return asked.rawValue + (own.isRight ? own.right == own.count ? " right" : " right in \(own.right) of \(own.count) bars" : own.heard.map { $0 == asked ? ": not steady" : ": more like \($0.rawValue)" } ?? ": not heard") }
-            let place = number == 0 ? "First half" : "Second half"
+            let place = "\(number == 0 ? "Bars" : "bars") \(own.from) to \(own.to)"
             guard let heard = own.heard else { return place + ": no style that the app knows" }
-            return place + ": \(heard.rawValue)" + (own.isRight || number == 0 ? "" : " again, it has to be another one")
+            return place + ": \((own.isRight ? own.kept : nil)?.rawValue ?? heard.rawValue)" + (own.isRight ? "" : own.kept.map { ", it was \($0.rawValue) before" } ?? " again, it has to be another one")
         }.joined(separator: " · ")
     }
 

@@ -9,6 +9,7 @@ struct PianoTrainingApp: App {
 
     init() {
         Watch.shared.begin()
+        Others.found = { Duets.shared.has($0, $1, $2) }
         let midi = Midi()
         midi.acts = Settings.load().acts
         midi.onStruck = { Takes.shared.struck() }

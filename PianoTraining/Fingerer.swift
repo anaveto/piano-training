@@ -435,7 +435,7 @@ final class RoundPlayer {
     func play(_ passage: Passage, _ settings: Settings, look: Double) async throws {
         self.passage = passage
         let before = max(1, settings.countdown), piece = passage.piece
-        player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)
+        player.startClicks(settings)
         let start = now + 0.4 + look - passage.sounds(passage.beats[-before].tick) * passage.pace
         passage.schedule(start: start, tick: passage.pace)
         (beat, held) = (-before, [:])

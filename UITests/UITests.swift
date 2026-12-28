@@ -1182,6 +1182,14 @@ final class UITests: XCTestCase {
             app.buttons["Playing with others"].tap()
             XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
             if step == "strict" { shot("choose") }
+            if step == "strict", more.contains("pieces") {
+                for _ in 0..<4 where !app.staticTexts["Pieces"].isHittable { app.swipeUp() }
+                shot("choose by hand")
+                app.staticTexts["Pieces"].tap()
+                XCTAssertTrue(app.buttons["Clear the choice: all come"].waitForExistence(timeout: 10))
+                shot("choose pieces")
+                app.navigationBars.buttons.firstMatch.tap()
+            }
             app.buttons["Start"].tap()
             see(sign)
             self.step("pedal")
@@ -1235,6 +1243,26 @@ final class UITests: XCTestCase {
         begin("band", 2)
         sleep(6)
         shot("with a band")
+        said(near)
+
+        // By hand: one song, in A flat, four bars of it, and then the tune of it for the player. In the pause it comes once more, and the next one at once.
+        begin("strict", 1, ["exact"], ",\"pieces\":[\"lieder_6583477\"],\"keys\":[-4],\"bars\":4")
+        said(".*Just for Today, bars ([0-9]+) to .*")
+        sleep(4)
+        shot("a chosen song in a chosen key")
+        said(near)
+        app.buttons["Once more"].tap()
+        said(".*Just for Today, bars ([0-9]+) to .*")
+        app.buttons["Next"].tap()
+        said(".*Just for Today, bars ([0-9]+) to .*")
+        begin("strict", 1, ["exact"], ",\"pieces\":[\"lieder_6583477\"],\"part\":\"tune\"")
+        said(".*Just for Today .the tune.*")
+        sleep(4)
+        shot("the tune for the player")
+        said(near)
+        begin("band", 1, ["exact"], ",\"style\":\"Waltz\"")
+        sleep(6)
+        shot("a waltz with the band")
         said(near)
 
         begin("trouble", 1)

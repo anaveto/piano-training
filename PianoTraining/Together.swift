@@ -151,7 +151,7 @@ enum Together {
         func song(_ place: LeadBook.Place) -> LeadBook.Place? { whole.contains(.init(tune: place.tune, extract: nil)) ? .init(tune: place.tune, extract: nil) : nil }
         /// In its way, or in another one of that kind where only that one was chosen.
         func fitting(_ own: Sequence, _ sharps: Int) -> LeadWay? {
-            chosen != nil ? own.way : ([own.way] + LeadWay.allCases.filter { $0.group == .accompany && $0 != .bass }).first { path.contains("\($0.rawValue):\(sharps)") }
+            chosen != nil ? own.way : ([own.way] + LeadWay.allCases.filter { $0.group == .accompany && $0 != .bass && $0 != .chart }).first { path.contains("\($0.rawValue):\(sharps)") }
         }
         /// The signatures in which a tune has this tonic, the one that is written most first.
         func signatures(_ tonic: Int, isMinor: Bool) -> [Int] {
