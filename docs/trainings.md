@@ -13,7 +13,7 @@
 Sheet music with a metronome, in every key: extracts of at most four bars from real pieces, or exercises. The music is not in this repository; see [music-files.md](music-files.md).
 
 - **From the start.** Whoever begins to read starts with one hand that stays in its place, with a finger for each of three and then five notes.
-- **What to read.** Styles, composers, collections and difficulties can be chosen, or everything comes.
+- **What to read.** Styles, composers, collections and difficulties can be chosen, or everything comes. Where the metre changes, each bar is counted by its own.
 - **The cursor** steps from note to note, by beats or by bars, or moves evenly.
 - **Options**, each a switch:
     - bars that disappear before they are played;
@@ -48,7 +48,7 @@ Real piano music that is too hard to read at sight, played in time with fewer no
 
 ### Lead sheets
 
-Eight bars of a tune with chord symbols, or a whole tune, in every key and in time. The tunes are not in this repository; see [music-files.md](music-files.md).
+Eight bars of a tune with chord symbols, or a whole tune in any way of playing, in every key and in time. The tunes are not in this repository; see [music-files.md](music-files.md).
 
 - The player plays the tune with bass notes, chords, shells or rootless chords in the left hand; or with chords under the tune in the right hand; or accompanies the tune that the app plays.
 - Where a symbol names another bass note, the left hand has it at the bottom.
@@ -58,7 +58,7 @@ Eight bars of a tune with chord symbols, or a whole tune, in every key and in ti
 - The notes of the chords appear when they are played.
 - Jazz standards that are known as swing are counted and judged as swing, also where their score does not say so. In the list of tunes "Swing" can be turned on or off for each.
 - 24 rhythms to accompany a song with, from chords on 1 and 3 to the montuno of salsa: see [Styles](#styles).
-- A whole song can come as a number chart: `1 5 6- 4`, four bars to a line, in any key. The key is said only before the start.
+- A whole song can come as a number chart: `1 5 6- 4`, four bars to a line. The key is said only before the start. Who begins has one key; later each song has a key of its own, the frequent ones first.
 - Tempo and difficulty follow what is right.
 
 ### Transposing at sight
@@ -66,11 +66,13 @@ Eight bars of a tune with chord symbols, or a whole tune, in every key and in ti
 The page stays in its key, and the player plays it in another one, whose name stands above it. The music comes from the files of Sight reading and Lead sheets; without them there are tunes for five fingers, which the app makes.
 
 - It begins with a tune that was played before, or that comes as it is written first, and that five fingers take to another place as a whole.
-- Then come new tunes for five fingers, single lines, tunes over I and V, then over I, ii, IV and V, a line in each hand, tunes with chords, lead sheets, hymns, accompaniments, and parts for clarinet, horn and saxophone: 26 steps.
-- Each kind of music comes a whole step away first, then a half step, then a third, and first in the keys that most music is in.
+- Then come new tunes for five fingers, single lines, tunes over I and V, then over I, ii, IV and V, a line in each hand, tunes with chords, tunes with the chords that the player found for them in "Harmonising tunes" (a part of Keys, intervals, analysis), lead sheets, hymns, accompaniments, and parts for clarinet, horn and saxophone: 32 steps.
+- Each kind of music comes a whole step away first, then a third, then a half step, and first in the keys that most music is in.
 - From the second step on the music is new each time.
 - A wrong key is named as it was played, with the note that is written. In a pause an exercise that went wrong stands there once more in the key that was to be played.
-- Music, distances, signs, hands and tempo can be chosen. The option in Sight reading goes its own way.
+- The level follows the player, on the one scale of the app. By hand its limits, the music, the hands and the tempo can be chosen. The option in Sight reading goes its own way.
+- By hand, and in the automatic mode with "Only what is chosen", the distances from a half step to an octave, the most sharps or flats up to seven, and both keys by name: that of the page and that to play in. An exercise comes where all of them fit together.
+- "Listen first": the app plays each exercise in the key that is to be played. "Free tempo": the music waits for each note. In the automatic mode the tempo goes by what is right, or stays at one that is set.
 
 ## Listening
 
@@ -88,7 +90,9 @@ The app plays something, and the player plays it back, in every key. The first n
 - scales and modes;
 - two voices at once, in 6 levels.
 
-Single notes and the other questions take turns. With "Automatic" off, one of the two is chosen.
+Single notes and the other questions take turns. With "Automatic" off, one of the two is chosen, and of single notes the kinds of rows: one after the other, pairs, notes and chords in one hand, both hands, one to eight bars of pieces.
+
+"I don't know" shows and plays the answer, and the next question comes. It counts as a miss. Every training with questions has it.
 
 - **Order of the notes.** First C4 to G4 on the white keys, then the rest of the octave and its black keys. The octave below comes next, with D5 and E5 among it, then the rest of the octave above. The far octaves come last.
 - **Rows** of three and more notes come from tunes as soon as five notes are known. The app moves a tune so that all its notes are known ones. Rows of two are made up. The steps that tunes take most often come most often.
@@ -104,6 +108,8 @@ The app plays a phrase of a tune, and the player plays it back, in every key, in
 - the same tunes with their bass, then with chords of the player's own;
 - one to four bars of real pieces for both hands.
 
+With "Automatic" off a tune begins where it was left or with any step: listening, one phrase, several, or all of it.
+
 The whole tunes need a file for Lead sheets, the bars of real pieces one for Sight reading; see [music-files.md](music-files.md).
 
 ### Transposing by ear
@@ -117,7 +123,7 @@ The app plays something in one key, and the player plays it in another. The page
 - two and four bars of real pieces for both hands;
 - songs, asked for as a singer does: "a whole step lower". Once a song is known, the key also goes up in the middle.
 
-The new keys come in the order in which they are used most: C, G, F, D and so on. A new question sounds twice, until it was right once. After a mistake the player plays it first in the key in which it was heard, then in the new one; this help does not count.
+The new keys come in the order in which they are used most: C, G, F, D and so on. A new question sounds twice, until it was right once. After a mistake the player plays it first in the key in which it was heard, then in the new one; this help does not count, and it can be switched off. The keys in which it is heard and how far it moves can be chosen.
 
 The tunes, songs and bars need the same files as Playing by ear. Without them the phrases are made up.
 
@@ -126,9 +132,10 @@ The tunes, songs and bars need the same files as Playing by ear. Without them th
 A passage of real music sounds twice, once with a mistake as players make it. The player says which one is wrong, where, and what it is. It takes the extracts of Sight reading; see [music-files.md](music-files.md).
 
 - **The mistakes:** a missing note, an extra note, a wrong key, a note too early or too late, a stop; later a loud note, a tune covered by the left hand, the pedal and the tempo. Those that players make most often come first.
-- **The steps:** which one; where; what it is; two hands; how it is played; mistakes that are hard to notice; one version alone, with no, one or several mistakes; without the page; the player's own playing of that day.
-- **The answer** is given on the page or without leaving the piano: the left and right pedals take the first or the second version, a tap or a key marks the note, and the pedals go along the kinds of mistakes.
-- Version, place and kind count together. How near the place has to be is set: the note, the beat or the bar.
+- **The steps:** which one; where; what it is; two hands; how it is played; mistakes that are hard to notice; one version alone, with no, one or several mistakes; without the page; the player's own playing of that day. Its settings add earlier days, pieces and takes.
+- With Automatic off the steps, the kinds of mistakes, the level, the length and the keys are chosen.
+- **The answer** can come while the music sounds. It is given on the page or without leaving the piano: the left and right pedals take the first or the second version, a tap or a key marks the note, and the pedals go along the kinds of mistakes.
+- Version, place and kind count together. How near the place has to be is set: the note, the beat or the bar. "I don't know" counts as a wrong answer.
 - After the answer the place sounds once more, with the mistake and as it is written, and the beat can be played as it should be.
 
 ## Theory
@@ -138,7 +145,7 @@ A passage of real music sounds twice, once with a mistake as players make it. Th
 The app shows a chord symbol, and the player plays the chord.
 
 - 80 kinds of chords on 12 roots, with inversions, other bass notes and other ways of writing.
-- 2,508 chords, in the order of how often they are written in songs and jazz. A progression that more songs have comes before a rare chord.
+- 2,508 chords, in the order of how often they are written in songs and jazz. A progression that more songs have comes before a rare chord. With "Only chosen chords" every chosen one comes, however rare it is.
 - **The level** is that of the tunes whose symbols the player can read: in four of five of them at least nine symbols of ten are known.
 
 ### Progressions
@@ -151,6 +158,7 @@ Chords one after the other, in every key and in time.
 - The most frequent come first, each in the keys in which most songs have it. A progression opens once its chords can be read.
 - They are read from notes, from chord symbols, from numerals, or from numbers (`1 5 6- 4`). Without notes, each chord appears on the staff after its beat, and any octave is right.
 - The app can play the bass, and it can play each progression first.
+- "In a song" plays a tune that has the progression, first eight bars, then all of it, and the player adds the chords. Automatic practice does so for each progression that is firm.
 
 ### Styles
 
@@ -166,13 +174,14 @@ How to accompany a song in the way of its style. Each one comes on a single chor
 | 6 | swing over the app's walking bass; blues shuffle; walking bass and chords |
 | 7 | gospel, slow and fast; soul; funk |
 | 8 | bossa nova; samba; montuno over the clave |
-| 9 | one song, three styles: the app names a style and plays two bars of drums, and nothing is written |
-| 10 | a whole song in a style of the player's choice, and in another one from the middle on |
+| 9 | one song, three styles: the app names a style and plays two bars of drums, and nothing is written; styles and song can be chosen |
+| 10 | a whole song in a style of the player's choice, and in another one for the part whose tune comes back, as a chorus does; a song without such a part changes in the middle |
 
 - The app plays the drums, and the bass where the left hand has none.
 - The first bars are written out. After that the page shows only the symbols.
 - Up to step 8 all notes of the chord and the bass note count, in the rhythm of the style. The same chord at another moment is wrong.
-- In steps 9 and 10 any rhythm of the style is right, and bass note and third or seventh are enough for each chord. The app compares each bar with 59 rhythms of 13 styles.
+- In steps 9 and 10 any rhythm of the style is right, and bass note and third or seventh are enough for each chord. The app compares each bar with 59 rhythms of 13 styles in 4/4, with those of two styles in 3/4 (waltz, ballad) and with one in 6/8.
+- "One song, three styles" takes the ticked styles first, then those that go well, then easy ones; a tune in 3/4 has two rounds, one in 6/8 one. For the styles a tune in 2/4 is written in 4/4, one in 6/4 in 3/4 and one in 12/8 in 6/8. Tunes that were chosen by hand come as they are; without a choice the app takes tunes in 4/4.
 - A style comes in Lead sheets once one of its progressions goes well.
 - The order of the first steps goes by how many songs have the rhythm. For gospel, soul, funk and Latin nobody has counted it: they come in the order of the teachers.
 - The strokes of the drums follow the [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) where it has enough grooves of a style (347 in all). Bossa nova, reggae, country, gospel and salsa, with three or fewer, follow what teachers write.
@@ -213,29 +222,31 @@ Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-a
 - **From your own music:** some bars of a page in a photo, of one of your pieces, or written by hand become an exercise in every key. Only the chosen bars are read and corrected, and no piece is added. (Photos need the photo reader; see [Build](../README.md#build).)
 - **In real pieces:** bars of real pieces that have the pattern, easy ones first, harder ones as they go well. In the automatic mode they come right after an exercise that is fast enough; by hand, in place of the exercises. They need a file for Sight reading and one of their own; see [music-files.md](music-files.md).
 
-In the automatic mode the tempo follows how well it goes, and the groups (scales, arpeggios, chords, octaves, double notes, fingers, leaps, left hand) take turns from day to day.
+In the automatic mode a new exercise begins in one key, and the next key comes once that one goes; see [Automatic practice](automatic-practice.md#what-has-to-be-perfect). The tempo follows how well it goes, and the groups (scales, arpeggios, chords, octaves, double notes, fingers, leaps, left hand) take turns from day to day.
 
-- **Where a tempo stops:** when an exercise gets no faster although all is clean below, the app finds the place in a trial of about a minute, names what stands there and shows another movement for it, with a moving drawing. Then both ways are played in turns, and the better one stays. "Where does it stop?" asks for it at any time. Fingering and Learn a piece have it, too; see [how it judges](how-it-judges.md#where-a-tempo-stops).
+- **Where a tempo stops:** when an exercise gets no faster although all is clean below, the app finds the place in a trial of about a minute, names what stands there and shows another movement for it, with a moving drawing; "Something else" lists the other changes that fit. Where no place is slower than the rest, one thing changes in all of it. Then both ways are played in turns, and the better one stays. If the limit still stands, the exercise rests and the next change comes, until each one that fits has had its turn. "Where does it stop?" asks for it at any time. Fingering, Learn a piece, Rhythm and Progressions have it, too; see [how it judges](how-it-judges.md#where-a-tempo-stops).
 
 ### Fingering
 
 Which finger takes which key, in short passages from real pieces. They need a file for Sight reading and one of their own; see [music-files.md](music-files.md).
 
-- **Find it.** The player tries the passage, and nothing counts.
+- **Find it.** The player tries the passage, and nothing counts. Where both hands play, a tap on a note gives it to the other hand.
 - **Tell it.** The app hears keys, not fingers. So the fingers are played on five neighboring keys, C to G, in the rhythm of the passage. A tap on a note corrects its finger.
 - **Another way.** The fingers of the printed score where it has some, else those that the app finds for the player's hand, with the reason. A second one gets by without stretching. The app's way is one good way, not the right one.
 - **Both at speed.** Both ways are played in turns, slowly and then faster. The one that was clean more often is kept; without a clear difference it is the player's own.
-- **Later days.** The passage comes back without numbers and gets faster, until it runs at its speed.
+- **Later days.** The passage comes back without numbers and gets faster, until it runs at 90% of the speed at which the player's scales and pieces go by now. So a beginner is not asked for more than that, and the goal grows with the player.
 - **Ten stages,** what easy music needs most first: five keys; a little wider or closer; the same key again; a new place; thumb under; chords; a key held while others play; octaves; both hands; and passages of hard pieces, the player's own among them.
 - **Small and large hands.** The app asks once how far each hand reaches, when a passage needs it. What is too wide is rolled, jumped with the pedal, or shared with the other hand.
 - **Long runs** can be played in groups first, each in one place of the hand.
+- **By hand:** the stages, the hand, the keys and the tempo. A list shows every passage behind each stage and those whose fingers were found; a tap plays one. "Another passage" leaves the one at hand at any time.
+- **One look through the camera** on the front of the iPad says how many hands and fingertips it sees from the music stand. The pictures are not kept.
 
 ### Rhythm
 
 Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes in every key.
 
 - 44 kinds, from quarter notes to clave patterns, among them uneven and changing metres, and getting slower and faster within the exercise. What music has most often comes first.
-- A rhythm is tapped alone first, then with the beat in the other hand, then on simple notes: one note, five fingers, broken chords, a scale. After that it comes in extracts of real pieces that have it, easy ones first, with a ritardando or an accelerando where the composer wrote one. These need a music file, see [music-files.md](music-files.md).
+- A rhythm is tapped alone first, then with the beat in the other hand, then on simple notes: one note, five fingers, broken chords, a scale. After that it comes in extracts of real pieces that have it, easy ones first, with a ritardando or an accelerando where the composer wrote one. How far these go is a setting. These extracts need a music file, see [music-files.md](music-files.md).
 - Metres of one's own.
 - Any 1 to 24 notes of one hand against 1 to 24 of the other.
 - The metronome ticks the beat of the metre, here and in every other training: halves in 2/2, dotted quarters in 6/8, dotted halves in 6/4, groups of two and three eighths in 5/8 and 7/8.
@@ -249,11 +260,11 @@ Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes
 By imitation first. The app plays bass and chords, and a short idea over them.
 
 - The player copies the idea, once together with the app and once alone. The next time one thing of it is changed: its rhythm, its last bar, or its place, so that it fits the other chords. Then comes a line that is like it.
-- Ideas of one's own come once the tools for them are there: five progressions, each known in three keys. Both numbers can be set.
+- Ideas of one's own come where imitation went well: over that progression, in that key and with those notes. The next progression begins with copying again.
 - The ideas come from the tunes of Lead sheets, those first that many tunes have. Without these files the app makes them up.
 - Ways to play: with two notes only; with the notes of each chord, over new chords one of them, then two, then all; with its scale; from third or seventh to third or seventh; in turn with the app every four bars; with a short motif that is carried through; or with altered scales over the chords that lead home.
 - From one chord up to all 81 progressions, in every key.
-- Then whole songs. The app plays a tune over its chords; the player plays its first half as it is and changes the second, later all of it. Or the player copies the first bars of a song and improvises a chorus to its end, over a blues of twelve bars first. Any song can be chosen.
+- Then whole songs. The app plays a tune over its chords; the player plays its first half as it is and changes the second, later all of it. Or the player copies the first bars of a song and improvises a chorus to its end. The first one is a short song like those that the player plays, or a blues of twelve bars. Any song can be chosen.
 - The app says how much of a copy was right, whether an idea is still there and what is new in it, whether the player kept going, and how many notes fit. It gives no marks for taste. A keyboard on the page shows the notes that fit, but not while an idea is copied.
 
 ### Playing with others
@@ -268,17 +279,20 @@ The app sings or plays one part, and the player plays the piano part. The partne
 - **Balance:** the singer gets softer and louder, and the player stays a little softer.
 - **You lead:** the player sets the tempo, slows down and holds. The app follows, though not all the way.
 - **Leading in turns:** the player leads one phrase and follows in the next.
-- **With a band:** bass and drums play with the player, over the tunes of Lead sheets: chords without their root, then chords that come early and stops, then four bars of the player's own in turns with the band. The drums are those of Accompanying: swing where the tune is swung, else those of the tune's style.
+- **With a band:** bass and drums play with the player, over the tunes of Lead sheets: chords without their root, then chords that come early and stops, then four bars of the player's own in turns with the band. The drums are those of Accompanying: swing where the tune is swung, else those of the tune's style, a waltz in 3/4 and "Slow in six" in 6/8. Two bars of 2/4 have the drums of one bar of 4/4, a bar of 6/4 or 12/8 those of two bars of 3/4 or 6/8. A blues is swung also where its score does not say so.
 - **Things go wrong:** the singer comes in late, skips a bar or goes back. Both find each other again within a bar.
 
 Each of the ten comes in three stages, with less help and a closer limit each time.
 
-- **The music:** songs with their singer, hymns with their tune or without their bass, and pieces for four hands or with a violin, a cello or a flute. The app's voice sings the line of these instruments; what is too high for it, the piano plays.
+- **The music:** songs with their singer, hymns with their tune or without their bass, pieces for four hands or with a violin, a cello or a flute, and pieces in which two to four others play with the piano. The first steps begin with Diabelli's duets on five notes, op. 149.
+- **The sounds:** each partner has its own: singer, violin, cello, flute, bass, drums. On a digital piano that has them, they come from the piano; it has one of them at a time beside the drums, so several partners share one there. What is too high for the singer, the violin plays. The sounds of the iPad stand in a file that this repository does not have (`Band.sf2`, made by `tools/cut-band.py`); without it the singer and the piano take their place.
 - **The sign for a breath:** a circle beside the music fills in the beat before an entry, as a singer breathes in before the first note. It can be switched off.
 - **What counts:** how far apart two notes are that belong together, see [How it judges](how-it-judges.md#playing-with-others). Nobody stops: after a slip the player goes on.
 - **After each try** the page says how far apart the notes were, who was first, and how much was in time. The same music comes up to three times, until it is good.
 - The tempo is 80% of the usual one in the first stage, 90% in the second and 100% in the third.
-- The check-up, the level of the music, the steps, the distance that is allowed, the partner's staff and loudness, a metronome and a bar that moves with the music are in the settings.
+- **By hand:** single pieces and songs, tunes for the band, the length, the player's part, who plays with the player, the keys and the band's style can be chosen at any time; without "Automatic" also the step, its stage, the level and the tempo. Where too little music stands in a chosen key, other music is moved into it. With "The tune" the player has the singer's part, and the app is at the piano.
+- **"Once more" and "Next"** stand under the music, but for the check-up: the same music from its beginning, in the pause the one that is just over, or the next one at once.
+- The check-up, the level of the music, the steps, the distance that is allowed, the partner's staff and loudness, a metronome and a bar that moves with the music are in the settings. The check-up, too, asks first for the player's own verdict where that is on.
 
 ## Pieces
 
@@ -290,19 +304,19 @@ The player's own music.
 - **Playing:** with the metronome, as strictly judged as Scales and exercises and with its "Get faster when perfect", or in free tempo, where the music waits. The app can play the piece, too. The options of Sight reading are here as well.
 - **What goes wrong:** the app shows the bars that go wrong again and again, and names what makes chosen bars hard, such as thirds, broken octaves or 3 against 2. It opens the exercise for it, or easier music that has the same.
 - **Step by step:** the app leads through learning a piece, from the first reading to playing the whole freely; see [Repertoire](repertoire.md#step-by-step). Every piece can be [printed](repertoire.md#printing).
-- **Bars as an exercise:** chosen bars become an exercise in all 15 keys, slow at first and faster with each good round. Once they are known in their own key, they also come by heart: more of the notes are hidden each time, until all are.
+- **Bars as an exercise:** chosen bars become an exercise in all 15 keys, one key after the other as soon as the last one goes, slow at first and faster with each good round. Once they are known in their own key, they also come by heart: more of the notes are hidden each time, until all are.
 - **Theme in both hands:** the theme of a passage can become an exercise for both hands, one or two octaves apart.
 
 ### Performing
 
 A piece once, from beginning to end, as before listeners.
 
-- **Cold start:** the home page names the piece in work until the first key of the day. One tap opens it, and the first key begins the only take: no count-in, metronome, colors, cursor or percentages, and the pedals only sound. Another piece, only a part of it, or playing by heart can be chosen before that.
-- **Afterwards:** one line, such as "To the end. One stop in bar 23, 3 seconds, then on.", the recording, and the bars of the slip, to be practised at once or put into Automatic practice. A later take on the same day is offered. The page of the piece shows the takes over the days, the cold ones and the later ones.
-- **Eight steps,** each opened by the one before it, or taken by hand at any time:
-  1. One take: a short piece of 8 to 16 bars, well below the level that is read.
+- **Cold start:** the home page names the piece in work until the first key of the day. One tap opens it, and the first key begins the only take: no count-in, metronome, colors, cursor or percentages, and the pedals only sound. Another piece, any bars of it, or playing by heart can be chosen before that. Once a key was struck, the same page opens an ordinary take.
+- **Afterwards:** one line, such as "To the end. One stop in bar 23, 3 seconds, then on.", the recording, and the bars of the slip, to be practised at once or put into Automatic practice. The same step can be played once more; after the cold start it is an ordinary take. The page of the piece shows the takes over the days, the cold ones and the later ones.
+- **Eight steps,** each opened by the one before it, or taken by hand at any time. The app chooses the music; by hand any piece can be chosen, finished or not, and any bars of it. The order of the steps can be changed:
+  1. One take: a short piece of 8 to 16 bars, well below the level that is read, or a piece of the player's own.
   2. Cold: the piece in work, first thing that day.
-  3. Going on: the page goes dark for five seconds, or somebody coughs.
+  3. Going on: the page goes dark for five seconds, or somebody coughs. Each can be switched off.
   4. Starting anywhere: the app names four of about six places in the piece, such as a double bar, another key or a phrase. The places can be changed.
   5. By heart, cold: a finished piece before it is practised that day, on three days. The one that Repertoire asks for comes first; its pauses grow.
   6. Several in a row: two pieces, later four or more, with the pauses.
@@ -316,6 +330,7 @@ Pianists play a piece, and the player plays after them. There is no mark and no 
 - **What there is:** pieces with a score, and jazz and pop recordings without one, each from easy to hard.
 - **The way:** the player's own playing first, then one pianist after the other in the video, each with a playing after it, and the own way again at the end. Then comes the next harder piece.
 - **Side by side:** the app finds the passage that was played and shows time and loudness of both over the bars. It names at most eight places, those that differ most, and only where the difference is larger than what writing down a recording gets wrong. Each can be heard from both, one after the other, on the same piano sound, or in the video.
+- **Slower:** all that sounds on this page can be heard at 25 to 100% of its own tempo, the videos at the nearest speed that YouTube has.
 - **Without a score** the recording takes its place: a passage is learned from it note for note, and places are named by the time in it.
 - **A recording of your own choice:** a sound file or a film, or music in the room through the iPad's microphone. The app writes down its notes on the iPad and does not keep the sound. The recording stands beside the pianists of its piece, or on its own under My recordings. One piano alone is what the app can write down; from far away or with noise more notes are missed.
 

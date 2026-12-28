@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import os
 
 /// A passage of a piece that is practised in every key.
 struct Excerpt: Codable, Equatable, Identifiable {
@@ -344,14 +345,6 @@ final class Pieces {
 }
 
 extension Sheet {
-    /// A short bar at the beginning is an upbeat and has no number: as in print, the first full bar is bar 1.
-    var hasUpbeat: Bool { bars.count > 1 && ticks(of: 0) < time(at: 0).ticks }
-    func number(_ bar: Int) -> Int { bar + (hasUpbeat ? 0 : 1) }
-    func name(_ bars: Range<Int>) -> String {
-        let last = number(bars.upperBound - 1), first = min(last, max(1, number(bars.lowerBound)))
-        return last == 0 ? "upbeat" : first == last ? "bar \(first)" : "bars \(first) to \(last)"
-    }
-
     /// The theme alone, in both hands, so many octaves apart: the upper line of the right hand, of the left one in a bar where the right one rests.
     func doubled(_ octaves: Int) -> Sheet {
         var out = self
@@ -433,5 +426,33 @@ extension OwnChords {
         let id = Pieces.newID(), sheet = sheet(every: every), bars = (chords.count + 1) / 2
         let names = ["as played", "1st position on", "2nd position on", "3rd position on", "4th position on"]
         return Work(id: id, sheet: sheet, source: .own, excerpts: (0..<sheet.bars.count / bars).map { Excerpt(id: "\(id)/\($0 + 1)", bars: $0 * bars..<($0 + 1) * bars, after: false, name: names[min($0, 4)]) })
+    }
+}
+
+/// The ready scores for questions on passages of them: "Repertoire/mozart-k280-m1", whatever stands behind a #.
+enum Scores {
+    private static let all: [String: (shelf: Pieces.Shelf, entry: Pieces.Shelf.Entry)] = {
+        let rows = ["Repertoire", "Own", "Studies"].compactMap { Pieces.Shelf($0, $0) }.flatMap { shelf in shelf.entries.map { (shelf.id + "/" + $0.id, (shelf: shelf, entry: $0)) } }
+        return Dictionary(rows) { first, _ in first }
+    }()
+    /// The last one, which often is asked about again.
+    private static let last = OSAllocatedUnfairLock<(id: String, sheet: Sheet)?>(initialState: nil)
+
+    private static func name(_ id: String) -> String { String(id.prefix { $0 != "#" }) }
+    static func isThere(_ id: String) -> Bool { id.contains("#") && all[name(id)] != nil }
+    static func title(_ id: String) -> String? { all[name(id)].map { $0.entry.composer.isEmpty ? $0.entry.title : "\($0.entry.title), \($0.entry.composer)" } }
+
+    static func sheet(_ id: String) -> Sheet? {
+        let name = name(id)
+        if let last = last.withLock({ $0 }), last.id == name { return last.sheet }
+        guard let (shelf, entry) = all[name] else { return nil }
+        do {
+            let sheet = try Sheet(file: shelf.text(entry))
+            last.withLock { $0 = (name, sheet) }
+            return sheet
+        } catch {
+            log.error("score \(name, privacy: .public) not read: \(error, privacy: .public)")
+            return nil
+        }
     }
 }

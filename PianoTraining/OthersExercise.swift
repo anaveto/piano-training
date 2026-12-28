@@ -72,7 +72,7 @@ struct Timeline {
 struct OthersExercise {
     /// What the user has to play at a time. `isFree`: it says nothing, because the partner has just jumped.
     struct Moment { let tick: Double, keys: Set<Int>, page: Int; var isFree = false }
-    struct Note { let key: Int, on: Double, off: Double; var force = 1.0, isSung = false }
+    struct Note { let key: Int, on: Double, off: Double; var force = 1.0, by = Sheet.Instrument.piano }
     struct Word: Hashable { let tick: Int, text: String }
     struct Jump { let at: Double, what: String }
     /// The page asks the leader for something.
@@ -120,7 +120,7 @@ struct OthersExercise {
 
     // MARK: From a piece
 
-    init?(_ step: OthersStep, _ stage: Int, _ piece: DuetPiece, _ cut: DuetPiece.Cut, _ music: (own: Sheet, other: Sheet), curves: [[Double]], turn: Int, tempo share: Double) {
+    init?(_ step: OthersStep, _ stage: Int, _ piece: DuetPiece, _ cut: DuetPiece.Cut, _ music: (own: Sheet, other: Sheet, more: [Sheet]), curves: [[Double]], turn: Int, tempo share: Double) {
         let count = min(music.own.bars.count, music.other.bars.count), bars = cut.bars.clamped(to: 0..<count)
         guard bars.count > 1 else { return nil }
         // Bars that the partner has before the user comes in stand before the page.
@@ -141,14 +141,14 @@ struct OthersExercise {
         func played(_ sheet: Sheet) -> [(on: Double, off: Double, key: Int)] { sheet.sounding(tempo: 60).map { ((480 * $0.on).rounded() - Double(zero), (480 * $0.off).rounded() - Double(zero), $0.key) } }
         var graces: Set<[Int]> = []
         for bar in bars { for voice in music.own.bars[bar].voices { for (event, start) in zip(voice.events, Sheet.starts(voice.events, bar: music.own.ticks(of: bar))) where event.isGrace { event.pitches.forEach { graces.insert([begins[bar] - zero + max(0, start - 60), $0.key]) } } } }
-        let mine = played(music.own).filter { $0.on >= from && $0.on < total && !graces.contains([Int($0.on), $0.key]) }, theirs = played(music.other).filter { $0.on >= from && $0.on < total }
+        let mine = played(music.own).filter { $0.on >= from && $0.on < total && !graces.contains([Int($0.on), $0.key]) }, voices = ([music.other] + music.more).map { played($0).filter { $0.on >= from && $0.on < total } }, theirs = voices.flatMap { $0 }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
         func moments(_ all: [(on: Double, off: Double, key: Int)], _ isFree: Bool = false, at shift: Double = 0) -> [Moment] {
             Dictionary(grouping: all) { $0.on }.map { Moment(tick: $0.key + shift, keys: Set($0.value.map(\.key)), page: Int($0.key), isFree: isFree) }.sorted { $0.tick < $1.tick }
         }
         self.moments = moments(mine.filter { $0.on >= 0 })
-        // The app's voice reaches up to D♯6; what lies higher is played by its piano.
-        let isSung = piece.isSung && (theirs.map(\.key).max() ?? 0) <= 88
-        notes = theirs.map { Note(key: $0.key, on: $0.on, off: min($0.off, total), isSung: isSung) }
+        // The app's voice reaches up to D♯6: a part that goes higher is played by a violin.
+        let by = piece.instrument == .singer && (theirs.map(\.key).max() ?? 0) > 88 ? .violin : piece.instrument
+        notes = voices.enumerated().flatMap { index, all in all.map { Note(key: $0.key, on: $0.on, off: min($0.off, total), by: piece.with.map { $0[min(index, $0.count - 1)] } ?? by) } }.sorted { $0.on < $1.on }
         lines = (shown.lowerBound...shown.upperBound).map { (Double(begins[$0] - zero), begins[$0] - zero) }
         /// The user's own part is played by the app where the user counts.
         if alone > 0 { notes += mine.filter { $0.on < 0 }.map { Note(key: $0.key, on: $0.on, off: min($0.off, 0), force: 0.8) } }
@@ -170,10 +170,10 @@ struct OthersExercise {
         case .strict: break
         case .goesOn:
             // Never the first bar, never the last one, and never two of them side by side.
-            let open = Array(1..<shown.count - 1), wanted = stage == 1 ? 1 : 2
+            let open = Array(1..<max(1, shown.count - 1)), wanted = (stage == 1 ? 1 : 2) * max(1, shown.count / 16)
             guard !open.isEmpty else { return nil }
             var holes: [Int] = []
-            for number in 0..<8 where holes.count < min(wanted, max(1, open.count / 2)) {
+            for number in 0..<8 * max(1, shown.count / 16) where holes.count < min(wanted, max(1, open.count / 2)) {
                 let own = open[Int(random(number) * Double(open.count))]
                 if !holes.contains(where: { abs($0 - own) < 2 }) { holes.append(own) }
             }
@@ -289,7 +289,7 @@ struct OthersExercise {
                 let begin = lines[stretch.from].tick, end = lines[stretch.to].tick, shift = at - begin
                 order += (stretch.from..<stretch.to).map { (lines[$0].tick + shift, lines[$0].page) }
                 own += self.moments.filter { begin <= $0.tick && $0.tick < end }.map { Moment(tick: $0.tick + shift, keys: $0.keys, page: $0.page, isFree: $0.tick + shift < free + long && free >= 0) }
-                if !stretch.isFree { sung += notes.filter { begin <= $0.on && $0.on < end }.map { Note(key: $0.key, on: $0.on + shift, off: min($0.off, end) + shift, force: $0.force, isSung: $0.isSung) } }
+                if !stretch.isFree { sung += notes.filter { begin <= $0.on && $0.on < end }.map { Note(key: $0.key, on: $0.on + shift, off: min($0.off, end) + shift, force: $0.force, by: $0.by) } }
                 at += end - begin
             }
             guard !jumps.isEmpty else { return nil }
@@ -327,14 +327,48 @@ struct OthersExercise {
 
     // MARK: With a band
 
-    /// Chords without their root over the bass and the drums; the app plays the tune.
-    /// `swings`: whether it is swung, where the user says it.
-    init?(band tune: Tune, extract: Int, stage: Int, tempo: Double, turn: Int, swings: Bool? = nil) {
-        guard let made = LeadExercise(tune, extract, .spread, sharps: tune.extracts[extract].sharps, tempo: Int(tempo), swings: swings) else { return nil }
-        let metre = made.sheet.time(at: 0), whole = metre.ticks, count = made.sheet.bars.count, own = Double(whole)
-        guard metre.unit == 4, metre.beats >= 3, count >= 4 else { return nil }
-        (step, self.stage, title, partner, mark) = (.band, stage, "\(tune.by.isEmpty ? "" : tune.by + ": ")\(tune.title)", "the band", "w:\(tune.id):\(extract)")
-        (level, self.tempo, beat, total) = (min(10, tune.extracts[extract].level), tempo, 480, own * Double(count))
+    /// A tune for the band, of those that the user's choices leave, and first one that was not played yet.
+    static func band(_ stage: Int, _ own: Others, of book: LeadBook, tempo: Double, turn: Int, swings: [String: Bool] = [:], isSeen: (String) -> Bool) -> OthersExercise? {
+        typealias Place = (tune: Int, extract: Int)
+        let style = own.style.flatMap { kind in Others.styles.first { $0.kind == kind } }, isOpen = own.tunes.isEmpty
+        let all = book.tunes.indices.filter { isOpen || own.tunes.contains(book.tunes[$0].id) }.flatMap { tune in
+            book.tunes[tune].extracts.indices.filter { book.tunes[tune].extracts[$0].bars.count >= (isOpen ? 8 : 4) && Style.hasDrums(book.tunes[tune].extracts[$0].time) }.map { Place(tune, $0) }
+        }
+        func bars(_ place: Place) -> Tune.Extract { book.tunes[place.tune].extracts[place.extract] }
+        // Tunes in the metre of the chosen style, and in the chosen keys, where there are enough of them; the others are moved into one of these keys.
+        func some(_ list: [Place], _ least: Int, _ fits: (Place) -> Bool) -> [Place] { let some = list.filter(fits); return some.count >= least ? some : list }
+        let near = some(some(all, 1) { place in style.map { $0.suits(Style.counted(bars(place).time)) } ?? true }, isOpen ? 10 : 1) { own.takes(bars($0).sharps) }
+        let open = near.filter { !isSeen("w:\(book.tunes[$0.tune].id):\($0.extract)") }, left = open.isEmpty ? near : open, keys = own.keys.sorted()
+        for number in 0..<min(8, left.count) {
+            let place = left[abs((turn &+ number) &* 7919) % left.count], tune = book.tunes[place.tune], here = bars(place)
+            // As long as the user wants it: from its whole song, where that is there.
+            var played = here
+            if own.bars > 0, own.bars < here.bars.count {
+                played = Tune.Extract(time: here.time, sharps: here.sharps, bars: Array(here.bars.prefix(own.bars)), level: here.level, number: here.number, swing: here.swing)
+            } else if own.bars > here.bars.count, let song = tune.song, song.count > here.bars.count, Style.hasDrums(song.time), book.songs.contains(where: { $0.tune == place.tune }) {
+                let count = min(own.bars, song.count), from = 8 * (abs(turn) % ((song.count - count) / 8 + 1))
+                played = song.extract(from..<from + count, level: tune.level)
+            }
+            let key = own.takes(played.sharps) ? played.sharps : keys[abs(turn) % keys.count]
+            if let made = OthersExercise(band: tune, played, "\(place.extract)", sharps: key, stage: stage, tempo: tempo, turn: turn, swings: swings[tune.id], style: style, hasTune: own.part == .tune) { return made }
+        }
+        return nil
+    }
+
+    init?(band tune: Tune, extract: Int, stage: Int, tempo: Double, turn: Int, swings: Bool? = nil, style: Style? = nil) {
+        self.init(band: tune, tune.extracts[extract], "\(extract)", sharps: tune.extracts[extract].sharps, stage: stage, tempo: tempo, turn: turn, swings: swings, style: style)
+    }
+
+    /// Chords without their root over the bass and the drums; the app plays the tune. `hasTune`: the user has it, and the app the chords.
+    /// `swings`: whether it is swung, where the user says it. `style`: the band's, where the user chose one.
+    init?(band tune: Tune, _ bars: Tune.Extract, _ name: String, sharps: Int, stage: Int, tempo: Double, turn: Int, swings: Bool? = nil, style chosen: Style? = nil, hasTune: Bool = false) {
+        let time = Style.counted(bars.time), style = chosen.flatMap { $0.suits(time) ? $0 : nil }, sways = bars.time[1] < 8 ? style?.isSwung ?? swings ?? Style.swings(tune) : nil
+        guard let made = LeadExercise(tune, bars, .spread, sharps: sharps, tempo: Int(tempo), swings: sways) else { return nil }
+        // Where the beat has three parts it is a dotted quarter.
+        let metre = made.sheet.time(at: 0), whole = metre.ticks, count = made.sheet.bars.count, own = Double(whole), pulse = metre.unit == 8 ? 720 : 480
+        guard Style.hasDrums(bars.time), count >= 4 else { return nil }
+        (step, self.stage, title, partner, mark) = (.band, stage, "\(tune.by.isEmpty ? "" : tune.by + ": ")\(tune.title)", "the band", "w:\(tune.id):\(name)")
+        (level, self.tempo, beat, total) = (min(10, bars.level), tempo, Double(pulse), own * Double(count))
         /// The chords from the page of Lead sheets: when each begins, and what each hand has.
         var chords: [(tick: Int, hands: [[Sheet.Pitch]])] = []
         for (number, bar) in made.sheet.bars.enumerated() {
@@ -356,7 +390,7 @@ struct OthersExercise {
             let isPushed = stage == 2 && chord.tick > 0 && chord.tick % whole == 0 && (bar + turn) % 2 == 0 && !stops.contains(bar - 1) && !stops.contains(bar), from = chord.tick - (isPushed ? 240 : 0)
             if isPushed { pushes.insert(from) }
             if isPushed, let last = played.indices.last, played[last].to > from { played[last].to = from }
-            played.append((from, stops.contains(bar) ? chord.tick + 480 : end, chord.hands))
+            played.append((from, stops.contains(bar) ? chord.tick + pulse : end, chord.hands))
         }
         var page = Sheet()
         (page.title, page.composer, page.tempo, page.isMinor) = (tune.title, tune.by, Int(tempo), tune.minor)
@@ -381,42 +415,55 @@ struct OthersExercise {
             }, time: bar == 0 ? metre : nil, sharps: bar == 0 ? made.sheet.sharps(at: 0) : nil))
         }
         for staff in 0...1 where !page.bars[0].clefs.contains(where: { $0.staff == staff }) { page.bars[0].clefs.append(made.sheet.clef(staff, at: 0)) }
+        // The tune on the page, with rests in the user's own four bars.
+        if hasTune {
+            guard var line = try? tune.line(bars, tempo: Int(tempo), swings: sways).transposed(to: sharps) else { return nil }
+            for bar in line.bars.indices {
+                if solo.contains(where: { $0.contains(bar) }) { line.bars[bar].voices[0].events = [Sheet.Event(length: Sheet.Length(type: 0))] }
+                if solo.contains(where: { $0.lowerBound == bar + 1 }), let last = line.bars[bar].voices[0].events.indices.last { for pitch in line.bars[bar].voices[0].events[last].pitches.indices { line.bars[bar].voices[0].events[last].pitches[pitch].isTied = false } }
+                line.bars[bar].voices.append(Sheet.Voice(staff: 1, events: [Sheet.Event(length: Sheet.Length(type: 0))]))
+            }
+            page = line
+        }
         sheet = page
-        moments = played.map { Moment(tick: Double($0.from), keys: Set($0.hands.flatMap { $0 }.map(\.key)), page: $0.from) }
+        moments = hasTune ? made.line.filter { note in !solo.contains { $0.contains(note.start / whole) } }.map { Moment(tick: Double($0.start), keys: [$0.key], page: $0.start) }
+            : played.map { Moment(tick: Double($0.from), keys: Set($0.hands.flatMap { $0 }.map(\.key)), page: $0.from) }
         symbols = made.symbols.map { Word(tick: $0.tick, text: $0.name) }
         lines = (0...count).map { (Double($0 * whole), $0 * whole) }
-        func isStopped(_ tick: Int) -> Bool { stops.contains(tick / whole) && tick % whole >= 480 }
-        func cutOff(_ start: Int, _ end: Int) -> Int { stops.contains(start / whole) ? min(end, start / whole * whole + 480) : end }
+        func isStopped(_ tick: Int) -> Bool { stops.contains(tick / whole) && tick % whole >= pulse }
+        func cutOff(_ start: Int, _ end: Int) -> Int { stops.contains(start / whole) ? min(end, start / whole * whole + pulse) : end }
         // In the user's four bars there are only bass and drums.
-        notes = made.line.filter { note in !isStopped(note.start) && !solo.contains { $0.contains(note.start / whole) } }.map { Note(key: $0.key, on: Double($0.start), off: Double(cutOff($0.start, $0.end)), force: 0.85) }
-        // A root on each chord, and its fifth or the root once more on the third beat.
+        notes = hasTune ? played.flatMap { chord in chord.hands.flatMap { $0 }.map { Note(key: $0.key, on: Double(chord.from), off: Double(chord.to), force: 0.7) } } : made.line.filter { note in !isStopped(note.start) && !solo.contains { $0.contains(note.start / whole) } }.map { Note(key: $0.key, on: Double($0.start), off: Double(cutOff($0.start, $0.end)), force: 0.85) }
+        // A root on each chord, and its fifth or the root once more in the middle of a bar that has one: on the third beat of four, on the second of 6/8.
+        let middle = whole == 2880 ? 1440 : pulse == 720 ? 720 : whole == 1920 ? 960 : whole
         for (at, note) in made.bass.enumerated() where !isStopped(note.start) {
-            let end = at + 1 < made.bass.count ? made.bass[at + 1].start : note.end, half = note.start + 960
-            let first = end - note.start > 960 && metre.beats == 4 ? half : end, isEarly = pushes.contains(note.start - 240), on = note.start - (isEarly ? 240 : 0)
-            notes.append(Note(key: note.key, on: Double(on), off: Double(cutOff(note.start, first)), force: 0.95))
-            if first == half, !isStopped(half) { notes.append(Note(key: note.key + 7 <= 55 ? note.key + 7 : note.key - 5, on: Double(half), off: Double(end), force: 0.85)) }
+            let end = at + 1 < made.bass.count ? made.bass[at + 1].start : note.end, half = note.start + middle
+            let first = end - note.start > middle ? half : end, isEarly = pushes.contains(note.start - 240), on = note.start - (isEarly ? 240 : 0)
+            notes.append(Note(key: note.key, on: Double(on), off: Double(cutOff(note.start, first)), force: 0.95, by: .bass))
+            if first == half, !isStopped(half) { notes.append(Note(key: note.key + 7 <= 55 ? note.key + 7 : note.key - 5, on: Double(half), off: Double(end), force: 0.85, by: .bass)) }
         }
         notes.sort { ($0.on, $0.key) < ($1.on, $1.key) }
         solos = solo.map { Double($0.lowerBound * whole)..<Double($0.upperBound * whole) }
         isSwung = made.sheet.swings.contains { $0.unit > 0 }
-        words = solo.flatMap { [Word(tick: $0.lowerBound * whole, text: "your own")] + ($0.upperBound < count ? [Word(tick: $0.upperBound * whole, text: "chords")] : []) } + stops.map { Word(tick: $0 * whole, text: "stop") }
+        words = solo.flatMap { [Word(tick: $0.lowerBound * whole, text: "your own")] + ($0.upperBound < count ? [Word(tick: $0.upperBound * whole, text: hasTune ? "the tune" : "chords")] : []) } + stops.map { Word(tick: $0 * whole, text: "stop") }
         if isSwung { words.insert(Word(tick: 0, text: "Swing"), at: 0) }
         // Swing moves all of the band, as it does in Lead sheets.
         let swung = Swung(made.sheet.swings, upbeat: 0, pace: 1 / 8 / tempo, times: made.line.flatMap { [$0.start, $0.end] })
         let points: [(tick: Double, time: Double)] = stride(from: -whole, through: (count + 1) * whole, by: 40).map { (Double($0), swung.sounds(Double($0)) / 8 / tempo) }
         plan = isSwung ? Timeline(points) : Timeline(from: 0, to: total, tempo: tempo)
-        if let style = Style.drummed(tune, [metre.beats, metre.unit], isSwung: isSwung) {
+        if let style = style ?? Style.drummed(tune, time, isSwung: isSwung) {
             // At a stop the bass drum has the one stroke with all, and it comes early with a chord that does. Before the bars change hands the last beat says so.
             let turns = solo.flatMap { [$0.lowerBound * whole, $0.upperBound * whole] }.filter { $0 < count * whole }
             groove = style.id
-            strokes = style.beats(count).filter { beat in
+            strokes = style.beats((count * whole + style.ticks - 1) / style.ticks).filter { beat in
+                guard beat.tick < count * whole else { return false }
                 let into = beat.tick % whole, next = beat.tick - into + whole
                 if stops.contains(beat.tick / whole), into > 0 || beat.key == 36 { return false }
                 if beat.key == 36, pushes.contains(beat.tick) || pushes.contains(beat.tick - 240) { return false }
-                return !turns.contains(next) || into < whole - 480 || [42, 44, 51].contains(beat.key)
+                return !turns.contains(next) || into < whole - pulse || [42, 44, 51].contains(beat.key)
             }
             for tick in stops.map({ $0 * whole }) + pushes { strokes.append(Style.Beat(key: 36, tick: tick, force: 1)) }
-            for tick in turns { strokes += [Style.Beat(key: 38, tick: tick - 480, force: 1), Style.Beat(key: 45, tick: tick - 240, force: 1)] }
+            for tick in turns { strokes += [Style.Beat(key: 38, tick: tick - pulse, force: 1), Style.Beat(key: 45, tick: tick - 240, force: 1)] }
             strokes.sort { ($0.tick, $0.key) < ($1.tick, $1.key) }
         }
         guard !moments.isEmpty else { return nil }

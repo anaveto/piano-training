@@ -9,14 +9,24 @@
 #                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
 #                                        testOrder, testPage, testPractice, testChordSymbols, testAutomaticPractice,
 #                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPracticeRound, testPieces,
-#                                        testMyScores, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross, testEditorRows, testBarChoice, testConfirm, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto,
-#                                        testPhotoLog, testShare, testRhythm, testRhythmPieces, testSkills, testHarmony, testLeads, testTransposition, testLeadsYours, testStyles, testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
-#                                        testTransposingByEar, testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testImitation, testImprovisationSongs, testAutomaticImprovisation, testEvenness,
-#                                        testShading, testTurns, testFingering, testWhereItStops, testEarTogether, testSmallerPart, testFreeReading, testMakeExercise, testSideBySide, testSideBySideJazz, testOwnRecording, testTriads, testLeaps, testWall, testEndsAsked,
-#                                        testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testLeavingOut, testStaves, testDontKnow, testOwnChords, testStudies,
-#                                        testEmptyChoice, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testPeriod, testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages,
-#                                        testVerdictPieces, testVerdictPractice, testVerdictPracticeReading, testVerdictPracticeDrills, testVerdictAround, testVerdictOthers, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt,
-#                                        testFindingMistakes, testPerforming, testPerformingSteps, testWithOthers, testDelete, testRefuse
+#                                        testMyScores, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross,
+#                                        testEditorRows, testBarChoice, testConfirm, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto, testPhotoLog, testShare,
+#                                        testRhythm, testRhythmPieces, testSkills, testHarmony, testLeads, testTransposition, testLeadsYours, testStyles,
+#                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar, testTransposingByEar, testTheory,
+#                                        testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testImitation,
+#                                        testImprovisationSongs, testAutomaticImprovisation, testEvenness, testShading, testTurns, testFingering, testWhereItStops,
+#                                        testEarTogether, testSmallerPart, testFreeReading, testMakeExercise, testSideBySide, testSideBySideJazz, testOwnRecording,
+#                                        testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds,
+#                                        testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testLeavingOut, testStaves, testDontKnow,
+#                                        testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces,
+#                                        testFailedPhotoTechnique, testPeriod, testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers,
+#                                        testVerdictPages, testVerdictPieces, testVerdictPractice, testVerdictPracticeReading, testVerdictPracticeDrills,
+#                                        testVerdictAround, testVerdictOthers, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt,
+#                                        testFindingMistakes, testPerforming, testPerformingSteps, testWithOthers, testDelete, testRefuse, testFromBook,
+#                                        testEveryPageUpright, testEveryPageAcross, testCategories, testSplitScreen, testHomePage, testIdentify, testIdentifyPicture,
+#                                        testLearning, testReturn, testLookUp, testRepertoire, testTaste, testBookPages, testBooks, testBooksRenewed, testPhotoName,
+#                                        testPedal, testPrint, testFingeringHands, testWhereAProgressionStops, testWhereLeapsStop, testRhythmPiecesByHand, testRitardando,
+#                                        testReadingChangingMetre
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
@@ -115,7 +125,7 @@ start = len(text); text += f"xref\n0 {len(parts) + 1}\n0000000000 65535 f \n" + 
 PY
                         xcrun simctl addmedia "$sim" "$out/$test.photo.png"
                         for group in "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*; do
-                          grep -q "FileProvider.LocalStorage" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null && mkdir -p "$group/File Provider Storage" && cp "$out/No music.pdf" "$group/File Provider Storage/"
+                          [[ "$(/usr/libexec/PlistBuddy -c "Print MCMMetadataIdentifier" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null)" == group.com.apple.FileProvider.LocalStorage ]] && mkdir -p "$group/File Provider Storage" && cp "$out/No music.pdf" "$group/File Provider Storage/"
                         done;;
       # Pieces that the app has already, each as it keeps them: NUMBER.json and its picture NUMBER.jpg in the folder of the test in $PICTURES, else in $PIECES. The app is closed meanwhile.
       "STEP stored pieces"*) stored="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support/pieces"
@@ -136,6 +146,8 @@ print("KEPT", files); print("\n".join(steps)); whole = pages > 0 and all(any(nam
 print("KEPT", "ok" if whole and ended(steps) else "BAD", "reading", number, "with", pages, "pages")
 PY
       ;;
+      # The books of an older version, from the file $BOOKS.
+      "STEP own books"*) own="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support"; [[ -f "${BOOKS:-}" ]] && mkdir -p "$own" && cp "$BOOKS" "$own/books.json";;
       "STEP silent"*) print "silent" >&3;;
       # It hears nothing more of the app and plays only "keys".
       "STEP still"*) kill $stream 2>/dev/null;;
@@ -254,6 +266,29 @@ PY
                        [[ "$(plutil -extract MCMMetadataIdentifier raw "$group/.com.apple.mobile_container_manager.metadata.plist")" == group.com.apple.FileProvider.LocalStorage ]] || continue
                        mkdir -p "$group/File Provider Storage"; "$out/sound" "$here/../PianoTraining/Piano.sf2" "$out/$test.sounding" "$group/File Provider Storage/Recording.wav" >> "$out/$test.log" 2>&1
                      done;;
+      # What was played today was played yesterday, and the sixth note of each piece was left out.
+      "STEP yesterday"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
+import datetime, json, os, sys
+folder = sys.argv[1] + "/Library/Application Support/notes"; today = (datetime.datetime.now() - datetime.timedelta(hours=4)).date(); lines = [json.loads(line) for line in open(f"{folder}/{today}.jsonl")]
+for own in lines:
+    if own["kind"] == "piece": note = sorted(own["notes"])[5]; note[3:7] = [0, -9999, -1, -1]; print("left out:", note, "of", own["exercise"])
+open(f"{folder}/{today - datetime.timedelta(1)}.jsonl", "w").write("".join(json.dumps(own) + "\n" for own in lines)); os.remove(f"{folder}/{today}.jsonl")
+PY
+      ;;
+      # The pieces of the app were learned eight days ago, with bars 2 to 3 and 9 as their hard spots.
+      "STEP learned"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
+import datetime, glob, json, sys
+day = ((datetime.datetime.now() - datetime.timedelta(hours=4)).date() - datetime.date(2026, 1, 1)).days - 8
+for name in glob.glob(sys.argv[1] + "/Library/Application Support/pieces/*.json"):
+    piece = json.load(open(name))
+    if "sheet" not in piece: continue
+    count = len(piece["sheet"]["bars"]); first = 1 if count == 17 else 0; hard = {first + 1, first + 2, first + 8}
+    plays = {bar: [{"share": 0.6 if bar in hard and turn < 4 else 1, "isSlow": False, "day": day} for turn in range(7)] for bar in range(count)}
+    piece["plays"] = {str(bar): turns for bar, turns in plays.items()}
+    piece["way"] = {**(piece.get("way") or {}), "readings": [{"day": day - 9, "share": 0.7, "slow": 3}, {"day": day - 9, "share": 0.8, "slow": 1}], "wholes": [{"day": day, "share": 0.97, "slow": 0}], "frees": []}
+    json.dump(piece, open(name, "w")); print("learned eight days ago:", piece["sheet"].get("title"), count, "bars")
+PY
+      ;;
       # A day goes by for what the app saved: all that is due comes a day nearer.
       "STEP tomorrow"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import glob, json, sys

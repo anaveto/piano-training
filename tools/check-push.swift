@@ -48,6 +48,72 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
 
 @MainActor var now = 0
 
+/// As it goes: the new keys open one after the other. `onPage`: so many stand there, put there as if all before them were clean. Days of it until `days` are over.
+@MainActor func opening(_ keys: [Int], _ push: Push, days: Int, onPage: Int = 1, start: Int = 60, goesOn: Bool = false, can limits: (Int, Int) -> Int, slips: Double = 0) -> (days: [[(key: Int, tempo: Int)]], texts: [String], speeds: Speeds) {
+    let speeds = Speeds(isKept: false)
+    var out: [[(key: Int, tempo: Int)]] = [], texts: [String] = []
+    speeds.today = { out.count }
+    while out.count < days {
+        // As Course does (Climbing.swift, `some`).
+        let walls = speeds.walls["a"] ?? [:], new = keys.filter { speeds.last["a:\($0)"] == nil }, opens = walls.isEmpty && !new.isEmpty
+        var plays: [(key: Int, tempo: Int)] = [], page: [Int] = []
+        if var climb = speeds.climb("a", !walls.isEmpty ? keys.filter { walls[$0] != nil } : opens ? new : keys, start: start, isNew: opens, opens: opens, goesOn: goesOn && new.count == keys.count, push) {
+            while plays.count < 2000 {
+                var way = climb
+                for key in page { _ = way.count(.clean, of: key, at: way.standing(key, push).tempo, push) }
+                while page.count < onPage, !way.isOver { page.append(way.key); _ = way.count(.clean, of: way.key, at: way.tempo, push) }
+                if page.isEmpty { break }
+                let key = page.removeFirst(), next = climb.standing(key, push), isClean = next.tempo <= limits(key, out.count) && Double.random(in: 0..<1) >= slips
+                if !climb.isOver { plays.append((key, next.tempo)) }
+                texts.append(climb.count(isClean ? .clean : .mistake, of: key, at: next.tempo, push, name: { names[$0]! }))
+                _ = speeds.keep(climb, of: "a", clean: isClean ? (key, next.tempo) : nil)
+                // As the page does (SightReader, `relay`): what comes now takes the place of what stands there.
+                if climb.opens == true, !climb.isOver, let there = page.first, there != climb.key { page = [] }
+            }
+        }
+        out.append(plays)
+    }
+    return (out, texts, speeds)
+}
+
+@MainActor func open() {
+    let push = Push(), keys = [7, 8, 6, 9, 5, 10, 4, 11, 3, 12, 2, 13, 1, 14, 0]
+    // Not clean at 60 in C: ten days of C alone, short ones; then it goes, and the next key comes on the day after.
+    for onPage in 1...3 {
+        let slow = opening(keys, push, days: 14, onPage: onPage) { _, day in day < 10 ? 40 : 200 }
+        print("     ", slow.days.map { "\($0.map { "\(names[$0.key]!) \($0.tempo)" }.joined(separator: " "))" }.prefix(3), slow.texts.prefix(3))
+        let alone = slow.days.prefix(11)
+        say(alone.allSatisfy { !$0.isEmpty && Set($0.map(\.key)) == [7] && $0.count <= 12 }, "as it goes, \(onPage) on the page: not clean at 60 in C, and C alone comes for \(alone.count) days, \(alone.map(\.count)) times a day")
+        say(slow.days[0].prefix(2).map(\.tempo) == [60, 60] && slow.days[10].last!.tempo == 60, "two tries at 60, and up to 60 again before another key comes")
+        say(slow.days[11].first! == (8, 60) && Set(slow.days[11].map(\.key)) == Set(keys.dropFirst()) && slow.days[11].count == 14 && Set(slow.days[12].map(\.key)) == Set(keys), "then the other keys in one go, each once at 60, and all 15 the day after")
+        // Each new key right at once: all of them in one go, on the first day; where a day holds it, on from there.
+        for goesOn in [false, true] {
+            let all = opening(keys, push, days: 1, onPage: onPage, goesOn: goesOn) { _, _ in 100 }.days[0]
+            say(all.prefix(15).map(\.key) == keys && all.prefix(15).allSatisfy { $0.tempo == 60 } && (goesOn ? all.count > 15 && all[15].tempo > 60 && all.contains { $0.tempo > 100 } : all.count == 15), "who can plays all 15 keys at once\(goesOn ? " and goes on faster" : ""): \(all.count) times in all")
+        }
+        // The fourth key does not go: those after it wait, those before it are not asked again until all go.
+        let some = opening(keys, push, days: 5, onPage: onPage) { key, day in key == 9 && day == 0 ? 45 : 90 }
+        say(Set(some.days[0].map(\.key)) == Set(keys.prefix(4)) && Set(some.days[1].map(\.key)) == [9] && Set(some.days[2].map(\.key)) == Set(keys.dropFirst(4)) && Set(some.days[3].map(\.key)) == Set(keys),
+            "D does not go: \(some.days.prefix(4).map { Set($0.map(\.key)).count }) keys on the first four days, D alone on the second")
+        say(some.texts.contains { $0.contains("no other key today") } && some.texts.contains { $0.hasSuffix("new keys: rests until tomorrow") }, "and the page says so")
+    }
+    // Where something new begins: at 60, or at 60 % of what is expected; how many rounds it takes from there up to 120.
+    func rounds(_ start: Double) -> Int { var climb = Climb(day: 0, keys: [7], start: Int(start), push), count = 0; while climb.tempo < 120 { _ = climb.count(.clean, push); count += 1 }; return count }
+    let firsts = [0, 74, 100, 120, 160, 200].map { push.first(60, expected: $0) }
+    say(firsts == [60, 60, 60, 72, 96, 120], "a new one begins at \(firsts.map { Int($0) }) where 0, 74, 100, 120, 160 and 200 are expected; up to 120 in \(firsts.map(rounds)) rounds")
+    // With slips, on a page of one to three, from the slowest and from a fast first tempo: each key gets its turn in the end, none is lost, and no day is long before all go.
+    for (onPage, start, slips) in [(1, 60, 0.03), (2, 60, 0.03), (3, 60, 0.03), (3, 60, 0.15), (2, 20, 0.05), (3, 240, 0.05)] {
+        var longest = 0, late = 0
+        for _ in 0..<60 {
+            let run = opening(keys, push, days: 60, onPage: onPage, start: start, can: { _, day in start + 2 * day }, slips: slips)
+            let done = run.days.firstIndex { day in Set(day.map(\.key)).count == 15 && day.count > 15 } ?? 99
+            longest = max(longest, run.days.prefix(done).map(\.count).max() ?? 0); late = max(late, done)
+            if !keys.allSatisfy({ run.speeds.last["a:\($0)"] != nil }) { late = 100 }
+        }
+        say(late < 60 && longest < 80, "slips in \(Int(100 * slips)) %, from \(start), \(onPage) on the page: all keys go after \(late) days at most, the longest day before that \(longest) times")
+    }
+}
+
 @MainActor func run() {
     let push = Push()
     // One key by itself.
@@ -346,6 +412,41 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
     say(passed.last["a:7"]!.limit! < 50 && passed.last["a:7"]!.tempo <= 40, "passed at 90 without being played, clean at \(real.plays.last!.tempo): that counts at once")
     say((try? JSONDecoder().decode(Speeds.Last.self, from: Data(#"{"tempo":70,"day":5,"isOver":true,"limit":76}"#.utf8))) == .init(tempo: 70, day: 5, isOver: true, limit: 76), "what an earlier version kept is read")
 
+    // At a wall the turns count, not the days between them: the same turns on every day, every second or third one, and with a holiday in between.
+    let rule = Wall.Rule(), stand = (0..<rule.turns + 1).map { _ in Wall.Turn(day: 0, clean: [60, 80, 90], missed: [[96, 5, 0]]) }
+    for (name, days) in [("every day", (0...rule.turns).map { $0 }), ("every second day", (0...rule.turns).map { 2 * $0 }), ("every third day", (0...rule.turns).map { 3 * $0 }), ("with four weeks off", (0...rule.turns).map { $0 + ($0 > 3 ? 28 : 0) })] {
+        let turns = zip(stand, days).map { turn, day in Wall.Turn(day: day, clean: turn.clean, missed: turn.missed) }, gap = Wall.gap(days)
+        let found = Wall.found(turns, goal: 120, rule), usual = days[1] - days[0]
+        var wall = Wall(key: 7, tempo: 90, place: 5, hand: 0, day: days.last!)
+        // Of four changes two come one after the other, and each of the others after a rest.
+        (wall.table, wall.answer) = ([Wall.Kind.turn, .black, .grouped, .fingers].map { .init(kind: $0) }, .place)
+        var way: [String] = [], now = days.last!
+        while way.count < 12, wall.step != .seldom {
+            wall.again(rule, now, gap: gap)
+            way.append(wall.step == .ways ? "\(wall.change + 1)" : "\(wall.step.rawValue) \(wall.away / gap)")
+            now = max(now, wall.due)
+        }
+        say(found?.tempo == 90 && found?.place == 5 && gap == usual && way == ["2", "rest \(rule.rest)", "3", "rest \(rule.rest)", "4", "rest \(rule.rest)", "seldom \(rule.turns)"] && wall.away == rule.turns * usual,
+            "\(rule.turns) turns \(name): a wall at 90; after the first change \(way.joined(separator: ", ")) turns, the last one \(wall.away) days")
+        say(Wall.found(Array(turns.dropLast(2)), goal: 120, rule) == nil, "two turns fewer \(name): none yet")
+    }
+    // Rhythms: of three places one comes more often than by chance, or it does not.
+    let days = (0...rule.turns).map { $0 }
+    func rhythm(_ places: [Int]) -> Wall? { Wall.found(days.map { Wall.Turn(day: $0, clean: [60, 80, 90], missed: [[96, places[$0 % places.count], 0]]) }, goal: 120, odds: .among(3), rule).map { Wall(key: 0, tempo: $0.tempo, place: $0.place, hand: $0.hand, day: 0) } }
+    say(rhythm([20])?.place == 20 && rhythm([0, 20, 40]) == nil && Wall.found(days.map { Wall.Turn(day: $0, clean: [60, 90], missed: [[96, 0, 0]]) }, goal: 120, odds: .among(1), rule) == nil, "a rhythm: always the same one of its three places is a wall, any of them is none, and one place alone tells nothing")
+    say(rhythm([20])!.most(120, rule) == 90 * rule.cap / 100, "meanwhile it comes at \(90 * rule.cap / 100) at most")
+    // Where all of it is changed: each change has a rest after it, and what helped at one place says nothing of another.
+    var all = Wall(key: 7, tempo: 90, place: 5, hand: 0, day: 0), steps: [String] = []
+    (all.table, all.answer) = ([Wall.Kind.grouped, .fingers].map { .init(kind: $0) }, .all)
+    for _ in 0..<2 { all.compared(isBetter: false, words: "new", 0); steps.append(all.step.rawValue); all.again(rule, 7, gap: 1); steps.append(all.step.rawValue); all.again(rule, 28, gap: 1); steps.append(all.step.rawValue) }
+    var one = Wall(key: 7, tempo: 90, place: 5, hand: 0, day: 0), other = one
+    (one.kept, one.answer) = (0, .place)
+    other = Wall(key: 7, tempo: 92, place: 12, hand: 0, day: 9)
+    say(steps == ["whole", "rest", "ways", "whole", "rest", "seldom"] && one.isElsewhere(other, near: 1) && !one.isElsewhere(Wall(key: 7, tempo: 92, place: 6, hand: 0, day: 9), near: 1), "a change in all of it: \(steps.joined(separator: ", "))")
+    // Four notes in any order: the steps between them, on the way up and turned over on the way down.
+    let four = Drill("major:orders")!.with(.init(order: 0, four: [1, 2, 3, 4])).fitted(in: MusicKey(rawValue: 7)), plain: Drill = { var own = four; own.isMixed = false; return own }()
+    say(Set(plain.shapes(0, in: MusicKey(rawValue: 7)).compactMap { $0 }) == [12, 23, 34, Drill.seam] && Set(four.shapes(0, in: MusicKey(rawValue: 7)).compactMap { $0 }).count > 5 && plain.marks(in: MusicKey(rawValue: 7)) == [112, 123, 134, 160], "1 2 3 4 has the steps \(plain.marks(in: MusicKey(rawValue: 7))), an order for each group \(four.marks(in: MusicKey(rawValue: 7)))")
+
     // A player whose keys get better by 2 % a night when they are played: how many days until all are clean at 120.
     let month = Speeds(isKept: false)
     month.today = { now }
@@ -359,6 +460,6 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
     }
     say(days < 60 && over <= 2, "a player from 72 to 100: all 15 keys clean at 120 after \(days) days, \(plays / days) times through a key a day; a key at most \(over) times a day beyond what it can")
 }
-MainActor.assumeIsolated { run() }
+MainActor.assumeIsolated { open(); run() }
 print(bad == 0 ? "PASS" : "FAIL: \(bad)")
 exit(bad == 0 ? 0 : 1)

@@ -13,6 +13,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `NAME.rhythms` | the real pieces of Rhythm | Rhythm has no real pieces |
 | `NAME.figures` | the real pieces of Scales and exercises | no real pieces come after the exercises |
 | `NAME.fingers` | the passages of Fingering | the home page has no Fingering |
+| `NAME.fingering` | numbers for the app's own fingers | the app takes the numbers that a free program had set by hand |
 | `Own.pieces`, `Studies.pieces` | ready scores in Learn a piece | these two shelves are missing |
 | `Whole.songs`, `Tunes.ideas` | Improvisation | it has no whole songs; the app makes up the ideas to copy |
 | `Repertoire.list` | the list of Repertoire | the home page has no Repertoire |
@@ -69,7 +70,10 @@ Sight reading takes both kinds, each by itself or both together.
 
 - Places in the extracts of a `.scores` file, with the chord, the key, the ending or the kind of note there.
 - `tools/make-theory.py` makes it from pieces whose harmony experts have written down (the DCML corpora).
-- `tools/count-theory.py` makes the order of all questions, `TheoryOrder.swift`.
+- `tools/make-song-passages.py` makes a second one from the `.leads` files: chords, scales, the form of whole tunes, repeats and jumps. Without it, or without the `.leads` files, the questions on tunes are missing.
+- `tools/make-hand-passages.py` makes a third one from the `.scores` files: notes that want to go on, ornaments, signs and words. The extracts hold no words; `tools/all-words.py` lays those of the whole scores on them.
+- `tools/read-pieces.py` and `tools/make-piece-passages.py` make a fourth one from the `.pieces` files: changes to far keys over 8 to 16 bars, chains of chords, patterns, scales, harmony after 1900, fugues, and the places of long forms. The app draws them from the same scores.
+- `tools/count-signs.py` counts signs, words and repeats in whole scores, `tools/count-theory.py` makes the order of all questions, `TheoryOrder.swift`.
 
 ## Real pieces of Rhythm: NAME.rhythms
 

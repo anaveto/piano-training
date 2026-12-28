@@ -16,8 +16,11 @@ struct SideBySideView: View {
     @State private var next: String?
     @State private var adds = false
     @State private var leaving: String?
+    /// In per cent of the tempo in which it was played.
+    @State private var tempo = 100
 
-    private struct Playing: Equatable { let who: SideBySide.Who, start: Double, from: Double, until: Double, bars: Range<Int> }
+    /// `pace`: 1 as it was played, 0.5 at half its tempo.
+    private struct Playing: Equatable { let who: SideBySide.Who, start: Double, from: Double, until: Double, bars: Range<Int>, pace: Double }
     private struct Web: Identifiable { let url: URL; var id: URL { url } }
 
     static let firstColor = Color(hex: 0x4F8FB8), secondColor = Color(hex: 0xD08A45)
@@ -36,6 +39,7 @@ struct SideBySideView: View {
             VStack(alignment: .leading, spacing: 20) {
                 pianists
                 watching
+                Number("Tempo", "Of all that sounds on this page, the video too, as a part of its own tempo.", usual: 100, $tempo, 25...100, step: 5) { "\($0)%" }.font(.title3)
                 Text(advice).font(.title3).fixedSize(horizontal: false, vertical: true)
                 if page.first != nil, page.takes[page.first!] != nil { comparison }
                 forward
@@ -65,6 +69,7 @@ struct SideBySideView: View {
         }
         .onDisappear { hush(); midi.onKey = nil; midi.onSustain = nil }
         .onChange(of: page.second) { show() }
+        .onChange(of: tempo) { hush(); video.pace(Double(tempo) / 100) }
         .onChange(of: video.isPlaying) { if video.isPlaying { page.began(page.second); page.drop() } }
         .onChange(of: page.first) { if case .own = page.first { chosen = page.differences.first; passage = chosen?.bars } }
     }
@@ -257,11 +262,12 @@ struct SideBySideView: View {
         Task {
             for who in all {
                 guard let take = page.takes[who] else { continue }
-                let own = take.passage(bars, page.ground)
+                let own = take.passage(bars, page.ground), pace = Double(tempo) / 100
                 do {
-                    let start = try player.perform(own.strokes), until = start + own.to - own.from + 0.6
+                    let strokes = own.strokes.map { Sheet.Sounding(key: $0.key, on: $0.on / pace, off: $0.off / pace, velocity: $0.velocity) }
+                    let start = try player.perform(strokes), until = start + (own.to - own.from) / pace + 0.6
                     page.began(who)
-                    playing = Playing(who: who, start: start + 0.08, from: own.from, until: until, bars: bars)
+                    playing = Playing(who: who, start: start + 0.08 / pace, from: own.from, until: until, bars: bars, pace: pace)
                     let mine = playing
                     try? await Task.sleep(for: .seconds(until - SightReader.now))
                     guard playing == mine || playing == nil else { return }
@@ -278,7 +284,7 @@ struct SideBySideView: View {
     /// Where in the score the one that sounds is.
     private func position(_ date: Date, _ plate: Plate) -> Double? {
         guard let playing, let take = page.takes[playing.who] else { return nil }
-        let place = take.laid.place(at: playing.from + SightReader.now - playing.start) * 480
+        let place = take.laid.place(at: playing.from + (SightReader.now - playing.start) * playing.pace) * 480
         return place >= 0 && place < Double(plate.begins.last!) ? place : nil
     }
 }

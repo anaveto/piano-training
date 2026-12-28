@@ -3,7 +3,7 @@ import Foundation
 /// How an exercise was played apart from the right notes: the loudness that its signs ask for, the melody above the rest, the pedal.
 struct Expression {
     /// A key as it was struck. Times are ticks of the music.
-    struct Stroke { let tick: Int, key: Int, staff: Int, velocity: Int }
+    struct Stroke { let tick: Int, key: Int, staff: Int, velocity: Int; var isAccented = false }
     /// What was asked for, how much of it was right, and what is said of it.
     struct Result: Equatable { var right = 0, count = 0, text = "" }
 
@@ -146,13 +146,32 @@ struct Expression {
         return off.count < 4 ? nil : off.reduce(0, +) / Double(off.count)
     }
 
+    // MARK: Accents
+
+    /// Those with an accent against the others beside them in the same hand, two before and two after. It is told and not judged: pianists strike one in
+    /// four of them no harder.
+    static func accents(_ strokes: [Stroke]) -> String? {
+        let all = (0...1).flatMap { staff -> [Double] in
+            let moments = Dictionary(grouping: strokes.filter { $0.staff == staff }, by: \.tick).sorted { $0.key < $1.key }.map { _, own in
+                (isAccented: own.contains(where: \.isAccented), velocity: Double((own.contains(where: \.isAccented) ? own.filter(\.isAccented) : own).map(\.velocity).max()!))
+            }
+            return moments.indices.filter { moments[$0].isAccented }.compactMap { index in
+                let near = moments[max(0, index - 2)...min(moments.count - 1, index + 2)].filter { !$0.isAccented }.map(\.velocity)
+                return near.count < 2 ? nil : moments[index].velocity - near.reduce(0, +) / Double(near.count)
+            }
+        }
+        guard !all.isEmpty else { return nil }
+        let mean = Int((all.reduce(0, +) / Double(all.count)).rounded())
+        return "accents " + (mean > 0 ? "\(mean) louder" : mean < 0 ? "\(-mean) softer" : "as loud as the rest")
+    }
+
     // MARK: Melody
 
     /// The right hand's highest notes against all others, bar by bar.
-    static func melody(_ strokes: [Stroke], bar: Int, upbeat: Int, least: Int) -> Result {
+    static func melody(_ strokes: [Stroke], begins: [Int], least: Int) -> Result {
         var result = Result(), all: [Double] = []
         let top = Dictionary(grouping: strokes.filter { $0.staff == 0 }, by: \.tick).mapValues { $0.max { $0.key < $1.key }!.key }
-        for (_, own) in Dictionary(grouping: strokes, by: { $0.tick < upbeat ? -1 : ($0.tick - upbeat) / max(1, bar) }).sorted(by: { $0.key < $1.key }) {
+        for (_, own) in Dictionary(grouping: strokes, by: { own in begins.lastIndex { $0 <= own.tick } ?? 0 }).sorted(by: { $0.key < $1.key }) {
             let high = own.filter { $0.staff == 0 && top[$0.tick] == $0.key }, rest = own.filter { !($0.staff == 0 && top[$0.tick] == $0.key) }
             guard high.count > 1, rest.count > 1 else { continue }
             func mean(_ strokes: [Stroke]) -> Double { Double(strokes.reduce(0) { $0 + $1.velocity }) / Double(strokes.count) }

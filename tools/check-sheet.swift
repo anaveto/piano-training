@@ -21,8 +21,9 @@ func struck(_ root: Node) -> [[String]] {
                 if let own = e.text("divisions"), e.name == "attributes" { divisions = Double(own)! }
                 if e.name == "backup" { now -= length } else if e.name == "forward" { now += length }
                 guard e.name == "note" else { continue }
-                if e.first("cue") != nil { if e.first("chord") == nil { now += length }; continue }
-                let start = e.first("chord") != nil ? last : now
+                // A note that is not printed is silence, one before its bar stands at the bar's beginning.
+                if e.first("cue") != nil || e.attributes["print-object"] == "no" { if e.first("chord") == nil, e.first("grace") == nil { (last, now) = (now, now + length) }; continue }
+                let start = max(0, e.first("chord") != nil ? last : now)
                 if e.first("chord") == nil, e.first("grace") == nil { (last, now) = (now, now + length) }
                 guard let step = e.text("pitch/step"), e.first("grace") == nil, !e.all("tie").contains(where: { $0.attributes["type"] == "stop" }) else { continue }
                 let key = 12 * (e.number("pitch/octave")! + 1) + ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11][step]! + (e.number("pitch/alter") ?? 0)
@@ -50,7 +51,8 @@ func struck(_ root: Node) -> [[String]] {
             let whole = sheet.ticks(of: number)
             var mine: [String] = []
             for voice in bar.voices { for (event, start) in zip(voice.events, Sheet.starts(voice.events, bar: whole)) where !event.isGrace { mine += event.pitches.map { "\(Int((Double(start) / 4).rounded())):\($0.key)" } } }
-            let missing = truth[number].filter { !mine.contains($0) }
+            // Up to 12 ticks beside it is the rounding of a file.
+            let near = Set(mine.flatMap { own -> [String] in let own = own.split(separator: ":"); return (-3...3).map { "\(Int(own[0])! + $0):\(own[1])" } }), missing = truth[number].filter { !near.contains($0) }
             expect("every note of the file at its time", missing.isEmpty, "\(name) bar \(number + 1): \(missing.prefix(4)) of \(mine.prefix(12))")
         }
         // Four bars at a time, as a passage is, in the own key and in another one.
@@ -88,7 +90,7 @@ func struck(_ root: Node) -> [[String]] {
     for (name, what) in bad.sorted(by: { $0.key < $1.key }) {
         say(false, "\(name): \(what.count)")
         // By what went wrong, with an example of each.
-        for (kind, own) in Dictionary(grouping: what, by: { String($0.components(separatedBy: ": ").dropFirst().joined(separator: ": ").prefix(name == "engraved" ? 40 : 0)) }).sorted(by: { $0.value.count > $1.value.count }).prefix(12) { print("       \(own.count) \(kind) as \(own.prefix(3))") }
+        for (kind, own) in Dictionary(grouping: what, by: { String($0.components(separatedBy: ": ").dropFirst().joined(separator: ": ").prefix(name == "engraved" ? 40 : 0)) }).sorted(by: { $0.value.count > $1.value.count }).prefix(12) { print("       \(own.count) \(kind) as \(own.prefix(name == "engraved" ? 60 : 3))") }
     }
 }
 

@@ -294,7 +294,26 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
     if grade != 1 { bad["notes with legato or staccato"] = marked == 0 ? nil : marked }
     say(bad.isEmpty, "grade \(grade): \(pieces) pieces, \(repeats) notes repeated at once, staves apart \(apart) times, \(pressedInRests) keys in rests, \(tried) repeats by own settings, \(worded) with words \(bad)")
 }
+/// Extracts that change their metre, played exactly, and a little uneven and shorter.
+@MainActor func changing() {
+    let library = Library.shared, all = library.extracts.indices.filter { library.extracts[$0].changes }
+    var odd: [String] = [], generator = SystemRandomNumberGenerator()
+    for index in all {
+        guard let piece = try? library.piece(index, in: MusicKey(rawValue: library.extracts[index].isMinor ? 22 : 7)) else { odd.append("\(library.id(index)) not drawn"); continue }
+        let passage = Passage(piece, percent(), tempo: 60, extract: (library.id(index), "", library.level(index, sharps: 0)))
+        for isExact in [true, false] {
+            passage.schedule(start: 1000, tick: passage.pace)
+            perform(passage, score(passage).map { press in
+                let length = press.off - press.on, late = isExact ? 0 : Double.random(in: -0.02...0.02, using: &generator) * min(1, length * 3)
+                return Press(key: press.key, on: press.on + late, off: press.off - (isExact ? 0 : 0.05 * length))
+            })
+            if passage.score.count == 0 || passage.score.points < Double(passage.score.count) { odd.append("\(library.id(index)) \(isExact ? "exact" : "as people play") \(passage.loss ?? "")") }
+        }
+    }
+    say(!all.isEmpty && odd.isEmpty, "\(all.count) extracts that change their metre are right when they are played right; not \(odd.count) \(odd.prefix(5))")
+}
 for grade in CommandLine.arguments.dropFirst(2).map({ Int($0)! }) { try MainActor.assumeIsolated { try check(grade) } }
+MainActor.assumeIsolated { changing() }
 let names = (0..<30).map { MusicKey(rawValue: $0).name }.joined(separator: " ")
 say(names == "C♭ G♭ D♭ A♭ E♭ B♭ F C G D A E B F♯ C♯ A♭m E♭m B♭m Fm Cm Gm Dm Am Em Bm F♯m C♯m G♯m D♯m A♯m", names)
 var spelled = true

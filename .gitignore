@@ -8,6 +8,7 @@
 *.rhythms
 *.figures
 *.fingers
+*.fingering
 *.duets
 # Made by tools/verovio/make.sh.
 /Verovio/
@@ -26,3 +27,5 @@ target/
 *.mlpackage
 # Notes of pianists, for private use only (tools/performances).
 *.data
+# The drums, the bass and the strings (tools/cut-band.py), out of a file of its own.
+Band.sf2

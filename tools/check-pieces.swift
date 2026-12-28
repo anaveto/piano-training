@@ -40,6 +40,7 @@ func keys(_ sheet: Sheet) -> [[Int]] {
         func note(_ e: String) -> String {
             let p = e.split(separator: " ").map(String.init)
             let rests = ["r": "<rest/>", "R": "<rest measure='yes'/>", "hidden": "<rest/>"], slur = p.count > 4 ? "<notations><slur type='\(p[4])' number='1'/></notations>" : ""
+            if p[0] == "unseen" { return note(p.dropFirst().joined(separator: " ")).replacingOccurrences(of: "<note>", with: "<note print-object='no'>") }
             if p[0] == "small" { return "<note><grace/><pitch><step>\(p[1].prefix(1))</step><octave>\(p[1].suffix(1))</octave></pitch><voice>\(p[2])</voice><type>eighth</type><staff>\(p[3])</staff></note>" }
             return "<note\(p[0] == "hidden" ? " print-object='no'" : "")>\(rests[p[0]] ?? "<pitch><step>\(p[0].prefix(1))</step><octave>\(p[0].suffix(1))</octave></pitch>")<duration>\(p[1])</duration><voice>\(p[2])</voice>\(p[0] == "R" ? "" : "<type>\(p[1] == "4" ? "whole" : "half")</type>")<staff>\(p[3])</staff>\(slur)</note>"
         }
@@ -65,6 +66,12 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     check(read.bars[0].signs?.first?.text == "D.C.", "words without the marks of their letters: \(read.bars[0].signs?.first?.text ?? "none")")
     read = try score(["C5 4 1 1, \(bass), back 4, r 2 6 2, clef G, A4 2 6 2", "C5 4 1 1, back 4, clef F, C3 4 5 2"])
     check(try read.engraved(engraver, tolerant: true, flows: true).missing.isEmpty, "a clef inside a bar and one at the next bar line: no bar stays empty")
+    read = try score(["C5 4 1 1, back 4, C3 2 5 2, clef F, G2 2 5 2, back 4, r 1 6 2, clef G, C5 1 6 2, r 2 6 2"])
+    check((try? read.engraved(engraver)) != nil, "two clefs under a long note, each in another voice, stand in the order of their times")
+    read = try score(["C5 4 1 1, back 4, unseen D5 2 1 1, unseen E5 2 1 1, \(bass)"])
+    check(read.bars[0].voices.map { $0.events.flatMap { $0.pitches.map(\.key) } } == [[72], [48]], "a note that is not to be printed is none")
+    read = try score(["back 6, C5 2 1 1, clef G, on 4, E5 4 1 1, \(bass)"])
+    check(read.bars[0].clefs.filter { $0.staff == 1 }.map(\.sign) == ["G"], "a clef before its bar stands at the bar's beginning: \(read.bars[0].clefs.map(\.sign))")
 
     /// Where the notes of a bar begin, voice by voice.
     func begins(_ bar: Int) -> [[Int]] {
@@ -129,6 +136,25 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     two.bars[0].voices.append(.init(staff: 0, events: [.init(length: .init(type: 0))]))
     let shown = try two.engraved(engraver, empty: true), plain = try two.engraved(engraver)
     check(shown.spots.contains { $0.voice == two.bars[0].voices.count - 1 } && !plain.spots.contains { $0.voice == two.bars[0].voices.count - 1 }, "a new voice shows its rest in the editor: \(shown.spots.count) signs, elsewhere \(plain.spots.count)")
+
+    // More notes than a line has room for: the bar goes over several lines, whole.
+    func run(_ count: Int, _ type: Int, isGrace: Bool = false) -> [Sheet.Event] { (0..<count).map { .init(pitches: [.init(step: 35 + $0 % 8, alter: 0)], length: .init(type: type), isGrace: isGrace) } }
+    var full = empty(); full.bars += [Sheet.Bar(), Sheet.Bar()]
+    full.bars[0].voices[0].events = run(4, 4)
+    full.bars[1].voices[0].events = run(128, 128)
+    full.bars[2].voices[0].events = run(1, 2) + run(1, 2) + run(90, 16, isGrace: true)
+    for bar in 0..<3 { full.bars[bar].voices[1].events = [.init(pitches: [.init(step: 21, alter: 0, isTied: bar < 2)], length: .init(type: 1))] }
+    full.bars[1].voices[0].events[10].slurBegins = 1; full.bars[1].voices[0].events[100].slurEnds = 1
+    let packed = try full.engraved(engraver), low = packed.piece.notes.filter { $0.key == 48 }, heads = packed.piece.lines.reduce(0) { $0 + $1.heads.count }
+    check(packed.lines.map(\.lowerBound) == [0, 1, 1, 2, 2] && heads == 4 + 128 + 92 + 3 && packed.piece.ticks == 5760 && packed.unread.isEmpty, "very full bars go over several lines, with every note: bars \(packed.lines.map { $0.lowerBound + 1 }), \(heads) heads")
+    check(low.map { [$0.start, $0.end, $0.last ?? $0.start] }.first == [0, 5760, 3840], "a note sounds on over the lines of its bar: \(low.map { [$0.start, $0.end, $0.last ?? -1] })")
+    check(packed.piece.notes.filter { $0.start >= 1920 && $0.start < 3840 && $0.touch == .legato }.count == 90, "a slur goes on over them: \(packed.piece.notes.filter { $0.touch == .legato }.count) notes")
+
+    // Tremolos between two notes within triplets: each two are as long as one note of the triplet, and a half note beside them.
+    var turned = empty()
+    turned.bars[0].voices[0].events = (0..<6).map { .init(pitches: [.init(step: $0 % 2 == 0 ? 35 : 39, alter: 0)], length: .init(type: 8, actual: 3, normal: 2), marks: $0 % 2 == 0 ? ["tremolo-to-3"] : []) } + run(1, 2)
+    let written = try turned.file(), marks = Node.read(written)!.every("tremolo").compactMap { $0.attributes["type"] }, reread = try Sheet(file: written)
+    check(marks == ["start", "stop", "start", "stop", "start", "stop"] && reread.bars[0].voices[0] == turned.bars[0].voices[0] && (try? turned.engraved(engraver))?.piece.notes.filter { $0.key > 0 }.map(\.start) == [0, 160, 320, 480, 640, 800, 960], "tremolos within a triplet are drawn, written and read again: \(marks)")
 
     // Playing in time: what is written down is what was meant.
     for file in files where !file.lastPathComponent.hasPrefix("read-") {
@@ -223,31 +249,41 @@ func keys(_ sheet: Sheet) -> [[Int]] {
         check(runs != sheet && runs.excess(0) == 0 && (try? runs.engraved(engraver)) != nil, "the rhythm “\(rhythm.rawValue)”: \(Sheet.starts(runs.bars[0].voices[0].events, bar: 1920))")
     }
 
-    // Weeks of practice, one turn a day (Climbing.swift): each hand, both, all keys, by heart.
-    let course = Course(.passages, Settings(), folder.appending(path: "course")), push = Settings().push
-    var day = 0, turns: [String] = [], hearts: [Double] = [], skill: [String: Double] = [:]
-    course.today = { day }
-    Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
-    course.steer(0.8...0.9)
-    for _ in 0..<120 {
-        if case .climb(let exercise, var climb)? = course.nextTurn(push) {
-            turns.append(exercise.variation ?? "keys")
-            if exercise.variation == "heart" { hearts.append(course.hidden(exercise)) }
-            while !climb.isOver {
-                let place = "\(exercise.id):\(climb.key)", able = skill[place] ?? 0.6 * Double(exercise.goal), right = Double(climb.tempo) <= able, key = climb.key, tempo = climb.tempo
-                _ = climb.count(right ? .clean : .mistake, push)
-                _ = Speeds.shared.keep(climb, of: exercise.id, clean: right ? (key, tempo) : nil)
-                skill[place] = able * 1.004
+    // Weeks of practice, one turn a day (Climbing.swift): each hand, both, all keys, by heart. As it goes a turn is brief, and it takes more days.
+    func weeks(_ way: Int, _ days: Int, _ name: String) -> Course {
+        var settings = Settings(); settings.playing.newKeys = way
+        let course = Course(.passages, settings, folder.appending(path: "course \(way)")), push = settings.push
+        var day = 0, turns: [(way: String, plays: Int, keys: Int)] = [], hearts: [Double] = [], skill: [String: Double] = [:]
+        course.today = { day }
+        Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
+        course.steer(0.8...0.9)
+        for _ in 0..<days {
+            if case .climb(let exercise, var climb)? = course.nextTurn(push) {
+                if exercise.variation == "heart" { hearts.append(course.hidden(exercise)) }
+                var plays = 0
+                while !climb.isOver {
+                    let place = "\(exercise.id):\(climb.key)", able = skill[place] ?? 0.6 * Double(exercise.goal), right = Double(climb.tempo) <= able, key = climb.key, tempo = climb.tempo
+                    _ = climb.count(right ? .clean : .mistake, push)
+                    _ = Speeds.shared.keep(climb, of: exercise.id, clean: right ? (key, tempo) : nil)
+                    skill[place] = able * 1.004
+                    plays += 1
+                }
+                turns.append((exercise.variation ?? "keys", plays, climb.keys.count))
+                course.climbed(exercise, climb)
             }
-            course.climbed(exercise, climb)
+            day += 1
         }
-        day += 1
+        let order = turns.map(\.way).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }, keys = turns.filter { $0.way == "keys" }, most = keys.map(\.plays).max() ?? 0
+        print("     \(name): \(turns.count) turns in \(day) days: \(order.map { way in "\(way) \(turns.filter { $0.way == way }.count)" }.joined(separator: ", ")); by heart hidden: \(hearts.map { Int($0 * 100) }) %")
+        print("     \(name): in all keys \(keys.reduce(0) { $0 + $1.plays }) times played, \(most) on one day at most")
+        check(Array(order.prefix(4)) == ["right", "left", "own", "keys"] && order.contains("heart"), "\(name): each hand, both in its key, all keys, then by heart")
+        check(!hearts.isEmpty && hearts.last == 1 && hearts == hearts.sorted(), "\(name): by heart more is hidden from turn to turn")
+        check(course.pace(of: excerpt.id) >= 0.95, "\(name): at its tempo in all keys in the end: \(Int(100 * course.pace(of: excerpt.id))) %")
+        if way == KeysADay.asItGoes { check(most <= 30, "\(name): a day is brief") }
+        return course
     }
-    let order = turns.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
-    print("     \(turns.count) turns in \(day) days: \(order.map { name in "\(name) \(turns.filter { $0 == name }.count)" }.joined(separator: ", ")); by heart hidden: \(hearts.map { Int($0 * 100) }) %")
-    check(Array(order.prefix(4)) == ["right", "left", "own", "keys"] && order.contains("heart"), "each hand, both in its key, all keys, then by heart")
-    check(!hearts.isEmpty && hearts.last == 1 && hearts == hearts.sorted(), "by heart more is hidden from turn to turn")
-    check(course.pace(of: excerpt.id) >= 0.95, "at its tempo in all keys in the end: \(Int(100 * course.pace(of: excerpt.id))) %")
+    _ = weeks(KeysADay.asItGoes, 300, "as it goes")
+    let course = weeks(KeysADay.all, 120, "all keys a day")
 
     // Switched off, and chosen again; deleted, and another one made.
     var own = Pieces.shared[id]!; own.excerpts[0].isOn = false; Pieces.shared.save(own)

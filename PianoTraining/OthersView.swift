@@ -10,9 +10,11 @@ struct OthersView: View {
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
     private var own: Others { settings.others }
+    private var isEmpty: Bool { settings.autoOthers ? own.path.isEmpty : !own.has(own.step, own.stage) }
+    private var hasBand: Bool { settings.autoOthers ? own.steps.contains(.band) : own.step == .band }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "step", isEmpty: false) {
+        SetUpPage(player, statistics, course, $settings, errorsBy: "step", isEmpty: isEmpty, note: isEmpty ? "No music fits all of your choices." : nil) {
             Section {
                 Toggle(.automatic, isOn: $settings.autoOthers).padding(.vertical, 6)
                 if settings.autoOthers { CourseView(course: course).padding(.vertical, 6) } else {
@@ -28,14 +30,84 @@ struct OthersView: View {
             }
         } more: {
             Section {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 6) {
+                    ForEach(Partner.allCases) { partner in Chip(title: partner.name, on: own.partners.contains(partner)) { settings.others.partners.formSymmetricDifference([partner]) } }
+                }
+                .padding(.vertical, 6)
+                if hasBand {
+                    Picker("Style of the band", selection: $settings.others.style) {
+                        Text("As the song has it").tag(Style.Kind?.none)
+                        ForEach(Others.styles) { Text($0.kind.rawValue).tag(Style.Kind?.some($0.kind)) }
+                    }.pickerStyle(.menu).padding(.vertical, 6)
+                }
+            } header: { Text("Who plays with you") } footer: { Text("Where none is chosen, the step says who: a singer for most of them. Steps without music for your choice are left out.") }
+            Section {
+                if settings.autoOthers || own.step != .band {
+                    MusicPage.link("Pieces", $settings.others.pieces) {
+                        var open = own
+                        open.pieces = []
+                        return Duets.shared.pieces.filter { open.takes($0) || own.pieces.contains($0.id) }.map { piece in
+                            .init(id: piece.id, title: piece.heading, about: [piece.composer, piece.group.name, piece.cuts.map(\.level).min().map { "from level \($0.formatted())" } ?? ""])
+                        }
+                    }
+                }
+                if hasBand { MusicPage.link("Tunes for the band", $settings.others.tunes) { LeadBook.shared.tunes.map { .init(id: $0.id, title: $0.title, about: [$0.by, $0.year ?? ""]) } } }
+                Menued("Length", "“Things go wrong” has at least 8 bars. A tune of the band that is not there as a whole has the bars that are there.", Others.lengths, $settings.others.bars, Others.length)
+                Menued("Your part", "With the tune you are the singer or the player, and the app is at the piano.", Others.Part.allCases, $settings.others.part, \.name)
+            } header: { Text("Which music") } footer: { Text("Where nothing is chosen, the app chooses by step and level.") }
+            Section { Signatures(keys: $settings.others.keys) } header: { Text("Keys") } footer: { Text("By their signs. Where none is chosen, all of them come. Where too little music stands in your keys, other music is moved into them.") }
+            Section {
                 Toggle("The other part on the page", "Its notes stand above yours, as in real piano parts of songs.", isOn: $settings.others.voice).padding(.vertical, 6)
                 Toggle("Sign for the breath", "A circle that fills in the beat before the singer comes in. It stands for the breath that you would see and hear.", isOn: $settings.others.breath).padding(.vertical, 6)
                 Toggle("Mark the place", "A bar moves with the music. It makes it easier not to get lost, and you listen less.", isOn: $settings.others.cursor).padding(.vertical, 6)
                 Toggle("Metronome while you play", "Only where the other part keeps one tempo. Off: you hear the beat from the other part, as in real life.", isOn: $settings.others.clicks).padding(.vertical, 6)
-                if settings.autoOthers ? own.steps.contains(.band) : own.step == .band { Drums(settings: $settings) }
+                if hasBand { Drums(settings: $settings) }
                 Waits(settings: $settings)
             } header: { Text("How") }
         }
+    }
+}
+
+/// Which music comes: single pieces or tunes; all where none is chosen.
+struct MusicPage: View {
+    struct Row: Identifiable { let id: String, title: String, about: [String] }
+    let title: String, all: () -> [Row]
+    @Binding var chosen: Set<String>
+    @State private var search = ""
+    @State private var rows: [Row] = []
+
+    static func link(_ title: String, _ chosen: Binding<Set<String>>, _ all: @escaping () -> [Row]) -> some View {
+        NavigationLink { MusicPage(title: title, all: all, chosen: chosen) } label: { LabeledContent(title) { Text(chosen.wrappedValue.isEmpty ? "All" : "\(chosen.wrappedValue.count) chosen") }.padding(.vertical, 6) }
+    }
+
+    var body: some View {
+        let found = rows.filter { row in search.isEmpty || row.title.localizedStandardContains(search) || row.about.contains { $0.localizedStandardContains(search) } }
+        PaperList {
+            Section {
+                if !chosen.isEmpty { Button("Clear the choice: all come") { chosen = [] }.padding(.vertical, 6) }
+                ForEach(found) { row in
+                    Button { chosen.formSymmetricDifference([row.id]) } label: {
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text(row.title).foregroundStyle(Color.primary)
+                                Text(row.about.filter { !$0.isEmpty }.joined(separator: ", ")).font(.callout).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            if chosen.contains(row.id) { Image(systemName: "checkmark").bold().foregroundStyle(Color.accentColor) }
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(chosen.contains(row.id) ? .isSelected : [])
+                }
+            } header: { Text("\(found.count) to choose from") }
+        }
+        .font(.title3)
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $search, prompt: "Title or composer")
+        // Thousands: only once, and only for who opens the page.
+        .onAppear { if rows.isEmpty { rows = all().sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending } } }
     }
 }
 
@@ -97,7 +169,17 @@ struct OthersStage: View {
                     .accessibilityIdentifier("report")
                 // Its room is there from the beginning on, so that the music stays where it is.
                 if trainer.asks || panel { Color.clear.frame(height: 72).overlay { if panel, let sign { sign.clipShape(.rect(cornerRadius: 16)) } } }
-                if trainer.phase != .stopped { PassButton(course: trainer.course, action: trainer.pass).opacity(sign == nil ? 1 : 0) }
+                if trainer.phase != .stopped {
+                    PassButton(course: trainer.course, action: trainer.pass).opacity(sign == nil ? 1 : 0)
+                    // Their room stays there while the player says how it went.
+                    if !trainer.course.isPlacing {
+                        HStack(spacing: 16) {
+                            Button("Once more", action: trainer.again)
+                            Button("Next", action: trainer.next)
+                        }
+                        .buttonStyle(.tall).opacity(sign == nil && trainer.isOpen ? 1 : 0).disabled(sign != nil || !trainer.isOpen)
+                    }
+                }
             }
             .font(.title3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

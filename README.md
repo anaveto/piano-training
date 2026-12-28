@@ -6,13 +6,13 @@ Its eighteen trainings go from the names of the keys to a recital.
 
 ![The home page: a large button "Automatic practice", below it the eighteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
-This page describes version 35.1 (December 2026). The practice times and results in the pictures are made up.
+This page describes version 35.3 (December 2026). The practice times and results in the pictures are made up.
 
 ## What you need
 
 - An iPad with iPadOS 18 or later.
 - A digital piano or keyboard with MIDI, connected by Bluetooth or cable, best with 88 keys. An acoustic piano does not work.
-- A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account repeat this every 7 days; your progress stays.
+- A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account repeat this every 7 days; progress stays.
 - For Sight reading, Leaving notes out, Lead sheets, Finding mistakes, Fingering, Playing with others and Repertoire, files that are not in this repository, because part of the music is under copyright. You can [make them](docs/music-files.md) yourself, except those of Repertoire. Everything else works without them.
 
 ## The trainings
@@ -98,7 +98,7 @@ Without its files you can still learn and print your own pieces.
 
 [All signs and limits](docs/how-it-judges.md)
 
-What you play stays on the iPad. The app goes online only for books and for scores at IMSLP and MuseScore.
+What you play stays on the iPad. The app goes online only for books, unknown pieces and scores at IMSLP and MuseScore.
 
 ## For builders
 
@@ -138,6 +138,7 @@ In this repository or in the app that it builds:
 - Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); one velocity layer, cut and levelled.
 - Metronome (`Tick.wav`, `Tock.wav`, `Between.wav`): cut from [Sound Classic Metronome 96](https://commons.wikimedia.org/wiki/File:Sound_Classic_Metronome_96.ogg) by Olga Ernst, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the three files are under the same license.
 - Drums (`Drums.sf2`): made by `tools/make-drums.py` from sines and noise, no recordings. Their patterns follow counts in the [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) by Google LLC, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Drums, bass, violin, cello and flute of the partners (`Band.sf2`, made by `tools/cut-band.py`, not in this repository): the drums from [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) (CC0), the violin from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (CC0), the cello from [Sonatina Symphonic Orchestra](https://github.com/peastman/sso) by Mattias Westlund, [CC Sampling Plus 1.0](https://creativecommons.org/licenses/sampling+/1.0/), bass and flute from [MuseScore General](https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/) by S. Christian Collins and Frank Wen, MIT; cut, levelled and looped.
 - Applause and coughs (`Applause.m4a`, `Cough1.m4a`, `Cough2.m4a`): cut from recordings by [Amada44](https://commons.wikimedia.org/wiki/File:Sound_Effects_-_Applause_after_a_concert.ogg) (CC0), [stilgar](https://commons.wikimedia.org/wiki/File:Man_coughing.ogg) (public domain) and [Ashe Kirk](https://commons.wikimedia.org/wiki/File:Woman_coughing_three_times.wav) (CC0).
 - Sheet music: [Verovio](https://github.com/rism-digital/verovio) by RISM Digital Center, LGPL-3.0. The app links it as a static library; with this repository and `tools/verovio/make.sh` you can build the app with another version of it.
 - Photo reader: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.

@@ -9,6 +9,7 @@ struct PianoTrainingApp: App {
 
     init() {
         Watch.shared.begin()
+        Others.found = { Duets.shared.has($0, $1, $2) }
         let midi = Midi()
         midi.acts = Settings.load().acts
         midi.onStruck = { Takes.shared.struck() }
@@ -63,6 +64,7 @@ struct Courses {
     init() {
         // How hard its pages are hangs on what is read in Sight reading.
         (spare.reading, others.reading) = (keys, keys)
+        OwnPlaying.performed = OwnTakes.of
     }
 
     subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .shift: shift; case .chords: chords; case .harmony: harmony; case .leads: leads; case .transposing: transposing; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .fingers: fingers; case .passages: passages; case .solo: solo; case .spare: spare; case .mistakes: mistakes; case .others: others; case .performing: performing } }
@@ -547,12 +549,12 @@ struct PracticeSettings: View {
 }
 
 struct EarTrainingView: View {
-    @State private var trainer: EarTrainer
+    @State private var trainer: Asker
     @State private var settings = Settings.load()
     @State private var chooses = false
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
-        _trainer = State(initialValue: EarTrainer(player, statistics, course))
+        _trainer = State(initialValue: Asker(player, statistics, course))
     }
 
     var body: some View {
@@ -568,23 +570,25 @@ struct EarTrainingView: View {
 
 /// Single notes, or one of the other questions.
 struct HeardView: View {
-    let trainer: EarTrainer
+    let trainer: Asker
     let settings: Settings
 
-    var body: some View { if trainer.isNotes { EarQuestion(trainer: trainer.notes, settings: settings) } else { AskedView(trainer: trainer.short, settings: settings) } }
+    var body: some View { if trainer.asksNotes(settings) { EarQuestion(trainer: trainer, settings: settings) } else { AskedView(trainer: trainer, settings: settings) } }
 }
 
 struct EarQuestion: View {
     @Environment(Midi.self) private var midi
-    let trainer: Trainer
+    let trainer: Asker
     let settings: Settings
+
+    private var row: EarRow { trainer.question?.row ?? EarRow([Int]()) }
 
     var body: some View {
         VStack(spacing: 16) {
             if let given = trainer.given {
                 PlayedView(answer: given, verdict: trainer.verdict, settings: settings, room: room).frame(maxHeight: .infinity)
             } else {
-                NotationView(moments: trainer.phase == .shown || trainer.isNamed ? trainer.row.moments : trainer.row.isGiven ? [[trainer.row.moments[0][0]]] : [], room: room, size: Double(settings.staffSize) / 100)
+                NotationView(moments: trainer.phase == .stopped ? [] : trainer.phase == .shown || trainer.isNamed ? row.moments : row.isGiven ? [[row.moments[0][0]]] : [], room: room, size: Double(settings.staffSize) / 100)
                     .frame(maxHeight: .infinity)
             }
             // While the player's own verdict is asked for, its room belongs to the notes.
@@ -596,7 +600,7 @@ struct EarQuestion: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Play again")
             }
-            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown ? true : nil, trainer.course, isAutomatic: settings.autoNotes, pass: trainer.pass)
+            Prompt(prompt, trainer.correct, trainer.course, pass: trainer.phase == .stopped ? nil : trainer.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -604,28 +608,30 @@ struct EarQuestion: View {
     /// The staves for every question that these settings allow, as long as this one.
     private var room: StaffLayout.Room {
         let steps = (settings.autoNotes ? trainer.course.room : settings.notes).map { Written(key: $0).step }
-        return .init(steps: (steps.min() ?? 28)...(steps.max() ?? 34), count: trainer.question.isEmpty ? settings.autoNotes ? 1 : settings.count : trainer.row.moments.count, chords: !trainer.row.isLine)
+        return .init(steps: (steps.min() ?? 28)...(steps.max() ?? 34), count: row.moments.isEmpty ? settings.autoNotes ? 1 : settings.count : row.moments.count, chords: !row.isLine)
     }
 
     private var prompt: String { settings.autoNotes && trainer.course.isPlacing ? [trainer.course.placingText, state].filter { $0 != " " }.joined(separator: ": ") : state }
 
     private var state: String {
-        if trainer.incorrect, trainer.isApart { return "The right notes, but not together" }
-        if trainer.incorrect, trainer.row.isPiece { return "\(SkillReport.percent(trainer.share)) of the notes; \(SkillReport.percent(EarRow.enough)) are enough" }
-        if trainer.incorrect, trainer.isShifted { return trainer.question.count == 1 ? "The right note, in another octave" : "The right notes, in another octave" }
+        if trainer.incorrect, let judged = trainer.judged {
+            if judged.isApart { return "The right notes, but not together" }
+            if row.isPiece { return "\(SkillReport.percent(judged.share)) of the notes; \(SkillReport.percent(EarRow.enough)) are enough" }
+            if judged.isShifted { return row.notes.count == 1 ? "The right note, in another octave" : "The right notes, in another octave" }
+        }
         if !settings.autoNotes, settings.notes.isEmpty { return "No chosen note in this range" }
-        if trainer.given != nil { return " " }
+        if trainer.given != nil, !trainer.isNamed { return " " }
         switch trainer.phase {
         case .answering:
-            let count = trainer.question.count, row = trainer.row, what = row.item.split(separator: ":").first
-            if trainer.isNamed { return "New note: \(trainer.course.name("\(trainer.question[0])"))" }
+            let count = row.notes.count, what = row.item.split(separator: ":").first
+            if trainer.isNamed { return "New note: \(trainer.course.name(row.item))" }
             if trainer.isNew { return "A new note: play what you hear" }
             if count == 1 { return "Play the note" }
             let task = row.isLine ? "Play the \(count) notes" : what == "p" ? "Play the \(row.moments.count) pairs" : what == "m" ? "Play notes and \(row.item.contains("pair") ? "pairs" : "chords")"
                 : what == "r" ? row.item == "r:1" ? "Play the bar with both hands" : "Play the \(row.item.dropFirst(2)) bars with both hands" : "Play with both hands"
-            return "\(task)\(row.isGiven ? ", the first note stands there" : ""): \(trainer.played.count) of \(count)\(row.isLine ? "" : " notes")"
+            return "\(task)\(row.isGiven ? ", the first note stands there" : ""): \(trainer.reached) of \(count)\(row.isLine ? "" : " notes")"
         // Where it is from.
-        case .shown: return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : trainer.row.title ?? " "
+        case .shown: return trainer.isNamed ? "New note: \(trainer.course.name(row.item))" : row.title ?? " "
         case .stopped: return " "
         case .playing: return "Listen"
         }
@@ -634,12 +640,12 @@ struct EarQuestion: View {
 
 struct ChordTrainingView: View {
     @Environment(Midi.self) private var midi
-    @State private var trainer: ChordTrainer
+    @State private var trainer: Asker
     @State private var settings = Settings.load()
     @State private var chooses = false
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
-        _trainer = State(initialValue: ChordTrainer(player, statistics, course))
+        _trainer = State(initialValue: Asker(player, statistics, course))
     }
 
     var body: some View {
@@ -666,8 +672,12 @@ extension EnvironmentValues {
 struct ChordQuestion: View {
     @Environment(Midi.self) private var midi
     @Environment(\.isAcross) private var isAcross
-    let trainer: ChordTrainer
+    let trainer: Asker
     let settings: Settings
+
+    private var sign: ChordSign? { trainer.question?.sign }
+    /// The answer, or the notes that help.
+    private var notes: [Written] { trainer.phase == .shown || trainer.helps ? trainer.question?.answer.first ?? [] : [] }
 
     var body: some View {
         VStack(spacing: 16) {
@@ -676,36 +686,35 @@ struct ChordQuestion: View {
                 let layout = isAcross ?? (area.size.width > 2 * area.size.height) || area.size.height < 330 ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 16))
                 layout {
                     VStack(spacing: 4) {
-                        Text(trainer.chord == nil ? " " : trainer.symbol).font(.system(size: 96, weight: .medium))
+                        Text(sign?.symbol ?? " ").font(.system(size: 96, weight: .medium))
                             .lineLimit(1).minimumScaleFactor(0.4)
                         // Once there is an answer, the usual way of writing it.
                         Text(usual ?? " ").font(.title).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity)
                     Group {
-                        let notes = trainer.answer.isEmpty ? trainer.help : trainer.answer
                         if let given = trainer.given { PlayedView(answer: given, verdict: trainer.verdict, settings: settings) } else if notes.isEmpty { Color.clear } else { NotationView(moments: [notes], size: Double(settings.staffSize) / 100) }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            Prompt(prompt, trainer.correct, trainer.course, isAutomatic: settings.autoChords, pass: trainer.pass)
+            Prompt(prompt, trainer.correct, trainer.course, pass: trainer.phase == .stopped ? nil : trainer.pass)
         }
     }
 
     private var prompt: String {
-        if trainer.chord == nil { return "No chord is chosen" }
+        guard let sign else { return "No chord is chosen" }
         if trainer.isTurned { return "The notes are right, the lowest one is not" }
         if let given = trainer.given { return given.isIncomplete ? "The chord was not complete" : " " }
-        return !trainer.answer.isEmpty ? " " : !trainer.help.isEmpty ? "Play these notes" : settings.autoChords && trainer.course.isPlacing ? "\(trainer.course.placingText): Play the chord" : trainer.isNew ? "New chord"
-            : trainer.newWriting != nil ? "New way of writing" : "Play the chord"
+        return trainer.phase == .shown ? " " : trainer.helps ? "Play these notes" : settings.autoChords && trainer.course.isPlacing ? "\(trainer.course.placingText): Play the chord" : sign.isNew ? "New chord"
+            : sign.newWriting != nil ? "New way of writing" : "Play the chord"
     }
 
     private var usual: String? {
-        guard let chord = trainer.chord, !trainer.answer.isEmpty || !trainer.help.isEmpty else { return nil }
-        let name = Chord(root: chord.root, type: chord.type, bass: chord.bass).symbol
-        return name == trainer.symbol ? nil : "= \(name)"
+        guard let sign, !notes.isEmpty else { return nil }
+        let name = Chord(root: sign.chord.root, type: sign.chord.type, bass: sign.chord.bass).symbol
+        return name == sign.symbol ? nil : "= \(name)"
     }
 }
 
@@ -785,24 +794,24 @@ struct TrainingView<Question: View, Controls: View>: View {
     }
 }
 
-/// Whether it was right, what to do now, and "I don't know" in a check-up. They give their place to the sign of the pedal.
+/// Whether it was right, what to do now, and "I don't know" while a question is open. They give their place to the sign of the pedal.
 struct Prompt: View {
     @Environment(\.sign) private var sign
     let text: String
     let correct: Bool?
     let course: Course
-    let isAutomatic: Bool
-    let pass: () -> Void
+    /// Nothing while no question is open.
+    let pass: (() -> Void)?
 
-    init(_ text: String, _ correct: Bool?, _ course: Course, isAutomatic: Bool, pass: @escaping () -> Void) {
-        (self.text, self.correct, self.course, self.isAutomatic, self.pass) = (text, correct, course, isAutomatic, pass)
+    init(_ text: String, _ correct: Bool?, _ course: Course, pass: (() -> Void)?) {
+        (self.text, self.correct, self.course, self.pass) = (text, correct, course, pass)
     }
 
     var body: some View {
         VStack(spacing: 16) {
             Verdict(correct: correct)
             Text(text).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
-            if isAutomatic { PassButton(course: course, action: pass) }
+            if let pass { PassButton(course: course, action: pass) }
         }
         // As high as the panel for the player's own verdict with a line above it, so that it covers no notes.
         .frame(maxWidth: .infinity, minHeight: sign?.verdict == nil ? nil : 104)
@@ -992,6 +1001,16 @@ struct SoundSettings: View {
                 .fixedSize()
             }
             Number("Notes in a row", "How many notes each question has, one after the other. More is harder.", usual: nil, $settings.count, 1...Int.max) { "\($0)" }
+        }
+        VStack(alignment: .leading, spacing: 6) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 8)], spacing: 8) {
+                ForEach([(EarRow.single, "One note after the other")] + ["p", "m", "b", "r"].map { ($0, EarRow.together[$0]!) }, id: \.0) { kind, name in
+                    Chip(title: name, on: settings.rowKinds.contains(kind)) { settings.rowKinds.formSymmetricDifference([kind]) }
+                }
+            }
+            let items = settings.rowItems, without = ["p", "m", "b", "r"].filter { kind in settings.rowKinds.contains(kind) && !items.contains { $0.hasPrefix(kind) } }
+            if !without.isEmpty { Explanation(about: "The range is too small for: \(without.map { EarRow.together[$0]! }.joined(separator: ", ")). Both hands need an octave, bars of pieces two.") }
+            if settings.rowKinds.contains("r") { Number("Bars of a piece at once", "85% of their notes are enough. They need a range of two octaves.", usual: Settings.first.rowBars, $settings.rowBars, 1...8) { "\($0)" } }
         }
         KeyPicker("Notes asked", "Which of the 12 notes come, in every octave of the range.", keys: $settings.keys)
     }
