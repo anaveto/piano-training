@@ -357,6 +357,10 @@ extension Style {
         return Set(more.map(\.tune)).count >= 5 ? more : fitting
     }
 
+    /// The metre of the drums for a tune. Where no pattern has the tune's own, bars of another one fill it: two of 2/4 are one of 4/4, one of 6/4 is two of 3/4, one of 12/8 two of 6/8.
+    static func counted(_ time: [Int]) -> [Int] { [[2, 4]: [4, 4], [6, 4]: [3, 4], [12, 8]: [6, 8]][time] ?? time }
+    static func hasDrums(_ time: [Int]) -> Bool { all.contains { !$0.drums.isEmpty && $0.suits(counted(time)) } }
+
     /// The style whose drums a band has for a tune: the one of which it is a song, else one under which it is filed; else swing, or where it is not swung pop,
     /// because most of the standards that are not swung are ballads.
     static func drummed(_ tune: Tune, _ time: [Int], isSwung: Bool) -> Style? {

@@ -1937,6 +1937,28 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     ["check", "settings"].forEach { UserDefaults.standard.removeObject(forKey: $0) }
 }
 
+/// Playing with others: the next piece at once, and in the pause the one that is just over once more. Nobody is at the keys.
+@MainActor func onceMore() {
+    var settings = Settings()
+    (settings.autoOthers, settings.others.step, settings.others.bars, settings.others.share) = (false, .strict, 4, 120)
+    let (reader, player, statistics, _) = session(.others, settings), trainer = Duettist(player, statistics, reader.course)
+    trainer.start(settings, waiting: true)
+    guard let first = trainer.exercise else { return expect("music to play with others, beside the check", false) }
+    trainer.next()
+    let second = trainer.exercise
+    expect("“Next” before the first note: \(first.mark), then \(second?.mark ?? "none")", trainer.phase == .playing && second != nil && second!.mark != first.mark)
+    trainer.again()
+    expect("“Once more” while it is played begins it again", trainer.phase == .playing && trainer.exercise?.mark == second?.mark)
+    wait(90) { trainer.phase != .playing }
+    let third = trainer.exercise
+    expect("in the pause another one is there: \(third?.mark ?? "none")", trainer.phase == .said && third?.mark != second?.mark)
+    trainer.again()
+    expect("“Once more” in the pause brings back the last one", trainer.phase == .playing && trainer.exercise?.mark == second?.mark)
+    trainer.stop()
+    trainer.again()
+    expect("neither of them after the end", trainer.phase == .stopped && !trainer.isOpen)
+}
+
 /// An exercise that is left alone is left out of the percentage and of the statistics, in the middle and as the last one before the page is left; what was
 /// played of the others counts as before.
 @MainActor func leftAlone() {
@@ -1966,7 +1988,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("marks", marks), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("shifted", shifted), ("solos", solos), ("yours", yours), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone), ("sequences", sequences)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("shifted", shifted), ("solos", solos), ("yours", yours), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone), ("onceMore", onceMore), ("sequences", sequences)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")

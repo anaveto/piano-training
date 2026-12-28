@@ -75,6 +75,15 @@ enum Partner: String, CaseIterable, Codable, Identifiable {
 struct Others: Codable, Equatable {
     /// With whom, and in which keys by their signs, 7 flats to 7 sharps; where none is chosen, all. The band's style, as a band calls it; nothing: as the song has it.
     var partners: Set<Partner> = [], keys: Set<Int> = [], style: Style.Kind?
+    /// Single pieces, and tunes for the band; where none is chosen, all. How many bars: 0 as the step has them, `whole` all that there are.
+    var pieces: Set<String> = [], tunes: Set<String> = [], bars = 0, part = Part.any
+    /// Which part the user has.
+    enum Part: String, CaseIterable, Codable {
+        case any, upper, lower, tune
+        var name: String { switch self { case .any: "As it comes"; case .upper: "The upper part of a duet"; case .lower: "The lower part of a duet"; case .tune: "The tune" } }
+    }
+    static let whole = 1000, lengths = [0, 4, 8, 12, 16, 24, 32, 48, 64, whole]
+    static func length(_ bars: Int) -> String { bars == 0 ? "As the step has it" : bars == whole ? "The whole piece" : "\(bars) bars" }
     /// Those that the automatic mode brings.
     var steps = Set(OthersStep.allCases)
     /// Without the automatic mode.
@@ -87,12 +96,12 @@ struct Others: Codable, Equatable {
     /// The public repository has no music with a partner.
     static let isThere = Bundle.main.url(forResource: nil, withExtension: "duets") != nil
 
-    /// Without the stages for which there is no music with the chosen partners and keys.
+    /// Without the stages for which there is no music of the chosen kind.
     var path: [String] { OthersStep.path.filter { OthersStep.split($0).map { steps.contains($0.step) && has($0.step, $0.stage) } ?? false } }
-    func has(_ step: OthersStep, _ stage: Int) -> Bool { step == .band || partners.isEmpty && keys.isEmpty || Self.found(step, stage, self) }
+    func has(_ step: OthersStep, _ stage: Int) -> Bool { step == .band || partners.isEmpty && keys.isEmpty && pieces.isEmpty && part == .any && bars == 0 || Self.found(step, stage, self) }
     /// Looks into the music; the app sets it (Duets.swift).
     static var found: (OthersStep, Int, Others) -> Bool = { _, _, _ in true }
     func takes(_ sharps: Int?) -> Bool { keys.isEmpty || sharps.map(keys.contains) ?? true }
-    /// The rhythms that the band can have by itself: one of each kind, in four.
-    static let styles = Style.Kind.allCases.compactMap { kind in Style.all.first { $0.kind == kind && $0.metre == .four && !$0.drums.isEmpty } }
+    /// The rhythms that the band can have by itself: one of each kind.
+    static let styles = Style.Kind.allCases.compactMap { kind in Style.all.first { $0.kind == kind && !$0.drums.isEmpty } }
 }

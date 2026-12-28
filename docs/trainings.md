@@ -268,7 +268,7 @@ The app sings or plays one part, and the player plays the piano part. The partne
 - **Balance:** the singer gets softer and louder, and the player stays a little softer.
 - **You lead:** the player sets the tempo, slows down and holds. The app follows, though not all the way.
 - **Leading in turns:** the player leads one phrase and follows in the next.
-- **With a band:** bass and drums play with the player, over the tunes of Lead sheets: chords without their root, then chords that come early and stops, then four bars of the player's own in turns with the band. The drums are those of Accompanying: swing where the tune is swung, else those of the tune's style. A blues is swung also where its score does not say so.
+- **With a band:** bass and drums play with the player, over the tunes of Lead sheets: chords without their root, then chords that come early and stops, then four bars of the player's own in turns with the band. The drums are those of Accompanying: swing where the tune is swung, else those of the tune's style, a waltz in 3/4 and "Slow in six" in 6/8. Two bars of 2/4 have the drums of one bar of 4/4, a bar of 6/4 or 12/8 those of two bars of 3/4 or 6/8. A blues is swung also where its score does not say so.
 - **Things go wrong:** the singer comes in late, skips a bar or goes back. Both find each other again within a bar.
 
 Each of the ten comes in three stages, with less help and a closer limit each time.
@@ -279,7 +279,8 @@ Each of the ten comes in three stages, with less help and a closer limit each ti
 - **What counts:** how far apart two notes are that belong together, see [How it judges](how-it-judges.md#playing-with-others). Nobody stops: after a slip the player goes on.
 - **After each try** the page says how far apart the notes were, who was first, and how much was in time. The same music comes up to three times, until it is good.
 - The tempo is 80% of the usual one in the first stage, 90% in the second and 100% in the third.
-- **By hand:** who plays with the player, the keys and the band's style can be chosen at any time; without "Automatic" also the step, its stage, the level and the tempo.
+- **By hand:** single pieces and songs, tunes for the band, the length, the player's part, who plays with the player, the keys and the band's style can be chosen at any time; without "Automatic" also the step, its stage, the level and the tempo. Where too little music stands in a chosen key, other music is moved into it. With "The tune" the player has the singer's part, and the app is at the piano.
+- **"Once more" and "Next"** stand under the music, but for the check-up: the same music from its beginning, in the pause the one that is just over, or the next one at once.
 - The check-up, the level of the music, the steps, the distance that is allowed, the partner's staff and loudness, a metronome and a bar that moves with the music are in the settings. The check-up, too, asks first for the player's own verdict where that is on.
 
 ## Pieces

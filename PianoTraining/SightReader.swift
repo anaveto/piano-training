@@ -1183,11 +1183,12 @@ final class SightReader {
         return nil
     }
 
-    /// Three styles for one song: of those that are firm here, or of the first ones, in another order each time.
+    /// Three styles for one song: of those that the user chose, that are firm here, or of the first ones, in another order each time.
     private func kinds() -> [Style.Kind] {
         let firm = Set(course.path.filter(course.isFirm).compactMap { Leads.style($0) }.filter { !$0.drums.isEmpty }.map(\.kind)).filter(\.isMarked), first = Style.all.filter { !$0.drums.isEmpty }.map(\.kind).filter(\.isMarked)
-        let more = first.filter { !firm.contains($0) }.reduce(into: [Style.Kind]()) { if !$0.contains($1) { $0.append($1) } }
-        return Array((firm.shuffled() + more).prefix(3)).shuffled()
+        let chosen = Set(!settings.autoLeads || settings.leads.chosen ? Style.all.filter { !$0.drums.isEmpty && settings.leads.rhythms.contains($0.id) }.map(\.kind).filter(\.isMarked) : [])
+        let all = (chosen.shuffled() + firm.shuffled() + first).reduce(into: [Style.Kind]()) { if !$0.contains($1) { $0.append($1) } }
+        return Array(all.prefix(3)).shuffled()
     }
 
     // MARK: Leaving notes out
