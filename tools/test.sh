@@ -9,7 +9,7 @@
 #                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
 #                                        testOrder, testPage, testPractice, testChordSymbols, testAutomaticPractice,
 #                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPracticeRound, testPieces,
-#                                        testMyScores, testPicture, testScanEditor, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto, testShare, testRhythm, testSkills, testHarmony, testLeads,
+#                                        testMyScores, testPicture, testScanEditor, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testSkills, testHarmony, testLeads,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
 #                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock
@@ -89,7 +89,7 @@ import glob, os, re, sys, time
 time.sleep(2); logs = sys.argv[1] + "/Library/Logs"; lines = [line for name in sorted(glob.glob(logs + "/*.log")) for line in open(name, errors="replace") if " photo " in line]; numbers = [int(own) for line in lines for own in re.findall(r" photo (\d+):", line)]
 number = max(numbers, default=0); steps = [line.strip() for line in lines if f" photo {number}:" in line]; files = {os.path.basename(name): os.path.getsize(name) for name in glob.glob(logs + "/kept/*/*") if f"-photo{number}-" in name}; pages = sum("turned by" in line for line in steps)
 print("KEPT", files); print("\n".join(steps)); whole = pages > 0 and all(any(name.endswith(f"-photo{number}-page{page}.{kind}") and size > 0 and any(name in step for step in steps) for name, size in files.items()) for page in range(1, pages + 1) for kind in ("jpg", "musicxml"))
-print("KEPT", "ok" if whole and "failed" in steps[-1] else "BAD", "reading", number, "with", pages, "pages")
+print("KEPT", "ok" if whole and ("failed" in steps[-1] or "became the piece" in steps[-1]) else "BAD", "reading", number, "with", pages, "pages")
 PY
       ;;
       "STEP silent"*) print "silent" >&3;;

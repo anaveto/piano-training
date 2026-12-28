@@ -3212,6 +3212,35 @@ final class UITests: XCTestCase {
         sleep(5)
     }
 
+    /// Why a photo was read as it was stands in the log and beside it: $PICTURE is a page on its side, or a blurred one, at which the app asks first.
+    func testPhotoLog() throws {
+        step("add A")
+        see("Connected")
+        step("picture")
+        sleep(8)
+        app.buttons["Pieces"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        app.buttons["Photo or screenshot"].tap()
+        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '")).firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 30))
+        sleep(2)
+        photo.tap()
+        let blurred = app.alerts["Page 1 is blurred"], read = app.buttons["Confirm"]
+        for _ in 0..<200 where !blurred.exists && !read.exists { sleep(2) }
+        if blurred.exists {
+            shot("blurred")
+            print("SAID \(blurred.staticTexts.allElementsBoundByIndex.map(\.label))")
+            blurred.buttons["Read it as it is"].tap()
+        }
+        XCTAssertTrue(read.waitForExistence(timeout: 600))
+        sleep(3)
+        shot("read")
+        read.tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 20))
+        step("kept picture")
+        sleep(5)
+    }
+
     /// The same with a PDF of two pages in Files, called "Two pages".
     func testReadPDF() throws {
         step("add A")
