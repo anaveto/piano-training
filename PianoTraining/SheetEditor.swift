@@ -507,6 +507,7 @@ struct SheetEditor: View {
                 .padding(12)
                 .choosesBars(Binding { keys == .change ? pick.bars : nil } set: { choose($0) }, places, name: { sheet.name($0..<$0 + 1).capitalizedFirst }, other: hold)
             }
+            .clipped()
             .onChange(of: [goal ?? -1, page == nil ? 0 : 1]) {
                 guard let bar = goal, let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
                 withAnimation(Settings.load().moving) { scroll.scrollTo(row, anchor: .center) }

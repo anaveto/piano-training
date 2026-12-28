@@ -131,6 +131,7 @@ struct PrintSheet: View, Identifiable {
             VStack(alignment: .leading, spacing: 4) { ForEach([staff, fingerings], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") } }.padding([.horizontal, .top], 20)
             LazyVStack(spacing: 20) { ForEach(score.pages.indices, id: \.self) { PageView(score: score, page: $0, chosen: chosen, tap: writes ? { chosen = $0 } : nil) } }.padding(20)
         }
+        .clipped()
     }
 
     private struct PageView: View {

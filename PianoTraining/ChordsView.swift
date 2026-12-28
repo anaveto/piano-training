@@ -20,6 +20,7 @@ struct ChordsView: View {
                 ScrollView {
                     if let plate { ForEach(plate.drawings.indices, id: \.self) { SheetLine(plate: plate, number: $0) } }
                 }
+                .clipped()
                 if let problem { Text(problem).foregroundStyle(.secondary) }
                 Toggle("In every position", "Each other note of the upper hand on top, as passages of their own.", isOn: $isEvery)
                 HStack(spacing: 16) {
