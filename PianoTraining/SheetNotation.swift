@@ -15,6 +15,8 @@ struct Engraving {
     let lines: [Range<Int>]
     /// Bars that cannot be drawn, shown empty.
     var missing: Set<Int> = []
+    /// Why each of them cannot be drawn, for the log.
+    var reasons: [Int: String] = [:]
 }
 
 extension Sheet {
@@ -22,11 +24,11 @@ extension Sheet {
     /// cannot be drawn stays empty, in place of an error. `flows`: the metre may change within a line.
     /// `empty`: also the rests of a voice that has nothing else, beside another one. `stops`: bars that begin a line in any case.
     func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false, flows: Bool = false, empty: Bool = false, stops: Set<Int> = []) throws -> Engraving {
-        var sheet = self, missing: Set<Int> = []
+        var sheet = self, reasons: [Int: String] = [:]
         while true {
             do {
                 var out = try sheet.engrave(engraver, most, exercise, flows, empty, stops)
-                out.missing = missing
+                (out.missing, out.reasons) = (Set(reasons.keys), reasons)
                 return out
             } catch let error as Broken where tolerant {
                 // The bars that do not even stand alone; if each does, all of the line.
@@ -36,11 +38,9 @@ extension Sheet {
                         return false
                     } catch { return true }
                 }
-                let bad = Set(alone.isEmpty ? Array(error.bars) : alone).subtracting(missing)
+                let bad = Set(alone.isEmpty ? Array(error.bars) : alone).subtracting(reasons.keys)
                 guard !bad.isEmpty else { throw error.reason }
-                missing.formUnion(bad)
-                log.notice("bars left empty in \(self.title, privacy: .public): \(bad.sorted().map { $0 + 1 }, privacy: .public), \(error.reason, privacy: .public)")
-                for bar in bad { sheet.bars[bar].voices = Bar().voices }
+                for bar in bad { (sheet.bars[bar].voices, reasons[bar]) = (Bar().voices, "\(error.reason)") }
             } catch let error as Broken { throw error.reason }
         }
     }
@@ -189,7 +189,7 @@ extension Sheet {
             if isFile, let swing = bar.swing { measure.children.append(Sign(name: "tempo", staff: 0, tick: 0, text: Piece.Swing(tick: 0, unit: swing).name).node()) }
             let ending = bar.ending, begins = ending != nil && (number == range.lowerBound || bars[number - 1].ending != ending), ends = ending != nil && (number + 1 == range.upperBound || bars[number + 1].ending != ending)
             if bar.opens == true || begins {
-                measure.children.append(Node("barline", ["location": "left"], (bar.opens == true ? [Node("bar-style", text: "heavy-light")] : []) + (begins ? [Node("ending", ["number": ending!, "type": "start"], text: ending! + ".")] : [])
+                measure.children.append(Node("barline", ["location": "left"], (bar.opens == true ? [Node("bar-style", text: "heavy-light")] : []) + (begins ? [Node("ending", ["number": Self.passes(ending!).map(String.init).joined(separator: ","), "type": "start"], text: ending!.last?.isNumber == true ? ending! + "." : ending!)] : [])
                                              + (bar.opens == true ? [Node("repeat", ["direction": "forward"])] : [])))
             }
             var changes = bar.clefs.filter { $0.tick > 0 && $0.tick < whole }
@@ -333,6 +333,8 @@ extension Sheet {
                             if event.marks.contains("arpeggiate") { notations.append(Node("arpeggiate")) } else if event.marks.contains("arpeggiate-down") { notations.append(Node("arpeggiate", ["direction": "down"])) }
                             if event.marks.contains("non-arpeggiate"), event.pitches.count > 1, p == 0 || p == event.pitches.count - 1 { notations.append(Node("non-arpeggiate", ["type": p == 0 ? "bottom" : "top"])) }
                         }
+                        // Beside the piece: in small print.
+                        if event.marks.contains("cue") { note.children.insert(Node("cue"), at: 0) }
                         note.children.append(Node("voice", text: name))
                         if event.length.type > 0 {
                             note.children.append(Node("type", text: [1: "whole", 2: "half", 4: "quarter", 8: "eighth", 16: "16th", 32: "32nd", 64: "64th", 128: "128th"][pairs[e] == nil ? event.length.type : event.length.type / 2] ?? "quarter"))
@@ -358,7 +360,7 @@ extension Sheet {
             go(to: whole)
             if ends || bar.closes != nil || bar.edge != nil {
                 let style = bar.closes != nil ? "light-heavy" : bar.edge
-                measure.children.append(Node("barline", ["location": "right"], (style.map { [Node("bar-style", text: $0)] } ?? []) + (ends ? [Node("ending", ["number": ending!, "type": bar.closes == nil ? "discontinue" : "stop"])] : [])
+                measure.children.append(Node("barline", ["location": "right"], (style.map { [Node("bar-style", text: $0)] } ?? []) + (ends ? [Node("ending", ["number": Self.passes(ending!).map(String.init).joined(separator: ","), "type": bar.closes == nil ? "discontinue" : "stop"])] : [])
                                              + (bar.closes.map { [Node("repeat", ["direction": "backward"].merging($0 > 2 ? ["times": "\($0)"] : [:]) { a, _ in a })] } ?? [])))
             }
             part.children.append(measure)

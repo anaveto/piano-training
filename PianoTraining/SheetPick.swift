@@ -308,9 +308,12 @@ extension Sheet {
         case "grace-long": return !events.isEmpty && events.allSatisfy { $0.isGrace && $0.marks.contains("long") }
         case _ where id.hasPrefix("finger-"): return !own.isEmpty && own.allSatisfy { note in event(note.spot)!.pitches.enumerated().contains { note.pitches?.contains($0) != false && $1.finger == String(id.last!) } }
         case _ where NoteSign.octaves[id] != nil: let own = stretches(choice).filter { $0.from < $0.to }; return id != "loco" && !own.isEmpty && own.allSatisfy { isUnder(NoteSign.octaves[id]!, $0) }
+        case "repeat": return bars[range.upperBound - 1].closes != nil && (bars[range.lowerBound].opens == true || beginsMovement(range.lowerBound))
         case "repeat-begin": return bars[range.lowerBound].opens == true
         case "repeat-end": return bars[range.upperBound - 1].closes != nil
         case "ending-1", "ending-2": return bars[range].allSatisfy { $0.ending == String(id.last!) }
+        case "ending": return bars[range].allSatisfy { $0.ending.map { !["1", "2"].contains($0) } ?? false }
+        case "loudness": return !own.isEmpty && spans(choice).allSatisfy { own in let at = place(own.from); return bars[at.bar].signs?.contains { $0.tick == at.tick && $0.staff == own.staff && !$0.isHairpin && $0.isLoudness && !NoteSign.levels.contains($0.name) } == true }
         case "light-light", "light-heavy": return bars[range.upperBound - 1].edge == id
         case "segno", "coda": return bars[range.lowerBound].signs?.contains { $0.name == id } == true
         case "D.C.", "D.C. al Fine", "D.S.", "D.S. al Coda", "To Coda", "Fine": return bars[range.upperBound - 1].signs?.contains { $0.name == "jump" && $0.text == id } == true
@@ -342,6 +345,10 @@ extension Sheet {
         case _ where NoteSign.octaves[id] != nil:
             let old = self
             for own in stretches(choice) { do { try put(isOn ? 0 : NoteSign.octaves[id]!, over: own) } catch { self = old; throw error } }
+        case "repeat":
+            bars[range.lowerBound].opens = isOn || beginsMovement(range.lowerBound) ? nil : true
+            bars[range.upperBound - 1].closes = isOn ? nil : 2
+            if !isOn { [range.lowerBound, range.upperBound].forEach { settle(before: $0) } }
         case "repeat-begin":
             bars[range.lowerBound].opens = isOn ? nil : true
             if !isOn { settle(before: range.lowerBound) }
@@ -377,6 +384,19 @@ extension Sheet {
     mutating func write(_ id: String, _ text: String, _ number: Int = 1, on choice: Pick) throws {
         guard let first = chosen(choice, rests: true).first ?? bars(of: choice).map({ Chosen(spot: Spot(bar: $0.lowerBound, voice: 0, event: 0, pitch: nil), pitches: nil, start: begins[$0.lowerBound], end: 0) }) else { throw Pick.Refusal("Choose notes or bars first.") }
         let text = text.split(whereSeparator: \.isWhitespace).joined(separator: " "), at = place(first.start)
+        if id == "loudness" {
+            guard text.isEmpty || Sign.isLoudness(text) else { throw Pick.Refusal("Only the letters p, m, f, s, z and r, such as mfp.") }
+            for own in spans(choice) {
+                let at = place(own.from)
+                sign(Sign(name: text, staff: own.staff, tick: at.tick), in: at.bar, isOn: !text.isEmpty) { $0.tick == at.tick && $0.staff == own.staff && !$0.isHairpin && $0.isLoudness }
+            }
+            return
+        }
+        if id == "ending" {
+            guard text.isEmpty || !Self.passes(text).isEmpty else { throw Pick.Refusal("The times through, such as 3 or 1., 2. or 1.-3.") }
+            for bar in bars(of: choice) ?? 0..<0 { bars[bar].ending = text.isEmpty ? nil : text }
+            return
+        }
         if ["words", "tempo"].contains(id) {
             // Swing holds from a bar on.
             if let swing = Self.swing(Node("direction", [:], [Node("words", text: text)])) { return bars[at.bar].swing = swing }
@@ -531,6 +551,21 @@ extension Sheet {
 
     /// How many octaves higher than it stands a note sounds.
     func up(_ bar: Int, _ staff: Int, _ tick: Int) -> Int { bars[bar].octaves?.first { $0.staff == staff && $0.from <= tick && tick < $0.to ?? .max }?.up ?? 0 }
+
+    /// The first bar of the piece, or of a part with a name of its own or after a final bar line.
+    func beginsMovement(_ bar: Int) -> Bool { bar == 0 || bars[bar - 1].edge == "light-heavy" || bars[bar].signs?.contains { $0.name == "movement" } == true }
+
+    /// The small notes of the whole piece: whether each has a stroke, and all with one or without.
+    var hasStrokes: Bool {
+        let small = bars.lazy.flatMap(\.voices).flatMap(\.events).filter(\.isGrace)
+        return !small.isEmpty && small.allSatisfy { $0.marks.contains("slash") }
+    }
+    mutating func stroke(_ isOn: Bool) {
+        for bar in bars.indices { for voice in bars[bar].voices.indices { for event in bars[bar].voices[voice].events.indices where bars[bar].voices[voice].events[event].isGrace {
+            bars[bar].voices[voice].events[event].marks.subtract(["slash", "long"])
+            if isOn { bars[bar].voices[voice].events[event].marks.insert("slash") }
+        } } }
+    }
 
     /// Where a part ends and the next one begins, the bars beside the line may be shorter than their metre: with both hands of one length, a bar is as long as they are.
     private mutating func settle(before next: Int) {

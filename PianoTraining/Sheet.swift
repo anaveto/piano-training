@@ -369,15 +369,10 @@ extension Sheet {
                         if let own = e.first("ending") {
                             if own.attributes["type"] == "start" {
                                 if let ending { endings.append((ending.bar...ending.bar, ending.name)) }
-                                ending = (index, own.attributes["number"] ?? "1")
+                                ending = (index, Self.ending(own.attributes["number"] ?? "1", own.text))
                             } else if let begun = ending { endings.append((begun.bar...index, begun.name)); ending = nil }
                         }
                     case "note":
-                        if e.first("cue") != nil {
-                            left["cue notes", default: 0] += 1
-                            if e.first("chord") == nil { now += ticks(e) }
-                            continue
-                        }
                         let voice = e.text("voice") ?? "1", length = ticks(e), isGrace = e.first("grace") != nil
                         if voices[voice] == nil {
                             voices[voice] = ([:], [], 0)

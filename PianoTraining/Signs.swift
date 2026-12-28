@@ -19,20 +19,6 @@ struct NoteSign: Identifiable, Hashable {
 
     /// The editor's setting, and what it does.
     static let fixing = (name: "Fix clear reading errors automatically", text: "When the app reads a scan or a photo, it looks at the picture again and fixes what it clearly read wrong: octave lines, clefs, double sharps and flats, and turns. Each fix is marked green, and one tap takes it back. Where the app is not sure, it changes nothing and marks the place for you. Off: you see the page as it was first read.")
-    /// What can be chosen in the editor besides the signs.
-    static let ways = [
-        ("Choosing", "Tap a note. Tap it again for its whole chord. For all notes up to another one, hold your finger on the first note and draw to the last, or tap the first and then hold the last. A tap beside the notes, or on the number, chooses the bar; a second one all bars up to there. A tap on the scan chooses the note there."),
-        ("Moving a note", "Tap the note, then drag it up or down. A finger that comes down anywhere else scrolls."),
-        ("What stands there already", "It is named above the buttons. A tap on the name takes it away, also one of two slurs."),
-        ("Several", "On: each tap adds a note to what is chosen, or takes it out again. Off: a tap chooses that note alone."),
-        ("All like this", "Chooses every place in the piece that has the same notes in length and direction, in the same hand. One tap on a sign then changes them all."),
-        ("Both, Right, Left", "Which hand is meant when whole bars are chosen."),
-        ("Keys change the note", "A key of the piano takes the place of the chosen note. Its length stays."),
-        ("Keys write on", "Each key of the piano is written as the next note, in the length that you chose."),
-        ("Play it in time", "Play with the metronome from the chosen bar on. The app writes down what you played, with its rhythm."),
-        ("Picture beside or above the notes", "Where the scan stands. The iPad keeps one choice for upright and one for on its side."),
-        ("A keyboard with letters", "1 to 5 are fingers, and the next note is chosen by itself. The minus sign adds a change of finger. The arrows move the note up and down and lead to its neighbours."),
-    ]
 
     static let all: [NoteSign] = [
         // Notes.
@@ -68,6 +54,7 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "below sharp", name: "Sharp below the ornament", group: .ornaments, text: "♯ ↓", meaning: "The note below, which the ornament goes to, is a half step higher.", judged: .shown),
         .init(id: "below natural", name: "Natural below the ornament", group: .ornaments, text: "♮ ↓", meaning: "The note below, which the ornament goes to, is neither sharp nor flat.", judged: .shown),
         .init(id: "below flat", name: "Flat below the ornament", group: .ornaments, text: "♭ ↓", meaning: "The note below, which the ornament goes to, is a half step lower.", judged: .shown),
+        .init(id: "cue", name: "Small notes beside the piece", group: .ornaments, glyphs: [0xE0A4, 0xE0A4], meaning: "Notes in small print that another player has, or that show another way to play. They keep their time, and you need not play them.", judged: .shown),
         .init(id: "glissando", name: "Glissando", group: .ornaments, text: "gliss.", meaning: "Slide over the keys from this note to the next one.", judged: .shown),
         // Octave lines.
         .init(id: "8va", name: "8va", group: .octaves, glyphs: [0xE511], meaning: "Everything under the line sounds an octave higher than it stands.", judged: .yes),
@@ -93,12 +80,16 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "sf", name: "sf", group: .loudness, glyphs: [0xE536], meaning: "Sforzato: this note or chord with force.", judged: .shown),
         .init(id: "sfz", name: "sfz", group: .loudness, glyphs: [0xE539], meaning: "Sforzando: this note or chord with force.", judged: .shown),
         .init(id: "fp", name: "fp", group: .loudness, glyphs: [0xE534], meaning: "Loud, and soft right after it.", judged: .yes),
-        .init(id: "ppp", name: "ppp", group: .loudness, glyphs: [0xE52A], meaning: "As soft as possible.", judged: .yes),
-        .init(id: "fff", name: "fff", group: .loudness, glyphs: [0xE530], meaning: "As loud as possible.", judged: .yes),
+        .init(id: "ppp", name: "ppp", group: .loudness, glyphs: [0xE52A], meaning: "Pianississimo: even softer than pp.", judged: .yes),
+        .init(id: "fff", name: "fff", group: .loudness, glyphs: [0xE530], meaning: "Fortississimo: even louder than ff.", judged: .yes),
+        .init(id: "pppp", name: "pppp", group: .loudness, glyphs: [0xE529], meaning: "As soft as possible.", judged: .yes),
+        .init(id: "ffff", name: "ffff", group: .loudness, glyphs: [0xE531], meaning: "As loud as possible.", judged: .yes),
         .init(id: "fz", name: "fz", group: .loudness, glyphs: [0xE535], meaning: "Forzando: this note or chord with force.", judged: .shown),
         .init(id: "sfp", name: "sfp", group: .loudness, glyphs: [0xE537], meaning: "This note or chord with force, and soft right after it.", judged: .shown),
         .init(id: "rf", name: "rf", group: .loudness, glyphs: [0xE53C], meaning: "Rinforzando: these notes stronger.", judged: .shown),
         .init(id: "rfz", name: "rfz", group: .loudness, glyphs: [0xE53D], meaning: "Rinforzando: these notes stronger.", judged: .shown),
+        .init(id: "sffz", name: "sffz", group: .loudness, glyphs: [0xE53B], meaning: "This note or chord with great force.", judged: .shown),
+        .init(id: "loudness", name: "Other loudness", group: .loudness, text: "mfp", meaning: "Any other letters of loudness, such as mfp, sff or ppppp.", judged: .shown),
         .init(id: "pedal", name: "Pedal", group: .loudness, glyphs: [0xE650], meaning: "The right pedal down from Ped. to the star.", judged: .yes),
         .init(id: "pedal-bars", name: "Pedal, new in each bar", group: .loudness, glyphs: [0xE650, 0xE655], meaning: "The right pedal down, up and down again where each bar begins, and up at the end.", judged: .yes),
         // Touch.
@@ -114,10 +105,12 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "breath-mark", name: "Breath", group: .touch, glyphs: [0xE4CE], meaning: "A short gap after the note.", judged: .shown),
         .init(id: "caesura", name: "Caesura", group: .touch, glyphs: [0xE4D1], meaning: "The music stops for a moment after the note.", judged: .shown),
         // Repeats.
+        .init(id: "repeat", name: "Repeat these bars", group: .order, glyphs: [0xE040, 0xE041], meaning: "The chosen bars come twice: the sign before the first and the one after the last. At the beginning of a movement the first sign is left out.", judged: .order),
         .init(id: "repeat-begin", name: "Repeat begins", group: .order, glyphs: [0xE040], meaning: "From here on the music comes twice, up to the sign with the dots on its left.", judged: .order),
         .init(id: "repeat-end", name: "Repeat ends", group: .order, glyphs: [0xE041], meaning: "Back to the sign with the dots on its right, or to the beginning, once.", judged: .order),
         .init(id: "ending-1", name: "First ending", group: .order, text: "⌈1.", meaning: "These bars come the first time only.", judged: .order),
         .init(id: "ending-2", name: "Second ending", group: .order, text: "⌈2.", meaning: "These bars come the second time, in place of the first ending.", judged: .order),
+        .init(id: "ending", name: "Other ending", group: .order, text: "⌈1.-3.", meaning: "An ending for other times: 3. for the third, “1., 2.” for the first two, 1.-3. for the first three.", judged: .order),
         .init(id: "D.C.", name: "D.C.", group: .order, text: "D.C.", meaning: "Da capo: once more from the beginning.", judged: .order),
         .init(id: "D.C. al Fine", name: "D.C. al Fine", group: .order, text: "D.C. al Fine", meaning: "Once more from the beginning, up to the word Fine.", judged: .order),
         .init(id: "D.S.", name: "D.S.", group: .order, text: "D.S.", meaning: "Dal segno: once more from the sign Segno.", judged: .order),
@@ -129,7 +122,7 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "light-light", name: "Double bar line", group: .order, glyphs: [0xE031], meaning: "A part of the piece ends here.", judged: .page),
         .init(id: "light-heavy", name: "Final bar line", group: .order, glyphs: [0xE032], meaning: "The piece ends here.", judged: .page),
         // Words.
-        .init(id: "words", name: "Words", group: .words, text: "dolce", meaning: "How to play, such as dolce, legato or cresc.", judged: .page),
+        .init(id: "words", name: "Words of your own", group: .words, text: "dolce", meaning: "Any words, as they stand on the page, such as how to play: dolce, legato, cresc.", judged: .page),
         .init(id: "tempo", name: "Tempo word", group: .words, text: "Allegro", meaning: "How fast, such as Allegro, rit. or a tempo.", judged: .page),
         .init(id: "movement", name: "Name of a movement", group: .words, text: "Romanze", meaning: "The name of a part of the work. It begins a new line.", judged: .page),
         .init(id: "metronome", name: "Metronome number", group: .words, text: "♩ = 80", meaning: "So many of these notes a minute.", judged: .shown),
@@ -140,7 +133,7 @@ struct NoteSign: Identifiable, Hashable {
     static func group(_ group: Group) -> [NoteSign] { all.filter { $0.group == group } }
 
     /// The ones that go to a note or chord, as `Sheet.Event.marks` names them.
-    static let marks: Set<String> = Set(Sheet.articulations + Sheet.ornaments + ["above", "below"].flatMap { place in ["sharp", "natural", "flat"].map { place + " " + $0 } } + ["arpeggiate", "arpeggiate-down", "non-arpeggiate", "fermata", "tremolo-3", "tremolo-to-3", "glissando"])
+    static let marks: Set<String> = Set(Sheet.articulations + Sheet.ornaments + ["above", "below"].flatMap { place in ["sharp", "natural", "flat"].map { place + " " + $0 } } + ["arpeggiate", "arpeggiate-down", "non-arpeggiate", "fermata", "tremolo-3", "tremolo-to-3", "glissando", "cue"])
     static let octaves = ["8va": 1, "8vb": -1, "15ma": 2, "15mb": -2, "loco": 0]
     static let levels = all.filter { $0.group == .loudness && $0.glyphs.count == 1 && !["crescendo", "diminuendo", "pedal"].contains($0.id) }.map(\.id)
 }

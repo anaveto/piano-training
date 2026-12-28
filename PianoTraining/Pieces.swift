@@ -33,6 +33,8 @@ struct Work: Codable, Equatable, Identifiable {
     var made: Int?
     /// How it was read the first times, and what is chosen on the way to learning it (Learning.swift).
     var way: Way?
+    /// The number of the photo that it was read from, as the log and the kept pictures have it.
+    var photo: Int?
     /// Where the page asks for swing was read; nothing in pieces from before the app did so.
     var readsSwing: Bool?
 
