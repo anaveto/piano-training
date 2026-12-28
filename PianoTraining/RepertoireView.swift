@@ -1,5 +1,3 @@
-import PDFKit
-import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -161,13 +159,18 @@ struct RepertoireView: View {
         if !found.bare.isEmpty {
             Section {
                 ForEach(found.bare) { one in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(one.title)
-                            Text(list.name(one.c)).font(.body).foregroundStyle(.secondary)
+                    let composer = list.name(one.c), id = OwnPiece.id(one.title, composer)
+                    NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, named: (one.title, composer)) } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(one.title)
+                                Text(composer).font(.body).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            if let own = mine[id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
+                                AddButton { mine.put(OwnPiece(id: id, title: one.title, composer: composer)) }
+                            }
                         }
-                        Spacer()
-                        AddButton { hand(one.title, list.name(one.c)) }
                     }
                 }
             } header: { Text("Without a level") }
@@ -177,7 +180,7 @@ struct RepertoireView: View {
     private func page(_ id: String, isSight: Bool = false) -> some View { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, isSight: isSight) }
 
     private func hand(_ title: String, _ composer: String) {
-        mine.put(OwnPiece(id: "own-" + Pieces.newID(), title: title, composer: composer))
+        mine.put(OwnPiece(id: OwnPiece.id(title, composer), title: title, composer: composer))
         text = ""
     }
 
@@ -281,7 +284,15 @@ private struct UnclearView: View {
     private func done(_ line: Repertoire.Unclear) { lines.removeAll { $0.id == line.id } }
 }
 
-/// One piece: its levels, what it trains, how far the user is with it, and the way to its score.
+extension OwnPiece {
+    /// The number of a piece that the list has none for: always the same one for the same name.
+    static func id(_ title: String, _ composer: String) -> String {
+        let name = (PieceList.split(composer) + ["/"] + PieceList.split(title)).joined(separator: " ")
+        return "own-" + String(name.utf8.reduce(0xcbf2_9ce4_8422_2325 as UInt64) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }, radix: 16)
+    }
+}
+
+/// One piece: its levels, what it trains, how far the user is with it, and its scores.
 struct RepertoirePiece: View {
     let player: Player
     let statistics: Statistics
@@ -289,25 +300,21 @@ struct RepertoirePiece: View {
     let id: String
     /// It is read once or twice and not learned: it goes on no list.
     var isSight = false
+    /// Its name, where it is in no list.
+    var named: (title: String, composer: String)?
     @State private var mine = Repertoire.shared
     @State private var opened: String?
-    @State private var problem: String?
-    @State private var finder: ScoreFinder.Place?
-    /// The pages of the user's own book: from the camera, from pictures, from a file.
-    @State private var showsCamera = false
-    @State private var photos: [PhotosPickerItem] = []
-    @State private var showsFiles = false
-    @State private var isPhotographed = false
+    @State private var desk = ScoreDesk()
     /// Easier (-1), alike and harder pieces.
     @State private var like: [Int: [ListedPiece]] = [:]
-    @State private var printed: PrintSheet?
     /// Movements, or the pieces of a set.
     @State private var parts: [ListedPiece] = []
 
     private var work: ListedPiece? { mine.list[id] }
     private var own: OwnPiece? { mine[id] }
-    private var title: String { work?.title ?? own?.title ?? "" }
-    private var composer: String { work.map(mine.list.composer) ?? own?.composer ?? "" }
+    private var title: String { work?.title ?? own?.title ?? named?.title ?? "" }
+    private var composer: String { work.map(mine.list.composer) ?? own?.composer ?? named?.composer ?? "" }
+    private var piece: ScorePiece { ScorePiece(id: id, title: title, composer: composer, page: work?.page ?? mine.list.page(title: title, composer: composer), museScore: work?.museScore) }
 
     var body: some View {
         PaperList {
@@ -345,28 +352,7 @@ struct RepertoirePiece: View {
                     TextField("Remarks", text: text(\.note), prompt: Text("Remarks").foregroundStyle(.secondary), axis: .vertical)
                 }
             }
-            Section {
-                if work?.isTyped ?? false || own?.work.flatMap({ Pieces.shared[$0] }) != nil {
-                    Button("Work on it", systemImage: "music.note") { open() }
-                    Button("Print", systemImage: "printer") { printOut() }
-                }
-                if let page = work?.page {
-                    if ScoreFinder.readsScans { Button("Get it from IMSLP", systemImage: "doc.richtext") { finder = .imslp(page) } } else { Link(destination: ScoreFinder.address(page)) { Label("Scans at IMSLP, to look at or print", systemImage: "doc.richtext") } }
-                }
-                if !hasNotes, PhotoReader.isThere {
-                    if Scanner.isThere { Button("Photograph the pages", systemImage: "camera") { showsCamera = true } }
-                    PhotosPicker(selection: $photos, matching: .images) { Label("Choose pictures of them", systemImage: "photo.on.rectangle") }
-                    Button("Open a file", systemImage: "folder") { showsFiles = true }
-                }
-                // By hand, so only where nothing else has it.
-                if !hasNotes, !parts.contains(where: \.isTyped), work?.page == nil || !ScoreFinder.readsScans, work?.museScore != "" {
-                    Button(work?.museScore == nil ? "Search for it at MuseScore" : "Get it from MuseScore", systemImage: "magnifyingglass") { finder = .museScore(work?.museScore) }
-                }
-            } header: { Text("Score") } footer: {
-                if let there = work.flatMap(Pieces.shared.score) { Text(there.shelf.id == "Own" ? "In the app: “\(there.entry.title)” of your own scores." : "In the app: \(there.entry.source ?? "a free file").") } else if own?.work.flatMap({ Pieces.shared[$0] }) == nil {
-                    Text(without)
-                }
-            }
+            PieceScores(desk: desk, piece: piece, listed: work, hasParts: parts.contains(where: \.isTyped), own: own?.work, open: { open($0, works: $1) }) { work in change { $0.work = work } }
             if !parts.isEmpty {
                 Section("Its parts") { ForEach(parts) { part in
                     NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: course, id: part.id) } label: {
@@ -402,75 +388,21 @@ struct RepertoirePiece: View {
             let list = mine.list
             like = await Task.detached { Dictionary(uniqueKeysWithValues: [-1, 0, 1].map { ($0, list.like(work, $0)) }) }.value
         }
-        .sheet(item: $finder) { place in
-            ScoreFinder(title: title, composer: composer, place: place, isAlone: isPhotographed || !mine.list.works.contains { $0.id != id && $0.page != nil && $0.page == work?.page }, isKnown: true, player: player) { tie($0) }
-            .presentationSizing(.page)
-        }
-        .fullScreenCover(isPresented: $showsCamera) { Scanner(take: { _ in }, takeEach: { read($0) }).ignoresSafeArea() }
-        .onChange(of: photos) {
-            guard !photos.isEmpty else { return }
-            let chosen = photos
-            photos = []
-            Task {
-                var pages: [UIImage] = []
-                for one in chosen { if let data = try? await one.loadTransferable(type: Data.self), let page = UIImage(data: data) { pages.append(page) } }
-                read(pages)
-            }
-        }
-        .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
-            switch result {
-            case .success(let file): take(file)
-            case .failure(let error): problem = error.localizedDescription
-            }
-        }
-        .sheet(item: $printed) { $0 }
+        .opensScores(desk, of: piece, player: player) { tie($0) }
         .navigationDestination(item: $opened) { PieceView(player: player, statistics: statistics, course: course, id: $0) }
-        .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
+        .onChange(of: own?.state, initial: true) { known() }
     }
 
-    private var hasNotes: Bool { work?.isTyped ?? false || own?.work.flatMap { Pieces.shared[$0] } != nil }
-    /// What there is where the app has no notes: no more than is known.
-    private var without: String {
-        if parts.contains(where: \.isTyped) { return "The scores are with its parts below." }
-        if work?.page != nil, ScoreFinder.readsScans { return "The app has no notes of this piece. It reads them from the pages at IMSLP." }
-        return "The app has no notes of this piece" + (PhotoReader.isThere ? ". It reads them from your book, from pictures of the pages or from a file" : work?.page != nil ? ", and this version cannot read them from a scan. Print the scan and play from it" : ". Play it from your book")
-            + (work?.museScore == nil ? ". Whether MuseScore has it is not known: the button searches there." : work?.museScore == "" ? ". It was not found at MuseScore." : ", or take the file from MuseScore.")
-    }
-
-    /// The score that came in belongs to this piece from now on.
+    /// The notes that came in are the ones in use from now on, and they are shown.
     private func tie(_ new: Work) {
-        if own == nil, let work { mine.add(work, .learning) }
         change { $0.work = new.id }
         opened = new.id
     }
 
-    /// The pages of a book, all of them this piece.
-    private func read(_ pages: [UIImage]) {
-        showsCamera = false
-        let all = PDFDocument()
-        for page in pages { if let page = PDFPage(image: PhotoReader.upright(page, most: 2600)) { all.insert(page, at: all.pageCount) } }
-        guard all.pageCount > 0 else { return problem = "The pictures cannot be opened." }
-        log.notice("repertoire: \(all.pageCount) pictures of pages for \(id, privacy: .public)")
-        (isPhotographed, finder) = (true, .file(all))
-    }
-
-    private func take(_ file: URL) {
-        let secured = file.startAccessingSecurityScopedResource()
-        defer { if secured { file.stopAccessingSecurityScopedResource() } }
-        do {
-            let data = try Data(contentsOf: file)
-            log.notice("repertoire: file \(file.lastPathComponent), \(data.count) bytes, for \(id, privacy: .public)")
-            if let picture = UIImage(data: data) { return read([picture]) }
-            if let pages = PDFDocument(data: data), pages.pageCount > 0 { return (isPhotographed, finder) = (false, .file(pages)) }
-            var sheet = try Sheet(file: data)
-            (sheet.title, sheet.composer) = (title, composer)
-            let new = Work(id: Pieces.newID(), sheet: sheet, source: .file)
-            Pieces.shared.save(new)
-            tie(new)
-        } catch {
-            log.error("repertoire: file \(file.lastPathComponent) not taken in: \(error)")
-            problem = "\(file.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)"
-        }
+    /// A piece that was taken off the list and added again has its notes again.
+    private func known() {
+        guard let own, own.work.flatMap({ Pieces.shared[$0] }) == nil, let work = Originals.shared.use(of: piece, nil) else { return }
+        change { $0.work = work }
     }
 
     private func change(_ how: (inout OwnPiece) -> Void) {
@@ -482,36 +414,34 @@ struct RepertoirePiece: View {
 
     private func set(_ state: OwnPiece.State?) {
         guard let state else { return mine.remove(id) }
-        if let work { mine.add(work, state) } else { change { mine.move(&$0, state) } }
-    }
-
-    /// As it is worked on, or the score of the list.
-    private func printOut() {
-        if let there = own?.work.flatMap({ Pieces.shared[$0] }) { return printed = PrintSheet(there) }
-        guard let (entry, shelf) = work.flatMap(Pieces.shared.score) else {
-            log.error("no score to print of \(id): \(Pieces.shared.scores?.entries.count ?? 0) scores are here")
-            return problem = "The score is not in this copy of the app."
+        if let work { mine.add(work, state) } else {
+            var own = own ?? OwnPiece(id: id, title: title, composer: composer)
+            mine.move(&own, state)
+            mine.put(own)
         }
-        log.notice("print \(entry.id, privacy: .public) of \(shelf.id, privacy: .public)")
-        printed = PrintSheet(entry, of: shelf)
     }
 
-    /// Opens it in Pieces: the one that is there, or the score of the list for the first time.
-    private func open() {
-        if let there = own?.work, Pieces.shared[there] != nil { return opened = there }
+    /// Opens notes in Pieces: these, or the ready score of the list.
+    private func open(_ notes: String?, works: Bool) {
+        if let notes, Pieces.shared[notes] != nil { if works { begin(notes) } else { opened = notes }; return }
         guard let work, let (entry, shelf) = Pieces.shared.score(of: work) else {
             log.error("no score to open of \(id): \(Pieces.shared.scores?.entries.count ?? 0) scores are here")
-            return problem = "The score is not in this copy of the app."
+            return desk.problem = "The score is not in this copy of the app."
         }
         do {
             let piece = try Pieces.shared.open(entry, of: shelf)
-            log.notice("work on \(work.id, privacy: .public): score \(entry.id, privacy: .public) of \(shelf.id, privacy: .public), \(piece.sheet.bars.count) bars")
-            if isSight, own == nil { mine.readAtSight(id) } else if own == nil || own?.state == .want { mine.add(work, .learning) }
-            change { $0.work = piece.id }
-            opened = piece.id
+            log.notice("\(works ? "work on" : "a look at") \(work.id, privacy: .public): score \(entry.id, privacy: .public) of \(shelf.id, privacy: .public), \(piece.sheet.bars.count) bars")
+            if works { begin(piece.id) } else { opened = piece.id }
         } catch {
             log.error("\(entry.title, privacy: .public): \(error, privacy: .public)")
-            problem = "“\(entry.title)” cannot be shown."
+            desk.problem = "“\(entry.title)” cannot be shown."
         }
+    }
+
+    /// Work on a piece puts it among those that are learned.
+    private func begin(_ notes: String) {
+        if isSight, own == nil { mine.readAtSight(id) } else if own == nil || own?.state == .want { set(.learning) }
+        change { $0.work = notes }
+        opened = notes
     }
 }

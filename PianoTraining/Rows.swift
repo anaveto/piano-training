@@ -13,10 +13,14 @@ struct Words {
 /// The name, and the explanation under it.
 struct Named: View {
     let words: Words
+    /// Where nothing around it puts one under the other.
+    var stacked = false
 
-    init(_ words: Words) { self.words = words }
+    init(_ words: Words, stacked: Bool = false) { (self.words, self.stacked) = (words, stacked) }
 
-    var body: some View {
+    var body: some View { if stacked { VStack(alignment: .leading, spacing: 2) { lines } } else { lines } }
+
+    @ViewBuilder private var lines: some View {
         Text(words.name)
         if let about = words.about { Text(about).font(.callout).foregroundStyle(.secondary) }
     }

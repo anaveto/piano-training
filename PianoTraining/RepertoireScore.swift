@@ -2,75 +2,48 @@ import PDFKit
 import SwiftUI
 import WebKit
 
-/// The way to a score that is not in the app: the page that has it opens, the user taps Download there, and the app takes the file.
+/// The way to a score that is not in the app yet: every place that may have it, the words that are looked for, and the file that the user takes there.
 struct ScoreFinder: View {
-    enum Place: Identifiable {
-        /// `file`: pages that are there already.
-        case imslp(String), museScore(String?), file(PDFDocument)
-        var id: String { switch self { case .imslp(let page): page; case .museScore(let page): page ?? "MuseScore"; case .file: "file" } }
-        var name: String { switch self { case .imslp: "IMSLP"; case .museScore: "MuseScore"; case .file: "Files" } }
-        fileprivate var isFile: Bool { if case .file = self { true } else { false } }
-    }
+    let piece: ScorePiece, words: ScoreWords
+    let player: Player
+    /// The piece with the notes that came in, ready in Pieces.
+    let done: (Work) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    /// Pages are read only together with the note editor that shows them beside the reading and has a button for each sign.
-    static let readsScans = true
+    @State private var place: ScorePlace
+    @State private var text = ""
+    /// What the web view shows; nothing: the app's own list stands there.
+    @State private var address: URL?
+    /// The words that were looked for last, and those that found nothing before them.
+    @State private var asked = ""
+    @State private var vain: [String] = []
+    @State private var web = Web()
+    @State private var problem: String?
+    @State private var pages: Taken?
+    /// The pages at IMSLP whose names fit.
+    @State private var known: [(title: String, composer: String, page: String)] = []
+    @State private var archive = ArchiveSearch()
+
     static func address(_ page: String) -> URL { URL(string: "https://imslp.org/wiki/" + (page.replacingOccurrences(of: " ", with: "_").addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "")) ?? URL(string: "https://imslp.org")! }
 
-    let title: String, composer: String, place: Place
-    /// No other piece of the list stands on the same page.
-    var isAlone = false
-    /// The pages belong to a piece whose name is known; it stands over what they say.
-    var isKnown = false
-    let player: Player
-    /// The piece that came in, ready in Pieces.
-    let done: (Work) -> Void
-    /// What was read from the pages, beside them, before it is confirmed.
-    @State private var draft: Draft?
-    @State private var pages: PDFDocument?
-    @State private var chosen: ClosedRange<Int> = 0...0
-    @State private var progress: (page: Int, of: Int, share: Double)?
-    @State private var problem: String?
-    @State private var reading: Task<Void, Never>?
-    @State private var read = ""
-    @State private var web = Web()
-
-    private var address: URL {
-        switch place {
-        case .imslp(let page): return Self.address(page)
-        case .file: return URL(string: "about:blank")!
-        case .museScore(let page):
-            if let page, let url = URL(string: page) { return url }
-            // Piano alone, what is rated most first.
-            var parts = URLComponents(string: "https://musescore.com/sheetmusic")!
-            parts.queryItems = [URLQueryItem(name: "instrument", value: "2"), URLQueryItem(name: "instrumentation", value: "114"), URLQueryItem(name: "sort", value: "rating"), URLQueryItem(name: "text", value: "\(composer) \(title)")]
-            return parts.url!
-        }
+    init(_ piece: ScorePiece, at place: ScorePlace, player: Player, done: @escaping (Work) -> Void) {
+        (self.piece, self.player, self.done, words) = (piece, player, done, ScoreWords(title: piece.title, composer: piece.composer))
+        _place = State(initialValue: place)
     }
 
     var body: some View {
         NavigationStack {
-            Group {
-                if let progress { wait(progress) } else if let pages { choice(pages) } else if place.isFile { Color.clear } else {
-                    VStack(spacing: 0) {
-                        Text(hint).font(.body).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.vertical, 10).background(Color.card)
-                        Browser(web: web, address: address) { take($0) } failed: { problem = $0 }
-                    }
-                }
+            VStack(spacing: 0) {
+                bar
+                Divider()
+                if address != nil { Browser(web: web) { take($0) } failed: { problem = $0 } titled: { titled($0) } } else if place == .archive { archived } else { listed }
             }
             .background(Color.paper)
-            .navigationTitle(title)
+            .navigationTitle(piece.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    if progress == nil, pages != nil, !place.isFile { Button("Back", systemImage: "chevron.backward") { pages = nil } } else {
-                        Button("Cancel") {
-                            reading?.cancel()
-                            if progress != nil, pages != nil { progress = nil } else { dismiss() }
-                        }
-                    }
-                }
-                if progress == nil, pages == nil, !place.isFile {
+                ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
+                if address != nil {
                     ToolbarItemGroup(placement: .bottomBar) {
                         Button("Page before", systemImage: "chevron.backward") { web.view.goBack() }.disabled(!web.goesBack)
                         Button("Page after", systemImage: "chevron.forward") { web.view.goForward() }.disabled(!web.goesOn)
@@ -79,21 +52,137 @@ struct ScoreFinder: View {
                     }
                 }
             }
-            .alert("Not imported", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
+            .alert("Not taken", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
+            .navigationDestination(item: $pages) { ScorePages(taken: $0, player: player, close: { dismiss() }) { finish($0) } }
         }
-        .interactiveDismissDisabled(progress != nil)
-        .task {
-            guard case .file(let own) = place, pages == nil, progress == nil, read.isEmpty else { return }
-            open(own)
-        }
-        .fullScreenCover(item: $draft, onDismiss: { if let work = Pieces.shared[read] { done(work); dismiss() } }) { SheetEditor(player: player, draft: $0) }
+        .onAppear { if text.isEmpty { text = words.ways.first ?? ""; begin() } }
+        .onChange(of: place) { begin() }
     }
 
-    private var hint: String {
+    // MARK: Place and words
+
+    private var bar: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                Picker("Place", nil, selection: $place) { ForEach(ScorePlace.allCases) { Text($0.rawValue).tag($0) } }.pickerStyle(.menu).labelsHidden().fixedSize()
+                TextField("Words", text: $text).textFieldStyle(.roundedBorder).autocorrectionDisabled().textInputAutocapitalization(.never).submitLabel(.search).onSubmit { search(text) }
+                Menu("Other words", systemImage: "text.magnifyingglass") { ForEach(words.ways, id: \.self) { way in Button(way) { search(way) } } }.labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
+                Button("Search") { search(text) }.buttonStyle(.tall)
+            }
+            .font(.title3)
+            if !vain.isEmpty { Text("Nothing was found for “\(vain.joined(separator: "”, “"))”. These words are looked for now: “\(asked)”.").foregroundStyle(.fairText) }
+            Text(place.about).foregroundStyle(.secondary)
+        }
+        .font(.body)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 20).padding(.vertical, 10)
+        .background(Color.card)
+    }
+
+    /// The page of the piece where it is known, else the search.
+    private func begin() {
+        (vain, asked, address) = ([], "", nil)
         switch place {
-        case .imslp: "Tap the arrow beside an edition, best an urtext edition. Some files take 15 seconds to come. The app then reads the notes from the pages."
-        case .file: ""
-        case .museScore: "Choose a version for piano, tap Download, then MusicXML. That needs a MuseScore subscription that includes downloads. If MuseScore refuses, try another version, or play the piece from your book."
+        case .imslp:
+            if let page = piece.page { return show(Self.address(page)) }
+            look(text)
+        case .museScore:
+            if let page = piece.museScore, let url = URL(string: page), !page.isEmpty { return show(url) }
+            search(text)
+        case .web where text.isEmpty: break
+        default: search(text)
+        }
+    }
+
+    private func search(_ new: String) {
+        text = new.trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { return }
+        (vain, asked) = ([], text)
+        if place == .archive { return archive.look(text == words.ways.first ? words : ScoreWords(title: text, composer: "")) }
+        log.notice("\(place.rawValue): search for “\(text)”, \(piece.id ?? piece.title)")
+        if let url = place.search(text) { show(url) }
+    }
+
+    private func show(_ url: URL) { address = url; web.view.load(URLRequest(url: url)) }
+
+    /// MuseScore says in the title of its page that nothing was found: then fewer words are looked for.
+    private func titled(_ title: String) {
+        guard place == .museScore, !asked.isEmpty, title.lowercased().hasPrefix("no results") else { return }
+        log.notice("MuseScore: nothing found for “\(asked)”")
+        guard let next = words.next(after: asked), let url = place.search(next) else { return }
+        vain.append(asked)
+        (asked, text) = (next, next)
+        show(url)
+    }
+
+    // MARK: IMSLP
+
+    private func look(_ words: String) {
+        Task {
+            let list = PieceList.shared, own = self.words
+            let found = await Task.detached(priority: .userInitiated) { () -> [(title: String, composer: String, page: String)] in
+                var all: [(title: String, composer: String, page: String)] = []
+                if let page = list.page(title: own.title, composer: own.composer) { all.append((own.title, own.composer, page)) }
+                for way in Array(own.ways.prefix(4)) + [words] {
+                    let some = list.search(way, most: 30)
+                    all += some.works.compactMap { work in work.page.map { (work.title, list.composer(work), $0) } }
+                    all += some.bare.compactMap { one in list.page(title: one.title, composer: list.name(one.c)).map { (one.title, list.name(one.c), $0) } }
+                    if all.count >= 12 { break }
+                }
+                return all.reduce(into: []) { out, one in if !out.contains(where: { $0.page == one.page }) { out.append(one) } }
+            }.value
+            known = Array(found.prefix(20))
+            log.notice("IMSLP: \(known.count) pages by name for \(piece.id ?? piece.title)")
+        }
+    }
+
+    private var listed: some View {
+        PaperList {
+            if !known.isEmpty {
+                Section { ForEach(known, id: \.page) { one in Button { show(Self.address(one.page)) } label: { Named(Words(one.title, one.composer), stacked: true) } } } header: { Text("Pages with such a name") }
+            }
+            Section { Button("Search at IMSLP for “\(text)”", systemImage: "magnifyingglass") { search(text) } } footer: { Text("IMSLP asks first whether a person is there: tap “Start Verification”.") }
+        }
+        .font(.title3)
+    }
+
+    // MARK: Internet Archive
+
+    private var archived: some View {
+        PaperList {
+            switch archive.state {
+            case .asking: HStack(spacing: 12) { ProgressView(); Text("Searching") }
+            case .failed(let why): Text(why).foregroundStyle(.secondary); Button("Search again") { search(text) }
+            case .found(let all):
+                if all.isEmpty { Text("Nothing was found. Try other words above, or another place.").foregroundStyle(.secondary) }
+                ForEach(all) { one in
+                    Button { archive.open(one) { load($0, of: one) } } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(one.title)
+                                Text([one.composer, one.year, one.pages.map { counted($0, "page") } ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            if archive.loading == one.id { ProgressView() }
+                        }
+                    }
+                    if archive.opened?.id == one.id, archive.files.count != 1 {
+                        if archive.files.isEmpty { Text("It has no PDF.").foregroundStyle(.secondary).padding(.leading, 24) }
+                        ForEach(archive.files) { file in Button { load(file, of: one) } label: { Named(Words(file.name, file.size.map { Int64($0).formatted(.byteCount(style: .file)) }), stacked: true) }.padding(.leading, 24) }
+                    }
+                }
+            }
+        }
+        .font(.title3)
+        .disabled(archive.loading != nil)
+    }
+
+    private func load(_ file: InternetArchive.File, of entry: InternetArchive.Entry) {
+        archive.load(file, of: entry) { result in
+            do { pages = try Originals.shared.take(pages: try result.get(), file.name, from: ScorePlace.archive.rawValue, for: piece) } catch {
+                log.error("Internet Archive: \(entry.id), \(file.name) not taken in: \(error)")
+                problem = (error as? Sheet.Unfit)?.description ?? error.localizedDescription
+            }
         }
     }
 
@@ -103,101 +192,69 @@ struct ScoreFinder: View {
         var data = Data()
         do {
             data = try Data(contentsOf: file)
-            try? FileManager.default.removeItem(at: file)
-            if data.prefix(5) == Data("%PDF-".utf8) {
-                guard Self.readsScans else { throw Sheet.Unfit("this is a PDF; choose MusicXML at Download") }
-                guard PhotoReader.isThere else { throw Sheet.Unfit("this copy of the app has no reader of pages") }
-                guard let own = PDFDocument(data: data), own.pageCount > 0 else { throw Sheet.Unfit("the pages cannot be opened") }
-                return open(own)
-            }
-            var sheet = try Sheet(file: data)
-            (sheet.title, sheet.composer) = (title, composer)
-            log.notice("score of \(title) taken in: \(file.lastPathComponent), \(data.count) bytes, \(sheet.bars.count) bars")
-            finish(Work(id: Pieces.newID(), sheet: sheet, source: .file))
+            try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
+            if data.prefix(1024).range(of: Data("%PDF-".utf8)) != nil { return pages = try Originals.shared.take(pages: data, file.lastPathComponent, from: place.rawValue, for: piece) }
+            finish(try Originals.shared.take(notes: data, file.lastPathComponent, from: place.rawValue, for: piece))
         } catch {
-            log.error("score of \(title) not taken in: \(file.lastPathComponent), \(data.count) bytes\(data.isEmpty ? "" : ", kept as " + log.keep(data, file.lastPathComponent)): \(error)")
-            problem = ["mscz", "mid", "mp3"].contains(file.pathExtension) ? "This is a file for \(file.pathExtension == "mscz" ? "the program MuseScore" : "listening"). Choose MusicXML at Download." : (error as? Sheet.Unfit)?.description ?? error.localizedDescription
-        }
-    }
-
-    private func open(_ own: PDFDocument) {
-        chosen = 0...(own.pageCount <= 16 ? own.pageCount - 1 : 0)
-        // Only a volume, or a page with several pieces, needs a choice.
-        if isAlone, own.pageCount <= 16 { return read(own) }
-        pages = own
-    }
-
-    /// Which pages are the piece: a file may hold a whole volume.
-    private func choice(_ own: PDFDocument) -> some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 16)], spacing: 16) {
-                    ForEach(0..<own.pageCount, id: \.self) { number in
-                        let isIn = chosen.contains(number)
-                        Button {
-                            // The first tap begins, a later page ends.
-                            chosen = chosen.count == 1 && number > chosen.lowerBound ? chosen.lowerBound...number : number...number
-                        } label: {
-                            VStack(spacing: 4) {
-                                Thumb(page: own.page(at: number)).overlay { RoundedRectangle(cornerRadius: 6).stroke(isIn ? Color.good : Color.track, lineWidth: isIn ? 4 : 1) }
-                                Text("\(number + 1)").foregroundStyle(isIn ? .goodText : Color.reading)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Page \(number + 1)")
-                        .accessibilityAddTraits(isIn ? .isSelected : [])
-                    }
-                }
-                .padding(20)
-            }
-            VStack(spacing: 8) {
-                Text("Tap the first and the last page of the piece.").foregroundStyle(.secondary)
-                Button { read(own) } label: { Text("Read \(chosen.count) page\(chosen.count == 1 ? "" : "s")").font(.title2).frame(maxWidth: 420, minHeight: 36) }.buttonStyle(.main)
-            }
-            .padding(16)
-        }
-        .font(.title3)
-    }
-
-    private func wait(_ now: (page: Int, of: Int, share: Double)) -> some View {
-        VStack(spacing: 16) {
-            Text("Reading the notes").font(.title2)
-            ProgressView(value: (Double(now.page) + now.share) / Double(now.of)).frame(maxWidth: 420)
-            Text("Page \(now.page + 1) of \(now.of)").foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    /// Page after page, each as large as the reader takes it.
-    private func read(_ own: PDFDocument) {
-        let numbers = Array(chosen)
-        progress = (0, numbers.count, 0)
-        reading = Task {
-            let found = try? await PhotoReader.read(numbers.count, from: "pages \(numbers[0] + 1) to \(numbers[numbers.count - 1] + 1) of a file") { place, share in
-                Task { @MainActor in if let page = progress?.page, page <= place { progress = (place, numbers.count, share) } }
-                return !Task.isCancelled
-            } page: { place in
-                own.page(at: numbers[place]).map { page in
-                    let box = page.bounds(for: .cropBox), scale = 2600 / max(box.width, box.height), size = CGSize(width: box.width * scale, height: box.height * scale)
-                    return PhotoReader.upright(page.thumbnail(of: size, for: .cropBox), most: 2600)
-                }
-            }
-            guard !Task.isCancelled else { return }
-            progress = nil
-            guard let found else { return problem = "No notes were found on these pages." }
-            var sheet = found.sheet
-            // The name of a file counts only where the pages say none.
-            if isKnown || !place.isFile || sheet.title.isEmpty { (sheet.title, sheet.composer) = (title, composer) }
-            let work = Work(id: Pieces.newID(), sheet: sheet, source: .picture)
-            read = work.id
-            draft = Draft(work, picture: PhotoReader.joined(found.pages), fixes: found.fixes, names: found.names, photo: found.number, isNew: true)
+            log.error("score of \(piece.title) not taken in: \(file.lastPathComponent), \(data.count) bytes\(data.isEmpty ? "" : ", kept as " + log.keep(data, file.lastPathComponent)): \(error)")
+            problem = ["mscz", "mid", "midi", "mp3"].contains(file.pathExtension.lowercased()) ? "This is a file for \(file.pathExtension == "mscz" ? "the program MuseScore" : "listening"). Choose MusicXML to play and practise, or PDF to print." : (error as? Sheet.Unfit)?.description ?? error.localizedDescription
         }
     }
 
     private func finish(_ work: Work) {
-        Pieces.shared.save(work)
         done(work)
         dismiss()
+    }
+}
+
+/// What the Internet Archive has of a piece, and the file that is loaded from it.
+@MainActor @Observable
+final class ArchiveSearch {
+    enum State { case asking, found([InternetArchive.Entry]), failed(String) }
+    private(set) var state = State.asking
+    private(set) var opened: InternetArchive.Entry?
+    private(set) var files: [InternetArchive.File] = []
+    private(set) var loading: String?
+    @ObservationIgnored private var asking: Task<Void, Never>?
+    var count: Int? { if case .found(let all) = state { all.count } else { nil } }
+
+    func look(_ words: ScoreWords) {
+        asking?.cancel()
+        (state, opened, files, loading) = (.asking, nil, [], nil)
+        asking = Task {
+            do {
+                let all = try await InternetArchive().scores(words)
+                guard !Task.isCancelled else { return }
+                log.notice("Internet Archive: \(all.count) for “\(words.composer) \(words.title)”: \(all.prefix(5).map(\.id))")
+                state = .found(all)
+            } catch {
+                guard !Task.isCancelled else { return }
+                log.error("Internet Archive: “\(words.title)” not asked: \(error)")
+                state = .failed("The Internet Archive did not answer: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    /// The only file of an entry comes at once, of several one is chosen.
+    func open(_ entry: InternetArchive.Entry, _ only: @escaping (InternetArchive.File) -> Void) {
+        loading = entry.id
+        asking = Task {
+            do {
+                files = try await InternetArchive().files(of: entry)
+                (opened, loading) = (entry, nil)
+                if files.count == 1 { only(files[0]) }
+            } catch {
+                log.error("Internet Archive: files of \(entry.id): \(error)")
+                (state, loading) = (.failed("The Internet Archive did not answer: \(error.localizedDescription)"), nil)
+            }
+        }
+    }
+
+    func load(_ file: InternetArchive.File, of entry: InternetArchive.Entry, _ take: @escaping (Result<Data, Error>) -> Void) {
+        loading = entry.id
+        Task {
+            do { let data = try await InternetArchive().pages(file, of: entry); loading = nil; take(.success(data)) } catch { loading = nil; take(.failure(error)) }
+        }
     }
 }
 
@@ -210,49 +267,42 @@ extension Sheet {
     }
 }
 
-private struct Thumb: View {
-    let page: PDFPage?
-    @State private var picture: UIImage?
-    var body: some View {
-        Group { if let picture { Image(uiImage: picture).resizable().scaledToFit() } else { Color.paper } }
-            .aspectRatio(0.72, contentMode: .fit).background(Color.paper).clipShape(.rect(cornerRadius: 6))
-            .task { picture = page?.thumbnail(of: CGSize(width: 360, height: 500), for: .cropBox) }
-    }
-}
-
-/// A web page whose downloads come to the app.
 /// The page of the browser, and whether there is one before and after it.
 @MainActor @Observable private final class Web {
     private(set) var goesBack = false
     private(set) var goesOn = false
     @ObservationIgnored private var watched: [NSKeyValueObservation] = []
+    /// The title of a page, as soon as it has one.
+    @ObservationIgnored var titled: (String) -> Void = { _ in }
     /// Made once it is seen.
     @ObservationIgnored private(set) lazy var view: WKWebView = {
         let view = WKWebView()
-        watched = [view.observe(\.canGoBack) { [weak self] view, _ in MainActor.assumeIsolated { self?.goesBack = view.canGoBack } }, view.observe(\.canGoForward) { [weak self] view, _ in MainActor.assumeIsolated { self?.goesOn = view.canGoForward } }]
+        watched = [view.observe(\.canGoBack) { [weak self] view, _ in MainActor.assumeIsolated { self?.goesBack = view.canGoBack } }, view.observe(\.canGoForward) { [weak self] view, _ in MainActor.assumeIsolated { self?.goesOn = view.canGoForward } },
+                   view.observe(\.title) { [weak self] view, _ in MainActor.assumeIsolated { if let title = view.title, !title.isEmpty { self?.titled(title) } } }]
         return view
     }()
 }
 
+/// A web page whose downloads come to the app.
 private struct Browser: UIViewRepresentable {
     let web: Web
-    let address: URL
     let take: (URL) -> Void
     let failed: (String) -> Void
+    let titled: (String) -> Void
 
     func makeUIView(context: Context) -> WKWebView {
         let view = web.view
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
         view.allowsBackForwardNavigationGestures = true
-        view.load(URLRequest(url: address))
+        web.titled = titled
         return view
     }
-    func updateUIView(_ view: WKWebView, context: Context) {}
+    func updateUIView(_ view: WKWebView, context: Context) { (context.coordinator.owner, web.titled) = (self, titled) }
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
-        let owner: Browser
+        var owner: Browser
         private var files: [ObjectIdentifier: URL] = [:]
         init(_ owner: Browser) { self.owner = owner }
 

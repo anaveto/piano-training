@@ -21,9 +21,9 @@ struct PiecesView: View {
     @State private var showsChords = false
     @State private var photo: PhotosPickerItem?
     @State private var draft: Draft?
-    /// A PDF whose pages are read.
-    private struct Pages: Identifiable { let name: String, document: PDFDocument; var id: String { name } }
-    @State private var pages: Pages?
+    /// Pages from a file, to print or to read.
+    @State private var pages: Taken?
+    @State private var originals = Originals.shared
     @State private var problem: String?
     @State private var leaving: String?
     /// A picture of which all bars are wanted, or only some; and the exercise that was made of these.
@@ -69,6 +69,14 @@ struct PiecesView: View {
                         }
                     }
                 }
+                if !originals.loose.isEmpty {
+                    Section {
+                        ForEach(originals.loose) { one in
+                            Button { pages = one } label: { Named(Words(one.title, [one.place, one.count.map { counted($0, "page") } ?? "", one.added.formatted(date: .abbreviated, time: .omitted)].filter { !$0.isEmpty }.joined(separator: " · ")), stacked: true) }
+                                .deletes(one.title, "The pages go.", id: "pages-" + one.id, leaving: $leaving) { originals.delete(one) }
+                        }
+                    } header: { Text("Pages from files") } footer: { Text("To print as they are, or to read their notes.") }
+                }
                 if !pieces.listed.isEmpty {
                     Section {
                         NavigationLink("Options while playing") { OptionsPage(settings: $settings) }.padding(.vertical, 6)
@@ -93,7 +101,7 @@ struct PiecesView: View {
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .fullScreenCover(item: $page, onDismiss: { course.adopt(settings) }) { source in FewBars(player: player, from: source, hasWhole: true) { keep($0, $1) } }
         .fullScreenCover(isPresented: $showsChords, onDismiss: { course.adopt(settings) }) { ChordsView(player: player) }
-        .fullScreenCover(item: $pages, onDismiss: { course.adopt(settings) }) { ScoreFinder(title: $0.name, composer: "", place: .file($0.document), isAlone: true, player: player) { _ in } }
+        .sheet(item: $pages, onDismiss: { course.adopt(settings) }) { own in NavigationStack { ScorePages(taken: own, player: player, close: { pages = nil }) { _ in pages = nil } }.presentationSizing(.page) }
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
             do { take(try result.get()) } catch {
                 log.error("file not opened: \(error)")
@@ -211,16 +219,10 @@ struct PiecesView: View {
                 return read(picture)
             }
             if let own = PDFDocument(data: data), own.pageCount > 0 {
-                log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, a PDF of \(own.pageCount) pages\(PhotoReader.isThere ? "" : ", but this copy of the app has no reader")")
-                guard PhotoReader.isThere else { return problem = "This copy of the app has no reader of pages." }
-                return pages = Pages(name: url.deletingPathExtension().lastPathComponent, document: own)
+                log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, a PDF of \(own.pageCount) pages")
+                return pages = try originals.take(pages: data, url.lastPathComponent, from: "Files", for: ScorePiece(title: url.deletingPathExtension().lastPathComponent, composer: ""))
             }
-            var sheet = try Sheet(file: data)
-            if sheet.title.isEmpty { sheet.title = url.deletingPathExtension().lastPathComponent }
-            let piece = Work(id: Pieces.newID(), sheet: sheet, source: .file)
-            pieces.save(piece)
-            pieces.keep(data, "musicxml", of: piece.id)
-            log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, as \(piece.id), \(sheet.bars.count) bars")
+            _ = try originals.take(notes: data, url.lastPathComponent, from: "Files", for: ScorePiece(title: url.deletingPathExtension().lastPathComponent, composer: ""))
         } catch {
             log.error("file not taken in: \(url.lastPathComponent), \(data.count) bytes\(data.isEmpty ? "" : ", kept as " + log.keep(data, url.lastPathComponent)): \(error)")
             problem = "\(url.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)"
@@ -331,6 +333,10 @@ struct PieceView: View {
     @State private var message: String?
     @State private var showsOptions = false
     @State private var prints = false
+    @State private var showsPages = false
+    @State private var showsScores = false
+    /// Other notes of the piece, opened from its scores.
+    @State private var other: String?
 
     /// An exercise of Technique for what a passage needs.
     private struct Exercise: Hashable {
@@ -340,6 +346,12 @@ struct PieceView: View {
     }
 
     private var piece: Work? { pieces[id] }
+    /// The pages that its notes were read from.
+    private var original: Taken? { piece.flatMap(Originals.shared.pages) }
+    private func show(_ new: Work) {
+        (showsPages, showsScores) = (false, false)
+        if new.id != id { other = new.id }
+    }
     /// Bars that a change of the notes took away are no longer chosen.
     private var chosen: Range<Int>? {
         get { marked.map { $0.clamped(to: 0..<(piece?.sheet.bars.count ?? 0)) }.flatMap { $0.isEmpty ? nil : $0 } }
@@ -381,7 +393,13 @@ struct PieceView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             NavigationLink("Step by step") { LearningView(player: player, statistics: statistics, course: course, id: id) }
-            Button("Print", systemImage: "printer") { prints = true }
+            if original != nil {
+                Menu("Print", systemImage: "printer") {
+                    Button("The app's version", systemImage: "music.note") { prints = true }
+                    Button("The original pages", systemImage: "doc.richtext") { showsPages = true }
+                }
+            } else { Button("Print", systemImage: "printer") { prints = true } }
+            Button("Scores", systemImage: "books.vertical") { showsScores = true }
             Button("Options") { showsOptions = true }
             Button("Change notes") { if let piece { draft = Draft(piece, picture: UIImage(contentsOfFile: pieces.picture(id).path), bars: chosen, isNew: false) } }
         }
@@ -389,11 +407,14 @@ struct PieceView: View {
             NavigationStack { OptionsPage(settings: $settings).toolbar { Button("Done") { showsOptions = false } } }
         }
         .sheet(isPresented: $prints) { if let piece { PrintSheet(piece) } }
+        .sheet(isPresented: $showsPages) { if let original { NavigationStack { ScorePages(taken: original, player: player, close: { showsPages = false }) { show($0) } }.presentationSizing(.page) } }
+        .sheet(isPresented: $showsScores) { if let piece { ScoresSheet(piece: piece, player: player) { show($0) } } }
+        .navigationDestination(item: $other) { PieceView(player: player, statistics: statistics, course: course, id: $0) }
         .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .task(id: piece?.sheet) { await engrave() }
         .onChange(of: settings) { settings.save() }
-        .onPedal { if draft == nil, !showsOptions, !prints, piece != nil { play() } }
+        .onPedal { if draft == nil, !showsOptions, !prints, !showsPages, !showsScores, piece != nil { play() } }
         .onAppear {
             settings = .load()
             pieces.complete(id)

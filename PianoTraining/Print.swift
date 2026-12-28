@@ -12,6 +12,16 @@ struct PrintedScore: @unchecked Sendable {
         /// One page, and the sheet that goes through the printer.
         var page: CGSize { self == .henle ? CGSize(width: 235, height: 310) : CGSize(width: 210, height: 297) }
         var sheet: CGSize { self == .booklet ? CGSize(width: 420, height: 297) : page }
+
+        /// So many pages on the sides of the sheets, from left to right: each by its number from 0, or nothing.
+        func sides(_ count: Int, startsLeft: Bool = false) -> [[Int?]] {
+            guard self == .booklet else { return (0..<count).map { [$0] } }
+            if count == 1 { return [[nil, 0]] }
+            if count == 2 { return [[0, 1]] }
+            let skip = startsLeft ? 1 : 0, all = (count + skip + 3) / 4 * 4
+            func page(_ slot: Int) -> Int? { let own = slot - 1 - skip; return (0..<count).contains(own) ? own : nil }
+            return (0..<all / 4).flatMap { [[page(all - 2 * $0), page(1 + 2 * $0)], [page(2 + 2 * $0), page(all - 1 - 2 * $0)]] }
+        }
     }
     struct Unprintable: Error, CustomStringConvertible { let description: String }
 
@@ -130,14 +140,7 @@ struct PrintedScore: @unchecked Sendable {
     }
 
     /// What goes on each side of the sheets, from left to right: the pages by their number from 0, or nothing.
-    var sides: [[Int?]] {
-        guard paper == .booklet else { return pages.indices.map { [$0] } }
-        if pages.count == 1 { return [[nil, 0]] }
-        if pages.count == 2 { return [[0, 1]] }
-        let skip = startsLeft ? 1 : 0, all = (pages.count + skip + 3) / 4 * 4
-        func page(_ slot: Int) -> Int? { let own = slot - 1 - skip; return pages.indices.contains(own) ? own : nil }
-        return (0..<all / 4).flatMap { [[page(all - 2 * $0), page(1 + 2 * $0)], [page(2 + 2 * $0), page(all - 1 - 2 * $0)]] }
-    }
+    var sides: [[Int?]] { paper.sides(pages.count, startsLeft: startsLeft) }
 
     /// The note next to a point of a page, and where it stands, in millimetres.
     func note(at point: CGPoint, on page: Int) -> (place: String, box: CGRect)? {

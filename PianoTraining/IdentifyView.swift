@@ -187,6 +187,9 @@ struct IdentifyView: View {
     @State private var showsCamera = false
     @State private var photo: PhotosPickerItem?
     @State private var isNaming = false
+    /// The piece that was put on the user's list last, and the page that is opened from the line that says so.
+    @State private var added: String?
+    @State private var opened: String?
 
     private var list: PieceList { mine.list }
 
@@ -197,6 +200,8 @@ struct IdentifyView: View {
             if search.phase == .done { results }
         }
         .font(.title3)
+        .safeAreaInset(edge: .top, spacing: 0) { if let own = added.flatMap({ mine[$0] }) { told(own) } }
+        .navigationDestination(item: $opened) { id in RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id).onAppear { isBelow = true } }
         .background(Color.paper)
         .navigationTitle("What is this piece?")
         .navigationBarTitleDisplayMode(.inline)
@@ -292,14 +297,14 @@ struct IdentifyView: View {
     private func rows(_ matches: ArraySlice<Identifier.Match>) -> some View {
         ForEach(matches, id: \.piece) { match in
             let piece = search.piece(match), work = piece.id.flatMap { list[$0] }
-            row(work?.id ?? (match.piece < 0 ? piece.id : nil), work?.title ?? piece.title, work.map(list.composer) ?? piece.composer, work.map(detail) ?? "", match, piece.source)
+            row(work?.id ?? (match.piece < 0 ? piece.id : nil) ?? OwnPiece.id(piece.title, piece.composer), work?.title ?? piece.title, work.map(list.composer) ?? piece.composer, work.map(detail) ?? "", match, piece.source)
         }
     }
 
     /// What it is a part of, and its levels.
     private func detail(_ work: ListedPiece) -> String { [work.of ?? "", work.levels].filter { !$0.isEmpty }.joined(separator: " · ") }
 
-    private func row(_ id: String?, _ title: String, _ composer: String, _ detail: String, _ match: Identifier.Match?, _ source: Identifier.Piece.Source?) -> some View {
+    private func row(_ id: String, _ title: String, _ composer: String, _ detail: String, _ match: Identifier.Match?, _ source: Identifier.Piece.Source?) -> some View {
         let words = HStack(spacing: 12) {
             if let match {
                 let isOn = playing == match.piece
@@ -312,9 +317,23 @@ struct IdentifyView: View {
                 if source == .unsure { Text("The name is not checked").font(.body).foregroundStyle(.fairText) }
             }
             Spacer(minLength: 0)
-            if let id, let own = mine[id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else { AddButton { add(id, title, composer) } }
+            if let own = mine[id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else { AddButton { add(id, title, composer) } }
         }
-        return Group { if let id { NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id).onAppear { isBelow = true } } label: { words } } else { words } }
+        return NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, named: (title, composer)).onAppear { isBelow = true } } label: { words }
+    }
+
+    /// What the tap on a piece did, over the list wherever it stands, and the way to the piece.
+    private func told(_ own: OwnPiece) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(.goodText)
+            Text("“\(own.title)” is in your repertoire: \(own.state.rawValue).").frame(maxWidth: .infinity, alignment: .leading)
+            Button("Undo") { mine.remove(own.id); added = nil }.buttonStyle(.tall)
+            Button("Open") { opened = own.id }.buttonStyle(.main)
+        }
+        .font(.title3)
+        .padding(.horizontal, 20).padding(.vertical, 10)
+        .background(Color.card)
+        .overlay(alignment: .bottom) { Divider() }
     }
 
     private func play(_ match: Identifier.Match) {
@@ -330,13 +349,15 @@ struct IdentifyView: View {
     }
 
     private func name(_ work: ListedPiece?, _ title: String, _ composer: String) {
-        let own = work.map { mine.add($0) } ?? OwnPiece(id: "own-" + Pieces.newID(), title: title, composer: composer)
+        let own = work.map { mine.add($0) } ?? OwnPiece(id: OwnPiece.id(title, composer), title: title, composer: composer)
         if work == nil { mine.put(own) }
         search.name(own.id, own.title, own.composer)
+        withAnimation { added = own.id }
     }
 
-    private func add(_ id: String?, _ title: String, _ composer: String) {
-        if let work = id.flatMap({ list[$0] }) { mine.add(work) } else { mine.put(OwnPiece(id: "own-" + Pieces.newID(), title: title, composer: composer)) }
+    private func add(_ id: String, _ title: String, _ composer: String) {
+        if let work = list[id] { mine.add(work) } else { mine.put(OwnPiece(id: id, title: title, composer: composer)) }
+        withAnimation { added = id }
     }
 }
 
