@@ -398,11 +398,10 @@ struct Settings: Codable, Equatable {
     var homeOpen: Set<String> = []
     var motion = 0.2
 
-    /// Beats counted down, exercises ready ahead, and how loud the metronome is, per cent.
+    /// Beats counted down, and exercises ready ahead.
     var countdown = 4
     var ahead = 4
     var autoAhead = 4
-    var clickLevel = 100
     /// How loud the other beats of a bar are, per cent of the first.
     var weakBeat = 60
     /// Below so many beats a minute the metronome also ticks between them: so many times a minute at least and at most, and as loud as so many per cent of

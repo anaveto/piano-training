@@ -27,8 +27,9 @@ final class Player {
     @ObservationIgnored private var clicks = false
     @ObservationIgnored private var pianoLoaded = false
     @ObservationIgnored private var singerLoaded = false
-    /// How loud the clicks are: the first of a bar, the others, those between.
-    @ObservationIgnored private var forces: [UInt8] = [100, 80, 40]
+    /// How loud the clicks are beside each other: the first of a bar, the others, those between; and a singer comes with them.
+    @ObservationIgnored private var shares: [Float] = [1, 0.6, 0.36]
+    @ObservationIgnored private var clicksSing = false
     @ObservationIgnored private var playsKeys = false
     /// The last question on the sampler.
     @ObservationIgnored private var striking: Task<Void, Never>?
@@ -51,8 +52,19 @@ final class Player {
     private var onKeyboard: Bool { output == .keyboard && midi.receives }
     /// When everything sounds from the keyboard, the metronome too: a Kawai piano has one that it plays on being told, also in its headphones.
     var clicksOnKeyboard = UserDefaults.standard.object(forKey: "clicksOnKeyboard") as? Bool ?? true {
-        didSet { UserDefaults.standard.set(clicksOnKeyboard, forKey: "clicksOnKeyboard") }
+        didSet {
+            UserDefaults.standard.set(clicksOnKeyboard, forKey: "clicksOnKeyboard")
+            askPiano()
+        }
     }
+    /// The volume of the metronome, per cent of its usual one, from the iPad and from the piano. It holds from the next click on.
+    var clickLevel = UserDefaults.standard.object(forKey: "clickLevel") as? Int ?? 100 {
+        didSet {
+            UserDefaults.standard.set(clickLevel, forKey: "clickLevel")
+            setLevel()
+        }
+    }
+    static let clickLevels = 5...160
 
     init(_ midi: Midi) {
         self.midi = midi
@@ -249,14 +261,12 @@ final class Player {
         if !playsKeys && !clicks { engine.stop() }
     }
 
-    /// `level`: 1 for as loud as the recordings are. `weak`: the beats after the first of a bar, as a part of that; `between`: the ticks between beats, as a part of those.
-    /// `sings`: a singer comes too.
-    func startClicks(_ level: Float, weak: Float, between: Float, sings: Bool = false) {
-        clicks = true
-        loadTicks([1, weak, weak * between])
-        forces = [level, level * weak, level * weak * between].map { UInt8(min(127, max(1, 100 * $0.squareRoot()))) }
-        if onKeyboard, clicksOnKeyboard || sings { midi.kawai.begin(voice: sings) }
-        clicker.volume = level
+    /// `weak`: the beats after the first of a bar, as a part of that; `between`: the ticks between beats, as a part of those. `sings`: a singer comes too.
+    func startClicks(weak: Float, between: Float, sings: Bool = false) {
+        (clicks, clicksSing, shares) = (true, sings, [1, weak, weak * between])
+        loadTicks()
+        setLevel()
+        askPiano()
         do {
             try startEngine()
             playClicker()
@@ -265,29 +275,36 @@ final class Player {
         }
     }
 
-    /// Sounds one beat at a time of the host clock, tick and tock in turn, or what is `between` two beats, by a sound of its own: from the piano when
-    /// everything sounds there and it has answered, else from the iPad.
+    private func askPiano() { if clicks, onKeyboard, clicksOnKeyboard || clicksSing { midi.kawai.begin(voice: clicksSing) } }
+
+    /// At the most, the recording is as loud as the iPad can play it, and the piano strikes with 126 of 127.
+    private func setLevel() { clicker.volume = min(1, 0.62 * Float(clickLevel) / 100) }
+
+    /// How hard the piano strikes a click: its loudness goes by the square of that.
+    private func force(_ share: Float) -> UInt8 { UInt8(min(127, max(1, 100 * (share * Float(clickLevel) / 100).squareRoot()))) }
+
+    /// Sounds one beat at a time of the host clock, or what is `between` two beats, by a click of its own: from the piano when everything sounds there and
+    /// it has answered, else from the iPad.
     func click(at time: Double, strong: Bool, between: Bool = false) {
         log.debug("click at \(time) \(between ? "between" : "strong=\(strong)", privacy: .public)")
-        if !between { beat += 1 }
-        let turn = beat
-        guard onKeyboard, clicksOnKeyboard else { return tick(at: time, turn, strong: strong, between: between) }
+        let kind = between ? 2 : strong ? 0 : 1
+        guard onKeyboard, clicksOnKeyboard else { return tick(at: time, kind) }
         midi.kawai.whenKnown { [weak self] byPiano in
             guard let self else { return }
-            guard byPiano else { return self.tick(at: time, turn, strong: strong, between: between) }
-            // The bell and the click of its metronome (A♯0 and A0 of the drum sounds), and the closed hi-hat for what is between.
-            let key: UInt8 = between ? 42 : strong ? 34 : 33, late = max(0, time - AVAudioTime.seconds(forHostTime: mach_absolute_time()))
-            self.midi.send([0x90, key, self.forces[between ? 2 : strong ? 0 : 1]], after: late, channel: 9)
+            guard byPiano else { return self.tick(at: time, kind) }
+            // Of its drum sounds the stick on the rim, and two sticks struck together for what is between: dry clicks, the second one higher.
+            let key: UInt8 = between ? 31 : 37, late = max(0, time - AVAudioTime.seconds(forHostTime: mach_absolute_time()))
+            self.midi.send([0x90, key, self.force(self.shares[kind])], after: late, channel: 9)
             self.midi.send([0x80, key, 0], after: late + 0.04, channel: 9)
         }
     }
 
     /// Headphones play late, Bluetooth ones by 0.1 to 0.2 s: the beat goes out that much earlier.
-    private func tick(at time: Double, _ beat: Int, strong: Bool, between: Bool) {
+    private func tick(at time: Double, _ kind: Int) {
         #if !targetEnvironment(simulator)
         let start = time - AVAudioSession.sharedInstance().outputLatency, late = AVAudioTime.seconds(forHostTime: mach_absolute_time()) - start
         if late > 0 { log.notice("a beat comes \(Int(1000 * late)) ms late") }
-        clicker.scheduleBuffer(ticks[between ? 2 : beat % 2][strong ? 0 : 1], at: AVAudioTime(hostTime: AVAudioTime.hostTime(forSeconds: start)))
+        clicker.scheduleBuffer(ticks[kind], at: AVAudioTime(hostTime: AVAudioTime.hostTime(forSeconds: start)))
         #endif
     }
 
@@ -318,21 +335,23 @@ final class Player {
         #endif
     }
 
-    @ObservationIgnored private var beat = 0
-    /// A mechanical metronome (tools/make-ticks.py): tick and tock, each for the first beat of a bar and for the others, and a small, high one for what is between.
-    @ObservationIgnored private var ticks: [[AVAudioPCMBuffer]] = []
-    @ObservationIgnored private var levels: [Float] = []
+    /// Two clicks: one for the first beat of a bar and, softer, for the others, and a higher one for what is between. Those of a copy with the files that are
+    /// not in the repository (README.md), else those of a mechanical metronome (tools/make-ticks.py).
+    @ObservationIgnored private var ticks: [AVAudioPCMBuffer] = []
+    @ObservationIgnored private var loaded: [Float] = []
 
-    private func loadTicks(_ levels: [Float]) {
-        guard levels != self.levels else { return }
-        self.levels = levels
-        ticks = [("Tick", levels.prefix(2)), ("Tock", levels.prefix(2)), ("Between", [levels[2], levels[2]])].map { name, levels in levels.map { level in
-            let file = try! AVAudioFile(forReading: Bundle.main.url(forResource: name, withExtension: "wav")!)
+    private func loadTicks() {
+        guard loaded != shares else { return }
+        loaded = shares
+        let own = ["ClickOnBeat", "ClickBetween"].compactMap { Bundle.main.url(forResource: $0, withExtension: "wav") }
+        let files = own.count == 2 ? own : ["Tick", "Between"].map { Bundle.main.url(forResource: $0, withExtension: "wav")! }
+        ticks = zip([files[0], files[0], files[1]], shares).map { url, share in
+            let file = try! AVAudioFile(forReading: url)
             let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(file.length))!
             try! file.read(into: buffer)
-            for frame in 0..<Int(buffer.frameLength) { buffer.floatChannelData![0][frame] *= level }
+            for frame in 0..<Int(buffer.frameLength) { buffer.floatChannelData![0][frame] *= share }
             return buffer
-        } }
+        }
     }
 
     /// Plays a note or a pedal on the sampler, or on the singer's. Audio units take MIDI on any thread.
