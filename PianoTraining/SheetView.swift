@@ -21,7 +21,7 @@ struct Plate {
     init(_ piece: Piece, without hidden: Set<Int> = []) {
         let begins = Array(stride(from: 0, to: piece.ticks, by: piece.bar)) + [piece.ticks]
         engraving = Engraving(piece: piece, spots: [], lines: piece.lines.map { line in (begins.lastIndex { $0 <= line.start } ?? 0)..<max(1, begins.firstIndex { $0 >= line.end } ?? begins.count - 1) })
-        (self.begins, drawings, edges) = (begins, piece.lines.map { Drawing($0, of: piece, secret: hidden) }, piece.lines.map(\.edges))
+        (self.begins, drawings, edges, beats) = (begins, piece.lines.map { Drawing($0, of: piece, secret: hidden) }, piece.lines.map(\.edges), Beats(piece))
     }
 
     /// The notes of the drawing that stand for a note, or a chord, of the sheet.
