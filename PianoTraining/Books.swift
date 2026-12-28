@@ -519,6 +519,11 @@ final class BookReader {
                     if worth > best + 0.001 { (best, hits) = (worth, [entry]) } else if abs(worth - best) <= 0.001, hits.last?.work != entry.work { hits.append(entry) }
                 }
             }
+            // "Blue in Green" is not "Blue and Green Day", nor "Sweet Georgia Bright" "Sweet Georgia Brown": two words in common are not enough where the rest says something of its own.
+            if numbers.isEmpty, best < 0.99 {
+                hits = hits.filter { hit in ([hit.work.t] + (hit.work.also ?? [])).contains { isSaid($0, in: String(title), asked, name) } }
+                guard !hits.isEmpty else { continue }
+            }
             // One piece may stand in the list under several names, but not many pieces under one: "Hungarian dance" is one of them.
             guard best >= 0.66, hits.count <= 3 || Self.kinds.isDisjoint(with: Self.all(text)) && Set(hits.compactMap { $0.numbers.first.map { "\($0.kind)\($0.group) \($0.low)" } }).count <= 1 else { continue }
             // "Bourrée" by Handel, "Tarantelle" by Heller: he wrote several, and the line does not say which.
@@ -534,6 +539,25 @@ final class BookReader {
         }
         return namesakes.isEmpty ? [] : sameTitle(text, namesakes.sorted())
     }
+
+    /// The line has this title, or a part of it in one piece ("Over the Rainbow"), in two languages or with something in brackets; or the two differ in words that say nothing.
+    private func isSaid(_ title: String, in line: String, _ asked: Set<Set<String>>, _ composer: Set<String>) -> Bool {
+        func phrase(_ text: some StringProtocol) -> String { " " + PieceList.split(String(text)).joined(separator: " ") + " " }
+        let own = phrase(title), parts = [phrase(line)] + line.split(whereSeparator: "/()[]".contains).map { phrase($0) }
+        /// More than "dance" or "in G".
+        func hasName(_ text: String) -> Bool { !Self.bareWords(text).filter { $0.count > 2 && Int($0) == nil }.isSubset(of: Self.bare) }
+        if parts.contains(where: { hasName($0) && own.contains($0) || hasName(own) && $0.contains(own) }) { return true }
+        let words = Self.bareWords(title).subtracting(composer)
+        return asked.contains { asked in
+            let rest = words.symmetricDifference(asked)
+            return words.intersection(asked).count > 2 || rest.allSatisfy { word in
+                word.count < 3 || Int(word) != nil || Self.roman(word) != nil || Self.bare.contains(word) || Self.some.contains(word) || Self.empty.contains(word)
+                    // "Les vents en courroux", with one letter less.
+                    || word.count > 5 && rest.contains { $0 != word && abs($0.count - word.count) < 2 && PieceList.slips(Array($0.utf8), Array(word.utf8), most: 1) <= 1 }
+            }
+        }
+    }
+    private static let empty: Set<String> = ["arrangement", "arranged", "arr", "book", "version", "easy", "opening", "main", "opus", "posth", "posthumous", "anhang", "anh", "appendix", "saint"]
 
     /// "Arabesque, op. 100 no. 2", "A giddy girl": without a composer a title counts where it fits the pieces of one alone.
     private func unnamed(_ text: String, _ numbers: [Number]) -> [ListedPiece] {
@@ -621,13 +645,15 @@ final class BookReader {
     private func isNamesake(_ text: String, _ place: Int) -> Bool {
         let given = PieceList.split(list.composers[place].given ?? ""), surname = Set(PieceList.split(list.composers[place].name).map(PieceList.sound))
         guard !given.isEmpty, let colon = text.firstRange(of: ": "), Set(given.filter { $0.count > 2 }).isDisjoint(with: PieceList.split(String(text[..<colon.lowerBound]))) else { return false }
-        let others = text[..<colon.lowerBound].split(whereSeparator: "&/,;+".contains).compactMap { one -> [Character]? in
+        let others = text[..<colon.lowerBound].split(whereSeparator: "&/,;+".contains).compactMap { one -> [String]? in
             // "attrib. Beethoven": a name begins with a capital.
             let words = one.split { !$0.isLetter && $0 != "ʹ" }.map { (word: PieceList.split(String($0)).first.map { Self.spelled[$0] ?? $0 } ?? "", isLarge: $0.first!.isUppercase) }
             guard let at = words.lastIndex(where: { surname.contains(PieceList.sound($0.word)) }) else { return nil }
-            return words[..<at].filter { $0.isLarge && $0.word.count > 2 && !surname.contains(PieceList.sound($0.word)) }.compactMap(\.word.first)
+            return words[..<at].filter { $0.isLarge && $0.word.count > 2 && !surname.contains(PieceList.sound($0.word)) }.map(\.word)
         }
-        return !others.isEmpty && others.allSatisfy { !$0.isEmpty && Set($0).isDisjoint(with: given.compactMap(\.first)) }
+        // "Miles" is neither Charles nor Milton; "Frederic" is Frédéric, and Peter Tchaikovsky Pyotr, as there is one whom everybody knows.
+        let isKnown = byComposer[place]?.count ?? 0 > 50
+        return !others.isEmpty && others.allSatisfy { names in !names.isEmpty && !names.contains { name in given.contains { own in own.first == name.first && (own.count < 3 || isKnown || PieceList.slips(Array(own.utf8), Array(name.utf8), most: 3) <= max(2, name.count / 3) || name.count < 4 && own.hasPrefix(name.prefix(2))) } } }
     }
     /// The list has some works under another of that surname, who arranged them: "Freddie Freeloader". Its whole title has to stand in the line.
     private func sameTitle(_ text: String, _ composers: [Int]) -> [ListedPiece] {
