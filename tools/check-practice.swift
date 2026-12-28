@@ -144,9 +144,10 @@ struct Report {
                         if tries[item]! > settings.tries { report.often.append("day \(number) \(item) \(tries[item]!) times") }
                     }
                     var result = 0.0, new = false
+                    let asked = [.notes, .byEar, .theory].contains(block.subject) ? course.next(not: previous.last.map { "\($0)" }) : ""
                     switch block.subject {
-                    case .notes:
-                        let (question, isNew) = course.question(after: previous); previous = question; new = isNew
+                    case .notes where Quiz.kind(asked) == nil:
+                        let (question, isNew) = course.question(asked, after: previous); previous = question; new = isNew
                         clock += 1.5 + 0.8 * Double(question.count)
                         if isNew { _ = meet("n\(question[0])", .notes); course.shown("\(question[0])") } else {
                             // A row is harder than its notes one by one, less so with every row of that length.
@@ -154,8 +155,8 @@ struct Report {
                             let played = question.map { note in Double.random(in: 0..<1) < hold * meet("n\(note)", .notes) ? note : note + 1 }
                             course.answer(question, played, seconds: 1); result = played == question ? 1 : 0
                         }
-                    case .byEar, .theory:
-                        let item = course.next(), subject = block.subject; clock += 7
+                    case .notes, .byEar, .theory:
+                        let item = asked, subject = block.subject; clock += 7
                         if let part = block.part, block.kind == .area, course.part(of: item) != part { report.often.append("day \(number) \(item) in \(part)") }
                         if course.isNew(item) { _ = meet("b" + item, subject); course.shown(item); new = true; break }
                         // The later in the path, the harder: from an octave to chords in every inversion and phrases over two octaves.

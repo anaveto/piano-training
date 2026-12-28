@@ -52,7 +52,7 @@ func text(_ piece: Piece, _ from: Int = 0) -> String {
 
     // What sounds and what is answered, from the lowest note; Theory: what stands there, what is asked in words, and what is answered, from the tonic.
     func one(_ item: String, _ settings: Quiz) -> MusicKey { settings.keys(for: item, all: true).min { (abs($0.sharps), $0.rawValue) < (abs($1.sharps), $1.rawValue) }! }
-    same("Ear", Quiz.items.compactMap { item in
+    same("By ear", Quiz.items.compactMap { item in
         guard ![.melody, .voices, .side].contains(Quiz.kind(item)!), let own = Question(item, in: one(item, Quiz()), tempo: 90, given: true, phrase: 0) else { return nil }
         let low = own.sounds.map(\.key).min() ?? 0
         return (item, own.sounds.map { "\($0.key - low) \(Int(100 * $0.on)) \(Int(100 * $0.off))" }.sorted().joined(separator: ",") + " \(own.answer.map { $0.map { $0.key - low } })")

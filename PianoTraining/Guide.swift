@@ -58,7 +58,7 @@ struct Guide: Equatable {
         guard facts.isCheckUp else { return own }
         own.isCheckUp = true
         let kept: Set = ["Practice round", "On the page", "What to play", "What the app plays", "What counts", "1. Listen", "2. Copy", "3. Your own", "Trading fours"]
-        own.rows = own.rows.filter { kept.contains($0.head) || subject == .notes && $0.head == "What to do" }
+        own.rows = own.rows.filter { kept.contains($0.head) || subject == .notes && Quiz.kind(item) == nil && $0.head == "What to do" }
         if subject == .chords { own.rows.append(Row(head: "What counts", text: "All notes of the chord, in one hand or in both, in any position.")) }
         own.rows.append(Row(head: "In a check-up", text: "No sign or word is explained yet: what is not known is explained when it is worked on."))
         return own

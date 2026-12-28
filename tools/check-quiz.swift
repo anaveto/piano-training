@@ -391,7 +391,8 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
         }
         let share = Double(right) / Double(count)
         print("     \(name): after 6 weeks \(course.items(.known).count) of \(course.path.count) known, \((100 * share).rounded()) % right, kinds \(kinds.count)")
-        expect("\(name): between 75 and 95 % right", (0.75...0.95).contains(share), "\(share)")
+        // The melodies are twelve levels: once most of them are known there is little left to get wrong.
+        expect("\(name): between 75 and \(subject == .byEar ? 98 : 95) % right", (0.75...(subject == .byEar ? 0.98 : 0.95)).contains(share), "\(share)")
         expect("\(name): several kinds", subject == .byEar ? kinds == [.melody] : kinds.count >= 3)
     }
     }

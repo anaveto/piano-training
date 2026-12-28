@@ -708,7 +708,7 @@ final class Course {
         let notes = path.compactMap { Int($0) }, first = notes.filter { $0 / 12 == notes[0] / 12 }.count
         let reached = notes.contains { $0 / 12 != notes[0] / 12 && self["\($0)"].stage != .waiting }
         return "\(notes.filter { self["\($0)"].stage == .known }.count) of \(reached ? notes.count : first) notes" + (longest > 1 ? ", \(longest) in a row" : "")
-            + ", \(all.filter { Quiz.kind($0) != nil }.count) of \(path.filter { Quiz.kind($0) != nil }.count) intervals, chords and more"
+            + ", \(all.filter { Quiz.kind($0) != nil }.count) of \(path.filter { Quiz.kind($0) != nil }.count) others"
     }
 }
 
