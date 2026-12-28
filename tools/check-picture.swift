@@ -8,7 +8,7 @@ import os
 let log = Logger(subsystem: "check", category: "check")
 setvbuf(stdout, nil, _IOLBF, 0)
 let arguments = CommandLine.arguments, folder = URL(fileURLWithPath: arguments[2]), isPlain = arguments.count > 3
-if ProcessInfo.processInfo.environment["TRACE"] != nil { ScanSigns.trace = { print("       ", $0) } }
+if ProcessInfo.processInfo.environment["TRACE"] != nil { ScanSigns.traced = { print("       ", $0) } }
 for line in try String(contentsOfFile: arguments[1], encoding: .utf8).split(separator: "\n").map({ $0.components(separatedBy: "\t") }) {
     guard line.count == 3, let file = FileManager.default.contents(atPath: line[2]), var sheet = try? Sheet(file: file) else { print("BAD ", line[0], "is no sheet"); continue }
     let start = Date()

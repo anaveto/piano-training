@@ -996,7 +996,9 @@ struct ScanSigns {
         }
         said.append("\(count) places read for words")
     }
-    nonisolated(unsafe) static var trace: (String) -> Void = { _ in }
+    /// For tools/check-picture: what was seen where, and what became of it.
+    nonisolated(unsafe) static var traced: ((String) -> Void)?
+    private static func trace(_ text: @autoclosure () -> String) { if let traced { traced(text()) } }
 }
 
 /// How a page lies in a picture: taken from above it may come on its side or upside down.
