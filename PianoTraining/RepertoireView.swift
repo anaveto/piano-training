@@ -264,6 +264,8 @@ struct RepertoirePiece: View {
     /// Easier (-1), alike and harder pieces.
     @State private var like: [Int: [ListedPiece]] = [:]
     @State private var printed: PrintSheet?
+    /// Movements, or the pieces of a set.
+    @State private var parts: [ListedPiece] = []
 
     private var work: ListedPiece? { mine.list[id] }
     private var own: OwnPiece? { mine[id] }
@@ -317,7 +319,21 @@ struct RepertoirePiece: View {
                 }
                 // By hand, so only where nothing else has it.
                 if !(work?.isTyped ?? false), work?.page == nil || !ScoreFinder.readsScans, own?.work.flatMap({ Pieces.shared[$0] }) == nil { Button("Look for it at MuseScore", systemImage: "magnifyingglass") { finder = .museScore(work?.scores?.first { $0.first == "musescore" }?.last) } }
-            } header: { Text("Score") } footer: { if let source = Pieces.shared.scores?.entries.first(where: { $0.id == id })?.source { Text("In the app: \(source).") } }
+            } header: { Text("Score") } footer: {
+                if let source = Pieces.shared.scores?.entries.first(where: { $0.id == id })?.source { Text("In the app: \(source).") } else if own?.work.flatMap({ Pieces.shared[$0] }) == nil {
+                    Text(parts.contains(where: \.isTyped) ? "The scores stand at its parts below." : work?.page == nil ? "The app has no notes of this piece. Play it from your book, or take a file from MuseScore." : ScoreFinder.readsScans ? "The app has no notes of this piece. It reads them from the pages at IMSLP." : "The app has no notes of this piece, and this version cannot read them from a scan. Print the scan and play from it, or take a file from MuseScore.")
+                }
+            }
+            if !parts.isEmpty {
+                Section("Its parts") { ForEach(parts) { part in
+                    NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: course, id: part.id) } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(part.title)
+                            Text(part.levels + (part.isTyped ? " · score in the app" : "")).font(.body).foregroundStyle(.secondary)
+                        }
+                    }
+                } }
+            }
             let books = Books.shared.books(with: id)
             if !books.isEmpty { Section("In your books") { ForEach(books) { book in NavigationLink { BookPage(player: player, statistics: statistics, course: course, id: book.id) } label: { Text([book.name, book.detail].filter { !$0.isEmpty }.joined(separator: " · ")) } } } }
             if work != nil {
@@ -337,6 +353,7 @@ struct RepertoirePiece: View {
         .background(Color.paper)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { parts = mine.list.parts(of: id) }
         .task {
             guard let work, like.isEmpty else { return }
             let list = mine.list

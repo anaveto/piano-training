@@ -2478,6 +2478,26 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(any("Scans at IMSLP").waitForExistence(timeout: 5))
         shot("learning")
+        // One that only scans hold: the page says so and offers what there is.
+        app.navigationBars.buttons.firstMatch.tap()
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("rachmaninoff op 3 no 2")
+        let bare = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'in C-sharp minor' AND label CONTAINS 'Moscow'")).firstMatch
+        XCTAssertTrue(bare.waitForExistence(timeout: 10))
+        bare.tap()
+        XCTAssertTrue(any("cannot read them from a scan").waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Work on it"].exists)
+        shot("only a scan")
+        // A sonata leads to its movements.
+        app.navigationBars.buttons.firstMatch.tap()
+        app.searchFields.firstMatch.buttons.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("beethoven op 53")
+        let sonata = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Waldstein'")).firstMatch
+        XCTAssertTrue(sonata.waitForExistence(timeout: 10))
+        sonata.tap()
+        XCTAssertTrue(any("The scores stand at its parts below").waitForExistence(timeout: 10))
+        XCTAssertTrue(any("Allegro con brio").exists)
+        shot("parts")
     }
 
     /// The user's books, without a keyboard: by number and by title, one that nobody knows, pieces by hand, and what follows for the other pages. The camera is not in the simulator.

@@ -98,6 +98,10 @@ func check(_ right: Bool, _ what: String) {
         check(after.picks()[safe: 4].map { $0.work.id != first && $0.area == nil } ?? false, "read at sight: another one comes on the same day")
     }
     check(next.picks()[safe: 4]?.work.id != NextPieces(list: list, own: [], unwanted: [], weak: weak, reads: 4, day: 9001).picks()[safe: 4]?.work.id, "another piece to read the next day")
+    for (id, count) in [("beethoven-op53", 3), ("schumann-op15", 13), ("bach-bwv847", 1)] {
+        let parts = list.parts(of: id)
+        check(parts.count >= count && parts.contains(where: \.isTyped), "\(id), its parts: " + parts.map { $0.title + ($0.isTyped ? "" : " (no score)") }.joined(separator: " · "))
+    }
     if let one = list.search("chopin op 28 no 4").works.first { for way in -1...1 {
             let all = list.like(one, way)
             check(!all.isEmpty && all.allSatisfy { way == 0 || Double(way) * ($0.play! - one.play!) >= 0.5 }, "\(["easier", "alike", "harder"][way + 1]): " + all.map { "\(list.composers[$0.c].name) \($0.title) \($0.play!)" }.joined(separator: " · "))
