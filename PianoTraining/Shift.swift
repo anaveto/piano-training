@@ -28,7 +28,7 @@ enum Shift {
         guard (4...14).contains(own.count), let begin = own.first?.start else { return nil }
         let steps = own.map(\.note.step), keys = own.map(\.note.key)
         guard steps.max()! - steps.min()! <= 4, keys.max()! - keys.min()! <= 7, Set(keys).count > 2 else { return nil }
-        return Phrase(title: "“\(tune.title)”", isMinor: tune.minor, notes: own.map { Phrase.Note(letters: $0.note.step - tonic.step, semitones: $0.note.key - tonic.key, start: $0.start - begin, length: min(960, $0.end - $0.start)) })
+        return Phrase(title: "“\(tune.title)”", isMinor: tune.minor, notes: own.map { Phrase.Note(letters: $0.note.step - tonic.step, semitones: $0.note.key - tonic.key, start: $0.start - begin, length: min(960, $0.end - $0.start)) }, swing: Phrase.swing(song.swing, at: begin))
     }
 
     /// Whole tunes that stay within an octave.

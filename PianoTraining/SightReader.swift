@@ -2093,7 +2093,8 @@ final class SightReader {
             let at = passage.start + passage.sounds(tick) * passage.tick
             guard at < time else { return }
             let before = tick < (click.passage == playing ? from : 0), bars = settings.options.clickBars + settings.options.silentBars
-            let silent = settings.options.silentBars > 0 && tick >= piece.upbeat && (tick - piece.upbeat) / piece.bar % bars >= settings.options.clickBars
+            let bar = (piece.begins.lastIndex { $0 <= tick } ?? 0) - (piece.upbeat > 0 ? 1 : 0)
+            let silent = settings.options.silentBars > 0 && bar >= 0 && bar % bars >= settings.options.clickBars
             let isLeft = !beat.isStrong && passage.tapping.map { own in own.isSparse && own.bends.contains { tick > $0.start && tick < $0.end } } ?? false
             // Those between two exercises that passed while the first one was judged are left out.
             if before || settings.metronome && !silent && !isLeft, !passage.comesLate || at > time - 0.5 {
