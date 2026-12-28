@@ -2,7 +2,8 @@ import Foundation
 
 /// The ticks between slow beats. They go along with what is written: each of them lies where a hand's own division of the beat has a note, or all notes of
 /// the hand lie on ticks. Where the hands divide a beat differently only the parts of both together are such ticks, six for three against two; where these
-/// would come too fast, the ticks go along with the hand that divides the beat as the metre does.
+/// would come too fast, the ticks go along with the hand that divides the beat as the metre does. A slow beat never stays empty: where every division is too
+/// fast, as seven to a beat, the slowest of them ticks.
 enum Ticks {
     /// In how many parts a beat of so many seconds ticks. `hands`: in how many parts each hand divides it.
     static func parts(_ seconds: Double, _ hands: [Int], isCompound: Bool = false, _ settings: Settings) -> Int {
@@ -15,16 +16,23 @@ enum Ticks {
             let fitting = (own + [1, 2, 4, 8, 16].map { all * $0 }).filter { $0 > 1 && speed($0) < Double(settings.divideMost) + 0.01 }
             return fitting.first { speed($0) > Double(settings.divideLeast) - 0.01 } ?? fitting.max()
         }
-        let hands = hands.filter { $0 > 1 }
-        guard !hands.isEmpty else { return best([isCompound ? 3 : 2]) ?? 1 }
-        return best(hands) ?? hands.sorted { (isOther($0) ? 1 : 0, $0) < (isOther($1) ? 1 : 0, $1) }.lazy.compactMap { best([$0]) }.first ?? 1
+        let played = hands.filter { $0 > 1 }, hands = played.isEmpty ? [isCompound ? 3 : 2] : played
+        return best(hands) ?? hands.sorted { (isOther($0) ? 1 : 0, $0) < (isOther($1) ? 1 : 0, $1) }.lazy.compactMap { best([$0]) }.first
+            ?? hands.map { hand in (2...hand).first { hand % $0 == 0 }! }.min()!
     }
 
     /// The first of these numbers of parts that is not too slow.
     static func parts(_ seconds: Double, of all: [Int], _ settings: Settings) -> Int {
         guard settings.divides, seconds > 0, 60 / seconds < Double(settings.divideBelow) - 0.01 else { return 1 }
         let fitting = all.filter { Double($0) * 60 / seconds < Double(settings.divideMost) + 0.01 }
-        return fitting.first { Double($0) * 60 / seconds > Double(settings.divideLeast) - 0.01 } ?? fitting.max() ?? 1
+        return fitting.first { Double($0) * 60 / seconds > Double(settings.divideLeast) - 0.01 } ?? fitting.max() ?? all.filter { $0 > 1 }.min() ?? 1
+    }
+
+    /// In how many parts a hand divides a beat whose notes and rests begin at these ticks after it. The times of seven or nine to a beat are rounded.
+    static func parts(_ starts: Set<Int>, of beat: Int) -> Int {
+        let exact = beat / starts.reduce(beat, common)
+        guard exact > 32 else { return exact }
+        return (7...32).first { parts in beat % parts != 0 && starts.allSatisfy { abs($0 * parts - Int((Double($0 * parts) / Double(beat)).rounded()) * beat) <= parts } } ?? exact
     }
 
     /// Where they sound after a beat that lasts so many seconds.
@@ -111,13 +119,13 @@ extension Passage {
             let count = Ticks.parts(seconds, of: all, settings), begin = sounds(at)
             return (count == 2 ? [at + beat / 2] : (1..<count).map { Int(swung.written(begin + Double($0 * beat) / Double(count)).rounded()) }).filter { $0 < piece.ticks }
         }
-        // What each hand has of each beat as long as this one, as the largest part that all of its notes and rests lie on.
-        var parts: [Int: [Int: Int]] = [:]
+        // Where the notes and rests of each hand begin in each beat as long as this one.
+        var starts: [Int: [Int: Set<Int>]] = [:]
         for (index, note) in piece.notes.enumerated() where note.end > note.start && note.touch != .grace && note.touch != .ornament && isPlayed(index) {
             let own = beats.number(at: Double(note.start)), into = note.start - beats[own].tick
-            if into > 0, beats[own].length == beat { parts[own, default: [:]][note.staff] = Ticks.common(parts[own]?[note.staff] ?? beat, into) }
+            if into > 0, beats[own].length == beat { starts[own, default: [:]][note.staff, default: []].insert(into) }
         }
-        let all = parts.mapValues { $0.values.map { beat / $0 }.sorted() }
+        let all = starts.mapValues { $0.values.map { Ticks.parts($0, of: beat) }.sorted() }
         // A beat with nothing in it, one of the count too, ticks as most of the others do.
         let usual = Dictionary(grouping: all.values) { $0 }.max { ($0.value.count, $1.key.count, $1.key.reduce(0, +)) < ($1.value.count, $0.key.count, $0.key.reduce(0, +)) }?.key
         return Ticks.places(own, seconds, all[number] ?? usual, settings).filter { $0 < piece.ticks }

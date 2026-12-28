@@ -347,7 +347,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             }
             if count != between.count { odd.append("\(between.count - count) ticks without a beat") }
             let all = (clicks + between).sorted()
-            if let least = zip(all, all.dropFirst()).map({ $1 - $0 }).min(), least < 0.199 { odd.append("\(Int(1000 * least)) ms between two") }
+            if let least = zip(all, all.dropFirst()).map({ $1 - $0 }).min(), least < min(0.2, Double(own.beat) * own.tick / Double(parts)) - 0.003 { odd.append("\(Int(1000 * least)) ms between two") }
         }
         if pauses {
             hand.go(own.start + 2.2 * Double(own.beat) * own.tick); reader.pause()
@@ -372,18 +372,28 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     for (tempo, parts) in [(30, 6), (45, 3), (60, 3), (87, 3), (90, 1), (120, 1)] { read("6/8", eighths, tempo, parts, pauses: tempo == 60) }
     // Six to a beat would be too fast from 51 on: the ticks go with the hand in eighths.
     for (tempo, parts) in [(30, 6), (45, 6), (55, 2), (60, 1)] { read("three against two", against, tempo, parts) }
-    // From the slowest tempo there is up to 59, whatever the hands divide the beat into: no more than a second without a tick, and none closer than 0.2 s.
-    let all: [(hands: [Int], isCompound: Bool)] = [([], false), ([2], false), ([3], false), ([4], false), ([5], false), ([6], false), ([7], false), ([8], false), ([2, 3], false), ([3, 4], false), ([2, 5], false),
-                                                   ([], true), ([3], true), ([6], true), ([2], true), ([4], true), ([2, 3], true), ([3, 4], true), ([5], true)]
+    // Seven and nine to a beat, whose times are rounded: seven tick below 60, too, where they are closer than 0.2 s.
+    let sevens = piece(sheet([(0, "C4:16s D4:16s E4:16s F4:16s G4:16s F4:16s E4:16s D4:4 C4:16s D4:16s E4:16s F4:16s G4:16s F4:16s E4:16s D4:4 | C4:1"), (1, "C3:4 G3:4 C3:4 G3:4 | C3:1")]))
+    for (tempo, parts) in [(12, 7), (30, 7), (42, 7), (43, 7), (50, 7), (59, 7), (60, 1)] { read("seven to a beat", sevens, tempo, parts, pauses: tempo == 50) }
+    expect("the parts of rounded times: \([7, 9, 11, 13, 14].map { all in Ticks.parts(Set((1..<all).map { Int((Double($0) * 480 / Double(all)).rounded()) }), of: 480) })", [5, 7, 8, 9, 11, 13, 14, 16, 32].allSatisfy { all in
+        [240, 480, 720, 960, 1440].allSatisfy { beat in beat / all < 15 || Ticks.parts(Set((1..<all).map { Int((Double($0 * beat) / Double(all)).rounded()) }), of: beat) == all }
+    })
+    // From the slowest tempo there is up to 59, whatever the hands divide the beat into: no more than a second without a tick, and none closer than 0.2 s
+    // but where the hands have no slower division.
+    let all: [(hands: [Int], isCompound: Bool)] = [([], false), ([2], false), ([3], false), ([4], false), ([5], false), ([6], false), ([7], false), ([8], false), ([9], false), ([11], false), ([13], false), ([14], false), ([5, 7], false), ([7, 11], false), ([2, 3], false), ([3, 4], false), ([2, 5], false),
+                                                   ([], true), ([3], true), ([6], true), ([2], true), ([4], true), ([2, 3], true), ([3, 4], true), ([5], true), ([7], true), ([11], true)]
     var silent: [String] = []
     for (hands, isCompound) in all {
         for tempo in 10..<60 {
             let seconds = 60 / Double(tempo) * (isCompound ? 1.5 : 1), parts = Ticks.parts(seconds, hands, isCompound: isCompound, Settings()), gap = seconds / Double(parts)
-            if gap > 1.001 || parts > 1 && gap < 0.199 { silent.append("\(hands)\(isCompound ? " in 6/8" : "") at \(tempo): \(parts), \((100 * gap).rounded() / 100) s") }
+            let slowest = hands.map { hand in (2...hand).first { hand % $0 == 0 }! }.min() ?? 2
+            if parts < 2 || gap > 1.001 || gap < 0.199 && parts != slowest { silent.append("\(hands)\(isCompound ? " in 6/8" : "") at \(tempo): \(parts), \((100 * gap).rounded() / 100) s") }
         }
     }
-    // Seven notes to a beat are five in a second there themselves.
-    expect("ticks from 10 to 59: \(silent.isEmpty ? "all" : "but \(silent)")", silent.allSatisfy { $0.hasPrefix("[7] at ") && $0.contains(": 1,") })
+    expect("ticks from 10 to 59: \(silent.isEmpty ? "all" : "but \(silent)")", silent.isEmpty)
+    expect("seven to a beat from 43 to 59: seven", (43...59).allSatisfy { Ticks.parts(60 / Double($0), [7], Settings()) == 7 })
+    var few = Settings(); few.divideMost = 100
+    expect("no more than 100 a minute set: from 10 to 59 no beat without ticks", all.allSatisfy { own in (10..<60).allSatisfy { Ticks.parts(60 / Double($0) * (own.isCompound ? 1.5 : 1), own.hands, isCompound: own.isCompound, few) > 1 || Double($0) / (own.isCompound ? 1.5 : 1) >= 60 } })
     expect("as written", [Ticks.parts(6, [2], Settings()), Ticks.parts(6, [3], Settings()), Ticks.parts(9, [3], isCompound: true, Settings()), Ticks.parts(2, [3, 4], Settings()), Ticks.parts(60.0 / 59, [2, 3], Settings())] == [8, 12, 12, 4, 2])
     for tempo in [30, 45] { read("4/4", plain, tempo, tempo == 30 ? 4 : 2, pauses: true); read("three against two", against, tempo, 6, pauses: true) }
     var off = Settings(); off.divides = false
