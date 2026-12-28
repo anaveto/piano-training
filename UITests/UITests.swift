@@ -2999,6 +2999,30 @@ final class UITests: XCTestCase {
         shot("its page")
     }
 
+    /// A piece that no list knows, added by hand: it has every way to a score, and its name is what each place is asked for.
+    func testPieceByHand() throws {
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
+        write("Zwiefacher vom Quittenhof")
+        let add = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add “' AND label ENDSWITH 'by hand'")).firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        shot("search")
+        add.tap()
+        if app.buttons["Cancel"].firstMatch.waitForExistence(timeout: 2) { app.buttons["Cancel"].firstMatch.tap() }
+        let piece = app.staticTexts["Zwiefacher vom Quittenhof"].firstMatch
+        XCTAssertTrue(piece.waitForExistence(timeout: 10))
+        scroll(to: piece)
+        piece.tap()
+        func way(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
+        scroll(to: way("Choose pictures of the pages"))
+        for name in ["IMSLP", "MuseScore", "Internet Archive", "Other places", "Open a file"] { XCTAssertTrue(way(name).exists, name) }
+        shot("the piece")
+        way("Internet Archive").tap()
+        sleep(20)
+        shot("Internet Archive")
+    }
+
     /// A file that a page of the web holds: tapped there, and by its address, with notes and with pages.
     func testScoreFromWeb() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
