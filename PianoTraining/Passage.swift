@@ -107,7 +107,10 @@ final class Passage {
         if share == 0.5 { swung = swung.at(pace) }
         if !own.symbols.isEmpty { tapping?.symbols = own.symbols }
     }
-    let settings: Settings
+    /// Those it was made with: it is judged by them to its end.
+    private(set) var settings: Settings
+    /// When its colours come is only shown: that holds at once.
+    func show(_ settings: Settings) { if settings.scoresBars != self.settings.scoresBars { self.settings.scoresBars = settings.scoresBars } }
     /// A press counts for a note up to so many seconds before or after its time.
     /// In Rhythm twice as far off as is green, at the most.
     var reach: Double { Double(tapping == nil ? settings.reach : min(settings.reach, 2 * settings.timing)) / 1000 }

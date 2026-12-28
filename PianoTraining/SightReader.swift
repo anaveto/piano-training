@@ -278,6 +278,10 @@ final class SightReader {
         var act = acts.map(\.act).max() ?? .none
         if isFree != old.isFree { act = .made }
         let why = "\(paths)"
+        passages.forEach { $0.show(settings) }
+        /// Its area was just switched off: it is still played, and nothing after it.
+        func isOff(_ number: Int) -> Bool { item(of: number).map { course.isOff($0) && !Area(subject: course.subject, part: course.part(of: $0)).isOff(old.settings) } ?? false }
+        if act == .none, isOff(playing) { act = .next }
         guard act != .none else { return log.notice("settings \(why, privacy: .public): the exercise goes on") }
         let runs = phase == .playing
         if runs {
@@ -289,7 +293,7 @@ final class SightReader {
             guard phase != .stopped else { return }
         }
         while answered < playing { answer() }
-        let number = playing, own = item(of: number), isOff = own.map { course.isOff($0) && !Area(subject: course.subject, part: course.part(of: $0)).isOff(old.settings) } ?? false
+        let number = playing, isOff = isOff(number)
         // A piece by itself is what was opened: only its signs may be others.
         if act == .choice { act = isOff || part != nil || fits(number, old.settings) ? .next : .made }
         if act == .made, isOff { act = .rules }
