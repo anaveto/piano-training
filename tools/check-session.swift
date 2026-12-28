@@ -587,7 +587,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         all += [("\(subject.rawValue), check-up", subject, true, false, { _ in }), ("\(subject.rawValue), automatic", subject, false, false, { _ in }), ("\(subject.rawValue), chosen", subject, false, false, { $0[keyPath: automatic] = false })]
     }
     for (subject, _) in subjects where [.rhythm, .harmony, .leads].contains(subject) {
-        for isCheckUp in [true, false] { all.append(("heard first: \(subject.rawValue), \(isCheckUp ? "check-up" : "automatic")", subject, isCheckUp, false, { ($0.rhythm.listens, $0.harmony.listens, $0.leads.listens) = (true, true, true) })) }
+        for isCheckUp in [true, false] { all.append(("heard first: \(subject.rawValue), \(isCheckUp ? "check-up" : "automatic")", subject, isCheckUp, false, { $0.listens = true })) }
     }
     all.append(("technique, chosen, faster each time", .technique, false, false, { ($0.autoTechnique, $0.technique.pushes) = (false, true) }))
     all += [("a piece", .passages, false, true, { _ in }), ("passages, automatic", .passages, false, false, { _ in })]

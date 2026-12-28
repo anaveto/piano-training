@@ -8,4 +8,9 @@ extension MusicKey {
     private static let places: [Double] = uses.indices.map { own in Double(uses.indices.filter { uses[$0] > uses[own] || uses[$0] == uses[own] && $0 < own }.count) * 7 / 29 }
     /// Its place among all 30 keys, major and minor together, the most frequent first, on the measure of signs: 0 for the first one, 7 for the last.
     var place: Double { Self.places[rawValue] }
+
+    /// The place of a signature on the same measure, for music that is taken by its signs whatever its mode: a major key and its relative minor counted together.
+    static func place(signs: Int) -> Double { Double(signatures.firstIndex(of: signs)!) / 2 }
+    private static let signatures = (-7...7).sorted { (-both($0), $0) < (-both($1), $1) }
+    private static func both(_ signs: Int) -> Double { uses[signs + 7] + uses[signs + 22] }
 }

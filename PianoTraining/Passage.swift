@@ -156,6 +156,8 @@ final class Passage {
         let ringsFor: Double?
         /// The hand has to leave it, or what it holds with it, for a key more than a tenth away, before its end or at it.
         let isLeft: Bool
+        /// The hand strikes other keys while it holds this one.
+        let isUnder: Bool
         /// What the pedal did wrong for this note, and how long the note sounded with it, in seconds.
         var pedal: Slip?, sounded = 0.0
         /// It was let go too soon, or held too long; into a rest: that counts for it.
@@ -302,7 +304,7 @@ final class Passage {
                            on: time(on), off: time(off), early: min(far(on), before), late: min(far(on) + lag, after),
                            exact: exact, lag: lag, last: lag > 0 ? lag + min(exact, max(0.02, room)) : exact, rolled: group.contains { piece.notes[$0].touch == .rolled },
                            held: ranges.map(\.lowerBound).min()!...max(under, ranges.map(\.upperBound).max()!), ringsFor: rings(staff, at: off, among: played),
-                           isLeft: leaves(played[staff] ?? [], from: on, to: off))
+                           isLeft: leaves(played[staff] ?? [], from: on, to: off), isUnder: played[staff]?.contains { $0.start > on && $0.start < off } == true)
             }
         }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
         rests = piece.notes.indices.filter { settings.judgeRests && piece.notes[$0].key == 0 && isPlayed($0) }.map {
@@ -744,8 +746,9 @@ final class Passage {
 
     private var hasAll: Bool {
         // A melody stands out of what the same hand plays below it: how loud each note may be is judged there.
-        let offs = dues.filter { due in marks[due.notes[0]] == .off && faults[due.notes[0]].map { !Set($0).isSubset(of: [.loud, .soft]) } ?? true }.count
-        return next == nil && !dues.isEmpty && wrong == 0 && 100 * offs <= settings.strict.offs * dues.count && expressed.right == expressed.count
+        func areFew(_ dues: [Due]) -> Bool { 100 * dues.filter { due in marks[due.notes[0]] == .off && faults[due.notes[0]].map { !Set($0).isSubset(of: [.loud, .soft]) } ?? true }.count <= settings.strict.offs * dues.count }
+        // In Technique what is held while the others play is few among them: it counts by itself, too.
+        return next == nil && !dues.isEmpty && wrong == 0 && areFew(dues) && (!isByHand || areFew(dues.filter(\.isUnder))) && expressed.right == expressed.count
     }
 
     /// Notes missed or played wrong, and other keys pressed.
