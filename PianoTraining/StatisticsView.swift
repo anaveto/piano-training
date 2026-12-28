@@ -26,9 +26,9 @@ struct ErrorsView: View {
                 .pickerStyle(.segmented)
                 .fixedSize()
                 Button { showsProgress = true } label: {
-                    Image(systemName: "chart.line.uptrend.xyaxis").font(.title3).frame(width: 44, height: 32).contentShape(.rect)
+                    Image(systemName: "chart.line.uptrend.xyaxis").font(.title3).frame(width: 44, height: 44).contentShape(.rect)
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.borderless).padding(.vertical, -6)
                 .accessibilityLabel("Progress")
             }
             if ranked.isEmpty { Text("No errors yet").font(.subheadline).foregroundStyle(.secondary) }
@@ -55,9 +55,9 @@ struct TallyRow: View {
     var body: some View {
         let wrong = tally.errors.formatted(.number.precision(.fractionLength(0...1)))
         GeometryReader { area in
-            let words = hasLongNames ? max(72, area.size.width * 0.4) : 72, room = max(0, area.size.width - words - 120)
+            let words = hasLongNames ? max(96, area.size.width * 0.4) : 96, room = max(0, area.size.width - words - 120)
             HStack(spacing: 12) {
-                Text(name).bold().lineLimit(1).minimumScaleFactor(0.6).frame(width: words, alignment: .leading)
+                Text(name).bold().lineLimit(1).minimumScaleFactor(0.87).frame(width: words, alignment: .leading)
                 HStack(spacing: 0) {
                     color.frame(width: room * tally.errors / Double(most))
                     Color.track.frame(width: room * tally.points / Double(most))
@@ -86,7 +86,7 @@ struct ProgressSheet: View {
 
     var body: some View {
         let ranked = subject.ranked(statistics.allTime(subject))
-        let total = ranked.filter { chosen == nil || $0.name == chosen }.reduce(Tally()) { $0 + $1.tally }
+        let total = sum(statistics.allTime(subject))
         NavigationStack {
             PaperList {
                 Section {
@@ -98,15 +98,9 @@ struct ProgressSheet: View {
                     Text("Right by day" + (chosen.map { ": \($0)" } ?? "")).textCase(chosen == nil ? .uppercase : nil)
                 }
                 if let course, subject == .keys, !course.curve.isEmpty { ReadingLevels(course: course) }
-                Section("Most errors, all time") {
-                    ForEach(ranked, id: \.name) { row in
-                        Button { chosen = chosen == row.name ? nil : row.name } label: {
-                            TallyRow(name: row.name, tally: row.tally, color: color, hasLongNames: subject.hasLongNames(ranked.map(\.name)), most: ranked.map(\.tally.count).max()!).padding(.vertical, 4)
-                        }
-                        .buttonStyle(.plain)
-                        .listRowBackground(chosen == row.name ? Color.button.opacity(0.4) : Color.card)
-                    }
-                }
+                let parts = subject == .theory ? Quiz.Kind.Part.allCases.map { (name: $0.rawValue, tally: sum(statistics.allTime(subject), of: $0.rawValue)) }.filter { $0.tally.count > 0 } : []
+                if !parts.isEmpty { Section("By what is asked") { rows(parts) } }
+                Section("Most errors, all time") { rows(ranked) }
             }
             .font(.title3)
             .navigationTitle(subject.title)
@@ -115,9 +109,26 @@ struct ProgressSheet: View {
         }
     }
 
+    /// What one row counts; all of them without one. A part of Theory has the questions of several.
+    private func sum(_ tallies: [String: Tally], of name: String? = nil) -> Tally {
+        let name = name ?? chosen
+        if let part = name.flatMap(Quiz.Kind.Part.init) { return tallies.filter { Quiz.kind($0.key)?.part == part }.values.reduce(Tally(), +) }
+        return subject.ranked(tallies).filter { name == nil || $0.name == name }.reduce(Tally()) { $0 + $1.tally }
+    }
+
+    private func rows(_ ranked: [(name: String, tally: Tally)]) -> some View {
+        ForEach(ranked, id: \.name) { row in
+            Button { chosen = chosen == row.name ? nil : row.name } label: {
+                TallyRow(name: row.name, tally: row.tally, color: color, hasLongNames: subject.hasLongNames(ranked.map(\.name)), most: ranked.map(\.tally.count).max()!).padding(.vertical, 4)
+            }
+            .buttonStyle(.plain)
+            .listRowBackground(chosen == row.name ? Color.button.opacity(0.4) : Color.card)
+        }
+    }
+
     private var chart: some View {
         let points: [(day: Date, share: Double)] = statistics.history(subject).compactMap { day, tallies in
-            let sum = subject.ranked(tallies).filter { chosen == nil || $0.name == chosen }.reduce(Tally()) { $0 + $1.tally }
+            let sum = self.sum(tallies)
             return sum.count == 0 ? nil : (day, sum.points / Double(sum.count))
         }
         let now = Calendar.current.startOfDay(for: .practice), week = Calendar.current.date(byAdding: .day, value: -6, to: now)!
@@ -125,13 +136,13 @@ struct ProgressSheet: View {
             LineMark(x: .value("Day", point.day), y: .value("Right", point.share))
             PointMark(x: .value("Day", point.day), y: .value("Right", point.share))
                 .annotation(position: .top) {
-                    if points.count <= 10 { Text(point.share, format: .percent.precision(.fractionLength(0))).font(.caption) }
+                    if points.count <= 10 { Text(point.share, format: .percent.precision(.fractionLength(0))).font(.footnote) }
                 }
         }
         .chartXScale(domain: min(points.first?.day ?? week, week)...now.addingTimeInterval(43200), range: .plotDimension(startPadding: 24, endPadding: 40))
         .chartYScale(domain: 0...1, range: .plotDimension(padding: 12))
-        .chartYAxis { AxisMarks(format: .percent.precision(.fractionLength(0)), values: [0, 0.25, 0.5, 0.75, 1]) }
-        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()) } }
+        .chartYAxis { AxisMarks(values: [0, 0.25, 0.5, 0.75, 1]) { AxisGridLine(); AxisValueLabel(format: FloatingPointFormatStyle<Double>.Percent().precision(.fractionLength(0))).font(.footnote) } }
+        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()).font(.footnote) } }
     }
 }
 
@@ -156,12 +167,12 @@ private struct ReadingLevels: View {
             Chart(points) { point in
                 LineMark(x: .value("Day", point.id), y: .value("Level", point.level))
                 PointMark(x: .value("Day", point.id), y: .value("Level", point.level))
-                    .annotation(position: .top) { if points.count <= 10 { Text(point.level, format: .number.precision(.fractionLength(1))).font(.caption) } }
+                    .annotation(position: .top) { if points.count <= 10 { Text(point.level, format: .number.precision(.fractionLength(1))).font(.footnote) } }
             }
             .chartXScale(domain: min(points.first?.id ?? week, week)...now.addingTimeInterval(43200), range: .plotDimension(startPadding: 24, endPadding: 40))
             .chartYScale(domain: Scale.reading.range, range: .plotDimension(padding: 12))
-            .chartYAxis { AxisMarks(values: .stride(by: 3)) }
-            .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()) } }
+            .chartYAxis { AxisMarks(values: .stride(by: 3)) { AxisGridLine(); AxisValueLabel().font(.footnote) } }
+            .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()).font(.footnote) } }
             .frame(height: 200).padding(.vertical, 8)
             Picker("Style", nil, selection: $style) {
                 Text("All, on average").tag(String?.none)
@@ -175,9 +186,9 @@ private struct ReadingLevels: View {
                     LabeledContent(gap.name.capitalizedFirst, value: "\(abs(steps(gap.off)).formatted(.number.precision(.fractionLength(1)))) \(gap.off > 0 ? "harder" : "easier"), \(gap.count) extracts")
                 }
             } header: {
-                Text("Against the levels, by your own results")
+                Text("Harder or easier for you than their level")
             } footer: {
-                Text("In levels, from the last \(course.extractsRead) extracts. The automatic mode chooses by it.")
+                Text("In levels, from the last \(course.extractsRead) extracts. The automatic mode goes by this.")
             }
         }
     }

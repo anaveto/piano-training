@@ -227,8 +227,8 @@ struct WholeTune {
             if met.insert(trace(own, hasChords: kind != .whole)).inserted {
                 if isTune, notes(own).count <= 12 { steps.append(Step(form: .line, phrases: own)) }
                 switch kind {
-                case .roots: steps += [Step(form: .bass, phrases: own), Step(form: .free, phrases: own)]
-                case .backed: steps += [Step(form: .chords, phrases: own), Step(form: .free, phrases: own)]
+                // Before the first chord of the tune there is no bass to find.
+                case .roots, .backed: steps += (changes(own).isEmpty ? [] : [Step(form: kind == .roots ? .bass : .chords, phrases: own)]) + [Step(form: .free, phrases: own)]
                 // More notes than that nobody keeps in mind one by one.
                 default: steps.append(Step(form: notes(own).count > 12 ? .free : .line, phrases: own))
                 }

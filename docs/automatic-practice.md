@@ -1,0 +1,64 @@
+# Automatic practice
+
+One tap on the home page, and the app leads through all trainings. It finds the weakest areas and works on each of them for a while every day.
+
+## What comes next
+
+- **Areas.** Each training is made of areas, about 150 in all: a kind of question, a rhythm such as 3 against 2, a way of playing progressions, a group of Scales and exercises, a passage of the player's own.
+- **The weakest first.** The weakest area comes first, for one short turn a day, then the next weakest, until all were trained. Which new one begins first follows from the check-ups.
+- **Without end.** When all areas had their turn, what never runs out goes on: Sight reading, Lead sheets, Improvisation, the melodies of Playing by ear and the phrases and whole tunes of Transposing by ear, longer and harder the better they go.
+- **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes first in the training that helps with it.
+- **Another key.** Transposing by ear begins when the first melodies go well in Playing by ear.
+- **Chord symbols.** Progressions, Lead sheets and Improvisation begin when the symbols of major and minor chords can be read.
+- The settings show how firm each area is, and each can be left out.
+- The day ends at four in the morning, unless it is set otherwise. Who plays on past midnight is still in the same day.
+
+## The first time: a practice round
+
+- A new rhythm, exercise of Scales and exercises, passage or progression comes as a practice round first. It is only read, and nothing of it is graded.
+- At first the practice round has the metronome in Rhythm and Progressions. In Scales and exercises and Learn a piece it is in free tempo, where the music waits for each note.
+- The graded rounds begin at 60 beats a minute. Only a second one with a mistake makes it slower.
+- The practice round, the first tempo and the number of tries can be changed, and the practice round can be left out.
+
+## What has to be perfect
+
+An exercise of Scales and exercises, a rhythm and a passage have to be perfect.
+
+- It is worked at one tempo through its keys, faster until the first mistakes. Then only the keys that failed come, from slower up to just before that tempo. Then it rests until the next day.
+- It comes a little every day until it was perfect at its full tempo on three days. Leaps take turns, and wider ones come in before that.
+- If it brings no gain for some days, only the notes or bars where it goes wrong come, until they are faster than the whole was.
+
+In all other trainings 80 to 90% are to be right. Tempo and difficulty follow that.
+
+## The automatic mode of one training
+
+- New items come one by one, the most frequent or the easiest first. Each is asked again at growing distances until it is known.
+- What a check-up finds known counts as such after a right answer on each of two later days.
+
+## Check-ups
+
+- A check-up at the very start of a training finds in a few minutes what someone knows, kind by kind.
+- It begins with the easiest. Two harder questions then tell of a whole kind of chord or question. After a few unknown ones in a row it ends. So one kind that is missing is found among all that are known.
+- It can be done again at any time.
+
+## Starting and pausing
+
+- In every training the middle pedal starts, pauses and goes on, or another pedal that is chosen. The page says so while it waits. The same question or exercise waits, too.
+- The right pedal, if it is chosen, does not pause where it is part of the playing: sheet music and Improvisation. The Pause button does it there.
+- The next exercises stand on the page before they are needed.
+
+## Time
+
+- A line at the top of every area shows the time spent, the time left, the per cent done and the total of the day.
+- Count-offs count as practice. Paused time does not. Without a pause the time runs until the first note that is not played; at an open question it runs for at most 30 seconds without a key.
+
+## The home page, Skills and Statistics
+
+- **Home page.** The trainings stand in columns, by what they train. Below them: "Today", the time of today; "Weakest area", the one that Automatic practice takes first; "Past 7 days", the minutes of each day. A tap opens each: the time of each training against a daily target, the five weakest areas with their reasons, and a chart of the week.
+- **Skills** shows what the notes and answers say about the player: ledger lines, leaps, accidentals, each interval and kind of chord, each hand, each note value and more, with a share of right ones and its margin. At its top stands what needs attention: what is clearly weaker than the rest, what fell in the past week, and what does not move. The automatic modes then ask more of it.
+- **Statistics** show the time and the results of each training over 7 days, 30 days, 12 months or all time, and in Sight reading the level that is read, day by day.
+
+## Settings and records
+
+- Nearly every number can be changed in the app.
+- Every answer and every note played is written to a file on the iPad, one for each day (`PianoTraining/NoteLog.swift`).

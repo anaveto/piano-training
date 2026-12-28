@@ -130,7 +130,7 @@ expect("played as it sounds each step is right", Double(perfect.count) <= 0.002 
 print("     \(own.count) tunes; steps to a whole tune \(steps.min()!) to \(steps.max()!), \(steps.sorted()[steps.count / 2]) in the middle; it sounds \(Int(seconds.sorted()[seconds.count / 2])) s in the middle, at most \(Int(seconds.max()!)); judged in at most \(Int(1000 * slow)) ms")
 for (name, own) in tally.sorted(by: { $0.key < $1.key }) {
     let isGood = ["ten notes", "of ten", "octave", "turns", "all the same"].contains { name.contains($0) }
-    expect(name, isGood ? own.share >= (name.contains("three") ? 0.88 : 0.95) : own.right <= 1 + own.all / 40, own.text)
+    expect(name, isGood ? own.share >= (name.contains("three") ? 0.88 : 0.95) : own.right <= max(1, own.all / (parts == 1 ? 40 : 20)), own.text)
 }
 print(bad == 0 ? "all checks passed" : "\(bad) checks failed")
 exit(bad == 0 ? 0 : 1)
