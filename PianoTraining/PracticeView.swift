@@ -143,6 +143,14 @@ struct WeekView: View {
         .accessibilityLabel("7 days \(subject.title): \(spoken(sum))")
     }
 
+    private func sums(_ count: Int, _ days: [Date]) -> some View {
+        Grid(alignment: .leading, horizontalSpacing: subjects.count > 6 ? 10 : 16, verticalSpacing: 6) {
+            ForEach(Array(stride(from: 0, to: subjects.count, by: count)), id: \.self) { first in
+                GridRow { ForEach(subjects[first..<min(first + count, subjects.count)]) { sum($0, days) } }
+            }
+        }
+    }
+
     var body: some View {
         let days = Statistics.last(7), practised = subjects.filter { subject in days.contains { statistics.seconds(subject, on: $0) > 0 } }
         // Side by side there is room for the numbers of four trainings a day; more stand on each other.
@@ -169,11 +177,9 @@ struct WeekView: View {
             // In one row, or in as many as the names need.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 24) { ForEach(subjects) { sum($0, days) } }
-                Grid(alignment: .leading, horizontalSpacing: subjects.count > 6 ? 10 : 16, verticalSpacing: 6) {
-                    ForEach(Array(stride(from: 0, to: subjects.count, by: 3)), id: \.self) { first in
-                        GridRow { ForEach(subjects[first..<min(first + 3, subjects.count)]) { sum($0, days) } }
-                    }
-                }
+                sums(3, days)
+                sums(2, days)
+                sums(1, days)
             }
             .font(subjects.count > 6 ? .subheadline : .body).lineLimit(1).minimumScaleFactor(0.6)
             Chart(parts) { part in

@@ -3264,7 +3264,7 @@ final class UITests: XCTestCase {
         see(sign)
         // Another pedal, and no wait: it begins by itself, and the pause names that pedal.
         app.terminate()
-        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"waitForPedal\":false,\"pedal\":67}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"waitForPedal\":false,\"pedal\":67,\"options\":{}}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
         for name in ["leave", "add A", "silent"] { step(name) }
         see("Connected")
