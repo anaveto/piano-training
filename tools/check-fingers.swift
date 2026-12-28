@@ -1,14 +1,15 @@
 // The program for fingers against the one it was written from: the same fingers for the same notes, and how long it takes.
 //   copied as main.swift: swiftc -O -swift-version 5 -o check-fingers main.swift ../PianoTraining/Fingers.swift
 //   check-fingers CASES.jsonl WEIGHTS.json MODEL.bin: a line for each score { kind, id, slices, S, M, L, cS, cM, cL }, the fingers by note for a small, a middle and a large hand;
-//   those with a c were worked out with the weights of the app, the others with those of the original (src/solver/weights.json)
+//   those with a c were worked out with the weights of the app, the others with those of the original (src/solver/weights.json), each in a process of its own, as the original keeps costs without regard to its weights.
+//   What the pedal holds is let go here, as the original does it; the app's own fingers hold it (Fingers.swift).
 import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)
 struct Row: Decodable {
     struct Slice: Decodable {
         struct Note: Decodable { let noteUid: String, midi: Int, onsetTick: Int, durationTick: Int, durationSec: Double, voice: String, isTieStart: Bool, isTieStop: Bool, printed: Int? }
-        struct Held: Decodable { let noteUid: String, midi: Int, onsetTick: Int, endTick: Int }
+        struct Held: Decodable { let noteUid: String, midi: Int, onsetTick: Int, endTick: Int, pedalSustained: Bool }
         let hand: String, onsetTick: Int, onsetSec: Double, phraseId: Int, isGrace: Bool, measureIndex: Int, notes: [Note], heldNotes: [Held]
     }
     let kind: String, id: String, slices: [Slice], S: [String: Int], M: [String: Int], L: [String: Int], cS: [String: Int], cM: [String: Int], cL: [String: Int]
@@ -29,7 +30,7 @@ for line in try! String(contentsOfFile: arguments[1], encoding: .utf8).split(sep
     let strikes = row.slices.map { slice in
         Fingers.Strike(isLeft: slice.hand == "LH", tick: slice.onsetTick, on: slice.onsetSec, phrase: slice.phraseId, bar: slice.measureIndex, isGrace: slice.isGrace,
                        notes: slice.notes.map { Fingers.Note(id: ids[$0.noteUid]!, key: $0.midi, start: $0.onsetTick, end: $0.onsetTick + $0.durationTick, seconds: $0.durationSec, voice: Int($0.voice)!, isTiedOn: $0.isTieStart) },
-                       held: slice.heldNotes.map { Fingers.Held(id: ids[$0.noteUid] ?? -1, key: $0.midi, start: $0.onsetTick, end: $0.endTick) })
+                       held: slice.heldNotes.filter { !$0.pedalSustained }.map { Fingers.Held(id: ids[$0.noteUid] ?? -1, key: $0.midi, start: $0.onsetTick, end: $0.endTick) })
     }
     if sums[row.kind] == nil { order.append(row.kind) }
     var sum = sums[row.kind] ?? Sum(), isAll = true

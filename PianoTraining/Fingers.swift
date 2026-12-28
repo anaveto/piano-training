@@ -4,7 +4,7 @@ import Foundation
 /// Which finger takes which note. The way of working it out is that of auto-fingering (https://github.com/sunstrikes/auto-fingering, Apache License 2.0,
 /// Fingers-LICENSE.txt), written anew in Swift: a small network that learned from printed scores says how likely each finger is, and the costs of
 /// reaching, crossing and moving decide between the ways that a hand can take. Of its weights those that came from a collection for academic use only are
-/// not in this repository (`Weights`). Without: fingers that are fixed beforehand, and its texts and warnings.
+/// not in this repository (`Weights`). Without: fingers that are fixed beforehand, the pedal (the fingers hold what is written), and its texts and warnings.
 enum Fingers {
     /// `size`: 1 is a hand in the middle, whose thumb and fifth finger lie 8.3 white keys apart at most. `most`: so many white keys it strikes at once; 7 is an octave.
     struct Hand: Hashable {
