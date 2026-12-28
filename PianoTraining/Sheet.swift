@@ -642,8 +642,8 @@ extension Sheet {
                 for event in events {
                     if let gap = event.gap {
                         now += Double(gap)
-                        // One that is a whole length as it stands, longer than any rounding, is a silence of the music.
-                        if gap >= 120, gap % 30 == 0 { lane.events.append(Event(gap: gap)); lane.written += Double(gap) } else { lane.wait(until: now) }
+                        // One that is a whole length as it stands, and would be none without the rounding, is a silence of the music: this file cut nothing off.
+                        if gap >= 120, gap % 30 == 0, Int((now - lane.written).rounded()) % 30 != 0 { lane.events.append(Event(gap: gap)); lane.written += Double(gap) } else { lane.wait(until: now) }
                         continue
                     }
                     let tick = Int(now.rounded())

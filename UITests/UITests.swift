@@ -2972,6 +2972,32 @@ final class UITests: XCTestCase {
         shot("tied to it")
     }
 
+    /// Pieces that the list knows by their titles alone have their page at IMSLP: found by search, put on the list, and there after a new start.
+    func testPageAtIMSLP() throws {
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
+        write("hahn reverie pour piano")
+        let piece = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[cd] 'reverie pour piano'")).firstMatch
+        XCTAssertTrue(piece.waitForExistence(timeout: 10))
+        shot("search")
+        app.buttons["Add"].firstMatch.tap()
+        sleep(1)
+        app.terminate()
+        app.launch()
+        app.buttons["Repertoire"].tap()
+        scroll(to: piece)
+        shot("on the list")
+        piece.tap()
+        let page = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'IMSLP' AND label CONTAINS 'Its page there'")).firstMatch
+        scroll(to: page)
+        shot("the piece")
+        page.tap()
+        XCTAssertTrue(app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS[cd] 'reverie'")).firstMatch.waitForExistence(timeout: 60))
+        sleep(3)
+        shot("its page")
+    }
+
     /// A file that a page of the web holds: tapped there, and by its address, with notes and with pages.
     func testScoreFromWeb() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
@@ -3310,7 +3336,8 @@ final class UITests: XCTestCase {
         let numbers = app.descendants(matching: .any).matching(identifier: "bar numbers")
         func shown(_ kind: String) -> [String] {
             app.navigationBars.buttons["Options"].tap()
-            XCTAssertTrue(app.buttons[kind].firstMatch.waitForExistence(timeout: 5))
+            XCTAssertTrue(app.navigationBars["Options"].waitForExistence(timeout: 5))
+            scroll(to: app.buttons[kind].firstMatch)
             app.buttons[kind].firstMatch.tap()
             shot("options " + kind)
             app.buttons["Done"].firstMatch.tap()
