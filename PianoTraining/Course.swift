@@ -408,11 +408,11 @@ final class Course {
     /// The same for one item: single notes, and what is asked beside them, each have their own.
     func rule(_ item: String) -> Rule { subject != .notes ? rule : Quiz.kind(item) == nil ? settings.noteRule : settings.heardRule }
 
-    /// The most frequent chords; all of these where none was chosen.
+    /// The most frequent chords, or all that are chosen, those that are never written last.
     private static func chords(_ settings: Settings) -> [String] {
-        let frequent = settings.frequent.prefix(settings.autoFrequent)
-        let chosen = frequent.filter { settings.roots.contains($0.root) && settings.chords.contains($0.type) }
-        return (settings.autoChosen && !chosen.isEmpty ? chosen : Array(frequent)).map(\.id)
+        let all = settings.frequent, chosen = settings.autoChosen ? all.filter { settings.roots.contains($0.root) && settings.chords.contains($0.type) }.map(\.id) : [], there = Set(chosen)
+        let rest = settings.autoChosen ? ChordType.allCases.filter(settings.chords.contains).flatMap { type in settings.roots.sorted().map { "\($0):\(type.rawValue)" } }.filter { !there.contains($0) } : []
+        return chosen.isEmpty && rest.isEmpty ? all.prefix(settings.autoFrequent).map(\.id) : chosen + rest
     }
 
     // MARK: What stands where
@@ -974,19 +974,53 @@ extension Course {
     /// learned it, or in C. So is a whole tune, or in its own key; once it was built up it is played in another one each time, and its chords come in the key of its bass.
     func keys(shifted item: String, among keys: [MusicKey], _ deck: inout KeyDeck, isAutomatic: Bool) -> (key: MusicKey, heard: MusicKey)? {
         guard let kind = Quiz.kind(item), kind.isShift else { return nil }
+        if let pairs = pairs(item, kind, among: keys, isAutomatic: isAutomatic) {
+            var open = Shift.used(Set(pairs.map(\.key)))
+            let last = kind.isWhole ? begun(item, kind) : nil
+            if let last, !isBuilt(item), open.contains(last) { open = [last] } else if let last, open.contains(where: { !Shift.isSame($0, last) }) { open.removeAll { Shift.isSame($0, last) } }
+            if kind == .familiar, isAutomatic, self[item].stage != .known { open = Array(open.prefix(1 + 2 * self[item].steps)) }
+            let key = deck.next(kind.rawValue, from: open)
+            return (key, Shift.other(than: key, among: pairs.filter { $0.key == key }.map(\.heard)))
+        }
         guard kind == .familiar || kind.isWhole else {
             let key = deck.next(kind.rawValue, from: keys)
             return (key, Shift.other(than: key, among: keys))
         }
         guard let tune = Shift.tune(item) else { return nil }
-        let first = MusicKey(rawValue: (kind == .familiar ? 0 : Shift.song(item)?.sharps ?? 0) + (tune.minor ? 22 : 7)), heard = learned[tune.id] ?? first
+        let heard = heard(tune, item, kind)
         if kind == .familiar {
             let others = Shift.others(than: [heard], among: keys)
             return (deck.next(kind.rawValue, from: isAutomatic && self[item].stage != .known ? Array(others.prefix(1 + 2 * self[item].steps)) : others), heard)
         }
         let last = walk(item).map { MusicKey(rawValue: $0.key) }
-        if !isBuilt(item), let own = last ?? (kind == .chorded ? walk("\(Quiz.Kind.bassed.rawValue):\(Quiz.rest(item))").map { MusicKey(rawValue: $0.key) } : nil), !Shift.isSame(own, heard) { return (own, heard) }
+        if !isBuilt(item), let own = begun(item, kind), !Shift.isSame(own, heard), keeps(own, item, heard: heard) { return (own, heard) }
         return (deck.next(kind.rawValue, from: Shift.others(than: [heard] + (last.map { [$0] } ?? []), among: keys)), heard)
+    }
+
+    /// Where a tune is heard: in the key in which it was learned, or in its own one.
+    private func heard(_ tune: Tune, _ item: String, _ kind: Quiz.Kind) -> MusicKey {
+        learned[tune.id] ?? MusicKey(rawValue: (kind == .familiar ? 0 : Shift.song(item)?.sharps ?? 0) + (tune.minor ? 22 : 7))
+    }
+
+    /// The key in which a whole tune was begun, or its bass.
+    private func begun(_ item: String, _ kind: Quiz.Kind) -> MusicKey? {
+        (walk(item) ?? (kind == .chorded ? walk("\(Quiz.Kind.bassed.rawValue):\(Quiz.rest(item))") : nil)).map { MusicKey(rawValue: $0.key) }
+    }
+
+    /// The keys that go with the chosen keys to hear it in and the chosen distances; nothing where neither is chosen, or no two keys fit. The key in which it is heard comes before the distance.
+    private func pairs(_ item: String, _ kind: Quiz.Kind, among keys: [MusicKey], isAutomatic: Bool) -> [(key: MusicKey, heard: MusicKey)]? {
+        let own = settings.shifted, chosen = Shift.used(own.heardKeys)
+        guard !isAutomatic || own.limited, !own.far.isEmpty || !chosen.isEmpty else { return nil }
+        let usual = kind == .familiar || kind.isWhole ? Shift.tune(item).map { [heard($0, item, kind)] } : nil
+        let tries: [(heard: [MusicKey], far: Set<Int>)] = chosen.isEmpty ? [(usual ?? keys, own.far), ((0..<30).map(MusicKey.init), own.far)] : [(chosen, own.far), (chosen, [])]
+        return tries.lazy.map { Shift.pairs($0.heard, keys, $0.far) }.first { !$0.isEmpty }
+    }
+
+    /// The key in which a tune was begun stays as long as it is among the chosen ones, or none of these can take its place.
+    func keeps(_ key: MusicKey, _ item: String, heard: MusicKey? = nil) -> Bool {
+        let (own, isAutomatic) = subject == .shift ? (settings.shifted, settings.autoShift) : (settings.byEar, settings.autoByEar), all = own.keys(for: item, all: isAutomatic && !own.limited)
+        if let heard, let kind = Quiz.kind(item), let pairs = pairs(item, kind, among: all, isAutomatic: isAutomatic) { return pairs.contains { $0.key == key && $0.heard == heard } }
+        return all.contains(key) || !all.contains { open in heard.map { !Shift.isSame($0, open) } ?? true }
     }
 
     /// Tunes that are known by ear come before the others of their kind; one that begins within five fingers is asked with them, though it is not among the first forty.
@@ -1033,10 +1067,11 @@ extension Course {
     }
 
     /// Something with several notes at once is being learned, or comes next: it takes extracts of pieces.
-    var wantsPieces: Bool { subject == .notes && (isPlacing || upcoming.map(EarRow.isTogether) == true || saved.items.contains { EarRow.isTogether($0.key) && $0.value.stage != .waiting }) }
+    var wantsPieces: Bool { subject == .notes && (!settings.autoNotes ? !settings.rowItems.isEmpty : isPlacing || upcoming.map(EarRow.isTogether) == true || saved.items.contains { EarRow.isTogether($0.key) && $0.value.stage != .waiting }) }
 
     /// Looks for extracts for those that are learned now, the next one, and some that are known.
     func lookAhead() {
+        if !settings.autoNotes { return EarMusic.shared.refill(settings.rowItems.shuffled().prefix(6).map { ($0, most($0)) }, from: settings.notes) }
         let some = { (items: [String]) in items.filter(EarRow.isTogether) }, next = some(upcoming.map { [$0] } ?? [])
         EarMusic.shared.refill((some(learning).prefix(5) + next + some(items(.known)).shuffled().prefix(2)).map { ($0, most($0)) }, from: pool)
     }
@@ -1048,8 +1083,17 @@ extension Course {
         let clock = ContinuousClock(), end = clock.now + .seconds(2)
         while EarMusic.shared.library == nil, clock.now < end { try await Task.sleep(for: .milliseconds(50)) }
         lookAhead()
-        guard learning.contains(where: { $0.hasPrefix("r:") }) else { return }
+        guard (settings.autoNotes ? learning : settings.rowItems).contains(where: { $0.hasPrefix("r:") }) else { return }
         while EarMusic.shared.isLooking, clock.now < end { try await Task.sleep(for: .milliseconds(50)) }
+    }
+
+    /// By hand: one of the chosen kinds by chance; notes one after the other where the chosen notes give none of them.
+    func row(after previous: [Int]) -> EarRow {
+        for kind in settings.rowKinds.shuffled() {
+            if kind == EarRow.single { break }
+            for item in settings.rowItems.filter({ $0.hasPrefix(kind) }).shuffled() { if let own = EarMusic.shared.row(item, from: settings.notes, most: most(item)) { return own } }
+        }
+        return EarRow(nextQuestion(from: settings.notes, count: settings.count, after: previous))
     }
 
     /// Bars of a piece have more notes with each step.
@@ -1096,10 +1140,12 @@ extension Course {
         if isPlacing { return placed(count > 1 ? "x\(count)" : "\(question[0])", question == played && each <= 5 ? 1 : 0) }
         self.count(of: "\(question[0])")
         self.note(question == played)
-        for (note, key) in zip(question, played).dropFirst(isGiven && count > 1 ? 1 : 0) {
+        // Of a question that was skipped every note is missing.
+        let keys: [Int?] = played.isEmpty ? Array(repeating: nil, count: count) : played
+        for (note, key) in zip(question, keys).dropFirst(isGiven && count > 1 ? 1 : 0) {
             answer("\(note)", right: note == key, seconds: each, usual: count == 1)
             // The note that it was taken for comes back beside it.
-            if settings.askMistaken, note != key, self["\(key)"].stage != .waiting { back["\(key)"] = saved.asked + Int.random(in: 1...max(1, settings.mistakenWithin)) }
+            if settings.askMistaken, let key, note != key, self["\(key)"].stage != .waiting { back["\(key)"] = saved.asked + Int.random(in: 1...max(1, settings.mistakenWithin)) }
         }
         if count > 1 { answer("x\(count)", right: question == played, seconds: each, usual: false) }
     }

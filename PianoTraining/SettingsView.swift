@@ -20,7 +20,7 @@ extension Settings {
         let first = Settings()[quiz: subject]
         (self[quiz: subject].given, self[quiz: subject].exact, self[quiz: subject].help) = (first.given, first.exact, first.help)
         (self[quiz: subject].showNew, self[quiz: subject].limited) = (first.showNew, first.limited)
-        (self[quiz: subject].bassLevel, self[quiz: subject].chordLevel) = (first.bassLevel, first.chordLevel)
+        (self[quiz: subject].bassLevel, self[quiz: subject].chordLevel, self[quiz: subject].goesBack) = (first.bassLevel, first.chordLevel, first.goesBack)
     }
 
     /// The first values again for all that stands behind the gear of one training.
@@ -377,7 +377,7 @@ struct SettingsSheet: View {
     @ViewBuilder private var chords: some View {
         Section {
             Choice(.source, ChordSource.allCases, $settings.chordSource, \.title)
-            ChordCount(.frequent, settings: settings, count: $settings.autoFrequent)
+            if !settings.autoChosen { ChordCount(.frequent, settings: settings, count: $settings.autoFrequent) }
             Toggle("Inversions, as C/E", "Also asks for chords with another of their notes at the bottom, such as C with E.", isOn: $settings.inversions)
             Toggle("Other bass notes, as C/D", "Also asks for chords over a note that is not their own, such as C over D.", isOn: $settings.otherBass)
             Toggle("Only chosen chords", "The app asks only for the chords that are ticked under “Chosen chords”. Off: for all, the most frequent first.", isOn: $settings.autoChosen)
@@ -405,9 +405,10 @@ struct SettingsSheet: View {
     @ViewBuilder private var quiz: some View {
         let own = $settings[dynamicMember: \.[quiz: subject]], first = first[quiz: subject]
         Section {
-            if subject == .notes { Toggle("Show the first note", "The first note is shown; of a chord the lowest one, of a progression the first chord. Off: only your ear helps.", isOn: own.given) }
+            if subject != .theory { Toggle("Show the first note", "The first note is shown; of a chord the lowest one, of a progression the first chord. Off: only your ear helps.", isOn: own.given) }
             Toggle("Introduce something new", subject == .theory ? "A question of a new kind comes with its answer the first time." : "The first question of a new kind does not count. You hear it and try it, then it is shown with its name.", isOn: own.showNew)
             Number("Show the notes after", "How many wrong answers it takes until the right notes are shown.", usual: first.help, own.help, 1...20) { $0 == 1 ? "1 miss" : "\($0) misses" }
+            if subject == .shift { Toggle("After a miss, first in the key in which it was heard", "You play it back where it sounded, then in the new key again. Off: in the new key at once. With “Show answer when incorrect” the next question comes instead.", isOn: own.goesBack) }
             Toggle(.octave, isOn: own.exact)
             Toggle("Only chosen kinds and keys", "The app keeps to the kinds and keys ticked below. Off: it goes through all, from easy to hard.", isOn: own.limited)
             if own.limited.wrappedValue { NavigationLink("Kinds and keys") { QuizPicker(own: own, limits: true).navigationTitle("Kinds and keys") } }
@@ -859,13 +860,12 @@ struct Waits: View {
     }
 }
 
-/// In a check-up nobody has to guess; `isOpen`: nor anywhere else.
+/// Nobody has to guess: a question can be skipped at any time, an exercise in a check-up.
 struct PassButton: View {
     let course: Course
-    var isOpen = false
     let action: () -> Void
 
     var body: some View {
-        if course.isPlacing || isOpen { Button(course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.tall).font(.title3) }
+        if course.isPlacing || !course.subject.isPlayed { Button(course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.tall).font(.title3) }
     }
 }

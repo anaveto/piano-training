@@ -88,7 +88,9 @@ The app plays something, and the player plays it back, in every key. The first n
 - scales and modes;
 - two voices at once, in 6 levels.
 
-Single notes and the other questions take turns. With "Automatic" off, one of the two is chosen.
+Single notes and the other questions take turns. With "Automatic" off, one of the two is chosen, and of single notes the kinds of rows: one after the other, pairs, notes and chords in one hand, both hands, one to eight bars of pieces.
+
+"I don't know" shows and plays the answer, and the next question comes. It counts as a miss. Every training with questions has it.
 
 - **Order of the notes.** First C4 to G4 on the white keys, then the rest of the octave and its black keys. The octave below comes next, with D5 and E5 among it, then the rest of the octave above. The far octaves come last.
 - **Rows** of three and more notes come from tunes as soon as five notes are known. The app moves a tune so that all its notes are known ones. Rows of two are made up. The steps that tunes take most often come most often.
@@ -104,6 +106,8 @@ The app plays a phrase of a tune, and the player plays it back, in every key, in
 - the same tunes with their bass, then with chords of the player's own;
 - one to four bars of real pieces for both hands.
 
+With "Automatic" off a tune begins where it was left or with any step: listening, one phrase, several, or all of it.
+
 The whole tunes need a file for Lead sheets, the bars of real pieces one for Sight reading; see [music-files.md](music-files.md).
 
 ### Transposing by ear
@@ -117,7 +121,7 @@ The app plays something in one key, and the player plays it in another. The page
 - two and four bars of real pieces for both hands;
 - songs, asked for as a singer does: "a whole step lower". Once a song is known, the key also goes up in the middle.
 
-The new keys come in the order in which they are used most: C, G, F, D and so on. A new question sounds twice, until it was right once. After a mistake the player plays it first in the key in which it was heard, then in the new one; this help does not count.
+The new keys come in the order in which they are used most: C, G, F, D and so on. A new question sounds twice, until it was right once. After a mistake the player plays it first in the key in which it was heard, then in the new one; this help does not count, and it can be switched off. The keys in which it is heard and how far it moves can be chosen.
 
 The tunes, songs and bars need the same files as Playing by ear. Without them the phrases are made up.
 
@@ -139,7 +143,7 @@ A passage of real music sounds twice, once with a mistake as players make it. Th
 The app shows a chord symbol, and the player plays the chord.
 
 - 80 kinds of chords on 12 roots, with inversions, other bass notes and other ways of writing.
-- 2,508 chords, in the order of how often they are written in songs and jazz. A progression that more songs have comes before a rare chord.
+- 2,508 chords, in the order of how often they are written in songs and jazz. A progression that more songs have comes before a rare chord. With "Only chosen chords" every chosen one comes, however rare it is.
 - **The level** is that of the tunes whose symbols the player can read: in four of five of them at least nine symbols of ten are known.
 
 ### Progressions

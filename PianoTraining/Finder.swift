@@ -274,11 +274,11 @@ final class Finder {
         }
     }
 
-    /// "I don't know": a check-up asks no more of that kind, and else it is a wrong answer.
+    /// "I don't know": the answer stands there, and it counts as a miss.
     func pass() {
         guard canPass, let question else { return }
-        let isPlacing = settings.autoFinding && course.isPlacing
         quiet()
+        let isPlacing = settings.autoFinding && course.isPlacing
         count(question, false, isKnown: !isPlacing)
         if isPlacing { course.pass(question.item) }
         show(false)

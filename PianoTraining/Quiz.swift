@@ -91,6 +91,20 @@ struct Quiz: Codable, Equatable {
     var repeats = false
     var shows = false
     var help = 2
+    /// With which step a whole tune of each kind begins, without the automatic mode.
+    enum Begin: String, Codable, CaseIterable {
+        case left = "Where it was left", listen = "Listening", phrase = "One phrase", more = "Several phrases", all = "All of it"
+        func fits(_ step: WholeTune.Step) -> Bool {
+            switch self { case .left, .all: false; case .listen: step.form == .listen; case .phrase: step.form != .listen && step.phrases.count == 1; case .more: step.form == .free && step.phrases.count > 1 }
+        }
+    }
+    var begins: [String: Begin] = [:]
+    func begin(_ item: String) -> Begin { begins[String(item.prefix { $0 != ":" })] ?? .left }
+    /// Transposing by ear: the keys in which it is heard, and how many half steps from there to the key in which it is played; any where none is chosen.
+    var heardKeys: Set<MusicKey> = []
+    var far: Set<Int> = []
+    /// After a mistake it is asked where it was heard, then in the new key again.
+    var goesBack = true
     /// The automatic mode: something new is named and shown the first time; only the chosen kinds and keys.
     var showNew = true
     var limited = false
@@ -305,6 +319,15 @@ struct Question {
             guard played.indices.contains(place), case let keys = Set(played[place].map { $0 % 12 }) else { return own }
             return others[place]?.first { Set($0.map { $0.key % 12 }) == keys } ?? own
         }
+    }
+
+    /// What was played stands there, and what stood there before stays as right: the question may be asked again.
+    mutating func stand(_ played: [Set<Int>]) {
+        let before = answer
+        answer = answered(played)
+        guard answer != before else { return }
+        for place in others.keys where before[place] != answer[place] { others[place]!.append(before[place]) }
+        if !ways.isEmpty { ways.append(before) }
     }
 
     /// A note so many letters and half steps above another one, without three signs.
