@@ -1607,6 +1607,38 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// Extracts that change their metre: chosen by hand, played as written, and one after the other without a gap.
+    func testReadingChangingMetre() {
+        for gap in [1, 0] {
+            app.terminate()
+            let settings = "{\"autoKeys\":false,\"levelHigh\":100,\"gap\":\(gap),\"gapSame\":\(gap),\"tempo\":60,\"reading\":{\"metres\":[\"changing metre\"]}}"
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["add A", "exact"] { step(name) }
+            see("Connected")
+            app.buttons["Sight reading"].tap()
+            let row = app.buttons["What to read, Everything with changing metre"]
+            XCTAssertTrue(row.waitForExistence(timeout: 10))
+            if gap == 1 {
+                row.tap()
+                let chip = app.buttons["changing metre"]
+                for _ in 0..<20 where !chip.isHittable { app.swipeUp(velocity: 800) }
+                XCTAssertTrue(chip.isHittable)
+                shot("metres")
+                app.navigationBars.buttons.firstMatch.tap()
+                XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+                XCTAssertTrue(app.buttons["Start"].isEnabled, "nothing to play")
+            }
+            step("pedal")
+            XCTAssertTrue(line(1).waitForExistence(timeout: 15))
+            shot("count, gap \(gap)")
+            hold(200) { !line(1).exists || colours(1)[0] < 8 }
+            sleep(gap == 0 ? 40 : 2)
+            shot("played, gap \(gap)")
+            XCTAssertGreaterThan(accuracy(), 90, "gap \(gap)")
+        }
+    }
+
     /// A passage that is done in all keys comes from memory: half of its notes hidden in its first turn; each appears when it is played.
     func testByHeart() {
         app.terminate()

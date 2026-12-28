@@ -1558,7 +1558,9 @@ final class SightReader {
     /// The next one of those in a row.
     private func inRow(_ next: Passage) -> Passage {
         series.left -= 1
-        common = Common(metre: "\(next.piece.beats)/\(next.piece.unit)", pace: next.pace, isBook: next.grade != nil, swing: next.piece.lastSwing / 8)
+        // Where the metre changes the next one goes on in that of the last bar.
+        let last = next.piece.bar(at: next.piece.ticks).metre
+        common = Common(metre: "\(last.beats)/\(last.unit)", pace: next.pace, isBook: next.grade != nil, swing: next.piece.lastSwing / 8)
         return next
     }
 
@@ -1612,7 +1614,7 @@ final class SightReader {
             guard let index = shelf.pop(style, key: key, level: level, slack: slack, search) else { return nil }
             if let step, step.isLine, !shelf.library.isLine(index, hand.map { [$0] } ?? [0, 1], inPlace: step.kind == .five) { continue }
             do {
-                let (piece, shade) = shaded(isAlone ? try shelf.library.sheet(index, in: key, alone: hand).engraved(shelf.library.engraver!, exercise: index).piece : try shelf.library.piece(index, in: key), hand), own = shelf.library.level(index, sharps: key.sharps)
+                let (piece, shade) = shaded(isAlone ? try shelf.library.sheet(index, in: key, alone: hand).engraved(shelf.library.engraver!, exercise: index, flows: true).piece : try shelf.library.piece(index, in: key), hand), own = shelf.library.level(index, sharps: key.sharps)
                 // Some extracts leave one hand hardly anything, or lead it over to the other staff.
                 if isAlone, piece.notes.count(where: { $0.staff == hand && $0.key > 0 }) < 5 || piece.notes.contains(where: { $0.staff != hand && $0.key > 0 }) { continue }
                 // Transposed, it is as hard to read as in the key that is played.
@@ -1962,7 +1964,8 @@ final class SightReader {
     /// tempo, other hands or a part for the app is counted off in any case, and also what begins within a bar that the last one does not leave open.
     private func isOnePiece(_ passage: Passage, after last: Passage) -> Bool {
         let piece = passage.piece, before = last.piece
-        guard !stops(last), piece.key.sharps == before.key.sharps, piece.beats == before.beats, piece.unit == before.unit, piece.metre == before.metre, (before.ticks - before.upbeat + piece.upbeat) % piece.bar == 0 else { return false }
+        let end = before.bar(at: before.ticks), begin = end.number == 0 ? before.upbeat : before.begins[end.number]
+        guard !stops(last), piece.key.sharps == before.key.sharps, piece.metre == (before.counted.isEmpty ? before.metre : end.metre), (before.ticks - begin + piece.upbeat) % piece.bar == 0 else { return false }
         // The next line of a page.
         if passage.follows { return passage.pace == last.pace && !passage.comesLate }
         return settings.gapSame == 0 && settings.options.look == 0 && !passage.comesLate && passage.told == nil && !passage.isPractice && !last.isPractice && !isFree && passage.pace == last.pace && passage.beat == last.beat && passage.hand == last.hand

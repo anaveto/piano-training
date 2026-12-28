@@ -105,7 +105,7 @@ extension RhythmExercise {
         guard let own = piece else { return (self, try sheet.engraved(engraver, flows: true).piece) }
         let page = try library.piece(own.extract, in: own.key)
         var next = self
-        next.metre = Set(page.counted.map(\.metre.quarters)).count == 1 ? page.metre : Metre([4], 4)
+        next.metre = page.pulse
         next.details.append(next.metre.tempo(sheet.tempo))
         return (next, page)
     }

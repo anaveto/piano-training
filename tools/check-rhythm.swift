@@ -185,7 +185,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         guard let piece = try? Library.shared.piece(index, in: MusicKey(rawValue: 7)) else { odd.append("\(Library.shared.id(index)) not drawn"); continue }
         if piece.counted.count != Library.shared.extracts[index].bars || Set(piece.counted.map(\.metre)).count < 2 || zip(piece.counted, zip(piece.begins, piece.begins.dropFirst())).dropFirst().contains(where: { $0.metre.ticks < $1.1 - $1.0 }) { odd.append("\(Library.shared.id(index)): \(piece.begins) \(piece.counted.map(\.metre.name))") }
     }
-    expect("\(changing.count) extracts change their metre, each with its bars \(odd.prefix(4)); Sight reading, which counts one metre, has none of them", odd.isEmpty && read.isDisjoint(with: changing) && (changing.isEmpty || rhythmsInPieces.contains("changing")))
+    expect("\(changing.count) extracts change their metre, each with its bars \(odd.prefix(4)); Sight reading has them, too", odd.isEmpty && read.isSuperset(of: changing) && (changing.isEmpty || rhythmsInPieces.contains("changing")))
     // Each bar by its own groups: the metronome beats a quarter, a quarter, a quarter and a dotted one, in a bar of three beats among them three dotted ones.
     let twos = RhythmBook.shared.all("uneven").filter { Library.shared.extracts[$0.extract].metre == "9/8" }
     var uneven = 0, even = 0, other: [String] = []
