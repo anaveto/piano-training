@@ -38,7 +38,7 @@ struct SoloView: View {
                     Toggle(.listen, isOn: $settings.solo.listens).padding(.vertical, 6)
                     Number("Copy the line", "How often you play the line after the app, before a line of your own comes.", usual: Settings.first.solo.matches, $settings.solo.matches, 0...4) { $0 == 0 ? "not" : $0 == 1 ? "once" : "\($0) times" }.padding(.vertical, 6)
                     Toggle("App plays the line along", "The line sounds while you copy it. Off: only the chords and the bass sound.", isOn: $settings.solo.along).disabled(own.matches == 0).padding(.vertical, 6)
-                    Toggle("The line stands on a staff", "The line to copy stands there in notes. Off: you only hear it, and its keys light up on the keyboard.", isOn: $settings.solo.writes).padding(.vertical, 6)
+                    Toggle("The line is on a staff", "You see the line to copy in notes. Off: you only hear it, and its keys light up on the keyboard.", isOn: $settings.solo.writes).padding(.vertical, 6)
                     Number("Then your own line", "How often the chords go round for a line that you make up. The app counts how many of its notes fit.", usual: Settings.first.solo.frees, $settings.solo.frees, own.matches == 0 ? 1...8 : 0...8) { $0 == 0 ? "not" : $0 == 1 ? "once round" : "\($0) times round" }.padding(.vertical, 6)
                     Number("A silence is a gap from", "A silence this long in your own line is called a gap afterwards. Higher is easier.", usual: Settings.first.solo.rest, $settings.solo.rest, 1...16) { "\($0) beats on" }.padding(.vertical, 6)
                     if own.ways.contains(.fours) || settings.autoSolo { Number("Trading fours in each key", "The app plays four bars, then you play four, in turns. After this many bars the next key comes.", usual: Settings.first.solo.bars, $settings.solo.bars, 8...64, step: 8) { "at least \($0) bars" }.padding(.vertical, 6) }
@@ -48,7 +48,7 @@ struct SoloView: View {
                     Swing(swing: $settings.solo.swing)
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     Waits(settings: $settings)
-                } header: { Text("How") } footer: { Text("Swing holds for jazz and blues; there the metronome sounds on two and four, and on every beat where these are so slow that it ticks between them.") }
+                } header: { Text("How") } footer: { Text("Swing is for jazz and blues; there the metronome ticks on two and four, and on every beat when they are so slow that it ticks in between.") }
                 if !statistics.allTime(.solo).isEmpty {
                     Section("Errors by progression") { ErrorsView(subject: .solo, rows: settings.soloErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6) }
                 }

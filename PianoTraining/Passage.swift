@@ -808,7 +808,7 @@ final class Passage {
         for extra in extras where !told.contains(extra.after) {
             let isSpare = steps.isEmpty && (extra.rest != nil || additional.contains { $0.after == extra.after }), name = name(extra.key)
             all.append(Reason(note: nil, staff: extra.staff, tick: extra.tick, mark: .wrong, slips: [isSpare ? .extra : .wrong],
-                              info: [isSpare ? "\(name) extra: \(extra.rest == nil ? "no note stands there" : "a rest stands there")" : "\(name) is not asked for here"], extra: extra))
+                              info: [isSpare ? "\(name) extra: \(extra.rest == nil ? "there is no note there" : "there is a rest there")" : "\(name) is not asked for here"], extra: extra))
         }
         return all
     }

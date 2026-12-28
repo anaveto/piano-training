@@ -24,7 +24,7 @@ struct ReadingView: View {
         PaperList {
             Section {
                 Toggle("Everything", "All styles, also those of later versions. Off: only the styles ticked below.", isOn: Binding { reading.chosen == nil } set: { settings.reading.chosen = $0 ? nil : [] })
-                Toggle("Each style as often as the others", "Off: a style of which there is more music comes more often.", isOn: Binding { !reading.byAmount } set: { settings.reading.byAmount = !$0 })
+                Toggle("Each style as often as the others", "Off: a style with more music comes more often.", isOn: Binding { !reading.byAmount } set: { settings.reading.byAmount = !$0 })
             } footer: {
                 Text("Every exercise comes in all keys. The numbers are the extracts that you have not read yet, and how many of them are near your level.")
             }

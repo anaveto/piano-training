@@ -26,13 +26,13 @@ struct RepertoireView: View {
                 if PieceSearch.isThere { NavigationLink("What is this piece?") { IdentifyView(player: player, statistics: statistics, courses: courses) } }
                 if PieceList.isThere { next }
                 if !mine.due.isEmpty {
-                    Section { ForEach(mine.due) { row($0) } } header: { Text("To play again today") } footer: { Text("Pieces that are to stay ready. After each time they come back later.") }
+                    Section { ForEach(mine.due) { row($0) } } header: { Text("To play again today") } footer: { Text("Pieces you want to keep ready. Each time, they come back later.") }
                 }
                 ForEach([OwnPiece.State.learning, .want, .can, .once]) { state in
                     let own = mine.all.filter { $0.state == state }.sorted { ($0.composer, $0.title) < ($1.composer, $1.title) }
                     if !own.isEmpty { Section(state.rawValue) { ForEach(own) { row($0) } } }
                 }
-                if mine.all.isEmpty { Section { Text("Your pieces stand here. Search for one above and add it, or take in a list from a file.").foregroundStyle(.secondary) } }
+                if mine.all.isEmpty { Section { Text("Your pieces go here. Search for one above and add it, or import a list from a file.").foregroundStyle(.secondary) } }
             }
         }
         .font(.title3)
@@ -44,7 +44,7 @@ struct RepertoireView: View {
         .toolbar {
             if PieceList.isThere { NavigationLink { BooksView(player: player, statistics: statistics, course: courses.passages) } label: { Text("My books") } }
             Menu("Files", systemImage: "square.and.arrow.up.on.square") {
-                Button("Take in a file", systemImage: "square.and.arrow.down") { takes = true }
+                Button("Import a file", systemImage: "square.and.arrow.down") { takes = true }
                 Button("Save everything", systemImage: "doc") { give(whole: true) }
                 Button("Save as a table", systemImage: "tablecells") { give(whole: false) }
             }
@@ -94,7 +94,7 @@ struct RepertoireView: View {
             Chosen("Work on", "What the pieces train. “Your weakest areas”: where the least was right so far.", Trained.allCases, $wish.focus, none: "Your weakest areas") { $0.name }
             if !Books.shared.all.isEmpty { Toggle("Only from my books", "Only pieces in the books under “My books” come. Off: any piece of the list.", isOn: Binding { wish.fromBooks ?? false } set: { wish.fromBooks = $0 }) }
             Chosen("Period", nil, ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
-        } header: { Text("Next pieces") } footer: { Text("Short pieces that train what goes least well, easy enough to be learned soon. Swipe a piece away and it does not come again.") }
+        } header: { Text("Next pieces") } footer: { Text("Short pieces that train your weakest areas, easy enough to learn soon. Swipe a piece away and it does not come back.") }
     }
 
     private func choose() {
@@ -119,7 +119,7 @@ struct RepertoireView: View {
                     .filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
             }
         }
-        .swipeActions { Button("Take off the list", role: .destructive) { mine.remove(own.id) } }
+        .swipeActions { Button("Remove", role: .destructive) { mine.remove(own.id) } }
     }
 
     @ViewBuilder private var results: some View {
@@ -182,7 +182,7 @@ struct RepertoireView: View {
             defer { if secured { url.stopAccessingSecurityScopedResource() } }
             let taken = mine.take(try Data(contentsOf: url))
             unclear = taken.unclear
-            if taken.unclear.isEmpty { message = taken.count == 0 ? "No piece was found in the file." : "\(taken.count) piece\(taken.count == 1 ? "" : "s") taken in." }
+            if taken.unclear.isEmpty { message = taken.count == 0 ? "No piece was found in the file." : "\(taken.count) piece\(taken.count == 1 ? "" : "s") imported." }
             choose()
         } catch { message = "The file was not opened: \(error.localizedDescription)" }
     }
@@ -388,7 +388,7 @@ struct RepertoirePiece: View {
     private var hasNotes: Bool { work?.isTyped ?? false || own?.work.flatMap { Pieces.shared[$0] } != nil }
     /// What there is where the app has no notes: no more than is known.
     private var without: String {
-        if parts.contains(where: \.isTyped) { return "The scores stand at its parts below." }
+        if parts.contains(where: \.isTyped) { return "The scores are with its parts below." }
         if work?.page != nil, ScoreFinder.readsScans { return "The app has no notes of this piece. It reads them from the pages at IMSLP." }
         return (work?.page != nil ? "The app has no notes of this piece, and this version cannot read them from a scan. Print the scan and play from it" : "The app has no notes of this piece. Play it from your book")
             + (work?.museScore == nil ? ". Whether MuseScore has it is not known: the button searches there." : work?.museScore == "" ? ". It was not found at MuseScore." : ", or take the file from MuseScore.")

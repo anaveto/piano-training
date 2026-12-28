@@ -62,7 +62,7 @@ struct BooksView: View {
     static func state(_ book: Book) -> String {
         let books = Books.shared
         if books.asked.contains(book.id) { return "Looking it up…" }
-        if books.isOpen(book), book.byHand.isEmpty { return book.title.isEmpty ? book.asked == nil ? "Not looked up: no answer yet" : "Not found in any catalogue" : "Its pieces were not found" }
+        if books.isOpen(book), book.byHand.isEmpty { return book.title.isEmpty ? book.asked == nil ? "Not looked up yet: no answer" : "Not found in any catalogue" : "Its pieces were not found" }
         let lines = books.contents(book), count = BookReader.shown(lines.flatMap(\.works)).count, others = lines.filter { $0.works.isEmpty }.count
         return "\(count + others) piece\(count + others == 1 ? "" : "s")"
     }
@@ -256,7 +256,7 @@ private struct ScanView: View {
                     ContentUnavailableView { Label("The camera is off", systemImage: "camera") } description: { Text("Allow the camera for Piano Training in the settings of the iPad.") } actions: {
                         Button("Open the settings") { if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) } }.buttonStyle(.main)
                     }
-                } else { BarcodeCamera(isRefused: $isRefused) { take($0) }.overlay(alignment: .bottom) { if isOther { Text("Not the number of a book. The right barcode begins with 978 or 979.").padding(12).background(Color.card, in: .rect(cornerRadius: 12)).padding() } } }
+                } else { BarcodeCamera(isRefused: $isRefused) { take($0) }.overlay(alignment: .bottom) { if isOther { Text("Not a book number. The right barcode begins with 978 or 979.").padding(12).background(Color.card, in: .rect(cornerRadius: 12)).padding() } } }
                 PaperList {
                     if scanned.isEmpty { Text("Hold the barcode on the back of the book in front of the camera.").foregroundStyle(.secondary) }
                     ForEach(scanned.compactMap { books[$0] }) { BookRow(book: $0, state: BooksView.state($0)) }

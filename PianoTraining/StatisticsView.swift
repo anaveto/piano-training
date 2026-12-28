@@ -170,9 +170,9 @@ private struct ReadingLevels: View {
                     LabeledContent(gap.name.capitalizedFirst, value: "\(abs(steps(gap.off)).formatted(.number.precision(.fractionLength(1)))) \(gap.off > 0 ? "harder" : "easier"), \(gap.count) extracts")
                 }
             } header: {
-                Text("Against the levels, by your own results")
+                Text("Harder or easier for you than their level")
             } footer: {
-                Text("In levels, from the last \(course.extractsRead) extracts. The automatic mode chooses by it.")
+                Text("In levels, from the last \(course.extractsRead) extracts. The automatic mode goes by this.")
             }
         }
     }

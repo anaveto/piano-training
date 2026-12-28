@@ -57,7 +57,7 @@ struct SkillsPage: View {
                     ForEach(report.gaps) { gap in
                         LabeledContent { Text("\(SkillReport.percent(gap.share)), otherwise \(SkillReport.percent(gap.rest))").monospacedDigit() } label: { name(gap.ability, "\(gap.count) \(gap.ability.unit)") }
                     }
-                } header: { Text("Gaps") } footer: { Text("Clearly worse than the rest of the same training in the past 4 weeks. The automatic modes ask such things more often.") }
+                } header: { Text("Gaps") } footer: { Text("Clearly worse than the rest of the same training in the past 4 weeks. The automatic modes work on these more often.") }
             }
             if !report.moved.isEmpty || !report.stuck.isEmpty {
                 Section {
@@ -78,7 +78,7 @@ struct SkillsPage: View {
                     }
                 }
             }
-            Section {} footer: { Text("Per cent right in the past 4 weeks; ± how far off it may be by chance. What is weakest stands first.") }
+            Section {} footer: { Text("Per cent right in the past 4 weeks; ± how far off it may be by chance. The weakest come first.") }
         }
         .font(.title3)
         .navigationTitle("Skills")
