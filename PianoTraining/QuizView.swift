@@ -163,7 +163,7 @@ struct QuizSettings: View {
 
     var body: some View {
         Toggle(.automatic, isOn: automatic)
-        HStack(alignment: .top, spacing: 32) {
+        Pair {
             Number(.tempo, usual: nil, own.tempo, 30...240, step: 5) { "\($0)" }
             Seconds(.pause, usual: Settings.first[quiz: course.subject].spacing, own.spacing, least: 0)
         }
@@ -174,7 +174,7 @@ struct QuizSettings: View {
                 Button("Choose") { chooses = true }
             }
         }
-        HStack(alignment: .top, spacing: 32) {
+        Pair {
             Toggle(.playAnswer, isOn: own.repeats)
             Toggle(.showAnswer, isOn: own.shows)
         }
