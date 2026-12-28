@@ -9,8 +9,8 @@ Reading:
 
 Listening:
 
-- **Notes and chords by ear**: the app plays a note or a sequence, and you play it back.
-- **Playing by ear**: the app plays something, and you play it back, in every key: first only whether a note is higher or lower than the one before; intervals up, down and together; degrees of the scale after a cadence; 35 kinds of chords, the frequent ones with their inversions; bass lines; progressions; scales and modes; phrases of tunes in 12 levels; and two voices at once in 6. The first note stands on the staff, the others appear as you find them. The middle pedal plays it again.
+- **Notes and chords by ear**: the app plays something, and you play it back, in every key: a note or a sequence of notes; only whether a note is higher or lower than the one before; intervals up, down and together; degrees of the scale after a cadence; 35 kinds of chords, the frequent ones with their inversions; bass lines; progressions; scales and modes; and two voices at once in 6 levels. The first note stands on the staff, the others appear as you find them. The middle pedal plays it again.
+- **Playing by ear**: phrases of tunes, played back in every key, in 12 levels.
 
 Theory:
 

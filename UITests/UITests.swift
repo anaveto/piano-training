@@ -652,12 +652,12 @@ final class UITests: XCTestCase {
     func testPlayingByEar() {
         func begin(_ own: String, _ steps: [String]) {
             app.terminate()
-            let settings = "{\"autoByEar\":false,\"byEar\":{\(own)}}"
+            let isTune = own.contains("melody"), settings = isTune ? "{\"autoByEar\":false,\"byEar\":{\(own)}}" : "{\"autoNotes\":false,\"asksNotes\":false,\"heard\":{\(own)}}"
             app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
             for name in ["leave", "add A"] + steps { step(name) }
             see("Connected")
-            enter(app.buttons["Playing by ear"])
+            enter(app.buttons[isTune ? "Playing by ear" : "Notes and chords by ear"])
         }
         func said(_ text: String, _ seconds: Double = 40, line: UInt = #line) {
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", text)).firstMatch.waitForExistence(timeout: seconds), text, line: line)
@@ -877,13 +877,19 @@ final class UITests: XCTestCase {
 
     /// By itself: something new is named first; then intervals, chords and the first notes of the scale come in turns.
     func testAutomaticPlayingByEar() {
+        app.terminate()
+        // One area by itself, as in Automatic practice: single notes and the others stand in turns on the page.
+        app.launchArguments = ["-checkUp", "NO"]
+        app.launch()
+        step("leave")
         step("add A")
         step("perfect")
         see("Connected")
-        enter(app.buttons["Playing by ear"])
+        enter(training)
+        for _ in 0..<40 where !app.staticTexts["Higher, lower or the same?"].exists { sleep(1) }
         see("Higher, lower or the same?")
         shot("first")
-        XCTAssertEqual(standing("Known: ").map { $0.hasPrefix("Known: 0 of ") }, [true])
+        XCTAssertEqual(standing("Known: ").map { $0.contains(" notes, 0 of ") && $0.hasSuffix(" intervals, chords and more") }, [true])
         sleep(60)
         shot("goes on")
         XCTAssertEqual(score().last, 100)
@@ -911,7 +917,7 @@ final class UITests: XCTestCase {
         XCTAssertFalse(app.buttons["Notes asked, None"].exists || app.staticTexts["Range"].exists)
         XCTAssertEqual(app.steppers.count, 2)
         XCTAssertEqual(standing("Learning ").map { String($0.prefix(11)) }, ["Learning C4", "Learning E4", "Learning G4"])
-        XCTAssertEqual(standing("Known: "), ["Known: 0 of 12 notes"])
+        XCTAssertEqual(standing("Known: ").map { $0.hasPrefix("Known: 0 of 12 notes, 0 of ") }, [true])
         see("Incorrect")
         // Playing a new note that stands there is no answer.
         XCTAssertEqual(score(), [])
@@ -1812,9 +1818,9 @@ final class UITests: XCTestCase {
     /// What stands before the first and after the last things of the ear and of theory.
     func testEndsAsked() {
         for (name, page, settings, title, answer) in [
-            ("side", "Playing by ear", #"{"autoByEar":false,"byEar":{"kinds":["side"],"chosen":["side:4"],"spacing":2.5}}"#, "Higher, lower or the same.", "(Higher|Lower|The same): .*"),
-            ("voices", "Playing by ear", #"{"autoByEar":false,"byEar":{"kinds":["voices"],"chosen":["voices:5"],"tempo":120,"spacing":2.5}}"#, "Two voices in .*", ".*[+].*"),
-            ("moving", "Playing by ear", #"{"autoByEar":false,"byEar":{"kinds":["progression"],"chosen":["progression:MOVING"],"tempo":120,"spacing":2.5}}"#, "Progression in .*", ".* – .*"),
+            ("side", "Notes and chords by ear", #"{"autoNotes":false,"asksNotes":false,"heard":{"kinds":["side"],"chosen":["side:4"],"spacing":2.5}}"#, "Higher, lower or the same.", "(Higher|Lower|The same): .*"),
+            ("voices", "Notes and chords by ear", #"{"autoNotes":false,"asksNotes":false,"heard":{"kinds":["voices"],"chosen":["voices:5"],"tempo":120,"spacing":2.5}}"#, "Two voices in .*", ".*[+].*"),
+            ("moving", "Notes and chords by ear", #"{"autoNotes":false,"asksNotes":false,"heard":{"kinds":["progression"],"chosen":["progression:MOVING"],"tempo":120,"spacing":2.5}}"#, "Progression in .*", ".* – .*"),
             ("name", "Keys, intervals, analysis", #"{"autoTheory":false,"theory":{"isTheory":true,"kinds":["name"],"chosen":["name:F♯"],"spacing":2.5}}"#, "Play .*", "F♯"),
             ("staff", "Keys, intervals, analysis", #"{"autoTheory":false,"theory":{"isTheory":true,"kinds":["staff"],"chosen":["staff:bass:2"],"spacing":2.5}}"#, "Play the note, bass clef", "B.?2")] {
             begin(settings.replacingOccurrences(of: "MOVING", with: "I-IV-V-I-vi-II7-V*2"), page)
