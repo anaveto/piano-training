@@ -89,10 +89,10 @@ struct LevelGuess: Decodable {
         for k in kinds { f["k:" + k] = 1 }
         if kinds.isSubset(of: Self.manner) { f["no kind"] = 1 }
         if let key { f["key \(min(key.0, 7))"] = 1; f[key.1 ? "minor" : "major"] = 1 }
-        if let opus { f["opus"] = 1; f["opus log"] = log(1 + Double(min(opus, 400))) }
-        if let number { f["number"] = 1; f["number log"] = log(1 + Double(min(number, 100))) }
+        if let opus { f["opus"] = 1; f["opus log"] = Foundation.log(1 + Double(min(opus, 400))) }
+        if let number { f["number"] = 1; f["number log"] = Foundation.log(1 + Double(min(number, 100))) }
         if catalogue, opus == nil { f["catalogue"] = 1 }
-        if let lead, lead > 0 { f["set"] = 1; f["set log"] = log(Double(lead) + 1) }
+        if let lead, lead > 0 { f["set"] = 1; f["set log"] = Foundation.log(Double(lead) + 1) }
         f["words"] = Double(min(words.count, 8))
         if !Set(t).isDisjoint(with: ["movement", "mvt", "mov", "movt", "satz", "mouvement"]) { f["movement"] = 1 }
         if !Set(t).isDisjoint(with: ["arr", "arranged", "arrangement"]) { f["arranged"] = 1 }
