@@ -5,7 +5,8 @@ import Foundation
 /// The page counts as printed. A known note comes in only where the ink agrees with it or leaves it open, each bar as a change that can be taken back alone.
 enum KnownPiece {
     /// Bars of the reading, and the piece that they are.
-    struct Part { let bars: Range<Int>, piece: Identifier.Piece }
+    /// `item`: the typed score in the collection that its notes were found in.
+    struct Part { let bars: Range<Int>, piece: Identifier.Piece; var index = -1, item: Int? }
 
     /// Two notes that stand in the same place, or one that only one of the two has.
     struct Difference {
@@ -15,8 +16,10 @@ enum KnownPiece {
         let read: Sheet.Pitch?, known: Sheet.Pitch?
         /// How much a head stands where the reading has it, and where the known note would be; nothing where the staff was not found.
         let atRead: Double?, atKnown: Double?
-        /// How much of its sign stands before the note, of the read one and of the known one; nothing where it needs none.
-        let signRead: Double?, signKnown: Double?
+        /// The reader saw something there: a rest.
+        var isRest = false
+        /// How much each sign stands before the note, by its alteration; and whether the read note and the known one need one.
+        var signs: [Int: Double] = [:], readNeeds = false, knownNeeds = false
     }
 
     // MARK: Bars side by side
@@ -39,6 +42,9 @@ enum KnownPiece {
     private static func bag(_ sheet: Sheet, _ bar: Int) -> [Int: Int] {
         (0...1).reduce(into: [:]) { all, hand in for tone in tones(sheet, bar, hand) where !tone.isGrace { all[tone.pitch.key * 2 + hand, default: 0] += 1 } }
     }
+
+    /// The keys of a hand in a bar.
+    static func keys(_ sheet: Sheet, _ bar: Int, _ hand: Int) -> [Int] { tones(sheet, bar, hand).map(\.pitch.key) }
 
     /// Which bar of the known piece each bar of the reading is; the page may begin and end anywhere in it.
     static func bars(_ read: Sheet, _ known: Sheet) -> (pairs: [Int: Int], agreement: Double) {
@@ -78,6 +84,64 @@ enum KnownPiece {
         return out.reversed()
     }
 
+    /// Where only the notes of a piece are known, not its hands and lengths: the reading with these notes in place of its own, chord beside chord.
+    static func bars(_ read: Sheet, notes: [Identifier.Note]) -> Sheet {
+        var out = read
+        let known = Identifier.Chords(notes)
+        guard known.count > 0 else { return out }
+        // The chords of both hands together, in their order.
+        var chords: [(bar: Int, tick: Int, own: [Tone])] = []
+        for bar in read.bars.indices {
+            let own = (tones(read, bar, 0) + tones(read, bar, 1)).filter { !$0.isGrace }
+            chords += Dictionary(grouping: own, by: \.tick).sorted { $0.key < $1.key }.map { (bar, $0.key, $0.value) }
+        }
+        let a = chords.map { Set($0.own.map(\.pitch.key)) }, b = (0..<known.count).map { place in Set(known.keys[known.starts[place]..<known.starts[place + 1]].map(Int.init)) }
+        guard !a.isEmpty else { return out }
+        // As bits: many chords are held against many.
+        func bits(_ keys: Set<Int>) -> SIMD2<UInt64> { keys.reduce(into: SIMD2()) { if 0..<128 ~= $1 { $0[$1 / 64] |= 1 << UInt64($1 % 64) } } }
+        let x = a.map(bits), y = b.map(bits), sizes = (a.map { Double($0.count) }, b.map { Double($0.count) })
+        func apart(_ i: Int, _ j: Int) -> Double {
+            let both = x[i] & y[j], same = Double(both[0].nonzeroBitCount + both[1].nonzeroBitCount)
+            return max(sizes.0[i], sizes.1[j]) - same + (same == 0 ? 0.6 : 0)
+        }
+        // The page may begin and end anywhere in the piece.
+        var cost = [[Double]](repeating: [Double](repeating: 0, count: b.count + 1), count: a.count + 1)
+        for i in 1...a.count {
+            let last = cost[i - 1], own = sizes.0[i - 1] + 0.05
+            var row = last
+            row[0] = last[0] + own
+            for j in 1...b.count { row[j] = min(last[j - 1] + apart(i - 1, j - 1), last[j] + own, row[j - 1] + (i == a.count ? 0 : sizes.1[j - 1] + 0.05)) }
+            cost[i] = row
+        }
+        var i = a.count, j = (0...b.count).min { cost[a.count][$0] < cost[a.count][$1] }!
+        while i > 0, j > 0 {
+            if abs(cost[i][j] - cost[i - 1][j - 1] - apart(i - 1, j - 1)) < 1e-9 {
+                (i, j) = (i - 1, j - 1)
+                let (bar, _, own) = chords[i], extra = own.filter { !b[j].contains($0.pitch.key) }
+                var missing = b[j].subtracting(a[i]).sorted()
+                // A chord that has nothing in common is another place.
+                guard !a[i].isDisjoint(with: b[j]) || a[i].count == 1 && b[j].count == 1, !(extra.isEmpty && missing.isEmpty) else { continue }
+                for tone in extra.sorted(by: { $0.spot.event == $1.spot.event ? $0.spot.pitch! > $1.spot.pitch! : $0.spot.event > $1.spot.event }) {
+                    let near = missing.min { abs($0 - tone.pitch.key) < abs($1 - tone.pitch.key) }
+                    if let near, let rank = tone.spot.pitch {
+                        missing.removeAll { $0 == near }
+                        out.bars[bar].voices[tone.spot.voice].events[tone.spot.event].pitches[rank] = spelled(near, like: tone.pitch, read.sharps(at: bar))
+                    } else if let rank = tone.spot.pitch { out.bars[bar].voices[tone.spot.voice].events[tone.spot.event].pitches.remove(at: rank) }
+                }
+                for key in missing { if let near = own.min(by: { abs($0.pitch.key - key) < abs($1.pitch.key - key) }) { out.bars[bar].voices[near.spot.voice].events[near.spot.event].pitches.append(spelled(key, like: nil, read.sharps(at: bar), isAcross: near.pitch.isAcross)) } }
+            } else if abs(cost[i][j] - cost[i - 1][j] - Double(a[i - 1].count) - 0.05) < 1e-9 { i -= 1 } else { j -= 1 }
+        }
+        return out
+    }
+
+    /// On the line or space where the note was read, if a sign makes it that key.
+    private static func spelled(_ key: Int, like read: Sheet.Pitch?, _ sharps: Int, isAcross: Bool = false) -> Sheet.Pitch {
+        if let read { let alter = read.alter + key - read.key; if abs(alter) <= 2, abs(key - read.key) <= 2, abs(alter) < 2 || abs(read.alter) == 1 { return .init(step: read.step, alter: alter, isAcross: read.isAcross) } }
+        var out = Sheet.Pitch(key: key, sharps: sharps)
+        out.isAcross = read?.isAcross ?? isAcross
+        return out
+    }
+
     // MARK: The picture
 
     /// Looks into the picture at the heights that the steps have there.
@@ -107,7 +171,7 @@ enum KnownPiece {
         func rows(_ sheet: Sheet, _ bar: Int, _ hand: Int) -> Rows? {
             // The reader gives one place for a chord, that of one of its notes.
             struct Mark { let x: Double, y: Double; var steps: [Int] }
-            func marks(_ staff: Int) -> [Mark] {
+            func marks(_ staff: Int, _ bar: Int) -> [Mark] {
                 var out: [[Int]: Mark] = [:]
                 for tone in KnownPiece.tones(sheet, bar, staff) {
                     guard let at = tone.at else { continue }
@@ -115,24 +179,39 @@ enum KnownPiece {
                 }
                 return Array(out.values)
             }
-            let own = marks(hand), both = own + marks(1 - hand)
+            let own = marks(hand, bar), both = own + marks(1 - hand, bar)
             // Under another clef the same step stands elsewhere: the first one of the bar counts.
             let low = Double(sheet.clef(hand, at: bar).low), half = u / 2, u = u
             guard !both.isEmpty, !sheet.bars[bar].clefs.contains(where: { $0.staff == hand && $0.tick > 0 }) else { return nil }
             let xs = both.map(\.x), x: Double = (xs.min()! + xs.max()!) / 2, y = ScanInk.median(both.map(\.y))
-            func far(_ pair: [ScanInk.Staff]) -> Double {
-                let middle: Double = (pair[0].top(at: x) + pair[1].top(at: x)) / 2 + 2 * u
-                return abs(middle - y)
+            /// How far the notes that were read stand from where they would on this staff.
+            func off(_ marks: [Mark], _ staff: ScanInk.Staff, _ low: Double) -> Double? {
+                marks.isEmpty ? nil : ScanInk.median(marks.map { mark -> Double in
+                    let top = staff.top(at: mark.x) + 4 * u + low * half
+                    return mark.steps.map { abs(top - Double($0) * half - mark.y) }.min()!
+                })
             }
-            if let pair = systems.min(by: { far($0) < far($1) }) {
-                let staff = pair[hand], rows = Rows(base: { staff.top(at: $0) + 4 * u + low * half }, half: half)
-                let off = own.map { mark -> Double in mark.steps.map { abs(rows.y($0, mark.x) - mark.y) }.min()! }
-                if off.isEmpty || ScanInk.median(off) < 0.8 * u { return rows }
+            let others = marks(1 - hand, bar), lows = Double(sheet.clef(1 - hand, at: bar).low)
+            // A staff of one line and one of the next are no pair: the notes of both hands tell.
+            func far(_ pair: [ScanInk.Staff]) -> Double { (off(own, pair[hand], low) ?? 0) + (off(others, pair[1 - hand], lows) ?? 0) }
+            if let pair = systems.min(by: { far($0) < far($1) }), off(own, pair[hand], low) ?? 0 < 0.8 * u, off(others, pair[1 - hand], lows) ?? 0 < 2 * u {
+                let staff = pair[hand]
+                return Rows(base: { staff.top(at: $0) + 4 * u + low * half }, half: half)
             }
-            let single = own.filter { $0.steps.count == 1 }
+            // Else by the notes that stand alone, of the bars beside it in the same line too.
+            var single = own.filter { $0.steps.count == 1 }, clef = sheet.clef(hand, at: bar)
+            clef.tick = 0
+            for near in [bar - 1, bar + 1, bar - 2, bar + 2] where sheet.bars.indices.contains(near) && single.count < 12 {
+                let other = marks(hand, near).filter { $0.steps.count == 1 && abs($0.y - y) < 9 * u && ($0.x < x) == (near < bar) }
+                var beside = sheet.clef(hand, at: near)
+                beside.tick = 0
+                if beside == clef, !sheet.bars[near].clefs.contains(where: { $0.staff == hand && $0.tick > 0 }) { single += other }
+            }
             guard single.count >= 4 else { return nil }
-            let level = ScanInk.median(single.map { mark -> Double in mark.y + Double(mark.steps[0]) * half })
-            return Rows(base: { _ in level }, half: half)
+            let levels = single.map { mark -> Double in mark.y + Double(mark.steps[0]) * half }, mean = single.map(\.x).reduce(0, +) / Double(single.count), level = ScanInk.median(levels)
+            let spread = single.reduce(0) { $0 + ($1.x - mean) * ($1.x - mean) }, lean = spread < 100 * u * u ? 0 : zip(single, levels).reduce(0) { $0 + ($1.0.x - mean) * ($1.1 - level) } / spread
+            let base = ScanInk.median(zip(single, levels).map { $1 - lean * ($0.x - mean) })
+            return Rows(base: { base + lean * ($0 - mean) }, half: half)
         }
 
         /// 0 to 1: a round head, full or hollow, with less beside it.
@@ -159,8 +238,12 @@ enum KnownPiece {
             return max(share(full), 0.9 * share(rim)) - 0.5 * share(beside)
         }
 
-        /// How much the sign of an alteration stands left of a head.
-        func sign(_ alter: Int, _ step: Int, near x: Double, _ rows: Rows) -> Double? {
+        /// How much each sign stands left of a head, by its alteration.
+        func signs(_ step: Int, near x: Double, _ rows: Rows) -> [Int: Double] {
+            signs.keys.reduce(into: [:]) { $0[$1] = sign($1, step, near: x, rows) }
+        }
+
+        private func sign(_ alter: Int, _ step: Int, near x: Double, _ rows: Rows) -> Double? {
             guard let (line, shape) = signs[alter] else { return nil }
             let y = rows.y(step, x)
             let up = 0.38 * u, left = Int(x - 5 * u), top = Int((y - up - line).rounded(.up)), bottom = Int(y + up - line), right = Int(x + 0.6 * u)
@@ -210,13 +293,12 @@ enum KnownPiece {
                 guard let at, let rows, let eye else { return nil }
                 return eye.head(shown(tone.pitch.step, tick), near: at, rows)
             }
-            func sign(_ tone: Tone, _ all: [Tone]) -> Double? {
-                if isFree(tone.pitch, tick, all) { return nil }
-                guard let at, let rows, let eye else { return -1 }
-                return eye.sign(tone.pitch.alter, shown(tone.pitch.step, tick), near: at, rows) ?? -1
+            func signs(_ tone: Tone) -> [Int: Double] {
+                guard let at, let rows, let eye else { return [:] }
+                return eye.signs(shown(tone.pitch.step, tick), near: at, rows)
             }
             for tone in extra { if let k = missing.firstIndex(where: { $0.pitch.step == tone.pitch.step }) {
-                out.append(Difference(kind: .sign, event: tone.spot, tick: tick, read: tone.pitch, known: missing[k].pitch, atRead: head(tone), atKnown: nil, signRead: sign(tone, own), signKnown: sign(missing[k], others)))
+                out.append(Difference(kind: .sign, event: tone.spot, tick: tick, read: tone.pitch, known: missing[k].pitch, atRead: head(tone), atKnown: nil, signs: signs(tone), readNeeds: !isFree(tone.pitch, tick, own), knownNeeds: !isFree(missing[k].pitch, tick, others)))
                 missing.remove(at: k)
                 extra.removeAll { $0.spot == tone.spot }
             } }
@@ -226,60 +308,89 @@ enum KnownPiece {
                 return best
             }
             while let near = nearest() {
-                out.append(Difference(kind: .other, event: near.0.spot, tick: tick, read: near.0.pitch, known: near.1.pitch, atRead: head(near.0), atKnown: head(near.1), signRead: nil, signKnown: nil))
+                out.append(Difference(kind: .other, event: near.0.spot, tick: tick, read: near.0.pitch, known: near.1.pitch, atRead: head(near.0), atKnown: head(near.1)))
                 extra.removeAll { $0.spot == near.0.spot }
                 missing.removeAll { $0.spot == near.1.spot }
             }
-            for tone in extra { out.append(Difference(kind: .extra, event: tone.spot, tick: tick, read: tone.pitch, known: nil, atRead: head(tone), atKnown: nil, signRead: nil, signKnown: nil)) }
-            for tone in missing { out.append(Difference(kind: .missing, event: pair.read.first?.spot ?? silent?.spot, tick: tick, read: nil, known: tone.pitch, atRead: nil, atKnown: head(tone), signRead: nil, signKnown: nil)) }
+            for tone in extra { out.append(Difference(kind: .extra, event: tone.spot, tick: tick, read: tone.pitch, known: nil, atRead: head(tone), atKnown: nil)) }
+            for tone in missing { out.append(Difference(kind: .missing, event: pair.read.first?.spot ?? silent?.spot, tick: tick, read: nil, known: tone.pitch, atRead: nil, atKnown: head(tone), isRest: silent != nil)) }
         }
         return out
     }
 
     // MARK: What the known piece decides
 
-    /// Of 44 scanned pages, each difference held against what the page shows (work: known.md).
-    private static func takes(_ own: Difference, isOdd: Bool) -> Bool {
+    /// Another score or recording of the piece, laid over the reading: bar for bar the same, with its own notes.
+    struct Witness {
+        let sheet: Sheet
+        /// A recording may lack a note that was played too softly.
+        let isTyped: Bool
+
+        /// It has what was read there, or a score has not what the other one has.
+        func speaks(against own: Difference, _ read: Sheet, _ bar: Int, _ hand: Int) -> Bool {
+            let there = Set((0...1).flatMap { KnownPiece.tones(sheet, bar, $0) }.filter { $0.tick == own.tick }.map(\.pitch.key))
+            guard !there.isEmpty else { return false }
+            if let key = own.read?.key, there.contains(key) { return true }
+            return isTyped && own.known.map { !there.contains($0.key) } ?? false
+        }
+    }
+
+    /// What the page prints plainly stays, whatever the piece has elsewhere: editions differ. The piece fills only what the reader left open, and only
+    /// as far as the picture shows it (work: scan-errors.md).
+    private static func takes(_ own: Difference, isOdd: Bool, extra: Set<Int>) -> Bool {
         switch own.kind {
-        // A sign that was read and cannot be seen, or a known one that can.
-        case .sign: isOdd || own.signRead.map { $0 < 0.6 } ?? (own.signKnown ?? 0 >= 0.7)
-        case .other: (own.atKnown ?? 0) - (own.atRead ?? 1) >= (isOdd ? 0 : 0.2)
-        case .extra: own.atRead ?? 1 < (isOdd ? 0.45 : 0.3)
-        case .missing: own.atKnown ?? 0 >= 0.85
+        case .sign:
+            guard let read = own.read, let known = own.known else { return false }
+            // A sign that was read and is not to be seen: a finger number, a stroke. A double flat is no shape of its own here.
+            if own.readNeeds, own.signs[read.alter].map({ $0 >= 0.6 }) ?? true { return false }
+            if !own.knownNeeds { return own.readNeeds }
+            return isOdd && own.signs.max { $0.value < $1.value }.map { $0.key == known.alter && $0.value >= 0.7 } ?? false
+        case .other: return own.atRead ?? 1 < (isOdd ? 0.6 : 0.45) && own.atKnown ?? 0 >= 0.7 && !extra.contains(own.known!.key)
+        case .extra: return own.atRead ?? 1 < (isOdd ? 0.45 : 0.3)
+        // A rest was read where a head stands; a note that is there already does not come twice.
+        case .missing: return (isOdd || own.isRest) && own.atKnown ?? 0 >= (own.isRest ? 0.7 : 0.85) && !extra.contains(own.known!.key)
         }
     }
 
     /// The reading with what the known piece decides, each bar as one change.
-    static func compared(_ read: Sheet, with known: Sheet, _ eyes: [Eye], first id: Int) -> [ScanRepair.Change] {
+    /// `hasLengths`: the known piece is a score, not notes alone. `others`: the same bars by other scores and recordings of the piece; where they side with the page, it stays.
+    static func compared(_ read: Sheet, with known: Sheet, _ eyes: [Eye], first id: Int, hasLengths: Bool = true, others: [Witness] = []) -> [ScanRepair.Change] {
         let (pairs, agreement) = bars(read, known)
         // Another edition or arrangement decides nothing.
         guard agreement >= 0.85 else { return [] }
         var out: [ScanRepair.Change] = []
         for bar in read.bars.indices {
             guard let other = pairs[bar] else { continue }
-            var new = read.bars[bar], words: [String] = [], hands: Set<Int> = []
             let isOdd = isOdd(read, bar), high = read.bars[bar].voices.flatMap(\.events).compactMap(\.spot?.y).min() ?? 0, eye = eyes.last { $0.top <= high + 1 }
-            for hand in 0...1 {
+            let sides = (0...1).map { hand -> (found: Int, taken: [Difference]) in
                 let found = differences(read, bar, known, other, hand, eye)
                 // What the other hand has already is only written on the other staff.
-                let far = Set(tones(read, bar, 1 - hand).map(\.pitch.key)), farther = Set(tones(known, other, 1 - hand).map(\.pitch.key))
-                let real = found.filter { !($0.known.map { far.contains($0.key) } ?? false) && !($0.read.map { farther.contains($0.key) } ?? false) || $0.kind == .sign }
-                let taken = real.filter { takes($0, isOdd: isOdd) }
-                if isOdd, taken.count == found.count, let voices = voices(read, bar, known, other, hand), voices != read.bars[bar].voices.filter({ $0.staff == hand }) {
-                    new.voices = new.voices.filter { $0.staff != hand } + voices
-                    hands.insert(hand)
-                    words += taken.map(Self.words)
-                } else if !taken.isEmpty {
-                    for own in taken.sorted(by: { ($0.event?.event ?? 0, $0.event?.pitch ?? 0) > ($1.event?.event ?? 0, $1.event?.pitch ?? 0) }) { if put(own, into: &new) { hands.insert(hand); words.append(Self.words(own)) } }
+                let far = Set(keys(read, bar, 1 - hand)), farther = Set(keys(known, other, 1 - hand))
+                let real = found.filter { $0.kind == .sign || !($0.known.map { far.contains($0.key) } ?? false) && !($0.read.map { farther.contains($0.key) } ?? false) }
+                let extra = Set(found.filter { $0.kind == .extra }.map { $0.read!.key })
+                return (found.count, real.filter { own in takes(own, isOdd: isOdd, extra: extra) && !others.contains { $0.speaks(against: own, read, bar, hand) } })
+            }
+            var new = read.bars[bar], words: [String] = [], hands: Set<Int> = [], isWhole = false
+            // Where the lengths do not add up, a hand comes in with its lengths, if all its notes are there and the bar is full then. A voice that goes through both hands stays as it was read.
+            let crosses = (read.bars[bar].voices + known.bars[other].voices).contains { $0.events.contains { $0.pitches.contains(where: \.isAcross) } }
+            if isOdd, !crosses, hasLengths {
+                var whole = new
+                for hand in 0...1 where sides[hand].found == sides[hand].taken.count {
+                    if let voices = voices(read, bar, known, other, hand), voices != whole.voices.filter({ $0.staff == hand }) { whole.voices = whole.voices.filter { $0.staff != hand } + voices }
+                }
+                (whole.ticks, whole.isRepaired) = (known.bars[other].ticks, false)
+                if bar > 0 { whole.time = known.time(at: other) == read.time(at: bar - 1) ? nil : whole.time }
+                whole.voices = whole.voices.enumerated().sorted { ($0.element.staff, $0.offset) < ($1.element.staff, $1.offset) }.map(\.element)
+                if sums(whole, known.ticks(of: other)) {
+                    (new, isWhole) = (whole, true)
+                    for hand in 0...1 where whole.voices.filter({ $0.staff == hand }) != read.bars[bar].voices.filter({ $0.staff == hand }) { hands.insert(hand); words += sides[hand].taken.map(Self.words) }
                 }
             }
-            guard !hands.isEmpty else { continue }
-            new.voices = new.voices.enumerated().sorted { ($0.element.staff, $0.offset) < ($1.element.staff, $1.offset) }.map(\.element)
-            if isOdd, hands.count == 2 || sums(new, read.time(at: max(0, bar - 1)).ticks) {
-                (new.isRepaired, new.ticks) = (false, known.bars[other].ticks)
-                if bar > 0 { new.time = nil }
+            if !isWhole {
+                for hand in 0...1 { for own in sides[hand].taken.sorted(by: { ($0.event?.event ?? 0, $0.event?.pitch ?? 0) > ($1.event?.event ?? 0, $1.event?.pitch ?? 0) }) where put(own, into: &new) { hands.insert(hand); words.append(Self.words(own)) } }
             }
             if new == read.bars[bar] { continue }
+            log.notice("known piece: bar \(bar + 1) as bar \(other + 1) of the score, \(isWhole ? "with its lengths, it did not add up" : isOdd ? "it did not add up" : "it adds up", privacy: .public); \(sides.flatMap(\.taken).map(Self.reason).joined(separator: "; "), privacy: .public); was \(Self.line(read.bars[bar]), privacy: .public); is \(Self.line(new), privacy: .public)")
             let text = words.isEmpty ? "The lengths" : words.count > 3 ? "\(words.count) notes" : words.joined(separator: ", ")
             var change = ScanRepair.Change(id: id + out.count, kind: .known, bars: bar...bar, staff: hands.count == 1 ? hands.first! : 0, text: "\(text.prefix(1).uppercased() + text.dropFirst()) in bar \(bar + 1), as the piece is known.", notes: [])
             change.swap = .init(was: read.bars[bar], now: new)
@@ -288,9 +399,20 @@ enum KnownPiece {
         return out
     }
 
+    /// Why a note came in: what the picture has at both places.
+    private static func reason(_ own: Difference) -> String {
+        func figure(_ value: Double?) -> String { value.map { String(format: "%.2f", $0) } ?? "-" }
+        return words(own) + " at \(own.tick)" + (own.kind == .sign ? ", signs seen " + own.signs.sorted { $0.key < $1.key }.map { "\($0.key): \(figure($0.value))" }.joined(separator: " ") : ", head seen where read \(figure(own.atRead)), where known \(figure(own.atKnown))" + (own.isRest ? ", a rest was read" : ""))
+    }
+
+    /// The hands of a bar: keys and lengths in ticks.
+    private static func line(_ bar: Sheet.Bar) -> String {
+        bar.voices.map { voice in (voice.staff == 0 ? "R " : "L ") + voice.events.map { ($0.isGrace ? "g" : "") + ($0.pitches.isEmpty ? "r" : $0.pitches.map { "\($0.key)" }.joined(separator: "+")) + "/\(Int($0.length.ticks))" }.joined(separator: " ") }.joined(separator: " ")
+    }
+
     /// Both hands fill the bar.
     private static func sums(_ bar: Sheet.Bar, _ whole: Int) -> Bool {
-        (0...1).allSatisfy { hand in bar.voices.filter { $0.staff == hand }.map { Sheet.starts($0.events, bar: whole).last! }.max() == whole }
+        (0...1).allSatisfy { hand in bar.voices.filter { $0.staff == hand }.map { Sheet.starts($0.events, bar: whole).last! }.max().map { abs($0 - whole) < 2 } ?? false }
     }
 
     private static func words(_ own: Difference) -> String {
@@ -365,9 +487,11 @@ enum KnownPiece {
         if windows.count > 1, let last = windows.last, last.notes.count < size / 2 { windows.removeLast(); windows[windows.count - 1] = (windows.last!.bars.lowerBound..<last.bars.upperBound, windows.last!.notes + last.notes) }
         var out: [Part] = []
         for window in windows {
-            guard let best = identifier.find(window.notes, cores: cores).first, best.worth >= bound(window.notes) else { continue }
-            let piece = identifier.pieces[best.piece]
-            if let last = out.last, last.piece.title == piece.title, last.piece.composer == piece.composer { out[out.count - 1] = Part(bars: last.bars.lowerBound..<window.bars.upperBound, piece: piece) } else { out.append(Part(bars: window.bars, piece: piece)) }
+            let found = identifier.find(window.notes, cores: cores), least = bound(window.notes)
+            log.notice("known piece: bars \(window.bars.lowerBound + 1) to \(window.bars.upperBound), \(window.notes.count) notes, needs \(least): \(found.prefix(5).map { identifier.line($0) }.joined(separator: " | "), privacy: .public)")
+            guard let best = found.first, best.worth >= least else { continue }
+            let piece = identifier.pieces[best.piece], item = identifier.isTyped(best.item) ? best.item : nil
+            if let last = out.last, last.piece.title == piece.title, last.piece.composer == piece.composer { out[out.count - 1] = Part(bars: last.bars.lowerBound..<window.bars.upperBound, piece: piece, index: best.piece, item: last.item ?? item) } else { out.append(Part(bars: window.bars, piece: piece, index: best.piece, item: item)) }
         }
         return out
     }
@@ -414,8 +538,20 @@ enum KnownPiece {
     /// What stands printed over the music: the largest line, and the one with a composer's name.
     static func heading(_ lines: [Line], _ list: PieceList) -> Name? {
         let names = Dictionary(list.composers.enumerated().flatMap { place, one in PieceList.split(one.name).filter { $0.count > 3 }.map { ($0, place) } }) { first, _ in first }
-        func composer(_ line: Line) -> Int? { let own = PieceList.split(line.text); return own.count <= 6 ? own.compactMap { names[$0] }.first : nil }
+        // Print on a photo is often read with a wrong letter: "Beerhoven".
+        let long = names.filter { $0.key.count > 6 }.map { (letters: Array($0.key.utf8), place: $0.value) }
+        func composer(_ line: Line) -> Int? {
+            let own = PieceList.split(line.text)
+            guard own.count <= 6 else { return nil }
+            // The surname stands last.
+            for word in own.reversed() {
+                if let exact = names[word] { return exact }
+                if word.count > 6, let near = long.first(where: { PieceList.slips(Array(word.utf8), $0.letters, most: 1) <= 1 }) { return near.place }
+            }
+            return nil
+        }
         let by = lines.first { composer($0) != nil }
+        // The largest line that is no tempo.
         let titles = lines.filter { line in
             let own = PieceList.split(line.text).filter { $0.count > 2 && $0.first!.isLetter }
             return !own.isEmpty && line.text != by?.text && own.contains { !plain.contains($0) } && line.text.count { $0.isLetter } * 2 > line.text.count
@@ -427,19 +563,37 @@ enum KnownPiece {
         return Name(title: isLoud ? text.capitalized : text, composer: by.flatMap { composer($0) }.map(list.name) ?? "")
     }
 
+    /// Every score and recording of the pieces in the collection, as far as it goes with the page.
+    private static func witnesses(_ sheet: Sheet, _ parts: [Part], _ identifier: Identifier) -> [Witness] {
+        let pieces = Set(parts.map(\.index))
+        return identifier.items.indices.filter { pieces.contains(identifier.items[$0].piece) }.prefix(24).compactMap { item in
+            let own = Witness(sheet: bars(sheet, notes: identifier.notes(of: item)), isTyped: identifier.isTyped(item)), agreement = bars(sheet, own.sheet).agreement
+            log.notice("known piece: beside it item \(item), \(own.isTyped ? "a score" : "a recording", privacy: .public), \(String(format: "%.2f", agreement), privacy: .public) of the notes the same")
+            return agreement >= 0.85 ? own : nil
+        }
+    }
+
     /// Once for a reading, after all its pages are read, repaired and joined. `score`: a typed score of the app.
     static func look(_ sheet: Sheet, _ fixes: ScanFixes, words: [Line], pictures: [(image: CGImage, top: Double)], identifier: Identifier?, list: PieceList, cores: Int = 4, score: (String) -> Sheet?) -> Found {
         var out = Found(sheet: sheet, fixes: fixes)
         let parts = identifier.map { Self.parts(sheet, $0, cores: cores) } ?? []
         out.names = names(parts, words, list)
         if out.sheet.title.isEmpty, let name = out.names.first { (out.sheet.title, out.sheet.composer) = (name.title, name.composer) }
-        var known = Sheet()
-        var ids: [String] = []
-        for part in parts { if let id = part.piece.id, !ids.contains(id) { ids.append(id); known.bars += score(id)?.bars ?? [] } }
-        if !known.bars.isEmpty {
-            let changes = compared(sheet, with: known, pictures.compactMap { Eye($0.image, top: $0.top) }, first: (fixes.items.map(\.id).max() ?? -1) + 1)
-            out.fixes.add(changes, to: &out.sheet)
+        log.notice("known piece: words \(words.map(\.text), privacy: .public); found \(parts.map { "\($0.piece.id ?? $0.piece.title) in bars \($0.bars.lowerBound + 1) to \($0.bars.upperBound), \($0.piece.source)" }, privacy: .public); names \(out.names.map { "\($0.composer): \($0.title)" }, privacy: .public); filled in \(out.sheet.title, privacy: .public)")
+        var known = Sheet(), ids: [String] = [], notes: [Identifier.Note] = []
+        for part in parts {
+            if let id = part.piece.id, ids.contains(id) { continue }
+            if let id = part.piece.id, let own = score(id) { ids.append(id); known.bars += own.bars } else if let item = part.item, let identifier {
+                let end = notes.map(\.time).max().map { $0 + 4 } ?? 0
+                notes += identifier.notes(of: item).map { .init(time: $0.time + end, key: $0.key, length: $0.length) }
+            }
         }
+        guard !known.bars.isEmpty || !notes.isEmpty else { return out }
+        let eyes = pictures.compactMap { Eye($0.image, top: $0.top) }
+        func first() -> Int { (out.fixes.items.map(\.id).max() ?? -1) + 1 }
+        let others = identifier.map { witnesses(sheet, parts, $0) } ?? []
+        if !known.bars.isEmpty { out.fixes.add(compared(sheet, with: known, eyes, first: first(), others: others), to: &out.sheet) }
+        if !notes.isEmpty { out.fixes.add(compared(out.sheet, with: bars(out.sheet, notes: notes), eyes, first: first(), hasLengths: false, others: others), to: &out.sheet) }
         return out
     }
 }

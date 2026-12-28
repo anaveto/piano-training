@@ -2739,6 +2739,35 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// A photo of a page gets its name by itself; a tap on the name offers others. The photo library has the page as its newest picture.
+    func testPhotoName() throws {
+        step("picture")
+        sleep(6)
+        app.buttons["Pieces"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        app.buttons["Photo or screenshot"].tap()
+        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
+        sleep(3)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.36, dy: 0.3)).tap()
+        XCTAssertTrue(app.staticTexts["Reading the notes"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 400))
+        sleep(2)
+        shot("named")
+        XCTAssertFalse(app.navigationBars["New piece"].exists)
+        app.buttons["Name of the piece"].tap()
+        XCTAssertTrue(app.buttons["Another name"].waitForExistence(timeout: 5))
+        shot("other names")
+        app.buttons["Another name"].tap()
+        XCTAssertTrue(app.textFields["Title"].waitForExistence(timeout: 5))
+        shot("written by hand")
+        app.buttons["Done"].firstMatch.tap()
+        app.buttons["Confirm"].tap()
+        XCTAssertTrue(app.buttons["Photo or screenshot"].waitForExistence(timeout: 10))
+        sleep(1)
+        XCTAssertFalse(app.staticTexts["Without a name"].exists)
+        shot("saved")
+    }
+
     /// A scanned page beside its reading: notes chosen by a finger drawn over them, whole bars by their numbers, one tap for a sign, and Undo. The photo library has the page as its newest picture.
     func testScanEditor() throws {
         step("picture")

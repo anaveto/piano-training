@@ -96,7 +96,22 @@ final class PieceSearch {
                 if named!.fits { likely -= 1 }
             }
             phase = .done
+            log.notice("what is this piece: \(isPage ? "a picture" : "played", privacy: .public), \(notes.count) notes, words \(headings, privacy: .public), by the heading \(words?.id ?? "none", privacy: .public); \(found.prefix(5).map { own.line($0) }.joined(separator: " | "), privacy: .public)")
+            Self.keep(notes, isPage, found.prefix(5).map { own.line($0) })
             log.notice("what is this piece: \(self.matches.count) matches, \(self.likely) likely, after \(Date().timeIntervalSince(began)) s")
+        }
+    }
+
+    /// The notes of a search beside the log, to be tried again.
+    private static func keep(_ notes: [Identifier.Note], _ isPage: Bool, _ matches: [String]) {
+        struct Search: Encodable { let time: Date, isPage: Bool, notes: [[Double]], matches: [String] }
+        let own = Search(time: .now, isPage: isPage, notes: notes.map { [$0.time, Double($0.key), $0.length] }, matches: matches)
+        let folder = URL.libraryDirectory.appending(path: "Logs/kept/\(own.time.formatted(.iso8601.year().month().day()))")
+        Task.detached(priority: .utility) {
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                try JSONEncoder().encode(own).write(to: folder.appending(path: "search-\(Int(own.time.timeIntervalSince1970)).json"), options: .atomic)
+            } catch { log.error("search not kept: \(error, privacy: .public)") }
         }
     }
 
@@ -114,7 +129,7 @@ final class PieceSearch {
                     return true
                 }
             } catch { log.error("picture not read: \(error, privacy: .public)") }
-            let headings = await words
+            let headings = await words.map(\.text)
             guard !Task.isCancelled else { return }
             read = (sheet?.sounding(tempo: 60, .plain) ?? []).map { Identifier.Note(time: $0.on, key: $0.key, length: $0.off - $0.on) }
             if read.isEmpty { problem = "No music was found in the picture." }
@@ -123,15 +138,39 @@ final class PieceSearch {
     }
 
     /// The lines of text in the upper part of the page.
-    private nonisolated static func words(_ picture: UIImage) async -> [String] {
+    nonisolated static func words(_ picture: UIImage) async -> [KnownPiece.Line] {
         await Task.detached(priority: .userInitiated) {
             guard let image = picture.cgImage else { return [] }
             let request = VNRecognizeTextRequest()
             (request.recognitionLevel, request.usesLanguageCorrection, request.minimumTextHeight) = (.accurate, false, 0.006)
             request.recognitionLanguages = ["en-US", "de-DE", "fr-FR", "it-IT", "ru-RU"]
             do { try VNImageRequestHandler(cgImage: image).perform([request]) } catch { log.error("words not read: \(error, privacy: .public)") }
-            return (request.results ?? []).filter { $0.boundingBox.maxY > 0.6 }.sorted { ($1.boundingBox.maxY, $0.boundingBox.minX) < ($0.boundingBox.maxY, $1.boundingBox.minX) }.compactMap { $0.topCandidates(1).first?.string }
+            return (request.results ?? []).filter { $0.boundingBox.maxY > 0.6 }.sorted { ($1.boundingBox.maxY, $0.boundingBox.minX) < ($0.boundingBox.maxY, $1.boundingBox.minX) }.compactMap { found in
+                found.topCandidates(1).first.map { .init(text: $0.string, x: found.boundingBox.minX, y: 1 - found.boundingBox.maxY, height: found.boundingBox.height) }
+            }
         }.value
+    }
+}
+
+extension KnownPiece {
+    /// With what the app holds: its collection, its list and its scores. `pages`: one below the other, as the notes have their places.
+    @MainActor static func look(_ sheet: Sheet, _ fixes: ScanFixes, _ pages: [UIImage]) async -> Found {
+        let shelf = Pieces.shared.scores
+        var words: [Line] = []
+        if let first = pages.first { words = await PieceSearch.words(first) }
+        var pictures: [(image: CGImage, top: Double)] = [], top = 0.0
+        for page in pages {
+            if let image = page.cgImage { pictures.append((image, top)) }
+            top += page.size.height
+        }
+        let began = Date()
+        let found = await Task.detached(priority: .userInitiated) { [words, pictures] in
+            look(sheet, fixes, words: words, pictures: pictures, identifier: Identifier(PieceSearch.file), list: .shared) { id in
+                shelf.flatMap { shelf in shelf.entries.first { $0.id == id }.flatMap { try? Sheet(file: shelf.text($0)) } }
+            }
+        }.value
+        log.notice("known piece: \(found.names.first?.title ?? "none", privacy: .public), \(found.fixes.items.count { $0.change.kind == .known }) bars by it, after \(Date().timeIntervalSince(began)) s")
+        return found
     }
 }
 

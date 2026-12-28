@@ -20,7 +20,7 @@ func shown(_ sheet: Sheet) -> [[String: Any]] {
         let own = sheet.bars[bar], whole = sheet.ticks(of: bar)
         return ["whole": whole, "excess": sheet.excess(bar), "odd": KnownPiece.isOdd(sheet, bar), "notes": own.voices.flatMap { voice -> [[Int]] in
             let starts = Sheet.starts(voice.events, bar: whole)
-            return voice.events.enumerated().flatMap { place, event in event.pitches.map { [starts[place], $0.key, $0.isAcross ? 1 - voice.staff : voice.staff, event.isGrace ? 0 : starts[place + 1] - starts[place], $0.step, $0.alter] } }
+            return voice.events.enumerated().flatMap { place, event in event.pitches.map { [starts[place], $0.key, $0.isAcross ? 1 - voice.staff : voice.staff, event.isGrace ? 0 : starts[place + 1] - starts[place], $0.step, $0.alter, $0.isTied ? 1 : 0] } }
         }]
     }
 }
@@ -44,7 +44,13 @@ for line in try String(contentsOfFile: files[1], encoding: .utf8).split(separato
     if identifier != nil { found = KnownPiece.look(sheet, fixes, words: words[line[0]] ?? [], pictures: [], identifier: identifier, list: list) { _ in nil } }
     let named = worked() - start
     start = worked()
-    if let typed { found.fixes.add(KnownPiece.compared(sheet, with: typed, [KnownPiece.Eye(image)].compactMap { $0 }, first: 1000), to: &found.sheet) }
+    if let typed {
+        // NOTES=1: as if only the notes were known, without hands and lengths.
+        if ProcessInfo.processInfo.environment["NOTES"] == nil { found.fixes.add(KnownPiece.compared(sheet, with: typed, [KnownPiece.Eye(image)].compactMap { $0 }, first: 1000), to: &found.sheet) } else {
+            let notes = typed.sounding(tempo: 60).map { Identifier.Note(time: $0.on, key: $0.key, length: $0.off - $0.on) }
+            found.fixes.add(KnownPiece.compared(sheet, with: KnownPiece.bars(sheet, notes: notes), [KnownPiece.Eye(image)].compactMap { $0 }, first: 1000, hasLengths: false), to: &found.sheet)
+        }
+    }
     let compared = worked() - start, known = found.fixes.items.filter { $0.change.kind == .known }
     (pages, changed) = (pages + 1, changed + known.count)
     print("PAGE \(line[0]): \(found.names.prefix(3).map { "\($0.composer): \($0.title)" }.joined(separator: " | ")) \(String(format: "%.1f s, %.1f s", named, compared))")

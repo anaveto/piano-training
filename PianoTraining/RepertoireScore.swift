@@ -177,13 +177,18 @@ struct ScoreFinder: View {
                 }
             }
             guard !Task.isCancelled else { return }
+            guard var sheet = whole else { (progress, problem) = (nil, "No notes were found on these pages."); return }
+            // A file's own name counts only where the pages say none.
+            if !place.isFile { (sheet.title, sheet.composer) = (title, composer) }
+            let found = await KnownPiece.look(sheet, fixes, pictures)
+            guard !Task.isCancelled else { return }
             progress = nil
-            guard var sheet = whole else { return problem = "No notes were found on these pages." }
-            (sheet.title, sheet.composer) = (title, composer)
+            (sheet, fixes) = (found.sheet, found.fixes)
+            if sheet.title.isEmpty { (sheet.title, sheet.composer) = (title, composer) }
             if !empty.isEmpty { log.notice("pages without notes: \(empty)") }
             let work = Work(id: Pieces.newID(), sheet: sheet, source: .picture)
             read = work.id
-            draft = Draft(work, picture: Self.joined(pictures), fixes: fixes, isNew: true)
+            draft = Draft(work, picture: Self.joined(pictures), fixes: fixes, names: found.names, isNew: true)
         }
     }
 
