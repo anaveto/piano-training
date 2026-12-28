@@ -3571,7 +3571,6 @@ final class UITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label CONTAINS 'Op. 28 No. 7'")).firstMatch.tap()
         let add = app.buttons["Add a recording"].firstMatch
         XCTAssertTrue(add.waitForExistence(timeout: 20))
-        for _ in 0..<8 where !add.isHittable { app.scrollViews.element(boundBy: 0).swipeLeft() }
         add.tap()
         shot("file or room")
         app.buttons["Sound file"].tap()
