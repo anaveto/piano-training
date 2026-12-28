@@ -77,7 +77,7 @@ extension Quiz {
         case .figures: return rest.contains("#") ? minor : rest == "6/4–5/3" ? major : major + minor
         case .tune, .ending, .foreign, .ornament, .sign, .word: return major + minor
         case .goes: return rest.hasPrefix("applied") ? major + minor : rest.hasPrefix("minor") ? minor : major
-        case .returns, .built, .section, .repeats: return major
+        case .returns, .built, .section, .repeats, .chain, .carry, .pattern, .swap, .modal, .modern, .subject, .long: return major
         default: return nil
         }
     }
@@ -115,6 +115,8 @@ extension Quiz {
         case .word: return "“\(rest.replacingOccurrences(of: "_", with: " "))”"
         case .onward: return parts.count == 2 ? "The next \(parts[1] == "2" ? "two" : "three") chords in \(parts[0])" : nil
         case .between: return parts.count == 2 ? "The dominant before \(parts[1]) in \(parts[0])" : nil
+        case .chain, .pattern, .swap, .modal, .modern, .subject, .long: return sort(item).flatMap { sort, id in sort.all.first { $0.id == id }.map { "\(sort.title): \($0.name.prefix(1).lowercased() + $0.name.dropFirst())" } }
+        case .carry: return ["chain", "pattern"].compactMap { sort("\($0):\(rest)") }.first.flatMap { sort, id in sort.all.first { $0.id == id }.map { "\(sort.title) to go on with: \($0.name.prefix(1).lowercased() + $0.name.dropFirst())" } }
         case .repeats: return ["back": "Repeat", "ending": "Second ending", "capo": "D.C.", "segno": "D.S.", "coda": "Coda"][rest]
         default: return nil
         }
@@ -130,7 +132,8 @@ extension Quiz {
         guard item != other, let kind = kind(item), kind == Quiz.kind(other) else { return false }
         let a = rest(item).split(separator: ":").map(String.init), b = rest(other).split(separator: ":").map(String.init)
         switch kind {
-        case .ending, .foreign, .built, .section: return true
+        case .ending, .foreign, .built, .section, .chain, .pattern, .swap, .modal, .modern, .subject: return true
+        case .long: return a[0] == b[0]
         case .goes: return a[0] == b[0]
         case .made, .numeral, .chart:
             guard a.count == 2, b.count == 2, a[0] == b[0], !(a[1] + b[1]).contains("+") else { return false }

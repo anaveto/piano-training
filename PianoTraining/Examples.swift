@@ -27,12 +27,21 @@ struct Example {
     var under: [(ticks: Range<Int>, keys: [Int])] = []
     /// No chord is looked for in the coloured notes.
     var isFree = false
+    /// Its title, where it is a passage of a whole piece, and the bars that begin a line in any case.
+    var named: String?, stops: Set<Int> = []
 
-    var title: String { extract.map { Library.shared.title($0) } ?? song.map { "“\($0.tune.title)”, \($0.tune.by)" } ?? "" }
+    var title: String { extract.map { Library.shared.title($0) } ?? song.map { "“\($0.tune.title)”, \($0.tune.by)" } ?? named ?? "" }
+
+    /// With another part of it marked.
+    func moved(to part: Range<Int>) -> Example {
+        var out = Example(id: id, extract: extract, key: key, marked: part, isNote: isNote)
+        (out.song, out.sheet, out.named, out.stops) = (song, sheet, named, stops)
+        return out
+    }
 
     /// Draws it, and gives what sounds: from what is asked for on, or all of it.
     mutating func engrave(tempo: Int) throws -> [Sheet.Sounding] {
-        guard let piece = try sheet.flatMap({ sheet in try Library.shared.engraver.map { try sheet.engraved($0, flows: true).piece } }) ?? extract.map({ try Library.shared.piece($0, in: key) }) ?? song?.piece(in: key, until: stop) else { throw Music.Unfit("no passage") }
+        guard let piece = try sheet.flatMap({ sheet in try Library.shared.engraver.map { try sheet.engraved($0, flows: true, stops: stops).piece } }) ?? extract.map({ try Library.shared.piece($0, in: key) }) ?? song?.piece(in: key, until: stop) else { throw Music.Unfit("no passage") }
         open = stop == nil ? nil : try song?.piece(in: key)
         let notes = piece.notes
         let all = notes.indices.filter { notes[$0].key > 0 }
@@ -86,11 +95,13 @@ struct ExampleBook {
         for url in files {
             guard let data = try? (Data(contentsOf: url) as NSData).decompressed(using: .lzma) as Data, let all = try? JSONSerialization.jsonObject(with: data) as? [String: [[Any]]] else { log.error("passages not read: \(url.lastPathComponent, privacy: .public)"); continue }
             for (name, own) in all {
-                guard let kind = ["chord": Quiz.Kind.made, "lead": .leads, "key": .home, "cadence": .ending, "note": .foreign, "move": .moved, "chart": .chart, "aims": .aims, "suits": .suits, "returns": .returns, "built": .built, "part": .section, "repeats": .repeats, "onward": .onward, "between": .between, "goes": .goes, "ornament": .ornament, "sign": .sign, "word": .word][name] else { continue }
+                guard let kind = ["chord": Quiz.Kind.made, "lead": .leads, "key": .home, "cadence": .ending, "note": .foreign, "move": .moved, "chart": .chart, "aims": .aims, "suits": .suits, "returns": .returns, "built": .built, "part": .section, "repeats": .repeats, "onward": .onward, "between": .between, "goes": .goes, "ornament": .ornament, "sign": .sign, "word": .word, "chain": .chain, "pattern": .pattern, "swap": .swap, "modal": .modal, "modern": .modern, "subject": .subject, "long": .long][name] else { continue }
                 for row in own {
                     guard row.count > 5, let id = row[0] as? String, let level = (row[1] as? NSNumber)?.doubleValue, let isMinor = (row[2] as? NSNumber)?.boolValue, let from = row[3] as? Int, let to = row[4] as? Int else { continue }
                     let read = Row(id: id, level: level, isMinor: isMinor, from: from, to: to, more: Array(row[5...]))
                     rows[kind, default: [:]][Self.group(kind, read), default: []].append(read)
+                    // Two chords in turns need no question how they go on.
+                    if kind == .pattern || kind == .chain, Self.group(kind, read) != "between" { rows[.carry, default: [:]][Self.group(kind, read), default: []].append(read) }
                 }
             }
         }
@@ -111,7 +122,7 @@ struct ExampleBook {
             return (isMinor(8) ? "minor:" : "major:") + own.chord + (own.goal.map { "/" + $0 } ?? "")
         case .home: return (isMinor(2) ? "minor" : "major") + (isMinor(3) ? ":away" : "")
         case .ending: return ["PAC": "perfect", "IAC": "imperfect", "HC": "half", "DC": "deceptive", "PC": "plagal"][more[3] as? String ?? ""] ?? ""
-        case .foreign, .returns, .built, .section, .repeats, .goes, .ornament, .sign, .word: return more[0] as? String ?? ""
+        case .foreign, .returns, .built, .section, .repeats, .goes, .ornament, .sign, .word, .chain, .carry, .pattern, .swap, .modal, .modern, .subject, .long: return more[0] as? String ?? ""
         case .chart, .aims, .suits, .onward, .between: return (row.isMinor ? "minor:" : "major:") + (more[[.onward, .between].contains(kind) ? 0 : 3] as? String ?? "")
         case .moved:
             let to = Self.tonic(more, 0), from = Self.tonic(more, 4), letters = (to.letter - from.letter + 7) % 7, semitones = (to.semitones - from.semitones + 12) % 12
@@ -126,7 +137,7 @@ struct ExampleBook {
 
     /// One of the group, at most this hard; where there is none so easy, one of the easiest. `sharps`: the signature that it has when the question comes in its key.
     func row(_ kind: Quiz.Kind, _ group: String, most level: Double, sharps: (Row) -> Int, where fits: (Row) -> Bool = { _ in true }) -> (row: Row, extract: Int?, sharps: Int)? {
-        let all = (rows[kind]?[group] ?? []).filter { abs(sharps($0)) <= 7 && (numbers[$0.id] != nil || SongPassage.isTune($0.id) && LeadBook.isThere) && fits($0) }, easy = all.filter { $0.level <= level }
+        let all = (rows[kind]?[group] ?? []).filter { abs(sharps($0)) <= 7 && (numbers[$0.id] != nil || SongPassage.isTune($0.id) && LeadBook.isThere || Scores.isThere($0.id)) && fits($0) }, easy = all.filter { $0.level <= level }
         guard let row = easy.count >= 6 ? easy.randomElement() : all.sorted(by: { $0.level < $1.level }).prefix(6).randomElement() else { return nil }
         return (row, numbers[row.id], sharps(row))
     }
@@ -182,7 +193,7 @@ extension Question {
             case .goes: (row.more[7] as? Int == 1) == key.isMinor ? signature(ExampleBook.tonic(row.more, 5)) : 99
             case .foreign, .chart, .aims, .suits, .onward, .between, .ornament, .sign, .word: row.isMinor == key.isMinor ? key.sharps : 99
             // A tune in minor stands in the key with the same signs.
-            case .returns, .built, .section, .repeats: key.sharps
+            case .returns, .built, .section, .repeats, .chain, .carry, .pattern, .swap, .modal, .modern, .subject, .long: key.sharps
             default: signature(ExampleBook.tonic(row.more, 0))
             }
         }
@@ -190,9 +201,15 @@ extension Question {
         func bar(_ row: ExampleBook.Row) -> Int { row.more.count > 11 ? row.more[11] as? Int ?? 0 : 0 }
         let sought = kind == .made && level >= 7 ? ExampleBook.shared.row(kind, rest, most: level, sharps: sharps) { bar($0) > 0 } : nil
         guard let (row, extract, signs) = sought ?? ExampleBook.shared.row(kind, rest, most: level, sharps: sharps, where: { kind != .suits || suits($0, in: key) }) else { return nil }
-        let isWhole = kind == .home || kind == .moved
+        let isWhole = kind == .home || kind == .moved || kind == .modal
         out.example = Example(id: row.id, extract: extract, key: MusicKey(rawValue: signs + (row.isMinor ? 22 : 7)), marked: isWhole ? nil : row.from..<row.to, isNote: kind == .foreign)
-        if extract == nil {
+        let isOfKind = [.chain, .carry, .pattern, .swap, .modal, .modern, .subject, .long].contains(kind)
+        if Scores.isThere(row.id) {
+            guard let passage = PiecePassage(row.id), var sheet = try? passage.sheet.transposed(to: signs) else { return nil }
+            sheet.isMinor = row.isMinor
+            (out.example!.sheet, out.example!.stops, out.example!.named) = (sheet, passage.stops, passage.title)
+            if isOfKind { return out.ask(row) ? out : nil }
+        } else if extract == nil {
             guard var song = SongPassage(row.id) else { return nil }
             if kind == .repeats { song.page = SongPassage.Page(row.more) }
             if [.returns, .built, .section, .repeats].contains(kind) {
@@ -200,6 +217,7 @@ extension Question {
                 out.example = Example(id: row.id, extract: nil, key: out.example!.key, marked: row.from - song.silent..<row.to - song.silent, isNote: false)
             }
             out.example!.song = song
+            if isOfKind { return out.ask(row) ? out : nil }
             if kind != .leads { return out.ask(row, song) ? out : nil }
         }
         if let extract, [.goes, .ornament, .sign, .word].contains(kind) { return out.ask(row, extract) ? out : nil }
