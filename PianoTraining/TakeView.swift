@@ -18,6 +18,7 @@ struct TakePage: View {
     @State private var part: SightReader.Part?
     /// The bars that were put into Automatic practice.
     @State private var added: Set<Range<Int>> = []
+    @State private var chooses = false
 
     private var limits: Performing { settings.performing }
 
@@ -47,6 +48,8 @@ struct TakePage: View {
             finish()
             return true
         }
+        // While it is open no key begins the take.
+        .sheet(isPresented: $chooses, onDismiss: { make() }) { if let piece = performer?.music.work { TakeBars(piece: piece) } }
         .navigationDestination(item: $part) { SightReadingView(player, statistics, courses.passages, settings, waiting: false, part: $0) }
         .task(id: performer?.music.id) { await engrave() }
         .task(id: performer?.phase) {
@@ -68,10 +71,11 @@ struct TakePage: View {
 
     // MARK: Around the take
 
-    private func make() {
+    /// `again`: the same music once more; else the app chooses it, or takes what was chosen by hand.
+    private func make(_ again: [Performer.Music]? = nil) {
         performer?.leave()
         let levels = courses.keys.levels, level = levels.isEmpty ? courses.keys.level("") : levels.values.reduce(0, +) / Double(levels.count)
-        let music = Takes.shared.music(step, limits, own: own, level: level, days: step.map { courses.performing[$0.rawValue].steps } ?? 0).map { own -> Performer.Music in
+        let music = again ?? Takes.shared.music(step, limits, own: own, level: level, days: step.map { courses.performing[$0.rawValue].steps } ?? 0).map { own -> Performer.Music in
             guard let work = own.work else { return own }
             // The repeats and letters of a piece from before the app kept them.
             Pieces.shared.complete(work.id)
@@ -127,9 +131,10 @@ struct TakePage: View {
                 Section {
                     Button(performer.music.isHeart ? "Show the notes" : "By heart: only the title") { Takes.shared.turnHeart(piece.id); own = piece.id; make() }
                     Menu("How far") {
-                        ForEach(piece.sections.map(\.upperBound), id: \.self) { end in
-                            Button(end == piece.sheet.bars.count ? "The whole piece" : "To the end of \(piece.sheet.name(end - 1..<end))", systemImage: end == performer.music.bars.upperBound ? "checkmark" : "") { Takes.shared.setEnd(end, of: piece.id); own = piece.id; make() }
+                        ForEach(piece.parts(performer.music.bars), id: \.self) { bars in
+                            Button(piece.sheet.part(bars).capitalizedFirst, systemImage: bars == performer.music.bars ? "checkmark" : "") { Takes.shared.setBars(bars, of: piece.id); own = piece.id; make() }
                         }
+                        Button("Choose the bars") { own = piece.id; listen(false); chooses = true }
                     }
                 }
             }
@@ -166,8 +171,8 @@ struct TakePage: View {
             guard let place = performer.place else { return "Hands off the keys" }
             return "Begin in \(performer.music.sheet.name(place.bar..<place.bar + 1))" + (performer.music.sheet.landmark(place.bar).map { ": \($0)" } ?? "")
         }
-        let end = performer.music.bars.upperBound
-        return performer.music.title + (end < performer.music.sheet.bars.count ? ", to the end of \(performer.music.sheet.name(end - 1..<end))" : "")
+        let music = performer.music
+        return music.title + (music.bars.count < music.sheet.bars.count ? ", " + music.sheet.part(music.bars) : "")
     }
 
     /// The same words before and while it is played: nothing changes on the page with the first key.
@@ -199,9 +204,10 @@ struct TakePage: View {
                 HStack(spacing: 14) {
                     if practice != nil { Button("Go on") { finish() }.buttonStyle(.main) } else {
                         Button("Done") { dismiss() }.buttonStyle(.main)
-                        if step == .take { Button("Another one") { make() }.buttonStyle(.tall) }
-                        else if step == .start || step == .on { Button("Once more") { make() }.buttonStyle(.tall) }
-                        else if performer.entries.count == 1, let piece = performer.music.work { Button("Once more today") { (step, own) = (nil, piece.id); make() }.buttonStyle(.tall) }
+                        if step == .take, own == nil { Button("Another one") { make() }.buttonStyle(.tall) }
+                        // There is one cold start a day.
+                        if step == .cold { if let piece = performer.music.work { Button("Once more today") { (step, own) = (nil, piece.id); make() }.buttonStyle(.tall) } }
+                        else { Button("Once more") { make(performer.list) }.buttonStyle(.tall) }
                     }
                 }
                 if performer.entries.count == 1, let piece = performer.music.work {
@@ -259,10 +265,10 @@ private struct TakeStage: View {
                     }
                     .padding(32)
                 } else if let plate {
-                    let lines = plate.engraving.lines, first = line(performer.place?.bar ?? 0, lines), now = line(performer.bar, lines)
+                    let lines = plate.engraving.lines, begin = performer.place?.bar ?? performer.music.bars.lowerBound, first = line(begin, lines), now = line(performer.bar, lines)
                     // The line before the one that is played stays.
                     Lines(top: performer.landmark == nil ? max(first, now - 1) : now, end: lines.count, seconds: settings.scroll) { number in
-                        SheetLine(plate: plate, number: number, tint: { $0 == performer.place?.bar && performer.phase == .ready ? Color.accentColor.opacity(0.18) : nil }).padding(.bottom, 14)
+                        SheetLine(plate: plate, number: number, tint: { $0 == begin && (begin > 0 || performer.place != nil) && performer.phase == .ready ? Color.accentColor.opacity(0.18) : nil }).padding(.bottom, 14)
                     }
                     .frame(width: max(1, (area.size.width - 40) * Double(settings.lineSize) / 100)).padding(.top, 16)
                 } else { ProgressView() }

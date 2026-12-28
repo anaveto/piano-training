@@ -297,12 +297,16 @@ struct ExampleView: View {
     var body: some View {
         VStack(spacing: 8) {
             if let plate {
-                ForEach(plate.engraving.lines.indices, id: \.self) { SheetLine(plate: plate, number: $0, chosen: isOpen || !example.isSecret ? example.chosen : [], hidden: isOpen ? [] : example.hidden) }
+                // All lines have the same size, however high each one is.
+                VStack(spacing: 0) {
+                    ForEach(plate.engraving.lines.indices, id: \.self) { SheetLine(plate: plate, number: $0, chosen: isOpen || !example.isSecret ? example.chosen : [], hidden: isOpen ? [] : example.hidden) }
+                }
+                .aspectRatio(SheetLine.width / Double(plate.engraving.piece.lines.reduce(0) { $0 + $1.height }), contentMode: .fit)
             }
             Text(isOpen ? example.title : " ").font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onChange(of: "\(example.id) \(example.key.rawValue) \(example.marked?.lowerBound ?? 0) \(isOpen)", initial: true) { plate = example.piece.map { Plate($0, without: isOpen ? [] : example.hidden) } }
+        .onChange(of: "\(example.id) \(example.key.rawValue) \(example.marked?.lowerBound ?? 0) \(isOpen)", initial: true) { plate = (isOpen ? example.open ?? example.piece : example.piece).map { Plate($0, without: isOpen ? [] : example.hidden) } }
     }
 }
 

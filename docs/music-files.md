@@ -56,7 +56,9 @@ Sight reading takes both kinds, each by itself or both together.
 
 - Places in the extracts of a `.scores` file, with the chord, the key, the ending or the kind of note there.
 - `tools/make-theory.py` makes it from pieces whose harmony experts have written down (the DCML corpora).
-- `tools/count-theory.py` makes the order of all questions, `TheoryOrder.swift`.
+- `tools/make-song-passages.py` makes a second one from the `.leads` files: chords, scales, the form of whole tunes, repeats and jumps. Without it, or without the `.leads` files, the questions on tunes are missing.
+- `tools/make-hand-passages.py` makes a third one from the `.scores` files: notes that want to go on, ornaments, signs and words. The extracts hold no words; `tools/all-words.py` lays those of the whole scores on them.
+- `tools/count-signs.py` counts signs, words and repeats in whole scores, `tools/count-theory.py` makes the order of all questions, `TheoryOrder.swift`.
 
 ## Real pieces of Rhythm: NAME.rhythms
 
