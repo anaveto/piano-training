@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Songs and pieces inside the long videos of PIAST (recitals, an hour of pop), found by their notes among the recordings that have a name.
-   long.py FOLDER   writes long.jsonl, and the notes of each find into piast/cut/      FOLDER as for make.py, with piast/long.json (short name: full address, numbers of the ten-minute parts) and piast/long/"""
+   long.py FOLDER   writes long.jsonl, and the notes of each find into piast/cut/      FOLDER as for make.py, with piast/long.json (short name: full address, numbers of the ten-minute parts) and piast/long/;
+   the single videos of piast/classic.json (address: title, channel) that the collection marks as classical are searched in the same way"""
 import collections, json, os, re, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
@@ -8,6 +9,7 @@ import hard, make
 
 def whole(folder, short, parts):
     """all notes of a video, in its own seconds"""
+    if not parts: a = make.strokes(open(folder + "piast/midi/" + short + ".mid", "rb").read()) if os.path.exists(folder + "piast/midi/" + short + ".mid") else None; return a if a is not None else np.zeros((0, 4))
     out = []
     for number in parts:
         path = folder + f"piast/long/{short}_part_{number}.mid"
@@ -30,10 +32,11 @@ def main(folder):
     for i, own in enumerate(rows):
         for g in own: where[g].append(i)
     count = collections.Counter(); titles = json.load(open(folder + "piast/long-titles.json")); os.makedirs(folder + "piast/cut", exist_ok=True); taken = {}
-    for short, (video, parts) in json.load(open(folder + "piast/long.json")).items():
+    single = json.load(open(folder + "piast/classic.json")) if os.path.exists(folder + "piast/classic.json") else {}; titles |= single
+    for short, (video, parts) in [*json.load(open(folder + "piast/long.json")).items(), *((v, (v, [])) for v in single)]:
         if not titles.get(video): continue
         a = whole(folder, short, parts)
-        if len(a) < 300: continue
+        if len(a) < (300 if parts else 40): continue
         found = []
         for i, j in stretches(a, 0.7):
             if j - i < 40: continue

@@ -117,7 +117,7 @@ def main():
             lead = next((c for c in group if c["video"]), group[0]); known = [heard[c["id"]] for c in group if c["id"] in heard]
             player = next((c["player"] for c in group if c["player"]), "") or names.get(lead["video"] or "", "")
             years = [int(y) for y in [lead["year"]] + [k["year"] for k in known] if y and y.isdigit() and int(y) > 1900]
-            takes.append(dict(lead, player=player, rank=max([k["rank"] or 0 for k in known], default=None), year=min(years, default=None), named=lead["id"][:3] not in ("MAJ", "Gia", "Ari")))
+            takes.append(dict(lead, player=player, rank=max([k["rank"] or 0 for k in known], default=None), year=min(years, default=None), named=lead["id"][:3] not in ("MAJ", "Gia", "Ari", "LON")))
         ranks = sorted(t["rank"] for t in takes if t["rank"]); middle = ranks[len(ranks) // 2] if ranks else 1
         # The best known pianists first: those who follow them, and how much the recording is heard, count alike. A name may belong to somebody else as well; then the recording is hardly heard.
         for t in takes:
