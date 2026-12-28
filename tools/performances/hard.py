@@ -27,7 +27,7 @@ def known(path, levels, shares, most=3):
     head, notes = read(path); X, y, piece, seen = [], [], [], {}
     for e in head["performances"]:
         p = e["piece"]
-        if levels.get(p, 99) > 10 or shares.get((p, e["id"]), (0, 0))[0] < 0.85 or shares[(p, e["id"])][1] < 0.8 or seen.get(p, 0) >= most: continue
+        if levels.get(p, 99) > 10 or shares.get((p, e["id"]), (0, 0))[0] < 0.85 or shares[(p, e["id"])][1] < 0.8 or shares[(p, e["id"])][2] < 0.6 or seen.get(p, 0) >= most: continue
         seen[p] = seen.get(p, 0) + 1; X.append(features(notes(e))); y.append(levels[p]); piece.append(p)
     return np.array(X), np.array(y), np.array(piece)
 
@@ -35,7 +35,7 @@ if __name__ == "__main__":
     folder = sys.argv[1] + "/"; levels = json.load(open(folder + "levels.json")); shares = {}
     for line in open(folder + "shares.tsv"):
         f = line.rstrip("\n").split("\t")
-        if len(f) == 7: shares[(f[0], f[1])] = (float(f[2]), float(f[3]))
+        if len(f) == 9: shares[(f[0], f[1])] = (float(f[2]), float(f[3]), float(f[4]))
     X, y, piece = known(folder + "Candidates.data", levels, shares); names = sorted(set(piece)); rng = np.random.default_rng(1); fold = dict(zip(names, rng.integers(0, 5, len(names)))); f = np.array([fold[p] for p in piece]); out = np.zeros(len(y))
     for k in range(5): out[f == k] = learn(X[f != k], y[f != k])(X[f == k])
     print(len(names), "pieces,", len(y), "recordings; off by", np.round(np.percentile(np.abs(out - y), [50, 80, 95]), 2), "levels; correlation", round(np.corrcoef(out, y)[0, 1], 2), "against always the middle:", round(float(np.median(np.abs(y - np.median(y)))), 2))
