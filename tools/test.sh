@@ -200,7 +200,7 @@ PY
       "STEP play"*) python3 -I - "$here/../PianoTraining/Performances.data" ${=line#STEP play } > "$out/$test.playing" <<'PY'
 import json, lzma, struct, sys
 data = open(sys.argv[1], "rb").read(); size = struct.unpack("<I", data[4:8])[0]; own = [p for p in json.loads(data[8:8 + size])["performances"] if p["piece"].replace(" ", "_") == sys.argv[2]][int(sys.argv[3])]
-raw = lzma.decompress(data[own["offset"]:own["offset"] + own["length"]]); n = len(raw) // 6; word = lambda i: int.from_bytes(raw[2 * i:2 * i + 2], "little"); a, b = float(sys.argv[4]), float(sys.argv[5]); time = 0; first = None; ends = {}; rows = []
+data = open(sys.argv[1].replace(".data", "-%d.data" % own["part"]), "rb").read() if "part" in own else data; raw = lzma.decompress(data[own["offset"]:own["offset"] + own["length"]]); n = len(raw) // 6; word = lambda i: int.from_bytes(raw[2 * i:2 * i + 2], "little"); a, b = float(sys.argv[4]), float(sys.argv[5]); time = 0; first = None; ends = {}; rows = []
 for i in range(n):
     time += word(i); at = time / 1000; first = at if first is None else first
     if at < b + 20: rows.append([at - first, raw[4 * n + i], min(127, raw[5 * n + i] + (25 if a <= at < b else 0)), max(0.05, 4 * word(n + i) / 1000)])

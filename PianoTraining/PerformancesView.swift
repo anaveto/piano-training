@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// All that can be laid beside one's own playing, from easy to hard, and the jazz recordings by their tunes.
+/// All that can be laid beside one's own playing, from easy to hard, and the recordings without a score by their tunes.
 struct PerformancesView: View {
     let player: Player
     @State private var search = ""
@@ -17,7 +17,7 @@ struct PerformancesView: View {
                 ForEach(store.tunes.keys.sorted(), id: \.self) { Text($0.capitalizedFirst).tag(Optional($0)) }
             }
             .pickerStyle(.segmented)
-            if style != nil { Text("The recording takes the place of the score: learn a passage from it note for note and play it.").foregroundStyle(Color.reading) }
+            if let style { Text("\(style == "classical" ? "The app has no score of these pieces. A" : "The") recording takes the place of the score: learn a passage from it note for note and play it.").foregroundStyle(Color.reading) }
             ForEach(levels, id: \.0) { level, own in
                 Section("Level \(level)") { ForEach(own) { one in row(one.title, one.more) { open(one.id) } } }
             }

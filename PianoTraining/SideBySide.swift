@@ -76,7 +76,7 @@ final class SideBySide {
         for who in [second, first] {
             guard let who, takes[who] == nil, let performance = performance(who) else { continue }
             let ground = ground
-            let take = await Task.detached(priority: .userInitiated) { (try? store.strokes(performance)).flatMap { Take($0, on: ground) } }.value
+            let take = await Task.detached(priority: .userInitiated) { (try? store.strokes(performance)).flatMap { Take($0, on: ground, lengths: performance.pedal != false) } }.value
             if let take { takes[who] = take } else { log.error("performance not laid: \(performance.id, privacy: .public)") }
         }
         compare()
@@ -98,7 +98,7 @@ final class SideBySide {
 
     private func compare() {
         guard let a = first.flatMap({ takes[$0] }), let b = second.flatMap({ takes[$0] }), first != second else { differences = []; return }
-        differences = Difference.find(a.shape, b.shape, bars: ground.bars).filter { !$0.bars.clamped(to: bars).isEmpty }
+        differences = Difference.find(a, b, on: ground).filter { !$0.bars.clamped(to: bars).isEmpty }
         log.notice("side by side \(self.id, privacy: .public): \(self.title(self.first), privacy: .public) and \(self.title(self.second), privacy: .public), bars \(self.bars.lowerBound + 1) to \(self.bars.upperBound), \(self.differences.map { "\($0.bars.lowerBound + 1)-\($0.bars.upperBound) \($0.side) \(String(format: "%.2f", $0.amount))" }.joined(separator: "; "), privacy: .public)")
     }
 
