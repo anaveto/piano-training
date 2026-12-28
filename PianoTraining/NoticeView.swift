@@ -131,7 +131,7 @@ struct VerdictRows: View {
     var body: some View {
         if let subject {
             Section {
-                if subject.hasVerdict { Toggle("Your own verdict first", Self.about, isOn: asks(subject)) }
+                if subject.hasVerdict { Toggle("Your own verdict first", Self.about + (subject == .others ? " In a check-up it does not ask." : ""), isOn: asks(subject)) }
                 if !subject.hasVerdict || settings.asksVerdict(subject) { nearness }
             }
         } else {

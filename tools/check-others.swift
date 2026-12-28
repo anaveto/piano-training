@@ -165,6 +165,14 @@ for step in OthersStep.allCases {
     if [.strict, .balance].contains(step) {
         let gone = share(.leavesOut) { $0.result.slips == 1 && $0.result.back == 1 || $0.result.slips == 0 }
         ok(gone.0 == gone.1, "\(step.name): a bar left out is one slip, and back \(gone.0) of \(gone.1) times")
+        // What stands red in the player's own verdict.
+        let red = share(.leavesOut) { one in
+            let lines = one.run.exercise.lines, bar = lines[lines.count / 2].page
+            return one.result.lost.isSubset(of: [bar]) && one.result.lost.isEmpty == (one.result.slips == 0)
+        }
+        ok(red.0 == red.1, "\(step.name): only the bar that was left out is red \(red.0) of \(red.1) times")
+        let clean = share(.listens) { $0.result.lost.isEmpty }
+        ok(clean.0 == clean.1, "\(step.name): no bar is red for who plays all of it \(clean.0) of \(clean.1) times")
     }
 }
 
@@ -215,6 +223,19 @@ if let engraver = Engraver(fonts: URL(fileURLWithPath: "data")) {
     ok(broken.values.reduce(0, +) * 20 <= max(1, drawn), "nineteen of twenty pages have the partner's staff")
 }
 if let place = CommandLine.arguments.dropFirst().first {
+    // To look at: the first lines of a page of each step.
+    MainActor.assumeIsolated {
+        for step in OthersStep.allCases {
+            guard let own = all[step]?.last(where: { step == .band || $0.above != nil }) else { continue }
+            guard let plate = try? Plate(own.sheet, above: own.above) else { print("no picture of \(step.name)"); continue }
+            let renderer = ImageRenderer(content: VStack(alignment: .leading) {
+                Text("\(step.name) \(own.stage): \(own.title)")
+                ForEach(0..<min(2, plate.engraving.lines.count), id: \.self) { SheetLine(plate: plate, number: $0).frame(width: 1100) }
+            }.padding().background(.white).foregroundStyle(.black))
+            guard let image = renderer.cgImage, let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { print("no picture of \(step.name)"); continue }
+            try? data.write(to: URL(fileURLWithPath: "\(place)/others-\(step.rawValue).png"))
+        }
+    }
     try? JSONSerialization.data(withJSONObject: ["bad": bad]).write(to: URL(fileURLWithPath: place + "/others.json"))
 }
 print(bad == 0 ? "check-others: all right" : "check-others: \(bad) BAD")

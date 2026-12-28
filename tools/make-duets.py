@@ -292,9 +292,19 @@ def main():
         # A song that is hard all the way through is not there; the cycle with the real singers is.
         if not more and min(c[3] for c in e["cuts"]) > 10 * a.most: left["song that is too hard"] += 1; continue
         if more:
-            count = len(parts[0].findall("measure")); full = {w: t for w, t in more["timing"].items() if abs(len(t) - count) <= 2}
+            # What is repeated was measured twice: the first time counts.
+            bars = parts[0].findall("measure"); count = len(bars); begin = 0; twice = []
+            for i, m in enumerate(bars):
+                for r in m.iter("repeat"):
+                    if r.get("direction") == "forward": begin = i
+                    else: twice.append((begin, i + 1)); begin = i + 1
+            full = {}
+            for w, t in more["timing"].items():
+                long = [y - x for x, y in zip(t, t[1:])]
+                if len(long) > count: long = [y for i, y in enumerate(long) if not any(to <= i - sum(q - p for p, q in twice if q < to) < 2 * to - at for at, to in twice)]
+                if abs(len(long) - count) <= 1: full[w] = long
             if not full: left["times that do not go with the bars"] += 1; print("times", row["title"], count, {w: len(t) for w, t in more["timing"].items()})
-            e["timing"] = [[round(100 * (y - x)) for x, y in zip(t, t[1:])] for t in full.values()]
+            e["timing"] = [[round(100 * x) for x in t] for t in full.values()]
         files.append(score([lean(parts[0], "P1"), lean(parts[1], "P2")])); e["file"] = len(files) - 1; entries.append(e)
     if a.hymns:
         folder, listed, known_hymns = pathlib.Path(a.hymns[0]), json.load(gzip.open(a.hymns[1])), known(a.hymns[2])

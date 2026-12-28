@@ -123,10 +123,11 @@ extension UITests {
 
     /// Each training by itself in Automatic practice, from its check-up on: the verdict is asked for there, too, and then the work goes on.
     func testVerdictPractice() {
-        let all = ["keys": "Sight reading", "rhythm": "Rhythm", "technique": "Scales and exercises", "harmony": "Progressions", "leads": "Lead sheets", "transposing": "Transposing at sight", "notes": "Notes and chords by ear", "byEar": "Playing by ear", "chords": "Chord notation", "theory": "Keys, intervals, analysis", "solo": "Improvisation"]
+        let all = ["keys": "Sight reading", "rhythm": "Rhythm", "technique": "Scales and exercises", "harmony": "Progressions", "leads": "Lead sheets", "transposing": "Transposing at sight", "notes": "Notes and chords by ear", "byEar": "Playing by ear", "chords": "Chord notation", "theory": "Keys, intervals, analysis", "solo": "Improvisation", "others": "Playing with others"]
         for (own, title) in all.sorted(by: { $0.key < $1.key }) {
-            let others = (all.keys + ["passages", "fingers"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
-            fresh("{\"heard\":{},\"verdictEverywhere\":true,\"waitForPedal\":false,\"practiceWithout\":[\(others)],\"options\":{}}", nil, checkUp: true)
+            // Those that are not tried here stay off. Playing with others does not ask in a check-up.
+            let others = (all.keys + ["passages", "shift", "spare", "mistakes", "fingers"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
+            fresh("{\"heard\":{},\"verdictEverywhere\":true,\"waitForPedal\":false,\"practiceWithout\":[\(others)],\"options\":{}}", nil, checkUp: own != "others")
             app.buttons["Automatic practice"].tap()
             XCTAssertTrue(question.waitForExistence(timeout: 180), "\(title): not asked")
             nothingSaid(title)
@@ -177,6 +178,39 @@ extension UITests {
         see("1 place marked", 5)
         shot("\(title) marked")
         app.buttons["Confirm"].tap()
+    }
+
+    /// Playing with others: nothing of how far apart the two were before the answer; a tap on a bar marks it; then what the app heard, beside it.
+    func testVerdictOthers() {
+        fresh(#"{"verdictEverywhere":true,"waitForPedal":false,"autoOthers":false,"others":{"step":"strict","stage":1,"level":2,"share":100,"tries":1},"options":{}}"#, "Playing with others", ["exact"])
+        let heard = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'of your notes in time'")).firstMatch
+        for isRight in [false, true] {
+            XCTAssertTrue(question.waitForExistence(timeout: 180), "not asked")
+            nothingSaid("Playing with others")
+            XCTAssertFalse(heard.exists, "it says how it went before the answer")
+            XCTAssertFalse(app.staticTexts["Well together"].exists, "it says how it went before the answer")
+            shot("Playing with others asked")
+            // What the keyboard still has to play would mark bars.
+            step("leave")
+            if isRight {
+                step("pedal right")
+            } else {
+                step("pedal left")
+                see("Where was it? Tap the place, or play its key", 5)
+                // The last line always stands on the page.
+                let lines = app.otherElements.matching(NSPredicate(format: "label BEGINSWITH 'Line ' AND value == 'not judged yet'"))
+                lines.element(boundBy: lines.count - 1).coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.35)).tap()
+                see("1 place marked", 5)
+                shot("Playing with others marked")
+                step("pedal")
+            }
+            XCTAssertTrue(told.waitForExistence(timeout: 5))
+            XCTAssertTrue(told.label.hasPrefix(isRight ? "You: correct. The app: " : "You: incorrect. The app: "), told.label)
+            XCTAssertTrue(heard.exists, "what the app heard stands beside it")
+            print("SAID Playing with others: \(told.label) \(heard.label)")
+            shot("Playing with others told")
+            if app.buttons["Continue"].exists { step("pedal") }
+        }
     }
 
     /// Upright and on its side: where the panel, the notice and the pop-up stand.

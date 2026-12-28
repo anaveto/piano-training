@@ -37,8 +37,7 @@ struct PlayedAnswer {
     var mistakes: [OwnVerdict.Place] { played.filter { $0.isRight == false }.compactMap(\.place) }
     func places(_ key: Int) -> [OwnVerdict.Place] { played.filter { $0.written.key == key }.compactMap(\.place) }
 
-    /// A moment beside the one that was asked for there; either may be missing. `wrong`: its wrong keys, or nothing where all of it was right.
-    typealias Pair = (played: Int?, asked: Int?, wrong: Set<Int>?)
+    typealias Pair = EarRow.Pair
 
     /// The app's verdict. Where it was wrong, what was asked for stands behind it, if it is to be told.
     mutating func judge(_ pairs: [Pair], _ answer: [[Written]], tells: Bool) {

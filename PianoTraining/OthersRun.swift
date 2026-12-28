@@ -167,6 +167,8 @@ struct OthersRun {
         /// Moments of the user's part that came in time, and all of them.
         var hits = 0, count = 0
         var slips = 0, back = 0
+        /// The bars, by their ticks on the page, in which less than half came, and those in which a note was missing or the two were too far apart.
+        var lost: Set<Int> = [], off: Set<Int> = []
         /// What the step asks for besides, in words, and whether it was so.
         var more: [(text: String, isGood: Bool)] = []
         var isPlayed = false, isGood = false
@@ -183,7 +185,7 @@ struct OthersRun {
         /// Moments at which the partner has a note, too; the drums have one on each beat.
         let theirs = Set(exercise.notes.map(\.on))
         func isShared(_ tick: Double) -> Bool { theirs.contains(tick) || exercise.hasDrums && !exercise.isStop(tick) && tick.truncatingRemainder(dividingBy: beat) == 0 }
-        var bars = [(hits: Int, count: Int)](repeating: (0, 0), count: exercise.lines.count), gaps: [Double] = []
+        var bars = [(hits: Int, count: Int, gaps: [Double])](repeating: (0, 0, []), count: exercise.lines.count), gaps: [Double] = []
         for (index, moment) in exercise.moments.enumerated() where moment.tick < total {
             let own = played[index], bar = max(0, exercise.lines.lastIndex { $0.tick <= moment.tick } ?? 0)
             let pace = exercise.plan.pace(moment.tick) * stretch, reach = min(0.4, max(0.2, 0.4 * beat * pace))
@@ -195,12 +197,16 @@ struct OthersRun {
                 isHit = abs(gap) <= reach || exercise.leads(at: moment.tick) && abs(times[0] - own.partner) <= 2.5 * beat * pace
             }
             if moment.isFree { continue }
-            bars[bar] = (bars[bar].hits + (isHit ? 1 : 0), bars[bar].count + 1)
+            bars[bar].count += 1
             out.count += 1
             guard isHit else { continue }
+            bars[bar].hits += 1
             out.hits += 1
             let isCue = exercise.cues.contains(moment.tick)
-            if !isCue, abs(gap) <= reach, isShared(moment.tick), exercise.windows.isEmpty || exercise.windows.contains(where: { $0.contains(moment.tick) }) { gaps.append(1000 * gap) }
+            if !isCue, abs(gap) <= reach, isShared(moment.tick), exercise.windows.isEmpty || exercise.windows.contains(where: { $0.contains(moment.tick) }) {
+                gaps.append(1000 * gap)
+                bars[bar].gaps.append(1000 * abs(gap))
+            }
         }
         if !gaps.isEmpty { (out.gap, out.lean) = (gaps.map(abs).reduce(0, +) / Double(gaps.count), gaps.reduce(0, +) / Double(gaps.count)) }
         (out.pairs, out.near) = (gaps.count, gaps.count { abs($0) <= Double(exercise.limit) })
@@ -210,6 +216,11 @@ struct OthersRun {
             out.slips += 1
             if at + 1 < full.count, full[at + 1] { out.back += 1 }
         }
+        for (bar, line) in zip(bars, exercise.lines) where bar.count > 0 {
+            if 2 * bar.hits < bar.count { out.lost.insert(line.page) } else if bar.hits < bar.count || bar.gaps.reduce(0, +) > Double(exercise.limit * bar.gaps.count) { out.off.insert(line.page) }
+        }
+        // A bar that came twice counts by its worse time.
+        out.off.subtract(out.lost)
         out.more = extras(volume)
         let isClose = out.gap.map { $0 <= Double(exercise.limit) } ?? (exercise.step == .band)
         out.isGood = out.isPlayed && isClose && out.share >= [0.7, 0.8, 0.85][exercise.stage - 1] && out.back == out.slips && out.more.allSatisfy(\.isGood)
