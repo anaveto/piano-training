@@ -11,7 +11,11 @@ struct SongPassage {
 
         init?(_ more: [Any]) {
             guard more.count > 4, let bars = more[3] as? [Int], let signs = more[4] as? [[Any]] else { return nil }
-            (self.bars, self.signs) = (bars, signs.compactMap { own in (own[0] as? Int).flatMap { bar in (own[1] as? String).map { (bar, $0, own[2] as? String ?? "") } } })
+            self.bars = bars
+            self.signs = signs.compactMap { own -> (bar: Int, name: String, text: String)? in
+                guard own.count > 2, let bar = own[0] as? Int, let name = own[1] as? String else { return nil }
+                return (bar, name, own[2] as? String ?? "")
+            }
         }
 
         func mark(_ sheet: inout Sheet) {

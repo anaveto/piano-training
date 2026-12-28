@@ -9,7 +9,7 @@ extension Sheet {
     func struck(at tick: Int, staff: Int) -> [Struck] {
         guard let bar = begins.lastIndex(where: { $0 <= tick }) else { return [] }
         let here = tick - begins[bar]
-        let all = bars[bar].voices.enumerated().flatMap { number, voice in
+        let all: [Struck] = bars[bar].voices.enumerated().flatMap { number, voice in
             zip(voice.events, Self.starts(voice.events, bar: ticks(of: bar))).enumerated().filter { !$0.element.0.isGrace && $0.element.1 == here }.flatMap { place, own in
                 own.0.pitches.filter { ($0.isAcross ? 1 - voice.staff : voice.staff) == staff }.map { Struck(tick: here, bar: bar, voice: number, event: place, pitch: $0) }
             }
