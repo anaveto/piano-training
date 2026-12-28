@@ -121,6 +121,66 @@ for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(w
     return (own.count == 0 ? 0 : own.points / Double(own.count), passage.extras.count)
 }
 
+/// Tunes at four tempos, with the limit that the training has: swung ones played as they sound with swing and as their eighths are written, even ones as
+/// they are written, and with the user's switch at the tune swung.
+/// With a file as the last argument a line for each: tune, part, tempo, off-beats, share right when swung and when even, off-beats that are green when even.
+@MainActor func swings(_ engraver: Engraver, _ settings: inout Settings) {
+    settings.timing = settings.leads.timing
+    var rows: [String] = [], count = 0, turned = 0, sums: [Int: (even: Int, all: Int)] = [:]
+    for index in book.all.indices where index % parts == part {
+        let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract), own = tune.extracts[extract], sharps = index / parts % 15 - 7
+        func page(_ swings: Bool?) -> Piece? { LeadExercise(tune, extract, .roots, sharps: sharps, tempo: 80, swings: swings).flatMap { try? $0.sheet.engraved(engraver, flows: true).piece } }
+        guard let piece = page(nil), let even = page(false) else { fail("swing", "\(tune.title)/\(extract + 1) not engraved"); continue }
+        let isSwung = own.swing != nil && own.time[1] < 8
+        if piece.swings.contains(where: { $0.unit > 0 && $0.isMark }) != isSwung || !even.swings.isEmpty { fail("the mark on the page", "\(tune.title)/\(extract + 1): \(piece.swings)") }
+        /// Played by the times of one page to the judge of another.
+        func play(_ played: Piece, to page: Piece, _ tempo: Int) -> (share: Double, passage: Passage) {
+            let passage = Passage(page, settings, tempo: tempo, extract: ("check", "", 0), tapping: Passage.Tapping(share: 100)), other = Passage(played, settings, tempo: tempo, extract: ("check", "", 0), tapping: Passage.Tapping(share: 100))
+            passage.schedule(start: 100, tick: passage.pace)
+            other.schedule(start: 100, tick: other.pace)
+            perform(passage, score(other))
+            passage.score(at: passage.end + 1)
+            passage.judge()
+            return (passage.score.count == 0 ? 0 : passage.score.points / Double(passage.score.count), passage)
+        }
+        if !isSwung {
+            var other: Piece?
+            if own.time[1] < 8, !tune.isSwung {
+                var leads = Leads(), saved = Settings()
+                leads.turnSwing(of: tune); saved.leads = leads
+                let again = try? Settings(saved: JSONEncoder().encode(saved))
+                if again?.leads != leads || !leads.isSwung(tune) { fail("the switch", tune.title) }
+                other = page(leads.swings[tune.id])
+                if marks(other) != [[0, 8]] { fail("the switch", "\(tune.title): not swung") }
+                leads.turnSwing(of: tune)
+                if leads != Leads() { fail("the switch", "\(tune.title): not as before") }
+                turned += 1
+            }
+            for tempo in [30, 60, 120, 200] {
+                let plain = play(piece, to: piece, tempo).share, swung = other.map { play($0, to: $0, tempo).share }
+                if plain < 1 { fail("even, not right", "\(tune.title)/\(extract + 1) at \(tempo): \(plain)") }
+                if let swung, swung < 1 { fail("switched to swing, not right", "\(tune.title)/\(extract + 1) at \(tempo): \(swung)") }
+                rows.append("\(tune.id)\t\(extract + 1)\t\(tempo)\teven\t\(swung.map { "\($0)" } ?? "")\t\(plain)\t")
+            }
+            continue
+        }
+        count += 1
+        for tempo in [30, 60, 120, 200] {
+            let swung = play(piece, to: piece, tempo), plain = play(even, to: piece, tempo)
+            let offs = piece.notes.indices.filter { swung.passage.swung.place(piece.notes[$0].start)?.isOffBeat == true && piece.notes[$0].key > 0 && piece.notes[$0].end > piece.notes[$0].start }
+            let moments = Set(offs.map { piece.notes[$0].start }).count, green = offs.filter { plain.passage.marks[$0] == .right }.count
+            if swung.share < 1 { fail("swung, not right", "\(tune.title)/\(extract + 1) at \(tempo): \(swung.share)") }
+            if moments > 0, tempo <= 60, green > 0 || plain.share >= 1 { fail("even, all right", "\(tune.title)/\(extract + 1) at \(tempo): \(green) of \(offs.count), \(plain.share)") }
+            if moments == 0, plain.share < 1 { fail("without an off-beat", "\(tune.title)/\(extract + 1) at \(tempo): \(plain.share)") }
+            if moments > 0 { sums[tempo, default: (0, 0)].all += 1; if plain.share < 1 { sums[tempo]!.even += 1 } }
+            rows.append("\(tune.id)\t\(extract + 1)\t\(tempo)\t\(moments)\t\(swung.share)\t\(plain.share)\t\(green)")
+        }
+    }
+    print("\(count) parts swung, played so at 30, 60, 120 and 200; played even, with an off-beat, less than all right: " + sums.sorted { $0.key < $1.key }.map { "\($0.value.even) of \($0.value.all) at \($0.key)" }.joined(separator: ", ") + "; the others, played even: right; \(turned) of them switched to swing, played so: right, and back")
+    if CommandLine.arguments.count > 4 { try? rows.joined(separator: "\n").write(toFile: CommandLine.arguments[4], atomically: true, encoding: .utf8) }
+}
+func marks(_ piece: Piece?) -> [[Int]] { piece?.swings.map { [$0.tick, $0.unit] } ?? [] }
+
 MainActor.assumeIsolated {
     let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
     var settings = Settings(), played = 0, widest = 0, ledgers = 0
@@ -152,6 +212,7 @@ MainActor.assumeIsolated {
         } catch { fail("engraving", "\(tune.title)/\(extract + 1) \(way) \(sharps): \(error)") }
     }
     print("\(played) of \(some.count) engraved and played; \(ledgers) ledger lines, the widest \(widest) of 180 a space")
+    swings(engraver, &settings)
 }
 print(bad.isEmpty ? "all checks passed" : "bad: \(bad)")
 exit(bad.isEmpty ? 0 : 1)
