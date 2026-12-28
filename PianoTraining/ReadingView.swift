@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "What to read": styles, composers and collections, each on, partly on or off, and filters across all of them.
+/// "What to read": styles, composers and collections, each on, partly on or off, and filters across all of them. Leaving notes out has a choice of its own.
 struct ReadingView: View {
     @Binding var settings: Settings
     let course: Course
@@ -19,13 +19,15 @@ struct ReadingView: View {
     private let library = Library.shared
     @State private var rows: [Row] = []
 
-    private var reading: Reading { settings.reading }
+    private var isSpare: Bool { course.subject == .spare }
+    private var own: Binding<Reading> { isSpare ? $settings.spare.reading : $settings.reading }
+    private var reading: Reading { own.wrappedValue }
 
     var body: some View {
         PaperList {
             Section {
-                Toggle("Everything", "All styles, also those of later versions. Off: only the styles ticked below.", isOn: Binding { reading.chosen == nil } set: { settings.reading.chosen = $0 ? nil : [] })
-                Toggle("Each style as often as the others", "Off: a style with more music comes more often.", isOn: Binding { !reading.byAmount } set: { settings.reading.byAmount = !$0 })
+                Toggle("Everything", "All styles, also those of later versions. Off: only the styles ticked below.", isOn: Binding { reading.chosen == nil } set: { own.wrappedValue.chosen = $0 ? nil : [] })
+                Toggle("Each style as often as the others", "Off: a style with more music comes more often.", isOn: Binding { !reading.byAmount } set: { own.wrappedValue.byAmount = !$0 })
             } footer: {
                 Text("Every exercise comes in all keys. The numbers are the extracts that you have not read yet, and how many of them are near your level.")
             }
@@ -34,12 +36,12 @@ struct ReadingView: View {
                     line(row)
                 }
             }
-            chips("Kinds", nil, Set(library.works.map(\.kind)).sorted(), $settings.reading.kinds)
-            chips("Metres", nil, ["2/4", "3/4", "4/4", "2/2", "3/8", "6/8", "9/8", "12/8"], $settings.reading.metres)
-            chips("Only music with", "Only music that has at least one of the ticked things comes, such as leaps.", Library.difficulties, $settings.reading.marks)
+            chips("Kinds", nil, Set(library.works.map(\.kind)).sorted(), own.kinds)
+            chips("Metres", nil, ["2/4", "3/4", "4/4", "2/2", "3/8", "6/8", "9/8", "12/8"], own.metres)
+            chips("Only music with", "Only music that has at least one of the ticked things comes, such as leaps.", Library.difficulties, own.marks)
             Section("Saved selections") {
                 ForEach(settings.readings.keys.sorted(), id: \.self) { name in
-                    Button { settings.reading = settings.readings[name]! } label: {
+                    Button { own.wrappedValue = settings.readings[name]! } label: {
                         HStack {
                             Text(name)
                             Spacer()
@@ -55,7 +57,7 @@ struct ReadingView: View {
         .navigationTitle("What to read")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: count)
-        .onChange(of: settings.reading) { count() }
+        .onChange(of: reading) { count() }
         .alert("Name of the selection", isPresented: $asksName) {
             TextField("Name", text: $name)
             Button("Save") {
@@ -94,7 +96,7 @@ struct ReadingView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(row.title)
             .accessibilityValue(row.opens ? open.contains(row.id) ? "expanded" : "collapsed" : "")
-            Button("Only this") { settings.reading.chosen = row.places }.buttonStyle(.tall).accessibilityLabel("Only \(row.title)")
+            Button("Only this") { own.wrappedValue.chosen = row.places }.buttonStyle(.tall).accessibilityLabel("Only \(row.title)")
         }
         .padding(.leading, CGFloat(row.depth) * 36)
         .padding(.vertical, 4)
@@ -103,7 +105,7 @@ struct ReadingView: View {
     private func toggle(_ row: Row, on: Bool) {
         let every = rows.filter { $0.depth == 0 }.reduce(into: Set<String>()) { $0.formUnion($1.places) }
         let now = reading.chosen ?? every, next = on ? now.union(row.places) : now.subtracting(row.places)
-        settings.reading.chosen = next.isSuperset(of: every) ? nil : next
+        own.wrappedValue.chosen = next.isSuperset(of: every) ? nil : next
     }
 
     private func chips(_ title: String, _ about: String?, _ all: [String], _ chosen: Binding<Set<String>>) -> some View {
@@ -117,11 +119,21 @@ struct ReadingView: View {
         } header: { Text(title) } footer: { Text([about, chosen.wrappedValue.isEmpty ? "None chosen: all of them." : nil].compactMap { $0 }.joined(separator: " ")) }
     }
 
+    /// The levels that are read now.
+    private func near(_ style: String) -> ClosedRange<Double> {
+        if isSpare ? settings.autoSpare : settings.autoKeys {
+            let level = isSpare ? course.pageLevel(SpareStep.allCases.first { !course.isFirm($0.rawValue) } ?? .stage) : max(1, course.level(style))
+            return level - 0.5...level + 0.5
+        }
+        let (low, high) = isSpare ? (settings.spare.levelLow, settings.spare.levelHigh) : (settings.levelLow, settings.levelHigh)
+        return Double(low) / 10...Double(max(low, high)) / 10
+    }
+
     /// The rows with what is left to read under the filters, whatever is chosen.
     private func count() {
         var filters = reading
         filters.chosen = nil
-        let fitting = filters.extracts(of: library), seen = course.seen
+        let fitting = filters.extracts(of: library), seen = course.seen.union(isSpare ? course.reading?.seen ?? [] : [])
         var found: [String: Row] = [:]
         for work in library.works {
             let parts = [work.style, work.composer, work.collection]
@@ -131,7 +143,7 @@ struct ReadingView: View {
             }
         }
         for (style, extracts) in fitting {
-            let level = settings.autoKeys ? max(1, course.level(style)) - 0.5...max(1, course.level(style)) + 0.5 : Double(settings.levelLow) / 10...max(Double(settings.levelLow), Double(settings.levelHigh)) / 10
+            let level = near(style)
             for index in extracts {
                 let work = library.work(index), unread = !seen.contains(library.id(index)), near = unread && level.contains(library.level(index, sharps: 0))
                 for id in [style, "\(style)/\(work.composer)", work.place] {
@@ -141,7 +153,7 @@ struct ReadingView: View {
                 }
             }
         }
-        if Bank.isThere { found["Exercises"] = Row(id: "Exercises", title: "Bach: BachScholar’s “Sight-Reading & Harmony”", depth: 0, places: [Reading.book]) }
+        if Bank.isThere, !isSpare { found["Exercises"] = Row(id: "Exercises", title: "Bach: BachScholar’s “Sight-Reading & Harmony”", depth: 0, places: [Reading.book]) }
         let order = ["Exercises", "Renaissance", "Baroque", "Classical", "Romantic", "Early modern", "Minimalist and new music", "Ragtime", "Jazz and blues", "Latin", "Gospel", "Soul and funk",
                      "Country", "Pop and rock", "Musicals", "Film and TV", "Games", "Electronic", "New age", "Hymns", "Four parts", "Folk"]
         func place(_ row: Row) -> (Int, String) { (order.firstIndex(of: String(row.id.prefix { $0 != "/" })) ?? order.count, row.id) }

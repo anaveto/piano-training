@@ -71,7 +71,7 @@ extension Settings {
             resetJudging()
         case .spare:
             (spareRule, spareOrder) = (first.spareRule, first.spareOrder)
-            (spare.beats, spare.wrong, leastPlayed) = (first.spare.beats, first.spare.wrong, first.leastPlayed)
+            (spare.beats, spare.wrong, spare.easier, leastPlayed) = (first.spare.beats, first.spare.wrong, first.spare.easier, first.leastPlayed)
         case .transposing:
             (transposingRule, transposingOrder) = (first.transposingRule, first.transposingOrder)
             (transposing.first, transposing.most, transposing.step) = (first.transposing.first, first.transposing.most, first.transposing.step)
@@ -530,10 +530,11 @@ struct SettingsSheet: View {
             Number("Strong beats that need a note", "On this many of the strong beats you have to play a note that counts, or the page is not good. Missing two in a row counts as a stop. You also need two of three bass notes. Lower is easier.", usual: first.spare.beats, $settings.spare.beats, 50...100, step: 5) { "\($0)%" }
             Number("Wrong keys, at most", "A key is wrong if it is neither on the page at that beat nor in its chord. One slip on each page is always allowed.", usual: first.spare.wrong, $settings.spare.wrong, 0...30) { "\($0)% of the keys" }
             leastPlayed
+            Toggle("Easier page after a stop", "The next page is easier, and you play only the bass on the strong beats. Off: the same step goes on.", isOn: $settings.spare.easier)
         } header: {
             Text("A good page")
         } footer: {
-            Text("After \(counted(settings.spareRule.firm, "good page")) in a row the next step begins, with less help and harder music. After a stop you get an easier page, where you play only the bass on the strong beats.")
+            Text("After \(counted(settings.spareRule.firm, "good page")) in a row the next step begins, with less help and harder music.")
         }
     }
 
