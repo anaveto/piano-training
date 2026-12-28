@@ -105,14 +105,14 @@ func check(_ right: Bool, _ what: String) {
         check(OwnLevels(tries: ["a": (3, 8), "e": (4, 34), "f": (5, 6)]).shift.isEmpty, "three pieces are too few to compare")
     }
     // The most listed pieces, level by level.
-    for level in [PieceList.Most.own] + Array(0...11) {
+    for level in [PieceList.Most.own] + list.levels {
         var most = PieceList.Most()
         most.level = level
         let found = list.most(most, centre: 4.5, without: [])
         check(!found.isEmpty && zip(found, found.dropFirst()).allSatisfy { $0.lists! >= $1.lists! }, "most listed, level \(level): " + found.prefix(4).map { "\(list.composer($0)) \($0.title) \($0.lists!)" }.joined(separator: " · "))
     }
     do {
-        let all = (0...11).map { level in
+        let all = list.levels.map { level in
             var most = PieceList.Most()
             most.level = level
             return Set(list.most(most, centre: nil, without: []).map(\.id))
@@ -199,6 +199,15 @@ func check(_ right: Bool, _ what: String) {
             let all = list.like(one, way)
             check(!all.isEmpty && all.allSatisfy { way == 0 || Double(way) * ($0.play! - one.play!) >= 0.5 }, "\(["easier", "alike", "harder"][way + 1]): " + all.map { "\(list.composers[$0.c].name) \($0.title) \($0.play!)" }.joined(separator: " · "))
         } }
+    let paged = list.bare.filter { $0.page != nil }
+    check(paged.count * 100 >= list.bare.count * 60, "\(paged.count) of \(list.bare.count) bare titles have their page at IMSLP")
+    for (title, composer, page) in [("Rêverie pour piano", "Reynaldo Hahn", "Rêverie pour piano (Hahn, Reynaldo)"), ("Au matin", "Benjamin Godard", "Au matin, Op.83 (Godard, Benjamin)"), ("Nocturne No. 21 in C minor", "Frédéric Chopin", "Nocturne in C minor, B.108 (Chopin, Frédéric)"),
+                                    ("Philomelen-Walzer", "Johann Strauss", "Philomelen-Walzer, Op.82 (Strauss Sr., Johann)"), ("Nocturne in C minor", "Frédéric Chopin", nil), ("The Chevy Chase", "Charlotte Blake", nil), ("Greensleeves", "", nil), ("Etude No. 22", "Carl Czerny", nil)] {
+        let found = list.page(title: title, composer: composer)
+        check(found == page, "the page of “\(title)”, \(composer): \(found ?? "none")")
+    }
+    let some = paged.enumerated().filter { $0.offset % 40 == 0 }.map(\.element), wrong = some.filter { one in list.page(title: one.title, composer: list.name(one.c)).map { $0 != one.page } ?? false }
+    check(wrong.isEmpty, "of \(some.count) titles none leads to another page \(wrong.prefix(3).map(\.title))")
     print(failed == 0 ? "all right" : "\(failed) BAD")
     exit(failed == 0 ? 0 : 1)
 }

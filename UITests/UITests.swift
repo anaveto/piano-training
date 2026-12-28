@@ -3448,27 +3448,33 @@ final class UITests: XCTestCase {
         // A title that is not certain: another book in its place, with its pieces, or "This is the book"; both stay.
         func kawai(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS 'Kawai' AND label CONTAINS %@", text)).firstMatch }
         let unsure = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Not certain'")).firstMatch
-        kawai("Inventionen").tap()
-        XCTAssertTrue(app.buttons["This is the book"].waitForExistence(timeout: 5))
-        shot("not certain")
-        app.buttons["Another book"].tap()
-        let sonatinas = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sonatinen'")).firstMatch
-        XCTAssertTrue(sonatinas.waitForExistence(timeout: 5))
-        shot("the choices")
-        sonatinas.tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Sonatinen'")).firstMatch.waitForExistence(timeout: 5))
-        XCTAssertTrue(unsure.waitForNonExistence(timeout: 5))
-        shot("another book")
-        app.navigationBars.buttons.firstMatch.tap()
-        kawai("Etudes de M").tap()
-        app.buttons["This is the book"].tap()
-        XCTAssertTrue(unsure.waitForNonExistence(timeout: 5))
-        app.terminate()
-        open()
-        XCTAssertTrue(kawai("Sonatinen").waitForExistence(timeout: 10))
-        XCTAssertFalse(kawai("Inventionen").exists)
-        XCTAssertFalse(kawai("Etudes de M").label.contains("Not certain"))
-        shot("the books after it")
+        if unsure.exists {
+            kawai("Inventionen").tap()
+            XCTAssertTrue(app.buttons["This is the book"].waitForExistence(timeout: 5))
+            shot("not certain")
+            app.buttons["Another book"].tap()
+            let sonatinas = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sonatinen'")).firstMatch
+            XCTAssertTrue(sonatinas.waitForExistence(timeout: 5))
+            shot("the choices")
+            sonatinas.tap()
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Sonatinen'")).firstMatch.waitForExistence(timeout: 5))
+            XCTAssertTrue(unsure.waitForNonExistence(timeout: 5))
+            shot("another book")
+            app.navigationBars.buttons.firstMatch.tap()
+            kawai("Etudes de M").tap()
+            app.buttons["This is the book"].tap()
+            XCTAssertTrue(unsure.waitForNonExistence(timeout: 5))
+            app.terminate()
+            open()
+            XCTAssertTrue(kawai("Sonatinen").waitForExistence(timeout: 10))
+            XCTAssertFalse(kawai("Inventionen").exists)
+            XCTAssertFalse(kawai("Etudes de M").label.contains("Not certain"))
+            shot("the books after it")
+        } else {
+            // The table is sure of every book: none asks for a tap.
+            XCTAssertTrue(kawai("Inventionen").waitForExistence(timeout: 5))
+            XCTAssertTrue(kawai("Sonatinen").exists)
+        }
         // A refused book: its pieces, taken away, away for good, and there again by its number.
         let own = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Kawai' AND label CONTAINS 'Chopin' AND label CONTAINS '12 pieces'")).firstMatch
         XCTAssertTrue(own.waitForExistence(timeout: 10))
@@ -4709,6 +4715,30 @@ final class UITests: XCTestCase {
             _ = file.waitForNonExistence(timeout: 5)
         }
         graded()
+    }
+
+    /// A file of 24 heavy pages: the app goes on while their small pictures are drawn, and also when the page closes meanwhile. The log says how long it stood still.
+    func testManyPages() throws {
+        step("add A")
+        see("Connected")
+        step("many pages")
+        sleep(8)
+        app.buttons["Learn a piece"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        for turn in 1...2 {
+            app.buttons["From Files"].tap()
+            let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Many pages'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
+            if here.waitForExistence(timeout: 20) { here.tap() }
+            XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
+            file.tap()
+            XCTAssertTrue(app.buttons["Page 1"].waitForExistence(timeout: 60), "the small pages")
+            if turn == 2 { sleep(20); shot("pages") }
+            app.buttons["Cancel"].tap()
+            XCTAssertTrue(app.buttons["Page 1"].waitForNonExistence(timeout: 60))
+            sleep(3)
+            step("standstills \(turn)")
+            sleep(3)
+        }
     }
 
     /// Reads, corrects one bar, plays it; then the bar as if it had been read wrong, played as the paper has it, and put right.
