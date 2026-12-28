@@ -97,11 +97,11 @@ extension Course {
 
     /// Something of it was begun, and it is not all firm.
     func isAtWork(_ part: String) -> Bool {
-        if subject == .keys && part == Area.free { return trained[part] != nil }
+        if subject == .keys && part == Area.free { return last(part) != nil }
         if subject == .technique && part == Area.dynamics { return !Shades.shared.marks.isEmpty || !trained.isEmpty }
         // A ratio that the check-up took as learned comes as a new one, or all of them would come at once.
-        if climbs || subject == .rhythm && isRatio(part) && !isPlayed(part) { return trained[part] != nil }
-        return trained[part] != nil || (members[part] ?? []).contains { self[$0].shown }
+        if climbs || subject == .rhythm && isRatio(part) && !isPlayed(part) { return last(part) != nil }
+        return last(part) != nil || (members[part] ?? []).contains { self[$0].shown }
     }
 
     /// There is something to do in it today: something being learned, due, or new.
@@ -112,27 +112,33 @@ extension Course {
     }
 
     /// The areas that can come now. Those at work that were not trained today, each by itself; and the weakest of those that were not begun, `new` a day,
-    /// while fewer than `most` of those at work are still weak. How weak it is the check-up has found; of equal ones the first of the path comes.
-    /// `rank`: by what they stand in line, the strength. But the weak ones take turns: what waited longest goes first, or on short days the
-    /// others would never come.
-    func areas(new: Int, most: Int) -> [(area: Area, strength: Double, isNew: Bool, rank: Double)] {
-        let all = open(new: new, most: most), weak = all.filter { $0.strength < Self.weak }, ranks = weak.map(\.strength).sorted()
-        let turns = weak.sorted { (trained[$0.area.part] ?? -1, $0.strength) < (trained[$1.area.part] ?? -1, $1.strength) }
-        return zip(turns, ranks).map { ($0.area, $0.strength, $0.isNew, $1) } + all.filter { $0.strength >= Self.weak }.map { ($0.area, $0.strength, $0.isNew, $0.strength) }
+    /// while fewer than `most` of those at work are still weak, in Technique always. How weak it is the check-up has found; of equal ones the first of the path comes.
+    /// `rank`: by what they stand in line, the smallest first: in how many days one should come again, by the days since it came. So the weakest come most often, and
+    /// on short days, which do not hold all of them, they take turns. The weak ones stand before all others. How firm one is that never had a turn is only guessed: it
+    /// has its first one among the weak.
+    func areas(new: Int, most: Int, since: Int? = nil) -> [(area: Area, strength: Double, isNew: Bool, waited: Int, rank: Double)] {
+        open(new: new, most: most).map {
+            let waited = waited($0.area.part, since: since)
+            return ($0.area, $0.strength, $0.isNew, waited, gap($0.strength) / Double(waited) + ($0.isNew || $0.strength < Self.weak ? 0 : 1000))
+        }
     }
+
+    /// The days since it was at work. What never had a turn waits since the first day of the practice, `since`.
+    func waited(_ part: String, since: Int?) -> Int { max(1, today() - (last(part) ?? since.map { $0 - 1 } ?? today())) }
+    /// Nothing learned: every day; at the border of the weak ones: so many days as are set; the firmer, the longer.
+    func gap(_ strength: Double) -> Double { 1 + strength / Self.weak * Double(max(1, settings.practiceGap) - 1) }
 
     private func open(new: Int, most: Int) -> [(area: Area, strength: Double, isNew: Bool)] {
         let wanted = parts.filter { !Area(subject: subject, part: $0).isOff(settings) }, open = wanted.filter { !isTrained($0) && hasWork($0) }
         let work = open.filter { isAtWork($0) || call($0) != nil }.map { (Area(subject: subject, part: $0), strength($0), false) }
         let fresh = begunToday < new ? open.filter { !isAtWork($0) && call($0) == nil } : []
-        // The exercises of Technique take months: after five days others are begun beside them. The loudness stands beside all of it.
-        func isInTheWay(_ part: String) -> Bool { isAtWork(part) && strength(part) < Self.weak && !(subject == .technique && (turns(part) >= 5 || part == Area.dynamics)) }
-        guard let first = fresh.first, wanted.filter(isInTheWay).count < most else { return work }
+        // The groups of Technique take months: they stand beside each other, or most of them would not come for weeks.
+        guard let first = fresh.first, subject == .technique || wanted.filter({ isAtWork($0) && strength($0) < Self.weak }).count < most else { return work }
         // Where it goes item by item, nothing was shown of these yet.
         let next = climbs || subject == .keys ? fresh.map { (part: $0, strength: strength($0)) }.min { ($0.strength * 100).rounded() < ($1.strength * 100).rounded() }! : (part: first, strength: 0)
         return work + [(Area(subject: subject, part: next.part), next.strength, true)]
     }
 
     /// Below this an area at work is weak.
-    private static let weak = 0.25
+    static let weak = 0.25
 }
