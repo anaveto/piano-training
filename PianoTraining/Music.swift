@@ -163,19 +163,26 @@ struct Options: Codable, Equatable {
 /// The pedals by their controller numbers.
 let pedalNames = [66: "middle", 67: "left", 64: "right"]
 
-/// What a pedal or an outermost key of the piano does besides music: `confirm` also starts, pauses and goes on; the other two are the buttons
+/// What pedals or keys of the piano do besides music: `confirm` also starts, pauses and goes on; the other two are the buttons
 /// that stand side by side on a page.
 enum Act: CaseIterable {
     case confirm, left, right
 
-    /// The pedals by their controller numbers, and the keys that hardly any music needs, from 1000 on.
-    static let choices = [67, 66, 64] + [21, 22, 23, 106, 107, 108].map(number(ofKey:))
+    /// The pedals have their controller numbers, the keys of the piano theirs from 1000 on.
+    static let pedals = [67, 66, 64]
     static func number(ofKey key: Int) -> Int { 1000 + key }
     /// "the middle pedal", "the key A0".
     static func name(_ number: Int) -> String {
         guard number >= 1000 else { return "the \(pedalNames[number] ?? "middle") pedal" }
         let key = number - 1000
         return "the key \(["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"][key % 12])\(key / 12 - 1)"
+    }
+    /// "the middle pedal or the key A0".
+    static func names(_ numbers: [Int]) -> String { numbers.map(name).joined(separator: " or ") }
+    /// "Middle pedal or key A0".
+    static func title(_ numbers: [Int]) -> String {
+        let all = numbers.map { String(name($0).dropFirst(4)) }.joined(separator: " or ")
+        return all.prefix(1).uppercased() + all.dropFirst()
     }
 }
 
@@ -437,6 +444,8 @@ struct Settings: Codable, Equatable {
     /// What presses the left and the right one of two buttons: a pedal, or a key (`Act`).
     var leftButton = 67
     var rightButton = 64
+    /// Other pedals and keys that do the same as these three.
+    var alsoPedal: [Int] = [], alsoLeft: [Int] = [], alsoRight: [Int] = []
     /// The player says first how it went: in every training, also in those of a later version, or in these.
     var verdictEverywhere = false
     var verdictIn: Set<String> = []
@@ -592,18 +601,34 @@ struct Settings: Codable, Equatable {
         UserDefaults.standard.set(try? JSONEncoder().encode(self), forKey: "settings")
     }
 
-    /// The pedal or key of an act. One that has another act already changes places with it.
-    subscript(act act: Act) -> Int {
-        get { switch act { case .confirm: pedal; case .left: leftButton; case .right: rightButton } }
+    /// The pedals and keys of an act, at least one.
+    subscript(act act: Act) -> [Int] {
+        get { switch act { case .confirm: [pedal] + alsoPedal; case .left: [leftButton] + alsoLeft; case .right: [rightButton] + alsoRight } }
         set {
-            func set(_ act: Act, _ number: Int) { switch act { case .confirm: pedal = number; case .left: leftButton = number; case .right: rightButton = number } }
-            let old = self[act: act]
-            for other in Act.allCases where other != act && self[act: other] == newValue { set(other, old) }
-            set(act, newValue)
+            guard let first = newValue.first else { return }
+            let more = Array(newValue.dropFirst())
+            switch act { case .confirm: (pedal, alsoPedal) = (first, more); case .left: (leftButton, alsoLeft) = (first, more); case .right: (rightButton, alsoRight) = (first, more) }
         }
     }
 
-    var acts: [Int: Act] { Dictionary(Act.allCases.map { (self[act: $0], $0) }) { first, _ in first } }
+    /// Gives an act one more pedal or key, or takes it away again. The only one of another act changes places with the first one of this.
+    mutating func turn(_ number: Int, for act: Act) {
+        let own = self[act: act]
+        if own.contains(number) {
+            if own.count > 1 { self[act: act] = own.filter { $0 != number } }
+            return
+        }
+        guard let other = acts[number] else { return self[act: act].append(number) }
+        if self[act: other].count > 1 {
+            self[act: other].removeAll { $0 == number }
+            self[act: act].append(number)
+        } else {
+            self[act: other] = [self[act: act][0]]
+            self[act: act][0] = number
+        }
+    }
+
+    var acts: [Int: Act] { Dictionary(Act.allCases.flatMap { act in self[act: act].map { ($0, act) } }) { first, _ in first } }
 }
 
 /// A random question in which no note follows itself, also not the last note of the previous question, and which is

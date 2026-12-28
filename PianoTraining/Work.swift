@@ -140,7 +140,7 @@ struct WorkPage: ViewModifier {
                     return true
                 }
                 guard act == .confirm else { return false }
-                if !isOn || settings.pedal != 64 || !engine.usesRightPedal { toggle() }
+                if !isOn || midi.pressed != 64 || !engine.usesRightPedal { toggle() }
                 return true
             }
             .onAppear {
@@ -270,7 +270,8 @@ struct PedalSign: View {
     }
 
     private var words: some View {
-        Text("Press \(Act.name(settings.pedal)) to start. " + (sparesRight && settings.pedal == 64 ? "The Pause button pauses." : "Press it again to pause."))
+        let own = settings[act: .confirm], pausing = own.filter { !sparesRight || $0 != 64 }
+        return Text("Press \(Act.names(own)) to start. " + (pausing.isEmpty ? "The Pause button pauses." : pausing == own ? "Press it again to pause." : "Press \(Act.names(pausing)) to pause."))
             .font(.title2).lineLimit(1).minimumScaleFactor(0.6)
             .padding(.horizontal, 24).padding(.vertical, 14)
             .background(Color.track, in: .capsule)
@@ -282,6 +283,8 @@ struct PedalSign: View {
 struct PedalRows: View {
     @Environment(Midi.self) private var midi
     @Binding var settings: Settings
+    /// Takes the next pedal or key that is pressed on the piano.
+    @State private var learning: Act?
 
     var body: some View {
         Section {
@@ -289,15 +292,32 @@ struct PedalRows: View {
             row("Starts, pauses and confirms", "One press starts, the next one pauses. It also takes a message away and goes on after a question. The right pedal only starts in trainings where it belongs to the music.", .confirm)
             row("Left button", "Where two buttons stand on the page, as for your own verdict, it presses the left one.", .left)
             row("Right button", "It presses the right one. While you play, the right pedal stays a pedal.", .right)
-        } header: { Text("Pedals") } footer: { Text("The same in every training and in Automatic practice. An outermost key of the piano can do it, too; then it is no note any more. If you choose one that is taken, the two change places.") }
+        } header: { Text("Pedals") } footer: { Text("The same in every training and in Automatic practice. Each can have more than one pedal, and any keys of the piano. A key that starts and pauses is no note any more; one for a button is no note only while the buttons stand there. If you choose the only one of another line, the two change places.") }
         .onChange(of: settings.acts) { midi.acts = settings.acts }
+        .onDisappear { listen(nil) }
     }
 
     private func row(_ name: String, _ about: String, _ act: Act) -> some View {
-        Menued(name, about, Act.choices, $settings[act: act]) { number in
-            let name = Act.name(number).replacing("the ", with: "", maxReplacements: 1)
-            return name.prefix(1).uppercased() + name.dropFirst()
+        let own = settings[act: act]
+        return Labeled(name, about) {
+            if learning == act { Button("Press it on the piano now") { listen(nil) } } else {
+                Menu(Act.title(own)) {
+                    ForEach(Act.pedals + own.filter { !Act.pedals.contains($0) }, id: \.self) { number in
+                        Toggle(Act.title([number]), nil, isOn: Binding { own.contains(number) } set: { _ in settings.turn(number, for: act) }).disabled(own == [number])
+                    }
+                    Button("A key of the piano…") { listen(act) }.disabled(midi.connected == nil)
+                }
+            }
         }
+        .padding(.vertical, 6)
+    }
+
+    private func listen(_ act: Act?) {
+        learning = act
+        midi.learn = act.map { act in { number in
+            if !settings[act: act].contains(number) { settings.turn(number, for: act) }
+            learning = nil
+        } }
     }
 }
 

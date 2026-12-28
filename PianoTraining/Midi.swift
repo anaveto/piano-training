@@ -26,6 +26,10 @@ final class Midi: NSObject {
     /// The same for the record of the sound.
     @ObservationIgnored var onMoved: (() -> Void)?
     @ObservationIgnored var acts = Settings().acts
+    /// The one that was pressed last for an act.
+    @ObservationIgnored private(set) var pressed = 66
+    /// Takes the next pedal or key that goes down, which then does nothing else: the settings ask for one.
+    @ObservationIgnored var learn: ((Int) -> Void)?
     /// The right pedal went down or up, at a time of that clock.
     @ObservationIgnored var onSustain: ((_ down: Bool, _ time: Double) -> Void)?
     @ObservationIgnored private var pedalsDown: Set<Int> = []
@@ -92,7 +96,8 @@ final class Midi: NSObject {
         if down { pedalsDown.insert(number) } else { pedalsDown.remove(number) }
         log.notice("\(pedalNames[number] ?? "\(number)", privacy: .public) pedal \(down ? "down" : "up", privacy: .public)")
         if number == 64 { onSustain?(down, time) }
-        guard down, let own = acts[number] else { return }
+        guard down, !learns(number), let own = acts[number] else { return }
+        pressed = number
         // Under what still sounds from the last keys the right pedal is a pedal.
         if own == .confirm || number != 64 || keysDown.isEmpty { act(own) }
         if own == .confirm { onMoved?() }
@@ -100,13 +105,24 @@ final class Midi: NSObject {
 
     private func moveKey(_ note: Int, _ down: Bool, _ time: Double, _ velocity: Int) {
         if down { keysDown.insert(note) } else { keysDown.remove(note) }
-        if down, let own = acts[Act.number(ofKey: note)], act(own) {
-            keysTaken.insert(note)
-            return
+        if down {
+            let number = Act.number(ofKey: note)
+            pressed = number
+            if learns(number) || acts[number].map(act) == true {
+                keysTaken.insert(note)
+                return
+            }
         }
         if !down, keysTaken.remove(note) != nil { return }
         onKey?(note, down, time, velocity)
         if down { Notices.shared.played() }
+    }
+
+    private func learns(_ number: Int) -> Bool {
+        guard let learn, number >= 1000 || Act.pedals.contains(number) else { return false }
+        self.learn = nil
+        learn(number)
+        return true
     }
 
     /// What the app says by itself stands above every page.

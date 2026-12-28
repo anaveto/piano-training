@@ -141,12 +141,12 @@ final class OwnVerdict {
         return ["You: \(name(own)).", "The app: \(name(judged.isCorrect)).", more].compactMap { $0 }.joined(separator: " ")
     }
 
-    /// How many of the mistakes have a mark on them, or near enough in the same staff.
+    /// How many of the mistakes have a mark on them, or near enough in the same staff. Of a key too many the staff is only guessed, by its height.
     static func found(_ marks: Set<Place>, _ judged: Judged, _ near: Nearness) -> Int {
         judged.mistakes.filter { wrong in
             marks.contains { mark in
                 if mark.note != nil, mark.note == wrong.note { return true }
-                guard mark.staff == wrong.staff else { return false }
+                guard mark.staff == wrong.staff || wrong.note == nil else { return false }
                 let here = judged.part(mark.tick), there = judged.part(wrong.tick)
                 return switch near {
                 // A key too many has no note: there the beat is as near as it can be said.
