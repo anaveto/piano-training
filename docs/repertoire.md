@@ -9,9 +9,10 @@ Its lists, its scores and its notes for the search are files that are not in thi
 - 39,728 piano pieces with their level, and 90,192 titles that nobody has graded, with an estimated one.
 - The search takes a composer, a title or a number, and finds a piece with typing slips, too.
 - A search for a piece that the list does not hold goes on by itself in the catalogues of three open libraries: Harvard, swisscovery (Switzerland) and the Austrian Library Network. They hold the contents of many printed collections. Only the words of the search are sent. "Add" puts a piece found there on the player's own list, with an estimated level marked "about".
-- What is nowhere to be found can be added by hand.
+- Any piece can be added by hand.
+- The search and the player's own list can be sorted, and filtered by level, period and length.
 - Each piece can go on the player's own list: want to play, learning, can play, once played.
-- What is played in Learn a piece is noted by itself, with its day. A clean play-through makes a piece "Can play": 95% of the notes right, at four fifths of the tempo or more, and no bar in which the music stood still.
+- What is played in Learn a piece is noted by itself, with its day. "Work on it" makes a piece "Learning", a clean play-through "Can play", unless the player undoes it on the page of the piece. Clean is 95% of the notes right, at four fifths of the tempo or more, and no bar in which the music stood still.
 - "Keep it ready" brings a piece back to be played again, whatever its status: after as many days as the player sets, 7 at first, then after twice as many each time or always after the same.
 - The days on which a piece was played, and when it was begun and learned, can be entered, changed and deleted, for any year.
 - Title, composer, levels and what a piece trains can be corrected. The player's words stand over the list's, also for the next pieces, until they are put back.
@@ -21,7 +22,8 @@ Its lists, its scores and its notes for the search are files that are not in thi
 
 - At the top of the page stand short pieces for the weakest areas by the app's records, each with its reason, and one to read at sight.
 - A piece that was swiped away, or read at sight, stands in a list and can be brought back.
-- They can be easier or harder; to learn in days, weeks or months; for a chosen area or period; or only from one's own books.
+- "More pieces" brings others. Pieces of which it is not known what they train come when they are asked for.
+- They can be easier or harder, or about a level that the player sets; to learn in days, weeks or months; for a chosen area or period; or only from one's own books.
 - The page of a piece shows easier and harder ones of the same kind, and more like it.
 
 ## Levels
@@ -58,6 +60,7 @@ Bars are numbered as in print: an upbeat has no number. Repeats, endings and cha
 - The app knows 9,051 books of piano music. A book is added by its barcode of any kind, held to the camera, by the number printed beside it, or by its title. The next pieces can then come only from one's own books.
 - A book that the app does not know is looked up in library catalogues and at publishers on the internet. Only its number or title is sent.
 - A book without contents gets them from pictures of its contents pages, several in one go. They are read on the iPad; what is wrong is taken out with a tap.
+- What the app lists in a book can be taken out, and brought back. Title and edition can be changed, and another book put in the place of any.
 - Where it is not certain which book a number belongs to, the book says so. One tap confirms it, or puts another book of the publisher in its place.
 
 ## What is this piece?

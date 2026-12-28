@@ -85,10 +85,9 @@ struct BooksView: View {
                 .foregroundStyle(.primary)
             }
             if isAsking { HStack { Text("Looking it up…"); Spacer(); ProgressView() }.foregroundStyle(.secondary) }
-            else if found.isEmpty {
-                if let number = BookNumber.read(text) { Button("Add \(BookNumber.written(number))") { add(number) } }
-                else { Button("Add “\(text)”") { put(Book(id: "own-" + Pieces.newID(), title: text)) } }
-            } else if !hasAll, BookNumber.read(text) == nil { Button("Look for other editions") { more() } }
+            else if !hasAll, !found.isEmpty, BookNumber.read(text) == nil { Button("Look for other editions") { more() } }
+            // A title that is there may be another edition's.
+            if let number = BookNumber.read(text) { if found.isEmpty { Button("Add \(BookNumber.written(number))") { add(number) } } } else { Button("Add “\(text)”") { put(Book(id: "own-" + Pieces.newID(), title: text)) } }
         }
     }
 
