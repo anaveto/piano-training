@@ -72,9 +72,9 @@ struct EarRow {
 
     // MARK: The path
 
-    /// The notes by how often they stand in music: C4 to G4 on the white keys, the rest of the octave, its black keys, the octave above, the one below, the far ones
-    /// (counted in the extracts of the app).
-    static let notes = [[60, 64, 67, 65, 62], [69, 72, 71], [70, 66, 68, 63, 61], [74, 76, 77, 79, 73, 75, 81, 78, 80, 83, 82], [55, 57, 58, 53, 59, 50, 52, 48, 56, 51, 54, 49],
+    /// The notes by how often they stand in music: C4 to G4 on the white keys, the rest of the octave, its black keys, the octave below with D5 and E5 among it, the rest of the
+    /// one above, the far ones (counted over both hands in 12,978 extracts of the app).
+    static let notes = [[60, 64, 67, 65, 62], [69, 72, 71], [70, 66, 68, 63, 61], [55, 57, 74, 58, 59, 50, 53, 52, 48, 76, 56, 51, 54, 73, 79, 77, 75, 81, 78, 49, 80, 83, 82],
                         [84, 86, 85, 88, 87, 89, 91, 90, 92, 93, 94, 95, 96, 46, 43, 45, 47, 44, 41, 40, 36, 38, 39, 42, 37, 33, 35, 34, 31, 29, 32, 30, 27, 28, 26, 25, 24, 23, 22, 21] + Array(97...108)]
 
     /// From the first note to bars of real pieces, inside of this range and up to so many notes in a row. `isPiece`: there are pieces.
@@ -91,8 +91,10 @@ struct EarRow {
         let pairs = [2, 3, 4].flatMap { count in some(12, [("p:third:\(count)", count)]) + some(19, [("p:octave:\(count)", count)]) + some(12, [("p:sixth:\(count)", count)]) } + [2, 3, 4].flatMap { some(19, [("p:mixed:\($0)", $0)]) }
         let mixed = [3, 4, 6].flatMap { some(12, [("m:pair:\($0)", $0), ("m:chord:\($0)", $0)]) }
         let hands = [1, 2, 3].flatMap { count in ["12", "13", "22", "23", "33"].flatMap { some(24, [("b:\($0):\(count)", count)]) } }
-        return groups[0].map(String.init) + rows(2...3) + groups[1].map(String.init) + rows(4...4) + groups[2].map(String.init) + rows(5...5) + groups[3].map(String.init) + rows(6...6) + pairs
-            + groups[4].map(String.init) + rows(7...7) + mixed + hands + rows(8...8) + (isPiece ? some(35, [("r:1", 4), ("r:2", 4), ("r:4", 4)]) : []) + groups[5].map(String.init) + rows(9...99)
+        // Pairs come in after half of the notes around the first octave.
+        let near = groups[3].map(String.init)
+        return groups[0].map(String.init) + rows(2...3) + groups[1].map(String.init) + rows(4...4) + groups[2].map(String.init) + rows(5...5) + near.prefix(13) + rows(6...6) + pairs
+            + near.dropFirst(13) + rows(7...7) + mixed + hands + rows(8...8) + (isPiece ? some(35, [("r:1", 4), ("r:2", 4), ("r:4", 4)]) : []) + groups[4].map(String.init) + rows(9...99)
     }
 
     /// What has to be firm before it comes in: so many notes, items of Ear, and items of Playing by ear, where such things are learned one by one.

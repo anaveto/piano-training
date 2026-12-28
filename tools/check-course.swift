@@ -20,8 +20,9 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     // The paths.
     let notes = course(.notes), chords = course(.chords), keys = course(.keys)
     expect("notes begin with C E G, all of a path once", notes.learning == ["60", "64", "67"] && [notes, chords, keys].allSatisfy { Set($0.path).count == $0.path.count })
-    expect("ear: C4 to G4 on the white keys, rows of two and three, the octave, its black keys, the octave above, then the one below", notes.path.filter { !$0.hasPrefix("r:") }.count == 76 && notes.path.prefix(16) == ["60", "64", "67", "65", "62", "x2", "x3", "69", "72", "71", "x4", "70", "66", "68", "63", "61"]
-           && notes.path.firstIndex(of: "83")! < notes.path.firstIndex(of: "p:third:2")! && notes.path.firstIndex(of: "p:mixed:4")! < notes.path.firstIndex(of: "55")! && notes.path.firstIndex(of: "x8") == 75)
+    expect("ear: C4 to G4 on the white keys, rows of two and three, the octave, its black keys, then those around it by use, pairs after half of them", notes.path.filter { !$0.hasPrefix("r:") }.count == 76 && notes.path.prefix(16) == ["60", "64", "67", "65", "62", "x2", "x3", "69", "72", "71", "x4", "70", "66", "68", "63", "61"]
+           && notes.path.compactMap { Int($0) }.dropFirst(13).elementsEqual([55, 57, 74, 58, 59, 50, 53, 52, 48, 76, 56, 51, 54, 73, 79, 77, 75, 81, 78, 49, 80, 83, 82])
+           && notes.path.firstIndex(of: "54")! < notes.path.firstIndex(of: "p:third:2")! && notes.path.firstIndex(of: "p:mixed:4")! < notes.path.firstIndex(of: "73")! && notes.path.firstIndex(of: "x8") == 75)
     expect("\(FrequentChord.all.count) chords from G and C on", chords.path.count == FrequentChord.all.count && chords.path.contains("0:|4") && chords.learning.map(chords.name) == ["G", "C"])
     expect("150 keys and grades", keys.path.count == 150)
     print("      ", keys.path.prefix(22).map(keys.name).joined(separator: " | "))
@@ -149,7 +150,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     let none = course(.chords, set { $0.autoChosen = true; $0.chords = [] })
     expect("none chosen: all", none.path.count == FrequentChord.all.count)
     let low = course(.notes, set { $0.autoLow = 36; $0.autoHigh = 59; $0.autoCount = 3 }), tiny = course(.notes, set { $0.autoLow = 61; $0.autoHigh = 61; $0.autoCount = 1 })
-    expect("C2 to B3, at most three in a row", low.path.filter { !$0.contains(":") }.count == 26 && low.path.prefix(7) == ["55", "57", "53", "59", "50", "x2", "x3"] && low.standing == "0 of 12 notes")
+    expect("C2 to B3, at most three in a row", low.path.filter { !$0.contains(":") }.count == 26 && low.path.prefix(7) == ["55", "57", "59", "50", "53", "x2", "x3"] && low.standing == "0 of 12 notes")
     let keyboard = course(.notes, set { $0.autoLow = 21; $0.autoHigh = 108; $0.autoCount = 20 }), alone = course(.notes, set { $0.autoTogether = false }), singles = course(.notes, set { $0.autoCount = 1 })
     expect("88 keys, up to 20 in a row, the far octaves after both hands; without several notes at once; only single notes", keyboard.path.filter { Int($0) != nil }.count == 88 && keyboard.path.last == "x20" && keyboard.path.firstIndex(of: "84")! > keyboard.path.firstIndex(of: "b:33:3")!
            && alone.path.count == 43 && singles.path.count == 36)
