@@ -62,6 +62,10 @@ struct Rule: Codable, Equatable {
     /// The same after a slow answer, or a miss that does not make it one to be learned.
     var soonDays = 1
 
+    /// The days until it comes again when it was right after so many: longer each time, and what came late and was still right waits the longer, by half of the days that it was late, as in Anki.
+    /// So what does not fit into the days thins out by itself.
+    func gap(after days: Int, late: Int) -> Int { max(days + 1, Int(((Double(days) + Double(max(0, late)) / 2) * dayGrowth).rounded())) }
+
     /// Other questions, at least, between this step and the next one.
     func questions(after steps: Int) -> Double { min(1e6, Double(distance) * pow(growth, Double(max(0, steps - 1)))) }
 }

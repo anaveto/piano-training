@@ -137,7 +137,9 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
 /// Players who can do the first so many steps: the check-up ends where they do.
 @MainActor func checkups() {
     let places = Transposing().items
-    for (name, can) in [("nothing", 0), ("five fingers", 4), ("one line", 8), ("tunes with the main chords", 10), ("a line in each hand", 13), ("up to hymns", 20), ("everything", 26)] {
+    func before(_ kind: Transposing.Kind) -> Int { Transposing.steps.firstIndex { $0.kind == kind }! }
+    for (name, can) in [("nothing", 0), ("five fingers", before(.line)), ("one line", before(.chords)), ("tunes with the main chords", before(.lines)), ("a line in each hand", before(.tunes)),
+                        ("up to hymns", before(.songs)), ("everything", Transposing.steps.count)] {
         var counts: [Int] = [], passed = 0, odd: Set<String> = [], asked: [String] = [], left: Set<Int> = []
         for _ in 0..<12 {
             let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)

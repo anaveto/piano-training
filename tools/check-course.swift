@@ -52,6 +52,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     var gaps: [Int] = []
     for _ in 0..<6 { day = one[g].due; one.answer(chord: g, right: true, seconds: 1); gaps.append(one[g].due - day) }
     expect("comes back after 4, 8, 16, 32, 64 days, without end: \(gaps)", gaps == [4, 8, 16, 32, 64, 128])
+    day = one[g].due + 32; one.answer(chord: g, right: true, seconds: 1)
+    expect("right 32 days late after 128: half of the 32 counts, twice 144 days", one[g].due - day == 288)
     day = one[g].due; one.answer(chord: g, right: true, seconds: 100)
     expect("slow: again the next day, still known", one[g].due == day + 1 && one[g].stage == .known)
     one.answer(chord: g, right: false, seconds: 1)

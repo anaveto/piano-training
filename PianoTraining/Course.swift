@@ -613,7 +613,7 @@ final class Course {
             state.misses = right ? 0 : state.misses + 1
             if right {
                 if state.due <= today() {
-                    if quick { state.gap = max(state.gap + 1, Int((Double(state.gap) * rule.dayGrowth).rounded())) }
+                    if quick { state.gap = rule.gap(after: state.gap, late: today() - state.due) }
                     state.due = today() + (quick ? state.gap : rule.soonDays)
                 }
             } else if state.misses < rule.slips {

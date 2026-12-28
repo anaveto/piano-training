@@ -348,16 +348,15 @@ final class Speeds {
         return keys.reduce(0) { $0 + min(1, (last["\(id):\($1)"].map { Double($0.tempo) } ?? expected) / Double(goal)) } / Double(max(1, keys.count))
     }
 
-    /// An exercise of the automatic mode was put away: is it done, stuck, or on its way? `gaps`: the days until it comes back once it is done, at first,
-    /// and by how much they grow. `stuck`: after so many turns that brought nothing it rests for so many days; `rounds`: it takes so many until each key had one. `enough`: at this tempo already
+    /// An exercise of the automatic mode was put away: is it done, stuck, or on its way? `gaps`: the days until it comes back once it is done, at first, and after so many days and so many more that it was late. `stuck`: after so many turns that brought nothing it rests for so many days; `rounds`: it takes so many until each key had one. `enough`: at this tempo already
     /// it makes room for others, with which it takes turns. `days`: on so many days it has to be clean at its tempo.
-    func settle(_ id: String, _ keys: [Int], goal: Int, days: Int = 1, enough: Int? = nil, gaps: (first: Int, growth: Double), stuck: (turns: Int, days: Int), rounds: Int = 1) {
+    func settle(_ id: String, _ keys: [Int], goal: Int, days: Int = 1, enough: Int? = nil, gaps: (first: Int, next: (_ days: Int, _ late: Int) -> Int), stuck: (turns: Int, days: Int), rounds: Int = 1) {
         var record = records[id] ?? Record()
         let before = record.count ?? record.turns.count
         // What was clean today, not what is kept of the days before.
         let own = climbs[id].flatMap { $0.day == today() ? $0 : nil }
         let reached = keys.map { own?.keys.contains($0) == true ? own!.reached[$0] ?? 0 : last["\(id):\($0)"]?.tempo ?? 0 }.min() ?? 0, walls = walls[id]?.count ?? 0
-        let longer = record.gap > 0 ? max(record.gap + 1, Int((Double(record.gap) * gaps.growth).rounded())) : gaps.first
+        let longer = record.gap > 0 ? gaps.next(record.gap, today() - record.due) : gaps.first
         let isThere = reached >= goal && walls == 0
         record.stood = own?.walls.isEmpty == false && walls > 0 ? (record.stood ?? 0) + 1 : nil
         if isThere { record.atGoal = (record.atGoal ?? 0) + 1 }
