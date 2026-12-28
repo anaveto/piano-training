@@ -381,23 +381,34 @@ enum KnownPiece {
         }
     }
 
-    /// The reading with what the known piece decides, each bar as one change.
+    /// The page is plain there and the score has it otherwise: the page stays, the bar gets a mark, and one tap takes the score's version. Only of the kinds in which the score is mostly right (scan-errors.md).
+    private static func marks(_ own: Difference, isOdd: Bool) -> Bool {
+        switch own.kind {
+        case .sign: isOdd || own.readNeeds || own.signs.max { $0.value < $1.value }.map { $0.key == own.known?.alter && $0.value >= 0.6 } ?? false
+        case .other: isOdd || (own.atKnown ?? 0) - (own.atRead ?? 1) >= -0.1
+        case .missing: own.event != nil && own.atKnown ?? 0 >= 0.85 && !own.isThere
+        case .extra: false
+        }
+    }
+
+    /// The reading with what the known piece decides, each bar as one change, and the places where only a mark is made.
     /// `hasLengths`: the known piece is a score, not notes alone. `others`: the same bars by other scores and recordings of the piece; where they side with the page, it stays.
-    static func compared(_ read: Sheet, with known: Sheet, _ eyes: [Eye], first id: Int, hasLengths: Bool = true, others: [Witness] = []) -> [ScanRepair.Change] {
+    static func compared(_ read: Sheet, with known: Sheet, _ eyes: [Eye], first id: Int, hasLengths: Bool = true, others: [Witness] = []) -> (changes: [ScanRepair.Change], doubts: [ScanRepair.Change]) {
         let (pairs, agreement) = bars(read, known)
         // Another edition or arrangement decides nothing.
-        guard agreement >= 0.85 else { return [] }
-        var out: [ScanRepair.Change] = []
+        guard agreement >= 0.85 else { return ([], []) }
+        var out: [ScanRepair.Change] = [], doubts: [ScanRepair.Change] = []
         for bar in read.bars.indices {
             guard let other = pairs[bar] else { continue }
             let isOdd = isOdd(read, bar), high = read.bars[bar].voices.flatMap(\.events).compactMap(\.spot?.y).min() ?? 0, eye = eyes.last { $0.top <= high + 1 }
-            let sides = (0...1).map { hand -> (found: Int, taken: [Difference]) in
+            let sides = (0...1).map { hand -> (found: Int, taken: [Difference], left: [Difference]) in
                 let found = differences(read, bar, known, other, hand, eye)
                 // What the other hand has already is only written on the other staff.
                 let far = Set(keys(read, bar, 1 - hand)), farther = Set(keys(known, other, 1 - hand))
                 let real = found.filter { $0.kind == .sign || !($0.known.map { far.contains($0.key) } ?? false) && !($0.read.map { farther.contains($0.key) } ?? false) }
                 let extra = Set(found.filter { $0.kind == .extra }.map { $0.read!.key })
-                return (found.count, real.filter { own in takes(own, isOdd: isOdd, extra: extra) && !others.contains { $0.speaks(against: own, read, bar, hand) } })
+                let free = real.filter { own in !others.contains { $0.speaks(against: own, read, bar, hand) } }
+                return (found.count, free.filter { takes($0, isOdd: isOdd, extra: extra) }, free.filter { !takes($0, isOdd: isOdd, extra: extra) && marks($0, isOdd: isOdd) })
             }
             var new = read.bars[bar], words: [String] = [], hands: Set<Int> = [], isWhole = false
             // Where the lengths do not add up, a hand comes in with its lengths, if all its notes are there and the bar is full then. A voice that goes through both hands stays as it was read.
@@ -418,6 +429,17 @@ enum KnownPiece {
             if !isWhole {
                 for hand in 0...1 { for own in sides[hand].taken.sorted(by: { ($0.event?.event ?? 0, $0.event?.pitch ?? 0) > ($1.event?.event ?? 0, $1.event?.pitch ?? 0) }) where put(own, into: &new) { hands.insert(hand); words.append(Self.words(own)) } }
             }
+            // Later notes first, so that the places of the others hold.
+            func inOrder(_ all: [Difference]) -> [Difference] { all.sorted { ($0.event?.event ?? 0, $0.event?.pitch ?? 0) > ($1.event?.event ?? 0, $1.event?.pitch ?? 0) } }
+            var otherwise = new
+            let open = isWhole ? [] : sides.map { side in inOrder(side.left).filter { put($0, into: &otherwise) } }
+            if open.contains(where: { !$0.isEmpty }) {
+                let all = open.flatMap(\.self), said = all.count > 3 ? "\(all.count) notes otherwise" : all.map(Self.words).joined(separator: ", ")
+                var mark = ScanRepair.Change(id: id + read.bars.count + bar, kind: .known, bars: bar...bar, staff: open[0].isEmpty ? 1 : 0, text: "The score of the piece has \(said) in bar \(bar + 1).", notes: [])
+                mark.swap = .init(was: new, now: otherwise)
+                doubts.append(mark)
+                log.notice("known piece: bar \(bar + 1) stays as printed, with a mark; bar \(other + 1) of the score has \(all.map(Self.reason).joined(separator: "; "), privacy: .public)")
+            }
             if new == read.bars[bar] { continue }
             log.notice("known piece: bar \(bar + 1) as bar \(other + 1) of the score, \(isWhole ? "with its lengths, it did not add up" : isOdd ? "it did not add up" : "it adds up", privacy: .public); \(sides.flatMap(\.taken).map(Self.reason).joined(separator: "; "), privacy: .public); was \(Self.line(read.bars[bar]), privacy: .public); is \(Self.line(new), privacy: .public)")
             let text = words.isEmpty ? "The lengths" : words.count > 3 ? "\(words.count) notes" : words.joined(separator: ", ")
@@ -425,7 +447,7 @@ enum KnownPiece {
             change.swap = .init(was: read.bars[bar], now: new)
             out.append(change)
         }
-        return out
+        return (out, doubts)
     }
 
     /// Why a note came in: what the picture has at both places.
@@ -621,8 +643,9 @@ enum KnownPiece {
         let eyes = pictures.compactMap { Eye($0.image, top: $0.top) }
         func first() -> Int { (out.fixes.items.map(\.id).max() ?? -1) + 1 }
         let others = identifier.map { witnesses(sheet, parts, $0) } ?? []
-        if !known.bars.isEmpty { out.fixes.add(compared(sheet, with: known, eyes, first: first(), others: others), to: &out.sheet) }
-        if !notes.isEmpty { out.fixes.add(compared(out.sheet, with: bars(out.sheet, notes: notes).sheet, eyes, first: first(), hasLengths: false, others: others), to: &out.sheet) }
+        func take(_ own: (changes: [ScanRepair.Change], doubts: [ScanRepair.Change])) { out.fixes.add(own.changes, to: &out.sheet); out.fixes.add(doubts: own.doubts) }
+        if !known.bars.isEmpty { take(compared(sheet, with: known, eyes, first: first(), others: others)) }
+        if !notes.isEmpty { take(compared(out.sheet, with: bars(out.sheet, notes: notes).sheet, eyes, first: first(), hasLengths: false, others: others)) }
         return out
     }
 }

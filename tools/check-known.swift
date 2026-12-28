@@ -46,20 +46,24 @@ for line in try String(contentsOfFile: files[1], encoding: .utf8).split(separato
     start = worked()
     if let typed {
         // NOTES=1: as if only the notes were known, without hands and lengths.
-        if ProcessInfo.processInfo.environment["NOTES"] == nil { found.fixes.add(KnownPiece.compared(sheet, with: typed, [KnownPiece.Eye(image)].compactMap { $0 }, first: 1000), to: &found.sheet) } else {
+        let eyes = [KnownPiece.Eye(image)].compactMap { $0 }, own: (changes: [ScanRepair.Change], doubts: [ScanRepair.Change])
+        if ProcessInfo.processInfo.environment["NOTES"] == nil { own = KnownPiece.compared(sheet, with: typed, eyes, first: 1000) } else {
             let notes = typed.sounding(tempo: 60).map { Identifier.Note(time: $0.on, key: $0.key, length: $0.off - $0.on) }
-            found.fixes.add(KnownPiece.compared(sheet, with: KnownPiece.bars(sheet, notes: notes).sheet, [KnownPiece.Eye(image)].compactMap { $0 }, first: 1000, hasLengths: false), to: &found.sheet)
+            own = KnownPiece.compared(sheet, with: KnownPiece.bars(sheet, notes: notes).sheet, eyes, first: 1000, hasLengths: false)
         }
+        found.fixes.add(own.changes, to: &found.sheet)
+        found.fixes.add(doubts: own.doubts)
     }
-    let compared = worked() - start, known = found.fixes.items.filter { $0.change.kind == .known }
+    let compared = worked() - start, known = found.fixes.items.filter { $0.change.kind == .known && !$0.isDoubt }, marks = found.fixes.items.filter { $0.change.kind == .known && $0.isDoubt }
     (pages, changed) = (pages + 1, changed + known.count)
     print("PAGE \(line[0]): \(found.names.prefix(3).map { "\($0.composer): \($0.title)" }.joined(separator: " | ")) \(String(format: "%.1f s, %.1f s", named, compared))")
     for item in known { print("     ", item.words(in: found.sheet)) }
+    for item in marks { print("      mark:", item.words(in: found.sheet)) }
     // Each taken back alone, and all of them, is what it was.
     var back = found
-    for index in back.fixes.items.indices where back.fixes.items[index].change.kind == .known { back.fixes.toggle(index, in: &back.sheet) }
+    for index in back.fixes.items.indices where back.fixes.items[index].change.kind == .known && back.fixes.items[index].isMade { back.fixes.toggle(index, in: &back.sheet) }
     if back.sheet.bars != sheet.bars { check(false, "\(line[0]): taken back, it is not what it was") }
-    for index in found.fixes.items.indices where found.fixes.items[index].change.kind == .known {
+    for index in found.fixes.items.indices where found.fixes.items[index].change.kind == .known && found.fixes.items[index].isMade {
         var one = found
         one.fixes.toggle(index, in: &one.sheet)
         let bar = found.fixes.items[index].change.bars.lowerBound
@@ -67,7 +71,10 @@ for line in try String(contentsOfFile: files[1], encoding: .utf8).split(separato
         one.fixes.toggle(index, in: &one.sheet)
         if one.sheet != found.sheet { check(false, "\(line[0]): bar \(bar + 1) does not come again") }
     }
-    let out: [String: Any] = ["before": shown(sheet), "after": shown(found.sheet), "known": known.map { ["bar": $0.change.bars.lowerBound, "words": $0.change.words] as [String: Any] }]
+    // Every mark taken by a tap.
+    var tapped = found
+    for index in tapped.fixes.items.indices where tapped.fixes.items[index].change.kind == .known && tapped.fixes.items[index].isDoubt { tapped.fixes.toggle(index, in: &tapped.sheet) }
+    let out: [String: Any] = ["before": shown(sheet), "after": shown(found.sheet), "tapped": shown(tapped.sheet), "known": known.map { ["bar": $0.change.bars.lowerBound, "words": $0.change.words] as [String: Any] }]
     try JSONSerialization.data(withJSONObject: out).write(to: folder.appending(path: line[0] + ".json"))
 }
 check(pages > 0, "\(pages) pages, \(changed) bars changed")

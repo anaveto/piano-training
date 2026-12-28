@@ -41,6 +41,9 @@ struct ScanFixes: Equatable {
         }
     }
 
+    /// Places where the user decides.
+    mutating func add(doubts: [ScanRepair.Change]) { items += doubts.map { Item(change: $0, isMade: false, isDoubt: true, id: $0.id) } }
+
     /// After bars have come or gone; what belonged to a bar that is gone goes with it.
     mutating func follow(from old: Sheet, to new: Sheet) {
         guard !items.isEmpty, old.bars.count != new.bars.count else { return }
