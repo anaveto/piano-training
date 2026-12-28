@@ -374,7 +374,11 @@ final class Fingerer {
             report = "\(share.formatted(.percent.precision(.fractionLength(0)))) right"
             return said()
         }
-        guard let item, var climb else { return said() }
+        // Its tempo is done for today; it was asked for all the same.
+        guard let item, var climb else {
+            report = "\(share.formatted(.percent.precision(.fractionLength(0)))) right"
+            return said()
+        }
         let id = Course.id(fingers: item), before = climb.tempo
         Speeds.shared.tried(id, 0, at: before, isClean, isClean ? [] : passage.faulty.map { ($0.tick / Wall.grid, $0.staff) })
         report = climb.count(isClean ? .clean : .mistake, settings.push).capitalizedFirst
