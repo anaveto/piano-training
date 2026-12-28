@@ -342,11 +342,23 @@ struct ScanSigns {
 
     // MARK: Hairpins
 
+    /// How thick a line is, as most of its points have it.
+    private func thickness(_ stroke: Stroke) -> Double {
+        ScanInk.median(stride(from: 0, to: stroke.points.count, by: max(1, stroke.points.count / 24)).map { i -> Double in
+            let (x, y) = (Int(stroke.points[i].x), Int(stroke.points[i].y.rounded()))
+            func isInk(_ y: Int) -> Bool { (0..<page.width).contains(x) && (0..<page.height).contains(y) && black.values[y * page.width + x] >= 0.4 }
+            var (from, to) = (y, y)
+            while isInk(from - 1), y - from < Int(u) { from -= 1 }
+            while isInk(to + 1), to - y < Int(u) { to += 1 }
+            return Double(to - from + 1)
+        })
+    }
+
     private struct Pin { var from: Double, to: Double, y: Double, open: Double, close: Double }
 
     /// Two lines that meet at one end.
     private mutating func hairpins() {
-        let strokes = joined(chains(isOutside: true), gap: 2.5, isStraight: true).filter { stroke in stroke.length >= 1.2 * u && abs(stroke.to.y - stroke.from.y) < 0.35 * stroke.length && abs(stroke.bulge.high) < 0.2 * u + 0.006 * stroke.length && !boxes.contains { $0.minX < stroke.from.x + 0.3 * stroke.length && stroke.to.x - 0.3 * stroke.length < $0.maxX && $0.minY < stroke.from.y && stroke.from.y < $0.maxY } }
+        let strokes = joined(chains(isOutside: true), gap: 2.5, isStraight: true).filter { stroke in stroke.length >= 1.2 * u && abs(stroke.to.y - stroke.from.y) < 0.35 * stroke.length && abs(stroke.bulge.high) < 0.2 * u + 0.006 * stroke.length && (ink.isPale || thickness(stroke) <= max(3, 0.28 * u)) && !boxes.contains { $0.minX < stroke.from.x + 0.3 * stroke.length && stroke.to.x - 0.3 * stroke.length < $0.maxX && $0.minY < stroke.from.y && stroke.from.y < $0.maxY } }
         for (i, a) in strokes.enumerated() {
             for (j, b) in strokes.enumerated() where i != j {
                 let from = max(a.from.x, b.from.x), to = min(a.to.x, b.to.x)
@@ -651,7 +663,7 @@ struct ScanSigns {
                 }
                 let over = ends.reduce(0) { $0 + $1.0 }, under = ends.reduce(0) { $0 + $1.1 }
                 Self.trace("kind 1 over \(over) under \(under) members \(ends.count)")
-                if max(over, under) > 2.1 * min(over, under) { continue }
+                if max(over, under) > 1.7 * min(over, under) { continue }
             }
             guard likes[digit] >= (isMany ? 0.45 : 0.55), likes[digit] - likes[order[1]] > (ink.isPale ? 0.2 : isMany ? 0.04 : 0.08), likes[digit] > likes.max()! - (isMany ? 0.1 : 0.02) else { continue }
             for i in kind.members {
@@ -966,7 +978,7 @@ struct ScanSigns {
                 guard own.contains(where: { Self.isWord($0) && Self.isWhole($0.text) }) || own.count == 2 && own.allSatisfy({ $0.text.count(where: \.isLetter) == 1 && $0.text.hasSuffix(".") }), let start = own.first else { continue }
                 var words = own.map { Self.spelled($0.text) }
                 // The ornate sign of the pedal is read as "Led.", "Set." and the like; alone it is no word.
-                if let first = words.first?.split(separator: ".").first.map({ $0.filter(\.isLetter) }), first.count == 3, let second = first.dropFirst().first, "eеoё".contains(second), "dtlozoдтгл".contains(first.last!.lowercased()), start.y > top(lines.min { abs(top($0, start.from) - start.y) < abs(top($1, start.from) - start.y) }!, start.from) {
+                if let first = words.first?.split(separator: ".").first.map({ $0.filter(\.isLetter) }), first.count == 3, let second = first.dropFirst().first, "eеoё".contains(second), "dtlozoдтгл".contains(first.last!.lowercased()) {
                     let rest = words[0].split(separator: ".").dropFirst().joined(separator: ".")
                     if words.count == 1, rest.isEmpty { continue }
                     words[0] = rest.isEmpty ? "Ped." : "Ped. " + rest
